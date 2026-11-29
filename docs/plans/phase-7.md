@@ -517,3 +517,30 @@ The interrupted simulation test restores the bakery snapshot after the baker and
 A separate terminal test creates two seed-42 SQLite saves. Over sixteen turns, a player waiting at the shopfront records two check-ins between the baker and porter. A player who first walks two squares south records one. Both visits reopen at turn eight. Reading the finished journal in a fresh session and retrying the final eight waits preserve its exact text. Replay from creation and from turn eight reaches the same head within each visit. [Terminal restart test](../../cmd/sloptown/group_journal_test.go)
 
 The next playable checkpoint is a second conversation circle reachable through ordinary town generation. Use it to exercise divided attention with the terminal controls and saved journals. The longer simulation scenarios already exercise repeated losses and recoveries of attention.
+
+## Upcoming — enter a location from the street (playtest note, 28 November 2026)
+
+Playtest feedback: after **open the bakery door** on the street, the natural next step is **enter the bakery** (or an arrow choice with the same meaning), not a two-step compass path (`go east` to the doorway, then `go east` again into the room). The doorway threshold can stay for simulation and grid layout; the player-facing command should distinguish **being in the bakery** from **standing at the open door on the street**.
+
+Compass-only movement remains appropriate for hidden or exploratory sites (for example finding a cave off the map). For a named building whose door the player has already opened, **enter** should be offered when the door is open and the player is within reach—alongside or instead of requiring another `go east` through the threshold.
+
+Recorded transcript (seed 42, `bakery -play`): street → open door → still on street with open door visible → `go east` → doorway → `go east` → bakery interior. Desired: open door → **enter the bakery** (one intentional step into the interior).
+
+No implementation in this note; wire into a future movement/actions checkpoint.
+
+## Next work — 28 November 2026
+
+Fresh towns have no second circle yet. The guest, clerk and registrar in `internal/simulation/group_test.go` are placed by hand, so `bakery -play` cannot show divided attention. The repeated lost-and-regained-attention scenarios already cover the simulation side. New work should go toward play in the terminal, not more of those variations.
+
+**Checkpoint 33 — enter the bakery from the street.** Once the door is open and the player is close enough, **enter the bakery** walks through the doorway into the room as one action. The simulation still passes through the threshold square. The suggestions offer it, the narration says “You enter the bakery.” once, and walking with compass directions keeps working. Owner: `internal/simulation` decides whether the move is valid. `cmd/sloptown` handles the wording and the menu.
+
+**Checkpoint 34 — a second circle in a fresh town.**
+
+1. Choose who the second circle is and where it sits. The current plan is a seated guest and a clerk at a second table inside the bakery, within earshot of the baker. Check this against the master design with the owner.
+2. Generate those people in fresh practice towns under a new content version, and keep older saves loading.
+3. Let `secondCircle` start that conversation on its own, under the same rules for residents and the player.
+4. Simulation tests: a fresh seed-42 town produces both circles. A rested listener hears both, and a tired or busy listener misses one.
+5. Terminal: show lines from both circles in the arrow menu, each labelled with who it is for, within the 11-suggestion limit. Each character's journal keeps only what that character heard.
+6. A terminal SQLite restart test with two seed-42 saves: one standing between the tables and one away from them. Add a README walkthrough.
+
+Run `go test ./...` and the README smoke command, then record results under each checkpoint.
