@@ -13,7 +13,7 @@ import (
 func TestConfidenceDecidesWhoOpensTheTable(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != companyShiftVersion {
+	if c.bakery.ContentVersion != tableWaysVersion {
 		t.Fatal(c.bakery.ContentVersion)
 	}
 	// From version 41 the roll uses readiness: the two know each other, so

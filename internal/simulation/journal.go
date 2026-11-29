@@ -19,6 +19,8 @@ type JournalSpeech struct {
 	ToTable      bool   // The reader put the question to everyone at a table.
 	Asked        bool   // The opening line was a question. Older saves keep no intent, so the words decide.
 	AskedFor     string // The person the reader asked, when someone else answered first.
+	Quietly      bool   // The reader asked one person at a table quietly.
+	DrewIn       bool   // The reader drew one person at a table into the talk by name.
 	Words, Reply string
 }
 
@@ -156,7 +158,8 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 			}
 			page.Conversation = JournalSpeech{ByPhone: e.Kind == "call_answered", WithRef: other, With: b.Entities[other].Name, IStarted: started,
 				Words: words, Reply: reply, ToTable: e.Payload.Dialogue.Statement.Intent == askTableIntent,
-				Asked: strings.HasSuffix(words, "?")}
+				Asked: strings.HasSuffix(words, "?"), Quietly: e.Payload.Dialogue.Statement.Intent == askQuietlyIntent,
+				DrewIn: e.Payload.Dialogue.Statement.Intent == drawInIntent}
 			if started && e.Payload.Felt != "" {
 				page.Felt = e.Payload.Felt.Remembered()
 			}

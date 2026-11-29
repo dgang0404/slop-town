@@ -25,7 +25,7 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 		return nil, err
 	}
 	b := saved.Bakery
-	if saved.Version != 1 || b == nil || b.GeneratorVersion < 1 || b.GeneratorVersion > 4 || b.ContentVersion < 1 || b.ContentVersion > companyShiftVersion ||
+	if saved.Version != 1 || b == nil || b.GeneratorVersion < 1 || b.GeneratorVersion > 4 || b.ContentVersion < 1 || b.ContentVersion > tableWaysVersion ||
 		(b.GeneratorVersion >= 3 && b.ContentVersion >= workroomRoundsVersion && b.GeneratorVersion != 4) {
 		return nil, fmt.Errorf("unsupported bakery snapshot or content version")
 	}
@@ -57,6 +57,14 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 			if b.Entities[prefix+role].Confidence != seededConfidence(seededSample(b.Seed, "confidence/"+role, 0)) || clock.draws["confidence/"+role] != 1 {
 				return nil, fmt.Errorf("invalid confidence for the %s", role)
 			}
+		}
+		// The player starts in the middle of the scale from tableWaysVersion.
+		want := 0
+		if b.ContentVersion >= tableWaysVersion {
+			want = middleConfidence
+		}
+		if b.Entities[prefix+"player"].Confidence != want {
+			return nil, fmt.Errorf("invalid confidence for the player")
 		}
 	}
 	if b.ContentVersion >= phoneContentVersion && (b.Entities[prefix+"street-phone"].Kind != Telephone || b.Entities[prefix+"bakery-phone"].Kind != Telephone) {

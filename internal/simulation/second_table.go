@@ -9,10 +9,12 @@ import (
 // The other table talks while the workers check in with each other, so a
 // listener in the right spot can hear both circles. Nobody is told to listen.
 const (
-	tableTalkWords = "Shall we come back after closing?"
-	tableTopic     = "table"
-	maxConfidence  = 10 // Placeholder scale from master design §13.1.
-	shyConfidence  = 3  // At or below this, someone lets others answer for the table.
+	tableTalkWords   = "Shall we come back after closing?"
+	tableTopic       = "table"
+	maxConfidence    = 10 // Placeholder scale from master design §13.1.
+	introvertedLevel = 3  // At or below this, someone is introverted in the moment and lets others answer for the table.
+	outgoingLevel    = 7  // At or above this, someone is outgoing in the moment.
+	middleConfidence = 5  // Where the player starts, in the middle of the scale.
 )
 
 var tableRoles = []string{"guest", "clerk"}

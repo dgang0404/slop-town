@@ -12,7 +12,7 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 	const player, guest, clerk, porter = "bakery/player", "bakery/guest", "bakery/clerk", "bakery/porter"
 	c := feelingsTown(t, 42)
 	b := c.bakery
-	if b.ContentVersion != companyShiftVersion {
+	if b.ContentVersion != tableWaysVersion {
 		t.Fatal(b.ContentVersion)
 	}
 	if b.Notebooks == nil {
@@ -124,7 +124,7 @@ func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
 	if r.Status != "accepted" || strings.Contains(r.Message, "Nobody") || !strings.Contains(r.Message, "The clerk replies, “") || strings.Contains(r.Message, "face") {
 		t.Fatal(r)
 	}
-	if err := b.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 	data, err := c.bakery.Snapshot()

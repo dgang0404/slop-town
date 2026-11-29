@@ -178,3 +178,14 @@ func TestIntroductionsDrawOutAShyTableAcrossRestart(t *testing.T) {
 		}
 	}
 }
+
+// Embarrassed by a silent table of strangers, the player is introverted for
+// the moment: the table offers quiet questions to one person instead.
+func TestQuietQuestionAcrossRestart(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "quiet.sqlite")
+	journalVisit(t, "south\nsouth\ntalk to the table\n4\njournal\n", "-second-table", "-minute-clock", "-seed", "1", "-db", db)
+	book := journalVisit(t, "talk to the table\n8\njournal\n", "-db", db)
+	if !strings.Contains(book, "I quietly asked the clerk, “What sounds have you heard lately?” The clerk answered quietly, “Nothing comes to mind.”") {
+		t.Fatal(book)
+	}
+}

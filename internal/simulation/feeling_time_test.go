@@ -116,7 +116,7 @@ func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 	const guest, clerk = "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
 	b := c.bakery
-	if b.ContentVersion != companyShiftVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != 0 {
+	if b.ContentVersion != tableWaysVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != 0 {
 		t.Fatal(b.ContentVersion, b.readiness(clerk))
 	}
 	weigh := func(id string, confidence int, occupied bool) {

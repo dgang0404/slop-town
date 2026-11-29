@@ -29,10 +29,11 @@ func (b *Bakery) TableChoices(scope Scope, actor string) ([]DialogueChoice, erro
 	if err != nil {
 		return nil, err
 	}
-	if len(b.tableMembers(view)) < 2 {
+	members := b.tableMembers(view)
+	if len(members) < 2 {
 		return nil, nil
 	}
-	return slices.Clone(tableQuestions), nil
+	return b.tableWays(view.ObserverID, members), nil
 }
 
 // Everyone else sitting together at the second table, the most recent speaker
@@ -73,10 +74,21 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 			choice = q
 		}
 	}
+	members := b.tableMembers(view)
+	if line.To != "" || b.ContentVersion >= tableWaysVersion {
+		if len(members) < 2 {
+			return spatialEffect{}, &actionFailure{"action_unavailable", "There is no table you can talk to here."}
+		}
+		if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
+			return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+		}
+		if line.To != "" {
+			return b.askOneAtTable(view, line)
+		}
+	}
 	if choice.Words == "" {
 		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
 	}
-	members := b.tableMembers(view)
 	if len(members) < 2 {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no table you can talk to here."}
 	}
@@ -146,7 +158,7 @@ func (b *Bakery) tableAnswerer(circle, members []string, knows func(string) bool
 		return boldest(members)
 	}
 	speaker := boldest(knowers)
-	if b.readinessIn(speaker, circle) <= shyConfidence && len(others) > 0 {
+	if b.readinessIn(speaker, circle) <= introvertedLevel && len(others) > 0 {
 		return boldest(others)
 	}
 	return speaker
@@ -166,7 +178,7 @@ func (b *Bakery) speaksUp(id string, circle []string) bool {
 	if b.ContentVersion < speakUpChanceVersion {
 		return confidence >= confidentLevel
 	}
-	if confidence <= shyConfidence {
+	if confidence <= introvertedLevel {
 		return false
 	}
 	return int(speakUpRoll(b.Seed, id, b.now)) < confidence

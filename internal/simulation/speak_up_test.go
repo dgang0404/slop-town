@@ -46,7 +46,7 @@ func tellClerk(t *testing.T, c *Coordinator) {
 func TestSpeakingUpIsASeededChance(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != companyShiftVersion || c.bakery.Entities[clerk].Confidence != 7 {
+	if c.bakery.ContentVersion != tableWaysVersion || c.bakery.Entities[clerk].Confidence != 7 {
 		t.Fatal(c.bakery.ContentVersion, c.bakery.Entities[clerk].Confidence)
 	}
 	tellClerk(t, c)
@@ -73,7 +73,7 @@ func TestSpeakingUpIsASeededChance(t *testing.T) {
 	}
 	// A shy clerk never answers for the guest, whatever the roll.
 	shy := c.bakery.Entities[clerk]
-	shy.Confidence = shyConfidence
+	shy.Confidence = introvertedLevel
 	c.bakery.Entities[clerk] = shy
 	for i := 0; i < 6; i++ {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("shy-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay})); strings.Contains(r.Message, "answers first") {

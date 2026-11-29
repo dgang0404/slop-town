@@ -23,7 +23,7 @@ func TestSecondTableIsGeneratedAroundTheCorner(t *testing.T) {
 	b := c.bakery
 	guest, clerk := b.Entities["bakery/guest"], b.Entities["bakery/clerk"]
 	at := guest.Placement.Cell
-	if b.ContentVersion != companyShiftVersion || guest.Kind != Actor || clerk.Kind != Actor || !guest.Seated || !clerk.Seated ||
+	if b.ContentVersion != tableWaysVersion || guest.Kind != Actor || clerk.Kind != Actor || !guest.Seated || !clerk.Seated ||
 		clerk.Placement != guest.Placement || b.Cells[at.Y][at.X].SpaceID != b.StreetID {
 		t.Fatal(guest, clerk, b.ContentVersion)
 	}

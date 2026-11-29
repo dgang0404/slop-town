@@ -14,7 +14,10 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 ### Later the same day
 
 7. **Shy becomes introverted, and neither end is better.** The low end of the confidence scale is introverted, not shy, and the high end is outgoing. Introverted characters get their own actions, and outgoing ones get theirs. Being outgoing isn't the best way to play; it just leads to different outcomes. This sharpens decision 3. The code still calls the level `Confidence` and the cut-off `shyConfidence`; both are to be renamed when the options are built.
-8. **Difficulty sets resources and save rules, not personality.** The levels are in [difficulty.md](difficulty.md). Where a new player's place on the introverted–outgoing scale comes from is still open.
+8. **Difficulty sets resources and save rules, not personality.** The levels are in [difficulty.md](difficulty.md).
+9. **The player starts in the middle of the scale,** neither introverted nor outgoing.
+10. **Introverts get more to do with plants and animals and in quiet places,** such as the library ([town places](town-places.md#the-library-keeping-quiet)), as well as their own ways to talk. The first set of talking options in §5 (asking quietly and listening closely for introverts, asking the whole table and drawing someone in for outgoing people) is approved.
+11. **Growth goes both ways along the scale, through what someone does.** When everyone at a table is introverted, nobody knows the answer, and an introverted person speaks up anyway, to say they don't know or to answer for others, that moves them a little toward outgoing. Time spent alone, such as gardening by yourself, moves someone a little toward introverted. This is the first concrete rule for checkpoint 8 (use-based growth).
 
 ## What exists today
 
@@ -148,7 +151,7 @@ Worker confidence (option 3) fits in at checkpoint 4, once the baker and porter 
 Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:
 
 1. **The finer clock's numbers.** The owner approved a finer clock on 29 November 2026. The design and its numbers are in [town-clock.md](town-clock.md).
-2. **Checkpoint order.** Is the order in §8 right, or should the player's part come earlier?
+2. **Checkpoint order.** Is the order in §8 right, or should the player's part come earlier? (The owner said on 29 November 2026 to build what is needed first.)
 
 ## Checkpoint 2 results
 
@@ -201,3 +204,25 @@ Results:
 The `go test ./...` suite (internal/simulation 1030 s, run with `-timeout 45m`; internal/storage run fresh) and the seed-42 smoke command passed for checkpoint 4. The smoke hash repeated unchanged.
 
 Next in §8 is checkpoint 5: the player's confidence from the difficulty, and the different option sets.
+
+## Checkpoint 5 results
+
+29 November 2026. Second-table towns now use content version 42 (`tableWaysVersion`). Following owner decisions 7–10, the player starts in the middle of the scale (confidence 5), and difficulty plays no part. The levels where options change are named for the two ends: `introvertedLevel` (3 or less) and `outgoingLevel` (7 or more). `tableWays` in `internal/simulation/table_ways.go` lists the table lines for the player's readiness in the circle at that moment:
+
+| Moment | Closes | Opens |
+| --- | --- | --- |
+| Introverted (3 or less) | Asking the whole table, when most of the people there are strangers to the player. | “Quietly ask the clerk: …” for each person at the table. Only that person answers. Nobody answers first for them, and an introverted listener still says “Nothing comes to mind.”, so there is no silence and no embarrassment from it. |
+| Middle (4–6) | — | The ordinary questions to the whole table. |
+| Outgoing (7 or more) | — | “Draw in the guest: …” for the quietest person at the table. They answer for themselves, and being included pleases them, which makes them a step readier. |
+
+Because nobody at the table introduces themselves back, the guest and the clerk stay strangers to the player, so a new player at the table is at 4. Embarrassment tips them to introverted, and three steps of being pleased to outgoing. The journal says “I quietly asked the clerk, …” and “I drew the guest into the talk and asked, …”. A line meant for someone not at the table, or for the other end of the scale, is refused. Version 41 towns keep the ordinary questions only.
+
+Results:
+- **Starting point.** A new second-table town gives the player confidence 5. A save with any other level is rejected. At the seed-42 table the player is at 4 and sees the four ordinary questions. An ordinary town gives the player no level. [Simulation checks](../../internal/simulation/table_ways_test.go)
+- **Introverted.** On seed 1, after the silent table, the whole-table questions were gone and eight quiet questions were offered. The quiet question to the clerk got “Nothing comes to mind.” The embarrassment was unchanged, the journal marked the question as quiet, and the save restored. Once the guest and the clerk counted as familiar, the whole-table questions came back alongside the quiet ones. In the terminal, the quiet question was journalled across a restart. [Terminal test](../../cmd/sloptown/second_table_test.go)
+- **Outgoing.** With the player pleased three steps on seed 42, the table offered the four questions and four lines drawing in the guest (6), who is quieter than the clerk (7). The guest answered and was pleased for an hour.
+- **Changed tests.** On seed 1 the player can no longer ask the whole table again straight after the silence, so the check that a second silence makes the face burn now uses the feelings rule directly.
+
+Still to come from §5: interrupting (checkpoint 6), waiting for a gap, listening closely to a nearby circle, a quiet word to someone you know, and starting a side conversation. Owner decision 10 adds more for introverts with plants, animals and quiet places such as the library, once those exist.
+
+The `go test ./...` suite (internal/simulation 1038 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 5. The smoke hash repeated unchanged.

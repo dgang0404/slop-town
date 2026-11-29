@@ -10,6 +10,7 @@ type SpeechLine struct {
 	Intent string `json:"intent"`
 	Tone   string `json:"tone"`
 	Source uint64 `json:"source,omitempty"`
+	To     string `json:"to,omitempty"` // The one person at a table this line is for.
 }
 
 type DialogueChoice struct {

@@ -79,7 +79,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	// A shy clerk who alone knows lets the guest answer for the table, but
 	// still tells the story when asked by name.
 	shy := c.bakery.Entities[clerk]
-	shy.Confidence = shyConfidence
+	shy.Confidence = introvertedLevel
 	c.bakery.Entities[clerk] = shy
 	if r := ask("shy-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)

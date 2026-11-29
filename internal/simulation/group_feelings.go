@@ -56,7 +56,7 @@ func (f FeltChange) Remembered() string { return feltLines[f][1] }
 // knows, the readiest person usually says so; if even they are shy, the
 // asker hears silence.
 func (b *Bakery) tableStaysQuiet(answerer string, circle []string, x Exchange, blank string) bool {
-	return b.ContentVersion >= groupFeelingsVersion && x.Reply == blank && b.readinessIn(answerer, circle) <= shyConfidence
+	return b.ContentVersion >= groupFeelingsVersion && x.Reply == blank && b.readinessIn(answerer, circle) <= introvertedLevel
 }
 
 // thanks reports whether a reply thanks the speaker for what they said or did.
@@ -91,6 +91,13 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		b.Entities[id] = actor
 	}
 	for i, e := range events {
+		// Someone drawn into the talk by name is pleased to be included.
+		if e.Kind == "actors_conversed" && e.Payload.Dialogue.Statement.Intent == drawInIntent {
+			if drawn := b.Entities[e.Payload.Target]; drawn.Kind == Actor {
+				feel(&drawn.Pleased, &drawn.PleasedFade, &drawn.Embarrassed, &drawn.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
+				b.Entities[e.Payload.Target] = drawn
+			}
+		}
 		embarrassed, pleased := groupFeelingTrigger(e)
 		if !embarrassed && !pleased {
 			continue

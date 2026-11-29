@@ -14,7 +14,7 @@ Status: recorded 29 November 2026 from the owner's description. Nothing is built
 
 ## The real-time limit
 
-On super hard and above, each prompt has a countdown. If time runs out, or the command isn't one the game understands, a `wait` is entered automatically. The result is saved over the last save like any other turn. The limit belongs in the terminal (`cmd/sloptown`): the simulation only ever sees the `wait` it submits, so the same rules still apply to everyone and a replay doesn't depend on the clock on the wall.
+On super hard and above, each prompt has a countdown. If time runs out, or the command isn't one the game understands, a `wait` is entered automatically and the terminal is cleared. The result is saved over the last save like any other turn. The owner confirmed on 29 November 2026 that the countdown is only a terminal timer for the player's response. It has nothing to do with town time: a `wait 30` or a long action still takes its usual minutes once it is entered. The limit belongs in the terminal (`cmd/sloptown`): the simulation only ever sees the `wait` it submits, so the same rules still apply to everyone and a replay doesn't depend on the clock on the wall.
 
 ## What exists today
 
@@ -26,5 +26,5 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 
 1. **Names.** Are the levels easy, medium, hard and super hard, and what are the 50, 40 and 30 second levels called?
 2. **Going back on easy and medium.** Should a player be able to go back to any earlier moment, or only to slots they saved themselves?
-3. **The timer.** Does it also run while choosing a numbered line in a conversation, and while reading the journal? Commands that take no game time, such as `journal` or `help`, could pause it.
+3. **The timer and free commands.** Does the countdown also run while choosing a numbered line in a conversation? Commands that take no game time, such as `journal` or `help`, could restart it.
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?

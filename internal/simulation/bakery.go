@@ -161,6 +161,7 @@ const (
 	readinessVersion              = 39 // Readiness, confidence moved by feelings, replaces confidence at the second table.
 	groupFeelingsVersion          = 40 // Being thanked pleases, and a silent table embarrasses; both fade and move readiness.
 	companyShiftVersion           = 41 // Familiar company makes someone readier to speak, and strangers less ready.
+	tableWaysVersion              = 42 // The player starts mid-scale, and introverted and outgoing moments offer different ways to ask.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
@@ -231,7 +232,7 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = companyShiftVersion
+			b.ContentVersion = tableWaysVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
 			}
@@ -244,6 +245,9 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 				person.Confidence = seededConfidence(draw)
 				b.Entities[prefix+role] = person
 			}
+			player := b.Entities[prefix+"player"]
+			player.Confidence = middleConfidence
+			b.Entities[prefix+"player"] = player
 		}
 		if setup.Generated {
 			if setup.Workroom {

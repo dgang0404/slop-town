@@ -41,7 +41,7 @@ func TestBeingThankedPleases(t *testing.T) {
 	const player = "bakery/player"
 	// The README walkthrough on the 24-turn day: tell the clerk the porter sat down.
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != companyShiftVersion {
+	if c.bakery.ContentVersion != tableWaysVersion {
 		t.Fatal(c.bakery.ContentVersion)
 	}
 	tellClerk(t, c)
@@ -105,7 +105,7 @@ func TestBeingThankedPleases(t *testing.T) {
 func TestASilentTableEmbarrasses(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := feelingsTown(t, 1)
-	if g, k := c.bakery.Entities[guest].Confidence, c.bakery.Entities[clerk].Confidence; g > shyConfidence || k > shyConfidence {
+	if g, k := c.bakery.Entities[guest].Confidence, c.bakery.Entities[clerk].Confidence; g > introvertedLevel || k > introvertedLevel {
 		t.Fatal(g, k)
 	}
 	walkTo(t, c, South, South)
@@ -129,13 +129,19 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 	if !last.Conversation.ToTable || last.Conversation.Reply != "" || last.Felt != "My face felt warm." {
 		t.Fatal(last)
 	}
-	// Asking again straight away makes it burn.
-	r = c.Submit(player, spatialProposal(c, "again", ActionAskTable, ActionArgs{Speech: sounds}))
-	if me := c.bakery.Entities[player]; !strings.HasSuffix(r.Message, "Your face burns.") || me.Embarrassed != 2 {
-		t.Fatal(r, me.Embarrassed)
+	// Embarrassed among strangers, the player is introverted for the moment
+	// (version 42), so asking the whole table again isn't on offer.
+	if r := submitUnchanged(t, c, player, spatialProposal(c, "again", ActionAskTable, ActionArgs{Speech: sounds})); r.Code != "line_unavailable" {
+		t.Fatal(r)
 	}
 	if !restores(t, c.bakery, c) {
 		t.Fatal("rejected an embarrassed player")
+	}
+	// A second silence makes it burn.
+	events := []Event{{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Dialogue: Exchange{Statement: SpeechLine{Intent: askTableIntent}}}}}
+	c.bakery.advanceGroupFeelings(events)
+	if me := c.bakery.Entities[player]; events[0].Payload.Felt != FeltMoreEmbarrassed || me.Embarrassed != 2 || events[0].Payload.Felt.Line() != "Your face burns." {
+		t.Fatal(events[0].Payload.Felt, me.Embarrassed)
 	}
 	// Each step fades after half an hour.
 	waitUntilTick(t, c, c.clock.Tick()+30)
