@@ -49,8 +49,10 @@ func (b *Bakery) validSecondTable(prefix string) bool {
 	return guest.Kind == Actor && clerk.Kind == Actor
 }
 
-// The guest speaks to the clerk at the table during the workers' check-in,
-// unless either of them is busy with this turn's action.
+// Someone at the table speaks to the other during the workers' check-in,
+// unless either of them is busy with this turn's action. At first the guest
+// always opened. From tableOpenerVersion each might, and a seeded roll for the
+// turn weighted by their confidence decides who does.
 func (b *Bakery) tableTalk(primary Event) spatialEffect {
 	if b.ContentVersion < secondTableVersion {
 		return spatialEffect{}
@@ -62,9 +64,24 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 		primary.ActorID == guest || primary.ActorID == clerk || primary.Payload.Target == guest || primary.Payload.Target == clerk {
 		return spatialEffect{}
 	}
+	speaker, listener := guest, clerk
+	if b.ContentVersion >= tableOpenerVersion && !opensTable(b.Seed, primary.Tick, g.Confidence, c.Confidence) {
+		speaker, listener = clerk, guest
+	}
 	x := Exchange{Words: tableTalkWords, Statement: SpeechLine{Topic: tableTopic, Intent: "aside"}}
-	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: clerk, Dialogue: x},
-		message: x.message(c.Name), entityID: guest, entity: g}
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
+		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+}
+
+// opensTable reports whether the first person (confidence first) speaks before
+// the second (confidence second) on this tick. A person twice as confident is
+// twice as likely to open.
+func opensTable(seed int64, tick int64, first, second int) bool {
+	total := first + second
+	if first <= 0 || second <= 0 {
+		return first >= second
+	}
+	return int(seededSample(seed, "table-opener", uint64(tick))%uint64(total)) < first
 }
 
 // Someone who sat at the table retells their own exchange in the first person.

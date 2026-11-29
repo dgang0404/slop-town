@@ -145,6 +145,7 @@ const (
 	confidenceVersion             = 35 // Seeded confidence decides who speaks up at the second table.
 	chimeInVersion                = 36 // A confident person at the table answers for someone who doesn't know.
 	speakUpChanceVersion          = 37 // Confidence is a seeded chance to answer first, not a fixed threshold.
+	tableOpenerVersion            = 38 // Confidence weighs a seeded chance of who opens the second table's talk.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
@@ -207,7 +208,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = speakUpChanceVersion
+			b.ContentVersion = tableOpenerVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
 			}

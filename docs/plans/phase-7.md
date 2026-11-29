@@ -664,3 +664,13 @@ Still open: emotion and relationships shifting the chance, confidence in interru
 A question put to one person by name used to read “I said to the guest, “What have you heard from other people?”” in the journal, while answers given first and questions to the table read “I asked …”. The journal now writes “I asked the guest, …” whenever the player's opening line ends in a question mark. Saved asks do not record their intent, so the words decide. That makes older saves read the same way without changing a stored event. This is display wording in `cmd/sloptown/journal.go` only. Statements still read “I said to …”. [Terminal tests](../../cmd/sloptown/dialogue_test.go)
 
 The `go test ./...` suite (internal/simulation 1103 s) and the seed-42 smoke command passed for checkpoint 40 and the journal wording. The smoke hash repeated unchanged.
+
+## Checkpoint 41 — confidence decides who opens the table
+
+The owner chose this from three options on 29 November 2026. Second-table towns now use content version 38. Until now the guest always asked the clerk “Shall we come back after closing?” during the workers' check-in. Now either of them might. `opensTable` in `internal/simulation/second_table.go` rolls a seeded number from the stream `table-opener`, indexed by the turn, out of the two confidences added together. The guest opens when the roll falls below the guest's confidence; otherwise the clerk does. A person twice as confident is twice as likely to speak first. Retellings, joined entries and the journal already follow whoever spoke and whoever was addressed, so they needed no change. Version 37 towns keep the guest opening every time.
+
+On seed 42 (guest 6, clerk 7) the player waited at the starting square until turn 120. The check-ins on turns 7, 15, 28 and 39 all had the guest opening; later ones included the clerk. Asked “Have you had a chance to talk with anyone lately?”, the guest retold the latest talk from their own side. In the terminal, one square south of the start, 120 waits across a restart journalled both “I heard the guest speak from the other table.” and “I heard the clerk speak from the other table.” Reopening the SQLite save kept the journal. From the starting square the player is out of earshot of the table and hears neither, which is the intended missed encounter. [Simulation checks](../../internal/simulation/table_opener_test.go) · [Terminal test](../../cmd/sloptown/second_table_test.go)
+
+Still open: emotion and relationships shifting these chances, the player talking over the table (option 2 from the same choice), and worker confidence (option 3).
+
+The `go test ./...` suite (internal/simulation 1035 s) and the seed-42 smoke command passed for checkpoint 41. The smoke hash repeated unchanged.

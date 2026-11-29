@@ -128,3 +128,17 @@ func TestClerkSometimesLetsTheGuestAnswer(t *testing.T) {
 		t.Fatal("reopening changed the journal")
 	}
 }
+
+// From version 38 confidence weighs who opens the table's talk, so over a long
+// wait the journal hears the clerk speak too. Reopening keeps each line.
+func TestEitherPersonOpensTheTableAcrossRestart(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "tables.sqlite")
+	journalVisit(t, "south\n"+strings.Repeat("wait\n", 60)+"journal\n", "-second-table", "-seed", "42", "-db", db)
+	book := journalVisit(t, strings.Repeat("wait\n", 60)+"journal\n", "-db", db)
+	if !strings.Contains(book, "I heard the guest speak from the other table.") || !strings.Contains(book, "I heard the clerk speak from the other table.") {
+		t.Fatal(book)
+	}
+	if journalVisit(t, "journal\n", "-db", db) != book {
+		t.Fatal("reopening changed the journal")
+	}
+}
