@@ -206,6 +206,8 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 				lines = append(lines, "I asked the "+speech.AskedFor+", “"+speech.Words+"”", "The "+speech.With+" answered first, “"+speech.Reply+"”")
 			} else if speech.ToTable {
 				lines = append(lines, "I asked the table, “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
+			} else if speech.IStarted && speech.Asked {
+				lines = append(lines, "I asked the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
 			} else if speech.IStarted {
 				lines = append(lines, "I said to the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
 			} else {

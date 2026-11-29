@@ -11,9 +11,11 @@ import (
 func TestConfidentNeighborAnswersFirst(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != chimeInVersion {
+	if c.bakery.ContentVersion != speakUpChanceVersion {
 		t.Fatal(c.bakery.ContentVersion)
 	}
+	// This test covers the threshold rule of version 36.
+	c.bakery.ContentVersion = chimeInVersion
 	for i, d := range []Direction{South, South} {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
 			t.Fatal(r)

@@ -17,6 +17,7 @@ type JournalSpeech struct {
 	ByPhone      bool
 	IStarted     bool
 	ToTable      bool   // The reader put the question to everyone at a table.
+	Asked        bool   // The opening line was a question. Older saves keep no intent, so the words decide.
 	AskedFor     string // The person the reader asked, when someone else answered first.
 	Words, Reply string
 }
@@ -150,7 +151,8 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 				return err
 			}
 			page.Conversation = JournalSpeech{ByPhone: e.Kind == "call_answered", WithRef: other, With: b.Entities[other].Name, IStarted: started,
-				Words: words, Reply: reply, ToTable: e.Payload.Dialogue.Statement.Intent == askTableIntent}
+				Words: words, Reply: reply, ToTable: e.Payload.Dialogue.Statement.Intent == askTableIntent,
+				Asked: strings.HasSuffix(words, "?")}
 			if asked := e.Payload.Dialogue.AskedFor; asked != "" && started {
 				page.Conversation.AskedFor = b.Entities[asked].Name
 			}

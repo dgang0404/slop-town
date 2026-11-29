@@ -91,6 +91,10 @@ type Bakery struct {
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
 	Letters          []letter                   `json:",omitempty"`
 	Notebooks        map[string][]NotebookEntry `json:",omitempty"`
+
+	// now is the tick of the action being resolved. It is not saved; the
+	// coordinator sets it before each turn so chance rules replay the same.
+	now int64
 }
 
 // BakerySetup selects the content of a new timeline. The save supplies the
@@ -140,6 +144,7 @@ const (
 	secondTableVersion            = 34 // A second table talks on its own during the check-in lulls.
 	confidenceVersion             = 35 // Seeded confidence decides who speaks up at the second table.
 	chimeInVersion                = 36 // A confident person at the table answers for someone who doesn't know.
+	speakUpChanceVersion          = 37 // Confidence is a seeded chance to answer first, not a fixed threshold.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
@@ -202,7 +207,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = chimeInVersion
+			b.ContentVersion = speakUpChanceVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
 			}

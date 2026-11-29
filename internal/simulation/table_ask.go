@@ -148,6 +148,27 @@ func (b *Bakery) tableAnswerer(members []string, knows func(string) bool) string
 // confidentLevel is the confidence at which someone answers for another person at their table.
 const confidentLevel = 7
 
+// speaksUp reports whether this person answers first for someone else. At
+// first confidence was a threshold. From speakUpChanceVersion it is a chance:
+// a seeded roll out of ten must fall below the person's confidence, and shy
+// people never answer for others. The roll is keyed by the turn, so asking
+// again later can turn out differently while a replay of the same history
+// always does the same thing.
+func (b *Bakery) speaksUp(id string) bool {
+	confidence := b.Entities[id].Confidence
+	if b.ContentVersion < speakUpChanceVersion {
+		return confidence >= confidentLevel
+	}
+	if confidence <= shyConfidence {
+		return false
+	}
+	return int(speakUpRoll(b.Seed, id, b.now)) < confidence
+}
+
+func speakUpRoll(seed int64, id string, tick int64) uint64 {
+	return seededSample(seed, "speak-up/"+id, uint64(tick)) % maxConfidence
+}
+
 // When the person asked has nothing to say, a confident person sitting with
 // them who knows answers first. The reply belongs to whoever gave it.
 func (b *Bakery) chimeIn(view Observation, asked string, choice DialogueChoice, exchange Exchange) (spatialEffect, bool) {
@@ -163,7 +184,7 @@ func (b *Bakery) chimeIn(view Observation, asked string, choice DialogueChoice, 
 	best, bestExchange := "", Exchange{}
 	for _, id := range members {
 		person := b.Entities[id]
-		if id == asked || person.Confidence < confidentLevel || (best != "" && person.Confidence <= b.Entities[best].Confidence) {
+		if id == asked || (best != "" && person.Confidence <= b.Entities[best].Confidence) || !b.speaksUp(id) {
 			continue
 		}
 		listening, err := b.Observe(view.Scope, id)

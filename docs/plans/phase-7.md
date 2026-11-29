@@ -650,3 +650,17 @@ Still open: confidence as a probability rather than a fixed level, its effect on
 
 
 The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.
+
+## Checkpoint 40 — speaking up is a seeded chance
+
+The owner approved the next open item (29 November 2026). Second-table towns now use content version 37. Confidence no longer acts as a fixed bar for answering first. `speaksUp` in `internal/simulation/table_ask.go` rolls a seeded number from 0 to 9, from the stream `speak-up/<person>` indexed by the turn being resolved. The person answers first when the roll is below their confidence. A person with confidence 7 speaks up about seven times in ten, and a person with 10 always does. A shy person (3 or less) never answers for someone else. The coordinator passes the turn on an unsaved field of the bakery copy that resolves the action, so committed state is untouched and a replay of the same history gives the same answers. The chance only applies when someone answers for another person. Questions to the whole table still use confidence as a ranking (checkpoint 38). Version 36 towns keep the threshold rule.
+
+On seed 42 the player told the clerk about the porter and then asked the guest “What have you heard from other people?” eight times in a row. The clerk answered first six times, and twice let the guest say “I haven't heard a firsthand account I can pass on.” Reopening the SQLite save kept every line of the journal. [Simulation checks](../../internal/simulation/speak_up_test.go) · [Terminal test](../../cmd/sloptown/second_table_test.go)
+
+Still open: emotion and relationships shifting the chance, confidence in interruptions and overlapping starts, worker confidence, and the player's own confidence.
+
+## Journal wording for direct questions (29 November 2026)
+
+A question put to one person by name used to read “I said to the guest, “What have you heard from other people?”” in the journal, while answers given first and questions to the table read “I asked …”. The journal now writes “I asked the guest, …” whenever the player's opening line ends in a question mark. Saved asks do not record their intent, so the words decide. That makes older saves read the same way without changing a stored event. This is display wording in `cmd/sloptown/journal.go` only. Statements still read “I said to …”. [Terminal tests](../../cmd/sloptown/dialogue_test.go)
+
+The `go test ./...` suite (internal/simulation 1103 s) and the seed-42 smoke command passed for checkpoint 40 and the journal wording. The smoke hash repeated unchanged.

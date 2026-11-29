@@ -66,7 +66,7 @@ func TestDialogueAcrossVisits(t *testing.T) {
 	spoken, journal, ok := strings.Cut(read, "My journal\n")
 	if !ok || !strings.Contains(spoken, "6. "+question) ||
 		!strings.Contains(journal, "The baker replied, “"+report+"”") ||
-		!strings.Contains(journal, "I said to the baker, “"+question+"”") ||
+		!strings.Contains(journal, "I asked the baker, “"+question+"”") ||
 		strings.Contains(journal, "I saw the porter introduce") {
 		t.Fatal(read)
 	}

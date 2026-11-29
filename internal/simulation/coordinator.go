@@ -317,7 +317,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		payload = EventPayload{Stream: p.Args.Stream, Value: value}
 	} else {
 		var failure *actionFailure
-		primary, failure = bakery.resolveSpatial(actorID, p)
+		resolving := *bakery
+		resolving.now = next.Tick()
+		primary, failure = resolving.resolveSpatial(actorID, p)
 		if failure != nil {
 			return reject(failure.code, failure.message), nil
 		}

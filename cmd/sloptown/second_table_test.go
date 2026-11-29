@@ -57,7 +57,7 @@ func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
 func TestAskTheGuestAboutTheTableAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "tables.sqlite")
 	const ask = "talk to guest\n4\ncancel\n"
-	const words = "I said to the guest, “Have you had a chance to talk with anyone lately?” The guest replied, “I asked the clerk whether we should come back after closing.”"
+	const words = "I asked the guest, “Have you had a chance to talk with anyone lately?” The guest replied, “I asked the clerk whether we should come back after closing.”"
 	journalVisit(t, "south\n"+strings.Repeat("wait\n", 4)+"south\nwest\njournal\n", "-second-table", "-seed", "42", "-db", db)
 	book := journalVisit(t, ask+"journal\n", "-db", db)
 	if strings.Count(book, words) != 1 {
@@ -106,6 +106,23 @@ func TestClerkAnswersFirstAcrossRestart(t *testing.T) {
 	book := journalVisit(t, "talk to guest\n6\ncancel\njournal\n", "-db", db)
 	if strings.Count(book, first) != 1 {
 		t.Fatal(book)
+	}
+	if journalVisit(t, "journal\n", "-db", db) != book {
+		t.Fatal("reopening changed the journal")
+	}
+}
+
+// Confidence is a chance from version 37, so asking the guest again over
+// several turns sometimes lets the guest answer. Reopening keeps each outcome.
+func TestClerkSometimesLetsTheGuestAnswer(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "tables.sqlite")
+	journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n4\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", db)
+	book := journalVisit(t, strings.Repeat("talk to guest\n6\ncancel\n", 8)+"journal\n", "-db", db)
+	asked := strings.Count(book, "“What have you heard from other people?”")
+	first := strings.Count(book, "The clerk answered first")
+	self := strings.Count(book, "The guest replied, “I haven't heard a firsthand account I can pass on.”")
+	if asked != 8 || first == 0 || self == 0 || first+self != asked {
+		t.Fatal(asked, first, self, book)
 	}
 	if journalVisit(t, "journal\n", "-db", db) != book {
 		t.Fatal("reopening changed the journal")
