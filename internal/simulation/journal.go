@@ -55,7 +55,7 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 	var lastTick int64
 	entryAt := func(tick int64) *JournalEntry {
 		if len(entries) == 0 || tick != lastTick {
-			entries = append(entries, JournalEntry{Date: bakeryDateAt(tick)})
+			entries = append(entries, JournalEntry{Date: b.dateAt(tick)})
 			lastTick = tick
 		}
 		return &entries[len(entries)-1]

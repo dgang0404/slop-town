@@ -1,6 +1,6 @@
 # A finer town clock (design draft)
 
-Status: draft, 29 November 2026. The owner approved making the clock finer: “we need to be able to do a day's worth of stuff”. No code until the owner has checked the numbers below. This draft is the first checkpoint in [group-talk-feelings.md](group-talk-feelings.md#8-suggested-checkpoint-order).
+Status: approved 29 November 2026. The owner approved making the clock finer (“we need to be able to do a day's worth of stuff”) and accepted the numbers below, adjusting them later if play shows they don't work. Step 1 is built; see “Results”. This draft is the first checkpoint in [group-talk-feelings.md](group-talk-feelings.md#8-suggested-checkpoint-order).
 
 ## The problem
 
@@ -66,3 +66,18 @@ These are turn-counted today and would run far too fast at one minute per turn. 
 - **Starting time:** is 7:00 in the morning a good place to start?
 - **The minutes for each action:** are the numbers in the table reasonable?
 - **The time of day:** should the view show it roughly (“around noon”), with exact times only from a clock?
+
+## Results
+
+### Step 1 — the minute clock and the time of day (29 November 2026)
+
+`BakerySetup.MinuteClock` and the terminal's `-minute-clock` flag create a town where each turn is one minute, starting at 7:00 on day one. It works with any town type. The bakery save keeps `MinuteClock`, so a reopened save keeps its clock whatever flags are given. `dateAt` and `timeOfDay` in `internal/simulation/calendar.go` turn a tick into the date and a rough time of day: night, early morning, morning, around noon, afternoon, evening and late evening. The scene, the journal and heard accounts use the town's own clock. `calendar` and the new `time` command print, for example, “Day 1 of spring, year 1, early morning.” `ClockMinute` gives the exact minute for developer tools. A town made without the setting keeps the 24-turn day, shows no time of day, and saves exactly as before, so the pinned replay digests did not change.
+
+This is opt-in rather than the default for now. The workers' routine, feelings and mint growth still count turns, so on the minute clock they happen every few minutes (step 4). The clock should become the default for new towns once those rules move onto town time.
+
+Checks:
+- Day boundaries: 17 hours (1,020 turns) after the 7:00 start is midnight and day two. A season still lasts seven days. There is no overflow at the end of the clock.
+- A practice town and a second-table town waited 30 turns and were still in the early morning of day one, while a 24-turn town was already on day two.
+- In the terminal, a timeline created with `-minute-clock` and reopened without the flag still showed the early morning of day one after 30 waits. A timeline created without it reached day two after 24 waits and shows no time of day. [Simulation checks](../../internal/simulation/minute_clock_test.go) · [Terminal test](../../cmd/sloptown/calendar_test.go)
+
+The `go test ./...` suite (internal/simulation 1038 s) and the seed-42 smoke command passed. The smoke hash repeated unchanged.

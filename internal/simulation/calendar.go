@@ -12,9 +12,14 @@ type BakeryDate struct {
 // bakeryDateAt uses the committed clock or an event's tick. The starting
 // instant is day one and the action that reaches tick 24 lands on day two.
 func bakeryDateAt(tick int64) BakeryDate {
-	const ticksPerDay, daysPerSeason = 24, 7
+	const ticksPerDay = 24
+	return calendarDay(tick / ticksPerDay)
+}
+
+// calendarDay names the zero-based day count.
+func calendarDay(day int64) BakeryDate {
+	const daysPerSeason = 7
 	seasons := [...]string{"spring", "summer", "autumn", "winter"}
-	day := tick / ticksPerDay
 	season := day / daysPerSeason
 	const seasonsPerYear = int64(len(seasons))
 	return BakeryDate{
@@ -22,4 +27,64 @@ func bakeryDateAt(tick int64) BakeryDate {
 		Season: seasons[season%seasonsPerYear],
 		Year:   season/seasonsPerYear + 1,
 	}
+}
+
+// On the minute clock one turn is one minute and the town starts at 7:00 on
+// day one, so a day holds 1,440 turns.
+const (
+	minutesPerDay  = 24 * 60
+	dayStartMinute = 7 * 60
+)
+
+// minuteOfDay and the day count avoid overflow near the end of the clock.
+func minuteClockDay(tick int64) (day, minute int64) {
+	day, minute = tick/minutesPerDay, tick%minutesPerDay+dayStartMinute
+	if minute >= minutesPerDay {
+		day, minute = day+1, minute-minutesPerDay
+	}
+	return day, minute
+}
+
+// dateAt gives the date at a tick on this town's clock.
+func (b *Bakery) dateAt(tick int64) BakeryDate {
+	if b == nil || !b.MinuteClock {
+		return bakeryDateAt(tick)
+	}
+	day, _ := minuteClockDay(tick)
+	return calendarDay(day)
+}
+
+// timeOfDay describes the hour as a character would sense it without a
+// clock. It is empty on the 24-turn day, where a turn spans about an hour.
+func (b *Bakery) timeOfDay(tick int64) string {
+	if b == nil || !b.MinuteClock {
+		return ""
+	}
+	_, minute := minuteClockDay(tick)
+	switch hour := minute / 60; {
+	case hour < 5:
+		return "night"
+	case hour < 8:
+		return "early morning"
+	case hour < 11:
+		return "morning"
+	case hour < 13:
+		return "around noon"
+	case hour < 17:
+		return "afternoon"
+	case hour < 20:
+		return "evening"
+	case hour < 23:
+		return "late evening"
+	}
+	return "night"
+}
+
+// ClockMinute is the exact minute of the day for developer tools, or -1 on the 24-turn day.
+func (b *Bakery) ClockMinute(tick int64) int64 {
+	if b == nil || !b.MinuteClock {
+		return -1
+	}
+	_, minute := minuteClockDay(tick)
+	return minute
 }

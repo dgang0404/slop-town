@@ -86,7 +86,7 @@ func (b *Bakery) Accounts(actor string) ([]HeardAccount, error) {
 				Act: b.observedAct(fact, actor, ""), Sound: fact.Sound, OwnSighting: witness == actor})
 		}
 		accounts[i].Tellings = append(accounts[i].Tellings, AccountTelling{
-			Teller: b.Entities[memory.Subject].Name, FromWitness: memory.Subject == witness, Date: bakeryDateAt(memory.Tick),
+			Teller: b.Entities[memory.Subject].Name, FromWitness: memory.Subject == witness, Date: b.dateAt(memory.Tick),
 		})
 	}
 	return accounts, nil

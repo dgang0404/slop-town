@@ -24,6 +24,7 @@ type Scene struct {
 	UnreadLetters int
 	ActionTarget  string // Resolved object of the observer's action. Empty on a look.
 	Date          BakeryDate
+	TimeOfDay     string // A rough time of day on the minute clock, such as “early morning”.
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
@@ -86,7 +87,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	if s.Clock == nil {
 		return Scene{}, errors.New("scene requires a timeline")
 	}
-	scene := Scene{Details: make(map[string]VisibleDetail), Date: bakeryDateAt(s.Clock.Tick())}
+	scene := Scene{Details: make(map[string]VisibleDetail), Date: s.Bakery.dateAt(s.Clock.Tick()), TimeOfDay: s.Bakery.timeOfDay(s.Clock.Tick())}
 	view, err := s.Bakery.observe(scope, actorID, &scene)
 	scene.Observation = view
 	return scene, err

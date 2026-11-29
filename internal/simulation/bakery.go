@@ -91,6 +91,7 @@ type Bakery struct {
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
 	Letters          []letter                   `json:",omitempty"`
 	Notebooks        map[string][]NotebookEntry `json:",omitempty"`
+	MinuteClock      bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
 
 	// now is the tick of the action being resolved. It is not saved; the
 	// coordinator sets it before each turn so chance rules replay the same.
@@ -106,6 +107,8 @@ type BakerySetup struct {
 	Generated bool // Furnish a new practice bakery from its seed.
 	// SecondTable seats a guest and a clerk around the corner in a practice bakery.
 	SecondTable bool
+	// MinuteClock makes each turn one minute of town time, starting at 7:00.
+	MinuteClock bool
 }
 
 const (
@@ -150,6 +153,14 @@ const (
 )
 
 func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, error) {
+	b, err := setup.generate(worldID, clock)
+	if err == nil && b != nil {
+		b.MinuteClock = setup.MinuteClock
+	}
+	return b, err
+}
+
+func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, error) {
 	setup.Generated = setup.Generated || setup.Workroom
 	if setup.SecondTable && setup.Generated {
 		return nil, fmt.Errorf("the second table needs a plain practice bakery")

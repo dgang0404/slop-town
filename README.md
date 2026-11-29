@@ -356,6 +356,12 @@ In a fresh seed-42 practice bakery, wait four turns at the shopfront and open th
 
 Type `calendar` or choose it with the arrows and Enter to check today's date. The bakery opens on day 1 of spring, year 1. Each 24 turns starts a new day. After seven days the season changes, from spring through summer, autumn and winter. Walking one square, waiting or resting each spends one turn. Checking the date and closing the game spend none.
 
+Add `-minute-clock` when creating a new timeline to make each turn one minute of town time instead. The town starts at 7:00 in the morning on day one, and a day holds 1,440 turns. `calendar` or `time` then also gives a rough time of day the way the character would sense it, such as “Day 1 of spring, year 1, early morning.” The save keeps its clock, so the flag only matters for a new timeline. For now the workers' routine, feelings and mint growth still count turns, so on this clock they happen every few minutes. [Town clock plan](docs/plans/town-clock.md)
+
+```sh
+go run ./cmd/sloptown bakery -practice -minute-clock -play -seed 42
+```
+
 The first thing your character records on a new day starts a dated chapter. If you walk into the bakery for the first time as spring turns to summer, the heading reads “Day 1 of summer, year 1 · Inside the bakery.” A day with no memories gets no chapter.
 
 In the spoon walkthrough, that arrival heading leads straight to “I opened the crate. I saw the wooden spoon in the crate.” Travel goes into the story when it reveals something, changes how you feel, or gets interrupted. [Phase 7 bakery acceptance](docs/plans/phase-7-results.md)

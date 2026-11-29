@@ -76,3 +76,31 @@ func TestJournalWalkAcrossDays(t *testing.T) {
 		}
 	}
 }
+
+// On the minute clock a few dozen turns stay in the early morning of day one,
+// and the clock is kept by the save rather than by the flag.
+func TestMinuteClockAcrossRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "bakery.sqlite")
+	play := func(input string, args ...string) string {
+		t.Helper()
+		var out, diag bytes.Buffer
+		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+			t.Fatalf("exit %d: %s", code, &diag)
+		}
+		return out.String()
+	}
+	first := play("time\n"+strings.Repeat("wait\n", 30)+"calendar\n", "-practice", "-minute-clock")
+	if strings.Count(first, "Day 1 of spring, year 1, early morning.\n") != 2 {
+		t.Fatal(first)
+	}
+	book := play("time\njournal\n")
+	if !strings.Contains(book, "Day 1 of spring, year 1, early morning.\n") || strings.Contains(book, "Day 2") {
+		t.Fatal(book)
+	}
+	// A save made without the flag keeps the 24-turn day and shows no time of day.
+	path = filepath.Join(t.TempDir(), "hours.sqlite")
+	old := play(strings.Repeat("wait\n", 24)+"time\n", "-practice")
+	if !strings.Contains(old, "Day 2 of spring, year 1.\n") {
+		t.Fatal(old)
+	}
+}
