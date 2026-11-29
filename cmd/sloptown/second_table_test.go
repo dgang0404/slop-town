@@ -71,7 +71,7 @@ func TestAskTheGuestAboutTheTableAcrossRestart(t *testing.T) {
 func TestAskTheTableAcrossRestart(t *testing.T) {
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	db := filepath.Join(t.TempDir(), "tables.sqlite")
-	const asked = "I asked the table, “Have you had a chance to talk with anyone lately?” The guest replied, “I asked the clerk whether we should come back after closing.”"
+	const asked = "I asked the table, “Have you had a chance to talk with anyone lately?” The clerk replied, “The guest asked me whether we should come back after closing.”"
 	journalVisit(t, "journal\n", "-second-table", "-seed", "42", "-db", db)
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
 		t.Fatal(err)

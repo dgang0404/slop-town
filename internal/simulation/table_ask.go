@@ -81,23 +81,66 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no table you can talk to here."}
 	}
 	blank := b.noMemoryReply(line.Topic)
-	answerer, exchange := "", Exchange{}
+	answers := make(map[string]Exchange)
 	for _, id := range members {
 		listening, err := b.Observe(view.Scope, id)
 		if err != nil {
 			continue
 		}
-		x := b.answer(view.ObserverID, listening, choice)
-		if answerer == "" || (exchange.Reply == blank && x.Reply != blank) {
-			answerer, exchange = id, x
-		}
-		if x.Reply != blank {
-			break
-		}
+		answers[id] = b.answer(view.ObserverID, listening, choice)
+	}
+	answerer := b.tableAnswerer(members, func(id string) bool { return answers[id].Reply != blank })
+	exchange := answers[answerer]
+	if exchange.Words == "" {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no table you can talk to here."}
 	}
 	exchange.Statement = SpeechLine{Topic: tableTopic, Intent: askTableIntent}
 	name := b.Entities[answerer].Name
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
 		message:  "You ask the table, “" + exchange.Words + "”\nThe " + name + " replies, “" + exchange.Reply + "”",
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+}
+
+// Choose who speaks for the table. Before confidence existed, the first person
+// who knew answered, or else the first person at the table. With confidence,
+// the most confident person who knows answers. A shy person who is the only
+// one who knows lets someone else reply. If nobody knows, the most confident
+// person says so. Ties keep the table's order.
+func (b *Bakery) tableAnswerer(members []string, knows func(string) bool) string {
+	if len(members) == 0 {
+		return ""
+	}
+	if b.ContentVersion < confidenceVersion {
+		for _, id := range members {
+			if knows(id) {
+				return id
+			}
+		}
+		return members[0]
+	}
+	boldest := func(ids []string) string {
+		best := ""
+		for _, id := range ids {
+			if best == "" || b.Entities[id].Confidence > b.Entities[best].Confidence {
+				best = id
+			}
+		}
+		return best
+	}
+	var knowers, others []string
+	for _, id := range members {
+		if knows(id) {
+			knowers = append(knowers, id)
+		} else {
+			others = append(others, id)
+		}
+	}
+	if len(knowers) == 0 {
+		return boldest(members)
+	}
+	speaker := boldest(knowers)
+	if b.Entities[speaker].Confidence <= shyConfidence && len(others) > 0 {
+		return boldest(others)
+	}
+	return speaker
 }

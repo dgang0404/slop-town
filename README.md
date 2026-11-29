@@ -444,7 +444,7 @@ To find out what the table said, walk over and ask. From the start, type `south`
 
 To join the table yourself, type `south`, `south` and `west`, then wait. When the guest speaks, you're part of the exchange instead of overhearing it. Your journal reads “At the table, the guest asked the clerk whether we should come back after closing.”
 
-Within reach of the table, `talk to the table` asks everyone there at once. Whoever has a memory that fits the question answers. For example, after you tell the clerk something you saw, the clerk answers “What have you heard from other people?” even though the guest usually speaks first. [Second table checkpoint](docs/plans/phase-7.md#checkpoint-34-results)
+Within reach of the table, `talk to the table` asks everyone there at once. Whoever has a memory that fits the question answers. If more than one person does, the more confident one speaks up. A shy person who is the only one who knows lets someone else answer, but still tells you if you ask them by name. Confidence is hidden and comes from the town's seed. [Second table checkpoint](docs/plans/phase-7.md#checkpoint-34-results)
 
 ### Visit the bakery workroom
 

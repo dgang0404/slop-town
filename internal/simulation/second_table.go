@@ -11,7 +11,13 @@ import (
 const (
 	tableTalkWords = "Shall we come back after closing?"
 	tableTopic     = "table"
+	maxConfidence  = 10 // Placeholder scale from master design §13.1.
+	shyConfidence  = 3  // At or below this, someone lets others answer for the table.
 )
+
+var tableRoles = []string{"guest", "clerk"}
+
+func seededConfidence(draw uint64) int { return 1 + int(draw%maxConfidence) }
 
 // The guest and the clerk sit around the corner from the shop, out of sight of
 // the inside station even with the door open.

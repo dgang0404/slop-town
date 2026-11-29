@@ -622,3 +622,16 @@ Still open: shyness and confidence, labelling arrow-menu suggestions by circle, 
 
 
 The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.
+
+## Checkpoint 38 — confidence decides who speaks for the table
+
+This is the first slice of shyness and confidence. Second-table towns now use content version 35. At creation, the guest and the clerk each draw a hidden `Confidence` level from 1 to 10 from their own `confidence/<role>` stream. On seed 42 the guest has 6 and the clerk has 7. A save is accepted only if each level matches its seeded draw, so the levels cannot be edited.
+
+When the table is asked a question, `tableAnswerer` picks who replies. The most confident person with a fitting memory answers. If the only person who knows has confidence 3 or less, they let the most confident of the others give the ordinary reply. Asked by name, they still tell what they know. If nobody knows, the most confident person says so. Ties keep the table's order. Version 34 towns keep the fixed guest-first order.
+
+On seed 42 the clerk answered the table's questions about recent conversations and hearsay. When the clerk's level was lowered to 3 in a test, the guest answered for the table. Asked by name, the clerk still passed on what the player had told them. [Simulation checks](../../internal/simulation/table_ask_test.go)
+
+This slice uses fixed thresholds. The design's “shifts probabilities” will need a seeded draw for each question, plus emotion and relationships. Confidence does not yet affect overlapping starts, interruptions or the player's own options, and it applies only to the second table. It is hidden, so it should appear only in developer tools.
+
+
+The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.

@@ -35,13 +35,17 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	if choices, err := c.TableChoices(player); err != nil || len(choices) != len(tableQuestions) {
 		t.Fatal(choices, err)
 	}
-	// Both remember the table talk. The last speaker there answers.
+	// Seed 42 makes the clerk a little more confident than the guest.
+	if g, k := c.bakery.Entities["bakery/guest"].Confidence, c.bakery.Entities[clerk].Confidence; g != 6 || k != 7 {
+		t.Fatal(g, k)
+	}
+	// Both remember the table talk. The more confident one answers.
 	if r := ask("conversation", conversation); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe guest replies, “I asked the clerk whether we should come back after closing.”") {
+		!strings.Contains(r.Message, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe clerk replies, “The guest asked me whether we should come back after closing.”") {
 		t.Fatal(r)
 	}
-	// Nobody has been told anything yet, so the last speaker says so.
-	if r := ask("nobody-knows", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
+	// Nobody has been told anything yet, so the more confident one says so.
+	if r := ask("nobody-knows", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The clerk replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	// Tell the clerk something firsthand. Now only the clerk knows.
@@ -72,12 +76,30 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	if r.Status != "accepted" || !strings.Contains(r.Message, "The clerk replies, “You told me "+told) {
 		t.Fatal(r, told)
 	}
+	// A shy clerk who alone knows lets the guest answer for the table, but
+	// still tells the story when asked by name.
+	shy := c.bakery.Entities[clerk]
+	shy.Confidence = shyConfidence
+	c.bakery.Entities[clerk] = shy
+	if r := ask("shy-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
+		t.Fatal(r)
+	}
+	if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: hearsay})); r.Status != "accepted" ||
+		!strings.Contains(r.Message, "The clerk replies, “You told me "+told) {
+		t.Fatal(r)
+	}
+	// When both know, a shy guest lets the confident clerk speak, and a shy clerk lets the guest.
+	if r := ask("shy-clerk-both", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies,") {
+		t.Fatal(r)
+	}
+	shy.Confidence = 7
+	c.bakery.Entities[clerk] = shy
 	pages, err := c.Journal(player)
 	if err != nil {
 		t.Fatal(err)
 	}
 	last := pages[len(pages)-1].Conversation
-	if !last.ToTable || last.With != "clerk" {
+	if !last.ToTable || last.With != "guest" {
 		t.Fatal(last)
 	}
 	// Only the open questions can go to the table.
@@ -86,6 +108,11 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	}
 	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
+	}
+	// A version 34 town keeps its fixed order: the guest is asked first.
+	c.bakery.ContentVersion = secondTableVersion
+	if r := ask("before-confidence", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “I asked the clerk") {
+		t.Fatal(r)
 	}
 }
 

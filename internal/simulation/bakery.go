@@ -55,6 +55,7 @@ type SpatialEntity struct {
 	Fatigue             int             `json:",omitempty"`
 	Seated              bool            `json:",omitempty"`
 	RestInPlacePercent  int             `json:",omitempty"`
+	Confidence          int             `json:",omitempty"` // Hidden placeholder level, 1 to 10, for speaking up in a group.
 	SeekingRestSpot     bool            `json:",omitempty"`
 	WalkedCells         uint32          `json:",omitempty"`
 	EnduranceBouts      int             `json:",omitempty"`
@@ -137,6 +138,7 @@ const (
 	groupConversationVersion      = 32 // A bystander can remember a check-in they can see.
 	answerFirstVersion            = 33 // A bystander can answer a visible check-in before the person asked.
 	secondTableVersion            = 34 // A second table talks on its own during the check-in lulls.
+	confidenceVersion             = 35 // Seeded confidence decides who speaks up at the second table.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
@@ -199,9 +201,18 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = secondTableVersion
+			b.ContentVersion = confidenceVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
+			}
+			for _, role := range tableRoles {
+				draw, err := staged.Draw("confidence/" + role)
+				if err != nil {
+					return nil, err
+				}
+				person := b.Entities[prefix+role]
+				person.Confidence = seededConfidence(draw)
+				b.Entities[prefix+role] = person
 			}
 		}
 		if setup.Generated {
@@ -342,6 +353,9 @@ func (b *Bakery) Validate() error {
 		}
 		if e.Kind == Telephone && (b.ContentVersion < phoneContentVersion || e.Portable || e.Placement.HolderID != "") {
 			return fmt.Errorf("invalid telephone %q", id)
+		}
+		if e.Confidence != 0 && (e.Kind != Actor || b.ContentVersion < confidenceVersion || e.Confidence < 1 || e.Confidence > maxConfidence) {
+			return fmt.Errorf("invalid confidence for %q", id)
 		}
 		if e.Disconnected && e.Kind != Telephone {
 			return fmt.Errorf("unexpected telephone state for %q", id)

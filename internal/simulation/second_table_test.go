@@ -23,7 +23,7 @@ func TestSecondTableIsGeneratedAroundTheCorner(t *testing.T) {
 	b := c.bakery
 	guest, clerk := b.Entities["bakery/guest"], b.Entities["bakery/clerk"]
 	at := guest.Placement.Cell
-	if b.ContentVersion != secondTableVersion || guest.Kind != Actor || clerk.Kind != Actor || !guest.Seated || !clerk.Seated ||
+	if b.ContentVersion != confidenceVersion || guest.Kind != Actor || clerk.Kind != Actor || !guest.Seated || !clerk.Seated ||
 		clerk.Placement != guest.Placement || b.Cells[at.Y][at.X].SpaceID != b.StreetID {
 		t.Fatal(guest, clerk, b.ContentVersion)
 	}
@@ -143,6 +143,15 @@ func TestSecondTableSaveNeedsItsPeople(t *testing.T) {
 	}
 	if _, err := RestoreBakery(data, "bakery", c.clock); err != nil {
 		t.Fatal(err)
+	}
+	bold := c.bakery.Entities["bakery/guest"]
+	bold.Confidence = maxConfidence
+	c.bakery.Entities["bakery/guest"] = bold
+	if data, err = c.bakery.Snapshot(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreBakery(data, "bakery", c.clock); err == nil {
+		t.Fatal("restored a confidence level that the seed did not draw")
 	}
 	delete(c.bakery.Entities, "bakery/clerk")
 	data, err = c.bakery.Snapshot()
