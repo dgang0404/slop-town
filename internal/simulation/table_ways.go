@@ -36,6 +36,10 @@ func (b *Bakery) tableWays(actor string, members []string) []DialogueChoice {
 	if readiness > introvertedLevel || familiar*2 > len(members) {
 		ways = slices.Clone(tableQuestions)
 	}
+	// Someone who isn't introverted in the moment can cut in on the table's talk.
+	if speaker := b.tableSpeaker(actor, members); speaker != "" && readiness > introvertedLevel {
+		ways = append(ways, b.cutInLines(speaker)...)
+	}
 	switch {
 	case readiness <= introvertedLevel:
 		for _, id := range members {

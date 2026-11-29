@@ -70,7 +70,7 @@ func groupFeelingTrigger(e Event) (embarrassed, pleased bool) {
 		return false, false
 	}
 	x := e.Payload.Dialogue
-	if x.Statement.Intent == askTableIntent && x.Reply == "" {
+	if (x.Statement.Intent == askTableIntent || x.Statement.Intent == cutInIntent) && x.Reply == "" {
 		return true, false
 	}
 	return false, thanks(x.Reply)
@@ -83,11 +83,12 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		return
 	}
 	for id, actor := range b.Entities {
-		if actor.Embarrassed == 0 && actor.Pleased == 0 {
+		if actor.Embarrassed == 0 && actor.Pleased == 0 && actor.Irritated == 0 {
 			continue
 		}
 		fade(&actor.Embarrassed, &actor.EmbarrassedFade, b.embarrassedStep())
 		fade(&actor.Pleased, &actor.PleasedFade, b.pleasedStep())
+		fade(&actor.Irritated, &actor.IrritatedFade, b.irritatedStep())
 		b.Entities[id] = actor
 	}
 	for i, e := range events {
@@ -98,6 +99,7 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 				b.Entities[e.Payload.Target] = drawn
 			}
 		}
+		b.talkedOver(e)
 		embarrassed, pleased := groupFeelingTrigger(e)
 		if !embarrassed && !pleased {
 			continue
@@ -149,6 +151,12 @@ func feel(intensity, left, opposite, oppositeLeft *int, step int, started, grew,
 }
 
 func (b *Bakery) validateGroupFeelings(id string, e SpatialEntity) bool {
+	if e.Irritated != 0 || e.IrritatedFade != 0 {
+		if e.Kind != Actor || b.ContentVersion < cutInVersion || e.Irritated < 0 || e.Irritated > maxFeeling || (e.Irritated == 0) != (e.IrritatedFade == 0) ||
+			e.IrritatedFade < 0 || e.IrritatedFade > b.irritatedStep() {
+			return false
+		}
+	}
 	if e.Embarrassed == 0 && e.Pleased == 0 {
 		return e.EmbarrassedFade == 0 && e.PleasedFade == 0
 	}

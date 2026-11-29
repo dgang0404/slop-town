@@ -189,3 +189,13 @@ func TestQuietQuestionAcrossRestart(t *testing.T) {
 		t.Fatal(book)
 	}
 }
+
+// Just after the table speaks, the player can cut in. On seed 42 at 7:05 it lands.
+func TestCuttingInAcrossRestart(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "cut.sqlite")
+	journalVisit(t, "south\nsouth\nwait\nwait\njournal\n", "-second-table", "-minute-clock", "-seed", "42", "-db", db)
+	book := journalVisit(t, "talk to the table\n5\njournal\n", "-db", db)
+	if !strings.Contains(book, "I cut in on the guest, “Have you had a chance to talk with anyone lately?” The clerk replied, “The guest asked me whether we should come back after closing.”") {
+		t.Fatal(book)
+	}
+}

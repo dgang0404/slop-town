@@ -73,6 +73,8 @@ type SpatialEntity struct {
 	EmbarrassedFade     int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
 	Pleased             int             `json:",omitempty"` // Intensity 1 to 3.
 	PleasedFade         int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
+	Irritated           int             `json:",omitempty"` // Intensity 1 to 3, from being talked over.
+	IrritatedFade       int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
 	WorkroomToolUseTick int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
 	DropSound           PerceptionKind  `json:",omitempty"` // Sound made when this item hits the floor.
 	StealthPractice     stealthPractice `json:",omitzero"`
@@ -162,7 +164,10 @@ const (
 	groupFeelingsVersion          = 40 // Being thanked pleases, and a silent table embarrasses; both fade and move readiness.
 	companyShiftVersion           = 41 // Familiar company makes someone readier to speak, and strangers less ready.
 	tableWaysVersion              = 42 // The player starts mid-scale, and introverted and outgoing moments offer different ways to ask.
-	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
+	cutInVersion                  = 43 // The player can cut in on the table's talk; it lands or is talked over.
+	// latestTableVersion is the version new second-table towns use.
+	latestTableVersion = cutInVersion
+	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
 func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, error) {
@@ -232,7 +237,7 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = tableWaysVersion
+			b.ContentVersion = latestTableVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
 			}

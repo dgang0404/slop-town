@@ -20,7 +20,7 @@ func TestThePlayerStartsMidScale(t *testing.T) {
 	const player = "bakery/player"
 	c := feelingsTown(t, 42)
 	b := c.bakery
-	if b.ContentVersion != tableWaysVersion || b.Entities[player].Confidence != middleConfidence {
+	if b.ContentVersion != latestTableVersion || b.Entities[player].Confidence != middleConfidence {
 		t.Fatal(b.ContentVersion, b.Entities[player].Confidence)
 	}
 	walkTo(t, c, South, South)

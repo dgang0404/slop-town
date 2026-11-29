@@ -41,7 +41,7 @@ func TestBeingThankedPleases(t *testing.T) {
 	const player = "bakery/player"
 	// The README walkthrough on the 24-turn day: tell the clerk the porter sat down.
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != tableWaysVersion {
+	if c.bakery.ContentVersion != latestTableVersion {
 		t.Fatal(c.bakery.ContentVersion)
 	}
 	tellClerk(t, c)

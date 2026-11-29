@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"net/url"
 	"slices"
 	"strings"
@@ -20,7 +21,21 @@ var tableQuestions = []DialogueChoice{
 func (c *Coordinator) TableChoices(actor string) ([]DialogueChoice, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.TableChoices(c.scope, actor)
+	// The choices are for the next turn, as a submitted line is.
+	next := *c.bakery
+	next.now = c.clock.Tick() + 1
+	return next.TableChoices(c.scope, actor)
+}
+
+// TableChoices lists the lines this actor can say at a nearby table on the
+// turn after this state.
+func (s State) TableChoices(scope Scope, actor string) ([]DialogueChoice, error) {
+	if s.Bakery == nil {
+		return nil, fmt.Errorf("this timeline has no bakery")
+	}
+	next := *s.Bakery
+	next.now = s.Clock.Tick() + 1
+	return next.TableChoices(scope, actor)
 }
 
 // TableChoices lists the questions this actor can put to a nearby table, or none.
@@ -82,12 +97,26 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 		if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
 			return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
 		}
+		if line.Intent == cutInIntent {
+			return b.cutIn(view, line, members)
+		}
 		if line.To != "" {
 			return b.askOneAtTable(view, line)
 		}
 	}
 	if choice.Words == "" {
 		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+	}
+	return b.askWholeTable(view, line, members)
+}
+
+// askWholeTable puts an ordinary question to everyone at the table.
+func (b *Bakery) askWholeTable(view Observation, line SpeechLine, members []string) (spatialEffect, *actionFailure) {
+	var choice DialogueChoice
+	for _, q := range tableQuestions {
+		if q.Line == line {
+			choice = q
+		}
 	}
 	if len(members) < 2 {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no table you can talk to here."}

@@ -146,6 +146,28 @@ The same three layers apply to the player, and they are never shown as numbers.
 
 Worker confidence (option 3) fits in at checkpoint 4, once the baker and porter can know each other both ways.
 
+## Checkpoint 6 results
+
+29 November 2026. Second-table towns now use content version 43 (`cutInVersion`). The tests compare against `latestTableVersion`, so the next version bump won't need them edited. This is option 2 from the 29 November choice, the player talking over the table, following §4. The rules are in `internal/simulation/cut_in.go`.
+
+- **When.** On the turn after the player heard the table speak, from beside it or sitting at it, `talk to the table` adds “Cut in on the guest: …” with the four table questions. An introverted moment doesn't offer it, as §5 says. Introverts keep their quiet questions, which are never talked over. A version 42 town doesn't offer it.
+- **The roll.** A seeded roll from the `cut-in` stream for the turn, weighted by the player's readiness against the speaker's. An irritated speaker counts one step more.
+- **It lands.** The speaker stops to let the player speak, and the table answers the question as usual, silence included. The speaker was talked over: introverted (3 or less) makes them embarrassed, and 6 or more makes them irritated.
+- **It doesn't.** The speaker talks over the player, nobody hears the words, and the player is embarrassed.
+- **Irritated** is a new feeling from 1 to 3. A step lasts six hours on town time, most of a day (six turns on the 24-turn day). It doesn't move readiness; it makes the person harder to cut in on, as §3 says. Saves keep `Irritated` and its minutes, and validation rejects it in older towns or with an impossible level or time.
+- **The journal.** “I cut in on the guest, “…” The clerk replied, …” or “I tried to cut in, “…” The guest talked over me.”
+- **The terminal.** Table choices are worked out for the next turn, from the coordinator and from a reopened save alike, so a cut-in is offered on exactly the turn it can be used.
+
+Results:
+- **Both outcomes.** On seed 42 beside the table, the cut-in at 7:05 on the guest landed: the clerk answered, and the guest was irritated for six hours. The one at 7:35 on the clerk was talked over: “nobody hears it” and “Your face feels warm.” Each outcome matched the roll predicted beforehand. The journal recorded it, the notebooks validated, and the save restored after each. [Simulation checks](../../internal/simulation/cut_in_test.go)
+- **Availability.** Not offered before the table spoke, nor a turn after, nor while embarrassed into an introverted moment, nor in a version 42 town.
+- **Irritation.** Over 2,000 turns an irritated clerk was cut in on less often than a calm one. Impossible irritation in a save was rejected.
+- **Terminal.** On seed 42 after `south`, `south`, `wait`, `wait` and a restart, the cut-in was choice 5 and the journal kept “I cut in on the guest, …”. [Terminal test](../../cmd/sloptown/second_table_test.go)
+
+Not yet: residents cutting in on each other or on the player, “talks over” for an irritated or very outgoing person (§4), and waiting for a gap. Next is the first slice of checkpoint 8 that the owner described: growth along the scale from speaking up when introverted and from time spent alone.
+
+The `go test ./...` suite (internal/simulation 1037 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 6. The smoke hash repeated unchanged.
+
 ## Open questions for the owner
 
 Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:

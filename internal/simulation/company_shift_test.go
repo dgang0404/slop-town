@@ -12,7 +12,7 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 	const player, guest, clerk, porter = "bakery/player", "bakery/guest", "bakery/clerk", "bakery/porter"
 	c := feelingsTown(t, 42)
 	b := c.bakery
-	if b.ContentVersion != tableWaysVersion {
+	if b.ContentVersion != latestTableVersion {
 		t.Fatal(b.ContentVersion)
 	}
 	if b.Notebooks == nil {

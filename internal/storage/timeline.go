@@ -195,11 +195,21 @@ func BakeryDialogueChoices(path string, scope simulation.Scope, actor, listener 
 }
 
 func BakeryTableChoices(path string, scope simulation.Scope, actor string) ([]simulation.DialogueChoice, error) {
-	bakery, err := readBakery(path, scope)
+	db, err := openTimelineDB(path, true)
 	if err != nil {
 		return nil, err
 	}
-	return bakery.TableChoices(scope, actor)
+	defer db.Close()
+	tx, err := db.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	state, err := committedState(tx, scope, 4)
+	if err != nil {
+		return nil, err
+	}
+	return state.TableChoices(scope, actor)
 }
 
 // BakeryRestPreference exposes one saved tendency to the developer inspector.
