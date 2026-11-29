@@ -584,3 +584,5 @@ Two SQLite saves (one step south, and waiting at the shopfront) reopened at turn
 
 Still open from the list above: the player cannot yet join the table or address a circle by name, and the arrow menu does not yet label suggested lines by circle. Answering first, holding both circles and the weight of “At noon” are active in this town, but they still need an open check-in on a seated porter, which ordinary play rarely produces. A next slice could let the player talk with the guest and clerk about what the table said, and add a walkthrough that sets up an open check-in.
 
+The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.
+
