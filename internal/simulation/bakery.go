@@ -160,6 +160,7 @@ const (
 	tableOpenerVersion            = 38 // Confidence weighs a seeded chance of who opens the second table's talk.
 	readinessVersion              = 39 // Readiness, confidence moved by feelings, replaces confidence at the second table.
 	groupFeelingsVersion          = 40 // Being thanked pleases, and a silent table embarrasses; both fade and move readiness.
+	companyShiftVersion           = 41 // Familiar company makes someone readier to speak, and strangers less ready.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
@@ -230,7 +231,7 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = groupFeelingsVersion
+			b.ContentVersion = companyShiftVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
 			}

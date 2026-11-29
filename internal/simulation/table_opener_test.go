@@ -13,10 +13,16 @@ import (
 func TestConfidenceDecidesWhoOpensTheTable(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != groupFeelingsVersion {
+	if c.bakery.ContentVersion != companyShiftVersion {
 		t.Fatal(c.bakery.ContentVersion)
 	}
-	g, k := c.bakery.Entities[guest].Confidence, c.bakery.Entities[clerk].Confidence
+	// From version 41 the roll uses readiness: the two know each other, so
+	// each is one step readier than their confidence.
+	circle := c.bakery.tableCircle()
+	g, k := c.bakery.readinessIn(guest, circle), c.bakery.readinessIn(clerk, circle)
+	if g != c.bakery.Entities[guest].Confidence+1 || k != c.bakery.Entities[clerk].Confidence+1 {
+		t.Fatal(g, k)
+	}
 	opened := map[string]int{}
 	lastOpener := ""
 	for c.clock.Tick() < 120 {

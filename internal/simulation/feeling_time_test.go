@@ -116,7 +116,7 @@ func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 	const guest, clerk = "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
 	b := c.bakery
-	if b.ContentVersion != groupFeelingsVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != 0 {
+	if b.ContentVersion != companyShiftVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != 0 {
 		t.Fatal(b.ContentVersion, b.readiness(clerk))
 	}
 	weigh := func(id string, confidence int, occupied bool) {
@@ -127,7 +127,7 @@ func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 	speaks := func(id string) (n int) {
 		for tick := int64(1); tick <= 200; tick++ {
 			b.now = tick
-			if b.speaksUp(id) {
+			if b.speaksUp(id, nil) {
 				n++
 			}
 		}

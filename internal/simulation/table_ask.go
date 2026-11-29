@@ -89,14 +89,15 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 		}
 		answers[id] = b.answer(view.ObserverID, listening, choice)
 	}
-	answerer := b.tableAnswerer(members, func(id string) bool { return answers[id].Reply != blank })
+	circle := append(slices.Clone(members), view.ObserverID)
+	answerer := b.tableAnswerer(circle, members, func(id string) bool { return answers[id].Reply != blank })
 	exchange := answers[answerer]
 	if exchange.Words == "" {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no table you can talk to here."}
 	}
 	exchange.Statement = SpeechLine{Topic: tableTopic, Intent: askTableIntent}
 	name := b.Entities[answerer].Name
-	if b.tableStaysQuiet(answerer, exchange, blank) {
+	if b.tableStaysQuiet(answerer, circle, exchange, blank) {
 		exchange.Reply = ""
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
 			message:  "You ask the table, “" + exchange.Words + "”\nNobody at the table answers.",
@@ -112,7 +113,7 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 // the most confident person who knows answers. A shy person who is the only
 // one who knows lets someone else reply. If nobody knows, the most confident
 // person says so. Ties keep the table's order.
-func (b *Bakery) tableAnswerer(members []string, knows func(string) bool) string {
+func (b *Bakery) tableAnswerer(circle, members []string, knows func(string) bool) string {
 	if len(members) == 0 {
 		return ""
 	}
@@ -127,7 +128,7 @@ func (b *Bakery) tableAnswerer(members []string, knows func(string) bool) string
 	boldest := func(ids []string) string {
 		best := ""
 		for _, id := range ids {
-			if best == "" || b.readiness(id) > b.readiness(best) {
+			if best == "" || b.readinessIn(id, circle) > b.readinessIn(best, circle) {
 				best = id
 			}
 		}
@@ -145,7 +146,7 @@ func (b *Bakery) tableAnswerer(members []string, knows func(string) bool) string
 		return boldest(members)
 	}
 	speaker := boldest(knowers)
-	if b.readiness(speaker) <= shyConfidence && len(others) > 0 {
+	if b.readinessIn(speaker, circle) <= shyConfidence && len(others) > 0 {
 		return boldest(others)
 	}
 	return speaker
@@ -160,8 +161,8 @@ const confidentLevel = 7
 // people never answer for others. The roll is keyed by the turn, so asking
 // again later can turn out differently while a replay of the same history
 // always does the same thing.
-func (b *Bakery) speaksUp(id string) bool {
-	confidence := b.readiness(id)
+func (b *Bakery) speaksUp(id string, circle []string) bool {
+	confidence := b.readinessIn(id, circle)
 	if b.ContentVersion < speakUpChanceVersion {
 		return confidence >= confidentLevel
 	}
@@ -187,9 +188,10 @@ func (b *Bakery) chimeIn(view Observation, asked string, choice DialogueChoice, 
 	if exchange.Reply != blank || !slices.Contains(members, asked) {
 		return spatialEffect{}, false
 	}
+	circle := append(slices.Clone(members), view.ObserverID)
 	best, bestExchange := "", Exchange{}
 	for _, id := range members {
-		if id == asked || (best != "" && b.readiness(id) <= b.readiness(best)) || !b.speaksUp(id) {
+		if id == asked || (best != "" && b.readinessIn(id, circle) <= b.readinessIn(best, circle)) || !b.speaksUp(id, circle) {
 			continue
 		}
 		listening, err := b.Observe(view.Scope, id)

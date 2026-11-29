@@ -14,7 +14,8 @@ import (
 func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	const checkIn = "I heard the baker check in on the porter. They said they felt fine."
-	const table = "I heard the guest speak from the other table."
+	// Either person at the table may open its talk, so count both.
+	const table, clerkTable = "I heard the guest speak from the other table.", "I heard the clerk speak from the other table."
 	for _, tc := range []struct {
 		name, start        string
 		checkIns, tables   int
@@ -36,8 +37,8 @@ func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
 			}
 			finish := strings.Repeat("wait\n", 8) + "journal\n"
 			book := journalVisit(t, finish, "-db", db, "-batch", "finish")
-			if strings.Count(book, checkIn) != tc.checkIns || strings.Count(book, table) != tc.tables ||
-				strings.Contains(book, checkIn+" "+table) != tc.bothInOneParagraph {
+			if strings.Count(book, checkIn) != tc.checkIns || strings.Count(book, table)+strings.Count(book, clerkTable) != tc.tables ||
+				(strings.Contains(book, checkIn+" "+table) || strings.Contains(book, checkIn+" "+clerkTable)) != tc.bothInOneParagraph {
 				t.Fatal(book)
 			}
 			if journalVisit(t, "journal\n", "-db", db) != book || journalVisit(t, finish, "-db", db, "-batch", "finish") != book {
@@ -158,5 +159,22 @@ func TestTableFeelingsAcrossRestart(t *testing.T) {
 	told := journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n4\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", filepath.Join(t.TempDir(), "thanks.sqlite"))
 	if !strings.Contains(told, "The clerk replied, “Thanks for telling me.” I felt a small glow of pleasure.") {
 		t.Fatal(told)
+	}
+}
+
+// On seed 12 the table is shy. It goes quiet for a stranger, but after the
+// player introduces themselves to both, the clerk answers.
+func TestIntroductionsDrawOutAShyTableAcrossRestart(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "company.sqlite")
+	journalVisit(t, "north\nnorth\ntalk to the table\n4\nintroduce yourself to guest\nintroduce yourself to clerk\njournal\n", "-second-table", "-minute-clock", "-seed", "12", "-db", db)
+	book := journalVisit(t, "wait 30\nwait 30\ntalk to the table\n4\njournal\n", "-db", db)
+	for _, want := range []string{
+		"I asked the table, “What sounds have you heard lately?” Nobody answered. My face felt warm.",
+		"I introduced myself to the clerk.",
+		"I asked the table, “What sounds have you heard lately?” The clerk replied, “Nothing comes to mind.”",
+	} {
+		if !strings.Contains(book, want) {
+			t.Fatal(want, book)
+		}
 	}
 }

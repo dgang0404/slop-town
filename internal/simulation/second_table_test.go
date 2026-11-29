@@ -23,7 +23,7 @@ func TestSecondTableIsGeneratedAroundTheCorner(t *testing.T) {
 	b := c.bakery
 	guest, clerk := b.Entities["bakery/guest"], b.Entities["bakery/clerk"]
 	at := guest.Placement.Cell
-	if b.ContentVersion != groupFeelingsVersion || guest.Kind != Actor || clerk.Kind != Actor || !guest.Seated || !clerk.Seated ||
+	if b.ContentVersion != companyShiftVersion || guest.Kind != Actor || clerk.Kind != Actor || !guest.Seated || !clerk.Seated ||
 		clerk.Placement != guest.Placement || b.Cells[at.Y][at.X].SpaceID != b.StreetID {
 		t.Fatal(guest, clerk, b.ContentVersion)
 	}
@@ -86,7 +86,9 @@ func TestSecondTableTalksDuringTheCheckIn(t *testing.T) {
 		}
 		if e.Aside {
 			asides++
-			if e.Missed || e.Yielded || e.Subject != "bakery/guest" || e.Target != "bakery/clerk" {
+			// Either person may open the table's talk (version 38).
+			pair := (e.Subject == "bakery/guest" && e.Target == "bakery/clerk") || (e.Subject == "bakery/clerk" && e.Target == "bakery/guest")
+			if e.Missed || e.Yielded || !pair {
 				t.Fatal("a scheduled table neither overlaps nor yields", e)
 			}
 		}

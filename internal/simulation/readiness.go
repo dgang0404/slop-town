@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import (
+	"net/url"
+	"slices"
+)
+
 // readiness is how ready someone is to speak in a group right now: their
 // confidence moved by how they feel (group-talk-feelings.md §2). Being weighed
 // down by a heavy answer lowers it by one step. Relief leaves it as it is.
@@ -23,4 +28,64 @@ func (b *Bakery) feelingShift(person SpatialEntity) int {
 		shift--
 	}
 	return min(max(shift, -3), 3)
+}
+
+// readinessIn is readiness in a particular circle: confidence moved by
+// feelings and by the company (group-talk-feelings.md §2). The circle is
+// everyone taking part, the person included. Before companyShiftVersion the
+// company makes no difference.
+func (b *Bakery) readinessIn(id string, circle []string) int {
+	person := b.Entities[id]
+	if b.ContentVersion < companyShiftVersion || person.Confidence == 0 {
+		return b.readiness(id)
+	}
+	return min(max(person.Confidence+b.feelingShift(person)+b.companyShift(id, circle), 1), maxConfidence)
+}
+
+// companyShift is +1 when most of the others are familiar, and -1 for each
+// stranger beyond the first. Trust and affection (+1 each) and fear or
+// resentment (-2) come with later checkpoints, so it runs from -2 to +3.
+func (b *Bakery) companyShift(id string, circle []string) int {
+	others, familiar := 0, 0
+	for _, other := range circle {
+		if other == id || b.Entities[other].Kind != Actor {
+			continue
+		}
+		others++
+		if b.familiar(id, other) {
+			familiar++
+		}
+	}
+	shift := 0
+	if others > 0 && familiar*2 > others {
+		shift++
+	}
+	if strangers := others - familiar; strangers > 1 {
+		shift -= strangers - 1
+	}
+	return min(max(shift, -2), 3)
+}
+
+// familiar reports whether id knows other: other introduced themselves to
+// id, or they are the guest and the clerk, who came to the bakery together.
+func (b *Bakery) familiar(id, other string) bool {
+	if b.recognizes(id, other) {
+		return true
+	}
+	prefix := url.PathEscape(b.WorldID) + "/"
+	pair := []string{prefix + "guest", prefix + "clerk"}
+	return slices.Contains(pair, id) && slices.Contains(pair, other)
+}
+
+// tableCircle is everyone sitting at the second table.
+func (b *Bakery) tableCircle() []string {
+	table := b.Entities[url.PathEscape(b.WorldID)+"/guest"].Placement
+	var circle []string
+	for id, e := range b.Entities {
+		if e.Kind == Actor && e.Seated && e.Placement == table {
+			circle = append(circle, id)
+		}
+	}
+	slices.Sort(circle)
+	return circle
 }

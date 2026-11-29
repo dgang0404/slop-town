@@ -55,8 +55,8 @@ func (f FeltChange) Remembered() string { return feltLines[f][1] }
 // tableStaysQuiet reports whether nobody at the table answers. When nobody
 // knows, the readiest person usually says so; if even they are shy, the
 // asker hears silence.
-func (b *Bakery) tableStaysQuiet(answerer string, x Exchange, blank string) bool {
-	return b.ContentVersion >= groupFeelingsVersion && x.Reply == blank && b.readiness(answerer) <= shyConfidence
+func (b *Bakery) tableStaysQuiet(answerer string, circle []string, x Exchange, blank string) bool {
+	return b.ContentVersion >= groupFeelingsVersion && x.Reply == blank && b.readinessIn(answerer, circle) <= shyConfidence
 }
 
 // thanks reports whether a reply thanks the speaker for what they said or did.

@@ -177,3 +177,22 @@ Results:
 The `go test ./...` suite (internal/simulation 1034 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 3, once two storage tests broken by the earlier switch to the minute clock were fixed in their own commit. The smoke hash repeated unchanged.
 
 Next in §8 is checkpoint 4: the company shift from familiarity.
+
+## Checkpoint 4 results
+
+29 November 2026. Second-table towns now use content version 41 (`companyShiftVersion`). `readinessIn` in `internal/simulation/readiness.go` adds the company shift from §2 to confidence and feelings:
+- **+1** if most of the others in the circle are familiar (more than half).
+- **−1** for each stranger beyond the first, down to −2.
+- Trust, affection, fear and resentment come with checkpoint 7.
+
+**Familiar** means the other person introduced themselves to this one, which is one-way, as introductions already are. The guest and the clerk count as familiar to each other because they came to the bakery together. **The circle** is the people at the table plus the person asking, or, for the table's own talk, everyone sitting at the table. All three second-table rolls use it: who answers a question to the table, who answers first for someone else, and who opens the table's talk. Because the guest and the clerk know each other, each is one step readier with only the other there, and with a stranger asking they are back at their confidence. People without a confidence level are unchanged, and version 40 towns ignore the company.
+
+Results:
+- **The shift.** Alone, 0. With the familiar companion, +1. With the companion and one unintroduced player, 0. With two strangers, −1. Once the player had introduced themselves, two of three others were familiar, which is most, so +1. The clerk, who had met neither the player nor the porter, was at −1 in the same circle. Five strangers cost only two steps. [Simulation checks](../../internal/simulation/company_shift_test.go)
+- **Shy and confident members.** The same confidence 4 clerk was at readiness 3 among two strangers and never answered for the table, and at 5 once both had introduced themselves, when they sometimes did. A confidence 8 guest was at 7 among strangers and 9 among people they knew.
+- **A shy table.** On seed 12 (guest 2, clerk 3) asking the table about sounds as a stranger got silence. After the player introduced themselves to both and the embarrassment had faded, the same question got the clerk's “Nothing comes to mind.” The save restored. The terminal journal kept all of it across a restart. [Terminal test](../../cmd/sloptown/second_table_test.go)
+- **Existing behaviour.** On seed 42 the table's talk is now weighed by readiness 7 against 8 instead of confidence 6 against 7. The odds barely change, but the same seeded rolls fall the other way on some turns. Three tests that expected the guest to open particular turns now accept either, and the opener test checks the roll against readiness. The README walkthroughs still read as written.
+
+The `go test ./...` suite (internal/simulation 1030 s, run with `-timeout 45m`; internal/storage run fresh) and the seed-42 smoke command passed for checkpoint 4. The smoke hash repeated unchanged.
+
+Next in §8 is checkpoint 5: the player's confidence from the difficulty, and the different option sets.
