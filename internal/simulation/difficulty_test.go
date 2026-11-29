@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "testing"
+
+// The save records the difficulty it was started on. Medium is saved the way
+// every older save is, with nothing.
+func TestTheSaveKeepsItsDifficulty(t *testing.T) {
+	for _, tc := range []struct{ level, saved, shown string }{
+		{"", "", Medium}, {Medium, "", Medium}, {Easy, Easy, Easy}, {Hard, Hard, Hard}, {SuperHard, SuperHard, SuperHard},
+	} {
+		c, err := (BakerySetup{Practice: true, Difficulty: tc.level}).NewCoordinator(Scope{"bakery", "main"}, 42)
+		if err != nil {
+			t.Fatal(tc.level, err)
+		}
+		if c.bakery.Difficulty != tc.saved {
+			t.Fatal(tc.level, c.bakery.Difficulty)
+		}
+		scene, err := c.Scene("bakery/player")
+		if err != nil || scene.Difficulty != tc.shown {
+			t.Fatal(tc.level, scene.Difficulty, err)
+		}
+		if !restores(t, c.bakery, c) {
+			t.Fatal("rejected", tc.level)
+		}
+		if NoTakeBacks(tc.shown) != (tc.shown == Hard || tc.shown == SuperHard) {
+			t.Fatal(tc.shown)
+		}
+	}
+	if _, err := (BakerySetup{Practice: true, Difficulty: "nightmare"}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+		t.Fatal("accepted an unknown difficulty")
+	}
+	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{Medium, "nightmare"} {
+		c.bakery.Difficulty = bad
+		if restores(t, c.bakery, c) {
+			t.Fatal("restored difficulty", bad)
+		}
+	}
+}

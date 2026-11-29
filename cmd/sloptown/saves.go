@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"path/filepath"
+	"regexp"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage"
+)
+
+var slotName = regexp.MustCompile(`^[A-Za-z0-9_-]{1,40}$`)
+
+// slotPath names a copy of the save next to it: town.sqlite becomes town-NAME.sqlite.
+func slotPath(save, name string) string {
+	ext := filepath.Ext(save)
+	return strings.TrimSuffix(save, ext) + "-" + name + ext
+}
+
+// saveCommand handles the commands about difficulty and save slots. None of
+// them takes game time.
+func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
+	if line != "difficulty" && line != "saves" && !strings.HasPrefix(line, "save as") {
+		return false, nil
+	}
+	scene, err := s.observe()
+	if err != nil {
+		return true, err
+	}
+	level := scene.Difficulty
+	noTakeBacks := simulation.NoTakeBacks(level)
+	switch {
+	case line == "difficulty":
+		name := strings.ReplaceAll(level, "-", " ")
+		if noTakeBacks {
+			fmt.Fprintf(out, "Difficulty: %s. There are no take-backs: this save is the only one, and every visit carries it on.\n", name)
+		} else {
+			fmt.Fprintf(out, "Difficulty: %s. You can keep copies of this save with save as NAME and go back to one later.\n", name)
+		}
+		return true, nil
+	case noTakeBacks:
+		fmt.Fprintf(out, "On %s there are no take-backs, so you can't keep copies of this save.\n", strings.ReplaceAll(level, "-", " "))
+		return true, nil
+	case s.savePath == "":
+		fmt.Fprintln(out, "This visit isn't being saved. Start with -db PATH to keep a save you can copy.")
+		return true, nil
+	case line == "saves":
+		copies, err := filepath.Glob(slotPath(s.savePath, "*"))
+		if err != nil {
+			return true, err
+		}
+		if len(copies) == 0 {
+			fmt.Fprintln(out, "You have no saved copies.")
+			return true, nil
+		}
+		fmt.Fprintln(out, "Your saved copies")
+		for _, c := range copies {
+			fmt.Fprintln(out, "  "+c)
+		}
+		return true, nil
+	}
+	name := strings.TrimSpace(strings.TrimPrefix(line, "save as"))
+	if !slotName.MatchString(name) {
+		fmt.Fprintln(out, "Name the copy with letters, numbers, - or _, for example save as before-lunch.")
+		return true, nil
+	}
+	dest := slotPath(s.savePath, name)
+	switch err := storage.CopySave(s.savePath, dest); {
+	case errors.Is(err, storage.ErrSaveExists):
+		fmt.Fprintf(out, "There is already a saved copy called %s.\n", name)
+	case err != nil:
+		fmt.Fprintln(out, "Could not save a copy.", err)
+	default:
+		fmt.Fprintf(out, "Saved a copy as %s. To go back to this moment later, start with -db %s.\n", dest, dest)
+	}
+	return true, nil
+}

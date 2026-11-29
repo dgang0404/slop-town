@@ -105,6 +105,7 @@ type Bakery struct {
 	Notebooks        map[string][]NotebookEntry `json:",omitempty"`
 	MinuteClock      bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
 	ClockRules       int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
+	Difficulty       string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
 
 	// now is the tick of the action being resolved. It is not saved; the
 	// coordinator sets it before each turn so chance rules replay the same.
@@ -122,6 +123,8 @@ type BakerySetup struct {
 	SecondTable bool
 	// MinuteClock makes each turn one minute of town time, starting at 7:00.
 	MinuteClock bool
+	// Difficulty is easy, medium, hard or super-hard. Empty means medium.
+	Difficulty string
 }
 
 const (
@@ -174,9 +177,16 @@ const (
 )
 
 func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, error) {
+	difficulty, ok := savedDifficulty(setup.Difficulty)
+	if !ok {
+		return nil, fmt.Errorf("unknown difficulty %q", setup.Difficulty)
+	}
 	b, err := setup.generate(worldID, clock)
 	if err == nil && b != nil && setup.MinuteClock {
 		b.MinuteClock, b.ClockRules = true, latestClockRules
+	}
+	if err == nil && b != nil {
+		b.Difficulty = difficulty
 	}
 	return b, err
 }
@@ -366,6 +376,9 @@ func (b *Bakery) Validate() error {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if !validID(b.WorldID) || b.FloorID != prefix+"ground" || b.StreetID != prefix+"street" || b.InteriorID != prefix+"bakery" {
 		return fmt.Errorf("invalid bakery space identities")
+	}
+	if _, ok := savedDifficulty(b.Difficulty); !ok || b.Difficulty == Medium {
+		return fmt.Errorf("invalid difficulty %q", b.Difficulty)
 	}
 	if b.ClockRules < 0 || b.ClockRules > latestClockRules || (b.ClockRules > 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid town time rules %d", b.ClockRules)

@@ -102,6 +102,8 @@ For a fuller passage, type `narration story` or select it with the arrows and En
 
 Type `help` for the command forms or `quit` to leave. Add `-db bakery.sqlite` to resume the same town on your next visit. Each visit opens with the full current scene.
 
+Choose a difficulty with `-difficulty easy`, `medium` (the default), `hard` or `super-hard` when you create a save. The save keeps it, and `difficulty` tells you how saving works. On easy and medium, `save as before-lunch` keeps a copy next to your save, such as `bakery-before-lunch.sqlite`. Start with `-db bakery-before-lunch.sqlite` to go back to that moment; it has its own journal, and your main save carries on unchanged. `saves` lists your copies. On hard and super hard there are no take-backs: there is one save, every visit carries it on, and `save as` is refused. The starting resources for each level and super hard's one-minute timer are still to come. [Difficulty plan](docs/plans/difficulty.md)
+
 From the repository root, run the street-to-crate walkthrough in a fresh, in-memory session.
 
 ```sh
