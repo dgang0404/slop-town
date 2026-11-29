@@ -63,7 +63,7 @@ func TestIntroductionAcrossRestart(t *testing.T) {
 		return string(out)
 	}
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	run("", "bakery", "-practice", "-seed", "42")
+	run("", "bakery", "-practice", "-minute-clock=false", "-seed", "42")
 	usePracticeVersion(t, path, scope, 8)
 	run("", "checkpoint", "-world", "bakery")
 	play := func(script string) string { return run(script, "bakery", "-play", "-batch", "visit") }

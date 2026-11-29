@@ -54,7 +54,7 @@ func TestPhase2Acceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	run(0, "bakery", "-seed", "42")
+	run(0, "bakery", "-minute-clock=false", "-seed", "42")
 	run(0, "checkpoint", "-world", "bakery")
 	var events []simulation.Event
 	var receipts []simulation.Receipt
@@ -160,7 +160,7 @@ func TestPhase2Acceptance(t *testing.T) {
 	check()
 
 	// The two histories share the initial seed and stable IDs, then diverge.
-	run(0, "bakery", "-timeline", "side", "-seed", "42")
+	run(0, "bakery", "-minute-clock=false", "-timeline", "side", "-seed", "42")
 	other := simulation.Scope{WorldID: s.WorldID, TimelineID: "side"}
 	clock := simulation.NewTimeline(42)
 	initial, err := simulation.GenerateBakery(s.WorldID, clock)

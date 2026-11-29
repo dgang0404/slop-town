@@ -207,7 +207,7 @@ Results:
 - **Older day.** A timeline created with `-minute-clock=false` reached day two after 24 waits and showed no time of day. Reopened without the flag under the new default, it kept its 24-turn day.
 - **Walkthrough.** The first README walkthrough (open the door, enter, open the crate, take and put back the spoon) played the same on the minute clock, with “early morning” from `time`.
 
-The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) and the seed-42 smoke command passed for step 6. The smoke hash repeated unchanged.
+The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) and the seed-42 smoke command passed for step 6. The smoke hash repeated unchanged. That run reused a cached internal/storage result, which hid two failures: `TestPhase2Acceptance` and `TestIntroductionAcrossRestart` build the terminal and create bakeries without a clock flag, then check replay digests pinned for the 24-turn day. They now pass `-minute-clock=false`, and internal/storage passes.
 
 ## Is one minute per turn the right size? (owner question, 29 November 2026)
 
