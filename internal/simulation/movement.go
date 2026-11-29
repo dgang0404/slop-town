@@ -106,7 +106,7 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 			ReliefStarted:     b.ContentVersion >= emotionContentVersion && actor.Fatigue == fatigueLimit,
 			EndurancePractice: actor.recoverEndurance(),
 		}
-		actor.Fatigue, actor.Seated, actor.SeekingRestSpot = 0, true, false
+		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, true, false
 		actor.HiddenBehind = ""
 		message := "You rest for a turn."
 		if b.longMinutes(ActionRest) > 0 {
@@ -260,7 +260,7 @@ func (b *Bakery) move(actorID string, actor SpatialEntity, dir Direction) (spati
 	actor.Placement.Cell = dest
 	actor.HiddenBehind = ""
 	if b.ContentVersion >= restContentVersion {
-		actor.walkStep(b.ContentVersion, dest)
+		actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel())
 		actor.Seated = false
 	}
 	return spatialEffect{kind: "actor_moved", payload: EventPayload{Destination: dest},

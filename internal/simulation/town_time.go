@@ -10,7 +10,8 @@ const (
 	mailOnTownTime        = 4 // A letter takes three hours to arrive, not three minutes.
 	openingHours          = 5 // The bakery closes in the evening and the workers sit in the back overnight.
 	bakingOnTownTime      = 6 // Kneads count as practice at most once an hour, while the dough rises.
-	latestClockRules      = bakingOnTownTime
+	fatigueOnTownTime     = 7 // About an hour of walking tires someone, not five steps.
+	latestClockRules      = fatigueOnTownTime
 )
 
 // The bakery is open from 7:00 until 18:00 on town time.
@@ -139,4 +140,20 @@ func (b *Bakery) growthHour() int64 {
 		return 60
 	}
 	return 1
+}
+
+// stridesPerLevel is how many steps raise fatigue by one level. On the
+// 24-turn day a step stands for a long walk, so each one counts. On town time
+// twelve steps make a level, so walking for about an hour tires someone out.
+func (b *Bakery) stridesPerLevel() int {
+	if b.MinuteClock && b.ClockRules >= fatigueOnTownTime {
+		return 12
+	}
+	return 1
+}
+
+// stepsSinceRest is how many fatigue-building steps the actor has taken
+// since they last sat down, short of being tired.
+func (b *Bakery) stepsSinceRest(actor SpatialEntity) int {
+	return actor.Fatigue*b.stridesPerLevel() + actor.Strides
 }

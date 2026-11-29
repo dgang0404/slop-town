@@ -14,13 +14,19 @@ func walkingCell(cell CellPosition) uint32 {
 	return uint32(1) << (cell.Y*bakeryWidth + cell.X)
 }
 
-func (actor *SpatialEntity) walkStep(version int, dest CellPosition) {
+func (actor *SpatialEntity) walkStep(version int, dest CellPosition, perLevel int) {
 	if version >= practiceContentVersion {
 		if actor.EnduranceBouts < trainedBouts {
 			actor.WalkedCells |= walkingCell(dest)
 		} else if actor.Seated {
 			return // The first step after recovery costs a trained walker no fatigue.
 		}
+	}
+	if perLevel > 1 && actor.Fatigue < fatigueLimit {
+		if actor.Strides++; actor.Strides < perLevel {
+			return
+		}
+		actor.Strides = 0
 	}
 	actor.Fatigue = min(actor.Fatigue+1, fatigueLimit)
 }
@@ -44,16 +50,21 @@ func (b *Bakery) validatePractice(id string, actor SpatialEntity) error {
 	if actor.EnduranceBouts < 0 || actor.EnduranceBouts > trainedBouts {
 		return fmt.Errorf("invalid endurance practice for %q", id)
 	}
+	perLevel := b.stridesPerLevel()
+	if actor.Strides < 0 || actor.Strides >= perLevel || (actor.Strides != 0 && (perLevel == 1 || actor.Fatigue == fatigueLimit)) {
+		return fmt.Errorf("invalid strides for %q", id)
+	}
+	walked := actor.Fatigue != 0 || actor.Strides != 0
 	if actor.WalkedCells == 0 {
-		if actor.EnduranceBouts < trainedBouts && actor.Fatigue != 0 {
+		if actor.EnduranceBouts < trainedBouts && walked {
 			return fmt.Errorf("missing walking route for %q", id)
 		}
 		return nil
 	}
-	if actor.EnduranceBouts == trainedBouts || actor.Fatigue == 0 ||
+	if actor.EnduranceBouts == trainedBouts || !walked ||
 		actor.WalkedCells>>(bakeryWidth*bakeryHeight) != 0 ||
 		actor.WalkedCells&walkingCell(actor.Placement.Cell) == 0 ||
-		(actor.Fatigue < fatigueLimit && bits.OnesCount32(actor.WalkedCells) > actor.Fatigue) {
+		(actor.Fatigue < fatigueLimit && bits.OnesCount32(actor.WalkedCells) > b.stepsSinceRest(actor)) {
 		return fmt.Errorf("invalid walking route for %q", id)
 	}
 	for y, row := range b.Cells {

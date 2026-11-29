@@ -143,13 +143,14 @@ func TestBeingAddressedStopsALongAction(t *testing.T) {
 	}
 }
 
-// The workers rest for a quarter hour too.
+// The workers rest for a quarter hour too. On town time they first tire in
+// the afternoon, so the wait runs past their break.
 func TestResidentsRestForAQuarterHour(t *testing.T) {
 	c, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	waitUntilTick(t, c, 300)
+	waitUntilTick(t, c, 480)
 	rests := map[string][]int64{}
 	for _, e := range c.History() {
 		if e.Kind == "actor_rested" && e.ActorID != "bakery/player" {

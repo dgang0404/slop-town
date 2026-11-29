@@ -53,6 +53,7 @@ type SpatialEntity struct {
 	Open                bool
 	Portable            bool
 	Fatigue             int             `json:",omitempty"`
+	Strides             int             `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
 	Seated              bool            `json:",omitempty"`
 	RestInPlacePercent  int             `json:",omitempty"`
 	Confidence          int             `json:",omitempty"` // Hidden placeholder level, 1 to 10, for speaking up in a group.
@@ -465,7 +466,8 @@ func (b *Bakery) Validate() error {
 		if (e.Fatigue != 0 || e.Seated) && (e.Kind != Actor || b.ContentVersion < restContentVersion) {
 			return fmt.Errorf("unexpected rest state for %q", id)
 		}
-		if e.Fatigue < 0 || e.Fatigue > fatigueLimit || (e.Seated && e.Fatigue != 0) {
+		if e.Fatigue < 0 || e.Fatigue > fatigueLimit || (e.Seated && (e.Fatigue != 0 || e.Strides != 0)) ||
+			e.Strides < 0 || e.Strides >= b.stridesPerLevel() || (e.Strides != 0 && (e.Kind != Actor || e.Fatigue == fatigueLimit)) {
 			return fmt.Errorf("invalid fatigue for %q", id)
 		}
 	}

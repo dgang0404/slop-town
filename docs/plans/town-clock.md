@@ -178,7 +178,19 @@ The `go test ./...` suite (internal/simulation 1036 s, run with `-timeout 45m`) 
 
 The player can't yet read the opening hours anywhere. A sign on the door or a card in the window would be the natural place, and could also say when the bakery is closed. The front door is not locked at night.
 
-Fatigue is the remaining turn-counted rule: it still builds per step. Feelings come next with group talk checkpoint 2.
+### Step 4e — fatigue on town time (29 November 2026)
+
+New minute-clock towns now save `ClockRules: 7`. Tiredness still has five levels, and the fifth is still “tired legs”. On town time twelve steps make a level (`stridesPerLevel` in `internal/simulation/town_time.go`), so about an hour of walking, around 60 steps, tires someone out instead of five steps. Each actor saves `Strides`, the steps taken toward the next level. Sitting down clears both. Endurance training is unchanged: resting after a walk that ended tired, over at least four squares, counts as a bout. Validation checks the step count against the route walked and rejects strides on someone seated or already tired. The 24-turn day and minute-clock saves at `ClockRules` 6 or below still tire after five steps.
+
+Results:
+- **The player.** In a seed-42 practice town, five steps left the player untired, with five strides saved, and the save restored. After 59 steps fatigue was 4 with 11 strides. The 60th step brought “tired legs”. Resting then counted an endurance bout and cleared the steps. A save at `ClockRules` 6 was tired after five steps. [Simulation checks](../../internal/simulation/fatigue_time_test.go)
+- **The workers.** The workers walk about 90 steps between 7:00 and closing. Each one took one break, at about 14:20, then sat down at closing. A save at `ClockRules` 6 had the workers resting within the first two hours.
+
+The focused simulation and terminal tests and the seed-42 smoke command passed for step 4e. The smoke hash repeated unchanged.
+
+Only walking tires people so far. Kneading, carrying and other work could add to tiredness too. The owner asked whether tiring work should also make someone stronger. Walking already trains endurance this way. Strength could be a separate level that rises through lifting and hauling, as the farmer's has ([phase 5](phase-5.md)), and it would get its own design note first.
+
+Every turn-counted rule except feelings now runs on town time. Feelings come next with group talk checkpoint 2. After that the minute clock can become the default for new towns.
 
 ## Is one minute per turn the right size? (owner question, 29 November 2026)
 
