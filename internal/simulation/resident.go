@@ -81,6 +81,14 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 				return nil, nil, err
 			}
 			events = append(events, action)
+			// The other table carries on during the same turn.
+			if talk := b.tableTalk(primary); talk.kind != "" {
+				action := primary.child(primary.Sequence+2, talk.entityID, "spatial", talk.kind, talk.payload)
+				if err := b.applySpatial(&action, talk, clock); err != nil {
+					return nil, nil, err
+				}
+				events = append(events, action)
+			}
 		}
 	}
 	return events, heard, nil

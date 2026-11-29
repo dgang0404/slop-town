@@ -436,6 +436,10 @@ On this seed, type `open door`, `walk to crate`, `open crate`, then `examine scr
 
 The room and street still have the same footprint. The crate, both phones and the planter get their places at creation, with a clear aisle to each. The original `-practice` walkthroughs keep their reference layouts. [Generation checks](docs/plans/phase-2.md#furnish-a-bakery-at-creation)
 
+### Overhear two tables at once
+
+Start a fresh visit with `go run ./cmd/sloptown bakery -second-table -play -seed 42`. A guest and a clerk sit at a table around the corner, down the street to the southwest. Whenever the baker checks in on the porter, the guest speaks to the clerk during the same turn. What you keep depends on where you stand. Type `south`, wait about fifteen turns, then read `journal`. From that square you can see and hear both conversations, so one passage reads “I heard the baker check in on the porter. They said they felt fine. I heard the guest speak from the other table.” If you only `wait` where you start, the table is in view but out of earshot, so the journal mentions only the check-ins. The workers are around the corner from the table, so they catch only “after closing” and don't know who said it. [Second table checkpoint](docs/plans/phase-7.md#checkpoint-34-results)
+
 ### Visit the bakery workroom
 
 Start a fresh save with `go run ./cmd/sloptown bakery -workroom -play -seed 42 -db workroom.sqlite`. Open the bakery door, walk east three times, then type `open workroom door`. On this seed the workroom is two steps south. Inside, try `close workroom door`, `open drawer` and `rest`. You can quit here and reopen the same save. To return to the street, open the workroom door, walk north twice and west three times. The room lies north of the main aisle on seeds with the opposite layout.

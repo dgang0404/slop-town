@@ -99,6 +99,8 @@ type BakerySetup struct {
 	Practice  bool // Includes both workers in a bakery with use-based endurance.
 	Workroom  bool // Add a linked workroom to a generated bakery.
 	Generated bool // Furnish a new practice bakery from its seed.
+	// SecondTable seats a guest and a clerk around the corner in a practice bakery.
+	SecondTable bool
 }
 
 const (
@@ -134,11 +136,16 @@ const (
 	workroomToolUseVersion        = 31 // Baker maintains the bench after collecting the order.
 	groupConversationVersion      = 32 // A bystander can remember a check-in they can see.
 	answerFirstVersion            = 33 // A bystander can answer a visible check-in before the person asked.
+	secondTableVersion            = 34 // A second table talks on its own during the check-in lulls.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
 func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, error) {
 	setup.Generated = setup.Generated || setup.Workroom
+	if setup.SecondTable && setup.Generated {
+		return nil, fmt.Errorf("the second table needs a plain practice bakery")
+	}
+	setup.Practice = setup.Practice || setup.SecondTable
 	if (!setup.Resident && !setup.Practice && !setup.Generated) || clock == nil {
 		return GenerateBakery(worldID, clock)
 	}
@@ -191,6 +198,12 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		baker := b.Entities[prefix+"baker"]
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
+		if setup.SecondTable {
+			b.ContentVersion = secondTableVersion
+			if err := b.addSecondTable(prefix); err != nil {
+				return nil, err
+			}
+		}
 		if setup.Generated {
 			if setup.Workroom {
 				if err := b.addWorkroom(prefix); err != nil {

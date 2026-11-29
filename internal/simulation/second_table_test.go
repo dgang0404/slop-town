@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+const tableHeard = "I heard the guest speak from the other table."
+
+func secondTableTown(t *testing.T, table bool) *Coordinator {
+	t.Helper()
+	c, err := (BakerySetup{Practice: true, SecondTable: table}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func TestSecondTableIsGeneratedAroundTheCorner(t *testing.T) {
+	c := secondTableTown(t, true)
+	b := c.bakery
+	guest, clerk := b.Entities["bakery/guest"], b.Entities["bakery/clerk"]
+	at := guest.Placement.Cell
+	if b.ContentVersion != secondTableVersion || guest.Kind != Actor || clerk.Kind != Actor || !guest.Seated || !clerk.Seated ||
+		clerk.Placement != guest.Placement || b.Cells[at.Y][at.X].SpaceID != b.StreetID {
+		t.Fatal(guest, clerk, b.ContentVersion)
+	}
+	// The baker at the inside station cannot see the table, even with the door open.
+	door := b.Entities["bakery/door"]
+	door.Open = true
+	b.Entities["bakery/door"] = door
+	baker := b.Entities["bakery/baker"]
+	baker.Placement.Cell = door.Placement.Cell
+	baker.Placement.Cell.X++
+	b.Entities["bakery/baker"] = baker
+	if view, err := b.Observe(c.scope, "bakery/baker"); err != nil || view.hasTarget("bakery/guest") || view.hasTarget("bakery/clerk") {
+		t.Fatal(view.Targets, err)
+	}
+	if _, err := (BakerySetup{SecondTable: true, Generated: true}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+		t.Fatal("the second table joined a furnished bakery")
+	}
+	if plain := secondTableTown(t, false); plain.bakery.ContentVersion != groupConversationVersion || plain.bakery.Entities["bakery/guest"].Kind != "" {
+		t.Fatal("an ordinary practice town changed")
+	}
+}
+
+// Both circles speak during the same turn. What each person keeps depends on where they are.
+func TestSecondTableTalksDuringTheCheckIn(t *testing.T) {
+	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
+	run := func(table bool, start ...Direction) *Coordinator {
+		c := secondTableTown(t, table)
+		for i, d := range start {
+			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("start-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
+				t.Fatal(r)
+			}
+		}
+		for c.clock.Tick() < 16 {
+			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{})); r.Status != "accepted" {
+				t.Fatal(r)
+			}
+		}
+		if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	speech := func(c *Coordinator, id string) string {
+		pages, err := c.Journal(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return journalSpeech(pages)
+	}
+	between := run(true, South)
+	var checkIns, asides, both int
+	for _, e := range between.bakery.Notebooks[player] {
+		if e.Overheard && e.Subject == baker {
+			checkIns++
+			for _, a := range between.bakery.Notebooks[player] {
+				if a.Aside && a.Tick == e.Tick {
+					both++
+				}
+			}
+		}
+		if e.Aside {
+			asides++
+			if e.Missed || e.Yielded || e.Subject != "bakery/guest" || e.Target != "bakery/clerk" {
+				t.Fatal("a scheduled table neither overlaps nor yields", e)
+			}
+		}
+	}
+	if checkIns == 0 || asides < 2 || both == 0 {
+		t.Fatal(checkIns, asides, both, between.bakery.Notebooks[player])
+	}
+	// The workers only catch “after closing” from around the corner.
+	if text := speech(between, baker); !strings.Contains(text, "I heard “after closing.” I don't know who spoke.") || strings.Contains(text, tableHeard) {
+		t.Fatal(text)
+	}
+	for _, id := range []string{baker, porter} {
+		var fragment bool
+		for _, e := range between.bakery.Notebooks[id] {
+			fragment = fragment || e.Fragment
+			if e.Aside {
+				t.Fatal(id, "followed the table from around the corner")
+			}
+		}
+		if !fragment {
+			t.Fatal(id, between.bakery.Notebooks[id])
+		}
+	}
+	// From the starting square the table is in view but out of earshot.
+	away := run(true)
+	for _, e := range away.bakery.Notebooks[player] {
+		if e.Aside || e.Fragment || e.Murmur {
+			t.Fatal("heard the table from out of earshot", e)
+		}
+	}
+	// The extra table leaves the workers' routine alone.
+	plain := run(false, South)
+	for _, id := range []string{baker, porter} {
+		if plain.bakery.Entities[id].Placement != between.bakery.Entities[id].Placement {
+			t.Fatal(id, plain.bakery.Entities[id].Placement, between.bakery.Entities[id].Placement)
+		}
+	}
+	var plainCheckIns int
+	for _, e := range plain.bakery.Notebooks[player] {
+		if e.Overheard && e.Subject == baker {
+			plainCheckIns++
+		}
+	}
+	if plainCheckIns != checkIns {
+		t.Fatal(plainCheckIns, checkIns)
+	}
+}
+
+func TestSecondTableSaveNeedsItsPeople(t *testing.T) {
+	c := secondTableTown(t, true)
+	data, err := c.bakery.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreBakery(data, "bakery", c.clock); err != nil {
+		t.Fatal(err)
+	}
+	delete(c.bakery.Entities, "bakery/clerk")
+	data, err = c.bakery.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreBakery(data, "bakery", c.clock); err == nil {
+		t.Fatal("restored a second table without its clerk")
+	}
+}

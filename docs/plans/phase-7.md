@@ -569,3 +569,18 @@ Options for the owner:
 3. **Add a separate room or a larger map for a second table.** This is the most work and changes the geography.
 
 Recommendation: option 1, introduced by a new opt-in town type so existing saves and seeded tests keep their behavior.
+
+## Checkpoint 34 results
+
+The owner chose option 1 on 28 November 2026. `bakery -second-table` creates a practice bakery at content version 34. It cannot be combined with `-generated` or `-workroom`. Ordinary practice towns stay at version 32. Version 34 also turns on the version 33 group rules for this town.
+
+`addSecondTable` in `internal/simulation/second_table.go` seats a guest and a clerk together at the far west street square. That square is out of the inside station's sight even with the door open. On seed 42 it is the street's southwest corner. A saved version 34 town must contain both of them. The guest and the clerk are not given a work routine, so they stay at their table.
+
+Whenever the workers check in with each other, `tableTalk` has the guest say “Shall we come back after closing?” to the clerk during the same turn. The existing aside rules decide what each person keeps. Someone who can see the table within conversation range hears “the guest speak from the other table.” Someone out of sight but within fragment range catches only “after closing” and doesn't know who spoke. Someone farther away hears a murmur. A listener whose attention is elsewhere misses it. A scheduled table line never counts as overlapping or yielding, because those only apply when a circle starts at the same moment as an answer. The extra table leaves the workers' routine and check-in turns unchanged.
+
+On seed 42, one step south of the start, the player heard the turn 4 check-in and the table in the same journal passage, and heard the table again on turn 15. A player who only waits sees the table out of earshot and records only the check-ins. Both workers record the “after closing” fragment. [Simulation checks](../../internal/simulation/second_table_test.go)
+
+Two SQLite saves (one step south, and waiting at the shopfront) reopened at turn 8 and finished at turn 16 with different journals. Rereading and retrying the final eight waits kept the exact text. Replay from creation and from turn 8 reached the same head in each save. [Terminal restart test](../../cmd/sloptown/second_table_test.go) · [README walkthrough](../../README.md#overhear-two-tables-at-once)
+
+Still open from the list above: the player cannot yet join the table or address a circle by name, and the arrow menu does not yet label suggested lines by circle. Answering first, holding both circles and the weight of “At noon” are active in this town, but they still need an open check-in on a seated porter, which ordinary play rarely produces. A next slice could let the player talk with the guest and clerk about what the table said, and add a walkthrough that sets up an open check-in.
+

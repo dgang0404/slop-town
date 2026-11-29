@@ -25,7 +25,7 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 		return nil, err
 	}
 	b := saved.Bakery
-	if saved.Version != 1 || b == nil || b.GeneratorVersion < 1 || b.GeneratorVersion > 4 || b.ContentVersion < 1 || b.ContentVersion > answerFirstVersion ||
+	if saved.Version != 1 || b == nil || b.GeneratorVersion < 1 || b.GeneratorVersion > 4 || b.ContentVersion < 1 || b.ContentVersion > secondTableVersion ||
 		(b.GeneratorVersion >= 3 && b.ContentVersion >= workroomRoundsVersion && b.GeneratorVersion != 4) {
 		return nil, fmt.Errorf("unsupported bakery snapshot or content version")
 	}
@@ -48,6 +48,9 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 		if order.Kind != Item || order.Portable || order.Placement != b.Entities[prefix+"workbench"].Placement || tool.Kind != Item || !tool.Portable {
 			return nil, fmt.Errorf("invalid workroom supply order")
 		}
+	}
+	if b.ContentVersion >= secondTableVersion && !b.validSecondTable(prefix) {
+		return nil, fmt.Errorf("missing second table")
 	}
 	if b.ContentVersion >= phoneContentVersion && (b.Entities[prefix+"street-phone"].Kind != Telephone || b.Entities[prefix+"bakery-phone"].Kind != Telephone) {
 		return nil, fmt.Errorf("missing telephone")

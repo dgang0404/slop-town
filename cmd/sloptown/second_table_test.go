@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage"
+)
+
+// Two visits to the same seed-42 town keep different accounts of the second table.
+func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
+	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	const checkIn = "I heard the baker check in on the porter. They said they felt fine."
+	const table = "I heard the guest speak from the other table."
+	for _, tc := range []struct {
+		name, start        string
+		checkIns, tables   int
+		bothInOneParagraph bool
+	}{
+		{"between the circles", "south\nwait\n", 1, 2, true},
+		{"at the shopfront", "wait\nwait\n", 2, 0, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db := filepath.Join(t.TempDir(), "tables.sqlite")
+			journalVisit(t, "journal\n", "-second-table", "-seed", "42", "-db", db)
+			if _, err := storage.SaveCheckpoint(db, scope); err != nil {
+				t.Fatal(err)
+			}
+			journalVisit(t, tc.start+strings.Repeat("wait\n", 6)+"journal\n", "-db", db)
+			mid, err := storage.SaveCheckpoint(db, scope)
+			if err != nil || mid.Tick != 8 {
+				t.Fatal(mid, err)
+			}
+			finish := strings.Repeat("wait\n", 8) + "journal\n"
+			book := journalVisit(t, finish, "-db", db, "-batch", "finish")
+			if strings.Count(book, checkIn) != tc.checkIns || strings.Count(book, table) != tc.tables ||
+				strings.Contains(book, checkIn+" "+table) != tc.bothInOneParagraph {
+				t.Fatal(book)
+			}
+			if journalVisit(t, "journal\n", "-db", db) != book || journalVisit(t, finish, "-db", db, "-batch", "finish") != book {
+				t.Fatal("reopen or retry changed the journal")
+			}
+			head, err := storage.Replay(db, scope, 0)
+			if err != nil || head.Tick != 16 {
+				t.Fatal(head, err)
+			}
+			if again, err := storage.Replay(db, scope, mid.Sequence); err != nil || again != head {
+				t.Fatal(again, err)
+			}
+		})
+	}
+}

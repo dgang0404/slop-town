@@ -187,9 +187,11 @@ func (b *Bakery) recordAside(event Event) {
 			e.Attention = ""
 			b.Entities[id] = e
 		}
+		// Only a circle that started at the same moment as an answer can overlap or yield.
+		together := event.Payload.Dialogue.Statement.Topic != tableTopic
 		b.appendSighting(id, NotebookEntry{
 			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: ActionSpeak, Aside: true,
-			Yielded: event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere, Missed: event.Payload.Dialogue.Reply != "" || occupied || elsewhere, Elsewhere: elsewhere,
+			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere, Elsewhere: elsewhere,
 		})
 	}
 }
