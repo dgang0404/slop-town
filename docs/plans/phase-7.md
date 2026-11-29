@@ -635,3 +635,8 @@ This slice uses fixed thresholds. The design's “shifts probabilities” will n
 
 
 The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.
+
+### Worker confidence finding (28 November 2026)
+
+Next, the baker and the porter were given seeded confidence levels, so the more confident worker would start their check-in. This was tried and reverted. A worker only starts a check-in with someone they recognize, and the introductions run only one way. On seed 42 the porter introduces themselves to the baker on turn 3, but the baker never does the same in return. Across seeds 1 to 80, with the player waiting 32 turns, the two workers never recognized each other both ways, and the porter never started a check-in. Confidence alone could not change who starts, so the rule would never have run. Giving workers confidence first needs the baker to introduce themselves back. That changes the workers' relationships, so it needs the owner's approval. A different first use for worker confidence could also work, such as a confident bystander answering for someone else.
+
