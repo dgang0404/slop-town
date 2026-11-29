@@ -552,3 +552,20 @@ On seed 42 the practice bakery reached the room on turn 3 by `enter the bakery` 
 6. A terminal SQLite restart test with two seed-42 saves: one standing between the tables and one away from them. Add a README walkthrough.
 
 Run `go test ./...` and the README smoke command, then record results under each checkpoint.
+
+### Checkpoint 34 blocker — what starts the second circle (28 November 2026)
+
+Adding people is not enough. Two things keep fresh towns from reaching a second circle.
+
+- **Content version.** Fresh practice towns use content version 32. Every rule from version 33 onward exists only in tests that raise the version by hand: answering first, `secondCircle`, holding both circles and the weight of “At noon”. No fresh town has ever used them.
+- **The trigger.** `secondCircle` in `internal/simulation/resident.go` starts only on the turn when someone answers a check-in before the person asked. That needs an open check-in, which means the porter is seated when the baker asks. A seed-42 practice town was run at version 33 with the player waiting for 24 turns. The baker checked in on turns 7, 15 and 23. The porter sat only on turns 10, 19 and 20. Every check-in got the answer “fine”, so the player never had a chance to answer first.
+
+The second circle also needs a place hidden from the first conversation. On this 5×4 map the tests use the far west column of the street, around the corner from the inside station. Only someone standing near the shopfront can see both circles.
+
+Options for the owner:
+
+1. **Let the second table talk on its own schedule.** The pair talks during a lull every few turns, with no answer-first trigger. This is the smallest rule change. Only listeners in the right spot hear both circles, so divided attention can still happen without being forced.
+2. **Keep the trigger and make check-ins on a seated porter more likely,** for example by timing check-ins to the porter's break. This keeps the current chain, but it can still be missed and it is harder to rely on.
+3. **Add a separate room or a larger map for a second table.** This is the most work and changes the geography.
+
+Recommendation: option 1, introduced by a new opt-in town type so existing saves and seeded tests keep their behavior.
