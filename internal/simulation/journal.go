@@ -16,6 +16,7 @@ type JournalSpeech struct {
 	Number       string
 	ByPhone      bool
 	IStarted     bool
+	ToTable      bool // The reader put the question to everyone at a table.
 	Words, Reply string
 }
 
@@ -148,7 +149,7 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 				return err
 			}
 			page.Conversation = JournalSpeech{ByPhone: e.Kind == "call_answered", WithRef: other, With: b.Entities[other].Name, IStarted: started,
-				Words: words, Reply: reply}
+				Words: words, Reply: reply, ToTable: e.Payload.Dialogue.Statement.Intent == askTableIntent}
 			if x := e.Payload.Dialogue; x.ContactGiver == other {
 				page.Conversation.Address, page.Conversation.Number = x.Address, x.Number
 			}

@@ -67,3 +67,34 @@ func TestAskTheGuestAboutTheTableAcrossRestart(t *testing.T) {
 		t.Fatal("reopening changed the journal")
 	}
 }
+
+func TestAskTheTableAcrossRestart(t *testing.T) {
+	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	db := filepath.Join(t.TempDir(), "tables.sqlite")
+	const asked = "I asked the table, “Have you had a chance to talk with anyone lately?” The guest replied, “I asked the clerk whether we should come back after closing.”"
+	journalVisit(t, "journal\n", "-second-table", "-seed", "42", "-db", db)
+	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
+		t.Fatal(err)
+	}
+	journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 6)+"journal\n", "-db", db)
+	before, err := storage.Replay(db, scope, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const ask = "talk to the table\n1\njournal\n"
+	book := journalVisit(t, ask, "-db", db, "-batch", "table")
+	if strings.Count(book, asked) != 1 {
+		t.Fatal(book)
+	}
+	// Retrying the batch repeats the recorded choice instead of asking again.
+	if again := journalVisit(t, ask, "-db", db, "-batch", "table"); again != book {
+		t.Fatal(again)
+	}
+	after, err := storage.Replay(db, scope, 0)
+	if err != nil || after.Tick != before.Tick+1 {
+		t.Fatal(before, after, err)
+	}
+	if journalVisit(t, "journal\n", "-db", db) != book {
+		t.Fatal("reopening changed the journal")
+	}
+}

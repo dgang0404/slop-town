@@ -13,7 +13,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const bakeryHelp = "Type a direction to walk, wait to spend a turn here, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar for today's date, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read."
+const bakeryHelp = "Type a direction to walk, wait to spend a turn here, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar for today's date, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -41,6 +41,7 @@ func sightingQuery(line string) (command, name string) {
 type bakerySession struct {
 	narrator  *turnNarrator
 	dialogue  func(string) ([]simulation.DialogueChoice, error)
+	table     func() ([]simulation.DialogueChoice, error)
 	journal   func() ([]simulation.JournalEntry, error)
 	accounts  func() ([]simulation.HeardAccount, error)
 	observe   func() (simulation.Scene, error)
@@ -218,6 +219,16 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 				continue
 			}
 		}
+		if cmd.Action == simulation.ActionAskTable && cmd.question() == nil && cmd.Args.Speech == (simulation.SpeechLine{}) {
+			if err := s.loadTableLines(&cmd); err != nil {
+				return err
+			}
+			if len(cmd.speech.options) == 0 {
+				fmt.Fprintln(out, "There is no table you can talk to here.")
+				cmd = bakeryCommand{}
+				continue
+			}
+		}
 		if cmd.Action == simulation.ActionSpeak && cmd.question() == nil && cmd.Args.Speech == (simulation.SpeechLine{}) {
 			if err := s.loadLines(&cmd); err != nil {
 				return err
@@ -301,6 +312,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "walk to the " + option.Args.Target
 	case simulation.ActionEnter:
 		return "enter the bakery"
+	case simulation.ActionAskTable:
+		return "talk to the table"
 	case simulation.ActionDiscreetTake:
 		return "discreetly take the " + option.Args.Target
 	case simulation.ActionSpeak:
@@ -427,6 +440,9 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 	case "talk":
 		if len(rest) < 2 || rest[0] != "to" || noun(rest[1:]) == "" {
 			return "", args, errors.New("Use talk to NAME.")
+		}
+		if noun(rest[1:]) == "table" {
+			return simulation.ActionAskTable, simulation.ActionArgs{Target: "table"}, nil
 		}
 		return simulation.ActionSpeak, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "introduce":

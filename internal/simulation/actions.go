@@ -88,6 +88,9 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 			}
 		}
 	}
+	if len(b.tableMembers(view)) >= 2 {
+		add(ActionAskTable, ActionArgs{})
+	}
 	for _, person := range b.contactBook(actorID, ActionPost).People {
 		add(ActionPost, ActionArgs{Target: person.Ref, Body: invitation})
 	}

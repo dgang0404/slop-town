@@ -90,6 +90,10 @@ func (cmd *bakeryCommand) input() *simulation.CommandInput {
 }
 
 func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, scene simulation.Scene, last string) (bakeryCommand, string) {
+	if action == simulation.ActionAskTable {
+		// The table is not one target. The phrase keeps the line choice in the receipt.
+		return bakeryCommand{Proposal: simulation.Proposal{Action: action}, target: promptChoice{phrase: args.Target}}, ""
+	}
 	cmd := bakeryCommand{Proposal: simulation.Proposal{Action: action, Args: args, ByName: args.Target != "" && action != simulation.ActionSpeak}}
 	match := func(phrase string) promptChoice {
 		n := promptChoice{phrase: phrase}
@@ -195,6 +199,18 @@ func (s bakerySession) execute(cmd bakeryCommand) (simulation.Result, error) {
 
 func (s bakerySession) loadLines(cmd *bakeryCommand) error {
 	choices, err := s.dialogue(cmd.target.ref)
+	if err != nil {
+		return err
+	}
+	cmd.speech = promptChoice{phrase: "what to say"}
+	for _, choice := range choices {
+		cmd.speech.options = append(cmd.speech.options, promptOption{label: choice.Words, line: choice.Line})
+	}
+	return nil
+}
+
+func (s bakerySession) loadTableLines(cmd *bakeryCommand) error {
+	choices, err := s.table()
 	if err != nil {
 		return err
 	}

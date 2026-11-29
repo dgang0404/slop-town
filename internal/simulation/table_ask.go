@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"net/url"
+	"slices"
+	"strings"
+)
+
+const askTableIntent = "ask_table"
+
+// The open questions someone can put to everyone at a table.
+var tableQuestions = []DialogueChoice{
+	{SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}, "Have you had a chance to talk with anyone lately?"},
+	{SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?"},
+	{SpeechLine{Topic: "hearsay", Intent: "ask", Tone: "curious"}, "What have you heard from other people?"},
+	{SpeechLine{Topic: "sounds", Intent: "ask", Tone: "curious"}, "What sounds have you heard lately?"},
+}
+
+func (c *Coordinator) TableChoices(actor string) ([]DialogueChoice, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.bakery.TableChoices(c.scope, actor)
+}
+
+// TableChoices lists the questions this actor can put to a nearby table, or none.
+func (b *Bakery) TableChoices(scope Scope, actor string) ([]DialogueChoice, error) {
+	view, err := b.Observe(scope, actor)
+	if err != nil {
+		return nil, err
+	}
+	if len(b.tableMembers(view)) < 2 {
+		return nil, nil
+	}
+	return slices.Clone(tableQuestions), nil
+}
+
+// Everyone else sitting together at the second table, the most recent speaker
+// first. The asker must be within reach of the table and see each of them.
+func (b *Bakery) tableMembers(view Observation) []string {
+	if b.ContentVersion < secondTableVersion {
+		return nil
+	}
+	guest := url.PathEscape(b.WorldID) + "/guest"
+	table := b.Entities[guest].Placement
+	if b.Entities[guest].Kind != Actor || !inReach(b.Entities[view.ObserverID].Placement.Cell, table.Cell) {
+		return nil
+	}
+	var members []string
+	for id, e := range b.Entities {
+		if e.Kind == Actor && id != view.ObserverID && e.Placement == table && e.Seated && view.hasTarget(id) {
+			members = append(members, id)
+		}
+	}
+	slices.SortFunc(members, func(x, y string) int {
+		switch {
+		case x == guest:
+			return -1
+		case y == guest:
+			return 1
+		}
+		return strings.Compare(x, y)
+	})
+	return members
+}
+
+// Whoever has a memory that fits the question answers for the table. If
+// nobody does, the last person to speak there says so. The others let it stand.
+func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
+	var choice DialogueChoice
+	for _, q := range tableQuestions {
+		if q.Line == line {
+			choice = q
+		}
+	}
+	if choice.Words == "" {
+		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+	}
+	members := b.tableMembers(view)
+	if len(members) < 2 {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no table you can talk to here."}
+	}
+	blank := b.noMemoryReply(line.Topic)
+	answerer, exchange := "", Exchange{}
+	for _, id := range members {
+		listening, err := b.Observe(view.Scope, id)
+		if err != nil {
+			continue
+		}
+		x := b.answer(view.ObserverID, listening, choice)
+		if answerer == "" || (exchange.Reply == blank && x.Reply != blank) {
+			answerer, exchange = id, x
+		}
+		if x.Reply != blank {
+			break
+		}
+	}
+	exchange.Statement = SpeechLine{Topic: tableTopic, Intent: askTableIntent}
+	name := b.Entities[answerer].Name
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
+		message:  "You ask the table, “" + exchange.Words + "”\nThe " + name + " replies, “" + exchange.Reply + "”",
+		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+}

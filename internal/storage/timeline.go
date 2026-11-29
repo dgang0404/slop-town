@@ -194,6 +194,14 @@ func BakeryDialogueChoices(path string, scope simulation.Scope, actor, listener 
 	return bakery.DialogueChoices(scope, actor, listener)
 }
 
+func BakeryTableChoices(path string, scope simulation.Scope, actor string) ([]simulation.DialogueChoice, error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return nil, err
+	}
+	return bakery.TableChoices(scope, actor)
+}
+
 // BakeryRestPreference exposes one saved tendency to the developer inspector.
 func BakeryRestPreference(path string, scope simulation.Scope, actor string) (int, error) {
 	bakery, err := readBakery(path, scope)

@@ -442,7 +442,9 @@ Start a fresh visit with `go run ./cmd/sloptown bakery -second-table -play -seed
 
 To find out what the table said, walk over and ask. From the start, type `south`, wait four times, then `south` and `west` to reach the table. Choose `talk to guest`, then “Have you had a chance to talk with anyone lately?” The guest replies, “I asked the clerk whether we should come back after closing.” The clerk tells the same exchange from their side.
 
-To join the table yourself, type `south`, `south` and `west`, then wait. When the guest speaks, you're part of the exchange instead of overhearing it. Your journal reads “At the table, the guest asked the clerk whether we should come back after closing.” [Second table checkpoint](docs/plans/phase-7.md#checkpoint-34-results)
+To join the table yourself, type `south`, `south` and `west`, then wait. When the guest speaks, you're part of the exchange instead of overhearing it. Your journal reads “At the table, the guest asked the clerk whether we should come back after closing.”
+
+Within reach of the table, `talk to the table` asks everyone there at once. Whoever has a memory that fits the question answers. For example, after you tell the clerk something you saw, the clerk answers “What have you heard from other people?” even though the guest usually speaks first. [Second table checkpoint](docs/plans/phase-7.md#checkpoint-34-results)
 
 ### Visit the bakery workroom
 

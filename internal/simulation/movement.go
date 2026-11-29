@@ -114,6 +114,11 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 			return spatialEffect{}, &actionFailure{"invalid_request", "Kneading takes no arguments."}
 		}
 		return b.knead(actor, view.ObserverID)
+	case ActionAskTable:
+		if p.ByName || args != (ActionArgs{Speech: args.Speech}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", "Choose a line to say to the table."}
+		}
+		return b.askTable(view, args.Speech)
 	case ActionEnter:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Enter takes no arguments."}

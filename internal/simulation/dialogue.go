@@ -418,19 +418,7 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 			x.Reply = "Yes, I can see it from here."
 		}
 	case "ask":
-		switch line.Topic {
-		case "hearsay":
-			x.Reply = "No one's told me what they saw."
-			if b.ContentVersion >= soundAccountContentVersion {
-				x.Reply = "I haven't heard a firsthand account I can pass on."
-			}
-		case "news", "sounds":
-			x.Reply = "Nothing comes to mind."
-		case "conversation":
-			x.Reply = "I don't remember anyone checking in lately."
-		default:
-			x.Reply = "I don't remember an introduction."
-		}
+		x.Reply = b.noMemoryReply(line.Topic)
 		entries := b.Notebooks[listener]
 		for i := len(entries) - 1; i >= 0; i-- {
 			fact := entries[i]
@@ -548,4 +536,20 @@ func (b *Bakery) offerHelperNumber(x *Exchange, baker, helper string) {
 	x.ContactGiver = baker
 	x.Number, _ = b.phoneLine(baker)
 	x.Reply += " Thanks for bringing the " + b.Entities[tool].Name + ". " + b.shareNumberWords(baker)
+}
+
+// The reply to an open question when the listener has nothing that fits.
+func (b *Bakery) noMemoryReply(topic string) string {
+	switch topic {
+	case "hearsay":
+		if b.ContentVersion >= soundAccountContentVersion {
+			return "I haven't heard a firsthand account I can pass on."
+		}
+		return "No one's told me what they saw."
+	case "news", "sounds":
+		return "Nothing comes to mind."
+	case "conversation":
+		return "I don't remember anyone checking in lately."
+	}
+	return "I don't remember an introduction."
 }

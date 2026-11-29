@@ -75,6 +75,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		session.observe = func() (simulation.Scene, error) { return c.Scene(player) }
 		session.dialogue = func(listener string) ([]simulation.DialogueChoice, error) { return c.DialogueChoices(player, listener) }
+		session.table = func() ([]simulation.DialogueChoice, error) { return c.TableChoices(player) }
 		session.journal = func() ([]simulation.JournalEntry, error) { return c.Journal(player) }
 		session.accounts = func() ([]simulation.HeardAccount, error) { return c.Accounts(player) }
 		session.available = func() ([]simulation.ActionOption, error) { return c.AvailableActions(player) }
@@ -88,6 +89,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		session.dialogue = func(listener string) ([]simulation.DialogueChoice, error) {
 			return storage.BakeryDialogueChoices(*path, scope, player, listener)
 		}
+		session.table = func() ([]simulation.DialogueChoice, error) { return storage.BakeryTableChoices(*path, scope, player) }
 		session.journal = func() ([]simulation.JournalEntry, error) { return storage.BakeryJournal(*path, scope, player) }
 		session.accounts = func() ([]simulation.HeardAccount, error) { return storage.BakeryAccounts(*path, scope, player) }
 		session.available = func() ([]simulation.ActionOption, error) { return storage.BakeryActions(*path, scope, player) }
