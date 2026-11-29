@@ -209,3 +209,57 @@ func TestSecondTableRetellsItsOwnExchange(t *testing.T) {
 		t.Fatal("accepted a table memory in an older town")
 	}
 }
+
+// Sitting with the guest and the clerk makes the player part of their exchange.
+func TestJoiningTheSecondTable(t *testing.T) {
+	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	c := secondTableTown(t, true)
+	for i, d := range []Direction{South, South, West} {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+	if c.bakery.Entities[player].Placement != c.bakery.Entities[guest].Placement {
+		t.Fatal("the player did not reach the table")
+	}
+	for c.clock.Tick() < 9 {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+	var joined bool
+	for _, e := range c.bakery.Notebooks[player] {
+		if e.Aside {
+			t.Fatal("the player overheard their own table", e)
+		}
+		joined = joined || (e.Joined && e.Subject == guest && e.Target == clerk)
+	}
+	if !joined {
+		t.Fatal(c.bakery.Notebooks[player])
+	}
+	pages, err := c.Journal(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text := journalSpeech(pages); !strings.Contains(text, "At the table, the guest asked the clerk whether we should come back after closing.") || strings.Contains(text, tableHeard) {
+		t.Fatal(text)
+	}
+	// The table is a conversation to be asked about, not news to volunteer.
+	choices, err := c.DialogueChoices(player, clerk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, choice := range choices {
+		if strings.Contains(choice.Words, "speak") || strings.Contains(choice.Words, "after closing") {
+			t.Fatal(choices)
+		}
+	}
+	recent := SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}
+	if r := c.Submit(clerk, spatialProposal(c, "clerk-asks", ActionSpeak, ActionArgs{Target: player, Speech: recent})); r.Status != "accepted" ||
+		!strings.Contains(r.Message, "At the table, the guest asked you whether we should come back after closing.") {
+		t.Fatal(r)
+	}
+	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -68,6 +68,17 @@ func (b *Bakery) tableWords(fact NotebookEntry, owner, asker string) string {
 		other = "you"
 	}
 	const question = " whether we should come back after closing."
+	if fact.Target != owner && fact.Target != fact.Subject {
+		// This owner sat with them while one asked the other.
+		speaker, addressed := "the "+b.Entities[fact.Subject].Name, "the "+b.Entities[fact.Target].Name
+		if asker == fact.Subject {
+			speaker = "you"
+		}
+		if asker == fact.Target {
+			addressed = "you"
+		}
+		return "At the table, " + speaker + " asked " + addressed + question
+	}
 	if fact.Target == owner {
 		return "I asked " + other + question
 	}

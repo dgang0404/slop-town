@@ -28,7 +28,10 @@ type NotebookEntry struct {
 	Fragment       bool           `json:"fragment,omitempty"`  // Words heard without knowing who spoke.
 	Murmur         bool           `json:"murmur,omitempty"`    // Atmosphere only. The words were not made out.
 	Bridged        bool           `json:"bridged,omitempty"`   // This owner already gave a light answer to this circle.
-	Joined         bool           `json:"joined,omitempty"`    // This owner sat at the table; Subject is the other person there and Target is who spoke.
+	// Joined: this owner was at the table. For the speaker, Subject is the person addressed and
+	// Target is the owner. For the person addressed, Subject and Target are the speaker. For
+	// anyone else at the table, Subject is the speaker and Target is the person addressed.
+	Joined bool `json:"joined,omitempty"`
 	Asked          bool           `json:"asked,omitempty"`
 	Container      string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound          PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
@@ -162,8 +165,15 @@ func (b *Bakery) recordAside(event Event) {
 		at.Subject = event.ActorID
 		b.appendSighting(event.Payload.Target, at)
 	}
+	table := b.Entities[event.Payload.Target].Placement.Cell
 	for id, e := range b.Entities {
 		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
+			continue
+		}
+		if event.Payload.Dialogue.Statement.Topic == tableTopic && e.Placement.HolderID == "" && e.Placement.Cell == table {
+			// Someone at the table is part of the exchange, not a bystander.
+			b.appendSighting(id, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak,
+				Subject: event.ActorID, Target: event.Payload.Target, Joined: true})
 			continue
 		}
 		view, err := b.Observe(event.Scope, id)
@@ -454,7 +464,7 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 				}
 				if e.Joined {
 					if b.ContentVersion < secondTableVersion || e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Asked ||
-						e.Yielded || e.Missed || e.Elsewhere || e.Bridged || (e.Target != owner && e.Target != e.Subject) || b.Entities[e.Subject].Kind != Actor {
+						e.Yielded || e.Missed || e.Elsewhere || e.Bridged || b.Entities[e.Subject].Kind != Actor || (e.Target != owner && b.Entities[e.Target].Kind != Actor) {
 						return fmt.Errorf("invalid table memory for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break

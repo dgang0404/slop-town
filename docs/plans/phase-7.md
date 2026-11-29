@@ -598,3 +598,14 @@ Still open: joining the table as a third speaker, addressing a circle by name, a
 
 
 The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.
+
+## Checkpoint 36 — sit with the second table
+
+Anyone standing in the table's square when the guest speaks is part of the exchange. That person gets a `Joined` entry: the subject is the speaker and the target is the person addressed. They do not get an aside. The journal reads “At the table, the guest asked the clerk whether we should come back after closing.” Asked about recent conversations, that person retells the exchange and says “you” when the asker is one of the two at the table. The rule applies to residents as well as the player. Like other conversation memories, it is never offered as news. This also fixes a broken suggestion, “I saw the guest speak the clerk.”, which appeared once someone joined. The guest and the clerk carry on as before. Their speech does not change because someone has joined them.
+
+On seed 42 the player walked south, south and west to the table and was there for the turn 8 table talk. [Simulation checks](../../internal/simulation/second_table_test.go) · [README walkthrough](../../README.md#overhear-two-tables-at-once)
+
+Still open: letting the player speak to the whole table rather than one person, and labelling arrow-menu suggestions by circle.
+
+
+The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.

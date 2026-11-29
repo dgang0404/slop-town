@@ -187,6 +187,9 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 			} else if s.Fragment {
 				page := entryAt(e.Tick)
 				page.Observations = append(page.Observations, JournalObservation{Text: b.fragmentWords()})
+			} else if s.Joined && s.Target != actor && s.Target != s.Subject {
+				page := entryAt(e.Tick)
+				page.Observations = append(page.Observations, JournalObservation{Text: b.tableWords(s, actor, "")})
 			} else if s.Aside {
 				page := entryAt(e.Tick)
 				page.Observations = append(page.Observations, JournalObservation{Text: b.asideWords(s)})
