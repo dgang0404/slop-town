@@ -1,6 +1,15 @@
 # Group talk — confidence, feelings and relationships (design draft)
 
-Status: draft for the owner, 29 November 2026. No code until the open questions at the end are settled. This draft builds on the Phase 7 notes “Shyness and confidence in a group”, “Paying attention” and “Emotional weight through the day” ([phase-7.md](phase-7.md)), and on master design §9.2–9.3 (personality, emotion, inertia), §10 (directional relationships), §13.1 (personality levels) and §14.8 (intent and tone). [Master design](../design/Slop_Town_Master_Design_Revised_v7.docx)
+Status: draft, 29 November 2026. The owner answered most of the open questions the same day; see “Owner decisions” below. No code until the remaining questions are settled. This draft builds on the Phase 7 notes “Shyness and confidence in a group”, “Paying attention” and “Emotional weight through the day” ([phase-7.md](phase-7.md)), and on master design §9.2–9.3 (personality, emotion, inertia), §10 (directional relationships), §13.1 (personality levels) and §14.8 (intent and tone). [Master design](../design/Slop_Town_Master_Design_Revised_v7.docx)
+
+## Owner decisions (29 November 2026)
+
+1. **Confidence is its own trait,** separate from Courage and Charm. For example, a librarian can have plenty of charm and courage and still be very shy. Keeping the traits apart makes characters more varied. This settles master design question 9 for confidence. The other traits stay open.
+2. **Feelings run on town time,** not turns. Some feelings stay, some fade quickly, and some take a long time to fade.
+3. **Shy and confident players get different options, not more or fewer.** Being shy closes some options and opens others, and being confident does the same. This makes it fine to play shy. It replaces the earlier wording in phase 7 that levels “never take a choice away from the player”.
+4. **A feeling announces itself on the turn it starts,** with a short line the character would notice, such as “Your face feels warm.” It also goes in the journal.
+5. **Trust and affection are separate stats,** and each one is directional.
+6. **The player's starting confidence comes from the difficulty.** A shy start makes the opening harder, for example introducing yourself. Every level, confidence included, then rises through use, as in a use-based experience system. Doing things that involve a trait slowly raises it (master design §13.1: “Levels grow by use and reflection, with diminishing returns”).
 
 ## What exists today
 
@@ -15,7 +24,7 @@ So the chances added in checkpoints 40 and 41 use personality alone. This draft 
 
 ## The idea in one paragraph
 
-Each time a group moment comes up, everyone in that circle has a **readiness** to speak. Readiness starts from their confidence (personality, slow to change). It moves up or down with how they feel right now (emotion, with inertia). It also shifts with who else is in the circle (relationships, directional). The seeded rolls that already exist then use readiness instead of raw confidence. The player follows the same rules, with one difference: the player is never prevented from choosing a line. Instead, their readiness changes how the room receives what they say, and which extra group options appear.
+Each time a group moment comes up, everyone in that circle has a **readiness** to speak. Readiness starts from their confidence (personality, slow to change). It moves up or down with how they feel right now (emotion, with inertia). It also shifts with who else is in the circle (relationships, directional). The seeded rolls that already exist then use readiness instead of raw confidence. The player follows the same rules. The rolls never choose for the player. Instead, the player's readiness changes how the room receives what they say, and which group options they see. A shy moment and a confident moment offer different options, not better or worse ones.
 
 ## 1. The three layers
 
@@ -23,16 +32,16 @@ Master design §9.2 keeps these separate, and so does this draft.
 
 - **Personality — confidence.** A level from 1 to 10. Residents draw it from the world seed. It changes slowly through experience (§13.1), never because of a single feeling.
 - **Emotion — feelings.** These change from moment to moment. Each feeling has an intensity, triggers, decay, reinforcement and competition (§9.3). It lasts after the conversation ends, and some feelings last across days.
-- **Relationship — how one person regards another.** It is directional: the clerk may trust the guest while the guest does not trust the clerk back. Group talk first needs familiarity, which exists already, and one warmth dimension (trust or affection, §10.1).
+- **Relationship — how one person regards another.** It is directional: the clerk may trust the guest while the guest does not trust the clerk back. Group talk uses familiarity, which exists already, plus two separate stats, trust and affection (§10.1). They can move independently: someone can like a person they don't trust, or trust a person they don't especially like.
 
 ## 2. Readiness
 
     readiness = confidence + feeling shift + company shift     (kept between 1 and 10)
 
 - **Feeling shift**, from −3 to +3: the sum of the person's current feelings, each scaled by intensity (table in §3).
-- **Company shift**, from −2 to +2, taken from the people in the circle whom this person can see:
+- **Company shift**, from −2 to +3, taken from the people in the circle whom this person can see:
   - +1 if most of them are familiar to this person.
-  - +1 more if someone there is trusted or liked.
+  - +1 more if someone there is trusted, and +1 more if someone there is liked (trust and affection are separate stats).
   - −1 for each stranger beyond the first.
   - −2 if someone there is feared or resented.
 
@@ -49,26 +58,29 @@ The existing rolls keep their shape and use readiness in place of confidence:
 
 ## 3. Feelings that matter in a group (first set)
 
-A small subset of the §9.3 categories, chosen because group talk can trigger them. Intensity runs from 1 to 3. Decay is the number of town turns before the feeling drops one step. Placeholder numbers, to be tuned in playtests.
+A small subset of the §9.3 categories, chosen because group talk can trigger them. Intensity runs from 1 to 3. Each feeling has a **fade pace** in town time: how long it takes to drop one step. Some feelings never fade on their own and only change through what happens. Placeholder durations, to be tuned in playtests.
 
-| Feeling | Shift per step | Typical trigger in a group | Decay (turns per step) | Inertia notes |
+| Feeling | Shift per step | Typical trigger in a group | Fade pace | Notes |
 | --- | --- | --- | --- | --- |
-| At ease | +1 | A trusted person joins. Several pleasant exchanges in a row. | 6 | It builds slowly and is reinforced by more of the same. |
-| Pleased | +1 | Your answer was thanked or taken up. | 3 | It fades quickly. |
-| Excited | +1 | Hearing news that matters to you. | 4 | It competes with nervous: the two cancel step for step. |
-| Embarrassed | −1 | Speaking up and being ignored. Being corrected in front of the table. | 2 | It fades fastest (§9.3: “embarrassment fades fast”). Repeated triggers stack. |
-| Nervous | −1 | Strangers at the table. Being asked by name in a large circle. | 4 | — |
-| Irritated | −1 to yielding, +1 to interrupting | Being talked over. | 6 | It lingers (§9.3: “anger lingers”). It makes overlaps more likely rather than less. |
-| Weighed down | −1 to readiness, and narrows attention | Heavy news (“At noon” for the baker). | 4 now | This is the existing `Occupied` state, renamed. It lasts across days only for serious news. |
-| Relieved | 0 to readiness | Resting while tired (exists today). | 3 now | It eases nervous and embarrassed by one step when it starts. |
+| At ease | +1 | A trusted or liked person joins. Several pleasant exchanges in a row. | Slow, about half a day | It builds slowly and is reinforced by more of the same. |
+| Pleased | +1 | Your answer was thanked or taken up. | Quick, about an hour | — |
+| Excited | +1 | Hearing news that matters to you. | Medium, a few hours | Cancels nervous step for step. |
+| Embarrassed | −1 | Speaking up and being ignored. Being corrected in front of the table. | Quick, under an hour | It fades fastest (§9.3). Repeated triggers stack. |
+| Nervous | −1 | Strangers at the table. Being asked by name in a large circle. | Medium, a few hours | Fades sooner once the strangers become familiar. |
+| Irritated | −1 to yielding, +1 to interrupting | Being talked over. | Slow, most of a day | It lingers (§9.3). It makes overlaps more likely rather than less. |
+| Weighed down | −1 to readiness, and narrows attention | Heavy news (“At noon” for the baker). | Medium for everyday worries. Serious news lasts days. | This is the existing `Occupied` state, renamed. |
+| Relieved | 0 to readiness | Resting while tired (exists today). | Quick | Eases nervous and embarrassed by one step when it starts. |
+
+Feelings that last much longer, such as grief or deep resentment, belong to §9.3 too. They stay until something changes them, and come in later checkpoints.
 
 **Inertia rules**
-- A feeling stays at its intensity until its decay time passes, then drops one step. It does not snap to zero when the conversation ends.
+- A feeling stays at its intensity until its fade time passes, then drops one step. It does not snap to zero when the conversation ends, and it carries over sleep and into the next day if it has not faded.
 - The same trigger while the feeling is active adds a step, up to 3 (reinforcement).
 - Opposite feelings cancel step for step (competition). For example, pleased cancels embarrassed.
-- Each person has a seeded recovery pace (−1, 0 or +1 turn on every decay) so that “NPCs differ in recovery patterns” (§9.3).
+- Each person has a seeded recovery pace, a little faster or slower than the table, so that “NPCs differ in recovery patterns” (§9.3).
 - Feelings never change confidence by themselves (§13.1).
-- Over many days, repeated experience can move confidence by one level. That would be a later checkpoint with diminishing returns.
+
+**Town time needs a finer clock.** Today one turn is one twenty-fourth of a day, so roughly an hour, and a single exchange costs as much time as a meal. Before feelings can fade over “under an hour” or “a few hours”, the town clock needs minutes, or turns that take different lengths of time. A spoken line might take a minute and a walk across town much longer. This is its own checkpoint, and it comes first (see §8).
 
 ## 4. Two people starting at once, and interruptions
 
@@ -86,14 +98,20 @@ When two people in the same circle start on the same turn, the roll weighted by 
 
 The same three layers apply to the player, and they are never shown as numbers.
 
-- **Confidence.** The player starts with a level, like every resident. Difficulty decides whether there is a head start; that's master design question 9. It grows slowly through use and reflection (§13.1).
-- **What the player always keeps.** Every line, question and action stays available whatever the player's readiness. A shy player can still interrupt.
-- **What readiness changes for the player:**
-  - Whether an interruption or a word to the whole table lands, or gets ignored.
-  - Whether extra group options appear. With readiness 7 or more, “Answer for them” can appear when someone else is asked. With readiness 3 or less, “Say nothing and listen” is offered alongside the questions, and costs one turn.
-  - How the room receives the player, which shows only through what the character can observe. For example, “The guest glanced at the clerk before answering,” or “Nobody seemed to hear you.”
-- **The player's feelings** follow the same triggers and inertia as everyone else's. They appear in the journal and in narration as experience, never as a meter. For example, “My face felt warm,” “I felt more at ease with them by then,” or “I was still thinking about noon.”
-- **Developer tools** show the numbers: confidence, every feeling with its intensity and turns left, the company shift, and each roll.
+- **Starting confidence comes from the difficulty.** A low start makes the opening harder: introducing yourself, speaking to a table of strangers and interrupting land less often. Master design question 9 still covers how big the head start or deficit is for each difficulty.
+- **Levels grow by use.** Each time the player does something that relies on a trait, they gain a little experience in it. For confidence, that means introducing themselves, speaking to a table, answering for someone or interrupting. Enough experience raises the level by one. Success counts more than failure, failure still counts a little, and each level takes more experience than the last (diminishing returns, §13.1). Unused levels can fade slowly. Residents follow the same rule, so a shy resident who keeps being drawn into talk can become less shy over a season. There is no announcement when a level rises.
+- **Different options, not more or fewer.** Readiness changes which group options appear. A shy moment closes some options and opens others, and so does a confident one. Example set, to be refined:
+
+  | Readiness | Options that close | Options that open |
+  | --- | --- | --- |
+  | Shy (3 or less) | Interrupting. Answering for someone else. Opening a question to a whole table of strangers. | Listening closely, which helps catch words in a nearby circle. A quiet word to one person you know. Waiting for a gap, so the next line is never talked over. |
+  | Middle (4–6) | — | The ordinary set: ask by name, ask the table, share, listen. |
+  | Confident (7 or more) | Waiting quietly for a gap, because a confident moment tends to fill silences. Listening unnoticed. | Interrupting, which can land. Answering for someone else. Starting a side conversation. Drawing a quiet person in by name. |
+
+  Every moment still offers a way to speak to someone and a way to step away. Readiness changes with feelings and company, so the same player sees different options among friends than among strangers.
+- **How the room receives the player** shows only through what the character can observe. For example, “The guest glanced at the clerk before answering,” or “Nobody seemed to hear you.”
+- **Feelings announce themselves.** On the turn a feeling starts, the player sees one short line the character would notice: “Your face feels warm.” (embarrassed), “Your shoulders loosen.” (at ease), “Something tightens in your chest.” (nervous), “You want to cut in.” (irritated). The journal keeps it in the past tense: “My face felt warm.” A feeling that fades is not announced. A feeling that gets stronger may be, with a different line.
+- **Developer tools** show the numbers: levels and experience, every feeling with its intensity and time left, the company shift, and each roll.
 
 ## 6. Who sees what
 
@@ -107,25 +125,23 @@ The same three layers apply to the player, and they are never shown as numbers.
 - **Content versions:** each new rule gets its own version, as before, so older saves replay unchanged.
 - **Rolls:** they stay keyed by the seed, the person and the turn, so the same history always gives the same result.
 
-## 8. Suggested checkpoint order (after the open questions are answered)
+## 8. Suggested checkpoint order
 
-1. **Readiness from confidence and the existing feelings.** Weighed down and relieved feed readiness at the second table. Rules only; no new feelings yet.
-2. **Embarrassed and pleased from group outcomes.** Speaking up and being ignored, or being thanked, plus decay and reinforcement.
-3. **Company shift from familiarity.** Strangers and people who have introduced themselves. Seeded tests run the same table with a shy and a confident member, among strangers and among familiar people.
-4. **The player's confidence and feelings.** Interruptions land or are ignored. The extra group options appear. Journal and narration wording.
-5. **Talking over the table** (option 2 from 29 November), built on checkpoint 4.
-6. **Trust or warmth as a relationship dimension**, and its effect on the company shift.
-7. **Slow change of confidence** from repeated experience, across days.
+1. **A finer town clock.** Minutes of town time, with each action taking its own length of time, so that feelings can fade over town time. Replays of older saves keep their one-hour turns.
+2. **Feelings on town time.** Weighed down and relieved move onto the new clock, and readiness is computed from confidence plus feelings at the second table.
+3. **Embarrassed and pleased from group outcomes.** Speaking up and being ignored, or being thanked, plus fading, reinforcement and the line on the turn the feeling starts.
+4. **Company shift from familiarity.** Strangers and people who have introduced themselves. Seeded tests run the same table with a shy and a confident member, among strangers and among familiar people.
+5. **The player's confidence from the difficulty, and the different option sets.** Interruptions land or are ignored.
+6. **Talking over the table** (option 2 from 29 November), built on checkpoint 5.
+7. **Trust and affection as separate stats,** and their effect on the company shift.
+8. **Use-based growth** of confidence for the player and residents, across days.
 
-Worker confidence (option 3) fits in at checkpoint 3, once the baker and porter can know each other both ways.
+Worker confidence (option 3) fits in at checkpoint 4, once the baker and porter can know each other both ways.
 
 ## Open questions for the owner
 
-1. **Trait name.** Keep a separate “Confidence” level, or fold it into Courage or Charm (master design question 9)?
-2. **First set of feelings.** Is the table in §3 the right first set? Should something be added, such as shy or flustered, or removed?
-3. **How long feelings last.** Should decay be counted in town turns (as now) or in town time (minutes and hours)? Which feelings should last overnight?
-4. **Player options.** Is it right that a shy or confident player gets extra options (“Say nothing and listen”, “Answer for them”) but never loses any?
-5. **How the player notices their own feelings.** Only in the journal and narration, or also as a short line on the turn it happens (for example, “Your face feels warm.”)?
-6. **Which relationship comes first.** After familiarity, should the first new dimension be trust or affection?
-7. **The player's starting confidence.** Should it be seeded like a resident's, fixed at a middle value, or set by difficulty?
-8. **Checkpoint order.** Is the order in §8 the right one, or should the player come earlier?
+Settled on 29 November 2026: the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:
+
+1. **First set of feelings.** §3 lists the feelings group talk would use first: at ease, pleased, excited, embarrassed, nervous, irritated, weighed down and relieved. The master design lists many more (happy, angry, sad, suspicious and so on), and they can't all be built at once. Is this the right starting list? Is there a feeling you would add, for example flustered or proud, or one you would leave for later?
+2. **The finer clock.** Is it all right to make the town clock finer (minutes, with actions taking different lengths of time) before feelings move onto town time? It changes how long everything takes, so it needs your approval.
+3. **Checkpoint order.** Is the order in §8 right, or should the player's part come earlier?
