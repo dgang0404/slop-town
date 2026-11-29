@@ -19,7 +19,7 @@ In the library you are not allowed to talk too loudly or too often.
 - **Speaking quietly.** Lines spoken in the library need a quiet voice. A whisper carries less far, which fits the existing hearing rules: fewer people overhear, and those further away catch only a murmur.
 - **Being asked to be quiet.** The librarian (or anyone nearby who cares) asks someone to be quiet when they speak too loudly or too often within a short time. Each request is remembered.
 - **Being asked to leave.** After too many requests, the librarian asks the person to leave. The number of requests, and how long they are remembered, would be tuned in playtests. Being asked to leave could carry a feeling such as embarrassment, and it would affect how the librarian sees that person.
-- **Shy and confident players.** This is a place where being shy helps. A shy character naturally keeps their voice down, while a confident one is more likely to be shushed. That fits the decision that shy and confident players get different options, not better or worse ones.
+- **Introverted and outgoing players.** This is a place where being introverted helps. An introverted character naturally keeps their voice down, while an outgoing one is more likely to be shushed. That fits the decision that introverted and outgoing players get different options, not better or worse ones.
 - **Same rules for everyone.** A chatty resident gets shushed and asked to leave the same way the player does.
 
 ## Where a restaurant can be
