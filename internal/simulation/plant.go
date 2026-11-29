@@ -18,13 +18,15 @@ type plantGrowth struct {
 }
 
 // The mint starts with a pair of folded leaves. After watering, individual
-// plants take four to six more town turns to unfold them.
+// plants take four to six more town turns to unfold them. On the 24-turn day
+// a turn is about an hour, so on town time the same plant takes four to six
+// hours, and regrowth after a harvest takes as long again.
 func (b *Bakery) leafDelay(id string) int64 {
-	return 4 + int64(seededSample(b.Seed, "growth/mint/"+id, 0)%3)
+	return (4 + int64(seededSample(b.Seed, "growth/mint/"+id, 0)%3)) * b.growthHour()
 }
 
 func (b *Bakery) regrowthDelay(id string) int64 {
-	return 4 + int64(seededSample(b.Seed, "growth/mint-regrow/"+id, 0)%3)
+	return (4 + int64(seededSample(b.Seed, "growth/mint-regrow/"+id, 0)%3)) * b.growthHour()
 }
 
 func (g plantGrowth) valid(tick, leafDelay, regrowthDelay int64, regrowth bool) bool {

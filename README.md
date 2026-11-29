@@ -263,7 +263,7 @@ Each examination takes one turn. Up close in daylight, you can see a scrape acro
 
 ### Water the mint outside the bakery
 
-Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 42`. Choose **water the mint planter** with the arrows and Enter, or type `water mint`. Its built-in spout wets the soil in one turn. If you stay on the street and wait six turns, you’ll see the mint put out new leaves.
+Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 42`. Choose **water the mint planter** with the arrows and Enter, or type `water mint`. Its built-in spout wets the soil in one turn. If you stay on the street and wait six turns, you’ll see the mint put out new leaves. On the minute clock (`-minute-clock`) the mint grows over hours instead: four to six hours after watering, and as long again after a harvest.
 
 To let it grow while you’re away, enter this sequence in a fresh visit.
 

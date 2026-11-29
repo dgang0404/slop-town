@@ -6,7 +6,8 @@ package simulation
 const (
 	routineOnTownTime     = 1 // The workers' stations, shifts and check-ins.
 	longActionsOnTownTime = 2 // Resting, kneading and watering take several minutes.
-	latestClockRules      = longActionsOnTownTime
+	plantsOnTownTime      = 3 // Mint unfolds and regrows over hours, not minutes.
+	latestClockRules      = plantsOnTownTime
 )
 
 // routineLeg is how long the workers stay with one station before switching.
@@ -101,3 +102,11 @@ func (b *Bakery) trackResidentAction(id string, action ActionKind, tick int64) {
 
 // The long action behind each resident event kind.
 var residentLongAction = map[string]ActionKind{"actor_rested": ActionRest, "dough_kneaded": ActionKnead, "plant_watered": ActionWater}
+
+// growthHour is how many turns stand for one hour of plant growth.
+func (b *Bakery) growthHour() int64 {
+	if b.MinuteClock && b.ClockRules >= plantsOnTownTime {
+		return 60
+	}
+	return 1
+}

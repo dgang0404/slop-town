@@ -32,7 +32,7 @@ func TestRestingTakesAQuarterHour(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.ClockRules != longActionsOnTownTime {
+	if c.bakery.ClockRules != latestClockRules {
 		t.Fatal(c.bakery.ClockRules)
 	}
 	results := runLong(t, c, player, ActionRest, ActionArgs{})

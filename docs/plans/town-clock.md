@@ -137,6 +137,19 @@ Checks:
 
 The `go test ./...` suite (internal/simulation 1041 s) and the seed-42 smoke command passed for step 3. The smoke hash repeated unchanged.
 
+### Step 4b — mint growth on town time (29 November 2026)
+
+New minute-clock towns now save `ClockRules: 3`. Each planter's seeded leaf and regrowth delays stay at four to six, as before. On town time they count hours instead of turns (`growthHour` in `internal/simulation/town_time.go`), which is what they meant on the 24-turn day, where a turn is about an hour. Save validation uses the same delays, so a reopened save checks growth against town time. The 24-turn day and minute-clock saves at `ClockRules` 2 or below keep four to six turns.
+
+Checks:
+- **Growth.** In a seed-42 practice town the mint watered on minute 1 had no new leaves an hour later. It unfolded exactly at its seeded delay, a whole number of hours between 4 and 6. After a harvest it regrew at its own delay and not a minute earlier, and the save restored in between.
+- **Older towns.** A 24-turn town and a `ClockRules: 2` save unfolded after four to six turns.
+- **Terminal.** Harvesting right after watering said “There are no new leaves to harvest yet.” After the save was reopened and the player waited through the day, the mint put out new leaves and could be harvested. [Simulation checks](../../internal/simulation/plant_time_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
+
+The `go test ./...` suite (internal/simulation 1045 s) and the seed-42 smoke command passed for step 4b. The smoke hash repeated unchanged.
+
+Letters still arrive after a fixed number of turns (`mailTurns`). They are the next turn-counted rule to look at, along with baking, fatigue and opening hours.
+
 ## Is one minute per turn the right size? (owner question, 29 November 2026)
 
 The owner asked whether two minutes per turn, about 450 turns between 7:00 and 22:00, would play better than 900 one-minute turns. The recommendation for now is to keep one minute, for three reasons:

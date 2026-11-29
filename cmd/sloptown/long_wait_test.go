@@ -124,3 +124,25 @@ func TestRestingAcrossRestart(t *testing.T) {
 		t.Fatal(book)
 	}
 }
+
+// On the minute clock the mint needs hours, not minutes, to put out leaves,
+// and a reopened save keeps the growth that is due.
+func TestMintGrowsOverHoursAcrossRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "bakery.sqlite")
+	play := func(input string, args ...string) string {
+		t.Helper()
+		var out, diag bytes.Buffer
+		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+			t.Fatalf("exit %d: %s", code, &diag)
+		}
+		return out.String()
+	}
+	early := play("water mint\nwater mint\nwait 30\nwait 30\nharvest mint\n", "-practice", "-minute-clock")
+	if !strings.Contains(early, "There are no new leaves to harvest yet.") {
+		t.Fatal(early)
+	}
+	later := play(strings.Repeat("wait 6 hours\n", 25) + "harvest mint\n")
+	if !strings.Contains(later, "The mint planter is now putting out new leaves.") || !strings.Contains(later, "You harvest a mint sprig from the mint planter.") {
+		t.Fatal(later)
+	}
+}
