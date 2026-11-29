@@ -114,6 +114,11 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 			return spatialEffect{}, &actionFailure{"invalid_request", "Kneading takes no arguments."}
 		}
 		return b.knead(actor, view.ObserverID)
+	case ActionEnter:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", "Enter takes no arguments."}
+		}
+		return b.enter(view.ObserverID, actor)
 	case ActionMove:
 		if p.ByName || args != (ActionArgs{Direction: args.Direction}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Movement takes one direction."}

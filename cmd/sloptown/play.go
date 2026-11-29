@@ -13,7 +13,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const bakeryHelp = "Type a direction to walk, wait to spend a turn here, or rest to sit down when available. Use walk to NAME to approach a visible destination. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar for today's date, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read."
+const bakeryHelp = "Type a direction to walk, wait to spend a turn here, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar for today's date, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -299,6 +299,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "go " + string(option.Args.Direction)
 	case simulation.ActionApproach:
 		return "walk to the " + option.Args.Target
+	case simulation.ActionEnter:
+		return "enter the bakery"
 	case simulation.ActionDiscreetTake:
 		return "discreetly take the " + option.Args.Target
 	case simulation.ActionSpeak:
@@ -389,7 +391,18 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 			return "", args, fmt.Errorf("Type %s to spend one turn here.", verb)
 		}
 		return simulation.ActionKind(verb), args, nil
+	case "enter":
+		if t := noun(rest); t != "" && t != "bakery" {
+			return "", args, errors.New("Use enter the bakery.")
+		}
+		return simulation.ActionEnter, args, nil
 	case "go", "walk", "move":
+		if len(rest) > 0 && (rest[0] == "in" || rest[0] == "inside" || rest[0] == "into") {
+			if t := noun(rest[1:]); t != "" && t != "bakery" {
+				return "", args, errors.New("Use enter the bakery.")
+			}
+			return simulation.ActionEnter, args, nil
+		}
 		if verb == "walk" && len(rest) > 0 && rest[0] == "to" {
 			target := noun(rest[1:])
 			if target == "" {

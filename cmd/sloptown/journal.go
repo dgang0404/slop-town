@@ -176,7 +176,7 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 				describedPlace = place
 			}
 		}
-		continuation := entry.Action == simulation.ActionApproach && continuingTo != "" && entry.WalkTarget == continuingTo
+		continuation := (entry.Action == simulation.ActionApproach || entry.Action == simulation.ActionEnter) && continuingTo != "" && entry.WalkTarget == continuingTo
 		continuingTo = ""
 		if entry.ContinueWalk {
 			continuingTo = entry.WalkTarget

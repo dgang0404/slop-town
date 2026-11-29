@@ -31,13 +31,18 @@ func TestParseBakeryAction(t *testing.T) {
 		{"quietly take it", simulation.ActionDiscreetTake, simulation.ActionArgs{Target: "it"}},
 		{"put a wooden spoon into the crate", simulation.ActionPut, simulation.ActionArgs{Target: "wooden spoon", Container: "crate"}},
 		{"drop the wooden spoon", simulation.ActionDrop, simulation.ActionArgs{Target: "wooden spoon"}},
+		{"enter the bakery", simulation.ActionEnter, simulation.ActionArgs{}},
+		{"enter", simulation.ActionEnter, simulation.ActionArgs{}},
+		{"go in", simulation.ActionEnter, simulation.ActionArgs{}},
+		{"go inside", simulation.ActionEnter, simulation.ActionArgs{}},
+		{"walk into the bakery", simulation.ActionEnter, simulation.ActionArgs{}},
 	} {
 		action, args, err := parseBakeryAction(strings.Fields(tc.line))
 		if err != nil || action != tc.want || args != tc.args {
 			t.Errorf("%q produced %q %+v, %v", tc.line, action, args, err)
 		}
 	}
-	for _, line := range []string{"rest baker", "wait twice", "open the", "pick", "pick up", "discreetly", "quietly take the", "quietly open crate", "go northeast", "east twice", "put spoon", "put the in crate", "put spoon in", "dance"} {
+	for _, line := range []string{"rest baker", "wait twice", "open the", "pick", "pick up", "discreetly", "quietly take the", "quietly open crate", "go northeast", "east twice", "put spoon", "put the in crate", "put spoon in", "enter the crate", "go into the crate", "dance"} {
 		if _, _, err := parseBakeryAction(strings.Fields(line)); err == nil {
 			t.Errorf("accepted malformed command %q", line)
 		}
@@ -136,13 +141,13 @@ func TestBakeryActionDiscovery(t *testing.T) {
 		menu  string
 	}{
 		{"", "go north|go south|go west|open the bakery door"},
-		{"open the bakery door", allMoves + "|close the bakery door"},
-		{"go east", "go east|go west|walk to the crate"}, // The doorway is occupied. The visible crate is out of reach.
+		{"open the bakery door", allMoves + "|enter the bakery|close the bakery door"},
+		{"go east", "go east|go west|enter the bakery|walk to the crate"}, // The doorway is occupied. The visible crate is out of reach.
 		{"go east", allMoves + "|open the crate|close the bakery door"},
 		{"open the crate", allMoves + "|close the crate|close the bakery door|take the wooden spoon"},
 		{"take the wooden spoon", allMoves + "|close the crate|close the bakery door|drop the wooden spoon|put the wooden spoon in the crate"},
 		{"put the wooden spoon in the crate", allMoves + "|close the crate|close the bakery door|take the wooden spoon"},
-		{"go west\ngo west", allMoves + "|close the bakery door"},
+		{"go west\ngo west", allMoves + "|enter the bakery|close the bakery door"},
 	}
 	for _, mode := range []string{"memory", "sqlite"} {
 		t.Run(mode, func(t *testing.T) {

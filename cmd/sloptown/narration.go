@@ -72,7 +72,10 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 		case simulation.InBakery:
 			lines = append(lines, "You enter "+n.mark("the bakery")+".")
 		case simulation.InBakeryDoorway:
-			lines = append(lines, "You reach "+n.mark("the bakery doorway")+".")
+			// Entering passes the doorway on the way in, so name the arrival only.
+			if !(cmd.Action == simulation.ActionEnter && turn.ContinueWalk) {
+				lines = append(lines, "You reach "+n.mark("the bakery doorway")+".")
+			}
 		case simulation.OnStreet:
 			lines = append(lines, "You step onto "+n.mark("the street")+".")
 		default:
@@ -318,6 +321,10 @@ func (n *turnNarrator) actionOpening(cmd bakeryCommand, target string, scene sim
 	switch cmd.Action {
 	case simulation.ActionMove, simulation.ActionWait:
 		return ""
+	case simulation.ActionEnter:
+		if scene.Self.Place == simulation.InBakery {
+			return "" // The arrival line says it.
+		}
 	case simulation.ActionListen:
 		if len(scene.Heard) != 0 {
 			return n.mark(outcome)

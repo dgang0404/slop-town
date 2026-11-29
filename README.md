@@ -84,8 +84,7 @@ Try these commands when the street appears.
 ```text
 What can I do here?
 open door
-go east
-e
+enter the bakery
 open the crate
 actions
 pick up the spoon
@@ -93,7 +92,7 @@ put it in the crate
 journal
 ```
 
-Ask `What can I do here?` or type `actions` for commands you can use from where you stand. On the street, the list offers to open the bakery door. Beside the open crate, it offers to take the wooden spoon. Asking takes no game time.
+Ask `What can I do here?` or type `actions` for commands you can use from where you stand. On the street, the list offers to open the bakery door. Once the door is open, it offers `enter the bakery`. That takes the usual two turns through the doorway into the room, so the town keeps moving while you walk in. `go in` does the same, and so do two `go east` steps. Beside the open crate, it offers to take the wooden spoon. Asking takes no game time.
 
 You can use a short name such as `door` or `spoon`. If several visible objects match, the game lists them by name and location. Enter a number to choose one or type `cancel`. Asking and cancelling take no game time. In `put it in the crate`, `it` refers to the spoon you just picked up. The terminal remembers the primary object of your last successful interaction for the rest of that session.
 

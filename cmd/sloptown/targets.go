@@ -187,7 +187,9 @@ func (s bakerySession) execute(cmd bakeryCommand) (simulation.Result, error) {
 		cmd.continuation = true
 		cmd.Observed = simulation.NameBindings{}
 		cmd.ByName = false
-		cmd.target.ref = r.SelectedTarget
+		if cmd.Action == simulation.ActionApproach {
+			cmd.target.ref = r.SelectedTarget
+		}
 	}
 }
 

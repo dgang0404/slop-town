@@ -526,13 +526,21 @@ Compass-only movement remains appropriate for hidden or exploratory sites (for e
 
 Recorded transcript (seed 42, `bakery -play`): street → open door → still on street with open door visible → `go east` → doorway → `go east` → bakery interior. Desired: open door → **enter the bakery** (one intentional step into the interior).
 
-No implementation in this note; wire into a future movement/actions checkpoint.
+Done in checkpoint 33 below.
 
 ## Next work — 28 November 2026
 
 Fresh towns have no second circle yet. The guest, clerk and registrar in `internal/simulation/group_test.go` are placed by hand, so `bakery -play` cannot show divided attention. The repeated lost-and-regained-attention scenarios already cover the simulation side. New work should go toward play in the terminal, not more of those variations.
 
 **Checkpoint 33 — enter the bakery from the street.** Once the door is open and the player is close enough, **enter the bakery** walks through the doorway into the room as one action. The simulation still passes through the threshold square. The suggestions offer it, the narration says “You enter the bakery.” once, and walking with compass directions keeps working. Owner: `internal/simulation` decides whether the move is valid. `cmd/sloptown` handles the wording and the menu.
+
+### Checkpoint 33 results
+
+`enter the bakery`, `enter`, `go in` and `go inside` submit a new `enter` action. `internal/simulation/enter.go` accepts it only when the street door is open and the character is beside the door or standing in the doorway. Each turn is one ordinary step: into the doorway, then into the room. The coordinator continues the step like a walk, so entering takes the same two turns as two `go east` steps, and residents act in between. Residents follow the same rules. A closed door, being too far away or already being inside is rejected without spending a turn. Arguments are rejected too.
+
+The terminal offers `enter the bakery` in the suggestions once the door is open. Over the two steps the player reads “You walk toward the bakery.” and then “You enter the bakery.”, without the doorway line in between. The journal records the walk once. Compass movement still works. [Simulation checks](../../internal/simulation/enter_test.go)
+
+On seed 42 the practice bakery reached the room on turn 3 by `enter the bakery` and by `east`, `east`. In a separate SQLite visit, the receipt write failed after the doorway step. Turn 2 was kept, and the retried visit finished the entry on turn 3. A third run acknowledged both steps as already completed and rejected a further `enter` as already inside. [Terminal restart test](../../cmd/sloptown/enter_test.go) The README walkthrough now uses `enter the bakery`. The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash. Saves need no content version change: older receipts contain no `enter` actions, so their replays are unchanged.
 
 **Checkpoint 34 — a second circle in a fresh town.**
 

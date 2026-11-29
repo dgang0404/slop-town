@@ -44,6 +44,7 @@ const (
 	ActionDrop         ActionKind = "drop"
 	ActionIntroduce    ActionKind = "introduce"
 	ActionApproach     ActionKind = "approach"
+	ActionEnter        ActionKind = "enter"
 	ActionSpeak        ActionKind = "speak"
 )
 
@@ -422,6 +423,16 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				default:
 					result.ContinueWalk = true
 				}
+			}
+		}
+		if p.Action == ActionEnter {
+			result.SelectedTarget = primary.payload.Target
+			door := nextBakery.Entities[nextBakery.streetDoorID()]
+			switch {
+			case interrupted:
+				result.Message += "\nYou pause your walk."
+			case nextBakery.Entities[actorID].Placement.Cell == door.Placement.Cell:
+				result.ContinueWalk = true
 			}
 		}
 	}
