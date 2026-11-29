@@ -96,6 +96,12 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 	}
 	exchange.Statement = SpeechLine{Topic: tableTopic, Intent: askTableIntent}
 	name := b.Entities[answerer].Name
+	if b.tableStaysQuiet(answerer, exchange, blank) {
+		exchange.Reply = ""
+		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
+			message:  "You ask the table, “" + exchange.Words + "”\nNobody at the table answers.",
+			entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
 		message:  "You ask the table, “" + exchange.Words + "”\nThe " + name + " replies, “" + exchange.Reply + "”",
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil

@@ -28,6 +28,7 @@ type JournalEntry struct {
 	Date           BakeryDate
 	Place          JournalObservation // Location stated in the observer's own receipt, when present.
 	Conversation   JournalSpeech
+	Felt           string // How the reader felt when their line was received, in the past tense.
 	Action         ActionKind
 	Outcome        string
 	WalkEnd        string
@@ -156,6 +157,9 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 			page.Conversation = JournalSpeech{ByPhone: e.Kind == "call_answered", WithRef: other, With: b.Entities[other].Name, IStarted: started,
 				Words: words, Reply: reply, ToTable: e.Payload.Dialogue.Statement.Intent == askTableIntent,
 				Asked: strings.HasSuffix(words, "?")}
+			if started && e.Payload.Felt != "" {
+				page.Felt = e.Payload.Felt.Remembered()
+			}
 			if asked := e.Payload.Dialogue.AskedFor; asked != "" && started {
 				page.Conversation.AskedFor = b.Entities[asked].Name
 			}

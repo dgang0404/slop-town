@@ -11,7 +11,7 @@ import (
 func TestConfidentNeighborAnswersFirst(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != readinessVersion {
+	if c.bakery.ContentVersion != groupFeelingsVersion {
 		t.Fatal(c.bakery.ContentVersion)
 	}
 	// This test covers the threshold rule of version 36.

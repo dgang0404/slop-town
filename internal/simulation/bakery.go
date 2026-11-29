@@ -69,6 +69,10 @@ type SpatialEntity struct {
 	Occupied            bool            `json:",omitempty"` // A heavy answer is still on this actor's mind.
 	WeightTurns         int             `json:",omitempty"` // Turns left before that heavy answer fades, or minutes on town time.
 	Attention           string          `json:",omitempty"` // The actor this listener is following.
+	Embarrassed         int             `json:",omitempty"` // Intensity 1 to 3.
+	EmbarrassedFade     int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
+	Pleased             int             `json:",omitempty"` // Intensity 1 to 3.
+	PleasedFade         int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
 	WorkroomToolUseTick int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
 	DropSound           PerceptionKind  `json:",omitempty"` // Sound made when this item hits the floor.
 	StealthPractice     stealthPractice `json:",omitzero"`
@@ -155,6 +159,7 @@ const (
 	speakUpChanceVersion          = 37 // Confidence is a seeded chance to answer first, not a fixed threshold.
 	tableOpenerVersion            = 38 // Confidence weighs a seeded chance of who opens the second table's talk.
 	readinessVersion              = 39 // Readiness, confidence moved by feelings, replaces confidence at the second table.
+	groupFeelingsVersion          = 40 // Being thanked pleases, and a silent table embarrasses; both fade and move readiness.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
@@ -225,7 +230,7 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = readinessVersion
+			b.ContentVersion = groupFeelingsVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
 			}
@@ -440,6 +445,9 @@ func (b *Bakery) Validate() error {
 		}
 		if e.WeightTurns != 0 && (e.Kind != Actor || b.ContentVersion < answerFirstVersion || e.WeightTurns < 0 || e.WeightTurns > b.weightLength()) {
 			return fmt.Errorf("invalid weight for %q", id)
+		}
+		if !b.validateGroupFeelings(id, e) {
+			return fmt.Errorf("invalid embarrassment or pleasure for %q", id)
 		}
 		if e.ReliefTurns != 0 && (e.Kind != Actor || b.ContentVersion < emotionContentVersion || e.ReliefTurns < 0 || e.ReliefTurns > b.reliefLength()) {
 			return fmt.Errorf("invalid relief for %q", id)

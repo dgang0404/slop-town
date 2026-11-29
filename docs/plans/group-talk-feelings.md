@@ -157,3 +157,23 @@ Results:
 The `go test ./...` suite (internal/simulation 1050 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 2, after four tests that pinned the second table to version 38 were moved to version 39. The smoke hash repeated unchanged.
 
 Next in §8 is checkpoint 3: embarrassed and pleased from group outcomes.
+
+## Checkpoint 3 results
+
+29 November 2026. Second-table towns now use content version 40 (`groupFeelingsVersion`). The rules are in `internal/simulation/group_feelings.go`.
+
+- **Triggers.** Being thanked for what you said pleases you. A reply that thanks the speaker counts, such as “Thanks for telling me.” or “Thank you. I’ll keep your number.” Asking a whole table something nobody there knows, when even the readiest person there is shy (readiness 3 or less), gets silence: “Nobody at the table answers.” That is the “Below 3, everyone stays quiet” rule from §2, and silence embarrasses the asker. These are the first two outcomes from §3; being ignored when speaking up and being corrected in front of the table need mechanics that don't exist yet.
+- **Intensity, fading, reinforcement and competition.** Each feeling runs from 1 to 3. On town time a step of embarrassment lasts half an hour and a step of being pleased an hour; on the 24-turn day each lasts a turn. The same trigger again adds a step and restarts the step's time. Thanks take away a step of embarrassment instead of adding pleasure, and the other way round. Saves keep `Embarrassed`, `Pleased` and the minutes left in each step. Validation rejects a level above 3, a step longer than its length, both at once, or either one in an older town.
+- **The line when a feeling starts.** “Your face feels warm.” and “You feel a small glow of pleasure.” Stronger: “Your face burns.” and “The glow of pleasure grows.” Cancelled: “The warmth leaves your face.” and “Your glow of pleasure fades.” Fading on its own isn't announced. The event records the change (`Felt`), so the journal says “My face felt warm.” after the exchange, and a silent table reads “Nobody answered.”
+- **Readiness.** The feeling shift is now pleased minus embarrassed, minus one if weighed down, kept between −3 and +3.
+- **Same rules for everyone.** The workers thank each other for reports, so they can be pleased too. Their feelings don't show yet; showing residents' feelings as expressions (§6) is a later step. Each person's seeded recovery pace (§3) is also still to come.
+
+Results:
+- **Pleased.** On seed 42 on the 24-turn day, telling the clerk that the porter sat down earned “Thanks for telling me.”, the glow of pleasure and the journal line. The save restored, and the next turn said nothing more. On town time a second thanks grew it to 2, and each step lasted exactly 60 minutes. A version 39 town felt nothing. [Simulation checks](../../internal/simulation/group_feelings_test.go)
+- **Embarrassed.** On seed 1 (guest 2, clerk 2) asking the table about sounds got silence and “Your face feels warm.” Asking again made it burn. The save restored, and a step faded after 30 minutes. On seed 42, where the clerk is confident, the same question got an ordinary “don't know” and no feeling.
+- **Competition and readiness.** Thanks after an embarrassment eased it to nothing rather than adding pleasure. Three steps of pleasure raised a clerk's readiness by 3; one step of embarrassment lowered it by 1. Impossible saves were rejected.
+- **Terminal.** On seed 1, the silent table and “My face felt warm.” were in the journal, once, after a restart. On seed 42 the README route to the clerk journalled “I felt a small glow of pleasure.” [Terminal test](../../cmd/sloptown/second_table_test.go)
+
+The `go test ./...` suite (internal/simulation 1034 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 3, once two storage tests broken by the earlier switch to the minute clock were fixed in their own commit. The smoke hash repeated unchanged.
+
+Next in §8 is checkpoint 4: the company shift from familiarity.

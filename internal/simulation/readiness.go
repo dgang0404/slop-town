@@ -14,12 +14,13 @@ func (b *Bakery) readiness(id string) int {
 	return min(max(person.Confidence+b.feelingShift(person), 1), maxConfidence)
 }
 
-// feelingShift sums the person's current feelings, scaled by intensity. Only
-// weighed down exists so far, at one step.
+// feelingShift sums the person's current feelings, scaled by intensity,
+// between -3 and +3. Weighed down is one step down, each step of
+// embarrassment one more, and each step of being pleased one up.
 func (b *Bakery) feelingShift(person SpatialEntity) int {
-	shift := 0
+	shift := person.Pleased - person.Embarrassed
 	if person.Occupied {
 		shift--
 	}
-	return shift
+	return min(max(shift, -3), 3)
 }

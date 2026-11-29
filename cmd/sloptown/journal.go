@@ -204,6 +204,8 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 				}
 			} else if speech.AskedFor != "" {
 				lines = append(lines, "I asked the "+speech.AskedFor+", “"+speech.Words+"”", "The "+speech.With+" answered first, “"+speech.Reply+"”")
+			} else if speech.ToTable && speech.Reply == "" {
+				lines = append(lines, "I asked the table, “"+speech.Words+"”", "Nobody answered.")
 			} else if speech.ToTable {
 				lines = append(lines, "I asked the table, “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
 			} else if speech.IStarted && speech.Asked {
@@ -212,6 +214,9 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 				lines = append(lines, "I said to the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
 			} else {
 				lines = append(lines, "The "+speech.With+" said to me, “"+speech.Words+"”", "I replied, “"+speech.Reply+"”")
+			}
+			if entry.Felt != "" {
+				lines = append(lines, entry.Felt)
 			}
 		}
 		for _, sight := range entry.Witnessed {

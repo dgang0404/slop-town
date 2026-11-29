@@ -142,3 +142,21 @@ func TestEitherPersonOpensTheTableAcrossRestart(t *testing.T) {
 		t.Fatal("reopening changed the journal")
 	}
 }
+
+// A shy table that knows nothing stays quiet, which embarrasses the asker.
+// Telling the clerk something earns thanks, which pleases them.
+func TestTableFeelingsAcrossRestart(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "shy.sqlite")
+	asked := journalVisit(t, "south\nsouth\ntalk to the table\n4\njournal\n", "-second-table", "-minute-clock", "-seed", "1", "-db", db)
+	const silence = "I asked the table, “What sounds have you heard lately?” Nobody answered. My face felt warm."
+	if !strings.Contains(asked, silence) {
+		t.Fatal(asked)
+	}
+	if book := journalVisit(t, "journal\n", "-db", db); strings.Count(book, silence) != 1 {
+		t.Fatal(book)
+	}
+	told := journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n4\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", filepath.Join(t.TempDir(), "thanks.sqlite"))
+	if !strings.Contains(told, "The clerk replied, “Thanks for telling me.” I felt a small glow of pleasure.") {
+		t.Fatal(told)
+	}
+}

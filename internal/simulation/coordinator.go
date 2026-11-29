@@ -154,6 +154,7 @@ type EventPayload struct {
 	PersonDetail      string         `json:",omitempty"` // Distinguishing detail actually seen during an examination.
 	EndurancePractice bool           `json:",omitempty"`
 	ReliefStarted     bool           `json:",omitempty"`
+	Felt              FeltChange     `json:",omitempty"` // How the speaker's feelings changed because of how this line was received.
 	Dialogue          Exchange       `json:",omitzero"`
 	Sound             PerceptionKind `json:",omitempty"`
 	StealthPractice   string         `json:",omitempty"` // First qualifying reach from the floor or a container.
@@ -361,6 +362,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			nextBakery.advanceRelief(events)
 		}
 		nextBakery.advanceWeight()
+		nextBakery.advanceGroupFeelings(events)
 		scene, err = (State{Clock: &next, Bakery: nextBakery}).Scene(scope, actorID)
 		if err != nil {
 			return reject("resolution_failed", "You cannot observe your surroundings."), nil
@@ -394,6 +396,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		result.Message = message
 		for _, e := range events {
+			if e.ActorID == actorID && e.Payload.Felt != "" {
+				result.Message += "\n" + e.Payload.Felt.Line()
+			}
 			if e.Kind == "letter_delivered" && e.ActorID == actorID {
 				result.Message += "\nA letter arrives for you."
 			}
