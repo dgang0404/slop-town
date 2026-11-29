@@ -42,7 +42,7 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 			continue
 		}
 		id := url.PathEscape(b.WorldID) + "/" + role
-		if id == primary.ActorID || (primary.Kind == "call_answered" && primary.Payload.Target == id) {
+		if id == primary.ActorID || (primary.Kind == "call_answered" && primary.Payload.Target == id) || b.residentBusy(id, clock.Tick()) {
 			continue
 		}
 		effect, choice, err := b.residentTurn(primary.Scope, role, clock)
@@ -65,6 +65,7 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 			return nil, nil, err
 		}
 		heard = b.soundsDuringAction(heard, primary, action)
+		b.trackResidentAction(id, residentLongAction[effect.kind], clock.Tick())
 		if choice != nil && effect.kind != "actor_rested" {
 			worker := b.Entities[id]
 			worker.SeekingRestSpot = true

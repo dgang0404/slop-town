@@ -56,6 +56,8 @@ type SpatialEntity struct {
 	Seated              bool            `json:",omitempty"`
 	RestInPlacePercent  int             `json:",omitempty"`
 	Confidence          int             `json:",omitempty"` // Hidden placeholder level, 1 to 10, for speaking up in a group.
+	BusyWith            ActionKind      `json:",omitempty"` // A long action on town time that is still going on.
+	BusyUntil           int64           `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot     bool            `json:",omitempty"`
 	WalkedCells         uint32          `json:",omitempty"`
 	EnduranceBouts      int             `json:",omitempty"`
@@ -378,6 +380,10 @@ func (b *Bakery) Validate() error {
 		}
 		if e.Confidence != 0 && (e.Kind != Actor || b.ContentVersion < confidenceVersion || e.Confidence < 1 || e.Confidence > maxConfidence) {
 			return fmt.Errorf("invalid confidence for %q", id)
+		}
+		if (e.BusyWith != "" || e.BusyUntil != 0) && (e.Kind != Actor || !b.MinuteClock || b.ClockRules < longActionsOnTownTime ||
+			longActionMinutes[e.BusyWith] == 0 || e.BusyUntil <= 0) {
+			return fmt.Errorf("invalid long action for %q", id)
 		}
 		if e.Disconnected && e.Kind != Telephone {
 			return fmt.Errorf("unexpected telephone state for %q", id)

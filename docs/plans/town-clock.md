@@ -116,3 +116,32 @@ Checks:
 [Simulation checks](../../internal/simulation/town_time_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
 
 The `go test ./...` suite (internal/simulation 1044 s) and the seed-42 smoke command passed for step 4a. The smoke hash repeated unchanged.
+
+### Step 3 — long actions (29 November 2026)
+
+New minute-clock towns now save `ClockRules: 2`. Resting takes 15 minutes, and kneading and watering take 5 (`longActionMinutes` in `internal/simulation/town_time.go`). The design keeps every existing rule:
+- **The first minute.** The action happens as before: sitting down resets fatigue and can bring relief, and the knead or the watering counts once.
+- **The minutes after.** The actor is busy finishing. The actor's `BusyWith` and `BusyUntil` fields record this in the save. Each later request for the same action is a busy minute (“You keep kneading.”, then “You finish kneading.”). It is marked `Busy` on the result, and the journal reads it as time spent waiting.
+- **Interruptions.** Something meant for the actor stops it: being spoken to, introduced to or called, or a letter arriving (“You stop watering.”). Choosing the same action again within its time carries on. Any other action ends it.
+- **Residents.** The workers follow the same rule. A worker who sits down lets their turns pass for the quarter hour.
+- **Saves.** Older minute-clock saves (`ClockRules` 0 or 1) rest for one turn, and validation rejects busy state in them.
+
+The terminal's “You rest for a turn.” becomes “You sit down to rest.” on this clock. The journal now says “I kneaded the dough…” instead of leaving “You knead the dough…” in the second person; that was a gap in the existing wording.
+
+Checks:
+- **Resting.** In a seed-42 practice town, resting took exactly 15 turns and ended “You finish resting.” Resting again started a new quarter hour, and waiting cleared the busy state.
+- **Kneading.** Kneading at the prep bench took 5 turns and counted one knead.
+- **Watering.** Watering the mint was stopped on its fourth minute by the workers' introductions, and choosing it again finished on the fifth.
+- **Residents.** The workers' rests over 300 minutes were always at least 15 minutes apart.
+- **Terminal.** A rest took 15 turns, a batch retry spent no more time, and the journal kept one “I sat down to rest.” [Simulation checks](../../internal/simulation/long_action_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
+
+The `go test ./...` suite (internal/simulation 1041 s) and the seed-42 smoke command passed for step 3. The smoke hash repeated unchanged.
+
+## Is one minute per turn the right size? (owner question, 29 November 2026)
+
+The owner asked whether two minutes per turn, about 450 turns between 7:00 and 22:00, would play better than 900 one-minute turns. The recommendation for now is to keep one minute, for three reasons:
+- **What a turn costs.** A turn is the cost of the smallest action: one step, one spoken line, opening a door. Two minutes for a single step or a single line makes conversations and walking across a room slow in town time.
+- **Commands.** Players don't type 900 commands. Long waits, walks to a destination and long actions already cover many minutes per command. On seed 42, repeating `wait until late evening` from 7:00 reached 20:00 in 28 commands. It stopped 27 times for the workers' check-ins and other things the player would notice.
+- **Speed.** The simulation is fast enough: 240 turns of the practice bakery run in about a hundredth of a second.
+
+If playtests show days still feel long, the cheaper fixes are a `sleep` command and longer default waits, rather than a coarser turn. Changing to two minutes later is possible: the routine leg, the long-action minutes and the time of day are all written in minutes, so a minutes-per-turn setting would be one more `ClockRules` step.

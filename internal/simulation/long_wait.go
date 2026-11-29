@@ -35,18 +35,8 @@ func (b *Bakery) planWait(view Observation, p Proposal) (spatialEffect, *actionF
 // being spoken to or introduced to, a letter, a phone call, someone coming
 // into view, or voices whose words they can make out.
 func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events []Event, scene Scene) bool {
-	for _, e := range events {
-		if e.ActorID == actorID {
-			continue
-		}
-		switch e.Kind {
-		case "actors_conversed", "actor_introduced", "call_answered", "call_missed":
-			if e.Payload.Target == actorID {
-				return true
-			}
-		case "letter_delivered":
-			return true
-		}
+	if b.addressed(actorID, events) {
+		return true
 	}
 	for _, entry := range b.Notebooks[actorID][len(before.Notebooks[actorID]):] {
 		if (entry.Overheard || entry.Aside || entry.Fragment || entry.Heard) && !entry.Murmur && !entry.Missed && !entry.Elsewhere {
@@ -77,4 +67,21 @@ func (b *Bakery) continueWait(p Proposal, tick int64, noticed bool) (bool, strin
 		return false, "\nIt is " + args.Until + " now."
 	}
 	return true, ""
+}
+
+// addressed reports something this turn meant for the actor: being spoken to,
+// introduced to or called, or a letter arriving for them.
+func (b *Bakery) addressed(actorID string, events []Event) bool {
+	for _, e := range events {
+		switch {
+		case e.Kind == "letter_delivered" && e.ActorID == actorID:
+			return true
+		case e.ActorID == actorID:
+		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed":
+			if e.Payload.Target == actorID {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -58,6 +58,9 @@ func (b *Bakery) resolveSpatial(actorID string, p Proposal) (spatialEffect, *act
 func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *actionFailure) {
 	actor := b.Entities[view.ObserverID]
 	action, args := p.Action, p.Args
+	if effect, ok := b.busyMinute(view.ObserverID, action); ok {
+		return effect, nil
+	}
 	switch action {
 	case ActionCall:
 		return b.phoneCall(view, p)
@@ -105,7 +108,11 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		}
 		actor.Fatigue, actor.Seated, actor.SeekingRestSpot = 0, true, false
 		actor.HiddenBehind = ""
-		return spatialEffect{kind: "actor_rested", payload: recovery, message: "You rest for a turn.", entityID: view.ObserverID, entity: actor}, nil
+		message := "You rest for a turn."
+		if b.longMinutes(ActionRest) > 0 {
+			message = "You sit down to rest."
+		}
+		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
 	case ActionKnead:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Kneading takes no arguments."}

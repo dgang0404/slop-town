@@ -106,6 +106,7 @@ type Result struct {
 	Observation    Observation `json:"observation,omitzero"`
 	SelectedTarget string      `json:"selected_target,omitempty"`
 	ContinueWalk   bool        `json:"continue_walk,omitempty"`
+	Busy           bool        `json:"busy,omitempty"` // This turn carried on a long action started earlier.
 }
 
 // Event is a developer-facing record. ParentID points to an earlier event
@@ -434,6 +435,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			noticed := interrupted || nextBakery.waitNoticed(bakery, scope, actorID, events, scene)
 			var stop string
 			result.ContinueWalk, stop = nextBakery.continueWait(p, next.Tick(), noticed)
+			result.Message += stop
+		}
+		if nextBakery.MinuteClock && nextBakery.ClockRules >= longActionsOnTownTime {
+			busy, more, stop := nextBakery.trackLongAction(bakery, actorID, p.Action, next.Tick(), interrupted || nextBakery.addressed(actorID, events))
+			result.Busy, result.ContinueWalk = busy, result.ContinueWalk || more
 			result.Message += stop
 		}
 		if p.Action == ActionEnter {

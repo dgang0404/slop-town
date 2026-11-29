@@ -96,3 +96,31 @@ func TestHourWaitsInAPracticeBakery(t *testing.T) {
 		t.Fatal(cp, err)
 	}
 }
+
+// Resting takes a quarter hour as one command. The journal keeps one line for
+// sitting down, and retrying the batch spends no more time.
+func TestRestingAcrossRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "bakery.sqlite")
+	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	play := func(input string, args ...string) string {
+		t.Helper()
+		var out, diag bytes.Buffer
+		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+			t.Fatalf("exit %d: %s", code, &diag)
+		}
+		return out.String()
+	}
+	play("rest\n", "-practice", "-minute-clock", "-batch", "sit")
+	cp, err := storage.SaveCheckpoint(path, scope)
+	if err != nil || cp.Tick != 15 {
+		t.Fatal(cp, err)
+	}
+	play("rest\n", "-batch", "sit")
+	if again, err := storage.SaveCheckpoint(path, scope); err != nil || again.Tick != cp.Tick {
+		t.Fatal("the retry spent more time", again, err)
+	}
+	book := play("journal\n")
+	if strings.Count(book, "I sat down to rest.") != 1 || strings.Contains(book, "keep resting") || strings.Contains(book, "finish resting") {
+		t.Fatal(book)
+	}
+}

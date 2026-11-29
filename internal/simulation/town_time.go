@@ -4,8 +4,9 @@ package simulation
 // Rules that once counted turns move onto town time one at a time. Each step
 // raises ClockRules, so a minute-clock save keeps the rules it was made with.
 const (
-	routineOnTownTime = 1 // The workers' stations, shifts and check-ins.
-	latestClockRules  = routineOnTownTime
+	routineOnTownTime     = 1 // The workers' stations, shifts and check-ins.
+	longActionsOnTownTime = 2 // Resting, kneading and watering take several minutes.
+	latestClockRules      = longActionsOnTownTime
 )
 
 // routineLeg is how long the workers stay with one station before switching.
@@ -25,3 +26,78 @@ func (b *Bakery) workShiftIndex(tick int64) int64 { return (tick - 1) / (8 * b.r
 func (b *Bakery) inWorkroomRound(tick int64) bool {
 	return (tick-1)%(8*b.routineLeg()) >= 6*b.routineLeg()
 }
+
+// How long each long action takes on town time, and how it is described.
+var (
+	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionKnead: 5, ActionWater: 5}
+	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionKnead: "kneading", ActionWater: "watering"}
+)
+
+// longMinutes is how many minutes an action takes, or 0 for a one-turn action.
+func (b *Bakery) longMinutes(action ActionKind) int64 {
+	if !b.MinuteClock || b.ClockRules < longActionsOnTownTime {
+		return 0
+	}
+	return longActionMinutes[action]
+}
+
+// busyMinute carries on a long action the actor already started. The action's
+// effect happened on its first minute; the minutes after are spent finishing.
+// Asking for the same action again within its time carries on with it.
+func (b *Bakery) busyMinute(actorID string, action ActionKind) (spatialEffect, bool) {
+	actor := b.Entities[actorID]
+	if b.now <= 0 || b.longMinutes(action) == 0 || actor.BusyWith != action || actor.BusyUntil < b.now {
+		return spatialEffect{}, false
+	}
+	message := "You keep " + longActionVerb[action] + "."
+	if actor.BusyUntil == b.now {
+		message = "You finish " + longActionVerb[action] + "."
+	}
+	return spatialEffect{kind: "actor_waited", message: message, entityID: actorID, entity: actor}, true
+}
+
+// trackLongAction records the actor's long action after their turn. It reports
+// whether this turn carried one on, and whether the command goes on next turn.
+// Anything meant for the actor stops it; they can choose the action again.
+func (b *Bakery) trackLongAction(before *Bakery, actorID string, action ActionKind, tick int64, addressed bool) (busy, more bool, stop string) {
+	was := before.Entities[actorID]
+	actor := b.Entities[actorID]
+	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
+	switch {
+	case busy:
+	case b.longMinutes(action) > 0:
+		actor.BusyWith, actor.BusyUntil = action, tick+b.longMinutes(action)-1
+	default:
+		actor.BusyWith, actor.BusyUntil = "", 0
+	}
+	b.Entities[actorID] = actor
+	if actor.BusyWith == "" || actor.BusyUntil <= tick {
+		return busy, false, ""
+	}
+	if addressed {
+		return busy, false, "\nYou stop " + longActionVerb[action] + "."
+	}
+	return busy, true, ""
+}
+
+// A resident keeps to a long action the same way. They let their turns pass
+// until it is over, and a new long action starts its time.
+func (b *Bakery) residentBusy(id string, tick int64) bool {
+	actor := b.Entities[id]
+	return actor.BusyWith != "" && actor.BusyUntil >= tick
+}
+
+func (b *Bakery) trackResidentAction(id string, action ActionKind, tick int64) {
+	if !b.MinuteClock || b.ClockRules < longActionsOnTownTime {
+		return
+	}
+	actor := b.Entities[id]
+	actor.BusyWith, actor.BusyUntil = "", 0
+	if minutes := b.longMinutes(action); minutes > 0 {
+		actor.BusyWith, actor.BusyUntil = action, tick+minutes-1
+	}
+	b.Entities[id] = actor
+}
+
+// The long action behind each resident event kind.
+var residentLongAction = map[string]ActionKind{"actor_rested": ActionRest, "dough_kneaded": ActionKnead, "plant_watered": ActionWater}

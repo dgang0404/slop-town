@@ -32,7 +32,7 @@ func TestTheWorkersRoutineRunsOnTownTime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.ClockRules != routineOnTownTime || c.bakery.routineLeg() != 15 {
+	if c.bakery.ClockRules != latestClockRules || c.bakery.routineLeg() != 15 {
 		t.Fatal(c.bakery.ClockRules)
 	}
 	// An hour's wait just after a check-in lasts until the next one, about
@@ -111,7 +111,7 @@ func TestTownTimeRulesAreChecked(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if restored, err := RestoreBakery(data, "bakery", c.clock); err != nil || restored.ClockRules != routineOnTownTime {
+	if restored, err := RestoreBakery(data, "bakery", c.clock); err != nil || restored.ClockRules != latestClockRules {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {

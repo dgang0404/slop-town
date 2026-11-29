@@ -360,6 +360,8 @@ Add `-minute-clock` when creating a new timeline to make each turn one minute of
 
 To spend more time in one command, type `wait 30`, `wait for 2 hours` or `wait an hour`. Each minute is still one turn, and everyone else in town carries on. On the minute clock you can also wait for a time of day: `wait until morning`, `noon`, `afternoon`, `evening`, `late evening`, `night` or `early morning`. A long wait stops early when you notice something: someone speaks to you or introduces themselves, a letter or call arrives, a person comes into view, or you can make out voices nearby. In a practice bakery an hour's wait usually ends at the workers' next check-in, about half an hour later.
 
+On the minute clock some actions take longer than a minute. `rest` takes a quarter hour, and `knead` and `water` take five minutes. Each is still one command: the action happens on its first minute, and the minutes after read “You keep resting.” until “You finish resting.” Being spoken to, introduced to or called, or a letter arriving, stops it with “You stop resting.” Choosing the same action again before its time is up carries on with it. The workers rest for a quarter hour too. The journal keeps one line for the action and counts the minutes after it as time spent waiting.
+
 ```sh
 go run ./cmd/sloptown bakery -practice -minute-clock -play -seed 42
 ```

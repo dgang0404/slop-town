@@ -83,6 +83,9 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 			}
 			page := entryAt(e.Tick)
 			page.Action = r.Proposal.Action
+			if r.Result.Busy {
+				page.Action = ActionWait // The minutes after a long action read like time spent waiting.
+			}
 			message := r.Result.Message
 			if page.Action == ActionApproach {
 				message, page.WalkArrival = r.Result.SplitWalkArrival()
