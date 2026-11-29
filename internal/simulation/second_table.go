@@ -60,3 +60,19 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: clerk, Dialogue: x},
 		message: x.message(c.Name), entityID: guest, entity: g}
 }
+
+// Someone who sat at the table retells their own exchange in the first person.
+func (b *Bakery) tableWords(fact NotebookEntry, owner, asker string) string {
+	other := "the " + b.Entities[fact.Subject].Name
+	if asker == fact.Subject {
+		other = "you"
+	}
+	const question = " whether we should come back after closing."
+	if fact.Target == owner {
+		return "I asked " + other + question
+	}
+	if other == "you" {
+		return "You asked me" + question
+	}
+	return "The " + b.Entities[fact.Subject].Name + " asked me" + question
+}

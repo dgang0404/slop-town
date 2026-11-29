@@ -153,3 +153,59 @@ func TestSecondTableSaveNeedsItsPeople(t *testing.T) {
 		t.Fatal("restored a second table without its clerk")
 	}
 }
+
+// The people at the table remember their own exchange and retell it when asked.
+func TestSecondTableRetellsItsOwnExchange(t *testing.T) {
+	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	c := secondTableTown(t, true)
+	for c.clock.Tick() < 8 {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+	var joined int
+	for _, id := range []string{guest, clerk} {
+		for _, e := range c.bakery.Notebooks[id] {
+			if e.Joined {
+				joined++
+			}
+		}
+	}
+	if joined == 0 {
+		t.Fatal(c.bakery.Notebooks[guest], c.bakery.Notebooks[clerk])
+	}
+	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+		t.Fatal(err)
+	}
+	recent := SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}
+	at := c.bakery.Entities[guest].Placement
+	me := c.bakery.Entities[player]
+	me.Placement = at
+	c.bakery.Entities[player] = me
+	for _, tc := range []struct{ asker, listener, words string }{
+		{player, guest, "I asked the clerk whether we should come back after closing."},
+		{player, clerk, "The guest asked me whether we should come back after closing."},
+		{clerk, guest, "I asked you whether we should come back after closing."},
+		{guest, clerk, "You asked me whether we should come back after closing."},
+	} {
+		r := c.Submit(tc.asker, spatialProposal(c, tc.asker+"-"+tc.listener, ActionSpeak, ActionArgs{Target: tc.listener, Speech: recent}))
+		if r.Status != "accepted" || !strings.Contains(r.Message, tc.words) {
+			t.Fatal(tc, r)
+		}
+	}
+	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+		t.Fatal(err)
+	}
+	data, err := c.bakery.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreBakery(data, "bakery", c.clock); err != nil {
+		t.Fatal(err)
+	}
+	// A table memory needs a version 34 town.
+	c.bakery.ContentVersion = answerFirstVersion
+	if err := c.bakery.validateNotebooks(c.clock.Tick()); err == nil {
+		t.Fatal("accepted a table memory in an older town")
+	}
+}

@@ -463,6 +463,10 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 				x.Fragment = true
 				break
 			}
+			if line.Topic == "conversation" && fact.Joined {
+				x.Reply = b.tableWords(fact, listener, speaker)
+				break
+			}
 			if line.Topic == "conversation" && fact.Aside {
 				if fact.Missed && (fact.Subject == speaker || fact.Target == speaker) {
 					x.Reply = b.repeatWords()
@@ -507,7 +511,7 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 				continue
 			}
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||
-				(line.Topic == "news" && fact.Reported == 0 && !fact.Aside && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
+				(line.Topic == "news" && fact.Reported == 0 && !fact.Aside && !fact.Joined && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
 				(fact.Action == ActionIntroduce && fact.Subject == line.Topic) {
 				x.Reply = b.sightingWords(fact, speaker, false)
 				x.ReplySource = fact.SourceSequence

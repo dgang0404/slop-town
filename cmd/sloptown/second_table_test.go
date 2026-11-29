@@ -53,3 +53,17 @@ func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
 		})
 	}
 }
+
+func TestAskTheGuestAboutTheTableAcrossRestart(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "tables.sqlite")
+	const ask = "talk to guest\n4\ncancel\n"
+	const words = "I said to the guest, “Have you had a chance to talk with anyone lately?” The guest replied, “I asked the clerk whether we should come back after closing.”"
+	journalVisit(t, "south\n"+strings.Repeat("wait\n", 4)+"south\nwest\njournal\n", "-second-table", "-seed", "42", "-db", db)
+	book := journalVisit(t, ask+"journal\n", "-db", db)
+	if strings.Count(book, words) != 1 {
+		t.Fatal(book)
+	}
+	if journalVisit(t, "journal\n", "-db", db) != book {
+		t.Fatal("reopening changed the journal")
+	}
+}

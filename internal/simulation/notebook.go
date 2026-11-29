@@ -28,6 +28,7 @@ type NotebookEntry struct {
 	Fragment       bool           `json:"fragment,omitempty"`  // Words heard without knowing who spoke.
 	Murmur         bool           `json:"murmur,omitempty"`    // Atmosphere only. The words were not made out.
 	Bridged        bool           `json:"bridged,omitempty"`   // This owner already gave a light answer to this circle.
+	Joined         bool           `json:"joined,omitempty"`    // This owner sat at the table; Subject is the other person there and Target is who spoke.
 	Asked          bool           `json:"asked,omitempty"`
 	Container      string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound          PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
@@ -153,6 +154,14 @@ func (b *Bakery) recordAnswerFirst(event Event) {
 
 func (b *Bakery) recordAside(event Event) {
 	speaker := b.Entities[event.ActorID].Placement.Cell
+	if event.Payload.Dialogue.Statement.Topic == tableTopic {
+		// Both people at the table keep their own side of the exchange.
+		at := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak, Target: event.ActorID, Joined: true}
+		at.Subject = event.Payload.Target
+		b.appendSighting(event.ActorID, at)
+		at.Subject = event.ActorID
+		b.appendSighting(event.Payload.Target, at)
+	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
 			continue
@@ -442,6 +451,13 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 				}
 				if (e.Yielded && !e.Aside) || (e.Missed && (!e.Aside || e.Yielded)) || (e.Elsewhere && (!e.Aside || !e.Missed || e.Yielded)) {
 					return fmt.Errorf("invalid yield for %q at sequence %d", owner, e.SourceSequence)
+				}
+				if e.Joined {
+					if b.ContentVersion < secondTableVersion || e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Asked ||
+						e.Yielded || e.Missed || e.Elsewhere || e.Bridged || (e.Target != owner && e.Target != e.Subject) || b.Entities[e.Subject].Kind != Actor {
+						return fmt.Errorf("invalid table memory for %q at sequence %d", owner, e.SourceSequence)
+					}
+					break
 				}
 				if e.Bridged {
 					if b.ContentVersion < answerFirstVersion || e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Asked || e.Yielded || e.Missed || b.Entities[e.Subject].Kind != Actor {

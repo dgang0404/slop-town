@@ -586,3 +586,15 @@ Still open from the list above: the player cannot yet join the table or address 
 
 The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.
 
+## Checkpoint 35 — ask the table what it said
+
+The guest and the clerk now each keep their own side of the table's exchange. Each gets a `Joined` notebook entry: the subject is the other person at the table, and the target is whoever spoke. Notebook validation accepts this entry only in content version 34 towns. Version 34 had not yet been pushed, so it gained this memory without a new version number.
+
+Asked “Have you had a chance to talk with anyone lately?”, the guest replies, “I asked the clerk whether we should come back after closing.” The clerk replies, “The guest asked me whether we should come back after closing.” When one of them asks the other, the reply says “you” instead. A table memory is not offered as general news. Anyone who only heard “the guest speak from the other table”, or caught “after closing”, can walk over and ask for the words. Nobody is told to. [Simulation checks](../../internal/simulation/second_table_test.go)
+
+On seed 42 the player stepped south, waited four turns, then walked south and west to the table. Asked on turn 8, the guest retold the exchange. Reopening the SQLite save kept the same journal text. [Terminal test](../../cmd/sloptown/second_table_test.go) · [README walkthrough](../../README.md#overhear-two-tables-at-once)
+
+Still open: joining the table as a third speaker, addressing a circle by name, and labelling the arrow-menu suggestions by circle.
+
+
+The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.
