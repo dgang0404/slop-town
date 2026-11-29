@@ -13,7 +13,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const bakeryHelp = "Type a direction to walk, wait to spend a turn here, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read."
+const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -403,7 +403,12 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 			return "", args, errors.New("Use come out to leave cover.")
 		}
 		return simulation.ActionEmerge, args, nil
-	case "wait", "rest", "listen", "knead":
+	case "wait":
+		if len(rest) == 0 {
+			return simulation.ActionWait, args, nil
+		}
+		return parseLongWait(rest)
+	case "rest", "listen", "knead":
 		if len(rest) != 0 {
 			return "", args, fmt.Errorf("Type %s to spend one turn here.", verb)
 		}
@@ -484,4 +489,58 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 		return "", args, fmt.Errorf("What do you want to %s?", verb)
 	}
 	return simulation.ActionKind(verb), args, nil
+}
+
+// waitTimes names the times of day a player can wait for on the minute clock.
+var waitTimes = map[string]string{
+	"early morning": "early morning", "dawn": "early morning", "morning": "morning",
+	"noon": "around noon", "midday": "around noon", "afternoon": "afternoon",
+	"evening": "evening", "late evening": "late evening", "night": "night", "nightfall": "night",
+}
+
+const longWaitUsage = "Use wait, wait 30, wait an hour or wait until noon."
+
+// parseLongWait reads wait 30, wait for 30 minutes, wait an hour, wait 2 hours
+// and wait until noon. Minutes count turns.
+func parseLongWait(rest []string) (simulation.ActionKind, simulation.ActionArgs, error) {
+	if rest[0] == "until" || rest[0] == "till" {
+		when := strings.Join(rest[1:], " ")
+		when = strings.TrimPrefix(strings.TrimPrefix(when, "the "), "it is ")
+		until, ok := waitTimes[when]
+		if !ok {
+			return "", simulation.ActionArgs{}, errors.New("Wait until early morning, morning, noon, afternoon, evening, late evening or night.")
+		}
+		return simulation.ActionWait, simulation.ActionArgs{Until: until}, nil
+	}
+	if rest[0] == "for" {
+		rest = rest[1:]
+	}
+	if len(rest) == 0 || len(rest) > 2 {
+		return "", simulation.ActionArgs{}, errors.New(longWaitUsage)
+	}
+	count := 0
+	switch rest[0] {
+	case "a", "an", "one":
+		count = 1
+	default:
+		n, err := strconv.Atoi(rest[0])
+		if err != nil || n < 1 {
+			return "", simulation.ActionArgs{}, errors.New(longWaitUsage)
+		}
+		count = n
+	}
+	unit := "minutes"
+	if len(rest) == 2 {
+		unit = rest[1]
+	} else if count == 1 && (rest[0] == "a" || rest[0] == "an") {
+		return "", simulation.ActionArgs{}, errors.New(longWaitUsage)
+	}
+	switch unit {
+	case "minute", "minutes", "min", "mins", "turn", "turns":
+	case "hour", "hours":
+		count *= 60
+	default:
+		return "", simulation.ActionArgs{}, errors.New(longWaitUsage)
+	}
+	return simulation.ActionWait, simulation.ActionArgs{Minutes: count}, nil
 }

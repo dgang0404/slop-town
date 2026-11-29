@@ -81,3 +81,20 @@ Checks:
 - In the terminal, a timeline created with `-minute-clock` and reopened without the flag still showed the early morning of day one after 30 waits. A timeline created without it reached day two after 24 waits and shows no time of day. [Simulation checks](../../internal/simulation/minute_clock_test.go) · [Terminal test](../../cmd/sloptown/calendar_test.go)
 
 The `go test ./...` suite (internal/simulation 1038 s) and the seed-42 smoke command passed. The smoke hash repeated unchanged.
+
+### Step 2 — longer waits (29 November 2026)
+
+`wait 30`, `wait for 2 hours`, `wait an hour` and `wait until noon` are now single commands. The terminal parses them in `cmd/sloptown/play.go` into `ActionArgs.Minutes` or `ActionArgs.Until` and submits one request per turn, counting the minutes down, the same way a walk takes one step per request. The simulation owns the rules in `internal/simulation/long_wait.go`:
+- **Limits.** A wait can last up to 720 minutes. A time of day can only be waited for on the minute clock, and only one the character can sense: early morning, morning, around noon, afternoon, evening, late evening or night. Asking for the current time of day is turned away (“It is already morning.”).
+- **Stopping early.** The wait stops when the character notices something: being spoken to or introduced to, a letter, a phone call, someone coming into view, or voices whose words they can make out. Murmurs and missed words don't stop it. The message ends “You stop waiting.” Reaching the time of day ends “It is morning now.”
+- **Saves.** Each turn is its own request and receipt, so reopening and retrying a batch replay the same minutes. Old saves never used the new arguments, so they replay unchanged.
+
+Checks:
+- In a quiet minute-clock town, `wait 45` took 45 turns. `wait until morning` then stopped at 8:00 after 15 more, and `wait until around noon` stopped at 11:00.
+- In a 24-turn town `wait 30` took 30 turns.
+- In a practice town on the minute clock, hour-long waits over the first two hours stopped early for the workers' introductions and check-ins.
+- In the terminal, a batch retry of “wait 45, wait until morning” spent no extra time, and the reopened save was still in the morning of day one.
+
+As expected, the workers' check-ins every few minutes end most long waits in a practice bakery. That is step 4. [Simulation checks](../../internal/simulation/long_wait_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
+
+The `go test ./...` suite (internal/simulation 1043 s) and the seed-42 smoke command passed for step 2. The smoke hash repeated unchanged.

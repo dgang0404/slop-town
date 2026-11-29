@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"bytes"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage"
+)
+
+func TestParseLongWaits(t *testing.T) {
+	for _, tc := range []struct {
+		line string
+		want simulation.ActionArgs
+	}{
+		{"wait", simulation.ActionArgs{}},
+		{"wait 30", simulation.ActionArgs{Minutes: 30}},
+		{"wait 30 minutes", simulation.ActionArgs{Minutes: 30}},
+		{"wait for 1 minute", simulation.ActionArgs{Minutes: 1}},
+		{"wait an hour", simulation.ActionArgs{Minutes: 60}},
+		{"wait for 2 hours", simulation.ActionArgs{Minutes: 120}},
+		{"wait 5 turns", simulation.ActionArgs{Minutes: 5}},
+		{"wait until noon", simulation.ActionArgs{Until: "around noon"}},
+		{"wait till the evening", simulation.ActionArgs{Until: "evening"}},
+		{"wait until night", simulation.ActionArgs{Until: "night"}},
+		{"wait until late evening", simulation.ActionArgs{Until: "late evening"}},
+	} {
+		action, args, err := parseBakeryAction(strings.Fields(tc.line))
+		if err != nil || action != simulation.ActionWait || args != tc.want {
+			t.Fatal(tc.line, action, args, err)
+		}
+	}
+	for _, line := range []string{"wait a", "wait 0", "wait -3", "wait 3 days", "wait until teatime", "wait for", "wait 2 hours please"} {
+		if _, _, err := parseBakeryAction(strings.Fields(line)); err == nil {
+			t.Fatal(line)
+		}
+	}
+}
+
+// A long wait is one command. The save keeps every minute, and retrying the
+// batch replays it without spending more time.
+func TestLongWaitAcrossRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "bakery.sqlite")
+	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	play := func(input string, args ...string) string {
+		t.Helper()
+		var out, diag bytes.Buffer
+		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+			t.Fatalf("exit %d: %s", code, &diag)
+		}
+		return out.String()
+	}
+	const input = "wait 45\nwait until morning\ntime\n"
+	first := play(input, "-minute-clock", "-batch", "day")
+	if !strings.Contains(first, "It is morning now.") || !strings.Contains(first, "Day 1 of spring, year 1, morning.\n") {
+		t.Fatal(first)
+	}
+	cp, err := storage.SaveCheckpoint(path, scope)
+	if err != nil || cp.Tick != 60 {
+		t.Fatal(cp, err)
+	}
+	if retry := play(input, "-batch", "day"); strings.Count(retry, "This action was already completed.") != 2 || !strings.Contains(retry, "Day 1 of spring, year 1, morning.\n") {
+		t.Fatal(retry)
+	}
+	if cp, err := storage.SaveCheckpoint(path, scope); err != nil || cp.Tick != 60 {
+		t.Fatal("the retry spent more time", cp, err)
+	}
+	if again := play("time\nwait until morning\n"); !strings.Contains(again, "Day 1 of spring, year 1, morning.\n") || !strings.Contains(again, "It is already morning.") {
+		t.Fatal(again)
+	}
+	// Without the minute clock a time of day can't be waited for.
+	path = filepath.Join(t.TempDir(), "hours.sqlite")
+	if old := play("wait until noon\nwait 3\n", "-practice"); !strings.Contains(old, "Without the minute clock, you can only wait a number of turns.") {
+		t.Fatal(old)
+	}
+}

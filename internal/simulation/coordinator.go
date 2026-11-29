@@ -56,6 +56,8 @@ type ActionArgs struct {
 	Container string     `json:"container,omitempty"` // Destination of a put.
 	Body      string     `json:"body,omitempty"`
 	Speech    SpeechLine `json:"speech,omitzero"`
+	Minutes   int        `json:"minutes,omitempty"` // Turns left in a long wait, counting this one.
+	Until     string     `json:"until,omitempty"`   // Time of day a long wait ends at, on the minute clock.
 }
 
 type FixtureArgs = ActionArgs
@@ -427,6 +429,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.ContinueWalk = true
 				}
 			}
+		}
+		if p.Action == ActionWait {
+			noticed := interrupted || nextBakery.waitNoticed(bakery, scope, actorID, events, scene)
+			var stop string
+			result.ContinueWalk, stop = nextBakery.continueWait(p, next.Tick(), noticed)
+			result.Message += stop
 		}
 		if p.Action == ActionEnter {
 			result.SelectedTarget = primary.payload.Target

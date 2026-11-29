@@ -194,6 +194,9 @@ func (s bakerySession) execute(cmd bakeryCommand) (simulation.Result, error) {
 		if cmd.Action == simulation.ActionApproach {
 			cmd.target.ref = r.SelectedTarget
 		}
+		if cmd.Action == simulation.ActionWait && cmd.Args.Minutes > 0 {
+			cmd.Args.Minutes-- // A long wait counts down the turns left.
+		}
 	}
 }
 

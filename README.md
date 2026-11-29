@@ -358,6 +358,8 @@ Type `calendar` or choose it with the arrows and Enter to check today's date. Th
 
 Add `-minute-clock` when creating a new timeline to make each turn one minute of town time instead. The town starts at 7:00 in the morning on day one, and a day holds 1,440 turns. `calendar` or `time` then also gives a rough time of day the way the character would sense it, such as “Day 1 of spring, year 1, early morning.” The save keeps its clock, so the flag only matters for a new timeline. For now the workers' routine, feelings and mint growth still count turns, so on this clock they happen every few minutes. [Town clock plan](docs/plans/town-clock.md)
 
+To spend more time in one command, type `wait 30`, `wait for 2 hours` or `wait an hour`. Each minute is still one turn, and everyone else in town carries on. On the minute clock you can also wait for a time of day: `wait until morning`, `noon`, `afternoon`, `evening`, `late evening`, `night` or `early morning`. A long wait stops early when you notice something: someone speaks to you or introduces themselves, a letter or call arrives, a person comes into view, or you can make out voices nearby. The workers check in with each other every few minutes for now, so in a practice bakery an hour's wait usually ends at the next check-in.
+
 ```sh
 go run ./cmd/sloptown bakery -practice -minute-clock -play -seed 42
 ```

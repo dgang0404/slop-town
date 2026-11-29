@@ -91,10 +91,7 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		}
 		return spatialEffect{kind: "actor_listened", message: "You listen for a moment.", entityID: view.ObserverID, entity: actor}, nil
 	case ActionWait:
-		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Wait takes no arguments."}
-		}
-		return spatialEffect{kind: "actor_waited", message: "You wait.", entityID: view.ObserverID, entity: actor}, nil
+		return b.planWait(view, p)
 	case ActionRest:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Rest takes no arguments."}
