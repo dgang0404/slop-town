@@ -17,7 +17,7 @@ func TestPeopleBookAcrossIntroductionsAndRestarts(t *testing.T) {
 	play := func(batch, input string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-practice", "-play", "-db", path, "-seed", "42", "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runBakery([]string{"-practice", "-minute-clock=false", "-play", "-db", path, "-seed", "42", "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatal(diag.String())
 		}
 		return out.String()

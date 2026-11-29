@@ -36,9 +36,9 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	workroom := flags.Bool("workroom", false, "generate a bakery with a separate workroom")
 	generated := flags.Bool("generated", false, "create a practice bakery with seeded furnishings and supplies")
 	secondTable := flags.Bool("second-table", false, "create a practice bakery with a second table around the corner")
-	minuteClock := flags.Bool("minute-clock", false, "make each turn one minute of town time, starting at 7:00, when creating a new timeline")
+	minuteClock := flags.Bool("minute-clock", true, "make each turn one minute of town time, starting at 7:00, when creating a new timeline; -minute-clock=false keeps the older day of 24 turns")
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown bakery [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table] [-minute-clock] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown bakery [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table] [-minute-clock=false] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | knead | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
 	if err := flags.Parse(args); err != nil {

@@ -55,7 +55,7 @@ func TestBakeryPlaySession(t *testing.T) {
 	play := func(batch, input string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		code := runBakery([]string{"-play", "-seed", "42", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag)
+		code := runBakery([]string{"-play", "-minute-clock=false", "-seed", "42", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag)
 		if code != 0 || diag.Len() != 0 {
 			t.Fatalf("session exited %d: %s", code, diag.String())
 		}

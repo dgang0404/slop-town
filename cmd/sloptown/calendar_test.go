@@ -17,7 +17,7 @@ func TestCalendarAcrossRestart(t *testing.T) {
 	play := func(batch, input string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-play", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runBakery([]string{"-play", "-minute-clock=false", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -89,7 +89,8 @@ func TestMinuteClockAcrossRestart(t *testing.T) {
 		}
 		return out.String()
 	}
-	first := play("time\n"+strings.Repeat("wait\n", 30)+"calendar\n", "-practice", "-minute-clock")
+	// The minute clock is the default for a new timeline.
+	first := play("time\n"+strings.Repeat("wait\n", 30)+"calendar\n", "-practice")
 	if strings.Count(first, "Day 1 of spring, year 1, early morning.\n") != 2 {
 		t.Fatal(first)
 	}
@@ -97,10 +98,14 @@ func TestMinuteClockAcrossRestart(t *testing.T) {
 	if !strings.Contains(book, "Day 1 of spring, year 1, early morning.\n") || strings.Contains(book, "Day 2") {
 		t.Fatal(book)
 	}
-	// A save made without the flag keeps the 24-turn day and shows no time of day.
+	// A save made with -minute-clock=false keeps the 24-turn day and shows no time of day.
 	path = filepath.Join(t.TempDir(), "hours.sqlite")
-	old := play(strings.Repeat("wait\n", 24)+"time\n", "-practice")
+	old := play(strings.Repeat("wait\n", 24)+"time\n", "-practice", "-minute-clock=false")
 	if !strings.Contains(old, "Day 2 of spring, year 1.\n") {
 		t.Fatal(old)
+	}
+	// Reopened under the new default, the older save keeps its clock.
+	if reopened := play("time\n"); !strings.Contains(reopened, "Day 2 of spring, year 1.\n") {
+		t.Fatal(reopened)
 	}
 }

@@ -73,7 +73,7 @@ func TestLongWaitAcrossRestart(t *testing.T) {
 	}
 	// Without the minute clock a time of day can't be waited for.
 	path = filepath.Join(t.TempDir(), "hours.sqlite")
-	if old := play("wait until noon\nwait 3\n", "-practice"); !strings.Contains(old, "Without the minute clock, you can only wait a number of turns.") {
+	if old := play("wait until noon\nwait 3\n", "-practice", "-minute-clock=false"); !strings.Contains(old, "Without the minute clock, you can only wait a number of turns.") {
 		t.Fatal(old)
 	}
 }

@@ -17,7 +17,7 @@ func TestDiscoveryLookupAcrossVisits(t *testing.T) {
 	play := func(commands string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play"}, args...), strings.NewReader(commands), &out, &diag); code != 0 {
+		if code := runBakery(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(commands), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		_, sightings, ok := strings.Cut(out.String(), "My first sightings\n")

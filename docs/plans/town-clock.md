@@ -194,7 +194,20 @@ Only walking tires people so far. Kneading, carrying and other work could add to
 
 This is group talk checkpoint 2; see [group-talk-feelings.md](group-talk-feelings.md#checkpoint-2-results). New minute-clock towns now save `ClockRules: 8`. `ReliefTurns` and `WeightTurns` count minutes on town time (`reliefLength` and `weightLength` in `internal/simulation/town_time.go`). Relief is a quick feeling and lasts an hour. A heavy answer is an everyday worry and lasts four hours, the four turns it took on the 24-turn day. The view, the relaxed shoulders other people see, and save validation all use the same lengths. The 24-turn day and minute-clock saves at `ClockRules` 7 or below keep three turns of relief and four of weight.
 
-Every turn-counted rule now runs on town time. The minute clock can become the default for new towns; that changes what `bakery` creates without `-minute-clock`, so it waits for the owner.
+Every turn-counted rule now runs on town time.
+
+### Step 6 — the minute clock by default (29 November 2026)
+
+The owner asked for the minute clock to become the default. In the terminal, `sloptown bakery` now creates a minute-clock timeline unless `-minute-clock=false` is given (`cmd/sloptown/bakery.go`). The save keeps its clock, so a timeline made earlier keeps its 24-turn day when reopened, and replays don't change. The simulation's `BakerySetup` is unchanged: its zero value is still the 24-turn day, so the simulation tests and the pinned replay digests stay the same.
+
+The README walkthroughs with workers were written for the 24-turn day, and their turn counts depend on it, so their commands now include `-minute-clock=false`. The plain bakery has no workers and plays the same either way, so the first walkthrough keeps its command. Rewriting the walkthroughs for the minute clock is left for later. The terminal tests that follow those walkthroughs pass `-minute-clock=false` too.
+
+Results:
+- **Default.** In the terminal, a new practice timeline with no clock flag showed “Day 1 of spring, year 1, early morning.” after 30 waits, and still did after a restart. [Terminal test](../../cmd/sloptown/calendar_test.go)
+- **Older day.** A timeline created with `-minute-clock=false` reached day two after 24 waits and showed no time of day. Reopened without the flag under the new default, it kept its 24-turn day.
+- **Walkthrough.** The first README walkthrough (open the door, enter, open the crate, take and put back the spoon) played the same on the minute clock, with “early morning” from `time`.
+
+The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) and the seed-42 smoke command passed for step 6. The smoke hash repeated unchanged.
 
 ## Is one minute per turn the right size? (owner question, 29 November 2026)
 

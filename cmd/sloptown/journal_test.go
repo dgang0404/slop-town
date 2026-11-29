@@ -15,7 +15,7 @@ import (
 func journalVisit(t *testing.T, input string, args ...string) string {
 	t.Helper()
 	var out, diag bytes.Buffer
-	if code := runBakery(append([]string{"-play"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+	if code := runBakery(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("bakery exited %d: %s", code, &diag)
 	}
 	_, book, found := strings.Cut(out.String(), "My journal\n")

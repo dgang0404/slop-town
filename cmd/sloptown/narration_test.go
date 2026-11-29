@@ -19,7 +19,7 @@ func TestReadableBakeryTranscript(t *testing.T) {
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runBakery(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		if strings.ContainsRune(out.String(), '\x1b') {
@@ -89,7 +89,7 @@ func TestNarrationNamesOnlyWitnessedActions(t *testing.T) {
 	play := func(input string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-practice", "-play"}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runBakery([]string{"-practice", "-minute-clock=false", "-play"}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatal(diag.String())
 		}
 		return out.String()

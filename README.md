@@ -112,7 +112,7 @@ This command-line walkthrough shows the opening scene and then the changes. To i
 
 ### Talk to a worker
 
-Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -play -seed 42`. Enter `wait` three times at the shopfront, then `talk to baker`. Choose **“What have you seen around here?”** with the arrows and Enter, or type its number. The baker can tell you about a meeting you missed. Look for **“So the porter introduced themselves to you?”** in the refreshed choices.
+Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`. Enter `wait` three times at the shopfront, then `talk to baker`. Choose **“What have you seen around here?”** with the arrows and Enter, or type its number. The baker can tell you about a meeting you missed. Look for **“So the porter introduced themselves to you?”** in the refreshed choices.
 
 Each exchange takes one turn. The workers keep their routines and can walk out of reach. Browsing the lines and typing `cancel` to leave cost no time. Type `journal` to read who said what.
 
@@ -136,7 +136,7 @@ This routine runs in newly created practice bakeries. To try it alongside an exi
 
 ### Find out who saw you
 
-Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -play -seed 42`. Enter `rest`, `east`, `east`, `south`, then `north`. The porter saw you sit down at the start of the visit. While you were around the corner, the porter told the baker.
+Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`. Enter `rest`, `east`, `east`, `south`, then `north`. The porter saw you sit down at the start of the visit. While you were around the corner, the porter told the baker.
 
 Enter `talk to baker` and choose **“What have you heard from other people?”** The baker answers, “The porter told me they saw you sit down.” Choose **“Did the porter tell you they saw me sit down?”** to confirm the source. Type `journal` to read the baker's account. To check the story yourself, type `cancel`, then `talk to porter`. Choose **“The baker said you saw me sit down. Is that right?”** The porter answers, “I saw you sit down.” Your journal keeps both accounts. You can also do this after reopening a save where you already heard the baker’s story.
 
@@ -144,7 +144,7 @@ On another fresh visit, use `wait` in place of `rest` and ask the baker what the
 
 ### Follow the spoon through town gossip
 
-Start a fresh seed-42 practice visit with `go run ./cmd/sloptown bakery -practice -play -seed 42`. Enter these commands one per line.
+Start a fresh seed-42 practice visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`. Enter these commands one per line.
 
 ```text
 wait
@@ -161,7 +161,7 @@ New practice timelines use these item sightings. To try one in an existing save 
 
 ### Try a discreet pickup
 
-Start a fresh practice visit with `go run ./cmd/sloptown bakery -practice -play -seed 4`. Enter these commands one per line, or use the arrows and Enter to choose each action.
+Start a fresh practice visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 4`. Enter these commands one per line, or use the arrows and Enter to choose each action.
 
 ```text
 wait
@@ -176,7 +176,7 @@ The pickup takes one turn. Talk to the baker, ask **“What have you seen around
 
 ### Try the same pickup in different light
 
-Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 2`. Try these commands one per line, or select the actions with the arrows and Enter.
+Start a fresh visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 2`. Try these commands one per line, or select the actions with the arrows and Enter.
 
 ```text
 wait
@@ -194,7 +194,7 @@ Closing the door dims the room. Ask **“What have you seen around here?”** Th
 
 ### Practice a discreet pickup
 
-Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 51`. Try reaching into the crate and down to the floor while the workers are nearby. Enter these commands one per line, or choose the actions with the arrows and Enter.
+Start a fresh visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 51`. Try reaching into the crate and down to the floor while the workers are nearby. Enter these commands one per line, or choose the actions with the arrows and Enter.
 
 ```text
 wait
@@ -214,7 +214,7 @@ Ask **“What have you seen around here?”** About the last pickup, the porter 
 
 ### Hide behind the crate
 
-Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 2`. Walk to the far side of the crate and wait for the workers to reach the prep area. Enter these commands one per line, or choose them with the arrows and Enter.
+Start a fresh visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 2`. Walk to the far side of the crate and wait for the workers to reach the prep area. Enter these commands one per line, or choose them with the arrows and Enter.
 
 ```text
 wait
@@ -236,7 +236,7 @@ From down low, the crate cuts off your view of the bakery door. You can still he
 
 ### Knock on the bakery door
 
-Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 43`. Type `knock on the door` or select **knock on the bakery door** with the arrows and Enter. The knock takes one turn.
+Start a fresh visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 43`. Type `knock on the door` or select **knock on the bakery door** with the arrows and Enter. The knock takes one turn.
 
 1. Choose **talk to the porter** and ask **“What have you seen around here?”** From the street, the porter saw you knock.
 2. Choose **cancel**, then **talk to the baker**. Ask **“What sounds have you heard lately?”** The baker was inside when you knocked and replies, “I heard a knock.”
@@ -244,7 +244,7 @@ Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 43`
 
 ### Examine the bakery crate
 
-Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 42`. Try these commands one per line, or choose the named targets with the arrows and Enter.
+Start a fresh visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`. Try these commands one per line, or choose the named targets with the arrows and Enter.
 
 ```text
 examine door
@@ -263,7 +263,7 @@ Each examination takes one turn. Up close in daylight, you can see a scrape acro
 
 ### Water the mint outside the bakery
 
-Start a fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 42`. Choose **water the mint planter** with the arrows and Enter, or type `water mint`. Its built-in spout wets the soil in one turn. If you stay on the street and wait six turns, you’ll see the mint put out new leaves. On the minute clock (`-minute-clock`) the mint grows over hours instead: four to six hours after watering, and as long again after a harvest.
+Start a fresh visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`. Choose **water the mint planter** with the arrows and Enter, or type `water mint`. Its built-in spout wets the soil in one turn. If you stay on the street and wait six turns, you’ll see the mint put out new leaves. On the minute clock, the default for a new timeline, the mint grows over hours instead: four to six hours after watering, and as long again after a harvest.
 
 To let it grow while you’re away, enter this sequence in a fresh visit.
 
@@ -308,7 +308,7 @@ After the first harvest, wait six turns on seed 42. The mint puts out new leaves
 
 ### Listen from the street
 
-Start a fresh practice visit with `go run ./cmd/sloptown bakery -practice -play -seed 42`. At the first prompt, type `listen` or select it with the arrows and Enter. A door creaks, then you hear footsteps. Read `journal` to see how your character remembers the sounds.
+Start a fresh practice visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`. At the first prompt, type `listen` or select it with the arrows and Enter. A door creaks, then you hear footsteps. Read `journal` to see how your character remembers the sounds.
 
 To hear someone around a corner, start a fresh visit with seed `4`. Go south twice, wait three times, then choose `listen`. Both workers are out of sight. You hear footsteps, and your journal records “I heard footsteps.” Listening spends one turn while the town carries on. [Listening checkpoint](docs/plans/phase-7.md#checkpoint-21--listen-from-the-street)
 
@@ -320,7 +320,7 @@ While you’re still talking, ask **“What sounds have you heard lately?”** T
 
 ### Drop the spoon around the corner
 
-Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -play -seed 42`. Carry the spoon outside and drop it while the porter is still inside. Enter these commands one per line, or choose the actions with the arrows and Enter.
+Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`. Carry the spoon outside and drop it while the porter is still inside. Enter these commands one per line, or choose the actions with the arrows and Enter.
 
 ```text
 wait
@@ -354,16 +354,16 @@ Start with `go run ./cmd/sloptown bakery -practice -play -db bakery.sqlite` to k
 
 In a fresh seed-42 practice bakery, wait four turns at the shopfront and open the journal. “Meeting the baker and the porter” begins on the turn they introduce themselves. Entering the bakery for the first time can also start a chapter.
 
-Type `calendar` or choose it with the arrows and Enter to check today's date. The bakery opens on day 1 of spring, year 1. Each 24 turns starts a new day. After seven days the season changes, from spring through summer, autumn and winter. Walking one square, waiting or resting each spends one turn. Checking the date and closing the game spend none.
+Type `calendar` or choose it with the arrows and Enter to check today's date. The bakery opens on day 1 of spring, year 1. On the older day of 24 turns (`-minute-clock=false`), each 24 turns starts a new day. After seven days the season changes, from spring through summer, autumn and winter. Walking one square, waiting or resting each spends one turn. Checking the date and closing the game spend none.
 
-Add `-minute-clock` when creating a new timeline to make each turn one minute of town time instead. The town starts at 7:00 in the morning on day one, and a day holds 1,440 turns. `calendar` or `time` then also gives a rough time of day the way the character would sense it, such as “Day 1 of spring, year 1, early morning.” The save keeps its clock, so the flag only matters for a new timeline. On this clock the workers switch between the shopfront and the prep area every 15 minutes and check in with each other about every half hour. The baker's workroom round is the last half hour of each two-hour shift. The bakery is open from 7:00 until 18:00. After closing, the baker and the porter sit in the back until it opens the next morning, so nobody checks in overnight. Tiredness builds over about an hour of walking, so the workers take one break in the afternoon. Feelings run on town time too: relief after a tiring walk lasts about an hour, and a heavy answer weighs on someone for about four. [Town clock plan](docs/plans/town-clock.md)
+A new timeline runs on the minute clock: each turn is one minute of town time. The town starts at 7:00 in the morning on day one, and a day holds 1,440 turns. `calendar` or `time` then also gives a rough time of day the way the character would sense it, such as “Day 1 of spring, year 1, early morning.” The save keeps its clock, so a timeline made before the minute clock became the default keeps its 24-turn day when reopened. To make a new timeline with the older day of 24 turns, add `-minute-clock=false`. Most walkthroughs in this README were written for that day, and their turn counts depend on it, so their commands include the flag. The plain bakery has no workers, so it plays the same either way. On this clock the workers switch between the shopfront and the prep area every 15 minutes and check in with each other about every half hour. The baker's workroom round is the last half hour of each two-hour shift. The bakery is open from 7:00 until 18:00. After closing, the baker and the porter sit in the back until it opens the next morning, so nobody checks in overnight. Tiredness builds over about an hour of walking, so the workers take one break in the afternoon. Feelings run on town time too: relief after a tiring walk lasts about an hour, and a heavy answer weighs on someone for about four. [Town clock plan](docs/plans/town-clock.md)
 
 To spend more time in one command, type `wait 30`, `wait for 2 hours` or `wait an hour`. Each minute is still one turn, and everyone else in town carries on. On the minute clock you can also wait for a time of day: `wait until morning`, `noon`, `afternoon`, `evening`, `late evening`, `night` or `early morning`. A long wait stops early when you notice something: someone speaks to you or introduces themselves, a letter or call arrives, a person comes into view, or you can make out voices nearby. In a practice bakery an hour's wait usually ends at the workers' next check-in, about half an hour later.
 
 On the minute clock some actions take longer than a minute. `rest` takes a quarter hour, and `knead` and `water` take five minutes. Each is still one command: the action happens on its first minute, and the minutes after read “You keep resting.” until “You finish resting.” Being spoken to, introduced to or called, or a letter arriving, stops it with “You stop resting.” Choosing the same action again before its time is up carries on with it. The workers rest for a quarter hour too. Kneading teaches your hands only once the dough has had an hour to rise: a second knead straight away still makes a dense loaf and doesn't count as practice. Two kneads an hour apart are enough for a light, springy one, the same two kneads it took on the 24-turn day. The journal keeps one line for the action and counts the minutes after it as time spent waiting.
 
 ```sh
-go run ./cmd/sloptown bakery -practice -minute-clock -play -seed 42
+go run ./cmd/sloptown bakery -practice -play -seed 42
 ```
 
 The first thing your character records on a new day starts a dated chapter. If you walk into the bakery for the first time as spring turns to summer, the heading reads “Day 1 of summer, year 1 · Inside the bakery.” A day with no memories gets no chapter.
@@ -388,7 +388,7 @@ go run ./cmd/sloptown journal -db bakery.sqlite > my-bakery-visit.txt
 
 In a fresh seed-42 practice town, type `wait`, `east`, `east`, then `look`. From inside the bakery you can see the porter **outside on the street**. The doorway has its own description when someone stands on the threshold. Closing the door cuts off the view.
 
-To try the people book, start another fresh visit with `go run ./cmd/sloptown bakery -practice -play -seed 42`.
+To try the people book, start another fresh visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`.
 
 ```text
 examine porter
@@ -403,7 +403,7 @@ The porter comes close enough for you to see a frayed sleeve on the second exami
 
 ### Write to the porter
 
-Start a fresh practice town with `go run ./cmd/sloptown bakery -practice -play -seed 42 -db post.sqlite`. Wait twice, introduce yourself to the porter, then type `talk to porter`. Choose **Where can I write to you?** and then **You can write to me at Box 1, Town Post.** In this visit those are choices 7 and 8. Type `cancel` to leave the conversation. You can look up the porter’s box in `journal people porter`.
+Start a fresh practice town with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42 -db post.sqlite`. Wait twice, introduce yourself to the porter, then type `talk to porter`. Choose **Where can I write to you?** and then **You can write to me at Box 1, Town Post.** In this visit those are choices 7 and 8. Type `cancel` to leave the conversation. You can look up the porter’s box in `journal people porter`.
 
 Walk south twice, then send your own note.
 
@@ -411,11 +411,11 @@ Walk south twice, then send your own note.
 write to porter: Did your shift go well?
 ```
 
-You can also choose a ready-written note with the arrows and Enter. Posting takes one turn. Each envelope takes three more town turns to arrive. The porter opens it during a break in their routine and can send an acknowledgment if you shared your own address. On this route, wait ten turns after posting, then choose `read letter` to open the reply. You can quit and reopen the same save while the post is on its way. On the minute clock (`-minute-clock`) each envelope takes three hours instead, so a reply comes later in the day. Waiting with `wait 2 hours` is the quick way there, and “A letter arrives for you.” stops the wait. [Delivery and replay checks](docs/plans/phase-7.md#checkpoint-30--send-and-read-a-letter)
+You can also choose a ready-written note with the arrows and Enter. Posting takes one turn. Each envelope takes three more town turns to arrive. The porter opens it during a break in their routine and can send an acknowledgment if you shared your own address. On this route, wait ten turns after posting, then choose `read letter` to open the reply. You can quit and reopen the same save while the post is on its way. On the minute clock, the default for a new timeline, each envelope takes three hours instead, so a reply comes later in the day. Waiting with `wait 2 hours` is the quick way there, and “A letter arrives for you.” stops the wait. [Delivery and replay checks](docs/plans/phase-7.md#checkpoint-30--send-and-read-a-letter)
 
 ### Call the porter
 
-Start a fresh town with `go run ./cmd/sloptown bakery -practice -play -seed 42 -db calls.sqlite`. There’s a street phone within reach of the starting spot and another phone inside the bakery.
+Start a fresh town with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42 -db calls.sqlite`. There’s a street phone within reach of the starting spot and another phone inside the bakery.
 
 ```text
 wait
@@ -439,7 +439,7 @@ To use only the arrows and Enter, choose **talk to the porter**, then **What num
 Start a fresh save with
 
 ```sh
-go run ./cmd/sloptown bakery -generated -play -seed 42 -db furnished.sqlite
+go run ./cmd/sloptown bakery -generated -minute-clock=false -play -seed 42 -db furnished.sqlite
 ```
 
 On this seed, type `open door`, `walk to crate`, `open crate`, then `examine scraper`. The dough scraper has a brass rivet in its handle. Try another seed with a fresh file or a new `-timeline` to change the furnishings and the extra utensil in the crate. Reopening an existing timeline uses its saved layout.
@@ -448,7 +448,7 @@ The room and street still have the same footprint. The crate, both phones and th
 
 ### Overhear two tables at once
 
-Start a fresh visit with `go run ./cmd/sloptown bakery -second-table -play -seed 42`. A guest and a clerk sit at a table around the corner, down the street to the southwest. Whenever the baker checks in on the porter, the guest speaks to the clerk during the same turn. What you keep depends on where you stand. Type `south`, wait about fifteen turns, then read `journal`. From that square you can see and hear both conversations, so one passage reads “I heard the baker check in on the porter. They said they felt fine. I heard the guest speak from the other table.” If you only `wait` where you start, the table is in view but out of earshot, so the journal mentions only the check-ins. The workers are around the corner from the table, so they catch only “after closing” and don't know who said it.
+Start a fresh visit with `go run ./cmd/sloptown bakery -second-table -minute-clock=false -play -seed 42`. A guest and a clerk sit at a table around the corner, down the street to the southwest. Whenever the baker checks in on the porter, the guest speaks to the clerk during the same turn. What you keep depends on where you stand. Type `south`, wait about fifteen turns, then read `journal`. From that square you can see and hear both conversations, so one passage reads “I heard the baker check in on the porter. They said they felt fine. I heard the guest speak from the other table.” If you only `wait` where you start, the table is in view but out of earshot, so the journal mentions only the check-ins. The workers are around the corner from the table, so they catch only “after closing” and don't know who said it.
 
 To find out what the table said, walk over and ask. From the start, type `south`, wait four times, then `south` and `west` to reach the table. Choose `talk to guest`, then “Have you had a chance to talk with anyone lately?” The guest replies, “I asked the clerk whether we should come back after closing.” The clerk tells the same exchange from their side.
 
@@ -460,7 +460,7 @@ A confident person can also answer for someone else at the table. Type `south` a
 
 ### Visit the bakery workroom
 
-Start a fresh save with `go run ./cmd/sloptown bakery -workroom -play -seed 42 -db workroom.sqlite`. Open the bakery door, walk east three times, then type `open workroom door`. On this seed the workroom is two steps south. Inside, try `close workroom door`, `open drawer` and `rest`. You can quit here and reopen the same save. To return to the street, open the workroom door, walk north twice and west three times. The room lies north of the main aisle on seeds with the opposite layout.
+Start a fresh save with `go run ./cmd/sloptown bakery -workroom -minute-clock=false -play -seed 42 -db workroom.sqlite`. Open the bakery door, walk east three times, then type `open workroom door`. On this seed the workroom is two steps south. Inside, try `close workroom door`, `open drawer` and `rest`. You can quit here and reopen the same save. To return to the street, open the workroom door, walk north twice and west three times. The room lies north of the main aisle on seeds with the opposite layout.
 
 ### Fill the workroom supply order
 
@@ -501,7 +501,7 @@ To see a moving destination interrupt a walk, start a fresh seed-42 practice ses
 ### Meet the baker
 
 ```sh
-go run ./cmd/sloptown bakery -resident -play -seed 42
+go run ./cmd/sloptown bakery -resident -minute-clock=false -play -seed 42
 ```
 
 Stay outside and type `wait` three times. On the first turn the baker opens the door from inside. On the second the baker steps into the doorway. On the third you see “You see the baker here.” If you open the door yourself, the baker can cross a turn sooner. Looking around and asking for available actions take no game time.
@@ -522,7 +522,7 @@ go run ./cmd/sloptown profile -db resident.sqlite -actor bakery/porter
 Start a fresh seed-42 bakery with both workers.
 
 ```sh
-go run ./cmd/sloptown bakery -practice -play -seed 42
+go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42
 ```
 
 Walk the following route three times, sitting down at the end of each circuit. Notice where you are when your legs start feeling tired.
@@ -537,9 +537,9 @@ north
 rest
 ```
 
-When you sit after a tiring walk, you feel relieved. The feeling lingers for two more turns, or for about an hour on the minute clock. To see how it looks from the outside, start a fresh practice bakery and wait at the shopfront. On turn 10 you can see the porter’s shoulders relax, and on turn 12 you can see the same change in the baker. Walk two steps south at the start and you’ll miss the baker’s break.
+When you sit after a tiring walk, you feel relieved. The feeling lingers for two more turns, or for about an hour on the minute clock. To see how it looks from the outside, start a fresh practice bakery with `-minute-clock=false` and wait at the shopfront. On turn 10 you can see the porter’s shoulders relax, and on turn 12 you can see the same change in the baker. Walk two steps south at the start and you’ll miss the baker’s break.
 
-On the minute clock (`-minute-clock`) the same six-step circuit doesn't tire you. Tiredness builds over about an hour of walking, around 60 steps, instead of five. Walking the bakery for an hour and then sitting down still trains endurance the same way.
+On the minute clock, the default for a new timeline, the same six-step circuit doesn't tire you. Tiredness builds over about an hour of walking, around 60 steps, instead of five. Walking the bakery for an hour and then sitting down still trains endurance the same way.
 
 To keep the visit, add `-db practice.sqlite` when creating the timeline and use the same path when returning.
 
@@ -563,7 +563,7 @@ In a new resident bakery, the porter starts on the street. The porter and the ba
 ```sh
 save_dir=$(mktemp -d)
 save="$save_dir/notebooks.sqlite"
-go run ./cmd/sloptown bakery -resident -seed 42 -db "$save" rest move east move east rest
+go run ./cmd/sloptown bakery -resident -minute-clock=false -seed 42 -db "$save" rest move east move east rest
 go run ./cmd/sloptown notebook -db "$save" -actor bakery/porter
 go run ./cmd/sloptown notebook -db "$save" -actor bakery/baker
 ```
