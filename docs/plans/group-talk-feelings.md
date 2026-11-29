@@ -140,8 +140,7 @@ Worker confidence (option 3) fits in at checkpoint 4, once the baker and porter 
 
 ## Open questions for the owner
 
-Settled on 29 November 2026: the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:
+Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:
 
-1. **First set of feelings.** §3 lists the feelings group talk would use first: at ease, pleased, excited, embarrassed, nervous, irritated, weighed down and relieved. The master design lists many more (happy, angry, sad, suspicious and so on), and they can't all be built at once. Is this the right starting list? Is there a feeling you would add, for example flustered or proud, or one you would leave for later?
-2. **The finer clock.** Is it all right to make the town clock finer (minutes, with actions taking different lengths of time) before feelings move onto town time? It changes how long everything takes, so it needs your approval.
-3. **Checkpoint order.** Is the order in §8 right, or should the player's part come earlier?
+1. **The finer clock's numbers.** The owner approved a finer clock on 29 November 2026. The design and its numbers are in [town-clock.md](town-clock.md).
+2. **Checkpoint order.** Is the order in §8 right, or should the player's part come earlier?

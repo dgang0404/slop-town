@@ -1,0 +1,68 @@
+# A finer town clock (design draft)
+
+Status: draft, 29 November 2026. The owner approved making the clock finer: “we need to be able to do a day's worth of stuff”. No code until the owner has checked the numbers below. This draft is the first checkpoint in [group-talk-feelings.md](group-talk-feelings.md#8-suggested-checkpoint-order).
+
+## The problem
+
+A day is 24 turns (`bakeryDateAt` in `internal/simulation/calendar.go`), so every action costs about an hour. On seed 42 the walkthrough reaches the next day after a few steps, a wait and one line at the bakery. Nobody can spend a day in town, and feelings that should fade in under an hour can't be expressed.
+
+## What depends on the clock today
+
+- **The date.** Only the date uses the 24-turn day. It drives journal chapters (“Day 2 of spring”), account dates and the scene date.
+- **Everything else counts turns, not hours:**
+  - The workers' routine legs and check-ins (every few turns).
+  - Relief (3 turns) and being weighed down (4 turns).
+  - Mint growth and regrowth (4 to 6 turns).
+  - Baking bouts, fatigue, and the second table's talk at each check-in.
+
+So the date can change length without touching those rules. They would then run in minutes, which is too fast for some of them (see “Rules that move onto town time”).
+
+## Proposal: one turn is one minute
+
+- **A turn is one minute of town time.** A day is 1,440 turns. The town starts at 7:00 in the morning on day one, so a player has a full waking day before midnight.
+- **The world steps one minute at a time for everyone.** Residents act on the same minutes as the player, so the player and residents follow the same rules (AGENTS.md).
+- **Short actions take one minute:** a step to the next square, a spoken line, opening a door, taking or putting something, looking, a one-minute wait.
+- **Long actions take several minutes, one turn at a time.** This is the way walking to a target already works (`ContinueWalk`). Each minute resolves residents, and anything noticeable can interrupt the action, as it interrupts walks today.
+
+  | Action | Minutes (placeholder) |
+  | --- | --- |
+  | Step, speak, open, close, knock, take, put, drop, look, harvest | 1 |
+  | Wait | 1, or `wait 10`, `wait 30` and `wait until noon` for longer |
+  | Rest (sit down) | 15 |
+  | Knead, water | 5 |
+  | Call by phone | the length of the call |
+  | Sleep | until morning (later checkpoint) |
+
+- **Waiting longer is one command.** For example, `wait 30` or `wait until the bakery opens`. It runs minute by minute and stops early when something happens that the character notices, such as someone speaking to them or a sound nearby. A day's worth of play is therefore a handful of long waits and walks, not 1,440 commands.
+- **The time of day shows the way the character would know it.** The view says “early morning”, “around noon” or “late evening”. Exact times appear only from a clock in view, a phone or the bakery's opening hours. Developer tools show the exact minute.
+- **The journal** keeps its chapters by day. Within a day it can say “That morning…” or “Around noon…”.
+
+## Rules that move onto town time
+
+These are turn-counted today and would run far too fast at one minute per turn. Each one gets its own content version so older saves keep their behaviour:
+
+1. **Worker routine and check-ins.** Every few turns becomes every half hour or so, during opening hours.
+2. **Relief and being weighed down.** These become feelings on town time (group talk checkpoint 2).
+3. **Mint growth and regrowth.** Hours or days, not minutes.
+4. **Baking bouts and fatigue.** A bout takes about an hour, and fatigue builds over the working day.
+5. **The second table's talk.** It follows the workers' check-ins.
+
+## Older saves
+
+- **Content versions.** A save made before the new clock keeps its 24-turn day and turn-counted rules. It replays exactly as before, and the smoke hash stays the same. New towns get the minute clock.
+- **Stored data.** The tick stays the unit that is saved. Only its meaning changes with the content version, so the save format stays the same.
+
+## Suggested order
+
+1. **The minute clock and the time of day** in the view, for new towns. Dates come from minutes.
+2. **`wait` with a length or a time,** stopping early when something is noticed.
+3. **Long actions spread over minutes:** rest, knead and water.
+4. **The rules in “Rules that move onto town time”,** one checkpoint each, starting with the workers' routine.
+5. **Feelings on town time** (group talk checkpoint 2).
+
+## For the owner to check
+
+- **The time scale:** is one minute per turn right?
+- **Starting time:** is 7:00 in the morning a good place to start?
+- **The minutes for each action:** are the numbers in the table reasonable?
+- **The time of day:** should the view show it roughly (“around noon”), with exact times only from a clock?
