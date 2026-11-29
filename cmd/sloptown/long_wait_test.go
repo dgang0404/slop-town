@@ -169,3 +169,33 @@ func TestLettersTakeHoursAcrossRestart(t *testing.T) {
 		t.Fatal(later)
 	}
 }
+
+func TestTheBakeryClosesOvernightAcrossRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hours.sqlite")
+	play := func(input string, args ...string) string {
+		t.Helper()
+		var out, diag bytes.Buffer
+		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+			t.Fatalf("exit %d: %s", code, &diag)
+		}
+		return out.String()
+	}
+	evening := play("open door\neast\neast\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-practice", "-minute-clock", "-seed", "42")
+	if scene := lookAfter(evening); !strings.Contains(evening, "It is already late evening.") ||
+		!strings.Contains(scene, "You see the baker sitting") || !strings.Contains(scene, "You see the porter sitting") {
+		t.Fatal(evening)
+	}
+	morning := play(strings.Repeat("wait until morning\n", 10) + "time\nlook\n")
+	if !strings.Contains(morning, "Day 2 of spring, year 1, morning.") || strings.Contains(lookAfter(morning), "sitting") {
+		t.Fatal(morning)
+	}
+}
+
+// lookAfter returns the last scene the terminal printed.
+func lookAfter(out string) string {
+	i := strings.LastIndex(out, "You are in the bakery.")
+	if i < 0 {
+		return ""
+	}
+	return out[i:]
+}

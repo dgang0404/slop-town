@@ -106,7 +106,7 @@ New minute-clock towns save `ClockRules: 1`. It records which turn-counted rules
 - **Check-ins.** They happen at most once per round (`recentConversation`).
 - **Shifts.** A shift is eight legs, which makes two hours. The baker's workroom round fills its last two legs, so the last half hour (`inWorkroomRound`, `workShiftIndex`).
 
-Fatigue still builds per step rather than per minute. That belongs to the baking and fatigue step, as do opening hours: the workers still keep their routine through the night.
+Fatigue still builds per step rather than per minute. Opening hours came in step 4d.
 
 Checks:
 - **Check-ins.** In a seed-42 practice town on the minute clock, the workers checked in on turns 5, 38, 68, 98, 128, 158, 188 and 218 over four hours. A 24-turn town checked in 28 times in the same 240 turns, and so did a minute-clock town with `ClockRules` set back to 0.
@@ -160,7 +160,25 @@ Checks:
 
 The `go test ./...` suite (internal/simulation 1182 s) and the seed-42 smoke command passed for step 4c. The smoke hash repeated unchanged.
 
-A post round at fixed times of day, for example morning and afternoon deliveries, would be a later choice for the owner. Baking, fatigue and opening hours are the remaining turn-counted rules.
+A post round at fixed times of day, for example morning and afternoon deliveries, would be a later choice for the owner.
+
+### Step 4d — opening hours and kneading on town time (29 November 2026)
+
+New minute-clock towns now save `ClockRules: 6`. Level 5 adds opening hours and level 6 moves kneading practice onto town time (`bakeryOpen` and `kneadCounts` in `internal/simulation/town_time.go`).
+- **Opening hours.** The bakery is open from 7:00 until 18:00. After closing, each worker walks to the resting place behind the prep area and sits there (`afterClosing` in `internal/simulation/resident.go`). The first step of the routine at 7:00 gets them up. Their check-ins need both workers at a station, so there are none overnight, and the second table's talk follows the check-ins. A seated worker can still read and answer a letter.
+- **Kneading.** A knead still takes five minutes and still happens on its first minute. On town time it counts as practice only once the dough from the last counted knead has had an hour to rise. The actor saves `KneadTick`, the start of that knead. Two kneads an hour apart earn the light loaf, the same two kneads it took on the 24-turn day, where a turn is about an hour. A knead too soon still makes a dense loaf, so the feedback stays in the bread. Validation rejects a `KneadTick` in an older town, or a counted knead without one.
+- **Older saves.** The 24-turn day and minute-clock saves at `ClockRules` 4 or below keep the routine running all night and count every knead.
+
+Results:
+- **Closing.** In a seed-42 practice town, half an hour after 18:00 both workers were sitting in the back. The save restored. No worker spoke between then and 7:00 on day two; they checked in again in the morning, and the baker was up. A save at `ClockRules` 4 kept checking in after 18:00. [Simulation checks](../../internal/simulation/opening_hours_test.go)
+- **Kneading.** The first knead counted. A second knead a few minutes later still made a dense loaf and did not count, and the save restored in between. A knead an hour later counted and the next loaf was light and springy. A save with the knead time removed, or with `ClockRules` set back to 5, was rejected. At `ClockRules` 5 two kneads in a row were enough, as before.
+- **Terminal.** After waiting until late evening, `look` showed “the baker sitting” and “the porter sitting” in the back. After the save was reopened and the player waited until morning, it was day two and neither worker was sitting. [Terminal test](../../cmd/sloptown/long_wait_test.go)
+
+The `go test ./...` suite (internal/simulation 1036 s, run with `-timeout 45m`) and the seed-42 smoke command passed for step 4d, after one older letter test was changed to accept later `ClockRules` levels. The smoke hash repeated unchanged.
+
+The player can't yet read the opening hours anywhere. A sign on the door or a card in the window would be the natural place, and could also say when the bakery is closed. The front door is not locked at night.
+
+Fatigue is the remaining turn-counted rule: it still builds per step. Feelings come next with group talk checkpoint 2.
 
 ## Is one minute per turn the right size? (owner question, 29 November 2026)
 

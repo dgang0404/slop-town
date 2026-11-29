@@ -63,6 +63,7 @@ type SpatialEntity struct {
 	EnduranceBouts      int             `json:",omitempty"`
 	BakingBouts         int             `json:",omitempty"`
 	BakingKneads        int             `json:",omitempty"`
+	KneadTick           int64           `json:",omitempty"` // On town time, when the last knead that counted as practice began.
 	ReliefTurns         int             `json:",omitempty"`
 	Occupied            bool            `json:",omitempty"` // A heavy answer is still on this actor's mind.
 	WeightTurns         int             `json:",omitempty"` // Turns left before that heavy answer fades.

@@ -8,8 +8,37 @@ const (
 	longActionsOnTownTime = 2 // Resting, kneading and watering take several minutes.
 	plantsOnTownTime      = 3 // Mint unfolds and regrows over hours, not minutes.
 	mailOnTownTime        = 4 // A letter takes three hours to arrive, not three minutes.
-	latestClockRules      = mailOnTownTime
+	openingHours          = 5 // The bakery closes in the evening and the workers sit in the back overnight.
+	bakingOnTownTime      = 6 // Kneads count as practice at most once an hour, while the dough rises.
+	latestClockRules      = bakingOnTownTime
 )
+
+// The bakery is open from 7:00 until 18:00 on town time.
+const (
+	openingMinute = 7 * 60
+	closingMinute = 18 * 60
+)
+
+// bakeryOpen reports whether the workers keep their routine at this tick. On
+// the 24-turn day and in older minute-clock saves the bakery never closes.
+func (b *Bakery) bakeryOpen(tick int64) bool {
+	if !b.MinuteClock || b.ClockRules < openingHours {
+		return true
+	}
+	minute := b.ClockMinute(tick)
+	return minute >= openingMinute && minute < closingMinute
+}
+
+// The dough needs an hour to rise before another knead teaches the hands
+// anything new. On the 24-turn day a turn is about an hour, so every knead counts.
+const riseMinutes = 60
+
+func (b *Bakery) kneadCounts(actor SpatialEntity) bool {
+	if !b.MinuteClock || b.ClockRules < bakingOnTownTime || actor.KneadTick == 0 {
+		return true
+	}
+	return b.now-actor.KneadTick >= riseMinutes
+}
 
 // routineLeg is how long the workers stay with one station before switching.
 // It was four turns. On town time it is fifteen minutes, so a round between

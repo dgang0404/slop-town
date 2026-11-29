@@ -103,6 +103,9 @@ func (b *Bakery) residentTurn(scope Scope, role string, clock *Timeline) (spatia
 	door := b.Entities[doorID].Placement.Cell
 	goal := workStation(door, clock.Tick(), b.routineLeg())
 	actor := b.Entities[id]
+	if !b.bakeryOpen(clock.Tick()) {
+		return b.afterClosing(scope, id, doorID, door), nil, nil
+	}
 	if b.ContentVersion < restContentVersion || actor.Fatigue < fatigueLimit {
 		// The baker checks the workbench during the last quarter of each shift.
 		// The visit happens even if nobody filled the order.
@@ -116,6 +119,23 @@ func (b *Bakery) residentTurn(scope Scope, role string, clock *Timeline) (spatia
 	}
 	goal.X = door.X + 2 // The resting place behind the prep area.
 	return b.restTurn(scope, id, role, clock, goal, b.stepToward(scope, id, goal, doorID))
+}
+
+// After closing, each worker goes to the resting place behind the prep area
+// and sits there until the bakery opens. Getting up in the morning is the
+// first step of the routine.
+func (b *Bakery) afterClosing(scope Scope, id, doorID string, door CellPosition) spatialEffect {
+	actor := b.Entities[id]
+	if actor.Seated {
+		return spatialEffect{}
+	}
+	back := door
+	back.X += 2
+	if actor.Placement.Cell != back || actor.Placement.HolderID != "" {
+		return b.stepToward(scope, id, back, doorID)
+	}
+	rest, _ := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionRest})
+	return rest
 }
 
 // Approach along the main aisle before turning toward the inner door.

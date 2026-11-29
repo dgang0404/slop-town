@@ -44,7 +44,7 @@ func TestLettersTakeThreeHours(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.ClockRules != mailOnTownTime || c.bakery.mailDelay() != 180 {
+	if c.bakery.ClockRules < mailOnTownTime || c.bakery.mailDelay() != 180 {
 		t.Fatal(c.bakery.ClockRules)
 	}
 	sent := postToPorter(t, c)

@@ -20,7 +20,10 @@ func (b *Bakery) knead(actor SpatialEntity, actorID string) (spatialEffect, *act
 		message = "You knead the dough until it feels light and springy."
 	}
 	practice := false
-	if actor.BakingBouts < 1 {
+	if actor.BakingBouts < 1 && b.kneadCounts(actor) {
+		if b.MinuteClock && b.ClockRules >= bakingOnTownTime {
+			actor.KneadTick = b.now
+		}
 		actor.BakingKneads++
 		if actor.BakingKneads >= trainedKneads {
 			actor.BakingBouts = 1
@@ -37,6 +40,11 @@ func (b *Bakery) knead(actor SpatialEntity, actorID string) (spatialEffect, *act
 }
 
 func (b *Bakery) validateBaking(id string, actor SpatialEntity) error {
+	onTownTime := b.MinuteClock && b.ClockRules >= bakingOnTownTime && b.ContentVersion >= bakingContentVersion && actor.Kind == Actor
+	if actor.KneadTick < 0 || (actor.KneadTick != 0 && (!onTownTime || actor.BakingKneads == 0)) ||
+		(onTownTime && actor.BakingKneads != 0 && actor.KneadTick == 0) {
+		return fmt.Errorf("invalid knead time for %q", id)
+	}
 	if b.ContentVersion < bakingContentVersion {
 		if actor.BakingBouts != 0 || actor.BakingKneads != 0 {
 			return fmt.Errorf("unexpected baking practice for %q", id)

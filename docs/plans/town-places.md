@@ -1,0 +1,39 @@
+# Town places — ideas from the owner
+
+Status: ideas, 29 November 2026. Nothing here is built. The owner suggested these places for later, so they are recorded here for when the town grows past the bakery. Each would get its own design draft and checkpoints first, like [group talk](group-talk-feelings.md).
+
+## A barber shop or hair salon
+
+The owner's idea is a hair salon or barber shop where people can raise their charm and make social connections.
+
+- **A place to talk.** Sitting in the chair is a long action on town time, like resting, so a haircut takes a while (perhaps half an hour). The barber and the customer talk while it happens. People waiting their turn sit nearby and can join in or just listen. This makes it a natural place to meet people, hear news and pass it on.
+- **Charm through use.** Charm rises by being used, as with every level ([owner decision 6](group-talk-feelings.md#owner-decisions-29-november-2026)). Chatting in the chair, making the barber laugh or putting a nervous customer at ease all count. A barber or stylist works on their own charm all day, so they would usually have plenty of it.
+- **Looking good.** A fresh haircut could also give a short feeling such as “You feel sharp.” It would show on the turn it starts and fade on town time, like the other feelings in the group-talk draft. It would not raise charm by itself.
+- **Social connections.** Regulars recognize each other. People introduced in the shop remember where they met. The barber knows a lot of people and can say who someone is, the same way the workers retell what they saw.
+- **Same rules for everyone.** Residents get haircuts too, on their own schedule. A player who works as the barber uses the same rules as a resident barber.
+
+## The library: keeping quiet
+
+In the library you are not allowed to talk too loudly or too often.
+
+- **Speaking quietly.** Lines spoken in the library need a quiet voice. A whisper carries less far, which fits the existing hearing rules: fewer people overhear, and those further away catch only a murmur.
+- **Being asked to be quiet.** The librarian (or anyone nearby who cares) asks someone to be quiet when they speak too loudly or too often within a short time. Each request is remembered.
+- **Being asked to leave.** After too many requests, the librarian asks the person to leave. The number of requests, and how long they are remembered, would be tuned in playtests. Being asked to leave could carry a feeling such as embarrassment, and it would affect how the librarian sees that person.
+- **Shy and confident players.** This is a place where being shy helps. A shy character naturally keeps their voice down, while a confident one is more likely to be shushed. That fits the decision that shy and confident players get different options, not better or worse ones.
+- **Same rules for everyone.** A chatty resident gets shushed and asked to leave the same way the player does.
+
+## Where a restaurant can be
+
+A restaurant doesn't need its own building. Depending on the town, it could be in:
+
+- **A manor or mansion,** for a grand dining room.
+- **A park pavilion,** for open-air lunches in good weather.
+- **The bakery itself,** if the bakery is big enough to have room for tables.
+
+Town generation would choose the place from the buildings the town has and how big they are. This builds on the [planned restaurant scenario](phase-6.md#planned-scenario--a-restaurant-supplied-by-the-town). The second table outside the bakery is a small first step toward seated groups of diners.
+
+## Open questions for the owner
+
+- **The barber:** should a haircut change how the character looks to others, for example a line in their description that other people notice?
+- **The library:** should only the librarian shush people, or can other readers too? Once asked to leave, how long before someone can come back?
+- **The restaurant:** which of the three places should come first?
