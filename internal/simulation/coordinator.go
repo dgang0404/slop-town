@@ -363,6 +363,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		nextBakery.advanceWeight()
 		nextBakery.advanceGroupFeelings(events)
+		nextBakery.advanceGrowth(events)
 		scene, err = (State{Clock: &next, Bakery: nextBakery}).Scene(scope, actorID)
 		if err != nil {
 			return reject("resolution_failed", "You cannot observe your surroundings."), nil

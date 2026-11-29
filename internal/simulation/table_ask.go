@@ -138,12 +138,13 @@ func (b *Bakery) askWholeTable(view Observation, line SpeechLine, members []stri
 	}
 	exchange.Statement = SpeechLine{Topic: tableTopic, Intent: askTableIntent}
 	name := b.Entities[answerer].Name
-	if b.tableStaysQuiet(answerer, circle, exchange, blank) {
+	if b.tableStaysQuiet(answerer, circle, exchange, blank) && !b.breaksSilence(answerer, circle) {
 		exchange.Reply = ""
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
 			message:  "You ask the table, “" + exchange.Words + "”\nNobody at the table answers.",
 			entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 	}
+	exchange.SpokeUp = b.spokeUp(answerer, circle, exchange.Reply != blank)
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
 		message:  "You ask the table, “" + exchange.Words + "”\nThe " + name + " replies, “" + exchange.Reply + "”",
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil

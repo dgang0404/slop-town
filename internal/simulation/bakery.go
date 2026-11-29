@@ -75,6 +75,8 @@ type SpatialEntity struct {
 	PleasedFade         int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
 	Irritated           int             `json:",omitempty"` // Intensity 1 to 3, from being talked over.
 	IrritatedFade       int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
+	Leaning             int             `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
+	Grown               int             `json:",omitempty"` // Levels moved along the scale since the start.
 	WorkroomToolUseTick int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
 	DropSound           PerceptionKind  `json:",omitempty"` // Sound made when this item hits the floor.
 	StealthPractice     stealthPractice `json:",omitzero"`
@@ -165,8 +167,9 @@ const (
 	companyShiftVersion           = 41 // Familiar company makes someone readier to speak, and strangers less ready.
 	tableWaysVersion              = 42 // The player starts mid-scale, and introverted and outgoing moments offer different ways to ask.
 	cutInVersion                  = 43 // The player can cut in on the table's talk; it lands or is talked over.
+	growthVersion                 = 44 // Speaking up when introverted, or gardening alone, moves someone along the scale.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = cutInVersion
+	latestTableVersion = growthVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

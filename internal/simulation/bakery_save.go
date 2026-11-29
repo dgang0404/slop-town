@@ -52,19 +52,28 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 	if b.ContentVersion >= secondTableVersion && !b.validSecondTable(prefix) {
 		return nil, fmt.Errorf("missing second table")
 	}
+	starts := map[string]int{}
 	if b.ContentVersion >= confidenceVersion {
 		for _, role := range tableRoles {
-			if b.Entities[prefix+role].Confidence != seededConfidence(seededSample(b.Seed, "confidence/"+role, 0)) || clock.draws["confidence/"+role] != 1 {
+			start := seededConfidence(seededSample(b.Seed, "confidence/"+role, 0))
+			if b.Entities[prefix+role].Confidence != start+b.Entities[prefix+role].Grown || clock.draws["confidence/"+role] != 1 {
 				return nil, fmt.Errorf("invalid confidence for the %s", role)
 			}
+			starts[prefix+role] = start
 		}
 		// The player starts in the middle of the scale from tableWaysVersion.
 		want := 0
 		if b.ContentVersion >= tableWaysVersion {
 			want = middleConfidence
 		}
-		if b.Entities[prefix+"player"].Confidence != want {
+		if b.Entities[prefix+"player"].Confidence != want+b.Entities[prefix+"player"].Grown {
 			return nil, fmt.Errorf("invalid confidence for the player")
+		}
+		starts[prefix+"player"] = want
+	}
+	for id, e := range b.Entities {
+		if err := b.validateGrowth(id, e, starts[id]); err != nil {
+			return nil, err
 		}
 	}
 	if b.ContentVersion >= phoneContentVersion && (b.Entities[prefix+"street-phone"].Kind != Telephone || b.Entities[prefix+"bakery-phone"].Kind != Telephone) {

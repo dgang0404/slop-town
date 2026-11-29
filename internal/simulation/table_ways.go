@@ -84,6 +84,11 @@ func (b *Bakery) askOneAtTable(view Observation, line SpeechLine) (spatialEffect
 	}
 	x := b.answer(view.ObserverID, listening, question)
 	x.Statement = SpeechLine{Topic: tableTopic, Intent: line.Intent}
+	if line.Intent == drawInIntent {
+		// Answering in front of the table counts as speaking up. A quiet word doesn't.
+		members := b.tableMembers(view)
+		x.SpokeUp = b.spokeUp(line.To, append(members, view.ObserverID), x.Reply != b.noMemoryReply(question.Line.Topic))
+	}
 	name := b.Entities[line.To].Name
 	message := "You quietly ask the " + name + ", “" + x.Words + "”\nThe " + name + " answers quietly, “" + x.Reply + "”"
 	if line.Intent == drawInIntent {

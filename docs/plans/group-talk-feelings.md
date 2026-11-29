@@ -168,6 +168,26 @@ Not yet: residents cutting in on each other or on the player, “talks over” f
 
 The `go test ./...` suite (internal/simulation 1037 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 6. The smoke hash repeated unchanged.
 
+## Checkpoint 8, first slice: growth along the scale
+
+29 November 2026. Second-table towns now use content version 44 (`growthVersion`). Following owner decision 11, levels on the introverted–outgoing scale grow by use, in both directions. The rules are in `internal/simulation/growth.go`.
+
+- **Experience.** Each person with a level keeps `Leaning`: experience toward outgoing (positive) or introverted (negative). When it reaches the cost of the next step, the level moves one step and the cost comes off. A step away from the middle costs 6 for each level beyond 5 it reaches, plus 6: 5 to 6 costs 12 and 6 to 7 costs 18, the same downward. A step back toward the middle costs 6. That is the diminishing return in §13.1. Experience toward an end stops adding up once the level is there. Nothing announces a change, as §5 says.
+- **Toward outgoing: speaking up while introverted.** When someone answers a group while introverted in the moment (readiness 3 or less), they earn 3 for an answer that says something, and 2 for saying nothing comes to mind. Success counts more than failure, and failure still counts. This covers answering a question to the whole table and answering in front of the table when drawn in by name. A quiet word to one person doesn't count; it's the comfortable way to talk for an introvert.
+- **Breaking a silence.** The owner described a moment where an introverted table that knows nothing needs someone to speak up. Until now that table was always silent. Now the readiest of them speaks up anyway with a chance of their readiness out of ten, from the seeded `break-silence` stream. If they do, the asker hears “Nothing comes to mind.” and isn't embarrassed.
+- **Toward introverted: time alone.** Watering or harvesting with nobody else in view earns −2. Gardening is the first solitary activity in the game; the owner also named plants, animals and quiet places such as the library for introverts.
+- **Saves.** `Grown` records how many steps someone has moved since the start. Validation checks that the level equals the starting level (seeded for the guest and the clerk, 5 for the player) plus `Grown`. It also checks the leftover experience is short of the next step, and that neither appears in an older town or for someone without a level.
+
+Results:
+- **Steps.** 11 points left the player at 5; 3 more made 6 with 2 left over. Going back down, 6 to 5 cost 6 and 5 to 4 cost 12. Large amounts stopped at 1 and 10. The workers, who have no level, didn't move. Impossible growth in a save was rejected. [Simulation checks](../../internal/simulation/growth_test.go)
+- **Breaking a silence.** On seed 1 (guest 2, clerk 2) over 199 turns, the table stayed silent 172 times and someone broke the silence 27 times, first at 7:06. Asking then got “Nothing comes to mind.”, no embarrassment, and 2 points toward outgoing for whoever spoke. The terminal journal kept it across a restart. [Terminal test](../../cmd/sloptown/second_table_test.go)
+- **Drawn in.** On seed 1 the introverted guest, drawn in by an outgoing player, earned 2. A quiet question to the same guest earned nothing.
+- **Alone.** At the start of seed 42 the workers and the table are in view, so watering earned nothing. With everyone out of sight it earned −2, and six turns of gardening moved the player from 5 to 4.
+
+Still to come in checkpoint 8: growth for other traits, unused levels fading slowly, and more actions that count, such as introducing yourself or interrupting.
+
+The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this slice. The smoke hash repeated unchanged.
+
 ## Open questions for the owner
 
 Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:

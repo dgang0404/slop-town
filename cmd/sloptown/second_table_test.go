@@ -199,3 +199,15 @@ func TestCuttingInAcrossRestart(t *testing.T) {
 		t.Fatal(book)
 	}
 }
+
+// On seed 1 the introverted table usually goes quiet, but at 7:06 the readiest
+// of them speaks up to say nothing comes to mind.
+func TestBreakingASilenceAcrossRestart(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "silence.sqlite")
+	journalVisit(t, "south\nsouth\nwait\nwait\nwait\njournal\n", "-second-table", "-minute-clock", "-seed", "1", "-db", db)
+	book := journalVisit(t, "talk to the table\n4\njournal\n", "-db", db)
+	if !strings.Contains(book, "I asked the table, “What sounds have you heard lately?”") || !strings.Contains(book, "replied, “Nothing comes to mind.”") ||
+		strings.Contains(book, "My face felt warm.") {
+		t.Fatal(book)
+	}
+}
