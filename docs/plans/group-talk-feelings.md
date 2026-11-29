@@ -9,7 +9,12 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 3. **Shy and confident players get different options, not more or fewer.** Being shy closes some options and opens others, and being confident does the same. This makes it fine to play shy. It replaces the earlier wording in phase 7 that levels “never take a choice away from the player”.
 4. **A feeling announces itself on the turn it starts,** with a short line the character would notice, such as “Your face feels warm.” It also goes in the journal.
 5. **Trust and affection are separate stats,** and each one is directional.
-6. **The player's starting confidence comes from the difficulty.** A shy start makes the opening harder, for example introducing yourself. Every level, confidence included, then rises through use, as in a use-based experience system. Doing things that involve a trait slowly raises it (master design §13.1: “Levels grow by use and reflection, with diminishing returns”).
+6. **~~The player's starting confidence comes from the difficulty.~~** Replaced on 29 November 2026 by decisions 7 and 8 below: difficulty sets resources and save rules instead. The rest of this decision stands. A shy start makes the opening harder, for example introducing yourself. Every level, confidence included, then rises through use, as in a use-based experience system. Doing things that involve a trait slowly raises it (master design §13.1: “Levels grow by use and reflection, with diminishing returns”).
+
+### Later the same day
+
+7. **Shy becomes introverted, and neither end is better.** The low end of the confidence scale is introverted, not shy, and the high end is outgoing. Introverted characters get their own actions, and outgoing ones get theirs. Being outgoing isn't the best way to play; it just leads to different outcomes. This sharpens decision 3. The code still calls the level `Confidence` and the cut-off `shyConfidence`; both are to be renamed when the options are built.
+8. **Difficulty sets resources and save rules, not personality.** The levels are in [difficulty.md](difficulty.md). Where a new player's place on the introverted–outgoing scale comes from is still open.
 
 ## What exists today
 
