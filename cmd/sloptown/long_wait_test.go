@@ -146,3 +146,26 @@ func TestMintGrowsOverHoursAcrossRestart(t *testing.T) {
 		t.Fatal(later)
 	}
 }
+
+// On the minute clock a letter takes three hours each way. The porter's reply
+// is not there a few hours after posting, and arrives later in the day.
+func TestLettersTakeHoursAcrossRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "post.sqlite")
+	play := func(input string, args ...string) string {
+		t.Helper()
+		var out, diag bytes.Buffer
+		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+			t.Fatalf("exit %d: %s", code, &diag)
+		}
+		return out.String()
+	}
+	const write = "wait\nwait\nintroduce yourself to porter\ntalk to porter\n7\n8\ncancel\nsouth\nsouth\nwrite to porter: Did your shift go well?\n"
+	early := play(write+"wait 2 hours\nwait 2 hours\nwait 2 hours\nread letter\n", "-practice", "-minute-clock", "-seed", "42")
+	if !strings.HasSuffix(early, "You have no unread letters.\n") {
+		t.Fatal(early)
+	}
+	later := play(strings.Repeat("wait 2 hours\n", 30) + "read letter\n")
+	if !strings.Contains(later, "A letter arrives for you.") || !strings.Contains(later, "You read a letter from the porter.") {
+		t.Fatal(later)
+	}
+}

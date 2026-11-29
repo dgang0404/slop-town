@@ -7,7 +7,8 @@ const (
 	routineOnTownTime     = 1 // The workers' stations, shifts and check-ins.
 	longActionsOnTownTime = 2 // Resting, kneading and watering take several minutes.
 	plantsOnTownTime      = 3 // Mint unfolds and regrows over hours, not minutes.
-	latestClockRules      = plantsOnTownTime
+	mailOnTownTime        = 4 // A letter takes three hours to arrive, not three minutes.
+	latestClockRules      = mailOnTownTime
 )
 
 // routineLeg is how long the workers stay with one station before switching.

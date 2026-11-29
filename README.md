@@ -411,7 +411,7 @@ Walk south twice, then send your own note.
 write to porter: Did your shift go well?
 ```
 
-You can also choose a ready-written note with the arrows and Enter. Posting takes one turn. Each envelope takes three more town turns to arrive. The porter opens it during a break in their routine and can send an acknowledgment if you shared your own address. On this route, wait ten turns after posting, then choose `read letter` to open the reply. You can quit and reopen the same save while the post is on its way. [Delivery and replay checks](docs/plans/phase-7.md#checkpoint-30--send-and-read-a-letter)
+You can also choose a ready-written note with the arrows and Enter. Posting takes one turn. Each envelope takes three more town turns to arrive. The porter opens it during a break in their routine and can send an acknowledgment if you shared your own address. On this route, wait ten turns after posting, then choose `read letter` to open the reply. You can quit and reopen the same save while the post is on its way. On the minute clock (`-minute-clock`) each envelope takes three hours instead, so a reply comes later in the day. Waiting with `wait 2 hours` is the quick way there, and “A letter arrives for you.” stops the wait. [Delivery and replay checks](docs/plans/phase-7.md#checkpoint-30--send-and-read-a-letter)
 
 ### Call the porter
 

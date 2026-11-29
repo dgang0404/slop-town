@@ -24,7 +24,7 @@ func TestMintGrowsOverHours(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.ClockRules != plantsOnTownTime || c.bakery.growthHour() != 60 {
+	if c.bakery.ClockRules != latestClockRules || c.bakery.growthHour() != 60 {
 		t.Fatal(c.bakery.ClockRules)
 	}
 	runLong(t, c, player, ActionWater, ActionArgs{Target: mint})

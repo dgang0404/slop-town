@@ -9,7 +9,16 @@ import (
 	"unicode/utf8"
 )
 
+// mailTurns is how long a letter takes to arrive on the 24-turn day, where a
+// turn is about an hour. On town time it takes the same three hours.
 const mailTurns = 3
+
+func (b *Bakery) mailDelay() int64 {
+	if b.MinuteClock && b.ClockRules >= mailOnTownTime {
+		return mailTurns * 60
+	}
+	return mailTurns
+}
 const invitation = "Please write back when you have a moment."
 
 type letter struct {
@@ -97,7 +106,7 @@ func (b *Bakery) residentMail(actor string) spatialEffect {
 func (b *Bakery) deliverMail(events []Event) []Event {
 	turn := events[0]
 	for i, l := range b.Letters {
-		if l.Delivered || turn.Tick-l.Tick < mailTurns {
+		if l.Delivered || turn.Tick-l.Tick < b.mailDelay() {
 			continue
 		}
 		b.Letters[i].Delivered = true
@@ -137,8 +146,8 @@ func (b *Bakery) validateCorrespondence(tick int64) error {
 	for _, l := range b.Letters {
 		c := seen[[2]string{l.From, l.To}]
 		if l.Post <= previous || l.Tick <= 0 || l.Tick > tick || c.Address == "" || c.Address != l.Address || c.Tick > l.Tick || c.Sequence >= l.Post ||
-			!validLetterBody(l.Body) || l.Delivered != (tick-l.Tick >= mailTurns) ||
-			(l.ReadTick != 0 && (!l.Delivered || l.ReadTick-l.Tick <= mailTurns || l.ReadTick > tick)) {
+			!validLetterBody(l.Body) || l.Delivered != (tick-l.Tick >= b.mailDelay()) ||
+			(l.ReadTick != 0 && (!l.Delivered || l.ReadTick-l.Tick <= b.mailDelay() || l.ReadTick > tick)) {
 			return fmt.Errorf("invalid saved letter at sequence %d", l.Post)
 		}
 		if l.ReplyTo != 0 {

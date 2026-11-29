@@ -148,7 +148,19 @@ Checks:
 
 The `go test ./...` suite (internal/simulation 1045 s) and the seed-42 smoke command passed for step 4b. The smoke hash repeated unchanged.
 
-Letters still arrive after a fixed number of turns (`mailTurns`). They are the next turn-counted rule to look at, along with baking, fatigue and opening hours.
+
+### Step 4c — letters on town time (29 November 2026)
+
+New minute-clock towns now save `ClockRules: 4`. A letter takes three hours to arrive (`mailDelay` in `internal/simulation/mail.go`). That matches the three turns it took on the 24-turn day, where a turn is about an hour. Save validation checks delivery and reading against the same three hours. The 24-turn day and minute-clock saves at `ClockRules` 3 or below keep three turns.
+
+Checks:
+- **Simulation.** In a seed-42 practice town the player posted to the porter on minute 5. Nothing had arrived at minute 184, and a save claiming early delivery was rejected. The letter arrived at minute 185, and the save restored.
+- **Older towns.** A 24-turn town and a `ClockRules: 3` save delivered after three turns.
+- **Terminal.** Following the README walkthrough on the minute clock, `read letter` after three two-hour waits (each can stop early) found nothing, because the porter's reply was still on its way. After the save was reopened and the player waited, “A letter arrives for you.” stopped the wait and the reply could be read. [Simulation checks](../../internal/simulation/mail_time_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
+
+The `go test ./...` suite (internal/simulation 1182 s) and the seed-42 smoke command passed for step 4c. The smoke hash repeated unchanged.
+
+A post round at fixed times of day, for example morning and afternoon deliveries, would be a later choice for the owner. Baking, fatigue and opening hours are the remaining turn-counted rules.
 
 ## Is one minute per turn the right size? (owner question, 29 November 2026)
 
