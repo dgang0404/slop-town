@@ -195,10 +195,10 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 	} else if b.ContentVersion >= practiceContentVersion && actor.Fatigue == fatigueLimit {
 		self.Condition = TiredLegs
 	}
-	switch actor.ReliefTurns {
-	case reliefDuration:
+	switch {
+	case actor.ReliefTurns == b.reliefLength():
 		self.Feeling = FeelingRelieved
-	case 1, 2:
+	case actor.ReliefTurns > 0:
 		self.Feeling = LingeringRelief
 	}
 	lines := []string{self.Place.Description()}
@@ -274,7 +274,7 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 			detail.Recognition = "You recognize the " + e.Name + " from their introduction."
 			lines = append(lines, detail.Recognition)
 		}
-		if e.ReliefTurns == reliefDuration {
+		if e.ReliefTurns == b.reliefLength() {
 			detail.Expression = "The " + e.Name + "'s shoulders look relaxed."
 			lines = append(lines, detail.Expression)
 		}

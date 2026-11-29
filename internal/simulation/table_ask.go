@@ -121,7 +121,7 @@ func (b *Bakery) tableAnswerer(members []string, knows func(string) bool) string
 	boldest := func(ids []string) string {
 		best := ""
 		for _, id := range ids {
-			if best == "" || b.Entities[id].Confidence > b.Entities[best].Confidence {
+			if best == "" || b.readiness(id) > b.readiness(best) {
 				best = id
 			}
 		}
@@ -139,7 +139,7 @@ func (b *Bakery) tableAnswerer(members []string, knows func(string) bool) string
 		return boldest(members)
 	}
 	speaker := boldest(knowers)
-	if b.Entities[speaker].Confidence <= shyConfidence && len(others) > 0 {
+	if b.readiness(speaker) <= shyConfidence && len(others) > 0 {
 		return boldest(others)
 	}
 	return speaker
@@ -155,7 +155,7 @@ const confidentLevel = 7
 // again later can turn out differently while a replay of the same history
 // always does the same thing.
 func (b *Bakery) speaksUp(id string) bool {
-	confidence := b.Entities[id].Confidence
+	confidence := b.readiness(id)
 	if b.ContentVersion < speakUpChanceVersion {
 		return confidence >= confidentLevel
 	}
@@ -183,8 +183,7 @@ func (b *Bakery) chimeIn(view Observation, asked string, choice DialogueChoice, 
 	}
 	best, bestExchange := "", Exchange{}
 	for _, id := range members {
-		person := b.Entities[id]
-		if id == asked || (best != "" && person.Confidence <= b.Entities[best].Confidence) || !b.speaksUp(id) {
+		if id == asked || (best != "" && b.readiness(id) <= b.readiness(best)) || !b.speaksUp(id) {
 			continue
 		}
 		listening, err := b.Observe(view.Scope, id)

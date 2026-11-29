@@ -46,7 +46,7 @@ func tellClerk(t *testing.T, c *Coordinator) {
 func TestSpeakingUpIsASeededChance(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != tableOpenerVersion || c.bakery.Entities[clerk].Confidence != 7 {
+	if c.bakery.ContentVersion != readinessVersion || c.bakery.Entities[clerk].Confidence != 7 {
 		t.Fatal(c.bakery.ContentVersion, c.bakery.Entities[clerk].Confidence)
 	}
 	tellClerk(t, c)

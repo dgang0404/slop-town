@@ -193,9 +193,36 @@ func TestTheBakeryClosesOvernightAcrossRestart(t *testing.T) {
 
 // lookAfter returns the last scene the terminal printed.
 func lookAfter(out string) string {
-	i := strings.LastIndex(out, "You are in the bakery.")
+	i := max(strings.LastIndex(out, "You are in the bakery."), strings.LastIndex(out, "You are on the street."))
 	if i < 0 {
 		return ""
 	}
 	return out[i:]
+}
+
+func TestReliefLastsAboutAnHourAcrossRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "relief.sqlite")
+	play := func(input string, args ...string) string {
+		t.Helper()
+		var out, diag bytes.Buffer
+		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+			t.Fatalf("exit %d: %s", code, &diag)
+		}
+		return out.String()
+	}
+	walk := "open door\n" + strings.Repeat("east\neast\neast\nwest\nwest\nwest\n", 10)
+	tired := play(walk+"rest\n", "-practice", "-minute-clock", "-seed", "42")
+	if !strings.Contains(tired, "Your legs feel tired.") || !strings.Contains(tired, "You feel relieved.") {
+		t.Fatal(tired)
+	}
+	// Half an hour later a little relief lingers. An hour after it started, it has gone.
+	later := play("wait 15\nlook\n")
+	if !strings.Contains(lookAfter(later), "A little of that relief lingers.") {
+		t.Fatal(later)
+	}
+	// A long wait can stop early at a check-in, so wait more than once.
+	gone := play(strings.Repeat("wait 30\n", 4) + "look\n")
+	if strings.Contains(lookAfter(gone), "relie") {
+		t.Fatal(gone)
+	}
 }

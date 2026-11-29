@@ -342,7 +342,7 @@ func (b *Bakery) weighDeliveryTime(event Event) {
 		return
 	}
 	baker.Occupied = true
-	baker.WeightTurns = weightDuration
+	baker.WeightTurns = b.weightLength()
 	b.Entities[bakerID] = baker
 }
 

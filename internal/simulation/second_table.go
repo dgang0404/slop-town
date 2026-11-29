@@ -65,7 +65,7 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 		return spatialEffect{}
 	}
 	speaker, listener := guest, clerk
-	if b.ContentVersion >= tableOpenerVersion && !opensTable(b.Seed, primary.Tick, g.Confidence, c.Confidence) {
+	if b.ContentVersion >= tableOpenerVersion && !opensTable(b.Seed, primary.Tick, b.readiness(guest), b.readiness(clerk)) {
 		speaker, listener = clerk, guest
 	}
 	x := Exchange{Words: tableTalkWords, Statement: SpeechLine{Topic: tableTopic, Intent: "aside"}}

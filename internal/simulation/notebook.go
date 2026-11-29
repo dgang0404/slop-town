@@ -95,7 +95,7 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 				continue
 			}
 			person.Occupied = true
-			person.WeightTurns = weightDuration
+			person.WeightTurns = b.weightLength()
 			if id == event.ActorID {
 				person.Attention = event.Payload.Target
 			} else {

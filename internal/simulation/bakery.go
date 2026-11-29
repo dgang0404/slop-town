@@ -65,9 +65,9 @@ type SpatialEntity struct {
 	BakingBouts         int             `json:",omitempty"`
 	BakingKneads        int             `json:",omitempty"`
 	KneadTick           int64           `json:",omitempty"` // On town time, when the last knead that counted as practice began.
-	ReliefTurns         int             `json:",omitempty"`
+	ReliefTurns         int             `json:",omitempty"` // Turns of relief left, or minutes on town time.
 	Occupied            bool            `json:",omitempty"` // A heavy answer is still on this actor's mind.
-	WeightTurns         int             `json:",omitempty"` // Turns left before that heavy answer fades.
+	WeightTurns         int             `json:",omitempty"` // Turns left before that heavy answer fades, or minutes on town time.
 	Attention           string          `json:",omitempty"` // The actor this listener is following.
 	WorkroomToolUseTick int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
 	DropSound           PerceptionKind  `json:",omitempty"` // Sound made when this item hits the floor.
@@ -154,6 +154,7 @@ const (
 	chimeInVersion                = 36 // A confident person at the table answers for someone who doesn't know.
 	speakUpChanceVersion          = 37 // Confidence is a seeded chance to answer first, not a fixed threshold.
 	tableOpenerVersion            = 38 // Confidence weighs a seeded chance of who opens the second table's talk.
+	readinessVersion              = 39 // Readiness, confidence moved by feelings, replaces confidence at the second table.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
@@ -224,7 +225,7 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = tableOpenerVersion
+			b.ContentVersion = readinessVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
 			}
@@ -437,10 +438,10 @@ func (b *Bakery) Validate() error {
 		if e.Occupied && (e.Kind != Actor || b.ContentVersion < answerFirstVersion) {
 			return fmt.Errorf("unexpected weight for %q", id)
 		}
-		if e.WeightTurns != 0 && (e.Kind != Actor || b.ContentVersion < answerFirstVersion || e.WeightTurns < 0 || e.WeightTurns > weightDuration) {
+		if e.WeightTurns != 0 && (e.Kind != Actor || b.ContentVersion < answerFirstVersion || e.WeightTurns < 0 || e.WeightTurns > b.weightLength()) {
 			return fmt.Errorf("invalid weight for %q", id)
 		}
-		if e.ReliefTurns != 0 && (e.Kind != Actor || b.ContentVersion < emotionContentVersion || e.ReliefTurns < 0 || e.ReliefTurns > reliefDuration) {
+		if e.ReliefTurns != 0 && (e.Kind != Actor || b.ContentVersion < emotionContentVersion || e.ReliefTurns < 0 || e.ReliefTurns > b.reliefLength()) {
 			return fmt.Errorf("invalid relief for %q", id)
 		}
 		if err := b.validatePractice(id, e); err != nil {

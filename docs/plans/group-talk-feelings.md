@@ -144,3 +144,16 @@ Settled on 29 November 2026: the first set of feelings in §3, the trait name, t
 
 1. **The finer clock's numbers.** The owner approved a finer clock on 29 November 2026. The design and its numbers are in [town-clock.md](town-clock.md).
 2. **Checkpoint order.** Is the order in §8 right, or should the player's part come earlier?
+
+## Checkpoint 2 results
+
+29 November 2026. Weighed down and relieved now run on town time (see [town-clock.md](town-clock.md#step-5--feelings-on-town-time-29-november-2026)). Readiness from §2 is in, so far without the company shift. Second-table towns now use content version 39 (`readinessVersion`). `readiness` in `internal/simulation/readiness.go` is confidence plus the feeling shift, kept between 1 and 10. The only feeling with a shift so far is weighed down, at −1; relief is 0, as in §3. Readiness replaces confidence in all three second-table rolls: who answers a question to the table, who answers first for someone else, and who opens the table's talk. People without a confidence level, such as the workers, are unchanged. Version 38 towns keep confidence alone.
+
+Results:
+- **Relief.** In a seed-42 practice town on the minute clock, the player walked for an hour, about 60 steps, and sat down. “You feel relieved.” showed on the first minute. A little relief still lingered after 30 and 59 minutes, across a save, and had gone at 60. A save at `ClockRules` 7 kept three turns. In the terminal, the same walk and rest, then a restart, showed relief lingering a quarter hour after the rest and gone after two more hours of waiting. [Simulation checks](../../internal/simulation/feeling_time_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
+- **Weighed down.** Four hours of weight restored and faded on the 240th minute. A save holding more than four hours, or minutes of weight at `ClockRules` 7, was rejected.
+- **Readiness.** A confidence 4 clerk sometimes answered for the table. Weighed down, the same clerk was at readiness 3 and never did. Readiness stayed at 1 for an occupied confidence 1 clerk. Against an equal clerk, a weighed-down guest opened the table's talk less often over 400 turns. A version 38 town ignored the weight.
+
+The `go test ./...` suite (internal/simulation 1050 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 2, after four tests that pinned the second table to version 38 were moved to version 39. The smoke hash repeated unchanged.
+
+Next in §8 is checkpoint 3: embarrassed and pleased from group outcomes.

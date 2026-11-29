@@ -186,11 +186,15 @@ Results:
 - **The player.** In a seed-42 practice town, five steps left the player untired, with five strides saved, and the save restored. After 59 steps fatigue was 4 with 11 strides. The 60th step brought “tired legs”. Resting then counted an endurance bout and cleared the steps. A save at `ClockRules` 6 was tired after five steps. [Simulation checks](../../internal/simulation/fatigue_time_test.go)
 - **The workers.** The workers walk about 90 steps between 7:00 and closing. Each one took one break, at about 14:20, then sat down at closing. A save at `ClockRules` 6 had the workers resting within the first two hours.
 
-The focused simulation and terminal tests and the seed-42 smoke command passed for step 4e. The smoke hash repeated unchanged.
+The `go test ./...` suite (internal/simulation 1050 s, run with `-timeout 45m`) and the seed-42 smoke command passed for step 4e. The smoke hash repeated unchanged.
 
 Only walking tires people so far. Kneading, carrying and other work could add to tiredness too. The owner asked whether tiring work should also make someone stronger. Walking already trains endurance this way. Strength could be a separate level that rises through lifting and hauling, as the farmer's has ([phase 5](phase-5.md)), and it would get its own design note first.
 
-Every turn-counted rule except feelings now runs on town time. Feelings come next with group talk checkpoint 2. After that the minute clock can become the default for new towns.
+### Step 5 — feelings on town time (29 November 2026)
+
+This is group talk checkpoint 2; see [group-talk-feelings.md](group-talk-feelings.md#checkpoint-2-results). New minute-clock towns now save `ClockRules: 8`. `ReliefTurns` and `WeightTurns` count minutes on town time (`reliefLength` and `weightLength` in `internal/simulation/town_time.go`). Relief is a quick feeling and lasts an hour. A heavy answer is an everyday worry and lasts four hours, the four turns it took on the 24-turn day. The view, the relaxed shoulders other people see, and save validation all use the same lengths. The 24-turn day and minute-clock saves at `ClockRules` 7 or below keep three turns of relief and four of weight.
+
+Every turn-counted rule now runs on town time. The minute clock can become the default for new towns; that changes what `bakery` creates without `-minute-clock`, so it waits for the owner.
 
 ## Is one minute per turn the right size? (owner question, 29 November 2026)
 

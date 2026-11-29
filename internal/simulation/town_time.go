@@ -11,7 +11,8 @@ const (
 	openingHours          = 5 // The bakery closes in the evening and the workers sit in the back overnight.
 	bakingOnTownTime      = 6 // Kneads count as practice at most once an hour, while the dough rises.
 	fatigueOnTownTime     = 7 // About an hour of walking tires someone, not five steps.
-	latestClockRules      = fatigueOnTownTime
+	feelingsOnTownTime    = 8 // Relief lasts about an hour and a heavy answer about four.
+	latestClockRules      = feelingsOnTownTime
 )
 
 // The bakery is open from 7:00 until 18:00 on town time.
@@ -156,4 +157,22 @@ func (b *Bakery) stridesPerLevel() int {
 // since they last sat down, short of being tired.
 func (b *Bakery) stepsSinceRest(actor SpatialEntity) int {
 	return actor.Fatigue*b.stridesPerLevel() + actor.Strides
+}
+
+// How long relief and a heavy answer last. On the 24-turn day they count
+// turns. On town time ReliefTurns and WeightTurns count minutes instead:
+// relief is a quick feeling of about an hour, and a heavy answer is an
+// everyday worry that takes a few hours to fade (group-talk-feelings.md §3).
+func (b *Bakery) reliefLength() int {
+	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
+		return 60
+	}
+	return reliefDuration
+}
+
+func (b *Bakery) weightLength() int {
+	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
+		return 4 * 60
+	}
+	return weightDuration
 }

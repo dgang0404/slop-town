@@ -671,6 +671,6 @@ The owner chose this from three options on 29 November 2026. Second-table towns 
 
 On seed 42 (guest 6, clerk 7) the player waited at the starting square until turn 120. The check-ins on turns 7, 15, 28 and 39 all had the guest opening; later ones included the clerk. Asked “Have you had a chance to talk with anyone lately?”, the guest retold the latest talk from their own side. In the terminal, one square south of the start, 120 waits across a restart journalled both “I heard the guest speak from the other table.” and “I heard the clerk speak from the other table.” Reopening the SQLite save kept the journal. From the starting square the player is out of earshot of the table and hears neither, which is the intended missed encounter. [Simulation checks](../../internal/simulation/table_opener_test.go) · [Terminal test](../../cmd/sloptown/second_table_test.go)
 
-Still open: emotion and relationships shifting these chances, the player talking over the table (option 2 from the same choice), and worker confidence (option 3).
+Still open: emotion and relationships shifting these chances, the player talking over the table (option 2 from the same choice), and worker confidence (option 3). Being weighed down now shifts these chances through readiness ([group talk checkpoint 2](group-talk-feelings.md#checkpoint-2-results)).
 
 The `go test ./...` suite (internal/simulation 1035 s) and the seed-42 smoke command passed for checkpoint 41. The smoke hash repeated unchanged.

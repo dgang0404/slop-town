@@ -18,7 +18,7 @@ func (b *Bakery) advanceRelief(events []Event) {
 	for _, event := range events {
 		if event.Payload.ReliefStarted {
 			actor := b.Entities[event.ActorID]
-			actor.ReliefTurns = reliefDuration
+			actor.ReliefTurns = b.reliefLength()
 			b.Entities[event.ActorID] = actor
 		}
 	}

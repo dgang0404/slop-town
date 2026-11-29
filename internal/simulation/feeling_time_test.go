@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"testing"
+)
+
+// On town time relief after a tiring walk lasts about an hour, not three minutes.
+func TestReliefLastsAboutAnHour(t *testing.T) {
+	const player = "bakery/player"
+	c, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.bakery.ClockRules != latestClockRules || c.bakery.reliefLength() != 60 || c.bakery.weightLength() != 240 {
+		t.Fatal(c.bakery.ClockRules)
+	}
+	walkBackAndForth(t, c, 0, 60)
+	rest := c.Submit(player, spatialProposal(c, "rest", ActionRest, ActionArgs{}))
+	started := c.clock.Tick()
+	feeling := func() PerceptionKind {
+		t.Helper()
+		view, err := c.Scene(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view.Self.Feeling
+	}
+	if rest.Status != "accepted" || feeling() != FeelingRelieved {
+		t.Fatal(rest, feeling())
+	}
+	waitUntilTick(t, c, started+30)
+	if feeling() != LingeringRelief {
+		t.Fatal("relief faded within half an hour", feeling())
+	}
+	data, err := c.bakery.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreBakery(data, "bakery", c.clock); err != nil {
+		t.Fatal(err)
+	}
+	waitUntilTick(t, c, started+59)
+	if feeling() != LingeringRelief {
+		t.Fatal("relief faded early", feeling())
+	}
+	waitUntilTick(t, c, started+60)
+	if feeling() != "" {
+		t.Fatal("relief lasted more than an hour", feeling())
+	}
+
+	// A minute-clock save from before this step keeps three turns of relief.
+	older, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	older.bakery.ClockRules = fatigueOnTownTime
+	walkBackAndForth(t, older, 0, 60)
+	older.Submit(player, spatialProposal(older, "rest", ActionRest, ActionArgs{}))
+	if me := older.bakery.Entities[player]; me.ReliefTurns != reliefDuration {
+		t.Fatal(me.ReliefTurns)
+	}
+}
+
+// A heavy answer weighs on someone for about four hours on town time, and a
+// save can hold that much but no more. Heavy answers come with the second table.
+func TestAHeavyAnswerFadesOverHours(t *testing.T) {
+	const baker = "bakery/baker"
+	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := c.bakery
+	set := func(minutes int) {
+		e := b.Entities[baker]
+		e.Occupied, e.WeightTurns = minutes > 0, minutes
+		b.Entities[baker] = e
+	}
+	restores := func() bool {
+		data, err := b.Snapshot()
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = RestoreBakery(data, "bakery", c.clock)
+		return err == nil
+	}
+	set(b.weightLength())
+	if !restores() {
+		t.Fatal("rejected four hours of weight")
+	}
+	for range 4*60 - 1 {
+		b.advanceWeight()
+	}
+	if e := b.Entities[baker]; !e.Occupied || e.WeightTurns != 1 {
+		t.Fatal(e.Occupied, e.WeightTurns)
+	}
+	b.advanceWeight()
+	if e := b.Entities[baker]; e.Occupied {
+		t.Fatal("still weighed down after four hours")
+	}
+	set(4*60 + 1)
+	if restores() {
+		t.Fatal("accepted more than four hours of weight")
+	}
+	b.ClockRules = fatigueOnTownTime
+	set(weightDuration + 1)
+	if restores() {
+		t.Fatal("an older save accepted minutes of weight")
+	}
+}
+
+// Readiness is confidence moved by feelings. At the second table a weighed-down
+// person is one step less ready to speak. Older towns use confidence alone.
+func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
+	const guest, clerk = "bakery/guest", "bakery/clerk"
+	c := secondTableTown(t, true)
+	b := c.bakery
+	if b.ContentVersion != readinessVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != 0 {
+		t.Fatal(b.ContentVersion, b.readiness(clerk))
+	}
+	weigh := func(id string, confidence int, occupied bool) {
+		e := b.Entities[id]
+		e.Confidence, e.Occupied = confidence, occupied
+		b.Entities[id] = e
+	}
+	speaks := func(id string) (n int) {
+		for tick := int64(1); tick <= 200; tick++ {
+			b.now = tick
+			if b.speaksUp(id) {
+				n++
+			}
+		}
+		return n
+	}
+	// A confidence 4 clerk sometimes answers for the table, but never while weighed down.
+	weigh(clerk, 4, false)
+	if speaks(clerk) == 0 {
+		t.Fatal("a confidence 4 clerk never spoke up")
+	}
+	weigh(clerk, 4, true)
+	if b.readiness(clerk) != 3 || speaks(clerk) != 0 {
+		t.Fatal(b.readiness(clerk), speaks(clerk))
+	}
+	// Readiness stays on the scale.
+	weigh(clerk, 1, true)
+	if b.readiness(clerk) != 1 {
+		t.Fatal(b.readiness(clerk))
+	}
+	// The table's opener is weighed by readiness: an occupied guest opens less often.
+	opens := func() (n int) {
+		for tick := int64(1); tick <= 400; tick++ {
+			if opensTable(b.Seed, tick, b.readiness(guest), b.readiness(clerk)) {
+				n++
+			}
+		}
+		return n
+	}
+	weigh(clerk, 5, false)
+	weigh(guest, 5, false)
+	even := opens()
+	weigh(guest, 5, true)
+	if heavy := opens(); heavy >= even {
+		t.Fatal(heavy, even)
+	}
+	// Version 38 towns ignore feelings.
+	b.ContentVersion = tableOpenerVersion
+	weigh(clerk, 4, true)
+	if b.readiness(clerk) != 4 || speaks(clerk) == 0 {
+		t.Fatal(fmt.Sprint(b.readiness(clerk)), speaks(clerk))
+	}
+}
