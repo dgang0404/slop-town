@@ -92,6 +92,7 @@ type Bakery struct {
 	Letters          []letter                   `json:",omitempty"`
 	Notebooks        map[string][]NotebookEntry `json:",omitempty"`
 	MinuteClock      bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
+	ClockRules       int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
 
 	// now is the tick of the action being resolved. It is not saved; the
 	// coordinator sets it before each turn so chance rules replay the same.
@@ -154,8 +155,8 @@ const (
 
 func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, error) {
 	b, err := setup.generate(worldID, clock)
-	if err == nil && b != nil {
-		b.MinuteClock = setup.MinuteClock
+	if err == nil && b != nil && setup.MinuteClock {
+		b.MinuteClock, b.ClockRules = true, latestClockRules
 	}
 	return b, err
 }
@@ -342,6 +343,9 @@ func (b *Bakery) Validate() error {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if !validID(b.WorldID) || b.FloorID != prefix+"ground" || b.StreetID != prefix+"street" || b.InteriorID != prefix+"bakery" {
 		return fmt.Errorf("invalid bakery space identities")
+	}
+	if b.ClockRules < 0 || b.ClockRules > latestClockRules || (b.ClockRules > 0 && !b.MinuteClock) {
+		return fmt.Errorf("invalid town time rules %d", b.ClockRules)
 	}
 	for y, row := range b.Cells {
 		for x, cell := range row {

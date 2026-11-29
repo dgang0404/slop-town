@@ -77,3 +77,22 @@ func TestLongWaitAcrossRestart(t *testing.T) {
 		t.Fatal(old)
 	}
 }
+
+// With the workers' routine on town time, a few hour-long waits in a practice
+// bakery reach the morning, stopping at each half-hourly check-in.
+func TestHourWaitsInAPracticeBakery(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "bakery.sqlite")
+	var out, diag bytes.Buffer
+	input := strings.Repeat("wait an hour\n", 5) + "time\njournal\n"
+	if code := runBakery([]string{"-play", "-db", path, "-practice", "-minute-clock"}, strings.NewReader(input), &out, &diag); code != 0 {
+		t.Fatalf("exit %d: %s", code, &diag)
+	}
+	got := out.String()
+	if !strings.Contains(got, "Day 1 of spring, year 1, morning.\n") || strings.Count(got, "I heard the baker check in on the porter.") < 2 {
+		t.Fatal(got)
+	}
+	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "bakery", TimelineID: "main"})
+	if err != nil || cp.Tick < 60 {
+		t.Fatal(cp, err)
+	}
+}

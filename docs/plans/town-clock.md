@@ -98,3 +98,21 @@ Checks:
 As expected, the workers' check-ins every few minutes end most long waits in a practice bakery. That is step 4. [Simulation checks](../../internal/simulation/long_wait_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
 
 The `go test ./...` suite (internal/simulation 1043 s) and the seed-42 smoke command passed for step 2. The smoke hash repeated unchanged.
+
+### Step 4a — the workers' routine on town time (29 November 2026)
+
+New minute-clock towns save `ClockRules: 1`. It records which turn-counted rules have moved onto town time, so minute-clock saves made before this step (`ClockRules` absent) keep their old rules and replay unchanged. Validation rejects a level above the latest, or any level without the minute clock. `routineLeg` in `internal/simulation/town_time.go` sets how long the workers stay with one station. It is 4 turns on the 24-turn day and in older minute-clock saves, and 15 minutes on town time. Everything in the routine follows from it:
+- **Stations.** The workers switch between the shopfront and the prep area every leg, so a round takes half an hour.
+- **Check-ins.** They happen at most once per round (`recentConversation`).
+- **Shifts.** A shift is eight legs, which makes two hours. The baker's workroom round fills its last two legs, so the last half hour (`inWorkroomRound`, `workShiftIndex`).
+
+Fatigue still builds per step rather than per minute. That belongs to the baking and fatigue step, as do opening hours: the workers still keep their routine through the night.
+
+Checks:
+- **Check-ins.** In a seed-42 practice town on the minute clock, the workers checked in on turns 5, 38, 68, 98, 128, 158, 188 and 218 over four hours. A 24-turn town checked in 28 times in the same 240 turns, and so did a minute-clock town with `ClockRules` set back to 0.
+- **Waits.** An hour's wait starting at 8:40 lasted until the next check-in, more than 20 minutes later. In the terminal, five hour-long waits reached the morning and heard at least two check-ins.
+- **Workroom.** The round runs from minute 91 to 120 of each shift. A tool used at minute 40 still counts at minute 110 of the same shift.
+
+[Simulation checks](../../internal/simulation/town_time_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
+
+The `go test ./...` suite (internal/simulation 1044 s) and the seed-42 smoke command passed for step 4a. The smoke hash repeated unchanged.

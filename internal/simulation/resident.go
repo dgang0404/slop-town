@@ -94,18 +94,18 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 	return events, heard, nil
 }
 
-// Workers know the route between the shopfront and the prep area. Each
-// four-tick period sets the destination. Opening a door costs a turn.
+// Workers know the route between the shopfront and the prep area. Each leg
+// of the routine (four turns, or fifteen minutes on town time) sets the destination. Opening a door costs a turn.
 func (b *Bakery) residentTurn(scope Scope, role string, clock *Timeline) (spatialEffect, *EventPayload, error) {
 	id := url.PathEscape(scope.WorldID) + "/" + role
 	doorID := url.PathEscape(scope.WorldID) + "/door"
 	door := b.Entities[doorID].Placement.Cell
-	goal := workStation(door, clock.Tick())
+	goal := workStation(door, clock.Tick(), b.routineLeg())
 	actor := b.Entities[id]
 	if b.ContentVersion < restContentVersion || actor.Fatigue < fatigueLimit {
-		// The baker checks the workbench during the last eight turns of each
-		// 32-turn shift. The visit happens even if nobody filled the order.
-		if role == "baker" && b.GeneratorVersion >= 4 && b.ContentVersion >= workroomRoundsVersion && (clock.Tick()-1)%32 >= 24 {
+		// The baker checks the workbench during the last quarter of each shift.
+		// The visit happens even if nobody filled the order.
+		if role == "baker" && b.GeneratorVersion >= 4 && b.ContentVersion >= workroomRoundsVersion && b.inWorkroomRound(clock.Tick()) {
 			return b.workroomRound(scope, id, doorID, clock), nil, nil
 		}
 		if b.ContentVersion >= relationshipContentVersion && actor.Placement.Cell == goal && goal.X == door.X-1 && !actor.Seated {
@@ -172,8 +172,8 @@ func (b *Bakery) workroomRound(scope Scope, baker, frontDoor string, clock *Time
 	return effect
 }
 
-func workStation(door CellPosition, tick int64) CellPosition {
-	if (tick-1)/4%2 == 1 {
+func workStation(door CellPosition, tick, leg int64) CellPosition {
+	if (tick-1)/leg%2 == 1 {
 		door.X++
 	} else {
 		door.X--
@@ -257,7 +257,7 @@ func (b *Bakery) shopfrontIntroduction(scope Scope, speaker string) spatialEffec
 }
 
 // Familiar coworkers can talk during a lull. One conversation per pair in
-// eight turns leaves room for the two four-turn legs of their work routine.
+// each round leaves room for the two legs of their work routine.
 func (b *Bakery) secondCircle(primary Event) spatialEffect {
 	if b.ContentVersion < answerFirstVersion || primary.Kind != "actors_conversed" || primary.Payload.Dialogue.Statement.Intent != "answer_first" {
 		return spatialEffect{}
@@ -388,7 +388,7 @@ func (b *Bakery) residentConversation(primary Event) spatialEffect {
 		(primary.Payload.Target == baker || primary.Payload.Target == porter) {
 		return spatialEffect{}
 	}
-	station := workStation(b.Entities[prefix+"door"].Placement.Cell, primary.Tick)
+	station := workStation(b.Entities[prefix+"door"].Placement.Cell, primary.Tick, b.routineLeg())
 	if b.Entities[baker].Placement.Cell != station || b.Entities[porter].Placement.Cell != station {
 		return spatialEffect{}
 	}
@@ -420,7 +420,8 @@ func (b *Bakery) residentConversation(primary Event) spatialEffect {
 
 func (b *Bakery) recentConversation(actor, other string, tick int64) bool {
 	entries := b.Notebooks[actor]
-	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < 8; i-- {
+	// The workers check in at most once per round: eight turns, or half an hour on town time.
+	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < 2*b.routineLeg(); i-- {
 		e := entries[i]
 		if e.Subject == other && !e.Overheard && (e.Condition != "" || (b.ContentVersion >= reportContentVersion && e.Reported != 0)) {
 			return true

@@ -9,16 +9,12 @@ func (b *Bakery) workbenchStation(prefix string) CellPosition {
 	return CellPosition{FloorID: b.FloorID, X: entry.X, Y: entry.Y + step}
 }
 
-func workShiftIndex(tick int64) int64 {
-	return (tick - 1) / 32
-}
-
 func (b *Bakery) bakerUsedToolThisShift(baker string, tick int64) bool {
 	actor := b.Entities[baker]
 	if actor.WorkroomToolUseTick <= 0 {
 		return false
 	}
-	return workShiftIndex(actor.WorkroomToolUseTick) == workShiftIndex(tick)
+	return b.workShiftIndex(actor.WorkroomToolUseTick) == b.workShiftIndex(tick)
 }
 
 func (b *Bakery) actorInWorkroom(actor, prefix string) bool {
