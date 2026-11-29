@@ -139,6 +139,7 @@ const (
 	answerFirstVersion            = 33 // A bystander can answer a visible check-in before the person asked.
 	secondTableVersion            = 34 // A second table talks on its own during the check-in lulls.
 	confidenceVersion             = 35 // Seeded confidence decides who speaks up at the second table.
+	chimeInVersion                = 36 // A confident person at the table answers for someone who doesn't know.
 	fatigueLimit                  = 5  // Steps since the last rest, capped during a break.
 )
 
@@ -201,7 +202,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		baker.BakingBouts = 1
 		b.Entities[prefix+"baker"] = baker
 		if setup.SecondTable {
-			b.ContentVersion = confidenceVersion
+			b.ContentVersion = chimeInVersion
 			if err := b.addSecondTable(prefix); err != nil {
 				return nil, err
 			}

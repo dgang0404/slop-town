@@ -98,3 +98,16 @@ func TestAskTheTableAcrossRestart(t *testing.T) {
 		t.Fatal("reopening changed the journal")
 	}
 }
+
+func TestClerkAnswersFirstAcrossRestart(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "tables.sqlite")
+	const first = "I asked the guest, “What have you heard from other people?” The clerk answered first, “You told me you saw the porter sit down.”"
+	journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n4\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", db)
+	book := journalVisit(t, "talk to guest\n6\ncancel\njournal\n", "-db", db)
+	if strings.Count(book, first) != 1 {
+		t.Fatal(book)
+	}
+	if journalVisit(t, "journal\n", "-db", db) != book {
+		t.Fatal("reopening changed the journal")
+	}
+}

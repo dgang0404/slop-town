@@ -640,3 +640,13 @@ The `go test ./...` suite and the seed-42 smoke command passed, and the smoke co
 
 Next, the baker and the porter were given seeded confidence levels, so the more confident worker would start their check-in. This was tried and reverted. A worker only starts a check-in with someone they recognize, and the introductions run only one way. On seed 42 the porter introduces themselves to the baker on turn 3, but the baker never does the same in return. Across seeds 1 to 80, with the player waiting 32 turns, the two workers never recognized each other both ways, and the porter never started a check-in. Confidence alone could not change who starts, so the rule would never have run. Giving workers confidence first needs the baker to introduce themselves back. That changes the workers' relationships, so it needs the owner's approval. A different first use for worker confidence could also work, such as a confident bystander answering for someone else.
 
+## Checkpoint 39 — a confident neighbor answers first
+
+The owner chose this as the first use of confidence outside a question to the whole table (28 November 2026). Second-table towns now use content version 36. Someone might ask a person at the table one of the four open questions by name, and that person has nothing to say. In that case `chimeIn` in `internal/simulation/table_ask.go` looks for someone else at the same table with confidence 7 or more who can see both the asker and the person asked, and who has a fitting memory. The most confident such person answers first. The event goes to the person who actually replied, and `AskedFor` names the person who was asked. The asker's notebook therefore credits the account to the person who gave it. The journal reads “I asked the guest, … The clerk answered first, …”. A person who knows something still answers for themselves. Someone below the confident level never speaks over them. Version 35 towns are unchanged.
+
+On seed 42 the player walked two squares south, waited until the porter sat down on turn 20, and told the clerk. Asked “What have you heard from other people?”, the guest had nothing to say, so the clerk (7) answered first: “You told me you saw the porter sit down.” With the clerk's level lowered to 6 in a test, the guest answered for themselves. Reopening the SQLite save kept the journal. [Simulation checks](../../internal/simulation/chime_in_test.go) · [Terminal test](../../cmd/sloptown/second_table_test.go)
+
+Still open: confidence as a probability rather than a fixed level, its effect on interruptions and overlapping starts, worker confidence (see the finding above), and the player's own confidence.
+
+
+The `go test ./...` suite and the seed-42 smoke command passed, and the smoke command repeated the same hash.

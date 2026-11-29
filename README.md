@@ -444,7 +444,9 @@ To find out what the table said, walk over and ask. From the start, type `south`
 
 To join the table yourself, type `south`, `south` and `west`, then wait. When the guest speaks, you're part of the exchange instead of overhearing it. Your journal reads “At the table, the guest asked the clerk whether we should come back after closing.”
 
-Within reach of the table, `talk to the table` asks everyone there at once. Whoever has a memory that fits the question answers. If more than one person does, the more confident one speaks up. A shy person who is the only one who knows lets someone else answer, but still tells you if you ask them by name. Confidence is hidden and comes from the town's seed. [Second table checkpoint](docs/plans/phase-7.md#checkpoint-34-results)
+Within reach of the table, `talk to the table` asks everyone there at once. Whoever has a memory that fits the question answers. If more than one person does, the more confident one speaks up. A shy person who is the only one who knows lets someone else answer, but still tells you if you ask them by name. Confidence is hidden and comes from the town's seed.
+
+A confident person can also answer for someone else at the table. Type `south` and `south`, then wait 18 times until the porter sits down. Tell the clerk with `talk to clerk` and “I saw the porter sit down.” Then `talk to guest` and ask “What have you heard from other people?” The guest has nothing to say, so the clerk answers first: “You told me you saw the porter sit down.” [Second table checkpoint](docs/plans/phase-7.md#checkpoint-34-results)
 
 ### Visit the bakery workroom
 

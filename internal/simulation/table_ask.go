@@ -144,3 +144,42 @@ func (b *Bakery) tableAnswerer(members []string, knows func(string) bool) string
 	}
 	return speaker
 }
+
+// confidentLevel is the confidence at which someone answers for another person at their table.
+const confidentLevel = 7
+
+// When the person asked has nothing to say, a confident person sitting with
+// them who knows answers first. The reply belongs to whoever gave it.
+func (b *Bakery) chimeIn(view Observation, asked string, choice DialogueChoice, exchange Exchange) (spatialEffect, bool) {
+	line := choice.Line
+	if b.ContentVersion < chimeInVersion || !slices.ContainsFunc(tableQuestions, func(q DialogueChoice) bool { return q.Line == line }) {
+		return spatialEffect{}, false
+	}
+	blank := b.noMemoryReply(line.Topic)
+	members := b.tableMembers(view)
+	if exchange.Reply != blank || !slices.Contains(members, asked) {
+		return spatialEffect{}, false
+	}
+	best, bestExchange := "", Exchange{}
+	for _, id := range members {
+		person := b.Entities[id]
+		if id == asked || person.Confidence < confidentLevel || (best != "" && person.Confidence <= b.Entities[best].Confidence) {
+			continue
+		}
+		listening, err := b.Observe(view.Scope, id)
+		if err != nil || !listening.hasTarget(view.ObserverID) || !listening.hasTarget(asked) {
+			continue
+		}
+		if x := b.answer(view.ObserverID, listening, choice); x.Reply != blank {
+			best, bestExchange = id, x
+		}
+	}
+	if best == "" {
+		return spatialEffect{}, false
+	}
+	bestExchange.AskedFor = asked
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: best, Dialogue: bestExchange},
+		message: "You ask the " + b.Entities[asked].Name + ", “" + bestExchange.Words + "”\nThe " + b.Entities[best].Name +
+			" answers first, “" + bestExchange.Reply + "”",
+		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, true
+}

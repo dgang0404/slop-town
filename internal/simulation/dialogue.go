@@ -32,6 +32,7 @@ type Exchange struct {
 	Condition     workCondition `json:",omitempty"`
 	Open          bool          `json:",omitempty"` // The question was heard. The person asked has not answered.
 	Fragment      bool          `json:",omitempty"` // The reply passes on words without naming a speaker.
+	AskedFor      string        `json:",omitempty"` // The person asked, when someone else at their table answered first.
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
@@ -343,6 +344,9 @@ func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spat
 			return spatialEffect{}, targetUnavailable()
 		}
 		exchange := b.answer(view.ObserverID, listening, choice)
+		if effect, ok := b.chimeIn(view, listener, choice, exchange); ok {
+			return effect, nil
+		}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: exchange},
 			message:  exchange.message(b.Entities[listener].Name),
 			entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
