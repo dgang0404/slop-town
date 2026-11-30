@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"path/filepath"
 	"strings"
@@ -222,6 +223,19 @@ func BakeryRestPreference(path string, scope simulation.Scope, actor string) (in
 		return 0, fmt.Errorf("no saved personality profile for %q", actor)
 	}
 	return bakery.Entities[actor].RestInPlacePercent, nil
+}
+
+// BakeryAffection exposes how much one actor likes each other actor to the
+// developer inspector. It is hidden from players.
+func BakeryAffection(path string, scope simulation.Scope, actor string) (map[string]int, error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return nil, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return nil, fmt.Errorf("no saved actor %q", actor)
+	}
+	return maps.Clone(bakery.Entities[actor].Affection), nil
 }
 
 func readBakery(path string, scope simulation.Scope) (*simulation.Bakery, error) {

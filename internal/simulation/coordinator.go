@@ -365,6 +365,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextBakery.advanceWeight()
 		faces := nextBakery.faces()
 		nextBakery.advanceGroupFeelings(events)
+		nextBakery.advanceAffection(events)
 		events = nextBakery.noticeExpressions(faces, events)
 		nextBakery.advanceGrowth(events)
 		scene, err = (State{Clock: &next, Bakery: nextBakery}).Scene(scope, actorID)

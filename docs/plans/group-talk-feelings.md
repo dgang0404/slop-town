@@ -18,6 +18,7 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 9. **The player starts in the middle of the scale,** neither introverted nor outgoing.
 10. **Introverts get more to do with plants and animals and in quiet places,** such as the library ([town places](town-places.md#the-library-keeping-quiet)), as well as their own ways to talk. The first set of talking options in §5 (asking quietly and listening closely for introverts, asking the whole table and drawing someone in for outgoing people) is approved.
 11. **Growth goes both ways along the scale, through what someone does.** When everyone at a table is introverted, nobody knows the answer, and an introverted person speaks up anyway, to say they don't know or to answer for others, that moves them a little toward outgoing. Time spent alone, such as gardening by yourself, moves someone a little toward introverted. This is the first concrete rule for checkpoint 8 (use-based growth).
+12. **Letting off steam to someone you like eases it more, but it can wear on them.** An irritated person who vents to someone they feel affection for calms down faster than one who talks over someone. The listener may get irritated in turn, even if they like the one venting. Listening to someone complain makes them like you more, so players have a reason to lend an ear. This needs affection (checkpoint 7). The sketch is in “Venting to someone you like” below.
 
 ## What exists today
 
@@ -262,6 +263,35 @@ Results:
 - **The rules.** With the clerk, the guest needed 8 to be irritated; with the player, a stranger, 6. Letting off steam from 2 left 1 with half its time.
 
 The `go test ./...` suite (internal/simulation 1016 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## Checkpoint 7, first slice: affection
+
+29 November 2026. Second-table towns now use content version 49 (`affectionVersion`). The rules are in `internal/simulation/affection.go`.
+
+- **A one-way, hidden stat.** Each person has a level of affection, from 1 to 10, for each other person they have warmed to. The clerk can like the guest while the guest feels nothing in particular for the clerk. Trust stays separate and comes later. The player has affection too, under the same rules.
+- **Grows when someone pleases you.** A reply that thanks you makes you like the one who replied a step more. Being drawn into the talk by name makes you like the one who drew you in. These are the same moments that already please (checkpoint 3).
+- **Liked company.** From affection 3 (`likedLevel`, a placeholder to tune), the person counts as liked. Having someone you like in the circle adds +1 to the company shift, as §2 says. The company shift still runs from −2 to +3.
+- **Not yet.** Affection doesn't fade, and nothing lowers it. Nothing announces it: the player sees only how readily someone speaks. Those were the open questions from the venting idea. They can be settled when complaining is built.
+- **Developer view.** `sloptown profile -db PATH -actor ID` lists the inspected person's affection. Saves are checked: affection is only for actors, never for oneself, is 1 to 10, and appears only from version 49.
+
+Results:
+- **Drawing in.** On seed 42 the player, outgoing in the moment, drew in the guest twice, then the clerk once (the guest was now readier, so the clerk was the quietest), then the guest again. The guest then liked the player at 3. The player's affection for the guest stayed at nothing, because it is one-way. With the player at the table, the guest's company shift went from 0 (the clerk familiar, the player a stranger) to +1. A later turn didn't change the saved state of an earlier one, and the save restored. [Simulation checks](../../internal/simulation/affection_test.go)
+- **Thanks.** A thanking reply warmed the speaker toward the one who replied, up to 10 and no more. A reply without thanks did nothing. A version 48 town gained no affection.
+- **Resident days.** On seeds 1, 7, 12, 42 and 99, a day of the player waiting gave nobody any affection. The guest and the clerk don't thank or draw each other in. Complaining, the next step, would be the first way residents warm to each other.
+
+The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## Venting to someone you like (planned, needs checkpoint 7)
+
+Owner idea, 29 November 2026 (decision 12). Nothing here is built yet. It needs affection, which comes with checkpoint 7.
+
+- **Complaining is a way to talk.** Someone who is irritated can complain to one person at the table instead of talking over anyone. The words go to that person, and the others nearby may overhear, as with other speech.
+- **Who it eases.** Complaining takes a step of irritation off, as letting off steam does now. If the one complaining feels affection for the listener, it also takes off a second step, or brings the rest close to fading. Complaining to a stranger eases it least.
+- **The cost for the listener.** Each complaint has a seeded chance of irritating the listener, liking or not. The chance grows with each complaint they hear from the same person that day and is higher if the listener is already irritated. Affection doesn't protect the listener; it only makes the venting work better for the one who complains.
+- **Why listen.** A listener who hears the complaint out (not cutting in, or using “listen closely”) raises the complainer's affection for them a little. A listener who cuts in or walks away gets no affection, and the complainer stays irritated.
+- **Same rules for everyone.** The player can complain when irritated and can listen to a resident complaining. Residents complain to each other the same way. Affection stays hidden. The player sees only what a person would notice, such as a smile or “The clerk seems glad you listened.”
+
+Suggested order: build affection as its own directional stat first (checkpoint 7, with its +1 to the company shift), then add complaining as the first thing that raises it.
 
 ## Open questions for the owner
 

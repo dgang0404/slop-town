@@ -529,6 +529,8 @@ go run ./cmd/sloptown profile -db resident.sqlite -actor bakery/baker
 go run ./cmd/sloptown profile -db resident.sqlite -actor bakery/porter
 ```
 
+In a second-table town (`-second-table`), `profile` also lists how much that person likes each other person, out of 10. Affection is one-way and hidden from players. It grows when someone pleases them, by thanking them or by drawing them into the table's talk. The guest and the clerk have no rest preference, so for them `profile` shows only affection, once there is some.
+
 ### Try the endurance walk
 
 Start a fresh seed-42 bakery with both workers.

@@ -6,6 +6,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage"
@@ -32,11 +34,20 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 	}
 	if command == "profile" {
 		percent, err := storage.BakeryRestPreference(*path, scope, *actor)
-		if err != nil {
+		liking, likingErr := storage.BakeryAffection(*path, scope, *actor)
+		if err != nil && len(liking) == 0 {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
-		fmt.Fprintf(stdout, "Profile of %s (timeline %s)\n%d%% chance of resting in place when both spots are available.\n", *actor, *timeline, percent)
+		if likingErr != nil {
+			fmt.Fprintln(stderr, likingErr)
+			return 1
+		}
+		fmt.Fprintf(stdout, "Profile of %s (timeline %s)\n", *actor, *timeline)
+		if err == nil {
+			fmt.Fprintf(stdout, "%d%% chance of resting in place when both spots are available.\n", percent)
+		}
+		writeAffection(stdout, liking)
 		return 0
 	}
 	entries, err := storage.BakeryNotebook(*path, scope, *actor)
@@ -96,4 +107,11 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		fmt.Fprintf(stdout, "Tick %d, event %d — saw %s %s.\n", e.Tick, e.SourceSequence, e.Subject, saw)
 	}
 	return 0
+}
+
+// writeAffection lists how much the inspected actor likes each other actor.
+func writeAffection(w io.Writer, liking map[string]int) {
+	for _, other := range slices.Sorted(maps.Keys(liking)) {
+		fmt.Fprintf(w, "Affection for %s: %d of 10.\n", other, liking[other])
+	}
 }
