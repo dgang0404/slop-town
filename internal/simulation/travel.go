@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "net/url"
+
+// Going into a place in one command (docs/plans/travel.md, owner decision of
+// 30 November 2026). “go into the bakery” walks to the way in, opens the door
+// if it is shut, and steps through, one turn at a time: every step is an
+// ordinary move that takes its time, and residents carry on meanwhile. Being
+// spoken to pauses the trip, and the player chooses what to do next; asking
+// again carries on from where they stopped. Going home works the same way:
+// a walk to the home's entrance, then in.
+//
+// The same rules hold for residents, though their routines don't use it yet.
+
+// placeName is how a place reads in a trip's lines, or "" for no place.
+func (b *Bakery) placeName(space string) string {
+	switch space {
+	case b.InteriorID:
+		return "the bakery"
+	case b.StreetID:
+		return "the street"
+	case url.PathEscape(b.WorldID) + "/workroom":
+		return "the workroom"
+	}
+	return ""
+}
+
+// doorAt is the door on this square, if there is one.
+func (b *Bakery) doorAt(cell CellPosition) (string, bool) {
+	for id, e := range b.Entities {
+		if e.Kind == Door && e.Placement.HolderID == "" && e.Placement.Cell == cell {
+			return id, true
+		}
+	}
+	return "", false
+}
+
+// routeStep is the first step on the shortest walk from start to a square
+// that arrived accepts, on start's floor. Doors are on the way, open or not:
+// a shut one is opened when the walker reaches it.
+func (b *Bakery) routeStep(start CellPosition, arrived func(CellPosition) bool) (CellPosition, Direction, bool) {
+	type step struct {
+		at    CellPosition
+		first Direction
+	}
+	seen := map[CellPosition]bool{start: true}
+	queue := []step{{at: start}}
+	for i := 0; i < len(queue); i++ {
+		for _, dir := range []Direction{North, East, South, West} {
+			next, _ := queue[i].at.neighbor(dir)
+			if seen[next] || !b.isFloorCell(next) {
+				continue
+			}
+			seen[next] = true
+			first := queue[i].first
+			if first == "" {
+				first = dir
+			}
+			if arrived(next) {
+				firstCell, _ := start.neighbor(first)
+				return firstCell, first, true
+			}
+			queue = append(queue, step{next, first})
+		}
+	}
+	return CellPosition{}, "", false
+}
+
+// walkTowards takes one step of a trip: opening a shut door in the way, or
+// moving a square.
+func (b *Bakery) walkTowards(actorID string, actor SpatialEntity, next CellPosition, dir Direction, walking, arriving string, arrived bool) (spatialEffect, *actionFailure) {
+	if door, ok := b.doorAt(next); ok && !b.Entities[door].Open {
+		return b.setOpen(actor.Placement.Cell, door, true)
+	}
+	effect, failure := b.move(actorID, actor, dir)
+	if failure == nil {
+		effect.message = walking
+		if arrived {
+			effect.message = arriving
+		}
+	}
+	return effect, failure
+}
+
+// inPlace reports whether this square is properly inside a place, past its
+// doorway.
+func (b *Bakery) inPlace(cell CellPosition, space string) bool {
+	if cell.FloorID != b.FloorID || b.cellAt(cell).SpaceID != space {
+		return false
+	}
+	_, door := b.doorAt(cell)
+	return !door
+}
+
+// goInto takes one step of a trip into a place.
+func (b *Bakery) goInto(actorID string, actor SpatialEntity, space string) (spatialEffect, *actionFailure) {
+	name := b.placeName(space)
+	if name == "" || !b.hasSpace(space) {
+		return spatialEffect{}, &actionFailure{"invalid_request", "You can go into the bakery, out to the street, or home."}
+	}
+	at := actor.Placement.Cell
+	if b.atHome(at) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "Go out first."}
+	}
+	if b.inPlace(at, space) {
+		return spatialEffect{}, &actionFailure{"already_in_state", "You are already in " + name + "."}
+	}
+	arrived := func(c CellPosition) bool { return b.inPlace(c, space) }
+	next, dir, ok := b.routeStep(at, arrived)
+	if !ok {
+		return spatialEffect{}, &actionFailure{"route_blocked", "You can't see a way into " + name + "."}
+	}
+	walking, arriving := "You walk toward "+name+".", "You go into "+name+"."
+	if space == b.StreetID {
+		walking, arriving = "You head outside.", "You step out onto the street."
+	}
+	effect, failure := b.walkTowards(actorID, actor, next, dir, walking, arriving, arrived(next))
+	if failure == nil {
+		effect.payload.Target = space
+	}
+	return effect, failure
+}
+
+func (b *Bakery) hasSpace(space string) bool {
+	for _, row := range b.Cells {
+		for _, cell := range row {
+			if cell.SpaceID == space && !cell.Wall {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// arrivedFor reports whether this trip has reached where it was going.
+func (b *Bakery) arrivedFor(p Proposal, actorID string) bool {
+	at := b.Entities[actorID].Placement.Cell
+	if p.Action == ActionGoHome {
+		return b.atHome(at)
+	}
+	return b.inPlace(at, p.Args.Target)
+}
+
+// tripGoesOn reports whether a trip carries on next turn. It goes on until it
+// arrives, unless someone spoke to the traveller, which pauses it. The player
+// then chooses what to do; asking again picks the trip up where it stopped,
+// and doing anything else leaves it.
+func (b *Bakery) tripGoesOn(p Proposal, actorID string, interrupted bool, events []Event) (goesOn, paused bool) {
+	switch {
+	case b.arrivedFor(p, actorID):
+		return false, false
+	case interrupted || b.addressed(actorID, events):
+		return false, true
+	}
+	return true, false
+}
+

@@ -261,7 +261,8 @@ func (b *Bakery) addHome() {
 	b.Home = home
 }
 
-// goHome takes the owner from the street into their home.
+// goHome takes one step of the owner's way home: a walk to the home's
+// entrance, opening any door on the way, then in.
 func (b *Bakery) goHome(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	if b.Home == nil || b.Home.Owner != actorID {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You have no home to go to here."}
@@ -270,12 +271,13 @@ func (b *Bakery) goHome(actorID string, actor SpatialEntity) (spatialEffect, *ac
 	if b.atHome(at) {
 		return spatialEffect{}, &actionFailure{"already_in_state", "You are already home."}
 	}
-	if b.homeStyle().underBakery {
-		if b.cellAt(at).SpaceID != b.InteriorID || at == b.Entities[b.streetDoorID()].Placement.Cell {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "The basement is under the bakery. Go inside first."}
+	if at != b.Home.Outside {
+		arrived := func(c CellPosition) bool { return c == b.Home.Outside }
+		next, dir, ok := b.routeStep(at, arrived)
+		if !ok {
+			return spatialEffect{}, &actionFailure{"route_blocked", "You can't find your way home from here."}
 		}
-	} else if b.cellAt(at).SpaceID != b.StreetID {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Go out to the street first."}
+		return b.walkTowards(actorID, actor, next, dir, "You head home.", "You head home.", false)
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = b.Home.Entry, "", false
 	return spatialEffect{kind: "actor_went_home", payload: EventPayload{Destination: b.Home.Entry},

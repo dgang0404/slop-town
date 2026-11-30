@@ -1,6 +1,6 @@
 # Getting through doorways and fast travel
 
-Status: recorded 30 November 2026 from the owner's description. Nothing here is built yet. It follows the master design's movement rules (sections 7.4, 7.7 and 7.9).
+Status: recorded 30 November 2026 from the owner's description. The one-command walk through a doorway is built, and `go home` is now a walk; see “Results”. Fast travel and `places` are not built yet. It follows the master design's movement rules (sections 7.4, 7.7 and 7.9).
 
 ## What the master design already says
 
@@ -28,8 +28,25 @@ Today a doorway takes at least three commands: walk up to it, open it, then go t
 - **Which levels.** Fast travel is for easy and medium only. Hard, super hard and the duper levels have none.
 - **Still a walk.** Following the master design, fast travel spends the time the walk would take and can be interrupted on the way, by the rules above. It saves the player typing each step, not the town's time.
 
-## Questions for the owner
+## Owner decisions (30 November 2026)
 
-1. Is “go into NAME” or “go through NAME” the right wording, or should `enter NAME` work for every entrance?
-2. Fast travel spends the walk's time. Should it be faster than walking on easy, for example half the time?
-3. Does fast travel need a list of places the player has been, such as a `places` command, or is naming the place enough?
+1. **Wording.** “go into NOUN”, such as “go into the bakery”.
+2. **Faster on easy.** Fast travel on easy takes half the walk's time. On medium it takes the full time.
+3. **`places`.** A `places` command lists the entrances the player has been through, to choose a fast-travel destination from.
+
+## Results
+
+### Through a doorway in one command (30 November 2026)
+
+`go into the bakery`, `go into the workroom` and `go out to the street` each take one command (`ActionGoInto` in `internal/simulation/travel.go`). Each turn takes one step of the shortest route on the grid: open a shut door in the way, or move a square. The trip ends on the first square properly inside the place, past its doorway.
+- **Like walking.** Every step is an ordinary move that takes its time and tires the walker. Residents carry on, and what the walker sees and hears changes as usual.
+- **Pauses.** If someone speaks to the walker or introduces themselves, the trip stops with “You pause your walk.” The player chooses what to do. Typing the trip again picks it up from where it stopped; doing anything else leaves it.
+- **Going home.** `go home` now walks the same way to the home's entrance, opening doors on the way, then goes in. The baker's basement is under the bakery, so from the street the walk goes through the bakery door. The refusals “Go out to the street first.” and “The basement is under the bakery. Go inside first.” are gone. `go into my home` and similar wordings mean the same.
+- **Menus.** “What can I do here?” offers “go into the bakery” or “go out to the street” wherever they would work, including in the plain fixture bakery. `enter the bakery` still works as before.
+
+Results:
+- **Simulation.** In a seed-42 practice town, `go into the bakery` from the street took three turns: “You open the door.”, “You walk toward the bakery.”, “You go into the bakery.” A second trip was refused as already there. `go out to the street` took two turns and ended with “You step out onto the street.”, and the save restored. A trip into the crate was refused. Someone speaking to the walker, or introducing themselves, paused the trip, and a quiet turn let it go on. On super hard, `go home` from the street opened the bakery door and walked in before going down to the basement. [Simulation checks](../../internal/simulation/travel_test.go) · [Home checks](../../internal/simulation/home_test.go)
+- **Terminal.** “go into the bakery” and “go out to the street” each ran as one command, and the menus offered them. On super hard `go home` walked through the bakery and ended with “You go down to the basement.” The parser maps “walk into the bakery”, “go into the shop” and “go into my apartment” to the right trips. [Terminal tests](../../cmd/sloptown/play_test.go) · [Home test](../../cmd/sloptown/home_test.go)
+
+The `go test ./...` suite (internal/simulation 1010 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+

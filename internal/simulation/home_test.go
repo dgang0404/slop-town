@@ -63,7 +63,8 @@ func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
 	}
 }
 
-// Home is reached from the street, and only its owner can go there.
+// Only a home's owner can go there. From inside the bakery the owner walks
+// home through the door.
 func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 	c := townOn(t, Medium, false)
 	b := c.bakery
@@ -71,12 +72,14 @@ func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 	if _, failure := b.planSpatial(view, Proposal{Action: ActionGoHome}); failure == nil || failure.message != "You have no home to go to here." {
 		t.Fatal("the porter went to the player's home", failure)
 	}
+	// From inside the bakery, going home starts toward the street: a step, or
+	// opening the shut door first.
 	p := b.Entities["bakery/player"]
 	p.Placement.Cell = b.Entities["bakery/baker"].Placement.Cell
 	b.Entities["bakery/player"] = p
 	view, _ = b.Observe(Scope{"bakery", "main"}, "bakery/player")
-	if _, failure := b.planSpatial(view, Proposal{Action: ActionGoHome}); failure == nil || failure.message != "Go out to the street first." {
-		t.Fatal("went home from inside the bakery", failure)
+	if effect, failure := b.planSpatial(view, Proposal{Action: ActionGoHome}); failure != nil || (effect.message != "You head home." && effect.message != "You open the door.") || effect.kind == "actor_went_home" {
+		t.Fatal("didn't walk home from inside the bakery", failure)
 	}
 }
 
@@ -140,19 +143,14 @@ func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
 	if h := c.bakery.Home; h.Host != baker {
 		t.Fatal(h)
 	}
-	if r := goHome(t, c, ActionGoHome); r.Status == "accepted" || !strings.Contains(r.Message, "The basement is under the bakery. Go inside first.") {
-		t.Fatal("went to the basement from the street", r)
+	// Going home from the street walks there: the bakery door opens on the way.
+	var r Result
+	steps := 0
+	for r = goHome(t, c, ActionGoHome); r.ContinueWalk; r = goHome(t, c, ActionGoHome) {
+		steps++
 	}
-	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: "bakery/door"})); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	for i := range 2 {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("enter", i), ActionEnter, ActionArgs{})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You go down to the basement." {
-		t.Fatal(r)
+	if r.Status != "accepted" || r.Message != "You go down to the basement." || steps < 3 || !c.bakery.Entities["bakery/door"].Open {
+		t.Fatal(steps, r)
 	}
 	scene, err := c.Scene(player)
 	if err != nil || scene.Self.Place != InBasement || scene.Self.Light != DimLight ||

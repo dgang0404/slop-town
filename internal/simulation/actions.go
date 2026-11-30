@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"net/url"
+	"slices"
+)
 
 // ActionOption names its targets as they appear in the actor's current view.
 type ActionOption struct {
@@ -25,7 +28,10 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 	var options []ActionOption
 	seen := make(map[ActionOption]bool)
 	add := func(action ActionKind, args ActionArgs) {
-		if args.Target != "" {
+		switch {
+		case action == ActionGoInto:
+			args.Target = b.placeName(args.Target)[len("the "):] // A place, named as the player would say it.
+		case args.Target != "":
 			args.Target = b.Entities[args.Target].Name
 		}
 		if args.Container != "" {
@@ -47,6 +53,9 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 	}
 	offer(ActionEnter, ActionArgs{})
 	offer(ActionGoHome, ActionArgs{})
+	for _, space := range []string{b.InteriorID, b.StreetID, url.PathEscape(b.WorldID) + "/workroom"} {
+		offer(ActionGoInto, ActionArgs{Target: space})
+	}
 	offer(ActionGoOut, ActionArgs{})
 	offer(ActionSleep, ActionArgs{})
 	for _, target := range view.Targets {

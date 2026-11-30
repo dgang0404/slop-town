@@ -35,7 +35,13 @@ func TestParseBakeryAction(t *testing.T) {
 		{"enter", simulation.ActionEnter, simulation.ActionArgs{}},
 		{"go in", simulation.ActionEnter, simulation.ActionArgs{}},
 		{"go inside", simulation.ActionEnter, simulation.ActionArgs{}},
-		{"walk into the bakery", simulation.ActionEnter, simulation.ActionArgs{}},
+		{"walk into the bakery", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/bakery"}},
+		{"go into the bakery", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/bakery"}},
+		{"go into the shop", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/bakery"}},
+		{"go out to the street", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/street"}},
+		{"go into the workroom", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/workroom"}},
+		{"go home", simulation.ActionGoHome, simulation.ActionArgs{}},
+		{"go into my apartment", simulation.ActionGoHome, simulation.ActionArgs{}},
 	} {
 		action, args, err := parseBakeryAction(strings.Fields(tc.line))
 		if err != nil || action != tc.want || args != tc.args {
@@ -140,14 +146,14 @@ func TestBakeryActionDiscovery(t *testing.T) {
 		input string
 		menu  string
 	}{
-		{"", "go north|go south|go west|open the bakery door"},
-		{"open the bakery door", allMoves + "|enter the bakery|close the bakery door"},
-		{"go east", "go east|go west|enter the bakery|walk to the crate"}, // The doorway is occupied. The visible crate is out of reach.
-		{"go east", allMoves + "|open the crate|close the bakery door"},
-		{"open the crate", allMoves + "|close the crate|close the bakery door|take the wooden spoon"},
-		{"take the wooden spoon", allMoves + "|close the crate|close the bakery door|drop the wooden spoon|put the wooden spoon in the crate"},
-		{"put the wooden spoon in the crate", allMoves + "|close the crate|close the bakery door|take the wooden spoon"},
-		{"go west\ngo west", allMoves + "|enter the bakery|close the bakery door"},
+		{"", "go north|go south|go west|go into the bakery|open the bakery door"},
+		{"open the bakery door", allMoves + "|enter the bakery|go into the bakery|close the bakery door"},
+		{"go east", "go east|go west|enter the bakery|go into the bakery|go out to the street|walk to the crate"}, // The doorway is occupied. The visible crate is out of reach.
+		{"go east", allMoves + "|go out to the street|open the crate|close the bakery door"},
+		{"open the crate", allMoves + "|go out to the street|close the crate|close the bakery door|take the wooden spoon"},
+		{"take the wooden spoon", allMoves + "|go out to the street|close the crate|close the bakery door|drop the wooden spoon|put the wooden spoon in the crate"},
+		{"put the wooden spoon in the crate", allMoves + "|go out to the street|close the crate|close the bakery door|take the wooden spoon"},
+		{"go west\ngo west", allMoves + "|enter the bakery|go into the bakery|close the bakery door"},
 	}
 	for _, mode := range []string{"memory", "sqlite"} {
 		t.Run(mode, func(t *testing.T) {

@@ -60,10 +60,12 @@ func TestGoHomeToTheApartment(t *testing.T) {
 			t.Fatal(want, out)
 		}
 	}
-	// From super hard the player stays in the baker's basement, reached from inside the bakery.
-	out = playSave(t, filepath.Join(dir, "super.sqlite"), "go home\nopen the bakery door\nenter the bakery\ngo home\ngo out\njournal\n", "-practice", "-seed", "42", "-difficulty", "super-hard")
+	// From super hard the player stays in the baker's basement, under the
+	// bakery: going home walks there, opening the bakery door on the way.
+	out = playSave(t, filepath.Join(dir, "super.sqlite"), "go home\ngo out\njournal\n", "-practice", "-seed", "42", "-difficulty", "super-hard")
 	for _, want := range []string{
-		"The basement is under the bakery. Go inside first.",
+		"You open the door.",
+		"You enter the bakery.",
 		"You go down to the basement. You are in the basement under the bakery. The light is dim here. You see the cot to the east. You see the closed old trunk to the southeast.\n",
 		"You climb the stairs into the bakery. You enter the bakery.",
 		"I was in the basement under the bakery. I went down to the basement.",

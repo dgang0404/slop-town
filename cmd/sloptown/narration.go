@@ -60,8 +60,8 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 		if opening := n.actionOpening(cmd, target, current, message); opening != "" {
 			lines = append(lines, opening)
 		}
-	} else if cmd.Action == simulation.ActionSleep && !turn.ContinueWalk && message != "" {
-		lines = append(lines, n.mark(message)) // Waking up ends a night's sleep.
+	} else if (cmd.Action == simulation.ActionSleep || cmd.Action == simulation.ActionGoHome) && !turn.ContinueWalk && message != "" {
+		lines = append(lines, n.mark(message)) // Waking up ends a night's sleep, and going in ends a walk home.
 	}
 	for line := range strings.SplitSeq(news, "\n") {
 		// Name a lost destination once below, using its last visible description.

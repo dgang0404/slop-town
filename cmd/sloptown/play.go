@@ -14,7 +14,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. On easy, medium and hard, go home from the street to your house, apartment or van and go out to come back. From super hard up, go home to the basement where you stay: from inside the bakery if it's the baker's, or from the street if it's the porter's. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
+const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -369,6 +369,11 @@ func actionCommand(option simulation.ActionOption) string {
 		return "go home"
 	case simulation.ActionGoOut:
 		return "go out"
+	case simulation.ActionGoInto:
+		if option.Args.Target == "street" {
+			return "go out to the street"
+		}
+		return "go into the " + option.Args.Target
 	case simulation.ActionSleep:
 		return "sleep"
 	case simulation.ActionAskTable:
@@ -481,6 +486,24 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 	case "go", "walk", "move":
 		if verb != "move" && len(rest) == 1 && rest[0] == "home" {
 			return simulation.ActionGoHome, args, nil
+		}
+		if verb != "move" && len(rest) > 1 && (rest[0] == "into" || (rest[0] == "out" && rest[1] == "to")) {
+			// go into the bakery, go out to the street: a walk through the way in, in one command.
+			words := rest[1:]
+			if rest[0] == "out" {
+				words = rest[2:]
+			}
+			place := noun(words)
+			switch place {
+			case "home", "my home", "house", "my house", "apartment", "my apartment", "van", "my van", "basement":
+				return simulation.ActionGoHome, args, nil
+			case "bakery", "shop", "street", "workroom":
+				if place == "shop" {
+					place = "bakery"
+				}
+				return simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/" + place}, nil
+			}
+			return "", args, errors.New("You can go into the bakery or the workroom, out to the street, or home.")
 		}
 		if verb != "move" && len(rest) > 0 && (rest[0] == "out" || rest[0] == "outside") && noun(rest[1:]) == "" {
 			return simulation.ActionGoOut, args, nil

@@ -48,6 +48,7 @@ const (
 	ActionGoHome       ActionKind = "go_home"
 	ActionGoOut        ActionKind = "go_out"
 	ActionSleep        ActionKind = "sleep"
+	ActionGoInto       ActionKind = "go_into"
 	ActionAskTable     ActionKind = "ask_table"
 	ActionSpeak        ActionKind = "speak"
 )
@@ -456,6 +457,13 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			busy, more, stop := nextBakery.trackLongAction(bakery, actorID, p.Action, next.Tick(), interrupted || nextBakery.addressed(actorID, events))
 			result.Busy, result.ContinueWalk = busy, result.ContinueWalk || more
 			result.Message += stop
+		}
+		if p.Action == ActionGoInto || p.Action == ActionGoHome {
+			var paused bool
+			result.ContinueWalk, paused = nextBakery.tripGoesOn(p, actorID, interrupted, events)
+			if paused {
+				result.Message += "\nYou pause your walk."
+			}
 		}
 		if p.Action == ActionEnter {
 			result.SelectedTarget = primary.payload.Target

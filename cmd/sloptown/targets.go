@@ -90,6 +90,10 @@ func (cmd *bakeryCommand) input() *simulation.CommandInput {
 }
 
 func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, scene simulation.Scene, last string) (bakeryCommand, string) {
+	if action == simulation.ActionGoInto {
+		// A place to go into is named, not picked from what is in view.
+		return bakeryCommand{Proposal: simulation.Proposal{Action: action, Args: args}, target: promptChoice{ref: args.Target}}, ""
+	}
 	if action == simulation.ActionAskTable {
 		// The table is not one target. The phrase keeps the line choice in the receipt.
 		return bakeryCommand{Proposal: simulation.Proposal{Action: action}, target: promptChoice{phrase: args.Target}}, ""
