@@ -67,7 +67,7 @@ func TestRestingTakesAQuarterHour(t *testing.T) {
 
 func TestKneadingTakesFiveMinutes(t *testing.T) {
 	const player = "bakery/player"
-	c, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestKneadingTakesFiveMinutes(t *testing.T) {
 		t.Fatal(kneads)
 	}
 	// Watering the mint beside the start takes five minutes and waters it once.
-	w, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	w, err := (BakerySetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

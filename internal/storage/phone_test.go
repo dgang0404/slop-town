@@ -95,7 +95,7 @@ func TestMissedAndAnsweredCallsAcrossRestart(t *testing.T) {
 func TestDirectNumberOfferKeepsItsIdentityOnRetry(t *testing.T) {
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "contacts.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "give")

@@ -20,7 +20,7 @@ func TestChapteredJournalExport(t *testing.T) {
 	const db = "slop-town-journal.txt"
 	const route = "wait\nwait\nwait\nwait\n"
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	args := []string{"-practice", "-db", db, "-batch", "visit"}
+	args := []string{"-practice", "-difficulty", "hard", "-db", db, "-batch", "visit"}
 	journalVisit(t, "journal\n", args...)
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
 		t.Fatal(err)
@@ -40,7 +40,7 @@ func TestChapteredJournalExport(t *testing.T) {
 		file string
 	}{
 		{args, "slop-town-journal-2.txt"},
-		{[]string{"-practice", "-narration", "story"}, "slop-town-journal-3.txt"},
+		{[]string{"-practice", "-difficulty", "hard", "-narration", "story"}, "slop-town-journal-3.txt"},
 	} {
 		var out, diag bytes.Buffer
 		if code := runBakery(append([]string{"-play"}, tc.args...), strings.NewReader(route+"export journal\n"), &out, &diag); code != 0 ||

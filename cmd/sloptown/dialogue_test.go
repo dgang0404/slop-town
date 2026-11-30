@@ -18,7 +18,7 @@ func TestDialogueAcrossVisits(t *testing.T) {
 	play := func(input, batch string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-practice", "-play", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runBakery([]string{"-practice", "-difficulty", "hard", "-play", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()

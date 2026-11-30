@@ -7,9 +7,11 @@ import (
 	"testing"
 )
 
+// feelingsTown is a second-table town where the player starts as a stranger
+// to everyone, as on hard, so the seeded days these tests follow stay the same.
 func feelingsTown(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}

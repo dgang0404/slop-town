@@ -20,7 +20,7 @@ func unfoldedTicks(c *Coordinator, id string) []int64 {
 // as long again to regrow after a harvest, as it did on the 24-turn day.
 func TestMintGrowsOverHours(t *testing.T) {
 	const player, mint = "bakery/player", "bakery/mint"
-	c, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

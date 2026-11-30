@@ -160,7 +160,7 @@ func TestLettersTakeHoursAcrossRestart(t *testing.T) {
 		return out.String()
 	}
 	const write = "wait\nwait\nintroduce yourself to porter\ntalk to porter\n7\n8\ncancel\nsouth\nsouth\nwrite to porter: Did your shift go well?\n"
-	early := play(write+"wait 2 hours\nwait 2 hours\nwait 2 hours\nread letter\n", "-practice", "-minute-clock", "-seed", "42")
+	early := play(write+"wait 2 hours\nwait 2 hours\nwait 2 hours\nread letter\n", "-practice", "-difficulty", "hard", "-minute-clock", "-seed", "42")
 	if !strings.HasSuffix(early, "You have no unread letters.\n") {
 		t.Fatal(early)
 	}

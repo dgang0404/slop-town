@@ -8,7 +8,7 @@ import (
 )
 
 // On easy the player starts with a history in town: the people book lists
-// everyone, and the porter is known on sight, across a restart. On medium
+// everyone, and the porter is known on sight, across a restart. On hard
 // nobody is.
 func TestEasyStartsWithAHistory(t *testing.T) {
 	dir := t.TempDir()
@@ -25,7 +25,13 @@ func TestEasyStartsWithAHistory(t *testing.T) {
 	if out := playSave(t, easy, "journal people\n"); !strings.Contains(out, "The porter\nI’ve known them from around town for a while.") {
 		t.Fatal("the history was lost on reopening", out)
 	}
+	// On medium the workers know the player too; in the practice bakery
+	// they are everyone.
 	out = playSave(t, filepath.Join(dir, "medium.sqlite"), "journal people\n", "-practice", "-seed", "42")
+	if !strings.Contains(out, "The baker\nI’ve known them from around town for a while.") {
+		t.Fatal(out)
+	}
+	out = playSave(t, filepath.Join(dir, "hard.sqlite"), "journal people\n", "-practice", "-seed", "42", "-difficulty", "hard")
 	if strings.Contains(out, "around town") || !strings.Contains(out, "I haven’t exchanged introductions with anyone yet.") {
 		t.Fatal(out)
 	}

@@ -11,7 +11,7 @@ import (
 func TestShopfrontIntroduction(t *testing.T) {
 	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
 	for _, leave := range []bool{false, true} {
-		c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+		c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -43,7 +43,7 @@ func TestShopfrontIntroduction(t *testing.T) {
 
 func TestDirectedIntroduction(t *testing.T) {
 	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -7,7 +7,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 | Level | Starting resources | Saving |
 | --- | --- | --- |
 | Easy | A big, nice house and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
-| Medium | Normal resources. | Save slots, as on easy. |
+| Medium | Normal resources. The workers know you, and you know them. | Save slots, as on easy. |
 | Hard | Normal resources, but no house of your own. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
 | Super hard | Fewer resources than the townspeople, and a humbler place to live. | As hard, plus a real-time limit of one minute per command. |
 | Harder still | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
@@ -16,7 +16,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 
 The owner added these on 30 November 2026. They make the difference between the levels about resources and familiarity, not personality.
 
-- **A history in town.** On easy, people in town recognize your face and know who you are, and you know them. You have some history there already. On the harder levels you arrive as a stranger, and every acquaintance has to be made by introducing yourself.
+- **A history in town.** On easy, people in town recognize your face and know who you are, and you know them. You have some history there already. On medium the workers know you (owner decision, 30 November 2026), so familiarity steps down a level at a time. From hard up you arrive as a stranger, and every acquaintance has to be made by introducing yourself.
 - **A place of your own.** Every level has somewhere to live. On easy it is a big, nice house. On the harder levels you still need a place of your own, but it isn't a house: you might live in a van, rent an apartment, or stay in another resident's basement.
 
 ## The real-time limit
@@ -35,7 +35,7 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 2. **Going back on easy and medium.** Should a player be able to go back to any earlier moment, or only to slots they saved themselves?
 3. **The timer and free commands.** For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?
-5. **Who knows you on medium.** Easy now starts with everyone knowing you, and the other levels with nobody. Should medium start with a few acquaintances, such as the workers, so familiarity steps down a level at a time?
+5. ~~**Who knows you on medium.**~~ Settled on 30 November 2026: the workers know you on medium.
 6. **Where you live on each level.** Which of the van, the apartment and the basement goes with medium, hard and super hard? Does the basement's owner start out knowing you, since you live with them?
 
 ## Results
@@ -93,3 +93,16 @@ Results:
 - **Terminal.** An easy practice save showed “You know the porter from around town.” on the first look, and `journal people` listed the baker and the porter as known from around town, still there after reopening. A medium save listed nobody. [Terminal test](../../cmd/sloptown/known_before_test.go)
 
 The `go test ./...` suite (internal/simulation 1002 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the history in town. The smoke hash repeated unchanged.
+
+### The workers know you on medium (30 November 2026)
+
+The owner settled open question 5: on medium the workers, the baker and the porter, know the player and the player knows them, the same way everyone does on easy. The guest and the clerk are strangers on medium. From hard up nobody knows the player. `knownOnStart` in `internal/simulation/known_before.go` says who each level starts with, and a saved history naming anyone else is rejected.
+
+Medium is the default, so this changes the opening of every new medium town: the workers greet the player as an acquaintance and don't introduce themselves. Saves made before the change carry on as they were.
+
+Results:
+- **Medium.** In a seed-42 second-table town the player knew the baker and the porter, both knew the player, and the guest and the clerk didn't. In the terminal, a medium practice save listed the baker and the porter in `journal people` from the start, and four waits at the shopfront brought no introductions. On hard the same waits brought both introductions, as before. A medium history naming the guest, and any history on hard, were rejected. [Simulation checks](../../internal/simulation/known_before_test.go) · [Terminal test](../../cmd/sloptown/known_before_test.go)
+- **Existing tests.** 27 tests in the three packages followed a medium town where the player starts as a stranger: meeting people, letters, phone numbers, the table's seeded days and the restart walkthroughs. They now start on hard, which the simulation plays exactly as medium was played before. Three storage tests pin a replay hash; their tick and sequence were unchanged, and the hashes changed only because the save now records the hard level. The old hashes stay in the phase results where they were recorded.
+- **README.** The walkthroughs that rely on the workers introducing themselves now start with `-difficulty hard`, and say why.
+
+The `go test ./...` suite (internal/simulation 1002 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

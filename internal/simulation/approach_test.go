@@ -24,7 +24,7 @@ func TestWalkArrivalUsesTheSelectedVisibleDestination(t *testing.T) {
 }
 
 func TestWalkInterruptedAtShopfront(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

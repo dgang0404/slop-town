@@ -15,7 +15,7 @@ import (
 func TestBakeryKnockAcrossRestart(t *testing.T) {
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "knock.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 43, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 43, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "knock")

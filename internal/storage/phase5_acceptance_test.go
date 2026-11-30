@@ -20,7 +20,7 @@ func TestPhase5Acceptance(t *testing.T) {
 	clean, interrupted := filepath.Join(dir, "clean.sqlite"), filepath.Join(dir, "interrupted.sqlite")
 	play := newAcceptancePlayer(t, "visit")
 	for _, path := range []string{clean, interrupted} {
-		if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, player, simulation.BakerySetup{Practice: true}); err != nil {
+		if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, player, simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 			t.Fatal(err)
 		}
 		usePracticeVersion(t, path, scope, 8)
@@ -159,7 +159,7 @@ func TestPhase5Acceptance(t *testing.T) {
 	}
 	for _, from := range []uint64{0, mid.Sequence, afterRest.Sequence} {
 		head, err := storage.Replay(interrupted, scope, from)
-		if err != nil || head.Tick != 23 || head.Sequence != 80 || head.Hash != "d67316bab6c1483be1c791318e5aed3d2e1002a401c171193d473af835375792" {
+		if err != nil || head.Tick != 23 || head.Sequence != 80 || head.Hash != "9059f720bd14e546d3c6a11d69421b68ed970421c1a291bb6308b6e16f4c1b34" {
 			t.Fatalf("from %d: %+v, %v", from, head, err)
 		}
 		t.Logf("from %d: tick %d, sequence %d, sha256 %s", from, head.Tick, head.Sequence, head.Hash)

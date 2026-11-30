@@ -15,7 +15,7 @@ import (
 func TestMissedCheckInAcrossRestart(t *testing.T) {
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "meeting.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	checkpoint := func() storage.ReplayReport {
@@ -57,7 +57,7 @@ func TestMissedCheckInAcrossRestart(t *testing.T) {
 		t.Fatal(retried)
 	}
 	head := checkpoint()
-	const want = "d095d85c12cfdbea83832f8cf4af89ba23d02f27e0b4f649ccc9f0b4e883f0a5"
+	const want = "2bffce8bd2e6359d55ee15b3e3d89ceb86ceaf2b0db5546f48e6e785c0e84526"
 	for _, from := range []uint64{genesis.Sequence, before.Sequence, after.Sequence} {
 		replayed, err := storage.Replay(path, scope, from)
 		if err != nil || replayed != head || head.Tick != 7 || head.Hash != want {

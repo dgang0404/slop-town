@@ -95,7 +95,7 @@ func TestALongWaitRunsItsLength(t *testing.T) {
 // introducing themselves and their check-in heard from the doorway.
 func TestNoticingSomethingEndsALongWait(t *testing.T) {
 	const player = "bakery/player"
-	c, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

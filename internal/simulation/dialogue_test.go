@@ -155,7 +155,7 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 
 func TestDialogueAnswersFromListenersOwnView(t *testing.T) {
 	const player, porter, spoon = "bakery/player", "bakery/porter", "bakery/spoon"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

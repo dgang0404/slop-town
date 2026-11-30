@@ -115,7 +115,7 @@ func TestJournalAcrossVisits(t *testing.T) {
 
 func TestJournalRemembersOnlyFirsthandEncounters(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "town.sqlite")
-	args := []string{"-practice", "-db", path}
+	args := []string{"-practice", "-difficulty", "hard", "-db", path}
 	upClose := journalVisit(t, strings.Repeat("wait\n", 12)+"journal\n", args...)
 	for _, phrase := range []string{"The porter introduced themselves to me.", "The baker introduced themselves to me.", "I saw the baker sit down.", "I saw the porter sit down."} {
 		if strings.Count(upClose, phrase) != 1 {

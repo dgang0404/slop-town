@@ -102,7 +102,7 @@ For a fuller passage, type `narration story` or select it with the arrows and En
 
 Type `help` for the command forms or `quit` to leave. Add `-db bakery.sqlite` to resume the same town on your next visit. Each visit opens with the full current scene.
 
-Choose a difficulty with `-difficulty easy`, `medium` (the default), `hard`, `super-hard`, `super-hard-50`, `super-hard-40` or `super-hard-30` when you create a save. The save keeps it, and `difficulty` tells you how saving works. On easy and medium, `save as before-lunch` keeps a copy next to your save, such as `bakery-before-lunch.sqlite`. Start with `-db bakery-before-lunch.sqlite` to go back to that moment; it has its own journal, and your main save carries on unchanged. `saves` lists your copies. From hard up there are no take-backs: there is one save, every visit carries it on, and `save as` is refused. From super hard, each prompt also has a real-time limit: a minute on super hard, then 50, 40 and 30 seconds. If time runs out, the screen clears, “Time's up.” is shown and your character waits a minute, saved like any other turn. A command the game doesn't understand also becomes a wait. The limit is only for answering: `wait 30` or a long action still takes its usual minutes. On easy you also have a history in town: everyone knows you and you know them, so they greet you as an old acquaintance and `journal people` lists them from the start. On the other levels you arrive as a stranger. Houses and the other starting resources are still to come. [Difficulty plan](docs/plans/difficulty.md)
+Choose a difficulty with `-difficulty easy`, `medium` (the default), `hard`, `super-hard`, `super-hard-50`, `super-hard-40` or `super-hard-30` when you create a save. The save keeps it, and `difficulty` tells you how saving works. On easy and medium, `save as before-lunch` keeps a copy next to your save, such as `bakery-before-lunch.sqlite`. Start with `-db bakery-before-lunch.sqlite` to go back to that moment; it has its own journal, and your main save carries on unchanged. `saves` lists your copies. From hard up there are no take-backs: there is one save, every visit carries it on, and `save as` is refused. From super hard, each prompt also has a real-time limit: a minute on super hard, then 50, 40 and 30 seconds. If time runs out, the screen clears, “Time's up.” is shown and your character waits a minute, saved like any other turn. A command the game doesn't understand also becomes a wait. The limit is only for answering: `wait 30` or a long action still takes its usual minutes. On easy you also have a history in town: everyone knows you and you know them, so they greet you as an old acquaintance and `journal people` lists them from the start. On medium the workers know you, and everyone else is a stranger. From hard up you arrive as a stranger to everyone. Houses and the other starting resources are still to come. [Difficulty plan](docs/plans/difficulty.md)
 
 From the repository root, run the street-to-crate walkthrough in a fresh, in-memory session.
 
@@ -114,7 +114,7 @@ This command-line walkthrough shows the opening scene and then the changes. To i
 
 ### Talk to a worker
 
-Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`. Enter `wait` three times at the shopfront, then `talk to baker`. Choose **“What have you seen around here?”** with the arrows and Enter, or type its number. The baker can tell you about a meeting you missed. Look for **“So the porter introduced themselves to you?”** in the refreshed choices.
+Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -difficulty hard -minute-clock=false -play -seed 42`. (On hard you start as a stranger; on medium the baker and the porter already know you, so nobody introduces themselves.) Enter `wait` three times at the shopfront, then `talk to baker`. Choose **“What have you seen around here?”** with the arrows and Enter, or type its number. The baker can tell you about a meeting you missed. Look for **“So the porter introduced themselves to you?”** in the refreshed choices.
 
 Each exchange takes one turn. The workers keep their routines and can walk out of reach. Browsing the lines and typing `cancel` to leave cost no time. Type `journal` to read who said what.
 
@@ -354,7 +354,7 @@ Type `journal` or choose it with the arrows and Enter. After the spoon walkthrou
 
 Start with `go run ./cmd/sloptown bakery -practice -play -db bakery.sqlite` to keep a journal across visits. Reopen the same save and type `journal` to read earlier turns. A fresh timeline starts with an empty journal.
 
-In a fresh seed-42 practice bakery, wait four turns at the shopfront and open the journal. “Meeting the baker and the porter” begins on the turn they introduce themselves. Entering the bakery for the first time can also start a chapter.
+In a fresh seed-42 practice bakery on hard (`-difficulty hard`, so the workers don't know you yet), wait four turns at the shopfront and open the journal. “Meeting the baker and the porter” begins on the turn they introduce themselves. Entering the bakery for the first time can also start a chapter.
 
 Type `calendar` or choose it with the arrows and Enter to check today's date. The bakery opens on day 1 of spring, year 1. On the older day of 24 turns (`-minute-clock=false`), each 24 turns starts a new day. After seven days the season changes, from spring through summer, autumn and winter. Walking one square, waiting or resting each spends one turn. Checking the date and closing the game spend none.
 
@@ -390,7 +390,7 @@ go run ./cmd/sloptown journal -db bakery.sqlite > my-bakery-visit.txt
 
 In a fresh seed-42 practice town, type `wait`, `east`, `east`, then `look`. From inside the bakery you can see the porter **outside on the street**. The doorway has its own description when someone stands on the threshold. Closing the door cuts off the view.
 
-To try the people book, start another fresh visit with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42`.
+To try the people book, start another fresh visit with `go run ./cmd/sloptown bakery -practice -difficulty hard -minute-clock=false -play -seed 42`.
 
 ```text
 examine porter
@@ -405,7 +405,7 @@ The porter comes close enough for you to see a frayed sleeve on the second exami
 
 ### Write to the porter
 
-Start a fresh practice town with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42 -db post.sqlite`. Wait twice, introduce yourself to the porter, then type `talk to porter`. Choose **Where can I write to you?** and then **You can write to me at Box 1, Town Post.** In this visit those are choices 7 and 8. Type `cancel` to leave the conversation. You can look up the porter’s box in `journal people porter`.
+Start a fresh practice town with `go run ./cmd/sloptown bakery -practice -difficulty hard -minute-clock=false -play -seed 42 -db post.sqlite`. Wait twice, introduce yourself to the porter, then type `talk to porter`. Choose **Where can I write to you?** and then **You can write to me at Box 1, Town Post.** In this visit those are choices 7 and 8. Type `cancel` to leave the conversation. You can look up the porter’s box in `journal people porter`.
 
 Walk south twice, then send your own note.
 
@@ -417,7 +417,7 @@ You can also choose a ready-written note with the arrows and Enter. Posting take
 
 ### Call the porter
 
-Start a fresh town with `go run ./cmd/sloptown bakery -practice -minute-clock=false -play -seed 42 -db calls.sqlite`. There’s a street phone within reach of the starting spot and another phone inside the bakery.
+Start a fresh town with `go run ./cmd/sloptown bakery -practice -difficulty hard -minute-clock=false -play -seed 42 -db calls.sqlite`. There’s a street phone within reach of the starting spot and another phone inside the bakery.
 
 ```text
 wait
@@ -563,7 +563,7 @@ To keep the visit, add `-db practice.sqlite` when creating the timeline and use 
 
 ### Introduce yourself
 
-In a fresh seed-42 `-practice -play` session, try these commands.
+In a fresh seed-42 `-practice -difficulty hard -play` session, where the workers don't know you yet, try these commands.
 
 ```text
 south
@@ -572,7 +572,7 @@ introduce yourself to the porter
 wait
 ```
 
-The porter remembers meeting you. On the next turn the porter introduces themselves to the baker at the shopfront. The baker then recognizes the porter. To experience an introduction as the listener, start another fresh session and wait four turns at the shopfront. Your scene tells you who spoke to you and who you recognize.
+The porter remembers meeting you. On the next turn the porter introduces themselves to the baker at the shopfront. The baker then recognizes the porter. To experience an introduction as the listener, start another fresh session on hard and wait four turns at the shopfront. Your scene tells you who spoke to you and who you recognize.
 
 ### Inspect the residents' notebooks
 
