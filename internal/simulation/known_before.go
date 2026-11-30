@@ -14,7 +14,8 @@ import (
 // introduction in both directions, made before the story began, so every rule
 // that depends on recognizing someone treats them alike: greetings,
 // exchanging contacts, and familiar company at the table. From hard up the
-// player starts as a stranger to everyone.
+// player starts as a stranger to everyone, except that on super hard the
+// resident whose basement they stay in knows them.
 
 // knewBefore reports whether listener knew speaker before the story began.
 func (b *Bakery) knewBefore(listener, speaker string) bool {
@@ -31,7 +32,8 @@ func (b *Bakery) knownOnStart(id string) bool {
 	case "":
 		return id == prefix+"baker" || id == prefix+"porter"
 	}
-	return false
+	// From hard up the player is a stranger, except to whoever puts them up.
+	return b.Home != nil && b.Home.Host != "" && id == b.Home.Host
 }
 
 // startKnown gives the player a history with the people in town their level allows.

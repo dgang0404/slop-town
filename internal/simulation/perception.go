@@ -15,24 +15,25 @@ func perceptionAptitude(seed int64, actor string) int {
 }
 
 const (
-	InWorkroom      PerceptionKind = "in_workroom"
-	InApartment     PerceptionKind = "in_apartment"
-	InVan           PerceptionKind = "in_van"
-	InBasement      PerceptionKind = "in_basement"
-	InHouse         PerceptionKind = "in_house"
-	OnStreet        PerceptionKind = "on_street"
-	InBakeryDoorway PerceptionKind = "in_bakery_doorway"
-	InBakery        PerceptionKind = "in_bakery"
-	SittingDown     PerceptionKind = "sitting_down"
-	TiredLegs       PerceptionKind = "tired_legs"
-	FeelingRelieved PerceptionKind = "feeling_relieved"
-	LingeringRelief PerceptionKind = "lingering_relief"
-	Footsteps       PerceptionKind = "footsteps"
-	DoorCreak       PerceptionKind = "door_creak"
-	Clatter         PerceptionKind = "clatter"
-	Knock           PerceptionKind = "knock"
-	DimLight        PerceptionKind = "dim_light"
-	Crouching       PerceptionKind = "crouching"
+	InWorkroom        PerceptionKind = "in_workroom"
+	InApartment       PerceptionKind = "in_apartment"
+	InVan             PerceptionKind = "in_van"
+	InBasement        PerceptionKind = "in_basement"
+	InPortersBasement PerceptionKind = "in_porters_basement"
+	InHouse           PerceptionKind = "in_house"
+	OnStreet          PerceptionKind = "on_street"
+	InBakeryDoorway   PerceptionKind = "in_bakery_doorway"
+	InBakery          PerceptionKind = "in_bakery"
+	SittingDown       PerceptionKind = "sitting_down"
+	TiredLegs         PerceptionKind = "tired_legs"
+	FeelingRelieved   PerceptionKind = "feeling_relieved"
+	LingeringRelief   PerceptionKind = "lingering_relief"
+	Footsteps         PerceptionKind = "footsteps"
+	DoorCreak         PerceptionKind = "door_creak"
+	Clatter           PerceptionKind = "clatter"
+	Knock             PerceptionKind = "knock"
+	DimLight          PerceptionKind = "dim_light"
+	Crouching         PerceptionKind = "crouching"
 )
 
 const crouchingBehind = "You are crouching behind the "
@@ -40,23 +41,24 @@ const crouchingBehind = "You are crouching behind the "
 // Version 1 receipts save these exact sentences. Live scenes use the kinds
 // directly, and old journals recover them from the observer's own receipt.
 var receiptDescriptions = map[PerceptionKind]string{
-	InWorkroom:      "You are in the bakery workroom.",
-	InApartment:     "You are in your apartment.",
-	InVan:           "You are in your van.",
-	InBasement:      "You are in the basement under the bakery.",
-	InHouse:         "You are in your house.",
-	OnStreet:        "You are on the street.",
-	InBakeryDoorway: "You are in the bakery doorway.",
-	InBakery:        "You are in the bakery.",
-	SittingDown:     "You are sitting down.",
-	TiredLegs:       "Your legs feel tired.",
-	FeelingRelieved: "You feel relieved.",
-	LingeringRelief: "A little of that relief lingers.",
-	Footsteps:       "You hear footsteps.",
-	DoorCreak:       "You hear a door creak.",
-	Clatter:         "You hear a clatter.",
-	Knock:           "You hear a knock.",
-	DimLight:        "The light is dim here.",
+	InWorkroom:        "You are in the bakery workroom.",
+	InApartment:       "You are in your apartment.",
+	InVan:             "You are in your van.",
+	InBasement:        "You are in the basement under the bakery.",
+	InPortersBasement: "You are in the porter's basement.",
+	InHouse:           "You are in your house.",
+	OnStreet:          "You are on the street.",
+	InBakeryDoorway:   "You are in the bakery doorway.",
+	InBakery:          "You are in the bakery.",
+	SittingDown:       "You are sitting down.",
+	TiredLegs:         "Your legs feel tired.",
+	FeelingRelieved:   "You feel relieved.",
+	LingeringRelief:   "A little of that relief lingers.",
+	Footsteps:         "You hear footsteps.",
+	DoorCreak:         "You hear a door creak.",
+	Clatter:           "You hear a clatter.",
+	Knock:             "You hear a knock.",
+	DimLight:          "The light is dim here.",
 }
 
 // Daylight enters this bakery through its street door. There is enough
@@ -99,7 +101,7 @@ func (k PerceptionKind) landmark() string {
 		return "in your apartment"
 	case InVan:
 		return "in your van"
-	case InBasement:
+	case InBasement, InPortersBasement:
 		return "in the basement"
 	case InHouse:
 		return "in your house"

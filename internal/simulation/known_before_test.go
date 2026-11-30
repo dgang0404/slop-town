@@ -73,14 +73,25 @@ func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
 	}
 }
 
-// From hard up the player starts as a stranger to everyone.
+// From hard up the player starts as a stranger, except on super hard to the
+// resident whose basement they stay in.
 func TestFromHardThePlayerIsAStranger(t *testing.T) {
 	for _, level := range []string{Hard, SuperHard, SuperHard30} {
 		b := townOn(t, level, true).bakery
+		host := ""
+		if b.Home != nil {
+			host = b.Home.Host
+		}
 		for id, e := range b.Entities {
-			if e.KnownBefore != nil || (e.Kind == Actor && id != "bakery/player" && b.recognizes(id, "bakery/player")) {
+			if id == host || id == "bakery/player" {
+				continue
+			}
+			if e.KnownBefore != nil || (e.Kind == Actor && b.recognizes(id, "bakery/player")) {
 				t.Fatal(level, id, e.KnownBefore)
 			}
+		}
+		if (level == Hard) != (host == "") {
+			t.Fatal(level, "host", host)
 		}
 	}
 }

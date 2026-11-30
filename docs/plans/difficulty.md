@@ -9,7 +9,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 | Easy | A big, nice house (built; see “The house”) and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
 | Medium | Normal resources. You rent an apartment (built; see “The apartment”). The workers know you, and you know them. | Save slots, as on easy. |
 | Hard | Normal resources, but you live in a van (built; see “The van”). Nobody knows you yet. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
-| Super hard | Fewer resources than the townspeople. You stay in the baker's basement (built; see “The basement”). Nobody knows you yet. | As hard, plus a real-time limit of one minute per command. |
+| Super hard | Fewer resources than the townspeople. You stay in a resident's basement, down on your luck (built; see “The basement” and “Whose basement, and why”). Only your host knows you. | As hard, plus a real-time limit of one minute per command. |
 | Harder still | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
 
 ## A place to live and a history in town
@@ -36,7 +36,7 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 3. **The timer and free commands.** For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?
 5. ~~**Who knows you on medium.**~~ Settled on 30 November 2026: the workers know you on medium.
-6. **Where you live on each level.** ~~Which goes with which level?~~ Settled on 30 November 2026: medium an apartment, hard a van, super hard a basement. Still open: does the basement's owner start out knowing you, since you live with them? Recommended: yes, the one exception to starting as a stranger from hard up. Places to live don't exist in the town yet, so this waits for homes to be built.
+6. ~~**Where you live on each level.**~~ Settled on 30 November 2026: medium an apartment, hard a van, super hard a basement. The basement's host knows you, and whose basement it is and why you're there are procedurally generated (see “Whose basement, and why”).
 
 ## Results
 
@@ -170,7 +170,7 @@ From super hard up (`super-hard` and the 50, 40 and 30 second levels), the playe
 
 It is as private as the other homes: the baker in the shop above can't see or hear the player below. A basement with no host, or whose way out isn't inside the bakery, is rejected. Easy was then the only level without a home; its house came next.
 
-Still open (question 6): does the baker start out knowing the player, since they live under the same roof? For now nobody knows the player on super hard, as the table says.
+Question 6 was settled later the same day; see “Whose basement, and why”.
 
 Results:
 - **Simulation.** In a seed-42 second-table town on super hard, `go home` from the street was refused. After opening the door and entering, `go home` gave “You go down to the basement.”, and the scene was “You are in the basement under the bakery.”, with dim light and the old trunk. The baker couldn't see the player, the save restored, and `go out` came up into the bakery. Super hard 30 had the basement too. [Simulation checks](../../internal/simulation/home_test.go)
@@ -222,4 +222,20 @@ Results:
 - **Terminal.** `go home`, a step east and `sleep` gave “You lie down and go to sleep.” and then “You wake up.”, and the journal kept one line for it. [Terminal test](../../cmd/sloptown/home_test.go)
 
 The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the bed, once the three storage tests that pin a replay hash were updated: they reached the same tick and sequence, and the save now holds the van's mattress. The smoke hash repeated unchanged.
+
+### Whose basement, and why (30 November 2026)
+
+The owner settled question 6: whoever's basement the player stays in is procedurally generated, they know the player, and the player is there for a procedurally generated hard-luck reason. Mods need to be able to change those reasons; the base game, Wholesome Whimsy, keeps them gentle ([mods plan](mods.md)).
+
+- **The host.** When a super-hard town is created, its seed chooses the baker or the porter (`hostRoles` in `internal/simulation/home.go`). The baker's basement is under the bakery, reached from inside the shop, as before. The porter's is reached from the street: “You go down to the porter's basement.” and “You climb up to the street.” Both are dim.
+- **Known.** The host knows the player and the player knows the host, like an introduction made before the story began. Everyone else is a stranger, as on hard. In `journal people` the host reads “They’re putting me up in their basement.”
+- **The reason.** The seed also draws one of eight reasons from `basementReasons`. They are gentle, such as “The spring floods took your old cottage, and the baker offered you their basement until you find your feet.” or “The {host} is a distant cousin who answered your letter, and their basement is the best they could offer.”
+- **Seeing it.** The story is printed when a super-hard session starts, and again with `difficulty`. It comes from the save, so it is the same on every visit.
+- **For mods.** The save records the reason's ID (`Home.Reason`), not its words, so a mod's list can stand in for the base list once content packs can be loaded. A host or reason the game doesn't know is rejected.
+
+Results:
+- **Simulation.** On seeds 1 to 12 the porter was the host on seeds 1, 5, 6 and 11 and the baker on the rest, with five of the eight reasons drawn. In every town the host and the player knew each other, and the story named the host. On a porter seed, `go home` from the street led to the porter's dim basement, `go out` returned to the start, and the save restored. An unknown reason, or the guest as host, was rejected. Seed 42 still gives the baker's basement, so the earlier basement checks stand. [Simulation checks](../../internal/simulation/home_test.go)
+- **Terminal.** On seed 1 the game opened with “A storm blew the roof off your little house, and the porter took you in while it's mended.”, `difficulty` repeated it, `go home` led to the porter's basement, and `journal people` listed the porter as the host. [Terminal test](../../cmd/sloptown/home_test.go)
+
+The `go test ./...` suite (internal/simulation 1027 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 

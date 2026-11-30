@@ -211,10 +211,10 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
-		b.startKnown()
 		if practice {
-			b.addHome()
+			b.addHome() // Before the history: a basement's host knows the player.
 		}
+		b.startKnown()
 	}
 	return b, err
 }

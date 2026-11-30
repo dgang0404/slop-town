@@ -43,6 +43,9 @@ func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
 		} else {
 			fmt.Fprintf(out, "Difficulty: %s. You can keep copies of this save with save as NAME and go back to one later.\n", name)
 		}
+		if scene.HomeStory != "" {
+			fmt.Fprintln(out, scene.HomeStory)
+		}
 		return true, nil
 	case noTakeBacks:
 		fmt.Fprintf(out, "On %s there are no take-backs, so you can't keep copies of this save.\n", strings.ReplaceAll(level, "-", " "))

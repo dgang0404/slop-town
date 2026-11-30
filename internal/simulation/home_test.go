@@ -264,3 +264,58 @@ func TestSleepingInYourOwnBed(t *testing.T) {
 	}
 }
 
+// On super hard the seed chooses whose basement the player stays in and why.
+// The host knows the player, and the player knows them. The baker's basement
+// is under the bakery; the porter's is reached from the street.
+func TestTheBasementHasAHostAndAReason(t *testing.T) {
+	const player = "bakery/player"
+	hosts := map[string]int64{}
+	for seed := int64(1); seed <= 12 && len(hosts) < 2; seed++ {
+		c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"bakery", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := c.bakery
+		h := b.Home
+		story := b.HomeStory(player)
+		if story == "" || !strings.Contains(story, "the "+b.Entities[h.Host].Name) || !b.recognizes(h.Host, player) || !b.recognizes(player, h.Host) {
+			t.Fatal(seed, h, story)
+		}
+		if _, seen := hosts[h.Host]; !seen {
+			hosts[h.Host] = seed
+		}
+		if scene, _ := c.Scene(player); scene.HomeStory != story || scene.HomeHost != h.Host {
+			t.Fatal(scene.HomeStory, scene.HomeHost)
+		}
+	}
+	if len(hosts) != 2 {
+		t.Fatal("only one host in twelve seeds", hosts)
+	}
+	// The porter's basement is reached from the street.
+	c, _ := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"bakery", "main"}, hosts["bakery/porter"])
+	start := c.bakery.Entities[player].Placement.Cell
+	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You go down to the porter's basement." {
+		t.Fatal(r)
+	}
+	if scene, _ := c.Scene(player); scene.Self.Place != InPortersBasement || scene.Self.Light != DimLight {
+		t.Fatal(scene.Text)
+	}
+	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb up to the street." || c.bakery.Entities[player].Placement.Cell != start {
+		t.Fatal(r)
+	}
+	if !restores(t, c.bakery, c) {
+		t.Fatal("rejected the save")
+	}
+	// A reason the game doesn't know, or a host who isn't one, is rejected.
+	b := c.bakery
+	b.Home.Reason = "lottery"
+	if b.Validate() == nil {
+		t.Fatal("accepted an unknown reason")
+	}
+	b.Home.Reason = basementReasons[0].id
+	b.Home.Host = "bakery/guest"
+	if b.Validate() == nil {
+		t.Fatal("accepted the guest as a host")
+	}
+}
+

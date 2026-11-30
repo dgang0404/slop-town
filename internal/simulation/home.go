@@ -4,6 +4,8 @@ package simulation
 import (
 	"fmt"
 	"net/url"
+	"slices"
+	"strings"
 )
 
 // A place to live (docs/plans/difficulty.md, owner decision of 30 November
@@ -23,11 +25,12 @@ import (
 // On easy the home is a house: the whole floor plan, with a living room and a
 // bedroom joined by a gap in the wall between them, a pantry and a wardrobe.
 //
-// From super hard up the player stays in the baker's basement, under the
-// bakery. It is reached from inside the bakery rather than the street, so the
-// bakery door has to be open to get home, and going out comes up the stairs
-// into the shop. The basement is dim. The baker is its host, but the player
-// is the one who lives there.
+// From super hard up the player stays in a resident's basement, down on
+// their luck. Whose basement it is comes from the town's seed, and so does
+// the reason the player is there. The host has known the player a while, and
+// the player knows them. The baker's basement is under the bakery, reached
+// from inside the shop, so the bakery door has to be open to get home. The
+// porter's is reached from the street. Basements are dim.
 const (
 	apartmentHome = "apartment"
 	vanHome       = "van"
@@ -45,9 +48,9 @@ type homeStyle struct {
 	bedName          string // The bed, on the “b” tile, or on the arrival square for “B”.
 	place            PerceptionKind
 	goHome, goOut    string
-	host             string // The resident whose place it is, if not the player's own.
-	underBakery      bool   // Reached from inside the bakery, not the street.
-	dim              bool   // Daylight doesn't reach it.
+	hosted           bool // It is a resident's place; the player stays there.
+	underBakery      bool // Reached from inside the bakery, not the street.
+	dim              bool // Daylight doesn't reach it.
 }
 
 // homeStyles are the kinds of home, each a small floor plan with walls all
@@ -72,7 +75,7 @@ var homeStyles = map[string]homeStyle{
 		plan:  [bakeryHeight]string{"#####", "#e.b#", "#.c.#", "#####"},
 		store: "trunk", storeName: "old trunk", bedName: "cot", place: InBasement,
 		goHome: "You go down to the basement.", goOut: "You climb the stairs into the bakery.",
-		host: "baker", underBakery: true, dim: true,
+		hosted: true, dim: true,
 	},
 }
 
@@ -100,6 +103,63 @@ type Home struct {
 	Entry   CellPosition // Where the owner arrives when they go home.
 	Outside CellPosition // Where they come out: on the street, or inside the bakery for a basement.
 	Host    string       `json:",omitempty"` // The resident whose place it is, for a basement.
+	Reason  string       `json:",omitempty"` // Why the player is staying there: the ID of a hard-luck reason.
+}
+
+// Whose basement it is changes how it is reached and described.
+var basementHosts = map[string]homeStyle{
+	"baker":  {place: InBasement, goHome: "You go down to the basement.", goOut: "You climb the stairs into the bakery.", underBakery: true},
+	"porter": {place: InPortersBasement, goHome: "You go down to the porter's basement.", goOut: "You climb up to the street."},
+}
+
+// hostRoles are the residents who might put the player up, in a fixed order.
+var hostRoles = []string{"baker", "porter"}
+
+// hardLuck is one reason the player is down on their luck and staying in
+// someone's basement. Its ID is what a save records, so a mod's list can
+// stand in for the base game's later (docs/plans/mods.md). “{host}” is the
+// host's name.
+type hardLuck struct{ id, story string }
+
+// basementReasons are the base game's reasons. Wholesome Whimsy keeps them
+// gentle; darker or magical reasons belong to mods.
+var basementReasons = []hardLuck{
+	{"flood", "The spring floods took your old cottage, and the {host} offered you their basement until you find your feet."},
+	{"shop-closed", "The shop you worked at closed its doors, and the {host}, an old friend of the family, took you in."},
+	{"building-sold", "Your landlord sold the building you lived in, and the {host} said their basement was yours for as long as you need it."},
+	{"fresh-start", "You came to town with one suitcase and a fresh start in mind, and the {host} was the only one with a spare room, down the stairs."},
+	{"storm", "A storm blew the roof off your little house, and the {host} took you in while it's mended."},
+	{"savings", "Your savings ran out sooner than you planned, and the {host} lets you stay in their basement for a little help around the place."},
+	{"cousin", "The {host} is a distant cousin who answered your letter, and their basement is the best they could offer."},
+	{"rainy-day", "After a run of bad luck, the {host} found you sitting on your suitcase in the rain and brought you home."},
+}
+
+// homeStyle is how this town's home looks and works, including whose it is.
+func (b *Bakery) homeStyle() homeStyle {
+	style := homeStyles[b.Home.Kind]
+	if style.hosted {
+		host := basementHosts[b.hostRole()]
+		style.place, style.goHome, style.goOut, style.underBakery = host.place, host.goHome, host.goOut, host.underBakery
+	}
+	return style
+}
+
+func (b *Bakery) hostRole() string {
+	_, role, _ := strings.Cut(b.Home.Host, "/")
+	return role
+}
+
+// HomeStory is why the player lives where they do, if their home has a story.
+func (b *Bakery) HomeStory(actor string) string {
+	if b.Home == nil || b.Home.Owner != actor || b.Home.Reason == "" {
+		return ""
+	}
+	for _, r := range basementReasons {
+		if r.id == b.Home.Reason {
+			return strings.ReplaceAll(r.story, "{host}", b.Entities[b.Home.Host].Name)
+		}
+	}
+	return ""
 }
 
 // homeOutside is where the owner comes out of this kind of home: the spot
@@ -138,7 +198,7 @@ func (b *Bakery) atHome(cell CellPosition) bool {
 }
 
 // homePlace is how being inside the home reads.
-func (b *Bakery) homePlace() PerceptionKind { return homeStyles[b.Home.Kind].place }
+func (b *Bakery) homePlace() PerceptionKind { return b.homeStyle().place }
 
 // addHome gives the player the home their level comes with.
 func (b *Bakery) addHome() {
@@ -148,10 +208,24 @@ func (b *Bakery) addHome() {
 	}
 	style := homeStyles[kind]
 	prefix := url.PathEscape(b.WorldID) + "/"
-	home := &Home{Kind: kind, Owner: prefix + "player", FloorID: prefix + kind, Outside: b.homeOutside(style)}
-	if style.host != "" {
-		home.Host = prefix + style.host
+	home := &Home{Kind: kind, Owner: prefix + "player", FloorID: prefix + kind}
+	if style.hosted {
+		// The seed chooses whose basement it is and why the player is there.
+		var hosts []string
+		for _, role := range hostRoles {
+			if b.Entities[prefix+role].Kind == Actor {
+				hosts = append(hosts, role)
+			}
+		}
+		if len(hosts) == 0 {
+			return
+		}
+		role := hosts[seededSample(b.Seed, "basement-host", 0)%uint64(len(hosts))]
+		home.Host = prefix + role
+		home.Reason = basementReasons[seededSample(b.Seed, "basement-reason", 0)%uint64(len(basementReasons))].id
+		style.underBakery = basementHosts[role].underBakery
 	}
+	home.Outside = b.homeOutside(style)
 	for y, line := range style.plan {
 		for x, tile := range line {
 			home.Cells[y][x] = BakeryCell{SpaceID: home.FloorID, Wall: tile == '#'}
@@ -183,7 +257,7 @@ func (b *Bakery) goHome(actorID string, actor SpatialEntity) (spatialEffect, *ac
 	if b.atHome(at) {
 		return spatialEffect{}, &actionFailure{"already_in_state", "You are already home."}
 	}
-	if homeStyles[b.Home.Kind].underBakery {
+	if b.homeStyle().underBakery {
 		if b.cellAt(at).SpaceID != b.InteriorID || at == b.Entities[b.streetDoorID()].Placement.Cell {
 			return spatialEffect{}, &actionFailure{"action_unavailable", "The basement is under the bakery. Go inside first."}
 		}
@@ -192,7 +266,7 @@ func (b *Bakery) goHome(actorID string, actor SpatialEntity) (spatialEffect, *ac
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = b.Home.Entry, "", false
 	return spatialEffect{kind: "actor_went_home", payload: EventPayload{Destination: b.Home.Entry},
-		message: homeStyles[b.Home.Kind].goHome, entityID: actorID, entity: actor}, nil
+		message: b.homeStyle().goHome, entityID: actorID, entity: actor}, nil
 }
 
 // goOut takes the owner from their home back out onto the street.
@@ -202,7 +276,7 @@ func (b *Bakery) goOut(actorID string, actor SpatialEntity) (spatialEffect, *act
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = b.Home.Outside, "", false
 	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: b.Home.Outside},
-		message: homeStyles[b.Home.Kind].goOut, entityID: actorID, entity: actor}, nil
+		message: b.homeStyle().goOut, entityID: actorID, entity: actor}, nil
 }
 
 func (b *Bakery) validHome() error {
@@ -215,12 +289,16 @@ func (b *Bakery) validHome() error {
 		h.FloorID != prefix+h.Kind || h.FloorID == b.FloorID {
 		return fmt.Errorf("invalid home")
 	}
-	style := homeStyles[h.Kind]
-	if (style.host == "" && h.Host != "") || (style.host != "" && (h.Host != prefix+style.host || b.Entities[h.Host].Kind != Actor)) {
+	if homeStyles[h.Kind].hosted {
+		role, ok := strings.CutPrefix(h.Host, prefix)
+		if _, known := basementHosts[role]; !ok || !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(basementReasons, func(r hardLuck) bool { return r.id == h.Reason }) {
+			return fmt.Errorf("invalid host for the home")
+		}
+	} else if h.Host != "" || h.Reason != "" {
 		return fmt.Errorf("invalid host for the home")
 	}
 	outsideSpace := b.StreetID
-	if style.underBakery {
+	if b.homeStyle().underBakery {
 		outsideSpace = b.InteriorID
 	}
 	for _, row := range h.Cells {
