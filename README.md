@@ -10,7 +10,7 @@ For tested devices, hardware targets and offline play, see the [player system re
 - The [grid illustration decision](docs/plans/phase-7.md#the-full-town-display) updates the camera direction in sections 7.8 and 47. The [engine and data status](docs/decisions/0002-simulation-contracts.md#what-the-game-reads-today) distinguishes working APIs and save data from planned services.
 - [Phase 0 Development Foundation](docs/design/Slop_Town_Phase_0_Development_Foundation.docx) outlines the first development milestone, including the headless runner, persistence, and tests.
 - [Getting through doorways and fast travel](docs/plans/travel.md) records the planned one-command walk through an entrance and fast travel on easy and medium.
-- [Stats and personality](docs/plans/stats.md) records the owner's direction for charm, strength, intellect and combat, with Pathfinder, Persona and personality systems as references.
+- [Stats, personality and feelings](docs/plans/stats.md) records the owner's decisions on stats such as strength, intellect and charm, personality on the five-factor model, and a proposal for how feelings tie them together.
 - [Mods: directions from the owner](docs/plans/mods.md) records the planned example mods, from a grown-up town to a magical one, and how a mod will change the game's procedural lists.
 - [Talk of the Town: a comparison](docs/research/talk-of-the-town.md) reviews James Owen Ryan's open-source town simulation and lists ideas Slop Town could borrow, such as salience, fading memories and story sifting.
 

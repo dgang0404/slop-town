@@ -28,7 +28,7 @@ As the Phase 6 boundary already says for realistic death and intimacy, this cont
 
 ### A murder mystery mod
 
-The first example mod (owner decision, 30 November 2026): a whodunit in the spirit of the board game Clue. Someone in town is found dead, and the player works out who did it, where and with what, from what residents saw, heard and passed on. It plays to what Slop Town already does: notebooks, witnesses, rumors, lies found out by checking with witnesses, and trust. Its suspects, rooms and weapons must be its own: Clue's names and characters belong to their owners, so the mod borrows only the genre. Character death is mod-only content, as the Phase 6 boundary says, which is another reason this is a mod.
+The first example mod (owner decision, 30 November 2026): a classic whodunit. Someone in town is found dead, and the player works out who did it, where and with what, from what residents saw, heard and passed on. It plays to what Slop Town already does: notebooks, witnesses, rumors, lies found out by checking with witnesses, and trust. Its suspects, rooms and weapons are its own. Character death is mod-only content, as the Phase 6 boundary says, which is another reason this is a mod.
 
 ### A magical mod
 
