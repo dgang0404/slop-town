@@ -35,6 +35,8 @@ const (
 	FeltPleased         FeltChange = "pleased"
 	FeltMorePleased     FeltChange = "more_pleased"
 	FeltDimmed          FeltChange = "dimmed" // Embarrassment took away a step of being pleased.
+	FeltIrritated       FeltChange = "irritated"
+	FeltMoreIrritated   FeltChange = "more_irritated"
 )
 
 var feltLines = map[FeltChange][2]string{
@@ -44,6 +46,8 @@ var feltLines = map[FeltChange][2]string{
 	FeltPleased:         {"You feel a small glow of pleasure.", "I felt a small glow of pleasure."},
 	FeltMorePleased:     {"The glow of pleasure grows.", "The glow of pleasure grew."},
 	FeltDimmed:          {"Your glow of pleasure fades.", "My glow of pleasure faded."},
+	FeltIrritated:       {"You want to cut in.", "I wanted to cut in."},
+	FeltMoreIrritated:   {"You grit your teeth.", "I gritted my teeth."},
 }
 
 // Line is what the character notices on the turn the feeling changes.
@@ -100,6 +104,10 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 			}
 		}
 		b.talkedOver(e)
+		if by := e.Payload.Dialogue.TalkedOverBy; by != "" && e.Kind == "actors_conversed" {
+			events[i].Payload.Felt = b.feelTalkedOver(e.ActorID, append(b.tableCircle(), e.ActorID))
+			continue
+		}
 		embarrassed, pleased := groupFeelingTrigger(e)
 		if !embarrassed && !pleased {
 			continue

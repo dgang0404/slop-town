@@ -204,6 +204,8 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 				}
 			} else if speech.AskedFor != "" {
 				lines = append(lines, "I asked the "+speech.AskedFor+", “"+speech.Words+"”", "The "+speech.With+" answered first, “"+speech.Reply+"”")
+			} else if speech.TalkedOverBy != "" && speech.IStarted {
+				lines = append(lines, "I asked the table, “"+speech.Words+"”", "The "+speech.TalkedOverBy+" talked over me.")
 			} else if speech.CutInOn != "" && speech.IStarted && speech.Lost {
 				lines = append(lines, "I tried to cut in, “"+speech.Words+"”", "The "+speech.CutInOn+" talked over me.")
 			} else if speech.CutInOn != "" && speech.IStarted && speech.Reply == "" {

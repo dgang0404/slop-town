@@ -107,6 +107,9 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 	if choice.Words == "" {
 		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
 	}
+	if effect, ok := b.talkedOverAtTable(view, choice, members); ok {
+		return effect, nil
+	}
 	return b.askWholeTable(view, line, members)
 }
 

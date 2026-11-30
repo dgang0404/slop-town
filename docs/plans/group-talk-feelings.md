@@ -215,6 +215,23 @@ Not yet: residents acting on what they saw in someone's face, more expressions f
 
 The `go test ./...` suite (internal/simulation 1021 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+## Residents talking over the player (§4)
+
+29 November 2026. Second-table towns now use content version 46 (`talkOverVersion`). The rules are in `internal/simulation/cut_in.go`.
+
+- **Who.** When the player puts a question to the whole table, the person there most ready to talk over may do it. Only someone irritated, or at readiness 8 or more in the circle, counts. They count one step more if irritated. A calm seed-42 table has nobody who qualifies.
+- **How often.** First, a seeded roll gives a one-in-three chance that they start speaking at the same moment. That is a placeholder, because without it an irritated guest talked over two questions in three for the six hours their irritation lasts. Then a seeded roll weighted by the two readinesses decides who keeps the floor, as for the player's cut-in.
+- **What happens.** “The guest talks over you, and nobody hears your question.” Nobody answers. The player feels what §4 says for anyone talked over: embarrassed at 3 or less, irritated at 6 or more (“You want to cut in.”, journal “I wanted to cut in.”), and nothing in between. The journal says “I asked the table, “…” The guest talked over me.” An irritated player's set jaw is seen by the table, like anyone else's. Quiet questions, drawing someone in and cutting in aren't talked over.
+
+Results:
+- **Who qualifies.** At a calm seed-42 table nobody talked over the player in 299 turns. With the guest irritated it happened 60 times, about one question in five; with the clerk pleased to readiness 8, 54 times. A version 45 town never did it. [Simulation checks](../../internal/simulation/talk_over_test.go)
+- **After a cut-in.** On seed 42, the player cut in on the guest at 7:05, which irritated them. Asking the table every minute after that, the guest talked over the question at 7:20, matching the roll predicted beforehand. The player, at 4, felt nothing. The journal recorded it, the notebooks validated and the save restored. The terminal journal kept it across a restart. [Terminal test](../../cmd/sloptown/second_table_test.go)
+- **An outgoing player.** At readiness 6 the player was irritated by being talked over, saw “You want to cut in.”, and both people at the table remembered the player's jaw tightening.
+
+**Not built: residents talking over each other.** Under the same rule, the clerk is at 8 with the guest alone, because they know each other. The clerk would talk over the guest at most check-ins, irritating the guest for six hours, and the guest would then talk over the clerk in turn. The table would bicker all day. On 29 November 2026 the owner chose irritated people only.
+
+The `go test ./...` suite (internal/simulation 1019 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
 ## Open questions for the owner
 
 Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:

@@ -172,8 +172,9 @@ const (
 	cutInVersion                  = 43 // The player can cut in on the table's talk; it lands or is talked over.
 	growthVersion                 = 44 // Speaking up when introverted, or gardening alone, moves someone along the scale.
 	expressionsVersion            = 45 // Residents' feelings show in their faces, and onlookers remember what they saw.
+	talkOverVersion               = 46 // An irritated or very outgoing person at the table can talk over the player.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = expressionsVersion
+	latestTableVersion = talkOverVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

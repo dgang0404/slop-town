@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func talkOvers(t *testing.T, b *Bakery, player string, ticks int64) (n int) {
+	t.Helper()
+	view := mustObserve(t, b, player)
+	members := b.tableMembers(view)
+	for tick := int64(2); tick <= ticks; tick++ {
+		b.now = tick
+		if _, ok := b.talkedOverAtTable(view, tableQuestions[0], members); ok {
+			n++
+		}
+	}
+	b.now = 0
+	return n
+}
+
+// A calm table never talks over the player. Once the guest is irritated, or
+// someone there is at 8 or more, it can.
+func TestWhoTalksOverThePlayer(t *testing.T) {
+	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	c := feelingsTown(t, 42)
+	b := c.bakery
+	me := b.Entities[player]
+	me.Placement = b.Entities[guest].Placement
+	b.Entities[player] = me
+	if n := talkOvers(t, b, player, 300); n != 0 {
+		t.Fatal("a calm table talked over the player", n)
+	}
+	g := b.Entities[guest]
+	g.Irritated, g.IrritatedFade = 1, 6*60
+	b.Entities[guest] = g
+	irritated := talkOvers(t, b, player, 300)
+	if irritated == 0 || irritated == 299 {
+		t.Fatal(irritated)
+	}
+	g.Irritated, g.IrritatedFade = 0, 0
+	b.Entities[guest] = g
+	// A pleased clerk is at 8 in this circle.
+	k := b.Entities[clerk]
+	k.Pleased, k.PleasedFade = 1, 60
+	b.Entities[clerk] = k
+	if b.readinessIn(clerk, []string{guest, clerk, player}) != talkOverLevel || talkOvers(t, b, player, 300) == 0 {
+		t.Fatal(b.readinessIn(clerk, []string{guest, clerk, player}))
+	}
+	b.ContentVersion = expressionsVersion
+	if talkOvers(t, b, player, 300) != 0 {
+		t.Fatal("a version 45 town talked over the player")
+	}
+}
+
+// On seed 42 the player cuts in on the guest at 7:05, which irritates them.
+// Asking the table afterwards, the guest soon talks over the player.
+func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
+	const player, guest = "bakery/player", "bakery/guest"
+	c := feelingsTown(t, 42)
+	walkTo(t, c, South, South)
+	waitUntilTick(t, c, 4)
+	choices, err := c.TableChoices(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent && x.Line.To == guest })
+	if r := c.Submit(player, spatialProposal(c, "cut", ActionAskTable, ActionArgs{Speech: choices[i].Line})); c.bakery.Entities[guest].Irritated == 0 {
+		t.Fatal(r)
+	}
+	question := tableQuestions[1]
+	for c.clock.Tick() < 60 {
+		next := *c.bakery
+		next.now = c.clock.Tick() + 1
+		_, over := next.talkedOverAtTable(mustObserve(t, &next, player), question, next.tableMembers(mustObserve(t, &next, player)))
+		r := c.Submit(player, spatialProposal(c, fmt.Sprint("ask-", c.clock.Tick()), ActionAskTable, ActionArgs{Speech: question.Line}))
+		if r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		if !over {
+			if strings.Contains(r.Message, "talks over you") {
+				t.Fatal("talked over against the roll", r.Message)
+			}
+			continue
+		}
+		if !strings.Contains(r.Message, "The guest talks over you, and nobody hears your question.") {
+			t.Fatal(r.Message)
+		}
+		// At 4 the player is in the middle, so being talked over leaves no feeling.
+		if me := c.bakery.Entities[player]; me.Irritated != 0 || strings.Contains(r.Message, "cut in") {
+			t.Fatal(me.Irritated, r.Message)
+		}
+		pages, err := c.Journal(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if speech := pages[len(pages)-1].Conversation; speech.TalkedOverBy != "guest" || speech.Reply != "" {
+			t.Fatal(speech)
+		}
+		if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+			t.Fatal(err)
+		}
+		if !restores(t, c.bakery, c) {
+			t.Fatal("rejected the save")
+		}
+		return
+	}
+	t.Fatal("the irritated guest never talked over the player")
+}
+
+// A player at 6 or more who is talked over is irritated, which they feel and
+// the table can see.
+func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
+	const player, guest = "bakery/player", "bakery/guest"
+	c := feelingsTown(t, 42)
+	walkTo(t, c, South, South)
+	b := c.bakery
+	g := b.Entities[guest]
+	g.Irritated, g.IrritatedFade = 2, 6*60
+	b.Entities[guest] = g
+	me := b.Entities[player]
+	me.Pleased, me.PleasedFade = 2, 60 // 5 + 2 - 1 for the strangers = 6.
+	b.Entities[player] = me
+	question := tableQuestions[1]
+	for c.clock.Tick() < 200 {
+		next := *c.bakery
+		next.now = c.clock.Tick() + 1
+		_, over := next.talkedOverAtTable(mustObserve(t, &next, player), question, next.tableMembers(mustObserve(t, &next, player)))
+		if !over {
+			c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{}))
+			continue
+		}
+		r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: question.Line}))
+		if !strings.HasSuffix(r.Message, "You want to cut in.") || c.bakery.Entities[player].Irritated != 1 {
+			t.Fatal(r.Message, c.bakery.Entities[player].Irritated)
+		}
+		var seen int
+		for _, id := range []string{guest, "bakery/clerk"} {
+			for _, e := range expressionsSeen(c.bakery, id) {
+				if e.Subject == player && e.Expression == setJaw {
+					seen++
+				}
+			}
+		}
+		if seen != 2 {
+			t.Fatal(seen)
+		}
+		if !restores(t, c.bakery, c) {
+			t.Fatal("rejected the save")
+		}
+		return
+	}
+	t.Fatal("never talked over")
+}

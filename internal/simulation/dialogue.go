@@ -36,6 +36,7 @@ type Exchange struct {
 	AskedFor      string        `json:",omitempty"` // The person asked, when someone else at their table answered first.
 	CutIn         string        `json:",omitempty"` // The person at the table whose talk the speaker cut in on.
 	Lost          bool          `json:",omitempty"` // The cut-in was talked over and nobody heard it.
+	TalkedOverBy  string        `json:",omitempty"` // The person at the table who talked over the speaker.
 	SpokeUp       int           `json:",omitempty"` // Experience the person who replied earned by speaking up while introverted.
 }
 

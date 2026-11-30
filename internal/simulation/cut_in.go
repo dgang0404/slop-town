@@ -96,12 +96,76 @@ func (b *Bakery) talkedOver(e Event) {
 	if speaker.Kind != Actor {
 		return
 	}
-	readiness := b.readinessIn(x.CutIn, append(b.tableCircle(), e.ActorID))
+	b.feelTalkedOver(x.CutIn, append(b.tableCircle(), e.ActorID))
+}
+
+// feelTalkedOver gives someone who was talked over their feeling about it
+// (§4): embarrassed if introverted in the moment, irritated at 6 or more, and
+// nothing in between.
+func (b *Bakery) feelTalkedOver(id string, circle []string) FeltChange {
+	person := b.Entities[id]
+	if person.Kind != Actor {
+		return ""
+	}
+	readiness := b.readinessIn(id, circle)
+	var felt FeltChange
 	switch {
 	case readiness <= introvertedLevel:
-		feel(&speaker.Embarrassed, &speaker.EmbarrassedFade, &speaker.Pleased, &speaker.PleasedFade, b.embarrassedStep(), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
+		felt = feel(&person.Embarrassed, &person.EmbarrassedFade, &person.Pleased, &person.PleasedFade, b.embarrassedStep(), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
 	case readiness >= 6:
-		speaker.Irritated, speaker.IrritatedFade = min(speaker.Irritated+1, maxFeeling), b.irritatedStep()
+		felt = FeltIrritated
+		if person.Irritated > 0 {
+			felt = FeltMoreIrritated
+		}
+		person.Irritated, person.IrritatedFade = min(person.Irritated+1, maxFeeling), b.irritatedStep()
 	}
-	b.Entities[x.CutIn] = speaker
+	b.Entities[id] = person
+	return felt
+}
+
+// A person at the table who is irritated, or at readiness 8 or more, may talk
+// over a question put to the whole table (§4). The readiest such person may
+// start speaking at the same moment, and then a seeded roll weighted by the
+// two readinesses decides who keeps the floor. If they win, the question is lost.
+const (
+	talkOverLevel = 8
+	talkOverStart = 3 // One question in three, they start at the same moment. A placeholder to tune.
+)
+
+func (b *Bakery) talkedOverAtTable(view Observation, question DialogueChoice, members []string) (spatialEffect, bool) {
+	if b.ContentVersion < talkOverVersion {
+		return spatialEffect{}, false
+	}
+	circle := append(slices.Clone(members), view.ObserverID)
+	weight := func(id string) int {
+		w := b.readinessIn(id, circle)
+		if b.Entities[id].Irritated > 0 {
+			w++
+		}
+		return w
+	}
+	over := ""
+	for _, id := range members {
+		if b.Entities[id].Confidence == 0 || (b.Entities[id].Irritated == 0 && b.readinessIn(id, circle) < talkOverLevel) {
+			continue
+		}
+		if over == "" || weight(id) > weight(over) {
+			over = id
+		}
+	}
+	if over == "" {
+		return spatialEffect{}, false
+	}
+	// They start speaking at the same moment only some of the time.
+	if seededSample(b.Seed, "talk-over-start/"+over, uint64(b.now))%talkOverStart != 0 {
+		return spatialEffect{}, false
+	}
+	mine, theirs := max(b.readinessIn(view.ObserverID, circle), 1), weight(over)
+	if int(seededSample(b.Seed, "talk-over/"+over, uint64(b.now))%uint64(mine+theirs)) >= theirs {
+		return spatialEffect{}, false
+	}
+	x := Exchange{Words: question.Words, Statement: SpeechLine{Topic: tableTopic, Intent: askTableIntent}, Lost: true, TalkedOverBy: over}
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: over, Dialogue: x},
+		message:  "You ask the table, “" + question.Words + "”\nThe " + b.Entities[over].Name + " talks over you, and nobody hears your question.",
+		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, true
 }

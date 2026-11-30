@@ -23,6 +23,7 @@ type JournalSpeech struct {
 	DrewIn       bool   // The reader drew one person at a table into the talk by name.
 	CutInOn      string // The person whose talk the reader cut in on.
 	Lost         bool   // The cut-in was talked over.
+	TalkedOverBy string // The person at the table who talked over the reader's question.
 	Words, Reply string
 }
 
@@ -162,6 +163,9 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 				Words: words, Reply: reply, ToTable: e.Payload.Dialogue.Statement.Intent == askTableIntent,
 				Asked: strings.HasSuffix(words, "?"), Quietly: e.Payload.Dialogue.Statement.Intent == askQuietlyIntent,
 				DrewIn: e.Payload.Dialogue.Statement.Intent == drawInIntent, Lost: e.Payload.Dialogue.Lost}
+			if by := e.Payload.Dialogue.TalkedOverBy; by != "" {
+				page.Conversation.TalkedOverBy = b.Entities[by].Name
+			}
 			if on := e.Payload.Dialogue.CutIn; on != "" {
 				page.Conversation.CutInOn = b.Entities[on].Name
 			}
