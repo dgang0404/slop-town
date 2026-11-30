@@ -16,7 +16,10 @@ func (b *Bakery) enter(actorID string, actor SpatialEntity) (spatialEffect, *act
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no door to go in by here."}
 	}
 	at, doorway := actor.Placement.Cell, door.Placement.Cell
-	if at != doorway && b.isFloorCell(at) && b.Cells[at.Y][at.X].SpaceID != b.StreetID {
+	if b.atHome(at) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "Go out to the street first."}
+	}
+	if at != doorway && b.isFloorCell(at) && b.cellAt(at).SpaceID != b.StreetID {
 		return spatialEffect{}, &actionFailure{"already_in_state", "You are already inside the bakery."}
 	}
 	if !inReach(at, doorway) {
@@ -28,7 +31,7 @@ func (b *Bakery) enter(actorID string, actor SpatialEntity) (spatialEffect, *act
 	for _, dir := range []Direction{North, East, South, West} {
 		next, _ := at.neighbor(dir)
 		if (at != doorway && next == doorway) ||
-			(at == doorway && b.isFloorCell(next) && b.Cells[next.Y][next.X].SpaceID == b.InteriorID) {
+			(at == doorway && b.isFloorCell(next) && b.cellAt(next).SpaceID == b.InteriorID) {
 			effect, failure := b.move(actorID, actor, dir)
 			effect.payload.Target = doorID
 			effect.message = enterMessage

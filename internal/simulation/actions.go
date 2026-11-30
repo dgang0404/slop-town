@@ -46,6 +46,8 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 		offer(ActionMove, ActionArgs{Direction: d})
 	}
 	offer(ActionEnter, ActionArgs{})
+	offer(ActionGoHome, ActionArgs{})
+	offer(ActionGoOut, ActionArgs{})
 	for _, target := range view.Targets {
 		args := ActionArgs{Target: target.Ref}
 		offer(ActionApproach, args)

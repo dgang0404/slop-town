@@ -22,9 +22,10 @@ type BakeryCell struct {
 }
 
 func (b *Bakery) isFloorCell(cell CellPosition) bool {
-	return cell.FloorID == b.FloorID &&
+	g := b.grid(cell.FloorID)
+	return g != nil &&
 		cell.X >= 0 && cell.X < bakeryWidth && cell.Y >= 0 && cell.Y < bakeryHeight &&
-		!b.Cells[cell.Y][cell.X].Wall
+		!g[cell.Y][cell.X].Wall
 }
 
 // Placement has one direct parent. A holder is either an inventory owner or
@@ -105,6 +106,7 @@ type Bakery struct {
 	GeneratorVersion int
 	ContentVersion   int
 	Cells            [bakeryHeight][bakeryWidth]BakeryCell
+	Home             *Home        `json:",omitempty"` // The player's place to live, on a floor of its own.
 	PrepCell         CellPosition `json:",omitempty"`
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
@@ -202,12 +204,16 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		return nil, fmt.Errorf("unknown difficulty %q", setup.Difficulty)
 	}
 	b, err := setup.generate(worldID, clock)
+	practice := setup.Practice || setup.Generated || setup.Workroom || setup.SecondTable
 	if err == nil && b != nil && setup.MinuteClock {
 		b.MinuteClock, b.ClockRules = true, latestClockRules
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
 		b.startKnown()
+		if practice {
+			b.addApartment()
+		}
 	}
 	return b, err
 }
@@ -410,6 +416,9 @@ func (b *Bakery) Validate() error {
 				return fmt.Errorf("cell (%d,%d) references unknown space %q", x, y, cell.SpaceID)
 			}
 		}
+	}
+	if err := b.validHome(); err != nil {
+		return err
 	}
 	if b.ContentVersion >= bakingContentVersion {
 		if !b.isFloorCell(b.PrepCell) || b.Cells[b.PrepCell.Y][b.PrepCell.X].SpaceID != b.InteriorID {

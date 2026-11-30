@@ -45,6 +45,8 @@ const (
 	ActionIntroduce    ActionKind = "introduce"
 	ActionApproach     ActionKind = "approach"
 	ActionEnter        ActionKind = "enter"
+	ActionGoHome       ActionKind = "go_home"
+	ActionGoOut        ActionKind = "go_out"
 	ActionAskTable     ActionKind = "ask_table"
 	ActionSpeak        ActionKind = "speak"
 )

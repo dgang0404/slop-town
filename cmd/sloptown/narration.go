@@ -154,7 +154,10 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 		// Opening a container is a single action. Keep the discovery beside its cause.
 		lines[0] = strings.TrimSuffix(message, ".") + " and find " + proseList(revealed) + " inside."
 	}
-	lines = append(lines, n.lostFromView(current, explained)...)
+	if current.Self.Cell.FloorID == prior.Self.Cell.FloorID {
+		// Going home or out leaves the whole place behind, so there is nothing to lose sight of one by one.
+		lines = append(lines, n.lostFromView(current, explained)...)
+	}
 	if len(lines) == 0 && !continuing {
 		if cmd.Action == simulation.ActionMove {
 			lines = append(lines, "One step "+n.mark(string(cmd.Args.Direction))+".")

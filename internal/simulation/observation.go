@@ -136,15 +136,20 @@ func (opaque *cellMask) canSee(x, y, destX, destY int) bool {
 	return true
 }
 
-func (b *Bakery) opaqueCells() cellMask {
+// opaqueCells marks what blocks sight and sound on one floor.
+func (b *Bakery) opaqueCells(floor string) cellMask {
 	var opaque cellMask
-	for y, row := range b.Cells {
+	g := b.grid(floor)
+	if g == nil {
+		return opaque
+	}
+	for y, row := range g {
 		for x, cell := range row {
 			opaque[y][x] = cell.Wall
 		}
 	}
 	for _, e := range b.Entities {
-		if e.Kind == Door && !e.Open && b.isFloorCell(e.Placement.Cell) {
+		if e.Kind == Door && !e.Open && e.Placement.Cell.FloorID == floor && b.isFloorCell(e.Placement.Cell) {
 			cell := e.Placement.Cell
 			opaque[cell.Y][cell.X] = true
 		}
@@ -175,10 +180,10 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 	if actor.Kind != Actor || actor.Placement.HolderID != "" || !b.isFloorCell(at) {
 		return Observation{}, errors.New("invalid observing character")
 	}
-	opaque := b.withCover(b.opaqueCells(), actor.HiddenBehind)
+	opaque := b.withCover(b.opaqueCells(at.FloorID), actor.HiddenBehind)
 	var visible cellMask
 	var tiles [bakeryHeight][bakeryWidth]string
-	for y, row := range b.Cells {
+	for y, row := range b.grid(at.FloorID) {
 		for x, cell := range row {
 			visible[y][x] = opaque.canSee(at.X, at.Y, x, y)
 			switch {
@@ -226,7 +231,7 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 			continue
 		}
 		pos, err := b.PositionOf(id)
-		if err != nil || !visible[pos.Y][pos.X] || !b.contentsVisible(id, actorID) {
+		if err != nil || pos.FloorID != at.FloorID || !visible[pos.Y][pos.X] || !b.contentsVisible(id, actorID) {
 			continue
 		}
 		e := b.Entities[id]

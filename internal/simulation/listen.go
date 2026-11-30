@@ -91,10 +91,10 @@ func (b *Bakery) withinEarshot(listener string, source CellPosition, reach int) 
 // Sound travels through adjacent floor cells and around corners. A closed
 // door blocks a sound passing through it. Creaks and knocks start on the door.
 func (b *Bakery) soundReaches(source, listener CellPosition, reach int) bool {
-	if !b.isFloorCell(source) || !b.isFloorCell(listener) || manhattanDistance(source, listener) > reach {
+	if !b.isFloorCell(source) || !b.isFloorCell(listener) || source.FloorID != listener.FloorID || manhattanDistance(source, listener) > reach {
 		return false
 	}
-	blocked := b.opaqueCells()
+	blocked := b.opaqueCells(source.FloorID)
 	blocked[source.Y][source.X] = true // Mark visited cells as we enqueue them.
 	type step struct {
 		cell     CellPosition

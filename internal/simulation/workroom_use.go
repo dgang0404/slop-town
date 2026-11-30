@@ -22,7 +22,7 @@ func (b *Bakery) actorInWorkroom(actor, prefix string) bool {
 	if err != nil {
 		return false
 	}
-	return b.Cells[cell.Y][cell.X].SpaceID == prefix+"workroom"
+	return b.cellAt(cell).SpaceID == prefix+"workroom"
 }
 
 func (b *Bakery) useWorkroomTool(scope Scope, baker, tool string, tick int64) spatialEffect {

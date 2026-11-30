@@ -16,6 +16,7 @@ func perceptionAptitude(seed int64, actor string) int {
 
 const (
 	InWorkroom      PerceptionKind = "in_workroom"
+	InApartment     PerceptionKind = "in_apartment"
 	OnStreet        PerceptionKind = "on_street"
 	InBakeryDoorway PerceptionKind = "in_bakery_doorway"
 	InBakery        PerceptionKind = "in_bakery"
@@ -37,6 +38,7 @@ const crouchingBehind = "You are crouching behind the "
 // directly, and old journals recover them from the observer's own receipt.
 var receiptDescriptions = map[PerceptionKind]string{
 	InWorkroom:      "You are in the bakery workroom.",
+	InApartment:     "You are in your apartment.",
 	OnStreet:        "You are on the street.",
 	InBakeryDoorway: "You are in the bakery doorway.",
 	InBakery:        "You are in the bakery.",
@@ -54,7 +56,7 @@ var receiptDescriptions = map[PerceptionKind]string{
 // Daylight enters this bakery through its street door. There is enough
 // ambient light to see ordinary objects even with the door shut.
 func (b *Bakery) dimAt(cell CellPosition) bool {
-	if b.ContentVersion < daylightContentVersion || b.Cells[cell.Y][cell.X].SpaceID == b.StreetID {
+	if b.ContentVersion < daylightContentVersion || b.atHome(cell) || b.cellAt(cell).SpaceID == b.StreetID {
 		return false
 	}
 	door := b.Entities[url.PathEscape(b.WorldID)+"/door"]
@@ -68,10 +70,13 @@ func (b *Bakery) visiblePlace(cell, doorway CellPosition) PerceptionKind {
 	if cell == doorway {
 		return InBakeryDoorway
 	}
-	if b.Cells[cell.Y][cell.X].SpaceID == b.StreetID {
+	if b.atHome(cell) {
+		return InApartment
+	}
+	if b.cellAt(cell).SpaceID == b.StreetID {
 		return OnStreet
 	}
-	if b.Cells[cell.Y][cell.X].SpaceID != b.InteriorID {
+	if b.cellAt(cell).SpaceID != b.InteriorID {
 		return InWorkroom
 	}
 	return InBakery
@@ -81,6 +86,8 @@ func (k PerceptionKind) landmark() string {
 	switch k {
 	case InWorkroom:
 		return "inside the bakery workroom"
+	case InApartment:
+		return "in your apartment"
 	case OnStreet:
 		return "outside on the street"
 	case InBakery:

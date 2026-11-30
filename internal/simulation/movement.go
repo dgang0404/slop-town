@@ -128,6 +128,14 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 			return spatialEffect{}, &actionFailure{"invalid_request", "Enter takes no arguments."}
 		}
 		return b.enter(view.ObserverID, actor)
+	case ActionGoHome, ActionGoOut:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", "Going home or out takes no arguments."}
+		}
+		if p.Action == ActionGoHome {
+			return b.goHome(view.ObserverID, actor)
+		}
+		return b.goOut(view.ObserverID, actor)
 	case ActionMove:
 		if p.ByName || args != (ActionArgs{Direction: args.Direction}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Movement takes one direction."}
@@ -260,7 +268,9 @@ func (b *Bakery) move(actorID string, actor SpatialEntity, dir Direction) (spati
 	actor.Placement.Cell = dest
 	actor.HiddenBehind = ""
 	if b.ContentVersion >= restContentVersion {
-		actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel())
+		if !b.atHome(dest) {
+			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
+		}
 		actor.Seated = false
 	}
 	return spatialEffect{kind: "actor_moved", payload: EventPayload{Destination: dest},

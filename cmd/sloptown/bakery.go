@@ -153,7 +153,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		action := simulation.ActionKind(words[0])
 		count := 2
 		switch action {
-		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionKnead, simulation.ActionEmerge, simulation.ActionReadLetter, simulation.ActionEnter:
+		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionKnead, simulation.ActionEmerge, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut:
 			count = 1
 		case simulation.ActionPut, simulation.ActionPost:
 			count = 3

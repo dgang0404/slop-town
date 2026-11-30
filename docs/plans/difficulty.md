@@ -7,7 +7,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 | Level | Starting resources | Saving |
 | --- | --- | --- |
 | Easy | A big, nice house and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
-| Medium | Normal resources. You rent an apartment. The workers know you, and you know them. | Save slots, as on easy. |
+| Medium | Normal resources. You rent an apartment (built; see “The apartment”). The workers know you, and you know them. | Save slots, as on easy. |
 | Hard | Normal resources, but you live in a van. Nobody knows you yet. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
 | Super hard | Fewer resources than the townspeople. You stay in another resident's basement. Nobody knows you yet. | As hard, plus a real-time limit of one minute per command. |
 | Harder still | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
@@ -106,3 +106,27 @@ Results:
 - **README.** The walkthroughs that rely on the workers introducing themselves now start with `-difficulty hard`, and say why.
 
 The `go test ./...` suite (internal/simulation 1002 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### The apartment (30 November 2026)
+
+The owner asked for medium's apartment first, since medium is the default. A new medium town now gives the player an apartment of their own. The rules are in `internal/simulation/home.go`.
+
+- **Its own floor plan.** The town map is a single 5 by 4 grid: the street, the bakery and, in generated towns, the workroom. There is no room on it for a home, so a home is a floor plan of its own (`Bakery.Home`) beside the main one. Cells carry the floor they are on, so movement, sight, sound, light and walking routes look up the right grid. The apartment is a small room, three squares by two, with a cupboard in one corner. The same structure is meant to hold the van, the basement and the house later.
+- **Going home and out.** `go home` from anywhere on the street takes one turn and puts the player just inside. `go out` takes them back to the spot on the street where they started the game, as if the apartment were right there. Going home from inside the bakery is refused: “Go out to the street first.”
+- **Private.** Nobody outside can see or hear into the apartment, and nothing on the street or in the bakery can be seen or heard from inside. Talking needs both people on the same floor, so nobody can talk across.
+- **Only its owner.** The apartment belongs to the player. A resident who tries to go home is told they have no home here, by the same rule; residents don't have homes yet.
+- **Belongings.** The cupboard works like any container: open it, put things in, take them out. Whatever is left there stays home.
+- **Walking.** A few steps around your own room don't train endurance or tire you; the walking routes track the street and the bakery only.
+- **Other levels.** Easy, hard and super hard have no home yet. Saves made before this change have none either. A home on any level but medium, or with its way in on a wall, is rejected.
+
+The terminal shows “You head home to your apartment. You are in your apartment.” and the room's map, with no list of everything left behind. The journal remembers it as “I headed home to my apartment.” `help` mentions both commands.
+
+Results:
+- **Simulation.** In a seed-42 second-table town on medium, the player went home in one turn. The scene showed the apartment and the cupboard and nobody else, and the porter on the street no longer saw the player. A sound from the street didn’t reach the apartment, even with a reach of 99 squares. Going home again was refused, the save validated and restored, and going out put the player back where they started. Going out from the street was refused. [Simulation checks](../../internal/simulation/home_test.go)
+- **Who can go.** The porter couldn't go to the player's home, and the player couldn't go home from inside the bakery. Easy, hard and super hard towns had no home, and an apartment on hard, or with its entry in the wall, was rejected.
+- **Terminal.** In a medium practice save, `go home` showed the apartment. The cupboard opened once the player walked to it. After reopening the save the player was still home with the cupboard open, `go out` returned them to the street, and the journal told both trips in the first person. On hard, `go home` said there was no home. [Terminal test](../../cmd/sloptown/home_test.go)
+
+Not yet: a bed to sleep in, residents' own homes, visitors, the easy house, the van and the basement. Going home is a single turn from anywhere on the street; once the town is bigger, it should take the walk there.
+
+The `go test ./...` suite (internal/simulation 1007 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the apartment. The smoke hash repeated unchanged.
+

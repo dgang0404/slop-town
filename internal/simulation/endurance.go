@@ -63,7 +63,7 @@ func (b *Bakery) validatePractice(id string, actor SpatialEntity) error {
 	}
 	if actor.EnduranceBouts == trainedBouts || !walked ||
 		actor.WalkedCells>>(bakeryWidth*bakeryHeight) != 0 ||
-		actor.WalkedCells&walkingCell(actor.Placement.Cell) == 0 ||
+		(!b.atHome(actor.Placement.Cell) && actor.WalkedCells&walkingCell(actor.Placement.Cell) == 0) ||
 		(actor.Fatigue < fatigueLimit && bits.OnesCount32(actor.WalkedCells) > b.stepsSinceRest(actor)) {
 		return fmt.Errorf("invalid walking route for %q", id)
 	}
