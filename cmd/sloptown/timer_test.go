@@ -64,11 +64,11 @@ func TestTimeRunsOutOnSuperHard(t *testing.T) {
 func TestTimedLevelsWaitForUnknownCommands(t *testing.T) {
 	shortLimits(t, 10*time.Second)
 	path := filepath.Join(t.TempDir(), "timed.sqlite")
-	out := playSave(t, path, "dance a jig\nwait 30\ndifficulty\n", "-practice", "-seed", "42", "-difficulty", "super-hard-30")
+	out := playSave(t, path, "dance a jig\nwait 30\ndifficulty\n", "-practice", "-seed", "42", "-difficulty", "super-duper-duper-duper-hard")
 	if !strings.Contains(out, "That isn't something you can do, so you wait.") || strings.Contains(out, "Time's up.") {
 		t.Fatal(out)
 	}
-	if !strings.Contains(out, "Difficulty: super hard 30. There are no take-backs") || !strings.Contains(out, "You have 30 seconds to answer each prompt, or you wait.") {
+	if !strings.Contains(out, "Difficulty: super duper duper duper hard. There are no take-backs") || !strings.Contains(out, "You have 30 seconds to answer each prompt, or you wait.") {
 		t.Fatal(out)
 	}
 	if got := timedTick(t, path); got < 2 || got > 31 {
@@ -117,9 +117,15 @@ func TestClearingOnlyTouchesATerminal(t *testing.T) {
 		t.Fatal("cleared a buffer")
 	}
 	for _, level := range simulation.Difficulties {
-		want := map[string]int{"super-hard": 60, "super-hard-50": 50, "super-hard-40": 40, "super-hard-30": 30}[level]
+		want := map[string]int{"super-hard": 60, "super-duper-hard": 50, "super-duper-duper-hard": 40, "super-duper-duper-duper-hard": 30}[level]
 		if simulation.ResponseSeconds(level) != want || simulation.NoTakeBacks(level) != (level != "easy" && level != "medium") {
 			t.Fatal(level)
+		}
+	}
+	// The placeholder names the levels had before still mean the same.
+	for old, seconds := range map[string]int{"super-hard-50": 50, "super-hard-40": 40, "super-hard-30": 30} {
+		if simulation.ResponseSeconds(old) != seconds || !simulation.NoTakeBacks(old) {
+			t.Fatal(old)
 		}
 	}
 }

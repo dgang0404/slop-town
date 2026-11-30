@@ -10,7 +10,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 | Medium | Normal resources. You rent an apartment (built; see “The apartment”). The workers know you, and you know them. | Save slots, as on easy. |
 | Hard | Normal resources, but you live in a van (built; see “The van”). Nobody knows you yet. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
 | Super hard | Fewer resources than the townspeople. You stay in a resident's basement, down on your luck (built; see “The basement” and “Whose basement, and why”). Only your host knows you. | As hard, plus a real-time limit of one minute per command. |
-| Harder still | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
+| Super duper hard, super duper duper hard, super duper duper duper hard | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
 
 ## A place to live and a history in town
 
@@ -31,7 +31,7 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 
 ## Open questions for the owner
 
-1. **Names.** Are the levels easy, medium, hard and super hard, and what are the 50, 40 and 30 second levels called?
+1. ~~**Names.**~~ Settled on 30 November 2026: easy, medium, hard and super hard (one minute), then super duper hard (50 seconds), super duper duper hard (40) and super duper duper duper hard (30). See “Level names”.
 2. **Going back on easy and medium.** Should a player be able to go back to any earlier moment, or only to slots they saved themselves?
 3. **The timer and free commands.** For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?
@@ -252,4 +252,23 @@ Results:
 - **Terminal.** An easy save showed the living room on arrival and “You are in your bedroom.” on crossing, and the journal put both rooms in the first person. [Terminal test](../../cmd/sloptown/home_test.go)
 
 The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) and the seed-42 smoke command passed for rooms. The smoke hash repeated unchanged.
+
+### Level names (30 November 2026)
+
+The owner named the timed levels: each step harder adds a “duper”. Super hard keeps its minute.
+
+| Level | Flag | Time to answer | Former placeholder |
+| --- | --- | --- | --- |
+| Super hard | `super-hard` | 60 seconds | — |
+| Super duper hard | `super-duper-hard` | 50 seconds | `super-hard-50` |
+| Super duper duper hard | `super-duper-duper-hard` | 40 seconds | `super-hard-40` |
+| Super duper duper duper hard | `super-duper-duper-duper-hard` | 30 seconds | `super-hard-30` |
+
+`difficulty` shows the new names, for example “Difficulty: super duper duper duper hard.” A save made under a former name still opens as the renamed level (`LevelName` in `internal/simulation/difficulty.go`), and `-difficulty super-hard-30` still works, saving the new name. The earlier results above keep the names they were recorded with.
+
+Results:
+- **Simulation.** Creating a town with each former name saved the new one. A save recording a former name validated, read as the renamed level, kept its basement and restored. [Simulation checks](../../internal/simulation/difficulty_test.go)
+- **Terminal.** On `super-duper-duper-duper-hard`, `difficulty` said “Difficulty: super duper duper duper hard.” with 30 seconds to answer. Every level and former name gave the right time limit. [Terminal tests](../../cmd/sloptown/timer_test.go)
+
+The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the renaming. The smoke hash repeated unchanged.
 

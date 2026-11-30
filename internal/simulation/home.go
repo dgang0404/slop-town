@@ -85,14 +85,14 @@ var homeStyles = map[string]homeStyle{
 
 // homeFor is the kind of home a level gives the player, if any yet.
 func homeFor(difficulty string) string {
-	switch difficulty {
+	switch LevelName(difficulty) {
 	case Easy:
 		return houseHome
 	case "":
 		return apartmentHome
 	case Hard:
 		return vanHome
-	case SuperHard, SuperHard50, SuperHard40, SuperHard30:
+	case SuperHard, SuperDuperHard, SuperDuperDuperHard, SuperDuperDuperDuperHard:
 		return basementHome
 	}
 	return ""

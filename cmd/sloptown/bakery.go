@@ -36,7 +36,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	workroom := flags.Bool("workroom", false, "generate a bakery with a separate workroom")
 	generated := flags.Bool("generated", false, "create a practice bakery with seeded furnishings and supplies")
 	secondTable := flags.Bool("second-table", false, "create a practice bakery with a second table around the corner")
-	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-hard-50, super-hard-40 or super-hard-30, when creating a new timeline; from hard there are no take-backs, and from super-hard each prompt has a real-time limit")
+	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-duper-hard, super-duper-duper-hard or super-duper-duper-duper-hard, when creating a new timeline; from hard there are no take-backs, and from super-hard each prompt has a real-time limit")
 	minuteClock := flags.Bool("minute-clock", true, "make each turn one minute of town time, starting at 7:00, when creating a new timeline; -minute-clock=false keeps the older day of 24 turns")
 	flags.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: sloptown bakery [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")

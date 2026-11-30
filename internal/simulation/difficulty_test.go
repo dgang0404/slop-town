@@ -41,3 +41,22 @@ func TestTheSaveKeepsItsDifficulty(t *testing.T) {
 		}
 	}
 }
+
+// The timed levels were renamed with “duper”. A save made under a former name
+// still opens as the renamed level, and creating a town with a former name
+// saves the new one.
+func TestFormerLevelNamesStillWork(t *testing.T) {
+	for old, current := range map[string]string{"super-hard-50": SuperDuperHard, "super-hard-40": SuperDuperDuperHard, "super-hard-30": SuperDuperDuperDuperHard} {
+		c, err := (BakerySetup{Practice: true, Difficulty: old}).NewCoordinator(Scope{"bakery", "main"}, 42)
+		if err != nil || c.bakery.Difficulty != current {
+			t.Fatal(old, c, err)
+		}
+		c.bakery.Difficulty = old // As an older save recorded it.
+		if err := c.bakery.Validate(); err != nil || c.bakery.difficulty() != current || c.bakery.Home == nil {
+			t.Fatal(old, err)
+		}
+		if !restores(t, c.bakery, c) {
+			t.Fatal("rejected a save under", old)
+		}
+	}
+}

@@ -76,7 +76,7 @@ func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
 // From hard up the player starts as a stranger, except on super hard to the
 // resident whose basement they stay in.
 func TestFromHardThePlayerIsAStranger(t *testing.T) {
-	for _, level := range []string{Hard, SuperHard, SuperHard30} {
+	for _, level := range []string{Hard, SuperHard, SuperDuperDuperDuperHard} {
 		b := townOn(t, level, true).bakery
 		host := ""
 		if b.Home != nil {

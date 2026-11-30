@@ -84,7 +84,7 @@ func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 // the levels above it the basement. A home on the wrong level or in the wrong
 // place is rejected.
 func TestEachLevelHasItsOwnHome(t *testing.T) {
-	for level, kind := range map[string]string{Easy: houseHome, Medium: apartmentHome, Hard: vanHome, SuperHard: basementHome, SuperHard30: basementHome} {
+	for level, kind := range map[string]string{Easy: houseHome, Medium: apartmentHome, Hard: vanHome, SuperHard: basementHome, SuperDuperDuperDuperHard: basementHome} {
 		b := townOn(t, level, true).bakery
 		if b.Home == nil || b.Home.Kind != kind || b.Home.FloorID != "bakery/"+kind {
 			t.Fatal(level, b.Home)
