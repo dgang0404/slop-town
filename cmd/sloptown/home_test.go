@@ -9,7 +9,8 @@ import (
 
 // On medium, go home takes the player to their apartment and go out brings
 // them back. Being home survives reopening the save, and the journal tells
-// it in the first person. On hard home is a van; super hard has none yet.
+// it in the first person. On hard home is a van, and from super hard the
+// baker's basement.
 func TestGoHomeToTheApartment(t *testing.T) {
 	dir := t.TempDir()
 	town := filepath.Join(dir, "town.sqlite")
@@ -48,7 +49,17 @@ func TestGoHomeToTheApartment(t *testing.T) {
 			t.Fatal(want, out)
 		}
 	}
-	if out := playSave(t, filepath.Join(dir, "super.sqlite"), "go home\n", "-practice", "-seed", "42", "-difficulty", "super-hard"); !strings.Contains(out, "You have no home to go to here.") {
-		t.Fatal(out)
+	// From super hard the player stays in the baker's basement, reached from inside the bakery.
+	out = playSave(t, filepath.Join(dir, "super.sqlite"), "go home\nopen the bakery door\nenter the bakery\ngo home\ngo out\njournal\n", "-practice", "-seed", "42", "-difficulty", "super-hard")
+	for _, want := range []string{
+		"The basement is under the bakery. Go inside first.",
+		"You go down to the basement. You are in the basement under the bakery. The light is dim here. You see the closed old trunk to the southeast.\n",
+		"You climb the stairs into the bakery. You enter the bakery.",
+		"I was in the basement under the bakery. I went down to the basement.",
+		"I climbed the stairs into the bakery.",
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatal(want, out)
+		}
 	}
 }

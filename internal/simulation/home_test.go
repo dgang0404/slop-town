@@ -80,20 +80,18 @@ func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 	}
 }
 
-// The apartment is medium's and the van is hard's. Easy and super hard have
-// no home yet, and a home on the wrong level or in the wrong place is
-// rejected.
+// The apartment is medium's, the van is hard's and the basement belongs to
+// super hard and the levels above it. Easy has no home yet, and a home on the
+// wrong level or in the wrong place is rejected.
 func TestEachLevelHasItsOwnHome(t *testing.T) {
-	for level, kind := range map[string]string{Medium: apartmentHome, Hard: vanHome} {
+	for level, kind := range map[string]string{Medium: apartmentHome, Hard: vanHome, SuperHard: basementHome, SuperHard30: basementHome} {
 		b := townOn(t, level, true).bakery
 		if b.Home == nil || b.Home.Kind != kind || b.Home.FloorID != "bakery/"+kind {
 			t.Fatal(level, b.Home)
 		}
 	}
-	for _, level := range []string{Easy, SuperHard, SuperHard30} {
-		if b := townOn(t, level, true).bakery; b.Home != nil {
-			t.Fatal(level, "has a home")
-		}
+	if b := townOn(t, Easy, true).bakery; b.Home != nil {
+		t.Fatal("easy has a home")
 	}
 	b := townOn(t, Medium, true).bakery
 	b.Difficulty = Hard
@@ -135,3 +133,58 @@ func TestThePlayerLivesInAVanOnHard(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+// From super hard up the player stays in the baker's basement. It is reached
+// from inside the bakery, so the door has to be open first, and it is dim.
+// Going out comes up the stairs just inside the door.
+func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
+	const player, baker = "bakery/player", "bakery/baker"
+	c := townOn(t, SuperHard, true)
+	if h := c.bakery.Home; h.Host != baker {
+		t.Fatal(h)
+	}
+	if r := goHome(t, c, ActionGoHome); r.Status == "accepted" || !strings.Contains(r.Message, "The basement is under the bakery. Go inside first.") {
+		t.Fatal("went to the basement from the street", r)
+	}
+	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: "bakery/door"})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	for i := range 2 {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("enter", i), ActionEnter, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You go down to the basement." {
+		t.Fatal(r)
+	}
+	scene, err := c.Scene(player)
+	if err != nil || scene.Self.Place != InBasement || scene.Self.Light != DimLight ||
+		scene.Text != "You are in the basement under the bakery.\nThe light is dim here.\nYou see the closed old trunk to the southeast." {
+		t.Fatal(scene.Text, err)
+	}
+	if view, _ := c.bakery.Observe(Scope{"bakery", "main"}, baker); view.hasTarget(player) {
+		t.Fatal("the baker can see into the basement")
+	}
+	if !restores(t, c.bakery, c) {
+		t.Fatal("rejected the save")
+	}
+	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb the stairs into the bakery." {
+		t.Fatal(r)
+	}
+	if scene, _ := c.Scene(player); scene.Self.Place != InBakery {
+		t.Fatal(scene.Text)
+	}
+	// A basement with no host, or opening onto the street, is rejected.
+	b := c.bakery
+	b.Home.Host = ""
+	if b.Validate() == nil {
+		t.Fatal("accepted a basement with no host")
+	}
+	b.Home.Host = baker
+	b.Home.Outside = b.Entities[player].Placement.Cell
+	b.Home.Outside.X = 0
+	if b.Validate() == nil {
+		t.Fatal("accepted a basement opening onto the street")
+	}
+}
+

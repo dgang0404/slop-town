@@ -360,6 +360,12 @@ func remembered(sentence string) string {
 		return "I climbed out onto the street."
 	case "You are in your van.":
 		return "I was in my van."
+	case "You go down to the basement.":
+		return "I went down to the basement."
+	case "You climb the stairs into the bakery.":
+		return "I climbed the stairs into the bakery."
+	case "You are in the basement under the bakery.":
+		return "I was in the basement under the bakery."
 	}
 	for _, verb := range []struct{ present, past string }{
 		{"introduce yourself", "introduced myself"}, {"discreetly take", "discreetly took"}, {"walk", "walked"}, {"move", "moved"},

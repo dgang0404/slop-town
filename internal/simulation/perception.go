@@ -18,6 +18,7 @@ const (
 	InWorkroom      PerceptionKind = "in_workroom"
 	InApartment     PerceptionKind = "in_apartment"
 	InVan           PerceptionKind = "in_van"
+	InBasement      PerceptionKind = "in_basement"
 	OnStreet        PerceptionKind = "on_street"
 	InBakeryDoorway PerceptionKind = "in_bakery_doorway"
 	InBakery        PerceptionKind = "in_bakery"
@@ -41,6 +42,7 @@ var receiptDescriptions = map[PerceptionKind]string{
 	InWorkroom:      "You are in the bakery workroom.",
 	InApartment:     "You are in your apartment.",
 	InVan:           "You are in your van.",
+	InBasement:      "You are in the basement under the bakery.",
 	OnStreet:        "You are on the street.",
 	InBakeryDoorway: "You are in the bakery doorway.",
 	InBakery:        "You are in the bakery.",
@@ -58,7 +60,10 @@ var receiptDescriptions = map[PerceptionKind]string{
 // Daylight enters this bakery through its street door. There is enough
 // ambient light to see ordinary objects even with the door shut.
 func (b *Bakery) dimAt(cell CellPosition) bool {
-	if b.ContentVersion < daylightContentVersion || b.atHome(cell) || b.cellAt(cell).SpaceID == b.StreetID {
+	if b.atHome(cell) {
+		return homeStyles[b.Home.Kind].dim // Daylight doesn't reach a basement.
+	}
+	if b.ContentVersion < daylightContentVersion || b.cellAt(cell).SpaceID == b.StreetID {
 		return false
 	}
 	door := b.Entities[url.PathEscape(b.WorldID)+"/door"]
@@ -92,6 +97,8 @@ func (k PerceptionKind) landmark() string {
 		return "in your apartment"
 	case InVan:
 		return "in your van"
+	case InBasement:
+		return "in the basement"
 	case OnStreet:
 		return "outside on the street"
 	case InBakery:

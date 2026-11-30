@@ -9,7 +9,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 | Easy | A big, nice house and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
 | Medium | Normal resources. You rent an apartment (built; see “The apartment”). The workers know you, and you know them. | Save slots, as on easy. |
 | Hard | Normal resources, but you live in a van (built; see “The van”). Nobody knows you yet. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
-| Super hard | Fewer resources than the townspeople. You stay in another resident's basement. Nobody knows you yet. | As hard, plus a real-time limit of one minute per command. |
+| Super hard | Fewer resources than the townspeople. You stay in the baker's basement (built; see “The basement”). Nobody knows you yet. | As hard, plus a real-time limit of one minute per command. |
 | Harder still | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
 
 ## A place to live and a history in town
@@ -151,4 +151,30 @@ Results:
 - **Terminal.** A hard practice save showed the van and the storage box, went out again, and the journal said “I climbed into my van.” and “I climbed out onto the street.” Super hard still said there was no home. [Terminal test](../../cmd/sloptown/home_test.go)
 
 The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the van. The smoke hash repeated unchanged.
+
+### The basement (30 November 2026)
+
+From super hard up (`super-hard` and the 50, 40 and 30 second levels), the player stays in the baker's basement, under the bakery. It uses the same home structure as the apartment and the van, with three differences:
+
+- **Reached from inside the bakery.** `go home` works only from inside the shop, not from the doorway or the street: “The basement is under the bakery. Go inside first.” The bakery door has to be open to get in, which fits the hardest levels. `go out` climbs the stairs to the square just inside the door.
+- **Dim.** Daylight doesn't reach it: “The light is dim here.”
+- **A host.** The basement is the baker's (`Home.Host`). The player is the one who lives there, and only they go up and down for now.
+
+| | Basement (super hard and up) |
+| --- | --- |
+| Floor plan | Three squares by two |
+| Container | An old trunk |
+| Going home | “You go down to the basement.” |
+| Going out | “You climb the stairs into the bakery.” |
+| Inside | “You are in the basement under the bakery.” |
+
+It is as private as the other homes: the baker in the shop above can't see or hear the player below. A basement with no host, or whose way out isn't inside the bakery, is rejected. Easy is now the only level without a home; its house comes next.
+
+Still open (question 6): does the baker start out knowing the player, since they live under the same roof? For now nobody knows the player on super hard, as the table says.
+
+Results:
+- **Simulation.** In a seed-42 second-table town on super hard, `go home` from the street was refused. After opening the door and entering, `go home` gave “You go down to the basement.”, and the scene was “You are in the basement under the bakery.”, with dim light and the old trunk. The baker couldn't see the player, the save restored, and `go out` came up into the bakery. Super hard 30 had the basement too. [Simulation checks](../../internal/simulation/home_test.go)
+- **Terminal.** A super-hard practice save refused `go home` on the street, then went in, down and back up, and the journal said “I went down to the basement.” and “I climbed the stairs into the bakery.” [Terminal test](../../cmd/sloptown/home_test.go)
+
+The `go test ./...` suite (internal/simulation 1013 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the basement. The smoke hash repeated unchanged.
 

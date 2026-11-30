@@ -19,9 +19,16 @@ import (
 //
 // On hard the home is a van parked in town: two squares, with a storage box
 // at the back. It works the same way as the apartment.
+//
+// From super hard up the player stays in the baker's basement, under the
+// bakery. It is reached from inside the bakery rather than the street, so the
+// bakery door has to be open to get home, and going out comes up the stairs
+// into the shop. The basement is dim. The baker is its host, but the player
+// is the one who lives there.
 const (
 	apartmentHome = "apartment"
 	vanHome       = "van"
+	basementHome  = "basement"
 	goHomeMessage = "You head home to your apartment."
 	goOutMessage  = "You go out onto the street."
 )
@@ -32,6 +39,9 @@ type homeStyle struct {
 	store, storeName string // The container kept at home.
 	place            PerceptionKind
 	goHome, goOut    string
+	host             string // The resident whose place it is, if not the player's own.
+	underBakery      bool   // Reached from inside the bakery, not the street.
+	dim              bool   // Daylight doesn't reach it.
 }
 
 // homeStyles are the kinds of home, each a small floor plan with walls all
@@ -47,6 +57,12 @@ var homeStyles = map[string]homeStyle{
 		store: "storage-box", storeName: "storage box", place: InVan,
 		goHome: "You climb into your van.", goOut: "You climb out onto the street.",
 	},
+	basementHome: {
+		plan:  [bakeryHeight]string{"#####", "#e..#", "#.c.#", "#####"},
+		store: "trunk", storeName: "old trunk", place: InBasement,
+		goHome: "You go down to the basement.", goOut: "You climb the stairs into the bakery.",
+		host: "baker", underBakery: true, dim: true,
+	},
 }
 
 // homeFor is the kind of home a level gives the player, if any yet.
@@ -56,6 +72,8 @@ func homeFor(difficulty string) string {
 		return apartmentHome
 	case Hard:
 		return vanHome
+	case SuperHard, SuperHard50, SuperHard40, SuperHard30:
+		return basementHome
 	}
 	return ""
 }
@@ -67,7 +85,20 @@ type Home struct {
 	FloorID string // The home's own floor plan.
 	Cells   [bakeryHeight][bakeryWidth]BakeryCell
 	Entry   CellPosition // Where the owner arrives when they go home.
-	Outside CellPosition // Where on the street they come out.
+	Outside CellPosition // Where they come out: on the street, or inside the bakery for a basement.
+	Host    string       `json:",omitempty"` // The resident whose place it is, for a basement.
+}
+
+// homeOutside is where the owner comes out of this kind of home: the spot
+// where they started on the street, or just inside the bakery door.
+func (b *Bakery) homeOutside(style homeStyle) CellPosition {
+	prefix := url.PathEscape(b.WorldID) + "/"
+	if style.underBakery {
+		inside := b.Entities[prefix+"door"].Placement.Cell
+		inside.X++
+		return inside
+	}
+	return b.Entities[prefix+"player"].Placement.Cell
 }
 
 // grid is the floor plan a floor ID names, or nil.
@@ -104,8 +135,10 @@ func (b *Bakery) addHome() {
 	}
 	style := homeStyles[kind]
 	prefix := url.PathEscape(b.WorldID) + "/"
-	home := &Home{Kind: kind, Owner: prefix + "player", FloorID: prefix + kind,
-		Outside: b.Entities[prefix+"player"].Placement.Cell}
+	home := &Home{Kind: kind, Owner: prefix + "player", FloorID: prefix + kind, Outside: b.homeOutside(style)}
+	if style.host != "" {
+		home.Host = prefix + style.host
+	}
 	for y, line := range style.plan {
 		for x, tile := range line {
 			home.Cells[y][x] = BakeryCell{SpaceID: home.FloorID, Wall: tile == '#'}
@@ -130,7 +163,11 @@ func (b *Bakery) goHome(actorID string, actor SpatialEntity) (spatialEffect, *ac
 	if b.atHome(at) {
 		return spatialEffect{}, &actionFailure{"already_in_state", "You are already home."}
 	}
-	if b.cellAt(at).SpaceID != b.StreetID {
+	if homeStyles[b.Home.Kind].underBakery {
+		if b.cellAt(at).SpaceID != b.InteriorID || at == b.Entities[b.streetDoorID()].Placement.Cell {
+			return spatialEffect{}, &actionFailure{"action_unavailable", "The basement is under the bakery. Go inside first."}
+		}
+	} else if b.cellAt(at).SpaceID != b.StreetID {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "Go out to the street first."}
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = b.Home.Entry, "", false
@@ -158,6 +195,14 @@ func (b *Bakery) validHome() error {
 		h.FloorID != prefix+h.Kind || h.FloorID == b.FloorID {
 		return fmt.Errorf("invalid home")
 	}
+	style := homeStyles[h.Kind]
+	if (style.host == "" && h.Host != "") || (style.host != "" && (h.Host != prefix+style.host || b.Entities[h.Host].Kind != Actor)) {
+		return fmt.Errorf("invalid host for the home")
+	}
+	outsideSpace := b.StreetID
+	if style.underBakery {
+		outsideSpace = b.InteriorID
+	}
 	for _, row := range h.Cells {
 		for _, cell := range row {
 			if cell.SpaceID != h.FloorID {
@@ -165,7 +210,7 @@ func (b *Bakery) validHome() error {
 			}
 		}
 	}
-	if !b.isFloorCell(h.Entry) || !b.atHome(h.Entry) || !b.isFloorCell(h.Outside) || b.cellAt(h.Outside).SpaceID != b.StreetID {
+	if !b.isFloorCell(h.Entry) || !b.atHome(h.Entry) || !b.isFloorCell(h.Outside) || b.atHome(h.Outside) || b.cellAt(h.Outside).SpaceID != outsideSpace {
 		return fmt.Errorf("invalid way into the home")
 	}
 	return nil
