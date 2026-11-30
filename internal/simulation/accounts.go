@@ -51,6 +51,7 @@ func (b *Bakery) Accounts(actor string) ([]HeardAccount, error) {
 	var accounts []HeardAccount
 	index := make(map[sighting]int)
 	heard := make(map[telling]bool)
+	accounts = b.rumorAccounts(actor)
 	for _, memory := range b.Notebooks[actor] {
 		if memory.Reported == 0 {
 			continue

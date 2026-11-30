@@ -43,8 +43,8 @@ func (b *Bakery) readinessIn(id string, circle []string) int {
 }
 
 // companyShift is +1 when most of the others are familiar, +1 more when
-// someone there is liked, +1 more when someone there is trusted, and -1 for
-// each stranger beyond the first. Fear or resentment (-2) come with a later
+// someone there is liked, +1 more when someone there is trusted, -1 when
+// someone there is distrusted, and -1 for each stranger beyond the first. Fear or resentment (-2) come with a later
 // checkpoint. It runs from -2 to +3.
 func (b *Bakery) companyShift(id string, circle []string) int {
 	others, familiar := 0, 0
@@ -66,6 +66,9 @@ func (b *Bakery) companyShift(id string, circle []string) int {
 	}
 	if b.trustsSomeoneIn(id, circle) {
 		shift++
+	}
+	if b.distrustsSomeoneIn(id, circle) {
+		shift--
 	}
 	if strangers := others - familiar; strangers > 1 {
 		shift -= strangers - 1

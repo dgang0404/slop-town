@@ -55,6 +55,9 @@ func (e NotebookEntry) speechLine(intent, tone string) SpeechLine {
 // A memory offers either the owner's account or a follow-up to the person
 // who told it. A relay keeps its original observer even when the teller changes.
 func (b *Bakery) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine, string) {
+	if e.rumorNote() || e.Checked != 0 {
+		return SpeechLine{}, "" // Rumors aren't passed on, and checking one isn't news.
+	}
 	if e.Reported == 0 {
 		if e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Joined || e.Bridged || e.Fragment || e.Murmur {
 			return SpeechLine{}, "" // Asked about conversations, not offered ahead of older memories.
@@ -254,6 +257,11 @@ func (b *Bakery) witnessQuestions(speaker, listener string, limit int) []Dialogu
 	for _, e := range entries {
 		if e.Subject == listener && e.Reported != 0 {
 			lastDirect[e.Reported] = e.SourceSequence
+		}
+	}
+	for _, choice := range b.rumorQuestions(speaker, listener) {
+		if len(choices) < limit {
+			choices = append(choices, choice)
 		}
 	}
 	for i := len(entries) - 1; i >= 0 && len(choices) < limit; i-- {

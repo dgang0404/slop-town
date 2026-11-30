@@ -39,6 +39,7 @@ type Exchange struct {
 	TalkedOverBy  string        `json:",omitempty"` // The person at the table who talked over the speaker.
 	SpokeUp       int           `json:",omitempty"` // Experience the person who replied earned by speaking up while introverted.
 	Complaint     bool          `json:",omitempty"` // The speaker complained about being talked over.
+	RumorWitness  string        `json:",omitempty"` // The speaker passed on a made-up account: this person told them they saw the listener sit down.
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
@@ -124,6 +125,9 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 		}
 	}
 	for _, choice := range contactLines {
+		add(choice.Line, choice.Words)
+	}
+	for _, choice := range b.rumorLines(view.ObserverID, listener) {
 		add(choice.Line, choice.Words)
 	}
 	for _, obj := range view.Targets {
@@ -330,6 +334,9 @@ func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spat
 		if line.Intent == "answer_first" {
 			return b.answerCheckIn(view, listener, choice)
 		}
+		if line.Intent == rumorIntent {
+			return b.tellRumor(view, listener, line)
+		}
 		if line.Intent == "pick_up" {
 			return b.pickUpCheckIn(view, listener, choice)
 		}
@@ -398,6 +405,10 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 			x.Statement = line // The account asked about, so a confirmation can be credited to its teller.
 		}
 		account, _ := b.entryAt(speaker, line.Source)
+		if account.Witness != "" {
+			b.answerRumor(&x, account, speaker, listener)
+			break
+		}
 		fact, ok := b.originalWitness(account, listener)
 		if !ok {
 			x.Reply = "I don't remember seeing that."
@@ -512,7 +523,7 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 				continue
 			}
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||
-				(line.Topic == "news" && fact.Reported == 0 && !fact.Aside && !fact.Joined && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
+				(line.Topic == "news" && fact.Reported == 0 && !fact.rumorNote() && !fact.Aside && !fact.Joined && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
 				(fact.Action == ActionIntroduce && fact.Subject == line.Topic) {
 				x.Reply = b.sightingWords(fact, speaker, false)
 				x.ReplySource = fact.SourceSequence

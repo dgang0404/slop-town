@@ -423,6 +423,12 @@ func (b *Bakery) residentConversation(primary Event) spatialEffect {
 	if b.recentConversation(speaker, listener, primary.Tick) || b.recentConversation(listener, speaker, primary.Tick) {
 		return spatialEffect{}
 	}
+	if effect := b.followUpRumor(primary.Scope, speaker, listener); effect.kind != "" {
+		return effect
+	}
+	if effect := b.followUpRumor(primary.Scope, listener, speaker); effect.kind != "" {
+		return effect
+	}
 	if b.ContentVersion >= reportContentVersion {
 		if effect := b.residentReport(primary.Scope, speaker, listener); effect.kind != "" {
 			return effect
@@ -444,7 +450,7 @@ func (b *Bakery) recentConversation(actor, other string, tick int64) bool {
 	// The workers check in at most once per round: eight turns, or half an hour on town time.
 	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < 2*b.routineLeg(); i-- {
 		e := entries[i]
-		if e.Subject == other && !e.Overheard && (e.Condition != "" || (b.ContentVersion >= reportContentVersion && e.Reported != 0)) {
+		if e.Subject == other && !e.Overheard && (e.Condition != "" || e.Checked != 0 || (b.ContentVersion >= reportContentVersion && e.Reported != 0)) {
 			return true
 		}
 	}

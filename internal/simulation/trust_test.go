@@ -12,7 +12,7 @@ func trustTown(t *testing.T) *Bakery {
 	t.Helper()
 	const player, baker, porter, guest = "bakery/player", "bakery/baker", "bakery/porter", "bakery/guest"
 	b := feelingsTown(t, 42).bakery
-	if b.ContentVersion != latestTableVersion || latestTableVersion != trustVersion {
+	if b.ContentVersion != latestTableVersion {
 		t.Fatal(b.ContentVersion)
 	}
 	sat := NotebookEntry{Tick: 3, SourceSequence: 100, Subject: porter, Action: ActionRest}

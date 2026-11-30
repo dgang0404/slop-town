@@ -78,7 +78,7 @@ type SpatialEntity struct {
 	Leaning             int             `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
 	Grown               int             `json:",omitempty"` // Levels moved along the scale since the start.
 	Affection           map[string]int  `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
-	Trust               map[string]int  `json:",omitempty"` // How far this actor trusts each other actor's word, 1 to 10. One-way and hidden.
+	Trust               map[string]int  `json:",omitempty"` // How far this actor trusts each other actor's word, 1 to 10, or -10 to -1 for distrust. One-way and hidden.
 	HeardComplaints     int             `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
 	HeardComplaintsFade int             `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
 	WorkroomToolUseTick int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
@@ -182,8 +182,9 @@ const (
 	affectionVersion              = 49 // Someone who pleases you is liked a little more, and liked company makes you readier to speak.
 	complainVersion               = 50 // Someone irritated complains at the table; hearing them out makes them like you, but it can wear on you.
 	trustVersion                  = 51 // Someone whose word checks out is trusted a little more, and trusted company makes you readier to speak.
+	lieVersion                    = 52 // Made-up rumors can be checked with the named witness; a lie found out costs trust, down into distrust.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = trustVersion
+	latestTableVersion = lieVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

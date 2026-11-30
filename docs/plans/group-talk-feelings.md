@@ -19,6 +19,8 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 10. **Introverts get more to do with plants and animals and in quiet places,** such as the library ([town places](town-places.md#the-library-keeping-quiet)), as well as their own ways to talk. The first set of talking options in §5 (asking quietly and listening closely for introverts, asking the whole table and drawing someone in for outgoing people) is approved.
 11. **Growth goes both ways along the scale, through what someone does.** When everyone at a table is introverted, nobody knows the answer, and an introverted person speaks up anyway, to say they don't know or to answer for others, that moves them a little toward outgoing. Time spent alone, such as gardening by yourself, moves someone a little toward introverted. This is the first concrete rule for checkpoint 8 (use-based growth).
 12. **Letting off steam to someone you like eases it more, but it can wear on them.** An irritated person who vents to someone they feel affection for calms down faster than one who talks over someone. The listener may get irritated in turn, even if they like the one venting. Listening to someone complain makes them like you more, so players have a reason to lend an ear. Built on 29 November 2026; see “Complaining” below.
+13. **The first lies are made-up rumors.** Someone can pass on an account that names a witness, such as “The porter told me they saw you sit down,” when nobody said it. The listener can check it with the named witness. A lie that is found out costs trust.
+14. **Residents lie too,** under the same rules as the player.
 
 ## What exists today
 
@@ -290,7 +292,7 @@ The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) 
   - **A matching account.** Someone tells you about a sight or sound you saw or heard yourself, firsthand or passed on from the witness. Their account matches, so you trust them a step more.
   - **A checked lead.** You ask the witness about an account someone passed on to you (“Did the porter see me sit down, as the baker said?”), and the witness confirms it. You trust the one who passed it on a step more. To credit the right person, the question now keeps the account it asks about, from version 51 only, so older saves replay unchanged.
 - **Trusted company.** From trust 3 (`trustedLevel`, a placeholder to tune), the person counts as trusted. Having someone trusted in the circle adds +1 to the company shift, as §2 says. With familiarity and affection, the shift now reaches its full range of −2 to +3.
-- **Not yet.** Accounts in town are always true for now, so nothing lowers trust: an account that didn't check out can't happen yet. Trust doesn't fade, and nothing announces it.
+- **Not yet.** Accounts in town are always true for now, so nothing lowers trust: an account that didn't check out can't happen yet. Trust doesn't fade, and nothing announces it. (Made-up rumors now lower it; see “Lies lowering trust”.)
 - **Developer view.** `sloptown profile` lists trust after affection. Saves are checked the same way as affection.
 
 Results:
@@ -300,6 +302,28 @@ Results:
 - **Residents.** On seeds 1, 7 and 42, the baker and the porter passed no reports to each other in a day of a second-table town, so for now trust comes from what the player tells people and from following up leads. These checks run on notebooks set up by hand rather than a played route.
 
 The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## Lies lowering trust (owner decisions 13 and 14)
+
+29 November 2026. Second-table towns now use content version 52 (`lieVersion`). The rules are in `internal/simulation/lies.go`.
+
+- **A rumor.** A rumor is said as “The porter told me they saw you sit down.” It is always about the listener and names a witness who isn't part of the talk. It may be made up, and the only way to find out is to ask the witness. Whoever hears it keeps it as an account awaiting its witness, so it shows in the journal's accounts and open leads like any other.
+- **Checking.** Asked “The guest said you saw the clerk sit down. Is that right?”, the witness answers honestly from their own memory. If they saw it, the teller is trusted a step more, as with any account that checks out. If they didn't (“I don't remember seeing that.”), the rumor was a lie, and the teller is trusted two steps less (`lieCost`). Either way the lead is closed.
+- **The named witness.** Someone who overhears a rumor that names them knows at once whether they saw it. If they didn't, they trust the teller two steps less on the spot.
+- **Distrust.** Trust can now go below zero, down to −10. From −3 the person is distrusted, which takes 1 off the company shift, the first negative relationship in it. Fear and resentment are still to come.
+- **The player.** Talking to anyone, the player can pick “Make up: “The clerk told me they saw you sit down.”” for each other person they could name. The player can ask a witness about a rumor they heard, using the same follow-up questions as other accounts. Both lines go in the journal. The made-up lines come last in a crowded talk menu, so they can be left out when it's full.
+- **Residents.** At the table's talk, a resident who doesn't trust the listener makes up a rumor about them once in 12 talks, or twice in 12 if they distrust them (`rumorChance`, a placeholder to tune). They never lie to someone they trust. They name a resident away from the table, never the player. A complaint or a pending check comes first. Residents check a rumor when they next talk with its witness: the guest and the clerk at the table, the baker and the porter at their check-ins.
+- **Not yet.** A rumor's only content is “saw you sit down”. Residents don't pass rumors on, and a lie found out doesn't change how the witness feels about the teller. Trust still doesn't fade.
+
+Results:
+- **Seed 1.** With the player standing by the table, the guest told the clerk at 8:34 that the baker had seen them sit down. The porter overheard it from the doorway and asked the baker at 9:04. The baker denied it, so the porter trusted the guest at −2. The player had the rumor as an open lead: did the baker see the clerk sit down, as the guest said? The notebooks validated and the save restored, and a version 51 town made up nothing. [Simulation checks](../../internal/simulation/lies_test.go)
+- **Seed 7.** The clerk named the porter three times in rumors to the guest, and the porter overheard each one. The porter had seen none of it, so they ended the day at −6, distrusting the clerk.
+- **Other seeds.** Seed 42 had three rumors in the day and seed 12 and seed 99 none. That is about one to three a day where they happen.
+- **The player lying.** On seed 42 the player told the guest the clerk had seen them sit down. The guest asked the clerk at the next table talk, and the clerk denied it. The guest then trusted the player at −2. The lie is in the player's journal.
+- **The player checking.** For a rumor that the baker saw the clerk sit down, asking the baker gave −2 trust in the teller when the baker hadn't seen it. It gave +1 and “I saw the clerk sit down.” when the baker had. The lead closed either way, and the notebooks validated.
+- **Distrust.** At −1 nothing changed. At −3 the company shift dropped by one. Over 1200 seeded ticks the guest would make up a rumor for the clerk 87 times, 185 while distrusting them, and never once trusting them.
+
+The `go test ./...` suite (internal/simulation 992 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged. The first full run caught three trust tests that pinned the latest version to trust's; they now pin `latestTableVersion`. The made-up lines were also checked in the terminal game: talking to the guest on seed 42 listed one “Make up: …” line for each other person.
 
 ## Complaining (owner decision 12)
 

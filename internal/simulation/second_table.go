@@ -78,6 +78,13 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 	} else if b.complains(speaker) {
 		// Someone irritated complains instead of the usual question.
 		x.Words, x.Reply, x.Complaint = complaintWords, complaintReply, true
+	} else if check := b.followUpRumor(primary.Scope, speaker, listener); check.kind != "" {
+		// A rumor naming the other person as its witness gets checked first.
+		return check
+	} else if check := b.followUpRumor(primary.Scope, listener, speaker); check.kind != "" {
+		return check
+	} else if witness := b.residentRumor(speaker, listener, primary.Tick); witness != "" {
+		x.Words, x.Reply, x.RumorWitness = b.rumorWords(witness), rumorReply, witness
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
@@ -98,6 +105,9 @@ func opensTable(seed int64, tick int64, first, second int) bool {
 func (b *Bakery) tableWords(fact NotebookEntry, owner, asker string) string {
 	if fact.Complaint {
 		return b.complaintTableWords(fact, owner, asker)
+	}
+	if fact.Witness != "" {
+		return b.rumorTableWords(fact, owner, asker)
 	}
 	other := "the " + b.Entities[fact.Subject].Name
 	if asker == fact.Subject {

@@ -34,6 +34,13 @@ type NotebookEntry struct {
 	// anyone else at the table, Subject is the speaker and Target is the person addressed.
 	Joined    bool `json:"joined,omitempty"`
 	Complaint bool `json:"complaint,omitempty"` // What was said at the table was a complaint.
+	// A rumor: Subject said Witness told them they saw About sit down. It may be made up.
+	Witness string `json:"witness,omitempty"`
+	About   string `json:"about,omitempty"`
+	// Checked: this owner asked Subject, the witness, about the rumor at this sequence.
+	// Denied: the witness didn't remember seeing it. Otherwise Reported is their sighting.
+	Checked uint64 `json:"checked,omitempty"`
+	Denied  bool   `json:"denied,omitempty"`
 	Asked          bool           `json:"asked,omitempty"`
 	Container      string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound          PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
@@ -162,6 +169,9 @@ func (b *Bakery) recordAside(event Event) {
 	if event.Payload.Dialogue.Statement.Topic == tableTopic {
 		// Both people at the table keep their own side of the exchange.
 		at := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak, Target: event.ActorID, Joined: true, Complaint: event.Payload.Dialogue.Complaint}
+		if w := event.Payload.Dialogue.RumorWitness; w != "" {
+			at.Witness, at.About = w, event.Payload.Target
+		}
 		at.Subject = event.Payload.Target
 		b.appendSighting(event.ActorID, at)
 		at.Subject = event.ActorID
@@ -175,7 +185,8 @@ func (b *Bakery) recordAside(event Event) {
 		if event.Payload.Dialogue.Statement.Topic == tableTopic && e.Placement.HolderID == "" && e.Placement.Cell == table {
 			// Someone at the table is part of the exchange, not a bystander.
 			b.appendSighting(id, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak,
-				Subject: event.ActorID, Target: event.Payload.Target, Joined: true, Complaint: event.Payload.Dialogue.Complaint})
+				Subject: event.ActorID, Target: event.Payload.Target, Joined: true, Complaint: event.Payload.Dialogue.Complaint,
+				Witness: event.Payload.Dialogue.RumorWitness, About: rumorAbout(event)})
 			continue
 		}
 		view, err := b.Observe(event.Scope, id)
@@ -210,10 +221,14 @@ func (b *Bakery) recordAside(event Event) {
 		}
 		// Only a circle that started at the same moment as an answer can overlap or yield.
 		together := event.Payload.Dialogue.Statement.Topic != tableTopic
-		b.appendSighting(id, NotebookEntry{
+		aside := NotebookEntry{
 			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: ActionSpeak, Aside: true, Complaint: event.Payload.Dialogue.Complaint,
 			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere, Elsewhere: elsewhere,
-		})
+		}
+		if !aside.Missed {
+			aside.Witness, aside.About = event.Payload.Dialogue.RumorWitness, rumorAbout(event)
+		}
+		b.appendSighting(id, aside)
 	}
 }
 
@@ -299,6 +314,9 @@ func (b *Bakery) recordWitnesses(event Event) {
 		}
 		if x.Statement.Intent == "aside" {
 			b.recordAside(event)
+			return
+		}
+		if b.recordRumor(event) {
 			return
 		}
 		if x.Fragment {
@@ -442,6 +460,9 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 				(e.Action != ActionListen && e.Action != SightHandMovement && !e.Fragment && !e.Murmur && b.Entities[e.Subject].Kind != Actor) {
 				return fmt.Errorf("invalid notebook sighting for %q at sequence %d", owner, e.SourceSequence)
 			}
+			if err := b.validRumorNote(owner, e); err != nil {
+				return err
+			}
 			if e.Complaint && (b.ContentVersion < complainVersion || e.Action != ActionSpeak || (!e.Aside && !e.Joined)) {
 				return fmt.Errorf("invalid complaint memory for %q at sequence %d", owner, e.SourceSequence)
 			}
@@ -549,6 +570,12 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 						return fmt.Errorf("invalid check-in for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break
+				}
+				if e.Witness != "" || e.Denied {
+					if e.Target != "" {
+						return fmt.Errorf("invalid rumor for %q at sequence %d", owner, e.SourceSequence)
+					}
+					break // Checked by validRumorNote.
 				}
 				fact, ok := b.entryAt(e.Subject, e.Reported)
 				if ok && fact.Reported != 0 {
