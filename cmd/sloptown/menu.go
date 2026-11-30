@@ -3,13 +3,14 @@ package main
 
 import (
 	"strconv"
+	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
 type menuChoice struct{ label, value string }
 type menuSource func() ([]menuChoice, *simulation.Scene, error)
-type readMenuLine func(menuSource, bool) (string, *simulation.Scene, error)
+type readMenuLine func(menuSource, bool, <-chan time.Time) (string, *simulation.Scene, error)
 
 func (s bakerySession) menu(cmd bakeryCommand) ([]menuChoice, *simulation.Scene, error) {
 	var choices []menuChoice

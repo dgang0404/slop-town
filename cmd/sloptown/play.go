@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
@@ -48,6 +49,10 @@ type bakerySession struct {
 	available func() ([]simulation.ActionOption, error)
 	recall    func() (*simulation.Receipt, error)
 	savePath  string // The save file, or empty for a visit kept only in memory.
+	// responseLimit is the real time allowed for each prompt on super hard and
+	// above, or 0. clear wipes an interactive terminal when time runs out.
+	responseLimit time.Duration
+	clear         func()
 	act       func(bakeryCommand) (simulation.Result, error)
 }
 
@@ -61,24 +66,50 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 		fmt.Fprintln(out, "Up/Down: browse · Enter: choose · Esc: return to typing")
 	}
 	lines := bufio.NewScanner(in)
+	// With a time limit, lines arrive on a channel so a prompt can run out.
+	var typed <-chan string
+	if s.responseLimit > 0 && readKeys == nil {
+		typed = scanLines(lines)
+	}
 	for {
 		var input string
 		var selectedScene *simulation.Scene
+		var timeout <-chan time.Time
+		if s.responseLimit > 0 {
+			timeout = time.After(s.responseLimit)
+		}
+		timedOut := false
 		if readKeys != nil {
 			var err error
 			question := cmd.question()
-			input, selectedScene, err = readKeys(func() ([]menuChoice, *simulation.Scene, error) { return s.menu(cmd) }, question != nil && question.repeatNumber > 0)
+			input, selectedScene, err = readKeys(func() ([]menuChoice, *simulation.Scene, error) { return s.menu(cmd) }, question != nil && question.repeatNumber > 0, timeout)
 			if errors.Is(err, io.EOF) {
 				return nil
 			}
-			if err != nil {
+			timedOut = errors.Is(err, errTimedOut)
+			if err != nil && !timedOut {
 				return err
+			}
+		} else if typed != nil {
+			select {
+			case line, ok := <-typed:
+				if !ok {
+					return lines.Err()
+				}
+				input = line
+			case <-timeout:
+				timedOut = true
 			}
 		} else {
 			if !lines.Scan() {
 				return lines.Err()
 			}
 			input = lines.Text()
+		}
+		if timedOut {
+			// Out of time: whatever was half-typed or half-chosen is dropped and the character waits.
+			s.timeUp(out)
+			cmd, input, selectedScene = bakeryCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(input)), " "), ".")
 		if verb, style, _ := strings.Cut(line, " "); verb == "narration" {
@@ -212,6 +243,11 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			n.number = i
 		} else {
 			action, args, err := parsePlayAction(input, line)
+			if errors.Is(err, errUnknownCommand) && s.responseLimit > 0 {
+				// On a timed level, a command that isn't real costs the turn as a wait.
+				fmt.Fprintln(out, "That isn't something you can do, so you wait.")
+				action, args, err = simulation.ActionWait, simulation.ActionArgs{}, nil
+			}
 			if err != nil {
 				fmt.Fprintln(out, err)
 				continue
@@ -489,7 +525,7 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 		return simulation.ActionDiscreetTake, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "open", "close", "take", "drop", "examine", "water", "harvest", "call":
 	default:
-		return "", args, errors.New("I don't understand that command. Type help for commands.")
+		return "", args, errUnknownCommand
 	}
 	args.Target = noun(rest)
 	if args.Target == "" {

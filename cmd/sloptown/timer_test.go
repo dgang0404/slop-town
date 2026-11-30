@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"bytes"
+	"io"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage"
+)
+
+// shortLimits makes super hard's minute last a few milliseconds for a test.
+func shortLimits(t *testing.T, limit time.Duration) {
+	t.Helper()
+	saved := responseLimit
+	responseLimit = func(level string) time.Duration {
+		if simulation.ResponseSeconds(level) == 0 {
+			return 0
+		}
+		return limit
+	}
+	t.Cleanup(func() { responseLimit = saved })
+}
+
+func timedTick(t *testing.T, path string) int64 {
+	t.Helper()
+	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "bakery", TimelineID: "main"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cp.Tick
+}
+
+// When the time to respond runs out, a wait is entered for the player and saved.
+func TestTimeRunsOutOnSuperHard(t *testing.T) {
+	shortLimits(t, 20*time.Millisecond)
+	path := filepath.Join(t.TempDir(), "timed.sqlite")
+	in, typing := io.Pipe()
+	go func() {
+		time.Sleep(150 * time.Millisecond)
+		io.WriteString(typing, "quit\n")
+		typing.Close()
+	}()
+	var out, diag bytes.Buffer
+	if code := runBakery([]string{"-play", "-practice", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
+		t.Fatal(code, &diag)
+	}
+	timeouts := strings.Count(out.String(), "Time's up.")
+	if timeouts == 0 {
+		t.Fatal(out.String())
+	}
+	// Each timeout was one saved minute.
+	if got := timedTick(t, path); got != int64(timeouts) {
+		t.Fatal(got, timeouts)
+	}
+}
+
+// On a timed level a command that isn't real is entered as a wait. A long
+// wait still takes its usual minutes: the limit is only for answering a prompt.
+func TestTimedLevelsWaitForUnknownCommands(t *testing.T) {
+	shortLimits(t, 10*time.Second)
+	path := filepath.Join(t.TempDir(), "timed.sqlite")
+	out := playSave(t, path, "dance a jig\nwait 30\ndifficulty\n", "-practice", "-seed", "42", "-difficulty", "super-hard-30")
+	if !strings.Contains(out, "That isn't something you can do, so you wait.") || strings.Contains(out, "Time's up.") {
+		t.Fatal(out)
+	}
+	if !strings.Contains(out, "Difficulty: super hard 30. There are no take-backs") || !strings.Contains(out, "You have 30 seconds to answer each prompt, or you wait.") {
+		t.Fatal(out)
+	}
+	if got := timedTick(t, path); got < 2 || got > 31 {
+		t.Fatal(got)
+	}
+	// Without a limit an unknown command costs nothing.
+	plain := filepath.Join(t.TempDir(), "plain.sqlite")
+	if out := playSave(t, plain, "dance a jig\n", "-practice", "-seed", "42", "-difficulty", "hard"); !strings.Contains(out, "I don't understand that command.") {
+		t.Fatal(out)
+	}
+	if got := timedTick(t, plain); got != 0 {
+		t.Fatal(got)
+	}
+}
+
+// Running out of time while choosing a line drops the choice.
+func TestTimeRunsOutDuringAChoice(t *testing.T) {
+	// Generous enough that each typed line arrives in time, even under the race detector.
+	shortLimits(t, 400*time.Millisecond)
+	path := filepath.Join(t.TempDir(), "timed.sqlite")
+	in, typing := io.Pipe()
+	go func() {
+		io.WriteString(typing, "wait\nwait\nintroduce yourself to porter\ntalk to porter\n")
+		time.Sleep(1200 * time.Millisecond)
+		io.WriteString(typing, "1\nquit\n")
+		typing.Close()
+	}()
+	var out, diag bytes.Buffer
+	if code := runBakery([]string{"-play", "-practice", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
+		t.Fatal(code, &diag)
+	}
+	text := out.String()
+	choose := strings.Index(text, "What do you say?")
+	up := strings.Index(text, "Time's up.")
+	if choose < 0 || up < choose {
+		t.Fatal(text)
+	}
+	// The late "1" is no longer an answer: it isn't a command, so it is a wait too.
+	if !strings.Contains(text[up:], "That isn't something you can do, so you wait.") {
+		t.Fatal(text)
+	}
+}
+
+func TestClearingOnlyTouchesATerminal(t *testing.T) {
+	if clearScreen(&bytes.Buffer{}) != nil {
+		t.Fatal("cleared a buffer")
+	}
+	for _, level := range simulation.Difficulties {
+		want := map[string]int{"super-hard": 60, "super-hard-50": 50, "super-hard-40": 40, "super-hard-30": 30}[level]
+		if simulation.ResponseSeconds(level) != want || simulation.NoTakeBacks(level) != (level != "easy" && level != "medium") {
+			t.Fatal(level)
+		}
+	}
+}

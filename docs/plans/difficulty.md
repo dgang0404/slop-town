@@ -1,6 +1,6 @@
 # Difficulty (owner's design)
 
-Status: recorded 29 November 2026 from the owner's description. The save rules are built; see “Results”. Starting resources and the real-time limit are not. Difficulty sets the player's starting resources and how saving works. It does not set personality: introverted and outgoing are different ways to play, not easier and harder ones ([group talk decision 7](group-talk-feelings.md#later-the-same-day)).
+Status: recorded 29 November 2026 from the owner's description. The save rules and the real-time limit are built; see “Results”. Starting resources are not. Difficulty sets the player's starting resources and how saving works. It does not set personality: introverted and outgoing are different ways to play, not easier and harder ones ([group talk decision 7](group-talk-feelings.md#later-the-same-day)).
 
 ## The levels
 
@@ -26,7 +26,7 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 
 1. **Names.** Are the levels easy, medium, hard and super hard, and what are the 50, 40 and 30 second levels called?
 2. **Going back on easy and medium.** Should a player be able to go back to any earlier moment, or only to slots they saved themselves?
-3. **The timer and free commands.** Does the countdown also run while choosing a numbered line in a conversation? Commands that take no game time, such as `journal` or `help`, could restart it.
+3. **The timer and free commands.** For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?
 
 ## Results
@@ -46,6 +46,24 @@ Results:
 - **Hard and super hard.** `difficulty` described no take-backs, `save as` was refused, no file appeared, and the level survived reopening.
 - **Simulation.** Each level was saved and restored, medium as nothing. A raw `medium` or an unknown level in a save was rejected. [Simulation checks](../../internal/simulation/difficulty_test.go)
 
-Not yet: copying a hard save file outside the game isn't prevented, the starting resources for each level, and the real-time limit for super hard and above.
+Not yet: copying a hard save file outside the game isn't prevented, and the starting resources for each level.
 
 The `go test ./...` suite (internal/simulation 1028 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the save rules. The smoke hash repeated unchanged.
+
+### The real-time limit (29 November 2026)
+
+Super hard and three harder levels now have a limit for answering each prompt: `super-hard` 60 seconds, then `super-hard-50`, `super-hard-40` and `super-hard-30`. The level names are placeholders until the owner names them (open question 1). All four have no take-backs. `ResponseSeconds` in `internal/simulation/difficulty.go` gives the limit; the timer itself is in the terminal (`cmd/sloptown/timer.go`), as the owner said, and never touches town time.
+
+- **Running out.** Each prompt starts the countdown. If nothing is entered in time, an interactive terminal is cleared, “Time's up.” is shown, and a one-minute `wait` is entered and saved like any other turn. Anything half-typed, or a numbered choice in progress, is dropped.
+- **A command that isn't real** also becomes a wait: “That isn't something you can do, so you wait.” On the other levels it still costs nothing.
+- **Long waits and long actions** take their usual minutes once entered. The countdown is only for the player's answer, so a `wait 30` runs on without one, stopping early only for the usual reasons.
+- **Commands that take no game time,** such as `journal` or `help`, are answered at once and start a new countdown at the next prompt (open question 3).
+- **Both kinds of input** are covered: typed or piped lines arrive on a channel the prompt can stop waiting for, and the arrow-key reader gives up the same way.
+
+Results:
+- **Running out.** With the limit shortened to 20 ms for the test, a super-hard save that received no input for 150 ms showed “Time's up.” several times, and the saved clock advanced exactly one minute per timeout. [Terminal tests](../../cmd/sloptown/timer_test.go)
+- **During a choice.** After `talk to porter` listed its lines, running out of time dropped the choice, so a late “1” was no longer an answer and became a wait.
+- **Unknown commands and long waits.** On `super-hard-30`, “dance a jig” became a wait. `wait 30` then ran as an ordinary long wait, with no timeout while it ran; it stopped early for the workers' introductions, as long waits do. `difficulty` named the 30 seconds. On hard an unknown command still cost nothing.
+- **Arrow keys.** The key reader returned on timeout with nothing entered, and without a limit it finished a line as before. Clearing touches only an interactive terminal, never piped output. These tests also passed under the race detector. Super hard wasn't tried in a live interactive terminal here, because the test machine has none.
+
+The `go test ./...` suite (internal/simulation 1014 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the real-time limit. The smoke hash repeated unchanged.

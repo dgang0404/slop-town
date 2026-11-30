@@ -9,6 +9,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -27,12 +28,17 @@ func keyboardReader(in io.Reader, out io.Writer) (readMenuLine, func()) {
 	if err != nil {
 		return nil, nil
 	}
-	return func(menu menuSource, repeat bool) (string, *simulation.Scene, error) {
-		return keyLine(keys, out, menu, repeat)
+	return func(menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
+		return keyLineUntil(keys, out, menu, repeat, timeout)
 	}, func() { keyboard.Close() }
 }
 
 func keyLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool) (string, *simulation.Scene, error) {
+	return keyLineUntil(keys, out, menu, repeat, nil)
+}
+
+// keyLineUntil reads one line, or gives up with errTimedOut when timeout fires.
+func keyLineUntil(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
 	var draft []rune
 	var choices []menuChoice
 	var scene *simulation.Scene
@@ -46,7 +52,14 @@ func keyLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repe
 		size := len([]rune(shown))
 		fmt.Fprintf(out, "\r> %s%s\r> %s", shown, strings.Repeat(" ", max(0, width-size)), shown)
 		width = size
-		ev, ok := <-keys
+		var ev keyboard.KeyEvent
+		var ok bool
+		select {
+		case ev, ok = <-keys:
+		case <-timeout:
+			fmt.Fprintln(out)
+			return "", nil, errTimedOut
+		}
 		if !ok {
 			return "", nil, io.EOF
 		}
