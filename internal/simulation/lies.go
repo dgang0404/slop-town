@@ -91,7 +91,8 @@ func (b *Bakery) tellRumor(view Observation, listener string, line SpeechLine) (
 // residentRumor is the witness a resident names in a made-up rumor about the
 // listener at this table talk, or none. They never lie to someone they trust,
 // lie more readily to someone they distrust, and name someone who isn't at
-// the table, never the player.
+// the table. Before playerWitnessVersion they never named the player; from
+// it, the player is one of the people they might name.
 func (b *Bakery) residentRumor(speaker, listener string, tick int64) string {
 	if b.ContentVersion < lieVersion || b.trusts(speaker, listener) {
 		return ""
@@ -107,7 +108,7 @@ func (b *Bakery) residentRumor(speaker, listener string, tick int64) string {
 	player := url.PathEscape(b.WorldID) + "/player"
 	var names []string
 	for id, e := range b.Entities {
-		if e.Kind == Actor && id != speaker && id != listener && id != player && !slices.Contains(circle, id) {
+		if e.Kind == Actor && id != speaker && id != listener && (id != player || b.ContentVersion >= playerWitnessVersion) && !slices.Contains(circle, id) {
 			names = append(names, id)
 		}
 	}

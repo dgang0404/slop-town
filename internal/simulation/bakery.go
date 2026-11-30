@@ -184,8 +184,9 @@ const (
 	trustVersion                  = 51 // Someone whose word checks out is trusted a little more, and trusted company makes you readier to speak.
 	lieVersion                    = 52 // Made-up rumors can be checked with the named witness; a lie found out costs trust, down into distrust.
 	passRumorVersion              = 53 // Residents pass on rumors they haven't checked; passing on an untrue one costs a step of trust.
+	playerWitnessVersion          = 54 // A resident's made-up rumor can name the player as its witness.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = passRumorVersion
+	latestTableVersion = playerWitnessVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

@@ -303,6 +303,22 @@ Results:
 
 The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+## Rumors naming the player
+
+30 November 2026, at the owner's request. Second-table towns now use content version 54 (`playerWitnessVersion`). The change is in `residentRumor` in `internal/simulation/lies.go`.
+
+- **The player as a witness.** A resident making up a rumor at the table can now name the player as the one who saw it: “The player told me they saw you sit down.” The player is one of the people they might name, along with the workers, as long as the player isn't seated at the table.
+- **Nobody can ask.** Residents don't go up to the player to ask, so a worker who overhears a rumor naming the player can't check it. Instead they pass it on, by the rules in “Passing rumors on”. This is the first way a rumor a resident made up travels further.
+- **The player overhearing.** A player who hears a rumor that names them knows they saw nothing, and trusts the teller two steps less, like any named witness. It isn't a lead for them.
+- **Not yet.** The player can't set the record straight with someone who holds a rumor about them.
+
+Results:
+- **Seed 2.** With the player waiting where they start, the clerk told the guest at 7:35 that the player had seen them sit down. The porter overheard. At 8:35 they told the baker, “The clerk told me the player saw the guest sit down.” The baker kept it as an open lead, and nobody asked the player. The notebooks validated and the save restored, and a version 53 town named the player in nobody's rumor. [Simulation checks](../../internal/simulation/player_witness_test.go)
+- **Seed 7.** With the player standing by the table, the clerk named the player at 10:34. The player heard it and trusted the clerk at −2, and an hour later the porter passed it on to the baker.
+- **How often.** On seeds 1 to 40, with the player waiting where they start, 20 seeds had a rumor naming the player, and on 9 of them a worker passed it on. Before this change, on seeds 1 to 60, no worker passed on a rumor a resident had made up.
+
+The `go test ./...` suite (internal/simulation 1182 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
 ## Passing rumors on
 
 29 November 2026, at the owner's request. Second-table towns now use content version 53 (`passRumorVersion`). The rules are at the end of `internal/simulation/lies.go`.
