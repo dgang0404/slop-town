@@ -7,9 +7,9 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 | Level | Starting resources | Saving |
 | --- | --- | --- |
 | Easy | A big, nice house and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
-| Medium | Normal resources. The workers know you, and you know them. | Save slots, as on easy. |
-| Hard | Normal resources, but no house of your own. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
-| Super hard | Fewer resources than the townspeople, and a humbler place to live. | As hard, plus a real-time limit of one minute per command. |
+| Medium | Normal resources. You rent an apartment. The workers know you, and you know them. | Save slots, as on easy. |
+| Hard | Normal resources, but you live in a van. Nobody knows you yet. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
+| Super hard | Fewer resources than the townspeople. You stay in another resident's basement. Nobody knows you yet. | As hard, plus a real-time limit of one minute per command. |
 | Harder still | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
 
 ## A place to live and a history in town
@@ -17,7 +17,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 The owner added these on 30 November 2026. They make the difference between the levels about resources and familiarity, not personality.
 
 - **A history in town.** On easy, people in town recognize your face and know who you are, and you know them. You have some history there already. On medium the workers know you (owner decision, 30 November 2026), so familiarity steps down a level at a time. From hard up you arrive as a stranger, and every acquaintance has to be made by introducing yourself.
-- **A place of your own.** Every level has somewhere to live. On easy it is a big, nice house. On the harder levels you still need a place of your own, but it isn't a house: you might live in a van, rent an apartment, or stay in another resident's basement.
+- **A place of your own.** Every level has somewhere to live. On easy it is a big, nice house. On the harder levels you still need a place of your own, but it isn't a house. The owner set them on 30 November 2026: medium is an apartment, hard a van, and super hard and the levels above it another resident's basement.
 
 ## The real-time limit
 
@@ -36,7 +36,7 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 3. **The timer and free commands.** For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?
 5. ~~**Who knows you on medium.**~~ Settled on 30 November 2026: the workers know you on medium.
-6. **Where you live on each level.** Which of the van, the apartment and the basement goes with medium, hard and super hard? Does the basement's owner start out knowing you, since you live with them?
+6. **Where you live on each level.** ~~Which goes with which level?~~ Settled on 30 November 2026: medium an apartment, hard a van, super hard a basement. Still open: does the basement's owner start out knowing you, since you live with them? Recommended: yes, the one exception to starting as a stranger from hard up. Places to live don't exist in the town yet, so this waits for homes to be built.
 
 ## Results
 
