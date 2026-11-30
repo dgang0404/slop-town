@@ -188,6 +188,33 @@ Still to come in checkpoint 8: growth for other traits, unused levels fading slo
 
 The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this slice. The smoke hash repeated unchanged.
 
+## Showing residents' feelings (§6)
+
+29 November 2026. Second-table towns now use content version 45 (`expressionsVersion`). The rules are in `internal/simulation/expressions.go`.
+
+- **In the view.** Anyone who can see a person sees their face while a feeling lasts, one expression at a time:
+
+  | Feeling | What others see |
+  | --- | --- |
+  | Embarrassed, 1 | “The clerk's face is flushed.” |
+  | Embarrassed, 2 or 3 | “The clerk is red in the face and looking down.” |
+  | Irritated | “The guest's jaw is set.” |
+  | Pleased | “The guest is smiling.” |
+  | Weighed down | “The baker looks preoccupied.” |
+
+  Embarrassment shows first, then irritation, then pleasure, then being weighed down. Relief keeps its relaxed shoulders on the turn it starts, as before. The terminal narrates a face when it changes. The player's own feelings stay in their own lines (“Your face feels warm.”), not as an expression.
+- **What people remember.** When a feeling starts or grows, everyone who can see that person at that moment gets a perception event (`expression_seen`) and a notebook entry for what they saw, never the feeling itself. The journal says “I saw the guest's jaw tighten.”, “I saw the guest smile.” or “I saw the clerk's face redden.” Someone who wasn't looking misses the change. If they see the person later, they see the face as it is then, but don't remember it changing. The same rule applies to residents' notebooks. Saves reject an expression memory in an older town or of an unknown kind.
+
+Results:
+- **A set jaw.** On seed 42 the player's cut-in at 7:05 landed and irritated the guest. All four people could see the guest at that moment, and each remembered the jaw tightening once. The player's view showed “The guest's jaw is set.” on that turn and the next, with no second memory, and the journal kept “I saw the guest's jaw tighten.” The notebooks validated and the save restored. In the terminal, the same line followed the cut-in and showed in `look`, and the journal kept it across a restart. [Simulation checks](../../internal/simulation/expressions_test.go) · [Terminal test](../../cmd/sloptown/second_table_test.go)
+- **A smile.** Drawing the guest in made them smile, and the journal kept “I saw the guest smile.”
+- **A missed glance.** With the baker at the inside station, out of sight of the table, the guest's face reddened. The player remembered it and the baker didn't. When the baker could see the guest again, the flushed face showed, still with no memory of it reddening.
+- **Faces.** Each feeling gave its line in the order above, and a version 44 town showed none.
+
+Not yet: residents acting on what they saw in someone's face, more expressions for the feelings still to come (at ease, nervous, excited), and expressions for the workers' relief beyond the first turn.
+
+The `go test ./...` suite (internal/simulation 1021 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
 ## Open questions for the owner
 
 Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:

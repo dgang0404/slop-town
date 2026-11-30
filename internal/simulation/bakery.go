@@ -171,8 +171,9 @@ const (
 	tableWaysVersion              = 42 // The player starts mid-scale, and introverted and outgoing moments offer different ways to ask.
 	cutInVersion                  = 43 // The player can cut in on the table's talk; it lands or is talked over.
 	growthVersion                 = 44 // Speaking up when introverted, or gardening alone, moves someone along the scale.
+	expressionsVersion            = 45 // Residents' feelings show in their faces, and onlookers remember what they saw.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = growthVersion
+	latestTableVersion = expressionsVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

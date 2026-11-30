@@ -155,6 +155,7 @@ type EventPayload struct {
 	EndurancePractice bool           `json:",omitempty"`
 	ReliefStarted     bool           `json:",omitempty"`
 	Felt              FeltChange     `json:",omitempty"` // How the speaker's feelings changed because of how this line was received.
+	Expression        string         `json:",omitempty"` // The change in Target's face an onlooker saw.
 	Dialogue          Exchange       `json:",omitzero"`
 	Sound             PerceptionKind `json:",omitempty"`
 	StealthPractice   string         `json:",omitempty"` // First qualifying reach from the floor or a container.
@@ -362,7 +363,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			nextBakery.advanceRelief(events)
 		}
 		nextBakery.advanceWeight()
+		faces := nextBakery.faces()
 		nextBakery.advanceGroupFeelings(events)
+		events = nextBakery.noticeExpressions(faces, events)
 		nextBakery.advanceGrowth(events)
 		scene, err = (State{Clock: &next, Bakery: nextBakery}).Scene(scope, actorID)
 		if err != nil {

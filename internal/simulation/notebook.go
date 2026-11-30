@@ -14,6 +14,7 @@ type NotebookEntry struct {
 	SourceSequence uint64         `json:"source_sequence"`
 	Subject        string         `json:"subject"`
 	Action         ActionKind     `json:"action"`
+	Expression     string         `json:"expression,omitempty"` // A change in someone's face this owner saw.
 	Target         string         `json:"target,omitempty"`
 	Reported       uint64         `json:"reported,omitempty"`  // Entry in the immediate teller's notebook.
 	Condition      workCondition  `json:"condition,omitempty"` // Listener's answer during this owner's own exchange.
@@ -440,7 +441,14 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 				(e.Action != ActionListen && e.Action != SightHandMovement && !e.Fragment && !e.Murmur && b.Entities[e.Subject].Kind != Actor) {
 				return fmt.Errorf("invalid notebook sighting for %q at sequence %d", owner, e.SourceSequence)
 			}
+			if (e.Expression != "") != (e.Action == SightExpression) {
+				return fmt.Errorf("invalid expression sighting for %q at sequence %d", owner, e.SourceSequence)
+			}
 			switch e.Action {
+			case SightExpression:
+				if b.ContentVersion < expressionsVersion || !validExpression(e.Expression) || e.Target != "" || e.Container != "" {
+					return fmt.Errorf("invalid expression sighting for %q at sequence %d", owner, e.SourceSequence)
+				}
 			case ActionListen:
 				if b.ContentVersion < soundAccountContentVersion || e.Subject != "" || e.Target != "" || e.Sound.SoundPhrase() == "" ||
 					(e.Sound == Clatter && b.ContentVersion < dropSoundContentVersion) ||

@@ -198,6 +198,10 @@ func TestCuttingInAcrossRestart(t *testing.T) {
 	if !strings.Contains(book, "I cut in on the guest, “Have you had a chance to talk with anyone lately?” The clerk replied, “The guest asked me whether we should come back after closing.”") {
 		t.Fatal(book)
 	}
+	// The guest was talked over, and the player saw it in their face (version 45).
+	if !strings.Contains(book, "I saw the guest's jaw tighten.") {
+		t.Fatal(book)
+	}
 }
 
 // On seed 1 the introverted table usually goes quiet, but at 7:06 the readiest

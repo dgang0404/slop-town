@@ -277,6 +277,10 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 		}
 		if e.ReliefTurns == b.reliefLength() {
 			detail.Expression = "The " + e.Name + "'s shoulders look relaxed."
+		} else if id != actorID {
+			detail.Expression = b.sceneExpression(e)
+		}
+		if detail.Expression != "" {
 			lines = append(lines, detail.Expression)
 		}
 		if scene != nil {

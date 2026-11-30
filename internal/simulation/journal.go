@@ -222,6 +222,9 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 					text = own
 				}
 				page.Observations = append(page.Observations, JournalObservation{Text: text})
+			} else if s.Action == SightExpression {
+				page := entryAt(e.Tick)
+				page.Observations = append(page.Observations, JournalObservation{Text: b.expressionWords(s)})
 			} else if s.Action != ActionIntroduce && s.Action != ActionSpeak {
 				page := entryAt(e.Tick)
 				page.Witnessed = append(page.Witnessed, b.witnessedAction(s))

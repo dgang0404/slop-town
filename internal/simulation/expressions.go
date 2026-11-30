@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"slices"
+	"strings"
+)
+
+// Residents' feelings show as expressions (group-talk-feelings.md §6). Anyone
+// who can see a person sees their face while a feeling lasts. Someone who sees
+// it change remembers what they saw, never the feeling itself, and a change
+// nobody was looking at stays missed.
+const SightExpression ActionKind = "expression"
+
+const (
+	flushed = "flushed" // Embarrassed.
+	setJaw  = "set_jaw" // Irritated.
+	smiling = "smiling" // Pleased.
+)
+
+// sceneExpression is how a person's face looks to someone else now.
+func (b *Bakery) sceneExpression(e SpatialEntity) string {
+	if b.ContentVersion < expressionsVersion || e.Kind != Actor {
+		return ""
+	}
+	the := "The " + e.Name
+	switch {
+	case e.Embarrassed >= 2:
+		return the + " is red in the face and looking down."
+	case e.Embarrassed == 1:
+		return the + "'s face is flushed."
+	case e.Irritated > 0:
+		return the + "'s jaw is set."
+	case e.Pleased > 0:
+		return the + " is smiling."
+	case e.Occupied:
+		return the + " looks preoccupied."
+	}
+	return ""
+}
+
+var expressionMemory = map[string]string{flushed: "'s face redden.", setJaw: "'s jaw tighten.", smiling: " smile."}
+
+func (b *Bakery) expressionWords(s NotebookEntry) string {
+	return "I saw the " + b.Entities[s.Subject].Name + expressionMemory[s.Expression]
+}
+
+type face struct{ embarrassed, irritated, pleased int }
+
+// faces records how everyone looks before this turn's feelings are applied.
+func (b *Bakery) faces() map[string]face {
+	if b.ContentVersion < expressionsVersion {
+		return nil
+	}
+	faces := make(map[string]face)
+	for id, e := range b.Entities {
+		if e.Kind == Actor {
+			faces[id] = face{e.Embarrassed, e.Irritated, e.Pleased}
+		}
+	}
+	return faces
+}
+
+// noticeExpressions gives everyone who can see a person whose feeling started
+// or grew this turn a memory of the change in their face.
+func (b *Bakery) noticeExpressions(before map[string]face, events []Event) []Event {
+	if before == nil || len(events) < 2 {
+		return events
+	}
+	people := make([]string, 0, len(before))
+	for id := range before {
+		people = append(people, id)
+	}
+	slices.Sort(people)
+	cause := events[1]
+	for _, person := range people {
+		was, e := before[person], b.Entities[person]
+		kind := ""
+		switch {
+		case e.Embarrassed > was.embarrassed:
+			kind = flushed
+		case e.Irritated > was.irritated:
+			kind = setJaw
+		case e.Pleased > was.pleased:
+			kind = smiling
+		}
+		if kind == "" {
+			continue
+		}
+		for _, observer := range people {
+			if observer == person {
+				continue
+			}
+			view, err := b.Observe(cause.Scope, observer)
+			if err != nil || !view.hasTarget(person) {
+				continue
+			}
+			memory := cause.child(events[len(events)-1].Sequence+1, observer, "perception", "expression_seen", EventPayload{Target: person, Expression: kind})
+			events = append(events, memory)
+			b.appendSighting(observer, NotebookEntry{Tick: memory.Tick, SourceSequence: memory.Sequence, Subject: person, Action: SightExpression, Expression: kind})
+		}
+	}
+	return events
+}
+
+func validExpression(kind string) bool {
+	_, ok := expressionMemory[kind]
+	return ok && !strings.Contains(kind, " ")
+}
