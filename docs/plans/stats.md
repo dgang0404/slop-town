@@ -10,6 +10,11 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 4. **Work needs a mix.** A baker needs strength, some intellect and good endurance. A librarian needs intellect, and some strength to move books and to walk to the library. A resident's job draws on, and trains, the stats it uses.
 5. **Personality on a well-studied model, with our own names.** Personality uses the five-factor model (the “Big Five”) underneath, with names of Slop Town's own.
 6. **Keep references generic.** The design documents don't name other games.
+7. **The trait names.** Outgoing, Curious, Steady, Warm and Nerves are approved (30 November 2026).
+8. **Both ends are good.** Every trait is worth having at either end. Prickly has as many upsides as Warm, and Calm as many as Easily rattled; the low end is a different way to play, not a weaker one. A player can lean one way for a while and then change.
+9. **Feelings level up.** Emotional capacities grow with use like every other level.
+10. **Emotional endurance.** An overall emotional endurance decides how much a character can take in from other people, residents or players, before it wears on them. It can tie into the difficulty levels.
+11. **Order.** The owner has no preference for what comes first.
 
 ## What the master design already says
 
@@ -63,8 +68,30 @@ How the layers connect:
 
 This builds on what exists rather than replacing it. The first step would be the five traits, with Outgoing as today's confidence, and Nerves changing how strongly the existing feelings start and how fast they fade.
 
+## Both ends of every trait
+
+Each end of a trait opens its own options, as introverted and outgoing already do at the table (quiet questions for one, drawing people in for the other):
+
+| Trait | One end's strengths | The other end's strengths |
+| --- | --- | --- |
+| Outgoing | Introverted: quiet one-to-one words, overhearing more, keeping out of trouble | Outgoing: speaking to a group, drawing people in, being remembered |
+| Curious | Set in their ways: steady routines, trusted by regulars, not easily fooled by a new story | Curious: learning faster, noticing what's new, finding hidden things |
+| Steady | Easygoing: shrugging off a broken plan, improvising | Steady: more from practice, keeping promises and schedules |
+| Warm | Prickly: hard to talk into things, quick to spot a lie, honest | Warm: liked sooner, easing a tense table |
+| Nerves | Calm: unshaken in a crisis, a slight passes quickly | Easily rattled: sensing trouble early, reading other people's feelings, quick to flee danger |
+
+Traits shift slowly with what a character does, so a player who spends weeks being prickly drifts that way, and can drift back.
+
+## Emotional endurance
+
+Like physical endurance, emotional endurance is how much a character can take before it wears on them, except that what it measures is people: conversations, complaints heard, rumors, being talked over. Each of those spends a little of it, and rest, time alone or time with someone liked brings it back.
+
+- **Running low.** Someone worn out takes in less: they miss more of what is said, answer shortly, and are slower to warm to anyone. It already has a small start: hearing complaints wears on the listener.
+- **Growing.** It trains like physical endurance, by spending time with people and recovering.
+- **Introverts and extroverts.** Outgoing characters recover by being with people, and introverted ones by time alone, so both can be strong in their own way.
+- **Difficulty.** Easy could start with more of it and the hardest levels with less, alongside the other starting resources.
+
 ## Questions for the owner
 
-1. Are the trait names right: Outgoing, Curious, Steady, Warm and Nerves?
-2. Which stat should come first after endurance: strength, with object weights, or intellect, with more conversation lines?
-3. Should the four-layer feelings proposal go ahead, starting with the five traits and Nerves?
+1. Should emotional endurance be one number, or separate for listening, conflict and crowds?
+2. Should the difficulty level set emotional endurance at the start, as proposed?
