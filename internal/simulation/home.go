@@ -16,11 +16,49 @@ import (
 // out. Its owner goes home from anywhere on the street, and goes out again to
 // the spot on the street where the home is. Only the owner can use it; the
 // same rule holds for residents, who have no homes yet.
+//
+// On hard the home is a van parked in town: two squares, with a storage box
+// at the back. It works the same way as the apartment.
 const (
 	apartmentHome = "apartment"
+	vanHome       = "van"
 	goHomeMessage = "You head home to your apartment."
 	goOutMessage  = "You go out onto the street."
 )
+
+// homeStyle is what makes one kind of home different from another.
+type homeStyle struct {
+	plan             [bakeryHeight]string
+	store, storeName string // The container kept at home.
+	place            PerceptionKind
+	goHome, goOut    string
+}
+
+// homeStyles are the kinds of home, each a small floor plan with walls all
+// round it. Rows run north to south. “e” is where the owner arrives and “c”
+// is the place's container.
+var homeStyles = map[string]homeStyle{
+	apartmentHome: {
+		plan:  [bakeryHeight]string{"#####", "#e..#", "#..c#", "#####"},
+		store: "cupboard", storeName: "cupboard", place: InApartment, goHome: goHomeMessage, goOut: goOutMessage,
+	},
+	vanHome: {
+		plan:  [bakeryHeight]string{"#####", "#####", "#ec##", "#####"},
+		store: "storage-box", storeName: "storage box", place: InVan,
+		goHome: "You climb into your van.", goOut: "You climb out onto the street.",
+	},
+}
+
+// homeFor is the kind of home a level gives the player, if any yet.
+func homeFor(difficulty string) string {
+	switch difficulty {
+	case "":
+		return apartmentHome
+	case Hard:
+		return vanHome
+	}
+	return ""
+}
 
 // Home is one person's place to live, on a floor of its own.
 type Home struct {
@@ -30,15 +68,6 @@ type Home struct {
 	Cells   [bakeryHeight][bakeryWidth]BakeryCell
 	Entry   CellPosition // Where the owner arrives when they go home.
 	Outside CellPosition // Where on the street they come out.
-}
-
-// The apartment is a small room in the middle of its floor plan, with walls
-// all round it. Rows run north to south.
-var apartmentPlan = [bakeryHeight]string{
-	"#####",
-	"#e..#",
-	"#..c#",
-	"#####",
 }
 
 // grid is the floor plan a floor ID names, or nil.
@@ -64,23 +93,28 @@ func (b *Bakery) atHome(cell CellPosition) bool {
 	return b.Home != nil && cell.FloorID == b.Home.FloorID
 }
 
-// addApartment gives the player on medium an apartment of their own.
-func (b *Bakery) addApartment() {
-	if b.Difficulty != "" || b.ContentVersion < relationshipContentVersion {
+// homePlace is how being inside the home reads.
+func (b *Bakery) homePlace() PerceptionKind { return homeStyles[b.Home.Kind].place }
+
+// addHome gives the player the home their level comes with.
+func (b *Bakery) addHome() {
+	kind := homeFor(b.Difficulty)
+	if kind == "" || b.ContentVersion < relationshipContentVersion {
 		return
 	}
+	style := homeStyles[kind]
 	prefix := url.PathEscape(b.WorldID) + "/"
-	home := &Home{Kind: apartmentHome, Owner: prefix + "player", FloorID: prefix + "apartment",
+	home := &Home{Kind: kind, Owner: prefix + "player", FloorID: prefix + kind,
 		Outside: b.Entities[prefix+"player"].Placement.Cell}
-	for y, line := range apartmentPlan {
+	for y, line := range style.plan {
 		for x, tile := range line {
-			home.Cells[y][x] = BakeryCell{SpaceID: prefix + "apartment", Wall: tile == '#'}
+			home.Cells[y][x] = BakeryCell{SpaceID: home.FloorID, Wall: tile == '#'}
 			at := CellPosition{FloorID: home.FloorID, X: x, Y: y}
 			switch tile {
 			case 'e':
 				home.Entry = at
 			case 'c':
-				b.Entities[prefix+"cupboard"] = SpatialEntity{Name: "cupboard", Kind: Container, Placement: Placement{Cell: at}}
+				b.Entities[prefix+style.store] = SpatialEntity{Name: style.storeName, Kind: Container, Placement: Placement{Cell: at}}
 			}
 		}
 	}
@@ -101,7 +135,7 @@ func (b *Bakery) goHome(actorID string, actor SpatialEntity) (spatialEffect, *ac
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = b.Home.Entry, "", false
 	return spatialEffect{kind: "actor_went_home", payload: EventPayload{Destination: b.Home.Entry},
-		message: goHomeMessage, entityID: actorID, entity: actor}, nil
+		message: homeStyles[b.Home.Kind].goHome, entityID: actorID, entity: actor}, nil
 }
 
 // goOut takes the owner from their home back out onto the street.
@@ -111,7 +145,7 @@ func (b *Bakery) goOut(actorID string, actor SpatialEntity) (spatialEffect, *act
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = b.Home.Outside, "", false
 	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: b.Home.Outside},
-		message: goOutMessage, entityID: actorID, entity: actor}, nil
+		message: homeStyles[b.Home.Kind].goOut, entityID: actorID, entity: actor}, nil
 }
 
 func (b *Bakery) validHome() error {
@@ -120,8 +154,8 @@ func (b *Bakery) validHome() error {
 		return nil
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if b.Difficulty != "" || h.Kind != apartmentHome || h.Owner != prefix+"player" || b.Entities[h.Owner].Kind != Actor ||
-		h.FloorID != prefix+"apartment" || h.FloorID == b.FloorID {
+	if h.Kind == "" || h.Kind != homeFor(b.Difficulty) || h.Owner != prefix+"player" || b.Entities[h.Owner].Kind != Actor ||
+		h.FloorID != prefix+h.Kind || h.FloorID == b.FloorID {
 		return fmt.Errorf("invalid home")
 	}
 	for _, row := range h.Cells {

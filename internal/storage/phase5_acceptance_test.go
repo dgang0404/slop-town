@@ -159,7 +159,7 @@ func TestPhase5Acceptance(t *testing.T) {
 	}
 	for _, from := range []uint64{0, mid.Sequence, afterRest.Sequence} {
 		head, err := storage.Replay(interrupted, scope, from)
-		if err != nil || head.Tick != 23 || head.Sequence != 80 || head.Hash != "9059f720bd14e546d3c6a11d69421b68ed970421c1a291bb6308b6e16f4c1b34" {
+		if err != nil || head.Tick != 23 || head.Sequence != 80 || head.Hash != "4c872be2cfcb21db0aa1b8e1706a31fe2b23c57301234ad00d375b79709487df" {
 			t.Fatalf("from %d: %+v, %v", from, head, err)
 		}
 		t.Logf("from %d: tick %d, sequence %d, sha256 %s", from, head.Tick, head.Sequence, head.Hash)

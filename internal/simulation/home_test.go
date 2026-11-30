@@ -80,10 +80,17 @@ func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 	}
 }
 
-// The apartment is medium's. Other levels have no home yet, and a home in
-// the wrong place is rejected.
-func TestTheApartmentIsMediums(t *testing.T) {
-	for _, level := range []string{Easy, Hard, SuperHard} {
+// The apartment is medium's and the van is hard's. Easy and super hard have
+// no home yet, and a home on the wrong level or in the wrong place is
+// rejected.
+func TestEachLevelHasItsOwnHome(t *testing.T) {
+	for level, kind := range map[string]string{Medium: apartmentHome, Hard: vanHome} {
+		b := townOn(t, level, true).bakery
+		if b.Home == nil || b.Home.Kind != kind || b.Home.FloorID != "bakery/"+kind {
+			t.Fatal(level, b.Home)
+		}
+	}
+	for _, level := range []string{Easy, SuperHard, SuperHard30} {
 		if b := townOn(t, level, true).bakery; b.Home != nil {
 			t.Fatal(level, "has a home")
 		}
@@ -93,9 +100,38 @@ func TestTheApartmentIsMediums(t *testing.T) {
 	if b.Validate() == nil {
 		t.Fatal("accepted an apartment on hard")
 	}
+	b = townOn(t, Hard, true).bakery
+	b.Difficulty = ""
+	if b.Validate() == nil {
+		t.Fatal("accepted a van on medium")
+	}
 	b = townOn(t, Medium, true).bakery
 	b.Home.Entry.X = 0
 	if b.Validate() == nil {
 		t.Fatal("accepted an entry in the wall")
+	}
+}
+
+// On hard the player lives in a van: two squares with a storage box at the
+// back, as private as the apartment.
+func TestThePlayerLivesInAVanOnHard(t *testing.T) {
+	const player, porter = "bakery/player", "bakery/porter"
+	c := townOn(t, Hard, true)
+	start := c.bakery.Entities[player].Placement.Cell
+	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You climb into your van." {
+		t.Fatal(r)
+	}
+	scene, err := c.Scene(player)
+	if err != nil || scene.Self.Place != InVan || !strings.HasPrefix(scene.Text, "You are in your van.\nYou see the closed storage box to the east.") {
+		t.Fatal(scene.Text, err)
+	}
+	if view, _ := c.bakery.Observe(Scope{"bakery", "main"}, porter); view.hasTarget(player) {
+		t.Fatal("the porter can see into the van")
+	}
+	if !restores(t, c.bakery, c) {
+		t.Fatal("rejected the save")
+	}
+	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb out onto the street." || c.bakery.Entities[player].Placement.Cell != start {
+		t.Fatal(r)
 	}
 }

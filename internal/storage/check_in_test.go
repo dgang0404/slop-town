@@ -57,7 +57,7 @@ func TestMissedCheckInAcrossRestart(t *testing.T) {
 		t.Fatal(retried)
 	}
 	head := checkpoint()
-	const want = "2bffce8bd2e6359d55ee15b3e3d89ceb86ceaf2b0db5546f48e6e785c0e84526"
+	const want = "13ee23c87bd805d9e9e7b19d1ee8a0ffda06381c9585270bdc8b6bbf76da9e87"
 	for _, from := range []uint64{genesis.Sequence, before.Sequence, after.Sequence} {
 		replayed, err := storage.Replay(path, scope, from)
 		if err != nil || replayed != head || head.Tick != 7 || head.Hash != want {

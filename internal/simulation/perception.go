@@ -17,6 +17,7 @@ func perceptionAptitude(seed int64, actor string) int {
 const (
 	InWorkroom      PerceptionKind = "in_workroom"
 	InApartment     PerceptionKind = "in_apartment"
+	InVan           PerceptionKind = "in_van"
 	OnStreet        PerceptionKind = "on_street"
 	InBakeryDoorway PerceptionKind = "in_bakery_doorway"
 	InBakery        PerceptionKind = "in_bakery"
@@ -39,6 +40,7 @@ const crouchingBehind = "You are crouching behind the "
 var receiptDescriptions = map[PerceptionKind]string{
 	InWorkroom:      "You are in the bakery workroom.",
 	InApartment:     "You are in your apartment.",
+	InVan:           "You are in your van.",
 	OnStreet:        "You are on the street.",
 	InBakeryDoorway: "You are in the bakery doorway.",
 	InBakery:        "You are in the bakery.",
@@ -71,7 +73,7 @@ func (b *Bakery) visiblePlace(cell, doorway CellPosition) PerceptionKind {
 		return InBakeryDoorway
 	}
 	if b.atHome(cell) {
-		return InApartment
+		return b.homePlace()
 	}
 	if b.cellAt(cell).SpaceID == b.StreetID {
 		return OnStreet
@@ -88,6 +90,8 @@ func (k PerceptionKind) landmark() string {
 		return "inside the bakery workroom"
 	case InApartment:
 		return "in your apartment"
+	case InVan:
+		return "in your van"
 	case OnStreet:
 		return "outside on the street"
 	case InBakery:

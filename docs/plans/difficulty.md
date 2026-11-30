@@ -8,7 +8,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 | --- | --- | --- |
 | Easy | A big, nice house and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
 | Medium | Normal resources. You rent an apartment (built; see “The apartment”). The workers know you, and you know them. | Save slots, as on easy. |
-| Hard | Normal resources, but you live in a van. Nobody knows you yet. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
+| Hard | Normal resources, but you live in a van (built; see “The van”). Nobody knows you yet. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
 | Super hard | Fewer resources than the townspeople. You stay in another resident's basement. Nobody knows you yet. | As hard, plus a real-time limit of one minute per command. |
 | Harder still | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
 
@@ -129,4 +129,26 @@ Results:
 Not yet: a bed to sleep in, residents' own homes, visitors, the easy house, the van and the basement. Going home is a single turn from anywhere on the street; once the town is bigger, it should take the walk there.
 
 The `go test ./...` suite (internal/simulation 1007 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the apartment. The smoke hash repeated unchanged.
+
+### The van (30 November 2026)
+
+On hard the player now lives in a van. It uses the same home structure as the apartment, so each level picks its kind of home (`homeFor` and `homeStyles` in `internal/simulation/home.go`):
+
+| | Apartment (medium) | Van (hard) |
+| --- | --- | --- |
+| Floor plan | Three squares by two | Two squares in a row |
+| Container | A cupboard | A storage box at the back |
+| Going home | “You head home to your apartment.” | “You climb into your van.” |
+| Going out | “You go out onto the street.” | “You climb out onto the street.” |
+| Inside | “You are in your apartment.” | “You are in your van.” |
+
+Everything else is the same: `go home` from anywhere on the street, `go out` back to where the player started, private from the street both ways, and only the owner can use it. Easy and super hard still have no home. A van on any level but hard is rejected, as is an apartment anywhere but medium.
+
+The tests that start as a stranger run on hard, so their towns now have a van too. Nothing on the street changes, so they behave as before. The three storage tests that pin a replay hash reached the same tick and sequence, and their hashes changed again because the save now holds the van.
+
+Results:
+- **Simulation.** In a seed-42 second-table town on hard, `go home` gave “You climb into your van.” and the scene showed only the storage box. The porter couldn't see the player, the save restored, and `go out` returned the player to their starting spot. Medium had the apartment and hard the van, and easy, super hard and super hard 30 had no home. [Simulation checks](../../internal/simulation/home_test.go)
+- **Terminal.** A hard practice save showed the van and the storage box, went out again, and the journal said “I climbed into my van.” and “I climbed out onto the street.” Super hard still said there was no home. [Terminal test](../../cmd/sloptown/home_test.go)
+
+The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the van. The smoke hash repeated unchanged.
 

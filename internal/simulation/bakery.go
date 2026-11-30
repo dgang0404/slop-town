@@ -212,7 +212,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		b.Difficulty = difficulty
 		b.startKnown()
 		if practice {
-			b.addApartment()
+			b.addHome()
 		}
 	}
 	return b, err
