@@ -79,6 +79,7 @@ type SpatialEntity struct {
 	Grown               int             `json:",omitempty"` // Levels moved along the scale since the start.
 	Affection           map[string]int  `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
 	Trust               map[string]int  `json:",omitempty"` // How far this actor trusts each other actor's word, 1 to 10, or -10 to -1 for distrust. One-way and hidden.
+	KnownBefore         []string        `json:",omitempty"` // People this actor knew before the story began, sorted. Only on easy.
 	AffectionFade       map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of affection fades a step.
 	TrustFade           map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of trust or distrust fades a step toward zero.
 	HeardComplaints     int             `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
@@ -206,6 +207,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
+		b.startKnown()
 	}
 	return b, err
 }
@@ -499,6 +501,9 @@ func (b *Bakery) Validate() error {
 		}
 		if !b.validTrust(id, e) {
 			return fmt.Errorf("invalid trust for %q", id)
+		}
+		if err := b.validKnownBefore(id, e); err != nil {
+			return err
 		}
 		if !b.validFade(e) {
 			return fmt.Errorf("invalid fading relationship for %q", id)

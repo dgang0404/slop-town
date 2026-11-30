@@ -130,7 +130,10 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if command == peopleCommand {
-				err = writePeople(out, entries, name)
+				var scene simulation.Scene
+				if scene, err = s.observe(); err == nil {
+					err = writePeople(out, entries, scene.KnownBefore, name)
+				}
 			} else {
 				err = writeSightingIndex(out, entries, name, command == lastSightingsCommand)
 			}

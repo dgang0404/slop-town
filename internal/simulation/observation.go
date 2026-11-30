@@ -24,8 +24,9 @@ type Scene struct {
 	UnreadLetters int
 	ActionTarget  string // Resolved object of the observer's action. Empty on a look.
 	Date          BakeryDate
-	TimeOfDay     string // A rough time of day on the minute clock, such as “early morning”.
-	Difficulty    string // The difficulty this timeline was started on.
+	TimeOfDay     string           // A rough time of day on the minute clock, such as “early morning”.
+	Difficulty    string           // The difficulty this timeline was started on.
+	KnownBefore   []ObservedTarget // People the observer knew before the story began (easy only).
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
@@ -91,6 +92,9 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene := Scene{Details: make(map[string]VisibleDetail), Date: s.Bakery.dateAt(s.Clock.Tick()), TimeOfDay: s.Bakery.timeOfDay(s.Clock.Tick()), Difficulty: s.Bakery.difficulty()}
 	view, err := s.Bakery.observe(scope, actorID, &scene)
 	scene.Observation = view
+	for _, id := range s.Bakery.Entities[actorID].KnownBefore {
+		scene.KnownBefore = append(scene.KnownBefore, ObservedTarget{Ref: id, Name: s.Bakery.Entities[id].Name})
+	}
 	return scene, err
 }
 
@@ -273,6 +277,9 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 		detail := VisibleDetail{Label: label, State: state, Location: location, Holder: e.Placement.HolderID, Cell: pos}
 		if b.ContentVersion >= relationshipContentVersion && e.Kind == Actor && b.recognizes(actorID, id) {
 			detail.Recognition = "You recognize the " + e.Name + " from their introduction."
+			if b.knewBefore(actorID, id) && !b.introducedTo(actorID, id) {
+				detail.Recognition = "You know the " + e.Name + " from around town."
+			}
 			lines = append(lines, detail.Recognition)
 		}
 		if e.ReliefTurns == b.reliefLength() {

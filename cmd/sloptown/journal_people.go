@@ -16,7 +16,7 @@ type personMemory struct {
 
 // Build the book from the reader's introductions, examinations, conversations
 // and saved sightings. Two people with the same name keep separate entries.
-func writePeople(dst io.Writer, entries []simulation.JournalEntry, query string) error {
+func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore []simulation.ObservedTarget, query string) error {
 	out := bufio.NewWriter(dst)
 	fmt.Fprintln(out, "People I’ve met")
 	people := make(map[string]*personMemory)
@@ -27,6 +27,13 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, query string)
 		}
 		people[person.Ref] = &personMemory{name: person.Name, meeting: meeting + " on " + strings.ToLower(formatBakeryDate(date)) + "."}
 		order = append(order, person.Ref)
+	}
+	// On easy the reader has a history in town before the journal begins.
+	for _, person := range knownBefore {
+		if person.Ref != "" && people[person.Ref] == nil {
+			people[person.Ref] = &personMemory{name: person.Name, meeting: "I’ve known them from around town for a while."}
+			order = append(order, person.Ref)
+		}
 	}
 	for _, page := range entries {
 		meet(page.IntroducedTo, page.Date, "I introduced myself")

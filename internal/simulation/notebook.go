@@ -430,7 +430,7 @@ func (b *Bakery) firsthandAt(owner string, sequence uint64) (NotebookEntry, bool
 
 // The listener's first introduction is the durable source of familiarity.
 func (b *Bakery) recognizes(listener, speaker string) bool {
-	return slices.ContainsFunc(b.Notebooks[listener], func(e NotebookEntry) bool {
+	return b.knewBefore(listener, speaker) || slices.ContainsFunc(b.Notebooks[listener], func(e NotebookEntry) bool {
 		return e.Action == ActionIntroduce && e.Subject == speaker
 	})
 }

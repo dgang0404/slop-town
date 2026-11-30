@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// On easy the player starts with a history in town: the people book lists
+// everyone, and the porter is known on sight, across a restart. On medium
+// nobody is.
+func TestEasyStartsWithAHistory(t *testing.T) {
+	dir := t.TempDir()
+	easy := filepath.Join(dir, "easy.sqlite")
+	out := playSave(t, easy, "journal people\n", "-practice", "-seed", "42", "-difficulty", "easy")
+	for _, want := range []string{
+		"You know the porter from around town.",
+		"People I’ve met\n\nThe baker\nI’ve known them from around town for a while.\n\nThe porter\nI’ve known them from around town for a while.",
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatal(want, out)
+		}
+	}
+	if out := playSave(t, easy, "journal people\n"); !strings.Contains(out, "The porter\nI’ve known them from around town for a while.") {
+		t.Fatal("the history was lost on reopening", out)
+	}
+	out = playSave(t, filepath.Join(dir, "medium.sqlite"), "journal people\n", "-practice", "-seed", "42")
+	if strings.Contains(out, "around town") || !strings.Contains(out, "I haven’t exchanged introductions with anyone yet.") {
+		t.Fatal(out)
+	}
+}

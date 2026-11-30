@@ -1,16 +1,23 @@
 # Difficulty (owner's design)
 
-Status: recorded 29 November 2026 from the owner's description. The save rules and the real-time limit are built; see “Results”. Starting resources are not. Difficulty sets the player's starting resources and how saving works. It does not set personality: introverted and outgoing are different ways to play, not easier and harder ones ([group talk decision 7](group-talk-feelings.md#later-the-same-day)).
+Status: recorded 29 November 2026 from the owner's description, with a place to live and a history in town added on 30 November 2026. The save rules, the real-time limit and easy's history in town are built; see “Results”. The other starting resources are not. Difficulty sets the player's starting resources and how saving works. It does not set personality: introverted and outgoing are different ways to play, not easier and harder ones ([group talk decision 7](group-talk-feelings.md#later-the-same-day)).
 
 ## The levels
 
 | Level | Starting resources | Saving |
 | --- | --- | --- |
-| Easy | A good house and good belongings. Strong, with high endurance and high intellect. Plenty of money. | Several save slots. You can go back to an earlier slot. |
+| Easy | A big, nice house and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
 | Medium | Normal resources. | Save slots, as on easy. |
-| Hard | Normal resources. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
-| Super hard | Fewer resources than the townspeople. | As hard, plus a real-time limit of one minute per command. |
+| Hard | Normal resources, but no house of your own. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
+| Super hard | Fewer resources than the townspeople, and a humbler place to live. | As hard, plus a real-time limit of one minute per command. |
 | Harder still | As super hard. | The limit drops ten seconds a level: 50, 40, then 30 seconds. Thirty seconds is about as fast as a person can reasonably respond. |
+
+## A place to live and a history in town
+
+The owner added these on 30 November 2026. They make the difference between the levels about resources and familiarity, not personality.
+
+- **A history in town.** On easy, people in town recognize your face and know who you are, and you know them. You have some history there already. On the harder levels you arrive as a stranger, and every acquaintance has to be made by introducing yourself.
+- **A place of your own.** Every level has somewhere to live. On easy it is a big, nice house. On the harder levels you still need a place of your own, but it isn't a house: you might live in a van, rent an apartment, or stay in another resident's basement.
 
 ## The real-time limit
 
@@ -28,6 +35,8 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 2. **Going back on easy and medium.** Should a player be able to go back to any earlier moment, or only to slots they saved themselves?
 3. **The timer and free commands.** For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?
+5. **Who knows you on medium.** Easy now starts with everyone knowing you, and the other levels with nobody. Should medium start with a few acquaintances, such as the workers, so familiarity steps down a level at a time?
+6. **Where you live on each level.** Which of the van, the apartment and the basement goes with medium, hard and super hard? Does the basement's owner start out knowing you, since you live with them?
 
 ## Results
 
@@ -67,3 +76,20 @@ Results:
 - **Arrow keys.** The key reader returned on timeout with nothing entered, and without a limit it finished a line as before. Clearing touches only an interactive terminal, never piped output. These tests also passed under the race detector. Super hard wasn't tried in a live interactive terminal here, because the test machine has none.
 
 The `go test ./...` suite (internal/simulation 1014 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the real-time limit. The smoke hash repeated unchanged.
+
+### A history in town (30 November 2026)
+
+On easy the player now starts with a history in town (`KnownBefore` on each person, in `internal/simulation/known_before.go`). When an easy town is created, everyone in it knows the player and the player knows everyone. It works exactly like an introduction in both directions made before the story began, so every rule that depends on recognizing someone treats it the same way for residents and the player:
+- They greet the player with “Good to see you again.”
+- Contacts can be exchanged straight away.
+- The player counts as familiar company at the table, which makes people there readier to speak.
+- Workers don't introduce themselves to someone they already know, and an introduction to someone who knows you already adds nothing.
+
+The player sees “You know the porter from around town.” where an introduction would say “You recognize the porter from their introduction.”. `journal people` lists everyone with “I’ve known them from around town for a while.”. Medium, hard and super hard start as before, with nobody knowing the player. A history in a save that isn't easy, or with something that isn't a person, is rejected. Older easy saves have no history and carry on as they were. Houses, vans, apartments and basements don't exist yet, so the place to live waits for those.
+
+Results:
+- **Easy.** In a seed-42 second-table town, the player knew all four people and all four knew the player, with no introductions. The baker greeted them with “Good to see you again.”, the guest's company shift with the clerk and the player was +1, and the save restored. [Simulation checks](../../internal/simulation/known_before_test.go)
+- **The other levels.** On medium, hard and super hard 30 nobody knew the player. A history on a medium save, or naming the spoon, was rejected.
+- **Terminal.** An easy practice save showed “You know the porter from around town.” on the first look, and `journal people` listed the baker and the porter as known from around town, still there after reopening. A medium save listed nobody. [Terminal test](../../cmd/sloptown/known_before_test.go)
+
+The `go test ./...` suite (internal/simulation 1002 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the history in town. The smoke hash repeated unchanged.
