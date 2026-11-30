@@ -34,8 +34,8 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 	}
 	if command == "profile" {
 		percent, err := storage.BakeryRestPreference(*path, scope, *actor)
-		liking, likingErr := storage.BakeryAffection(*path, scope, *actor)
-		if err != nil && len(liking) == 0 {
+		liking, trust, likingErr := storage.BakeryRelationships(*path, scope, *actor)
+		if err != nil && len(liking) == 0 && len(trust) == 0 {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
@@ -47,7 +47,8 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if err == nil {
 			fmt.Fprintf(stdout, "%d%% chance of resting in place when both spots are available.\n", percent)
 		}
-		writeAffection(stdout, liking)
+		writeLevels(stdout, "Affection", liking)
+		writeLevels(stdout, "Trust", trust)
 		return 0
 	}
 	entries, err := storage.BakeryNotebook(*path, scope, *actor)
@@ -109,9 +110,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 	return 0
 }
 
-// writeAffection lists how much the inspected actor likes each other actor.
-func writeAffection(w io.Writer, liking map[string]int) {
-	for _, other := range slices.Sorted(maps.Keys(liking)) {
-		fmt.Fprintf(w, "Affection for %s: %d of 10.\n", other, liking[other])
+// writeLevels lists how much the inspected actor likes or trusts each other actor.
+func writeLevels(w io.Writer, label string, levels map[string]int) {
+	for _, other := range slices.Sorted(maps.Keys(levels)) {
+		fmt.Fprintf(w, "%s for %s: %d of 10.\n", label, other, levels[other])
 	}
 }

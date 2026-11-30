@@ -531,7 +531,7 @@ go run ./cmd/sloptown profile -db resident.sqlite -actor bakery/baker
 go run ./cmd/sloptown profile -db resident.sqlite -actor bakery/porter
 ```
 
-In a second-table town (`-second-table`), `profile` also lists how much that person likes each other person, out of 10. Affection is one-way and hidden from players. It grows when someone pleases them, by thanking them or by drawing them into the table's talk. The guest and the clerk have no rest preference, so for them `profile` shows only affection, once there is some.
+In a second-table town (`-second-table`), `profile` also lists how much that person likes and trusts each other person, out of 10. Both are one-way and hidden from players, and they move separately. Affection grows when someone pleases them, by thanking them, drawing them into the table's talk or hearing out a complaint. Trust grows when someone's word checks out: they describe something the listener saw too, or the witness confirms what they passed on. The guest and the clerk have no rest preference, so for them `profile` shows only affection and trust, once there is some.
 
 ### Try the endurance walk
 

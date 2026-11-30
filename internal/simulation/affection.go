@@ -22,13 +22,18 @@ func (b *Bakery) warmTo(id, toward string) {
 	if b.ContentVersion < affectionVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Affection[toward] >= maxAffection {
 		return
 	}
-	liking := maps.Clone(e.Affection)
-	if liking == nil {
-		liking = map[string]int{}
-	}
-	liking[toward]++
-	e.Affection = liking
+	e.Affection = stepUp(e.Affection, toward)
 	b.Entities[id] = e
+}
+
+// stepUp returns a copy of levels with toward one higher.
+func stepUp(levels map[string]int, toward string) map[string]int {
+	next := maps.Clone(levels)
+	if next == nil {
+		next = map[string]int{}
+	}
+	next[toward]++
+	return next
 }
 
 // likes reports whether id likes other enough to feel at ease around them.
@@ -67,13 +72,19 @@ func (b *Bakery) advanceAffection(events []Event) {
 }
 
 func (b *Bakery) validAffection(id string, e SpatialEntity) bool {
-	if e.Affection == nil {
+	return b.validLevels(id, e, e.Affection, affectionVersion)
+}
+
+// validLevels checks a one-way relationship stat: only for actors, toward
+// other actors, from 1 to 10, and only from the version that added it.
+func (b *Bakery) validLevels(id string, e SpatialEntity, levels map[string]int, from int) bool {
+	if levels == nil {
 		return true
 	}
-	if b.ContentVersion < affectionVersion || e.Kind != Actor || len(e.Affection) == 0 {
+	if b.ContentVersion < from || e.Kind != Actor || len(levels) == 0 {
 		return false
 	}
-	for other, level := range e.Affection {
+	for other, level := range levels {
 		if other == id || b.Entities[other].Kind != Actor || level < 1 || level > maxAffection {
 			return false
 		}

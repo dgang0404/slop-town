@@ -394,6 +394,9 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 		x.ContactGiver, x.Address = speaker, b.addressOf(speaker)
 		x.Reply = "Thank you. I’ll keep your address."
 	case "ask_witness":
+		if b.ContentVersion >= trustVersion {
+			x.Statement = line // The account asked about, so a confirmation can be credited to its teller.
+		}
 		account, _ := b.entryAt(speaker, line.Source)
 		fact, ok := b.originalWitness(account, listener)
 		if !ok {

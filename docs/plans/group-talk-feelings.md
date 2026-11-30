@@ -142,7 +142,7 @@ The same three layers apply to the player, and they are never shown as numbers.
 4. **Company shift from familiarity.** Strangers and people who have introduced themselves. Seeded tests run the same table with an introverted and an outgoing member, among strangers and among familiar people.
 5. **The player's confidence from the difficulty, and the different option sets.** Interruptions land or are ignored.
 6. **Talking over the table** (option 2 from 29 November), built on checkpoint 5.
-7. **Trust and affection as separate stats,** and their effect on the company shift.
+7. **Trust and affection as separate stats,** and their effect on the company shift. Built on 29 November 2026, with complaining as a way to earn affection.
 8. **Use-based growth** of confidence for the player and residents, across days.
 
 Worker confidence (option 3) fits in at checkpoint 4, once the baker and porter can know each other both ways.
@@ -280,6 +280,26 @@ Results:
 - **Resident days.** On seeds 1, 7, 12, 42 and 99, a day of the player waiting gave nobody any affection. The guest and the clerk don't thank or draw each other in. Complaining, the next step, is now the first way residents warm to each other (see “Complaining” below).
 
 The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## Checkpoint 7, second slice: trust
+
+29 November 2026. Second-table towns now use content version 51 (`trustVersion`). The rules are in `internal/simulation/trust.go`.
+
+- **A separate one-way stat.** Trust is how far one person believes another's word, from 1 to 10, as decision 5 asked. It moves independently of affection: someone can like a person they don't trust, or trust a person they don't especially like. The player has it too, under the same rules. It is hidden.
+- **Grows when someone's word checks out.**
+  - **A matching account.** Someone tells you about a sight or sound you saw or heard yourself, firsthand or passed on from the witness. Their account matches, so you trust them a step more.
+  - **A checked lead.** You ask the witness about an account someone passed on to you (“Did the porter see me sit down, as the baker said?”), and the witness confirms it. You trust the one who passed it on a step more. To credit the right person, the question now keeps the account it asks about, from version 51 only, so older saves replay unchanged.
+- **Trusted company.** From trust 3 (`trustedLevel`, a placeholder to tune), the person counts as trusted. Having someone trusted in the circle adds +1 to the company shift, as §2 says. With familiarity and affection, the shift now reaches its full range of −2 to +3.
+- **Not yet.** Accounts in town are always true for now, so nothing lowers trust: an account that didn't check out can't happen yet. Trust doesn't fade, and nothing announces it.
+- **Developer view.** `sloptown profile` lists trust after affection. Saves are checked the same way as affection.
+
+Results:
+- **Matching accounts.** The player told the baker about the porter sitting down, which the baker had seen. The baker then trusted the player at 1. Telling the clerk, who hadn't seen it, did nothing. When the guest passed the player's account on to the baker, the baker trusted the guest at 1. Nobody's affection changed. A version 50 town gained no trust. [Simulation checks](../../internal/simulation/trust_test.go)
+- **A checked lead.** The porter told the player they sat down, and the player told the guest. The guest asked the porter, who confirmed it. The guest then trusted the player at 1, and not the porter, who had only confirmed their own sighting. Without a confirmation, nothing changed.
+- **Company.** With the player at the table, the guest's company shift was 0. It became +1 once the guest trusted the player at 3, +2 once the guest also liked the clerk, and +3, the most, once the player was familiar too.
+- **Residents.** On seeds 1, 7 and 42, the baker and the porter passed no reports to each other in a day of a second-table town, so for now trust comes from what the player tells people and from following up leads. These checks run on notebooks set up by hand rather than a played route.
+
+The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Complaining (owner decision 12)
 

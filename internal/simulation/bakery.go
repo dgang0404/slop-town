@@ -78,6 +78,7 @@ type SpatialEntity struct {
 	Leaning             int             `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
 	Grown               int             `json:",omitempty"` // Levels moved along the scale since the start.
 	Affection           map[string]int  `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
+	Trust               map[string]int  `json:",omitempty"` // How far this actor trusts each other actor's word, 1 to 10. One-way and hidden.
 	HeardComplaints     int             `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
 	HeardComplaintsFade int             `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
 	WorkroomToolUseTick int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
@@ -180,8 +181,9 @@ const (
 	calmerTalkOverVersion         = 48 // Being talked over by someone you know irritates less, and letting off steam speeds the fade.
 	affectionVersion              = 49 // Someone who pleases you is liked a little more, and liked company makes you readier to speak.
 	complainVersion               = 50 // Someone irritated complains at the table; hearing them out makes them like you, but it can wear on you.
+	trustVersion                  = 51 // Someone whose word checks out is trusted a little more, and trusted company makes you readier to speak.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = complainVersion
+	latestTableVersion = trustVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -486,6 +488,9 @@ func (b *Bakery) Validate() error {
 		}
 		if !b.validAffection(id, e) {
 			return fmt.Errorf("invalid affection for %q", id)
+		}
+		if !b.validTrust(id, e) {
+			return fmt.Errorf("invalid trust for %q", id)
 		}
 		if !b.validateGroupFeelings(id, e) {
 			return fmt.Errorf("invalid embarrassment or pleasure for %q", id)
