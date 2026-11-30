@@ -45,6 +45,8 @@ go build -o sloptown ./cmd/sloptown
 ./sloptown -seed 42
 ```
 
+`go test ./...` runs every test, about two minutes. While working, `go test -short ./...` skips the long scenario and replay tests and takes a few seconds; run the full suite before committing. [Test speed](docs/plans/test-speed.md)
+
 The runner writes a fixture to `slop-town-smoke.sqlite`, closes the database, reopens it, and checks the saved value. Repeat the command to verify the same hash. Use `-db PATH` to choose another file. Once built, the runner works offline.
 
 Use `./sloptown -trace -seed 42` to print a JSON record to standard error after each successful step or when a step fails. Standard output carries the usual seed and hash on success. Exit codes are 0 for success or help, 1 for a save or verification failure, and 2 for invalid arguments.

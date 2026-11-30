@@ -14,6 +14,7 @@ import (
 )
 
 func TestStealthPracticeAcrossRestart(t *testing.T) {
+	scenario(t)
 	const player = "bakery/player"
 	const opening = "wait\ne\ne\nopen crate\nwait\ndiscreetly take spoon\n"
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}

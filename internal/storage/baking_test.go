@@ -11,6 +11,7 @@ import (
 )
 
 func TestKneadingSurvivesRestartAndRetry(t *testing.T) {
+	scenario(t)
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "knead.sqlite")
 	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {

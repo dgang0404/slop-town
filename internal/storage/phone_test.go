@@ -13,6 +13,7 @@ import (
 )
 
 func TestMissedAndAnsweredCallsAcrossRestart(t *testing.T) {
+	scenario(t)
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "phone.sqlite")
 	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
@@ -93,6 +94,7 @@ func TestMissedAndAnsweredCallsAcrossRestart(t *testing.T) {
 }
 
 func TestDirectNumberOfferKeepsItsIdentityOnRetry(t *testing.T) {
+	scenario(t)
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "contacts.sqlite")
 	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {

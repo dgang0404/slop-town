@@ -15,6 +15,7 @@ import (
 )
 
 func TestNotebookWitnessesAcrossRestart(t *testing.T) {
+	scenario(t)
 	dir := t.TempDir()
 	runner, save := filepath.Join(dir, "sloptown.exe"), filepath.Join(dir, "bakery.sqlite")
 	if out, err := exec.Command("go", "build", "-mod=readonly", "-o", runner, "../../cmd/sloptown").CombinedOutput(); err != nil {

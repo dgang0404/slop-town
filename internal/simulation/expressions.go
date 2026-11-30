@@ -91,7 +91,7 @@ func (b *Bakery) noticeExpressions(before map[string]face, events []Event) []Eve
 			if observer == person {
 				continue
 			}
-			view, err := b.Observe(cause.Scope, observer)
+			view, err := b.sightOf(cause.Scope, observer)
 			if err != nil || !view.hasTarget(person) {
 				continue
 			}

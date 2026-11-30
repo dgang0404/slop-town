@@ -388,11 +388,11 @@ func (b *Bakery) residentBothCircles(speaker string) []spatialEffect {
 }
 
 func (b *Bakery) apartFrom(primary Event, speaker, listener string) bool {
-	speakerView, err := b.Observe(primary.Scope, speaker)
+	speakerView, err := b.sightOf(primary.Scope, speaker)
 	if err != nil || !speakerView.hasTarget(listener) || speakerView.hasTarget(primary.ActorID) || speakerView.hasTarget(primary.Payload.Target) {
 		return false
 	}
-	listenerView, err := b.Observe(primary.Scope, listener)
+	listenerView, err := b.sightOf(primary.Scope, listener)
 	if err != nil || !listenerView.hasTarget(speaker) || listenerView.hasTarget(primary.ActorID) || listenerView.hasTarget(primary.Payload.Target) {
 		return false
 	}

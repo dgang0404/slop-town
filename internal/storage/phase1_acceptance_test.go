@@ -19,6 +19,7 @@ import (
 // Each CLI call starts a fresh process. The reference execution keeps its
 // clock and history in memory for all three requests.
 func TestPhase1Acceptance(t *testing.T) {
+	scenario(t)
 	dir := t.TempDir()
 	path := filepath.Join(dir, "town.sqlite")
 	binary := filepath.Join(dir, "sloptown.exe")

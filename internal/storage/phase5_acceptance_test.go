@@ -14,6 +14,7 @@ import (
 )
 
 func TestPhase5Acceptance(t *testing.T) {
+	scenario(t)
 	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	dir := t.TempDir()

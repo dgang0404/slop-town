@@ -18,6 +18,7 @@ import (
 // Each call starts a new executable. The two saves have identical actor and
 // request IDs so differences in events and player observations are meaningful.
 func TestPhase3Acceptance(t *testing.T) {
+	scenario(t)
 	dir := t.TempDir()
 	runner := filepath.Join(dir, "sloptown.exe")
 	if out, err := exec.Command("go", "build", "-mod=readonly", "-o", runner, "../../cmd/sloptown").CombinedOutput(); err != nil {

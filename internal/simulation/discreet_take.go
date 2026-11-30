@@ -58,7 +58,7 @@ func (b *Bakery) observeDiscreetTake(event *Event, clock *Timeline) error {
 		if witness.Kind != Actor || id == event.ActorID {
 			continue
 		}
-		view, err := b.Observe(event.Scope, id)
+		view, err := b.sightOf(event.Scope, id)
 		if err != nil {
 			return err
 		}

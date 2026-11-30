@@ -143,7 +143,7 @@ func (b *Bakery) recordOpenCheckIn(event Event) {
 		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
 			continue
 		}
-		view, err := b.Observe(event.Scope, id)
+		view, err := b.sightOf(event.Scope, id)
 		if err != nil || !view.hasTarget(event.ActorID) || !view.hasTarget(event.Payload.Target) {
 			continue
 		}
@@ -159,7 +159,7 @@ func (b *Bakery) recordAnswerFirst(event Event) {
 	b.appendSighting(event.Payload.Target, NotebookEntry{
 		Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Action: ActionSpeak, Reported: event.Payload.Dialogue.Statement.Source,
 	})
-	seen, err := b.Observe(event.Scope, about)
+	seen, err := b.sightOf(event.Scope, about)
 	if err == nil && seen.hasTarget(event.ActorID) && seen.hasTarget(event.Payload.Target) {
 		b.appendSighting(about, NotebookEntry{
 			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Action: ActionSpeak, Condition: resting, Heard: true,
@@ -190,7 +190,7 @@ func (b *Bakery) recordAside(event Event) {
 				Witness: event.Payload.Dialogue.RumorWitness, About: rumorAbout(event), From: event.Payload.Dialogue.RumorFrom})
 			continue
 		}
-		view, err := b.Observe(event.Scope, id)
+		view, err := b.sightOf(event.Scope, id)
 		if err != nil {
 			continue
 		}
@@ -245,7 +245,7 @@ func (b *Bakery) recordPickedUp(event Event) {
 		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
 			continue
 		}
-		view, err := b.Observe(event.Scope, id)
+		view, err := b.sightOf(event.Scope, id)
 		if err != nil || !view.hasTarget(event.ActorID) || !view.hasTarget(event.Payload.Target) {
 			continue
 		}
@@ -288,7 +288,7 @@ func (b *Bakery) overhearCheckIn(event Event, heard NotebookEntry) {
 		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
 			continue
 		}
-		view, err := b.Observe(event.Scope, id)
+		view, err := b.sightOf(event.Scope, id)
 		if err != nil || !view.hasTarget(event.ActorID) || !view.hasTarget(event.Payload.Target) {
 			continue
 		}
@@ -391,7 +391,7 @@ func (b *Bakery) recordWitnesses(event Event) {
 		if e.Kind != Actor || id == event.ActorID {
 			continue
 		}
-		view, err := b.Observe(event.Scope, id)
+		view, err := b.sightOf(event.Scope, id)
 		if err != nil || !view.hasTarget(entry.Subject) || (entry.Target != "" && !view.hasTarget(entry.Target)) ||
 			(entry.Container != "" && !view.hasTarget(entry.Container)) {
 			continue

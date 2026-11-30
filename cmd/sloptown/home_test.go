@@ -80,6 +80,7 @@ func TestGoHomeToTheApartment(t *testing.T) {
 // Sleeping at home is one command that lasts eight hours. The journal keeps a
 // single line for it.
 func TestSleepAtHome(t *testing.T) {
+	scenario(t)
 	town := filepath.Join(t.TempDir(), "town.sqlite")
 	out := playSave(t, town, "go home\neast\nsleep\ntime\njournal\n", "-practice", "-minute-clock", "-seed", "42")
 	for _, want := range []string{"You lie down and go to sleep.", "You wake up."} {

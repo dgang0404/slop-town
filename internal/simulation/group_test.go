@@ -1446,10 +1446,12 @@ func TestRepeatedLineAfterTheFurtherMissSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -1486,6 +1488,7 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t 
 }
 
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -1503,6 +1506,7 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(
 }
 
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -1533,6 +1537,7 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t
 }
 
 func TestNextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -1603,6 +1608,7 @@ func nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t
 }
 
 func TestHeardCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -1639,6 +1645,7 @@ func TestHeardCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurv
 }
 
 func TestBothRepeatTheLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -1655,6 +1662,7 @@ func TestBothRepeatTheLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMi
 }
 
 func TestRepeatedLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -1684,10 +1692,12 @@ func TestRepeatedLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSur
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -1724,6 +1734,7 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t 
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -1741,6 +1752,7 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -1771,6 +1783,7 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t
 }
 
 func TestNextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -1841,6 +1854,7 @@ func nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t
 }
 
 func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -1877,6 +1891,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurv
 }
 
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -1893,6 +1908,7 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMi
 }
 
 func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -1922,10 +1938,12 @@ func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSur
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -1962,6 +1980,7 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -1979,6 +1998,7 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testi
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -2009,6 +2029,7 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testin
 }
 
 func TestNextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -2079,6 +2100,7 @@ func nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testin
 }
 
 func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -2115,6 +2137,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReop
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -2131,6 +2154,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMiss(t *te
 }
 
 func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -2160,10 +2184,12 @@ func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReo
 }
 
 func TestFreshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -2200,6 +2226,7 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitSurvivesReopen(t *testing
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -2217,6 +2244,7 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testi
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -2247,6 +2275,7 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverRepliesSurviveReopen(t *testin
 }
 
 func TestNextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -2317,6 +2346,7 @@ func nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t *testin
 }
 
 func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -2353,10 +2383,12 @@ func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissSurvivesReop
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -2393,6 +2425,7 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *te
 }
 
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -2410,6 +2443,7 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *
 }
 
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -2440,6 +2474,7 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *t
 }
 
 func TestNextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -2510,6 +2545,7 @@ func nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *t
 }
 
 func TestHeardCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -2546,6 +2582,7 @@ func TestHeardCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvive
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -2562,6 +2599,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMiss(
 }
 
 func TestRepeatedLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -2591,10 +2629,12 @@ func TestRepeatedLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurviv
 }
 
 func TestFreshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -2631,6 +2671,7 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testin
 }
 
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -2648,6 +2689,7 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *test
 }
 
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -2678,6 +2720,7 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testi
 }
 
 func TestNextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -2748,6 +2791,7 @@ func nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testi
 }
 
 func TestHeardCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -2784,6 +2828,7 @@ func TestHeardCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReo
 }
 
 func TestBothRepeatTheLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -2800,6 +2845,7 @@ func TestBothRepeatTheLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMiss(t *t
 }
 
 func TestRepeatedLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -2829,10 +2875,12 @@ func TestRepeatedLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesRe
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -2869,6 +2917,7 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T
 }
 
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -2886,6 +2935,7 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing
 }
 
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -2916,6 +2966,7 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.
 }
 
 func TestNextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -2986,6 +3037,7 @@ func nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.
 }
 
 func TestHeardCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3022,6 +3074,7 @@ func TestHeardCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen
 }
 
 func TestBothRepeatTheLineAfterTheOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3038,6 +3091,7 @@ func TestBothRepeatTheLineAfterTheOverAgainAfreshOnceMoreOverAndOverMiss(t *test
 }
 
 func TestRepeatedLineAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -3067,10 +3121,12 @@ func TestRepeatedLineAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReope
 }
 
 func TestFreshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3107,6 +3163,7 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3124,6 +3181,7 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) 
 }
 
 func TestDrawnAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -3154,6 +3212,7 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -3224,6 +3283,7 @@ func nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *
 }
 
 func TestHeardCircleAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3260,6 +3320,7 @@ func TestHeardCircleAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 }
 
 func TestBothRepeatTheLineAfterTheAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3276,6 +3337,7 @@ func TestBothRepeatTheLineAfterTheAgainAfreshOnceMoreOverAndOverMiss(t *testing.
 }
 
 func TestRepeatedLineAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -3305,10 +3367,12 @@ func TestRepeatedLineAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t 
 }
 
 func TestFreshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3345,6 +3409,7 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) 
 }
 
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3362,6 +3427,7 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T
 }
 
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -3392,6 +3458,7 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T)
 }
 
 func TestNextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -3462,6 +3529,7 @@ func nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T)
 }
 
 func TestHeardCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3498,6 +3566,7 @@ func TestHeardCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t
 }
 
 func TestBothRepeatTheLineAfterTheFreshlyAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3514,6 +3583,7 @@ func TestBothRepeatTheLineAfterTheFreshlyAfreshOnceMoreOverAndOverMiss(t *testin
 }
 
 func TestRepeatedLineAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -3543,10 +3613,12 @@ func TestRepeatedLineAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(
 }
 
 func TestFreshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAnewAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3583,6 +3655,7 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAnewAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3600,6 +3673,7 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAnewAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -3630,6 +3704,7 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -3700,6 +3775,7 @@ func nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *C
 }
 
 func TestHeardCircleAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3736,6 +3812,7 @@ func TestHeardCircleAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *t
 }
 
 func TestBothRepeatTheLineAfterTheAnewAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3752,6 +3829,7 @@ func TestBothRepeatTheLineAfterTheAnewAfreshOnceMoreOverAndOverMiss(t *testing.T
 }
 
 func TestRepeatedLineAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -3781,10 +3859,12 @@ func TestRepeatedLineAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 }
 
 func TestFreshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnStillAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3821,6 +3901,7 @@ func TestDrawnStillAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnStillAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3838,6 +3919,7 @@ func TestDrawnStillAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) 
 }
 
 func TestDrawnStillAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -3868,6 +3950,7 @@ func TestDrawnStillAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -3938,6 +4021,7 @@ func nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *
 }
 
 func TestHeardCircleAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -3974,6 +4058,7 @@ func TestHeardCircleAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 }
 
 func TestBothRepeatTheLineAfterTheStillAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -3990,6 +4075,7 @@ func TestBothRepeatTheLineAfterTheStillAfreshOnceMoreOverAndOverMiss(t *testing.
 }
 
 func TestRepeatedLineAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -4019,10 +4105,12 @@ func TestRepeatedLineAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t 
 }
 
 func TestFreshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnYetAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -4059,6 +4147,7 @@ func TestDrawnYetAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnYetAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -4076,6 +4165,7 @@ func TestDrawnYetAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnYetAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -4106,6 +4196,7 @@ func TestDrawnYetAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -4176,6 +4267,7 @@ func nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Co
 }
 
 func TestHeardCircleAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -4212,6 +4304,7 @@ func TestHeardCircleAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *te
 }
 
 func TestBothRepeatTheLineAfterTheYetAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -4228,6 +4321,7 @@ func TestBothRepeatTheLineAfterTheYetAfreshOnceMoreOverAndOverMiss(t *testing.T)
 }
 
 func TestRepeatedLineAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -5302,10 +5396,12 @@ func freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t *testing.T) *
 }
 
 func TestFreshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -5342,6 +5438,7 @@ func TestDrawnAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -5359,6 +5456,7 @@ func TestDrawnAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -5389,6 +5487,7 @@ func TestDrawnAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -5459,6 +5558,7 @@ func nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -5495,6 +5595,7 @@ func TestHeardCircleAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -5511,6 +5612,7 @@ func TestBothRepeatTheLineAfterTheAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -5730,10 +5832,12 @@ func freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -5770,6 +5874,7 @@ func TestDrawnOverAndOverAfreshOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -5787,6 +5892,7 @@ func TestDrawnOverAndOverAfreshOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -5817,6 +5923,7 @@ func TestDrawnOverAndOverAfreshOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
 }
 
@@ -5887,6 +5994,7 @@ func nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -5923,6 +6031,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -5939,6 +6048,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -6063,10 +6173,12 @@ func freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
 }
 
 func TestDrawnOnceMoreAfreshOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -6103,6 +6215,7 @@ func TestDrawnOnceMoreAfreshOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOnceMoreAfreshOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -6120,6 +6233,7 @@ func TestDrawnOnceMoreAfreshOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOnceMoreAfreshOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -6150,6 +6264,7 @@ func TestDrawnOnceMoreAfreshOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
 }
 
@@ -6220,6 +6335,7 @@ func nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -6256,6 +6372,7 @@ func TestHeardCircleAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheOnceMoreAfreshOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -6272,6 +6389,7 @@ func TestBothRepeatTheLineAfterTheOnceMoreAfreshOverAndOverMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -6396,10 +6514,12 @@ func freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -6436,6 +6556,7 @@ func TestDrawnAfreshOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -6453,6 +6574,7 @@ func TestDrawnAfreshOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -6483,6 +6605,7 @@ func TestDrawnAfreshOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
 }
 
@@ -6553,6 +6676,7 @@ func nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -6589,6 +6713,7 @@ func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheAfreshOverAndOverOnceMoreMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -6605,6 +6730,7 @@ func TestBothRepeatTheLineAfterTheAfreshOverAndOverOnceMoreMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -6729,10 +6855,12 @@ func freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
 }
 
 func TestDrawnOverAndOverOnceMoreAfreshSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -6769,6 +6897,7 @@ func TestDrawnOverAndOverOnceMoreAfreshSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverOnceMoreAfreshSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -6786,6 +6915,7 @@ func TestDrawnOverAndOverOnceMoreAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverOnceMoreAfreshRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -6816,6 +6946,7 @@ func TestDrawnOverAndOverOnceMoreAfreshRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
 }
 
@@ -6886,6 +7017,7 @@ func nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -6922,6 +7054,7 @@ func TestHeardCircleAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreAfreshMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -6938,6 +7071,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreAfreshMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -7062,10 +7196,12 @@ func freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -7102,6 +7238,7 @@ func TestDrawnOnceMoreOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -7119,6 +7256,7 @@ func TestDrawnOnceMoreOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -7149,6 +7287,7 @@ func TestDrawnOnceMoreOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
 }
 
@@ -7219,6 +7358,7 @@ func nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -7255,6 +7395,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -7271,6 +7412,7 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -7395,10 +7537,12 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAfresh(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
 }
 
 func TestDrawnOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -7435,6 +7579,7 @@ func TestDrawnOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -7452,6 +7597,7 @@ func TestDrawnOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -7482,6 +7628,7 @@ func TestDrawnOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverAfreshMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
 }
 
@@ -7552,6 +7699,7 @@ func nextCircleAfterTheOverAndOverAfreshMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -7588,6 +7736,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -7604,6 +7753,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -7728,6 +7878,7 @@ func freshAnswerDrawsAttentionBackOverAndOverAfresh(t *testing.T) *Coordinator {
 }
 
 func TestFreshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
 }
 
@@ -7827,6 +7978,7 @@ func freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t *testing.T) *Coordina
 }
 
 func TestDrawnYetOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -7863,6 +8015,7 @@ func TestDrawnYetOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnYetOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -7880,6 +8033,7 @@ func TestDrawnYetOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnYetOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -7910,6 +8064,7 @@ func TestDrawnYetOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
 }
 
@@ -7980,6 +8135,7 @@ func nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordina
 }
 
 func TestHeardCircleAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -8016,6 +8172,7 @@ func TestHeardCircleAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.
 }
 
 func TestBothRepeatTheLineAfterTheYetOverAndOverOnceMoreMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -8032,6 +8189,7 @@ func TestBothRepeatTheLineAfterTheYetOverAndOverOnceMoreMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -8061,6 +8219,7 @@ func TestRepeatedLineAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverOnceMore(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
 }
 
@@ -8160,6 +8319,7 @@ func freshAnswerDrawsAttentionBackOverAndOverOnceMore(t *testing.T) *Coordinator
 }
 
 func TestDrawnOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -8196,6 +8356,7 @@ func TestDrawnOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -8213,6 +8374,7 @@ func TestDrawnOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -8243,6 +8405,7 @@ func TestDrawnOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
 }
 
@@ -8313,6 +8476,7 @@ func nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordinator
 }
 
 func TestHeardCircleAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -8349,6 +8513,7 @@ func TestHeardCircleAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) 
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -8365,6 +8530,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -8394,6 +8560,7 @@ func TestRepeatedLineAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T)
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOver(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
 }
 
@@ -8493,6 +8660,7 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t *testing.T) *Coordinator
 }
 
 func TestDrawnOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -8529,6 +8697,7 @@ func TestDrawnOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -8546,6 +8715,7 @@ func TestDrawnOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -8576,6 +8746,7 @@ func TestDrawnOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
 }
 
@@ -8646,6 +8817,7 @@ func nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator
 }
 
 func TestHeardCircleAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -8682,6 +8854,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) 
 }
 
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -8698,6 +8871,7 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -8727,6 +8901,7 @@ func TestRepeatedLineAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T)
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAgain(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAgain(t)
 }
 
@@ -8826,6 +9001,7 @@ func freshAnswerDrawsAttentionBackOverAndOverAgain(t *testing.T) *Coordinator {
 }
 
 func TestDrawnOverAndOverAgainSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -8862,6 +9038,7 @@ func TestDrawnOverAndOverAgainSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -8879,6 +9056,7 @@ func TestDrawnOverAndOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAgainRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -8909,6 +9087,7 @@ func TestDrawnOverAndOverAgainRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverAgainMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
 }
 
@@ -8979,6 +9158,7 @@ func nextCircleAfterTheOverAndOverAgainMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -9015,6 +9195,7 @@ func TestHeardCircleAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAgainMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -9031,6 +9212,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAgainMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -9060,6 +9242,7 @@ func TestRepeatedLineAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackAllOverAgain(t *testing.T) {
+	scenario(t)
 	freshAnswerDrawsAttentionBackAllOverAgain(t)
 }
 
@@ -9159,6 +9342,7 @@ func freshAnswerDrawsAttentionBackAllOverAgain(t *testing.T) *Coordinator {
 }
 
 func TestDrawnAllOverAgainSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -9195,6 +9379,7 @@ func TestDrawnAllOverAgainSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAllOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -9212,6 +9397,7 @@ func TestDrawnAllOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAllOverAgainRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -9242,6 +9428,7 @@ func TestDrawnAllOverAgainRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAllOverAgainMissIsHeard(t *testing.T) {
+	scenario(t)
 	nextCircleAfterTheAllOverAgainMissIsHeard(t)
 }
 
@@ -9312,6 +9499,7 @@ func nextCircleAfterTheAllOverAgainMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -9348,6 +9536,7 @@ func TestHeardCircleAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheAllOverAgainMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -9364,6 +9553,7 @@ func TestBothRepeatTheLineAfterTheAllOverAgainMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -9393,6 +9583,7 @@ func TestRepeatedLineAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -9422,6 +9613,7 @@ func TestRepeatedLineAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheAnewOnceMoreMiss(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
 	ask := func(id, name string) Result {
@@ -9438,6 +9630,7 @@ func TestBothRepeatTheLineAfterTheAnewOnceMoreMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -9544,6 +9737,7 @@ func nextCircleAfterTheAnewOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnAnewOnceMoreRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {
@@ -9591,6 +9785,7 @@ func TestDrawnAnewOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAnewOnceMoreSplitSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -9771,6 +9966,7 @@ func TestBothRepeatTheLineAfterTheOverAgainMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
+	scenario(t)
 	c := nextCircleAfterTheOverAgainMissIsHeard(t)
 	const baker, guest = "bakery/baker", "bakery/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -9877,6 +10073,7 @@ func nextCircleAfterTheOverAgainMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnOverAgainRepliesSurviveReopen(t *testing.T) {
+	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgain(t)
 	raw, err := c.bakery.Snapshot()
 	if err != nil {

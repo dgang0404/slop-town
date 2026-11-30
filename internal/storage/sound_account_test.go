@@ -15,6 +15,7 @@ import (
 )
 
 func TestFollowingASoundAccountAcrossRestart(t *testing.T) {
+	scenario(t)
 	const player, porter, baker = "bakery/player", "bakery/porter", "bakery/baker"
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}

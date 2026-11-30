@@ -13,6 +13,7 @@ import (
 )
 
 func TestPhase7Acceptance(t *testing.T) {
+	scenario(t)
 	play := newAcceptancePlayer(t, "visit")
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	const opening = "rest\neast\neast\nsouth\n"

@@ -13,6 +13,7 @@ import (
 )
 
 func TestEyewitnessReportAcrossRestart(t *testing.T) {
+	scenario(t)
 	const player = "bakery/player"
 	path := filepath.Join(t.TempDir(), "news.sqlite")
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
@@ -132,6 +133,7 @@ func TestEyewitnessReportAcrossRestart(t *testing.T) {
 }
 
 func TestWorkersPassOnAWitnessedItemTransfer(t *testing.T) {
+	scenario(t)
 	const player = "bakery/player"
 	path := filepath.Join(t.TempDir(), "spoon.sqlite")
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}

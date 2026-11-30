@@ -47,6 +47,7 @@ func usePracticeVersion(t *testing.T, path string, scope simulation.Scope, versi
 }
 
 func TestIntroductionAcrossRestart(t *testing.T) {
+	scenario(t)
 	dir := t.TempDir()
 	runner, path := filepath.Join(dir, "sloptown.exe"), filepath.Join(dir, "practice.sqlite")
 	if out, err := exec.Command("go", "build", "-mod=readonly", "-o", runner, "../../cmd/sloptown").CombinedOutput(); err != nil {

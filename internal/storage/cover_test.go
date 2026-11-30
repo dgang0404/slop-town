@@ -13,6 +13,7 @@ import (
 )
 
 func TestBakeryCoverAcrossRestart(t *testing.T) {
+	scenario(t)
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "behind-crate.sqlite")
 	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 2, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {

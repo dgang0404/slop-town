@@ -41,6 +41,7 @@ func newAcceptancePlayer(t *testing.T, batch string) func(path, transcript, want
 }
 
 func TestPhase4Acceptance(t *testing.T) {
+	scenario(t)
 	dir := t.TempDir()
 	play := newAcceptancePlayer(t, "walk")
 	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"

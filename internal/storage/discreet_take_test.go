@@ -14,6 +14,7 @@ import (
 )
 
 func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
+	scenario(t)
 	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	dir := t.TempDir()
@@ -84,6 +85,7 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 }
 
 func TestDoorLightChangesThePortersAccountAcrossRestart(t *testing.T) {
+	scenario(t)
 	play := newAcceptancePlayer(t, "daylight")
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	const prelude = "wait\ne\ne\nopen crate\nwait\nwait\n"

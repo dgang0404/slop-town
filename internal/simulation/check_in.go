@@ -62,7 +62,7 @@ func (b *Bakery) holdsCheckIn(view Observation, listener string) bool {
 		if e.Kind != Actor || id == asker || id == listener {
 			continue
 		}
-		seen, err := b.Observe(view.Scope, id)
+		seen, err := b.sightOf(view.Scope, id)
 		if err == nil && seen.hasTarget(asker) && seen.hasTarget(listener) {
 			return true
 		}

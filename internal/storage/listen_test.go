@@ -14,6 +14,7 @@ import (
 )
 
 func TestListeningAcrossRollbackAndReplay(t *testing.T) {
+	scenario(t)
 	const player = "bakery/player"
 	s := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	dir := t.TempDir()

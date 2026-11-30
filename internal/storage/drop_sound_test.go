@@ -13,6 +13,7 @@ import (
 )
 
 func TestDropHeardFromTheStreetAcrossRestart(t *testing.T) {
+	scenario(t)
 	const player, porter = "bakery/player", "bakery/porter"
 	s := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "corner.sqlite")

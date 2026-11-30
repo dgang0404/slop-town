@@ -32,6 +32,7 @@ func bakeryBytes(t *testing.T, path string, scope simulation.Scope) []byte {
 }
 
 func TestPhase2Acceptance(t *testing.T) {
+	scenario(t)
 	dir := t.TempDir()
 	path, runner := filepath.Join(dir, "town.sqlite"), filepath.Join(dir, "sloptown.exe")
 	if out, err := exec.Command("go", "build", "-mod=readonly", "-o", runner, "../../cmd/sloptown").CombinedOutput(); err != nil {

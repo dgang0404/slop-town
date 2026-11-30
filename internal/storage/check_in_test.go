@@ -13,6 +13,7 @@ import (
 )
 
 func TestMissedCheckInAcrossRestart(t *testing.T) {
+	scenario(t)
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "meeting.sqlite")
 	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {

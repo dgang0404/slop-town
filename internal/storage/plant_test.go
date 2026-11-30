@@ -13,6 +13,7 @@ import (
 )
 
 func TestMintGrowsWhilePlayerIsInside(t *testing.T) {
+	scenario(t)
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "mint.sqlite")
 	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {

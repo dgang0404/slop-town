@@ -13,7 +13,7 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 7. **The trait names.** Outgoing, Curious, Steady, Warm and Nerves are approved (30 November 2026).
 8. **Both ends are good.** Every trait is worth having at either end. Prickly has as many upsides as Warm, and Calm as many as Easily rattled; the low end is a different way to play, not a weaker one. A player can lean one way for a while and then change.
 9. **Feelings level up.** Emotional capacities grow with use like every other level.
-10. **Emotional endurance.** An overall emotional endurance decides how much a character can take in from other people, residents or players, before it wears on them. It can tie into the difficulty levels.
+10. **Emotional endurance.** An overall emotional endurance decides how much a character can take in from other people, residents or players, before it wears on them. It is one number, and the difficulty level sets where the player starts.
 11. **Order.** The owner has no preference for what comes first.
 
 ## What the master design already says
@@ -91,7 +91,7 @@ Like physical endurance, emotional endurance is how much a character can take be
 - **Introverts and extroverts.** Outgoing characters recover by being with people, and introverted ones by time alone, so both can be strong in their own way.
 - **Difficulty.** Easy could start with more of it and the hardest levels with less, alongside the other starting resources.
 
-## Questions for the owner
+## Owner decisions on emotional endurance (30 November 2026)
 
-1. Should emotional endurance be one number, or separate for listening, conflict and crowds?
-2. Should the difficulty level set emotional endurance at the start, as proposed?
+1. **One number.** Emotional endurance is a single level, and it decides how much listening, conflict and crowds a character can take.
+2. **Set by difficulty.** The difficulty level sets how much a player starts with, more on easy and less on the hardest levels.

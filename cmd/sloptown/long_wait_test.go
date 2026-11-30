@@ -128,6 +128,7 @@ func TestRestingAcrossRestart(t *testing.T) {
 // On the minute clock the mint needs hours, not minutes, to put out leaves,
 // and a reopened save keeps the growth that is due.
 func TestMintGrowsOverHoursAcrossRestart(t *testing.T) {
+	scenario(t)
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	play := func(input string, args ...string) string {
 		t.Helper()
@@ -150,6 +151,7 @@ func TestMintGrowsOverHoursAcrossRestart(t *testing.T) {
 // On the minute clock a letter takes three hours each way. The porter's reply
 // is not there a few hours after posting, and arrives later in the day.
 func TestLettersTakeHoursAcrossRestart(t *testing.T) {
+	scenario(t)
 	path := filepath.Join(t.TempDir(), "post.sqlite")
 	play := func(input string, args ...string) string {
 		t.Helper()
@@ -171,6 +173,7 @@ func TestLettersTakeHoursAcrossRestart(t *testing.T) {
 }
 
 func TestTheBakeryClosesOvernightAcrossRestart(t *testing.T) {
+	scenario(t)
 	path := filepath.Join(t.TempDir(), "hours.sqlite")
 	play := func(input string, args ...string) string {
 		t.Helper()

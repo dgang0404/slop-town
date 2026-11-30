@@ -86,6 +86,7 @@ func TestTimedLevelsWaitForUnknownCommands(t *testing.T) {
 
 // Running out of time while choosing a line drops the choice.
 func TestTimeRunsOutDuringAChoice(t *testing.T) {
+	scenario(t)
 	// Generous enough that each typed line arrives in time, even under the race detector.
 	shortLimits(t, 400*time.Millisecond)
 	path := filepath.Join(t.TempDir(), "timed.sqlite")
