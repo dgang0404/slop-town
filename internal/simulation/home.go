@@ -20,6 +20,9 @@ import (
 // On hard the home is a van parked in town: two squares, with a storage box
 // at the back. It works the same way as the apartment.
 //
+// On easy the home is a house: the whole floor plan, with a living room and a
+// bedroom joined by a gap in the wall between them, a pantry and a wardrobe.
+//
 // From super hard up the player stays in the baker's basement, under the
 // bakery. It is reached from inside the bakery rather than the street, so the
 // bakery door has to be open to get home, and going out comes up the stairs
@@ -29,6 +32,7 @@ const (
 	apartmentHome = "apartment"
 	vanHome       = "van"
 	basementHome  = "basement"
+	houseHome     = "house"
 	goHomeMessage = "You head home to your apartment."
 	goOutMessage  = "You go out onto the street."
 )
@@ -36,7 +40,8 @@ const (
 // homeStyle is what makes one kind of home different from another.
 type homeStyle struct {
 	plan             [bakeryHeight]string
-	store, storeName string // The container kept at home.
+	store, storeName string // The container kept at home, on the “c” tile.
+	store2, name2    string // A second container, on the “d” tile, for a bigger home.
 	place            PerceptionKind
 	goHome, goOut    string
 	host             string // The resident whose place it is, if not the player's own.
@@ -48,6 +53,11 @@ type homeStyle struct {
 // round it. Rows run north to south. “e” is where the owner arrives and “c”
 // is the place's container.
 var homeStyles = map[string]homeStyle{
+	houseHome: {
+		plan:  [bakeryHeight]string{"e...c", "..#..", "..#..", "d.#.."},
+		store: "wardrobe", storeName: "wardrobe", store2: "pantry", name2: "pantry", place: InHouse,
+		goHome: "You head home to your house.", goOut: goOutMessage,
+	},
 	apartmentHome: {
 		plan:  [bakeryHeight]string{"#####", "#e..#", "#..c#", "#####"},
 		store: "cupboard", storeName: "cupboard", place: InApartment, goHome: goHomeMessage, goOut: goOutMessage,
@@ -68,6 +78,8 @@ var homeStyles = map[string]homeStyle{
 // homeFor is the kind of home a level gives the player, if any yet.
 func homeFor(difficulty string) string {
 	switch difficulty {
+	case Easy:
+		return houseHome
 	case "":
 		return apartmentHome
 	case Hard:
@@ -148,6 +160,8 @@ func (b *Bakery) addHome() {
 				home.Entry = at
 			case 'c':
 				b.Entities[prefix+style.store] = SpatialEntity{Name: style.storeName, Kind: Container, Placement: Placement{Cell: at}}
+			case 'd':
+				b.Entities[prefix+style.store2] = SpatialEntity{Name: style.name2, Kind: Container, Placement: Placement{Cell: at}}
 			}
 		}
 	}

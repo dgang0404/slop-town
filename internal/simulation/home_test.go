@@ -80,18 +80,15 @@ func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 	}
 }
 
-// The apartment is medium's, the van is hard's and the basement belongs to
-// super hard and the levels above it. Easy has no home yet, and a home on the
-// wrong level or in the wrong place is rejected.
+// Easy has the house, medium the apartment, hard the van, and super hard and
+// the levels above it the basement. A home on the wrong level or in the wrong
+// place is rejected.
 func TestEachLevelHasItsOwnHome(t *testing.T) {
-	for level, kind := range map[string]string{Medium: apartmentHome, Hard: vanHome, SuperHard: basementHome, SuperHard30: basementHome} {
+	for level, kind := range map[string]string{Easy: houseHome, Medium: apartmentHome, Hard: vanHome, SuperHard: basementHome, SuperHard30: basementHome} {
 		b := townOn(t, level, true).bakery
 		if b.Home == nil || b.Home.Kind != kind || b.Home.FloorID != "bakery/"+kind {
 			t.Fatal(level, b.Home)
 		}
-	}
-	if b := townOn(t, Easy, true).bakery; b.Home != nil {
-		t.Fatal("easy has a home")
 	}
 	b := townOn(t, Medium, true).bakery
 	b.Difficulty = Hard
@@ -185,6 +182,37 @@ func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
 	b.Home.Outside.X = 0
 	if b.Validate() == nil {
 		t.Fatal("accepted a basement opening onto the street")
+	}
+}
+
+// On easy the player has a house: two rooms with a gap in the wall between
+// them, a wardrobe and a pantry. The wall hides one room from the other.
+func TestThePlayerHasAHouseOnEasy(t *testing.T) {
+	const player = "bakery/player"
+	c := townOn(t, Easy, true)
+	start := c.bakery.Entities[player].Placement.Cell
+	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You head home to your house." {
+		t.Fatal(r)
+	}
+	scene, _ := c.Scene(player)
+	if scene.Self.Place != InHouse || !strings.HasPrefix(scene.Text, "You are in your house.\nYou see the closed pantry to the south.\nYou see the closed wardrobe to the east.") {
+		t.Fatal(scene.Text)
+	}
+	// Through the gap into the bedroom, where the wall hides the pantry.
+	for i, d := range []Direction{East, East, East, South} {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
+			t.Fatal(d, r)
+		}
+	}
+	scene, _ = c.Scene(player)
+	if strings.Contains(scene.Text, "pantry") || !strings.Contains(scene.Text, "You see the closed wardrobe to the northeast.") {
+		t.Fatal(scene.Text)
+	}
+	if !restores(t, c.bakery, c) {
+		t.Fatal("rejected the save")
+	}
+	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != goOutMessage || c.bakery.Entities[player].Placement.Cell != start {
+		t.Fatal(r)
 	}
 }
 

@@ -19,6 +19,7 @@ const (
 	InApartment     PerceptionKind = "in_apartment"
 	InVan           PerceptionKind = "in_van"
 	InBasement      PerceptionKind = "in_basement"
+	InHouse         PerceptionKind = "in_house"
 	OnStreet        PerceptionKind = "on_street"
 	InBakeryDoorway PerceptionKind = "in_bakery_doorway"
 	InBakery        PerceptionKind = "in_bakery"
@@ -43,6 +44,7 @@ var receiptDescriptions = map[PerceptionKind]string{
 	InApartment:     "You are in your apartment.",
 	InVan:           "You are in your van.",
 	InBasement:      "You are in the basement under the bakery.",
+	InHouse:         "You are in your house.",
 	OnStreet:        "You are on the street.",
 	InBakeryDoorway: "You are in the bakery doorway.",
 	InBakery:        "You are in the bakery.",
@@ -99,6 +101,8 @@ func (k PerceptionKind) landmark() string {
 		return "in your van"
 	case InBasement:
 		return "in the basement"
+	case InHouse:
+		return "in your house"
 	case OnStreet:
 		return "outside on the street"
 	case InBakery:

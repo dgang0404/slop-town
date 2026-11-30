@@ -6,7 +6,7 @@ Status: recorded 29 November 2026 from the owner's description, with a place to 
 
 | Level | Starting resources | Saving |
 | --- | --- | --- |
-| Easy | A big, nice house and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
+| Easy | A big, nice house (built; see “The house”) and good belongings. Strong, with high endurance and high intellect. Plenty of money. People in town know who you are: you have a history there. | Several save slots. You can go back to an earlier slot. |
 | Medium | Normal resources. You rent an apartment (built; see “The apartment”). The workers know you, and you know them. | Save slots, as on easy. |
 | Hard | Normal resources, but you live in a van (built; see “The van”). Nobody knows you yet. | No take-backs. There is one save, and every session continues it. You can't go back to an earlier point. |
 | Super hard | Fewer resources than the townspeople. You stay in the baker's basement (built; see “The basement”). Nobody knows you yet. | As hard, plus a real-time limit of one minute per command. |
@@ -168,7 +168,7 @@ From super hard up (`super-hard` and the 50, 40 and 30 second levels), the playe
 | Going out | “You climb the stairs into the bakery.” |
 | Inside | “You are in the basement under the bakery.” |
 
-It is as private as the other homes: the baker in the shop above can't see or hear the player below. A basement with no host, or whose way out isn't inside the bakery, is rejected. Easy is now the only level without a home; its house comes next.
+It is as private as the other homes: the baker in the shop above can't see or hear the player below. A basement with no host, or whose way out isn't inside the bakery, is rejected. Easy was then the only level without a home; its house came next.
 
 Still open (question 6): does the baker start out knowing the player, since they live under the same roof? For now nobody knows the player on super hard, as the table says.
 
@@ -177,4 +177,27 @@ Results:
 - **Terminal.** A super-hard practice save refused `go home` on the street, then went in, down and back up, and the journal said “I went down to the basement.” and “I climbed the stairs into the bakery.” [Terminal test](../../cmd/sloptown/home_test.go)
 
 The `go test ./...` suite (internal/simulation 1013 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the basement. The smoke hash repeated unchanged.
+
+### The house (30 November 2026)
+
+On easy the player now has a house, so every level has a home. It uses the same home structure as the others, reached from the street like the apartment and the van.
+
+- **Bigger.** The house fills its whole floor plan, five squares by four: a living room and a bedroom with a wall between them and a gap at the top to walk through. The wall hides one room from the other, so from the bedroom the pantry is out of sight.
+- **Two containers.** A pantry in the living room and a wardrobe in the bedroom. A home can now have a second container (the “d” tile in a plan).
+- **Lines.** “You head home to your house.”, “You are in your house.”, and “You go out onto the street.” as from the apartment. The journal says “I headed home to my house.”
+
+| Level | Home | Reached from | Size | Keeps things in |
+| --- | --- | --- | --- | --- |
+| Easy | House | The street | 5 × 4, two rooms | Pantry and wardrobe |
+| Medium | Apartment | The street | 3 × 2 | Cupboard |
+| Hard | Van | The street | 2 × 1 | Storage box |
+| Super hard and up | The baker's basement (dim) | Inside the bakery | 3 × 2 | Old trunk |
+
+Results:
+- **Simulation.** In a seed-42 second-table town on easy, `go home` gave “You head home to your house.” and showed the pantry and the wardrobe. Walking east through the gap and south into the bedroom hid the pantry and left the wardrobe to the northeast. The save restored, and `go out` returned the player to their starting spot. Each level had its own kind of home. [Simulation checks](../../internal/simulation/home_test.go)
+- **Terminal.** An easy practice save showed the house with both containers, and the journal told the trip in the first person. [Terminal test](../../cmd/sloptown/home_test.go)
+
+Not yet: rooms with their own names, a bed, visitors, residents' homes, and walking home rather than arriving in one turn.
+
+The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the house. The smoke hash repeated unchanged.
 
