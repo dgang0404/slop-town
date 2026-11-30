@@ -79,6 +79,8 @@ type SpatialEntity struct {
 	Grown               int             `json:",omitempty"` // Levels moved along the scale since the start.
 	Affection           map[string]int  `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
 	Trust               map[string]int  `json:",omitempty"` // How far this actor trusts each other actor's word, 1 to 10, or -10 to -1 for distrust. One-way and hidden.
+	AffectionFade       map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of affection fades a step.
+	TrustFade           map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of trust or distrust fades a step toward zero.
 	HeardComplaints     int             `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
 	HeardComplaintsFade int             `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
 	WorkroomToolUseTick int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
@@ -187,8 +189,9 @@ const (
 	playerWitnessVersion          = 54 // A resident's made-up rumor can name the player as its witness.
 	correctionVersion             = 55 // Someone who overhears a rumor naming them can set the record straight with whoever heard it.
 	witnessReactsVersion          = 56 // A witness whose name was used in a lie likes the teller less, and finds out when asked about it.
+	fadeVersion                   = 57 // Affection and trust fade a step toward nothing when nothing renews them.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = witnessReactsVersion
+	latestTableVersion = fadeVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -496,6 +499,9 @@ func (b *Bakery) Validate() error {
 		}
 		if !b.validTrust(id, e) {
 			return fmt.Errorf("invalid trust for %q", id)
+		}
+		if !b.validFade(e) {
+			return fmt.Errorf("invalid fading relationship for %q", id)
 		}
 		if !b.validateGroupFeelings(id, e) {
 			return fmt.Errorf("invalid embarrassment or pleasure for %q", id)

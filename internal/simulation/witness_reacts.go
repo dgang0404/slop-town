@@ -29,6 +29,7 @@ func (b *Bakery) coolTo(id, toward string) {
 		next = nil
 	}
 	e.Affection = next
+	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStep())
 	b.Entities[id] = e
 }
 

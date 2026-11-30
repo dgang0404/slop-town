@@ -24,6 +24,7 @@ func (b *Bakery) warmTo(id, toward string) {
 		return
 	}
 	e.Affection = stepUp(e.Affection, toward)
+	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStep())
 	b.Entities[id] = e
 }
 

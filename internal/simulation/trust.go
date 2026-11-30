@@ -25,6 +25,7 @@ func (b *Bakery) trustMore(id, toward string) {
 		return
 	}
 	e.Trust = stepUp(e.Trust, toward)
+	e.TrustFade = b.renewed(e.TrustFade, e.Trust, toward, b.trustStep())
 	b.Entities[id] = e
 }
 
@@ -146,6 +147,7 @@ func (b *Bakery) trustLess(id, toward string, steps int) {
 		next = nil
 	}
 	e.Trust = next
+	e.TrustFade = b.renewed(e.TrustFade, e.Trust, toward, b.trustStep())
 	b.Entities[id] = e
 }
 

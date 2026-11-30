@@ -273,7 +273,7 @@ The `go test ./...` suite (internal/simulation 1016 s, run with `-timeout 45m`) 
 - **A one-way, hidden stat.** Each person has a level of affection, from 1 to 10, for each other person they have warmed to. The clerk can like the guest while the guest feels nothing in particular for the clerk. Trust stays separate and comes later. The player has affection too, under the same rules.
 - **Grows when someone pleases you.** A reply that thanks you makes you like the one who replied a step more. Being drawn into the talk by name makes you like the one who drew you in. These are the same moments that already please (checkpoint 3).
 - **Liked company.** From affection 3 (`likedLevel`, a placeholder to tune), the person counts as liked. Having someone you like in the circle adds +1 to the company shift, as §2 says. The company shift still runs from −2 to +3.
-- **Not yet.** Affection doesn't fade, and nothing lowers it. Nothing announces it: the player sees only how readily someone speaks. Those were the open questions from the venting idea. They can be settled when complaining is built. (A lie that uses someone's name now lowers their affection for the teller; see “The witness reacts”.)
+- **Not yet.** Affection doesn't fade, and nothing lowers it. Nothing announces it: the player sees only how readily someone speaks. Those were the open questions from the venting idea. They can be settled when complaining is built. (A lie that uses someone's name now lowers their affection for the teller; see “The witness reacts”. Affection now fades; see “Affection and trust fading”.)
 - **Developer view.** `sloptown profile -db PATH -actor ID` lists the inspected person's affection. Saves are checked: affection is only for actors, never for oneself, is 1 to 10, and appears only from version 49.
 
 Results:
@@ -292,7 +292,7 @@ The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) 
   - **A matching account.** Someone tells you about a sight or sound you saw or heard yourself, firsthand or passed on from the witness. Their account matches, so you trust them a step more.
   - **A checked lead.** You ask the witness about an account someone passed on to you (“Did the porter see me sit down, as the baker said?”), and the witness confirms it. You trust the one who passed it on a step more. To credit the right person, the question now keeps the account it asks about, from version 51 only, so older saves replay unchanged.
 - **Trusted company.** From trust 3 (`trustedLevel`, a placeholder to tune), the person counts as trusted. Having someone trusted in the circle adds +1 to the company shift, as §2 says. With familiarity and affection, the shift now reaches its full range of −2 to +3.
-- **Not yet.** Accounts in town are always true for now, so nothing lowers trust: an account that didn't check out can't happen yet. Trust doesn't fade, and nothing announces it. (Made-up rumors now lower it; see “Lies lowering trust”.)
+- **Not yet.** Accounts in town are always true for now, so nothing lowers trust: an account that didn't check out can't happen yet. Trust doesn't fade, and nothing announces it. (Made-up rumors now lower it; see “Lies lowering trust”. Trust now fades; see “Affection and trust fading”.)
 - **Developer view.** `sloptown profile` lists trust after affection. Saves are checked the same way as affection.
 
 Results:
@@ -302,6 +302,25 @@ Results:
 - **Residents.** On seeds 1, 7 and 42, the baker and the porter passed no reports to each other in a day of a second-table town, so for now trust comes from what the player tells people and from following up leads. These checks run on notebooks set up by hand rather than a played route.
 
 The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## Affection and trust fading
+
+30 November 2026, at the owner's request. Second-table towns now use content version 57 (`fadeVersion`). The rules are in `internal/simulation/fading.go`.
+
+- **Drifting back.** Each one-way level of affection or trust has its own timer (`AffectionFade` and `TrustFade` on the person). When it runs out, the level moves a step toward nothing, and the timer starts again until the level is gone.
+- **Renewal.** Any change to a level, up or down, starts its timer over. Someone who keeps pleasing you stays liked, and someone whose word keeps checking out stays trusted.
+- **Rates.** A step of affection lasts half a day on town time (`affectionStep`, 12 hours, or 12 turns on the 24-turn day). Trust is slower to fade: a step lasts a day (`trustStep`, 24 hours, or 24 turns). Both are placeholders to tune.
+- **Distrust.** Distrust fades back toward zero at the trust rate, so a lie is slowly forgiven if nothing else goes wrong. A two-step lie takes two days to forget entirely.
+- **Saves.** Every level must have a running timer and every timer a level, no longer than its step. Version 56 towns have no timers, and nothing in them fades.
+
+Results:
+- **Affection.** A guest who liked the clerk at 2 was still at 2 one minute short of 12 hours, and at 1 on the minute. Being pleased again after 10 hours started the timer over, and the liking was gone a full half day after the last change. [Simulation checks](../../internal/simulation/fading_test.go)
+- **Trust and distrust.** After 12 hours trust at 1 and distrust at −2 were unchanged. After a day they were at 0 and −1. The save restored, and a day later the distrust was gone.
+- **A played town.** On seed 7 the player, distrusting the clerk at −2 from overhearing them at 10:34, was at −1 at 10:35 the next day.
+- **Existing tests.** No test that runs a single day changed, since nothing fades within 12 hours of its last change.
+- **Older towns and bad saves.** A version 56 town kept its levels for two days. A level without a timer, a timer without a level, and a timer longer than a day were rejected.
+
+The `go test ./...` suite (internal/simulation 990 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## The witness reacts
 
@@ -383,7 +402,7 @@ The `go test ./...` suite (internal/simulation 1074 s, run with `-timeout 45m`) 
 - **Distrust.** Trust can now go below zero, down to −10. From −3 the person is distrusted, which takes 1 off the company shift, the first negative relationship in it. Fear and resentment are still to come.
 - **The player.** Talking to anyone, the player can pick “Make up: “The clerk told me they saw you sit down.”” for each other person they could name. The player can ask a witness about a rumor they heard, using the same follow-up questions as other accounts. Both lines go in the journal. The made-up lines come last in a crowded talk menu, so they can be left out when it's full.
 - **Residents.** At the table's talk, a resident who doesn't trust the listener makes up a rumor about them once in 12 talks, or twice in 12 if they distrust them (`rumorChance`, a placeholder to tune). They never lie to someone they trust. They name a resident away from the table, never the player. A complaint or a pending check comes first. Residents check a rumor when they next talk with its witness: the guest and the clerk at the table, the baker and the porter at their check-ins.
-- **Not yet.** A rumor's only content is “saw you sit down”. A lie found out doesn't change how the witness feels about the teller, and trust still doesn't fade. (Residents now pass rumors on; see “Passing rumors on”.)
+- **Not yet.** A rumor's only content is “saw you sit down”. A lie found out doesn't change how the witness feels about the teller, and trust still doesn't fade. (Residents now pass rumors on; see “Passing rumors on”. The witness now reacts, and trust fades; see the sections above.)
 
 Results:
 - **Seed 1.** With the player standing by the table, the guest told the clerk at 8:34 that the baker had seen them sit down. The porter overheard it from the doorway and asked the baker at 9:04. The baker denied it, so the porter trusted the guest at −2. The player had the rumor as an open lead: did the baker see the clerk sit down, as the guest said? The notebooks validated and the save restored, and a version 51 town made up nothing. [Simulation checks](../../internal/simulation/lies_test.go)
@@ -404,7 +423,7 @@ The `go test ./...` suite (internal/simulation 992 s, run with `-timeout 45m`) a
 - **Why listen.** A listener who hears it out is liked a step more by the one who complained. A resident who is complained to always hears it out.
 - **The cost.** Each complaint has a seeded chance to wear on the listener and irritate them: (1 + complaining heard lately + 1 if already irritated) in 4. “Complaining heard lately” goes up by one with each complaint, to at most 3, and fades a step every six hours, like irritation. Liking the one who complains doesn't protect the listener. (These numbers are placeholders to tune.)
 - **The player.** Right after hearing someone at the table complain, the player can `Hear the guest out: “That sounds hard. What happened?”`. This works for introverted and outgoing players alike. The complainer calms by a step, likes the player a step more and says “Thanks for listening.”, which pleases the player and warms them to the complainer. The same chance can wear on the player: “The complaining starts to wear on you.” An irritated player can complain to anyone at the table, by the same rules as a resident. Both show in the journal: “I complained to the guest, …” and “I heard the clerk out. …”.
-- **Still open.** Walking away or cutting in on a complaint doesn't lower affection yet, and affection still doesn't fade.
+- **Still open.** Walking away or cutting in on a complaint doesn't lower affection yet. (Affection now fades; see “Affection and trust fading”.)
 
 Results:
 - **Seed 42.** With the guest irritated at 7:00, the guest complained to the clerk at 7:05. It wore on the clerk, who complained back at 7:35. From 7:35 neither was irritated, and nobody talked over anyone all day. In version 48 the same day had two talk-overs and settled at 13:35. Each now likes the other at 1. The notebooks validated and the save restored, and a version 49 town didn't complain. [Simulation checks](../../internal/simulation/complaint_test.go)

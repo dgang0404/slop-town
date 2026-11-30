@@ -533,7 +533,7 @@ go run ./cmd/sloptown profile -db resident.sqlite -actor bakery/baker
 go run ./cmd/sloptown profile -db resident.sqlite -actor bakery/porter
 ```
 
-In a second-table town (`-second-table`), `profile` also lists how much that person likes and trusts each other person, out of 10. Both are one-way and hidden from players, and they move separately. Affection grows when someone pleases them, by thanking them, drawing them into the table's talk or hearing out a complaint. Trust grows when someone's word checks out: they describe something the listener saw too, or the witness confirms what they passed on. A made-up rumor that is found out costs two steps, and trust can go below zero into distrust. The person it named likes the teller a step less, too. The guest and the clerk have no rest preference, so for them `profile` shows only affection and trust, once there is some.
+In a second-table town (`-second-table`), `profile` also lists how much that person likes and trusts each other person, out of 10. Both are one-way and hidden from players, and they move separately. Affection grows when someone pleases them, by thanking them, drawing them into the table's talk or hearing out a complaint. Trust grows when someone's word checks out: they describe something the listener saw too, or the witness confirms what they passed on. A made-up rumor that is found out costs two steps, and trust can go below zero into distrust. The person it named likes the teller a step less, too. Both fade when nothing renews them: affection a step every half day on town time, trust and distrust a step a day. The guest and the clerk have no rest preference, so for them `profile` shows only affection and trust, once there is some.
 
 ### Try the endurance walk
 

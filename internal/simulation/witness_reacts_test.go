@@ -11,6 +11,7 @@ import (
 func fondOf(c *Coordinator, id, toward string, level int) {
 	e := c.bakery.Entities[id]
 	e.Affection = map[string]int{toward: level}
+	e.AffectionFade = c.bakery.renewed(nil, e.Affection, toward, c.bakery.affectionStep())
 	c.bakery.Entities[id] = e
 }
 
