@@ -31,10 +31,20 @@ const (
 func (e NotebookEntry) rumorNote() bool { return e.Witness != "" || e.Denied }
 
 func rumorAbout(event Event) string {
-	if event.Payload.Dialogue.RumorWitness == "" {
+	x := event.Payload.Dialogue
+	switch {
+	case x.RumorWitness == "":
 		return ""
+	case x.RumorAbout != "":
+		return x.RumorAbout
 	}
 	return event.Payload.Target
+}
+
+// rumorFields are the witness, subject and claimed source of a rumor told in this event.
+func rumorFields(event Event) (witness, about, from string) {
+	x := event.Payload.Dialogue
+	return x.RumorWitness, rumorAbout(event), x.RumorFrom
 }
 
 // ownTelling reports whether this is the owner's memory of telling the rumor themselves.
@@ -108,7 +118,9 @@ func (b *Bakery) residentRumor(speaker, listener string, tick int64) string {
 	return names[seededSample(b.Seed, "rumor-witness/"+speaker, uint64(tick))%uint64(len(names))]
 }
 
-// openRumors are the rumors this owner heard and hasn't checked yet.
+// openRumors are the rumors this owner heard and hasn't checked yet. A rumor
+// that names the owner as its witness or its source is already settled: they
+// know what they saw and what they said.
 func (b *Bakery) openRumors(owner string) []NotebookEntry {
 	checked := map[uint64]bool{}
 	for _, e := range b.Notebooks[owner] {
@@ -118,7 +130,7 @@ func (b *Bakery) openRumors(owner string) []NotebookEntry {
 	}
 	var open []NotebookEntry
 	for _, e := range b.Notebooks[owner] {
-		if e.Witness != "" && !ownTelling(owner, e) && e.Witness != owner && !checked[e.SourceSequence] {
+		if e.Witness != "" && !ownTelling(owner, e) && e.Witness != owner && e.From != owner && !checked[e.SourceSequence] {
 			open = append(open, e)
 		}
 	}
@@ -144,6 +156,9 @@ func (b *Bakery) rumorQuestions(speaker, listener string) []DialogueChoice {
 			continue
 		}
 		words := "The " + b.Entities[e.Subject].Name + " said you saw " + b.rumoredWho(e.About, speaker) + rumoredAct + ". Is that right?"
+		if e.From != "" {
+			words = "The " + b.Entities[e.Subject].Name + " said the " + b.Entities[e.From].Name + " told them you saw " + b.rumoredWho(e.About, speaker) + rumoredAct + ". Is that right?"
+		}
 		if !seen[words] {
 			choices = append(choices, DialogueChoice{Line: e.speechLine("ask_witness", "careful"), Words: words})
 			seen[words] = true
@@ -199,8 +214,8 @@ func (b *Bakery) namedWitnessHears(event Event) {
 	if heard, ok := b.entryAt(w, event.Sequence); !ok || heard.Witness != w {
 		return
 	}
-	if _, saw := b.sawSitDown(w, event.Payload.Target); !saw {
-		b.trustLess(w, event.ActorID, lieCost)
+	if _, saw := b.sawSitDown(w, rumorAbout(event)); !saw {
+		b.trustLess(w, event.ActorID, b.rumorCost(x.RumorFrom))
 	}
 }
 
@@ -212,9 +227,10 @@ func (b *Bakery) recordRumor(event Event) bool {
 	}
 	x := event.Payload.Dialogue
 	switch x.Statement.Intent {
-	case rumorIntent:
+	case rumorIntent, passRumorIntent:
+		w, about, from := rumorFields(event)
 		b.appendSighting(event.Payload.Target, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID,
-			Action: ActionSpeak, Witness: x.RumorWitness, About: event.Payload.Target})
+			Action: ActionSpeak, Witness: w, About: about, From: from})
 		return true
 	case "ask_witness":
 		rumor, ok := b.entryAt(event.ActorID, x.Statement.Source)
@@ -239,6 +255,9 @@ func (b *Bakery) rumorTableWords(fact NotebookEntry, owner, asker string) string
 	them := "them"
 	if fact.About == asker {
 		them = "you"
+	}
+	if fact.From != "" {
+		return b.passedTableWords(fact, owner, asker)
 	}
 	switch {
 	case ownTelling(owner, fact):
@@ -273,6 +292,9 @@ func (b *Bakery) rumorAccounts(owner string) []HeardAccount {
 func rumorTeller(e NotebookEntry) string { return e.Subject }
 
 func (b *Bakery) validRumorNote(owner string, e NotebookEntry) error {
+	if e.From != "" && (b.ContentVersion < passRumorVersion || e.Witness == "" || e.From == e.Witness || e.From == e.Subject || b.Entities[e.From].Kind != Actor) {
+		return fmt.Errorf("invalid passed rumor for %q at sequence %d", owner, e.SourceSequence)
+	}
 	if e.Witness != "" || e.About != "" {
 		if b.ContentVersion < lieVersion || e.Action != ActionSpeak || e.Witness == e.About ||
 			b.Entities[e.Witness].Kind != Actor || b.Entities[e.About].Kind != Actor || e.Reported != 0 || e.Condition != "" || e.Checked != 0 || e.Denied {
@@ -287,4 +309,136 @@ func (b *Bakery) validRumorNote(owner string, e NotebookEntry) error {
 		}
 	}
 	return nil
+}
+
+// Passing rumors on (owner request, 29 November 2026). Someone who heard a
+// rumor and hasn't checked it may pass it on: “The guest told me the baker saw
+// the clerk sit down.” Checking works the same way, with the named witness.
+// If it was untrue, whoever passed it on is trusted a step less: they repeated
+// it rather than making it up, so it costs half as much as a lie told firsthand.
+const (
+	passRumorIntent = "pass_rumor"
+	passCost        = 1
+	passChance      = 2 // A resident passes on a rumor at one talk in 2. A placeholder to tune.
+)
+
+func (b *Bakery) rumorCost(from string) int {
+	if from != "" {
+		return passCost
+	}
+	return lieCost
+}
+
+// passedClaim is what a passed-on rumor says, from the hearer's side: “the
+// guest said the baker saw the clerk sit down.”
+func (b *Bakery) passedClaim(fact NotebookEntry, hearer string) string {
+	source := fact.Subject
+	if fact.From != "" {
+		source = fact.From
+	}
+	who := "the " + b.Entities[fact.About].Name
+	if fact.About == hearer {
+		who = "you"
+	}
+	return "the " + b.Entities[source].Name + " said the " + b.Entities[fact.Witness].Name + " saw " + who + rumoredAct + "."
+}
+
+// passWords is how the speaker passes on a rumor they heard to this listener.
+func (b *Bakery) passWords(rumor NotebookEntry, speaker, listener string) string {
+	who := "the " + b.Entities[rumor.About].Name
+	switch rumor.About {
+	case listener:
+		who = "you"
+	case speaker:
+		who = "me"
+	}
+	return "The " + b.Entities[rumor.Subject].Name + " told me the " + b.Entities[rumor.Witness].Name + " saw " + who + rumoredAct + "."
+}
+
+// passable are the open rumors this speaker could pass on to this listener:
+// not to the witness, who would be asked instead, not back to whoever told
+// them, and not one they already told this listener.
+func (b *Bakery) passable(speaker, listener string) []NotebookEntry {
+	if b.ContentVersion < passRumorVersion {
+		return nil
+	}
+	told := map[[2]string]bool{}
+	for _, e := range b.Notebooks[listener] {
+		if e.Witness != "" && e.Subject == speaker {
+			told[[2]string{e.Witness, e.About}] = true
+		}
+	}
+	var out []NotebookEntry
+	for _, e := range slices.Backward(b.openRumors(speaker)) {
+		key := [2]string{e.Witness, e.About}
+		if e.Witness == listener || e.Subject == listener || told[key] {
+			continue
+		}
+		told[key] = true
+		out = append(out, e)
+	}
+	return out
+}
+
+func (b *Bakery) passRumorLines(speaker, listener string) []DialogueChoice {
+	var lines []DialogueChoice
+	for _, e := range b.passable(speaker, listener) {
+		line := SpeechLine{Topic: e.Witness, Intent: passRumorIntent, Tone: "plain", Source: e.SourceSequence}
+		lines = append(lines, DialogueChoice{Line: line, Words: "Pass on: “" + b.passWords(e, speaker, listener) + "”"})
+	}
+	return lines
+}
+
+// fillPassedRumor sets the words and rumor fields for passing this one on.
+func (b *Bakery) fillPassedRumor(x *Exchange, rumor NotebookEntry, speaker, listener string) {
+	x.Words, x.Reply = b.passWords(rumor, speaker, listener), rumorReply
+	x.RumorWitness, x.RumorFrom = rumor.Witness, rumor.Subject
+	if rumor.About != listener {
+		x.RumorAbout = rumor.About
+	}
+}
+
+func (b *Bakery) passRumor(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+	i := slices.IndexFunc(b.passable(view.ObserverID, listener), func(e NotebookEntry) bool { return e.SourceSequence == line.Source })
+	if i < 0 {
+		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+	}
+	rumor := b.passable(view.ObserverID, listener)[i]
+	x := Exchange{Statement: line}
+	b.fillPassedRumor(&x, rumor, view.ObserverID, listener)
+	name := b.Entities[listener].Name
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
+		message:  "You tell the " + name + ", “" + x.Words + "”\nThe " + name + " replies, “" + rumorReply + "”",
+		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+}
+
+// residentPassRumor is the rumor a resident passes on at this talk, if any.
+// They don't pass on one about someone they like.
+func (b *Bakery) residentPassRumor(speaker, listener string, tick int64) (NotebookEntry, bool) {
+	if b.ContentVersion < passRumorVersion || seededSample(b.Seed, "pass-rumor/"+speaker, uint64(tick))%passChance != 0 {
+		return NotebookEntry{}, false
+	}
+	for _, e := range b.passable(speaker, listener) {
+		if !b.likes(speaker, e.About) {
+			return e, true
+		}
+	}
+	return NotebookEntry{}, false
+}
+
+// passedTableWords retells a passed-on rumor told at the table.
+func (b *Bakery) passedTableWords(fact NotebookEntry, owner, asker string) string {
+	n := func(id string) string {
+		if id == asker {
+			return "you"
+		}
+		return "the " + b.Entities[id].Name
+	}
+	switch {
+	case ownTelling(owner, fact):
+		return "I told " + n(fact.Subject) + " that " + b.passedClaim(fact, asker)
+	case fact.Subject == fact.Target:
+		return capitalized(n(fact.Subject)) + " told me that " + b.passedClaim(fact, owner)
+	}
+	return "At the table, " + n(fact.Subject) + " told " + n(fact.Target) + " that " + b.passedClaim(fact, asker)
 }

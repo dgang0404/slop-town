@@ -39,7 +39,9 @@ type Exchange struct {
 	TalkedOverBy  string        `json:",omitempty"` // The person at the table who talked over the speaker.
 	SpokeUp       int           `json:",omitempty"` // Experience the person who replied earned by speaking up while introverted.
 	Complaint     bool          `json:",omitempty"` // The speaker complained about being talked over.
-	RumorWitness  string        `json:",omitempty"` // The speaker passed on a made-up account: this person told them they saw the listener sit down.
+	RumorWitness  string        `json:",omitempty"` // The speaker passed on a rumor: this person saw RumorAbout, or else the listener, sit down.
+	RumorAbout    string        `json:",omitempty"` // Who the rumor is about, when it isn't the listener.
+	RumorFrom     string        `json:",omitempty"` // Who the speaker says told them, when passing on a rumor they heard.
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
@@ -125,6 +127,9 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 		}
 	}
 	for _, choice := range contactLines {
+		add(choice.Line, choice.Words)
+	}
+	for _, choice := range b.passRumorLines(view.ObserverID, listener) {
 		add(choice.Line, choice.Words)
 	}
 	for _, choice := range b.rumorLines(view.ObserverID, listener) {
@@ -336,6 +341,9 @@ func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spat
 		}
 		if line.Intent == rumorIntent {
 			return b.tellRumor(view, listener, line)
+		}
+		if line.Intent == passRumorIntent {
+			return b.passRumor(view, listener, line)
 		}
 		if line.Intent == "pick_up" {
 			return b.pickUpCheckIn(view, listener, choice)

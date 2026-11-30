@@ -308,7 +308,10 @@ func (b *Bakery) asideWords(fact NotebookEntry) string {
 		heard = complaintAside(b.Entities[fact.Subject].Name)
 	}
 	if fact.Witness != "" {
-		heard = "I heard the " + b.Entities[fact.Subject].Name + " tell the " + b.Entities[fact.About].Name + " that the " + b.Entities[fact.Witness].Name + " saw them sit down."
+		heard = "I heard the " + b.Entities[fact.Subject].Name + " tell the " + b.Entities[fact.Target].Name + " that the " + b.Entities[fact.Witness].Name + " saw them sit down."
+		if fact.From != "" || fact.About != fact.Target {
+			heard = "I heard the " + b.Entities[fact.Subject].Name + " tell the " + b.Entities[fact.Target].Name + " that " + b.passedClaim(fact, "")
+		}
 	}
 	if !fact.Yielded {
 		return heard

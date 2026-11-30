@@ -37,6 +37,7 @@ type NotebookEntry struct {
 	// A rumor: Subject said Witness told them they saw About sit down. It may be made up.
 	Witness string `json:"witness,omitempty"`
 	About   string `json:"about,omitempty"`
+	From    string `json:"from,omitempty"` // A passed-on rumor: Subject said this person told them.
 	// Checked: this owner asked Subject, the witness, about the rumor at this sequence.
 	// Denied: the witness didn't remember seeing it. Otherwise Reported is their sighting.
 	Checked uint64 `json:"checked,omitempty"`
@@ -169,9 +170,7 @@ func (b *Bakery) recordAside(event Event) {
 	if event.Payload.Dialogue.Statement.Topic == tableTopic {
 		// Both people at the table keep their own side of the exchange.
 		at := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak, Target: event.ActorID, Joined: true, Complaint: event.Payload.Dialogue.Complaint}
-		if w := event.Payload.Dialogue.RumorWitness; w != "" {
-			at.Witness, at.About = w, event.Payload.Target
-		}
+		at.Witness, at.About, at.From = rumorFields(event)
 		at.Subject = event.Payload.Target
 		b.appendSighting(event.ActorID, at)
 		at.Subject = event.ActorID
@@ -186,7 +185,7 @@ func (b *Bakery) recordAside(event Event) {
 			// Someone at the table is part of the exchange, not a bystander.
 			b.appendSighting(id, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak,
 				Subject: event.ActorID, Target: event.Payload.Target, Joined: true, Complaint: event.Payload.Dialogue.Complaint,
-				Witness: event.Payload.Dialogue.RumorWitness, About: rumorAbout(event)})
+				Witness: event.Payload.Dialogue.RumorWitness, About: rumorAbout(event), From: event.Payload.Dialogue.RumorFrom})
 			continue
 		}
 		view, err := b.Observe(event.Scope, id)
@@ -226,7 +225,7 @@ func (b *Bakery) recordAside(event Event) {
 			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere, Elsewhere: elsewhere,
 		}
 		if !aside.Missed {
-			aside.Witness, aside.About = event.Payload.Dialogue.RumorWitness, rumorAbout(event)
+			aside.Witness, aside.About, aside.From = rumorFields(event)
 		}
 		b.appendSighting(id, aside)
 	}

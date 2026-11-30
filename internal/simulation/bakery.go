@@ -183,8 +183,9 @@ const (
 	complainVersion               = 50 // Someone irritated complains at the table; hearing them out makes them like you, but it can wear on you.
 	trustVersion                  = 51 // Someone whose word checks out is trusted a little more, and trusted company makes you readier to speak.
 	lieVersion                    = 52 // Made-up rumors can be checked with the named witness; a lie found out costs trust, down into distrust.
+	passRumorVersion              = 53 // Residents pass on rumors they haven't checked; passing on an untrue one costs a step of trust.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = lieVersion
+	latestTableVersion = passRumorVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

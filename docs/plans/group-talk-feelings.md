@@ -303,6 +303,25 @@ Results:
 
 The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+## Passing rumors on
+
+29 November 2026, at the owner's request. Second-table towns now use content version 53 (`passRumorVersion`). The rules are at the end of `internal/simulation/lies.go`.
+
+- **Passing one on.** Someone who heard a rumor and hasn't checked it may pass it on: “The player told me the porter saw me sit down.” They don't pass it to its witness, who gets asked instead, or back to whoever told them, or to someone they already told. Whoever hears it keeps it as an open lead like any other rumor.
+- **Who's to blame.** The witness checks a passed-on rumor the same way: “The porter said the guest told them you saw the clerk sit down. Is that right?” If it's untrue, the one who passed it on is trusted a step less (`passCost`), half the cost of a lie told firsthand, since they only repeated it. If it's true, they're trusted a step more. A named witness who overhears it being passed on also trusts the passer a step less.
+- **Your own story.** A rumor that names you as its source is no lead for you: you know what you said.
+- **Residents.** When residents talk, at the table or at the workers' check-in, they pass on a rumor at one talk in 2 (`passChance`, a placeholder). A pending check comes first, and passing comes before making one up. They don't pass on one about someone they like.
+- **The player.** Talking to anyone, the player can pick “Pass on: …” for each rumor they could pass on to that person.
+
+Results:
+- **Seed 99.** At 7:03 the player told the guest the porter had seen them sit down. The guest can't check that at the table, so at 7:34 they passed it on to the clerk: “The player told me the porter saw me sit down.” The clerk kept it as a lead, and the clerk's retelling names both: “The guest told me that the player said the porter saw the guest sit down.” The porter overheard it and, having seen nothing, trusted the guest at −1. The player, who heard it from the table, had no lead about their own story. The notebooks validated and the save restored. A version 52 town didn't pass it on. [Simulation checks](../../internal/simulation/pass_rumor_test.go)
+- **Seeds 1, 7 and 42.** The same lie was passed on to the clerk at 7:34, 8:04 and 7:04. On seed 7 the porter overheard it, and on seed 1 the porter's later check of another rumor took them to −3 with the guest.
+- **The player passing one on.** With a rumor from the guest that the baker saw the clerk sit down, the player could pass it to the porter or the clerk, but not to the baker or the guest. The porter checked it with the baker, who denied it, and then trusted the player at −1 and the guest not at all.
+- **Friends.** A porter with a rumor about the guest passed it on at some talks out of 100 and not others. Once the porter liked the guest, they never did.
+- **What doesn't happen yet.** Rumors that residents make up name the other worker, and the worker who overhears one always has that witness to ask. So, on seeds 1 to 60, no resident passed on a rumor they made up themselves. Passing happens when nobody nearby can check, as with the player's lies about someone away from the table.
+
+The `go test ./...` suite (internal/simulation 1074 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
 ## Lies lowering trust (owner decisions 13 and 14)
 
 29 November 2026. Second-table towns now use content version 52 (`lieVersion`). The rules are in `internal/simulation/lies.go`.
@@ -313,7 +332,7 @@ The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) 
 - **Distrust.** Trust can now go below zero, down to −10. From −3 the person is distrusted, which takes 1 off the company shift, the first negative relationship in it. Fear and resentment are still to come.
 - **The player.** Talking to anyone, the player can pick “Make up: “The clerk told me they saw you sit down.”” for each other person they could name. The player can ask a witness about a rumor they heard, using the same follow-up questions as other accounts. Both lines go in the journal. The made-up lines come last in a crowded talk menu, so they can be left out when it's full.
 - **Residents.** At the table's talk, a resident who doesn't trust the listener makes up a rumor about them once in 12 talks, or twice in 12 if they distrust them (`rumorChance`, a placeholder to tune). They never lie to someone they trust. They name a resident away from the table, never the player. A complaint or a pending check comes first. Residents check a rumor when they next talk with its witness: the guest and the clerk at the table, the baker and the porter at their check-ins.
-- **Not yet.** A rumor's only content is “saw you sit down”. Residents don't pass rumors on, and a lie found out doesn't change how the witness feels about the teller. Trust still doesn't fade.
+- **Not yet.** A rumor's only content is “saw you sit down”. A lie found out doesn't change how the witness feels about the teller, and trust still doesn't fade. (Residents now pass rumors on; see “Passing rumors on”.)
 
 Results:
 - **Seed 1.** With the player standing by the table, the guest told the clerk at 8:34 that the baker had seen them sit down. The porter overheard it from the doorway and asked the baker at 9:04. The baker denied it, so the porter trusted the guest at −2. The player had the rumor as an open lead: did the baker see the clerk sit down, as the guest said? The notebooks validated and the save restored, and a version 51 town made up nothing. [Simulation checks](../../internal/simulation/lies_test.go)

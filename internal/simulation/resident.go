@@ -429,6 +429,14 @@ func (b *Bakery) residentConversation(primary Event) spatialEffect {
 	if effect := b.followUpRumor(primary.Scope, listener, speaker); effect.kind != "" {
 		return effect
 	}
+	for _, pair := range [][2]string{{speaker, listener}, {listener, speaker}} {
+		if pass, ok := b.residentPassRumor(pair[0], pair[1], primary.Tick); ok {
+			x := Exchange{Statement: SpeechLine{Topic: pass.Witness, Intent: passRumorIntent, Tone: "plain", Source: pass.SourceSequence}, Reply: rumorReply}
+			b.fillPassedRumor(&x, pass, pair[0], pair[1])
+			return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: pair[1], Dialogue: x},
+				message: x.message(b.Entities[pair[1]].Name), entityID: pair[0], entity: b.Entities[pair[0]]}
+		}
+	}
 	if b.ContentVersion >= reportContentVersion {
 		if effect := b.residentReport(primary.Scope, speaker, listener); effect.kind != "" {
 			return effect
@@ -450,7 +458,7 @@ func (b *Bakery) recentConversation(actor, other string, tick int64) bool {
 	// The workers check in at most once per round: eight turns, or half an hour on town time.
 	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < 2*b.routineLeg(); i-- {
 		e := entries[i]
-		if e.Subject == other && !e.Overheard && (e.Condition != "" || e.Checked != 0 || (b.ContentVersion >= reportContentVersion && e.Reported != 0)) {
+		if e.Subject == other && !e.Overheard && (e.Condition != "" || e.Checked != 0 || e.Witness != "" || (b.ContentVersion >= reportContentVersion && e.Reported != 0)) {
 			return true
 		}
 	}
