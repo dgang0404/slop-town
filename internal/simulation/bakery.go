@@ -44,6 +44,7 @@ const (
 	Container EntityKind = "container"
 	Item      EntityKind = "item"
 	Planter   EntityKind = "planter" // A fixed outdoor planter with its own watering spout.
+	Bed       EntityKind = "bed"     // Somewhere to sleep at home.
 )
 
 type SpatialEntity struct {
@@ -418,6 +419,9 @@ func (b *Bakery) Validate() error {
 		}
 	}
 	if err := b.validHome(); err != nil {
+		return err
+	}
+	if err := b.validBed(); err != nil {
 		return err
 	}
 	if b.ContentVersion >= bakingContentVersion {

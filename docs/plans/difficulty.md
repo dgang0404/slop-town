@@ -201,3 +201,25 @@ Not yet: rooms with their own names, a bed, visitors, residents' homes, and walk
 
 The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the house. The smoke hash repeated unchanged.
 
+### A bed (30 November 2026)
+
+Every home now has somewhere to sleep, and its owner can sleep there (`sleep` in `internal/simulation/home.go`).
+
+| Home | Bed | Where |
+| --- | --- | --- |
+| House | A bed | In the bedroom, behind the wall |
+| Apartment | A bed | Across the room from the door |
+| Van | A mattress | On the square you climb in to |
+| Basement | A cot | Across the room from the stairs |
+
+- **Sleeping.** `sleep` beside your own bed, at home, starts a long action of eight hours on town time, or a single turn on the 24-turn day. It is one command, like resting: “You lie down and go to sleep.” and, eight hours later, “You wake up.” The journal keeps one line: “I lay down and went to sleep.”
+- **Rest and more.** Lying down does everything resting does: tired legs recover, relief can start, and a tiring walk counts toward endurance.
+- **Waking early.** As with any long action, being spoken to stops it. Nobody can reach the player at home yet, so for now a night's sleep runs its full eight hours.
+- **Only your own bed.** Sleeping anywhere but beside your own bed at home is refused: “You can only sleep in your own bed, at home.” or “Walk to the bed first.” Residents have no beds yet, so the same rule refuses them too.
+
+Results:
+- **Simulation.** Each level's home had its bed: a bed on easy and medium, a mattress in the van, a cot in the basement. On medium, sleeping on the street and across the room from the bed were refused. Beside the bed, a tired player lay down, recovered at once, and woke exactly eight hours later with “You wake up.” The save restored, and the porter couldn't sleep. [Simulation checks](../../internal/simulation/home_test.go)
+- **Terminal.** `go home`, a step east and `sleep` gave “You lie down and go to sleep.” and then “You wake up.”, and the journal kept one line for it. [Terminal test](../../cmd/sloptown/home_test.go)
+
+The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the bed, once the three storage tests that pin a replay hash were updated: they reached the same tick and sequence, and the save now holds the van's mattress. The smoke hash repeated unchanged.
+

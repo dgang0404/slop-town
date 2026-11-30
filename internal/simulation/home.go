@@ -42,6 +42,7 @@ type homeStyle struct {
 	plan             [bakeryHeight]string
 	store, storeName string // The container kept at home, on the “c” tile.
 	store2, name2    string // A second container, on the “d” tile, for a bigger home.
+	bedName          string // The bed, on the “b” tile, or on the arrival square for “B”.
 	place            PerceptionKind
 	goHome, goOut    string
 	host             string // The resident whose place it is, if not the player's own.
@@ -54,22 +55,22 @@ type homeStyle struct {
 // is the place's container.
 var homeStyles = map[string]homeStyle{
 	houseHome: {
-		plan:  [bakeryHeight]string{"e...c", "..#..", "..#..", "d.#.."},
-		store: "wardrobe", storeName: "wardrobe", store2: "pantry", name2: "pantry", place: InHouse,
+		plan:  [bakeryHeight]string{"e...c", "..#..", "..#.b", "d.#.."},
+		store: "wardrobe", storeName: "wardrobe", store2: "pantry", name2: "pantry", bedName: "bed", place: InHouse,
 		goHome: "You head home to your house.", goOut: goOutMessage,
 	},
 	apartmentHome: {
-		plan:  [bakeryHeight]string{"#####", "#e..#", "#..c#", "#####"},
-		store: "cupboard", storeName: "cupboard", place: InApartment, goHome: goHomeMessage, goOut: goOutMessage,
+		plan:  [bakeryHeight]string{"#####", "#e.b#", "#..c#", "#####"},
+		store: "cupboard", storeName: "cupboard", bedName: "bed", place: InApartment, goHome: goHomeMessage, goOut: goOutMessage,
 	},
 	vanHome: {
-		plan:  [bakeryHeight]string{"#####", "#####", "#ec##", "#####"},
-		store: "storage-box", storeName: "storage box", place: InVan,
+		plan:  [bakeryHeight]string{"#####", "#####", "#Bc##", "#####"},
+		store: "storage-box", storeName: "storage box", bedName: "mattress", place: InVan,
 		goHome: "You climb into your van.", goOut: "You climb out onto the street.",
 	},
 	basementHome: {
-		plan:  [bakeryHeight]string{"#####", "#e..#", "#.c.#", "#####"},
-		store: "trunk", storeName: "old trunk", place: InBasement,
+		plan:  [bakeryHeight]string{"#####", "#e.b#", "#.c.#", "#####"},
+		store: "trunk", storeName: "old trunk", bedName: "cot", place: InBasement,
 		goHome: "You go down to the basement.", goOut: "You climb the stairs into the bakery.",
 		host: "baker", underBakery: true, dim: true,
 	},
@@ -156,6 +157,11 @@ func (b *Bakery) addHome() {
 			home.Cells[y][x] = BakeryCell{SpaceID: home.FloorID, Wall: tile == '#'}
 			at := CellPosition{FloorID: home.FloorID, X: x, Y: y}
 			switch tile {
+			case 'B':
+				home.Entry = at
+				fallthrough
+			case 'b':
+				b.Entities[prefix+"bed"] = SpatialEntity{Name: style.bedName, Kind: Bed, Placement: Placement{Cell: at}}
 			case 'e':
 				home.Entry = at
 			case 'c':
@@ -226,6 +232,46 @@ func (b *Bakery) validHome() error {
 	}
 	if !b.isFloorCell(h.Entry) || !b.atHome(h.Entry) || !b.isFloorCell(h.Outside) || b.atHome(h.Outside) || b.cellAt(h.Outside).SpaceID != outsideSpace {
 		return fmt.Errorf("invalid way into the home")
+	}
+	return nil
+}
+
+// Sleeping (owner request, 30 November 2026). Each home has a bed: a bed in
+// the house and the apartment, a mattress in the van and a cot in the
+// basement. Its owner can sleep in it, beside it at home. Sleep is a long
+// action of eight hours on town time, or a single turn on the 24-turn day.
+// Lying down does everything resting does, and the owner wakes when the time
+// is up, or sooner if someone speaks to them.
+const (
+	sleepMessage = "You lie down and go to sleep."
+	wakeMessage  = "You wake up."
+)
+
+func (b *Bakery) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
+	if b.Home == nil || b.Home.Owner != actorID || !b.atHome(actor.Placement.Cell) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "You can only sleep in your own bed, at home."}
+	}
+	bed := b.Entities[url.PathEscape(b.WorldID)+"/bed"]
+	if !inReach(actor.Placement.Cell, bed.Placement.Cell) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "Walk to the " + bed.Name + " first."}
+	}
+	recovery := EventPayload{
+		ReliefStarted:     b.ContentVersion >= emotionContentVersion && actor.Fatigue == fatigueLimit,
+		EndurancePractice: actor.recoverEndurance(),
+	}
+	actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot, actor.HiddenBehind = 0, 0, false, false, ""
+	return spatialEffect{kind: "actor_slept", payload: recovery, message: sleepMessage, entityID: actorID, entity: actor}, nil
+}
+
+func (b *Bakery) validBed() error {
+	prefix := url.PathEscape(b.WorldID) + "/"
+	bed, ok := b.Entities[prefix+"bed"]
+	if !ok {
+		return nil
+	}
+	if b.Home == nil || bed.Kind != Bed || bed.Placement.HolderID != "" || !b.atHome(bed.Placement.Cell) || !b.isFloorCell(bed.Placement.Cell) ||
+		bed.Name != homeStyles[b.Home.Kind].bedName {
+		return fmt.Errorf("invalid bed")
 	}
 	return nil
 }

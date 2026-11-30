@@ -31,7 +31,7 @@ func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
 	}
 	b = c.bakery
 	scene, err := c.Scene(player)
-	if err != nil || scene.Self.Place != InApartment || !strings.HasPrefix(scene.Text, "You are in your apartment.\nYou see the closed cupboard") ||
+	if err != nil || scene.Self.Place != InApartment || !strings.HasPrefix(scene.Text, "You are in your apartment.\nYou see the bed to the east.\nYou see the closed cupboard") ||
 		strings.Contains(scene.Text, "porter") || strings.Contains(scene.Text, "baker") {
 		t.Fatal(scene.Text, err)
 	}
@@ -117,7 +117,7 @@ func TestThePlayerLivesInAVanOnHard(t *testing.T) {
 		t.Fatal(r)
 	}
 	scene, err := c.Scene(player)
-	if err != nil || scene.Self.Place != InVan || !strings.HasPrefix(scene.Text, "You are in your van.\nYou see the closed storage box to the east.") {
+	if err != nil || scene.Self.Place != InVan || !strings.HasPrefix(scene.Text, "You are in your van.\nYou see the mattress here.\nYou see the closed storage box to the east.") {
 		t.Fatal(scene.Text, err)
 	}
 	if view, _ := c.bakery.Observe(Scope{"bakery", "main"}, porter); view.hasTarget(player) {
@@ -156,7 +156,7 @@ func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
 	}
 	scene, err := c.Scene(player)
 	if err != nil || scene.Self.Place != InBasement || scene.Self.Light != DimLight ||
-		scene.Text != "You are in the basement under the bakery.\nThe light is dim here.\nYou see the closed old trunk to the southeast." {
+		scene.Text != "You are in the basement under the bakery.\nThe light is dim here.\nYou see the cot to the east.\nYou see the closed old trunk to the southeast." {
 		t.Fatal(scene.Text, err)
 	}
 	if view, _ := c.bakery.Observe(Scope{"bakery", "main"}, baker); view.hasTarget(player) {
@@ -213,6 +213,54 @@ func TestThePlayerHasAHouseOnEasy(t *testing.T) {
 	}
 	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != goOutMessage || c.bakery.Entities[player].Placement.Cell != start {
 		t.Fatal(r)
+	}
+}
+
+// Each home has a bed. Its owner sleeps beside it for eight hours as one long
+// action, recovering as from a rest, and wakes when the time is up.
+func TestSleepingInYourOwnBed(t *testing.T) {
+	const player = "bakery/player"
+	for level, name := range map[string]string{Easy: "bed", Medium: "bed", Hard: "mattress", SuperHard: "cot"} {
+		b := townOn(t, level, true).bakery
+		if bed := b.Entities["bakery/bed"]; bed.Kind != Bed || bed.Name != name || !b.atHome(bed.Placement.Cell) {
+			t.Fatal(level, bed)
+		}
+	}
+	c := townOn(t, Medium, true)
+	sleep := func(id string) Result {
+		return c.Submit(player, spatialProposal(c, id, ActionSleep, ActionArgs{}))
+	}
+	if r := sleep("street"); r.Status == "accepted" || !strings.Contains(r.Message, "You can only sleep in your own bed, at home.") {
+		t.Fatal("slept on the street", r)
+	}
+	goHome(t, c, ActionGoHome)
+	if r := sleep("far"); r.Status == "accepted" || !strings.Contains(r.Message, "Walk to the bed first.") {
+		t.Fatal("slept away from the bed", r)
+	}
+	if r := c.Submit(player, spatialProposal(c, "east", ActionMove, ActionArgs{Direction: East})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	p := c.bakery.Entities[player]
+	p.Fatigue = fatigueLimit
+	c.bakery.Entities[player] = p
+	start := c.clock.Tick()
+	r := sleep("sleep0")
+	if r.Status != "accepted" || r.Message != sleepMessage || !r.ContinueWalk || c.bakery.Entities[player].Fatigue != 0 {
+		t.Fatal(r)
+	}
+	for i := 1; r.ContinueWalk; i++ {
+		r = sleep(fmt.Sprint("sleep", i))
+	}
+	if r.Message != wakeMessage || c.clock.Tick()-start != 8*60 {
+		t.Fatal(r.Message, c.clock.Tick()-start)
+	}
+	if !restores(t, c.bakery, c) {
+		t.Fatal("rejected the save")
+	}
+	// The porter has no bed and no home.
+	view, _ := c.bakery.Observe(Scope{"bakery", "main"}, "bakery/porter")
+	if _, failure := c.bakery.planSpatial(view, Proposal{Action: ActionSleep}); failure == nil {
+		t.Fatal("the porter slept")
 	}
 }
 

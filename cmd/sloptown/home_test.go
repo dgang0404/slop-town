@@ -16,7 +16,7 @@ func TestGoHomeToTheApartment(t *testing.T) {
 	town := filepath.Join(dir, "town.sqlite")
 	out := playSave(t, town, "go home\nopen cupboard\nwalk to cupboard\nopen cupboard\n", "-practice", "-seed", "42")
 	for _, want := range []string{
-		"You head home to your apartment. You are in your apartment. You see the closed cupboard to the southeast.\n",
+		"You head home to your apartment. You are in your apartment. You see the bed to the east. You see the closed cupboard to the southeast.\n",
 		"You open the cupboard.",
 	} {
 		if !strings.Contains(out, want) {
@@ -28,7 +28,7 @@ func TestGoHomeToTheApartment(t *testing.T) {
 	}
 	out = playSave(t, town, "look\ngo out\njournal\n")
 	for _, want := range []string{
-		"You are in your apartment.\nYou see the open cupboard",
+		"You are in your apartment.\nYou see the bed here.\nYou see the open cupboard to the south.",
 		"You go out onto the street. You step onto the street.",
 		"I was in my apartment. I headed home to my apartment.",
 		"I went out onto the street.",
@@ -50,7 +50,7 @@ func TestGoHomeToTheApartment(t *testing.T) {
 	// On hard home is a van.
 	out = playSave(t, filepath.Join(dir, "hard.sqlite"), "go home\ngo out\njournal\n", "-practice", "-seed", "42", "-difficulty", "hard")
 	for _, want := range []string{
-		"You climb into your van. You are in your van. You see the closed storage box to the east.\n",
+		"You climb into your van. You are in your van. You see the mattress here. You see the closed storage box to the east.\n",
 		"You climb out onto the street. You step onto the street.",
 		"I was in my van. I climbed into my van.",
 		"I climbed out onto the street.",
@@ -63,7 +63,7 @@ func TestGoHomeToTheApartment(t *testing.T) {
 	out = playSave(t, filepath.Join(dir, "super.sqlite"), "go home\nopen the bakery door\nenter the bakery\ngo home\ngo out\njournal\n", "-practice", "-seed", "42", "-difficulty", "super-hard")
 	for _, want := range []string{
 		"The basement is under the bakery. Go inside first.",
-		"You go down to the basement. You are in the basement under the bakery. The light is dim here. You see the closed old trunk to the southeast.\n",
+		"You go down to the basement. You are in the basement under the bakery. The light is dim here. You see the cot to the east. You see the closed old trunk to the southeast.\n",
 		"You climb the stairs into the bakery. You enter the bakery.",
 		"I was in the basement under the bakery. I went down to the basement.",
 		"I climbed the stairs into the bakery.",
@@ -73,3 +73,20 @@ func TestGoHomeToTheApartment(t *testing.T) {
 		}
 	}
 }
+
+// Sleeping at home is one command that lasts eight hours. The journal keeps a
+// single line for it.
+func TestSleepAtHome(t *testing.T) {
+	town := filepath.Join(t.TempDir(), "town.sqlite")
+	out := playSave(t, town, "go home\neast\nsleep\ntime\njournal\n", "-practice", "-minute-clock", "-seed", "42")
+	for _, want := range []string{"You lie down and go to sleep.", "You wake up."} {
+		if !strings.Contains(out, want) {
+			t.Fatal(want, out)
+		}
+	}
+	_, book, _ := strings.Cut(out, "My journal\n")
+	if strings.Count(book, "I lay down and went to sleep.") != 1 || strings.Contains(book, "keep sleeping") {
+		t.Fatal(book)
+	}
+}
+

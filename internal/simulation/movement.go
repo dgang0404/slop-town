@@ -136,6 +136,11 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 			return b.goHome(view.ObserverID, actor)
 		}
 		return b.goOut(view.ObserverID, actor)
+	case ActionSleep:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", "Sleep takes no arguments."}
+		}
+		return b.sleep(view.ObserverID, actor)
 	case ActionMove:
 		if p.ByName || args != (ActionArgs{Direction: args.Direction}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Movement takes one direction."}
