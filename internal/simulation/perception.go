@@ -21,6 +21,8 @@ const (
 	InBasement        PerceptionKind = "in_basement"
 	InPortersBasement PerceptionKind = "in_porters_basement"
 	InHouse           PerceptionKind = "in_house"
+	InLivingRoom      PerceptionKind = "in_living_room"
+	InBedroom         PerceptionKind = "in_bedroom"
 	OnStreet          PerceptionKind = "on_street"
 	InBakeryDoorway   PerceptionKind = "in_bakery_doorway"
 	InBakery          PerceptionKind = "in_bakery"
@@ -47,6 +49,8 @@ var receiptDescriptions = map[PerceptionKind]string{
 	InBasement:        "You are in the basement under the bakery.",
 	InPortersBasement: "You are in the porter's basement.",
 	InHouse:           "You are in your house.",
+	InLivingRoom:      "You are in your living room.",
+	InBedroom:         "You are in your bedroom.",
 	OnStreet:          "You are on the street.",
 	InBakeryDoorway:   "You are in the bakery doorway.",
 	InBakery:          "You are in the bakery.",
@@ -82,7 +86,7 @@ func (b *Bakery) visiblePlace(cell, doorway CellPosition) PerceptionKind {
 		return InBakeryDoorway
 	}
 	if b.atHome(cell) {
-		return b.homePlace()
+		return b.homePlace(cell)
 	}
 	if b.cellAt(cell).SpaceID == b.StreetID {
 		return OnStreet
@@ -105,6 +109,10 @@ func (k PerceptionKind) landmark() string {
 		return "in the basement"
 	case InHouse:
 		return "in your house"
+	case InLivingRoom:
+		return "in your living room"
+	case InBedroom:
+		return "in your bedroom"
 	case OnStreet:
 		return "outside on the street"
 	case InBakery:

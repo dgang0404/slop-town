@@ -40,8 +40,9 @@ func TestGoHomeToTheApartment(t *testing.T) {
 	// On easy home is a house.
 	out = playSave(t, filepath.Join(dir, "easy.sqlite"), "go home\ngo out\njournal\n", "-practice", "-seed", "42", "-difficulty", "easy")
 	for _, want := range []string{
-		"You head home to your house. You are in your house. You see the closed pantry to the south. You see the closed wardrobe to the east.\n",
-		"I was in my house. I headed home to my house.",
+		"You head home to your house. You are in your living room. You see the closed pantry to the south. You see the closed wardrobe in your bedroom.\n",
+		"I was in my living room. I headed home to my house.",
+		"I saw the closed wardrobe in my bedroom.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatal(want, out)

@@ -41,6 +41,6 @@ func rememberedSighting(sight simulation.Discovery, phrases map[simulation.Disco
 	if sight.Location == simulation.LocationContainer && sight.Landmark != "" {
 		phrase = strings.TrimSuffix(phrase, ".") + " {landmark}."
 	}
-	return strings.NewReplacer("{landmark}", sight.Landmark, "{object}", sight.Label, "{bearing}", sight.Bearing, "{container}", sight.Container).
-		Replace(phrase)
+	return ownHome.Replace(strings.NewReplacer("{landmark}", sight.Landmark, "{object}", sight.Label, "{bearing}", sight.Bearing, "{container}", sight.Container).
+		Replace(phrase))
 }

@@ -239,3 +239,17 @@ Results:
 
 The `go test ./...` suite (internal/simulation 1027 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+### Rooms (30 November 2026)
+
+The house's two rooms now say which is which. A home with several rooms has a room plan alongside its floor plan (`rooms` and `roomPlaces` in `internal/simulation/home.go`), so the room is worked out from where you stand and nothing new goes in the save.
+
+- **Where you are.** Arriving home: “You head home to your house. You are in your living room.” Walking through the gap: “You are in your bedroom.” The journal says “I was in my living room.”
+- **Where things are.** Something seen in the other room is named by its room, as things across the bakery doorway already are: from the living room, “You see the closed wardrobe in your bedroom.” The journal turns these into the first person: “I saw the closed wardrobe in my bedroom.”
+- **One-room homes.** The apartment, the van and the basement are a single room each, so they read as before.
+
+Results:
+- **Simulation.** On easy, going home put the player in the living room, with the pantry to the south and the wardrobe named as in the bedroom. Two steps east stayed in the living room, the third crossed into the bedroom, and the bedroom showed the bed and the wardrobe but not the pantry. The apartment, the van and the basement were unchanged. [Simulation checks](../../internal/simulation/home_test.go)
+- **Terminal.** An easy save showed the living room on arrival and “You are in your bedroom.” on crossing, and the journal put both rooms in the first person. [Terminal test](../../cmd/sloptown/home_test.go)
+
+The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) and the seed-42 smoke command passed for rooms. The smoke hash repeated unchanged.
+

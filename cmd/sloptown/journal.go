@@ -336,6 +336,10 @@ func (c *journalChapters) begin(entry simulation.JournalEntry) (title string, na
 
 // These are the sentences in a saved action outcome or observation. Change
 // their perspective while keeping the original visible names and locations.
+// ownHome turns the places in the reader's own home into the first person.
+var ownHome = strings.NewReplacer(" in your living room", " in my living room", " in your bedroom", " in my bedroom",
+	" in your house", " in my house", " in your apartment", " in my apartment", " in your van", " in my van")
+
 func remembered(sentence string) string {
 	switch sentence {
 	case "You pause your walk.":
@@ -366,6 +370,10 @@ func remembered(sentence string) string {
 		return "I headed home to my house."
 	case "You are in your house.":
 		return "I was in my house."
+	case "You are in your living room.":
+		return "I was in my living room."
+	case "You are in your bedroom.":
+		return "I was in my bedroom."
 	case "You go down to the basement.":
 		return "I went down to the basement."
 	case "You climb the stairs into the bakery.":
@@ -386,7 +394,7 @@ func remembered(sentence string) string {
 		{"get no answer", "got no answer"}, {"post", "posted"}, {"read", "read"}, {"feel", "felt"}, {"wait", "waited"}, {"are", "was"}, {"see", "saw"}, {"carry", "carried"},
 	} {
 		if tail, ok := strings.CutPrefix(sentence, "You "+verb.present); ok && (tail == "." || strings.HasPrefix(tail, " ")) {
-			return "I " + verb.past + tail
+			return "I " + verb.past + ownHome.Replace(tail)
 		}
 	}
 	return sentence

@@ -47,6 +47,8 @@ type homeStyle struct {
 	store2, name2    string // A second container, on the “d” tile, for a bigger home.
 	bedName          string // The bed, on the “b” tile, or on the arrival square for “B”.
 	place            PerceptionKind
+	rooms            [bakeryHeight]string    // For a home with several rooms: which room each square is in.
+	roomPlaces       map[byte]PerceptionKind // How each room in rooms reads.
 	goHome, goOut    string
 	hosted           bool // It is a resident's place; the player stays there.
 	underBakery      bool // Reached from inside the bakery, not the street.
@@ -60,7 +62,9 @@ var homeStyles = map[string]homeStyle{
 	houseHome: {
 		plan:  [bakeryHeight]string{"e...c", "..#..", "..#.b", "d.#.."},
 		store: "wardrobe", storeName: "wardrobe", store2: "pantry", name2: "pantry", bedName: "bed", place: InHouse,
-		goHome: "You head home to your house.", goOut: goOutMessage,
+		rooms:      [bakeryHeight]string{"LLLBB", "LL#BB", "LL#BB", "LL#BB"},
+		roomPlaces: map[byte]PerceptionKind{'L': InLivingRoom, 'B': InBedroom},
+		goHome:     "You head home to your house.", goOut: goOutMessage,
 	},
 	apartmentHome: {
 		plan:  [bakeryHeight]string{"#####", "#e.b#", "#..c#", "#####"},
@@ -197,8 +201,17 @@ func (b *Bakery) atHome(cell CellPosition) bool {
 	return b.Home != nil && cell.FloorID == b.Home.FloorID
 }
 
-// homePlace is how being inside the home reads.
-func (b *Bakery) homePlace() PerceptionKind { return b.homeStyle().place }
+// homePlace is how being at this square of the home reads: the room it is
+// in, for a home with several rooms, or the home itself.
+func (b *Bakery) homePlace(cell CellPosition) PerceptionKind {
+	style := b.homeStyle()
+	if row := style.rooms[cell.Y]; cell.X < len(row) {
+		if room, ok := style.roomPlaces[row[cell.X]]; ok {
+			return room
+		}
+	}
+	return style.place
+}
 
 // addHome gives the player the home their level comes with.
 func (b *Bakery) addHome() {

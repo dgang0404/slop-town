@@ -185,8 +185,10 @@ func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
 	}
 }
 
-// On easy the player has a house: two rooms with a gap in the wall between
-// them, a wardrobe and a pantry. The wall hides one room from the other.
+// On easy the player has a house: a living room and a bedroom with a gap in
+// the wall between them, a pantry and a wardrobe. Each room says which it is,
+// things seen through the gap are named by their room, and the wall hides one
+// room from the other.
 func TestThePlayerHasAHouseOnEasy(t *testing.T) {
 	const player = "bakery/player"
 	c := townOn(t, Easy, true)
@@ -195,7 +197,7 @@ func TestThePlayerHasAHouseOnEasy(t *testing.T) {
 		t.Fatal(r)
 	}
 	scene, _ := c.Scene(player)
-	if scene.Self.Place != InHouse || !strings.HasPrefix(scene.Text, "You are in your house.\nYou see the closed pantry to the south.\nYou see the closed wardrobe to the east.") {
+	if scene.Self.Place != InLivingRoom || !strings.HasPrefix(scene.Text, "You are in your living room.\nYou see the closed pantry to the south.\nYou see the closed wardrobe in your bedroom.") {
 		t.Fatal(scene.Text)
 	}
 	// Through the gap into the bedroom, where the wall hides the pantry.
@@ -205,7 +207,8 @@ func TestThePlayerHasAHouseOnEasy(t *testing.T) {
 		}
 	}
 	scene, _ = c.Scene(player)
-	if strings.Contains(scene.Text, "pantry") || !strings.Contains(scene.Text, "You see the closed wardrobe to the northeast.") {
+	if scene.Self.Place != InBedroom || !strings.HasPrefix(scene.Text, "You are in your bedroom.") ||
+		strings.Contains(scene.Text, "pantry") || !strings.Contains(scene.Text, "You see the closed wardrobe to the northeast.") {
 		t.Fatal(scene.Text)
 	}
 	if !restores(t, c.bakery, c) {
