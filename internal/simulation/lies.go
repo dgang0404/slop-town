@@ -233,6 +233,9 @@ func (b *Bakery) recordRumor(event Event) bool {
 		b.appendSighting(event.Payload.Target, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID,
 			Action: ActionSpeak, Witness: w, About: about, From: from})
 		return true
+	case correctIntent:
+		b.recordCorrection(event)
+		return true
 	case "ask_witness":
 		rumor, ok := b.entryAt(event.ActorID, x.Statement.Source)
 		if !ok || rumor.Witness == "" {
@@ -301,6 +304,14 @@ func (b *Bakery) validRumorNote(owner string, e NotebookEntry) error {
 			b.Entities[e.Witness].Kind != Actor || b.Entities[e.About].Kind != Actor || e.Reported != 0 || e.Condition != "" || e.Checked != 0 || e.Denied {
 			return fmt.Errorf("invalid rumor for %q at sequence %d", owner, e.SourceSequence)
 		}
+	}
+	if e.Corrected {
+		rumor, ok := b.entryAt(owner, e.Checked)
+		if b.ContentVersion < correctionVersion || e.Action != ActionSpeak || e.Checked == 0 || e.Checked >= e.SourceSequence ||
+			!ok || rumor.Witness != owner || rumor.Target != e.Subject || !e.Denied || e.Reported != 0 || e.Witness != "" {
+			return fmt.Errorf("invalid correction for %q at sequence %d", owner, e.SourceSequence)
+		}
+		return nil
 	}
 	if e.Checked != 0 || e.Denied {
 		rumor, ok := b.entryAt(owner, e.Checked)

@@ -40,8 +40,10 @@ type NotebookEntry struct {
 	From    string `json:"from,omitempty"` // A passed-on rumor: Subject said this person told them.
 	// Checked: this owner asked Subject, the witness, about the rumor at this sequence.
 	// Denied: the witness didn't remember seeing it. Otherwise Reported is their sighting.
-	Checked uint64 `json:"checked,omitempty"`
-	Denied  bool   `json:"denied,omitempty"`
+	// Corrected: this owner, the witness, told Subject the rumor at Checked wasn't true.
+	Checked   uint64 `json:"checked,omitempty"`
+	Denied    bool   `json:"denied,omitempty"`
+	Corrected bool   `json:"corrected,omitempty"`
 	Asked          bool           `json:"asked,omitempty"`
 	Container      string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound          PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.

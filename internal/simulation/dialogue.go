@@ -87,6 +87,10 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 		add(SpeechLine{Topic: "workroom", Intent: "ask_supplies", Tone: "curious"}, "Do you need anything for the workroom?")
 	}
 
+	for _, choice := range b.correctionLines(view.ObserverID, listener) {
+		add(choice.Line, choice.Words)
+	}
+
 	// Most recent memories first. Only a report addressed to this speaker
 	// can unlock a question about what the listener told them.
 	entries := b.Notebooks[view.ObserverID]
@@ -344,6 +348,9 @@ func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spat
 		}
 		if line.Intent == passRumorIntent {
 			return b.passRumor(view, listener, line)
+		}
+		if line.Intent == correctIntent {
+			return b.correctRumor(view, listener, line)
 		}
 		if line.Intent == "pick_up" {
 			return b.pickUpCheckIn(view, listener, choice)

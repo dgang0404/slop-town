@@ -303,6 +303,24 @@ Results:
 
 The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+## Setting the record straight
+
+30 November 2026, at the owner's request. Second-table towns now use content version 55 (`correctionVersion`). The rules are in `internal/simulation/correction.go`.
+
+- **The correction.** Someone who overhears a rumor naming them as its witness, and saw no such thing, can tell whoever heard it: “The clerk told you I saw you sit down. I never saw that.” For a passed-on rumor it names both: “The porter told you the clerk said I saw the guest sit down. I never saw that.”
+- **What the hearer makes of it.** They take it as the witness's answer, the same as if they had asked. The rumor is settled, it stops being a lead, and its teller is trusted less by the usual cost: two steps for a lie told firsthand, one for passing one on. They reply, “Oh. Thank you for telling me.” Like any thanks, it pleases the one who set the record straight and makes them like the hearer a little more.
+- **What the witness knows.** Only what they overheard: who was told, by whom, and that they didn't see it. They don't know whether the hearer has settled it already. If so, the hearer says “I know. I'd heard.”, and nothing else changes. Each rumor is corrected once, and the witness remembers having done it (`Corrected` in their notebook).
+- **The player.** Talking to someone who was told a rumor naming the player in the player's hearing offers “Set the record straight: …”. Since nobody asks the player, this is how such a rumor gets settled.
+- **Residents.** The same rule applies to them. When residents talk, a correction comes after checking a rumor and before passing one on.
+
+Results:
+- **Seed 7.** With the player by the table, the clerk told the guest at 10:34 that the player had seen them sit down. Talking to the guest straight after offered “Set the record straight: “The clerk told you I saw you sit down. I never saw that.”” The guest thanked the player, dropped the lead, and trusted the clerk two steps less. The line was gone afterwards, the notebooks validated and the save restored. A version 54 town offered no such line. [Simulation checks](../../internal/simulation/correction_test.go)
+- **Already settled.** With a denial already in the guest's notebook, the correction got “I know. I'd heard.”, and the guest's trust in the clerk didn't drop a second time.
+- **A bad memory.** A saved correction pointing at someone who wasn't told the rumor is rejected.
+- **Residents.** On seeds 1 to 30 no resident set the record straight. A worker who overhears a rumor naming the other worker hears it at the table, and residents talk only with their own pair, so the person told never meets the witness except by asking them first. For now corrections come from the player.
+
+The `go test ./...` suite (internal/simulation 994 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
 ## Rumors naming the player
 
 30 November 2026, at the owner's request. Second-table towns now use content version 54 (`playerWitnessVersion`). The change is in `residentRumor` in `internal/simulation/lies.go`.
@@ -310,7 +328,7 @@ The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) 
 - **The player as a witness.** A resident making up a rumor at the table can now name the player as the one who saw it: “The player told me they saw you sit down.” The player is one of the people they might name, along with the workers, as long as the player isn't seated at the table.
 - **Nobody can ask.** Residents don't go up to the player to ask, so a worker who overhears a rumor naming the player can't check it. Instead they pass it on, by the rules in “Passing rumors on”. This is the first way a rumor a resident made up travels further.
 - **The player overhearing.** A player who hears a rumor that names them knows they saw nothing, and trusts the teller two steps less, like any named witness. It isn't a lead for them.
-- **Not yet.** The player can't set the record straight with someone who holds a rumor about them.
+- **Not yet.** The player can't set the record straight with someone who holds a rumor about them. This came next, in “Setting the record straight”.
 
 Results:
 - **Seed 2.** With the player waiting where they start, the clerk told the guest at 7:35 that the player had seen them sit down. The porter overheard. At 8:35 they told the baker, “The clerk told me the player saw the guest sit down.” The baker kept it as an open lead, and nobody asked the player. The notebooks validated and the save restored, and a version 53 town named the player in nobody's rumor. [Simulation checks](../../internal/simulation/player_witness_test.go)

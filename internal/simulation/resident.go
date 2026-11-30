@@ -429,6 +429,12 @@ func (b *Bakery) residentConversation(primary Event) spatialEffect {
 	if effect := b.followUpRumor(primary.Scope, listener, speaker); effect.kind != "" {
 		return effect
 	}
+	if effect := b.residentCorrection(speaker, listener); effect.kind != "" {
+		return effect
+	}
+	if effect := b.residentCorrection(listener, speaker); effect.kind != "" {
+		return effect
+	}
 	for _, pair := range [][2]string{{speaker, listener}, {listener, speaker}} {
 		if pass, ok := b.residentPassRumor(pair[0], pair[1], primary.Tick); ok {
 			x := Exchange{Statement: SpeechLine{Topic: pass.Witness, Intent: passRumorIntent, Tone: "plain", Source: pass.SourceSequence}, Reply: rumorReply}
