@@ -71,6 +71,11 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 		speaker, listener = clerk, guest
 	}
 	x := Exchange{Words: tableTalkWords, Statement: SpeechLine{Topic: tableTopic, Intent: "aside"}}
+	if b.talksOverAtTable(listener, speaker, primary.Tick) {
+		// The irritated listener talks over the one who started, and asks it themselves.
+		x.CutIn = speaker
+		speaker, listener = listener, speaker
+	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }

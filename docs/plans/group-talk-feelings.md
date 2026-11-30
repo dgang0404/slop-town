@@ -232,6 +232,24 @@ Results:
 
 The `go test ./...` suite (internal/simulation 1019 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+## Residents talking over each other (§4)
+
+29 November 2026. Second-table towns now use content version 47 (`tableTalkOverVersion`). Following the owner's choice, residents talk over each other only while irritated. A very outgoing person at 8 or more doesn't, unless irritated. The rules are in `internal/simulation/cut_in.go` and `second_table.go`.
+
+- **At the table's talk.** When the guest or the clerk starts the table's talk during a check-in and the other one is irritated, there is the same one-in-three chance that the irritated one starts at the same moment. Then the same roll, weighted by readiness with one step more for irritation, decides who keeps the floor. If the irritated one wins, they ask the question instead, and the one who started yields. Bystanders hear whoever spoke, as before.
+- **The one who yields** feels what §4 says: embarrassed at 3 or less, irritated at 6 or more, nothing in between.
+- **Letting off steam.** Anyone irritated who talks over someone loses a step of irritation. That applies to residents at the table, a resident talking over the player, and the player cutting in. Without it, irritation passed back and forth would never fade.
+
+Results:
+- **Only when irritated.** The calm clerk at 8 never talked over the guest. Irritated, the guest sometimes did. A version 46 town didn't. [Simulation checks](../../internal/simulation/table_talk_over_test.go)
+- **A day at the table.** On seed 42, with the guest irritated at 7:00, the irritation passed back and forth four times before closing: the guest talked over the clerk at 12:35, the clerk the guest at 13:35, then again at 16:07 and 17:07. Each time the interrupter calmed and the other was irritated in turn, and the irritation lasted until closing. Seed 7 was similar, with three. The notebooks validated and the save restored.
+- **An introvert.** On seed 1, the guest talked over the introverted clerk at 7:05. The clerk was embarrassed rather than irritated, and the chain stopped there.
+- **No one irritated enough.** On seeds 12 and 99 nobody talked over anyone, and the guest's irritation faded after six hours.
+
+**For the owner:** at an outgoing table like seed 42's, one upset keeps the two bickering now and then for the rest of the day. It doesn't build up, but it doesn't settle either until closing. If that's too much, being talked over by someone you know well could cost less, or irritation could fade faster while someone is letting off steam.
+
+The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
 ## Open questions for the owner
 
 Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:

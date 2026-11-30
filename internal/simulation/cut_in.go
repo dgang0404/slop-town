@@ -86,12 +86,50 @@ func (b *Bakery) cutIn(view Observation, line SpeechLine, members []string) (spa
 	return effect, nil
 }
 
-// talkedOver gives the person who yielded to a cut-in their feeling about it.
-func (b *Bakery) talkedOver(e Event) {
-	x := e.Payload.Dialogue
-	if e.Kind != "actors_conversed" || x.Statement.Intent != cutInIntent || x.Lost || x.CutIn == "" {
+// talksOverAtTable reports whether an irritated person at the table talks
+// over the other one as they start the table's talk. Residents talk over each
+// other only when irritated (owner decision, 29 November 2026).
+func (b *Bakery) talksOverAtTable(interrupter, speaker string, tick int64) bool {
+	if b.ContentVersion < tableTalkOverVersion || b.Entities[interrupter].Irritated == 0 {
+		return false
+	}
+	if seededSample(b.Seed, "table-talk-over-start", uint64(tick))%talkOverStart != 0 {
+		return false
+	}
+	circle := b.tableCircle()
+	theirs, mine := b.readinessIn(interrupter, circle)+1, b.readinessIn(speaker, circle)
+	return int(seededSample(b.Seed, "table-talk-over", uint64(tick))%uint64(mine+theirs)) < theirs
+}
+
+// letOffSteam eases an irritated interrupter's irritation by a step, so
+// irritation passed around a table fades instead of building up.
+func (b *Bakery) letOffSteam(id string) {
+	e := b.Entities[id]
+	if b.ContentVersion < tableTalkOverVersion || e.Irritated == 0 {
 		return
 	}
+	if e.Irritated--; e.Irritated == 0 {
+		e.IrritatedFade = 0
+	}
+	b.Entities[id] = e
+}
+
+// talkedOver gives the person who yielded their feeling about it, and lets
+// off the interrupter's steam.
+func (b *Bakery) talkedOver(e Event) {
+	x := e.Payload.Dialogue
+	if e.Kind != "actors_conversed" {
+		return
+	}
+	if x.TalkedOverBy != "" {
+		b.letOffSteam(x.TalkedOverBy)
+		return
+	}
+	tableTalk := x.Statement.Intent == "aside" && x.Statement.Topic == tableTopic
+	if (x.Statement.Intent != cutInIntent && !tableTalk) || x.Lost || x.CutIn == "" {
+		return
+	}
+	b.letOffSteam(e.ActorID)
 	speaker := b.Entities[x.CutIn]
 	if speaker.Kind != Actor {
 		return

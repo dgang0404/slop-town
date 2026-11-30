@@ -173,8 +173,9 @@ const (
 	growthVersion                 = 44 // Speaking up when introverted, or gardening alone, moves someone along the scale.
 	expressionsVersion            = 45 // Residents' feelings show in their faces, and onlookers remember what they saw.
 	talkOverVersion               = 46 // An irritated or very outgoing person at the table can talk over the player.
+	tableTalkOverVersion          = 47 // An irritated person at the table can talk over the other; talking over lets off steam.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = talkOverVersion
+	latestTableVersion = tableTalkOverVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
