@@ -8,7 +8,8 @@ import "maps"
 // guest feels nothing in particular for the clerk. It is separate from trust,
 // which comes later. It grows through what people do: someone who pleases you,
 // by thanking you or drawing you into the talk, is liked a little more. It
-// doesn't fade, and nothing lowers it yet. Nothing announces it; it shows
+// doesn't fade. From witnessReactsVersion a lie that uses your name lowers
+// it a step (witness_reacts.go). Nothing announces it; it shows
 // only in how readily someone speaks with a liked person around.
 const (
 	maxAffection = 10

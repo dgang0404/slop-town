@@ -217,6 +217,7 @@ func (b *Bakery) namedWitnessHears(event Event) {
 	}
 	if _, saw := b.sawSitDown(w, rumorAbout(event)); !saw {
 		b.trustLess(w, event.ActorID, b.rumorCost(x.RumorFrom))
+		b.coolTo(w, event.ActorID)
 	}
 }
 

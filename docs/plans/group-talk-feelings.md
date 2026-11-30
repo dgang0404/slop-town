@@ -273,7 +273,7 @@ The `go test ./...` suite (internal/simulation 1016 s, run with `-timeout 45m`) 
 - **A one-way, hidden stat.** Each person has a level of affection, from 1 to 10, for each other person they have warmed to. The clerk can like the guest while the guest feels nothing in particular for the clerk. Trust stays separate and comes later. The player has affection too, under the same rules.
 - **Grows when someone pleases you.** A reply that thanks you makes you like the one who replied a step more. Being drawn into the talk by name makes you like the one who drew you in. These are the same moments that already please (checkpoint 3).
 - **Liked company.** From affection 3 (`likedLevel`, a placeholder to tune), the person counts as liked. Having someone you like in the circle adds +1 to the company shift, as §2 says. The company shift still runs from −2 to +3.
-- **Not yet.** Affection doesn't fade, and nothing lowers it. Nothing announces it: the player sees only how readily someone speaks. Those were the open questions from the venting idea. They can be settled when complaining is built.
+- **Not yet.** Affection doesn't fade, and nothing lowers it. Nothing announces it: the player sees only how readily someone speaks. Those were the open questions from the venting idea. They can be settled when complaining is built. (A lie that uses someone's name now lowers their affection for the teller; see “The witness reacts”.)
 - **Developer view.** `sloptown profile -db PATH -actor ID` lists the inspected person's affection. Saves are checked: affection is only for actors, never for oneself, is 1 to 10, and appears only from version 49.
 
 Results:
@@ -302,6 +302,23 @@ Results:
 - **Residents.** On seeds 1, 7 and 42, the baker and the porter passed no reports to each other in a day of a second-table town, so for now trust comes from what the player tells people and from following up leads. These checks run on notebooks set up by hand rather than a played route.
 
 The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## The witness reacts
+
+30 November 2026, at the owner's request. Second-table towns now use content version 56 (`witnessReactsVersion`). The rules are in `internal/simulation/witness_reacts.go`.
+
+- **Finding out by being asked.** Before, only a witness who overheard a rumor naming them thought less of the teller. Now a witness asked about a rumor they didn't see also knows their name was used, and trusts whoever told the asker less by the usual cost: two steps for a lie, one for passing one on.
+- **Liking them less.** Either way, overheard or asked, the witness also likes the teller a step less. Affection never goes below nothing, so this only matters to someone who liked the teller. It is the first thing that lowers affection.
+- **Once per telling.** A witness asked about a telling they overheard has reacted to it already. Asked by someone else about another telling, they react again: more people have heard their name used.
+- **The player.** The player's own lies now cost them with the witness too, once the witness is asked. A rumor naming the player is never asked about, so the player reacts only by overhearing, as before.
+
+Results:
+- **Seed 1.** With the player by the table, the guest told the clerk the baker saw them sit down, and at 9:04 the porter asked the baker. The baker hadn't overheard it, but now trusted the guest at −2, as the porter did. A baker who started out liking the guest at 3 dropped to 2 and no longer counted them as liked. The save restored. A version 55 town left the baker's trust and affection alone. [Simulation checks](../../internal/simulation/witness_reacts_test.go)
+- **Seed 2.** The porter asked the baker about two tellings of the guest's rumor, at 7:34 and 14:04, and the baker ended at −4 with the guest.
+- **Seed 7.** A player who liked the clerk at 1 and overheard the clerk name them at 10:34 ended liking them not at all, and trusting them at −2.
+- **Overheard first.** A witness asked about a telling already in their notebook didn't react a second time.
+
+The `go test ./...` suite (internal/simulation 994 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Setting the record straight
 
