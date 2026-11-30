@@ -9,6 +9,7 @@ For tested devices, hardware targets and offline play, see the [player system re
 - [Master Design and Architecture, revision 7](docs/design/Slop_Town_Master_Design_Revised_v7.docx) describes the town, its residents, player commands, and how the simulation resolves actions.
 - The [grid illustration decision](docs/plans/phase-7.md#the-full-town-display) updates the camera direction in sections 7.8 and 47. The [engine and data status](docs/decisions/0002-simulation-contracts.md#what-the-game-reads-today) distinguishes working APIs and save data from planned services.
 - [Phase 0 Development Foundation](docs/design/Slop_Town_Phase_0_Development_Foundation.docx) outlines the first development milestone, including the headless runner, persistence, and tests.
+- [Talk of the Town: a comparison](docs/research/talk-of-the-town.md) reviews James Owen Ryan's open-source town simulation and lists ideas Slop Town could borrow, such as salience, fading memories and story sifting.
 
 See the [Phase 0 plan](docs/plans/phase-0.md) for the Go foundation milestones.
 
