@@ -12,7 +12,7 @@ import (
 func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := feelingsTown(t, 42)
-	if c.bakery.ContentVersion != affectionVersion {
+	if c.bakery.ContentVersion != latestTableVersion {
 		t.Fatal(c.bakery.ContentVersion)
 	}
 	walkTo(t, c, South, South)

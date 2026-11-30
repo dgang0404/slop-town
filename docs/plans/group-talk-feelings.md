@@ -18,7 +18,7 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 9. **The player starts in the middle of the scale,** neither introverted nor outgoing.
 10. **Introverts get more to do with plants and animals and in quiet places,** such as the library ([town places](town-places.md#the-library-keeping-quiet)), as well as their own ways to talk. The first set of talking options in §5 (asking quietly and listening closely for introverts, asking the whole table and drawing someone in for outgoing people) is approved.
 11. **Growth goes both ways along the scale, through what someone does.** When everyone at a table is introverted, nobody knows the answer, and an introverted person speaks up anyway, to say they don't know or to answer for others, that moves them a little toward outgoing. Time spent alone, such as gardening by yourself, moves someone a little toward introverted. This is the first concrete rule for checkpoint 8 (use-based growth).
-12. **Letting off steam to someone you like eases it more, but it can wear on them.** An irritated person who vents to someone they feel affection for calms down faster than one who talks over someone. The listener may get irritated in turn, even if they like the one venting. Listening to someone complain makes them like you more, so players have a reason to lend an ear. This needs affection (checkpoint 7). The sketch is in “Venting to someone you like” below.
+12. **Letting off steam to someone you like eases it more, but it can wear on them.** An irritated person who vents to someone they feel affection for calms down faster than one who talks over someone. The listener may get irritated in turn, even if they like the one venting. Listening to someone complain makes them like you more, so players have a reason to lend an ear. Built on 29 November 2026; see “Complaining” below.
 
 ## What exists today
 
@@ -277,21 +277,29 @@ The `go test ./...` suite (internal/simulation 1016 s, run with `-timeout 45m`) 
 Results:
 - **Drawing in.** On seed 42 the player, outgoing in the moment, drew in the guest twice, then the clerk once (the guest was now readier, so the clerk was the quietest), then the guest again. The guest then liked the player at 3. The player's affection for the guest stayed at nothing, because it is one-way. With the player at the table, the guest's company shift went from 0 (the clerk familiar, the player a stranger) to +1. A later turn didn't change the saved state of an earlier one, and the save restored. [Simulation checks](../../internal/simulation/affection_test.go)
 - **Thanks.** A thanking reply warmed the speaker toward the one who replied, up to 10 and no more. A reply without thanks did nothing. A version 48 town gained no affection.
-- **Resident days.** On seeds 1, 7, 12, 42 and 99, a day of the player waiting gave nobody any affection. The guest and the clerk don't thank or draw each other in. Complaining, the next step, would be the first way residents warm to each other.
+- **Resident days.** On seeds 1, 7, 12, 42 and 99, a day of the player waiting gave nobody any affection. The guest and the clerk don't thank or draw each other in. Complaining, the next step, is now the first way residents warm to each other (see “Complaining” below).
 
 The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
-## Venting to someone you like (planned, needs checkpoint 7)
+## Complaining (owner decision 12)
 
-Owner idea, 29 November 2026 (decision 12). Nothing here is built yet. It needs affection, which comes with checkpoint 7.
+29 November 2026. Second-table towns now use content version 50 (`complainVersion`). The rules are in `internal/simulation/complaint.go`.
 
-- **Complaining is a way to talk.** Someone who is irritated can complain to one person at the table instead of talking over anyone. The words go to that person, and the others nearby may overhear, as with other speech.
-- **Who it eases.** Complaining takes a step of irritation off, as letting off steam does now. If the one complaining feels affection for the listener, it also takes off a second step, or brings the rest close to fading. Complaining to a stranger eases it least.
-- **The cost for the listener.** Each complaint has a seeded chance of irritating the listener, liking or not. The chance grows with each complaint they hear from the same person that day and is higher if the listener is already irritated. Affection doesn't protect the listener; it only makes the venting work better for the one who complains.
-- **Why listen.** A listener who hears the complaint out (not cutting in, or using “listen closely”) raises the complainer's affection for them a little. A listener who cuts in or walks away gets no affection, and the complainer stays irritated.
-- **Same rules for everyone.** The player can complain when irritated and can listen to a resident complaining. Residents complain to each other the same way. Affection stays hidden. The player sees only what a person would notice, such as a smile or “The clerk seems glad you listened.”
+- **Residents complain.** When the guest or the clerk opens the table's talk while irritated, and isn't talked over, they complain to the other instead of asking about coming back after closing: “Someone talked right over me earlier. It's still bothering me.” The listener replies, “That sounds hard.” Everyone at the table remembers it as a complaint and retells it that way (“The guest complained to me about being talked over.”). Someone nearby hears “the guest complaining at the other table”.
+- **Who it eases.** Complaining takes a step of irritation off, like letting off steam, and halves the time left on what remains. If the one complaining likes the listener (affection 3 or more), it takes off a second step.
+- **Why listen.** A listener who hears it out is liked a step more by the one who complained. A resident who is complained to always hears it out.
+- **The cost.** Each complaint has a seeded chance to wear on the listener and irritate them: (1 + complaining heard lately + 1 if already irritated) in 4. “Complaining heard lately” goes up by one with each complaint, to at most 3, and fades a step every six hours, like irritation. Liking the one who complains doesn't protect the listener. (These numbers are placeholders to tune.)
+- **The player.** Right after hearing someone at the table complain, the player can `Hear the guest out: “That sounds hard. What happened?”`. This works for introverted and outgoing players alike. The complainer calms by a step, likes the player a step more and says “Thanks for listening.”, which pleases the player and warms them to the complainer. The same chance can wear on the player: “The complaining starts to wear on you.” An irritated player can complain to anyone at the table, by the same rules as a resident. Both show in the journal: “I complained to the guest, …” and “I heard the clerk out. …”.
+- **Still open.** Walking away or cutting in on a complaint doesn't lower affection yet, and affection still doesn't fade.
 
-Suggested order: build affection as its own directional stat first (checkpoint 7, with its +1 to the company shift), then add complaining as the first thing that raises it.
+Results:
+- **Seed 42.** With the guest irritated at 7:00, the guest complained to the clerk at 7:05. It wore on the clerk, who complained back at 7:35. From 7:35 neither was irritated, and nobody talked over anyone all day. In version 48 the same day had two talk-overs and settled at 13:35. Each now likes the other at 1. The notebooks validated and the save restored, and a version 49 town didn't complain. [Simulation checks](../../internal/simulation/complaint_test.go)
+- **Other seeds.** Seed 7, the outgoing pair that passed irritation around until closing in version 48, now settles at 7:05: the guest complains, it doesn't wear on the clerk, and that's the end of it. Seed 12 went like seed 7, and seed 99 like seed 42. On seed 1 the guest still talks over the introverted clerk at 7:05, before any complaint, as before.
+- **Hearing out.** On seed 42 the player walked to the table and heard the guest complain. Hearing them out took the guest's irritation from 2 to 1. The guest's affection for the player went to 1, and so did the player's for the guest. The player was pleased rather than worn. The line was gone a turn later.
+- **The player complaining.** Irritated at 2, the player complained to the guest and dropped to 1. With affection 3 for the guest, they dropped to 0. Either way the player liked the guest a step more, and the guest had heard one complaint.
+- **Wearing on.** Over 400 seeded ticks, a fresh listener was worn 94 times (about one in four), 291 times after hearing two complaints, and all 400 once also irritated.
+
+The `go test ./...` suite (internal/simulation 1006 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Open questions for the owner
 

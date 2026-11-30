@@ -78,6 +78,8 @@ type SpatialEntity struct {
 	Leaning             int             `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
 	Grown               int             `json:",omitempty"` // Levels moved along the scale since the start.
 	Affection           map[string]int  `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
+	HeardComplaints     int             `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
+	HeardComplaintsFade int             `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
 	WorkroomToolUseTick int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
 	DropSound           PerceptionKind  `json:",omitempty"` // Sound made when this item hits the floor.
 	StealthPractice     stealthPractice `json:",omitzero"`
@@ -177,8 +179,9 @@ const (
 	tableTalkOverVersion          = 47 // An irritated person at the table can talk over the other; talking over lets off steam.
 	calmerTalkOverVersion         = 48 // Being talked over by someone you know irritates less, and letting off steam speeds the fade.
 	affectionVersion              = 49 // Someone who pleases you is liked a little more, and liked company makes you readier to speak.
+	complainVersion               = 50 // Someone irritated complains at the table; hearing them out makes them like you, but it can wear on you.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = affectionVersion
+	latestTableVersion = complainVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -477,6 +480,9 @@ func (b *Bakery) Validate() error {
 		}
 		if e.WeightTurns != 0 && (e.Kind != Actor || b.ContentVersion < answerFirstVersion || e.WeightTurns < 0 || e.WeightTurns > b.weightLength()) {
 			return fmt.Errorf("invalid weight for %q", id)
+		}
+		if !b.validHeardComplaints(e) {
+			return fmt.Errorf("invalid complaints heard for %q", id)
 		}
 		if !b.validAffection(id, e) {
 			return fmt.Errorf("invalid affection for %q", id)

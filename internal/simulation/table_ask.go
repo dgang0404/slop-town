@@ -100,6 +100,9 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 		if line.Intent == cutInIntent {
 			return b.cutIn(view, line, members)
 		}
+		if line.Intent == complainIntent || line.Intent == hearOutIntent {
+			return b.speakComplaint(view, line)
+		}
 		if line.To != "" {
 			return b.askOneAtTable(view, line)
 		}

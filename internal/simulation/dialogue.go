@@ -38,6 +38,7 @@ type Exchange struct {
 	Lost          bool          `json:",omitempty"` // The cut-in was talked over and nobody heard it.
 	TalkedOverBy  string        `json:",omitempty"` // The person at the table who talked over the speaker.
 	SpokeUp       int           `json:",omitempty"` // Experience the person who replied earned by speaking up while introverted.
+	Complaint     bool          `json:",omitempty"` // The speaker complained about being talked over.
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {

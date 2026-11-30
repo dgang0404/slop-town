@@ -37,6 +37,7 @@ const (
 	FeltDimmed          FeltChange = "dimmed" // Embarrassment took away a step of being pleased.
 	FeltIrritated       FeltChange = "irritated"
 	FeltMoreIrritated   FeltChange = "more_irritated"
+	FeltWornOn          FeltChange = "worn_on" // Hearing someone complain irritated the listener.
 )
 
 var feltLines = map[FeltChange][2]string{
@@ -48,6 +49,7 @@ var feltLines = map[FeltChange][2]string{
 	FeltDimmed:          {"Your glow of pleasure fades.", "My glow of pleasure faded."},
 	FeltIrritated:       {"You want to cut in.", "I wanted to cut in."},
 	FeltMoreIrritated:   {"You grit your teeth.", "I gritted my teeth."},
+	FeltWornOn:          {"The complaining starts to wear on you.", "The complaining started to wear on me."},
 }
 
 // Line is what the character notices on the turn the feeling changes.
@@ -87,12 +89,13 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		return
 	}
 	for id, actor := range b.Entities {
-		if actor.Embarrassed == 0 && actor.Pleased == 0 && actor.Irritated == 0 {
+		if actor.Embarrassed == 0 && actor.Pleased == 0 && actor.Irritated == 0 && actor.HeardComplaints == 0 {
 			continue
 		}
 		fade(&actor.Embarrassed, &actor.EmbarrassedFade, b.embarrassedStep())
 		fade(&actor.Pleased, &actor.PleasedFade, b.pleasedStep())
 		fade(&actor.Irritated, &actor.IrritatedFade, b.irritatedStep())
+		fade(&actor.HeardComplaints, &actor.HeardComplaintsFade, b.irritatedStep())
 		b.Entities[id] = actor
 	}
 	for i, e := range events {
@@ -125,6 +128,7 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		}
 		b.Entities[e.ActorID] = actor
 	}
+	b.advanceComplaints(events)
 }
 
 func fade(intensity, left *int, step int) {

@@ -75,6 +75,9 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 		// The irritated listener talks over the one who started, and asks it themselves.
 		x.CutIn = speaker
 		speaker, listener = listener, speaker
+	} else if b.complains(speaker) {
+		// Someone irritated complains instead of the usual question.
+		x.Words, x.Reply, x.Complaint = complaintWords, complaintReply, true
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
@@ -93,6 +96,9 @@ func opensTable(seed int64, tick int64, first, second int) bool {
 
 // Someone who sat at the table retells their own exchange in the first person.
 func (b *Bakery) tableWords(fact NotebookEntry, owner, asker string) string {
+	if fact.Complaint {
+		return b.complaintTableWords(fact, owner, asker)
+	}
 	other := "the " + b.Entities[fact.Subject].Name
 	if asker == fact.Subject {
 		other = "you"

@@ -32,7 +32,8 @@ type NotebookEntry struct {
 	// Joined: this owner was at the table. For the speaker, Subject is the person addressed and
 	// Target is the owner. For the person addressed, Subject and Target are the speaker. For
 	// anyone else at the table, Subject is the speaker and Target is the person addressed.
-	Joined bool `json:"joined,omitempty"`
+	Joined    bool `json:"joined,omitempty"`
+	Complaint bool `json:"complaint,omitempty"` // What was said at the table was a complaint.
 	Asked          bool           `json:"asked,omitempty"`
 	Container      string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound          PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
@@ -160,7 +161,7 @@ func (b *Bakery) recordAside(event Event) {
 	speaker := b.Entities[event.ActorID].Placement.Cell
 	if event.Payload.Dialogue.Statement.Topic == tableTopic {
 		// Both people at the table keep their own side of the exchange.
-		at := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak, Target: event.ActorID, Joined: true}
+		at := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak, Target: event.ActorID, Joined: true, Complaint: event.Payload.Dialogue.Complaint}
 		at.Subject = event.Payload.Target
 		b.appendSighting(event.ActorID, at)
 		at.Subject = event.ActorID
@@ -174,7 +175,7 @@ func (b *Bakery) recordAside(event Event) {
 		if event.Payload.Dialogue.Statement.Topic == tableTopic && e.Placement.HolderID == "" && e.Placement.Cell == table {
 			// Someone at the table is part of the exchange, not a bystander.
 			b.appendSighting(id, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak,
-				Subject: event.ActorID, Target: event.Payload.Target, Joined: true})
+				Subject: event.ActorID, Target: event.Payload.Target, Joined: true, Complaint: event.Payload.Dialogue.Complaint})
 			continue
 		}
 		view, err := b.Observe(event.Scope, id)
@@ -210,7 +211,7 @@ func (b *Bakery) recordAside(event Event) {
 		// Only a circle that started at the same moment as an answer can overlap or yield.
 		together := event.Payload.Dialogue.Statement.Topic != tableTopic
 		b.appendSighting(id, NotebookEntry{
-			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: ActionSpeak, Aside: true,
+			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: ActionSpeak, Aside: true, Complaint: event.Payload.Dialogue.Complaint,
 			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere, Elsewhere: elsewhere,
 		})
 	}
@@ -440,6 +441,9 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 				(e.Action != ActionListen && e.Sound != "") ||
 				(e.Action != ActionListen && e.Action != SightHandMovement && !e.Fragment && !e.Murmur && b.Entities[e.Subject].Kind != Actor) {
 				return fmt.Errorf("invalid notebook sighting for %q at sequence %d", owner, e.SourceSequence)
+			}
+			if e.Complaint && (b.ContentVersion < complainVersion || e.Action != ActionSpeak || (!e.Aside && !e.Joined)) {
+				return fmt.Errorf("invalid complaint memory for %q at sequence %d", owner, e.SourceSequence)
 			}
 			if (e.Expression != "") != (e.Action == SightExpression) {
 				return fmt.Errorf("invalid expression sighting for %q at sequence %d", owner, e.SourceSequence)

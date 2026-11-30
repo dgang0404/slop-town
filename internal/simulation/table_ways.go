@@ -40,6 +40,8 @@ func (b *Bakery) tableWays(actor string, members []string) []DialogueChoice {
 	if speaker := b.tableSpeaker(actor, members); speaker != "" && readiness > introvertedLevel {
 		ways = append(ways, b.cutInLines(speaker)...)
 	}
+	// Anyone can hear out someone who just complained, or complain when irritated.
+	ways = append(ways, b.complaintLines(actor, members)...)
 	switch {
 	case readiness <= introvertedLevel:
 		for _, id := range members {

@@ -130,7 +130,7 @@ func TestAnIntrovertTalkedOverIsEmbarrassed(t *testing.T) {
 // 13:35, so the table settles instead of bickering until closing.
 func TestTheTableSettles(t *testing.T) {
 	const guest, clerk = "bakery/guest", "bakery/clerk"
-	c, irritated := irritatedDay(t, latestTableVersion)
+	c, irritated := irritatedDay(t, calmerTalkOverVersion)
 	over := tableTalkOvers(c)
 	if len(over) != 2 || over[0].Tick != 335 || over[0].ActorID != guest || over[1].Tick != 395 || over[1].ActorID != clerk {
 		t.Fatal(over)
