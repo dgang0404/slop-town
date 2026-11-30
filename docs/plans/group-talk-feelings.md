@@ -250,6 +250,19 @@ Results:
 
 The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+### Calmer tables (29 November 2026)
+
+The owner approved both ideas above. Second-table towns now use content version 48 (`calmerTalkOverVersion`).
+- **Someone you know.** Being talked over by someone familiar irritates only at readiness 8 or more, instead of 6. That uses the same familiarity as the company shift: an introduction, or the guest and the clerk, who came together. A player who has introduced themselves to the guest also irritates them less by cutting in.
+- **Letting off steam** still takes a step of irritation off the interrupter. Now, if any is left, the time until it fades is halved.
+
+Results:
+- **Seed 42.** The guest talked over the clerk at 12:35, which irritated the clerk, who is at 8 with the guest. The clerk talked over the guest at 13:35, and the guest, at 7 with someone they know, wasn't irritated. From 13:35 neither was irritated, instead of the bickering going on until closing as in version 47. The notebooks validated and the save restored. A version 47 town still passes the irritation around as before. [Simulation checks](../../internal/simulation/table_talk_over_test.go)
+- **Other seeds.** Seed 7 still passes it around until closing, because both people there are at 8 or more with each other: an outgoing pair. Seed 1 stopped at once, as before, and on seeds 12 and 99 nobody talked over anyone.
+- **The rules.** With the clerk, the guest needed 8 to be irritated; with the player, a stranger, 6. Letting off steam from 2 left 1 with half its time.
+
+The `go test ./...` suite (internal/simulation 1016 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
 ## Open questions for the owner
 
 Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:

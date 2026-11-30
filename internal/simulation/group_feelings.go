@@ -105,7 +105,7 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		}
 		b.talkedOver(e)
 		if by := e.Payload.Dialogue.TalkedOverBy; by != "" && e.Kind == "actors_conversed" {
-			events[i].Payload.Felt = b.feelTalkedOver(e.ActorID, append(b.tableCircle(), e.ActorID))
+			events[i].Payload.Felt = b.feelTalkedOver(e.ActorID, by, append(b.tableCircle(), e.ActorID))
 			continue
 		}
 		embarrassed, pleased := groupFeelingTrigger(e)

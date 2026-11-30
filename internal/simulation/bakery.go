@@ -174,8 +174,9 @@ const (
 	expressionsVersion            = 45 // Residents' feelings show in their faces, and onlookers remember what they saw.
 	talkOverVersion               = 46 // An irritated or very outgoing person at the table can talk over the player.
 	tableTalkOverVersion          = 47 // An irritated person at the table can talk over the other; talking over lets off steam.
+	calmerTalkOverVersion         = 48 // Being talked over by someone you know irritates less, and letting off steam speeds the fade.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = tableTalkOverVersion
+	latestTableVersion = calmerTalkOverVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

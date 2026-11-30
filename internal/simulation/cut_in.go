@@ -110,8 +110,19 @@ func (b *Bakery) letOffSteam(id string) {
 	}
 	if e.Irritated--; e.Irritated == 0 {
 		e.IrritatedFade = 0
+	} else if b.ContentVersion >= calmerTalkOverVersion {
+		// What is left fades twice as soon.
+		e.IrritatedFade = max(e.IrritatedFade/2, 1)
 	}
 	b.Entities[id] = e
+}
+
+// irritatedFrom is the readiness at which being talked over by someone irritates.
+func (b *Bakery) irritatedFrom(id, by string) int {
+	if b.ContentVersion >= calmerTalkOverVersion && by != "" && b.familiar(id, by) {
+		return talkOverLevel
+	}
+	return 6
 }
 
 // talkedOver gives the person who yielded their feeling about it, and lets
@@ -134,13 +145,13 @@ func (b *Bakery) talkedOver(e Event) {
 	if speaker.Kind != Actor {
 		return
 	}
-	b.feelTalkedOver(x.CutIn, append(b.tableCircle(), e.ActorID))
+	b.feelTalkedOver(x.CutIn, e.ActorID, append(b.tableCircle(), e.ActorID))
 }
 
 // feelTalkedOver gives someone who was talked over their feeling about it
 // (§4): embarrassed if introverted in the moment, irritated at 6 or more, and
-// nothing in between.
-func (b *Bakery) feelTalkedOver(id string, circle []string) FeltChange {
+// nothing in between. From someone they know, it takes 8 or more to irritate.
+func (b *Bakery) feelTalkedOver(id, by string, circle []string) FeltChange {
 	person := b.Entities[id]
 	if person.Kind != Actor {
 		return ""
@@ -150,7 +161,7 @@ func (b *Bakery) feelTalkedOver(id string, circle []string) FeltChange {
 	switch {
 	case readiness <= introvertedLevel:
 		felt = feel(&person.Embarrassed, &person.EmbarrassedFade, &person.Pleased, &person.PleasedFade, b.embarrassedStep(), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
-	case readiness >= 6:
+	case readiness >= b.irritatedFrom(id, by):
 		felt = FeltIrritated
 		if person.Irritated > 0 {
 			felt = FeltMoreIrritated
