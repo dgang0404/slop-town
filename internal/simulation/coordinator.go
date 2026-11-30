@@ -49,6 +49,7 @@ const (
 	ActionGoOut        ActionKind = "go_out"
 	ActionSleep        ActionKind = "sleep"
 	ActionGoInto       ActionKind = "go_into"
+	ActionTravel       ActionKind = "travel"
 	ActionAskTable     ActionKind = "ask_table"
 	ActionSpeak        ActionKind = "speak"
 )
@@ -357,6 +358,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			return reject("resolution_failed", "The resident could not finish the turn."), nil
 		}
 		events = append(events, residents...)
+		nextBakery.notePlace(actorID)
 		if len(nextBakery.Letters) > 0 {
 			events = nextBakery.deliverMail(events)
 		}
@@ -458,7 +460,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			result.Busy, result.ContinueWalk = busy, result.ContinueWalk || more
 			result.Message += stop
 		}
-		if p.Action == ActionGoInto || p.Action == ActionGoHome {
+		if p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel {
 			var paused bool
 			result.ContinueWalk, paused = nextBakery.tripGoesOn(p, actorID, interrupted, events)
 			if paused {

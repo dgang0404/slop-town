@@ -14,7 +14,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
+const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -125,6 +125,15 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			default:
 				fmt.Fprintln(out, "Choose narration brief or narration story.")
 			}
+			continue
+		}
+		if line == "places" {
+			// Places take no game time: the player's own memory of where they've been.
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			writePlaces(out, scene)
 			continue
 		}
 		if command, name := sightingQuery(line); command != "" {
@@ -483,6 +492,28 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 			return "", args, errors.New("Use enter the bakery.")
 		}
 		return simulation.ActionEnter, args, nil
+	case "travel", "fast":
+		// travel to the bakery, fast travel to the workroom, travel home.
+		words := rest
+		if verb == "fast" {
+			if len(words) == 0 || words[0] != "travel" {
+				return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
+			}
+			words = words[1:]
+		}
+		if len(words) > 0 && words[0] == "to" {
+			words = words[1:]
+		}
+		switch place := noun(words); place {
+		case "home", "my home", "my house", "house", "my apartment", "apartment", "my van", "van", "basement", "the basement":
+			return simulation.ActionTravel, simulation.ActionArgs{Target: "home"}, nil
+		case "bakery", "shop", "workroom":
+			if place == "shop" {
+				place = "bakery"
+			}
+			return simulation.ActionTravel, simulation.ActionArgs{Target: "bakery/" + place}, nil
+		}
+		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
 	case "go", "walk", "move":
 		if verb != "move" && len(rest) == 1 && rest[0] == "home" {
 			return simulation.ActionGoHome, args, nil
@@ -633,3 +664,22 @@ func parseLongWait(rest []string) (simulation.ActionKind, simulation.ActionArgs,
 	}
 	return simulation.ActionWait, simulation.ActionArgs{Minutes: count}, nil
 }
+
+// writePlaces lists the entrances the player has been through, which are the
+// places they can fast travel to.
+func writePlaces(out io.Writer, scene simulation.Scene) {
+	if len(scene.Places) == 0 {
+		fmt.Fprintln(out, "You haven't been into anywhere yet.")
+	} else {
+		fmt.Fprintln(out, "Places you've been")
+		for _, place := range scene.Places {
+			fmt.Fprintln(out, "  "+place)
+		}
+	}
+	if scene.FastTravel {
+		fmt.Fprintln(out, "Type travel to NAME to fast travel to a place's entrance from anywhere.")
+	} else {
+		fmt.Fprintf(out, "There is no fast travel on %s.\n", strings.ReplaceAll(scene.Difficulty, "-", " "))
+	}
+}
+

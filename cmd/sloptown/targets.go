@@ -90,7 +90,7 @@ func (cmd *bakeryCommand) input() *simulation.CommandInput {
 }
 
 func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, scene simulation.Scene, last string) (bakeryCommand, string) {
-	if action == simulation.ActionGoInto {
+	if action == simulation.ActionGoInto || action == simulation.ActionTravel {
 		// A place to go into is named, not picked from what is in view.
 		return bakeryCommand{Proposal: simulation.Proposal{Action: action, Args: args}, target: promptChoice{ref: args.Target}}, ""
 	}

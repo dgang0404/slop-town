@@ -1,6 +1,6 @@
 # Getting through doorways and fast travel
 
-Status: recorded 30 November 2026 from the owner's description. The one-command walk through a doorway is built, and `go home` is now a walk; see “Results”. Fast travel and `places` are not built yet. It follows the master design's movement rules (sections 7.4, 7.7 and 7.9).
+Status: recorded 30 November 2026 from the owner's description. The one-command walk through a doorway, `go home` as a walk, fast travel and `places` are all built; see “Results”. It follows the master design's movement rules (sections 7.4, 7.7 and 7.9).
 
 ## What the master design already says
 
@@ -49,4 +49,21 @@ Results:
 - **Terminal.** “go into the bakery” and “go out to the street” each ran as one command, and the menus offered them. On super hard `go home` walked through the bakery and ended with “You go down to the basement.” The parser maps “walk into the bakery”, “go into the shop” and “go into my apartment” to the right trips. [Terminal tests](../../cmd/sloptown/play_test.go) · [Home test](../../cmd/sloptown/home_test.go)
 
 The `go test ./...` suite (internal/simulation 1010 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Fast travel and places (30 November 2026)
+
+The rules are in `internal/simulation/fast_travel.go`.
+
+- **Places.** Each time the player goes into a place, it is remembered: the bakery, the workroom where there is one, and their home (`Places` on the player). `places` lists them and says whether the level allows fast travel. It takes no game time. Only towns with fast travel keep the list, so older saves and hard towns replay exactly as before.
+- **Travelling.** `travel to the bakery`, `fast travel to the workroom` or `travel home` takes the player to the front of that place's entrance from anywhere: outside the bakery door, outside the workroom door, outside their home, or at the stairs down to the baker's basement. From inside their home the first step is going out. It needs no line of sight.
+- **Still a walk.** As the master design asks, every turn is a step on the grid that takes its time, doors open on the way, and someone speaking to the player pauses it with “You pause your walk.”
+- **Faster on easy.** On easy each turn covers two squares, so a trip takes about half as long. On medium it covers one.
+- **Who and where.** Only the player fast travels; a resident is refused. From hard up there is none: “There is no fast travel on hard.” A place the player hasn't been into is refused too.
+- **Lines.** “You make your way there.” on the way and “You arrive outside the workroom.” at the end. The journal says “I arrived outside the bakery.”
+
+Results:
+- **Simulation.** In seed-42 workroom towns on easy and medium, travelling before going anywhere was refused. After going into the bakery, then the workroom, then home, the player's places were the bakery, the workroom and home. From home, travel to the workroom arrived in front of its door, and on easy it took fewer turns than on medium. Travel home then arrived outside the house or apartment, and the save validated and restored. On hard and super hard nothing was kept and travel was refused, the porter couldn't fast travel, and places saved on hard were rejected. [Simulation checks](../../internal/simulation/fast_travel_test.go)
+- **Terminal.** On easy, `places` first said “You haven't been into anywhere yet.”; after going into the bakery and home it listed “the bakery” and “home: your house”. After reopening the save, `fast travel to the bakery` arrived outside it, and the journal said so. On hard, `places` and `travel` both said there is no fast travel. [Terminal test](../../cmd/sloptown/travel_test.go)
+
+The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 

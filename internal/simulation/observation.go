@@ -29,6 +29,8 @@ type Scene struct {
 	KnownBefore   []ObservedTarget // People the observer knew before the story began.
 	HomeStory     string           // Why the observer lives where they do, if their home has a story.
 	HomeHost      string           // Whose place the observer stays in, if it isn't their own.
+	Places        []string         // Places the observer has been into, for fast travel.
+	FastTravel    bool             // Whether this level allows fast travel.
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
@@ -95,6 +97,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	view, err := s.Bakery.observe(scope, actorID, &scene)
 	scene.Observation = view
 	scene.HomeStory = s.Bakery.HomeStory(actorID)
+	scene.Places, scene.FastTravel = s.Bakery.PlaceNames(actorID), s.Bakery.FastTravel()
 	if scene.HomeStory != "" {
 		scene.HomeHost = s.Bakery.Home.Host
 	}

@@ -157,7 +157,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			count = 1
 		case simulation.ActionPut, simulation.ActionPost:
 			count = 3
-		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto:
+		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel:
 		default:
 			flags.Usage()
 			return 2

@@ -139,6 +139,10 @@ func (b *Bakery) arrivedFor(p Proposal, actorID string) bool {
 	if p.Action == ActionGoHome {
 		return b.atHome(at)
 	}
+	if p.Action == ActionTravel {
+		front, _, ok := b.placeFront(p.Args.Target)
+		return !ok || at == front
+	}
 	return b.inPlace(at, p.Args.Target)
 }
 
