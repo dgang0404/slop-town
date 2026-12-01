@@ -129,6 +129,7 @@ func (b *Bakery) needWeights(id string) map[string]int {
 			w[needWork] = 10
 		}
 	}
+	b.goalWeight(id, w) // A goal leans on a need (goals.go).
 	return w
 }
 

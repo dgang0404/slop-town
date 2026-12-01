@@ -84,7 +84,7 @@ func (b *Bakery) quickLearner(e SpatialEntity) bool {
 
 // mindReply is how someone answers being asked what's on their mind: what
 // they feel most just now, in their own words, or else their strongest kept
-// memory, with that memory's event.
+// memory, with that memory's event, or else what they hope for in life.
 func (b *Bakery) mindReply(id string) (string, uint64) {
 	e := b.Entities[id]
 	switch {
@@ -98,7 +98,10 @@ func (b *Bakery) mindReply(id string) (string, uint64) {
 		return "Something nice happened earlier, and I'm still smiling about it.", 0
 	}
 	if m, ok := b.strongestMemory(id); ok {
-		return b.memoryReply(m), m.Sequence // Nothing pressing: what they keep with them (memories.go).
+		return b.memoryReply(id, m), m.Sequence // Nothing pressing: what they keep with them (memories.go).
+	}
+	if g, ok := b.hoping(id); ok {
+		return g.Hope, 0 // Or what they hope for in life (goals.go).
 	}
 	switch {
 	case e.Mood >= moodShown:

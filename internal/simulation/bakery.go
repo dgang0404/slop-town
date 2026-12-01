@@ -144,6 +144,8 @@ type SpatialEntity struct {
 	Outing               string           `json:",omitempty"` // Where this townsperson chose to go on OutingDay (outings.go).
 	OutingDay            int64            `json:",omitempty"`
 	Kept                 []KeptMemory     `json:",omitempty"` // The few strongest memories this person keeps (memories.go).
+	Goal                 string           `json:",omitempty"` // What this person hopes for in life (goals.go).
+	GoalMet              int64            `json:",omitempty"` // When it came true.
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
@@ -306,10 +308,11 @@ const (
 	// valuesVersion (86, in values.go): people hold values, from the town's culture through their household, and honesty, family and privacy guide them.
 	// needsVersion (87, in needs.go): people have needs; focus, mood and the townsfolk's outings follow them.
 	// keptVersion (88, in memories.go): feelings are remembered, the strongest are kept, told and shape people.
+	// goalsVersion (89, in goals.go): grown-ups and the player hope for something in life; it colours needs and talk, pulls at the player and guides the narrator.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = keptVersion
+	latestContentVersion = goalsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -349,7 +352,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = keptVersion
+		b.ContentVersion = goalsVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}
@@ -357,6 +360,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			b.ContentVersion = businessVersion
 		}
 		b.addValues() // After the families, whose households pass values on.
+		b.addGoals()  // After the families: someone with a partner doesn't hope to find one.
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -632,6 +636,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validKept(id, e); err != nil {
+			return err
+		}
+		if err := b.validGoal(id, e); err != nil {
 			return err
 		}
 		if err := b.validOuting(id, e); err != nil {

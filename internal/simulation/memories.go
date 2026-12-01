@@ -38,7 +38,7 @@ const (
 	memoryDrawIn = "drawn-in"        // Someone drew them into the talk.
 )
 
-var memoryKinds = []string{memoryDeath, memoryLie, memoryHelp, memoryDrawIn}
+var memoryKinds = []string{memoryDeath, memoryLie, memoryHelp, memoryDrawIn, memoryGoal}
 
 // KeptMemory is one thing someone keeps with them.
 type KeptMemory struct {
@@ -57,7 +57,7 @@ func (b *Bakery) keepsMemories() bool { return b.ContentVersion >= keptVersion }
 // family or someone liked.
 func (b *Bakery) strength(r reaction) int {
 	s := r.steps
-	if r.about != "" && (b.isFamily(r.who, r.about) || b.likes(r.who, r.about)) {
+	if r.about != "" && r.about != r.who && (b.isFamily(r.who, r.about) || b.likes(r.who, r.about)) {
 		s++
 	}
 	return min(s, maxFelt)
@@ -115,9 +115,14 @@ func (b *Bakery) strongestMemory(id string) (KeptMemory, bool) {
 }
 
 // memoryReply is how someone tells a kept memory.
-func (b *Bakery) memoryReply(m KeptMemory) string {
+func (b *Bakery) memoryReply(id string, m KeptMemory) string {
 	who := b.theName(m.About)
 	switch m.Kind {
+	case memoryGoal:
+		if g, ok := b.goalOf(id); ok {
+			return "I keep thinking about it: " + g.Done
+		}
+		return "I keep thinking about how it all came right."
 	case memoryDeath:
 		return "I keep thinking about " + who + ". I can't believe they're gone."
 	case memoryLie:

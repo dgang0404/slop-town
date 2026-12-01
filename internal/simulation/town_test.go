@@ -82,6 +82,7 @@ func TestTownsfolk(t *testing.T) {
 	for id, e := range plain.Entities {
 		sized := b.Entities[id]
 		sized.Values = nil // From valuesVersion the four hold values, like everyone (values.go).
+		sized.Goal = ""    // And from goalsVersion a life goal (goals.go).
 		if e.Kind == Actor && id != "bakery/player" && !reflect.DeepEqual(e, sized) {
 			t.Fatal("a bigger town changed", id)
 		}

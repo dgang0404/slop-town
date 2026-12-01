@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 6 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 7 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -74,7 +74,7 @@ A list of needs, each with a weight for each person (none, 1, 2, 5 or 10) that c
 
 A notebook entry keeps the feeling it carried and how strong it was. A person keeps their few strongest memories, about eight. When something stronger comes along, it pushes out the faintest. Talking about a kept memory brings its feeling back a little. Over a long time, kept memories nudge traits and values, alongside practice.
 
-### 7. Life goals and desires
+### 7. ~~Life goals and desires~~ (built 1 December 2026)
 
 Each grown-up has one life goal from a list, such as opening a shop of their own, marrying, mastering their trade, being trusted by the whole street or seeing a child grown. It colours their needs and the requests they make for help. A goal that comes true brings a strong good feeling and a kept memory. One that can't come true just stays unmet; nothing forces it.
 
@@ -251,6 +251,37 @@ Tests:
   [Simulation checks](../../internal/simulation/memories_test.go)
 
 The `go test ./...` suite (internal/simulation 147 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 7: life goals and desires (1 December 2026)
+
+- **The goals** (`goals.go`). Each grown-up, and the player, hopes for one thing in life. The seed draws it from the town's goals they haven't already reached, so nobody with a partner hopes to find one. Children don't have one yet. The base game's goals, each with the rule that makes it come true:
+  - finding someone to love: they have a partner;
+  - being well liked: three people like them;
+  - being trusted by the whole street: every townsperson trusts them;
+  - becoming learned: their intellect reaches 9.
+- **A list from packs.** `goals` is a content list. A pack can add goals of its own, such as opening a shop. A goal the game has no rule for never comes true, and nothing forces any goal.
+- **Needs.** While it's unmet, a goal raises the need it leans on to strong, or to 10 if it was already strong: company for love, liking and trust, and time alone for learning.
+- **Talk.** Asked “What's been on your mind lately?”, someone with nothing pressing and no memory to tell speaks of their hope: “I'd like to be someone the whole street can trust.” So the player can learn what people want only by asking.
+- **The player's pull.** On about one morning in three, the player's journal opens the day with a feeling under the Shakespeare line: “You find yourself wondering who, in this town, you might come to love.” There is no checklist, marker or hint of how to get there.
+- **The narrator's story shape.** Each goal names the Shakespeare lines that suit its story. While the player's goal is unmet, the day's line comes from those on about half the days: love's course for love, the good deed's little candle for trust. When the goal comes true, the telling goes back to the whole list. Days already told keep their lines, because each day's shaping depends on whether the goal had come true by then.
+- **Coming true.** It is an event, which the chronicle tells (“Bramble Oakhollow's hope comes true: becoming learned.”). It brings pleasure of three steps and a kept memory of strength 3 (step 6), told later as “I keep thinking about it: I've learned so much.”
+- **Left for later.** Goals don't yet shape the requests people make; requests are still drawn from the town's wants.
+- **Seed-42 village.** In a three-day run, the player and the baker hoped for love, and three townsfolk for learning, trust and being liked. Day 3 opened with “The course of true love never did run smooth.” and the pull toward love.
+- **Developer tool.** `profile` shows someone's life goal, and whether it has come true.
+- **Version 89.** Towns the player sizes are made at content version 89. Older towns, the base game and the smoke hash are untouched.
+- **Two tests changed.** The check that the bakery's four residents are unchanged in a bigger town now leaves goals aside, as it does values. The need-weights check clears goals first.
+
+Tests:
+- **Simulation.**
+  - Over ten towns, every grown-up and the player had a goal they hadn't reached, no child had one, every base goal turned up, and the town restored.
+  - Hoping for love raised the player's need for company to 10; hoping to learn raised time alone to strong. A townsperson with nothing on their mind told their hope.
+  - Intellect at 9 made “becoming learned” come true once, as an event. The event brought pleasure and a kept goal memory, which they then told, and the town restored.
+  - Over thirty days, the player felt the pull on some mornings but not most. Nobody else's journal did. At least a third of the days' lines suited the goal. Once it came true, later days matched a town with no goal and earlier days kept their lines.
+  - A pack's own goal was accepted and never came true. An unknown need, braces or a missing hope in a pack were rejected, as were an unknown goal, a meeting time without a goal, a negative time and a goal in an older town.
+
+  [Simulation checks](../../internal/simulation/goals_test.go)
+
+The `go test ./...` suite (internal/simulation 149 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

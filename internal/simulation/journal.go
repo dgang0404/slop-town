@@ -34,6 +34,7 @@ type JournalSpeech struct {
 type JournalEntry struct {
 	Date           BakeryDate
 	Opening        string             // The line the day opens with, in a town with a narrator (narrator.go).
+	Pull           string             // A pull the player feels toward their life goal that morning (goals.go).
 	Place          JournalObservation // Location stated in the observer's own receipt, when present.
 	Conversation   JournalSpeech
 	Felt           string // How the reader felt when their line was received, in the past tense.
@@ -64,7 +65,7 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 	var lastTick int64
 	entryAt := func(tick int64) *JournalEntry {
 		if len(entries) == 0 || tick != lastTick {
-			entries = append(entries, JournalEntry{Date: b.dateAt(tick), Opening: b.DayOpening(tick)})
+			entries = append(entries, JournalEntry{Date: b.dateAt(tick), Opening: b.DayOpening(tick), Pull: b.DayPull(actor, tick)})
 			lastTick = tick
 		}
 		return &entries[len(entries)-1]

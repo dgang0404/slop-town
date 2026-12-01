@@ -57,6 +57,9 @@ func (b *Bakery) epigraphList() []Epigraph {
 
 // epigraphFor is the line that opens a town day, from the seed.
 func (b *Bakery) epigraphFor(day int64) Epigraph {
+	if e, ok := b.shapedEpigraph(day); ok {
+		return e // The player's hope shapes the telling (goals.go).
+	}
 	list := b.epigraphList()
 	return list[seededSample(b.Seed, "epigraph", uint64(day))%uint64(len(list))]
 }
@@ -153,6 +156,10 @@ func (b *Bakery) chronicleLine(e Event) string {
 	case "actor_moved":
 		if p.Target == b.InteriorID && b.inPlace(p.Destination, b.InteriorID) {
 			return who + " goes into the bakery."
+		}
+	case goalReached:
+		if g, ok := b.goalOf(e.ActorID); ok {
+			return who + "'s hope comes true: " + g.Name + "."
 		}
 	case "mystery_accused":
 		return b.accusationLine(e)

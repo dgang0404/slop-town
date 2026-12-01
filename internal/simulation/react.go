@@ -81,6 +81,10 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 		if m, ok := b.recalled(e.Payload.Target, x.Recalled); ok && x.Recalled != 0 {
 			out = append(out, reaction{who: e.Payload.Target, feeling: m.Feeling, steps: 1, recall: true})
 		}
+	case goalReached:
+		if b.hasGoals() {
+			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: goalJoy, about: e.ActorID, kind: memoryGoal})
+		}
 	case "body_found":
 		victim := e.ActorID
 		home := b.homeOf(victim)

@@ -13,6 +13,7 @@ func TestNeedWeights(t *testing.T) {
 	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
+		withTraits(b, id, func(e *SpatialEntity) { e.Goal = "" }) // Goals lean on needs too (goals.go).
 		e, w := b.Entities[id], b.needWeights(id)
 		switch {
 		case e.Outgoing >= outgoingLevel && (w[needCompany] != 10 || w[needSolitude] != 0):
@@ -25,6 +26,7 @@ func TestNeedWeights(t *testing.T) {
 			t.Fatal(id, "work", w)
 		}
 	}
+	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
 	if w := b.needWeights(player); w[needFamily] != 0 || w[needWork] != 0 || w[needCompany] != 5 {
 		t.Fatal("the player's needs", w)
 	}

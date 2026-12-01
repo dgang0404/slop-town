@@ -178,6 +178,9 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 			if newDay && entry.Opening != "" {
 				addPassage(entry.Opening, "") // A line to open the day (narrator.go).
 			}
+			if newDay && entry.Pull != "" {
+				addPassage(entry.Pull, "") // A pull toward the player's life goal (goals.go).
+			}
 		}
 		continuation := (entry.Action == simulation.ActionApproach || entry.Action == simulation.ActionEnter) && continuingTo != "" && entry.WalkTarget == continuingTo
 		continuingTo = ""

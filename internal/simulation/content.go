@@ -59,7 +59,8 @@ type Pack struct {
 	Motives          *ListEdit[Motive]
 	MysteryNarration *ListEdit[NarrationLine]
 	Values           *ListEdit[Value] // What people care about, and the town's culture (values.go).
-	Themes           []string // Mod-only themes the pack switches on, such as "death".
+	Goals            *ListEdit[Goal]  // What people hope for in life (goals.go).
+	Themes           []string         // Mod-only themes the pack switches on, such as "death".
 }
 
 // TownContent is the lists a town was made with, and the packs that made them.
@@ -77,6 +78,7 @@ type TownContent struct {
 	Motives          []Motive        `json:",omitempty"`
 	MysteryNarration []NarrationLine `json:",omitempty"`
 	Values           []Value         `json:",omitempty"` // Empty in saves made before valuesVersion.
+	Goals            []Goal          `json:",omitempty"` // Empty in saves made before goalsVersion.
 	Themes           []string        `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 }
 
@@ -97,6 +99,7 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		Businesses:      slices.Clone(businessKinds),
 		Epigraphs:       slices.Clone(epigraphs),
 		Values:          slices.Clone(values),
+		Goals:           slices.Clone(goals),
 	}
 	seen := map[string]bool{}
 	for _, p := range packs {
@@ -141,6 +144,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.Values, err = applyList(c.Values, p.Values, func(v Value) string { return v.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, values: %w", p.Ref.ID, err)
+		}
+		if c.Goals, err = applyList(c.Goals, p.Goals, func(g Goal) string { return g.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, goals: %w", p.Ref.ID, err)
 		}
 		for _, theme := range p.Themes {
 			if !slices.Contains(c.Themes, theme) {
@@ -253,6 +259,11 @@ func (c *TownContent) validate() error {
 	}
 	if len(c.Values) > 0 {
 		if err := checkList("values", c.Values, func(v Value) string { return v.ID }, validValueEntry); err != nil {
+			return err
+		}
+	}
+	if len(c.Goals) > 0 {
+		if err := checkList("goals", c.Goals, func(g Goal) string { return g.ID }, validGoalEntry); err != nil {
 			return err
 		}
 	}
