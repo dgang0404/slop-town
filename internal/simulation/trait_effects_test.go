@@ -90,31 +90,31 @@ func TestACuriousPersonHearsFarther(t *testing.T) {
 	}
 }
 
-// An easygoing person shrugs off conflict; a steady one gets more from
+// An easygoing person shrugs off conflict; a careful one gets more from
 // recovering after being worn out.
-func TestEasygoingAndSteady(t *testing.T) {
+func TestEasygoingAndCareful(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := feelingsTown(t, 42)
 	b := c.bakery
 	complaint := Event{Kind: "actors_conversed", ActorID: guest, Payload: EventPayload{Target: clerk, Dialogue: Exchange{Complaint: true}}}
-	withTraits(b, clerk, func(e *SpatialEntity) { e.Steady, e.SocialWear, e.SocialWearFade, e.EmotionalEndurance = 2, 0, 0, 8 })
+	withTraits(b, clerk, func(e *SpatialEntity) { e.Careful, e.SocialWear, e.SocialWearFade, e.EmotionalEndurance = 2, 0, 0, 8 })
 	b.advanceEmotionalEndurance(c.scope, []Event{complaint})
 	if got := b.Entities[clerk].SocialWear; got != 1 {
 		t.Fatal("an easygoing clerk felt the complaint as conflict", got)
 	}
-	withTraits(b, clerk, func(e *SpatialEntity) { e.Steady, e.SocialWear, e.SocialWearFade = 5, 0, 0 })
+	withTraits(b, clerk, func(e *SpatialEntity) { e.Careful, e.SocialWear, e.SocialWearFade = 5, 0, 0 })
 	b.advanceEmotionalEndurance(c.scope, []Event{complaint})
 	if got := b.Entities[clerk].SocialWear; got != 2 {
 		t.Fatal("a middling clerk didn't feel the conflict", got)
 	}
-	for steady, want := range map[int]int{8: 6, 5: 5} {
+	for careful, want := range map[int]int{8: 6, 5: 5} {
 		b := feelingsTown(t, 42).bakery
 		withTraits(b, player, func(e *SpatialEntity) {
-			e.Steady, e.EmotionalEndurance, e.SocialWear, e.SocialWearFade, e.SocialWornOut = steady, 4, 1, 1, true
+			e.Careful, e.EmotionalEndurance, e.SocialWear, e.SocialWearFade, e.SocialWornOut = careful, 4, 1, 1, true
 		})
 		b.advanceEmotionalEndurance(Scope{"bakery", "main"}, nil)
 		if got := b.Entities[player].EmotionalEndurance; got != want {
-			t.Fatal(steady, got, want)
+			t.Fatal(careful, got, want)
 		}
 	}
 }

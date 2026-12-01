@@ -141,7 +141,7 @@ func TestTheMirrorQuest(t *testing.T) {
 		p := b.Entities[player]
 		for _, line := range []string{
 			"You spend a minute looking yourself over in the pocket mirror.",
-			fmt.Sprintf("Personality: outgoing %d, curious %d, steady %d, warm %d, nerves %d (out of 10).", p.Confidence, p.Curious, p.Steady, p.Warm, p.Nerves),
+			fmt.Sprintf("Personality: outgoing %d, curious %d, careful %d, warm %d, nerves %d (out of 10).", p.Confidence, p.Curious, p.Careful, p.Warm, p.Nerves),
 			fmt.Sprintf("Emotional endurance: %d of 10, with %d spent.", p.EmotionalEndurance, p.SocialWear),
 			"Mood: ",
 		} {

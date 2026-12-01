@@ -66,7 +66,7 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 }
 
 // Nerves sets how long unsettling feelings last: half as long again for the
-// easily rattled, half as long for the calm, and as before in between and
+// focused, half as long for the calm, and as before in between and
 // before this version. Being pleased is unaffected.
 func TestNervesSetHowLongFeelingsLast(t *testing.T) {
 	b := feelingsTown(t, 42).bakery
@@ -75,7 +75,7 @@ func TestNervesSetHowLongFeelingsLast(t *testing.T) {
 		if got := b.irritatedStepFor(e); got != want {
 			t.Fatal(nerves, got, want)
 		}
-		if got, plain := b.embarrassedStepFor(e), b.embarrassedStep(); (nerves >= rattledLevel && got != plain*3/2) || (nerves <= calmLevel && got != plain/2) {
+		if got, plain := b.embarrassedStepFor(e), b.embarrassedStep(); (nerves >= focusedLevel && got != plain*3/2) || (nerves <= calmLevel && got != plain/2) {
 			t.Fatal("embarrassment", nerves, got)
 		}
 	}
@@ -86,9 +86,9 @@ func TestNervesSetHowLongFeelingsLast(t *testing.T) {
 	}
 }
 
-// A rattled person stays irritated longer after being talked over than a
+// A focused person stays irritated longer after being talked over than a
 // calm one, by the same rule in play.
-func TestARattledPersonStaysIrritatedLonger(t *testing.T) {
+func TestAFocusedPersonStaysIrritatedLonger(t *testing.T) {
 	c := feelingsTown(t, 42)
 	b := c.bakery
 	set := func(id string, nerves int) {
@@ -129,7 +129,7 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 	}
 	b := feelingsTown(t, 42).bakery
 	spoon := b.Entities["bakery/spoon"]
-	spoon.Curious, spoon.Steady, spoon.Warm, spoon.Nerves = 5, 5, 5, 5
+	spoon.Curious, spoon.Careful, spoon.Warm, spoon.Nerves = 5, 5, 5, 5
 	b.Entities["bakery/spoon"] = spoon
 	if b.Validate() == nil {
 		t.Fatal("accepted a spoon with a personality")

@@ -61,7 +61,7 @@ func TestCuttingInOnTheTable(t *testing.T) {
 				t.Fatal(r.Message)
 			}
 			// Both people at the table are 6 or more, so being talked over irritates them.
-			// Six hours a step, longer for the easily rattled and shorter for the calm.
+			// Six hours a step, longer for the focused and shorter for the calm.
 			if s := c.bakery.Entities[speaker]; s.Irritated == 0 || s.IrritatedFade != c.bakery.irritatedStepFor(s) {
 				t.Fatal(s.Irritated, s.IrritatedFade)
 			}

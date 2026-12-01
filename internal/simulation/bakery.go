@@ -58,19 +58,19 @@ type SpatialEntity struct {
 	Strides             int             `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
 	Seated              bool            `json:",omitempty"`
 	RestInPlacePercent  int             `json:",omitempty"`
-	Confidence          int             `json:",omitempty"` // Hidden placeholder level, 1 to 10, for speaking up in a group. The Outgoing trait.
-	Curious             int             `json:",omitempty"` // Hidden personality trait, 1 to 10: set in their ways to curious.
-	Steady              int             `json:",omitempty"` // Hidden personality trait, 1 to 10: easygoing to steady and careful.
-	Warm                int             `json:",omitempty"` // Hidden personality trait, 1 to 10: prickly to warm.
-	Nerves              int             `json:",omitempty"` // Hidden personality trait, 1 to 10: calm to easily rattled.
-	EmotionalEndurance  int             `json:",omitempty"` // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
-	SocialWear          int             `json:",omitempty"` // Strain from people so far, up to EmotionalEndurance.
-	SocialWearFade      int             `json:",omitempty"` // Minutes on town time, or turns, until a point of strain eases.
-	SocialWornOut       bool            `json:",omitempty"` // Worn out since last fully recovered; recovering trains the level.
-	Mood                int             `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
-	MoodFade            int             `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
-	BusyWith            ActionKind      `json:",omitempty"` // A long action on town time that is still going on.
-	BusyUntil           int64           `json:",omitempty"` // The last tick of that action.
+	Confidence          int             `json:",omitempty"`       // Hidden placeholder level, 1 to 10, for speaking up in a group. The Outgoing trait.
+	Curious             int             `json:",omitempty"`       // Hidden personality trait, 1 to 10: set in their ways to curious.
+	Careful             int             `json:"Steady,omitempty"` // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
+	Warm                int             `json:",omitempty"`       // Hidden personality trait, 1 to 10: prickly to warm.
+	Nerves              int             `json:",omitempty"`       // Hidden personality trait, 1 to 10: calm to focused.
+	EmotionalEndurance  int             `json:",omitempty"`       // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
+	SocialWear          int             `json:",omitempty"`       // Strain from people so far, up to EmotionalEndurance.
+	SocialWearFade      int             `json:",omitempty"`       // Minutes on town time, or turns, until a point of strain eases.
+	SocialWornOut       bool            `json:",omitempty"`       // Worn out since last fully recovered; recovering trains the level.
+	Mood                int             `json:",omitempty"`       // Running balance of recent feelings, -3 to +3. Hidden.
+	MoodFade            int             `json:",omitempty"`       // Minutes on town time, or turns, until the mood drifts a step toward even.
+	BusyWith            ActionKind      `json:",omitempty"`       // A long action on town time that is still going on.
+	BusyUntil           int64           `json:",omitempty"`       // The last tick of that action.
 	SeekingRestSpot     bool            `json:",omitempty"`
 	WalkedCells         uint32          `json:",omitempty"`
 	EnduranceBouts      int             `json:",omitempty"`
@@ -222,7 +222,7 @@ const (
 	// traitsVersion (58, in traits.go): characters have five personality traits, and Nerves sets how long unsettling feelings last.
 	// emotionalEnduranceVersion (59, in emotional_endurance.go): people wear on each other, and wearing out and recovering trains it.
 	// workerOutgoingVersion (60, in traits.go): the workers have an outgoing level too.
-	// traitEffectsVersion (61, in trait_effects.go): Warm, Steady and Curious have their first effects, at both ends.
+	// traitEffectsVersion (61, in trait_effects.go): Warm, Careful and Curious have their first effects, at both ends.
 	// moodVersion (62, in mood.go): a running mood moves readiness and how long slights last.
 	// questVersion (63, in quests.go): a resident keeps a mirror and asks for something in return.
 	// strengthVersion (64, in strength.go): everyone has a strength, and everything has a weight.

@@ -141,8 +141,8 @@ func (b *Bakery) advanceEmotionalEndurance(scope Scope, events []Event) {
 		}
 		before := e.EmotionalEndurance
 		e.recoverSocially(recoveryRate(e, company), b.socialStep())
-		if e.EmotionalEndurance > before && b.steady(id) {
-			e.EmotionalEndurance = min(e.EmotionalEndurance+1, maxEmotionalEndurance) // A steady person gets more from practice.
+		if e.EmotionalEndurance > before && b.careful(id) {
+			e.EmotionalEndurance = min(e.EmotionalEndurance+1, maxEmotionalEndurance) // A careful person gets more from practice.
 		}
 		b.Entities[id] = e
 	}

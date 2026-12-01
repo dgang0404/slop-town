@@ -10,8 +10,8 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 4. **Work needs a mix.** A baker needs strength, some intellect and good endurance. A librarian needs intellect, and some strength to move books and to walk to the library. A resident's job draws on, and trains, the stats it uses.
 5. **Personality on a well-studied model, with our own names.** Personality uses the five-factor model (the “Big Five”) underneath, with names of Slop Town's own.
 6. **Keep references generic.** The design documents don't name other games.
-7. **The trait names.** Outgoing, Curious, Steady, Warm and Nerves are approved (30 November 2026).
-8. **Both ends are good.** Every trait is worth having at either end. Prickly has as many upsides as Warm, and Calm as many as Easily rattled; the low end is a different way to play, not a weaker one. A player can lean one way for a while and then change.
+7. **The trait names.** Outgoing, Curious, Careful, Warm and Nerves are approved (30 November 2026). Later the same day the owner renamed two: the trait first called Steady (“steady and careful”) is just Careful, since endurance already covers steadiness, and the high end of Nerves is Focused rather than Easily rattled, so no end of any scale reads as a negative. Saves keep the field name `Steady`, and the seed draws under it, so existing saves open and every town generates the same people.
+8. **Both ends are good.** Every trait is worth having at either end. Prickly has as many upsides as Warm, and Calm as many as Focused; the low end is a different way to play, not a weaker one. A player can lean one way for a while and then change.
 9. **Feelings level up.** Emotional capacities grow with use like every other level.
 10. **Emotional endurance.** An overall emotional endurance decides how much a character can take in from other people, residents or players, before it wears on them. It is one number, and the difficulty level sets where the player starts.
 11. **Order.** The owner has no preference for what comes first.
@@ -46,9 +46,9 @@ The five-factor model is the personality model with the most research behind it.
 | --- | --- | --- | --- |
 | Outgoing | Extraversion | Introverted | Outgoing |
 | Curious | Openness | Set in their ways | Curious |
-| Steady | Conscientiousness | Easygoing | Steady and careful |
+| Careful | Conscientiousness | Easygoing | Careful |
 | Warm | Agreeableness | Prickly | Warm |
-| Nerves | Neuroticism | Calm | Easily rattled |
+| Nerves | Neuroticism | Calm | Focused |
 
 Confidence, as built, already is the Outgoing trait: the same 1 to 10 scale, introverted at 3 or less and outgoing at 7 or more. It would keep working as it does.
 
@@ -62,7 +62,7 @@ A full emotional system in four layers, each moving at its own speed, all hidden
 4. **Relationships (weeks).** One-way affection and trust, as built, which grow from what people do and fade without renewal.
 
 How the layers connect:
-- **Traits set the feelings' strength.** High Nerves makes embarrassment and irritation start stronger and fade more slowly. A Warm character likes people sooner after being thanked. A Curious one learns faster from something new. A Steady one gains more from practice and keeps to routine.
+- **Traits set the feelings' strength.** High Nerves makes embarrassment and irritation start stronger and fade more slowly. A Warm character likes people sooner after being thanked. A Curious one learns faster from something new. A Careful one gains more from practice and keeps to routine.
 - **Feelings shift stats for a while.** Irritation adds a little strength and takes some intellect; being pleased adds charm; tiredness takes strength and coordination. A drink in the grown-up mod would be one more such shift, with its small chance of going the other way.
 - **Feelings feed mood, and mood feeds feelings.** Several good moments lift the mood; a low mood makes the next slight sting more.
 - **Feelings move relationships.** As now: being heard out raises affection, a lie found out lowers trust.
@@ -86,10 +86,10 @@ Each end of a trait opens its own options, as introverted and outgoing already d
 | Trait | One end's strengths | The other end's strengths |
 | --- | --- | --- |
 | Outgoing | Introverted: quiet one-to-one words, overhearing more, keeping out of trouble | Outgoing: speaking to a group, drawing people in, being remembered |
-| Curious | Set in their ways: steady routines, trusted by regulars, not easily fooled by a new story | Curious: learning faster, noticing what's new, finding hidden things |
-| Steady | Easygoing: shrugging off a broken plan, improvising | Steady: more from practice, keeping promises and schedules |
+| Curious | Set in their ways: regular routines, trusted by regulars, not easily fooled by a new story | Curious: learning faster, noticing what's new, finding hidden things |
+| Careful | Easygoing: shrugging off a broken plan, improvising | Careful: more from practice, keeping promises and schedules |
 | Warm | Prickly: hard to talk into things, quick to spot a lie, honest | Warm: liked sooner, easing a tense table |
-| Nerves | Calm: unshaken in a crisis, a slight passes quickly | Easily rattled: sensing trouble early, reading other people's feelings, quick to flee danger |
+| Nerves | Calm: unshaken in a crisis, a slight passes quickly | Focused: sensing trouble early, reading other people's feelings, quick to flee danger |
 
 Traits shift slowly with what a character does, so a player who spends weeks being prickly drifts that way, and can drift back.
 
@@ -113,14 +113,14 @@ Like physical endurance, emotional endurance is how much a character can take be
 
 New second-table towns use content version 58 (`traitsVersion`). The rules are in `internal/simulation/traits.go`.
 
-- **Everyone has a personality.** When a second-table town is created, every character gets Curious, Steady, Warm and Nerves, each from 1 to 10, from the town's seed. The draw uses no random stream, so nothing else in the town changes. The player starts at 5 on each, as with confidence. Outgoing is the existing confidence, which the workers don't have yet. Practice towns and older saves have no traits.
-- **Nerves.** An easily rattled character (Nerves 7 or more) carries embarrassment, irritation and the wear of hearing complaints for half as long again before each step fades. On town time, a step of irritation lasts nine hours instead of six. A calm character (3 or less) carries them for half as long, three hours. Being pleased is unaffected. The other strengths listed above for each end, such as a rattled person sensing trouble early, come in later slices.
-- **The rest.** Curious, Steady and Warm are in place with no effect yet. Their effects, and Outgoing for the workers, come in later slices.
-- **Developer tools.** `profile` shows the personality, for example “Personality: outgoing 6, curious 8, steady 1, warm 8, nerves 8 (out of 10).”
+- **Everyone has a personality.** When a second-table town is created, every character gets Curious, Careful, Warm and Nerves, each from 1 to 10, from the town's seed. The draw uses no random stream, so nothing else in the town changes. The player starts at 5 on each, as with confidence. Outgoing is the existing confidence, which the workers don't have yet. Practice towns and older saves have no traits.
+- **Nerves.** A focused character (Nerves 7 or more) carries embarrassment, irritation and the wear of hearing complaints for half as long again before each step fades. On town time, a step of irritation lasts nine hours instead of six. A calm character (3 or less) carries them for half as long, three hours. Being pleased is unaffected. The other strengths listed above for each end, such as a focused person sensing trouble early, come in later slices.
+- **The rest.** Curious, Careful and Warm are in place with no effect yet. Their effects, and Outgoing for the workers, come in later slices.
+- **Developer tools.** `profile` shows the personality, for example “Personality: outgoing 6, curious 8, careful 1, warm 8, nerves 8 (out of 10).”
 - **Saves.** All four traits must be set together, from 1 to 10, and only on people. A town replayed under an older version may carry them, since they do nothing there.
 
 Results:
-- **Simulation.** In a seed-42 second-table town every character had all four traits from 1 to 10, the player at 5, and the same seed gave the same people while seed 7 gave different ones. A practice town had none, and the save restored. Irritation lasted three hours a step at Nerves 1 to 3, six hours at 5 and 6, and nine hours at 7 to 10, with embarrassment scaled the same way. A version 57 town ignored Nerves. Set side by side, a calm clerk's irritation was gone after 3 hours and a rattled guest's after 9. Traits out of range, missing one, or on a spoon were rejected. [Simulation checks](../../internal/simulation/traits_test.go)
+- **Simulation.** In a seed-42 second-table town every character had all four traits from 1 to 10, the player at 5, and the same seed gave the same people while seed 7 gave different ones. A practice town had none, and the save restored. Irritation lasted three hours a step at Nerves 1 to 3, six hours at 5 and 6, and nine hours at 7 to 10, with embarrassment scaled the same way. A version 57 town ignored Nerves. Set side by side, a calm clerk's irritation was gone after 3 hours and a focused guest's after 9. Traits out of range, missing one, or on a spoon were rejected. [Simulation checks](../../internal/simulation/traits_test.go)
 - **Existing tests.** Two cut-in tests expected six hours of irritation for whoever was talked over; they now expect that person's own step. No other behaviour changed.
 - **Terminal.** `profile` showed the player at 5 on every trait, the guest with an outgoing level, and the baker without one. [Terminal test](../../cmd/sloptown/traits_test.go)
 
@@ -157,20 +157,20 @@ Results:
 
 The `go test ./...` suite (internal/simulation 115 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
-### First effects of Warm, Steady and Curious (30 November 2026)
+### First effects of Warm, Careful and Curious (30 November 2026)
 
 New second-table towns use content version 61 (`traitEffectsVersion`). The rules are in `internal/simulation/trait_effects.go`. Each end of each trait gets one effect, so neither end is the weaker one:
 
 | Trait | High end (7 or more) | Low end (3 or less) |
 | --- | --- | --- |
 | Warm | Warm: liked sooner. Whoever warms to them warms an extra step. | Prickly: honest. They never make up a rumor. |
-| Steady | Steady: more from practice. Recovering from being worn out by people raises emotional endurance two steps, not one. | Easygoing: shrugs off conflict. Being talked over, cut in on or complained to costs no extra strain. |
+| Careful | Careful: more from practice. Recovering from being worn out by people raises emotional endurance two steps, not one. | Easygoing: shrugs off conflict. Being talked over, cut in on or complained to costs no extra strain. |
 | Curious | Curious: notices more. They hear a conversation from one square farther away. | Set in their ways: not taken in by a new story. They never pass on a rumor they haven't checked. |
 
 The same rules hold for the player, who starts at 5 on each, so none of these touch them yet. Together with Nerves, every trait now does something.
 
 Results:
-- **Simulation.** A warm guest (9) made the clerk like them 2 for one pleasing act, against 1 for a middling or prickly guest. A middling guest made up rumors at some table talks in 300, and a prickly one at none; a prickly player was offered no “Make up” lines. A porter at Curious 6 had a rumor to pass on, and at 3 none. A curious porter heard a conversation from a square beyond a middling one's reach. An easygoing clerk felt a complaint as one point, a middling one as two. A steady player rose from 4 to 6 on recovering from being worn out, a middling one to 5. Before version 61, warmth changed nothing. [Simulation checks](../../internal/simulation/trait_effects_test.go)
+- **Simulation.** A warm guest (9) made the clerk like them 2 for one pleasing act, against 1 for a middling or prickly guest. A middling guest made up rumors at some table talks in 300, and a prickly one at none; a prickly player was offered no “Make up” lines. A porter at Curious 6 had a rumor to pass on, and at 3 none. A curious porter heard a conversation from a square beyond a middling one's reach. An easygoing clerk felt a complaint as one point, a middling one as two. A careful player rose from 4 to 6 on recovering from being worn out, a middling one to 5. Before version 61, warmth changed nothing. [Simulation checks](../../internal/simulation/trait_effects_test.go)
 - **Existing tests.** Four tests followed seeded people who now have these effects: two complaint tests where the guest is warm, the porter's rumor test where the porter is set in their ways, and the seed-2 rumor test where a curious baker overhears more. Each checks an older rule, so each now runs at version 60.
 
 The `go test ./...` suite (internal/simulation 120 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

@@ -11,9 +11,9 @@ import (
 // names, each a hidden level from 1 to 10:
 //   - Outgoing (extraversion) is the confidence that already exists.
 //   - Curious (openness): set in their ways at the low end, curious at the high.
-//   - Steady (conscientiousness): easygoing, or steady and careful.
+//   - Careful (conscientiousness): easygoing, or careful.
 //   - Warm (agreeableness): prickly, or warm.
-//   - Nerves (neuroticism): calm, or easily rattled.
+//   - Nerves (neuroticism): calm, or focused.
 //
 // Both ends of every trait are worth having; the low end is a different way
 // to play, not a weaker one. In a new second-table town every character
@@ -21,10 +21,10 @@ import (
 // stream, so nothing else in the town changes. The player starts in the
 // middle of each, as with confidence.
 //
-// This first slice gives Nerves its effect: an easily rattled character
+// This first slice gives Nerves its effect: an focused character
 // (7 or more) carries embarrassment, irritation and the wear of hearing
 // complaints half as long again before each step fades, and a calm one
-// (3 or less) half as long. Being pleased is unaffected. Curious, Steady and
+// (3 or less) half as long. Being pleased is unaffected. Curious, Careful and
 // Warm are in place for the slices that use them.
 // workerRoles are the residents with jobs, who were given no outgoing level
 // before workerOutgoingVersion; from it, the seed gives them one as it does
@@ -40,7 +40,7 @@ func (b *Bakery) workerConfidence(role string) int {
 
 const (
 	traitMiddle   = 5
-	rattledLevel  = 7
+	focusedLevel  = 7
 	calmLevel     = 3
 	traitsVersion = 58
 )
@@ -51,14 +51,24 @@ type Trait struct {
 	Level int
 }
 
-var traitNames = []string{"curious", "steady", "warm", "nerves"}
+var traitNames = []string{"curious", "careful", "warm", "nerves"}
+
+// traitSeedName is the name a trait's seed draw uses. Careful was first named
+// Steady (renamed by the owner, 30 November 2026); its draw keeps that name so
+// every town generates the same people.
+func traitSeedName(name string) string {
+	if name == "careful" {
+		return "steady"
+	}
+	return name
+}
 
 func (e *SpatialEntity) trait(name string) *int {
 	switch name {
 	case "curious":
 		return &e.Curious
-	case "steady":
-		return &e.Steady
+	case "careful":
+		return &e.Careful
 	case "warm":
 		return &e.Warm
 	}
@@ -87,7 +97,7 @@ func (b *Bakery) giveTraits() {
 		for _, name := range traitNames {
 			level := traitMiddle
 			if id != player {
-				level = 1 + int(seededSample(b.Seed, "trait/"+name+"/"+id, 0)%10)
+				level = 1 + int(seededSample(b.Seed, "trait/"+traitSeedName(name)+"/"+id, 0)%10)
 			}
 			*e.trait(name) = level
 		}
@@ -112,12 +122,12 @@ func (b *Bakery) Traits(id string) []Trait {
 }
 
 // nervesStep is how long a step of an unsettling feeling lasts for this
-// character: longer for the easily rattled, shorter for the calm.
+// character: longer for the focused, shorter for the calm.
 func (b *Bakery) nervesStep(e SpatialEntity, step int) int {
 	switch {
 	case b.ContentVersion < traitsVersion || e.Nerves == 0:
 		return step
-	case e.Nerves >= rattledLevel:
+	case e.Nerves >= focusedLevel:
 		return step * 3 / 2
 	case e.Nerves <= calmLevel:
 		return max(1, step/2)
