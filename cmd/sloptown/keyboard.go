@@ -20,7 +20,7 @@ import (
 // Redirected input/output keeps the line protocol used by scripts.
 func keyboardReader(in io.Reader, out io.Writer) (readMenuLine, func()) {
 	input, ok := in.(*os.File)
-	output, okOut := out.(*os.File)
+	output, okOut := terminalFile(out)
 	if !ok || !okOut || !isatty.IsTerminal(input.Fd()) || !isatty.IsTerminal(output.Fd()) {
 		return nil, nil
 	}

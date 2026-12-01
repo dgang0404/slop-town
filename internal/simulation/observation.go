@@ -37,6 +37,7 @@ type Scene struct {
 	Town          string           // The size of town the player chose, or "" for today's bakery.
 	Population    int              // How many residents live in town.
 	Street        string           // The name of the town's street, if it has one.
+	Townsfolk     []string         // The townsfolk's names, written without “the”.
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
@@ -110,6 +111,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Mods = s.Bakery.ContentPacks()
 	scene.Town, scene.Population = s.Bakery.TownSize()
 	scene.Street = s.Bakery.StreetName()
+	scene.Townsfolk = s.Bakery.townsfolkNames()
 	scene.QuickCommands = QuickCommands(s.Bakery.difficulty()) || Kinda(s.Bakery.Difficulty)
 	if scene.HomeStory != "" {
 		scene.HomeHost = s.Bakery.Home.Host

@@ -1,6 +1,6 @@
 # Procedural towns
 
-Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), and so is step 2, homes on the street (content version 74, `streetVersion`); see Results. The rules are in `internal/simulation/town.go` and `street.go`.
+Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`); see Results. The rules are in `internal/simulation/town.go`, `street.go` and `outings.go`.
 
 ## What the owner wants
 
@@ -58,7 +58,7 @@ The residents include the baker, the porter, the guest and the clerk. The top nu
 
 1. ~~**Choose the town, and its townsfolk.**~~ Built 1 December 2026. `-town village`, `-town town` or `-town N` makes a new game whose population comes from the choice and the seed. Each resident beyond the four is a townsperson: a seeded name from name lists that packs can change, every trait and stat by the shared rules, and an apartment of their own. They stay home for now.
 2. ~~**Homes on the street.**~~ Built 1 December 2026. The street runs south past the corner, with a numbered front door for each townsperson's home on one side or the other. The seed names the street and decides who lives at which number. Counting the bakery, a village's street has 4 to 9 buildings and a town's 10 to 21; the master design's first slice of 8 to 10 is a large village or a small town.
-3. **Out and about.** Townsfolk leave home, walk the street, come into the bakery as customers and go home again, by the same rules as the four. Level of detail keeps distant residents cheap. Their names need their own way of being written: “You see Hazel Thistlewood”, not “the Hazel Thistlewood”. New games then default to a village.
+3. ~~**Out and about.**~~ Built 1 December 2026. Each day the bakery is open, every townsperson comes out of their front door, walks up the street into the bakery, stays a while and goes home, by the player's own commands. They are written by name: “You see Hazel Thistlewood”, not “the Hazel Thistlewood”. Defaulting new games to a village waits until later, with the other limits the owner set aside (1 December 2026).
 4. **Measure the top number.** Time a turn and measure memory for towns of growing size on modest hardware (Lubuntu, the 4 GB and 8 GB tiers), and set the limits from it.
 5. **Careers and businesses.** More kinds of work and more shops, each seeded, and the player chooses how many buildings and businesses.
 6. **Relationships and families.** Residents who start out dating, married or raising children, living together, from the seed.
@@ -140,3 +140,33 @@ Tests:
 - **Terminal.** `difficulty` named the street, and `census` gave five addresses. [Terminal test](../../cmd/sloptown/town_test.go)
 
 The `go test ./...` suite (internal/simulation 116 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 3: out and about (1 December 2026)
+
+- **A daily visit** (`outings.go`). Each day the bakery is open, every townsperson goes out once:
+  - they come out of their front door, walk up the street and into the bakery;
+  - they stay a while, then walk home and go in.
+- **From the seed.** When each person sets off (between 7:30 and 16:30) and how long they stay (10 to 30 minutes) are fresh draws from the seed, for each person each day. Someone who misses the hour they meant to set off, or finds the bakery shut, stays home that day.
+- **The same commands as the player.** The townsfolk use “go out”, “go into the bakery” and “go home”, one step a minute, so the same rules hold:
+  - they open the bakery door on their way;
+  - they see and hear what anyone there would, and keep notebooks;
+  - they can be spoken to and introduced to.
+- **Any home.** Going home and going out work for every home now, not only the player's. A townsperson leaves their front door shut behind them.
+- **Names.** In play, a townsperson is written by name: “You see Cedric Puddlefoot to the south.”, “Cedric Puddlefoot is inside the bakery.” The simulation still writes everyone as “the …”, which suits a role, and the terminal writes the townsfolk's names without it. The `journal` export command and the developer tools still write “the”.
+- **Cost.** Someone at home who isn't due out takes no turn, so a town costs little more than the bakery. A day of a village's turns ran in well under a second in the tests. This is the master design's level of detail (§4.1) in its simplest form; step 4 measures it properly.
+- **Checks.** Only townsfolk keep visits, from this version on, and never negative ones.
+- **Not yet.** New games still start as today's bakery without `-town`. Defaulting to a village waits with the limits the owner set aside. Townsfolk don't buy anything yet: that waits for the economy.
+
+Tests:
+- **Simulation.**
+  - Over a village's day, every townsperson went out once, went into the bakery, went home once and was home by evening.
+  - Some of them noticed things on the way.
+  - The day restored from its save.
+  - Each person's start and stay fell within the limits and changed from day to day, and they didn't all set off at once.
+  - A visit kept by the baker, a negative one, and one in an older town were rejected.
+  - Beside the player, a townsperson offered talk lines and accepted an introduction.
+
+  [Simulation checks](../../internal/simulation/outings_test.go)
+- **Terminal.** On seed 42, the village's first visitor was written “You see Cedric Puddlefoot to the south.” and “Cedric Puddlefoot is inside the bakery.”, and nowhere with “the”. [Terminal test](../../cmd/sloptown/town_test.go)
+
+The `go test ./...` suite (internal/simulation 117 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

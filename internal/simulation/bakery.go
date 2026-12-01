@@ -135,6 +135,8 @@ type SpatialEntity struct {
 	Batch                int             `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
 	RestockedDay         int64           `json:",omitempty"` // The town day this porter last brought in a sack of flour.
 	Dead                 bool            `json:",omitempty"` // Mod towns only: this character has died.
+	VisitedDay           int64           `json:",omitempty"` // The town day this townsperson last came into the bakery.
+	VisitUntil           int64           `json:",omitempty"` // The last minute of that visit.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -265,10 +267,11 @@ const (
 	// tuningVersion (72, in strength.go): each stat level takes as many sessions of practice as the level.
 	// townVersion (73, in town.go): the player chooses the town's size, and the seed makes its townsfolk.
 	// streetVersion (74, in street.go): the townsfolk's homes line a street with numbered front doors.
+	// outingVersion (75, in outings.go): the townsfolk go out each day to visit the bakery.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = streetVersion
+	latestContentVersion = outingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -296,6 +299,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
+		b.ContentVersion = outingVersion
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -550,6 +554,9 @@ func (b *Bakery) Validate() error {
 			return fmt.Errorf("entity ID %q is already used by a space", id)
 		}
 		if err := b.validDeath(id, e); err != nil {
+			return err
+		}
+		if err := b.validOuting(id, e); err != nil {
 			return err
 		}
 		if _, err := b.PositionOf(id); err != nil {

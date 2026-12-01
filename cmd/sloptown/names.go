@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"io"
+	"os"
+	"strings"
+)
+
+// properNames writes the townsfolk's names as names: “Hazel Thistlewood”, not
+// “the Hazel Thistlewood”. The simulation writes everyone as “the baker”, which
+// suits a role; a townsperson has a name of their own (docs/plans/procedural-towns.md).
+type properNames struct {
+	io.Writer
+	names *strings.Replacer
+}
+
+func withProperNames(out io.Writer, names []string) io.Writer {
+	if len(names) == 0 {
+		return out
+	}
+	var pairs []string
+	for _, name := range names {
+		pairs = append(pairs, "the "+name, name, "The "+name, name)
+	}
+	return properNames{out, strings.NewReplacer(pairs...)}
+}
+
+func (p properNames) Write(b []byte) (int, error) {
+	if _, err := io.WriteString(p.Writer, p.names.Replace(string(b))); err != nil {
+		return 0, err
+	}
+	return len(b), nil
+}
+
+// terminalFile is the terminal the output goes to, if it goes to one.
+func terminalFile(out io.Writer) (*os.File, bool) {
+	if p, ok := out.(properNames); ok {
+		out = p.Writer
+	}
+	f, ok := out.(*os.File)
+	return f, ok
+}

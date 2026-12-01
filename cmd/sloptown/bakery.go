@@ -164,6 +164,10 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return turn.Result, nil
 	}
 	if *play {
+		// The turns below write here too, so the townsfolk's names read as names everywhere.
+		if scene, err := session.observe(); err == nil {
+			stdout = withProperNames(stdout, scene.Townsfolk)
+		}
 		if err := session.play(stdin, stdout); err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1

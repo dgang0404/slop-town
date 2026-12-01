@@ -16,8 +16,8 @@ import (
 // lives at which number. A plot nobody lives on is a hedge.
 //
 // A front door is locked to everyone but whoever lives there, by the same
-// rule for everyone. Anyone can knock. The townsfolk stay home for now;
-// going out through their own doors comes next.
+// rule for everyone. Anyone can knock. Each day the townsfolk come out of
+// their own doors to visit the bakery (outings.go).
 //
 // The street's squares beyond the first four rows don't count toward the
 // walking that trains endurance: that still comes from the bakery's own

@@ -24,7 +24,7 @@ func validNarration(style string) bool {
 }
 
 func terminalBold(out io.Writer) bool {
-	file, ok := out.(*os.File)
+	file, ok := terminalFile(out)
 	return ok && os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb" && supportsBold(file)
 }
 

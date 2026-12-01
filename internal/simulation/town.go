@@ -20,8 +20,9 @@ import (
 // name lists, which content packs can change, and every trait and stat by the
 // same rules as everyone else, from seed streams of their own, so a bigger
 // town never changes the four. Each lives alone in a home of their own, a
-// small apartment on its own floor plan. For now they stay at home; going out
-// and about, families and more kinds of buildings are later steps.
+// small apartment on its own floor plan, with a front door on the street
+// (street.go), and goes out each day (outings.go). Families and more kinds of
+// buildings are later steps.
 const (
 	townVersion = 73
 

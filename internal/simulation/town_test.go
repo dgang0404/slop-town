@@ -49,7 +49,7 @@ func TestTownSizes(t *testing.T) {
 	if len(seen) < 4 {
 		t.Fatal("the seed hardly varies a village's size", seen)
 	}
-	if b := townOf(t, 42, TownCustom, 9, nil).bakery; b.Population != 9 || len(b.Homes) != 5 || b.ContentVersion != streetVersion {
+	if b := townOf(t, 42, TownCustom, 9, nil).bakery; b.Population != 9 || len(b.Homes) != 5 || b.ContentVersion != outingVersion {
 		t.Fatal(b.Population, len(b.Homes))
 	}
 	for _, setup := range []BakerySetup{
@@ -105,7 +105,7 @@ func TestTownsfolk(t *testing.T) {
 	}
 }
 
-// At home on their own floor plans, the townsfolk see and hear nothing of the
+// Before they set off (7:30 at the earliest), at home on their own floor plans, the townsfolk see and hear nothing of the
 // bakery, and play goes on as before.
 func TestTownsfolkStayHome(t *testing.T) {
 	c := townOf(t, 42, TownVillage, 0, nil)

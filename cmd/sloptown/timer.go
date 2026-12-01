@@ -43,7 +43,7 @@ func (s bakerySession) timeUp(out io.Writer) {
 
 // clearScreen wipes an interactive terminal, or does nothing for other output.
 func clearScreen(out io.Writer) func() {
-	file, ok := out.(*os.File)
+	file, ok := terminalFile(out)
 	if !ok || os.Getenv("TERM") == "dumb" || !supportsBold(file) {
 		return nil
 	}

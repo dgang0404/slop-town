@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"testing"
+)
+
+// Over a day, every townsperson comes out of their front door, walks up the
+// street into the bakery, stays a while and goes home again, by the player's
+// own commands; when each sets off and how long they stay come from the seed.
+func TestTownsfolkVisitTheBakery(t *testing.T) {
+	c := townOf(t, 42, TownVillage, 0, nil)
+	b := c.bakery
+	homes := b.townsfolkCount()
+	inside, out := map[string]bool{}, map[string]bool{}
+	for minute := 0; minute < 11*60+30; minute++ {
+		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		for n := 1; n <= homes; n++ {
+			id := b.TownsfolkID(n)
+			at := c.bakery.Entities[id].Placement.Cell
+			if c.bakery.inPlace(at, b.InteriorID) {
+				inside[id] = true
+			}
+			if !c.bakery.atHome(at) {
+				out[id] = true
+			}
+		}
+	}
+	kinds := map[string]int{}
+	for _, e := range c.History() {
+		if c.bakery.isTownsfolk(e.ActorID) {
+			kinds[e.Kind]++
+		}
+	}
+	if len(inside) != homes || kinds["actor_went_out"] != homes || kinds["actor_went_home"] != homes || kinds["actor_moved"] == 0 {
+		t.Fatal(len(inside), homes, kinds)
+	}
+	noticed := 0
+	for n := 1; n <= homes; n++ {
+		id := b.TownsfolkID(n)
+		e := c.bakery.Entities[id]
+		if e.VisitedDay != 1 || !c.bakery.atHome(e.Placement.Cell) {
+			t.Fatal(id, "isn't home after their visit", e.Placement.Cell, e.VisitedDay)
+		}
+		if len(c.bakery.Notebooks[id]) > 0 {
+			noticed++
+		}
+	}
+	if noticed == 0 {
+		t.Fatal("nobody out and about noticed anything")
+	}
+	if !restores(t, c.bakery, c) {
+		t.Fatal("a day of outings doesn't restore")
+	}
+	// Each person's plan for the day comes from the seed.
+	starts := map[int64]bool{}
+	for n := 1; n <= homes; n++ {
+		id := b.TownsfolkID(n)
+		start, stay := b.outingStart(id, 1), b.visitLength(id, 1)
+		if start < outingEarliest || start > outingLatest || stay < shortestVisit || stay > longestVisit || b.outingStart(id, 2) == start && b.outingStart(id, 3) == start {
+			t.Fatal(id, start, stay)
+		}
+		starts[start] = true
+	}
+	if len(starts) < 2 {
+		t.Fatal("everyone sets off at once")
+	}
+}
+
+// Only the townsfolk keep visits, and only from the outings' version.
+func TestBrokenOutingIsRejected(t *testing.T) {
+	for name, breakIt := range map[string]func(*Bakery){
+		"baker visiting": func(b *Bakery) { withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.VisitedDay = 1 }) },
+		"negative":       func(b *Bakery) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitUntil = -1 }) },
+		"older town": func(b *Bakery) {
+			b.ContentVersion = streetVersion
+			withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitedDay = 1 })
+		},
+	} {
+		b := townOf(t, 42, TownVillage, 0, nil).bakery
+		breakIt(b)
+		if b.Validate() == nil {
+			t.Fatal(name, "was accepted")
+		}
+	}
+}
+
+// Out on the street, a townsperson can be talked to and introduced to, like anyone.
+func TestMeetingATownsperson(t *testing.T) {
+	const player = "bakery/player"
+	c := townOf(t, 42, TownVillage, 0, nil)
+	b := c.bakery
+	id := b.TownsfolkID(1)
+	beside := b.Entities[player].Placement.Cell
+	beside.Y++
+	moveTo(b, id, Placement{Cell: beside})
+	if choices, err := b.DialogueChoices(c.scope, player, id); err != nil || len(choices) == 0 {
+		t.Fatal(choices, err)
+	}
+	if r := c.Submit(player, spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: id})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+}

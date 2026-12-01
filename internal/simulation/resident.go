@@ -92,7 +92,8 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 			}
 		}
 	}
-	return events, heard, nil
+	// The townsfolk come and go after everyone else (outings.go).
+	return b.advanceTownsfolk(primary, events, heard, clock)
 }
 
 // Workers know the route between the shopfront and the prep area. Each leg

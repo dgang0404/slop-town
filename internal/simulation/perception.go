@@ -74,8 +74,8 @@ var receiptDescriptions = map[PerceptionKind]string{
 // Daylight enters this bakery through its street door. There is enough
 // ambient light to see ordinary objects even with the door shut.
 func (b *Bakery) dimAt(cell CellPosition) bool {
-	if b.atHome(cell) {
-		return homeStyles[b.Home.Kind].dim // Daylight doesn't reach a basement.
+	if h := b.homeAt(cell); h != nil {
+		return homeStyles[h.Kind].dim // Daylight doesn't reach a basement.
 	}
 	if b.ContentVersion < daylightContentVersion || b.cellAt(cell).SpaceID == b.StreetID {
 		return false

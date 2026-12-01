@@ -205,13 +205,49 @@ func (b *Bakery) cellAt(cell CellPosition) BakeryCell {
 }
 
 func (b *Bakery) atHome(cell CellPosition) bool {
-	return b.Home != nil && cell.FloorID == b.Home.FloorID
+	return b.homeAt(cell) != nil
+}
+
+// homeAt is the home whose floor plan this square is on: the player's, or a
+// townsperson's (town.go), or nil.
+func (b *Bakery) homeAt(cell CellPosition) *Home {
+	if b.Home != nil && cell.FloorID == b.Home.FloorID {
+		return b.Home
+	}
+	for i := range b.Homes {
+		if cell.FloorID == b.Homes[i].FloorID {
+			return &b.Homes[i]
+		}
+	}
+	return nil
+}
+
+// homeOf is the home this person lives in, or nil.
+func (b *Bakery) homeOf(id string) *Home {
+	if b.Home != nil && b.Home.Owner == id {
+		return b.Home
+	}
+	for i := range b.Homes {
+		if b.Homes[i].Owner == id {
+			return &b.Homes[i]
+		}
+	}
+	return nil
+}
+
+// styleOf is how a home looks and works: the player's, with its host, or a
+// townsperson's own.
+func (b *Bakery) styleOf(h *Home) homeStyle {
+	if h == b.Home {
+		return b.homeStyle()
+	}
+	return homeStyles[h.Kind]
 }
 
 // homePlace is how being at this square of the home reads: the room it is
 // in, for a home with several rooms, or the home itself.
 func (b *Bakery) homePlace(cell CellPosition) PerceptionKind {
-	style := b.homeStyle()
+	style := b.styleOf(b.homeAt(cell))
 	if row := style.rooms[cell.Y]; cell.X < len(row) {
 		if room, ok := style.roomPlaces[row[cell.X]]; ok {
 			return room
@@ -273,34 +309,36 @@ func (b *Bakery) addHome() {
 // goHome takes one step of the owner's way home: a walk to the home's
 // entrance, opening any door on the way, then in.
 func (b *Bakery) goHome(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
-	if b.Home == nil || b.Home.Owner != actorID {
+	home := b.homeOf(actorID)
+	if home == nil {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You have no home to go to here."}
 	}
 	at := actor.Placement.Cell
 	if b.atHome(at) {
 		return spatialEffect{}, &actionFailure{"already_in_state", "You are already home."}
 	}
-	if at != b.Home.Outside {
-		arrived := func(c CellPosition) bool { return c == b.Home.Outside }
+	if at != home.Outside {
+		arrived := func(c CellPosition) bool { return c == home.Outside }
 		next, dir, ok := b.routeStep(at, arrived)
 		if !ok {
 			return spatialEffect{}, &actionFailure{"route_blocked", "You can't find your way home from here."}
 		}
 		return b.walkTowards(actorID, actor, next, dir, "You head home.", "You head home.", false)
 	}
-	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = b.Home.Entry, "", false
-	return spatialEffect{kind: "actor_went_home", payload: EventPayload{Destination: b.Home.Entry},
-		message: b.homeStyle().goHome, entityID: actorID, entity: actor}, nil
+	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = home.Entry, "", false
+	return spatialEffect{kind: "actor_went_home", payload: EventPayload{Destination: home.Entry},
+		message: b.styleOf(home).goHome, entityID: actorID, entity: actor}, nil
 }
 
 // goOut takes the owner from their home back out onto the street.
 func (b *Bakery) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
-	if b.Home == nil || !b.atHome(actor.Placement.Cell) {
+	home := b.homeAt(actor.Placement.Cell)
+	if home == nil {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You aren't inside anywhere you can go out from."}
 	}
-	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = b.Home.Outside, "", false
-	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: b.Home.Outside},
-		message: b.homeStyle().goOut, entityID: actorID, entity: actor}, nil
+	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = home.Outside, "", false
+	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: home.Outside},
+		message: b.styleOf(home).goOut, entityID: actorID, entity: actor}, nil
 }
 
 func (b *Bakery) validHome() error {
