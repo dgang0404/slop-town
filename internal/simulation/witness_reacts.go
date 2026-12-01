@@ -43,6 +43,6 @@ func (b *Bakery) witnessFindsOut(witness string, rumor NotebookEntry) {
 		return // They overheard this telling and reacted then.
 	}
 	teller := rumorTeller(rumor)
-	b.trustLess(witness, teller, b.rumorCost(rumor.From))
+	b.trustLess(witness, teller, b.lieCost(witness, rumor.From))
 	b.coolTo(witness, teller)
 }

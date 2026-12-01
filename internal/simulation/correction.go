@@ -145,6 +145,6 @@ func (b *Bakery) correctionTrust(event Event) {
 		return
 	}
 	if rumor, ok := b.entryAt(event.Payload.Target, settled.Checked); ok {
-		b.trustLess(event.Payload.Target, rumorTeller(rumor), b.rumorCost(rumor.From))
+		b.trustLess(event.Payload.Target, rumorTeller(rumor), b.lieCost(event.Payload.Target, rumor.From))
 	}
 }

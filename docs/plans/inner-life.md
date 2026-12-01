@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 3 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 4 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -51,7 +51,7 @@ Today each feeling has its own trigger. One rule would decide how a person react
 
 First, the existing triggers move into it with no change in behaviour, which existing tests confirm. Then new reactions can be added, such as seeing a lie found out, being helped or hearing bad news. Faces show the feeling as now, and witnesses remember the face, not the feeling.
 
-### 4. Values, and a town's culture
+### 4. ~~Values, and a town's culture~~ (built 1 December 2026)
 
 A list of things people care about: honesty, family, hard work, neighbourliness, tradition, privacy, craft and leisure to begin with. Each person holds each value from −3 to +3:
 - **The town's culture.** A pack can set the town's culture: where its people lean on each value. The base game's town leans gently toward neighbourliness and hard work.
@@ -157,6 +157,35 @@ Tests:
   [Simulation checks](../../internal/simulation/react_test.go)
 
 The `go test ./...` suite (internal/simulation 135 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 4: values, and a town's culture (1 December 2026)
+
+- **The list** (`values.go`). `values` is a content list, so packs can add to it or change it. Each entry has a `lean` from −3 to +3, where the town's people lean on it. The base list is honesty, family, hard work, neighbourliness, tradition, privacy, craft and leisure, leaning +1 on hard work and neighbourliness. A pack sets a town's culture by changing leans.
+- **Who holds what.** In a town the player sizes:
+  - each household leans the way the town does, give or take a step from the seed;
+  - children hold their household's values;
+  - each grown-up varies from their household by a step at most, and holds up to two values of their own, three steps from the town's lean;
+  - the bakery's four, who live outside the street's homes, start from the town's lean, and otherwise hold values like any grown-up;
+  - the player starts with no leanings, as they start in the middle of every trait.
+- **First effects**, for a value held at +2 or more:
+  - **Honesty.** A lie found out costs the liar a step more of this person's trust. That holds whether they find it out by asking, by overhearing their name used, or by being set straight.
+  - **Family.** They warm to their partner, and anyone they live with, a step faster.
+  - **Privacy.** Asked what they've seen or heard, or about last night, they answer only people they know, and never anyone they distrust: “I'd rather keep that to myself.” Townsfolk all know each other. The player can be known by introducing themselves, or from the start on easy. This can make a mystery witness harder to reach, so the mystery's tuning (step 9) must allow for it.
+  - Other values are kept for later rules: needs and life goals.
+- **Developer tool.** `profile` shows someone's values: “Values: honesty -3, family -1, hard work +1, neighbourliness -2, craft +2 (from -3 to +3).”
+- **Version 86.** Towns the player sizes are made at content version 86. Older towns, the base game and the smoke hash are untouched.
+- **One test changed.** The check that a sized town leaves the four residents as they are in the practice bakery now leaves out their values, which they now hold like everyone.
+
+Tests:
+- **Simulation.**
+  - Across ten towns, the player had no leanings and everyone else held values, children of one household held the same ones, and the town's lean showed: hard work above honesty, neighbourliness above tradition. The first town restored.
+  - A pack that leaned the town to honesty +3 made at least seven in ten grown-ups lean honest. A lean of 4, braces and an empty name were rejected.
+  - Honesty made a lie cost a step more. Valuing family warmed a partner one step more than not. A private person told a stranger nothing, told someone they knew, and told nobody they distrusted.
+  - An unknown value, a zero, a +4, an empty set and values in an older town were rejected.
+
+  [Simulation checks](../../internal/simulation/values_test.go)
+
+The `go test ./...` suite (internal/simulation 136 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

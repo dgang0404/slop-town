@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "net/url"
+import (
+	"net/url"
+	"slices"
+)
 
 // SpeechLine is the stable identity behind a displayed utterance. A memory
 // source identifies one event, even if two events concern the same person.
@@ -407,6 +410,10 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	listener := view.ObserverID
 	line := choice.Line
 	x := Exchange{Words: choice.Words}
+	if b.keepsToThemselves(listener, speaker) && (line == LastNightLine || line.Intent == "ask" && slices.Contains([]string{"news", moreNewsTopic, "sounds", "hearsay"}, line.Topic)) {
+		x.Reply = privateReply // A private person tells only people they know (values.go).
+		return x
+	}
 	if line == LastNightLine && b.Mystery != nil {
 		b.answerLastNight(&x, speaker, listener) // A mystery's clues (clues.go).
 		return x

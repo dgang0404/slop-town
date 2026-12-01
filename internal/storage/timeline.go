@@ -251,6 +251,18 @@ func BakeryTraits(path string, scope simulation.Scope, actor string) ([]simulati
 	return bakery.Traits(actor), nil
 }
 
+// BakeryValues returns a saved character's values, for developer tools.
+func BakeryValues(path string, scope simulation.Scope, actor string) ([]string, error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return nil, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return nil, fmt.Errorf("no saved actor %q", actor)
+	}
+	return bakery.ValuesOf(actor), nil
+}
+
 // BakeryKin returns who a saved character is kindred with and at odds with, for developer tools.
 func BakeryKin(path string, scope simulation.Scope, actor string) (kindred, atOdds []string, err error) {
 	bakery, err := readBakery(path, scope)

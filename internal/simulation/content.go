@@ -58,6 +58,7 @@ type Pack struct {
 	Weapons          *ListEdit[Weapon] // The mystery's (mystery.go).
 	Motives          *ListEdit[Motive]
 	MysteryNarration *ListEdit[NarrationLine]
+	Values           *ListEdit[Value] // What people care about, and the town's culture (values.go).
 	Themes           []string // Mod-only themes the pack switches on, such as "death".
 }
 
@@ -75,6 +76,7 @@ type TownContent struct {
 	Weapons          []Weapon        `json:",omitempty"` // A mystery's only (mystery.go); the base game has none.
 	Motives          []Motive        `json:",omitempty"`
 	MysteryNarration []NarrationLine `json:",omitempty"`
+	Values           []Value         `json:",omitempty"` // Empty in saves made before valuesVersion.
 	Themes           []string        `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 }
 
@@ -94,6 +96,7 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		StreetNames:     slices.Clone(streetNames),
 		Businesses:      slices.Clone(businessKinds),
 		Epigraphs:       slices.Clone(epigraphs),
+		Values:          slices.Clone(values),
 	}
 	seen := map[string]bool{}
 	for _, p := range packs {
@@ -135,6 +138,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.MysteryNarration, err = applyList(c.MysteryNarration, p.MysteryNarration, func(n NarrationLine) string { return n.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, mystery narration: %w", p.Ref.ID, err)
+		}
+		if c.Values, err = applyList(c.Values, p.Values, func(v Value) string { return v.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, values: %w", p.Ref.ID, err)
 		}
 		for _, theme := range p.Themes {
 			if !slices.Contains(c.Themes, theme) {
@@ -244,6 +250,11 @@ func (c *TownContent) validate() error {
 	}
 	if err := c.validMystery(); err != nil {
 		return err
+	}
+	if len(c.Values) > 0 {
+		if err := checkList("values", c.Values, func(v Value) string { return v.ID }, validValueEntry); err != nil {
+			return err
+		}
 	}
 	if len(c.Epigraphs) > 0 {
 		if err := checkList("epigraphs", c.Epigraphs, func(e Epigraph) string { return e.ID }, validEpigraph); err != nil {

@@ -35,6 +35,9 @@ func (b *Bakery) warmTo(id, toward string) {
 	if pace == 2 && e.Affection[toward] < maxAffection {
 		e.Affection = stepUp(e.Affection, toward) // Kindred spirits.
 	}
+	if b.holds(id, valueFamily) && b.isFamily(id, toward) && e.Affection[toward] < maxAffection {
+		e.Affection = stepUp(e.Affection, toward) // Someone who values family (values.go).
+	}
 	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStep())
 	b.Entities[id] = e
 }

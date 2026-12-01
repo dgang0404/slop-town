@@ -35,6 +35,7 @@ A pack can also change the game's procedural lists with an optional `lists.json`
 | `given_names`, `family_names` | `id`, `name` (one word, up to 40) | The names of the townsfolk in a town the player sized ([procedural towns](plans/procedural-towns.md)). Each townsperson gets one of each, and no two share both |
 | `street_names` | `id`, `name` (up to 40) | The name of the street in a town the player sized; the seed picks one |
 | `businesses` | `id`, `name`, `job` (up to 40 each), `opens`, `closes` (hours, 5 to 22, open at least two hours) | The businesses besides the bakery in a town the player sized, each with a townsperson working there |
+| `values` | `id`, `name` (up to 40), `lean` (−3 to +3) | What people care about in a town the player sized, and the town's culture: each household leans the way `lean` says, give or take a step. The base game has honesty, family, hard work, neighbourliness, tradition, privacy, craft and leisure, leaning gently toward neighbourliness and hard work. Honesty, family and privacy guide what people do; other values are kept for later rules ([inner life](plans/inner-life.md)) |
 | `epigraphs` | `id`, `text` (up to 300), `source` (up to 80) | The line each day opens with in a town the player sized; the base game's are from Shakespeare |
 | `weapons` | `id`, `name` (up to 40), `harm`, `trace` (up to 120 each) | A murder mystery's weapons; needs the `mystery` theme, and at least three |
 | `motives` | `id`, `text` (up to 200; `{victim}` only) | Why someone in a murder mystery might have done it |

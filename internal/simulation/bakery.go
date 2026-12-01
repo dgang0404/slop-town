@@ -102,6 +102,7 @@ type SpatialEntity struct {
 	Places               []string        `json:",omitempty"` // Entrances the player has been through, for fast travel: place IDs, sorted.
 	AffectionFade        map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of affection fades a step.
 	HalfWarm             map[string]bool `json:",omitempty"` // Half a step of warming toward someone this actor is at odds with (kinship.go).
+	Values               map[string]int  `json:",omitempty"` // What this person cares about, by value ID, from -3 to +3 (values.go).
 	TrustFade            map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of trust or distrust fades a step toward zero.
 	HeardComplaints      int             `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
 	HeardComplaintsFade  int             `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
@@ -297,10 +298,11 @@ const (
 	// kinshipVersion (83, in kinship.go): people whose natures clash warm to each other more slowly, and kindred spirits faster.
 	// waysVersion (84, in ways.go): consoling, speaking plainly, drawing someone out and keeping it short come from a speaker's nature.
 	// reactVersion (85, in react.go): one rule decides how people feel, and adds being helped, a lie found out and bad news.
+	// valuesVersion (86, in values.go): people hold values, from the town's culture through their household, and honesty, family and privacy guide them.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = reactVersion
+	latestContentVersion = valuesVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -340,13 +342,14 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = reactVersion
+		b.ContentVersion = valuesVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}
 		if setup.beforeFamilies {
 			b.ContentVersion = businessVersion
 		}
+		b.addValues() // After the families, whose households pass values on.
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -697,6 +700,9 @@ func (b *Bakery) Validate() error {
 			return fmt.Errorf("invalid affection for %q", id)
 		}
 		if err := b.validHalfWarm(id, e); err != nil {
+			return err
+		}
+		if err := b.validValues(id, e); err != nil {
 			return err
 		}
 		if !b.validTrust(id, e) {

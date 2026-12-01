@@ -94,7 +94,7 @@ func (b *Bakery) advanceTrust(events []Event) {
 			}
 			if account.Witness != "" && x.ReplySource == 0 {
 				// The witness didn't see it: the rumor was made up.
-				b.trustLess(e.ActorID, rumorTeller(account), b.rumorCost(account.From))
+				b.trustLess(e.ActorID, rumorTeller(account), b.lieCost(e.ActorID, account.From))
 				b.witnessFindsOut(e.Payload.Target, account)
 				continue
 			}
