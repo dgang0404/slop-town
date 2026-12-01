@@ -33,7 +33,7 @@ var ApologyLine = SpeechLine{Topic: "apology", Intent: apologyIntent, Tone: "war
 const apologyWords = "I'm sorry if I upset you."
 
 // friendlyIntents are the lines that count as practice at charm.
-var friendlyIntents = map[string]bool{"greet": true, helpIntent: true, mindIntent: true, apologyIntent: true}
+var friendlyIntents = map[string]bool{"greet": true, helpIntent: true, mindIntent: true, apologyIntent: true, consoleIntent: true}
 
 // startingCharm is where the player starts on each level.
 func startingCharm(difficulty string) int {

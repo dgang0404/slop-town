@@ -85,7 +85,7 @@ func (b *Bakery) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLi
 		if e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Joined || e.Bridged || e.Fragment || e.Murmur {
 			return SpeechLine{}, "" // Asked about conversations, not offered ahead of older memories.
 		}
-		return e.speechLine("share", "plain"), b.sightingWords(e, listener, false)
+		return e.speechLine("share", "plain"), b.plainly(speaker, b.sightingWords(e, listener, false))
 	}
 	if e.Subject == listener {
 		source, ok := b.entryAt(listener, e.Reported)
@@ -228,7 +228,7 @@ func (b *Bakery) exchangeLines(e Event) (string, string, error) {
 		if !ok || !fact.isObservation() || x.Statement != fact.speechLine("share", "plain") {
 			return "", "", fmt.Errorf("missing firsthand account at sequence %d", e.Sequence)
 		}
-		return b.sightingWords(fact, e.Payload.Target, false), reportThanks, nil
+		return b.plainly(e.ActorID, b.sightingWords(fact, e.Payload.Target, false)), reportThanks, nil
 	}
 	words, reply := x.lines()
 	return words, reply, nil

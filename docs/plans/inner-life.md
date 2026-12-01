@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Step 1 is built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 and 2 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -31,11 +31,11 @@ Two people clash on a trait when one is at 7 or more and the other at 3 or less:
 
 Trust is untouched: people can trust someone they don't take to. Family bonds keep their floor. The thresholds are placeholders to tune.
 
-### 2. Ways of talking
+### 2. ~~Ways of talking~~ (built 1 December 2026)
 
-Some conversation lines are open only to people of a certain nature, as “What's on your mind?” is to the thoughtful now and making up a rumor isn't to the prickly. A proposed first set:
+Some conversation lines are open only to people of a certain nature, as “What's on your mind?” is to the thoughtful now and making up a rumor isn't to the prickly. The first set:
 - **Console** (Warm 7 or more): to someone whose face shows a bad feeling, which it eases a step.
-- **Speak plainly** (Warm 3 or less): telling someone a true account they may not want to hear. A careful listener trusts it more.
+- **Speak plainly** (Warm 3 or less): a prickly person's own accounts come out blunt. A careful listener trusts them for it.
 - **Draw someone out** (Curious 7 or more): the listener tells two things they saw, not one.
 - **Keep it short** (Outgoing 3 or less): ends a conversation without the listening cost to either.
 
@@ -116,6 +116,27 @@ Tests:
 - **Simulation.** Two strangers sharing four ends warmed two steps at once, and the developer list named them. At odds, the first warm moment left a half step that survived a save, and the second made one step; trust didn't move. With a middling nature they warmed one step. A practice bakery from before warmed as before and rejected a half step. Three kinds of broken half step were rejected. [Simulation checks](../../internal/simulation/kinship_test.go)
 
 The `go test ./...` suite (internal/simulation 134 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 2: ways of talking (1 December 2026)
+
+- **Console** (`ways.go`). Someone warm (7 or more) can say “Don't be hard on yourself. It happens to everyone.” to someone whose embarrassment or irritation shows on their face. It eases embarrassment a step, or irritation if there's no embarrassment. The one consoled answers “Thank you. That helps.” and warms to them. It counts as a friendly line for charm practice. At the bakery table, a warm resident consoles the other this way when the other's feeling shows, after any complaint and before rumors.
+- **Speak plainly.** A prickly person (Warm 3 or less) tells what they saw bluntly: “To be plain with you, I saw the porter sit down.” Prickly people never make anything up, so a careful listener (Careful 7 or more) trusts them a step each time they share an account of their own. The workers' own reports to each other read the same way.
+- **Draw someone out.** Someone curious (7 or more) can ask “What else have you noticed?” The listener tells the next thing they saw after the one they'd tell first, or says “Nothing else comes to mind.”
+- **Keep it short.** An introvert (outgoing 3 or less) can say “I won't keep you. Take care.” The answer is “You too.”, and it costs the listener none of their emotional endurance.
+- **The player.** The player's nature starts in the middle, so these open to them only as it moves to an end. Today only outgoing grows by practice, so keeping it short is the one the player can reach in play. The others wait for nature to change over time (step 6, kept memories).
+- **Version 84.** Towns the player sizes are made at content version 84. Older towns, the base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - Consoling: not offered with middling warmth or with nothing showing. A warm player consoled an embarrassed guest, which eased it a step and made the guest warm to them, and the town restored. At the table, a warm clerk consoled an embarrassed guest.
+  - Drawing out: not offered with middling curiosity. The guest watched the player sit down twice, and asked first and then drawn out, told two different sightings.
+  - Speaking plainly: a prickly player's account carried the plain words, a middling one's didn't, and only a careful listener trusted it.
+  - Keeping it short: offered only to an introvert. It didn't wear on the guest, though an ordinary greeting did.
+  - None of these appeared in a town from before them.
+
+  [Simulation checks](../../internal/simulation/ways_test.go)
+
+The `go test ./...` suite (internal/simulation 137 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

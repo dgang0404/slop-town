@@ -44,6 +44,7 @@ type Exchange struct {
 	RumorFrom     string        `json:",omitempty"` // Who the speaker says told them, when passing on a rumor they heard.
 	Request       string        `json:",omitempty"` // The quest the listener told the speaker about.
 	Smoothed      bool          `json:",omitempty"` // The speaker's apology eased the listener's irritation.
+	Consoled      bool          `json:",omitempty"` // The speaker consoled the listener (ways.go).
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
@@ -85,6 +86,9 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 	add(b.respondLine(view.ObserverID, listener))
 	add(SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?")
 	add(b.lastNightLine())
+	for _, choice := range b.wayLines(view.ObserverID, listener) {
+		add(choice.Line, choice.Words) // Ways of talking that come from the speaker's nature (ways.go).
+	}
 	if b.ContentVersion >= questVersion {
 		add(HelpLine, helpWords)
 	}
@@ -416,6 +420,10 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 		x.Reply = b.breadReply(listener)
 	case apologyIntent:
 		x.Reply, x.Smoothed = "No harm done.", true
+	case consoleIntent:
+		x.Reply, x.Consoled, x.Statement = consoleReply, true, line
+	case shortIntent:
+		x.Reply, x.Statement = shortReply, line
 	case "ask_supplies":
 		prefix := url.PathEscape(b.WorldID) + "/"
 		toolID := b.Entities[prefix+"order"].RequestedItem
@@ -488,6 +496,10 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	case "ask":
 		x.Reply = b.noMemoryReply(line.Topic)
 		entries := b.Notebooks[listener]
+		skip := 0
+		if line.Topic == moreNewsTopic {
+			skip = 1 // Drawn out, they go past what they'd tell first.
+		}
 		for i := len(entries) - 1; i >= 0; i-- {
 			fact := entries[i]
 			if line.Topic == "hearsay" {
@@ -567,8 +579,12 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 				continue
 			}
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||
-				(line.Topic == "news" && fact.Reported == 0 && !fact.rumorNote() && !fact.Aside && !fact.Joined && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
+				((line.Topic == "news" || line.Topic == moreNewsTopic) && fact.Reported == 0 && !fact.rumorNote() && !fact.Aside && !fact.Joined && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
 				(fact.Action == ActionIntroduce && fact.Subject == line.Topic) {
+				if skip > 0 {
+					skip--
+					continue
+				}
 				x.Reply = b.sightingWords(fact, speaker, false)
 				x.ReplySource = fact.SourceSequence
 				break
@@ -616,6 +632,8 @@ func (b *Bakery) noMemoryReply(topic string) string {
 		return "No one's told me what they saw."
 	case "news", "sounds":
 		return "Nothing comes to mind."
+	case moreNewsTopic:
+		return "Nothing else comes to mind."
 	case "conversation":
 		return "I don't remember anyone checking in lately."
 	}

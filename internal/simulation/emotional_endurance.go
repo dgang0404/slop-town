@@ -154,7 +154,9 @@ func (b *Bakery) advanceEmotionalEndurance(scope Scope, events []Event) {
 			b.strain(ev.Payload.Target, 1)
 		case "actors_conversed":
 			listener := ev.Payload.Target
-			b.strain(listener, 1)
+			if x.Statement.Intent != shortIntent || !b.hasWays() { // Kept short, it costs nothing (ways.go).
+				b.strain(listener, 1)
+			}
 			if x.Complaint {
 				b.conflict(listener)
 			}

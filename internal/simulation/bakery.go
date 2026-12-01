@@ -295,10 +295,11 @@ const (
 	// clueVersion (81, in clues.go): a mystery's evening is seen and remembered, anyone can be asked about last night, and the culprit lies.
 	// accuseVersion (82, in accuse.go): a mystery can be solved, or lost, by accusing someone.
 	// kinshipVersion (83, in kinship.go): people whose natures clash warm to each other more slowly, and kindred spirits faster.
+	// waysVersion (84, in ways.go): consoling, speaking plainly, drawing someone out and keeping it short come from a speaker's nature.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = kinshipVersion
+	latestContentVersion = waysVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -338,7 +339,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = kinshipVersion
+		b.ContentVersion = waysVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}

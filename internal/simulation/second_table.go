@@ -78,6 +78,10 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 	} else if b.complains(speaker) {
 		// Someone irritated complains instead of the usual question.
 		x.Words, x.Reply, x.Complaint = complaintWords, complaintReply, true
+	} else if s, l, ok := b.residentConsoles(speaker, listener); ok {
+		// A warm resident consoles the other, whose feeling shows (ways.go).
+		speaker, listener = s, l
+		x.Words, x.Reply, x.Consoled = consoleWords, consoleReply, true
 	} else if check := b.followUpRumor(primary.Scope, speaker, listener); check.kind != "" {
 		// A rumor naming the other person as its witness gets checked first.
 		return check

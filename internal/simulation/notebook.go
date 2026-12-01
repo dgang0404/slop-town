@@ -75,6 +75,8 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 		x := event.Payload.Dialogue
 		b.noteRequest(*event)
 		b.smoothOver(*event)
+		b.console(*event)    // ways.go
+		b.plainTrust(*event) // ways.go
 		if x.ContactGiver != "" {
 			owner := event.ActorID
 			if owner == x.ContactGiver {
