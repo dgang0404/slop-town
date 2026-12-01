@@ -14,12 +14,13 @@ A resident asks for help with something and gives something back. Quests follow 
 
 Every new second-table town has one:
 
-- **Who.** The seed picks the resident who keeps a pocket mirror: the baker, the porter, the guest or the clerk. The mirror is in their pocket, out of sight.
+- **Who.** The seed picks the resident who keeps the keepsake: the baker, the porter, the guest or the clerk. It is in their pocket, out of sight.
+- **What it is.** The seed also picks the keepsake itself (owner request, 30 November 2026: everything is procedural, with a seed). It can be a pocket mirror, a brass compass, an old pocket watch, a silver locket or a tin kaleidoscope, and each shows its owner themselves in its own way: the compass needle swings round to point at you, the watch's hands show you instead of the time. Each has a stable ID that a save records, so a mod can add its own. Towns made on version 63 or 64 keep the pocket mirror.
 - **What they want.** The seed picks one thing from a short list. Every entry is something a new town can supply: the wooden spoon in the crate, or a mint sprig harvested from the planter. Each entry has a stable ID, which is what a save records, so a mod's list can add to or replace it later, as with the basement reasons.
 - **Asking.** Asked “Is there anything I can help you with?”, the resident says “If you could bring me a wooden spoon, I'd give you my old pocket mirror. I hardly use it.” Anyone else says “Not right now, thanks.”
 - **Giving.** `give ITEM to NAME` hands something you carry to someone within reach. A new action, usable for anything. If they asked you for it, they smile and hand you the mirror; they're pleased, and like you a little more. Given without being asked first, it's only a gift, and they keep the mirror.
 - **Afterwards.** Asked again, they thank you once more, or say someone else already brought it.
-- **Using the mirror.** `use mirror` or `look in mirror` takes one minute and shows your own hidden numbers, the same as the developer `profile`: the five traits, emotional endurance and how much is spent, feelings and mood. Strength is listed first, and other stats such as intellect will join it as they are added.
+- **Using it.** `use compass`, `use watch` and so on (or `look in mirror`) takes one minute and shows your own hidden numbers, the same as the developer `profile`: the five traits, emotional endurance and how much is spent, feelings and mood. Strength is listed first, and other stats such as intellect will join it as they are added.
 
 ## The workers' jobs
 
@@ -38,3 +39,13 @@ The owner asked on 30 November 2026 that an outgoing or introverted baker or por
 - **Terminal.** `give ITEM to NAME` parses next to `give my number to NAME`, and `use` and `look in` use something carried. `tasks` lists the requests heard. [Terminal tests](../../cmd/sloptown/quests_test.go)
 
 The `go test ./...` suite (internal/simulation 102 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### The keepsake varies (30 November 2026)
+
+New second-table towns use content version 65 (`keepsakeVersion`). The seed picks the quest's keepsake from five kinds, each with its own words when used. Its entity is `keepsake` in new towns; version 63 and 64 towns keep their `mirror`.
+
+Results:
+- **Simulation.** Over 24 seeds at least four of the five kinds appeared. Each kind, used, gave its own line followed by the player's numbers. An unknown kind was rejected, and an item with no kind recorded read as the pocket mirror. [Simulation checks](../../internal/simulation/quests_test.go)
+- **Existing tests.** The quest tests now find the keepsake by its new ID, and fix it as the pocket mirror where they check exact words.
+
+The `go test ./...` suite and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

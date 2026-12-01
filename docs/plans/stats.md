@@ -73,7 +73,7 @@ This builds on what exists rather than replacing it. The first step would be the
 
 Recorded from the owner's request on 30 November 2026. Built with the first [quest](quests.md) (content version 63).
 
-- **In every town.** Town generation always places one, somewhere in town. A placeholder name is a pocket mirror; the item's name and look can vary with the town.
+- **In every town.** Town generation always places one, somewhere in town. The seed picks what it is: a pocket mirror, a brass compass, an old pocket watch, a silver locket or a tin kaleidoscope ([quests](quests.md#the-keepsake-varies-30-november-2026)).
 - **Earned.** Getting it takes a task: a quest from a resident, such as helping the person who has it. It is never just lying around to pick up.
 - **Using it.** Using it takes one minute and shows the player their own current hidden numbers: strength, intellect and the other stats as they are added, the five traits, emotional endurance and strain, the current feelings and their intensity, and later mood. It shows only the player's own numbers, never anyone else's.
 - **For debugging too.** Its listing is the same as the developer `profile` for the player, so it doubles as a check that the hidden numbers are what they should be.

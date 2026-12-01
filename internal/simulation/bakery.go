@@ -105,7 +105,8 @@ type SpatialEntity struct {
 	CloseDetail         string          `json:",omitempty"` // A visible distinguishing mark within arm's reach.
 	Disconnected        bool            `json:",omitempty"` // A fixed telephone whose line is out of service.
 	Growth              plantGrowth     `json:",omitzero"`
-	ShowsSelf           bool            `json:",omitempty"` // A mirror: using it shows the user their own hidden numbers.
+	ShowsSelf           bool            `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
+	Keepsake            string          `json:",omitempty"` // Which kind of keepsake, from the keepsakes list. Empty is the pocket mirror.
 	Weight              int             `json:",omitempty"` // How heavy an item is, 1 to 10; 1 when unset. Hidden.
 	Strength            int             `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
 	StrengthPractice    int             `json:",omitempty"` // Sessions of practice toward the next level.
@@ -218,8 +219,9 @@ const (
 	// moodVersion (62, in mood.go): a running mood moves readiness and how long slights last.
 	// questVersion (63, in quests.go): a resident keeps a mirror and asks for something in return.
 	// strengthVersion (64, in strength.go): everyone has a strength, and everything has a weight.
+	// keepsakeVersion (65, in quests.go): the seed picks the quest's keepsake, not always a mirror.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = strengthVersion
+	latestTableVersion = keepsakeVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

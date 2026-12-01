@@ -44,6 +44,36 @@ var questWants = []questWant{
 	{"mint-sprig", "mint sprig"},     // Harvested from the planter outside.
 }
 
+// keepsake is one thing that can show its owner themselves. The seed picks
+// which a town has (owner request, 30 November 2026: everything is
+// procedural). Its ID is what a save records, so a mod can add its own.
+type keepsake struct{ id, name, use string }
+
+// keepsakeVersion (65): the seed picks the keepsake, instead of always a mirror.
+const keepsakeVersion = 65
+
+var keepsakes = []keepsake{
+	{"pocket-mirror", "pocket mirror", "You spend a minute looking yourself over in the pocket mirror."},
+	{"brass-compass", "brass compass", "You spend a minute with the brass compass. Its needle swings round to point at you, and you see yourself plainly."},
+	{"pocket-watch", "old pocket watch", "You spend a minute with the old pocket watch. Its hands show you yourself instead of the time."},
+	{"silver-locket", "silver locket", "You spend a minute with the silver locket open. The portrait inside is you, true to the last detail."},
+	{"kaleidoscope", "tin kaleidoscope", "You spend a minute turning the tin kaleidoscope. The pieces settle into a picture of you."},
+}
+
+// keepsakeOf is the kind of keepsake an item is. Towns from before
+// keepsakeVersion always had the pocket mirror.
+func keepsakeOf(e SpatialEntity) (keepsake, bool) {
+	id := e.Keepsake
+	if id == "" {
+		id = "pocket-mirror"
+	}
+	i := slices.IndexFunc(keepsakes, func(k keepsake) bool { return k.id == id })
+	if i < 0 {
+		return keepsake{}, false
+	}
+	return keepsakes[i], true
+}
+
 // questGiverRoles are the residents who might keep the mirror, in a fixed order.
 var questGiverRoles = []string{"baker", "porter", "guest", "clerk"}
 
@@ -82,9 +112,16 @@ func (b *Bakery) addQuests() {
 	}
 	giver := givers[seededSample(b.Seed, "quest-giver", 0)%uint64(len(givers))]
 	want := questWants[seededSample(b.Seed, "quest-want", 0)%uint64(len(questWants))]
-	b.Entities[prefix+"mirror"] = SpatialEntity{Name: "pocket mirror", Kind: Item, Portable: true, ShowsSelf: true,
-		Placement: Placement{HolderID: giver}}
-	b.Quests = []Quest{{ID: mirrorQuest, Giver: giver, Want: want.id, Reward: prefix + "mirror"}}
+	reward, kind := prefix+"mirror", keepsakes[0]
+	if b.ContentVersion >= keepsakeVersion {
+		reward, kind = prefix+"keepsake", keepsakes[seededSample(b.Seed, "keepsake", 0)%uint64(len(keepsakes))]
+	}
+	item := SpatialEntity{Name: kind.name, Kind: Item, Portable: true, ShowsSelf: true, Placement: Placement{HolderID: giver}}
+	if b.ContentVersion >= keepsakeVersion {
+		item.Keepsake = kind.id
+	}
+	b.Entities[reward] = item
+	b.Quests = []Quest{{ID: mirrorQuest, Giver: giver, Want: want.id, Reward: reward}}
 }
 
 func (b *Bakery) questBy(giver string) (int, bool) {
@@ -244,7 +281,8 @@ func (b *Bakery) useItem(actorID string, actor SpatialEntity, itemID string) (sp
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to do with the " + item.Name + "."}
 	}
 	reading := b.mirrorReading(actorID)
-	message := "You spend a minute looking yourself over in the " + item.Name + ".\n" + strings.Join(reading.Lines(), "\n")
+	kind, _ := keepsakeOf(item)
+	message := kind.use + "\n" + strings.Join(reading.Lines(), "\n")
 	return spatialEffect{kind: "mirror_used", payload: EventPayload{Target: itemID, Reading: &reading}, message: message,
 		entityID: actorID, entity: actor}, nil
 }
@@ -273,7 +311,7 @@ func (b *Bakery) validQuests() error {
 		}
 	}
 	for id, e := range b.Entities {
-		if e.ShowsSelf && e.Kind != Item {
+		if _, known := keepsakeOf(e); (e.ShowsSelf || e.Keepsake != "") && (e.Kind != Item || !e.ShowsSelf || !known) {
 			return fmt.Errorf("invalid mirror %q", id)
 		}
 	}
