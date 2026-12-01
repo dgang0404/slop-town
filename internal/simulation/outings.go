@@ -135,7 +135,10 @@ func (b *Bakery) advanceTownsfolk(primary Event, events []Event, heard []heardSo
 		if id == primary.ActorID {
 			continue
 		}
-		effect := b.townsfolkTurn(primary.Scope, id, clock.Tick())
+		effect, handled := b.mysteryTurn(primary.Scope, id, clock.Tick()) // The mystery comes first (crime.go).
+		if !handled {
+			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
+		}
 		if effect.kind == "" {
 			continue
 		}

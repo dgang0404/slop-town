@@ -117,13 +117,15 @@ const (
 // Mystery is what the seed decided, saved so it replays and so developer
 // tools can check a game. Nothing in it is shown to players.
 type Mystery struct {
-	Victim  string
-	Culprit string
-	Weapon  string // The murder weapon's entity ID.
-	Motive  string // A motive ID.
-	Place   string // PlaceStreet or PlaceHome.
-	Evening int64  // The tick the culprit sets out.
-	Done    bool   `json:",omitempty"` // The crime has happened.
+	Victim    string
+	Culprit   string
+	Weapon    string // The murder weapon's entity ID.
+	Motive    string // A motive ID.
+	Place     string // PlaceStreet or PlaceHome.
+	Evening   int64  // The tick the culprit sets out.
+	Done      bool   `json:",omitempty"` // The crime has happened (crime.go).
+	CrimeTick int64  `json:",omitempty"`
+	Found     bool   `json:",omitempty"` // The body has been found.
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.
@@ -173,6 +175,11 @@ func (b *Bakery) addMystery() error {
 		}
 		b.Entities[url.PathEscape(b.WorldID)+"/"+weaponPrefix+w.ID] = SpatialEntity{Name: w.Name, Kind: Item, Portable: true, Weight: 2, Weapon: w.ID, Placement: place}
 	}
+	// In a home where others live too, someone would always be watching, so
+	// it happens out on the street instead.
+	if h := b.homeOf(victim).household(); m.Place == PlaceHome && !(len(h) == 1 || len(h) == 2 && b.homeOf(victim).livesIn(culprit)) {
+		m.Place = PlaceStreet
+	}
 	b.Mystery = m
 	return nil
 }
@@ -210,7 +217,7 @@ func (b *Bakery) validMysterySetup() error {
 	if !b.isTownsfolk(m.Victim) || !b.isTownsfolk(m.Culprit) || m.Victim == m.Culprit || b.isChild(m.Victim) || b.isChild(m.Culprit) ||
 		!ok || weapon.ID == "" || (m.Place != PlaceStreet && m.Place != PlaceHome) ||
 		!slices.ContainsFunc(b.Content.Motives, func(x Motive) bool { return x.ID == m.Motive }) ||
-		m.Evening < crimeEarliest-dayStartMinute || m.Evening > crimeLatest-dayStartMinute {
+		m.Evening < 0 || b.ClockMinute(m.Evening) < crimeEarliest || b.ClockMinute(m.Evening) > crimeLatest {
 		return fmt.Errorf("invalid mystery")
 	}
 	return nil

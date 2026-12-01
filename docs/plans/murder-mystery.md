@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 3 are built, and the first half of step 4: death for mod towns, the town carrying on without the dead, the mystery's lists with the example pack begun, and the mystery's setup with visiting (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 4 are built: death for mod towns, the town carrying on without the dead, the mystery's lists with the example pack begun, and the crime itself, set up by the seed and played out by the rules (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -48,7 +48,7 @@ The prologue must always leave enough evidence to name the culprit, the room and
 1. ~~**Death, for mod towns only.**~~ Built 1 December 2026. A character can be dead: they no longer act, and can be found and examined. Base towns reject it.
 2. ~~**The town carries on without them.**~~ Built 1 December 2026. In a town made with the death theme, a townsperson can die. Nobody acts for them, the shop they worked in stays shut, and a request they had out is dropped. The victim is one of the townsfolk: the procedural residents of the base game. The baker, the porter, the guest and the clerk have routines of their own that aren't ready for it, so they and the player still can't be dead.
 3. ~~**Mystery lists.**~~ Built 1 December 2026. A pack sets the `mystery` theme and brings weapons (with the harm each leaves and a trace to find), motives and the mod's own narrator lines. `content/murder-mystery` has them.
-4. **The crime night.** In two parts. First, built 1 December 2026: the seed's setup, every weapon placed in town, and visiting, so the culprit can reach a victim at home. Second: the crime played out as events by the rules, and the body found.
+4. ~~**The crime night.**~~ Built 1 December 2026, in two parts: the seed's setup with visiting, then the crime played out by the rules and the body found the next morning.
 5. **Clues.** Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
 6. **Accusing**, and how the mystery ends.
 7. **The example pack**, `content/murder-mystery`.
@@ -144,6 +144,30 @@ Tests:
   [Simulation checks](../../internal/simulation/mystery_test.go)
 
 The `go test ./...` suite (internal/simulation 138 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 4, second part: the crime (1 December 2026)
+
+- **Played by the rules** (`crime.go`). From the evening the seed chose, the victim and the culprit take their turns by the ordinary commands, one step a minute:
+  - **The victim.** For a crime on the street, they step out for some evening air and stroll to the far end of the street, away from the corner, and linger. For one at home, they stay in.
+  - **The culprit.** They take the weapon from their home, then walk to the victim, or knock at the victim's door and are let in as a neighbour.
+  - **Unseen.** Within reach of the victim, they strike only if nobody else within three squares, the evening light, can see them; otherwise they wait. A player who stays close puts them off.
+  - **The blow.** The victim dies. The pack's harm is on the body and the weapon's trace on the weapon, for anyone who examines them within reach. It makes a heavy thud that anyone within three squares hears (“You hear a heavy thud.”).
+  - **Afterwards** the culprit goes home and puts the weapon down there.
+  - **Put off.** If they can't by 23:00, the culprit takes the weapon home and tries again the next evening.
+- **Found.** At 7:00 the next morning the body is found, and the mod's own line tells the town; the player reads it on that turn: “Word spreads along the street like a chill: Alder Briarwell has been found in the street outside 4 Willowbank Street, lying still.” The place is where the body actually lies: the victim's home, or the nearest door on the street.
+- **Recorded.** The blow and the discovery are events. The chronicle tells them (“19:08 Percy Buttonsworth strikes Alder Briarwell with the rolling pin. Nobody sees.”), as a developer tool.
+- **Setup refined.** A crime at home happens only where the victim lives alone, or with the culprit alone. Elsewhere someone would always be watching, so it happens on the street. The evening may now fall on any day the crime is put off to.
+- **Not yet.** Witnesses hear the thud and see knocks by the existing rules, but the blow itself isn't a sighting anyone can tell of yet, and nobody lies about it. Those are the clues (step 5).
+
+Tests:
+- **Simulation.**
+  - The crime, over twelve seeds with the player at home: it happened in at least ten. The body was found the next morning, with the pack's harm on it and the trace on the weapon. The weapon was back at the culprit's home, the player read the mod's line naming the victim and the place, the chronicle told the blow and the discovery, and the town restored every two hours.
+  - Not while watched: with the player beside the victim all evening, nothing happened, and the culprit put it off to the next evening with the weapon put back.
+  - Tampering: four kinds were rejected.
+
+  [Simulation checks](../../internal/simulation/crime_test.go)
+
+The `go test ./...` suite (internal/simulation 130 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 

@@ -423,6 +423,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		result.Message = message
 		for _, e := range events {
+			if e.Kind == "body_found" && nextBakery.FoundLine() != "" {
+				result.Message += "\n" + nextBakery.FoundLine() // News the whole town hears (crime.go).
+			}
+		}
+		for _, e := range events {
 			if e.ActorID == actorID && e.Payload.Felt != "" {
 				result.Message += "\n" + e.Payload.Felt.Line()
 			}

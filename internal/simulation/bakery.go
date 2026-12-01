@@ -584,6 +584,9 @@ func (b *Bakery) Validate() error {
 	if err := b.validMysterySetup(); err != nil {
 		return err
 	}
+	if err := b.validCrime(); err != nil {
+		return err
+	}
 	if err := b.validQuests(); err != nil {
 		return err
 	}

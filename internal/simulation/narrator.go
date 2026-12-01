@@ -183,6 +183,10 @@ func (b *Bakery) chronicleLine(e Event) string {
 		return who + " brings in a new sack of flour."
 	case "item_used_up":
 		return "The last of a sack of flour is used up."
+	case "crime_committed":
+		return who + " strikes " + b.called(p.Target) + " with the " + b.Entities[p.ItemID].Name + ". Nobody sees."
+	case "body_found":
+		return b.FoundLine()
 	case "item_wilted":
 		return "A " + b.Entities[e.ActorID].Name + " wilts away."
 	}

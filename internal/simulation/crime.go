@@ -1,0 +1,241 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+// The crime (docs/plans/murder-mystery.md, step 4). On the evening the seed
+// chose (mystery.go), the culprit and the victim take their turns by the
+// ordinary rules, one step a minute:
+//   - The victim. Out on the street, they step out of their front door for
+//     some evening air and stroll to the far end of the street, away from the
+//     corner, and linger there. At home, they stay in.
+//   - The culprit fetches the weapon from home, then goes to the victim: along
+//     the street, or knocking at the victim's door and being let in as a
+//     neighbour (visit.go).
+//   - Unseen. Within reach of the victim, they strike only if nobody else
+//     close by (three squares, in the evening light) can see them. Struck, the victim dies; the harm is on the body and the
+//     weapon's trace on the weapon, for anyone who examines them. The blow
+//     makes a heavy thud that anyone close enough hears.
+//   - Afterwards the culprit goes home and puts the weapon down there.
+//   - If the evening runs out (23:00) before they can, the culprit takes the
+//     weapon home and tries again the next evening.
+//
+// At 7:00 the next morning the body is found, and the mod's own “found” line
+// tells the town. Nobody else is guided by any of this: witnesses see, hear
+// and remember only what the rules let them.
+const (
+	crimeGivesUp = 23 * 60
+	foundMinute  = 7 * 60
+	Thud         = PerceptionKind("thud")
+	closeWatch   = 3 // In the evening the culprit minds only people this close.
+)
+
+// mysteryTurn is the victim's or the culprit's move this minute while the
+// mystery is under way. handled reports whether it replaces their routine.
+func (b *Bakery) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEffect, handled bool) {
+	m := b.Mystery
+	if m == nil || (id != m.Victim && id != m.Culprit) || tick < m.Evening {
+		return spatialEffect{}, false
+	}
+	act := func(p Proposal) spatialEffect {
+		p.Scope = scope
+		e, failure := b.resolveSpatial(id, p)
+		if failure != nil {
+			return spatialEffect{}
+		}
+		return e
+	}
+	e := b.Entities[id]
+	at := e.Placement.Cell
+	holding := b.Entities[m.Weapon].Placement.HolderID == id
+	ownHome := b.homeOf(id)
+	late := b.ClockMinute(tick) >= crimeGivesUp || townDay(tick) > townDay(m.Evening)
+	if id == m.Victim {
+		switch {
+		case m.Done || !e.aware():
+			return spatialEffect{}, true
+		case m.Place == PlaceStreet && !late && b.atHome(at):
+			return act(Proposal{Action: ActionGoOut}), true // Some evening air.
+		case m.Place == PlaceStreet && late && !b.atHome(at):
+			return act(Proposal{Action: ActionGoHome}), true
+		case m.Place == PlaceStreet && !late && at != b.streetEnd():
+			// A quiet stroll to the far end of the street, away from the corner.
+			if next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == b.streetEnd() }); ok {
+				if effect, failure := b.walkTowards(id, e, next, dir, "", "", false); failure == nil {
+					return effect, true
+				}
+			}
+		}
+		return spatialEffect{}, true
+	}
+	// The culprit.
+	if m.Done || late {
+		switch {
+		case holding && b.homeAt(at) == ownHome:
+			return act(Proposal{Action: ActionDrop, Args: ActionArgs{Target: m.Weapon}}), true
+		case b.homeAt(at) != nil && b.homeAt(at) != ownHome:
+			return act(Proposal{Action: ActionGoOut}), true
+		case b.homeAt(at) == ownHome:
+			if !m.Done {
+				next := *m
+				next.Evening += minutesPerDay // Try again tomorrow evening.
+				b.Mystery = &next
+			}
+			return spatialEffect{}, true
+		}
+		return act(Proposal{Action: ActionGoHome}), true
+	}
+	victim := b.Entities[m.Victim]
+	switch {
+	case !holding && b.homeAt(at) == ownHome:
+		return act(Proposal{Action: ActionTake, Args: ActionArgs{Target: m.Weapon}}), true
+	case !holding:
+		return act(Proposal{Action: ActionGoHome}), true
+	case inReach(at, victim.Placement.Cell) && !victim.Dead:
+		if b.watched(scope, id, m.Victim) {
+			return spatialEffect{}, true // Wait for a moment nobody sees.
+		}
+		return b.strike(id, m.Victim), true
+	case b.homeAt(at) != nil && b.homeAt(at) != b.homeOf(m.Victim):
+		return act(Proposal{Action: ActionGoOut}), true
+	case b.homeAt(at) != nil:
+		return spatialEffect{}, true // In the victim's home, beside them: wait.
+	}
+	// Out on the street: go to the victim, or to their door.
+	door := b.homeOf(m.Victim)
+	goal := door.Outside
+	if m.Place == PlaceStreet {
+		goal = victim.Placement.Cell
+	}
+	if at == door.Outside && m.Place == PlaceHome {
+		return act(Proposal{Action: ActionKnock, Args: ActionArgs{Target: door.Door}}), true
+	}
+	if inReach(at, goal) && m.Place == PlaceStreet {
+		return spatialEffect{}, true
+	}
+	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == goal || m.Place == PlaceStreet && inReach(c, goal) })
+	if !ok {
+		return spatialEffect{}, true
+	}
+	effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
+	if failure != nil {
+		return spatialEffect{}, true
+	}
+	return effect, true
+}
+
+// streetEnd is the far end of the street, where an evening stroll ends.
+func (b *Bakery) streetEnd() CellPosition {
+	return CellPosition{FloorID: b.FloorID, X: streetWalk, Y: len(b.Cells) - 1}
+}
+
+// watched reports whether anyone but the two of them, close enough to see
+// clearly in the evening, can see the culprit.
+func (b *Bakery) watched(scope Scope, culprit, victim string) bool {
+	at := b.Entities[culprit].Placement.Cell
+	for id, e := range b.Entities {
+		if id == culprit || id == victim || !e.aware() || e.Placement.Cell.FloorID != at.FloorID || manhattanDistance(e.Placement.Cell, at) > closeWatch {
+			continue
+		}
+		if s, err := b.sightOf(scope, id); err == nil && s.hasTarget(culprit) {
+			return true
+		}
+	}
+	return false
+}
+
+// strike is the blow.
+func (b *Bakery) strike(culprit, victim string) spatialEffect {
+	return spatialEffect{kind: "crime_committed", payload: EventPayload{Target: victim, ItemID: b.Mystery.Weapon},
+		entityID: culprit, entity: b.Entities[culprit]}
+}
+
+// commitCrime records the blow's effects: the victim dies, and the harm and
+// the trace are there to find.
+func (b *Bakery) commitCrime(event Event) {
+	m := *b.Mystery
+	weapon := b.Entities[m.Weapon]
+	kind, _ := b.weaponKind(weapon)
+	v := b.Entities[m.Victim]
+	v.Dead, v.Seated, v.HiddenBehind, v.BusyWith, v.BusyUntil = true, false, "", "", 0
+	v.CloseDetail = kind.Harm
+	b.Entities[m.Victim] = v
+	weapon.CloseDetail = kind.Trace
+	b.Entities[m.Weapon] = weapon
+	m.Done, m.CrimeTick = true, event.Tick
+	b.Mystery = &m
+}
+
+// findBody makes the morning's discovery, once.
+func (b *Bakery) findBody(tick int64) {
+	m := b.Mystery
+	if m == nil || !m.Done || m.Found || townDay(tick) <= townDay(m.CrimeTick) || b.ClockMinute(tick) < foundMinute {
+		return
+	}
+	found := *m
+	found.Found = true
+	b.Mystery = &found
+	b.note(m.Victim, "body_found", EventPayload{Target: m.Victim})
+}
+
+// FoundLine is the mod's line for the discovery, filled in.
+func (b *Bakery) FoundLine() string {
+	m := b.Mystery
+	if m == nil || !m.Found {
+		return ""
+	}
+	return b.narration("found", map[string]string{"{victim}": b.Entities[m.Victim].Name, "{place}": b.crimePlace()})
+}
+
+// crimePlace is where the body lies, as the town would say it: in the
+// victim's home, or by the nearest door on the street.
+func (b *Bakery) crimePlace() string {
+	if b.Mystery.Place == PlaceHome {
+		return "their home at " + b.Address(b.Mystery.Victim)
+	}
+	at := b.Entities[b.Mystery.Victim].Placement.Cell
+	for _, h := range b.Homes {
+		if h.Outside == at {
+			return "the street outside " + strconv.Itoa(h.Number) + " " + b.StreetName()
+		}
+	}
+	for _, bz := range b.Businesses {
+		if bz.Outside == at {
+			return "the street outside the " + b.kindOf(&bz).Name
+		}
+	}
+	if at == b.streetEnd() {
+		return "the far end of " + b.StreetName()
+	}
+	return b.StreetName()
+}
+
+// narration fills in one of the mod's narrator lines.
+func (b *Bakery) narration(moment string, fill map[string]string) string {
+	for _, n := range b.Content.MysteryNarration {
+		if n.ID == moment {
+			text := n.Text
+			for k, v := range fill {
+				text = strings.ReplaceAll(text, k, v)
+			}
+			return text
+		}
+	}
+	return ""
+}
+
+func (b *Bakery) validCrime() error {
+	m := b.Mystery
+	if m == nil {
+		return nil
+	}
+	victim := b.Entities[m.Victim]
+	if victim.Dead != m.Done || (m.Found && !m.Done) || (m.Done && (m.CrimeTick < m.Evening || victim.CloseDetail == "")) || (!m.Done && m.CrimeTick != 0) {
+		return fmt.Errorf("invalid crime")
+	}
+	return nil
+}

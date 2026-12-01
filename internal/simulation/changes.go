@@ -48,6 +48,7 @@ func (b *Bakery) townChanges(tick int64) {
 			b.note(id, "item_wilted", EventPayload{Target: id})
 		}
 	}
+	b.findBody(tick) // A mystery's victim, the morning after (crime.go).
 	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= errandsMorning {
 		b.ErrandsDay = today
 		b.morningErrands(today)

@@ -65,6 +65,7 @@ var receiptDescriptions = map[PerceptionKind]string{
 	DoorCreak:         "You hear a door creak.",
 	Clatter:           "You hear a clatter.",
 	Knock:             "You hear a knock.",
+	Thud:              "You hear a heavy thud.",
 	DimLight:          "The light is dim here.",
 	GoodSpirits:       "You're in good spirits.",
 	FeelingLow:        "You feel low.",
@@ -148,6 +149,8 @@ func (k PerceptionKind) SoundPhrase() string {
 		return "a clatter"
 	case Knock:
 		return "a knock"
+	case Thud:
+		return "a heavy thud"
 	default:
 		return ""
 	}
