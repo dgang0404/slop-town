@@ -46,30 +46,36 @@ type ListEdit[T any] struct {
 
 // Pack is one content pack's lists, already read from its files.
 type Pack struct {
-	Ref             PackRef
-	BasementReasons *ListEdit[HardLuck]
-	QuestWants      *ListEdit[QuestWant]
-	Keepsakes       *ListEdit[Keepsake]
-	GivenNames      *ListEdit[NameEntry]
-	FamilyNames     *ListEdit[NameEntry]
-	StreetNames     *ListEdit[NameEntry]
-	Businesses      *ListEdit[BusinessKind]
-	Epigraphs       *ListEdit[Epigraph]
-	Themes          []string // Mod-only themes the pack switches on, such as "death".
+	Ref              PackRef
+	BasementReasons  *ListEdit[HardLuck]
+	QuestWants       *ListEdit[QuestWant]
+	Keepsakes        *ListEdit[Keepsake]
+	GivenNames       *ListEdit[NameEntry]
+	FamilyNames      *ListEdit[NameEntry]
+	StreetNames      *ListEdit[NameEntry]
+	Businesses       *ListEdit[BusinessKind]
+	Epigraphs        *ListEdit[Epigraph]
+	Weapons          *ListEdit[Weapon] // The mystery's (mystery.go).
+	Motives          *ListEdit[Motive]
+	MysteryNarration *ListEdit[NarrationLine]
+	Themes           []string // Mod-only themes the pack switches on, such as "death".
 }
 
 // TownContent is the lists a town was made with, and the packs that made them.
 type TownContent struct {
-	Packs           []PackRef
-	BasementReasons []HardLuck
-	QuestWants      []QuestWant
-	Keepsakes       []Keepsake
-	GivenNames      []NameEntry    `json:",omitempty"` // Empty in saves made before townVersion.
-	FamilyNames     []NameEntry    `json:",omitempty"`
-	StreetNames     []NameEntry    `json:",omitempty"` // Empty in saves made before streetVersion.
-	Businesses      []BusinessKind `json:",omitempty"` // Empty in saves made before businessVersion.
-	Epigraphs       []Epigraph     `json:",omitempty"` // Empty in saves made before narratorVersion.
-	Themes          []string       `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
+	Packs            []PackRef
+	BasementReasons  []HardLuck
+	QuestWants       []QuestWant
+	Keepsakes        []Keepsake
+	GivenNames       []NameEntry     `json:",omitempty"` // Empty in saves made before townVersion.
+	FamilyNames      []NameEntry     `json:",omitempty"`
+	StreetNames      []NameEntry     `json:",omitempty"` // Empty in saves made before streetVersion.
+	Businesses       []BusinessKind  `json:",omitempty"` // Empty in saves made before businessVersion.
+	Epigraphs        []Epigraph      `json:",omitempty"` // Empty in saves made before narratorVersion.
+	Weapons          []Weapon        `json:",omitempty"` // A mystery's only (mystery.go); the base game has none.
+	Motives          []Motive        `json:",omitempty"`
+	MysteryNarration []NarrationLine `json:",omitempty"`
+	Themes           []string        `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 }
 
 var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
@@ -120,6 +126,15 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.Epigraphs, err = applyList(c.Epigraphs, p.Epigraphs, func(e Epigraph) string { return e.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, epigraphs: %w", p.Ref.ID, err)
+		}
+		if c.Weapons, err = applyList(c.Weapons, p.Weapons, func(w Weapon) string { return w.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, weapons: %w", p.Ref.ID, err)
+		}
+		if c.Motives, err = applyList(c.Motives, p.Motives, func(m Motive) string { return m.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, motives: %w", p.Ref.ID, err)
+		}
+		if c.MysteryNarration, err = applyList(c.MysteryNarration, p.MysteryNarration, func(n NarrationLine) string { return n.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, mystery narration: %w", p.Ref.ID, err)
 		}
 		for _, theme := range p.Themes {
 			if !slices.Contains(c.Themes, theme) {
@@ -226,6 +241,9 @@ func (c *TownContent) validate() error {
 		}); err != nil {
 			return err
 		}
+	}
+	if err := c.validMystery(); err != nil {
+		return err
 	}
 	if len(c.Epigraphs) > 0 {
 		if err := checkList("epigraphs", c.Epigraphs, func(e Epigraph) string { return e.ID }, validEpigraph); err != nil {

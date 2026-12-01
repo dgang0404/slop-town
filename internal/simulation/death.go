@@ -26,7 +26,7 @@ import (
 const ThemeDeath = "death"
 
 // knownThemes are the mod-only themes a pack can switch on.
-var knownThemes = []string{ThemeDeath}
+var knownThemes = []string{ThemeDeath, ThemeMystery}
 
 // aware reports whether an entity is someone who can act and perceive.
 func (e SpatialEntity) aware() bool { return e.Kind == Actor && !e.Dead }

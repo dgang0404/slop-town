@@ -138,15 +138,18 @@ func ReadManifest(dir string) (Manifest, error) {
 
 // lists is the shape of lists.json. Every list is optional, as are the themes.
 type lists struct {
-	BasementReasons *simulation.ListEdit[simulation.HardLuck]     `json:"basement_reasons"`
-	QuestWants      *simulation.ListEdit[simulation.QuestWant]    `json:"quest_wants"`
-	Keepsakes       *simulation.ListEdit[simulation.Keepsake]     `json:"keepsakes"`
-	GivenNames      *simulation.ListEdit[simulation.NameEntry]    `json:"given_names"`
-	FamilyNames     *simulation.ListEdit[simulation.NameEntry]    `json:"family_names"`
-	StreetNames     *simulation.ListEdit[simulation.NameEntry]    `json:"street_names"`
-	Businesses      *simulation.ListEdit[simulation.BusinessKind] `json:"businesses"`
-	Epigraphs       *simulation.ListEdit[simulation.Epigraph]     `json:"epigraphs"`
-	Themes          []string                                      `json:"themes"` // Mod-only themes to switch on, such as "death".
+	BasementReasons  *simulation.ListEdit[simulation.HardLuck]      `json:"basement_reasons"`
+	QuestWants       *simulation.ListEdit[simulation.QuestWant]     `json:"quest_wants"`
+	Keepsakes        *simulation.ListEdit[simulation.Keepsake]      `json:"keepsakes"`
+	GivenNames       *simulation.ListEdit[simulation.NameEntry]     `json:"given_names"`
+	FamilyNames      *simulation.ListEdit[simulation.NameEntry]     `json:"family_names"`
+	StreetNames      *simulation.ListEdit[simulation.NameEntry]     `json:"street_names"`
+	Businesses       *simulation.ListEdit[simulation.BusinessKind]  `json:"businesses"`
+	Epigraphs        *simulation.ListEdit[simulation.Epigraph]      `json:"epigraphs"`
+	Weapons          *simulation.ListEdit[simulation.Weapon]        `json:"weapons"`
+	Motives          *simulation.ListEdit[simulation.Motive]        `json:"motives"`
+	MysteryNarration *simulation.ListEdit[simulation.NarrationLine] `json:"mystery_narration"`
+	Themes           []string                                       `json:"themes"` // Mod-only themes to switch on, such as "death".
 }
 
 // parseLists reads the bytes of a pack's lists.json: one strict JSON object
@@ -190,6 +193,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		}
 		p.BasementReasons, p.QuestWants, p.Keepsakes, p.Themes = l.BasementReasons, l.QuestWants, l.Keepsakes, l.Themes
 		p.GivenNames, p.FamilyNames, p.StreetNames, p.Businesses, p.Epigraphs = l.GivenNames, l.FamilyNames, l.StreetNames, l.Businesses, l.Epigraphs
+		p.Weapons, p.Motives, p.MysteryNarration = l.Weapons, l.Motives, l.MysteryNarration
 	}
 	return m, p, nil
 }
@@ -370,6 +374,7 @@ func changedLists(p simulation.Pack) []string {
 		"basement_reasons": p.BasementReasons != nil, "quest_wants": p.QuestWants != nil, "keepsakes": p.Keepsakes != nil,
 		"given_names": p.GivenNames != nil, "family_names": p.FamilyNames != nil, "street_names": p.StreetNames != nil,
 		"businesses": p.Businesses != nil, "epigraphs": p.Epigraphs != nil,
+		"weapons": p.Weapons != nil, "motives": p.Motives != nil, "mystery_narration": p.MysteryNarration != nil,
 	} {
 		if set {
 			names = append(names, name)

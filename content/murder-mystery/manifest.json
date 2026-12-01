@@ -1,0 +1,7 @@
+{
+  "manifest_version": 1,
+  "content_api": 1,
+  "id": "murder-mystery",
+  "version": 1,
+  "dependencies": []
+}

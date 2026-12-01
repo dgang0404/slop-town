@@ -1,0 +1,23 @@
+{
+  "themes": ["death", "mystery"],
+  "weapons": {"entries": [
+    {"id": "rolling-pin", "name": "rolling pin", "harm": "a bruise at the temple", "trace": "a smear of flour on its handle, and a dent in the wood"},
+    {"id": "flat-iron", "name": "flat iron", "harm": "a bruise at the back of the head", "trace": "a fresh scuff on its base, and a thread caught on the handle"},
+    {"id": "garden-trowel", "name": "garden trowel", "harm": "a scrape along the arm and a bruise above the ear", "trace": "fresh soil packed under its rim"},
+    {"id": "marble-bookend", "name": "marble bookend", "harm": "a bruise on the brow", "trace": "a chip off one corner, freshly broken"},
+    {"id": "copper-kettle", "name": "copper kettle", "harm": "a bruise at the shoulder and the jaw", "trace": "a new dent in its side, still bright"}
+  ]},
+  "motives": {"entries": [
+    {"id": "debt", "text": "owed {victim} more money than they could ever pay back"},
+    {"id": "envy", "text": "had long envied {victim}'s good fortune"},
+    {"id": "secret", "text": "had a secret that {victim} had found out"},
+    {"id": "inheritance", "text": "stood to inherit from {victim}"},
+    {"id": "old-quarrel", "text": "had never forgiven {victim} for an old quarrel"}
+  ]},
+  "mystery_narration": {"entries": [
+    {"id": "found", "text": "Word spreads along the street like a chill: {victim} has been found in {place}, lying still."},
+    {"id": "wrong", "text": "{accused} stares at you, hurt and astonished. Whoever did this is still out there."},
+    {"id": "solved", "text": "It all fits at last. {culprit} did it, in {place}, with the {weapon}. The town breathes out, and remembers {victim} kindly."},
+    {"id": "escaped", "text": "Days pass, and the trail goes cold. {culprit} will never answer for it."}
+  ]}
+}

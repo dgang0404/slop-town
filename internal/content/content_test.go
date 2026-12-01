@@ -211,3 +211,14 @@ func TestScaffoldAPack(t *testing.T) {
 		t.Fatal("a bad ID was accepted")
 	}
 }
+
+// The bundled murder mystery pack loads, with both themes and its lists.
+func TestTheMurderMysteryPack(t *testing.T) {
+	c, err := Compose([]string{filepath.Join("..", "..", "content", "murder-mystery")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(c.Themes, ",") != "death,mystery" || len(c.Weapons) < 3 || len(c.Motives) == 0 || len(c.MysteryNarration) != 4 {
+		t.Fatal(c.Themes, c.Weapons, c.Motives)
+	}
+}

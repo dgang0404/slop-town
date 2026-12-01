@@ -36,11 +36,14 @@ A pack can also change the game's procedural lists with an optional `lists.json`
 | `street_names` | `id`, `name` (up to 40) | The name of the street in a town the player sized; the seed picks one |
 | `businesses` | `id`, `name`, `job` (up to 40 each), `opens`, `closes` (hours, 5 to 22, open at least two hours) | The businesses besides the bakery in a town the player sized, each with a townsperson working there |
 | `epigraphs` | `id`, `text` (up to 300), `source` (up to 80) | The line each day opens with in a town the player sized; the base game's are from Shakespeare |
+| `weapons` | `id`, `name` (up to 40), `harm`, `trace` (up to 120 each) | A murder mystery's weapons; needs the `mystery` theme, and at least three |
+| `motives` | `id`, `text` (up to 200; `{victim}` only) | Why someone in a murder mystery might have done it |
+| `mystery_narration` | `id` (`found`, `wrong`, `solved` or `escaped`), `text` (up to 300) | A murder mystery's own narrator lines, one for each moment |
 | `quest_wants` | `id`, `item` (up to 40) | What the resident with the keepsake asks for. A want is only chosen if the town has an item by that name, or a planter for a mint sprig |
 
 - **Modes.** `add` (the default) appends entries with new IDs. `change` swaps base entries by ID. `replace` sets the whole list. This follows the owner's decision that a mod adds to the base by default and can change the base as an option.
 - **Checks.** Every list is optional, but a list given needs at least one entry, and a town's list holds at most 200. IDs follow the pack ID rules. Text is one line of printable characters with no leading or trailing space. Unknown lists or fields, repeated IDs and trailing data are errors. `lists.json` must be a regular file of at most 256 KiB.
-- **Themes.** `"themes": ["death"]` switches on content that belongs only in mods, as the [Phase 6 boundary](plans/phase-6.md#base-game-food-and-community-realism-mods) says. The town saves the themes. The only one so far is `death`, for the [murder mystery](plans/murder-mystery.md); unknown themes are errors.
+- **Themes.** `"themes": ["death"]` switches on content that belongs only in mods, as the [Phase 6 boundary](plans/phase-6.md#base-game-food-and-community-realism-mods) says. The town saves the themes. There are two so far, both for the [murder mystery](plans/murder-mystery.md) (`content/murder-mystery`). `death` lets a townsperson die. `mystery` needs `death`, and requires the weapons, motives and mystery narration lists. Unknown themes are errors.
 - **Order.** Packs apply in dependency order, each to the result of the ones before; packs that don't depend on each other apply in ID order.
 
 To start a new save with packs, run the game with `-mod PACK_DIRECTORY`, once for each pack, including every pack the others depend on. The save keeps the lists it ended up with and which packs and versions made them, so later visits need no `-mod` and replay exactly even if the pack files change or disappear. `difficulty` names the packs a save was made with. `packcheck` also checks a pack's lists; a pack that depends on others has its entries checked when it is loaded with them.

@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Step 1, death for mod towns, and step 2, the town carrying on without the dead, are built (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 3 are built: death for mod towns, the town carrying on without the dead, and the mystery's lists, with the example pack begun (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -47,7 +47,7 @@ The prologue must always leave enough evidence to name the culprit, the room and
 
 1. ~~**Death, for mod towns only.**~~ Built 1 December 2026. A character can be dead: they no longer act, and can be found and examined. Base towns reject it.
 2. ~~**The town carries on without them.**~~ Built 1 December 2026. In a town made with the death theme, a townsperson can die. Nobody acts for them, the shop they worked in stays shut, and a request they had out is dropped. The victim is one of the townsfolk: the procedural residents of the base game. The baker, the porter, the guest and the clerk have routines of their own that aren't ready for it, so they and the player still can't be dead.
-3. **Mystery lists.** The pack's victim, weapons, traces, motives and narrator lines, checked like the other lists.
+3. ~~**Mystery lists.**~~ Built 1 December 2026. A pack sets the `mystery` theme and brings weapons (with the harm each leaves and a trace to find), motives and the mod's own narrator lines. `content/murder-mystery` has them.
 4. **The crime night.** The seeded prologue, played out as events.
 5. **Clues.** Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
 6. **Accusing**, and how the mystery ends.
@@ -94,6 +94,29 @@ Tests:
   [Simulation checks](../../internal/simulation/death_test.go)
 
 The `go test ./...` suite (internal/simulation 137 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 3: the mystery's lists (1 December 2026)
+
+- **The theme** (`mystery.go`). A pack's `lists.json` sets `"themes": ["death", "mystery"]`; the mystery theme needs death too. The mystery's rules will switch on only in such a town.
+- **The lists.** The base game has none of these, and a mystery pack must bring them all:
+  - `weapons`: at least three, each with a `name`, the `harm` it leaves, told plainly and briefly as the owner's cosy tone asks, and the `trace` examining it finds;
+  - `motives`: why someone might have done it, with `{victim}` for the victim;
+  - `mystery_narration`: the mod's own narrator lines, one for each moment, each with only its own placeholders. The moments are `found` (`{victim}`, `{place}`), `wrong` (`{accused}`), `solved` (`{culprit}`, `{victim}`, `{place}`, `{weapon}`) and `escaped` (`{culprit}`).
+
+  Like every list, they can be added to, changed or replaced by packs stacked on top, so a pack can, for instance, add weapons to the murder mystery.
+- **The example pack** (`content/murder-mystery`) has both themes, the lists and a README:
+  - five weapons: a rolling pin, a flat iron, a garden trowel, a marble bookend and a copper kettle, chosen to belong to this town;
+  - five motives;
+  - the four narrator lines.
+
+  Each trace describes only the weapon itself, never a fact the game doesn't have. `mods` lists it, and `packcheck murder-mystery` checks it.
+- **Not yet.** Nothing uses the lists in play yet: the crime night (step 4) will.
+
+Tests:
+- **Simulation.** A complete mystery pack composed, and a village made with it kept its lists and restored. The base game had none. Ten kinds of broken pack were rejected: a missing theme of either kind, too few weapons, no motives, a missing moment, an unknown moment, another moment's placeholder, a stray placeholder in a motive, braces in a weapon and an empty harm. [Simulation checks](../../internal/simulation/mystery_test.go)
+- **Loader.** The bundled pack loaded with both themes, its weapons, motives and four lines. [Loader checks](../../internal/content/content_test.go)
+
+The `go test ./...` suite (internal/simulation 130 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 
