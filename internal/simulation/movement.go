@@ -171,6 +171,10 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Choose an item and someone to give it to."}
 		}
+	case ActionAccuse:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Place: args.Place, Weapon: args.Weapon}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", "Accuse someone, saying where and with what."}
+		}
 	case ActionUse, ActionRead:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Choose one thing to use."}
@@ -201,6 +205,9 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		if failure != nil {
 			return spatialEffect{}, failure
 		}
+	}
+	if action == ActionAccuse {
+		return b.accuse(view, actor, args) // A mystery's ending (accuse.go).
 	}
 	if action == ActionGive {
 		return b.give(view.ObserverID, actor, args.Target, args.Container)

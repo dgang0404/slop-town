@@ -69,6 +69,8 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 	switch event.Kind {
 	case "crime_committed":
 		b.commitCrime(*event) // A mystery's crime (crime.go).
+	case "mystery_accused":
+		b.recordAccusation(*event) // accuse.go
 	case "actors_conversed":
 		x := event.Payload.Dialogue
 		b.noteRequest(*event)

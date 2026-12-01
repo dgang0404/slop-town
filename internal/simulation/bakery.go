@@ -292,10 +292,11 @@ const (
 	// narratorVersion (79, in narrator.go): the town's changes are events, and each day opens with a line.
 	// visitVersion, mysteryVersion (80, in visit.go and mystery.go): someone home lets in a knocker they know, and a mystery pack's town gets its setup.
 	// clueVersion (81, in clues.go): a mystery's evening is seen and remembered, anyone can be asked about last night, and the culprit lies.
+	// accuseVersion (82, in accuse.go): a mystery can be solved, or lost, by accusing someone.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = clueVersion
+	latestContentVersion = accuseVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -335,7 +336,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = clueVersion
+		b.ContentVersion = accuseVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}
@@ -583,6 +584,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validMysterySetup(); err != nil {
+		return err
+	}
+	if err := b.validAccusations(); err != nil {
 		return err
 	}
 	if err := b.validCrime(); err != nil {

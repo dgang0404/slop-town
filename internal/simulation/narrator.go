@@ -154,6 +154,8 @@ func (b *Bakery) chronicleLine(e Event) string {
 		if p.Target == b.InteriorID && b.inPlace(p.Destination, b.InteriorID) {
 			return who + " goes into the bakery."
 		}
+	case "mystery_accused":
+		return b.accusationLine(e)
 	case "actor_went_home":
 		return who + " goes home."
 	case "item_given":

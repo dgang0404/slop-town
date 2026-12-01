@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 5 are built: death for mod towns, the town carrying on without the dead, the mystery's lists with the example pack begun, the crime itself, set up by the seed and played out by the rules, and the clues (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 6 are built: death for mod towns, the town carrying on without the dead, the mystery's lists with the example pack begun, the crime itself, set up by the seed and played out by the rules, the clues, and accusing, so a mystery now plays from start to end (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -50,7 +50,7 @@ The prologue must always leave enough evidence to name the culprit, the room and
 3. ~~**Mystery lists.**~~ Built 1 December 2026. A pack sets the `mystery` theme and brings weapons (with the harm each leaves and a trace to find), motives and the mod's own narrator lines. `content/murder-mystery` has them.
 4. ~~**The crime night.**~~ Built 1 December 2026, in two parts: the seed's setup with visiting, then the crime played out by the rules and the body found the next morning.
 5. ~~**Clues.**~~ Built 1 December 2026. Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
-6. **Accusing**, and how the mystery ends.
+6. ~~**Accusing**, and how the mystery ends.~~ Built 1 December 2026.
 7. **The example pack**, `content/murder-mystery`.
 8. **Lies, told well and spotted.** How convincing a lie is would depend on the liar's charm and intellect. Whether a listener notices a slip would depend on their perception and how well they know the liar. A slip shows on the face, so noticing it is seeing something real, and the clue stays fair.
 9. **Tuning**, checking every seed is solvable. If a crime leaves too little evidence to name the culprit, the room and the weapon, the setup draws again from the seed with a count of tries mixed in. It stays deterministic and needs no clues placed by hand.
@@ -200,6 +200,29 @@ Tests:
   [Simulation checks](../../internal/simulation/clues_test.go)
 
 The `go test ./...` suite (internal/simulation 144 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 6: accusing (1 December 2026)
+
+- **The command** (`accuse.go`, and `play.go` in the terminal). `accuse NAME on the street with WEAPON`, or `at home`. “in the street”, “in their house” and the like work too. The accused must be within reach: an accusation is made to someone's face. It is refused before the body is found (“There's nothing to accuse anyone of.”) and after the mystery has ended (“It's over now.”). The weapon must be one of the things in town on the pack's list.
+- **Right on all three**: who, where (the street or the victim's home) and with what. The mystery is solved, and the mod's “solved” line tells how it ends.
+- **Wrong** on any of them: the mod's “wrong” line follows. The accused trusts the accuser two steps less and likes them a step less. Anyone else close enough to hear, who can see the accuser, trusts the accuser a step less.
+- **Wrong guesses** follow the difficulty, as the owner decided: any number on easy, three on medium, two on hard, one from super hard up. They are counted for each accuser. After the last one, the mod's “escaped” line tells that the culprit got away, and the mystery ends unsolved.
+- **Same rule for everyone.** Anyone can accuse. Residents don't yet, because they don't form suspicions of their own (see step 5).
+- **Recorded.** The accusation is an event, and the chronicle tells it: “The player accuses Percy Buttonsworth, on the street, with the rolling pin. It's the truth.”
+- **Checks.** A save is rejected if the mystery is both solved and escaped, solved by something that isn't a person, solved or accused before the body was found, or has more wrong guesses than the level allows, or an escape without them.
+- **Version 82.** Towns the player sizes are made at content version 82. The base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - Right: the culprit accused, in the right place, with the weapon named in capitals and with “the”. The mod's solved line named the culprit, the place, the weapon and the victim, the chronicle told it, and a second accusation was refused. The town restored.
+  - Wrong: the culprit in the wrong place got the wrong line, and the culprit trusted the player two steps less. On hard, a second wrong guess (an innocent person) let the culprit get away, the chronicle told it, and a later accusation was refused. The town restored.
+  - Refused: before the body was found, with a spoon, somewhere unknown, and from out of reach.
+  - Wrong guesses by level, and four kinds of tampering, were checked.
+
+  [Simulation checks](../../internal/simulation/accuse_test.go)
+- **Terminal.** Three ways of saying it parsed, and five broken ones were refused. In a new mystery village, accusing the porter too soon was refused. [Terminal checks](../../cmd/sloptown/accuse_test.go)
+
+The `go test ./...` suite (internal/simulation 137 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 

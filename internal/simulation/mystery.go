@@ -126,6 +126,10 @@ type Mystery struct {
 	Done      bool   `json:",omitempty"` // The crime has happened (crime.go).
 	CrimeTick int64  `json:",omitempty"`
 	Found     bool   `json:",omitempty"` // The body has been found.
+	// Accusing (accuse.go).
+	Wrong   map[string]int `json:",omitempty"` // Wrong accusations, by accuser.
+	Solved  string         `json:",omitempty"` // Who named the culprit, place and weapon.
+	Escaped bool           `json:",omitempty"` // An accuser's last guess was wrong, and the culprit got away.
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.

@@ -66,6 +66,8 @@ type ActionArgs struct {
 	Speech    SpeechLine `json:"speech,omitzero"`
 	Minutes   int        `json:"minutes,omitempty"` // Turns left in a long wait, counting this one.
 	Until     string     `json:"until,omitempty"`   // Time of day a long wait ends at, on the minute clock.
+	Place     string     `json:"place,omitempty"`   // Where an accusation says it happened: PlaceStreet or PlaceHome.
+	Weapon    string     `json:"weapon,omitempty"`  // The weapon an accusation names.
 }
 
 type FixtureArgs = ActionArgs
@@ -173,6 +175,7 @@ type EventPayload struct {
 	Batch             int            `json:",omitempty"` // How a batch of bread turned out (work_outcomes.go).
 	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
+	Verdict           string         `json:",omitempty"` // How an accusation turned out (accuse.go).
 }
 
 type requestKey struct{ actorID, requestID string }

@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and wants it built before the murder mystery's last steps. Nothing is built yet. Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Nothing is built yet. Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -74,9 +74,11 @@ A list of needs, each with a weight for each person (none, 1, 2, 5 or 10) that c
 
 A notebook entry keeps the feeling it carried and how strong it was. A person keeps their few strongest memories, about eight. When something stronger comes along, it pushes out the faintest. Talking about a kept memory brings its feeling back a little. Over a long time, kept memories nudge traits and values, alongside practice.
 
-### 7. Life goals
+### 7. Life goals and desires
 
 Each grown-up has one life goal from a list, such as opening a shop of their own, marrying, mastering their trade, being trusted by the whole street or seeing a child grown. It colours their needs and the requests they make for help. A goal that comes true brings a strong good feeling and a kept memory. One that can't come true just stays unmet; nothing forces it.
+
+**The player too** (owner decision, 1 December 2026). The player has desires and a life goal from the seed, like anyone. They are felt, not shown: a pull toward something, told as a feeling (“You find yourself thinking about the empty shop on the corner.”). There is no checklist, marker or walkthrough. They guide the narrator, which shapes the telling of the player's days around them, taking story shapes from Shakespeare's plays, already the narrator's source, as patterns to follow. Because the goal, the town and the people all come from the seed, the way there is different every time, and the player can ignore the pull entirely.
 
 ### 8. Hardened by tragedy (mods with death only)
 
@@ -84,20 +86,25 @@ In a town made with the death theme, each death someone sees or hears of affects
 
 ### 9. History before day 1
 
-Once the steps above give people enough reasons of their own, the seed can run the town forward a few years before the story begins. It would be a coarse run under the same rules, with marriages, moves, quarrels, favours and lies. Those events would be kept and marked as before the story. Relationships, values and kept memories would come from that history instead of being set directly, and the chronicle could tell the town's past. A history run without those reasons would only be a dull log, so this step comes last.
+Once the steps above give people enough reasons of their own, the seed can run the town forward before the story begins, for a number of years the seed also decides (owner decision, 1 December 2026). It would be a coarse run under the same rules, with marriages, moves, quarrels, favours and lies. Those events would be kept and marked as before the story. Relationships, values and kept memories would come from that history instead of being set directly, and the chronicle could tell the town's past. A history run without those reasons would only be a dull log, so this step comes last.
+
+### 10. A look at the town before you start
+
+The new-game screen would show a short preview of what the seed made: a few lines of the town's story and history, some of its people, and the player's own situation, all in the narrator's words and without hidden numbers. **Regenerate** draws a new seed and shows a new preview. From hard up there is no regenerating: the first town is the one you get (owner request, 1 December 2026). This belongs to the terminal, which asks the simulation for the preview, and it comes after the history (step 9), which gives the preview most of what it tells.
 
 ## Order with the murder mystery
 
 1. Mystery step 6, accusing. It doesn't depend on this plan, and it makes the mystery playable from start to end.
 2. Steps 1 to 5 of this plan.
-3. Mystery steps 7 and 8: the example pack, and checking every seed can be solved. Needs change who is out in the evening, and the mystery's evidence depends on that, so the checking has to come after needs.
-4. Steps 6 to 9 of this plan.
+3. Mystery steps 7 to 9: the example pack, lies told well and spotted, and checking every seed can be solved. Needs change who is out in the evening, and the mystery's evidence depends on that, so the checking has to come after needs.
+4. Steps 6 to 10 of this plan.
 
 Two more ideas belong to the mystery plan: how convincing a lie is against how readily it is spotted, and making every seed solvable by drawing again from the seed. See [the murder mystery](murder-mystery.md#order).
 
-## Questions for the owner
+## Owner decisions (1 December 2026)
 
-1. **The player's needs.** Proposed: the player has needs like everyone, noticed as feelings only. Or should the player be exempt?
-2. **The first values.** Is honesty, family, hard work, neighbourliness, tradition, privacy, craft and leisure the right starting list?
-3. **The bakery visit.** Proposed: needs replace the fixed daily bakery visit, with the bakery as the main place to meet people. Or keep the visit and add needs-driven outings on top?
-4. **How much history.** For step 9: a few years, or a generation?
+1. **The player's needs and desires.** The player has needs, desires and a life goal like everyone, felt as feelings and pulls, never shown as numbers or a checklist. They guide the narrator (step 7).
+2. **The first values.** Honesty, family, hard work, neighbourliness, tradition, privacy, craft and leisure are approved.
+3. **The bakery visit.** The owner left it to the plan: “what needs done needs done”. Needs replace the fixed daily visit. The bakery meets several needs at once (company, taking it easy, bread), so most people still go most days, but because they want to, not by rule.
+4. **How much history.** The seed decides it, like everything else.
+5. **A preview with regenerate**, except from hard up (step 10).
