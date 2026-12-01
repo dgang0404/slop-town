@@ -179,9 +179,9 @@ func (b *Bakery) advanceEmotionalEndurance(scope Scope, events []Event) {
 // people twice as fast in company, everyone else either way.
 func recoveryRate(e SpatialEntity, company bool) int {
 	switch {
-	case e.Confidence > 0 && e.Confidence <= introvertedLevel && company:
+	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel && company:
 		return 0
-	case e.Confidence >= outgoingLevel && company:
+	case e.Outgoing >= outgoingLevel && company:
 		return 2
 	}
 	return 1

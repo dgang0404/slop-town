@@ -35,16 +35,16 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	if choices, err := c.TableChoices(player); err != nil || len(choices) != len(tableQuestions) {
 		t.Fatal(choices, err)
 	}
-	// Seed 42 makes the clerk a little more confident than the guest.
-	if g, k := c.bakery.Entities["bakery/guest"].Confidence, c.bakery.Entities[clerk].Confidence; g != 6 || k != 7 {
+	// Seed 42 makes the clerk a little more outgoing than the guest.
+	if g, k := c.bakery.Entities["bakery/guest"].Outgoing, c.bakery.Entities[clerk].Outgoing; g != 6 || k != 7 {
 		t.Fatal(g, k)
 	}
-	// Both remember the table talk. The more confident one answers.
+	// Both remember the table talk. The more outgoing one answers.
 	if r := ask("conversation", conversation); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe clerk replies, “The guest asked me whether we should come back after closing.”") {
 		t.Fatal(r)
 	}
-	// Nobody has been told anything yet, so the more confident one says so.
+	// Nobody has been told anything yet, so the more outgoing one says so.
 	if r := ask("nobody-knows", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The clerk replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
@@ -79,7 +79,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	// A shy clerk who alone knows lets the guest answer for the table, but
 	// still tells the story when asked by name.
 	shy := c.bakery.Entities[clerk]
-	shy.Confidence = introvertedLevel
+	shy.Outgoing = introvertedLevel
 	c.bakery.Entities[clerk] = shy
 	if r := ask("shy-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
@@ -88,11 +88,11 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 		!strings.Contains(r.Message, "The clerk replies, “You told me "+told) {
 		t.Fatal(r)
 	}
-	// When both know, a shy guest lets the confident clerk speak, and a shy clerk lets the guest.
+	// When both know, a shy guest lets the outgoing clerk speak, and a shy clerk lets the guest.
 	if r := ask("shy-clerk-both", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies,") {
 		t.Fatal(r)
 	}
-	shy.Confidence = 7
+	shy.Outgoing = 7
 	c.bakery.Entities[clerk] = shy
 	pages, err := c.Journal(player)
 	if err != nil {
@@ -113,7 +113,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	// opened the table's talk depends on the town's own version, so either
 	// retelling can follow.
 	c.bakery.ContentVersion = secondTableVersion
-	if r := ask("before-confidence", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “") {
+	if r := ask("before-outgoing", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “") {
 		t.Fatal(r)
 	}
 }

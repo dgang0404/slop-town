@@ -195,7 +195,7 @@ func (b *Bakery) talkedOverAtTable(view Observation, question DialogueChoice, me
 	}
 	over := ""
 	for _, id := range members {
-		if b.Entities[id].Confidence == 0 || (b.Entities[id].Irritated == 0 && b.readinessIn(id, circle) < talkOverLevel) {
+		if b.Entities[id].Outgoing == 0 || (b.Entities[id].Irritated == 0 && b.readinessIn(id, circle) < talkOverLevel) {
 			continue
 		}
 		if over == "" || weight(id) > weight(over) {

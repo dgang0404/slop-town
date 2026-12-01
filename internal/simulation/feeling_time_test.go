@@ -110,19 +110,19 @@ func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 	}
 }
 
-// Readiness is confidence moved by feelings. At the second table a weighed-down
-// person is one step less ready to speak. Older towns use confidence alone.
+// Readiness is outgoing level moved by feelings. At the second table a weighed-down
+// person is one step less ready to speak. Older towns use outgoing level alone.
 func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 	const guest, clerk = "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
 	b := c.bakery
 	// Since workerOutgoingVersion the baker has a level too, and with no feelings it is their readiness.
-	if b.ContentVersion != latestTableVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != b.Entities["bakery/baker"].Confidence || b.Entities["bakery/baker"].Confidence == 0 {
+	if b.ContentVersion != latestTableVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != b.Entities["bakery/baker"].Outgoing || b.Entities["bakery/baker"].Outgoing == 0 {
 		t.Fatal(b.ContentVersion, b.readiness(clerk))
 	}
-	weigh := func(id string, confidence int, occupied bool) {
+	weigh := func(id string, outgoing int, occupied bool) {
 		e := b.Entities[id]
-		e.Confidence, e.Occupied = confidence, occupied
+		e.Outgoing, e.Occupied = outgoing, occupied
 		b.Entities[id] = e
 	}
 	speaks := func(id string) (n int) {
@@ -134,10 +134,10 @@ func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 		}
 		return n
 	}
-	// A confidence 4 clerk sometimes answers for the table, but never while weighed down.
+	// An outgoing 4 clerk sometimes answers for the table, but never while weighed down.
 	weigh(clerk, 4, false)
 	if speaks(clerk) == 0 {
-		t.Fatal("a confidence 4 clerk never spoke up")
+		t.Fatal("an outgoing 4 clerk never spoke up")
 	}
 	weigh(clerk, 4, true)
 	if b.readiness(clerk) != 3 || speaks(clerk) != 0 {

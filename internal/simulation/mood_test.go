@@ -69,7 +69,7 @@ func TestMoodMovesReadinessAndSlights(t *testing.T) {
 	circle := b.tableCircle()
 	even := b.readinessIn(guest, circle)
 	withTraits(b, guest, func(e *SpatialEntity) { e.Nerves, e.Mood, e.MoodFade = 5, 2, 60 })
-	if got := b.readinessIn(guest, circle); got != min(even+1, maxConfidence) {
+	if got := b.readinessIn(guest, circle); got != min(even+1, maxOutgoing) {
 		t.Fatal("good spirits", even, got)
 	}
 	withTraits(b, guest, func(e *SpatialEntity) { e.Mood = -2 })

@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, strength with weights, intellect and charm (see “Results”). Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: the outgoing level, trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, strength with weights, intellect and charm (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -10,7 +10,7 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 4. **Work needs a mix.** A baker needs strength, some intellect and good endurance. A librarian needs intellect, and some strength to move books and to walk to the library. A resident's job draws on, and trains, the stats it uses.
 5. **Personality on a well-studied model, with our own names.** Personality uses the five-factor model (the “Big Five”) underneath, with names of Slop Town's own.
 6. **Keep references generic.** The design documents don't name other games.
-7. **The trait names.** Outgoing, Curious, Careful, Warm and Nerves are approved (30 November 2026). Later the same day the owner renamed two: the trait first called Steady (“steady and careful”) is just Careful, since endurance already covers steadiness, and the high end of Nerves is Focused rather than Easily rattled, so no end of any scale reads as a negative. Saves keep the field name `Steady`, and the seed draws under it, so existing saves open and every town generates the same people.
+7. **The trait names.** Outgoing, Curious, Careful, Warm and Nerves are approved (30 November 2026). Later the same day the owner renamed two: the trait first called Steady (“steady and careful”) is just Careful, since endurance already covers steadiness, and the high end of Nerves is Focused rather than Easily rattled, so no end of any scale reads as a negative. Saves keep the field name `Steady`, and the seed draws under it, so existing saves open and every town generates the same people. The owner also asked that the code and documents call the first trait Outgoing throughout: the level first built as confidence is now `Outgoing` in the code (`maxOutgoing`, `seededOutgoing`, `workerOutgoing`, `outgoingVersion`, `chimeInLevel`), while saves keep the key `Confidence` and the seed keeps its `confidence/` streams.
 8. **Both ends are good.** Every trait is worth having at either end. Prickly has as many upsides as Warm, and Calm as many as Focused; the low end is a different way to play, not a weaker one. A player can lean one way for a while and then change.
 9. **Feelings level up.** Emotional capacities grow with use like every other level.
 10. **Emotional endurance.** An overall emotional endurance decides how much a character can take in from other people, residents or players, before it wears on them. It is one number, and the difficulty level sets where the player starts.
@@ -50,7 +50,7 @@ The five-factor model is the personality model with the most research behind it.
 | Warm | Agreeableness | Prickly | Warm |
 | Nerves | Neuroticism | Calm | Focused |
 
-Confidence, as built, already is the Outgoing trait: the same 1 to 10 scale, introverted at 3 or less and outgoing at 7 or more. It would keep working as it does.
+The outgoing level, as built, already is the Outgoing trait: the same 1 to 10 scale, introverted at 3 or less and outgoing at 7 or more. It would keep working as it does.
 
 ## Proposal: how feelings tie it together
 
@@ -67,7 +67,7 @@ How the layers connect:
 - **Feelings feed mood, and mood feeds feelings.** Several good moments lift the mood; a low mood makes the next slight sting more.
 - **Feelings move relationships.** As now: being heard out raises affection, a lie found out lowers trust.
 
-This builds on what exists rather than replacing it. The first step would be the five traits, with Outgoing as today's confidence, and Nerves changing how strongly the existing feelings start and how fast they fade.
+This builds on what exists rather than replacing it. The first step would be the five traits, with Outgoing as the existing outgoing level (first called confidence), and Nerves changing how strongly the existing feelings start and how fast they fade.
 
 ## The mirror item
 
@@ -113,7 +113,7 @@ Like physical endurance, emotional endurance is how much a character can take be
 
 New second-table towns use content version 58 (`traitsVersion`). The rules are in `internal/simulation/traits.go`.
 
-- **Everyone has a personality.** When a second-table town is created, every character gets Curious, Careful, Warm and Nerves, each from 1 to 10, from the town's seed. The draw uses no random stream, so nothing else in the town changes. The player starts at 5 on each, as with confidence. Outgoing is the existing confidence, which the workers don't have yet. Practice towns and older saves have no traits.
+- **Everyone has a personality.** When a second-table town is created, every character gets Curious, Careful, Warm and Nerves, each from 1 to 10, from the town's seed. The draw uses no random stream, so nothing else in the town changes. The player starts at 5 on each, as with the outgoing level. Outgoing is that existing level, which the workers don't have yet. Practice towns and older saves have no traits.
 - **Nerves.** A focused character (Nerves 7 or more) carries embarrassment, irritation and the wear of hearing complaints for half as long again before each step fades. On town time, a step of irritation lasts nine hours instead of six. A calm character (3 or less) carries them for half as long, three hours. Being pleased is unaffected. The other strengths listed above for each end, such as a focused person sensing trouble early, come in later slices.
 - **The rest.** Curious, Careful and Warm are in place with no effect yet. Their effects, and Outgoing for the workers, come in later slices.
 - **Developer tools.** `profile` shows the personality, for example “Personality: outgoing 6, curious 8, careful 1, warm 8, nerves 8 (out of 10).”
@@ -148,7 +148,7 @@ The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke comm
 
 ### The workers' outgoing level (30 November 2026)
 
-New second-table towns use content version 60 (`workerOutgoingVersion`). The baker and the porter now have an outgoing level, seeded the same way as the table's guests (`workerConfidence` in `internal/simulation/traits.go`), so every character has all five traits. It affects them as it does anyone: their readiness to speak, how they recover from people (introverts alone, outgoing people in company), and their growth along the scale. A save that changes a worker's starting level is rejected on restore.
+New second-table towns use content version 60 (`workerOutgoingVersion`). The baker and the porter now have an outgoing level, seeded the same way as the table's guests (`workerOutgoing` in `internal/simulation/traits.go`), so every character has all five traits. It affects them as it does anyone: their readiness to speak, how they recover from people (introverts alone, outgoing people in company), and their growth along the scale. A save that changes a worker's starting level is rejected on restore.
 
 Results:
 - **Simulation.** In a seed-42 town both workers had a level from 1 to 10 matching the seed, the save restored, and a changed level was rejected. The baker's readiness with no feelings was their level, and leaning moved it; before version 60 a worker had no level and nothing moved. [Simulation checks](../../internal/simulation/traits_test.go) · [Growth](../../internal/simulation/growth_test.go)

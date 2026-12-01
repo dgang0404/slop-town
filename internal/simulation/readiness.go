@@ -7,16 +7,16 @@ import (
 )
 
 // readiness is how ready someone is to speak in a group right now: their
-// confidence moved by how they feel (group-talk-feelings.md §2). Being weighed
+// outgoing level moved by how they feel (group-talk-feelings.md §2). Being weighed
 // down by a heavy answer lowers it by one step. Relief leaves it as it is.
-// Before readinessVersion, and for anyone without a confidence level, it is
-// just the confidence.
+// Before readinessVersion, and for anyone without an outgoing level level, it is
+// just the outgoing level.
 func (b *Bakery) readiness(id string) int {
 	person := b.Entities[id]
-	if b.ContentVersion < readinessVersion || person.Confidence == 0 {
-		return person.Confidence
+	if b.ContentVersion < readinessVersion || person.Outgoing == 0 {
+		return person.Outgoing
 	}
-	return min(max(person.Confidence+b.feelingShift(person), 1), maxConfidence)
+	return min(max(person.Outgoing+b.feelingShift(person), 1), maxOutgoing)
 }
 
 // feelingShift sums the person's current feelings, scaled by intensity,
@@ -30,20 +30,20 @@ func (b *Bakery) feelingShift(person SpatialEntity) int {
 	return min(max(shift, -3), 3)
 }
 
-// readinessIn is readiness in a particular circle: confidence moved by
+// readinessIn is readiness in a particular circle: outgoing level moved by
 // feelings and by the company (group-talk-feelings.md §2). The circle is
 // everyone taking part, the person included. Before companyShiftVersion the
 // company makes no difference.
 func (b *Bakery) readinessIn(id string, circle []string) int {
 	person := b.Entities[id]
-	if b.ContentVersion < companyShiftVersion || person.Confidence == 0 {
+	if b.ContentVersion < companyShiftVersion || person.Outgoing == 0 {
 		return b.readiness(id)
 	}
 	shift := b.feelingShift(person) + b.companyShift(id, circle) + b.moodShift(person)
 	if b.wornOut(person) {
 		shift-- // Worn out by people, a step less ready to speak.
 	}
-	return min(max(person.Confidence+shift, 1), maxConfidence)
+	return min(max(person.Outgoing+shift, 1), maxOutgoing)
 }
 
 // companyShift is +1 when most of the others are familiar, +1 more when

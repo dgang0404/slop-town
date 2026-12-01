@@ -147,13 +147,13 @@ func TestSecondTableSaveNeedsItsPeople(t *testing.T) {
 		t.Fatal(err)
 	}
 	bold := c.bakery.Entities["bakery/guest"]
-	bold.Confidence = maxConfidence
+	bold.Outgoing = maxOutgoing
 	c.bakery.Entities["bakery/guest"] = bold
 	if data, err = c.bakery.Snapshot(); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := RestoreBakery(data, "bakery", c.clock); err == nil {
-		t.Fatal("restored a confidence level that the seed did not draw")
+		t.Fatal("restored an outgoing level that the seed did not draw")
 	}
 	delete(c.bakery.Entities, "bakery/clerk")
 	data, err = c.bakery.Snapshot()

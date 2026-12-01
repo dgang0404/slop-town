@@ -58,19 +58,19 @@ type SpatialEntity struct {
 	Strides             int             `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
 	Seated              bool            `json:",omitempty"`
 	RestInPlacePercent  int             `json:",omitempty"`
-	Confidence          int             `json:",omitempty"`       // Hidden placeholder level, 1 to 10, for speaking up in a group. The Outgoing trait.
-	Curious             int             `json:",omitempty"`       // Hidden personality trait, 1 to 10: set in their ways to curious.
-	Careful             int             `json:"Steady,omitempty"` // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
-	Warm                int             `json:",omitempty"`       // Hidden personality trait, 1 to 10: prickly to warm.
-	Nerves              int             `json:",omitempty"`       // Hidden personality trait, 1 to 10: calm to focused.
-	EmotionalEndurance  int             `json:",omitempty"`       // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
-	SocialWear          int             `json:",omitempty"`       // Strain from people so far, up to EmotionalEndurance.
-	SocialWearFade      int             `json:",omitempty"`       // Minutes on town time, or turns, until a point of strain eases.
-	SocialWornOut       bool            `json:",omitempty"`       // Worn out since last fully recovered; recovering trains the level.
-	Mood                int             `json:",omitempty"`       // Running balance of recent feelings, -3 to +3. Hidden.
-	MoodFade            int             `json:",omitempty"`       // Minutes on town time, or turns, until the mood drifts a step toward even.
-	BusyWith            ActionKind      `json:",omitempty"`       // A long action on town time that is still going on.
-	BusyUntil           int64           `json:",omitempty"`       // The last tick of that action.
+	Outgoing            int             `json:"Confidence,omitempty"` // Hidden trait, 1 to 10: introverted to outgoing. Saved under its first name, outgoing level.
+	Curious             int             `json:",omitempty"`           // Hidden personality trait, 1 to 10: set in their ways to curious.
+	Careful             int             `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
+	Warm                int             `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
+	Nerves              int             `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
+	EmotionalEndurance  int             `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
+	SocialWear          int             `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
+	SocialWearFade      int             `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
+	SocialWornOut       bool            `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
+	Mood                int             `json:",omitempty"`           // Running balance of recent feelings, -3 to +3. Hidden.
+	MoodFade            int             `json:",omitempty"`           // Minutes on town time, or turns, until the mood drifts a step toward even.
+	BusyWith            ActionKind      `json:",omitempty"`           // A long action on town time that is still going on.
+	BusyUntil           int64           `json:",omitempty"`           // The last tick of that action.
 	SeekingRestSpot     bool            `json:",omitempty"`
 	WalkedCells         uint32          `json:",omitempty"`
 	EnduranceBouts      int             `json:",omitempty"`
@@ -196,11 +196,11 @@ const (
 	groupConversationVersion      = 32 // A bystander can remember a check-in they can see.
 	answerFirstVersion            = 33 // A bystander can answer a visible check-in before the person asked.
 	secondTableVersion            = 34 // A second table talks on its own during the check-in lulls.
-	confidenceVersion             = 35 // Seeded confidence decides who speaks up at the second table.
-	chimeInVersion                = 36 // A confident person at the table answers for someone who doesn't know.
-	speakUpChanceVersion          = 37 // Confidence is a seeded chance to answer first, not a fixed threshold.
-	tableOpenerVersion            = 38 // Confidence weighs a seeded chance of who opens the second table's talk.
-	readinessVersion              = 39 // Readiness, confidence moved by feelings, replaces confidence at the second table.
+	outgoingVersion               = 35 // A seeded outgoing level decides who speaks up at the second table.
+	chimeInVersion                = 36 // An outgoing person at the table answers for someone who doesn't know.
+	speakUpChanceVersion          = 37 // Outgoing is a seeded chance to answer first, not a fixed threshold.
+	tableOpenerVersion            = 38 // Outgoing weighs a seeded chance of who opens the second table's talk.
+	readinessVersion              = 39 // Readiness, the outgoing level moved by feelings, replaces it at the second table.
 	groupFeelingsVersion          = 40 // Being thanked pleases, and a silent table embarrasses; both fade and move readiness.
 	companyShiftVersion           = 41 // Familiar company makes someone readier to speak, and strangers less ready.
 	tableWaysVersion              = 42 // The player starts mid-scale, and introverted and outgoing moments offer different ways to ask.
@@ -328,11 +328,11 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 					return nil, err
 				}
 				person := b.Entities[prefix+role]
-				person.Confidence = seededConfidence(draw)
+				person.Outgoing = seededOutgoing(draw)
 				b.Entities[prefix+role] = person
 			}
 			player := b.Entities[prefix+"player"]
-			player.Confidence = middleConfidence
+			player.Outgoing = middleOutgoing
 			b.Entities[prefix+"player"] = player
 			b.giveTraits()
 		}
@@ -490,8 +490,8 @@ func (b *Bakery) Validate() error {
 		if e.Kind == Telephone && (b.ContentVersion < phoneContentVersion || e.Portable || e.Placement.HolderID != "") {
 			return fmt.Errorf("invalid telephone %q", id)
 		}
-		if e.Confidence != 0 && (e.Kind != Actor || b.ContentVersion < confidenceVersion || e.Confidence < 1 || e.Confidence > maxConfidence) {
-			return fmt.Errorf("invalid confidence for %q", id)
+		if e.Outgoing != 0 && (e.Kind != Actor || b.ContentVersion < outgoingVersion || e.Outgoing < 1 || e.Outgoing > maxOutgoing) {
+			return fmt.Errorf("invalid outgoing level for %q", id)
 		}
 		if (e.BusyWith != "" || e.BusyUntil != 0) && (e.Kind != Actor || !b.MinuteClock || b.ClockRules < longActionsOnTownTime ||
 			longActionMinutes[e.BusyWith] == 0 || e.BusyUntil <= 0) {

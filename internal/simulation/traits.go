@@ -9,7 +9,7 @@ import (
 // Personality traits (docs/plans/stats.md, owner decisions of 30 November
 // 2026). The simulation uses the five-factor model under Slop Town's own
 // names, each a hidden level from 1 to 10:
-//   - Outgoing (extraversion) is the confidence that already exists.
+//   - Outgoing (extraversion) is the level first built as outgoing level.
 //   - Curious (openness): set in their ways at the low end, curious at the high.
 //   - Careful (conscientiousness): easygoing, or careful.
 //   - Warm (agreeableness): prickly, or warm.
@@ -19,7 +19,7 @@ import (
 // to play, not a weaker one. In a new second-table town every character
 // gets the four new traits from the seed, without drawing from any random
 // stream, so nothing else in the town changes. The player starts in the
-// middle of each, as with confidence.
+// middle of each, as with the outgoing level.
 //
 // This first slice gives Nerves its effect: an focused character
 // (7 or more) carries embarrassment, irritation and the wear of hearing
@@ -33,9 +33,9 @@ var workerRoles = []string{"baker", "porter"}
 
 const workerOutgoingVersion = 60
 
-// workerConfidence is where a worker's outgoing level starts.
-func (b *Bakery) workerConfidence(role string) int {
-	return seededConfidence(seededSample(b.Seed, "confidence/"+role, 0))
+// workerOutgoing is where a worker's outgoing level starts.
+func (b *Bakery) workerOutgoing(role string) int {
+	return seededOutgoing(seededSample(b.Seed, "confidence/"+role, 0))
 }
 
 const (
@@ -84,8 +84,8 @@ func (b *Bakery) giveTraits() {
 	if b.ContentVersion >= workerOutgoingVersion {
 		for _, role := range workerRoles {
 			id := url.PathEscape(b.WorldID) + "/" + role
-			if e := b.Entities[id]; e.Kind == Actor && e.Confidence == 0 {
-				e.Confidence = b.workerConfidence(role)
+			if e := b.Entities[id]; e.Kind == Actor && e.Outgoing == 0 {
+				e.Outgoing = b.workerOutgoing(role)
 				b.Entities[id] = e
 			}
 		}
@@ -112,8 +112,8 @@ func (b *Bakery) Traits(id string) []Trait {
 		return nil
 	}
 	var traits []Trait
-	if e.Confidence != 0 {
-		traits = append(traits, Trait{"outgoing", e.Confidence}) // Workers had none before workerOutgoingVersion.
+	if e.Outgoing != 0 {
+		traits = append(traits, Trait{"outgoing", e.Outgoing}) // Workers had none before workerOutgoingVersion.
 	}
 	for _, name := range traitNames {
 		traits = append(traits, Trait{name, *e.trait(name)})

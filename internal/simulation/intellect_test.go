@@ -135,10 +135,12 @@ func TestBrokenIntellectIsRejected(t *testing.T) {
 		t.Fatal(reading)
 	}
 	for name, breakIt := range map[string]func(*Bakery){
-		"too clever":        func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.Intellect = 11 }) },
-		"reading a person":  func(b *Bakery) { withTraits(b, "bakery/guest", func(e *SpatialEntity) { e.ReadingLevel = 3 }) },
-		"clever spoon":      func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Intellect = 3 }) },
-		"study full":        func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.IntellectPractice = studySessions }) },
+		"too clever":       func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.Intellect = 11 }) },
+		"reading a person": func(b *Bakery) { withTraits(b, "bakery/guest", func(e *SpatialEntity) { e.ReadingLevel = 3 }) },
+		"clever spoon":     func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Intellect = 3 }) },
+		"study full": func(b *Bakery) {
+			withTraits(b, "bakery/player", func(e *SpatialEntity) { e.IntellectPractice = studySessions })
+		},
 		"unreadable volume": func(b *Bakery) { withTraits(b, "bakery/book", func(e *SpatialEntity) { e.ReadingLevel = 11 }) },
 	} {
 		b := feelingsTown(t, 42).bakery

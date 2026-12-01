@@ -107,7 +107,7 @@ func TestBeingThankedPleases(t *testing.T) {
 func TestASilentTableEmbarrasses(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := feelingsTown(t, 1)
-	if g, k := c.bakery.Entities[guest].Confidence, c.bakery.Entities[clerk].Confidence; g > introvertedLevel || k > introvertedLevel {
+	if g, k := c.bakery.Entities[guest].Outgoing, c.bakery.Entities[clerk].Outgoing; g > introvertedLevel || k > introvertedLevel {
 		t.Fatal(g, k)
 	}
 	walkTo(t, c, South, South)
@@ -169,7 +169,7 @@ func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
 		t.Fatal(got)
 	}
 	b.Entities[clerk] = e
-	if b.readiness(clerk) != e.Confidence-1 {
+	if b.readiness(clerk) != e.Outgoing-1 {
 		t.Fatal(b.readiness(clerk))
 	}
 	if got := feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, 60, FeltPleased, FeltMorePleased, FeltEased); got != FeltEased || e.Embarrassed != 0 || e.Pleased != 0 || e.EmbarrassedFade != 0 {
@@ -179,7 +179,7 @@ func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
 		feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, 60, FeltPleased, FeltMorePleased, FeltEased)
 	}
 	b.Entities[clerk] = e
-	if e.Pleased != maxFeeling || b.readiness(clerk) != min(e.Confidence+3, maxConfidence) {
+	if e.Pleased != maxFeeling || b.readiness(clerk) != min(e.Outgoing+3, maxOutgoing) {
 		t.Fatal(e.Pleased, b.readiness(clerk))
 	}
 	// Saves are checked: no feeling over 3, no fade longer than a step, never

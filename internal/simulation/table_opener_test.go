@@ -8,19 +8,19 @@ import (
 )
 
 // From version 38 either person at the second table may open its talk. A
-// seeded roll for the turn, weighted by confidence, decides who does, and
+// seeded roll for the turn, weighted by outgoing level, decides who does, and
 // retellings follow whoever actually spoke.
-func TestConfidenceDecidesWhoOpensTheTable(t *testing.T) {
+func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
 	if c.bakery.ContentVersion != latestTableVersion {
 		t.Fatal(c.bakery.ContentVersion)
 	}
 	// From version 41 the roll uses readiness: the two know each other, so
-	// each is one step readier than their confidence.
+	// each is one step readier than their outgoing level.
 	circle := c.bakery.tableCircle()
 	g, k := c.bakery.readinessIn(guest, circle), c.bakery.readinessIn(clerk, circle)
-	if g != c.bakery.Entities[guest].Confidence+1 || k != c.bakery.Entities[clerk].Confidence+1 {
+	if g != c.bakery.Entities[guest].Outgoing+1 || k != c.bakery.Entities[clerk].Outgoing+1 {
 		t.Fatal(g, k)
 	}
 	opened := map[string]int{}
@@ -70,7 +70,7 @@ func TestConfidenceDecidesWhoOpensTheTable(t *testing.T) {
 	}
 }
 
-func TestOpeningTheTableFollowsConfidence(t *testing.T) {
+func TestOpeningTheTableFollowsOutgoing(t *testing.T) {
 	bold, shy := 0, 0
 	for tick := int64(1); tick <= 2000; tick++ {
 		if opensTable(42, tick, 9, 1) {

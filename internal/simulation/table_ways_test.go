@@ -20,8 +20,8 @@ func TestThePlayerStartsMidScale(t *testing.T) {
 	const player = "bakery/player"
 	c := feelingsTown(t, 42)
 	b := c.bakery
-	if b.ContentVersion != latestTableVersion || b.Entities[player].Confidence != middleConfidence {
-		t.Fatal(b.ContentVersion, b.Entities[player].Confidence)
+	if b.ContentVersion != latestTableVersion || b.Entities[player].Outgoing != middleOutgoing {
+		t.Fatal(b.ContentVersion, b.Entities[player].Outgoing)
 	}
 	walkTo(t, c, South, South)
 	choices, err := c.TableChoices(player)
@@ -30,17 +30,17 @@ func TestThePlayerStartsMidScale(t *testing.T) {
 	}
 	b = c.bakery // Each turn commits a new state.
 	// Among the two strangers at the table, the player is at 4: the middle.
-	if got := b.readinessIn(player, append(b.tableMembers(mustObserve(t, b, player)), player)); got != middleConfidence-1 {
+	if got := b.readinessIn(player, append(b.tableMembers(mustObserve(t, b, player)), player)); got != middleOutgoing-1 {
 		t.Fatal(got)
 	}
 	me := b.Entities[player]
-	me.Confidence = middleConfidence + 1
+	me.Outgoing = middleOutgoing + 1
 	b.Entities[player] = me
 	if restores(t, b, c) {
 		t.Fatal("restored a player who did not start mid-scale")
 	}
 	plain := secondTableTown(t, false)
-	if plain.bakery.Entities[player].Confidence != 0 {
+	if plain.bakery.Entities[player].Outgoing != 0 {
 		t.Fatal("an ordinary town gave the player a level")
 	}
 }

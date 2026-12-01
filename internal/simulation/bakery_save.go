@@ -53,28 +53,28 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 		return nil, fmt.Errorf("missing second table")
 	}
 	starts := map[string]int{}
-	if b.ContentVersion >= confidenceVersion {
+	if b.ContentVersion >= outgoingVersion {
 		for _, role := range tableRoles {
-			start := seededConfidence(seededSample(b.Seed, "confidence/"+role, 0))
-			if b.Entities[prefix+role].Confidence != start+b.Entities[prefix+role].Grown || clock.draws["confidence/"+role] != 1 {
-				return nil, fmt.Errorf("invalid confidence for the %s", role)
+			start := seededOutgoing(seededSample(b.Seed, "confidence/"+role, 0))
+			if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown || clock.draws["confidence/"+role] != 1 {
+				return nil, fmt.Errorf("invalid outgoing level for the %s", role)
 			}
 			starts[prefix+role] = start
 		}
 		// The player starts in the middle of the scale from tableWaysVersion.
 		want := 0
 		if b.ContentVersion >= tableWaysVersion {
-			want = middleConfidence
+			want = middleOutgoing
 		}
-		if b.Entities[prefix+"player"].Confidence != want+b.Entities[prefix+"player"].Grown {
-			return nil, fmt.Errorf("invalid confidence for the player")
+		if b.Entities[prefix+"player"].Outgoing != want+b.Entities[prefix+"player"].Grown {
+			return nil, fmt.Errorf("invalid outgoing level for the player")
 		}
 		starts[prefix+"player"] = want
 		if b.ContentVersion >= workerOutgoingVersion {
 			for _, role := range workerRoles {
-				start := b.workerConfidence(role)
-				if b.Entities[prefix+role].Confidence != start+b.Entities[prefix+role].Grown {
-					return nil, fmt.Errorf("invalid confidence for the %s", role)
+				start := b.workerOutgoing(role)
+				if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown {
+					return nil, fmt.Errorf("invalid outgoing level for the %s", role)
 				}
 				starts[prefix+role] = start
 			}

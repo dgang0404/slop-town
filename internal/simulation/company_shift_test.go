@@ -55,7 +55,7 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 	// The same shy member answers for the table among familiar people but not
 	// among strangers.
 	shy := b.Entities[clerk]
-	shy.Confidence = 4
+	shy.Outgoing = 4
 	b.Entities[clerk] = shy
 	speaks := func(circle []string) (n int) {
 		for tick := int64(1); tick <= 200; tick++ {
@@ -75,9 +75,9 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 	if b.readinessIn(clerk, strangers) != 5 || speaks(strangers) == 0 {
 		t.Fatal(b.readinessIn(clerk, strangers), speaks(strangers))
 	}
-	// A confident member speaks up among strangers too, and more readily among friends.
+	// An outgoing member speaks up among strangers too, and more readily among friends.
 	bold := b.Entities[guest]
-	bold.Confidence = 8
+	bold.Outgoing = 8
 	b.Entities[guest] = bold
 	b.Notebooks[guest] = nil
 	if b.readinessIn(guest, strangers) != 7 {
@@ -101,7 +101,7 @@ func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := feelingsTown(t, 12)
 	b := c.bakery
-	if g, k := b.Entities[guest].Confidence, b.Entities[clerk].Confidence; g != 2 || k != 3 {
+	if g, k := b.Entities[guest].Outgoing, b.Entities[clerk].Outgoing; g != 2 || k != 3 {
 		t.Fatal(g, k)
 	}
 	// This seed lays the street out differently, so stand beside the table directly.

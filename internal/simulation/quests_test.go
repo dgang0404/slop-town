@@ -141,7 +141,7 @@ func TestTheMirrorQuest(t *testing.T) {
 		p := b.Entities[player]
 		for _, line := range []string{
 			"You spend a minute looking yourself over in the pocket mirror.",
-			fmt.Sprintf("Personality: outgoing %d, curious %d, careful %d, warm %d, nerves %d (out of 10).", p.Confidence, p.Curious, p.Careful, p.Warm, p.Nerves),
+			fmt.Sprintf("Personality: outgoing %d, curious %d, careful %d, warm %d, nerves %d (out of 10).", p.Outgoing, p.Curious, p.Careful, p.Warm, p.Nerves),
 			fmt.Sprintf("Emotional endurance: %d of 10, with %d spent.", p.EmotionalEndurance, p.SocialWear),
 			"Mood: ",
 		} {
@@ -229,7 +229,7 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 		c := feelingsTown(t, 42)
 		for _, id := range []string{"bakery/baker", "bakery/porter"} {
 			withTraits(c.bakery, id, func(e *SpatialEntity) {
-				e.Confidence = outgoing
+				e.Outgoing = outgoing
 				if wornOut {
 					e.SocialWear, e.SocialWearFade, e.SocialWornOut = e.EmotionalEndurance, 30, true
 				}
@@ -247,7 +247,7 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 		}
 		return seen
 	}
-	shy, outgoing, worn := routine(1, false), routine(maxConfidence, false), routine(1, true)
+	shy, outgoing, worn := routine(1, false), routine(maxOutgoing, false), routine(1, true)
 	if !slices.Equal(shy, outgoing) || !slices.Equal(shy, worn) {
 		t.Fatal("the workers' routine depends on how outgoing they are")
 	}

@@ -41,20 +41,20 @@ func tellClerk(t *testing.T, c *Coordinator) {
 	}
 }
 
-// From version 37 confidence is a chance. The same seeded roll decides each
+// From version 37 outgoing level is a chance. The same seeded roll decides each
 // time, so the clerk usually answers first but sometimes lets the guest speak.
 func TestSpeakingUpIsASeededChance(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != latestTableVersion || c.bakery.Entities[clerk].Confidence != 7 {
-		t.Fatal(c.bakery.ContentVersion, c.bakery.Entities[clerk].Confidence)
+	if c.bakery.ContentVersion != latestTableVersion || c.bakery.Entities[clerk].Outgoing != 7 {
+		t.Fatal(c.bakery.ContentVersion, c.bakery.Entities[clerk].Outgoing)
 	}
 	tellClerk(t, c)
 	hearsay := tableQuestions[2].Line
 	outcomes := map[bool]int{}
 	for i := 0; i < 12; i++ {
 		tick := c.clock.Tick() + 1
-		want := int(speakUpRoll(c.bakery.Seed, clerk, tick)) < c.bakery.Entities[clerk].Confidence
+		want := int(speakUpRoll(c.bakery.Seed, clerk, tick)) < c.bakery.Entities[clerk].Outgoing
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("ask-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay}))
 		got := strings.Contains(r.Message, "The clerk answers first")
 		if r.Status != "accepted" || got != want {
@@ -73,15 +73,15 @@ func TestSpeakingUpIsASeededChance(t *testing.T) {
 	}
 	// A shy clerk never answers for the guest, whatever the roll.
 	shy := c.bakery.Entities[clerk]
-	shy.Confidence = introvertedLevel
+	shy.Outgoing = introvertedLevel
 	c.bakery.Entities[clerk] = shy
 	for i := 0; i < 6; i++ {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("shy-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay})); strings.Contains(r.Message, "answers first") {
 			t.Fatal(r)
 		}
 	}
-	// The most confident clerk always does.
-	shy.Confidence = maxConfidence
+	// The most outgoing clerk always does.
+	shy.Outgoing = maxOutgoing
 	c.bakery.Entities[clerk] = shy
 	for i := 0; i < 6; i++ {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("bold-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay})); !strings.Contains(r.Message, "answers first") {

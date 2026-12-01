@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-// A confident person at the table answers when the person asked has nothing to say.
-func TestConfidentNeighborAnswersFirst(t *testing.T) {
+// An outgoing person at the table answers when the person asked has nothing to say.
+func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
 	if c.bakery.ContentVersion != latestTableVersion {
@@ -48,7 +48,7 @@ func TestConfidentNeighborAnswersFirst(t *testing.T) {
 		return c.Submit(player, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: guest, Speech: hearsay}))
 	}
 	told := strings.TrimSuffix(strings.Replace(share.Words, "I saw", "you saw", 1), ".")
-	// The clerk (confidence 7) knows and the guest does not, so the clerk answers first.
+	// The clerk (outgoing 7) knows and the guest does not, so the clerk answers first.
 	r := askGuest("ask-guest")
 	if r.Status != "accepted" || !strings.Contains(r.Message, "You ask the guest, “What have you heard from other people?”\nThe clerk answers first, “You told me "+told) {
 		t.Fatal(r)
@@ -76,22 +76,22 @@ func TestConfidentNeighborAnswersFirst(t *testing.T) {
 	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
-	// A clerk below the confident level lets the guest answer for themselves.
+	// A clerk below the chime-in level lets the guest answer for themselves.
 	modest := c.bakery.Entities[clerk]
-	modest.Confidence = confidentLevel - 1
+	modest.Outgoing = chimeInLevel - 1
 	c.bakery.Entities[clerk] = modest
 	if r := askGuest("modest-clerk"); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	// Asking the clerk directly is unchanged.
-	modest.Confidence = confidentLevel
+	modest.Outgoing = chimeInLevel
 	c.bakery.Entities[clerk] = modest
 	if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: hearsay})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "The clerk replies, “You told me "+told) || strings.Contains(r.Message, "answers first") {
 		t.Fatal(r)
 	}
 	// A version 35 town keeps people answering for themselves.
-	c.bakery.ContentVersion = confidenceVersion
+	c.bakery.ContentVersion = outgoingVersion
 	if r := askGuest("before-chime-in"); r.Status != "accepted" || strings.Contains(r.Message, "answers first") {
 		t.Fatal(r)
 	}

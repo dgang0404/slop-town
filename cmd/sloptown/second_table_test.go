@@ -113,7 +113,7 @@ func TestClerkAnswersFirstAcrossRestart(t *testing.T) {
 	}
 }
 
-// Confidence is a chance from version 37, so asking the guest again over
+// Outgoing is a chance from version 37, so asking the guest again over
 // several turns sometimes lets the guest answer. Reopening keeps each outcome.
 func TestClerkSometimesLetsTheGuestAnswer(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "tables.sqlite")
@@ -130,7 +130,7 @@ func TestClerkSometimesLetsTheGuestAnswer(t *testing.T) {
 	}
 }
 
-// From version 38 confidence weighs who opens the table's talk, so over a long
+// From version 38 outgoing level weighs who opens the table's talk, so over a long
 // wait the journal hears the clerk speak too. Reopening keeps each line.
 func TestEitherPersonOpensTheTableAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "tables.sqlite")

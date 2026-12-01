@@ -156,16 +156,16 @@ func (b *Bakery) askWholeTable(view Observation, line SpeechLine, members []stri
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
-// Choose who speaks for the table. Before confidence existed, the first person
-// who knew answered, or else the first person at the table. With confidence,
-// the most confident person who knows answers. A shy person who is the only
-// one who knows lets someone else reply. If nobody knows, the most confident
+// Choose who speaks for the table. Before outgoing levels existed, the first person
+// who knew answered, or else the first person at the table. With outgoing levels,
+// the most outgoing person who knows answers. A shy person who is the only
+// one who knows lets someone else reply. If nobody knows, the most outgoing
 // person says so. Ties keep the table's order.
 func (b *Bakery) tableAnswerer(circle, members []string, knows func(string) bool) string {
 	if len(members) == 0 {
 		return ""
 	}
-	if b.ContentVersion < confidenceVersion {
+	if b.ContentVersion < outgoingVersion {
 		for _, id := range members {
 			if knows(id) {
 				return id
@@ -200,31 +200,31 @@ func (b *Bakery) tableAnswerer(circle, members []string, knows func(string) bool
 	return speaker
 }
 
-// confidentLevel is the confidence at which someone answers for another person at their table.
-const confidentLevel = 7
+// chimeInLevel is the outgoing level at which someone answers for another person at their table.
+const chimeInLevel = 7
 
 // speaksUp reports whether this person answers first for someone else. At
-// first confidence was a threshold. From speakUpChanceVersion it is a chance:
-// a seeded roll out of ten must fall below the person's confidence, and shy
+// first the outgoing level was a threshold. From speakUpChanceVersion it is a chance:
+// a seeded roll out of ten must fall below the person's outgoing level, and shy
 // people never answer for others. The roll is keyed by the turn, so asking
 // again later can turn out differently while a replay of the same history
 // always does the same thing.
 func (b *Bakery) speaksUp(id string, circle []string) bool {
-	confidence := b.readinessIn(id, circle)
+	outgoing := b.readinessIn(id, circle)
 	if b.ContentVersion < speakUpChanceVersion {
-		return confidence >= confidentLevel
+		return outgoing >= chimeInLevel
 	}
-	if confidence <= introvertedLevel {
+	if outgoing <= introvertedLevel {
 		return false
 	}
-	return int(speakUpRoll(b.Seed, id, b.now)) < confidence
+	return int(speakUpRoll(b.Seed, id, b.now)) < outgoing
 }
 
 func speakUpRoll(seed int64, id string, tick int64) uint64 {
-	return seededSample(seed, "speak-up/"+id, uint64(tick)) % maxConfidence
+	return seededSample(seed, "speak-up/"+id, uint64(tick)) % maxOutgoing
 }
 
-// When the person asked has nothing to say, a confident person sitting with
+// When the person asked has nothing to say, an outgoing person sitting with
 // them who knows answers first. The reply belongs to whoever gave it.
 func (b *Bakery) chimeIn(view Observation, asked string, choice DialogueChoice, exchange Exchange) (spatialEffect, bool) {
 	line := choice.Line

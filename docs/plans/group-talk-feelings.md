@@ -1,19 +1,19 @@
-# Group talk — confidence, feelings and relationships (design draft)
+# Group talk — the outgoing level, feelings and relationships (design draft)
 
-Status: draft, 29 November 2026. The owner answered most of the open questions the same day; see “Owner decisions” below. No code until the remaining questions are settled. This draft builds on the Phase 7 notes “Introversion and confidence in a group”, “Paying attention” and “Emotional weight through the day” ([phase-7.md](phase-7.md)), and on master design §9.2–9.3 (personality, emotion, inertia), §10 (directional relationships), §13.1 (personality levels) and §14.8 (intent and tone). [Master design](../design/Slop_Town_Master_Design_Revised_v7.docx)
+Status: draft, 29 November 2026. The owner answered most of the open questions the same day; see “Owner decisions” below. No code until the remaining questions are settled. This draft builds on the Phase 7 notes “Introversion and the outgoing level in a group”, “Paying attention” and “Emotional weight through the day” ([phase-7.md](phase-7.md)), and on master design §9.2–9.3 (personality, emotion, inertia), §10 (directional relationships), §13.1 (personality levels) and §14.8 (intent and tone). [Master design](../design/Slop_Town_Master_Design_Revised_v7.docx)
 
 ## Owner decisions (29 November 2026)
 
-1. **Confidence is its own trait,** separate from Courage and Charm. For example, a librarian can have plenty of charm and courage and still be very introverted. Keeping the traits apart makes characters more varied. This settles master design question 9 for confidence. The other traits stay open.
+1. **Confidence is its own trait,** separate from Courage and Charm. For example, a librarian can have plenty of charm and courage and still be very introverted. Keeping the traits apart makes characters more varied. This settles master design question 9 for the outgoing level. The other traits stay open.
 2. **Feelings run on town time,** not turns. Some feelings stay, some fade quickly, and some take a long time to fade.
 3. **Introverted and outgoing players get different options, not more or fewer.** Being introverted closes some options and opens others, and being outgoing does the same. This makes it fine to play introverted. It replaces the earlier wording in phase 7 that levels “never take a choice away from the player”.
 4. **A feeling announces itself on the turn it starts,** with a short line the character would notice, such as “Your face feels warm.” It also goes in the journal.
 5. **Trust and affection are separate stats,** and each one is directional.
-6. **~~The player's starting confidence comes from the difficulty.~~** Replaced on 29 November 2026 by decisions 7 and 8 below: difficulty sets resources and save rules instead. The rest of this decision stands. An introverted start makes the opening harder, for example introducing yourself. Every level, confidence included, then rises through use, as in a use-based experience system. Doing things that involve a trait slowly raises it (master design §13.1: “Levels grow by use and reflection, with diminishing returns”).
+6. **~~The player's starting the outgoing level comes from the difficulty.~~** Replaced on 29 November 2026 by decisions 7 and 8 below: difficulty sets resources and save rules instead. The rest of this decision stands. An introverted start makes the opening harder, for example introducing yourself. Every level, the outgoing level included, then rises through use, as in a use-based experience system. Doing things that involve a trait slowly raises it (master design §13.1: “Levels grow by use and reflection, with diminishing returns”).
 
 ### Later the same day
 
-7. **Shy becomes introverted, and neither end is better.** The low end of the confidence scale is introverted, not shy, and the high end is outgoing. Introverted characters get their own actions, and outgoing ones get theirs. Being outgoing isn't the best way to play; it just leads to different outcomes. This sharpens decision 3. The level is still saved as `Confidence`. Since checkpoint 5 the cut-offs are `introvertedLevel` and `outgoingLevel`. On 29 November 2026 the owner asked for “shy” and “confident” to read “introverted” and “outgoing” throughout the docs.
+7. **Shy becomes introverted, and neither end is better.** The low end of the outgoing scale is introverted, not shy, and the high end is outgoing. Introverted characters get their own actions, and outgoing ones get theirs. Being outgoing isn't the best way to play; it just leads to different outcomes. This sharpens decision 3. The level is still saved as `Confidence`. Since checkpoint 5 the cut-offs are `introvertedLevel` and `outgoingLevel`. On 29 November 2026 the owner asked for “shy” and “confident” to read “introverted” and “outgoing” throughout the docs.
 8. **Difficulty sets resources and save rules, not personality.** The levels are in [difficulty.md](difficulty.md).
 9. **The player starts in the middle of the scale,** neither introverted nor outgoing.
 10. **Introverts get more to do with plants and animals and in quiet places,** such as the library ([town places](town-places.md#the-library-keeping-quiet)), as well as their own ways to talk. The first set of talking options in §5 (asking quietly and listening closely for introverts, asking the whole table and drawing someone in for outgoing people) is approved.
@@ -26,28 +26,28 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 
 | Piece | In the code now | Where |
 | --- | --- | --- |
-| Confidence | A hidden level from 1 to 10, drawn from the seed, for the guest and the clerk only. It ranks who answers a question to the table (checkpoint 38), and it sets the chance of answering first for someone else (40) and of opening the table's talk (41). | `internal/simulation/table_ask.go`, `second_table.go` |
+| The outgoing level | A hidden level from 1 to 10, drawn from the seed, for the guest and the clerk only. It ranks who answers a question to the table (checkpoint 38), and it sets the chance of answering first for someone else (40) and of opening the table's talk (41). | `internal/simulation/table_ask.go`, `second_table.go` |
 | Feelings | Relief after resting while tired, which lasts 3 turns. A heavy answer (“At noon” for the baker) leaves the baker occupied for 4 turns. Neither one affects speaking. | `emotion.go`, `resident.go` |
 | Relationships | Introductions only. They are one-way: the listener records who introduced themselves. | `notebook.go`, `relationship_test.go` |
-| Player | No confidence, and no feelings except relief. The player always chooses what to say. | — |
+| Player | No the outgoing level, and no feelings except relief. The player always chooses what to say. | — |
 
 So the chances added in checkpoints 40 and 41 use personality alone. This draft describes how feelings and relationships join them.
 
 ## The idea in one paragraph
 
-Each time a group moment comes up, everyone in that circle has a **readiness** to speak. Readiness starts from their confidence (personality, slow to change). It moves up or down with how they feel right now (emotion, with inertia). It also shifts with who else is in the circle (relationships, directional). The seeded rolls that already exist then use readiness instead of raw confidence. The player follows the same rules. The rolls never choose for the player. Instead, the player's readiness changes how the room receives what they say, and which group options they see. An introverted moment and an outgoing moment offer different options, not better or worse ones.
+Each time a group moment comes up, everyone in that circle has a **readiness** to speak. Readiness starts from their outgoing level (personality, slow to change). It moves up or down with how they feel right now (emotion, with inertia). It also shifts with who else is in the circle (relationships, directional). The seeded rolls that already exist then use readiness instead of raw outgoing level. The player follows the same rules. The rolls never choose for the player. Instead, the player's readiness changes how the room receives what they say, and which group options they see. An introverted moment and an outgoing moment offer different options, not better or worse ones.
 
 ## 1. The three layers
 
 Master design §9.2 keeps these separate, and so does this draft.
 
-- **Personality — confidence.** A level from 1 to 10. Residents draw it from the world seed. It changes slowly through experience (§13.1), never because of a single feeling.
+- **Personality — the outgoing level.** A level from 1 to 10. Residents draw it from the world seed. It changes slowly through experience (§13.1), never because of a single feeling.
 - **Emotion — feelings.** These change from moment to moment. Each feeling has an intensity, triggers, decay, reinforcement and competition (§9.3). It lasts after the conversation ends, and some feelings last across days.
 - **Relationship — how one person regards another.** It is directional: the clerk may trust the guest while the guest does not trust the clerk back. Group talk uses familiarity, which exists already, plus two separate stats, trust and affection (§10.1). They can move independently: someone can like a person they don't trust, or trust a person they don't especially like.
 
 ## 2. Readiness
 
-    readiness = confidence + feeling shift + company shift     (kept between 1 and 10)
+    readiness = the outgoing level + feeling shift + company shift     (kept between 1 and 10)
 
 - **Feeling shift**, from −3 to +3: the sum of the person's current feelings, each scaled by intensity (table in §3).
 - **Company shift**, from −2 to +3, taken from the people in the circle whom this person can see:
@@ -56,15 +56,15 @@ Master design §9.2 keeps these separate, and so does this draft.
   - −1 for each stranger beyond the first.
   - −2 if someone there is feared or resented.
 
-This is how “an introverted person may speak readily among friends” works: a confidence 3 clerk among two trusted friends reaches 5. And “an outgoing person may go quiet after a difficult exchange”: a confidence 8 guest who is embarrassed and weighed down drops to 5.
+This is how “an introverted person may speak readily among friends” works: an outgoing 3 clerk among two trusted friends reaches 5. And “an outgoing person may go quiet after a difficult exchange”: an outgoing 8 guest who is embarrassed and weighed down drops to 5.
 
-The existing rolls keep their shape and use readiness in place of confidence:
+The existing rolls keep their shape and use readiness in place of outgoing level:
 
-| Moment | Rule today (confidence) | Rule with readiness |
+| Moment | Rule today (the outgoing level) | Rule with readiness |
 | --- | --- | --- |
 | Question to the whole table | The most outgoing person who knows answers. An introverted sole knower defers. | The same ranking, by readiness. A sole knower at 3 or below defers. |
-| Answering first for someone else | Roll out of 10 below confidence. Never at 3 or below. | Roll out of 10 below readiness. Never at 3 or below. |
-| Two people start at once | Roll weighted by the two confidences. | Roll weighted by the two readinesses. The one who loses yields, or the words overlap (see §4). |
+| Answering first for someone else | Roll out of 10 below the outgoing level. Never at 3 or below. | Roll out of 10 below readiness. Never at 3 or below. |
+| Two people start at once | Roll weighted by the two outgoing levels. | Roll weighted by the two readinesses. The one who loses yields, or the words overlap (see §4). |
 | Nobody knows the answer | The most outgoing person says so. | The person with the highest readiness says so. Below 3, everyone stays quiet and the asker hears silence. |
 
 ## 3. Feelings that matter in a group (first set)
@@ -89,7 +89,7 @@ Feelings that last much longer, such as grief or deep resentment, belong to §9.
 - The same trigger while the feeling is active adds a step, up to 3 (reinforcement).
 - Opposite feelings cancel step for step (competition). For example, pleased cancels embarrassed.
 - Each person has a seeded recovery pace, a little faster or slower than the table, so that “NPCs differ in recovery patterns” (§9.3).
-- Feelings never change confidence by themselves (§13.1).
+- Feelings never change the outgoing level by themselves (§13.1).
 
 **Town time needs a finer clock.** Today one turn is one twenty-fourth of a day, so roughly an hour, and a single exchange costs as much time as a meal. Before feelings can fade over “under an hour” or “a few hours”, the town clock needs minutes, or turns that take different lengths of time. A spoken line might take a minute and a walk across town much longer. This is its own checkpoint, and it comes first (see §8).
 
@@ -109,8 +109,8 @@ When two people in the same circle start on the same turn, the roll weighted by 
 
 The same three layers apply to the player, and they are never shown as numbers.
 
-- **Starting confidence comes from the difficulty.** A low start makes the opening harder: introducing yourself, speaking to a table of strangers and interrupting land less often. Master design question 9 still covers how big the head start or deficit is for each difficulty.
-- **Levels grow by use.** Each time the player does something that relies on a trait, they gain a little experience in it. For confidence, that means introducing themselves, speaking to a table, answering for someone or interrupting. Enough experience raises the level by one. Success counts more than failure, failure still counts a little, and each level takes more experience than the last (diminishing returns, §13.1). Unused levels can fade slowly. Residents follow the same rule, so an introverted resident who keeps being drawn into talk can become less introverted over a season. There is no announcement when a level rises.
+- **Starting the outgoing level comes from the difficulty.** A low start makes the opening harder: introducing yourself, speaking to a table of strangers and interrupting land less often. Master design question 9 still covers how big the head start or deficit is for each difficulty.
+- **Levels grow by use.** Each time the player does something that relies on a trait, they gain a little experience in it. For the outgoing level, that means introducing themselves, speaking to a table, answering for someone or interrupting. Enough experience raises the level by one. Success counts more than failure, failure still counts a little, and each level takes more experience than the last (diminishing returns, §13.1). Unused levels can fade slowly. Residents follow the same rule, so an introverted resident who keeps being drawn into talk can become less introverted over a season. There is no announcement when a level rises.
 - **Different options, not more or fewer.** Readiness changes which group options appear. An introverted moment closes some options and opens others, and so does an outgoing one. Example set, to be refined:
 
   | Readiness | Options that close | Options that open |
@@ -139,15 +139,15 @@ The same three layers apply to the player, and they are never shown as numbers.
 ## 8. Suggested checkpoint order
 
 1. **A finer town clock.** Minutes of town time, with each action taking its own length of time, so that feelings can fade over town time. Replays of older saves keep their one-hour turns.
-2. **Feelings on town time.** Weighed down and relieved move onto the new clock, and readiness is computed from confidence plus feelings at the second table.
+2. **Feelings on town time.** Weighed down and relieved move onto the new clock, and readiness is computed from the outgoing level plus feelings at the second table.
 3. **Embarrassed and pleased from group outcomes.** Speaking up and being ignored, or being thanked, plus fading, reinforcement and the line on the turn the feeling starts.
 4. **Company shift from familiarity.** Strangers and people who have introduced themselves. Seeded tests run the same table with an introverted and an outgoing member, among strangers and among familiar people.
-5. **The player's confidence from the difficulty, and the different option sets.** Interruptions land or are ignored.
+5. **The player's the outgoing level from the difficulty, and the different option sets.** Interruptions land or are ignored.
 6. **Talking over the table** (option 2 from 29 November), built on checkpoint 5.
 7. **Trust and affection as separate stats,** and their effect on the company shift. Built on 29 November 2026, with complaining as a way to earn affection.
-8. **Use-based growth** of confidence for the player and residents, across days.
+8. **Use-based growth** of outgoing level for the player and residents, across days.
 
-Worker confidence (option 3) fits in at checkpoint 4, once the baker and porter can know each other both ways.
+The workers' outgoing level (option 3) fits in at checkpoint 4, once the baker and porter can know each other both ways.
 
 ## Checkpoint 6 results
 
@@ -436,19 +436,19 @@ The `go test ./...` suite (internal/simulation 1006 s, run with `-timeout 45m`) 
 
 ## Open questions for the owner
 
-Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting confidence (see “Owner decisions”). Still open:
+Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting the outgoing level (see “Owner decisions”). Still open:
 
 1. **The finer clock's numbers.** The owner approved a finer clock on 29 November 2026. The design and its numbers are in [town-clock.md](town-clock.md).
 2. **Checkpoint order.** Is the order in §8 right, or should the player's part come earlier? (The owner said on 29 November 2026 to build what is needed first.)
 
 ## Checkpoint 2 results
 
-29 November 2026. Weighed down and relieved now run on town time (see [town-clock.md](town-clock.md#step-5--feelings-on-town-time-29-november-2026)). Readiness from §2 is in, so far without the company shift. Second-table towns now use content version 39 (`readinessVersion`). `readiness` in `internal/simulation/readiness.go` is confidence plus the feeling shift, kept between 1 and 10. The only feeling with a shift so far is weighed down, at −1; relief is 0, as in §3. Readiness replaces confidence in all three second-table rolls: who answers a question to the table, who answers first for someone else, and who opens the table's talk. People without a confidence level, such as the workers, are unchanged. Version 38 towns keep confidence alone.
+29 November 2026. Weighed down and relieved now run on town time (see [town-clock.md](town-clock.md#step-5--feelings-on-town-time-29-november-2026)). Readiness from §2 is in, so far without the company shift. Second-table towns now use content version 39 (`readinessVersion`). `readiness` in `internal/simulation/readiness.go` is the outgoing level plus the feeling shift, kept between 1 and 10. The only feeling with a shift so far is weighed down, at −1; relief is 0, as in §3. Readiness replaces the outgoing level in all three second-table rolls: who answers a question to the table, who answers first for someone else, and who opens the table's talk. People without an outgoing level, such as the workers, are unchanged. Version 38 towns keep the outgoing level alone.
 
 Results:
 - **Relief.** In a seed-42 practice town on the minute clock, the player walked for an hour, about 60 steps, and sat down. “You feel relieved.” showed on the first minute. A little relief still lingered after 30 and 59 minutes, across a save, and had gone at 60. A save at `ClockRules` 7 kept three turns. In the terminal, the same walk and rest, then a restart, showed relief lingering a quarter hour after the rest and gone after two more hours of waiting. [Simulation checks](../../internal/simulation/feeling_time_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
 - **Weighed down.** Four hours of weight restored and faded on the 240th minute. A save holding more than four hours, or minutes of weight at `ClockRules` 7, was rejected.
-- **Readiness.** A confidence 4 clerk sometimes answered for the table. Weighed down, the same clerk was at readiness 3 and never did. Readiness stayed at 1 for an occupied confidence 1 clerk. Against an equal clerk, a weighed-down guest opened the table's talk less often over 400 turns. A version 38 town ignored the weight.
+- **Readiness.** An outgoing 4 clerk sometimes answered for the table. Weighed down, the same clerk was at readiness 3 and never did. Readiness stayed at 1 for an occupied outgoing 1 clerk. Against an equal clerk, a weighed-down guest opened the table's talk less often over 400 turns. A version 38 town ignored the weight.
 
 The `go test ./...` suite (internal/simulation 1050 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 2, after four tests that pinned the second table to version 38 were moved to version 39. The smoke hash repeated unchanged.
 
@@ -476,26 +476,26 @@ Next in §8 is checkpoint 4: the company shift from familiarity.
 
 ## Checkpoint 4 results
 
-29 November 2026. Second-table towns now use content version 41 (`companyShiftVersion`). `readinessIn` in `internal/simulation/readiness.go` adds the company shift from §2 to confidence and feelings:
+29 November 2026. Second-table towns now use content version 41 (`companyShiftVersion`). `readinessIn` in `internal/simulation/readiness.go` adds the company shift from §2 to the outgoing level and feelings:
 - **+1** if most of the others in the circle are familiar (more than half).
 - **−1** for each stranger beyond the first, down to −2.
 - Trust, affection, fear and resentment come with checkpoint 7.
 
-**Familiar** means the other person introduced themselves to this one, which is one-way, as introductions already are. The guest and the clerk count as familiar to each other because they came to the bakery together. **The circle** is the people at the table plus the person asking, or, for the table's own talk, everyone sitting at the table. All three second-table rolls use it: who answers a question to the table, who answers first for someone else, and who opens the table's talk. Because the guest and the clerk know each other, each is one step readier with only the other there, and with a stranger asking they are back at their confidence. People without a confidence level are unchanged, and version 40 towns ignore the company.
+**Familiar** means the other person introduced themselves to this one, which is one-way, as introductions already are. The guest and the clerk count as familiar to each other because they came to the bakery together. **The circle** is the people at the table plus the person asking, or, for the table's own talk, everyone sitting at the table. All three second-table rolls use it: who answers a question to the table, who answers first for someone else, and who opens the table's talk. Because the guest and the clerk know each other, each is one step readier with only the other there, and with a stranger asking they are back at their outgoing level. People without an outgoing level are unchanged, and version 40 towns ignore the company.
 
 Results:
 - **The shift.** Alone, 0. With the familiar companion, +1. With the companion and one unintroduced player, 0. With two strangers, −1. Once the player had introduced themselves, two of three others were familiar, which is most, so +1. The clerk, who had met neither the player nor the porter, was at −1 in the same circle. Five strangers cost only two steps. [Simulation checks](../../internal/simulation/company_shift_test.go)
-- **Introverted and outgoing members.** The same confidence 4 clerk was at readiness 3 among two strangers and never answered for the table, and at 5 once both had introduced themselves, when they sometimes did. A confidence 8 guest was at 7 among strangers and 9 among people they knew.
+- **Introverted and outgoing members.** The same outgoing 4 clerk was at readiness 3 among two strangers and never answered for the table, and at 5 once both had introduced themselves, when they sometimes did. An outgoing 8 guest was at 7 among strangers and 9 among people they knew.
 - **An introverted table.** On seed 12 (guest 2, clerk 3) asking the table about sounds as a stranger got silence. After the player introduced themselves to both and the embarrassment had faded, the same question got the clerk's “Nothing comes to mind.” The save restored. The terminal journal kept all of it across a restart. [Terminal test](../../cmd/sloptown/second_table_test.go)
-- **Existing behaviour.** On seed 42 the table's talk is now weighed by readiness 7 against 8 instead of confidence 6 against 7. The odds barely change, but the same seeded rolls fall the other way on some turns. Three tests that expected the guest to open particular turns now accept either, and the opener test checks the roll against readiness. The README walkthroughs still read as written.
+- **Existing behaviour.** On seed 42 the table's talk is now weighed by readiness 7 against 8 instead of outgoing 6 against 7. The odds barely change, but the same seeded rolls fall the other way on some turns. Three tests that expected the guest to open particular turns now accept either, and the opener test checks the roll against readiness. The README walkthroughs still read as written.
 
 The `go test ./...` suite (internal/simulation 1030 s, run with `-timeout 45m`; internal/storage run fresh) and the seed-42 smoke command passed for checkpoint 4. The smoke hash repeated unchanged.
 
-Next in §8 is checkpoint 5: the player's confidence from the difficulty, and the different option sets.
+Next in §8 is checkpoint 5: the player's the outgoing level from the difficulty, and the different option sets.
 
 ## Checkpoint 5 results
 
-29 November 2026. Second-table towns now use content version 42 (`tableWaysVersion`). Following owner decisions 7–10, the player starts in the middle of the scale (confidence 5), and difficulty plays no part. The levels where options change are named for the two ends: `introvertedLevel` (3 or less) and `outgoingLevel` (7 or more). `tableWays` in `internal/simulation/table_ways.go` lists the table lines for the player's readiness in the circle at that moment:
+29 November 2026. Second-table towns now use content version 42 (`tableWaysVersion`). Following owner decisions 7–10, the player starts in the middle of the scale (outgoing 5), and difficulty plays no part. The levels where options change are named for the two ends: `introvertedLevel` (3 or less) and `outgoingLevel` (7 or more). `tableWays` in `internal/simulation/table_ways.go` lists the table lines for the player's readiness in the circle at that moment:
 
 | Moment | Closes | Opens |
 | --- | --- | --- |
@@ -506,7 +506,7 @@ Next in §8 is checkpoint 5: the player's confidence from the difficulty, and th
 Because nobody at the table introduces themselves back, the guest and the clerk stay strangers to the player, so a new player at the table is at 4. Embarrassment tips them to introverted, and three steps of being pleased to outgoing. The journal says “I quietly asked the clerk, …” and “I drew the guest into the talk and asked, …”. A line meant for someone not at the table, or for the other end of the scale, is refused. Version 41 towns keep the ordinary questions only.
 
 Results:
-- **Starting point.** A new second-table town gives the player confidence 5. A save with any other level is rejected. At the seed-42 table the player is at 4 and sees the four ordinary questions. An ordinary town gives the player no level. [Simulation checks](../../internal/simulation/table_ways_test.go)
+- **Starting point.** A new second-table town gives the player outgoing 5. A save with any other level is rejected. At the seed-42 table the player is at 4 and sees the four ordinary questions. An ordinary town gives the player no level. [Simulation checks](../../internal/simulation/table_ways_test.go)
 - **Introverted.** On seed 1, after the silent table, the whole-table questions were gone and eight quiet questions were offered. The quiet question to the clerk got “Nothing comes to mind.” The embarrassment was unchanged, the journal marked the question as quiet, and the save restored. Once the guest and the clerk counted as familiar, the whole-table questions came back alongside the quiet ones. In the terminal, the quiet question was journalled across a restart. [Terminal test](../../cmd/sloptown/second_table_test.go)
 - **Outgoing.** With the player pleased three steps on seed 42, the table offered the four questions and four lines drawing in the guest (6), who is quieter than the clerk (7). The guest answered and was pleased for an hour.
 - **Changed tests.** On seed 1 the player can no longer ask the whole table again straight after the silence, so the check that a second silence makes the face burn now uses the feelings rule directly.

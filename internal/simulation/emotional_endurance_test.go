@@ -79,7 +79,7 @@ func TestPeopleWearYouOut(t *testing.T) {
 	p.SocialWearFade = 0
 	p.SocialWornOut = false
 	b.Entities[player] = p
-	if fresh := b.readinessIn(player, b.tableCircle()); fresh != worn+1 && fresh != maxConfidence {
+	if fresh := b.readinessIn(player, b.tableCircle()); fresh != worn+1 && fresh != maxOutgoing {
 		t.Fatal("being worn out didn't lower readiness", worn, fresh)
 	}
 	if err := b.Validate(); err != nil {
@@ -93,10 +93,10 @@ func TestPeopleWearYouOut(t *testing.T) {
 func TestRecoveringFromPeople(t *testing.T) {
 	step := socialStepMinutes
 	for _, tc := range []struct {
-		name       string
-		confidence int
-		company    bool
-		minutes    int
+		name     string
+		outgoing int
+		company  bool
+		minutes  int
 	}{
 		{"introvert alone", 2, false, step},
 		{"introvert in company", 2, true, -1},
@@ -104,7 +104,7 @@ func TestRecoveringFromPeople(t *testing.T) {
 		{"outgoing alone", 8, false, step},
 		{"outgoing in company", 8, true, step / 2},
 	} {
-		e := SpatialEntity{Kind: Actor, Confidence: tc.confidence, EmotionalEndurance: 5, SocialWear: 1, SocialWearFade: step}
+		e := SpatialEntity{Kind: Actor, Outgoing: tc.outgoing, EmotionalEndurance: 5, SocialWear: 1, SocialWearFade: step}
 		rate := recoveryRate(e, tc.company)
 		minutes := -1
 		for m := 1; m <= 2*step; m++ {
@@ -137,7 +137,7 @@ func TestIntrovertsRecoverAlone(t *testing.T) {
 	c := tableTown(t, Medium)
 	b := c.bakery
 	p := b.Entities[player]
-	p.Confidence, p.SocialWear, p.SocialWearFade = 2, 1, socialStepMinutes
+	p.Outgoing, p.SocialWear, p.SocialWearFade = 2, 1, socialStepMinutes
 	b.Entities[player] = p
 	view, _ := b.sightOf(c.scope, player)
 	if !view.hasTarget("bakery/porter") {

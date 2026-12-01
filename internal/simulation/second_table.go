@@ -11,15 +11,15 @@ import (
 const (
 	tableTalkWords   = "Shall we come back after closing?"
 	tableTopic       = "table"
-	maxConfidence    = 10 // Placeholder scale from master design §13.1.
+	maxOutgoing    = 10 // Placeholder scale from master design §13.1.
 	introvertedLevel = 3  // At or below this, someone is introverted in the moment and lets others answer for the table.
 	outgoingLevel    = 7  // At or above this, someone is outgoing in the moment.
-	middleConfidence = 5  // Where the player starts, in the middle of the scale.
+	middleOutgoing = 5  // Where the player starts, in the middle of the scale.
 )
 
 var tableRoles = []string{"guest", "clerk"}
 
-func seededConfidence(draw uint64) int { return 1 + int(draw%maxConfidence) }
+func seededOutgoing(draw uint64) int { return 1 + int(draw%maxOutgoing) }
 
 // The guest and the clerk sit around the corner from the shop, out of sight of
 // the inside station even with the door open.
@@ -54,7 +54,7 @@ func (b *Bakery) validSecondTable(prefix string) bool {
 // Someone at the table speaks to the other during the workers' check-in,
 // unless either of them is busy with this turn's action. At first the guest
 // always opened. From tableOpenerVersion each might, and a seeded roll for the
-// turn weighted by their confidence decides who does.
+// turn weighted by their outgoing level decides who does.
 func (b *Bakery) tableTalk(primary Event) spatialEffect {
 	if b.ContentVersion < secondTableVersion {
 		return spatialEffect{}
@@ -97,8 +97,8 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }
 
-// opensTable reports whether the first person (confidence first) speaks before
-// the second (confidence second) on this tick. A person twice as confident is
+// opensTable reports whether the first person (outgoing first) speaks before
+// the second (outgoing second) on this tick. A person twice as outgoing is
 // twice as likely to open.
 func opensTable(seed int64, tick int64, first, second int) bool {
 	total := first + second

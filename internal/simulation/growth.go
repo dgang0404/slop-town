@@ -17,15 +17,15 @@ const (
 // stepCost is the experience needed to move from level to level+dir.
 func stepCost(level, dir int) int {
 	to := level + dir
-	if to > middleConfidence {
-		return 6 * (1 + to - middleConfidence)
+	if to > middleOutgoing {
+		return 6 * (1 + to - middleOutgoing)
 	}
-	return 6 * (1 + middleConfidence - to)
+	return 6 * (1 + middleOutgoing - to)
 }
 
 // spokeUp is the experience for replying to a group while introverted.
 func (b *Bakery) spokeUp(id string, circle []string, answered bool) int {
-	if b.ContentVersion < growthVersion || b.Entities[id].Confidence == 0 || b.readinessIn(id, circle) > introvertedLevel {
+	if b.ContentVersion < growthVersion || b.Entities[id].Outgoing == 0 || b.readinessIn(id, circle) > introvertedLevel {
 		return 0
 	}
 	if answered {
@@ -40,29 +40,29 @@ func (b *Bakery) breaksSilence(id string, circle []string) bool {
 	if b.ContentVersion < growthVersion {
 		return false
 	}
-	return int(seededSample(b.Seed, "break-silence/"+id, uint64(b.now))%maxConfidence) < b.readinessIn(id, circle)
+	return int(seededSample(b.Seed, "break-silence/"+id, uint64(b.now))%maxOutgoing) < b.readinessIn(id, circle)
 }
 
 // lean adds experience and moves the level when it is enough.
 func (b *Bakery) lean(id string, points int) {
 	e := b.Entities[id]
-	if b.ContentVersion < growthVersion || e.Kind != Actor || e.Confidence == 0 || points == 0 {
+	if b.ContentVersion < growthVersion || e.Kind != Actor || e.Outgoing == 0 || points == 0 {
 		return
 	}
 	e.Leaning += points
-	for e.Leaning > 0 && e.Confidence < maxConfidence && e.Leaning >= stepCost(e.Confidence, 1) {
-		e.Leaning -= stepCost(e.Confidence, 1)
-		e.Confidence, e.Grown = e.Confidence+1, e.Grown+1
+	for e.Leaning > 0 && e.Outgoing < maxOutgoing && e.Leaning >= stepCost(e.Outgoing, 1) {
+		e.Leaning -= stepCost(e.Outgoing, 1)
+		e.Outgoing, e.Grown = e.Outgoing+1, e.Grown+1
 	}
-	for e.Leaning < 0 && e.Confidence > 1 && -e.Leaning >= stepCost(e.Confidence, -1) {
-		e.Leaning += stepCost(e.Confidence, -1)
-		e.Confidence, e.Grown = e.Confidence-1, e.Grown-1
+	for e.Leaning < 0 && e.Outgoing > 1 && -e.Leaning >= stepCost(e.Outgoing, -1) {
+		e.Leaning += stepCost(e.Outgoing, -1)
+		e.Outgoing, e.Grown = e.Outgoing-1, e.Grown-1
 	}
 	// At either end of the scale, experience toward it stops adding up.
-	if e.Confidence == maxConfidence {
+	if e.Outgoing == maxOutgoing {
 		e.Leaning = min(e.Leaning, 0)
 	}
-	if e.Confidence == 1 {
+	if e.Outgoing == 1 {
 		e.Leaning = max(e.Leaning, 0)
 	}
 	b.Entities[id] = e
@@ -104,11 +104,11 @@ func (b *Bakery) validateGrowth(id string, e SpatialEntity, start int) error {
 	if e.Leaning == 0 && e.Grown == 0 {
 		return nil
 	}
-	if b.ContentVersion < growthVersion || e.Kind != Actor || e.Confidence == 0 || start+e.Grown != e.Confidence {
+	if b.ContentVersion < growthVersion || e.Kind != Actor || e.Outgoing == 0 || start+e.Grown != e.Outgoing {
 		return fmt.Errorf("invalid growth for %q", id)
 	}
-	if (e.Leaning > 0 && (e.Confidence == maxConfidence || e.Leaning >= stepCost(e.Confidence, 1))) ||
-		(e.Leaning < 0 && (e.Confidence == 1 || -e.Leaning >= stepCost(e.Confidence, -1))) {
+	if (e.Leaning > 0 && (e.Outgoing == maxOutgoing || e.Leaning >= stepCost(e.Outgoing, 1))) ||
+		(e.Leaning < 0 && (e.Outgoing == 1 || -e.Leaning >= stepCost(e.Outgoing, -1))) {
 		return fmt.Errorf("invalid growth for %q", id)
 	}
 	return nil

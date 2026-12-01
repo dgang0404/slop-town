@@ -15,7 +15,7 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 	if b.ContentVersion != latestTableVersion || stepCost(5, 1) != 12 || stepCost(6, 1) != 18 || stepCost(5, -1) != 12 || stepCost(4, -1) != 18 {
 		t.Fatal(b.ContentVersion, stepCost(5, 1), stepCost(6, 1))
 	}
-	level := func() (int, int, int) { e := b.Entities[player]; return e.Confidence, e.Leaning, e.Grown }
+	level := func() (int, int, int) { e := b.Entities[player]; return e.Outgoing, e.Leaning, e.Grown }
 	b.lean(player, 11)
 	if c, l, g := level(); c != 5 || l != 11 || g != 0 {
 		t.Fatal(c, l, g)
@@ -46,7 +46,7 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 		t.Fatal(c, l)
 	}
 	b.lean(player, 2000)
-	if c, l, _ := level(); c != maxConfidence || l != 0 {
+	if c, l, _ := level(); c != maxOutgoing || l != 0 {
 		t.Fatal(c, l)
 	}
 	if !restores(t, b, c) {
@@ -56,8 +56,8 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 	for _, damage := range []func(*SpatialEntity){
 		func(e *SpatialEntity) { e.Grown-- },
 		func(e *SpatialEntity) { e.Leaning = 1 },
-		func(e *SpatialEntity) { e.Confidence, e.Grown, e.Leaning = 5, 0, 12 },
-		func(e *SpatialEntity) { e.Confidence, e.Grown, e.Leaning = 5, 0, -12 },
+		func(e *SpatialEntity) { e.Outgoing, e.Grown, e.Leaning = 5, 0, 12 },
+		func(e *SpatialEntity) { e.Outgoing, e.Grown, e.Leaning = 5, 0, -12 },
 	} {
 		bad := *b
 		bad.Entities = map[string]SpatialEntity{}
@@ -68,7 +68,7 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 		damage(&x)
 		bad.Entities[player] = x
 		if restores(t, &bad, c) {
-			t.Fatal("restored impossible growth", x.Confidence, x.Leaning, x.Grown)
+			t.Fatal("restored impossible growth", x.Outgoing, x.Leaning, x.Grown)
 		}
 	}
 	older := *b
@@ -78,8 +78,8 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 	}
 	// Since workerOutgoingVersion the workers have a level, and it moves like anyone's.
 	b.lean("bakery/baker", 50)
-	if e := b.Entities["bakery/baker"]; e.Confidence == 0 || (e.Leaning == 0 && e.Grown == 0) {
-		t.Fatal(e.Leaning, e.Confidence, e.Grown)
+	if e := b.Entities["bakery/baker"]; e.Outgoing == 0 || (e.Leaning == 0 && e.Grown == 0) {
+		t.Fatal(e.Leaning, e.Outgoing, e.Grown)
 	}
 	// Before it, a worker had no level, so nothing moved.
 	before := *b
@@ -89,11 +89,11 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 		before.Entities[id] = x
 	}
 	baker := before.Entities["bakery/baker"]
-	baker.Confidence, baker.Leaning, baker.Grown = 0, 0, 0
+	baker.Outgoing, baker.Leaning, baker.Grown = 0, 0, 0
 	before.Entities["bakery/baker"] = baker
 	before.lean("bakery/baker", 50)
-	if e := before.Entities["bakery/baker"]; e.Leaning != 0 || e.Confidence != 0 {
-		t.Fatal(e.Leaning, e.Confidence)
+	if e := before.Entities["bakery/baker"]; e.Leaning != 0 || e.Outgoing != 0 {
+		t.Fatal(e.Leaning, e.Outgoing)
 	}
 }
 
@@ -228,7 +228,7 @@ func TestGardeningAloneCountsTowardIntroverted(t *testing.T) {
 	for range 5 {
 		b.advanceGrowth(harvest)
 	}
-	if e := b.Entities[player]; e.Confidence != middleConfidence-1 || e.Grown != -1 {
-		t.Fatal(e.Confidence, e.Leaning, e.Grown)
+	if e := b.Entities[player]; e.Outgoing != middleOutgoing-1 || e.Grown != -1 {
+		t.Fatal(e.Outgoing, e.Leaning, e.Grown)
 	}
 }
