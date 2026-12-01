@@ -41,8 +41,8 @@ func (b *Bakery) soundsDuringAction(heard []heardSound, primary, event Event) []
 		return heard
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
-		// The knocker already recalls the deliberate action in their receipt.
-		if !b.Entities[id].aware() || (sound == Knock && id == event.ActorID) {
+		// The knocker, or whoever struck, already knows what they did.
+		if !b.Entities[id].aware() || ((sound == Knock || sound == Thud) && id == event.ActorID) {
 			continue
 		}
 		if b.withinEarshot(id, source, reach) {

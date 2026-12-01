@@ -44,6 +44,7 @@ type NotebookEntry struct {
 	Checked   uint64 `json:"checked,omitempty"`
 	Denied    bool   `json:"denied,omitempty"`
 	Corrected bool   `json:"corrected,omitempty"`
+	Alibi     bool   `json:"alibi,omitempty"` // A mystery's culprit said Witness saw them at home last evening (clues.go).
 	Asked          bool           `json:"asked,omitempty"`
 	Container      string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound          PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
@@ -61,6 +62,9 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 		}
 	} else if b.ContentVersion >= notebookContentVersion && !placesItem {
 		b.recordWitnesses(*event)
+	}
+	if event.Kind != "actor_went_home" {
+		b.eveningSighting(*event) // A mystery's evening (clues.go).
 	}
 	switch event.Kind {
 	case "crime_committed":
@@ -119,6 +123,9 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 		b.completeQuest(*event)
 	}
 	b.Entities[effect.entityID] = effect.entity
+	if event.Kind == "actor_went_home" {
+		b.eveningSighting(*event) // Seen arriving.
+	}
 	b.firstImpression(*event, firstMeeting)
 	if event.Kind == "actors_conversed" && event.Payload.Dialogue.Statement.Intent == "answer_first" && b.ContentVersion >= answerFirstVersion {
 		for _, id := range []string{event.ActorID, event.Payload.Target} {
@@ -487,6 +494,9 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 				(e.Action != ActionListen && e.Action != SightHandMovement && !e.Fragment && !e.Murmur && b.Entities[e.Subject].Kind != Actor) {
 				return fmt.Errorf("invalid notebook sighting for %q at sequence %d", owner, e.SourceSequence)
 			}
+			if err := b.validClueNote(owner, e); err != nil {
+				return err
+			}
 			if err := b.validRumorNote(owner, e); err != nil {
 				return err
 			}
@@ -616,6 +626,8 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 					return fmt.Errorf("invalid introduction for %q at sequence %d", owner, e.SourceSequence)
 				}
 				introduced[e.Subject] = true
+			case ActionGoOut, ActionGoHome, ActionMove:
+				// Checked by validClueNote.
 			case ActionRest:
 				if e.Target != "" {
 					return fmt.Errorf("unexpected target in a rest sighting")

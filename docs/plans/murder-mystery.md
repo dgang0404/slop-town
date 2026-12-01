@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 4 are built: death for mod towns, the town carrying on without the dead, the mystery's lists with the example pack begun, and the crime itself, set up by the seed and played out by the rules (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 5 are built: death for mod towns, the town carrying on without the dead, the mystery's lists with the example pack begun, the crime itself, set up by the seed and played out by the rules, and the clues (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -49,7 +49,7 @@ The prologue must always leave enough evidence to name the culprit, the room and
 2. ~~**The town carries on without them.**~~ Built 1 December 2026. In a town made with the death theme, a townsperson can die. Nobody acts for them, the shop they worked in stays shut, and a request they had out is dropped. The victim is one of the townsfolk: the procedural residents of the base game. The baker, the porter, the guest and the clerk have routines of their own that aren't ready for it, so they and the player still can't be dead.
 3. ~~**Mystery lists.**~~ Built 1 December 2026. A pack sets the `mystery` theme and brings weapons (with the harm each leaves and a trace to find), motives and the mod's own narrator lines. `content/murder-mystery` has them.
 4. ~~**The crime night.**~~ Built 1 December 2026, in two parts: the seed's setup with visiting, then the crime played out by the rules and the body found the next morning.
-5. **Clues.** Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
+5. ~~**Clues.**~~ Built 1 December 2026. Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
 6. **Accusing**, and how the mystery ends.
 7. **The example pack**, `content/murder-mystery`.
 8. **Tuning**, checking every seed is solvable.
@@ -168,6 +168,35 @@ Tests:
   [Simulation checks](../../internal/simulation/crime_test.go)
 
 The `go test ./...` suite (internal/simulation 130 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 5: the clues (1 December 2026)
+
+- **Examining** was already in place from step 4: the harm on the body, and the trace on the murder weapon, for anyone who examines them within reach in good light. The red herrings have no trace.
+- **The evening is seen** (`clues.go`). In a mystery town, from the evening the culprit sets out until the body is found, anyone who can see someone remembers it when they:
+  - go out, seen by whoever is in the room they leave;
+  - come home, seen by whoever is in;
+  - walk along the street, seen only close by (three squares, the evening light), and remembered once an evening, not every step.
+
+  What anyone carries stays out of sight, as it always has, so nobody sees the weapon in the culprit's hands. But a housemate in the same room can see them take it, go out, come home and put it down, by the existing rule for things taken and dropped. Knocks and the thud are heard as before. The culprit no longer hears their own blow.
+- **“What did you see last night?”** Once the body has been found, anyone can ask anyone this. They tell, honestly, the first thing they saw or heard that night that they haven't told the asker yet, with the time: “At 20:05, I saw Jasper Marrowby go out.” Asked again, they go on to the next, and then say “That's all I noticed last night.” Someone who noticed nothing says so. Each answer is an account like any other, so it shows in `accounts` and can be passed on.
+- **The culprit's lie.** Asked, the culprit says “I was at home all evening. Ask Hugo Wickerby. They saw me there.” They always name the same grown-up townsperson, never the victim or anyone they live with. The player keeps it as an account waiting for its witness, and talking to the witness, can ask “… said you saw … at home last evening. Is that right?” The witness doesn't remember seeing it, so by the existing lie rules the asker trusts the culprit two steps less, and the witness thinks less of them too.
+- **Names.** Accounts and rumor questions name townsfolk by their names, not “the Percy Buttonsworth”.
+- **Version 81.** Towns the player sizes are made at content version 81. Older saves keep their rules. The base game and the smoke hash are untouched.
+- **Not yet.**
+  - Residents don't ask each other about last night yet, so they can't piece it together on their own (step 6 or tuning).
+  - A sharper eye finding a trace sooner waits for tuning (step 8), where the difficulty levels are set.
+  - Over twelve seeds, the evidence ranges from plenty (a housemate saw the culprit take the rolling pin, go out, come home and put it down) to very little (a crime at home with nobody near). Making every seed solvable is step 8.
+
+Tests:
+- **Simulation.**
+  - Evening sightings: over twelve seeds with the player at home, at least one housemate saw a culprit go out, no evening sighting fell outside the mystery's evening or named something carried, the culprit never heard their own blow, and each town restored.
+  - Asking: before anything happened, the question was refused. Afterwards, a witness told each thing they saw that night in turn, with the time, then said that was all, and the player kept the account. The town restored.
+  - The lie: the culprit gave the alibi naming the expected witness, and the player kept it as an account awaiting that witness. Asking the witness got “I don't remember seeing that.”, and both the player and the witness trusted the culprit less. The town restored.
+  - Tampering: an alibi from someone who isn't the culprit, and an evening sighting in a town without a mystery, were rejected.
+
+  [Simulation checks](../../internal/simulation/clues_test.go)
+
+The `go test ./...` suite (internal/simulation 144 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 

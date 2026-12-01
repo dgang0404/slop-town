@@ -84,6 +84,7 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 	add(b.pickUpLine(view.ObserverID, listener))
 	add(b.respondLine(view.ObserverID, listener))
 	add(SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?")
+	add(b.lastNightLine())
 	if b.ContentVersion >= questVersion {
 		add(HelpLine, helpWords)
 	}
@@ -402,6 +403,10 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	listener := view.ObserverID
 	line := choice.Line
 	x := Exchange{Words: choice.Words}
+	if line == LastNightLine && b.Mystery != nil {
+		b.answerLastNight(&x, speaker, listener) // A mystery's clues (clues.go).
+		return x
+	}
 	switch line.Intent {
 	case helpIntent:
 		x.Reply, x.Request = b.helpReply(speaker, listener)

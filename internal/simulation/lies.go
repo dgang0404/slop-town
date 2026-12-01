@@ -142,7 +142,16 @@ func (b *Bakery) rumoredWho(about, owner string) string {
 	if about == owner {
 		return "me"
 	}
-	return "the " + b.Entities[about].Name
+	return b.theName(about)
+}
+
+// theName is how someone is named in what people say: a townsperson by their
+// name, anyone else by their role, “the porter”.
+func (b *Bakery) theName(id string) string {
+	if b.isTownsfolk(id) {
+		return b.Entities[id].Name
+	}
+	return "the " + b.Entities[id].Name
 }
 
 // rumorQuestions ask the witness a rumor names whether it's true.
@@ -156,7 +165,7 @@ func (b *Bakery) rumorQuestions(speaker, listener string) []DialogueChoice {
 		if e.Witness != listener {
 			continue
 		}
-		words := "The " + b.Entities[e.Subject].Name + " said you saw " + b.rumoredWho(e.About, speaker) + rumoredAct + ". Is that right?"
+		words := capitalize(b.theName(e.Subject)) + " said you saw " + b.rumoredWho(e.About, speaker) + claimedAct(e) + ". Is that right?"
 		if e.From != "" {
 			words = "The " + b.Entities[e.Subject].Name + " said the " + b.Entities[e.From].Name + " told them you saw " + b.rumoredWho(e.About, speaker) + rumoredAct + ". Is that right?"
 		}
@@ -180,8 +189,8 @@ func (b *Bakery) sawSitDown(witness, about string) (NotebookEntry, bool) {
 // answerRumor is the witness's honest answer about a rumor that names them.
 func (b *Bakery) answerRumor(x *Exchange, rumor NotebookEntry, speaker, listener string) {
 	x.Reply = deniedReply
-	if rumor.Witness != listener {
-		return
+	if rumor.Witness != listener || rumor.Alibi {
+		return // Nobody saw the culprit at home: they weren't there.
 	}
 	if fact, ok := b.sawSitDown(listener, rumor.About); ok {
 		x.Reply = b.sightingWords(fact, speaker, false)
@@ -229,7 +238,10 @@ func (b *Bakery) recordRumor(event Event) bool {
 	}
 	x := event.Payload.Dialogue
 	switch x.Statement.Intent {
-	case rumorIntent, passRumorIntent:
+	case rumorIntent, passRumorIntent, "ask":
+		if x.Statement.Intent == "ask" {
+			return b.recordAlibi(event)
+		}
 		w, about, from := rumorFields(event)
 		b.appendSighting(event.Payload.Target, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID,
 			Action: ActionSpeak, Witness: w, About: about, From: from})
@@ -284,7 +296,7 @@ func (b *Bakery) rumorAccounts(owner string) []HeardAccount {
 		if !ok {
 			i = len(accounts)
 			index[key] = i
-			accounts = append(accounts, HeardAccount{Witness: b.Entities[e.Witness].Name, Act: b.rumoredWho(e.About, owner) + rumoredAct})
+			accounts = append(accounts, HeardAccount{Witness: b.Entities[e.Witness].Name, Act: b.rumoredWho(e.About, owner) + claimedAct(e)})
 		}
 		teller := b.Entities[e.Subject].Name
 		if !slices.ContainsFunc(accounts[i].Tellings, func(t AccountTelling) bool { return t.Teller == teller }) {
@@ -384,7 +396,7 @@ func (b *Bakery) passable(speaker, listener string) []NotebookEntry {
 	var out []NotebookEntry
 	for _, e := range slices.Backward(b.openRumors(speaker)) {
 		key := [2]string{e.Witness, e.About}
-		if e.Witness == listener || e.Subject == listener || told[key] {
+		if e.Witness == listener || e.Subject == listener || told[key] || e.Alibi {
 			continue
 		}
 		told[key] = true

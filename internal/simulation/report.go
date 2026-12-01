@@ -10,7 +10,7 @@ const reportThanks = "Thanks for telling me."
 
 func (e NotebookEntry) isObservation() bool {
 	switch e.Action {
-	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen:
+	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove:
 		return true
 	}
 	return false
@@ -25,11 +25,17 @@ func (b *Bakery) observedAct(fact NotebookEntry, me, you string) string {
 		return sight.HandMovementPhrase()
 	}
 	who := "the " + sight.Actor.Name
+	if b.isTownsfolk(fact.Subject) {
+		who = sight.Actor.Name // Townsfolk go by their names.
+	}
 	switch fact.Subject {
 	case me:
 		who = "me"
 	case you:
 		who = "you"
+	}
+	if eveningAction(fact.Action) {
+		return eveningAct(fact, who)
 	}
 	if fact.Action == ActionRest {
 		return who + " sit down"
