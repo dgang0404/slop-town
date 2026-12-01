@@ -34,6 +34,7 @@ A pack can also change the game's procedural lists with an optional `lists.json`
 | `keepsakes` | `id`, `name` (up to 40), `use` (up to 300) | The quest reward that shows its owner their own hidden numbers |
 | `given_names`, `family_names` | `id`, `name` (one word, up to 40) | The names of the townsfolk in a town the player sized ([procedural towns](plans/procedural-towns.md)). Each townsperson gets one of each, and no two share both |
 | `street_names` | `id`, `name` (up to 40) | The name of the street in a town the player sized; the seed picks one |
+| `businesses` | `id`, `name`, `job` (up to 40 each), `opens`, `closes` (hours, 5 to 22, open at least two hours) | The businesses besides the bakery in a town the player sized, each with a townsperson working there |
 | `quest_wants` | `id`, `item` (up to 40) | What the resident with the keepsake asks for. A want is only chosen if the town has an item by that name, or a planter for a mint sprig |
 
 - **Modes.** `add` (the default) appends entries with new IDs. `change` swaps base entries by ID. `replace` sets the whole list. This follows the owner's decision that a mod adds to the base by default and can change the base as an option.

@@ -80,6 +80,10 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 			}
 		case simulation.OnStreet:
 			lines = append(lines, "You step onto "+n.mark("the street")+".")
+		case simulation.InBusiness:
+			if message != "" {
+				lines = append(lines, n.mark(message)) // “You go into the bookshop.”
+			}
 		default:
 			lines = append(lines, n.mark(place.Description()))
 		}

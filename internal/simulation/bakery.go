@@ -157,6 +157,7 @@ type Bakery struct {
 	Population       int            `json:",omitempty"` // How many residents live in town, the four included.
 	Homes            []Home         `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
 	Street           string         `json:",omitempty"` // The ID of the street's name, from the street names list.
+	Businesses       []Business     `json:",omitempty"` // The town's businesses besides the bakery.
 	PrepCell         CellPosition   `json:",omitempty"`
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
@@ -191,6 +192,10 @@ type BakerySetup struct {
 	// Population for custom (ParseTown). Empty is today's bakery.
 	Town       string
 	Population int
+	// Businesses is how many businesses besides the bakery the player chose,
+	// when BusinessesChosen; otherwise the seed picks.
+	Businesses       int
+	BusinessesChosen bool
 }
 
 const (
@@ -268,10 +273,11 @@ const (
 	// townVersion (73, in town.go): the player chooses the town's size, and the seed makes its townsfolk.
 	// streetVersion (74, in street.go): the townsfolk's homes line a street with numbered front doors.
 	// outingVersion (75, in outings.go): the townsfolk go out each day to visit the bakery.
+	// businessVersion (76, in business.go): businesses line the street, each with a townsperson working there.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = outingVersion
+	latestContentVersion = businessVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -298,8 +304,15 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		if err := b.addTownsfolk(setup.Town, setup.Population); err != nil { // Before the stats, so everyone gets them.
 			return nil, err
 		}
+		chosen := -1
+		if setup.BusinessesChosen {
+			chosen = setup.Businesses
+		}
+		if err := b.addBusinesses(chosen); err != nil {
+			return nil, err
+		}
 		b.addStreet()
-		b.ContentVersion = outingVersion
+		b.ContentVersion = businessVersion
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -532,6 +545,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validStreet(); err != nil {
+		return err
+	}
+	if err := b.validBusinesses(); err != nil {
 		return err
 	}
 	if err := b.validQuests(); err != nil {

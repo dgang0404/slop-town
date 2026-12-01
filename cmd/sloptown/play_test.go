@@ -48,7 +48,12 @@ func TestParseBakeryAction(t *testing.T) {
 			t.Errorf("%q produced %q %+v, %v", tc.line, action, args, err)
 		}
 	}
-	for _, line := range []string{"rest baker", "wait twice", "open the", "pick", "pick up", "discreetly", "quietly take the", "quietly open crate", "go northeast", "east twice", "put spoon", "put the in crate", "put spoon in", "enter the crate", "go into the crate", "dance"} {
+	// A place the parser doesn't know may be a business on the street, so the
+	// game decides (step 5 of docs/plans/procedural-towns.md).
+	if action, args, err := parseBakeryAction(strings.Fields("go into the crate")); err != nil || action != simulation.ActionGoInto || args.Target != "bakery/crate" {
+		t.Errorf("go into the crate produced %q %+v, %v", action, args, err)
+	}
+	for _, line := range []string{"rest baker", "wait twice", "open the", "pick", "pick up", "discreetly", "quietly take the", "quietly open crate", "go northeast", "east twice", "put spoon", "put the in crate", "put spoon in", "enter the crate", "dance"} {
 		if _, _, err := parseBakeryAction(strings.Fields(line)); err == nil {
 			t.Errorf("accepted malformed command %q", line)
 		}

@@ -58,7 +58,7 @@ func (b *Bakery) streetRows() int {
 	if b.ContentVersion < streetVersion || b.Town == "" {
 		return 0
 	}
-	return (len(b.Homes) + 1) / 2
+	return (len(b.Homes) + len(b.Businesses) + 1) / 2
 }
 
 // plot is one place a home can stand: its door's square and its number.
@@ -110,7 +110,19 @@ func (b *Bakery) addStreet() {
 		home.Outside = CellPosition{FloorID: b.FloorID, X: streetWalk, Y: p.door.Y}
 		b.Entities[home.Door] = SpatialEntity{Name: "door of number " + strconv.Itoa(p.number), Kind: Door, Placement: Placement{Cell: p.door}}
 	}
+	// The businesses take the next plots in the seed's order (business.go).
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		p := plots[len(b.Homes)+i]
+		b.Cells[p.door.Y][p.door.X].Wall = false
+		bz.Door, bz.Number = bz.FloorID+"-door", p.number
+		bz.Outside = CellPosition{FloorID: b.FloorID, X: streetWalk, Y: p.door.Y}
+		b.Entities[bz.Door] = SpatialEntity{Name: b.businessDoorName(bz), Kind: Door, Placement: Placement{Cell: p.door}}
+	}
 }
+
+// businessDoorName is how a business's front door reads: “door of the bookshop”.
+func (b *Bakery) businessDoorName(bz *Business) string { return "door of the " + b.kindOf(bz).Name }
 
 // homeBehind is the home whose front door this is, if it is one.
 func (b *Bakery) homeBehind(door string) (*Home, bool) {
@@ -122,10 +134,26 @@ func (b *Bakery) homeBehind(door string) (*Home, bool) {
 	return nil, false
 }
 
-// lockedTo reports whether a door is locked to this person: someone else's front door.
+// isFrontDoor reports whether a door is a home's or a business's on the street.
+func (b *Bakery) isFrontDoor(door string) bool {
+	if _, ok := b.homeBehind(door); ok {
+		return true
+	}
+	return slices.ContainsFunc(b.Businesses, func(bz Business) bool { return bz.Door == door })
+}
+
+// lockedTo reports whether a door is locked to this person: someone else's
+// front door, or a business's out of hours to all but who works there.
 func (b *Bakery) lockedTo(door, actorID string) bool {
-	home, ok := b.homeBehind(door)
-	return ok && home.Owner != actorID
+	if home, ok := b.homeBehind(door); ok {
+		return home.Owner != actorID
+	}
+	for i := range b.Businesses {
+		if bz := &b.Businesses[i]; bz.Door == door {
+			return bz.Worker != actorID && !b.openAt(bz, b.now)
+		}
+	}
+	return false
 }
 
 // Address is where a townsperson lives, such as “3 Puddle Lane”, or "".
@@ -156,6 +184,9 @@ func (b *Bakery) validStreet() error {
 				return fmt.Errorf("a front door without a street")
 			}
 		}
+		if len(b.Businesses) != 0 {
+			return fmt.Errorf("businesses without a street")
+		}
 		return nil
 	}
 	if b.StreetName() == "" {
@@ -172,6 +203,16 @@ func (b *Bakery) validStreet() error {
 			return fmt.Errorf("invalid front door for %q", h.Owner)
 		}
 		numbers[h.Number], doors[plots[i].door] = true, true
+	}
+	for j := range b.Businesses {
+		bz := &b.Businesses[j]
+		i := slices.IndexFunc(plots, func(p plot) bool { return p.number == bz.Number })
+		door := b.Entities[bz.Door]
+		if i < 0 || numbers[bz.Number] || bz.Door != bz.FloorID+"-door" || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
+			door.Name != b.businessDoorName(bz) || bz.Outside != (CellPosition{FloorID: b.FloorID, X: streetWalk, Y: plots[i].door.Y}) {
+			return fmt.Errorf("invalid front door for %q", bz.Kind)
+		}
+		numbers[bz.Number], doors[plots[i].door] = true, true
 	}
 	for y := bakeryHeight; y < len(b.Cells); y++ {
 		for x, cell := range b.Cells[y] {

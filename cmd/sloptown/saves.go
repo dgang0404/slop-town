@@ -58,6 +58,9 @@ func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
 			}
 			fmt.Fprintf(out, "Made with content packs: %s.\n", strings.Join(mods, ", "))
 		}
+		if len(scene.Businesses) > 0 {
+			defer fmt.Fprintf(out, "Besides the bakery, the town has %s.\n", listWords(scene.Businesses))
+		}
 		if scene.Town != "" {
 			if scene.Street != "" {
 				fmt.Fprintf(out, "Your town: %s, with %d residents, on %s.\n", townName(scene.Town), scene.Population, scene.Street)
@@ -116,4 +119,20 @@ func townName(size string) string {
 		return "a town"
 	}
 	return "a town of your own size"
+}
+
+// listWords joins names as a sentence would: “a bookshop, a tea room and a library”.
+func listWords(names []string) string {
+	var words []string
+	for _, n := range names {
+		article := "a "
+		if strings.ContainsRune("aeiou", rune(n[0])) {
+			article = "an "
+		}
+		words = append(words, article+n)
+	}
+	if len(words) == 1 {
+		return words[0]
+	}
+	return strings.Join(words[:len(words)-1], ", ") + " and " + words[len(words)-1]
 }

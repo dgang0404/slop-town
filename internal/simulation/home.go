@@ -193,6 +193,9 @@ func (b *Bakery) grid(floor string) [][]BakeryCell {
 			return b.Homes[i].Cells
 		}
 	}
+	if bz := b.businessOn(floor); bz != nil {
+		return bz.Cells
+	}
 	return nil
 }
 
@@ -333,6 +336,11 @@ func (b *Bakery) goHome(actorID string, actor SpatialEntity) (spatialEffect, *ac
 // goOut takes the owner from their home back out onto the street.
 func (b *Bakery) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	home := b.homeAt(actor.Placement.Cell)
+	if bz := b.businessAt(actor.Placement.Cell); bz != nil {
+		actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Outside, "", false
+		return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: bz.Outside},
+			message: goOutMessage, entityID: actorID, entity: actor}, nil
+	}
 	if home == nil {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You aren't inside anywhere you can go out from."}
 	}

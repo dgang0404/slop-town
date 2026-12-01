@@ -136,13 +136,14 @@ func ReadManifest(dir string) (Manifest, error) {
 
 // lists is the shape of lists.json. Every list is optional, as are the themes.
 type lists struct {
-	BasementReasons *simulation.ListEdit[simulation.HardLuck]  `json:"basement_reasons"`
-	QuestWants      *simulation.ListEdit[simulation.QuestWant] `json:"quest_wants"`
-	Keepsakes       *simulation.ListEdit[simulation.Keepsake]  `json:"keepsakes"`
-	GivenNames      *simulation.ListEdit[simulation.NameEntry] `json:"given_names"`
-	FamilyNames     *simulation.ListEdit[simulation.NameEntry] `json:"family_names"`
-	StreetNames     *simulation.ListEdit[simulation.NameEntry] `json:"street_names"`
-	Themes          []string                                   `json:"themes"` // Mod-only themes to switch on, such as "death".
+	BasementReasons *simulation.ListEdit[simulation.HardLuck]     `json:"basement_reasons"`
+	QuestWants      *simulation.ListEdit[simulation.QuestWant]    `json:"quest_wants"`
+	Keepsakes       *simulation.ListEdit[simulation.Keepsake]     `json:"keepsakes"`
+	GivenNames      *simulation.ListEdit[simulation.NameEntry]    `json:"given_names"`
+	FamilyNames     *simulation.ListEdit[simulation.NameEntry]    `json:"family_names"`
+	StreetNames     *simulation.ListEdit[simulation.NameEntry]    `json:"street_names"`
+	Businesses      *simulation.ListEdit[simulation.BusinessKind] `json:"businesses"`
+	Themes          []string                                      `json:"themes"` // Mod-only themes to switch on, such as "death".
 }
 
 // parseLists reads the bytes of a pack's lists.json: one strict JSON object
@@ -185,7 +186,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 			return m, p, err
 		}
 		p.BasementReasons, p.QuestWants, p.Keepsakes, p.Themes = l.BasementReasons, l.QuestWants, l.Keepsakes, l.Themes
-		p.GivenNames, p.FamilyNames, p.StreetNames = l.GivenNames, l.FamilyNames, l.StreetNames
+		p.GivenNames, p.FamilyNames, p.StreetNames, p.Businesses = l.GivenNames, l.FamilyNames, l.StreetNames, l.Businesses
 	}
 	return m, p, nil
 }

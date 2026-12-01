@@ -53,7 +53,11 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 	}
 	offer(ActionEnter, ActionArgs{})
 	offer(ActionGoHome, ActionArgs{})
-	for _, space := range []string{b.InteriorID, b.StreetID, url.PathEscape(b.WorldID) + "/workroom"} {
+	spaces := []string{b.InteriorID, b.StreetID, url.PathEscape(b.WorldID) + "/workroom"}
+	for _, bz := range b.Businesses {
+		spaces = append(spaces, bz.FloorID)
+	}
+	for _, space := range spaces {
 		offer(ActionGoInto, ActionArgs{Target: space})
 	}
 	offer(ActionGoOut, ActionArgs{})

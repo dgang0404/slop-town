@@ -35,7 +35,7 @@ func TestPlayInAChosenTown(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := runBakery([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "99"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 48 residents") {
+	if code := runBakery([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "101"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 100 residents") {
 		t.Fatal(code, stderr.String())
 	}
 }
@@ -58,17 +58,38 @@ func TestTownsfolkAreWrittenByName(t *testing.T) {
 // players' limit, and puts the limit back afterwards.
 func TestMeasureTowns(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{"measure", "-sizes", "7,60", "-minutes", "5", "-saved-minutes", "2"}, &stdout, &stderr); code != 0 {
+	if code := run([]string{"measure", "-sizes", "7,120", "-minutes", "5", "-saved-minutes", "2"}, &stdout, &stderr); code != 0 {
 		t.Fatal(code, stderr.String())
 	}
 	lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
-	if len(lines) != 4 || !strings.HasPrefix(lines[1], "residents") || !strings.HasPrefix(strings.TrimSpace(lines[2]), "7 ") || !strings.HasPrefix(strings.TrimSpace(lines[3]), "60 ") {
+	if len(lines) != 4 || !strings.HasPrefix(lines[1], "residents") || !strings.HasPrefix(strings.TrimSpace(lines[2]), "7 ") || !strings.HasPrefix(strings.TrimSpace(lines[3]), "120 ") {
 		t.Fatal(stdout.String())
 	}
-	if _, err := measureSetup(60).NewCoordinator(simulation.Scope{WorldID: "bakery", TimelineID: "main"}, 42); err == nil {
+	if _, err := measureSetup(120).NewCoordinator(simulation.Scope{WorldID: "bakery", TimelineID: "main"}, 42); err == nil {
 		t.Fatal("measuring raised the players' limit")
 	}
 	if code := run([]string{"measure", "-sizes", "3"}, &stdout, &stderr); code == 0 {
 		t.Fatal("a town of 3 was measured")
+	}
+}
+
+// -businesses sets how many businesses a town has; difficulty lists them,
+// census gives each worker's career, and the player goes into one by name.
+func TestPlayInATownWithBusinesses(t *testing.T) {
+	save := filepath.Join(t.TempDir(), "shops.sqlite")
+	input := "difficulty\n" + strings.Repeat("wait\n", 140) + strings.Repeat("go into the bookshop\n", 12) + "look\n"
+	out := playSave(t, save, input, "-second-table", "-seed", "42", "-town", "town", "-businesses", "2")
+	if !strings.Contains(out, "Besides the bakery, the town has a bookshop and a greengrocer's.") || !strings.Contains(out, "You go into the bookshop.") ||
+		!strings.Contains(out, "You see Elsie Puddlefoot here.") {
+		t.Fatal(out)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"census", "-db", save}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "works as a bookseller at the bookshop") ||
+		!strings.Contains(stdout.String(), "works as a greengrocer at the greengrocer's") {
+		t.Fatal(code, stdout.String(), stderr.String())
+	}
+	if code := runBakery([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||
+		!strings.Contains(stderr.String(), "at most 5 businesses") {
+		t.Fatal(code, stderr.String())
 	}
 }

@@ -53,6 +53,7 @@ type Pack struct {
 	GivenNames      *ListEdit[NameEntry]
 	FamilyNames     *ListEdit[NameEntry]
 	StreetNames     *ListEdit[NameEntry]
+	Businesses      *ListEdit[BusinessKind]
 	Themes          []string // Mod-only themes the pack switches on, such as "death".
 }
 
@@ -62,10 +63,11 @@ type TownContent struct {
 	BasementReasons []HardLuck
 	QuestWants      []QuestWant
 	Keepsakes       []Keepsake
-	GivenNames      []NameEntry `json:",omitempty"` // Empty in saves made before townVersion.
-	FamilyNames     []NameEntry `json:",omitempty"`
-	StreetNames     []NameEntry `json:",omitempty"` // Empty in saves made before streetVersion.
-	Themes          []string    `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
+	GivenNames      []NameEntry    `json:",omitempty"` // Empty in saves made before townVersion.
+	FamilyNames     []NameEntry    `json:",omitempty"`
+	StreetNames     []NameEntry    `json:",omitempty"` // Empty in saves made before streetVersion.
+	Businesses      []BusinessKind `json:",omitempty"` // Empty in saves made before businessVersion.
+	Themes          []string       `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 }
 
 var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
@@ -82,6 +84,7 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		GivenNames:      slices.Clone(givenNames),
 		FamilyNames:     slices.Clone(familyNames),
 		StreetNames:     slices.Clone(streetNames),
+		Businesses:      slices.Clone(businessKinds),
 	}
 	seen := map[string]bool{}
 	for _, p := range packs {
@@ -108,6 +111,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.StreetNames, err = applyList(c.StreetNames, p.StreetNames, func(n NameEntry) string { return n.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, street names: %w", p.Ref.ID, err)
+		}
+		if c.Businesses, err = applyList(c.Businesses, p.Businesses, func(k BusinessKind) string { return k.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, businesses: %w", p.Ref.ID, err)
 		}
 		for _, theme := range p.Themes {
 			if !slices.Contains(c.Themes, theme) {
@@ -212,6 +218,11 @@ func (c *TownContent) validate() error {
 		if err := checkList("street names", c.StreetNames, func(n NameEntry) string { return n.ID }, func(n NameEntry) bool {
 			return plainText(n.Name, 40) && !strings.ContainsAny(n.Name, "{}")
 		}); err != nil {
+			return err
+		}
+	}
+	if len(c.Businesses) > 0 {
+		if err := checkList("businesses", c.Businesses, func(k BusinessKind) string { return k.ID }, validBusinessKind); err != nil {
 			return err
 		}
 	}

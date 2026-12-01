@@ -77,6 +77,9 @@ func (b *Bakery) dimAt(cell CellPosition) bool {
 	if h := b.homeAt(cell); h != nil {
 		return homeStyles[h.Kind].dim // Daylight doesn't reach a basement.
 	}
+	if b.businessAt(cell) != nil {
+		return false
+	}
 	if b.ContentVersion < daylightContentVersion || b.cellAt(cell).SpaceID == b.StreetID {
 		return false
 	}
@@ -93,6 +96,9 @@ func (b *Bakery) visiblePlace(cell, doorway CellPosition) PerceptionKind {
 	}
 	if b.atHome(cell) {
 		return b.homePlace(cell)
+	}
+	if b.businessAt(cell) != nil {
+		return InBusiness
 	}
 	if b.cellAt(cell).SpaceID == b.StreetID {
 		return OnStreet

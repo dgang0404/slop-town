@@ -567,6 +567,10 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 				}
 				return simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/" + place}, nil
 			}
+			if id := strings.NewReplacer(" ", "-", "'", "", "’", "").Replace(place); place != "" && !strings.Contains(id, "/") {
+				// A business on the street, such as the bookshop or the tea room.
+				return simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/" + id}, nil
+			}
 			return "", args, errors.New("You can go into the bakery or the workroom, out to the street, or home.")
 		}
 		if verb != "move" && len(rest) > 0 && (rest[0] == "out" || rest[0] == "outside") && noun(rest[1:]) == "" {

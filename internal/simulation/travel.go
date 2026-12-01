@@ -23,6 +23,9 @@ func (b *Bakery) placeName(space string) string {
 	case url.PathEscape(b.WorldID) + "/workroom":
 		return "the workroom"
 	}
+	if bz := b.businessOn(space); bz != nil {
+		return "the " + b.kindOf(bz).Name
+	}
 	return ""
 }
 
@@ -95,9 +98,12 @@ func (b *Bakery) inPlace(cell CellPosition, space string) bool {
 
 // goInto takes one step of a trip into a place.
 func (b *Bakery) goInto(actorID string, actor SpatialEntity, space string) (spatialEffect, *actionFailure) {
+	if bz := b.businessNamed(space); bz != nil {
+		return b.enterBusiness(actorID, actor, bz)
+	}
 	name := b.placeName(space)
 	if name == "" || !b.hasSpace(space) {
-		return spatialEffect{}, &actionFailure{"invalid_request", "You can go into the bakery, out to the street, or home."}
+		return spatialEffect{}, &actionFailure{"invalid_request", "You can go into the bakery or a shop on the street, out to the street, or home."}
 	}
 	at := actor.Placement.Cell
 	if b.atHome(at) {
@@ -142,6 +148,9 @@ func (b *Bakery) arrivedFor(p Proposal, actorID string) bool {
 	if p.Action == ActionTravel {
 		front, _, ok := b.placeFront(p.Args.Target)
 		return !ok || at == front
+	}
+	if bz := b.businessNamed(p.Args.Target); bz != nil {
+		return at.FloorID == bz.FloorID
 	}
 	return b.inPlace(at, p.Args.Target)
 }

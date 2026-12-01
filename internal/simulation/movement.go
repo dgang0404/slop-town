@@ -306,7 +306,7 @@ func (b *Bakery) move(actorID string, actor SpatialEntity, dir Direction) (spati
 	actor.Placement.Cell = dest
 	actor.HiddenBehind = ""
 	if b.ContentVersion >= restContentVersion {
-		if !b.atHome(dest) {
+		if dest.FloorID == b.FloorID { // Only the town's own floor counts: not a home or a shop.
 			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
 		}
 		actor.Seated = false
@@ -337,7 +337,7 @@ func (b *Bakery) setOpen(actorID string, actorCell CellPosition, target string, 
 		return spatialEffect{}, targetUnavailable()
 	}
 	name := entity.Name
-	if _, frontDoor := b.homeBehind(target); entity.Kind == Door && b.GeneratorVersion < 3 && !frontDoor {
+	if entity.Kind == Door && b.GeneratorVersion < 3 && !b.isFrontDoor(target) {
 		name = "door"
 	}
 	if b.lockedTo(target, actorID) {

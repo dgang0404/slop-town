@@ -41,6 +41,8 @@ func (b *Bakery) visitLength(id string, day int64) int64 {
 }
 
 // townsfolkTurn is one townsperson's move this minute, if they make one.
+// A worker goes to work; anyone else spends their outing at the place the
+// seed picked for the day.
 func (b *Bakery) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	e := b.Entities[id]
 	if !e.aware() || b.homeOf(id) == nil {
@@ -56,24 +58,66 @@ func (b *Bakery) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect
 		return effect
 	}
 	at := e.Placement.Cell
+	place, start, until := b.outingPlan(id, day)
+	there := b.inPlace(at, place) || at.FloorID == place && b.businessOn(place) != nil
+	// A worker goes before opening; a visitor only while the place is open.
+	canGo := b.placeOpen(place, tick) || until != 0 && tick < until
 	switch {
 	case b.atHome(at):
-		start := b.outingStart(id, day)
-		if e.VisitedDay < day && minute >= start && minute < start+outingWindow && b.bakeryOpen(tick) {
+		if e.VisitedDay < day && minute >= start && minute < start+outingWindow && canGo {
 			return act(Proposal{Action: ActionGoOut})
 		}
 		return spatialEffect{}
-	case b.inPlace(at, b.InteriorID) && e.VisitedDay < day:
-		// Arriving: they stay a while from now.
+	case there && e.VisitedDay < day:
+		// Arriving: a visitor stays a while from now; a worker until closing.
 		e.VisitedDay, e.VisitUntil = day, tick+b.visitLength(id, day)
+		if until != 0 {
+			e.VisitUntil = until
+		}
 		b.Entities[id] = e
 		return spatialEffect{}
-	case b.inPlace(at, b.InteriorID) && tick < e.VisitUntil && b.bakeryOpen(tick):
+	case there && tick < e.VisitUntil && canGo:
 		return spatialEffect{}
-	case e.VisitedDay < day && b.bakeryOpen(tick):
-		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: b.InteriorID}})
+	case b.businessAt(at) != nil:
+		return act(Proposal{Action: ActionGoOut}) // Out of the shop first, then home.
+	case e.VisitedDay < day && canGo:
+		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: place}})
 	}
 	return act(Proposal{Action: ActionGoHome})
+}
+
+// outingPlan is where this townsperson goes today, the minute they set off,
+// and, for a worker, the last tick of their working day (0 for a visit).
+func (b *Bakery) outingPlan(id string, day int64) (place string, start, until int64) {
+	if bz := b.workplaceOf(id); bz != nil {
+		k := b.kindOf(bz)
+		// Long enough before opening to walk there, and a few minutes more the seed picks.
+		walk := int64(manhattanDistance(b.homeOf(id).Outside, bz.Outside) + 2)
+		start = int64(k.Opens*60) - walk - 5 - int64(seededSample(b.Seed, "work/start/"+id, uint64(day))%uint64(workLead-10))
+		closing := (day-1)*minutesPerDay + int64(k.Closes*60) - dayStartMinute // The tick of closing time today.
+		return bz.FloorID, start, closing
+	}
+	start = b.outingStart(id, day)
+	places := []string{b.InteriorID}
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		k := b.kindOf(bz)
+		if start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) {
+			places = append(places, bz.FloorID)
+		}
+	}
+	if len(places) > 1 {
+		return places[seededSample(b.Seed, "outing/place/"+id, uint64(day))%uint64(len(places))], start, 0
+	}
+	return b.InteriorID, start, 0
+}
+
+// placeOpen reports whether the bakery or a business is open at this tick.
+func (b *Bakery) placeOpen(place string, tick int64) bool {
+	if bz := b.businessOn(place); bz != nil {
+		return b.openAt(bz, tick)
+	}
+	return b.bakeryOpen(tick)
 }
 
 // advanceTownsfolk lets each townsperson take their turn, in order.
@@ -81,6 +125,11 @@ func (b *Bakery) advanceTownsfolk(primary Event, events []Event, heard []heardSo
 	if b.ContentVersion < outingVersion {
 		return events, heard, nil
 	}
+	// Their moves are planned at this minute, as the player's are: opening
+	// hours and locks depend on it.
+	saved := b.now
+	b.now = clock.Tick()
+	defer func() { b.now = saved }()
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		if id == primary.ActorID {

@@ -1,6 +1,6 @@
 # Procedural towns
 
-Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), and step 4, measuring the top number; see Results. The rules are in `internal/simulation/town.go`, `street.go` and `outings.go`.
+Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), step 4, measuring the top number, and step 5, careers and businesses (content version 76, `businessVersion`); see Results. The rules are in `internal/simulation/town.go`, `street.go`, `outings.go` and `business.go`.
 
 ## What the owner wants
 
@@ -50,9 +50,9 @@ The [master design](../design/Slop_Town_Master_Design_Revised_v7.docx) already c
 | --- | --- | --- |
 | `village` | 7 to 12 | The seed picks |
 | `town` | 13 to 24 | The seed picks |
-| A number | 7 to 48 | Exactly that many |
+| A number | 7 to 100 | Exactly that many |
 
-The residents include the baker, the porter, the guest and the clerk. The top number, 48, comes from step 4's measurements; see its results.
+The residents include the baker, the porter, the guest and the clerk. The top number, 100, is the owner's cap (1 December 2026), set from step 4's measurements.
 
 ## Order
 
@@ -60,7 +60,7 @@ The residents include the baker, the porter, the guest and the clerk. The top nu
 2. ~~**Homes on the street.**~~ Built 1 December 2026. The street runs south past the corner, with a numbered front door for each townsperson's home on one side or the other. The seed names the street and decides who lives at which number. Counting the bakery, a village's street has 4 to 9 buildings and a town's 10 to 21; the master design's first slice of 8 to 10 is a large village or a small town.
 3. ~~**Out and about.**~~ Built 1 December 2026. Each day the bakery is open, every townsperson comes out of their front door, walks up the street into the bakery, stays a while and goes home, by the player's own commands. They are written by name: “You see Hazel Thistlewood”, not “the Hazel Thistlewood”. Defaulting new games to a village waits until later, with the other limits the owner set aside (1 December 2026).
 4. ~~**Measure the top number.**~~ Built 1 December 2026. The developer tool `sloptown measure` times towns of growing size, in memory and in a save. From its numbers, a custom town can have up to 48 residents. The village and town presets stay 7 to 12 and 13 to 24.
-5. **Careers and businesses.** More kinds of work and more shops, each seeded, and the player chooses how many buildings and businesses.
+5. ~~**Careers and businesses.**~~ Built 1 December 2026. A town has businesses along its street besides the bakery, from a list packs can change. Each has a townsperson working there, which is their career. The player can choose how many with `-businesses N`, or the seed picks. More kinds of work, and more going on in town, can come later, all seeded.
 6. **Relationships and families.** Residents who start out dating, married or raising children, living together, from the seed.
 7. **A town that changes.** Things wear out, get used up and disappear; tasks and quests come and go.
 8. **The narrator.** Procedural narration of the town's life, from templates first (§38).
@@ -208,3 +208,50 @@ Tests:
 - **Terminal.** `measure -sizes 7,60` reported both towns. Making a 60-resident town afterwards was still refused, so measuring doesn't raise the players' limit. A size of 3 was refused. `-town 99` named the new limit. [Terminal test](../../cmd/sloptown/town_test.go)
 
 The `go test ./...` suite (internal/simulation 115 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### The cap of 100 (owner decision, 1 December 2026)
+
+The owner capped a custom town at 100 residents. At 96 residents a saved minute costs about 9.5 ms on the measured laptop, so a night's sleep takes about 5 seconds there. A save grows about 540 KB per town hour. The village and town presets keep their ranges.
+
+### Step 5: careers and businesses (1 December 2026)
+
+- **Businesses** (`business.go`). Besides the bakery, a town has a few businesses from a new list, `businesses`, which packs can change. Each entry has an ID, a name, the job of whoever works there, and opening hours on the 24-hour clock. The base game has ten:
+  - a tea room, a bookshop, a greengrocer's, a florist's and a tailor's;
+  - a hardware shop, a sweet shop, a cobbler's, a barber's and a library.
+- **How many.** The seed gives a village 1 or 2, and a town 2 to an eighth of its population. `-businesses N` chooses instead. A town can't have more businesses than townsfolk to work in them, or more than ten.
+- **What the seed picks.** Which kinds, where on the street each stands (businesses share the numbered plots with homes), and which townsperson works in each. That job is their career: “bookseller at the bookshop”.
+- **Going in.** Each business has a front door and a shop floor of its own.
+  - During opening hours anyone can “go into the bookshop” (or the greengrocer's: the terminal takes the name as typed) and “go out” again.
+  - Outside opening hours it's closed (“The bookshop is closed.”), and its door is locked to everyone but whoever works there.
+- **A working day.** A worker sets off early enough to walk to work, plus a few minutes the seed picks each day, and arrives before opening. They stay until closing, then go home. A shop that opens at 7:00, when the story starts, waits on its worker's walk on the first morning only.
+- **Everyone else.** Anyone who doesn't work spends their daily outing in the bakery or in a business open at the time, as the seed picks for each person each day.
+- **Where to see it.**
+  - `difficulty`: “Besides the bakery, the town has a bookshop and a greengrocer's.”
+  - `census`: each worker's career, as in “works as a bookseller at the bookshop”.
+  - Inside a shop: “You see Elsie Puddlefoot here.”
+- **Not yet.** Nothing is bought or sold: that waits for the economy. Workers don't yet visit the bakery on working days.
+- **Going into an unknown place.** The terminal now passes any place it doesn't know to the game, since it may be a business, and the game refuses one that isn't: “You can go into the bakery or a shop on the street, out to the street, or home.”
+- **Found along the way.** All three were fixed before this step was committed.
+  - The townsfolk's turns had planned their moves against a stale clock, so a shop looked closed to visitors. Their moves are now planned at the current minute, as the player's are; the four's routines are untouched.
+  - Walking inside a shop was counted toward endurance as if on the street, which made a save fail to load. Walking now counts only on the town's own floor, which is what older towns already did.
+  - A trip into a shop kept going after arriving.
+
+Tests:
+- **Simulation.**
+  - Businesses on the street: over 20 seeds, villages had 1 or 2 businesses and towns 2 or more. A 30-resident town with 4 had different kinds, different workers, numbered doors and careers, and restored. Asking for none gave none, and six businesses for five townsfolk was refused.
+  - A working day: each worker was at work for all of opening hours and home by evening. Everyone else went out, and across seeds some spent their outing in a business. The town restored every hour.
+  - Going in: the player was refused before opening, walked in once open, met the worker, went out to the square in front, and the town restored.
+  - Packs and tampering: a pack's forge replaced the businesses. A business with no job, with hours past 22:00, or open for only an hour was rejected. Nine kinds of tampering were rejected.
+  - The earlier town tests now ask for no businesses, so they keep testing what they did.
+
+  [Simulation checks](../../internal/simulation/business_test.go)
+- **Loader.** A pack's `businesses` composed. [Loader checks](../../internal/content/content_test.go)
+- **Terminal.** With `-town town -businesses 2` on seed 42:
+  - `difficulty` listed a bookshop and a greengrocer's;
+  - “go into the bookshop” walked there and in, and inside the player saw “Elsie Puddlefoot here”;
+  - `census` gave both careers;
+  - nine businesses in a town of nine were refused.
+
+  [Terminal test](../../cmd/sloptown/town_test.go)
+
+The `go test ./...` suite (internal/simulation 129 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

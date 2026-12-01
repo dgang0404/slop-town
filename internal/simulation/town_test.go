@@ -9,9 +9,17 @@ import (
 	"testing"
 )
 
+// townOf is a town without businesses, as towns were before them (step 5).
 func townOf(t *testing.T, seed int64, size string, population int, content *TownContent) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Town: size, Population: population, Content: content}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	return townWith(t, seed, size, population, 0, content)
+}
+
+// townWith is a town with the businesses asked for, or as many as the seed picks for -1.
+func townWith(t *testing.T, seed int64, size string, population, businesses int, content *TownContent) *Coordinator {
+	t.Helper()
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Town: size, Population: population,
+		Businesses: businesses, BusinessesChosen: businesses >= 0, Content: content}).NewCoordinator(Scope{"bakery", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,12 +28,12 @@ func townOf(t *testing.T, seed int64, size string, population int, content *Town
 
 // The player's choice reads as a village, a town or a number of residents.
 func TestParseTown(t *testing.T) {
-	for choice, want := range map[string][2]any{"": {"", 0}, "village": {TownVillage, 0}, "town": {TownTown, 0}, "7": {TownCustom, 7}, "48": {TownCustom, 48}} {
+	for choice, want := range map[string][2]any{"": {"", 0}, "village": {TownVillage, 0}, "town": {TownTown, 0}, "7": {TownCustom, 7}, "100": {TownCustom, 100}} {
 		if size, n, err := ParseTown(choice); err != nil || size != want[0] || n != want[1] {
 			t.Fatal(choice, size, n, err)
 		}
 	}
-	for _, bad := range []string{"6", "49", "city", "-3", "hamlet"} {
+	for _, bad := range []string{"6", "101", "city", "-3", "hamlet"} {
 		if _, _, err := ParseTown(bad); err == nil {
 			t.Fatal(bad, "was accepted")
 		}
@@ -49,12 +57,12 @@ func TestTownSizes(t *testing.T) {
 	if len(seen) < 4 {
 		t.Fatal("the seed hardly varies a village's size", seen)
 	}
-	if b := townOf(t, 42, TownCustom, 9, nil).bakery; b.Population != 9 || len(b.Homes) != 5 || b.ContentVersion != outingVersion {
+	if b := townOf(t, 42, TownCustom, 9, nil).bakery; b.Population != 9 || len(b.Homes) != 5 || b.ContentVersion != businessVersion {
 		t.Fatal(b.Population, len(b.Homes))
 	}
 	for _, setup := range []BakerySetup{
 		{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 6},
-		{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 49},
+		{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 101},
 		{SecondTable: true, MinuteClock: true, Town: "city"},
 		{Practice: true, MinuteClock: true, Town: TownVillage},
 		{SecondTable: true, Town: TownVillage},

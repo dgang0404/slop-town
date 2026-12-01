@@ -1,0 +1,291 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
+
+// Careers and businesses (docs/plans/procedural-towns.md, step 5). Besides
+// the bakery, a town the player sized has a few businesses along its street:
+// a tea room, a bookshop, a greengrocer's and so on, from a list packs can
+// change. The player can choose how many; otherwise the seed picks, more for
+// a bigger town. The seed picks which kinds, where on the street each stands,
+// and which townsperson works in each: that is their career.
+//
+// A business is a building with a numbered front door on the street, like a
+// home, and a shop floor of its own. During its opening hours anyone can go
+// in and out (“go into the bookshop”); outside them its door is locked to
+// everyone but whoever works there. A worker sets off for work a little
+// before opening, at a time the seed picks each day, stays until closing and
+// goes home. Everyone else may spend their daily outing in an open business
+// instead of the bakery, as the seed decides. Nothing is bought or sold yet:
+// that waits for the economy.
+const (
+	businessVersion = 76
+
+	maxBusinesses = 10
+	workLead      = 30 // A worker sets off with up to this many minutes to spare, less ten.
+	shopFloorPlan = "#####/#e..#/#...#/#####"
+	InBusiness    = PerceptionKind("in_business") // Inside one of the town's businesses.
+)
+
+// BusinessKind is one kind of business a town can have. Its ID is what a
+// save records and what a mod's list can change. Hours are on the 24-hour clock.
+type BusinessKind struct {
+	ID     string
+	Name   string // How the place is called, such as “bookshop”.
+	Job    string // What its worker does, such as “bookseller”.
+	Opens  int
+	Closes int
+}
+
+// businessKinds are the base game's businesses.
+var businessKinds = []BusinessKind{
+	{"tea-room", "tea room", "tea maker", 8, 17},
+	{"bookshop", "bookshop", "bookseller", 9, 17},
+	{"greengrocer", "greengrocer's", "greengrocer", 7, 16},
+	{"florist", "florist's", "florist", 9, 16},
+	{"tailor", "tailor's", "tailor", 9, 17},
+	{"hardware-shop", "hardware shop", "shopkeeper", 8, 17},
+	{"sweet-shop", "sweet shop", "confectioner", 10, 18},
+	{"cobbler", "cobbler's", "cobbler", 8, 16},
+	{"barber", "barber's", "barber", 9, 17},
+	{"library", "library", "librarian", 9, 17},
+}
+
+// Business is one business in town: its kind, its shop floor, its front
+// door, and who works there.
+type Business struct {
+	Kind    string // The ID of its kind, from the business list.
+	FloorID string
+	Cells   [][]BakeryCell
+	Entry   CellPosition // Where someone arrives inside.
+	Outside CellPosition // The square on the street in front of its door.
+	Door    string
+	Number  int
+	Worker  string
+}
+
+func (b *Bakery) businessList() []BusinessKind {
+	if b.Content != nil && len(b.Content.Businesses) > 0 {
+		return b.Content.Businesses
+	}
+	return businessKinds
+}
+
+// kindOf is a business's kind.
+func (b *Bakery) kindOf(bz *Business) BusinessKind {
+	for _, k := range b.businessList() {
+		if k.ID == bz.Kind {
+			return k
+		}
+	}
+	return BusinessKind{}
+}
+
+// businessAt is the business whose shop floor this square is on, or nil.
+func (b *Bakery) businessAt(cell CellPosition) *Business {
+	for i := range b.Businesses {
+		if cell.FloorID == b.Businesses[i].FloorID {
+			return &b.Businesses[i]
+		}
+	}
+	return nil
+}
+
+// businessOn is the business with this floor ID, or nil.
+func (b *Bakery) businessOn(floor string) *Business {
+	return b.businessAt(CellPosition{FloorID: floor})
+}
+
+// businessNamed is the business a place ID names, by its kind's ID or by its
+// name as a player would type it (“bakery/greengrocers” for the greengrocer's).
+func (b *Bakery) businessNamed(space string) *Business {
+	if bz := b.businessOn(space); bz != nil {
+		return bz
+	}
+	local, ok := strings.CutPrefix(space, url.PathEscape(b.WorldID)+"/")
+	if !ok {
+		return nil
+	}
+	for i := range b.Businesses {
+		k := b.kindOf(&b.Businesses[i])
+		if local == k.ID || local == strings.NewReplacer(" ", "-", "'", "", "’", "").Replace(k.Name) {
+			return &b.Businesses[i]
+		}
+	}
+	return nil
+}
+
+// workplaceOf is where someone works, or nil.
+func (b *Bakery) workplaceOf(id string) *Business {
+	for i := range b.Businesses {
+		if b.Businesses[i].Worker == id {
+			return &b.Businesses[i]
+		}
+	}
+	return nil
+}
+
+// openAt reports whether a business is open at this tick.
+func (b *Bakery) openAt(bz *Business, tick int64) bool {
+	k := b.kindOf(bz)
+	minute := b.ClockMinute(tick)
+	return minute >= int64(k.Opens*60) && minute < int64(k.Closes*60)
+}
+
+// seededBusinesses is how many businesses the seed gives a town of this size.
+func (b *Bakery) seededBusinesses() int {
+	least, most := 1, 2
+	if b.Town != TownVillage {
+		least, most = 2, max(2, b.Population/8)
+	}
+	return least + int(seededSample(b.Seed, "town/businesses", 0)%uint64(most-least+1))
+}
+
+// addBusinesses opens the town's businesses: chosen is how many the player
+// asked for, or -1 to let the seed pick.
+func (b *Bakery) addBusinesses(chosen int) error {
+	kinds := b.businessList()
+	n := chosen
+	if n < 0 {
+		n = b.seededBusinesses()
+	}
+	n = min(n, b.townsfolkCount(), len(kinds), maxBusinesses)
+	if chosen > n || chosen < -1 {
+		return fmt.Errorf("a town of %d can have at most %d businesses besides the bakery", b.Population, n)
+	}
+	order := make([]int, len(kinds))
+	for i := range order {
+		order[i] = i
+	}
+	workers := make([]int, b.townsfolkCount())
+	for i := range workers {
+		workers[i] = i + 1
+	}
+	shuffle(b.Seed, "town/business-kinds", order)
+	shuffle(b.Seed, "town/workers", workers)
+	for i := range n {
+		k := kinds[order[i]]
+		bz := Business{Kind: k.ID, FloorID: url.PathEscape(b.WorldID) + "/" + k.ID, Worker: b.TownsfolkID(workers[i])}
+		bz.Cells = newCells(bakeryHeight)
+		for y, line := range splitPlan(shopFloorPlan) {
+			for x, tile := range line {
+				bz.Cells[y][x] = BakeryCell{SpaceID: bz.FloorID, Wall: tile == '#'}
+				if tile == 'e' {
+					bz.Entry = CellPosition{FloorID: bz.FloorID, X: x, Y: y}
+				}
+			}
+		}
+		b.Businesses = append(b.Businesses, bz)
+	}
+	return nil
+}
+
+// shuffle puts a list in an order the seed picks.
+func shuffle[T any](seed int64, stream string, list []T) {
+	for i := len(list) - 1; i > 0; i-- {
+		j := int(seededSample(seed, stream, uint64(i)) % uint64(i+1))
+		list[i], list[j] = list[j], list[i]
+	}
+}
+
+func splitPlan(plan string) []string { return strings.Split(plan, "/") }
+
+// enterBusiness takes one step of a trip into a business: a walk to its front
+// door, then in.
+func (b *Bakery) enterBusiness(actorID string, actor SpatialEntity, bz *Business) (spatialEffect, *actionFailure) {
+	name := "the " + b.kindOf(bz).Name
+	at := actor.Placement.Cell
+	switch {
+	case at.FloorID == bz.FloorID:
+		return spatialEffect{}, &actionFailure{"already_in_state", "You are already in " + name + "."}
+	case at.FloorID != b.FloorID:
+		return spatialEffect{}, &actionFailure{"action_unavailable", "Go out first."}
+	case !b.openAt(bz, b.now) && bz.Worker != actorID:
+		return spatialEffect{}, &actionFailure{"locked", capitalize(name) + " is closed."}
+	}
+	if at != bz.Outside {
+		arrived := func(c CellPosition) bool { return c == bz.Outside }
+		next, dir, ok := b.routeStep(at, arrived)
+		if !ok {
+			return spatialEffect{}, &actionFailure{"route_blocked", "You can't see a way into " + name + "."}
+		}
+		effect, failure := b.walkTowards(actorID, actor, next, dir, "You walk toward "+name+".", "You walk toward "+name+".", false)
+		if failure == nil {
+			effect.payload.Target = bz.FloorID
+		}
+		return effect, failure
+	}
+	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Entry, "", false
+	return spatialEffect{kind: "actor_went_in", payload: EventPayload{Destination: bz.Entry, Target: bz.FloorID},
+		message: "You go into " + name + ".", entityID: actorID, entity: actor}, nil
+}
+
+func capitalize(s string) string {
+	r, size := utf8.DecodeRuneInString(s)
+	return string(unicode.ToUpper(r)) + s[size:]
+}
+
+// Career is someone's work, such as “bookseller at the bookshop”, or "".
+func (b *Bakery) Career(id string) string {
+	if bz := b.workplaceOf(id); bz != nil {
+		k := b.kindOf(bz)
+		return k.Job + " at the " + k.Name
+	}
+	return ""
+}
+
+// BusinessNames are the businesses in town besides the bakery, for the terminal.
+func (b *Bakery) BusinessNames() []string {
+	var names []string
+	for i := range b.Businesses {
+		names = append(names, b.kindOf(&b.Businesses[i]).Name)
+	}
+	return names
+}
+
+func (b *Bakery) validBusinesses() error {
+	if len(b.Businesses) == 0 {
+		return nil
+	}
+	if b.ContentVersion < businessVersion || b.Town == "" || len(b.Businesses) > min(maxBusinesses, b.townsfolkCount()) {
+		return fmt.Errorf("invalid businesses")
+	}
+	kinds, workers := map[string]bool{}, map[string]bool{}
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		k := b.kindOf(bz)
+		if k.ID == "" || kinds[k.ID] || bz.FloorID != url.PathEscape(b.WorldID)+"/"+k.ID || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
+			return fmt.Errorf("invalid business %q", bz.Kind)
+		}
+		kinds[k.ID], workers[bz.Worker] = true, true
+		plan := splitPlan(shopFloorPlan)
+		if len(bz.Cells) != len(plan) {
+			return fmt.Errorf("invalid floor plan for %q", bz.Kind)
+		}
+		for y, line := range plan {
+			if len(bz.Cells[y]) != len(line) {
+				return fmt.Errorf("invalid floor plan for %q", bz.Kind)
+			}
+			for x, tile := range line {
+				if bz.Cells[y][x] != (BakeryCell{SpaceID: bz.FloorID, Wall: tile == '#'}) {
+					return fmt.Errorf("invalid floor plan for %q", bz.Kind)
+				}
+			}
+		}
+		if bz.Entry.FloorID != bz.FloorID || !b.isFloorCell(bz.Entry) || !b.isFloorCell(bz.Outside) || b.cellAt(bz.Outside).SpaceID != b.StreetID {
+			return fmt.Errorf("invalid way into %q", bz.Kind)
+		}
+	}
+	return nil
+}
+
+// validBusinessKind checks a business list from a pack or a save.
+func validBusinessKind(k BusinessKind) bool {
+	return plainText(k.Name, 40) && plainText(k.Job, 40) && k.Opens >= 5 && k.Closes <= 22 && k.Opens+2 <= k.Closes
+}

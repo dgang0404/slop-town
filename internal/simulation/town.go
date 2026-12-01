@@ -31,7 +31,7 @@ const (
 	TownCustom  = "custom" // A number of residents the player chose.
 
 	MinPopulation  = 7
-	MaxPopulation  = 48 // Measured: see docs/plans/procedural-towns.md, step 4.
+	MaxPopulation  = 100 // The owner's cap, from step 4's measurements (docs/plans/procedural-towns.md).
 	villageLargest = 12
 	townLargest    = 24 // A town the seed sizes; a custom one can be bigger.
 
@@ -180,6 +180,7 @@ func (b *Bakery) isTownsfolk(id string) bool {
 // Resident is one person who lives in town, for developer tools.
 type Resident struct {
 	ID, Name, Home string
+	Career         string // Such as “bookseller at the bookshop”, if they work.
 }
 
 // Census lists everyone who lives in town, the four first, for developer tools.
@@ -197,7 +198,7 @@ func (b *Bakery) Census() []Resident {
 		if address := b.Address(id); address != "" {
 			home += " at " + address
 		}
-		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: home})
+		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: home, Career: b.Career(id)})
 	}
 	return people
 }
