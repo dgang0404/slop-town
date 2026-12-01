@@ -170,6 +170,7 @@ type EventPayload struct {
 	BakingPractice    bool           `json:",omitempty"`
 	Reward            string         `json:",omitempty"` // What the recipient of a give handed back for it.
 	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
+	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 }
 
 type requestKey struct{ actorID, requestID string }

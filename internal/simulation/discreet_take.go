@@ -43,6 +43,7 @@ func (b *Bakery) observeDiscreetTake(event *Event, clock *Timeline) error {
 	if taker.StealthPractice.Floor && taker.StealthPractice.Container {
 		stealth += 10
 	}
+	stealth += b.stealthShift(taker) // Deft hands are harder to spot.
 	// Judge the light where the hand reaches the item, before it is moved.
 	at, err := b.PositionOf(event.Payload.Target)
 	if err != nil {

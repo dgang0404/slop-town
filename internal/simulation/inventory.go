@@ -14,6 +14,7 @@ func (b *Bakery) transferItem(actorID string, actorCell CellPosition, action Act
 	}
 
 	var kind, message string
+	quiet := false
 	switch action {
 	case ActionTake, ActionDiscreetTake:
 		from := item.Placement
@@ -42,11 +43,15 @@ func (b *Bakery) transferItem(actorID string, actorCell CellPosition, action Act
 		item.Placement = Placement{HolderID: args.Container}
 		kind, message = "item_put", "You put the "+item.Name+" in the "+b.Entities[args.Container].Name+"."
 	case ActionDrop:
+		quiet = b.setsDownQuietly(b.Entities[actorID], item)
 		item.Placement = Placement{Cell: actorCell}
 		kind, message = "item_dropped", "You drop the "+item.Name+"."
+		if quiet {
+			message = "You set the " + item.Name + " down without a sound."
+		}
 	default:
 		return spatialEffect{}, &actionFailure{"invalid_request", "Unknown item action."}
 	}
-	payload := EventPayload{Target: args.Target, HolderID: item.Placement.HolderID, Destination: item.Placement.Cell}
+	payload := EventPayload{Target: args.Target, HolderID: item.Placement.HolderID, Destination: item.Placement.Cell, Quiet: quiet}
 	return spatialEffect{kind: kind, payload: payload, message: message, entityID: args.Target, entity: item}, nil
 }

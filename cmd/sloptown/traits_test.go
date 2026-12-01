@@ -23,7 +23,7 @@ func TestProfileShowsPersonality(t *testing.T) {
 		}
 		return out.String()
 	}
-	if out := profile("bakery/player"); !strings.Contains(out, "Strength: 5 of 10.\nIntellect: 5 of 10.\nCharm: 5 of 10.\nPersonality: outgoing 5, curious 5, careful 5, warm 5, nerves 5 (out of 10).\nEmotional endurance: 6 of 10, with ") || !strings.Contains(out, "Mood: +0 (from -3 to +3).") {
+	if out := profile("bakery/player"); !strings.Contains(out, "Strength: 5 of 10.\nIntellect: 5 of 10.\nCharm: 5 of 10.\nCoordination: 5 of 10.\nPersonality: outgoing 5, curious 5, careful 5, warm 5, nerves 5 (out of 10).\nEmotional endurance: 6 of 10, with ") || !strings.Contains(out, "Mood: +0 (from -3 to +3).") {
 		t.Fatal(out)
 	}
 	if out := profile("bakery/baker"); !strings.Contains(out, "Personality: outgoing ") {

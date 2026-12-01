@@ -85,6 +85,7 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 			}
 		}
 	case "plant_harvested":
+		b.fineWork(event.ActorID, event.Tick)
 		id := event.Payload.ItemID
 		if _, exists := b.Entities[id]; exists {
 			return fmt.Errorf("harvested item %q already exists", id)
@@ -101,6 +102,9 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 	case "item_taken", "item_taken_discreetly":
 		b.Entities[effect.entityID] = effect.entity
 		b.haul(event.ActorID, effect.entityID, event.Tick)
+		if event.Kind == "item_taken_discreetly" {
+			b.fineWork(event.ActorID, event.Tick)
+		}
 	case "item_given":
 		b.Entities[effect.entityID] = effect.entity // The thing changes hands before the reward does.
 		b.completeQuest(*event)

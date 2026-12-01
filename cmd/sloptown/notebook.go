@@ -58,6 +58,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if charm, err := storage.BakeryCharm(*path, scope, *actor); err == nil && charm > 0 {
 			fmt.Fprintf(stdout, "Charm: %d of 10.\n", charm)
 		}
+		if coordination, err := storage.BakeryCoordination(*path, scope, *actor); err == nil && coordination > 0 {
+			fmt.Fprintf(stdout, "Coordination: %d of 10.\n", coordination)
+		}
 		if len(traits) > 0 {
 			var parts []string
 			for _, trait := range traits {

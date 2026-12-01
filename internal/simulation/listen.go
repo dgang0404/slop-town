@@ -22,7 +22,7 @@ func (b *Bakery) soundsDuringAction(heard []heardSound, primary, event Event) []
 	case "door_knocked":
 		sound, source, reach = Knock, b.Entities[event.Payload.Target].Placement.Cell, 4
 	case "item_dropped":
-		if b.ContentVersion >= dropSoundContentVersion {
+		if b.ContentVersion >= dropSoundContentVersion && !event.Payload.Quiet {
 			sound, source, reach = b.Entities[event.Payload.Target].DropSound, event.Payload.Destination, 3
 		}
 	default:

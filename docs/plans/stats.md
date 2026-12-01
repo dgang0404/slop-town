@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: the outgoing level, trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, strength with weights, intellect and charm (see “Results”). Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: the outgoing level, trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, strength with weights, intellect, charm and coordination (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -243,5 +243,23 @@ Results:
 - **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, the porter at 4 to 8 and the others at 2 to 8; a plain practice town had none. No apology was offered to a guest who wasn't irritated, nor at charm 5, where saying it was refused. At 6 it was offered, the guest said “No harm done.”, and their irritation fell from 2 to 1. At charm 6 two introductions left the guest's liking at nothing, and at 7 at one step. Asking for news didn't train charm, a greeting then an offer of help in the same hour counted once, four hours of greetings raised charm from 5 to 6, and the save restored. The keepsake listed charm after intellect. Charm 11, charm on a spoon, a full count of practice and a negative practice time were rejected. [Simulation checks](../../internal/simulation/charm_test.go)
 - **Existing tests.** The profile test now expects the charm line after intellect.
 - **Terminal.** `profile` shows charm. [Terminal test](../../cmd/sloptown/traits_test.go)
+
+The `go test ./...` suite (internal/simulation 101 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Coordination (30 November 2026)
+
+New second-table towns use content version 68 (`coordinationVersion`). The rules are in `internal/simulation/coordination.go`. It is how deft someone's hands are:
+
+- **A level for everyone.** Every character has a coordination from 1 to 10. The player's comes from the difficulty: easy 6, medium 5, hard 4, and 3 from super hard up. The baker, whose work is shaping dough, gets 4 to 8; everyone else 2 to 8 from the seed.
+- **Discreet moves.** A discreet take is harder to spot for deft hands and easier for clumsy ones. Each level above or below the middle (5) moves the taker's stealth two points out of a hundred, from −8 at 1 to +10 at 10, alongside the seeded aptitude and the practice the take already had.
+- **Careful handling.** From coordination 7, someone sets down a thing that would clatter, such as the wooden spoon, without a sound: “You set the wooden spoon down without a sound.” Nobody hears it.
+- **Growing.** Fine work is practice: a discreet take, or harvesting a mint sprig. It follows the same rule as the other stats: at most one session an hour on town time, four sessions a level.
+- **Avoiding a blow** waits for fights, which the owner wants involved but never a way to progress.
+- **Seeing it.** `profile` and the keepsake show it after charm.
+
+Results:
+- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, the baker at 4 to 8 and the others at 2 to 8; a plain practice town had none. The stealth shift was −8 at 1, 0 at 5, +4 at 7 and +10 at 10, and nothing before version 68. At coordination 6 the dropped spoon clattered and was heard; at 7 it went down without a sound, the event was marked quiet, and no sound reached anyone. Four discreet takes an hour apart raised coordination from 5 to 6, two in the same hour counted once, and the save restored. The keepsake listed coordination after charm. Coordination 11, coordination on a spoon, a full count of practice and a negative practice time were rejected. [Simulation checks](../../internal/simulation/coordination_test.go)
+- **Existing tests.** The profile test now expects the coordination line after charm.
+- **Terminal.** `profile` shows coordination. [Terminal test](../../cmd/sloptown/traits_test.go)
 
 The `go test ./...` suite (internal/simulation 101 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
