@@ -239,6 +239,18 @@ func BakeryRelationships(path string, scope simulation.Scope, actor string) (aff
 	return maps.Clone(e.Affection), maps.Clone(e.Trust), nil
 }
 
+// BakeryTraits returns a saved character's personality traits for developer tools.
+func BakeryTraits(path string, scope simulation.Scope, actor string) ([]simulation.Trait, error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return nil, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return nil, fmt.Errorf("no saved actor %q", actor)
+	}
+	return bakery.Traits(actor), nil
+}
+
 func readBakery(path string, scope simulation.Scope) (*simulation.Bakery, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {

@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"slices"
+	"testing"
+)
+
+// Every character in a new second-table town gets the four new traits from
+// the seed, from 1 to 10; the player starts in the middle of each. Towns of
+// other kinds have none.
+func TestEveryoneHasAPersonality(t *testing.T) {
+	c := feelingsTown(t, 42)
+	b := c.bakery
+	differ := false
+	for id, e := range b.Entities {
+		if e.Kind != Actor {
+			if e.Nerves != 0 {
+				t.Fatal(id, "has nerves")
+			}
+			continue
+		}
+		for _, name := range traitNames {
+			level := *e.trait(name)
+			if level < 1 || level > 10 || (id == "bakery/player" && level != traitMiddle) {
+				t.Fatal(id, name, level)
+			}
+			if level != traitMiddle {
+				differ = true
+			}
+		}
+	}
+	if !differ {
+		t.Fatal("every trait was in the middle")
+	}
+	if traits := b.Traits("bakery/guest"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.Entities["bakery/guest"].Confidence}) {
+		t.Fatal(traits)
+	}
+	if traits := b.Traits("bakery/baker"); len(traits) != 4 || traits[0].Name != "curious" {
+		t.Fatal("the baker has no outgoing level yet", traits)
+	}
+	// The same seed gives the same people; another seed, other people.
+	if again := feelingsTown(t, 42).bakery.Traits("bakery/clerk"); !slices.Equal(again, b.Traits("bakery/clerk")) {
+		t.Fatal("the seed didn't decide the clerk's personality")
+	}
+	other := feelingsTown(t, 7).bakery
+	same := true
+	for _, id := range []string{"bakery/guest", "bakery/clerk", "bakery/baker", "bakery/porter"} {
+		for _, name := range traitNames {
+			x, y := b.Entities[id], other.Entities[id]
+			if *x.trait(name) != *y.trait(name) {
+				same = false
+			}
+		}
+	}
+	if same {
+		t.Fatal("two seeds gave everyone the same personality")
+	}
+	if b := townOn(t, Medium, false).bakery; b.Entities["bakery/baker"].Nerves != 0 {
+		t.Fatal("a practice town has personalities")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("rejected the save")
+	}
+}
+
+// Nerves sets how long unsettling feelings last: half as long again for the
+// easily rattled, half as long for the calm, and as before in between and
+// before this version. Being pleased is unaffected.
+func TestNervesSetHowLongFeelingsLast(t *testing.T) {
+	b := feelingsTown(t, 42).bakery
+	for nerves, want := range map[int]int{1: 3 * 60, 3: 3 * 60, 5: 6 * 60, 6: 6 * 60, 7: 9 * 60, 10: 9 * 60} {
+		e := SpatialEntity{Kind: Actor, Nerves: nerves}
+		if got := b.irritatedStepFor(e); got != want {
+			t.Fatal(nerves, got, want)
+		}
+		if got, plain := b.embarrassedStepFor(e), b.embarrassedStep(); (nerves >= rattledLevel && got != plain*3/2) || (nerves <= calmLevel && got != plain/2) {
+			t.Fatal("embarrassment", nerves, got)
+		}
+	}
+	old := *b
+	old.ContentVersion = fadeVersion
+	if got := old.irritatedStepFor(SpatialEntity{Kind: Actor, Nerves: 10}); got != 6*60 {
+		t.Fatal("nerves counted before their version", got)
+	}
+}
+
+// A rattled person stays irritated longer after being talked over than a
+// calm one, by the same rule in play.
+func TestARattledPersonStaysIrritatedLonger(t *testing.T) {
+	c := feelingsTown(t, 42)
+	b := c.bakery
+	set := func(id string, nerves int) {
+		e := b.Entities[id]
+		e.Nerves = nerves
+		e.Irritated, e.IrritatedFade = 1, b.irritatedStepFor(e)
+		b.Entities[id] = e
+	}
+	set("bakery/guest", 10)
+	set("bakery/clerk", 1)
+	minutes := map[string]int{}
+	for turn := 1; turn <= 10*60 && len(minutes) < 2; turn++ {
+		b.advanceGroupFeelings(nil)
+		for _, id := range []string{"bakery/guest", "bakery/clerk"} {
+			if _, done := minutes[id]; !done && b.Entities[id].Irritated == 0 {
+				minutes[id] = turn
+			}
+		}
+	}
+	if minutes["bakery/clerk"] != 3*60 || minutes["bakery/guest"] != 9*60 {
+		t.Fatal(minutes)
+	}
+}
+
+// Saved traits must all be set together, from 1 to 10, and only on people.
+func TestSavedTraitsAreChecked(t *testing.T) {
+	for name, damage := range map[string]func(*SpatialEntity){
+		"out of range": func(e *SpatialEntity) { e.Warm = 11 },
+		"missing one":  func(e *SpatialEntity) { e.Curious = 0 },
+	} {
+		b := feelingsTown(t, 42).bakery
+		e := b.Entities["bakery/guest"]
+		damage(&e)
+		b.Entities["bakery/guest"] = e
+		if b.Validate() == nil {
+			t.Fatal("accepted traits", name)
+		}
+	}
+	b := feelingsTown(t, 42).bakery
+	spoon := b.Entities["bakery/spoon"]
+	spoon.Curious, spoon.Steady, spoon.Warm, spoon.Nerves = 5, 5, 5, 5
+	b.Entities["bakery/spoon"] = spoon
+	if b.Validate() == nil {
+		t.Fatal("accepted a spoon with a personality")
+	}
+}

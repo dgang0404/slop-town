@@ -121,9 +121,9 @@ func (b *Bakery) advanceComplaints(events []Event) {
 		b.warmTo(complainer, listener)
 		worn := b.wearsOn(listener, e.Tick)
 		heard := b.Entities[listener]
-		heard.HeardComplaints, heard.HeardComplaintsFade = min(heard.HeardComplaints+1, maxFeeling), b.irritatedStep()
+		heard.HeardComplaints, heard.HeardComplaintsFade = min(heard.HeardComplaints+1, maxFeeling), b.irritatedStepFor(heard)
 		if worn {
-			heard.Irritated, heard.IrritatedFade = min(heard.Irritated+1, maxFeeling), b.irritatedStep()
+			heard.Irritated, heard.IrritatedFade = min(heard.Irritated+1, maxFeeling), b.irritatedStepFor(heard)
 		}
 		b.Entities[listener] = heard
 		if worn && listener == e.ActorID {
@@ -159,5 +159,5 @@ func (b *Bakery) validHeardComplaints(e SpatialEntity) bool {
 		return true
 	}
 	return e.Kind == Actor && b.ContentVersion >= complainVersion && e.HeardComplaints > 0 && e.HeardComplaints <= maxFeeling &&
-		e.HeardComplaintsFade > 0 && e.HeardComplaintsFade <= b.irritatedStep()
+		e.HeardComplaintsFade > 0 && e.HeardComplaintsFade <= b.irritatedStepFor(e)
 }

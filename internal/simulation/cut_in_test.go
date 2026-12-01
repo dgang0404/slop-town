@@ -61,7 +61,8 @@ func TestCuttingInOnTheTable(t *testing.T) {
 				t.Fatal(r.Message)
 			}
 			// Both people at the table are 6 or more, so being talked over irritates them.
-			if s := c.bakery.Entities[speaker]; s.Irritated == 0 || s.IrritatedFade != 6*60 {
+			// Six hours a step, longer for the easily rattled and shorter for the calm.
+			if s := c.bakery.Entities[speaker]; s.Irritated == 0 || s.IrritatedFade != c.bakery.irritatedStepFor(s) {
 				t.Fatal(s.Irritated, s.IrritatedFade)
 			}
 			if speech.Lost || speech.CutInOn == "" {
@@ -134,7 +135,7 @@ func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 	}
 	// Irritation is checked in saves.
 	for _, damage := range []func(*SpatialEntity){
-		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 6*60+1 },
+		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, b.irritatedStepFor(*e)+1 },
 		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 4, 30 },
 		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 0 },
 	} {

@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+)
+
+// Personality traits (docs/plans/stats.md, owner decisions of 30 November
+// 2026). The simulation uses the five-factor model under Slop Town's own
+// names, each a hidden level from 1 to 10:
+//   - Outgoing (extraversion) is the confidence that already exists.
+//   - Curious (openness): set in their ways at the low end, curious at the high.
+//   - Steady (conscientiousness): easygoing, or steady and careful.
+//   - Warm (agreeableness): prickly, or warm.
+//   - Nerves (neuroticism): calm, or easily rattled.
+//
+// Both ends of every trait are worth having; the low end is a different way
+// to play, not a weaker one. In a new second-table town every character
+// gets the four new traits from the seed, without drawing from any random
+// stream, so nothing else in the town changes. The player starts in the
+// middle of each, as with confidence.
+//
+// This first slice gives Nerves its effect: an easily rattled character
+// (7 or more) carries embarrassment, irritation and the wear of hearing
+// complaints half as long again before each step fades, and a calm one
+// (3 or less) half as long. Being pleased is unaffected. Curious, Steady and
+// Warm are in place for the slices that use them.
+const (
+	traitMiddle   = 5
+	rattledLevel  = 7
+	calmLevel     = 3
+	traitsVersion = 58
+)
+
+// Trait is one personality level, named as Slop Town names it.
+type Trait struct {
+	Name  string
+	Level int
+}
+
+var traitNames = []string{"curious", "steady", "warm", "nerves"}
+
+func (e *SpatialEntity) trait(name string) *int {
+	switch name {
+	case "curious":
+		return &e.Curious
+	case "steady":
+		return &e.Steady
+	case "warm":
+		return &e.Warm
+	}
+	return &e.Nerves
+}
+
+// giveTraits seeds every character's personality in a new town.
+func (b *Bakery) giveTraits() {
+	if b.ContentVersion < traitsVersion {
+		return
+	}
+	player := url.PathEscape(b.WorldID) + "/player"
+	for id, e := range b.Entities {
+		if e.Kind != Actor {
+			continue
+		}
+		for _, name := range traitNames {
+			level := traitMiddle
+			if id != player {
+				level = 1 + int(seededSample(b.Seed, "trait/"+name+"/"+id, 0)%10)
+			}
+			*e.trait(name) = level
+		}
+		b.Entities[id] = e
+	}
+}
+
+// Traits lists a character's personality for developer tools.
+func (b *Bakery) Traits(id string) []Trait {
+	e := b.Entities[id]
+	if e.Nerves == 0 {
+		return nil
+	}
+	var traits []Trait
+	if e.Confidence != 0 {
+		traits = append(traits, Trait{"outgoing", e.Confidence}) // Workers have no outgoing level yet.
+	}
+	for _, name := range traitNames {
+		traits = append(traits, Trait{name, *e.trait(name)})
+	}
+	return traits
+}
+
+// nervesStep is how long a step of an unsettling feeling lasts for this
+// character: longer for the easily rattled, shorter for the calm.
+func (b *Bakery) nervesStep(e SpatialEntity, step int) int {
+	switch {
+	case b.ContentVersion < traitsVersion || e.Nerves == 0:
+		return step
+	case e.Nerves >= rattledLevel:
+		return step * 3 / 2
+	case e.Nerves <= calmLevel:
+		return max(1, step/2)
+	}
+	return step
+}
+
+func (b *Bakery) embarrassedStepFor(e SpatialEntity) int { return b.nervesStep(e, b.embarrassedStep()) }
+
+func (b *Bakery) irritatedStepFor(e SpatialEntity) int { return b.nervesStep(e, b.irritatedStep()) }
+
+func (b *Bakery) validTraits(id string, e SpatialEntity) error {
+	set := 0
+	for _, name := range traitNames {
+		if level := *e.trait(name); level != 0 {
+			set++
+			if level < 1 || level > 10 {
+				return fmt.Errorf("invalid %s for %q", name, id)
+			}
+		}
+	}
+	// Traits are inert before traitsVersion, so a town replayed under older
+	// rules may still carry them.
+	if set != 0 && (set != len(traitNames) || e.Kind != Actor) {
+		return fmt.Errorf("invalid personality for %q", id)
+	}
+	return nil
+}

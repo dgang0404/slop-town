@@ -92,10 +92,10 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		if actor.Embarrassed == 0 && actor.Pleased == 0 && actor.Irritated == 0 && actor.HeardComplaints == 0 {
 			continue
 		}
-		fade(&actor.Embarrassed, &actor.EmbarrassedFade, b.embarrassedStep())
+		fade(&actor.Embarrassed, &actor.EmbarrassedFade, b.embarrassedStepFor(actor))
 		fade(&actor.Pleased, &actor.PleasedFade, b.pleasedStep())
-		fade(&actor.Irritated, &actor.IrritatedFade, b.irritatedStep())
-		fade(&actor.HeardComplaints, &actor.HeardComplaintsFade, b.irritatedStep())
+		fade(&actor.Irritated, &actor.IrritatedFade, b.irritatedStepFor(actor))
+		fade(&actor.HeardComplaints, &actor.HeardComplaintsFade, b.irritatedStepFor(actor))
 		b.Entities[id] = actor
 	}
 	for i, e := range events {
@@ -120,7 +120,7 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 			continue
 		}
 		if embarrassed {
-			events[i].Payload.Felt = feel(&actor.Embarrassed, &actor.EmbarrassedFade, &actor.Pleased, &actor.PleasedFade, b.embarrassedStep(),
+			events[i].Payload.Felt = feel(&actor.Embarrassed, &actor.EmbarrassedFade, &actor.Pleased, &actor.PleasedFade, b.embarrassedStepFor(actor),
 				FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
 		} else {
 			events[i].Payload.Felt = feel(&actor.Pleased, &actor.PleasedFade, &actor.Embarrassed, &actor.EmbarrassedFade, b.pleasedStep(),
@@ -165,7 +165,7 @@ func feel(intensity, left, opposite, oppositeLeft *int, step int, started, grew,
 func (b *Bakery) validateGroupFeelings(id string, e SpatialEntity) bool {
 	if e.Irritated != 0 || e.IrritatedFade != 0 {
 		if e.Kind != Actor || b.ContentVersion < cutInVersion || e.Irritated < 0 || e.Irritated > maxFeeling || (e.Irritated == 0) != (e.IrritatedFade == 0) ||
-			e.IrritatedFade < 0 || e.IrritatedFade > b.irritatedStep() {
+			e.IrritatedFade < 0 || e.IrritatedFade > b.irritatedStepFor(e) {
 			return false
 		}
 	}
@@ -181,5 +181,5 @@ func (b *Bakery) validateGroupFeelings(id string, e SpatialEntity) bool {
 		}
 		return intensity > 0 && intensity <= maxFeeling && left > 0 && left <= step
 	}
-	return ok(e.Embarrassed, e.EmbarrassedFade, b.embarrassedStep()) && ok(e.Pleased, e.PleasedFade, b.pleasedStep())
+	return ok(e.Embarrassed, e.EmbarrassedFade, b.embarrassedStepFor(e)) && ok(e.Pleased, e.PleasedFade, b.pleasedStep())
 }

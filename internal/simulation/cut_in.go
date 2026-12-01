@@ -160,13 +160,13 @@ func (b *Bakery) feelTalkedOver(id, by string, circle []string) FeltChange {
 	var felt FeltChange
 	switch {
 	case readiness <= introvertedLevel:
-		felt = feel(&person.Embarrassed, &person.EmbarrassedFade, &person.Pleased, &person.PleasedFade, b.embarrassedStep(), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
+		felt = feel(&person.Embarrassed, &person.EmbarrassedFade, &person.Pleased, &person.PleasedFade, b.embarrassedStepFor(person), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
 	case readiness >= b.irritatedFrom(id, by):
 		felt = FeltIrritated
 		if person.Irritated > 0 {
 			felt = FeltMoreIrritated
 		}
-		person.Irritated, person.IrritatedFade = min(person.Irritated+1, maxFeeling), b.irritatedStep()
+		person.Irritated, person.IrritatedFade = min(person.Irritated+1, maxFeeling), b.irritatedStepFor(person)
 	}
 	b.Entities[id] = person
 	return felt

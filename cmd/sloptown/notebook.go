@@ -8,6 +8,7 @@ import (
 	"io"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage"
@@ -35,7 +36,8 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 	if command == "profile" {
 		percent, err := storage.BakeryRestPreference(*path, scope, *actor)
 		liking, trust, likingErr := storage.BakeryRelationships(*path, scope, *actor)
-		if err != nil && len(liking) == 0 && len(trust) == 0 {
+		traits, _ := storage.BakeryTraits(*path, scope, *actor)
+		if err != nil && len(liking) == 0 && len(trust) == 0 && len(traits) == 0 {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
@@ -46,6 +48,13 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		fmt.Fprintf(stdout, "Profile of %s (timeline %s)\n", *actor, *timeline)
 		if err == nil {
 			fmt.Fprintf(stdout, "%d%% chance of resting in place when both spots are available.\n", percent)
+		}
+		if len(traits) > 0 {
+			var parts []string
+			for _, trait := range traits {
+				parts = append(parts, fmt.Sprintf("%s %d", trait.Name, trait.Level))
+			}
+			fmt.Fprintf(stdout, "Personality: %s (out of 10).\n", strings.Join(parts, ", "))
 		}
 		writeLevels(stdout, "Affection", liking)
 		writeLevels(stdout, "Trust", trust)

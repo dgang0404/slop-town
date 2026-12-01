@@ -58,7 +58,11 @@ type SpatialEntity struct {
 	Strides             int             `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
 	Seated              bool            `json:",omitempty"`
 	RestInPlacePercent  int             `json:",omitempty"`
-	Confidence          int             `json:",omitempty"` // Hidden placeholder level, 1 to 10, for speaking up in a group.
+	Confidence          int             `json:",omitempty"` // Hidden placeholder level, 1 to 10, for speaking up in a group. The Outgoing trait.
+	Curious             int             `json:",omitempty"` // Hidden personality trait, 1 to 10: set in their ways to curious.
+	Steady              int             `json:",omitempty"` // Hidden personality trait, 1 to 10: easygoing to steady and careful.
+	Warm                int             `json:",omitempty"` // Hidden personality trait, 1 to 10: prickly to warm.
+	Nerves              int             `json:",omitempty"` // Hidden personality trait, 1 to 10: calm to easily rattled.
 	BusyWith            ActionKind      `json:",omitempty"` // A long action on town time that is still going on.
 	BusyUntil           int64           `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot     bool            `json:",omitempty"`
@@ -195,8 +199,9 @@ const (
 	correctionVersion             = 55 // Someone who overhears a rumor naming them can set the record straight with whoever heard it.
 	witnessReactsVersion          = 56 // A witness whose name was used in a lie likes the teller less, and finds out when asked about it.
 	fadeVersion                   = 57 // Affection and trust fade a step toward nothing when nothing renews them.
+	// traitsVersion (58, in traits.go): characters have five personality traits, and Nerves sets how long unsettling feelings last.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = fadeVersion
+	latestTableVersion = traitsVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -295,6 +300,7 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 			player := b.Entities[prefix+"player"]
 			player.Confidence = middleConfidence
 			b.Entities[prefix+"player"] = player
+			b.giveTraits()
 		}
 		if setup.Generated {
 			if setup.Workroom {
@@ -517,6 +523,9 @@ func (b *Bakery) Validate() error {
 			return fmt.Errorf("invalid trust for %q", id)
 		}
 		if err := b.validKnownBefore(id, e); err != nil {
+			return err
+		}
+		if err := b.validTraits(id, e); err != nil {
 			return err
 		}
 		if err := b.validPlaces(id, e); err != nil {

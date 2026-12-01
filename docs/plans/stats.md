@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Nothing here is built beyond what already exists: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, and one-way affection and trust. Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, and the five traits with Nerves in effect (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -95,3 +95,23 @@ Like physical endurance, emotional endurance is how much a character can take be
 
 1. **One number.** Emotional endurance is a single level, and it decides how much listening, conflict and crowds a character can take.
 2. **Set by difficulty.** The difficulty level sets how much a player starts with, more on easy and less on the hardest levels.
+
+## Results
+
+### The five traits (30 November 2026)
+
+New second-table towns use content version 58 (`traitsVersion`). The rules are in `internal/simulation/traits.go`.
+
+- **Everyone has a personality.** When a second-table town is created, every character gets Curious, Steady, Warm and Nerves, each from 1 to 10, from the town's seed. The draw uses no random stream, so nothing else in the town changes. The player starts at 5 on each, as with confidence. Outgoing is the existing confidence, which the workers don't have yet. Practice towns and older saves have no traits.
+- **Nerves.** An easily rattled character (Nerves 7 or more) carries embarrassment, irritation and the wear of hearing complaints for half as long again before each step fades. On town time, a step of irritation lasts nine hours instead of six. A calm character (3 or less) carries them for half as long, three hours. Being pleased is unaffected. The other strengths listed above for each end, such as a rattled person sensing trouble early, come in later slices.
+- **The rest.** Curious, Steady and Warm are in place with no effect yet. Their effects, and Outgoing for the workers, come in later slices.
+- **Developer tools.** `profile` shows the personality, for example “Personality: outgoing 6, curious 8, steady 1, warm 8, nerves 8 (out of 10).”
+- **Saves.** All four traits must be set together, from 1 to 10, and only on people. A town replayed under an older version may carry them, since they do nothing there.
+
+Results:
+- **Simulation.** In a seed-42 second-table town every character had all four traits from 1 to 10, the player at 5, and the same seed gave the same people while seed 7 gave different ones. A practice town had none, and the save restored. Irritation lasted three hours a step at Nerves 1 to 3, six hours at 5 and 6, and nine hours at 7 to 10, with embarrassment scaled the same way. A version 57 town ignored Nerves. Set side by side, a calm clerk's irritation was gone after 3 hours and a rattled guest's after 9. Traits out of range, missing one, or on a spoon were rejected. [Simulation checks](../../internal/simulation/traits_test.go)
+- **Existing tests.** Two cut-in tests expected six hours of irritation for whoever was talked over; they now expect that person's own step. No other behaviour changed.
+- **Terminal.** `profile` showed the player at 5 on every trait, the guest with an outgoing level, and the baker without one. [Terminal test](../../cmd/sloptown/traits_test.go)
+
+The `go test ./...` suite (internal/simulation 116 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
