@@ -144,6 +144,9 @@ type Bakery struct {
 	Home             *Home        `json:",omitempty"` // The player's place to live, on a floor of its own.
 	Quests           []Quest      `json:",omitempty"` // Residents' requests and what they give back.
 	Content          *TownContent `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Town             string       `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
+	Population       int          `json:",omitempty"` // How many residents live in town, the four included.
+	Homes            []Home       `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
 	PrepCell         CellPosition `json:",omitempty"`
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
@@ -174,6 +177,10 @@ type BakerySetup struct {
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent
+	// Town is the size of town to make: village, town or custom, with
+	// Population for custom (ParseTown). Empty is today's bakery.
+	Town       string
+	Population int
 }
 
 const (
@@ -248,9 +255,12 @@ const (
 	// jobsVersion (70, in jobs.go): the workers' jobs train the stats they use.
 	// workOutcomesVersion (71, in work_outcomes.go): the baker bakes bread and the porter restocks flour, drawing on their stats.
 	// tuningVersion (72, in strength.go): each stat level takes as many sessions of practice as the level.
+	// townVersion (73, in town.go): the player chooses the town's size, and the seed makes its townsfolk.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
-	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
+	// latestContentVersion is the newest version any town can have: a town the player sized.
+	latestContentVersion = townVersion
+	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
 func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, error) {
@@ -271,6 +281,11 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.Content = setup.Content // Before the home and the quest, which draw from its lists.
+	}
+	if err == nil && b != nil && setup.Town != "" {
+		if err := b.addTownsfolk(setup.Town, setup.Population); err != nil { // Before the stats, so everyone gets them.
+			return nil, err
+		}
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -496,6 +511,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validContent(); err != nil {
+		return err
+	}
+	if err := b.validTown(); err != nil {
 		return err
 	}
 	if err := b.validQuests(); err != nil {

@@ -94,14 +94,21 @@ func (b *Bakery) giveTraits() {
 		if e.Kind != Actor {
 			continue
 		}
-		for _, name := range traitNames {
-			level := traitMiddle
-			if id != player {
-				level = 1 + int(seededSample(b.Seed, "trait/"+traitSeedName(name)+"/"+id, 0)%10)
+		if id == player {
+			for _, name := range traitNames {
+				*e.trait(name) = traitMiddle
 			}
-			*e.trait(name) = level
+		} else {
+			b.seedTraits(id, &e)
 		}
 		b.Entities[id] = e
+	}
+}
+
+// seedTraits gives someone other than the player their traits from the seed.
+func (b *Bakery) seedTraits(id string, e *SpatialEntity) {
+	for _, name := range traitNames {
+		*e.trait(name) = 1 + int(seededSample(b.Seed, "trait/"+traitSeedName(name)+"/"+id, 0)%10)
 	}
 }
 

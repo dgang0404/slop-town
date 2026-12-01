@@ -41,7 +41,7 @@ func (b *Bakery) isTownsperson(id string) bool {
 	case prefix + "player", prefix + "baker", prefix + "porter", prefix + "guest", prefix + "clerk":
 		return true
 	}
-	return false
+	return b.isTownsfolk(id)
 }
 
 func (b *Bakery) validDeath(id string, e SpatialEntity) error {

@@ -40,6 +40,8 @@ Mods are also where the game can grow in new narrative directions: careers, skil
 
 ## Order
 
+Procedural towns and their residents come first, before every mod (owner decision, 1 December 2026): the base game is done first. See [procedural towns](procedural-towns.md).
+
 1. ~~The content loader, which every mod needs.~~ Built 30 November 2026.
 2. The murder mystery mod. Planned in [its own plan](murder-mystery.md). Step 1, death for mod towns, is built. The victim is one of the town's residents, so it builds on [procedural towns](procedural-towns.md).
 3. The grown-up mod: sex and drugs.

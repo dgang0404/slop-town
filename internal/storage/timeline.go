@@ -276,6 +276,20 @@ func BakeryMood(path string, scope simulation.Scope, actor string) (int, error) 
 	return bakery.MoodOf(actor), nil
 }
 
+// BakeryCensus returns everyone who lives in a saved town, and the size of
+// town the player chose, for developer tools.
+func BakeryCensus(path string, scope simulation.Scope) (string, int, []simulation.Resident, error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return "", 0, nil, err
+	}
+	if bakery == nil {
+		return "", 0, nil, fmt.Errorf("no saved town")
+	}
+	size, population := bakery.TownSize()
+	return size, population, bakery.Census(), nil
+}
+
 // BakeryStrength returns a saved character's strength for developer tools.
 func BakeryStrength(path string, scope simulation.Scope, actor string) (int, error) {
 	bakery, err := readBakery(path, scope)

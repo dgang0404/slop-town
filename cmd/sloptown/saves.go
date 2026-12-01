@@ -58,6 +58,9 @@ func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
 			}
 			fmt.Fprintf(out, "Made with content packs: %s.\n", strings.Join(mods, ", "))
 		}
+		if scene.Town != "" {
+			fmt.Fprintf(out, "Your town: %s, with %d residents.\n", townName(scene.Town), scene.Population)
+		}
 		if scene.HomeStory != "" {
 			fmt.Fprintln(out, scene.HomeStory)
 		}
@@ -98,4 +101,15 @@ func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
 		fmt.Fprintf(out, "Saved a copy as %s. To go back to this moment later, start with -db %s.\n", dest, dest)
 	}
 	return true, nil
+}
+
+// townName is how the size of town the player chose reads.
+func townName(size string) string {
+	switch size {
+	case simulation.TownVillage:
+		return "a village"
+	case simulation.TownTown:
+		return "a town"
+	}
+	return "a town of your own size"
 }

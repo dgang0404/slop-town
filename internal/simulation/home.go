@@ -186,6 +186,11 @@ func (b *Bakery) grid(floor string) *[bakeryHeight][bakeryWidth]BakeryCell {
 	case b.Home != nil && floor == b.Home.FloorID:
 		return &b.Home.Cells
 	}
+	for i := range b.Homes {
+		if b.Homes[i].FloorID == floor {
+			return &b.Homes[i].Cells
+		}
+	}
 	return nil
 }
 

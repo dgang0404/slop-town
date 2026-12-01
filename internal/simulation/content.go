@@ -50,6 +50,8 @@ type Pack struct {
 	BasementReasons *ListEdit[HardLuck]
 	QuestWants      *ListEdit[QuestWant]
 	Keepsakes       *ListEdit[Keepsake]
+	GivenNames      *ListEdit[NameEntry]
+	FamilyNames     *ListEdit[NameEntry]
 	Themes          []string // Mod-only themes the pack switches on, such as "death".
 }
 
@@ -59,7 +61,9 @@ type TownContent struct {
 	BasementReasons []HardLuck
 	QuestWants      []QuestWant
 	Keepsakes       []Keepsake
-	Themes          []string `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
+	GivenNames      []NameEntry `json:",omitempty"` // Empty in saves made before townVersion.
+	FamilyNames     []NameEntry `json:",omitempty"`
+	Themes          []string    `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 }
 
 var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
@@ -73,6 +77,8 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		BasementReasons: slices.Clone(basementReasons),
 		QuestWants:      slices.Clone(questWants),
 		Keepsakes:       slices.Clone(keepsakes),
+		GivenNames:      slices.Clone(givenNames),
+		FamilyNames:     slices.Clone(familyNames),
 	}
 	seen := map[string]bool{}
 	for _, p := range packs {
@@ -90,6 +96,12 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.Keepsakes, err = applyList(c.Keepsakes, p.Keepsakes, func(k Keepsake) string { return k.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, keepsakes: %w", p.Ref.ID, err)
+		}
+		if c.GivenNames, err = applyList(c.GivenNames, p.GivenNames, func(n NameEntry) string { return n.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, given names: %w", p.Ref.ID, err)
+		}
+		if c.FamilyNames, err = applyList(c.FamilyNames, p.FamilyNames, func(n NameEntry) string { return n.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, family names: %w", p.Ref.ID, err)
 		}
 		for _, theme := range p.Themes {
 			if !slices.Contains(c.Themes, theme) {
@@ -178,6 +190,16 @@ func (c *TownContent) validate() error {
 	for _, theme := range c.Themes {
 		if !slices.Contains(knownThemes, theme) {
 			return fmt.Errorf("unknown theme %q", theme)
+		}
+	}
+	for name, list := range map[string][]NameEntry{"given names": c.GivenNames, "family names": c.FamilyNames} {
+		if len(list) == 0 {
+			continue // A save from before townVersion has none, and uses the base game's.
+		}
+		if err := checkList(name, list, func(n NameEntry) string { return n.ID }, func(n NameEntry) bool {
+			return plainText(n.Name, 40) && !strings.ContainsAny(n.Name, " {}")
+		}); err != nil {
+			return err
 		}
 	}
 	if err := checkList("basement reasons", c.BasementReasons, func(r HardLuck) string { return r.ID }, func(r HardLuck) bool {

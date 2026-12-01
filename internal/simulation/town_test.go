@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"maps"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func townOf(t *testing.T, seed int64, size string, population int, content *TownContent) *Coordinator {
+	t.Helper()
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Town: size, Population: population, Content: content}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+// The player's choice reads as a village, a town or a number of residents.
+func TestParseTown(t *testing.T) {
+	for choice, want := range map[string][2]any{"": {"", 0}, "village": {TownVillage, 0}, "town": {TownTown, 0}, "7": {TownCustom, 7}, "24": {TownCustom, 24}} {
+		if size, n, err := ParseTown(choice); err != nil || size != want[0] || n != want[1] {
+			t.Fatal(choice, size, n, err)
+		}
+	}
+	for _, bad := range []string{"6", "25", "city", "-3", "hamlet"} {
+		if _, _, err := ParseTown(bad); err == nil {
+			t.Fatal(bad, "was accepted")
+		}
+	}
+}
+
+// A village has 7 to 12 residents and a town 13 to 24, the four included;
+// the seed picks how many, and a custom town has exactly what was chosen.
+func TestTownSizes(t *testing.T) {
+	seen := map[int]bool{}
+	for seed := range int64(40) {
+		v := townOf(t, seed, TownVillage, 0, nil).bakery
+		if v.Population < 7 || v.Population > 12 || len(v.Census()) != v.Population || len(v.Homes) != v.Population-4 {
+			t.Fatal(seed, v.Population, len(v.Census()))
+		}
+		seen[v.Population] = true
+		if tn := townOf(t, seed, TownTown, 0, nil).bakery; tn.Population < 13 || tn.Population > 24 || len(tn.Census()) != tn.Population {
+			t.Fatal(seed, tn.Population)
+		}
+	}
+	if len(seen) < 4 {
+		t.Fatal("the seed hardly varies a village's size", seen)
+	}
+	if b := townOf(t, 42, TownCustom, 9, nil).bakery; b.Population != 9 || len(b.Homes) != 5 || b.ContentVersion != townVersion {
+		t.Fatal(b.Population, len(b.Homes))
+	}
+	for _, setup := range []BakerySetup{
+		{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 6},
+		{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 25},
+		{SecondTable: true, MinuteClock: true, Town: "city"},
+		{Practice: true, MinuteClock: true, Town: TownVillage},
+		{SecondTable: true, Town: TownVillage},
+	} {
+		if _, err := setup.NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+			t.Fatal(setup, "was accepted")
+		}
+	}
+}
+
+// Every townsperson has a name of their own, a home of their own, and every
+// trait and stat by the same rules as everyone else. The four are unchanged.
+func TestTownsfolk(t *testing.T) {
+	plain := feelingsTown(t, 42).bakery
+	c := townOf(t, 42, TownTown, 0, nil)
+	b := c.bakery
+	for id, e := range plain.Entities {
+		if e.Kind == Actor && id != "bakery/player" && !reflect.DeepEqual(e, b.Entities[id]) {
+			t.Fatal("a bigger town changed", id)
+		}
+	}
+	names := map[string]bool{}
+	for n := 1; n <= b.Population-4; n++ {
+		id := b.TownsfolkID(n)
+		e := b.Entities[id]
+		first, last, ok := strings.Cut(e.Name, " ")
+		if !ok || names[e.Name] || first == "" || last == "" {
+			t.Fatal(id, e.Name)
+		}
+		names[e.Name] = true
+		home := b.Homes[n-1]
+		if e.Placement.Cell != home.Entry || home.Owner != id || e.Outgoing < 1 || e.Nerves < 1 || e.Strength < 2 || e.Intellect < 2 ||
+			e.Charm < 2 || e.Coordination < 2 || e.Perception < 1 || e.EmotionalEndurance < 1 {
+			t.Fatal(id, e)
+		}
+	}
+	// The same seed makes the same town; another seed, another.
+	again := townOf(t, 42, TownTown, 0, nil).bakery
+	if !maps.EqualFunc(b.Entities, again.Entities, func(x, y SpatialEntity) bool { return reflect.DeepEqual(x, y) }) {
+		t.Fatal("the same seed made a different town")
+	}
+	other := townOf(t, 43, TownTown, 0, nil).bakery
+	if other.Entities[b.TownsfolkID(1)].Name == b.Entities[b.TownsfolkID(1)].Name && other.Entities[b.TownsfolkID(2)].Name == b.Entities[b.TownsfolkID(2)].Name {
+		t.Fatal("another seed made the same people")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("a town doesn't restore")
+	}
+}
+
+// At home on their own floor plans, the townsfolk see and hear nothing of the
+// bakery, and play goes on as before.
+func TestTownsfolkStayHome(t *testing.T) {
+	c := townOf(t, 42, TownVillage, 0, nil)
+	for i := range 30 {
+		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+	b := c.bakery
+	for n := 1; n <= b.Population-4; n++ {
+		id := b.TownsfolkID(n)
+		if len(b.Notebooks[id]) != 0 || b.Entities[id].Placement.Cell != b.Homes[n-1].Entry {
+			t.Fatal(id, b.Notebooks[id])
+		}
+	}
+	if !restores(t, b, c) {
+		t.Fatal("doesn't restore after play")
+	}
+}
+
+// A pack can change the name lists, and a list too short for the town fails.
+func TestTownNamesFromPacks(t *testing.T) {
+	pack := Pack{Ref: PackRef{"names", 1},
+		GivenNames:  &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"ada", "Ada"}, {"bo", "Bo"}, {"cy", "Cy"}}},
+		FamilyNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"stone", "Stone"}, {"brook", "Brook"}}},
+	}
+	lists, err := ComposeContent([]Pack{pack})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := townOf(t, 42, TownCustom, 9, lists).bakery
+	for n := 1; n <= 5; n++ {
+		if name := b.Entities[b.TownsfolkID(n)].Name; !strings.Contains("Ada Bo Cy", strings.Fields(name)[0]) {
+			t.Fatal(name)
+		}
+	}
+	if _, err := (BakerySetup{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 11, Content: lists}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+		t.Fatal("six names made seven people")
+	}
+	bad := Pack{Ref: PackRef{"bad", 1}, GivenNames: &ListEdit[NameEntry]{Entries: []NameEntry{{"two-words", "Mary Ann"}}}}
+	if _, err := ComposeContent([]Pack{bad}); err == nil {
+		t.Fatal("a name with a space was accepted")
+	}
+}
+
+// A tampered town is rejected.
+func TestBrokenTownIsRejected(t *testing.T) {
+	for name, breakIt := range map[string]func(*Bakery){
+		"population":    func(b *Bakery) { b.Population++ },
+		"no size":       func(b *Bakery) { b.Town = "" },
+		"older town":    func(b *Bakery) { b.ContentVersion = tuningVersion },
+		"same names":    func(b *Bakery) { withTraits(b, b.TownsfolkID(2), func(e *SpatialEntity) { e.Name = b.Entities[b.TownsfolkID(1)].Name }) },
+		"outgoing":      func(b *Bakery) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Outgoing = e.Outgoing%10 + 1 }) },
+		"home's owner":  func(b *Bakery) { b.Homes[0].Owner = "bakery/baker" },
+		"walls":         func(b *Bakery) { b.Homes[0].Cells[0][0].Wall = false },
+		"extra":         func(b *Bakery) { b.Entities["bakery/townsfolk-99"] = b.Entities[b.TownsfolkID(1)] },
+		"dead resident": func(b *Bakery) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Dead = true }) },
+	} {
+		b := townOf(t, 42, TownVillage, 0, nil).bakery
+		breakIt(b)
+		if b.Validate() == nil {
+			t.Fatal(name, "was accepted")
+		}
+	}
+	if b := feelingsTown(t, 42).bakery; len(b.Homes) != 0 || b.Population != 0 || b.ContentVersion != latestTableVersion {
+		t.Fatal("today's bakery got a town")
+	}
+}

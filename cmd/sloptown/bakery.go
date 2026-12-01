@@ -43,9 +43,16 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		mods = append(mods, dir)
 		return nil
 	})
+	var town string
+	var population int
+	flags.Func("town", fmt.Sprintf("the size of town to make a new timeline with: village, town, or a number of residents from %d to %d; needs -second-table", simulation.MinPopulation, simulation.MaxPopulation), func(choice string) error {
+		var err error
+		town, population, err = simulation.ParseTown(choice)
+		return err
+	})
 	minuteClock := flags.Bool("minute-clock", true, "make each turn one minute of town time, starting at 7:00, when creating a new timeline; -minute-clock=false keeps the older day of 24 turns")
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown bakery [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown bakery [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table [-town village|town|N]] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | knead | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
 	if err := flags.Parse(args); err != nil {
@@ -66,7 +73,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		style = "brief"
 	}
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: *timeline}
-	setup := simulation.BakerySetup{Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty}
+	setup := simulation.BakerySetup{Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population}
 	if len(mods) > 0 {
 		lists, err := content.Compose(mods)
 		if err != nil {

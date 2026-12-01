@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// Procedural towns (docs/plans/procedural-towns.md, step 1, owner decisions
+// of 1 December 2026). Starting a new game, the player chooses how big the
+// town is: a village, a town, or a number of residents of their own. A town
+// has at least seven residents. The top number is provisional until it is
+// measured against the master design's hardware tiers.
+//
+// The baker, the porter, the guest and the clerk are four of the residents.
+// The seed makes the rest, the townsfolk: each gets a name from the town's
+// name lists, which content packs can change, and every trait and stat by the
+// same rules as everyone else, from seed streams of their own, so a bigger
+// town never changes the four. Each lives alone in a home of their own, a
+// small apartment on its own floor plan. For now they stay at home; going out
+// and about, families and more kinds of buildings are later steps.
+const (
+	townVersion = 73
+
+	TownVillage = "village"
+	TownTown    = "town"
+	TownCustom  = "custom" // A number of residents the player chose.
+
+	MinPopulation  = 7
+	MaxPopulation  = 24 // Provisional, until the measurement step.
+	villageLargest = 12
+
+	townsfolkPrefix = "townsfolk-"
+)
+
+// NameEntry is one name on a name list. Its ID is what a mod's list can change.
+type NameEntry struct{ ID, Name string }
+
+// givenNames and familyNames are the base game's name lists: gentle,
+// whimsical names for Wholesome Whimsy.
+var givenNames = []NameEntry{
+	{"hazel", "Hazel"}, {"basil", "Basil"}, {"clover", "Clover"}, {"rowan", "Rowan"}, {"juniper", "Juniper"},
+	{"otto", "Otto"}, {"mabel", "Mabel"}, {"felix", "Felix"}, {"wren", "Wren"}, {"tobias", "Tobias"},
+	{"posy", "Posy"}, {"arlo", "Arlo"}, {"marigold", "Marigold"}, {"jasper", "Jasper"}, {"elsie", "Elsie"},
+	{"barnaby", "Barnaby"}, {"poppy", "Poppy"}, {"cedric", "Cedric"}, {"ivy", "Ivy"}, {"rupert", "Rupert"},
+	{"tansy", "Tansy"}, {"florian", "Florian"}, {"bramble", "Bramble"}, {"odette", "Odette"}, {"percy", "Percy"},
+	{"winnie", "Winnie"}, {"alder", "Alder"}, {"pip", "Pip"}, {"saffron", "Saffron"}, {"hugo", "Hugo"},
+}
+
+var familyNames = []NameEntry{
+	{"thistlewood", "Thistlewood"}, {"puddlefoot", "Puddlefoot"}, {"marrowby", "Marrowby"}, {"honeyfield", "Honeyfield"},
+	{"buttonsworth", "Buttonsworth"}, {"applegate", "Applegate"}, {"fernsby", "Fernsby"}, {"crumbleton", "Crumbleton"},
+	{"mossgrove", "Mossgrove"}, {"pennywhistle", "Pennywhistle"}, {"larkspur", "Larkspur"}, {"teacombe", "Teacombe"},
+	{"briarwell", "Briarwell"}, {"quillfeather", "Quillfeather"}, {"dumbleby", "Dumbleby"}, {"oakhollow", "Oakhollow"},
+	{"sprigley", "Sprigley"}, {"wickerby", "Wickerby"}, {"hollyhock", "Hollyhock"}, {"nettlecombe", "Nettlecombe"},
+}
+
+// ParseTown reads a player's choice of town: village, town, or a number of
+// residents from MinPopulation to MaxPopulation. Empty is today's bakery
+// with its four residents.
+func ParseTown(choice string) (size string, population int, err error) {
+	switch choice {
+	case "", TownVillage, TownTown:
+		return choice, 0, nil
+	}
+	n, err := strconv.Atoi(choice)
+	if err != nil || n < MinPopulation || n > MaxPopulation {
+		return "", 0, fmt.Errorf("a town is village, town, or %d to %d residents", MinPopulation, MaxPopulation)
+	}
+	return TownCustom, n, nil
+}
+
+// populationRange is how many residents a size of town can have.
+func populationRange(size string) (least, most int) {
+	switch size {
+	case TownVillage:
+		return MinPopulation, villageLargest
+	case TownTown:
+		return villageLargest + 1, MaxPopulation
+	case TownCustom:
+		return MinPopulation, MaxPopulation
+	}
+	return 0, 0
+}
+
+func (b *Bakery) givenNameList() []NameEntry {
+	if b.Content != nil && len(b.Content.GivenNames) > 0 {
+		return b.Content.GivenNames
+	}
+	return givenNames
+}
+
+func (b *Bakery) familyNameList() []NameEntry {
+	if b.Content != nil && len(b.Content.FamilyNames) > 0 {
+		return b.Content.FamilyNames
+	}
+	return familyNames
+}
+
+// townsfolkCount is how many residents the seed makes beyond the four.
+func (b *Bakery) townsfolkCount() int {
+	if b.Population == 0 {
+		return 0
+	}
+	return b.Population - len(workerRoles) - len(tableRoles)
+}
+
+// TownsfolkID is the ID of the nth of the seed's residents, counting from 1.
+func (b *Bakery) TownsfolkID(n int) string {
+	return url.PathEscape(b.WorldID) + "/" + townsfolkPrefix + strconv.Itoa(n)
+}
+
+// addTownsfolk makes the town the player chose: its population, and a home
+// and a person for each resident beyond the four.
+func (b *Bakery) addTownsfolk(size string, population int) error {
+	least, most := populationRange(size)
+	switch {
+	case least == 0:
+		return fmt.Errorf("unknown town size %q", size)
+	case b.ContentVersion != latestTableVersion || !b.MinuteClock:
+		return fmt.Errorf("a town needs the second table and the minute clock")
+	case size == TownCustom && (population < least || population > most):
+		return fmt.Errorf("a town has %d to %d residents", least, most)
+	case size != TownCustom:
+		population = least + int(seededSample(b.Seed, "town/population", 0)%uint64(most-least+1))
+	}
+	b.ContentVersion = townVersion
+	b.Town, b.Population = size, population
+	given, family := b.givenNameList(), b.familyNameList()
+	used := map[string]bool{}
+	for _, e := range b.Entities {
+		used[e.Name] = true
+	}
+	street := b.Entities[b.playerID()].Placement.Cell
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
+		name := ""
+		for try := range uint64(64) {
+			first := given[seededSample(b.Seed, "name/given/"+id, try)%uint64(len(given))]
+			last := family[seededSample(b.Seed, "name/family/"+id, try)%uint64(len(family))]
+			if full := first.Name + " " + last.Name; !used[full] {
+				name = full
+				break
+			}
+		}
+		if name == "" {
+			return fmt.Errorf("the name lists are too short for a town of %d", population)
+		}
+		used[name] = true
+		home := Home{Kind: apartmentHome, Owner: id, FloorID: id + "-home", Outside: street}
+		for y, line := range homeStyles[apartmentHome].plan {
+			for x, tile := range line {
+				home.Cells[y][x] = BakeryCell{SpaceID: home.FloorID, Wall: tile == '#'}
+				if tile == 'e' {
+					home.Entry = CellPosition{FloorID: home.FloorID, X: x, Y: y}
+				}
+			}
+		}
+		person := SpatialEntity{Name: name, Kind: Actor, Placement: Placement{Cell: home.Entry}}
+		person.Outgoing = seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))
+		b.seedTraits(id, &person)
+		b.Entities[id] = person
+		b.Homes = append(b.Homes, home)
+	}
+	return nil
+}
+
+// isTownsfolk reports whether an ID is one of the seed's residents.
+func (b *Bakery) isTownsfolk(id string) bool {
+	local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/"+townsfolkPrefix)
+	n, err := strconv.Atoi(local)
+	return ok && err == nil && n >= 1 && n <= b.townsfolkCount() && id == b.TownsfolkID(n)
+}
+
+// Resident is one person who lives in town, for developer tools.
+type Resident struct {
+	ID, Name, Home string
+}
+
+// Census lists everyone who lives in town, the four first, for developer tools.
+func (b *Bakery) Census() []Resident {
+	prefix := url.PathEscape(b.WorldID) + "/"
+	var people []Resident
+	for _, role := range append(slices.Clone(workerRoles), tableRoles...) {
+		if e := b.Entities[prefix+role]; e.Kind == Actor {
+			people = append(people, Resident{ID: prefix + role, Name: e.Name})
+		}
+	}
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
+		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: "an " + b.Homes[n-1].Kind})
+	}
+	return people
+}
+
+// TownSize is the size of town the player chose and how many live there, or
+// "" for today's bakery.
+func (b *Bakery) TownSize() (string, int) { return b.Town, b.Population }
+
+func (b *Bakery) validTown() error {
+	if b.Town == "" {
+		if b.Population != 0 || len(b.Homes) != 0 {
+			return fmt.Errorf("townsfolk without a town")
+		}
+		return nil
+	}
+	least, most := populationRange(b.Town)
+	if least == 0 || b.ContentVersion < townVersion || b.Population < least || b.Population > most || len(b.Homes) != b.townsfolkCount() {
+		return fmt.Errorf("invalid town")
+	}
+	if b.Town != TownCustom {
+		if want := least + int(seededSample(b.Seed, "town/population", 0)%uint64(most-least+1)); b.Population != want {
+			return fmt.Errorf("the town's population doesn't match its seed")
+		}
+	}
+	names := map[string]bool{}
+	for n, h := range b.Homes {
+		id := b.TownsfolkID(n + 1)
+		e := b.Entities[id]
+		if h.Kind != apartmentHome || h.Owner != id || h.FloorID != id+"-home" || h.Host != "" || h.Reason != "" ||
+			e.Kind != Actor || !plainText(e.Name, 81) || names[e.Name] ||
+			e.Outgoing != seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))+e.Grown {
+			return fmt.Errorf("invalid resident %q", id)
+		}
+		names[e.Name] = true
+		for y, line := range homeStyles[apartmentHome].plan {
+			for x, tile := range line {
+				if h.Cells[y][x] != (BakeryCell{SpaceID: h.FloorID, Wall: tile == '#'}) {
+					return fmt.Errorf("invalid home for %q", id)
+				}
+			}
+		}
+		if h.Entry.FloorID != h.FloorID || !b.isFloorCell(h.Entry) || !b.isFloorCell(h.Outside) || b.cellAt(h.Outside).SpaceID != b.StreetID {
+			return fmt.Errorf("invalid way into the home of %q", id)
+		}
+	}
+	for id, e := range b.Entities {
+		if strings.HasPrefix(id, url.PathEscape(b.WorldID)+"/"+townsfolkPrefix) && !b.isTownsfolk(id) && e.Kind == Actor {
+			return fmt.Errorf("unexpected resident %q", id)
+		}
+	}
+	return nil
+}
