@@ -137,6 +137,9 @@ type SpatialEntity struct {
 	Dead                 bool            `json:",omitempty"` // Mod towns only: this character has died.
 	VisitedDay           int64           `json:",omitempty"` // The town day this townsperson last came into the bakery.
 	VisitUntil           int64           `json:",omitempty"` // The last minute of that visit.
+	Partner              string          `json:",omitempty"` // Who this townsperson is dating or married to.
+	Married              bool            `json:",omitempty"`
+	Parents              []string        `json:",omitempty"` // A child's parents, sorted.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -196,6 +199,9 @@ type BakerySetup struct {
 	// when BusinessesChosen; otherwise the seed picks.
 	Businesses       int
 	BusinessesChosen bool
+	// beforeFamilies makes a town as towns were made before familyVersion,
+	// for tests of older saves.
+	beforeFamilies bool
 }
 
 const (
@@ -274,10 +280,11 @@ const (
 	// streetVersion (74, in street.go): the townsfolk's homes line a street with numbered front doors.
 	// outingVersion (75, in outings.go): the townsfolk go out each day to visit the bakery.
 	// businessVersion (76, in business.go): businesses line the street, each with a townsperson working there.
+	// familyVersion (77, in family.go): the townsfolk live as singles, couples and families.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = businessVersion
+	latestContentVersion = familyVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -304,6 +311,11 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		if err := b.addTownsfolk(setup.Town, setup.Population); err != nil { // Before the stats, so everyone gets them.
 			return nil, err
 		}
+		if !setup.beforeFamilies {
+			if err := b.addFamilies(); err != nil {
+				return nil, err
+			}
+		}
 		chosen := -1
 		if setup.BusinessesChosen {
 			chosen = setup.Businesses
@@ -312,7 +324,10 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = businessVersion
+		b.ContentVersion = familyVersion
+		if setup.beforeFamilies {
+			b.ContentVersion = businessVersion
+		}
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -548,6 +563,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validBusinesses(); err != nil {
+		return err
+	}
+	if err := b.validFamilies(); err != nil {
 		return err
 	}
 	if err := b.validQuests(); err != nil {

@@ -46,7 +46,7 @@ func TestTownSizes(t *testing.T) {
 	seen := map[int]bool{}
 	for seed := range int64(40) {
 		v := townOf(t, seed, TownVillage, 0, nil).bakery
-		if v.Population < 7 || v.Population > 12 || len(v.Census()) != v.Population || len(v.Homes) != v.Population-4 {
+		if v.Population < 7 || v.Population > 12 || len(v.Census()) != v.Population || len(v.Homes) == 0 || len(v.Homes) > v.Population-4 {
 			t.Fatal(seed, v.Population, len(v.Census()))
 		}
 		seen[v.Population] = true
@@ -57,7 +57,7 @@ func TestTownSizes(t *testing.T) {
 	if len(seen) < 4 {
 		t.Fatal("the seed hardly varies a village's size", seen)
 	}
-	if b := townOf(t, 42, TownCustom, 9, nil).bakery; b.Population != 9 || len(b.Homes) != 5 || b.ContentVersion != businessVersion {
+	if b := townOf(t, 42, TownCustom, 9, nil).bakery; b.Population != 9 || len(b.Homes) == 0 || len(b.Homes) > 5 || b.ContentVersion != familyVersion {
 		t.Fatal(b.Population, len(b.Homes))
 	}
 	for _, setup := range []BakerySetup{
@@ -93,8 +93,8 @@ func TestTownsfolk(t *testing.T) {
 			t.Fatal(id, e.Name)
 		}
 		names[e.Name] = true
-		home := b.Homes[n-1]
-		if e.Placement.Cell != home.Entry || home.Owner != id || e.Outgoing < 1 || e.Nerves < 1 || e.Strength < 2 || e.Intellect < 2 ||
+		home := *b.homeOf(id)
+		if e.Placement.Cell != home.Entry || !home.livesIn(id) || e.Outgoing < 1 || e.Nerves < 1 || e.Strength < 2 || e.Intellect < 2 ||
 			e.Charm < 2 || e.Coordination < 2 || e.Perception < 1 || e.EmotionalEndurance < 1 {
 			t.Fatal(id, e)
 		}
@@ -125,7 +125,7 @@ func TestTownsfolkStayHome(t *testing.T) {
 	b := c.bakery
 	for n := 1; n <= b.Population-4; n++ {
 		id := b.TownsfolkID(n)
-		if len(b.Notebooks[id]) != 0 || b.Entities[id].Placement.Cell != b.Homes[n-1].Entry {
+		if len(b.Notebooks[id]) != 0 || b.Entities[id].Placement.Cell != b.homeOf(id).Entry {
 			t.Fatal(id, b.Notebooks[id])
 		}
 	}

@@ -85,7 +85,7 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 	}
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"census", "-db", save}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "works as a bookseller at the bookshop") ||
-		!strings.Contains(stdout.String(), "works as a greengrocer at the greengrocer's") {
+		!strings.Contains(stdout.String(), "works as a greengrocer at the greengrocer's") || !strings.Contains(stdout.String(), "; married to ") {
 		t.Fatal(code, stdout.String(), stderr.String())
 	}
 	if code := runBakery([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||

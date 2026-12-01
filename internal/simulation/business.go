@@ -151,21 +151,23 @@ func (b *Bakery) seededBusinesses() int {
 // asked for, or -1 to let the seed pick.
 func (b *Bakery) addBusinesses(chosen int) error {
 	kinds := b.businessList()
+	var workers []int // Grown-ups only (family.go).
+	for i := 1; i <= b.townsfolkCount(); i++ {
+		if !b.isChild(b.TownsfolkID(i)) {
+			workers = append(workers, i)
+		}
+	}
 	n := chosen
 	if n < 0 {
 		n = b.seededBusinesses()
 	}
-	n = min(n, b.townsfolkCount(), len(kinds), maxBusinesses)
+	n = min(n, len(workers), len(kinds), maxBusinesses)
 	if chosen > n || chosen < -1 {
 		return fmt.Errorf("a town of %d can have at most %d businesses besides the bakery", b.Population, n)
 	}
 	order := make([]int, len(kinds))
 	for i := range order {
 		order[i] = i
-	}
-	workers := make([]int, b.townsfolkCount())
-	for i := range workers {
-		workers[i] = i + 1
 	}
 	shuffle(b.Seed, "town/business-kinds", order)
 	shuffle(b.Seed, "town/workers", workers)

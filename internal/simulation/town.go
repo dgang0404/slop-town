@@ -181,6 +181,7 @@ func (b *Bakery) isTownsfolk(id string) bool {
 type Resident struct {
 	ID, Name, Home string
 	Career         string // Such as “bookseller at the bookshop”, if they work.
+	Ties           string // Such as “married to Hazel Puddlefoot”, if they have a partner or family.
 }
 
 // Census lists everyone who lives in town, the four first, for developer tools.
@@ -194,11 +195,15 @@ func (b *Bakery) Census() []Resident {
 	}
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
-		home := "an " + b.Homes[n-1].Kind
+		kind := b.homeOf(id).Kind
+		home := "a " + kind
+		if kind == apartmentHome {
+			home = "an " + kind
+		}
 		if address := b.Address(id); address != "" {
 			home += " at " + address
 		}
-		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: home, Career: b.Career(id)})
+		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: home, Career: b.Career(id), Ties: b.Ties(id)})
 	}
 	return people
 }
@@ -215,7 +220,8 @@ func (b *Bakery) validTown() error {
 		return nil
 	}
 	least, most := populationRange(b.Town)
-	if least == 0 || b.ContentVersion < townVersion || b.Population < least || b.Population > most || len(b.Homes) != b.townsfolkCount() {
+	if least == 0 || b.ContentVersion < townVersion || b.Population < least || b.Population > most ||
+		(b.ContentVersion < familyVersion && len(b.Homes) != b.townsfolkCount()) {
 		return fmt.Errorf("invalid town")
 	}
 	if b.Town != TownCustom {
@@ -224,16 +230,44 @@ func (b *Bakery) validTown() error {
 		}
 	}
 	names := map[string]bool{}
-	for n, h := range b.Homes {
-		id := b.TownsfolkID(n + 1)
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
 		e := b.Entities[id]
-		if h.Kind != apartmentHome || h.Owner != id || h.FloorID != id+"-home" || h.Host != "" || h.Reason != "" ||
-			e.Kind != Actor || !plainText(e.Name, 81) || names[e.Name] ||
-			e.Outgoing != seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))+e.Grown {
+		if e.Kind != Actor || !plainText(e.Name, 81) || names[e.Name] || e.Outgoing != seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))+e.Grown {
 			return fmt.Errorf("invalid resident %q", id)
 		}
 		names[e.Name] = true
-		for y, line := range homeStyles[apartmentHome].plan {
+	}
+	lives := map[string]int{}
+	for n, h := range b.Homes {
+		id := h.Owner
+		kind := apartmentHome
+		if b.ContentVersion < familyVersion {
+			if id != b.TownsfolkID(n+1) || len(h.Members) != 0 {
+				return fmt.Errorf("invalid home %d", n+1)
+			}
+		} else {
+			members := h.household()
+			if len(h.Members) == 1 || !slices.IsSortedFunc(members, b.byTownsfolkNumber) || members[0] != id {
+				return fmt.Errorf("invalid household for %q", id)
+			}
+			if err := b.validHousehold(members); err != nil {
+				return err
+			}
+			if len(members) > 2 {
+				kind = houseHome
+			}
+		}
+		for _, m := range h.household() {
+			lives[m]++
+		}
+		if h.Kind != kind || !b.isTownsfolk(id) || h.FloorID != id+"-home" || h.Host != "" || h.Reason != "" || len(h.Cells) != bakeryHeight {
+			return fmt.Errorf("invalid home for %q", id)
+		}
+		for y, line := range homeStyles[kind].plan {
+			if len(h.Cells[y]) != len(line) {
+				return fmt.Errorf("invalid home for %q", id)
+			}
 			for x, tile := range line {
 				if h.Cells[y][x] != (BakeryCell{SpaceID: h.FloorID, Wall: tile == '#'}) {
 					return fmt.Errorf("invalid home for %q", id)
@@ -242,6 +276,11 @@ func (b *Bakery) validTown() error {
 		}
 		if h.Entry.FloorID != h.FloorID || !b.isFloorCell(h.Entry) || !b.isFloorCell(h.Outside) || b.cellAt(h.Outside).SpaceID != b.StreetID {
 			return fmt.Errorf("invalid way into the home of %q", id)
+		}
+	}
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if lives[b.TownsfolkID(n)] != 1 {
+			return fmt.Errorf("%q needs exactly one home", b.TownsfolkID(n))
 		}
 	}
 	for id, e := range b.Entities {

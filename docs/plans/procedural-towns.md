@@ -1,6 +1,6 @@
 # Procedural towns
 
-Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), step 4, measuring the top number, and step 5, careers and businesses (content version 76, `businessVersion`); see Results. The rules are in `internal/simulation/town.go`, `street.go`, `outings.go` and `business.go`.
+Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), step 4, measuring the top number, step 5, careers and businesses (content version 76, `businessVersion`), and step 6, relationships and families (content version 77, `familyVersion`); see Results. The rules are in `internal/simulation/town.go`, `street.go`, `outings.go`, `business.go` and `family.go`.
 
 ## What the owner wants
 
@@ -61,7 +61,7 @@ The residents include the baker, the porter, the guest and the clerk. The top nu
 3. ~~**Out and about.**~~ Built 1 December 2026. Each day the bakery is open, every townsperson comes out of their front door, walks up the street into the bakery, stays a while and goes home, by the player's own commands. They are written by name: “You see Hazel Thistlewood”, not “the Hazel Thistlewood”. Defaulting new games to a village waits until later, with the other limits the owner set aside (1 December 2026).
 4. ~~**Measure the top number.**~~ Built 1 December 2026. The developer tool `sloptown measure` times towns of growing size, in memory and in a save. From its numbers, a custom town can have up to 48 residents. The village and town presets stay 7 to 12 and 13 to 24.
 5. ~~**Careers and businesses.**~~ Built 1 December 2026. A town has businesses along its street besides the bakery, from a list packs can change. Each has a townsperson working there, which is their career. The player can choose how many with `-businesses N`, or the seed picks. More kinds of work, and more going on in town, can come later, all seeded.
-6. **Relationships and families.** Residents who start out dating, married or raising children, living together, from the seed.
+6. ~~**Relationships and families.**~~ Built 1 December 2026. The seed groups the townsfolk into households: people who live alone, couples dating, married couples, and families with children. Married couples and families share a home and a family name.
 7. **A town that changes.** Things wear out, get used up and disappear; tasks and quests come and go.
 8. **The narrator.** Procedural narration of the town's life, from templates first (§38).
 
@@ -255,3 +255,46 @@ Tests:
   [Terminal test](../../cmd/sloptown/town_test.go)
 
 The `go test ./...` suite (internal/simulation 129 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 6: relationships and families (1 December 2026)
+
+- **Households from the seed** (`family.go`). When a town is made, the seed shuffles the townsfolk and groups them in turn:
+  - about a quarter of draws make a family: a married couple with one to three children;
+  - about a fifth make a married couple;
+  - about one in seven make a couple who are dating;
+  - the rest live alone.
+
+  Every new game is different.
+- **Homes.** A married couple, with any children, share one home: a house (the floor plan of the player's house on easy) for a family, an apartment for a couple. A couple dating lives apart. A town has fewer homes than people, so its street is shorter.
+- **Names.** A married couple share the first partner's family name, and their children take it. The seed draws a new first name for anyone who would otherwise share a whole name with someone else in town.
+- **Bonds.** These use the existing one-way affection and trust:
+  - partners start liking and trusting each other at 8 if married and 7 if dating;
+  - parents and children start at 9.
+
+  Affection fades by the shared rule, but between people married to each other, or between parent and child, it never fades below fond (6). A dating couple's fades like anyone's.
+- **Who does what.** Children never hold jobs: workers are chosen from the grown-ups. Children go out once a day like anyone else. A home's front door opens for everyone who lives there.
+- **Where to see it.** `census` gives each person's ties: “married to Tansy Wickerby”, “dating Rowan Fernsby”, “child of … and …”, “parent of …”. Nothing about it is shown to players beyond what they see and hear, as AGENTS.md asks.
+- **The four.** The baker, the porter, the guest and the clerk keep their own stories, and none of them has a partner.
+- **Checks.** A save is rejected if:
+  - a partner isn't paired back;
+  - a married couple live apart, or a couple dating live together;
+  - a child has no parents, or the wrong ones;
+  - one of the four has a partner;
+  - a child works;
+  - someone lives with a family not their own, or in two homes;
+  - there are families in an older town.
+
+  Towns made before this version keep one person to an apartment.
+- **Not yet.** Couples don't yet spend time together beyond sharing a home, children don't go to school, and nobody is born, marries or moves in during play. Those are for the narrator and a changing town (steps 7 and 8).
+
+Tests:
+- **Simulation.**
+  - Households: over 30 seeds, towns had people living alone, couples, families and couples dating. Families lived in houses, households shared a family name, every name was different, couples dating lived apart, and no child worked.
+  - Bonds: on a town with every kind of household, partners started at 8 or 7 and parents and children at 9. A front door stayed unlocked for the spouse, and `census` named the ties. Over three days a married couple's and a parent and child's affection settled at 6, while a dating couple's faded below 7. The town restored every six hours.
+  - Tampering: nine kinds were rejected.
+  - Earlier tests now find each person's home by who lives in it. The step 1 check of an older save uses a town made as before families.
+
+  [Simulation checks](../../internal/simulation/family_test.go)
+- **Terminal.** `census` showed a marriage. [Terminal test](../../cmd/sloptown/town_test.go)
+
+The `go test ./...` suite (internal/simulation 155 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

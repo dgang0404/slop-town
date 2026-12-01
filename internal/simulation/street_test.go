@@ -13,14 +13,13 @@ import (
 func TestHomesOnTheStreet(t *testing.T) {
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.bakery
-	homes := b.Population - 4
-	if b.ContentVersion != businessVersion || len(b.Cells) != bakeryHeight+(homes+1)/2 || b.StreetName() == "" {
+	homes := len(b.Homes)
+	if b.ContentVersion != familyVersion || len(b.Cells) != bakeryHeight+(homes+1)/2 || b.StreetName() == "" {
 		t.Fatal(b.ContentVersion, len(b.Cells), b.Street)
 	}
 	numbers := map[int]bool{}
-	for n := 1; n <= homes; n++ {
-		id := b.TownsfolkID(n)
-		h := b.Homes[n-1]
+	for _, h := range b.Homes {
+		id := h.Owner
 		door := b.Entities[h.Door]
 		if numbers[h.Number] || h.Number < 1 || h.Number > homes+1 || door.Kind != Door || door.Open ||
 			door.Name != fmt.Sprint("door of number ", h.Number) || (door.Placement.Cell.X == westPlots) != (h.Number%2 == 1) ||
@@ -117,7 +116,11 @@ func TestBrokenStreetIsRejected(t *testing.T) {
 		}
 	}
 	// A town from the first step: the townsfolk's homes have no doors yet.
-	b := townOf(t, 42, TownVillage, 0, nil).bakery
+	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Town: TownVillage, BusinessesChosen: true, beforeFamilies: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := c.bakery
 	b.ContentVersion, b.Street, b.Cells = townVersion, "", b.Cells[:bakeryHeight]
 	for i := range b.Homes {
 		delete(b.Entities, b.Homes[i].Door)

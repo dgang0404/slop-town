@@ -48,6 +48,9 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 		if p.Career != "" {
 			home += ", works as " + listWords([]string{p.Career})
 		}
+		if p.Ties != "" {
+			home += "; " + p.Ties
+		}
 		fmt.Fprintf(stdout, "%s: %s, %s\n", p.ID, p.Name, home)
 	}
 	return 0

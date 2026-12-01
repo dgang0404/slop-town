@@ -110,6 +110,7 @@ type Home struct {
 	Reason  string       `json:",omitempty"` // Why the player is staying there: the ID of a hard-luck reason.
 	Number  int          `json:",omitempty"` // A townsperson's house number on the street.
 	Door    string       `json:",omitempty"` // A townsperson's front door.
+	Members []string     `json:",omitempty"` // Everyone who lives there, Owner first, when more than one does.
 }
 
 // Whose basement it is changes how it is reached and described.
@@ -231,7 +232,7 @@ func (b *Bakery) homeOf(id string) *Home {
 		return b.Home
 	}
 	for i := range b.Homes {
-		if b.Homes[i].Owner == id {
+		if b.Homes[i].livesIn(id) {
 			return &b.Homes[i]
 		}
 	}

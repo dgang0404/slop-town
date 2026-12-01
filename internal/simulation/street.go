@@ -146,7 +146,7 @@ func (b *Bakery) isFrontDoor(door string) bool {
 // front door, or a business's out of hours to all but who works there.
 func (b *Bakery) lockedTo(door, actorID string) bool {
 	if home, ok := b.homeBehind(door); ok {
-		return home.Owner != actorID
+		return !home.livesIn(actorID)
 	}
 	for i := range b.Businesses {
 		if bz := &b.Businesses[i]; bz.Door == door {
@@ -158,10 +158,8 @@ func (b *Bakery) lockedTo(door, actorID string) bool {
 
 // Address is where a townsperson lives, such as “3 Puddle Lane”, or "".
 func (b *Bakery) Address(id string) string {
-	for _, h := range b.Homes {
-		if h.Owner == id && h.Number != 0 {
-			return strconv.Itoa(h.Number) + " " + b.StreetName()
-		}
+	if h := b.homeOf(id); h != nil && h.Number != 0 {
+		return strconv.Itoa(h.Number) + " " + b.StreetName()
 	}
 	return ""
 }
