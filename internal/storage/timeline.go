@@ -251,6 +251,19 @@ func BakeryTraits(path string, scope simulation.Scope, actor string) ([]simulati
 	return bakery.Traits(actor), nil
 }
 
+// BakeryKin returns who a saved character is kindred with and at odds with, for developer tools.
+func BakeryKin(path string, scope simulation.Scope, actor string) (kindred, atOdds []string, err error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return nil, nil, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return nil, nil, fmt.Errorf("no saved actor %q", actor)
+	}
+	kindred, atOdds = bakery.Kin(actor)
+	return kindred, atOdds, nil
+}
+
 // BakeryEmotionalStrain returns a saved character's emotional endurance and current strain.
 func BakeryEmotionalStrain(path string, scope simulation.Scope, actor string) (level, strain int, err error) {
 	bakery, err := readBakery(path, scope)

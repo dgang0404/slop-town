@@ -23,9 +23,17 @@ func (b *Bakery) warmTo(id, toward string) {
 	if b.ContentVersion < affectionVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Affection[toward] >= maxAffection || b.wornOut(e) {
 		return
 	}
+	pace := b.warmingPace(&e, id, toward) // Clashes and kinship (kinship.go).
+	if pace == 0 {
+		b.Entities[id] = e // Half a step, kept for next time.
+		return
+	}
 	e.Affection = stepUp(e.Affection, toward)
 	if b.warm(toward) && e.Affection[toward] < maxAffection {
 		e.Affection = stepUp(e.Affection, toward) // A warm person is liked sooner.
+	}
+	if pace == 2 && e.Affection[toward] < maxAffection {
+		e.Affection = stepUp(e.Affection, toward) // Kindred spirits.
 	}
 	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStep())
 	b.Entities[id] = e

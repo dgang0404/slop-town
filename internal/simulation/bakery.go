@@ -101,6 +101,7 @@ type SpatialEntity struct {
 	KnownBefore          []string        `json:",omitempty"` // People this actor knew before the story began, sorted.
 	Places               []string        `json:",omitempty"` // Entrances the player has been through, for fast travel: place IDs, sorted.
 	AffectionFade        map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of affection fades a step.
+	HalfWarm             map[string]bool `json:",omitempty"` // Half a step of warming toward someone this actor is at odds with (kinship.go).
 	TrustFade            map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of trust or distrust fades a step toward zero.
 	HeardComplaints      int             `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
 	HeardComplaintsFade  int             `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
@@ -293,10 +294,11 @@ const (
 	// visitVersion, mysteryVersion (80, in visit.go and mystery.go): someone home lets in a knocker they know, and a mystery pack's town gets its setup.
 	// clueVersion (81, in clues.go): a mystery's evening is seen and remembered, anyone can be asked about last night, and the culprit lies.
 	// accuseVersion (82, in accuse.go): a mystery can be solved, or lost, by accusing someone.
+	// kinshipVersion (83, in kinship.go): people whose natures clash warm to each other more slowly, and kindred spirits faster.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = accuseVersion
+	latestContentVersion = kinshipVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -336,7 +338,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = accuseVersion
+		b.ContentVersion = kinshipVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}
@@ -691,6 +693,9 @@ func (b *Bakery) Validate() error {
 		}
 		if !b.validAffection(id, e) {
 			return fmt.Errorf("invalid affection for %q", id)
+		}
+		if err := b.validHalfWarm(id, e); err != nil {
+			return err
 		}
 		if !b.validTrust(id, e) {
 			return fmt.Errorf("invalid trust for %q", id)

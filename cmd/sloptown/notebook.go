@@ -71,6 +71,14 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 			}
 			fmt.Fprintf(stdout, "Personality: %s (out of 10).\n", strings.Join(parts, ", "))
 		}
+		if kindred, atOdds, err := storage.BakeryKin(*path, scope, *actor); err == nil {
+			if len(kindred) > 0 {
+				fmt.Fprintf(stdout, "Kindred spirits: %s.\n", strings.Join(kindred, ", "))
+			}
+			if len(atOdds) > 0 {
+				fmt.Fprintf(stdout, "At odds with: %s.\n", strings.Join(atOdds, ", "))
+			}
+		}
 		if level, strain, err := storage.BakeryEmotionalStrain(*path, scope, *actor); err == nil && level > 0 {
 			fmt.Fprintf(stdout, "Emotional endurance: %d of 10, with %d spent.\n", level, strain)
 			if mood, err := storage.BakeryMood(*path, scope, *actor); err == nil {

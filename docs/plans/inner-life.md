@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Nothing is built yet. Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Step 1 is built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -23,11 +23,11 @@ The idea is to give each person more reasons of their own: who they get on with,
 
 ## The steps
 
-### 1. Clashes and kinship
+### 1. ~~Clashes and kinship~~ (built 1 December 2026)
 
-Two people clash on a trait when one is at 7 or more and the other at 3 or less: a warm person and a prickly one, say. They share it when both are at the same end. When one person would warm to another, each clash slows it and each shared trait speeds it:
-- two or more clashes: it takes two steps' worth to warm one step;
-- two or more shared ends: an extra step, as for the Warm trait.
+Two people clash on a trait when one is at 7 or more and the other at 3 or less: a warm person and a prickly one, say. They share it when both are at the same end. When one person would warm to another, clashes and shared ends are weighed against each other:
+- clashes outnumbering shared ends by two or more (at odds): it takes two warm moments to warm one step;
+- shared ends outnumbering clashes by two or more (kindred spirits): an extra step, as for the Warm trait.
 
 Trust is untouched: people can trust someone they don't take to. Family bonds keep their floor. The thresholds are placeholders to tune.
 
@@ -100,6 +100,22 @@ The new-game screen would show a short preview of what the seed made: a few line
 4. Steps 6 to 10 of this plan.
 
 Two more ideas belong to the mystery plan: how convincing a lie is against how readily it is spotted, and making every seed solvable by drawing again from the seed. See [the murder mystery](murder-mystery.md#order).
+
+## Results
+
+### Step 1: clashes and kinship (1 December 2026)
+
+- **The rule** (`kinship.go`). All five traits count: outgoing, curious, careful, warm and nerves. Kindred spirits warm an extra step at each warm moment, on top of the extra step a warm person gets. People at odds keep the first warm moment as a half step, and the second makes the step. The fit is mutual, but each person warms in their own moments, so affection stays one-way.
+- **How common.** Over twenty seeded towns, about one pair of townsfolk in six is kindred and one in six at odds; the rest warm as before. The player starts in the middle of every trait, so they suit everyone alike until their nature grows to one end.
+- **Untouched.** Trust, family bonds, fading and towns from before it.
+- **Saved.** A half step is kept in the save (`HalfWarm`). A half step toward something that isn't a person, toward oneself, or in an older town is rejected.
+- **Developer tool.** `profile` lists who someone is kindred with and at odds with.
+- **Version 83.** Towns the player sizes are made at content version 83. The base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.** Two strangers sharing four ends warmed two steps at once, and the developer list named them. At odds, the first warm moment left a half step that survived a save, and the second made one step; trust didn't move. With a middling nature they warmed one step. A practice bakery from before warmed as before and rejected a half step. Three kinds of broken half step were rejected. [Simulation checks](../../internal/simulation/kinship_test.go)
+
+The `go test ./...` suite (internal/simulation 134 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 
