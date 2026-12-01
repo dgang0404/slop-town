@@ -272,3 +272,11 @@ Results:
 
 The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the renaming. The smoke hash repeated unchanged.
 
+### Command notes on easy (30 November 2026)
+
+The owner asked for a little comment beside each command on easy. On easy, the arrow-key menu and the `actions` list now show a short note after each command, for example `look // get a description of what you see` or `talk to the table // say something to everyone sitting there`. Choosing from the menu still sends the bare command. Medium and up show commands as before. The notes are in `cmd/sloptown/command_notes.go`; the terminal owns them, and the simulation is unchanged.
+
+Results:
+- **Terminal.** On easy every command the menus can offer had a note, the most specific note won (talking to the table rather than to a person), and on hard the commands were bare. A travel option now reads “travel to the bakery”, not “travel the bakery”. [Terminal tests](../../cmd/sloptown/command_notes_test.go)
+
+The `go test ./...` suite and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

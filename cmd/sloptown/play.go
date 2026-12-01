@@ -191,9 +191,13 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 				fmt.Fprintln(out, "There are no actions available here.")
 				continue
 			}
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
 			fmt.Fprintln(out, "Available actions")
 			for _, option := range options {
-				fmt.Fprintln(out, "  "+actionCommand(option))
+				fmt.Fprintln(out, "  "+noted(actionCommand(option), scene.Difficulty))
 			}
 			continue
 		case "journal accounts", leadsCommand:
@@ -394,6 +398,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "go into the " + option.Args.Target
 	case simulation.ActionSleep:
 		return "sleep"
+	case simulation.ActionTravel:
+		return "travel to the " + option.Args.Target
 	case simulation.ActionAskTable:
 		return "talk to the table"
 	case simulation.ActionDiscreetTake:
