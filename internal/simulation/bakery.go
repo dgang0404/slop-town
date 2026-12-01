@@ -67,6 +67,8 @@ type SpatialEntity struct {
 	SocialWear          int             `json:",omitempty"` // Strain from people so far, up to EmotionalEndurance.
 	SocialWearFade      int             `json:",omitempty"` // Minutes on town time, or turns, until a point of strain eases.
 	SocialWornOut       bool            `json:",omitempty"` // Worn out since last fully recovered; recovering trains the level.
+	Mood                int             `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
+	MoodFade            int             `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
 	BusyWith            ActionKind      `json:",omitempty"` // A long action on town time that is still going on.
 	BusyUntil           int64           `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot     bool            `json:",omitempty"`
@@ -207,8 +209,9 @@ const (
 	// emotionalEnduranceVersion (59, in emotional_endurance.go): people wear on each other, and wearing out and recovering trains it.
 	// workerOutgoingVersion (60, in traits.go): the workers have an outgoing level too.
 	// traitEffectsVersion (61, in trait_effects.go): Warm, Steady and Curious have their first effects, at both ends.
+	// moodVersion (62, in mood.go): a running mood moves readiness and how long slights last.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = traitEffectsVersion
+	latestTableVersion = moodVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -531,6 +534,9 @@ func (b *Bakery) Validate() error {
 			return fmt.Errorf("invalid trust for %q", id)
 		}
 		if err := b.validKnownBefore(id, e); err != nil {
+			return err
+		}
+		if err := b.validMood(id, e); err != nil {
 			return err
 		}
 		if err := b.validEmotionalEndurance(id, e); err != nil {

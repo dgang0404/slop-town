@@ -39,7 +39,7 @@ func (b *Bakery) readinessIn(id string, circle []string) int {
 	if b.ContentVersion < companyShiftVersion || person.Confidence == 0 {
 		return b.readiness(id)
 	}
-	shift := b.feelingShift(person) + b.companyShift(id, circle)
+	shift := b.feelingShift(person) + b.companyShift(id, circle) + b.moodShift(person)
 	if b.wornOut(person) {
 		shift-- // Worn out by people, a step less ready to speak.
 	}

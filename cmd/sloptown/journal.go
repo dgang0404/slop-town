@@ -364,6 +364,10 @@ func remembered(sentence string) string {
 		return "I climbed out onto the street."
 	case "You are in your van.":
 		return "I was in my van."
+	case "You're in good spirits.":
+		return "I was in good spirits."
+	case "You feel low.":
+		return "I felt low."
 	case "You've had enough of people for now.":
 		return "I'd had enough of people for now."
 	case "You lie down and go to sleep.":

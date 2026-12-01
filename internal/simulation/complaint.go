@@ -159,5 +159,5 @@ func (b *Bakery) validHeardComplaints(e SpatialEntity) bool {
 		return true
 	}
 	return e.Kind == Actor && b.ContentVersion >= complainVersion && e.HeardComplaints > 0 && e.HeardComplaints <= maxFeeling &&
-		e.HeardComplaintsFade > 0 && e.HeardComplaintsFade <= b.irritatedStepFor(e)
+		e.HeardComplaintsFade > 0 && e.HeardComplaintsFade <= b.longestStep(e, b.irritatedStep())
 }

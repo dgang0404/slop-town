@@ -41,6 +41,7 @@ type ObserverDetail struct {
 	Cell                             CellPosition
 	Place, Condition, Feeling, Light PerceptionKind
 	Social                           PerceptionKind // Worn out by people, if so.
+	Mood                             PerceptionKind // In good spirits or low, if so.
 	Cover                            string         // Reference to the cover the observer is using.
 }
 
@@ -239,6 +240,15 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 	if b.wornOut(actor) {
 		self.Social = HadEnoughOfPeople
 		lines = append(lines, self.Social.Description())
+	}
+	switch b.moodShift(actor) {
+	case 1:
+		self.Mood = GoodSpirits
+	case -1:
+		self.Mood = FeelingLow
+	}
+	if self.Mood != "" {
+		lines = append(lines, self.Mood.Description())
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		if id == actorID {

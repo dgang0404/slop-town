@@ -135,7 +135,7 @@ func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 	}
 	// Irritation is checked in saves.
 	for _, damage := range []func(*SpatialEntity){
-		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, b.irritatedStepFor(*e)+1 },
+		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, b.longestStep(*e, b.irritatedStep())+1 },
 		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 4, 30 },
 		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 0 },
 	} {

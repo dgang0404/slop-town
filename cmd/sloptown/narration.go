@@ -193,6 +193,16 @@ func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string
 	} else if now.Condition != "" && now.Condition != was.Condition {
 		lines = append(lines, n.mark(now.Condition.Description()))
 	}
+	if now.Mood != was.Mood {
+		switch {
+		case now.Mood != "":
+			lines = append(lines, n.mark(now.Mood.Description()))
+		case was.Mood == simulation.GoodSpirits:
+			lines = append(lines, n.mark("Your good spirits settle."))
+		default:
+			lines = append(lines, n.mark("You don't feel so low any more."))
+		}
+	}
 	if now.Social != was.Social {
 		if now.Social != "" {
 			lines = append(lines, n.mark(now.Social.Description()))

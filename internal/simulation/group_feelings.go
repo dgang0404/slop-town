@@ -165,7 +165,7 @@ func feel(intensity, left, opposite, oppositeLeft *int, step int, started, grew,
 func (b *Bakery) validateGroupFeelings(id string, e SpatialEntity) bool {
 	if e.Irritated != 0 || e.IrritatedFade != 0 {
 		if e.Kind != Actor || b.ContentVersion < cutInVersion || e.Irritated < 0 || e.Irritated > maxFeeling || (e.Irritated == 0) != (e.IrritatedFade == 0) ||
-			e.IrritatedFade < 0 || e.IrritatedFade > b.irritatedStepFor(e) {
+			e.IrritatedFade < 0 || e.IrritatedFade > b.longestStep(e, b.irritatedStep()) {
 			return false
 		}
 	}
@@ -181,5 +181,5 @@ func (b *Bakery) validateGroupFeelings(id string, e SpatialEntity) bool {
 		}
 		return intensity > 0 && intensity <= maxFeeling && left > 0 && left <= step
 	}
-	return ok(e.Embarrassed, e.EmbarrassedFade, b.embarrassedStepFor(e)) && ok(e.Pleased, e.PleasedFade, b.pleasedStep())
+	return ok(e.Embarrassed, e.EmbarrassedFade, b.longestStep(e, b.embarrassedStep())) && ok(e.Pleased, e.PleasedFade, b.pleasedStep())
 }

@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with Nerves in effect, and emotional endurance (see “Results”). Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, and mood (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -174,4 +174,21 @@ Results:
 - **Existing tests.** Four tests followed seeded people who now have these effects: two complaint tests where the guest is warm, the porter's rumor test where the porter is set in their ways, and the seed-2 rumor test where a curious baker overhears more. Each checks an older rule, so each now runs at version 60.
 
 The `go test ./...` suite (internal/simulation 120 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Mood (30 November 2026)
+
+New second-table towns use content version 62 (`moodVersion`). The rules are in `internal/simulation/mood.go`. This is layer 2 of the four-layer proposal: a running balance of recent feelings, from -3 to +3.
+
+- **What moves it.** Each turn it compares everyone's feelings with the turn before. Being pleased more lifts the mood a step. Being more embarrassed or irritated lowers it a step, and so does becoming worn out by people.
+- **Drifting back.** With nothing new, it drifts a step back toward even every half day on town time (12 turns on the 24-turn day).
+- **Good spirits (+2 or more).** A step readier to speak.
+- **Low (-2 or less).** A step less ready to speak, and the next slight stings more: embarrassment and irritation last half again as long, on top of Nerves. A feeling that started while low can outlast the low mood, and a save allows for that.
+- **The player.** “You're in good spirits.” or “You feel low.” shows in the scene, the narration says when it passes (“Your good spirits settle.”, “You don't feel so low any more.”), and the journal remembers it. `profile` shows the number, for example “Mood: +0 (from -3 to +3).”
+
+Results:
+- **Simulation.** Being pleased took the player's mood to +1 and then +2, when the scene said they were in good spirits. Half a day later it had drifted to +1. Irritation brought it to 0, and becoming worn out to -1. In good spirits the guest was a step readier, and low a step less ready, with irritation lasting nine hours a step instead of six. Before version 62 mood did nothing. A mood of 4, a mood without a drift timer, and a timer longer than half a day were rejected. [Simulation checks](../../internal/simulation/mood_test.go)
+- **Existing tests.** One cut-in test checked that a timer one minute past the irritation step is rejected; it now checks one minute past the longest step, since a low mood lengthens it.
+- **Terminal.** The narration and journal lines for mood, and the mood in `profile`. [Terminal tests](../../cmd/sloptown/traits_test.go)
+
+The `go test ./...` suite (internal/simulation 118 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 

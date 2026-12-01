@@ -125,9 +125,21 @@ func (b *Bakery) nervesStep(e SpatialEntity, step int) int {
 	return step
 }
 
-func (b *Bakery) embarrassedStepFor(e SpatialEntity) int { return b.nervesStep(e, b.embarrassedStep()) }
+func (b *Bakery) embarrassedStepFor(e SpatialEntity) int {
+	return b.lowStep(e, b.nervesStep(e, b.embarrassedStep()))
+}
 
-func (b *Bakery) irritatedStepFor(e SpatialEntity) int { return b.nervesStep(e, b.irritatedStep()) }
+func (b *Bakery) irritatedStepFor(e SpatialEntity) int {
+	return b.lowStep(e, b.nervesStep(e, b.irritatedStep()))
+}
+
+// longestStep is the longest a step of an unsettling feeling could have been
+// set to for this character: a feeling started in a low mood can outlast it.
+func (b *Bakery) longestStep(e SpatialEntity, step int) int {
+	low := e
+	low.Mood = -maxMood
+	return b.lowStep(low, b.nervesStep(e, step))
+}
 
 func (b *Bakery) validTraits(id string, e SpatialEntity) error {
 	set := 0

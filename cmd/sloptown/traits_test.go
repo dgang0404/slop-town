@@ -23,7 +23,7 @@ func TestProfileShowsPersonality(t *testing.T) {
 		}
 		return out.String()
 	}
-	if out := profile("bakery/player"); !strings.Contains(out, "Personality: outgoing 5, curious 5, steady 5, warm 5, nerves 5 (out of 10).\nEmotional endurance: 6 of 10, with ") {
+	if out := profile("bakery/player"); !strings.Contains(out, "Personality: outgoing 5, curious 5, steady 5, warm 5, nerves 5 (out of 10).\nEmotional endurance: 6 of 10, with ") || !strings.Contains(out, "Mood: +0 (from -3 to +3).") {
 		t.Fatal(out)
 	}
 	if out := profile("bakery/baker"); !strings.Contains(out, "Personality: outgoing ") {
@@ -46,5 +46,27 @@ func TestHavingEnoughOfPeopleIsTold(t *testing.T) {
 	}
 	if got := remembered("You've had enough of people for now."); got != "I'd had enough of people for now." {
 		t.Fatal(got)
+	}
+}
+
+// The player's mood is told when it changes, and remembered.
+func TestMoodIsTold(t *testing.T) {
+	n := &turnNarrator{}
+	for _, tc := range []struct {
+		was, now simulation.PerceptionKind
+		want     string
+	}{
+		{"", simulation.GoodSpirits, "You're in good spirits."},
+		{"", simulation.FeelingLow, "You feel low."},
+		{simulation.GoodSpirits, "", "Your good spirits settle."},
+		{simulation.FeelingLow, "", "You don't feel so low any more."},
+	} {
+		got := n.describeSelf(simulation.ObserverDetail{Mood: tc.was}, simulation.ObserverDetail{Mood: tc.now})
+		if len(got) != 1 || got[0] != tc.want {
+			t.Fatal(tc, got)
+		}
+	}
+	if remembered("You feel low.") != "I felt low." || remembered("You're in good spirits.") != "I was in good spirits." {
+		t.Fatal("the journal didn't remember the mood")
 	}
 }

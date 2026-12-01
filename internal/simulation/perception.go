@@ -36,6 +36,8 @@ const (
 	Knock             PerceptionKind = "knock"
 	DimLight          PerceptionKind = "dim_light"
 	HadEnoughOfPeople PerceptionKind = "had_enough_of_people"
+	GoodSpirits       PerceptionKind = "good_spirits"
+	FeelingLow        PerceptionKind = "feeling_low"
 	Crouching         PerceptionKind = "crouching"
 )
 
@@ -64,6 +66,8 @@ var receiptDescriptions = map[PerceptionKind]string{
 	Clatter:           "You hear a clatter.",
 	Knock:             "You hear a knock.",
 	DimLight:          "The light is dim here.",
+	GoodSpirits:       "You're in good spirits.",
+	FeelingLow:        "You feel low.",
 	HadEnoughOfPeople: "You've had enough of people for now.",
 }
 

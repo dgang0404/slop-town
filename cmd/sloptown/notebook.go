@@ -58,6 +58,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		}
 		if level, strain, err := storage.BakeryEmotionalStrain(*path, scope, *actor); err == nil && level > 0 {
 			fmt.Fprintf(stdout, "Emotional endurance: %d of 10, with %d spent.\n", level, strain)
+			if mood, err := storage.BakeryMood(*path, scope, *actor); err == nil {
+				fmt.Fprintf(stdout, "Mood: %+d (from -3 to +3).\n", mood)
+			}
 		}
 		writeLevels(stdout, "Affection", liking)
 		writeLevels(stdout, "Trust", trust)

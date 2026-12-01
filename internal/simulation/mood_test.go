@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"strings"
+	"testing"
+)
+
+// cloneBakery copies the parts of a town mood reads.
+func cloneBakery(b *Bakery) *Bakery {
+	c := *b
+	c.Entities = map[string]SpatialEntity{}
+	for id, e := range b.Entities {
+		c.Entities[id] = e
+	}
+	return &c
+}
+
+// Feelings move the mood: pleased lifts it, embarrassed, irritated or worn
+// out lowers it, and with nothing new it drifts back a step every half day.
+func TestFeelingsMoveTheMood(t *testing.T) {
+	const player = "bakery/player"
+	c := feelingsTown(t, 42)
+	b := c.bakery
+	before := cloneBakery(b)
+	withTraits(b, player, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, 60 })
+	b.advanceMood(before)
+	if p := b.Entities[player]; p.Mood != 1 || p.MoodFade != 12*60 {
+		t.Fatal(p.Mood, p.MoodFade)
+	}
+	before = cloneBakery(b)
+	withTraits(b, player, func(e *SpatialEntity) { e.Pleased = 2 })
+	b.advanceMood(before)
+	if b.Entities[player].Mood != 2 {
+		t.Fatal(b.Entities[player].Mood)
+	}
+	scene, _ := c.Scene(player)
+	if scene.Self.Mood != GoodSpirits || !strings.Contains(scene.Text, "You're in good spirits.") {
+		t.Fatal(scene.Text)
+	}
+	for range 12 * 60 {
+		b.advanceMood(cloneBakery(b))
+	}
+	if b.Entities[player].Mood != 1 {
+		t.Fatal("the mood didn't drift back after half a day", b.Entities[player].Mood)
+	}
+	before = cloneBakery(b)
+	withTraits(b, player, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 60 })
+	b.advanceMood(before)
+	if b.Entities[player].Mood != 0 || b.Entities[player].MoodFade != 0 {
+		t.Fatal("irritation didn't lower the mood", b.Entities[player].Mood)
+	}
+	before = cloneBakery(b)
+	withTraits(b, player, func(e *SpatialEntity) { e.SocialWear, e.SocialWearFade, e.SocialWornOut = e.EmotionalEndurance, 30, true })
+	b.advanceMood(before)
+	if b.Entities[player].Mood != -1 {
+		t.Fatal("being worn out didn't lower the mood", b.Entities[player].Mood)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Good spirits make someone a step readier to speak and a low mood a step
+// less ready; a low mood also makes slights last half again as long.
+func TestMoodMovesReadinessAndSlights(t *testing.T) {
+	const guest = "bakery/guest"
+	b := feelingsTown(t, 42).bakery
+	circle := b.tableCircle()
+	even := b.readinessIn(guest, circle)
+	withTraits(b, guest, func(e *SpatialEntity) { e.Nerves, e.Mood, e.MoodFade = 5, 2, 60 })
+	if got := b.readinessIn(guest, circle); got != min(even+1, maxConfidence) {
+		t.Fatal("good spirits", even, got)
+	}
+	withTraits(b, guest, func(e *SpatialEntity) { e.Mood = -2 })
+	if got := b.readinessIn(guest, circle); got != max(even-1, 1) {
+		t.Fatal("low", even, got)
+	}
+	if got := b.irritatedStepFor(b.Entities[guest]); got != 9*60 {
+		t.Fatal("a low mood didn't lengthen irritation", got)
+	}
+	withTraits(b, guest, func(e *SpatialEntity) { e.Mood = -1 })
+	if got := b.irritatedStepFor(b.Entities[guest]); got != 6*60 {
+		t.Fatal(got)
+	}
+	// Irritation that started while low may outlast the low mood in a save.
+	withTraits(b, guest, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 9*60 })
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	old := cloneBakery(b)
+	old.ContentVersion = traitEffectsVersion
+	if old.moodShift(old.Entities[guest]) != 0 {
+		t.Fatal("mood counted before its version")
+	}
+}
+
+// A saved mood must be between -3 and +3, with a drift timer while it isn't even.
+func TestSavedMoodIsChecked(t *testing.T) {
+	for name, damage := range map[string]func(*SpatialEntity){
+		"too high": func(e *SpatialEntity) { e.Mood, e.MoodFade = 4, 60 },
+		"no timer": func(e *SpatialEntity) { e.Mood = 1 },
+		"too long": func(e *SpatialEntity) { e.Mood, e.MoodFade = 1, 12*60 + 1 },
+	} {
+		b := feelingsTown(t, 42).bakery
+		withTraits(b, "bakery/guest", damage)
+		if b.Validate() == nil {
+			t.Fatal("accepted", name)
+		}
+	}
+}
