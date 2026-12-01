@@ -77,6 +77,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if goal, err := storage.BakeryGoal(*path, scope, *actor); err == nil && goal != "" {
 			fmt.Fprintf(stdout, "Life goal: %s.\n", goal)
 		}
+		if hardened, err := storage.BakeryHardened(*path, scope, *actor); err == nil && hardened > 0 {
+			fmt.Fprintf(stdout, "Hardened by tragedy: %d of 3.\n", hardened)
+		}
 		if memories, err := storage.BakeryMemories(*path, scope, *actor); err == nil && len(memories) > 0 {
 			fmt.Fprintf(stdout, "Kept memories: %s (strength out of 10).\n", strings.Join(memories, "; "))
 		}

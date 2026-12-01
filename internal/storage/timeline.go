@@ -287,6 +287,18 @@ func BakeryGoal(path string, scope simulation.Scope, actor string) (string, erro
 	return bakery.GoalOf(actor), nil
 }
 
+// BakeryHardened returns how many deaths have hardened a saved character, for developer tools.
+func BakeryHardened(path string, scope simulation.Scope, actor string) (int, error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return 0, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return 0, fmt.Errorf("no saved actor %q", actor)
+	}
+	return bakery.HardenedOf(actor), nil
+}
+
 // BakeryKin returns who a saved character is kindred with and at odds with, for developer tools.
 func BakeryKin(path string, scope simulation.Scope, actor string) (kindred, atOdds []string, err error) {
 	bakery, err := readBakery(path, scope)

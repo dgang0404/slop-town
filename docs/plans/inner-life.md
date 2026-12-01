@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 7 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 8 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -80,7 +80,7 @@ Each grown-up has one life goal from a list, such as opening a shop of their own
 
 **The player too** (owner decision, 1 December 2026). The player has desires and a life goal from the seed, like anyone. They are felt, not shown: a pull toward something, told as a feeling (“You find yourself thinking about the empty shop on the corner.”). There is no checklist, marker or walkthrough. They guide the narrator, which shapes the telling of the player's days around them, taking story shapes from Shakespeare's plays, already the narrator's source, as patterns to follow. Because the goal, the town and the people all come from the seed, the way there is different every time, and the player can ignore the pull entirely.
 
-### 8. Hardened by tragedy (mods with death only)
+### 8. ~~Hardened by tragedy (mods with death only)~~ (built 1 December 2026)
 
 In a town made with the death theme, each death someone sees or hears of affects them a little less than the last.
 
@@ -282,6 +282,24 @@ Tests:
   [Simulation checks](../../internal/simulation/goals_test.go)
 
 The `go test ./...` suite (internal/simulation 149 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 8: hardened by tragedy (1 December 2026)
+
+- **The rule** (`hardened.go`). Only in a town a pack made with the death theme. Each death someone hears of hardens them a step, three at most, and a later death lowers their mood that many steps less than it would have (step 3's bad news). Someone who liked the dead person drops two steps at the first death, one at the second and none after. A death at home still takes them close to the bottom.
+- **Everyone counts it.** Someone calm who didn't care for the person, and felt nothing, is still hardened by hearing of it. Their reaction is still made, at no steps, so it counts. A memory of it is kept only if it was felt (step 6).
+- **A mystery has one death,** so in the mystery mod today hardening only shows if a pack adds more. The base game has no death, so nobody there is ever hardened, and a save that says otherwise is rejected.
+- **Developer tool.** `profile` shows how many deaths have hardened someone.
+- **Version 90.** Towns the player sizes are made at content version 90. Older towns, the base game and the smoke hash are untouched.
+- **One test changed.** The bad-news check reckons the expected drop again after the death has been heard, so it now takes the hardening off, counts a calm person's reaction at no steps, and checks everyone was hardened once.
+
+Tests:
+- **Simulation.**
+  - In a mystery town, someone who liked a person dropped 2, 1, 0 and 0 steps over four deaths, hardened three times, and the town restored. Hardening past three was rejected.
+  - In a town without death, two deaths each lowered mood a step and hardened nobody, and hardening there was rejected.
+
+  [Simulation checks](../../internal/simulation/hardened_test.go)
+
+The `go test ./...` suite (internal/simulation 154 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

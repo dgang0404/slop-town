@@ -146,6 +146,7 @@ type SpatialEntity struct {
 	Kept                 []KeptMemory     `json:",omitempty"` // The few strongest memories this person keeps (memories.go).
 	Goal                 string           `json:",omitempty"` // What this person hopes for in life (goals.go).
 	GoalMet              int64            `json:",omitempty"` // When it came true.
+	Hardened             int              `json:",omitempty"` // Deaths this person has heard of, up to 3 (hardened.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
@@ -309,10 +310,11 @@ const (
 	// needsVersion (87, in needs.go): people have needs; focus, mood and the townsfolk's outings follow them.
 	// keptVersion (88, in memories.go): feelings are remembered, the strongest are kept, told and shape people.
 	// goalsVersion (89, in goals.go): grown-ups and the player hope for something in life; it colours needs and talk, pulls at the player and guides the narrator.
+	// hardenedVersion (90, in hardened.go): in a town with death, each death heard of softens the next.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = goalsVersion
+	latestContentVersion = hardenedVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -352,7 +354,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = goalsVersion
+		b.ContentVersion = hardenedVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}
@@ -639,6 +641,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validGoal(id, e); err != nil {
+			return err
+		}
+		if err := b.validHardened(id, e); err != nil {
 			return err
 		}
 		if err := b.validOuting(id, e); err != nil {

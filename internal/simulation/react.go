@@ -24,7 +24,8 @@ import "slices"
 //   - Bad news. When a death in town is found, everyone feels it: their mood
 //     drops a step, two if they liked the person, and to the bottom if they
 //     lived with them. Someone calm who didn't like them takes it in their
-//     stride.
+//     stride. From hardenedVersion, in a town with death, each death
+//     heard of softens the next (hardened.go).
 //
 // From keptVersion, the feelings are remembered (memories.go).
 const reactVersion = 85
@@ -102,7 +103,8 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 			case p.Nerves > 0 && p.Nerves <= calmLevel:
 				steps = 0
 			}
-			if steps > 0 {
+			steps = b.hardenedSteps(id, steps) // Hardened by earlier deaths (hardened.go).
+			if steps > 0 || b.hardens() {
 				out = append(out, reaction{who: id, feeling: feelLow, steps: steps, about: victim, kind: memoryDeath})
 			}
 		}
@@ -150,6 +152,9 @@ func (b *Bakery) react(r reaction) FeltChange {
 				}
 			}
 		}
+	}
+	if r.kind == memoryDeath && b.hardens() {
+		p.Hardened = min(p.Hardened+1, maxHardened)
 	}
 	b.Entities[r.who] = p
 	return felt
