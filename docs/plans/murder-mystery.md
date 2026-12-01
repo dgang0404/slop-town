@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: proposed 1 December 2026, waiting on the owner's answers to the questions at the end. No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: proposed 1 December 2026. The owner settled the rooms, the tone and wrong accusations the same day; who dies is still open. No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -58,6 +58,6 @@ Each step gets its tests, its results here and a commit, as the stats did.
 ## Questions for the owner
 
 1. **Who dies?** The town has four residents: the baker, the porter, the guest and the clerk. If one of them is the victim, only three are suspects, and a dead baker means no bread. Proposed: the pack brings in a visitor who arrived the evening before, and is the victim; the four residents are the suspects.
-2. **Whose rooms?** “Its rooms are its own” could mean the pack names the town's existing places (the street, the shop with its tables, the workroom and the home the player stays in) in its own words, or that it brings a new building such as a manor house. A new building needs map files in packs, which is a much bigger step. Proposed: the existing places first, a new building later.
-3. **How dark?** Proposed: a cosy mystery. A death, not gore: the body and the harm are described plainly and briefly.
-4. **Wrong accusations.** Proposed: unlimited on easy, three on medium, two on hard, and one from super hard up. After the last one, the culprit gets away and the mystery ends unsolved.
+2. ~~**Whose rooms?**~~ Settled on 1 December 2026: the existing places first, in the pack's own words, and a new building later. “Its rooms are its own” could mean the pack names the town's existing places (the street, the shop with its tables, the workroom and the home the player stays in) in its own words, or that it brings a new building such as a manor house. A new building needs map files in packs, which is a much bigger step. Proposed: the existing places first, a new building later.
+3. ~~**How dark?**~~ Settled on 1 December 2026, as proposed: a cosy mystery. A death, not gore: the body and the harm are described plainly and briefly.
+4. ~~**Wrong accusations.**~~ Settled on 1 December 2026, as proposed: unlimited on easy, three on medium, two on hard, and one from super hard up. After the last one, the culprit gets away and the mystery ends unsolved.
