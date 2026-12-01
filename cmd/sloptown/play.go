@@ -14,7 +14,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
+const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM, or look in a mirror, to use something you carry. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -53,7 +53,7 @@ type bakerySession struct {
 	// above, or 0. clear wipes an interactive terminal when time runs out.
 	responseLimit time.Duration
 	clear         func()
-	act       func(bakeryCommand) (simulation.Result, error)
+	act           func(bakeryCommand) (simulation.Result, error)
 }
 
 func (s bakerySession) play(in io.Reader, out io.Writer) error {
@@ -125,6 +125,15 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			default:
 				fmt.Fprintln(out, "Choose narration brief or narration story.")
 			}
+			continue
+		}
+		if line == "tasks" || line == "quests" {
+			// Tasks take no game time: the requests the player remembers hearing.
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			writeTasks(out, scene.Tasks)
 			continue
 		}
 		if line == "places" {
@@ -401,6 +410,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "introduce yourself to the " + option.Args.Target
 	case simulation.ActionPut:
 		return "put the " + option.Args.Target + " in the " + option.Args.Container
+	case simulation.ActionGive:
+		return "give the " + option.Args.Target + " to the " + option.Args.Container
 	default:
 		return string(option.Action) + " the " + option.Args.Target
 	}
@@ -556,11 +567,30 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 			return "", args, errors.New("Choose north, south, east or west.")
 		}
 		return simulation.ActionMove, simulation.ActionArgs{Direction: direction(rest[0])}, nil
-	case "give":
-		if len(rest) < 4 || strings.Join(rest[:3], " ") != "my number to" || noun(rest[3:]) == "" {
-			return "", args, errors.New("Use give my number to NAME.")
+	case "give", "hand":
+		if len(rest) >= 3 && strings.Join(rest[:3], " ") == "my number to" {
+			if noun(rest[3:]) == "" {
+				return "", args, errors.New("Use give my number to NAME.")
+			}
+			return simulation.ActionSpeak, simulation.ActionArgs{Target: noun(rest[3:]), Speech: simulation.OfferPhoneNumber}, nil
 		}
-		return simulation.ActionSpeak, simulation.ActionArgs{Target: noun(rest[3:]), Speech: simulation.OfferPhoneNumber}, nil
+		if i := slices.Index(rest, "to"); i > 0 {
+			args.Target, args.Container = noun(rest[:i]), noun(rest[i+1:])
+		}
+		if args.Target == "" || args.Container == "" {
+			return "", simulation.ActionArgs{}, errors.New("Use give ITEM to NAME, or give my number to NAME.")
+		}
+		return simulation.ActionGive, args, nil
+	case "use":
+		if noun(rest) == "" {
+			return "", args, errors.New("What do you want to use?")
+		}
+		return simulation.ActionUse, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "look":
+		if len(rest) < 2 || rest[0] != "in" || noun(rest[1:]) == "" {
+			return "", args, errUnknownCommand
+		}
+		return simulation.ActionUse, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "ask":
 		if len(rest) < 4 || strings.Join(rest[len(rest)-3:], " ") != "for their number" || noun(rest[:len(rest)-3]) == "" {
 			return "", args, errors.New("Use ask NAME for their number.")
@@ -683,3 +713,14 @@ func writePlaces(out io.Writer, scene simulation.Scene) {
 	}
 }
 
+// writeTasks lists the requests the player has heard and not yet done.
+func writeTasks(out io.Writer, tasks []string) {
+	if len(tasks) == 0 {
+		fmt.Fprintln(out, "Nobody has asked you for anything.")
+		return
+	}
+	fmt.Fprintln(out, "What people have asked you for")
+	for _, task := range tasks {
+		fmt.Fprintln(out, "  "+task)
+	}
+}

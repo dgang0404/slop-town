@@ -64,6 +64,7 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 	switch event.Kind {
 	case "actors_conversed":
 		x := event.Payload.Dialogue
+		b.noteRequest(*event)
 		if x.ContactGiver != "" {
 			owner := event.ActorID
 			if owner == x.ContactGiver {
@@ -95,6 +96,9 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 		}
 	case "plant_watered":
 		effect.entity.Growth = plantGrowth{WateredTick: event.Tick, WateredSequence: event.Sequence}
+	case "item_given":
+		b.Entities[effect.entityID] = effect.entity // The thing changes hands before the reward does.
+		b.completeQuest(*event)
 	}
 	b.Entities[effect.entityID] = effect.entity
 	if event.Kind == "actors_conversed" && event.Payload.Dialogue.Statement.Intent == "answer_first" && b.ContentVersion >= answerFirstVersion {

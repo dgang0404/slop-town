@@ -1,0 +1,274 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// Quests (docs/plans/quests.md). A resident asks for help with something and
+// gives something back. The first, in every new town, is the owner's mirror
+// item (docs/plans/stats.md): a resident chosen by the seed keeps a pocket
+// mirror and wants one thing from a short list. Anyone who asks the resident
+// “Is there anything I can help you with?” hears what they want; bringing it
+// and giving it to them earns the mirror.
+//
+// The same rules hold for everyone. Any character can ask, any character who
+// was told can bring the thing, and anyone holding the mirror can use it.
+// Residents don't go looking for work yet, so in practice it is the player's.
+//
+// Nothing announces a quest. The mirror stays in the resident's pocket, out of
+// sight, until someone asks. A request is remembered by the person told, who
+// can list the ones still open with the tasks command.
+const (
+	questVersion = 63
+	mirrorQuest  = "mirror"
+	helpIntent   = "ask_help"
+)
+
+// HelpLine asks someone if they need a hand.
+var HelpLine = SpeechLine{Topic: "help", Intent: helpIntent, Tone: "warm"}
+
+const helpWords = "Is there anything I can help you with?"
+
+// questWant is one thing a resident might ask for. Its ID is what a save
+// records, so a mod's list can stand in for the base game's later
+// (docs/plans/mods.md). Every entry must be something a new town can supply.
+type questWant struct{ id, item string }
+
+var questWants = []questWant{
+	{"wooden-spoon", "wooden spoon"}, // In the crate by the bakery door.
+	{"mint-sprig", "mint sprig"},     // Harvested from the planter outside.
+}
+
+// questGiverRoles are the residents who might keep the mirror, in a fixed order.
+var questGiverRoles = []string{"baker", "porter", "guest", "clerk"}
+
+// Quest is one resident's request and what they give back for it.
+type Quest struct {
+	ID     string
+	Giver  string
+	Want   string   // A questWants ID.
+	Reward string   // The entity given back.
+	Told   []string `json:",omitempty"` // Who has heard the request, in the order they asked.
+	DoneBy string   `json:",omitempty"` // Who brought the thing and was given the reward.
+}
+
+func wantFor(id string) (questWant, bool) {
+	i := slices.IndexFunc(questWants, func(w questWant) bool { return w.id == id })
+	if i < 0 {
+		return questWant{}, false
+	}
+	return questWants[i], true
+}
+
+// addQuests gives a new town its mirror quest.
+func (b *Bakery) addQuests() {
+	if b.ContentVersion < questVersion {
+		return
+	}
+	prefix := url.PathEscape(b.WorldID) + "/"
+	var givers []string
+	for _, role := range questGiverRoles {
+		if b.Entities[prefix+role].Kind == Actor {
+			givers = append(givers, prefix+role)
+		}
+	}
+	if len(givers) == 0 {
+		return
+	}
+	giver := givers[seededSample(b.Seed, "quest-giver", 0)%uint64(len(givers))]
+	want := questWants[seededSample(b.Seed, "quest-want", 0)%uint64(len(questWants))]
+	b.Entities[prefix+"mirror"] = SpatialEntity{Name: "pocket mirror", Kind: Item, Portable: true, ShowsSelf: true,
+		Placement: Placement{HolderID: giver}}
+	b.Quests = []Quest{{ID: mirrorQuest, Giver: giver, Want: want.id, Reward: prefix + "mirror"}}
+}
+
+func (b *Bakery) questBy(giver string) (int, bool) {
+	i := slices.IndexFunc(b.Quests, func(q Quest) bool { return q.Giver == giver })
+	return i, i >= 0
+}
+
+// helpReply is how listener answers someone asking if they can help, and the
+// quest it tells them about, if any.
+func (b *Bakery) helpReply(speaker, listener string) (reply, quest string) {
+	i, ok := b.questBy(listener)
+	if !ok {
+		return "Not right now, thanks.", ""
+	}
+	q := b.Quests[i]
+	want, _ := wantFor(q.Want)
+	reward := b.Entities[q.Reward]
+	switch {
+	case q.DoneBy == speaker:
+		return "Not any more. Thank you again for the " + want.item + ".", ""
+	case q.DoneBy != "":
+		return "Not any more, thanks. Someone already brought me the " + want.item + ".", ""
+	case reward.Placement.HolderID != listener:
+		return "Not right now, thanks.", ""
+	}
+	return "If you could bring me a " + want.item + ", I'd give you my old " + reward.Name + ". I hardly use it.", q.ID
+}
+
+// noteRequest remembers that the speaker heard the request.
+func (b *Bakery) noteRequest(event Event) {
+	x := event.Payload.Dialogue
+	if x.Request == "" {
+		return
+	}
+	i, ok := b.questBy(event.Payload.Target)
+	if !ok || slices.Contains(b.Quests[i].Told, event.ActorID) {
+		return
+	}
+	b.Quests = slices.Clone(b.Quests) // A staged turn shares the slice with the committed state.
+	b.Quests[i].Told = append(slices.Clip(b.Quests[i].Told), event.ActorID)
+}
+
+// give hands an item the actor carries to someone within reach. If they asked
+// for it, they give back their reward.
+func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient string) (spatialEffect, *actionFailure) {
+	if b.ContentVersion < questVersion {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "Giving things is unavailable here."}
+	}
+	item, to := b.Entities[itemID], b.Entities[recipient]
+	if item.Kind != Item || !item.Portable || item.Placement.HolderID != actorID {
+		return spatialEffect{}, &actionFailure{"target_unavailable", "You aren't carrying that."}
+	}
+	if to.Kind != Actor || recipient == actorID || !inReach(actor.Placement.Cell, to.Placement.Cell) {
+		return spatialEffect{}, &actionFailure{"target_unavailable", "You need someone within reach to give it to."}
+	}
+	item.Placement = Placement{HolderID: recipient}
+	payload := EventPayload{Target: itemID, HolderID: recipient}
+	message := "You give the " + item.Name + " to the " + to.Name + "."
+	if i, ok := b.questBy(recipient); ok {
+		q := b.Quests[i]
+		want, _ := wantFor(q.Want)
+		if q.DoneBy == "" && slices.Contains(q.Told, actorID) && item.Name == want.item && b.Entities[q.Reward].Placement.HolderID == recipient {
+			payload.Reward = q.Reward
+			message += "\nThe " + to.Name + " smiles and hands you the " + b.Entities[q.Reward].Name + "."
+		}
+	}
+	return spatialEffect{kind: "item_given", payload: payload, message: message, entityID: itemID, entity: item}, nil
+}
+
+// completeQuest hands over the reward once the thing asked for is given.
+func (b *Bakery) completeQuest(event Event) {
+	reward := event.Payload.Reward
+	if reward == "" {
+		return
+	}
+	giver := event.Payload.HolderID
+	i, ok := b.questBy(giver)
+	if !ok {
+		return
+	}
+	b.Quests = slices.Clone(b.Quests)
+	b.Quests[i].DoneBy = event.ActorID
+	item := b.Entities[reward]
+	item.Placement = Placement{HolderID: event.ActorID}
+	b.Entities[reward] = item
+	person := b.Entities[giver]
+	feel(&person.Pleased, &person.PleasedFade, &person.Embarrassed, &person.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
+	b.Entities[giver] = person
+	b.warmTo(giver, event.ActorID)
+}
+
+// OpenTasks are the requests this character has heard and not yet done, in
+// their own words. It is what they remember, not what the town knows.
+func (b *Bakery) OpenTasks(actor string) []string {
+	var tasks []string
+	for _, q := range b.Quests {
+		if q.DoneBy != "" || !slices.Contains(q.Told, actor) {
+			continue
+		}
+		want, _ := wantFor(q.Want)
+		tasks = append(tasks, "Bring the "+b.Entities[q.Giver].Name+" a "+want.item+" for their "+b.Entities[q.Reward].Name+".")
+	}
+	return tasks
+}
+
+// MirrorReading is everything hidden about the person looking in the mirror:
+// the same numbers as the developer profile.
+type MirrorReading struct {
+	Traits             []Trait `json:",omitempty"`
+	EmotionalEndurance int     `json:",omitempty"`
+	Strain             int     `json:",omitempty"`
+	Embarrassed        int     `json:",omitempty"`
+	Irritated          int     `json:",omitempty"`
+	Pleased            int     `json:",omitempty"`
+	Mood               int     `json:",omitempty"`
+}
+
+func (b *Bakery) mirrorReading(id string) MirrorReading {
+	e := b.Entities[id]
+	return MirrorReading{Traits: b.Traits(id), EmotionalEndurance: e.EmotionalEndurance, Strain: e.SocialWear,
+		Embarrassed: e.Embarrassed, Irritated: e.Irritated, Pleased: e.Pleased, Mood: e.Mood}
+}
+
+// Lines are the reading as the terminal shows it, matching the profile.
+func (r MirrorReading) Lines() []string {
+	var lines []string
+	if len(r.Traits) > 0 {
+		var parts []string
+		for _, t := range r.Traits {
+			parts = append(parts, t.Name+" "+strconv.Itoa(t.Level))
+		}
+		lines = append(lines, "Personality: "+strings.Join(parts, ", ")+" (out of 10).")
+	}
+	if r.EmotionalEndurance > 0 {
+		lines = append(lines, fmt.Sprintf("Emotional endurance: %d of 10, with %d spent.", r.EmotionalEndurance, r.Strain))
+	}
+	lines = append(lines, fmt.Sprintf("Feelings: embarrassed %d, irritated %d, pleased %d (out of %d).", r.Embarrassed, r.Irritated, r.Pleased, maxFeeling))
+	lines = append(lines, fmt.Sprintf("Mood: %+d (from -3 to +3).", r.Mood))
+	return lines
+}
+
+// useItem uses something the actor carries. For now only a mirror has a use:
+// a minute looking yourself over.
+func (b *Bakery) useItem(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
+	item := b.Entities[itemID]
+	if item.Placement.HolderID != actorID {
+		return spatialEffect{}, &actionFailure{"target_unavailable", "You aren't carrying that."}
+	}
+	if !item.ShowsSelf {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to do with the " + item.Name + "."}
+	}
+	reading := b.mirrorReading(actorID)
+	message := "You spend a minute looking yourself over in the " + item.Name + ".\n" + strings.Join(reading.Lines(), "\n")
+	return spatialEffect{kind: "mirror_used", payload: EventPayload{Target: itemID, Reading: &reading}, message: message,
+		entityID: actorID, entity: actor}, nil
+}
+
+// validQuests checks each quest's people and things. Like traits, quests do
+// nothing before questVersion, so a test town moved to an older version keeps them.
+func (b *Bakery) validQuests() error {
+	seen := make(map[string]bool)
+	for _, q := range b.Quests {
+		_, wanted := wantFor(q.Want)
+		reward := b.Entities[q.Reward]
+		if q.ID != mirrorQuest || seen[q.Giver] || b.Entities[q.Giver].Kind != Actor || !wanted || reward.Kind != Item || !reward.ShowsSelf {
+			return fmt.Errorf("invalid quest %q", q.ID)
+		}
+		seen[q.Giver] = true
+		for i, id := range q.Told {
+			if b.Entities[id].Kind != Actor || id == q.Giver || slices.Contains(q.Told[:i], id) {
+				return fmt.Errorf("invalid quest %q", q.ID)
+			}
+		}
+		if q.DoneBy != "" && !slices.Contains(q.Told, q.DoneBy) {
+			return fmt.Errorf("invalid quest %q", q.ID)
+		}
+		if q.DoneBy == "" && reward.Placement.HolderID != q.Giver {
+			return fmt.Errorf("invalid quest %q: the giver lost the reward", q.ID)
+		}
+	}
+	for id, e := range b.Entities {
+		if e.ShowsSelf && e.Kind != Item {
+			return fmt.Errorf("invalid mirror %q", id)
+		}
+	}
+	return nil
+}

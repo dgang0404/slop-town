@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// Every new town has the mirror quest: a resident chosen by the seed keeps the
+// mirror out of sight and wants something a new town can supply.
+func TestEveryTownHasTheMirrorQuest(t *testing.T) {
+	givers, wants := map[string]bool{}, map[string]bool{}
+	for seed := range int64(24) {
+		b := feelingsTown(t, seed).bakery
+		if len(b.Quests) != 1 {
+			t.Fatal(seed, b.Quests)
+		}
+		q := b.Quests[0]
+		mirror := b.Entities[q.Reward]
+		if q.ID != mirrorQuest || mirror.Name != "pocket mirror" || !mirror.ShowsSelf || mirror.Placement.HolderID != q.Giver || len(q.Told) != 0 || q.DoneBy != "" {
+			t.Fatal(seed, q, mirror)
+		}
+		if b.Entities[q.Giver].Kind != Actor || q.Giver == "bakery/player" {
+			t.Fatal(seed, q.Giver)
+		}
+		givers[q.Giver], wants[q.Want] = true, true
+		if view, _ := b.Observe(Scope{"bakery", "main"}, "bakery/player"); view.hasTarget(q.Reward) {
+			t.Fatal("the mirror is on show")
+		}
+	}
+	if len(givers) < 3 || len(wants) != len(questWants) {
+		t.Fatal("the seed doesn't vary the quest", givers, wants)
+	}
+	// Older towns, and towns before the second table, have none.
+	if b := secondTableTown(t, false).bakery; len(b.Quests) != 0 || b.Entities["bakery/mirror"].Kind != "" {
+		t.Fatal(b.Quests)
+	}
+}
+
+// questTown seats the quest with the guest at the table and puts the player
+// beside them, carrying what the guest wants.
+func questTown(t *testing.T, want string) (*Coordinator, string) {
+	t.Helper()
+	c := feelingsTown(t, 42)
+	b := c.bakery
+	const guest = "bakery/guest"
+	b.Quests[0].Giver, b.Quests[0].Want = guest, want
+	moveTo(b, "bakery/mirror", Placement{HolderID: guest})
+	at := b.Entities[guest].Placement.Cell
+	for _, step := range []CellPosition{{X: 1}, {X: -1}, {Y: 1}, {Y: -1}} {
+		next := at
+		next.X, next.Y = at.X+step.X, at.Y+step.Y
+		if b.isFloorCell(next) && !b.Cells[next.Y][next.X].Wall {
+			moveTo(b, "bakery/player", Placement{Cell: next})
+			break
+		}
+	}
+	item := "bakery/spoon"
+	if want == "mint-sprig" {
+		item = "bakery/mint-sprig-1"
+		b.Entities[item] = SpatialEntity{Name: "mint sprig", Kind: Item, Portable: true}
+	}
+	moveTo(b, item, Placement{HolderID: "bakery/player"})
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	return c, item
+}
+
+func moveTo(b *Bakery, id string, at Placement) {
+	e := b.Entities[id]
+	e.Placement = at
+	b.Entities[id] = e
+}
+
+func askForHelp(t *testing.T, c *Coordinator, actor, listener, request string) string {
+	t.Helper()
+	r := c.Submit(actor, spatialProposal(c, request, ActionSpeak, ActionArgs{Target: listener, Speech: HelpLine}))
+	if r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	return r.Message
+}
+
+// Asking the resident who keeps the mirror tells you what they want; bringing
+// it and giving it to them earns the mirror, which shows your own numbers.
+func TestTheMirrorQuest(t *testing.T) {
+	const player, guest = "bakery/player", "bakery/guest"
+	for _, want := range []string{"wooden-spoon", "mint-sprig"} {
+		c, item := questTown(t, want)
+		thing, _ := wantFor(want)
+		// Giving it before being asked is just a gift.
+		if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: "bakery/clerk", Speech: HelpLine})); r.Status != "accepted" || !strings.Contains(r.Message, "Not right now, thanks.") {
+			t.Fatal(r)
+		}
+		if tasks := c.bakery.OpenTasks(player); len(tasks) != 0 {
+			t.Fatal(tasks)
+		}
+		reply := askForHelp(t, c, player, guest, "ask-guest")
+		if !strings.Contains(reply, "If you could bring me a "+thing.item+", I'd give you my old pocket mirror.") {
+			t.Fatal(reply)
+		}
+		tasks := c.bakery.OpenTasks(player)
+		if len(tasks) != 1 || tasks[0] != "Bring the guest a "+thing.item+" for their pocket mirror." {
+			t.Fatal(tasks)
+		}
+		scene, _ := c.Scene(player)
+		if !slices.Equal(scene.Tasks, tasks) {
+			t.Fatal(scene.Tasks)
+		}
+		affection := c.bakery.Entities[guest].Affection[player]
+		r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest}))
+		if r.Status != "accepted" || !strings.Contains(r.Message, "You give the "+thing.item+" to the guest.\nThe guest smiles and hands you the pocket mirror.") {
+			t.Fatal(r)
+		}
+		b := c.bakery
+		if b.Entities[item].Placement.HolderID != guest || b.Entities["bakery/mirror"].Placement.HolderID != player || b.Quests[0].DoneBy != player {
+			t.Fatal(b.Quests[0])
+		}
+		if b.Entities[guest].Pleased == 0 || b.Entities[guest].Affection[player] <= affection {
+			t.Fatal("the guest isn't glad of the help", b.Entities[guest])
+		}
+		if tasks := b.OpenTasks(player); len(tasks) != 0 {
+			t.Fatal(tasks)
+		}
+		if reply := askForHelp(t, c, player, guest, "ask-again"); !strings.Contains(reply, "Not any more. Thank you again for the "+thing.item+".") {
+			t.Fatal(reply)
+		}
+		tick := c.clock.Tick()
+		r = c.Submit(player, spatialProposal(c, "look", ActionUse, ActionArgs{Target: "bakery/mirror"}))
+		if r.Status != "accepted" || c.clock.Tick() != tick+1 {
+			t.Fatal(r, c.clock.Tick()-tick)
+		}
+		p := b.Entities[player]
+		for _, line := range []string{
+			"You spend a minute looking yourself over in the pocket mirror.",
+			fmt.Sprintf("Personality: outgoing %d, curious %d, steady %d, warm %d, nerves %d (out of 10).", p.Confidence, p.Curious, p.Steady, p.Warm, p.Nerves),
+			fmt.Sprintf("Emotional endurance: %d of 10, with %d spent.", p.EmotionalEndurance, p.SocialWear),
+			"Mood: ",
+		} {
+			if !strings.Contains(r.Message, line) {
+				t.Fatal(line, "\n", r.Message)
+			}
+		}
+		if !restores(t, b, c) {
+			t.Fatal("a finished quest doesn't restore")
+		}
+	}
+}
+
+// Giving the thing without having been asked is a gift, and the resident keeps
+// their mirror. Only a mirror can be used, and only by whoever carries it.
+func TestQuestNeedsTheRequest(t *testing.T) {
+	const player, guest = "bakery/player", "bakery/guest"
+	c, item := questTown(t, "wooden-spoon")
+	if r := c.Submit(player, spatialProposal(c, "use-mirror", ActionUse, ActionArgs{Target: "bakery/mirror"})); r.Status == "accepted" {
+		t.Fatal("used a mirror in someone else's pocket")
+	}
+	if r := c.Submit(player, spatialProposal(c, "use-spoon", ActionUse, ActionArgs{Target: item})); r.Status == "accepted" || r.Message != "There's nothing to do with the wooden spoon." {
+		t.Fatal(r)
+	}
+	r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest}))
+	if r.Status != "accepted" || strings.Contains(r.Message, "mirror") {
+		t.Fatal(r)
+	}
+	if b := c.bakery; b.Entities["bakery/mirror"].Placement.HolderID != guest || b.Quests[0].DoneBy != "" {
+		t.Fatal(b.Quests[0])
+	}
+	if r := c.Submit(player, spatialProposal(c, "give-again", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status == "accepted" {
+		t.Fatal("gave something the player no longer has")
+	}
+}
+
+// The same rules hold for residents: the clerk can ask, bring the thing and
+// earn the mirror.
+func TestResidentsCanDoTheQuest(t *testing.T) {
+	const clerk, guest = "bakery/clerk", "bakery/guest"
+	c, item := questTown(t, "wooden-spoon")
+	moveTo(c.bakery, item, Placement{HolderID: clerk})
+	if reply := askForHelp(t, c, clerk, guest, "clerk-asks"); !strings.Contains(reply, "wooden spoon") {
+		t.Fatal(reply)
+	}
+	if r := c.Submit(clerk, spatialProposal(c, "clerk-gives", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	b := c.bakery
+	if b.Quests[0].DoneBy != clerk || b.Entities["bakery/mirror"].Placement.HolderID != clerk {
+		t.Fatal(b.Quests[0])
+	}
+	if reply := askForHelp(t, c, "bakery/player", guest, "player-asks"); !strings.Contains(reply, "Someone already brought me the wooden spoon.") {
+		t.Fatal(reply)
+	}
+	if tasks := b.OpenTasks("bakery/player"); len(tasks) != 0 {
+		t.Fatal(tasks)
+	}
+}
+
+// A save that breaks the quest is rejected.
+func TestBrokenQuestsAreRejected(t *testing.T) {
+	for name, breakIt := range map[string]func(*Bakery){
+		"unknown want":     func(b *Bakery) { b.Quests[0].Want = "golden-egg" },
+		"lost reward":      func(b *Bakery) { moveTo(b, "bakery/mirror", Placement{HolderID: "bakery/player"}) },
+		"done untold":      func(b *Bakery) { b.Quests[0].DoneBy = "bakery/player" },
+		"giver not actor":  func(b *Bakery) { b.Quests[0].Giver = "bakery/crate" },
+		"told twice":       func(b *Bakery) { b.Quests[0].Told = []string{"bakery/player", "bakery/player"} },
+		"mirror on a door": func(b *Bakery) { withTraits(b, "bakery/door", func(e *SpatialEntity) { e.ShowsSelf = true }) },
+	} {
+		b := feelingsTown(t, 42).bakery
+		breakIt(b)
+		if err := b.Validate(); err == nil {
+			t.Fatal(name, "was accepted")
+		}
+	}
+}
+
+// The baker and porter keep to their work whatever their outgoing level and
+// however worn out by people they are (the owner's check, 30 November 2026):
+// personality changes how they talk, never whether they do their job.
+func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
+	scenario(t)
+	routine := func(outgoing int, wornOut bool) []string {
+		c := feelingsTown(t, 42)
+		for _, id := range []string{"bakery/baker", "bakery/porter"} {
+			withTraits(c.bakery, id, func(e *SpatialEntity) {
+				e.Confidence = outgoing
+				if wornOut {
+					e.SocialWear, e.SocialWearFade, e.SocialWornOut = e.EmotionalEndurance, 30, true
+				}
+			})
+		}
+		var seen []string
+		for i := range 180 {
+			if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+				t.Fatal(r)
+			}
+			for _, id := range []string{"bakery/baker", "bakery/porter"} {
+				e := c.bakery.Entities[id]
+				seen = append(seen, fmt.Sprint(id, e.Placement, e.Seated, e.BakingBouts, e.WorkroomToolUseTick))
+			}
+		}
+		return seen
+	}
+	shy, outgoing, worn := routine(1, false), routine(maxConfidence, false), routine(1, true)
+	if !slices.Equal(shy, outgoing) || !slices.Equal(shy, worn) {
+		t.Fatal("the workers' routine depends on how outgoing they are")
+	}
+	// Both walk their routine between the shopfront and the prep area.
+	for _, id := range []string{"bakery/baker", "bakery/porter"} {
+		places := map[string]bool{}
+		for _, s := range shy {
+			if strings.HasPrefix(s, id) {
+				places[s] = true
+			}
+		}
+		if len(places) < 3 {
+			t.Fatal(id, "didn't go about their work", len(places))
+		}
+	}
+}

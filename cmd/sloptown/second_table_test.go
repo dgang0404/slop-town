@@ -57,7 +57,7 @@ func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
 
 func TestAskTheGuestAboutTheTableAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "tables.sqlite")
-	const ask = "talk to guest\n4\ncancel\n"
+	const ask = "talk to guest\n5\ncancel\n"
 	const words = "I asked the guest, “Have you had a chance to talk with anyone lately?” The guest replied, “I asked the clerk whether we should come back after closing.”"
 	journalVisit(t, "south\n"+strings.Repeat("wait\n", 4)+"south\nwest\njournal\n", "-second-table", "-seed", "42", "-db", db)
 	book := journalVisit(t, ask+"journal\n", "-db", db)
@@ -103,8 +103,8 @@ func TestAskTheTableAcrossRestart(t *testing.T) {
 func TestClerkAnswersFirstAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "tables.sqlite")
 	const first = "I asked the guest, “What have you heard from other people?” The clerk answered first, “You told me you saw the porter sit down.”"
-	journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n4\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", db)
-	book := journalVisit(t, "talk to guest\n6\ncancel\njournal\n", "-db", db)
+	journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n5\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", db)
+	book := journalVisit(t, "talk to guest\n7\ncancel\njournal\n", "-db", db)
 	if strings.Count(book, first) != 1 {
 		t.Fatal(book)
 	}
@@ -117,8 +117,8 @@ func TestClerkAnswersFirstAcrossRestart(t *testing.T) {
 // several turns sometimes lets the guest answer. Reopening keeps each outcome.
 func TestClerkSometimesLetsTheGuestAnswer(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "tables.sqlite")
-	journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n4\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", db)
-	book := journalVisit(t, strings.Repeat("talk to guest\n6\ncancel\n", 8)+"journal\n", "-db", db)
+	journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n5\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", db)
+	book := journalVisit(t, strings.Repeat("talk to guest\n7\ncancel\n", 8)+"journal\n", "-db", db)
 	asked := strings.Count(book, "“What have you heard from other people?”")
 	first := strings.Count(book, "The clerk answered first")
 	self := strings.Count(book, "The guest replied, “I haven't heard a firsthand account I can pass on.”")
@@ -156,7 +156,7 @@ func TestTableFeelingsAcrossRestart(t *testing.T) {
 	if book := journalVisit(t, "journal\n", "-db", db); strings.Count(book, silence) != 1 {
 		t.Fatal(book)
 	}
-	told := journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n4\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", filepath.Join(t.TempDir(), "thanks.sqlite"))
+	told := journalVisit(t, "south\nsouth\n"+strings.Repeat("wait\n", 18)+"talk to clerk\n5\ncancel\njournal\n", "-second-table", "-seed", "42", "-db", filepath.Join(t.TempDir(), "thanks.sqlite"))
 	if !strings.Contains(told, "The clerk replied, “Thanks for telling me.” I felt a small glow of pleasure.") {
 		t.Fatal(told)
 	}

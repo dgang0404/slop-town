@@ -155,9 +155,9 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		switch action {
 		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionKnead, simulation.ActionEmerge, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep:
 			count = 1
-		case simulation.ActionPut, simulation.ActionPost:
+		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive:
 			count = 3
-		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel:
+		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel, simulation.ActionUse:
 		default:
 			flags.Usage()
 			return 2
@@ -171,7 +171,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			args.Direction = simulation.Direction(words[1])
 		} else if count > 1 {
 			args.Target = words[1]
-			if action == simulation.ActionPut {
+			if action == simulation.ActionPut || action == simulation.ActionGive {
 				args.Container = words[2]
 			} else if action == simulation.ActionPost {
 				args.Body = words[2]

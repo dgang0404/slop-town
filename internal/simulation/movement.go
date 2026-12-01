@@ -164,6 +164,17 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Choose an item and a destination container."}
 		}
+	case ActionGive:
+		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", "Choose an item and someone to give it to."}
+		}
+	case ActionUse:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", "Choose one thing to use."}
+		}
+		if b.ContentVersion < questVersion {
+			return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to use here."}
+		}
 	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionApproach, ActionHide:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Choose one target."}
@@ -182,11 +193,17 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		}
 		return spatialEffect{}, failure
 	}
-	if action == ActionPut {
+	if action == ActionPut || action == ActionGive {
 		args.Container, failure = view.selectTarget(args.Container, p.ByName, p.Observed.Container)
 		if failure != nil {
 			return spatialEffect{}, failure
 		}
+	}
+	if action == ActionGive {
+		return b.give(view.ObserverID, actor, args.Target, args.Container)
+	}
+	if action == ActionUse {
+		return b.useItem(view.ObserverID, actor, args.Target)
 	}
 	if action == ActionSpeak {
 		return b.speak(view, args.Target, args.Speech)

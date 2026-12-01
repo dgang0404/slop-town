@@ -105,6 +105,7 @@ type SpatialEntity struct {
 	CloseDetail         string          `json:",omitempty"` // A visible distinguishing mark within arm's reach.
 	Disconnected        bool            `json:",omitempty"` // A fixed telephone whose line is out of service.
 	Growth              plantGrowth     `json:",omitzero"`
+	ShowsSelf           bool            `json:",omitempty"` // A mirror: using it shows the user their own hidden numbers.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -119,6 +120,7 @@ type Bakery struct {
 	ContentVersion   int
 	Cells            [bakeryHeight][bakeryWidth]BakeryCell
 	Home             *Home        `json:",omitempty"` // The player's place to live, on a floor of its own.
+	Quests           []Quest      `json:",omitempty"` // Residents' requests and what they give back.
 	PrepCell         CellPosition `json:",omitempty"`
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
@@ -210,8 +212,9 @@ const (
 	// workerOutgoingVersion (60, in traits.go): the workers have an outgoing level too.
 	// traitEffectsVersion (61, in trait_effects.go): Warm, Steady and Curious have their first effects, at both ends.
 	// moodVersion (62, in mood.go): a running mood moves readiness and how long slights last.
+	// questVersion (63, in quests.go): a resident keeps a mirror and asks for something in return.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = moodVersion
+	latestTableVersion = questVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -232,6 +235,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			b.addHome() // Before the history: a basement's host knows the player.
 		}
 		b.startKnown()
+		b.addQuests()
 	}
 	return b, err
 }
@@ -440,6 +444,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validBed(); err != nil {
+		return err
+	}
+	if err := b.validQuests(); err != nil {
 		return err
 	}
 	if b.ContentVersion >= bakingContentVersion {

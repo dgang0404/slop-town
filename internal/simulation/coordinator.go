@@ -52,13 +52,15 @@ const (
 	ActionTravel       ActionKind = "travel"
 	ActionAskTable     ActionKind = "ask_table"
 	ActionSpeak        ActionKind = "speak"
+	ActionGive         ActionKind = "give" // Hand a carried item to someone within reach. The recipient is the container argument.
+	ActionUse          ActionKind = "use"
 )
 
 type ActionArgs struct {
 	Stream    string     `json:"stream,omitempty"`
 	Direction Direction  `json:"direction,omitempty"`
 	Target    string     `json:"target,omitempty"`
-	Container string     `json:"container,omitempty"` // Destination of a put.
+	Container string     `json:"container,omitempty"` // Destination of a put, or the person given an item.
 	Body      string     `json:"body,omitempty"`
 	Speech    SpeechLine `json:"speech,omitzero"`
 	Minutes   int        `json:"minutes,omitempty"` // Turns left in a long wait, counting this one.
@@ -165,6 +167,8 @@ type EventPayload struct {
 	Sound             PerceptionKind `json:",omitempty"`
 	StealthPractice   string         `json:",omitempty"` // First qualifying reach from the floor or a container.
 	BakingPractice    bool           `json:",omitempty"`
+	Reward            string         `json:",omitempty"` // What the recipient of a give handed back for it.
+	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
 }
 
 type requestKey struct{ actorID, requestID string }

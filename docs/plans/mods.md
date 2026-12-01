@@ -36,7 +36,7 @@ A town with magic in it. A player on super hard needs a magical reason to be sta
 
 ### Careers, skills and adventures
 
-Mods are also where the game can grow in new narrative directions: careers, skills, tasks, and quests and adventures. These build on the use-based skills and professions already planned ([learnable skills](phase-5.md#planned-mechanic--professions-and-learnable-skills)).
+Mods are also where the game can grow in new narrative directions: careers, skills, tasks, and quests and adventures. These build on the use-based skills and professions already planned ([learnable skills](phase-5.md#planned-mechanic--professions-and-learnable-skills)), and on the first [quest](quests.md), whose list of wants has stable IDs a mod can add to.
 
 ## Order
 

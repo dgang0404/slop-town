@@ -71,7 +71,7 @@ This builds on what exists rather than replacing it. The first step would be the
 
 ## The mirror item
 
-Recorded from the owner's request on 30 November 2026. Not built yet: it needs quests, which don't exist yet.
+Recorded from the owner's request on 30 November 2026. Built with the first [quest](quests.md) (content version 63).
 
 - **In every town.** Town generation always places one, somewhere in town. A placeholder name is a pocket mirror; the item's name and look can vary with the town.
 - **Earned.** Getting it takes a task: a quest from a resident, such as helping the person who has it. It is never just lying around to pick up.

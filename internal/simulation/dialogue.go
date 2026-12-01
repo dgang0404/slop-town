@@ -42,6 +42,7 @@ type Exchange struct {
 	RumorWitness  string        `json:",omitempty"` // The speaker passed on a rumor: this person saw RumorAbout, or else the listener, sit down.
 	RumorAbout    string        `json:",omitempty"` // Who the rumor is about, when it isn't the listener.
 	RumorFrom     string        `json:",omitempty"` // Who the speaker says told them, when passing on a rumor they heard.
+	Request       string        `json:",omitempty"` // The quest the listener told the speaker about.
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
@@ -82,6 +83,9 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 	add(b.pickUpLine(view.ObserverID, listener))
 	add(b.respondLine(view.ObserverID, listener))
 	add(SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?")
+	if b.ContentVersion >= questVersion {
+		add(HelpLine, helpWords)
+	}
 
 	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && listener == url.PathEscape(b.WorldID)+"/baker" {
 		add(SpeechLine{Topic: "workroom", Intent: "ask_supplies", Tone: "curious"}, "Do you need anything for the workroom?")
@@ -387,6 +391,8 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	line := choice.Line
 	x := Exchange{Words: choice.Words}
 	switch line.Intent {
+	case helpIntent:
+		x.Reply, x.Request = b.helpReply(speaker, listener)
 	case "ask_supplies":
 		prefix := url.PathEscape(b.WorldID) + "/"
 		toolID := b.Entities[prefix+"order"].RequestedItem
