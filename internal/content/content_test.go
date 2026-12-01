@@ -136,3 +136,78 @@ func TestPackFilesAreChecked(t *testing.T) {
 		t.Fatal("a linked lists file was accepted")
 	}
 }
+
+// useSearchDirs points the pack search at test directories for one test.
+func useSearchDirs(t *testing.T, dirs ...string) {
+	t.Helper()
+	old := SearchDirs
+	SearchDirs = dirs
+	t.Cleanup(func() { SearchDirs = old })
+}
+
+// A pack named by ID is found in mods/ before content/, and the packs it
+// depends on come with it, so stacking packs needs only the ones wanted.
+func TestFindAndStackPacks(t *testing.T) {
+	mods, bundled := t.TempDir(), t.TempDir()
+	useSearchDirs(t, mods, bundled)
+	writePack(t, bundled, "base-rules", nil, `{"keepsakes":{"entries":[{"id":"bell","name":"little bell","use":"You ring it and hear yourself."}]}}`)
+	writePack(t, mods, "extra", []string{"base-rules"}, `{"keepsakes":{"mode":"change","entries":[{"id":"bell","name":"silver bell","use":"You ring it and hear yourself."}]}}`)
+	writePack(t, mods, "names", nil, `{"given_names":{"entries":[{"id":"ada","name":"Ada"}]}}`)
+	if dir, err := Find("extra"); err != nil || dir != filepath.Join(mods, "extra") {
+		t.Fatal(dir, err)
+	}
+	dirs, err := Resolve([]string{"extra", "names"})
+	if err != nil || len(dirs) != 3 {
+		t.Fatal(dirs, err)
+	}
+	c, err := Compose(dirs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Keepsakes[len(c.Keepsakes)-1].Name != "silver bell" || c.GivenNames[len(c.GivenNames)-1].Name != "Ada" || len(c.Packs) != 3 || c.Packs[0].ID != "base-rules" {
+		t.Fatal(c.Packs, c.Keepsakes)
+	}
+	if _, err := Resolve([]string{"extra", "extra"}); err == nil {
+		t.Fatal("the same pack twice was accepted")
+	}
+	if _, err := Resolve([]string{"nowhere"}); err == nil || !strings.Contains(err.Error(), "no pack \"nowhere\"") {
+		t.Fatal(err)
+	}
+	writePack(t, mods, "lonely", []string{"missing-friend"}, "")
+	if _, err := Resolve([]string{"lonely"}); err == nil || !strings.Contains(err.Error(), "a dependency") {
+		t.Fatal(err)
+	}
+	// A directory still works as it is.
+	if dirs, err := Resolve([]string{filepath.Join(mods, "names")}); err != nil || len(dirs) != 1 {
+		t.Fatal(dirs, err)
+	}
+	listed := List()
+	var ids []string
+	for _, p := range listed {
+		ids = append(ids, p.Manifest.ID)
+	}
+	if strings.Join(ids, " ") != "base-rules extra lonely names" || strings.Join(listed[1].Lists, ",") != "keepsakes" {
+		t.Fatal(ids, listed[1].Lists)
+	}
+}
+
+// A new pack starts from a template that checks and loads as it is, and
+// never overwrites anything.
+func TestScaffoldAPack(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "my-mod")
+	if err := Scaffold(dir, "my-mod"); err != nil {
+		t.Fatal(err)
+	}
+	if c, err := Compose([]string{dir}); err != nil || len(c.Packs) != 1 || c.Packs[0].ID != "my-mod" {
+		t.Fatal(c, err)
+	}
+	if guide, err := os.ReadFile(filepath.Join(dir, "README.md")); err != nil || !strings.Contains(string(guide), "-mod my-mod") {
+		t.Fatal(string(guide), err)
+	}
+	if err := Scaffold(dir, "my-mod"); err == nil {
+		t.Fatal("overwrote a pack")
+	}
+	if err := Scaffold(filepath.Join(t.TempDir(), "x"), "Bad ID"); err == nil {
+		t.Fatal("a bad ID was accepted")
+	}
+}

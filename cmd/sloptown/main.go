@@ -55,6 +55,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runCensus(args[1:], stdout, stderr)
 		case "chronicle":
 			return runChronicle(args[1:], stdout, stderr)
+		case "mods":
+			return runMods(args[1:], stdout, stderr)
+		case "newmod":
+			return runNewMod(args[1:], stdout, stderr)
 		case "measure":
 			return runMeasure(args[1:], stdout, stderr)
 		case "step":

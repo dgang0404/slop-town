@@ -55,6 +55,16 @@ Built on 30 November 2026: a pack can carry a `lists.json` that changes the base
 
 More lists, such as names, items and the narrator's lines a mod needs, join as the example mods need them.
 
+Making and stacking mods (owner request, 1 December 2026: mods must stack, load easily as a game starts, and be neat enough that anyone can make one):
+- `newmod ID` starts a pack in `mods/` from a template.
+- `mods` lists the packs the game can find.
+- `-mod` takes a pack's ID as well as its directory, and loads the packs it depends on without being asked.
+- `packcheck` takes an ID too.
+
+The guide is in [Making a mod](../content-packs.md#making-a-mod).
+- **Loader.** A pack named by ID was found in `mods/` before `content/`. A pack and the pack it depends on stacked: the dependency loaded first, and the pack changed an entry the dependency had added. Naming a pack twice, a pack that doesn't exist and a missing dependency were reported. A directory still worked. The list showed every pack, sorted, with what each changes. A new pack from the template loaded as it was, and the template never overwrote a pack or took a bad ID. [Loader checks](../../internal/content/content_test.go)
+- **Terminal.** `newmod my-town` started a pack. Given a dependency on the example pack, `mods` listed it with what it needs and changes, and `-mod my-town` made a game with both packs, in order. A second `newmod my-town` was refused. [Terminal test](../../cmd/sloptown/mods_test.go)
+
 Results:
 - **Simulation.** A pack added a basement reason and a keepsake and changed a quest want, without touching the base lists; a second pack replaced the keepsakes. No packs gave the base lists, and a town made through them matched one made without. Adding an existing ID, changing a missing one, an unknown mode, an empty edit, a bad ID, a control character, a line break, a placeholder other than `{host}`, text too long or empty, an ID repeated within a pack, and the same pack twice were all rejected. A super hard town made with a pack that replaced every list told the pack's story, asked for the pack's want and gave the pack's keepsake, with its own words when used; it recorded the pack and restored. A tampered keepsake, or a home reason missing from the saved list, was rejected. A want the town couldn't supply left the town without a quest. [Simulation checks](../../internal/simulation/content_test.go)
 - **Loader.** The example pack and the metadata-only smoke pack composed. Packs came after their dependencies and otherwise in ID order; a missing dependency, a cycle and a pack chosen twice were rejected. Unknown lists or fields, trailing data, a non-object, a bad entry, an oversize file and a linked file were rejected. [Loader checks](../../internal/content/content_test.go)
@@ -69,3 +79,5 @@ The `go test ./...` suite (internal/simulation 122 s), the phase 0 check script 
 2. ~~Should drinking tie into feelings and relationships?~~ Settled on 30 November 2026: drinking changes levels such as charm, intellect, strength and how outgoing someone is, with a small roll to go the opposite way, and opens funny lines whose results differ. The mod carries its own narration.
 3. ~~Which example mod first?~~ Settled on 30 November 2026: a murder mystery mod first, then the grown-up mod. See “Order”.
 4. ~~Charm, intellect and strength aren't levels yet. Add them first?~~ Settled: all the levels belong in the game in time; see [stats](stats.md).
+
+The `go test ./...` suite (internal/simulation 133 s), the phase 0 check script and the seed-42 smoke command passed for this change. The smoke hash repeated unchanged.

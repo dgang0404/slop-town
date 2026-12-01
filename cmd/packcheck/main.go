@@ -16,7 +16,11 @@ func validate(data []byte) (content.Manifest, error) { return content.ParseManif
 // check reads a pack directory. A pack with no dependencies has its lists
 // applied to the base game's, so every entry is checked; a pack that needs
 // others has its entries checked when it is loaded with them.
-func check(dir string) (content.Manifest, error) {
+func check(name string) (content.Manifest, error) {
+	dir, err := content.Find(name) // A directory, or a pack's ID in mods/ or content/.
+	if err != nil {
+		return content.Manifest{}, err
+	}
 	m, p, err := content.ReadPack(dir)
 	if err != nil || len(m.Dependencies) > 0 {
 		return m, err
@@ -27,7 +31,7 @@ func check(dir string) (content.Manifest, error) {
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: packcheck PACK_DIRECTORY")
+		fmt.Fprintln(os.Stderr, "usage: packcheck PACK_DIRECTORY_OR_ID")
 		os.Exit(2)
 	}
 	m, err := check(os.Args[1])

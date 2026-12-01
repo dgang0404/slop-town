@@ -39,7 +39,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	secondTable := flags.Bool("second-table", false, "create a practice bakery with a second table around the corner")
 	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-duper-hard, super-duper-duper-hard or super-duper-duper-duper-hard, when creating a new timeline; from hard there are no take-backs and every command is typed in full, unless you put kinda- in front (kinda-hard) to keep the quick commands, and from super-hard each prompt has a real-time limit")
 	var mods []string
-	flags.Func("mod", "content pack directory to make a new timeline with; repeat for more packs, which must include every pack they depend on", func(dir string) error {
+	flags.Func("mod", "a content pack to make a new timeline with: its ID, found in mods/ or content/, or its directory; repeat to stack packs, and the packs they depend on are loaded too", func(dir string) error {
 		mods = append(mods, dir)
 		return nil
 	})
@@ -85,7 +85,12 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	setup := simulation.BakerySetup{Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	if len(mods) > 0 {
-		lists, err := content.Compose(mods)
+		dirs, err := content.Resolve(mods)
+		if err != nil {
+			fmt.Fprintln(stderr, "content pack:", err)
+			return 1
+		}
+		lists, err := content.Compose(dirs)
 		if err != nil {
 			fmt.Fprintln(stderr, "content pack:", err)
 			return 1

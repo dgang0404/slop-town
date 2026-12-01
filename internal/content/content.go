@@ -13,7 +13,9 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -253,4 +255,158 @@ func Compose(dirs []string) (*simulation.TownContent, error) {
 		return nil, err
 	}
 	return simulation.ComposeContent(packs)
+}
+
+// SearchDirs are where packs named by ID are found, in order: packs the
+// player installed, then the packs that come with the game.
+var SearchDirs = []string{"mods", "content"}
+
+// Find turns a pack named on the command line into its directory: a path to
+// a directory is used as it is, and a pack ID is looked for in SearchDirs.
+func Find(name string) (string, error) {
+	if info, err := os.Stat(name); err == nil && info.IsDir() && (strings.ContainsAny(name, `/\`) || !simulation.ValidPackID(name)) {
+		return name, nil
+	}
+	if !simulation.ValidPackID(name) {
+		return "", fmt.Errorf("no pack directory %q", name)
+	}
+	for _, dir := range SearchDirs {
+		path := filepath.Join(dir, name)
+		if info, err := os.Stat(filepath.Join(path, manifestFile)); err == nil && info.Mode().IsRegular() {
+			return path, nil
+		}
+	}
+	return "", fmt.Errorf("no pack %q in %s", name, strings.Join(SearchDirs, " or "))
+}
+
+// Resolve finds the chosen packs and every pack they depend on, so that
+// stacking packs only needs the ones the player wants. Naming the same pack
+// twice is an error; a dependency already chosen is loaded once.
+func Resolve(names []string) ([]string, error) {
+	var dirs []string
+	chosen := map[string]bool{}
+	add := func(name string, named bool) ([]string, error) {
+		dir, err := Find(name)
+		if err != nil {
+			return nil, err
+		}
+		m, err := ReadManifest(dir)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", dir, err)
+		}
+		if chosen[m.ID] {
+			if named {
+				return nil, fmt.Errorf("pack %q is chosen twice", m.ID)
+			}
+			return nil, nil
+		}
+		chosen[m.ID] = true
+		dirs = append(dirs, dir)
+		return m.Dependencies, nil
+	}
+	var queue []string
+	for _, name := range names {
+		deps, err := add(name, true)
+		if err != nil {
+			return nil, err
+		}
+		queue = append(queue, deps...)
+	}
+	for len(queue) > 0 {
+		deps, err := add(queue[0], false)
+		if err != nil {
+			return nil, fmt.Errorf("a dependency: %w", err)
+		}
+		queue = append(queue[1:], deps...)
+	}
+	return dirs, nil
+}
+
+// Available is one pack the game can find, for listing.
+type Available struct {
+	Dir      string
+	Manifest Manifest
+	Lists    []string // The lists and themes its lists.json changes.
+	Problem  string   // Why it can't be used, if it can't.
+}
+
+// List finds every pack in SearchDirs, sorted by ID; a pack in mods/ comes
+// before one with the same ID in content/.
+func List() []Available {
+	var packs []Available
+	seen := map[string]bool{}
+	for _, root := range SearchDirs {
+		entries, err := os.ReadDir(root)
+		if err != nil {
+			continue
+		}
+		for _, entry := range entries {
+			if !entry.IsDir() {
+				continue
+			}
+			dir := filepath.Join(root, entry.Name())
+			a := Available{Dir: dir}
+			m, p, err := ReadPack(dir)
+			a.Manifest = m
+			if err != nil {
+				a.Problem = err.Error()
+			}
+			if seen[m.ID] && m.ID != "" {
+				continue
+			}
+			seen[m.ID] = true
+			a.Lists = changedLists(p)
+			packs = append(packs, a)
+		}
+	}
+	slices.SortFunc(packs, func(x, y Available) int { return strings.Compare(x.Manifest.ID, y.Manifest.ID) })
+	return packs
+}
+
+// changedLists names what a pack changes.
+func changedLists(p simulation.Pack) []string {
+	var names []string
+	for name, set := range map[string]bool{
+		"basement_reasons": p.BasementReasons != nil, "quest_wants": p.QuestWants != nil, "keepsakes": p.Keepsakes != nil,
+		"given_names": p.GivenNames != nil, "family_names": p.FamilyNames != nil, "street_names": p.StreetNames != nil,
+		"businesses": p.Businesses != nil, "epigraphs": p.Epigraphs != nil,
+	} {
+		if set {
+			names = append(names, name)
+		}
+	}
+	for _, theme := range p.Themes {
+		names = append(names, "theme "+theme)
+	}
+	slices.Sort(names)
+	return names
+}
+
+// Scaffold starts a new pack in dir: a manifest, an empty lists.json to fill
+// in, and a short guide. It never overwrites anything.
+func Scaffold(dir, id string) error {
+	if !simulation.ValidPackID(id) {
+		return fmt.Errorf("invalid pack ID %q: use lowercase letters, digits and single hyphens, starting with a letter", id)
+	}
+	if _, err := os.Stat(dir); err == nil {
+		return fmt.Errorf("%s already exists", dir)
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	manifest := fmt.Sprintf("{\n  \"manifest_version\": 1,\n  \"content_api\": 1,\n  \"id\": %q,\n  \"version\": 1,\n  \"dependencies\": []\n}\n", id)
+	guide := "# " + id + "\n\n" +
+		"A content pack for Slop Town. Fill in lists.json, check it with `go run ./cmd/packcheck " + filepath.ToSlash(dir) + "`, " +
+		"and start a game with it using `-mod " + id + "`.\n\n" +
+		"Each list is optional. Its entries add to the base game's list (mode \"add\"), change entries with the same ID (\"change\"), " +
+		"or replace the whole list (\"replace\"). For example:\n\n" +
+		"```json\n{\n  \"keepsakes\": {\"entries\": [{\"id\": \"tin-whistle\", \"name\": \"tin whistle\", \"use\": \"You play a tune and hear yourself in it.\"}]}\n}\n```\n\n" +
+		"The lists, their fields and the rules are in docs/content-packs.md. If this pack builds on another, put that pack's ID in " +
+		"\"dependencies\" in manifest.json; it is loaded first, automatically.\n"
+	for name, text := range map[string]string{manifestFile: manifest, listsFile: "{}\n", "README.md": guide} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }

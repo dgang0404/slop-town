@@ -47,7 +47,29 @@ To start a new save with packs, run the game with `-mod PACK_DIRECTORY`, once fo
 
 Who owns what: `internal/content` reads pack files from disk and orders packs by their dependencies; `internal/simulation` decides what a pack may do to a list and what an entry may say (`ComposeContent`), and checks the saved lists again whenever a save opens.
 
-## Loading and distribution
+## Making a mod
+
+Built 1 December 2026, so that anyone can make a mod and mods stack neatly.
+
+1. **Start one.** `go run ./cmd/sloptown newmod my-mod` makes `mods/my-mod/` with three files:
+   - a `manifest.json`;
+   - an empty `lists.json` to fill in;
+   - a `README.md` with an example.
+
+   Mods you make or install live in `mods/`, which version control ignores. The game's own packs live in `content/`.
+2. **Fill it in.** Add the lists you want to change to `lists.json`, from the table under “Lists” above. Each list adds to the base game's by default, or `change`s entries by ID, or `replace`s the list.
+3. **Check it.** `go run ./cmd/packcheck my-mod` names the first problem it finds, or says the pack is valid.
+4. **Play it.** `-mod my-mod` starts a new game with it.
+   - A pack is named by its ID, found in `mods/` first and then `content/`, or by its directory.
+   - `go run ./cmd/sloptown mods` lists every pack the game can find: its version, what it needs, and what it changes.
+
+**Stacking mods.**
+- **Several packs:** repeat `-mod` (`-mod a -mod b`).
+- **Building on another pack:** put that pack's ID in your manifest's `dependencies`. It is found and loaded first, without being named.
+- **Load order:** packs load in dependency order, and otherwise in ID order. Each changes the lists as the ones before left them, so a pack can `change` an entry another pack added.
+- **Clashes:** two packs that add the same ID clash, and the game names the pack and the list rather than guessing. To build on another pack's entry, depend on it and use `change`.
+- **The save:** it keeps the finished lists and every pack's ID and version, so a game replays exactly even if the packs change later.
+
 
 Treat mod files as untrusted data. The checker opens a directory selected by the caller and reads the manifest under that root. It rejects linked manifests and treats dependency IDs as names. The loader reads each pack's files from inside its own directory, rejects linked files, resolves dependencies among the chosen packs, and stops on a missing dependency or a cycle. Packs don't reference other files yet; when they do, those must stay within the pack root too.
 
