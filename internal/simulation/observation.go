@@ -50,6 +50,7 @@ type ObserverDetail struct {
 	Place, Condition, Feeling, Light PerceptionKind
 	Social                           PerceptionKind // Worn out by people, if so.
 	Mood                             PerceptionKind // In good spirits or low, if so.
+	Need                             PerceptionKind // A strong need felt, if any (needs.go).
 	Cover                            string         // Reference to the cover the observer is using.
 }
 
@@ -285,6 +286,9 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 	}
 	if self.Mood != "" {
 		lines = append(lines, self.Mood.Description())
+	}
+	if self.Need = actor.NeedFelt; self.Need != "" {
+		lines = append(lines, self.Need.Description())
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		if id == actorID {

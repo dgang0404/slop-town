@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 4 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 5 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -61,7 +61,7 @@ A list of things people care about: honesty, family, hard work, neighbourliness,
 
 Values feed the reaction rule and, later, needs and goals.
 
-### 5. Needs and focus
+### 5. ~~Needs and focus~~ (built 1 December 2026)
 
 A list of needs, each with a weight for each person (none, 1, 2, 5 or 10) that comes from their traits and values: company, solitude, fresh air, work, a craft, learning, helping someone, family and taking it easy to begin with.
 - **Filling and draining.** Meeting a need fills it, and it drains slowly on town time.
@@ -186,6 +186,43 @@ Tests:
   [Simulation checks](../../internal/simulation/values_test.go)
 
 The `go test ./...` suite (internal/simulation 136 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 5: needs and focus (1 December 2026)
+
+- **The needs** (`needs.go`). This step starts with six, each weighted for each person at 0, 1, 2, 5 or 10:
+  - **Company**, met by being with someone from beyond one's own family: in the same room, or within three squares on the street. Outgoing people weigh it 10, introverts 1, everyone else 5.
+  - **Time to themselves**, alone at home. Introverts weigh it 10, outgoing people 0, everyone else 2.
+  - **Fresh air**, out on the street. The curious weigh it 5, everyone else 2.
+  - **Family**, met by being with their partner or anyone they live with, for those who have family. Valuing family weighs it 10, disliking it 1, otherwise 5.
+  - **Taking it easy**, sitting down. Valuing leisure weighs it 10, otherwise 2.
+  - **Work**, at their workplace, for those with a job, the bakery's workers included. Valuing hard work weighs it 10, otherwise 5.
+
+  The plan's craft, learning and helping needs wait for something in town that meets them. Needs are kept in the simulation for now, not in a pack list, because each one comes with the rule for what meets it.
+- **Met, and growing again.** Each minute, what someone is doing meets those needs, kept at most every half hour. A need presses by its weight times how long since it was last met.
+- **Focus.** Focus weighs how well someone's needs are met. A need met within half a day counts fully, and one met within a day counts by half. At 80% or more someone is focused, and at 40% or less distracted. The baker's focus tips the day's batch a grade up or down.
+- **Mood.** At 21:00, anyone with a strong need (weight 5 or more) unmet for a day drops a step in mood.
+- **The player** notices their most pressing strong need after eight hours unmet, as a line about themselves: “You'd like some company.”, “You'd like some time to yourself.”, “You feel cooped up.”, “You miss your family.”, “You could do with a sit-down.” or “You feel at a loose end.” The player's nature starts in the middle, so company (5) is their only strong need until it changes.
+- **Choosing the day.** At the time they mean to set off, townsfolk without a job choose by whatever presses most:
+  - the bakery or a shop that's open, for company;
+  - a walk to the far end of the street, for fresh air;
+  - their partner's home, if they live apart, knocking to be let in, for family and company;
+  - staying in, for time to themselves, or for family if someone else is home.
+
+  Ties go to the bakery, where the town gathers, and then the seed breaks them. Workers go to work as before. In a test village, the outgoing went to the bakery, while introverts walked or visited a partner. Nobody is bound to the bakery any more, so some days a person isn't seen there at all.
+- **Version 87.** Towns the player sizes are made at content version 87. Older towns, the base game and the smoke hash are untouched.
+- **Two tests changed.** The checks that every townsperson visits the bakery each day, in a village and in a town with businesses, now check that everyone who chose the bakery or a shop went in, and everyone who went out came home.
+
+Tests:
+- **Simulation.**
+  - Weights followed nature, family and jobs for every townsperson. The player needed company most, and had no family or work need.
+  - Living alone at home met time to themselves but not fresh air. At the far end of the street beside the player, a townsperson met fresh air and company, and the town restored.
+  - Focused with everything met, distracted with nothing met for days. A player without company for a day dropped a step in mood at 21:00 and saw “You'd like some company.”
+  - Someone outgoing chose the bakery or a shop. An introvert short only of fresh air chose a walk.
+  - An unknown need or feeling, an outing without its day, a negative time and needs in an older town were rejected.
+
+  [Simulation checks](../../internal/simulation/needs_test.go)
+
+The `go test ./...` suite (internal/simulation 142 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

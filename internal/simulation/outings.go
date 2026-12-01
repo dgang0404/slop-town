@@ -58,6 +58,9 @@ func (b *Bakery) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect
 		return effect
 	}
 	at := e.Placement.Cell
+	if b.hasNeeds() && b.workplaceOf(id) == nil {
+		return b.neededOuting(id, e, tick, act) // Chosen by need (needs.go).
+	}
 	place, start, until := b.outingPlan(id, day)
 	there := b.inPlace(at, place) || at.FloorID == place && b.businessOn(place) != nil
 	// A worker goes before opening; a visitor only while the place is open.
@@ -172,3 +175,146 @@ func (b *Bakery) townsfolkNames() []string {
 	return names
 }
 
+
+// neededOuting is the move of a townsperson without a job whose day's outing
+// follows their needs. At the time they mean to set off, they choose by what
+// presses most: the bakery or a shop for company, a walk down the street for
+// fresh air, their partner's home for family and company, or staying in, for
+// time to themselves or with the family at home. A shop that's shut, or a
+// partner who isn't home, leaves them to come back. They have until twice the
+// setting-off window to get there.
+func (b *Bakery) neededOuting(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) spatialEffect {
+	day, minute := townDay(tick), b.ClockMinute(tick)
+	at := e.Placement.Cell
+	start := b.outingStart(id, day)
+	place := ""
+	if e.OutingDay == day {
+		place = e.Outing
+	}
+	if b.homeAt(at) == b.homeOf(id) {
+		if e.VisitedDay >= day || minute < start || minute >= start+outingWindow {
+			return spatialEffect{}
+		}
+		if place == "" {
+			place = b.chooseOuting(id, tick)
+			e.Outing, e.OutingDay = place, day
+			if place == outingHome {
+				e.VisitedDay = day
+			}
+			b.Entities[id] = e
+		}
+		if place == outingHome || !b.outingOpen(place, tick) {
+			return spatialEffect{}
+		}
+		return act(Proposal{Action: ActionGoOut})
+	}
+	there := b.outingThere(place, at)
+	switch {
+	case there && e.VisitedDay < day:
+		e.VisitedDay, e.VisitUntil = day, tick+b.visitLength(id, day)
+		b.Entities[id] = e
+		return spatialEffect{}
+	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
+		return spatialEffect{}
+	case b.businessAt(at) != nil || b.homeAt(at) != nil:
+		return act(Proposal{Action: ActionGoOut}) // Out of the shop or the home first, then home.
+	case e.VisitedDay < day && place != "" && minute < start+2*outingWindow && b.outingOpen(place, tick):
+		if effect, ok := b.outingStep(id, e, place, act); ok {
+			return effect
+		}
+	}
+	return act(Proposal{Action: ActionGoHome})
+}
+
+// chooseOuting is where someone goes today, by what presses most.
+func (b *Bakery) chooseOuting(id string, tick int64) string {
+	start := b.ClockMinute(tick)
+	type option struct {
+		place string
+		meets []string
+	}
+	options := []option{{outingWalk, []string{needAir}}}
+	if b.bakeryOpen(tick) {
+		options = append(options, option{b.InteriorID, []string{needCompany}})
+	}
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if k := b.kindOf(bz); start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) {
+			options = append(options, option{bz.FloorID, []string{needCompany}})
+		}
+	}
+	if p := b.Entities[id].Partner; p != "" && b.homeOf(p) != nil && b.homeOf(p) != b.homeOf(id) {
+		options = append(options, option{b.homeOf(p).FloorID, []string{needFamily, needCompany}})
+	}
+	stay := needSolitude
+	for _, other := range b.homeOf(id).household() {
+		if other != id && b.homeAt(b.Entities[other].Placement.Cell) == b.homeOf(id) {
+			stay = needFamily // Someone's in: a day with the family.
+		}
+	}
+	options = append(options, option{outingHome, []string{stay}})
+	// Ties go to the bakery, where the town gathers, then the seed's way.
+	shuffle(b.Seed, "outing/choice/"+id+"/"+fmt.Sprint(townDay(tick)), options)
+	best, score := outingHome, int64(-1)
+	for _, o := range options {
+		s := int64(0)
+		for _, need := range o.meets {
+			s += b.pressing(id, need, tick)
+		}
+		if s > score || s == score && o.place == b.InteriorID {
+			best, score = o.place, s
+		}
+	}
+	return best
+}
+
+// outingOpen reports whether a chosen place can be visited now.
+func (b *Bakery) outingOpen(place string, tick int64) bool {
+	if place == outingWalk || place == outingHome || b.homeOn(place) != nil {
+		return true
+	}
+	return b.placeOpen(place, tick)
+}
+
+// homeOn is the home on this floor, or nil.
+func (b *Bakery) homeOn(floor string) *Home {
+	for i := range b.Homes {
+		if b.Homes[i].FloorID == floor {
+			return &b.Homes[i]
+		}
+	}
+	return nil
+}
+
+// outingThere reports whether someone at this square has arrived.
+func (b *Bakery) outingThere(place string, at CellPosition) bool {
+	switch {
+	case place == "" || place == outingHome:
+		return false
+	case place == outingWalk:
+		return at == b.streetEnd()
+	case place == b.InteriorID:
+		return b.inPlace(at, place)
+	}
+	return at.FloorID == place
+}
+
+// outingStep is one step toward the chosen place.
+func (b *Bakery) outingStep(id string, e SpatialEntity, place string, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	at := e.Placement.Cell
+	goal := b.streetEnd()
+	if h := b.homeOn(place); h != nil {
+		if at == h.Outside {
+			return act(Proposal{Action: ActionKnock, Args: ActionArgs{Target: h.Door}}), true // Visiting (visit.go).
+		}
+		goal = h.Outside
+	} else if place != outingWalk {
+		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: place}}), true
+	}
+	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == goal })
+	if !ok {
+		return spatialEffect{}, false
+	}
+	effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
+	return effect, failure == nil
+}

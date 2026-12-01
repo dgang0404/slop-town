@@ -38,8 +38,24 @@ func TestTownsfolkVisitTheBakery(t *testing.T) {
 			kinds[e.Kind]++
 		}
 	}
-	if len(inside) != homes || kinds["actor_went_out"] != homes || kinds["actor_went_home"] != homes || kinds["actor_moved"] == 0 {
-		t.Fatal(len(inside), homes, kinds)
+	// From needsVersion, each chooses their outing by need (needs.go):
+	// everyone who chose the bakery went in, and everyone who went out came home.
+	chose, outings := 0, 0
+	for n := 1; n <= homes; n++ {
+		id := b.TownsfolkID(n)
+		switch c.bakery.Entities[id].Outing {
+		case b.InteriorID:
+			chose++
+			if !inside[id] {
+				t.Fatal(id, "chose the bakery but never went in")
+			}
+		case outingHome:
+		default:
+			outings++
+		}
+	}
+	if chose == 0 || len(inside) != chose || kinds["actor_went_home"] != chose+outings || kinds["actor_moved"] == 0 {
+		t.Fatal(len(inside), chose, outings, kinds)
 	}
 	noticed := 0
 	for n := 1; n <= homes; n++ {

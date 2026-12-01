@@ -70,6 +70,12 @@ var receiptDescriptions = map[PerceptionKind]string{
 	GoodSpirits:       "You're in good spirits.",
 	FeelingLow:        "You feel low.",
 	HadEnoughOfPeople: "You've had enough of people for now.",
+	WantCompany:       "You'd like some company.",
+	WantSolitude:      "You'd like some time to yourself.",
+	WantAir:           "You feel cooped up.",
+	WantFamily:        "You miss your family.",
+	WantEase:          "You could do with a sit-down.",
+	WantWork:          "You feel at a loose end.",
 }
 
 // Daylight enters this bakery through its street door. There is enough

@@ -61,91 +61,95 @@ type SpatialEntity struct {
 	Placement            Placement
 	Open                 bool
 	Portable             bool
-	Fatigue              int             `json:",omitempty"`
-	Strides              int             `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
-	Seated               bool            `json:",omitempty"`
-	RestInPlacePercent   int             `json:",omitempty"`
-	Outgoing             int             `json:"Confidence,omitempty"` // Hidden trait, 1 to 10: introverted to outgoing. Saved under its first name, outgoing level.
-	Curious              int             `json:",omitempty"`           // Hidden personality trait, 1 to 10: set in their ways to curious.
-	Careful              int             `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
-	Warm                 int             `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
-	Nerves               int             `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
-	EmotionalEndurance   int             `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
-	SocialWear           int             `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
-	SocialWearFade       int             `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
-	SocialWornOut        bool            `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
-	Mood                 int             `json:",omitempty"`           // Running balance of recent feelings, -3 to +3. Hidden.
-	MoodFade             int             `json:",omitempty"`           // Minutes on town time, or turns, until the mood drifts a step toward even.
-	BusyWith             ActionKind      `json:",omitempty"`           // A long action on town time that is still going on.
-	BusyUntil            int64           `json:",omitempty"`           // The last tick of that action.
-	SeekingRestSpot      bool            `json:",omitempty"`
-	WalkedCells          uint32          `json:",omitempty"`
-	EnduranceBouts       int             `json:",omitempty"`
-	BakingBouts          int             `json:",omitempty"`
-	BakingKneads         int             `json:",omitempty"`
-	KneadTick            int64           `json:",omitempty"` // On town time, when the last knead that counted as practice began.
-	ReliefTurns          int             `json:",omitempty"` // Turns of relief left, or minutes on town time.
-	Occupied             bool            `json:",omitempty"` // A heavy answer is still on this actor's mind.
-	WeightTurns          int             `json:",omitempty"` // Turns left before that heavy answer fades, or minutes on town time.
-	Attention            string          `json:",omitempty"` // The actor this listener is following.
-	Embarrassed          int             `json:",omitempty"` // Intensity 1 to 3.
-	EmbarrassedFade      int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
-	Pleased              int             `json:",omitempty"` // Intensity 1 to 3.
-	PleasedFade          int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
-	Irritated            int             `json:",omitempty"` // Intensity 1 to 3, from being talked over.
-	IrritatedFade        int             `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
-	Leaning              int             `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
-	Grown                int             `json:",omitempty"` // Levels moved along the scale since the start.
-	Affection            map[string]int  `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
-	Trust                map[string]int  `json:",omitempty"` // How far this actor trusts each other actor's word, 1 to 10, or -10 to -1 for distrust. One-way and hidden.
-	KnownBefore          []string        `json:",omitempty"` // People this actor knew before the story began, sorted.
-	Places               []string        `json:",omitempty"` // Entrances the player has been through, for fast travel: place IDs, sorted.
-	AffectionFade        map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of affection fades a step.
-	HalfWarm             map[string]bool `json:",omitempty"` // Half a step of warming toward someone this actor is at odds with (kinship.go).
-	Values               map[string]int  `json:",omitempty"` // What this person cares about, by value ID, from -3 to +3 (values.go).
-	TrustFade            map[string]int  `json:",omitempty"` // Minutes on town time, or turns, until each level of trust or distrust fades a step toward zero.
-	HeardComplaints      int             `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
-	HeardComplaintsFade  int             `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
-	WorkroomToolUseTick  int64           `json:",omitempty"` // Last workroom bench use on this actor's timeline.
-	DropSound            PerceptionKind  `json:",omitempty"` // Sound made when this item hits the floor.
-	StealthPractice      stealthPractice `json:",omitzero"`
-	ProvidesCover        bool            `json:",omitempty"`
-	HiddenBehind         string          `json:",omitempty"` // Reference to the cover beside a crouching actor.
-	CloseDetail          string          `json:",omitempty"` // A visible distinguishing mark within arm's reach.
-	Disconnected         bool            `json:",omitempty"` // A fixed telephone whose line is out of service.
-	Growth               plantGrowth     `json:",omitzero"`
-	ShowsSelf            bool            `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
-	Keepsake             string          `json:",omitempty"` // Which kind of keepsake, from the keepsakes list. Empty is the pocket mirror.
-	Weight               int             `json:",omitempty"` // How heavy an item is, 1 to 10; 1 when unset. Hidden.
-	Strength             int             `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
-	StrengthPractice     int             `json:",omitempty"` // Sessions of practice toward the next level.
-	StrengthTick         int64           `json:",omitempty"` // Last session of strength practice, on town time.
-	Intellect            int             `json:",omitempty"` // How well this actor reads and works things out, 1 to 10. Hidden.
-	IntellectPractice    int             `json:",omitempty"` // Sessions of study toward the next level.
-	IntellectTick        int64           `json:",omitempty"` // Last session of study, on town time.
-	ReadingLevel         int             `json:",omitempty"` // The intellect it takes to read this item, if it has writing.
-	Charm                int             `json:",omitempty"` // This actor's way with people, 1 to 10. Hidden.
-	CharmPractice        int             `json:",omitempty"` // Sessions of friendly conversation toward the next level.
-	CharmTick            int64           `json:",omitempty"` // Last session of charm practice, on town time.
-	Coordination         int             `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
-	CoordinationPractice int             `json:",omitempty"` // Sessions of fine work toward the next level.
-	CoordinationTick     int64           `json:",omitempty"` // Last session of fine work, on town time.
-	Perception           int             `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
-	PerceptionPractice   int             `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
-	PerceptionTick       int64           `json:",omitempty"` // Last session of looking and listening closely, on town time.
-	BakedDay             int64           `json:",omitempty"` // The town day this baker last baked a batch.
-	Batch                int             `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
-	RestockedDay         int64           `json:",omitempty"` // The town day this porter last brought in a sack of flour.
-	Dead                 bool            `json:",omitempty"` // Mod towns only: this character has died.
-	VisitedDay           int64           `json:",omitempty"` // The town day this townsperson last came into the bakery.
-	VisitUntil           int64           `json:",omitempty"` // The last minute of that visit.
-	Partner              string          `json:",omitempty"` // Who this townsperson is dating or married to.
-	Married              bool            `json:",omitempty"`
-	Parents              []string        `json:",omitempty"` // A child's parents, sorted.
-	Gone                 bool            `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
-	PickedTick           int64           `json:",omitempty"` // When a sprig was picked; it wilts a day later.
-	Measures             int             `json:",omitempty"` // Measures of flour left in a sack that has been used.
-	Weapon               string          `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
+	Fatigue              int              `json:",omitempty"`
+	Strides              int              `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
+	Seated               bool             `json:",omitempty"`
+	RestInPlacePercent   int              `json:",omitempty"`
+	Outgoing             int              `json:"Confidence,omitempty"` // Hidden trait, 1 to 10: introverted to outgoing. Saved under its first name, outgoing level.
+	Curious              int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: set in their ways to curious.
+	Careful              int              `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
+	Warm                 int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
+	Nerves               int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
+	EmotionalEndurance   int              `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
+	SocialWear           int              `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
+	SocialWearFade       int              `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
+	SocialWornOut        bool             `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
+	Mood                 int              `json:",omitempty"`           // Running balance of recent feelings, -3 to +3. Hidden.
+	MoodFade             int              `json:",omitempty"`           // Minutes on town time, or turns, until the mood drifts a step toward even.
+	BusyWith             ActionKind       `json:",omitempty"`           // A long action on town time that is still going on.
+	BusyUntil            int64            `json:",omitempty"`           // The last tick of that action.
+	SeekingRestSpot      bool             `json:",omitempty"`
+	WalkedCells          uint32           `json:",omitempty"`
+	EnduranceBouts       int              `json:",omitempty"`
+	BakingBouts          int              `json:",omitempty"`
+	BakingKneads         int              `json:",omitempty"`
+	KneadTick            int64            `json:",omitempty"` // On town time, when the last knead that counted as practice began.
+	ReliefTurns          int              `json:",omitempty"` // Turns of relief left, or minutes on town time.
+	Occupied             bool             `json:",omitempty"` // A heavy answer is still on this actor's mind.
+	WeightTurns          int              `json:",omitempty"` // Turns left before that heavy answer fades, or minutes on town time.
+	Attention            string           `json:",omitempty"` // The actor this listener is following.
+	Embarrassed          int              `json:",omitempty"` // Intensity 1 to 3.
+	EmbarrassedFade      int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
+	Pleased              int              `json:",omitempty"` // Intensity 1 to 3.
+	PleasedFade          int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
+	Irritated            int              `json:",omitempty"` // Intensity 1 to 3, from being talked over.
+	IrritatedFade        int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
+	Leaning              int              `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
+	Grown                int              `json:",omitempty"` // Levels moved along the scale since the start.
+	Affection            map[string]int   `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
+	Trust                map[string]int   `json:",omitempty"` // How far this actor trusts each other actor's word, 1 to 10, or -10 to -1 for distrust. One-way and hidden.
+	KnownBefore          []string         `json:",omitempty"` // People this actor knew before the story began, sorted.
+	Places               []string         `json:",omitempty"` // Entrances the player has been through, for fast travel: place IDs, sorted.
+	AffectionFade        map[string]int   `json:",omitempty"` // Minutes on town time, or turns, until each level of affection fades a step.
+	HalfWarm             map[string]bool  `json:",omitempty"` // Half a step of warming toward someone this actor is at odds with (kinship.go).
+	Values               map[string]int   `json:",omitempty"` // What this person cares about, by value ID, from -3 to +3 (values.go).
+	TrustFade            map[string]int   `json:",omitempty"` // Minutes on town time, or turns, until each level of trust or distrust fades a step toward zero.
+	HeardComplaints      int              `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
+	HeardComplaintsFade  int              `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
+	WorkroomToolUseTick  int64            `json:",omitempty"` // Last workroom bench use on this actor's timeline.
+	DropSound            PerceptionKind   `json:",omitempty"` // Sound made when this item hits the floor.
+	StealthPractice      stealthPractice  `json:",omitzero"`
+	ProvidesCover        bool             `json:",omitempty"`
+	HiddenBehind         string           `json:",omitempty"` // Reference to the cover beside a crouching actor.
+	CloseDetail          string           `json:",omitempty"` // A visible distinguishing mark within arm's reach.
+	Disconnected         bool             `json:",omitempty"` // A fixed telephone whose line is out of service.
+	Growth               plantGrowth      `json:",omitzero"`
+	ShowsSelf            bool             `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
+	Keepsake             string           `json:",omitempty"` // Which kind of keepsake, from the keepsakes list. Empty is the pocket mirror.
+	Weight               int              `json:",omitempty"` // How heavy an item is, 1 to 10; 1 when unset. Hidden.
+	Strength             int              `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
+	StrengthPractice     int              `json:",omitempty"` // Sessions of practice toward the next level.
+	StrengthTick         int64            `json:",omitempty"` // Last session of strength practice, on town time.
+	Intellect            int              `json:",omitempty"` // How well this actor reads and works things out, 1 to 10. Hidden.
+	IntellectPractice    int              `json:",omitempty"` // Sessions of study toward the next level.
+	IntellectTick        int64            `json:",omitempty"` // Last session of study, on town time.
+	ReadingLevel         int              `json:",omitempty"` // The intellect it takes to read this item, if it has writing.
+	Charm                int              `json:",omitempty"` // This actor's way with people, 1 to 10. Hidden.
+	CharmPractice        int              `json:",omitempty"` // Sessions of friendly conversation toward the next level.
+	CharmTick            int64            `json:",omitempty"` // Last session of charm practice, on town time.
+	Coordination         int              `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
+	CoordinationPractice int              `json:",omitempty"` // Sessions of fine work toward the next level.
+	CoordinationTick     int64            `json:",omitempty"` // Last session of fine work, on town time.
+	Perception           int              `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
+	PerceptionPractice   int              `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
+	PerceptionTick       int64            `json:",omitempty"` // Last session of looking and listening closely, on town time.
+	BakedDay             int64            `json:",omitempty"` // The town day this baker last baked a batch.
+	Batch                int              `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
+	RestockedDay         int64            `json:",omitempty"` // The town day this porter last brought in a sack of flour.
+	Dead                 bool             `json:",omitempty"` // Mod towns only: this character has died.
+	VisitedDay           int64            `json:",omitempty"` // The town day this townsperson last came into the bakery.
+	VisitUntil           int64            `json:",omitempty"` // The last minute of that visit.
+	Met                  map[string]int64 `json:",omitempty"` // When each need was last met (needs.go).
+	NeedFelt             PerceptionKind   `json:",omitempty"` // The strong need this person feels now, if any.
+	Outing               string           `json:",omitempty"` // Where this townsperson chose to go on OutingDay (outings.go).
+	OutingDay            int64            `json:",omitempty"`
+	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
+	Married              bool             `json:",omitempty"`
+	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
+	Gone                 bool             `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
+	PickedTick           int64            `json:",omitempty"` // When a sprig was picked; it wilts a day later.
+	Measures             int              `json:",omitempty"` // Measures of flour left in a sack that has been used.
+	Weapon               string           `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -299,10 +303,11 @@ const (
 	// waysVersion (84, in ways.go): consoling, speaking plainly, drawing someone out and keeping it short come from a speaker's nature.
 	// reactVersion (85, in react.go): one rule decides how people feel, and adds being helped, a lie found out and bad news.
 	// valuesVersion (86, in values.go): people hold values, from the town's culture through their household, and honesty, family and privacy guide them.
+	// needsVersion (87, in needs.go): people have needs; focus, mood and the townsfolk's outings follow them.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = valuesVersion
+	latestContentVersion = needsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -342,7 +347,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = valuesVersion
+		b.ContentVersion = needsVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}
@@ -619,6 +624,9 @@ func (b *Bakery) Validate() error {
 			return fmt.Errorf("entity ID %q is already used by a space", id)
 		}
 		if err := b.validDeath(id, e); err != nil {
+			return err
+		}
+		if err := b.validNeeds(id, e); err != nil {
 			return err
 		}
 		if err := b.validOuting(id, e); err != nil {

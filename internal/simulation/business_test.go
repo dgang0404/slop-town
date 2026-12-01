@@ -97,8 +97,20 @@ func TestADayAtWork(t *testing.T) {
 			t.Fatal(bz.Worker, k.ID, atWork[bz.Worker], hours)
 		}
 	}
-	if len(visited) != b.townsfolkCount()-len(b.Businesses) {
-		t.Fatal(len(visited), "of", b.townsfolkCount()-len(b.Businesses), "went out")
+	// From needsVersion, each chooses their outing by need (needs.go):
+	// everyone who chose the bakery or a shop went in.
+	chose := 0
+	for n := 1; n <= c.bakery.townsfolkCount(); n++ {
+		id := c.bakery.TownsfolkID(n)
+		if o := c.bakery.Entities[id].Outing; o == b.InteriorID || c.bakery.businessOn(o) != nil {
+			chose++
+			if !visited[id] {
+				t.Fatal(id, "chose", o, "but never went in")
+			}
+		}
+	}
+	if chose == 0 || len(visited) != chose {
+		t.Fatal(len(visited), "went in, but", chose, "chose to")
 	}
 	inShops := false
 	for seed := range int64(10) {
