@@ -121,6 +121,9 @@ type SpatialEntity struct {
 	Coordination         int             `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
 	CoordinationPractice int             `json:",omitempty"` // Sessions of fine work toward the next level.
 	CoordinationTick     int64           `json:",omitempty"` // Last session of fine work, on town time.
+	Perception           int             `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
+	PerceptionPractice   int             `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
+	PerceptionTick       int64           `json:",omitempty"` // Last session of looking and listening closely, on town time.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -233,8 +236,9 @@ const (
 	// intellectVersion (66, in intellect.go): everyone has an intellect; reading trains it and it opens a line.
 	// charmVersion (67, in charm.go): everyone has a charm; it smooths things over and makes a first impression.
 	// coordinationVersion (68, in coordination.go): everyone has a coordination; it hides a discreet take and quiets a drop.
+	// perceptionVersion (69, in perception_stat.go): everyone has a perception; it notices, hears farther and spots the hidden.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = coordinationVersion
+	latestTableVersion = perceptionVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -255,6 +259,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		b.giveIntellect()
 		b.giveCharm()
 		b.giveCoordination()
+		b.givePerception()
 		if practice {
 			b.addHome() // Before the history: a basement's host knows the player.
 		}
@@ -580,6 +585,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validCoordination(id, e); err != nil {
+			return err
+		}
+		if err := b.validPerception(id, e); err != nil {
 			return err
 		}
 		if err := b.validEmotionalEndurance(id, e); err != nil {

@@ -44,7 +44,7 @@ func (s sight) hasTarget(id string) bool {
 	}
 	if cover := b.Entities[id].HiddenBehind; cover != "" {
 		hidden := b.withCover(s.opaque, cover)
-		if !hidden.canSee(s.at.X, s.at.Y, pos.X, pos.Y) {
+		if !hidden.canSee(s.at.X, s.at.Y, pos.X, pos.Y) && !b.spotsHidden(s.actorID, s.at, pos) {
 			return false
 		}
 	}

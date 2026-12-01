@@ -61,6 +61,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if coordination, err := storage.BakeryCoordination(*path, scope, *actor); err == nil && coordination > 0 {
 			fmt.Fprintf(stdout, "Coordination: %d of 10.\n", coordination)
 		}
+		if perception, err := storage.BakeryPerception(*path, scope, *actor); err == nil && perception > 0 {
+			fmt.Fprintf(stdout, "Perception: %d of 10.\n", perception)
+		}
 		if len(traits) > 0 {
 			var parts []string
 			for _, trait := range traits {

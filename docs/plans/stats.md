@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: the outgoing level, trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, strength with weights, intellect, charm and coordination (see “Results”). Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: the outgoing level, trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, and the stats strength (with weights), intellect, charm, coordination and perception (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -263,3 +263,23 @@ Results:
 - **Terminal.** `profile` shows coordination. [Terminal test](../../cmd/sloptown/traits_test.go)
 
 The `go test ./...` suite (internal/simulation 101 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Perception (30 November 2026)
+
+New second-table towns use content version 69 (`perceptionVersion`). The rules are in `internal/simulation/perception_stat.go`. Before it, each character had a hidden, seeded perception aptitude from 0 to 20 that never changed. In new towns perception is a stat like the others, one number that grows, and it takes the aptitude's place:
+
+- **A level for everyone.** Every character has a perception from 1 to 10. The player's comes from the difficulty: easy 6, medium 5, hard 4, and 3 from super hard up. Residents start from their old aptitude, halved, so they notice what they did before.
+- **Noticing.** Witnesses of a discreet take score twice their perception where they used their aptitude.
+- **Hearing farther.** From perception 7, sounds such as a clatter, a knock or footsteps carry a square farther, where an aptitude of 14 did before.
+- **Seeing who's hiding.** From perception 8, someone crouching behind cover close by, two squares away with the cover between, is seen. The scene, witnesses and everything else that asks who can be seen use the same rule.
+- **Growing.** Looking and listening closely is practice: listening, or examining something. It follows the same rule as the other stats: at most one session an hour on town time, four sessions a level.
+- **Seeing it.** `profile` and the keepsake show it after coordination.
+
+With perception, every stat in the table except magical capacity, which belongs to a magical mod, now exists.
+
+Results:
+- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, and each resident at half their aptitude, with noticing twice that. A plain practice town kept the aptitude. At perception 6 a sound one square beyond reach wasn't heard, and at 7 it was. With the crate between them, the player at perception 7 didn't see the porter crouching two squares away, and at 8 did, in their scene and their line of sight alike; three squares was too far, and nothing changed before version 69. Listening and examining four hours apart raised perception from 5 to 6, two in the same hour counted once, and the save restored. The keepsake listed perception after coordination. Perception 11, perception on a spoon, a full count of practice and a negative practice time were rejected. [Simulation checks](../../internal/simulation/perception_stat_test.go)
+- **Existing tests.** The profile test now expects the perception line after coordination. No witness or listening test changed.
+- **Terminal.** `profile` shows perception. [Terminal test](../../cmd/sloptown/traits_test.go)
+
+The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

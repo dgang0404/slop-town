@@ -237,6 +237,7 @@ type MirrorReading struct {
 	Intellect          int     `json:",omitempty"`
 	Charm              int     `json:",omitempty"`
 	Coordination       int     `json:",omitempty"`
+	Perception         int     `json:",omitempty"`
 	Traits             []Trait `json:",omitempty"`
 	EmotionalEndurance int     `json:",omitempty"`
 	Strain             int     `json:",omitempty"`
@@ -248,7 +249,7 @@ type MirrorReading struct {
 
 func (b *Bakery) mirrorReading(id string) MirrorReading {
 	e := b.Entities[id]
-	return MirrorReading{Strength: e.Strength, Intellect: e.Intellect, Charm: e.Charm, Coordination: e.Coordination, Traits: b.Traits(id), EmotionalEndurance: e.EmotionalEndurance, Strain: e.SocialWear,
+	return MirrorReading{Strength: e.Strength, Intellect: e.Intellect, Charm: e.Charm, Coordination: e.Coordination, Perception: e.Perception, Traits: b.Traits(id), EmotionalEndurance: e.EmotionalEndurance, Strain: e.SocialWear,
 		Embarrassed: e.Embarrassed, Irritated: e.Irritated, Pleased: e.Pleased, Mood: e.Mood}
 }
 
@@ -266,6 +267,9 @@ func (r MirrorReading) Lines() []string {
 	}
 	if r.Coordination > 0 {
 		lines = append(lines, fmt.Sprintf("Coordination: %d of 10.", r.Coordination))
+	}
+	if r.Perception > 0 {
+		lines = append(lines, fmt.Sprintf("Perception: %d of 10.", r.Perception))
 	}
 	if len(r.Traits) > 0 {
 		var parts []string

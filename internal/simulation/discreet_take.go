@@ -75,7 +75,7 @@ func (b *Bakery) observeDiscreetTake(event *Event, clock *Timeline) error {
 		if distance <= 1 && seesItem {
 			visibleUpClose = true
 		}
-		perception := perceptionAptitude(b.Seed, id)
+		perception := b.noticing(id)
 		score := int(roll%100) + perception - stealth - 8*distance - lightPenalty
 		entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence}
 		switch {

@@ -265,7 +265,7 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 		e := b.Entities[id]
 		if e.HiddenBehind != "" {
 			sight := b.withCover(opaque, e.HiddenBehind)
-			if !sight.canSee(at.X, at.Y, pos.X, pos.Y) {
+			if !sight.canSee(at.X, at.Y, pos.X, pos.Y) && !b.spotsHidden(actorID, at, pos) {
 				continue
 			}
 		}

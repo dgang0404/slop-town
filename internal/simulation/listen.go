@@ -82,7 +82,7 @@ const (
 )
 
 func (b *Bakery) withinEarshot(listener string, source CellPosition, reach int) bool {
-	if perceptionAptitude(b.Seed, listener) >= 14 {
+	if b.noticing(listener) >= 2*keenEarsLevel {
 		reach++
 	}
 	if b.curious(listener) {

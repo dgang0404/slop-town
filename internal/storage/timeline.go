@@ -324,6 +324,18 @@ func BakeryCoordination(path string, scope simulation.Scope, actor string) (int,
 	return bakery.CoordinationOf(actor), nil
 }
 
+// BakeryPerception returns a saved character's perception for developer tools.
+func BakeryPerception(path string, scope simulation.Scope, actor string) (int, error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return 0, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return 0, fmt.Errorf("no saved actor %q", actor)
+	}
+	return bakery.PerceptionOf(actor), nil
+}
+
 func readBakery(path string, scope simulation.Scope) (*simulation.Bakery, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {
