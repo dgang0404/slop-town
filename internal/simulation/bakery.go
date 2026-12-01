@@ -140,6 +140,9 @@ type SpatialEntity struct {
 	Partner              string          `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool            `json:",omitempty"`
 	Parents              []string        `json:",omitempty"` // A child's parents, sorted.
+	Gone                 bool            `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
+	PickedTick           int64           `json:",omitempty"` // When a sprig was picked; it wilts a day later.
+	Measures             int             `json:",omitempty"` // Measures of flour left in a sack that has been used.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -161,6 +164,7 @@ type Bakery struct {
 	Homes            []Home         `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
 	Street           string         `json:",omitempty"` // The ID of the street's name, from the street names list.
 	Businesses       []Business     `json:",omitempty"` // The town's businesses besides the bakery.
+	ErrandsDay       int64          `json:",omitempty"` // The last town day requests came and went (changes.go).
 	PrepCell         CellPosition   `json:",omitempty"`
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
@@ -281,10 +285,11 @@ const (
 	// outingVersion (75, in outings.go): the townsfolk go out each day to visit the bakery.
 	// businessVersion (76, in business.go): businesses line the street, each with a townsperson working there.
 	// familyVersion (77, in family.go): the townsfolk live as singles, couples and families.
+	// changeVersion (78, in changes.go): flour is used up, sprigs wilt, and requests come and go.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = familyVersion
+	latestContentVersion = changeVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -324,7 +329,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = familyVersion
+		b.ContentVersion = changeVersion
 		if setup.beforeFamilies {
 			b.ContentVersion = businessVersion
 		}
@@ -593,7 +598,10 @@ func (b *Bakery) Validate() error {
 		if err := b.validOuting(id, e); err != nil {
 			return err
 		}
-		if _, err := b.PositionOf(id); err != nil {
+		if err := b.validChanges(id, e); err != nil {
+			return err
+		}
+		if _, err := b.PositionOf(id); err != nil && !e.Gone {
 			return err
 		}
 		if e.Kind == Telephone && (b.ContentVersion < phoneContentVersion || e.Portable || e.Placement.HolderID != "") {

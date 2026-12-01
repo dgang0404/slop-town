@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// A town that changes (docs/plans/procedural-towns.md, step 7). In a town the
+// player sized, things don't stay as they were made:
+//   - Things get used up. Each day's batch of bread uses a measure of flour
+//     from a sack in the crate; a sack holds three, and when it is empty it
+//     is gone. The porter's rule then brings a new one.
+//   - Things wear away. A mint sprig wilts a day after it is picked, wherever
+//     it is, and is gone.
+//   - Requests come and go. Each morning the seed may have a few people in
+//     town, residents or townsfolk, want something they don't have a request
+//     out for already. Whoever asks them “Is there anything I can help you
+//     with?” hears it, as with the keepsake. Bringing it pleases them and they
+//     like whoever brought it a little more; there is no reward to hand over.
+//     A request nobody brings within three days is dropped.
+//
+// Something gone stays on record, so notebooks and journals can still name
+// it, but it is nowhere in the world: nobody can see, hold or use it.
+const (
+	changeVersion = 78
+
+	flourMeasures   = 3       // Days of baking in a sack of flour.
+	wiltMinutes     = 24 * 60 // A picked sprig lasts a day.
+	errandDays      = 3       // A request nobody brings is dropped after this many days.
+	errandsMorning  = 8 * 60  // Requests come at 8:00.
+	maxDailyErrands = 2
+	errandPrefix    = "errand-"
+)
+
+// townChanges runs each minute: wilting, and each morning's requests.
+func (b *Bakery) townChanges(tick int64) {
+	if b.ContentVersion < changeVersion || !b.MinuteClock {
+		return
+	}
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+		e := b.Entities[id]
+		if !e.Gone && e.PickedTick > 0 && tick-e.PickedTick >= wiltMinutes {
+			b.makeGone(id)
+		}
+	}
+	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= errandsMorning {
+		b.ErrandsDay = today
+		b.morningErrands(today)
+	}
+}
+
+// makeGone takes something out of the world for good.
+func (b *Bakery) makeGone(id string) {
+	e := b.Entities[id]
+	e.Gone, e.Placement, e.Measures = true, Placement{}, 0
+	b.Entities[id] = e
+}
+
+// useFlour takes a measure of flour from the oldest sack in the crate for the
+// day's baking. An empty sack is gone.
+func (b *Bakery) useFlour(prefix string) {
+	if b.ContentVersion < changeVersion {
+		return
+	}
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+		e := b.Entities[id]
+		if e.Placement.HolderID != prefix+"crate" || e.Name != "sack of flour" || e.Gone {
+			continue
+		}
+		if e.Measures == 0 {
+			e.Measures = flourMeasures // A sack from before it was ever used.
+		}
+		e.Measures--
+		b.Entities[id] = e
+		if e.Measures == 0 {
+			b.makeGone(id)
+		}
+		return
+	}
+}
+
+// morningErrands drops requests nobody brought in time and gives a few
+// people a new one.
+func (b *Bakery) morningErrands(today int64) {
+	quests := slices.Clone(b.Quests)
+	for i := range quests {
+		if q := &quests[i]; q.Reward == "" && q.DoneBy == "" && !q.Dropped && today-q.Day >= errandDays {
+			q.Dropped = true
+		}
+	}
+	b.Quests = quests
+	wants := b.suppliableWants()
+	if len(wants) == 0 {
+		return
+	}
+	var askers []string
+	for _, c := range b.Census() {
+		if _, open := b.openRequest(c.ID); !open && b.Entities[c.ID].aware() {
+			askers = append(askers, c.ID)
+		}
+	}
+	day := uint64(today)
+	shuffle(b.Seed, "errand/askers/"+strconv.FormatUint(day, 10), askers)
+	n := min(int(seededSample(b.Seed, "errand/count", day)%(maxDailyErrands+1)), len(askers))
+	for i, giver := range askers[:n] {
+		want := wants[seededSample(b.Seed, "errand/want/"+giver, day)%uint64(len(wants))]
+		b.Quests = append(b.Quests, Quest{ID: errandPrefix + strconv.FormatUint(day, 10) + "-" + strconv.Itoa(i+1), Giver: giver, Want: want.ID, Day: today})
+	}
+}
+
+// openRequest is the request this person has out, if any: their most recent
+// one that isn't done or dropped.
+func (b *Bakery) openRequest(giver string) (int, bool) {
+	for i := len(b.Quests) - 1; i >= 0; i-- {
+		if q := b.Quests[i]; q.Giver == giver && q.DoneBy == "" && !q.Dropped {
+			return i, true
+		}
+	}
+	return -1, false
+}
+
+// isErrand reports whether a quest is one of the requests that come and go.
+func (q Quest) isErrand() bool { return strings.HasPrefix(q.ID, errandPrefix) }
+
+func (b *Bakery) validChanges(id string, e SpatialEntity) error {
+	if !e.Gone && e.PickedTick == 0 && e.Measures == 0 {
+		return nil
+	}
+	if b.ContentVersion < changeVersion || e.Kind != Item || e.PickedTick < 0 || e.Measures < 0 || e.Measures > flourMeasures ||
+		(e.Measures != 0 && e.Name != "sack of flour") || (e.PickedTick != 0 && e.Name != "mint sprig") ||
+		(e.Gone && (e.Placement != Placement{} || e.Measures != 0)) {
+		return fmt.Errorf("invalid wear for %q", id)
+	}
+	return nil
+}
+
+// validErrand checks one of the requests that come and go.
+func (b *Bakery) validErrand(q Quest) error {
+	if b.ContentVersion < changeVersion || q.Reward != "" || q.Day < 1 || !b.Entities[q.Giver].aware() && !b.Entities[q.Giver].Dead {
+		return fmt.Errorf("invalid request %q", q.ID)
+	}
+	if q.Dropped && q.DoneBy != "" {
+		return fmt.Errorf("request %q was both done and dropped", q.ID)
+	}
+	return nil
+}

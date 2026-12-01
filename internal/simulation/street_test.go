@@ -14,7 +14,7 @@ func TestHomesOnTheStreet(t *testing.T) {
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.bakery
 	homes := len(b.Homes)
-	if b.ContentVersion != familyVersion || len(b.Cells) != bakeryHeight+(homes+1)/2 || b.StreetName() == "" {
+	if b.ContentVersion != latestContentVersion || len(b.Cells) != bakeryHeight+(homes+1)/2 || b.StreetName() == "" {
 		t.Fatal(b.ContentVersion, len(b.Cells), b.Street)
 	}
 	numbers := map[int]bool{}

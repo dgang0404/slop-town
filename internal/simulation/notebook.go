@@ -91,6 +91,11 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 			return fmt.Errorf("harvested item %q already exists", id)
 		}
 		b.Entities[id] = SpatialEntity{Kind: Item, Name: "mint sprig", Portable: true, Placement: Placement{HolderID: event.Payload.HolderID}}
+		if b.ContentVersion >= changeVersion {
+			sprig := b.Entities[id]
+			sprig.PickedTick = event.Tick // It wilts a day later (changes.go).
+			b.Entities[id] = sprig
+		}
 		if b.ContentVersion >= regrowthContentVersion {
 			plant := effect.entity
 			plant.Growth.HarvestTick = event.Tick

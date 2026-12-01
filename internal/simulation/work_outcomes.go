@@ -70,6 +70,7 @@ func (b *Bakery) workOutcomes(tick int64) {
 	baker := prefix + "baker"
 	if e := b.Entities[baker]; b.onDutyAt(baker, tick) == "prep" && e.BakedDay != today {
 		e.BakedDay, e.Batch = today, batchQuality(e)
+		b.useFlour(prefix) // In a town that changes, baking uses flour (changes.go).
 		if e.Batch == excellentBatch {
 			feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
 		}

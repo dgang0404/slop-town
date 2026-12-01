@@ -23,7 +23,7 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 	}
 	c := townWith(t, 42, TownCustom, 30, 4, nil)
 	b := c.bakery
-	if len(b.Businesses) != 4 || b.ContentVersion != familyVersion || len(b.Cells) != bakeryHeight+(len(b.Homes)+4+1)/2 {
+	if len(b.Businesses) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != bakeryHeight+(len(b.Homes)+4+1)/2 {
 		t.Fatal(len(b.Businesses), len(b.Cells))
 	}
 	kinds, workers, numbers := map[string]bool{}, map[string]bool{}, map[int]bool{}

@@ -83,12 +83,14 @@ var questGiverRoles = []string{"baker", "porter", "guest", "clerk"}
 
 // Quest is one resident's request and what they give back for it.
 type Quest struct {
-	ID     string
-	Giver  string
-	Want   string   // A questWants ID.
-	Reward string   // The entity given back.
-	Told   []string `json:",omitempty"` // Who has heard the request, in the order they asked.
-	DoneBy string   `json:",omitempty"` // Who brought the thing and was given the reward.
+	ID      string
+	Giver   string
+	Want    string   // A questWants ID.
+	Reward  string   // The entity given back.
+	Told    []string `json:",omitempty"` // Who has heard the request, in the order they asked.
+	DoneBy  string   `json:",omitempty"` // Who brought the thing and was given the reward.
+	Day     int64    `json:",omitempty"` // The town day a request that comes and goes was made (changes.go).
+	Dropped bool     `json:",omitempty"` // Nobody brought it in time, so it was dropped.
 }
 
 func (b *Bakery) wantFor(id string) (QuestWant, bool) {
@@ -133,9 +135,18 @@ func (b *Bakery) addQuests() {
 	b.Quests = []Quest{{ID: mirrorQuest, Giver: giver, Want: want.ID, Reward: reward}}
 }
 
+// questBy is this person's request: the one they have out, or else their
+// most recent that wasn't dropped.
 func (b *Bakery) questBy(giver string) (int, bool) {
-	i := slices.IndexFunc(b.Quests, func(q Quest) bool { return q.Giver == giver })
-	return i, i >= 0
+	if i, ok := b.openRequest(giver); ok {
+		return i, true
+	}
+	for i := len(b.Quests) - 1; i >= 0; i-- {
+		if b.Quests[i].Giver == giver && !b.Quests[i].Dropped {
+			return i, true
+		}
+	}
+	return -1, false
 }
 
 // helpReply is how listener answers someone asking if they can help, and the
@@ -153,6 +164,8 @@ func (b *Bakery) helpReply(speaker, listener string) (reply, quest string) {
 		return "Not any more. Thank you again for the " + want.Item + ".", ""
 	case q.DoneBy != "":
 		return "Not any more, thanks. Someone already brought me the " + want.Item + ".", ""
+	case q.isErrand():
+		return "If you could bring me a " + want.Item + ", I'd be ever so grateful.", q.ID
 	case reward.Placement.HolderID != listener:
 		return "Not right now, thanks.", ""
 	}
@@ -195,7 +208,12 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 	if i, ok := b.questBy(recipient); ok {
 		q := b.Quests[i]
 		want, _ := b.wantFor(q.Want)
-		if q.DoneBy == "" && slices.Contains(q.Told, actorID) && item.Name == want.Item && b.Entities[q.Reward].Placement.HolderID == recipient {
+		switch {
+		case q.DoneBy != "" || q.Dropped || !slices.Contains(q.Told, actorID) || item.Name != want.Item:
+		case q.isErrand():
+			payload.Errand = q.ID
+			message += "\nThe " + to.Name + " smiles. “Thank you, that's just what I needed.”"
+		case b.Entities[q.Reward].Placement.HolderID == recipient:
 			payload.Reward = q.Reward
 			message += "\nThe " + to.Name + " smiles and hands you the " + b.Entities[q.Reward].Name + "."
 		}
@@ -206,7 +224,7 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 // completeQuest hands over the reward once the thing asked for is given.
 func (b *Bakery) completeQuest(event Event) {
 	reward := event.Payload.Reward
-	if reward == "" {
+	if reward == "" && event.Payload.Errand == "" {
 		return
 	}
 	giver := event.Payload.HolderID
@@ -216,9 +234,11 @@ func (b *Bakery) completeQuest(event Event) {
 	}
 	b.Quests = slices.Clone(b.Quests)
 	b.Quests[i].DoneBy = event.ActorID
-	item := b.Entities[reward]
-	item.Placement = Placement{HolderID: event.ActorID}
-	b.Entities[reward] = item
+	if reward != "" {
+		item := b.Entities[reward]
+		item.Placement = Placement{HolderID: event.ActorID}
+		b.Entities[reward] = item
+	}
 	person := b.Entities[giver]
 	feel(&person.Pleased, &person.PleasedFade, &person.Embarrassed, &person.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
 	b.Entities[giver] = person
@@ -230,10 +250,14 @@ func (b *Bakery) completeQuest(event Event) {
 func (b *Bakery) OpenTasks(actor string) []string {
 	var tasks []string
 	for _, q := range b.Quests {
-		if q.DoneBy != "" || !slices.Contains(q.Told, actor) {
+		if q.DoneBy != "" || q.Dropped || !slices.Contains(q.Told, actor) {
 			continue
 		}
 		want, _ := b.wantFor(q.Want)
+		if q.isErrand() {
+			tasks = append(tasks, "Bring the "+b.Entities[q.Giver].Name+" a "+want.Item+".")
+			continue
+		}
 		tasks = append(tasks, "Bring the "+b.Entities[q.Giver].Name+" a "+want.Item+" for their "+b.Entities[q.Reward].Name+".")
 	}
 	return tasks
@@ -315,14 +339,29 @@ func (b *Bakery) useItem(actorID string, actor SpatialEntity, itemID string) (sp
 // validQuests checks each quest's people and things. Like traits, quests do
 // nothing before questVersion, so a test town moved to an older version keeps them.
 func (b *Bakery) validQuests() error {
-	seen := make(map[string]bool)
+	seen, open, ids := make(map[string]bool), make(map[string]bool), make(map[string]bool)
 	for _, q := range b.Quests {
 		_, wanted := b.wantFor(q.Want)
 		reward := b.Entities[q.Reward]
-		if q.ID != mirrorQuest || seen[q.Giver] || b.Entities[q.Giver].Kind != Actor || !wanted || reward.Kind != Item || !reward.ShowsSelf {
+		if ids[q.ID] || b.Entities[q.Giver].Kind != Actor || !wanted {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
-		seen[q.Giver] = true
+		ids[q.ID] = true
+		if q.isErrand() {
+			if err := b.validErrand(q); err != nil {
+				return err
+			}
+			if q.DoneBy == "" && !q.Dropped {
+				if open[q.Giver] {
+					return fmt.Errorf("%q has two requests out", q.Giver)
+				}
+				open[q.Giver] = true
+			}
+		} else if q.ID != mirrorQuest || seen[q.Giver] || reward.Kind != Item || !reward.ShowsSelf || q.Day != 0 || q.Dropped {
+			return fmt.Errorf("invalid quest %q", q.ID)
+		} else {
+			seen[q.Giver] = true
+		}
 		for i, id := range q.Told {
 			if b.Entities[id].Kind != Actor || id == q.Giver || slices.Contains(q.Told[:i], id) {
 				return fmt.Errorf("invalid quest %q", q.ID)
@@ -331,7 +370,7 @@ func (b *Bakery) validQuests() error {
 		if q.DoneBy != "" && !slices.Contains(q.Told, q.DoneBy) {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
-		if q.DoneBy == "" && reward.Placement.HolderID != q.Giver {
+		if !q.isErrand() && q.DoneBy == "" && reward.Placement.HolderID != q.Giver {
 			return fmt.Errorf("invalid quest %q: the giver lost the reward", q.ID)
 		}
 	}

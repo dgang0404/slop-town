@@ -169,6 +169,7 @@ type EventPayload struct {
 	StealthPractice   string         `json:",omitempty"` // First qualifying reach from the floor or a container.
 	BakingPractice    bool           `json:",omitempty"`
 	Reward            string         `json:",omitempty"` // What the recipient of a give handed back for it.
+	Errand            string         `json:",omitempty"` // The request a give brought what was asked for (changes.go).
 	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 }
@@ -366,6 +367,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		events = append(events, residents...)
 		nextBakery.workPractice(next.Tick())
 		nextBakery.workOutcomes(next.Tick())
+		nextBakery.townChanges(next.Tick())
 		nextBakery.notePlace(actorID)
 		if len(nextBakery.Letters) > 0 {
 			events = nextBakery.deliverMail(events)

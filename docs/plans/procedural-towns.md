@@ -1,6 +1,6 @@
 # Procedural towns
 
-Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), step 4, measuring the top number, step 5, careers and businesses (content version 76, `businessVersion`), and step 6, relationships and families (content version 77, `familyVersion`); see Results. The rules are in `internal/simulation/town.go`, `street.go`, `outings.go`, `business.go` and `family.go`.
+Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), step 4, measuring the top number, step 5, careers and businesses (content version 76, `businessVersion`), step 6, relationships and families (content version 77, `familyVersion`), and step 7, a town that changes (content version 78, `changeVersion`); see Results. The rules are in `internal/simulation/town.go`, `street.go`, `outings.go`, `business.go`, `family.go` and `changes.go`.
 
 ## What the owner wants
 
@@ -62,7 +62,7 @@ The residents include the baker, the porter, the guest and the clerk. The top nu
 4. ~~**Measure the top number.**~~ Built 1 December 2026. The developer tool `sloptown measure` times towns of growing size, in memory and in a save. From its numbers, a custom town can have up to 48 residents. The village and town presets stay 7 to 12 and 13 to 24.
 5. ~~**Careers and businesses.**~~ Built 1 December 2026. A town has businesses along its street besides the bakery, from a list packs can change. Each has a townsperson working there, which is their career. The player can choose how many with `-businesses N`, or the seed picks. More kinds of work, and more going on in town, can come later, all seeded.
 6. ~~**Relationships and families.**~~ Built 1 December 2026. The seed groups the townsfolk into households: people who live alone, couples dating, married couples, and families with children. Married couples and families share a home and a family name.
-7. **A town that changes.** Things wear out, get used up and disappear; tasks and quests come and go.
+7. ~~**A town that changes.**~~ Built 1 December 2026. Baking uses up flour and an empty sack is gone; a picked sprig wilts away after a day; each morning a few people may want something, and a request nobody brings is dropped after three days.
 8. **The narrator.** Procedural narration of the town's life, from templates first (§38).
 
 ## The narration idea
@@ -298,3 +298,36 @@ Tests:
 - **Terminal.** `census` showed a marriage. [Terminal test](../../cmd/sloptown/town_test.go)
 
 The `go test ./...` suite (internal/simulation 155 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 7: a town that changes (1 December 2026)
+
+- **Used up** (`changes.go`). Each day's batch of bread uses a measure of flour from the oldest sack in the crate. A sack holds three; when it is empty it is gone, and the porter's existing rule brings a new one, if the porter is strong enough.
+- **Worn away.** A mint sprig wilts a day after it is picked, wherever it is, in someone's hands or not, and is gone.
+- **Gone, but on record.** Something used up or worn away stays in the save under its name, so notebooks and journals can still say “the mint sprig”. It is nowhere in the world: nobody can see, hold or use it.
+- **Requests come and go.** At 8:00 each morning the seed has up to two people in town want something, residents or townsfolk, chosen among those without a request out already. The want comes from the same list as the keepsake quest.
+  - Asked “Is there anything I can help you with?”, they say “If you could bring me a wooden spoon, I'd be ever so grateful.”, and `tasks` lists “Bring the baker a wooden spoon.”
+  - Bringing it pleases them (“The baker smiles. “Thank you, that's just what I needed.””), and they like whoever brought it a little more. There is no reward to hand over.
+  - A request nobody brings within three days is dropped, and they say “Not right now, thanks.” again.
+  - The keepsake quest stays as it was, and is never dropped.
+- **Only in a town the player sized.** Today's bakery, without `-town`, doesn't change this way, so its walkthroughs in the README hold.
+- **Checks.** A save is rejected if:
+  - something is gone but still somewhere;
+  - something other than flour has measures, or a sack has more than three;
+  - something other than a sprig was picked;
+  - a person is gone;
+  - a request carries a reward;
+  - someone has two requests out;
+  - a request is both done and dropped;
+  - there are changes in an older town.
+- **Not yet.** Nothing else wears out, and things are only used up by baking. Everything else waits for the economy and more kinds of work.
+
+Tests:
+- **Simulation.**
+  - Flour: in a village, three and a half days of baking used up the first sack. A strong porter restocked, a weak one didn't, and the town restored. Today's bakery kept its flour.
+  - Sprigs: a sprig in the player's hand was still there a minute before the day was out and gone a minute after, with its name on record and nothing left in view. The town restored.
+  - Requests: six mornings made requests, and the early ones nobody brought were dropped. The baker asked for the spoon; the request showed in `tasks`, and bringing it pleased the baker, raised their liking for the player, emptied `tasks` and earned thanks when asked again. The town restored.
+  - Tampering: nine kinds were rejected.
+
+  [Simulation checks](../../internal/simulation/changes_test.go)
+
+The `go test ./...` suite (internal/simulation 149 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
