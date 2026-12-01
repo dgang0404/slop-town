@@ -339,14 +339,14 @@ func (b *Bakery) goOut(actorID string, actor SpatialEntity) (spatialEffect, *act
 	home := b.homeAt(actor.Placement.Cell)
 	if bz := b.businessAt(actor.Placement.Cell); bz != nil {
 		actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Outside, "", false
-		return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: bz.Outside},
+		return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: bz.Outside, Target: b.placeLeft(bz.FloorID)},
 			message: goOutMessage, entityID: actorID, entity: actor}, nil
 	}
 	if home == nil {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You aren't inside anywhere you can go out from."}
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = home.Outside, "", false
-	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: home.Outside},
+	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: home.Outside, Target: b.placeLeft(home.FloorID)},
 		message: b.styleOf(home).goOut, entityID: actorID, entity: actor}, nil
 }
 

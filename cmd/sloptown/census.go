@@ -55,3 +55,51 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 	}
 	return 0
 }
+
+// runChronicle is a developer tool: it tells a saved town's days from its
+// events, as the narrator would (docs/plans/procedural-towns.md, step 8).
+// It sees the whole town, so it isn't for players.
+func runChronicle(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sloptown chronicle", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	path := flags.String("db", "", "existing SQLite save")
+	world := flags.String("world", "bakery", "saved world")
+	timeline := flags.String("timeline", "main", "saved timeline")
+	sources := flags.Bool("sources", false, "end each line with the event it stands for")
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	scope := simulation.Scope{WorldID: *world, TimelineID: *timeline}
+	if flags.NArg() != 0 || *path == "" || !scope.Valid() {
+		flags.Usage()
+		return 2
+	}
+	days, err := storage.BakeryChronicle(*path, scope)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	if len(days) == 0 {
+		fmt.Fprintln(stdout, "Nothing has happened in town yet.")
+	}
+	for i, day := range days {
+		if i > 0 {
+			fmt.Fprintln(stdout)
+		}
+		fmt.Fprintln(stdout, formatBakeryDate(day.Date))
+		if day.Epigraph != "" {
+			fmt.Fprintln(stdout, day.Epigraph)
+		}
+		for _, line := range day.Lines {
+			if *sources {
+				fmt.Fprintf(stdout, "%s  %s [event %d]\n", line.Time, line.Text, line.Sequence)
+			} else {
+				fmt.Fprintf(stdout, "%s  %s\n", line.Time, line.Text)
+			}
+		}
+	}
+	return 0
+}

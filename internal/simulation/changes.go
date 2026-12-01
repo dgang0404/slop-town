@@ -45,6 +45,7 @@ func (b *Bakery) townChanges(tick int64) {
 		e := b.Entities[id]
 		if !e.Gone && e.PickedTick > 0 && tick-e.PickedTick >= wiltMinutes {
 			b.makeGone(id)
+			b.note(id, "item_wilted", EventPayload{Target: id})
 		}
 	}
 	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= errandsMorning {
@@ -78,6 +79,7 @@ func (b *Bakery) useFlour(prefix string) {
 		b.Entities[id] = e
 		if e.Measures == 0 {
 			b.makeGone(id)
+			b.note(prefix+"baker", "item_used_up", EventPayload{Target: id})
 		}
 		return
 	}
@@ -88,8 +90,9 @@ func (b *Bakery) useFlour(prefix string) {
 func (b *Bakery) morningErrands(today int64) {
 	quests := slices.Clone(b.Quests)
 	for i := range quests {
-		if q := &quests[i]; q.Reward == "" && q.DoneBy == "" && !q.Dropped && today-q.Day >= errandDays {
+		if q := &quests[i]; q.isErrand() && q.DoneBy == "" && !q.Dropped && today-q.Day >= errandDays {
 			q.Dropped = true
+			b.note(q.Giver, "request_dropped", EventPayload{Errand: q.ID})
 		}
 	}
 	b.Quests = quests
@@ -108,7 +111,9 @@ func (b *Bakery) morningErrands(today int64) {
 	n := min(int(seededSample(b.Seed, "errand/count", day)%(maxDailyErrands+1)), len(askers))
 	for i, giver := range askers[:n] {
 		want := wants[seededSample(b.Seed, "errand/want/"+giver, day)%uint64(len(wants))]
-		b.Quests = append(b.Quests, Quest{ID: errandPrefix + strconv.FormatUint(day, 10) + "-" + strconv.Itoa(i+1), Giver: giver, Want: want.ID, Day: today})
+		id := errandPrefix + strconv.FormatUint(day, 10) + "-" + strconv.Itoa(i+1)
+		b.Quests = append(b.Quests, Quest{ID: id, Giver: giver, Want: want.ID, Day: today})
+		b.note(giver, "request_made", EventPayload{Errand: id})
 	}
 }
 

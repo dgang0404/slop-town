@@ -170,6 +170,7 @@ type EventPayload struct {
 	BakingPractice    bool           `json:",omitempty"`
 	Reward            string         `json:",omitempty"` // What the recipient of a give handed back for it.
 	Errand            string         `json:",omitempty"` // The request a give brought what was asked for (changes.go).
+	Batch             int            `json:",omitempty"` // How a batch of bread turned out (work_outcomes.go).
 	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 }
@@ -368,6 +369,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextBakery.workPractice(next.Tick())
 		nextBakery.workOutcomes(next.Tick())
 		nextBakery.townChanges(next.Tick())
+		events = nextBakery.recordChanges(events)
 		nextBakery.notePlace(actorID)
 		if len(nextBakery.Letters) > 0 {
 			events = nextBakery.deliverMail(events)

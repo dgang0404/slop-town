@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"slices"
+	"strings"
+	"testing"
+)
+
+func historyVisit(c *Coordinator) func(func(Event) error) error {
+	return func(record func(Event) error) error {
+		for _, e := range c.History() {
+			if err := record(e); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+}
+
+// The chronicle tells each day of a town from its events, opening with the
+// day's line. Every sentence stands for a recorded event, and the story holds
+// together: nobody leaves a place they didn't go into, or goes home without
+// having set off.
+func TestTheChronicle(t *testing.T) {
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	waitMinutes(t, c, 2*minutesPerDay, "days")
+	b := c.bakery
+	days, err := b.Chronicle(historyVisit(c))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(days) < 2 {
+		t.Fatal(len(days))
+	}
+	bySequence := map[uint64]Event{}
+	for _, e := range c.History() {
+		bySequence[e.Sequence] = e
+	}
+	kinds := map[string]bool{}
+	for d, day := range days {
+		if day.Epigraph != b.DayOpening(bySequence[day.Lines[0].Sequence].Tick) || !strings.HasPrefix(day.Epigraph, "“") || !strings.Contains(day.Epigraph, "” — ") {
+			t.Fatal(d, day.Epigraph)
+		}
+		inside := map[string]string{} // Who is in which place, as the chronicle tells it.
+		out := map[string]bool{}
+		for _, line := range day.Lines {
+			e, ok := bySequence[line.Sequence]
+			if !ok || b.chronicleLine(e) != line.Text {
+				t.Fatal("a line without its event:", line)
+			}
+			kinds[e.Kind] = true
+			who, rest, _ := strings.Cut(line.Text, " ")
+			if b.isTownsfolk(e.ActorID) {
+				who = b.Entities[e.ActorID].Name
+				rest = strings.TrimPrefix(line.Text, who+" ")
+			}
+			switch {
+			case strings.HasPrefix(rest, "sets off from "):
+				out[who] = true
+			case strings.HasPrefix(rest, "goes into the "):
+				inside[who] = strings.TrimPrefix(rest, "goes into ")
+			case strings.HasPrefix(rest, "leaves the "):
+				if place := strings.TrimPrefix(rest, "leaves "); inside[who] != place && d == 0 {
+					t.Fatal(who, "left", place, "without going into it:", line)
+				}
+				delete(inside, who)
+			case rest == "goes home." && d == 0 && !out[who] && b.isTownsfolk(e.ActorID):
+				t.Fatal(who, "went home without setting off")
+			}
+		}
+	}
+	for _, kind := range []string{"actor_went_out", "actor_went_in", "actor_went_home", "bread_baked"} {
+		if !kinds[kind] {
+			t.Fatal("the chronicle never told a", kind, kinds)
+		}
+	}
+	// The day's line comes from the seed, and changes from day to day.
+	if days[0].Epigraph == days[1].Epigraph && b.DayOpening(1) == b.DayOpening(minutesPerDay+1) && b.DayOpening(1) == b.DayOpening(2*minutesPerDay+1) {
+		t.Fatal("every day opens the same way")
+	}
+	if again := townWith(t, 42, TownVillage, 0, -1, nil).bakery; again.DayOpening(1) != b.DayOpening(1) {
+		t.Fatal("the same seed opened the day differently")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("doesn't restore")
+	}
+}
+
+// The town's changes are recorded as events: flour used up, a sprig wilting,
+// requests made and dropped.
+func TestChangesAreRecorded(t *testing.T) {
+	c := changingTown(t)
+	waitMinutes(t, c, 1, "start")
+	c.bakery.Entities["bakery/mint/sprig-1"] = SpatialEntity{Kind: Item, Name: "mint sprig", Portable: true, PickedTick: c.clock.Tick(),
+		Placement: Placement{HolderID: "bakery/player"}}
+	waitMinutes(t, c, 3*minutesPerDay+12*60, "days")
+	counts := map[string]int{}
+	var lines []string
+	for _, e := range c.History() {
+		if e.Engine == "town" {
+			counts[e.Kind]++
+			lines = append(lines, c.bakery.chronicleLine(e))
+		}
+	}
+	if counts["bread_baked"] != 4 || counts["item_used_up"] != 1 || counts["item_wilted"] != 1 || counts["request_made"] == 0 {
+		t.Fatal(counts)
+	}
+	for _, want := range []string{"The baker bakes the day's bread. It turns out ", "The last of a sack of flour is used up.", "A mint sprig wilts away.", " would like a "} {
+		if !slices.ContainsFunc(lines, func(l string) bool { return strings.Contains(l, want) }) {
+			t.Fatal("no line with", want, lines)
+		}
+	}
+	if !restores(t, c.bakery, c) {
+		t.Fatal("doesn't restore")
+	}
+}
+
+// Today's bakery has no day's line and records no town changes, and a pack
+// can change the lines.
+func TestNarratorOnlyInATownThatHasOne(t *testing.T) {
+	plain := crateTown(t, 5)
+	waitMinutes(t, plain, minutesPerDay, "plain")
+	if plain.bakery.DayOpening(1) != "" {
+		t.Fatal("today's bakery has a day's line")
+	}
+	for _, e := range plain.History() {
+		if e.Engine == "town" {
+			t.Fatal("today's bakery recorded", e.Kind)
+		}
+	}
+	pack := Pack{Ref: PackRef{"verses", 1}, Epigraphs: &ListEdit[Epigraph]{Mode: ListReplace, Entries: []Epigraph{{"kind-heart", "A kind heart is worth more than a full larder.", "A town saying"}}}}
+	lists, err := ComposeContent([]Pack{pack})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b := townWith(t, 42, TownVillage, 0, 0, lists).bakery; b.DayOpening(5) != "“A kind heart is worth more than a full larder.” — A town saying" {
+		t.Fatal(b.DayOpening(5))
+	}
+	for _, bad := range []Epigraph{{"empty", "", "Nobody"}, {"braces", "Hello {player}.", "Nobody"}, {"no-source", "Words.", ""}} {
+		if _, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, Epigraphs: &ListEdit[Epigraph]{Entries: []Epigraph{bad}}}}); err == nil {
+			t.Fatal(bad, "was accepted")
+		}
+	}
+	for i, e := range epigraphs {
+		if !validEpigraph(e) || !strings.Contains(e.Source, ", Act ") {
+			t.Fatal(i, e)
+		}
+	}
+}

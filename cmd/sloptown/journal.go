@@ -175,6 +175,9 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 			if namesPlace {
 				describedPlace = place
 			}
+			if newDay && entry.Opening != "" {
+				addPassage(entry.Opening, "") // A line to open the day (narrator.go).
+			}
 		}
 		continuation := (entry.Action == simulation.ActionApproach || entry.Action == simulation.ActionEnter) && continuingTo != "" && entry.WalkTarget == continuingTo
 		continuingTo = ""

@@ -71,6 +71,7 @@ func (b *Bakery) workOutcomes(tick int64) {
 	if e := b.Entities[baker]; b.onDutyAt(baker, tick) == "prep" && e.BakedDay != today {
 		e.BakedDay, e.Batch = today, batchQuality(e)
 		b.useFlour(prefix) // In a town that changes, baking uses flour (changes.go).
+		b.note(baker, "bread_baked", EventPayload{Batch: e.Batch})
 		if e.Batch == excellentBatch {
 			feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
 		}
@@ -83,6 +84,7 @@ func (b *Bakery) workOutcomes(tick int64) {
 		b.Entities[porter] = e
 		b.Entities[prefix+"flour-day-"+strconv.FormatInt(today, 10)] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true,
 			Weight: flourSackWeight, Placement: Placement{HolderID: prefix + "crate"}}
+		b.note(porter, "flour_restocked", EventPayload{Target: prefix + "flour-day-" + strconv.FormatInt(today, 10)})
 	}
 }
 

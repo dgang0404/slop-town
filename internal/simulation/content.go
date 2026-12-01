@@ -54,6 +54,7 @@ type Pack struct {
 	FamilyNames     *ListEdit[NameEntry]
 	StreetNames     *ListEdit[NameEntry]
 	Businesses      *ListEdit[BusinessKind]
+	Epigraphs       *ListEdit[Epigraph]
 	Themes          []string // Mod-only themes the pack switches on, such as "death".
 }
 
@@ -67,6 +68,7 @@ type TownContent struct {
 	FamilyNames     []NameEntry    `json:",omitempty"`
 	StreetNames     []NameEntry    `json:",omitempty"` // Empty in saves made before streetVersion.
 	Businesses      []BusinessKind `json:",omitempty"` // Empty in saves made before businessVersion.
+	Epigraphs       []Epigraph     `json:",omitempty"` // Empty in saves made before narratorVersion.
 	Themes          []string       `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 }
 
@@ -85,6 +87,7 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		FamilyNames:     slices.Clone(familyNames),
 		StreetNames:     slices.Clone(streetNames),
 		Businesses:      slices.Clone(businessKinds),
+		Epigraphs:       slices.Clone(epigraphs),
 	}
 	seen := map[string]bool{}
 	for _, p := range packs {
@@ -114,6 +117,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.Businesses, err = applyList(c.Businesses, p.Businesses, func(k BusinessKind) string { return k.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, businesses: %w", p.Ref.ID, err)
+		}
+		if c.Epigraphs, err = applyList(c.Epigraphs, p.Epigraphs, func(e Epigraph) string { return e.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, epigraphs: %w", p.Ref.ID, err)
 		}
 		for _, theme := range p.Themes {
 			if !slices.Contains(c.Themes, theme) {
@@ -218,6 +224,11 @@ func (c *TownContent) validate() error {
 		if err := checkList("street names", c.StreetNames, func(n NameEntry) string { return n.ID }, func(n NameEntry) bool {
 			return plainText(n.Name, 40) && !strings.ContainsAny(n.Name, "{}")
 		}); err != nil {
+			return err
+		}
+	}
+	if len(c.Epigraphs) > 0 {
+		if err := checkList("epigraphs", c.Epigraphs, func(e Epigraph) string { return e.ID }, validEpigraph); err != nil {
 			return err
 		}
 	}

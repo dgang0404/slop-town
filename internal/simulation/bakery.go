@@ -176,7 +176,8 @@ type Bakery struct {
 
 	// now is the tick of the action being resolved. It is not saved; the
 	// coordinator sets it before each turn so chance rules replay the same.
-	now int64
+	now   int64
+	notes []townNote // This turn's changes to the town, to record as events (narrator.go).
 }
 
 // BakerySetup selects the content of a new timeline. The save supplies the
@@ -286,10 +287,11 @@ const (
 	// businessVersion (76, in business.go): businesses line the street, each with a townsperson working there.
 	// familyVersion (77, in family.go): the townsfolk live as singles, couples and families.
 	// changeVersion (78, in changes.go): flour is used up, sprigs wilt, and requests come and go.
+	// narratorVersion (79, in narrator.go): the town's changes are events, and each day opens with a line.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = changeVersion
+	latestContentVersion = narratorVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -329,7 +331,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = changeVersion
+		b.ContentVersion = narratorVersion
 		if setup.beforeFamilies {
 			b.ContentVersion = businessVersion
 		}

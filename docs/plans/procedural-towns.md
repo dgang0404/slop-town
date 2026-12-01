@@ -1,6 +1,6 @@
 # Procedural towns
 
-Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), step 4, measuring the top number, step 5, careers and businesses (content version 76, `businessVersion`), step 6, relationships and families (content version 77, `familyVersion`), and step 7, a town that changes (content version 78, `changeVersion`); see Results. The rules are in `internal/simulation/town.go`, `street.go`, `outings.go`, `business.go`, `family.go` and `changes.go`.
+Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), step 4, measuring the top number, step 5, careers and businesses (content version 76, `businessVersion`), step 6, relationships and families (content version 77, `familyVersion`), step 7, a town that changes (content version 78, `changeVersion`), and step 8, the narrator (content version 79, `narratorVersion`); see Results. Every step of this plan is built. The rules are in `internal/simulation/town.go`, `street.go`, `outings.go`, `business.go`, `family.go`, `changes.go` and `narrator.go`.
 
 ## What the owner wants
 
@@ -63,11 +63,11 @@ The residents include the baker, the porter, the guest and the clerk. The top nu
 5. ~~**Careers and businesses.**~~ Built 1 December 2026. A town has businesses along its street besides the bakery, from a list packs can change. Each has a townsperson working there, which is their career. The player can choose how many with `-businesses N`, or the seed picks. More kinds of work, and more going on in town, can come later, all seeded.
 6. ~~**Relationships and families.**~~ Built 1 December 2026. The seed groups the townsfolk into households: people who live alone, couples dating, married couples, and families with children. Married couples and families share a home and a family name.
 7. ~~**A town that changes.**~~ Built 1 December 2026. Baking uses up flour and an empty sack is gone; a picked sprig wilts away after a day; each morning a few people may want something, and a request nobody brings is dropped after three days.
-8. **The narrator.** Procedural narration of the town's life, from templates first (§38).
+8. ~~**The narrator.**~~ Built 1 December 2026. The town's changes are recorded as events; a developer tool, `chronicle`, tells a town's days from them with templates; and each day opens with a line from Shakespeare in the player's journal.
 
 ## The narration idea
 
-The owner suggested drawing on Shakespeare's works for the narration in the whimsical base game. His plays and poems are in the public domain, so the original texts are free to use. Modern editions can add copyrighted notes, so we'd work from an original public-domain text and record where it came from, as §14.5 asks of its other sources. Templates could borrow his turns of phrase, and a narrator voice could quote him at the right moments. This belongs to step 8.
+The owner suggested drawing on Shakespeare's works for the narration in the whimsical base game. His plays and poems are in the public domain, so the original texts are free to use. Modern editions can add copyrighted notes, so we'd work from an original public-domain text and record where it came from, as §14.5 asks of its other sources. Templates could borrow his turns of phrase, and a narrator voice could quote him at the right moments. Step 8 begins with the second: each day opens with one of his lines.
 
 (“Hamlet” had come up as a size of town, meaning a very small village, not the play. The sizes are now a village and a town.)
 
@@ -331,3 +331,43 @@ Tests:
   [Simulation checks](../../internal/simulation/changes_test.go)
 
 The `go test ./...` suite (internal/simulation 149 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 8: the narrator (1 December 2026)
+
+Following the master design's narrative engine (§38): the simulation produces facts, and the narrator only tells them. It works from templates, with no model, and every line it writes stands for one recorded event.
+
+- **The town's changes are events** (`narrator.go`). In a town the player sized, these are now recorded in the timeline like anything else that happens:
+  - the day's bread being baked, with how it turned out;
+  - a sack of flour brought in, or used up;
+  - a sprig wilting;
+  - a request made or dropped.
+
+  Going out now also records the place left, so a home and a shop that face each other across the street can't be confused.
+- **The chronicle.** `sloptown chronicle -db PATH` tells a saved town's days from its events, one line each with the time:
+  - who set off from which address, went into the bakery or a shop, left, and went home;
+  - what was asked for, brought and dropped;
+  - what was baked, brought in, used up and wilted.
+
+  `-sources` ends each line with the event it stands for. The chronicle sees the whole town, so it is a developer tool, as AGENTS.md asks: “7:01 Bramble Oakhollow sets off from 2 Honeysuckle Row.”, “7:17 The baker bakes the day's bread. It turns out good.”, “8:00 Wren Briarwell would like a mint sprig.”
+- **A line to open each day.** Each town day opens with a line from Shakespeare, picked by the seed. The player's journal shows it at the start of each day's chapter, and the chronicle under each day's date. It states no fact, so it tells the player nothing they couldn't know.
+  - The base game's list, `epigraphs`, has fourteen well-known lines from the public-domain plays: As You Like It, Romeo and Juliet, A Midsummer Night's Dream, The Merchant of Venice, The Tempest, Troilus and Cressida, Hamlet, All's Well That Ends Well, Twelfth Night and The Merry Wives of Windsor.
+  - Each is in its modern-spelling form, with its play, act and scene.
+  - Packs can change the list.
+- **Only in a town with a narrator.** Today's bakery has no line to open its days and records no town changes, so its journal and history are as they were.
+- **Not yet.** The narrator doesn't yet write the player's moment-to-moment prose in its own voice, choose a line to suit the day's events, or find the threads in a town's story (§38.3). The hundred-seed campaign of §39 can build on the chronicle.
+
+Tests:
+- **Simulation.**
+  - The chronicle: two days of a village gave two chronicle days. Each opened with that day's line, and every line matched the event it stands for. The story held together: nobody left a place the chronicle hadn't seen them go into, and nobody went home without having set off. It told townsfolk going out, going in, going home, and the bread being baked. The day's line came from the seed and changed from day to day, and the town restored.
+  - Changes recorded: three and a half days in a village with a picked sprig recorded four bakes, one sack used up, one wilted sprig and the morning requests, each with its chronicle line.
+  - Only in a town with a narrator: today's bakery had no day's line and recorded no town changes. A pack's line replaced the list, and an empty line, a placeholder or a missing source was rejected. Every base line was valid and named its act.
+
+  [Simulation checks](../../internal/simulation/narrator_test.go)
+- **Terminal.** In a village on seed 42:
+  - the journal opened day 1 with “The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1;
+  - `chronicle -sources` began with the date and that line, and told “7:01 Bramble Oakhollow sets off from 2 Honeysuckle Row.” with its event;
+  - today's bakery's journal had no such line.
+
+  [Terminal test](../../cmd/sloptown/town_test.go)
+
+The `go test ./...` suite (internal/simulation 141 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
