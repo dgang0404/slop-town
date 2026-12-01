@@ -52,7 +52,10 @@ The prologue must always leave enough evidence to name the culprit, the room and
 5. ~~**Clues.**~~ Built 1 December 2026. Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
 6. **Accusing**, and how the mystery ends.
 7. **The example pack**, `content/murder-mystery`.
-8. **Tuning**, checking every seed is solvable.
+8. **Lies, told well and spotted.** How convincing a lie is would depend on the liar's charm and intellect. Whether a listener notices a slip would depend on their perception and how well they know the liar. A slip shows on the face, so noticing it is seeing something real, and the clue stays fair.
+9. **Tuning**, checking every seed is solvable. If a crime leaves too little evidence to name the culprit, the room and the weapon, the setup draws again from the seed with a count of tries mixed in. It stays deterministic and needs no clues placed by hand.
+
+Steps 7 to 9 come after the first five steps of [inner life](inner-life.md), since needs change who is out in the evening, and the evidence depends on that (owner decision, 1 December 2026).
 
 Each step gets its tests, its results here and a commit, as the stats did.
 
@@ -184,8 +187,8 @@ The `go test ./...` suite (internal/simulation 130 s), the phase 0 check script 
 - **Version 81.** Towns the player sizes are made at content version 81. Older saves keep their rules. The base game and the smoke hash are untouched.
 - **Not yet.**
   - Residents don't ask each other about last night yet, so they can't piece it together on their own (step 6 or tuning).
-  - A sharper eye finding a trace sooner waits for tuning (step 8), where the difficulty levels are set.
-  - Over twelve seeds, the evidence ranges from plenty (a housemate saw the culprit take the rolling pin, go out, come home and put it down) to very little (a crime at home with nobody near). Making every seed solvable is step 8.
+  - A sharper eye finding a trace sooner waits for tuning (step 9), where the difficulty levels are set.
+  - Over twelve seeds, the evidence ranges from plenty (a housemate saw the culprit take the rolling pin, go out, come home and put it down) to very little (a crime at home with nobody near). Making every seed solvable is step 9.
 
 Tests:
 - **Simulation.**
