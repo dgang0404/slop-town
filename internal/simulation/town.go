@@ -11,9 +11,9 @@ import (
 
 // Procedural towns (docs/plans/procedural-towns.md, step 1, owner decisions
 // of 1 December 2026). Starting a new game, the player chooses how big the
-// town is: a village, a town, or a number of residents of their own. A town
-// has at least seven residents. The top number is provisional until it is
-// measured against the master design's hardware tiers.
+// town is: a village (7 to 12 residents), a town (13 to 24), or a number of
+// residents of their own up to MaxPopulation, which comes from measuring what
+// a minute of town time costs (step 4, the measure developer tool).
 //
 // The baker, the porter, the guest and the clerk are four of the residents.
 // The seed makes the rest, the townsfolk: each gets a name from the town's
@@ -31,8 +31,9 @@ const (
 	TownCustom  = "custom" // A number of residents the player chose.
 
 	MinPopulation  = 7
-	MaxPopulation  = 24 // Provisional, until the measurement step.
+	MaxPopulation  = 48 // Measured: see docs/plans/procedural-towns.md, step 4.
 	villageLargest = 12
+	townLargest    = 24 // A town the seed sizes; a custom one can be bigger.
 
 	townsfolkPrefix = "townsfolk-"
 )
@@ -80,9 +81,9 @@ func populationRange(size string) (least, most int) {
 	case TownVillage:
 		return MinPopulation, villageLargest
 	case TownTown:
-		return villageLargest + 1, MaxPopulation
+		return villageLargest + 1, townLargest
 	case TownCustom:
-		return MinPopulation, MaxPopulation
+		return MinPopulation, max(MaxPopulation, measureCeiling)
 	}
 	return 0, 0
 }

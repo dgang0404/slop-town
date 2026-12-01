@@ -59,7 +59,9 @@ func (b *Bakery) validatePractice(id string, actor SpatialEntity) error {
 	}
 	walked := actor.Fatigue != 0 || actor.Strides != 0
 	if actor.WalkedCells == 0 {
-		if actor.EnduranceBouts < trainedBouts && walked {
+		// A town's street beyond the corner isn't tracked, so someone may have
+		// walked only there (street.go).
+		if actor.EnduranceBouts < trainedBouts && walked && b.streetRows() == 0 {
 			return fmt.Errorf("missing walking route for %q", id)
 		}
 		return nil

@@ -1,6 +1,6 @@
 # Procedural towns
 
-Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`); see Results. The rules are in `internal/simulation/town.go`, `street.go` and `outings.go`.
+Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), step 2, homes on the street (content version 74, `streetVersion`), and step 3, out and about (content version 75, `outingVersion`), and step 4, measuring the top number; see Results. The rules are in `internal/simulation/town.go`, `street.go` and `outings.go`.
 
 ## What the owner wants
 
@@ -50,16 +50,16 @@ The [master design](../design/Slop_Town_Master_Design_Revised_v7.docx) already c
 | --- | --- | --- |
 | `village` | 7 to 12 | The seed picks |
 | `town` | 13 to 24 | The seed picks |
-| A number | 7 to 24 | Exactly that many |
+| A number | 7 to 48 | Exactly that many |
 
-The residents include the baker, the porter, the guest and the clerk. The top number, 24, is provisional: step 4 measures it against the 4 GB and 8 GB tiers.
+The residents include the baker, the porter, the guest and the clerk. The top number, 48, comes from step 4's measurements; see its results.
 
 ## Order
 
 1. ~~**Choose the town, and its townsfolk.**~~ Built 1 December 2026. `-town village`, `-town town` or `-town N` makes a new game whose population comes from the choice and the seed. Each resident beyond the four is a townsperson: a seeded name from name lists that packs can change, every trait and stat by the shared rules, and an apartment of their own. They stay home for now.
 2. ~~**Homes on the street.**~~ Built 1 December 2026. The street runs south past the corner, with a numbered front door for each townsperson's home on one side or the other. The seed names the street and decides who lives at which number. Counting the bakery, a village's street has 4 to 9 buildings and a town's 10 to 21; the master design's first slice of 8 to 10 is a large village or a small town.
 3. ~~**Out and about.**~~ Built 1 December 2026. Each day the bakery is open, every townsperson comes out of their front door, walks up the street into the bakery, stays a while and goes home, by the player's own commands. They are written by name: “You see Hazel Thistlewood”, not “the Hazel Thistlewood”. Defaulting new games to a village waits until later, with the other limits the owner set aside (1 December 2026).
-4. **Measure the top number.** Time a turn and measure memory for towns of growing size on modest hardware (Lubuntu, the 4 GB and 8 GB tiers), and set the limits from it.
+4. ~~**Measure the top number.**~~ Built 1 December 2026. The developer tool `sloptown measure` times towns of growing size, in memory and in a save. From its numbers, a custom town can have up to 48 residents. The village and town presets stay 7 to 12 and 13 to 24.
 5. **Careers and businesses.** More kinds of work and more shops, each seeded, and the player chooses how many buildings and businesses.
 6. **Relationships and families.** Residents who start out dating, married or raising children, living together, from the seed.
 7. **A town that changes.** Things wear out, get used up and disappear; tasks and quests come and go.
@@ -170,3 +170,41 @@ Tests:
 - **Terminal.** On seed 42, the village's first visitor was written “You see Cedric Puddlefoot to the south.” and “Cedric Puddlefoot is inside the bakery.”, and nowhere with “the”. [Terminal test](../../cmd/sloptown/town_test.go)
 
 The `go test ./...` suite (internal/simulation 117 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 4: measuring the top number (1 December 2026)
+
+**The tool.** `go run ./cmd/sloptown measure` makes custom towns of the sizes given (`-sizes 7,12,24,48,96`, beyond the players' limit for measuring only) and plays each from 7:00. Each town is played in memory (`-minutes`) and in a real save (`-saved-minutes`), on one core by default (`-cores`). For each size it reports:
+- milliseconds per minute of town time in memory, and the slowest single minute;
+- memory used;
+- milliseconds per minute in a save, as the terminal plays with `-db`;
+- how many KB the save grows per hour of town time.
+
+It runs in seconds. The owner can run it on the Lubuntu machine the game should run on.
+
+**Measured here.** An 11th-generation Intel Core i5-1135G7 laptop, on one core, Ubuntu 22.04. Each town played a whole day (1,440 minutes) in memory and 10 hours in a save, on seed 42:
+
+| Residents | ms per minute, memory | Slowest minute | Memory | ms per minute, saved | Save growth per hour |
+| --- | --- | --- | --- | --- | --- |
+| 7 | 0.08 | 2.3 ms | 6 MB | 1.4 | 178 KB |
+| 24 | 0.19 | 4.2 ms | 7 MB | 2.5 | 204 KB |
+| 48 | 0.40 | 3.6 ms | 9 MB | 4.4 | 315 KB |
+| 96 | 1.17 | 7.8 ms | 13 MB | 9.5 | 540 KB |
+| 192 (10 hours) | 10.5 | 32 ms | 27 MB | 17 (1 hour) | 752 KB |
+
+**What the numbers say**
+- **Turn time decides the limit, and it grows faster than the town.** Doubling from 96 to 192 residents made a minute five times slower. A long street lets many people see each other at once, so most of the cost is in sight lines. The master design's level of detail (§4.1) is the way past that, when bigger towns are wanted.
+- **Saved play stays steady over a long game.** A saved minute cost the same after ten hours as after one.
+- **Memory is small at every size.** It's well inside even the 4 GB tier.
+- **Saves grow steadily.** About 4 to 5 MB a town day at 24 residents, and over 7 MB at 48. Most of that is there with only the four. That growth, not the population, limits how long a town can last; making saves smaller is a step of its own.
+
+**The rule.** A minute of town time in a save must cost at most about 5 ms on this machine. A night's sleep (480 minutes) then takes about 2 seconds here, and stays within a few seconds on a machine three times slower. A 48-resident town takes 4.4 ms; 96 takes 9.5. So a custom town can have up to 48 residents (`MaxPopulation`).
+- The village (7 to 12) and town (13 to 24) presets keep their ranges, so existing saves still match their seeds.
+- Raising the limit needs no new content version.
+
+**Found by measuring.** A townsperson who had walked only the street beyond the corner, where steps aren't tracked, made the save fail to load (“missing walking route”). The in-memory tests never reloaded at that moment; the saved measurement did. The walking check now allows it in a town with a street, and a regression test reloads a town at every minute of a day.
+
+Tests:
+- **Simulation.** A town of 7 loaded from its save at every minute of a day (the regression), and failed to without the fix. The largest town, 48, had 48 residents, played a day and loaded every ten minutes. 48 was accepted and 49 refused. [Simulation checks](../../internal/simulation/outings_test.go)
+- **Terminal.** `measure -sizes 7,60` reported both towns. Making a 60-resident town afterwards was still refused, so measuring doesn't raise the players' limit. A size of 3 was refused. `-town 99` named the new limit. [Terminal test](../../cmd/sloptown/town_test.go)
+
+The `go test ./...` suite (internal/simulation 115 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

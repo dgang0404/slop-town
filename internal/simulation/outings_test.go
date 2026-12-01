@@ -18,6 +18,9 @@ func TestTownsfolkVisitTheBakery(t *testing.T) {
 		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
+		if minute%15 == 0 && !restores(t, c.bakery, c) {
+			t.Fatal("the town doesn't restore at minute", minute)
+		}
 		for n := 1; n <= homes; n++ {
 			id := b.TownsfolkID(n)
 			at := c.bakery.Entities[id].Placement.Cell
@@ -102,5 +105,35 @@ func TestMeetingATownsperson(t *testing.T) {
 	}
 	if r := c.Submit(player, spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: id})); r.Status != "accepted" {
 		t.Fatal(r)
+	}
+}
+
+// Someone tired from walking only the street beyond the corner, where steps
+// aren't tracked, still loads from a save, at every minute of the day.
+func TestATownLoadsAllDay(t *testing.T) {
+	c := townOf(t, 42, TownCustom, 7, nil)
+	for minute := range 600 {
+		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		if !restores(t, c.bakery, c) {
+			t.Fatal("the town doesn't load at minute", minute, c.bakery.Validate())
+		}
+	}
+}
+
+// The largest town a player can choose plays a day and loads from its save.
+func TestTheLargestTown(t *testing.T) {
+	c := townOf(t, 42, TownCustom, MaxPopulation, nil)
+	if len(c.bakery.Census()) != MaxPopulation {
+		t.Fatal(len(c.bakery.Census()))
+	}
+	for minute := range 600 {
+		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		if minute%10 == 0 && !restores(t, c.bakery, c) {
+			t.Fatal("the town doesn't load at minute", minute, c.bakery.Validate())
+		}
 	}
 }

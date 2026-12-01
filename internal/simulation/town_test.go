@@ -20,12 +20,12 @@ func townOf(t *testing.T, seed int64, size string, population int, content *Town
 
 // The player's choice reads as a village, a town or a number of residents.
 func TestParseTown(t *testing.T) {
-	for choice, want := range map[string][2]any{"": {"", 0}, "village": {TownVillage, 0}, "town": {TownTown, 0}, "7": {TownCustom, 7}, "24": {TownCustom, 24}} {
+	for choice, want := range map[string][2]any{"": {"", 0}, "village": {TownVillage, 0}, "town": {TownTown, 0}, "7": {TownCustom, 7}, "48": {TownCustom, 48}} {
 		if size, n, err := ParseTown(choice); err != nil || size != want[0] || n != want[1] {
 			t.Fatal(choice, size, n, err)
 		}
 	}
-	for _, bad := range []string{"6", "25", "city", "-3", "hamlet"} {
+	for _, bad := range []string{"6", "49", "city", "-3", "hamlet"} {
 		if _, _, err := ParseTown(bad); err == nil {
 			t.Fatal(bad, "was accepted")
 		}
@@ -54,7 +54,7 @@ func TestTownSizes(t *testing.T) {
 	}
 	for _, setup := range []BakerySetup{
 		{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 6},
-		{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 25},
+		{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 49},
 		{SecondTable: true, MinuteClock: true, Town: "city"},
 		{Practice: true, MinuteClock: true, Town: TownVillage},
 		{SecondTable: true, Town: TownVillage},

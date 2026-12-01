@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
 // -town makes a new game with the town size the player chose; difficulty
@@ -33,7 +35,7 @@ func TestPlayInAChosenTown(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := runBakery([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "99"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 24 residents") {
+	if code := runBakery([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "99"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 48 residents") {
 		t.Fatal(code, stderr.String())
 	}
 }
@@ -49,5 +51,24 @@ func TestTownsfolkAreWrittenByName(t *testing.T) {
 	if !strings.Contains(out, "You see Cedric Puddlefoot to the south.") || !strings.Contains(out, "Cedric Puddlefoot is inside the bakery.") ||
 		strings.Contains(out, "the Cedric") || strings.Contains(out, "The Cedric") {
 		t.Fatal(out)
+	}
+}
+
+// The measure developer tool times towns of the sizes asked for, beyond the
+// players' limit, and puts the limit back afterwards.
+func TestMeasureTowns(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"measure", "-sizes", "7,60", "-minutes", "5", "-saved-minutes", "2"}, &stdout, &stderr); code != 0 {
+		t.Fatal(code, stderr.String())
+	}
+	lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
+	if len(lines) != 4 || !strings.HasPrefix(lines[1], "residents") || !strings.HasPrefix(strings.TrimSpace(lines[2]), "7 ") || !strings.HasPrefix(strings.TrimSpace(lines[3]), "60 ") {
+		t.Fatal(stdout.String())
+	}
+	if _, err := measureSetup(60).NewCoordinator(simulation.Scope{WorldID: "bakery", TimelineID: "main"}, 42); err == nil {
+		t.Fatal("measuring raised the players' limit")
+	}
+	if code := run([]string{"measure", "-sizes", "3"}, &stdout, &stderr); code == 0 {
+		t.Fatal("a town of 3 was measured")
 	}
 }

@@ -53,6 +53,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runActorInspection(args[0], args[1:], stdout, stderr)
 		case "census":
 			return runCensus(args[1:], stdout, stderr)
+		case "measure":
+			return runMeasure(args[1:], stdout, stderr)
 		case "step":
 			return runStep(args[1:], stdout, stderr)
 		case "checkpoint", "replay":
