@@ -299,10 +299,25 @@ New second-table towns use content version 70 (`jobsVersion`). The rules are in 
 - **Steady, not quick.** Work counts one session of practice a town day for each stat it uses, so a worker rises a level every four working days, up to 10. It shares each stat's session count with everything else that trains it.
 - **Town time only.** The 24-turn day has no hours to count, so it has no practice from work.
 - **The work always happens.** As the owner asked for the outgoing level, practice never decides whether a worker does their round. The round is identical with and without these rules.
-- **Draws on.** For now a job only trains stats. Drawing on them, such as a stronger baker's bread rising better, waits until work has outcomes. The baker's intellect and the porter's charm have no job practice yet.
+- **Draws on.** Work now has outcomes that draw on these stats; see “Work outcomes”. The baker's intellect and the porter's charm have no job practice yet.
 
 Results:
 - **Simulation.** Over four town days on seed 42, after the first day the baker had one session each of strength, coordination and charm and the porter one each of strength and perception; after the fourth, each of those stats had risen a level, and their other stats hadn't moved. The save restored. Over ten hours, the workers walked exactly the same cells under version 70 as under 69, and 48 turns of a 24-turn day counted no practice. A worker standing at the station was on duty there, and sitting down or standing elsewhere wasn't. [Simulation checks](../../internal/simulation/jobs_test.go)
 - **Existing tests.** None changed.
 
 The `go test ./...` suite (internal/simulation 103 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Work outcomes (30 November 2026)
+
+New second-table towns use content version 71 (`workOutcomesVersion`). The rules are in `internal/simulation/work_outcomes.go`. The workers' jobs now make something, and how it turns out draws on their stats:
+
+- **The day's bread.** The first time each town day the baker is on duty at the prep bench, they bake the day's batch. Its quality comes from strength (kneading), coordination (shaping) and intellect (timing and the recipe), plus 3 if they've learned the knead. A total of 24 or more is excellent, 18 good, 12 plain, and below that dense. A starting baker's batch is plain to excellent, and improves as their job trains them.
+- **Seeing it.** Anyone can ask the baker “How's the bread today?”: “Light and springy today, if I say so myself.”, “Good today. It came out well.”, “Plain, honest bread today.” or “A bit dense today, I'm afraid.”, and before the day's batch, “I haven't baked today's batch yet.” An excellent batch pleases the baker, which shows as a smile and lifts their mood.
+- **A sack of flour.** When the crate holds no sack of flour, the porter brings a new one in during their stint at the prep area, once a town day, if they're strong enough to carry it (strength 6 or more). A weaker porter can't, and the crate stays without flour until they're stronger. A brought-in sack is named for its day (`flour-day-3`).
+- **Town time only,** like job practice. The round itself is unchanged.
+
+Results:
+- **Simulation.** Batches came out dense, plain, good and excellent at the expected totals, and an excellent baker without the learned knead baked good. At the shopfront the baker didn't bake; at the prep bench an excellent baker baked an excellent batch on day 1, was pleased, and said so when asked, and didn't bake again that day even after their stats fell. The next day they hadn't baked yet. In play the baker answered the question, and the porter couldn't be asked it. Over four simulated days the baker baked on every day's rounds. With flour in the crate the porter didn't restock; with it taken out, a porter of strength 6 brought in one new sack, once that day, and a porter of strength 5 brought none. A batch with no day, a batch of 5, baking on a spoon and a misnamed sack were rejected. [Simulation checks](../../internal/simulation/work_outcomes_test.go) · [Jobs](../../internal/simulation/jobs_test.go)
+- **Existing tests.** None changed.
+
+The `go test ./...` suite (internal/simulation 129 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

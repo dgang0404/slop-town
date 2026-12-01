@@ -124,6 +124,9 @@ type SpatialEntity struct {
 	Perception           int             `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
 	PerceptionPractice   int             `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
 	PerceptionTick       int64           `json:",omitempty"` // Last session of looking and listening closely, on town time.
+	BakedDay             int64           `json:",omitempty"` // The town day this baker last baked a batch.
+	Batch                int             `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
+	RestockedDay         int64           `json:",omitempty"` // The town day this porter last brought in a sack of flour.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -238,8 +241,9 @@ const (
 	// coordinationVersion (68, in coordination.go): everyone has a coordination; it hides a discreet take and quiets a drop.
 	// perceptionVersion (69, in perception_stat.go): everyone has a perception; it notices, hears farther and spots the hidden.
 	// jobsVersion (70, in jobs.go): the workers' jobs train the stats they use.
+	// workOutcomesVersion (71, in work_outcomes.go): the baker bakes bread and the porter restocks flour, drawing on their stats.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = jobsVersion
+	latestTableVersion = workOutcomesVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -589,6 +593,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validPerception(id, e); err != nil {
+			return err
+		}
+		if err := b.validWorkOutcomes(id, e); err != nil {
 			return err
 		}
 		if err := b.validEmotionalEndurance(id, e); err != nil {

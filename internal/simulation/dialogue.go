@@ -93,6 +93,9 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 	if b.canApologize(view, listener) {
 		add(ApologyLine, apologyWords)
 	}
+	if b.isBaker(listener) {
+		add(BreadLine, breadWords)
+	}
 
 	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && listener == url.PathEscape(b.WorldID)+"/baker" {
 		add(SpeechLine{Topic: "workroom", Intent: "ask_supplies", Tone: "curious"}, "Do you need anything for the workroom?")
@@ -404,6 +407,8 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 		x.Reply, x.Request = b.helpReply(speaker, listener)
 	case mindIntent:
 		x.Reply = b.mindReply(listener)
+	case breadIntent:
+		x.Reply = b.breadReply(listener)
 	case apologyIntent:
 		x.Reply, x.Smoothed = "No harm done.", true
 	case "ask_supplies":

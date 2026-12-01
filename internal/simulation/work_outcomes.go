@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
+)
+
+// Work outcomes (docs/plans/stats.md: a job draws on the stats it uses). What
+// the workers do on duty now makes something, and how it turns out depends on
+// them:
+//   - The day's bread. The first time each town day the baker is on duty at
+//     the prep bench, they bake the day's batch. Its quality draws on
+//     strength (kneading), coordination (shaping), intellect (timing and the
+//     recipe) and whether they've learned the knead. An excellent batch
+//     pleases the baker, so it shows in their face. Anyone can ask the baker
+//     how the bread is today.
+//   - A sack of flour. When the crate holds no sack of flour, a porter strong
+//     enough to carry one brings a new one in during their stint at the prep
+//     area, once a town day. A porter who isn't strong enough can't.
+//
+// Like job practice, outcomes run on town time only.
+const (
+	workOutcomesVersion = 71
+	breadIntent         = "ask_bread"
+)
+
+// Batches of bread, from worst to best.
+const (
+	denseBatch = 1 + iota
+	plainBatch
+	goodBatch
+	excellentBatch
+)
+
+// BreadLine asks the baker about the day's bread.
+var BreadLine = SpeechLine{Topic: "bread", Intent: breadIntent, Tone: "curious"}
+
+const breadWords = "How's the bread today?"
+
+// townDay numbers the town days on the minute clock, from 1.
+func townDay(tick int64) int64 {
+	day, _ := minuteClockDay(tick)
+	return day + 1
+}
+
+// batchQuality is how a baker's bread turns out, from their stats.
+func batchQuality(e SpatialEntity) int {
+	score := e.Strength + e.Coordination + e.Intellect + 3*e.BakingBouts
+	switch {
+	case score >= 24:
+		return excellentBatch
+	case score >= 18:
+		return goodBatch
+	case score >= 12:
+		return plainBatch
+	}
+	return denseBatch
+}
+
+// workOutcomes lets each worker's day of work make something.
+func (b *Bakery) workOutcomes(tick int64) {
+	if b.ContentVersion < workOutcomesVersion || !b.MinuteClock {
+		return
+	}
+	prefix := url.PathEscape(b.WorldID) + "/"
+	today := townDay(tick)
+	baker := prefix + "baker"
+	if e := b.Entities[baker]; b.onDutyAt(baker, tick) == "prep" && e.BakedDay != today {
+		e.BakedDay, e.Batch = today, batchQuality(e)
+		if e.Batch == excellentBatch {
+			feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
+		}
+		b.Entities[baker] = e
+	}
+	porter := prefix + "porter"
+	if e := b.Entities[porter]; b.onDutyAt(porter, tick) == "prep" && e.RestockedDay != today && !b.crateHasFlour(prefix) &&
+		b.Entities[prefix+"crate"].Kind == Container && e.Strength >= flourSackWeight {
+		e.RestockedDay = today
+		b.Entities[porter] = e
+		b.Entities[prefix+"flour-day-"+strconv.FormatInt(today, 10)] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true,
+			Weight: flourSackWeight, Placement: Placement{HolderID: prefix + "crate"}}
+	}
+}
+
+func (b *Bakery) crateHasFlour(prefix string) bool {
+	for _, e := range b.Entities {
+		if e.Placement.HolderID == prefix+"crate" && e.Name == "sack of flour" {
+			return true
+		}
+	}
+	return false
+}
+
+// breadReply is how the baker answers being asked about the day's bread.
+func (b *Bakery) breadReply(baker string) string {
+	e := b.Entities[baker]
+	if e.BakedDay == 0 || e.BakedDay != townDay(b.now) {
+		return "I haven't baked today's batch yet."
+	}
+	switch e.Batch {
+	case excellentBatch:
+		return "Light and springy today, if I say so myself."
+	case goodBatch:
+		return "Good today. It came out well."
+	case plainBatch:
+		return "Plain, honest bread today."
+	}
+	return "A bit dense today, I'm afraid."
+}
+
+func (b *Bakery) isBaker(id string) bool {
+	return b.ContentVersion >= workOutcomesVersion && id == url.PathEscape(b.WorldID)+"/baker"
+}
+
+func (b *Bakery) validWorkOutcomes(id string, e SpatialEntity) error {
+	if (e.BakedDay != 0 || e.Batch != 0 || e.RestockedDay != 0) && e.Kind != Actor {
+		return fmt.Errorf("invalid work for %q", id)
+	}
+	if e.BakedDay < 0 || e.RestockedDay < 0 || (e.BakedDay == 0) != (e.Batch == 0) || e.Batch < 0 || e.Batch > excellentBatch {
+		return fmt.Errorf("invalid work for %q", id)
+	}
+	if local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/flour-day-"); ok {
+		if day, err := strconv.ParseInt(local, 10, 64); err != nil || day < 1 || e.Name != "sack of flour" || e.Kind != Item || e.Weight != flourSackWeight {
+			return fmt.Errorf("invalid sack of flour %q", id)
+		}
+	}
+	return nil
+}

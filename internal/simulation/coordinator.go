@@ -365,6 +365,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		events = append(events, residents...)
 		nextBakery.workPractice(next.Tick())
+		nextBakery.workOutcomes(next.Tick())
 		nextBakery.notePlace(actorID)
 		if len(nextBakery.Letters) > 0 {
 			events = nextBakery.deliverMail(events)

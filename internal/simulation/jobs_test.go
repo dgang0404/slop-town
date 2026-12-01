@@ -30,6 +30,13 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 	c := feelingsTown(t, 42)
 	start := map[string]SpatialEntity{"baker": c.bakery.Entities["bakery/baker"], "porter": c.bakery.Entities["bakery/porter"]}
 	ends := workDays(t, c, studySessions)
+	// A day's round includes the day's baking. Each wait runs from 7:00 to
+	// 7:00, so a day's end has seen the next morning's batch too.
+	for i := 1; i < len(ends); i++ {
+		if was, now := ends[i-1]["baker"], ends[i]["baker"]; now.BakedDay != was.BakedDay+1 || now.Batch == 0 {
+			t.Fatal("the baker didn't bake on their rounds", i, was.BakedDay, now.BakedDay)
+		}
+	}
 	trained := map[string][]string{"baker": {"strength", "coordination", "charm"}, "porter": {"strength", "perception"}}
 	for role, stats := range trained {
 		for _, stat := range []string{"strength", "intellect", "charm", "coordination", "perception"} {
