@@ -9,6 +9,7 @@ import (
 	"io"
 	"strconv"
 
+	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage"
 )
@@ -37,6 +38,11 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	generated := flags.Bool("generated", false, "create a practice bakery with seeded furnishings and supplies")
 	secondTable := flags.Bool("second-table", false, "create a practice bakery with a second table around the corner")
 	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-duper-hard, super-duper-duper-hard or super-duper-duper-duper-hard, when creating a new timeline; from hard there are no take-backs and every command is typed in full, unless you put kinda- in front (kinda-hard) to keep the quick commands, and from super-hard each prompt has a real-time limit")
+	var mods []string
+	flags.Func("mod", "content pack directory to make a new timeline with; repeat for more packs, which must include every pack they depend on", func(dir string) error {
+		mods = append(mods, dir)
+		return nil
+	})
 	minuteClock := flags.Bool("minute-clock", true, "make each turn one minute of town time, starting at 7:00, when creating a new timeline; -minute-clock=false keeps the older day of 24 turns")
 	flags.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: sloptown bakery [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
@@ -61,6 +67,14 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: *timeline}
 	setup := simulation.BakerySetup{Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty}
+	if len(mods) > 0 {
+		lists, err := content.Compose(mods)
+		if err != nil {
+			fmt.Fprintln(stderr, "content pack:", err)
+			return 1
+		}
+		setup.Content = lists
+	}
 	const player = "bakery/player"
 	var session bakerySession
 	session.savePath = *path

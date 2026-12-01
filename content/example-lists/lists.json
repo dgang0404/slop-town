@@ -1,0 +1,20 @@
+{
+  "basement_reasons": {
+    "mode": "add",
+    "entries": [
+      {"id": "lost-bet", "story": "You lost a friendly bet about the size of a pumpkin, and the {host} took you in until the next harvest fair."}
+    ]
+  },
+  "keepsakes": {
+    "mode": "add",
+    "entries": [
+      {"id": "brass-spyglass", "name": "brass spyglass", "use": "You spend a minute looking through the brass spyglass the wrong way round, and find yourself at the end of it."}
+    ]
+  },
+  "quest_wants": {
+    "mode": "change",
+    "entries": [
+      {"id": "wooden-spoon", "item": "recipe book"}
+    ]
+  }
+}

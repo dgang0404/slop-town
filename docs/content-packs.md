@@ -16,9 +16,35 @@ The checker reads one regular file named `manifest.json` from the chosen directo
 | `version` | Positive integer pack revision. Increment it when publishing changed content. |
 | `dependencies` | Array of other pack IDs. Use `[]` for a standalone pack. Each ID must be unique and different from this pack's ID. |
 
+## Lists
+
+A pack can also change the game's procedural lists with an optional `lists.json` beside its manifest (built 30 November 2026). The [example pack](../content/example-lists/lists.json) shows all three lists:
+
+```json
+{
+  "basement_reasons": {"mode": "add", "entries": [{"id": "lost-bet", "story": "You lost a friendly bet ..., and the {host} took you in ..."}]},
+  "keepsakes": {"mode": "add", "entries": [{"id": "brass-spyglass", "name": "brass spyglass", "use": "You spend a minute looking through ..."}]},
+  "quest_wants": {"mode": "change", "entries": [{"id": "wooden-spoon", "item": "recipe book"}]}
+}
+```
+
+| List | Entry fields | Used for |
+| --- | --- | --- |
+| `basement_reasons` | `id`, `story` (up to 300 characters; `{host}` is replaced by the host's name, and no other braces are allowed) | Why the player is staying in someone's basement, from super hard up |
+| `keepsakes` | `id`, `name` (up to 40), `use` (up to 300) | The quest reward that shows its owner their own hidden numbers |
+| `quest_wants` | `id`, `item` (up to 40) | What the resident with the keepsake asks for. A want is only chosen if the town has an item by that name, or a planter for a mint sprig |
+
+- **Modes.** `add` (the default) appends entries with new IDs. `change` swaps base entries by ID. `replace` sets the whole list. This follows the owner's decision that a mod adds to the base by default and can change the base as an option.
+- **Checks.** Every list is optional, but a list given needs at least one entry, and a town's list holds at most 200. IDs follow the pack ID rules. Text is one line of printable characters with no leading or trailing space. Unknown lists or fields, repeated IDs and trailing data are errors. `lists.json` must be a regular file of at most 256 KiB.
+- **Order.** Packs apply in dependency order, each to the result of the ones before; packs that don't depend on each other apply in ID order.
+
+To start a new save with packs, run the game with `-mod PACK_DIRECTORY`, once for each pack, including every pack the others depend on. The save keeps the lists it ended up with and which packs and versions made them, so later visits need no `-mod` and replay exactly even if the pack files change or disappear. `difficulty` names the packs a save was made with. `packcheck` also checks a pack's lists; a pack that depends on others has its entries checked when it is loaded with them.
+
+Who owns what: `internal/content` reads pack files from disk and orders packs by their dependencies; `internal/simulation` decides what a pack may do to a list and what an entry may say (`ComposeContent`), and checks the saved lists again whenever a save opens.
+
 ## Loading and distribution
 
-Treat mod files as untrusted data. The checker opens a directory selected by the caller and reads the manifest under that root. It rejects linked manifests and treats dependency IDs as names. Validation checks declarations only. A future loader must resolve dependencies from locally installed packs, detect missing dependencies and cycles, and verify referenced assets stay within the pack root before activation.
+Treat mod files as untrusted data. The checker opens a directory selected by the caller and reads the manifest under that root. It rejects linked manifests and treats dependency IDs as names. The loader reads each pack's files from inside its own directory, rejects linked files, resolves dependencies among the chosen packs, and stops on a missing dependency or a cycle. Packs don't reference other files yet; when they do, those must stay within the pack root too.
 
 The fixture contains only metadata. Validation runs offline and requires no credentials. Keep service keys in user-controlled settings outside both the pack and version control. For third-party material, include the source, author, license and required notices alongside the files before distributing a pack. The repository's [license notes](../README.md#license) cover project code and documentation.
 

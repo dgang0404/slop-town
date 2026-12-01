@@ -51,6 +51,13 @@ func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
 		} else if noTakeBacks {
 			fmt.Fprintln(out, "On a kinda level you keep the quick commands.")
 		}
+		if len(scene.Mods) > 0 {
+			var mods []string
+			for _, m := range scene.Mods {
+				mods = append(mods, fmt.Sprintf("%s (version %d)", m.ID, m.Version))
+			}
+			fmt.Fprintf(out, "Made with content packs: %s.\n", strings.Join(mods, ", "))
+		}
 		if scene.HomeStory != "" {
 			fmt.Fprintln(out, scene.HomeStory)
 		}

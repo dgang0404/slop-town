@@ -19,9 +19,9 @@ func TestEveryTownHasTheMirrorQuest(t *testing.T) {
 		}
 		q := b.Quests[0]
 		mirror := b.Entities[q.Reward]
-		kind, _ := keepsakeOf(mirror)
-		kinds[kind.id] = true
-		if q.ID != mirrorQuest || q.Reward != keepsakeID || mirror.Name != kind.name || !mirror.ShowsSelf || mirror.Placement.HolderID != q.Giver || len(q.Told) != 0 || q.DoneBy != "" {
+		kind, _ := b.keepsakeOf(mirror)
+		kinds[kind.ID] = true
+		if q.ID != mirrorQuest || q.Reward != keepsakeID || mirror.Name != kind.Name || !mirror.ShowsSelf || mirror.Placement.HolderID != q.Giver || len(q.Told) != 0 || q.DoneBy != "" {
 			t.Fatal(seed, q, mirror)
 		}
 		if b.Entities[q.Giver].Kind != Actor || q.Giver == "bakery/player" {
@@ -95,7 +95,7 @@ func TestTheMirrorQuest(t *testing.T) {
 	const player, guest = "bakery/player", "bakery/guest"
 	for _, want := range []string{"wooden-spoon", "mint-sprig"} {
 		c, item := questTown(t, want)
-		thing, _ := wantFor(want)
+		thing, _ := c.bakery.wantFor(want)
 		// Giving it before being asked is just a gift.
 		if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: "bakery/clerk", Speech: HelpLine})); r.Status != "accepted" || !strings.Contains(r.Message, "Not right now, thanks.") {
 			t.Fatal(r)
@@ -104,11 +104,11 @@ func TestTheMirrorQuest(t *testing.T) {
 			t.Fatal(tasks)
 		}
 		reply := askForHelp(t, c, player, guest, "ask-guest")
-		if !strings.Contains(reply, "If you could bring me a "+thing.item+", I'd give you my old pocket mirror.") {
+		if !strings.Contains(reply, "If you could bring me a "+thing.Item+", I'd give you my old pocket mirror.") {
 			t.Fatal(reply)
 		}
 		tasks := c.bakery.OpenTasks(player)
-		if len(tasks) != 1 || tasks[0] != "Bring the guest a "+thing.item+" for their pocket mirror." {
+		if len(tasks) != 1 || tasks[0] != "Bring the guest a "+thing.Item+" for their pocket mirror." {
 			t.Fatal(tasks)
 		}
 		scene, _ := c.Scene(player)
@@ -117,7 +117,7 @@ func TestTheMirrorQuest(t *testing.T) {
 		}
 		affection := c.bakery.Entities[guest].Affection[player]
 		r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest}))
-		if r.Status != "accepted" || !strings.Contains(r.Message, "You give the "+thing.item+" to the guest.\nThe guest smiles and hands you the pocket mirror.") {
+		if r.Status != "accepted" || !strings.Contains(r.Message, "You give the "+thing.Item+" to the guest.\nThe guest smiles and hands you the pocket mirror.") {
 			t.Fatal(r)
 		}
 		b := c.bakery
@@ -130,7 +130,7 @@ func TestTheMirrorQuest(t *testing.T) {
 		if tasks := b.OpenTasks(player); len(tasks) != 0 {
 			t.Fatal(tasks)
 		}
-		if reply := askForHelp(t, c, player, guest, "ask-again"); !strings.Contains(reply, "Not any more. Thank you again for the "+thing.item+".") {
+		if reply := askForHelp(t, c, player, guest, "ask-again"); !strings.Contains(reply, "Not any more. Thank you again for the "+thing.Item+".") {
 			t.Fatal(reply)
 		}
 		tick := c.clock.Tick()
@@ -274,11 +274,11 @@ func TestKeepsakesVary(t *testing.T) {
 		b := c.bakery
 		b.Quests[0].DoneBy, b.Quests[0].Told = player, []string{player}
 		withTraits(b, keepsakeID, func(e *SpatialEntity) {
-			e.Name, e.Keepsake, e.Placement = kind.name, kind.id, Placement{HolderID: player}
+			e.Name, e.Keepsake, e.Placement = kind.Name, kind.ID, Placement{HolderID: player}
 		})
 		r := c.Submit(player, spatialProposal(c, "use", ActionUse, ActionArgs{Target: keepsakeID}))
-		if r.Status != "accepted" || !strings.HasPrefix(r.Message, kind.use+"\nStrength: ") {
-			t.Fatal(kind.id, r.Message)
+		if r.Status != "accepted" || !strings.HasPrefix(r.Message, kind.Use+"\nStrength: ") {
+			t.Fatal(kind.ID, r.Message)
 		}
 	}
 	b := feelingsTown(t, 42).bakery
@@ -286,7 +286,7 @@ func TestKeepsakesVary(t *testing.T) {
 	if b.Validate() == nil {
 		t.Fatal("an unknown keepsake was accepted")
 	}
-	if kind, ok := keepsakeOf(SpatialEntity{Name: "pocket mirror", Kind: Item, ShowsSelf: true}); !ok || kind.id != "pocket-mirror" {
+	if kind, ok := feelingsTown(t, 42).bakery.keepsakeOf(SpatialEntity{Name: "pocket mirror", Kind: Item, ShowsSelf: true}); !ok || kind.ID != "pocket-mirror" {
 		t.Fatal("a version 63 mirror isn't a pocket mirror", kind)
 	}
 }

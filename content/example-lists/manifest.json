@@ -1,0 +1,7 @@
+{
+  "manifest_version": 1,
+  "content_api": 1,
+  "id": "example-lists",
+  "version": 1,
+  "dependencies": []
+}

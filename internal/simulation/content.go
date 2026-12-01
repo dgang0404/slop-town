@@ -1,0 +1,240 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
+
+// Content packs (docs/plans/mods.md, docs/content-packs.md). The base game
+// keeps its procedural lists here in the simulation, each entry with a stable
+// ID. A content pack can change those lists for a town. Reading a pack's files
+// belongs to internal/content; the rules for what a pack may do with a list,
+// and for what an entry may say, belong here:
+//   - A pack's list adds to the base list by default (mode "add"). It can
+//     instead change base entries by ID (mode "change"), or replace the whole
+//     list (mode "replace"), as the owner decided on 30 November 2026.
+//   - Packs apply in order, each to the result of the ones before.
+//   - Every entry is checked: an ID like a pack's, plain text of a sensible
+//     length, and a wanted item the town can supply.
+//
+// A town made with packs saves the lists it ended up with, and which packs
+// and versions made them, so the save replays exactly without the packs.
+const (
+	ListAdd     = "add"
+	ListChange  = "change"
+	ListReplace = "replace"
+
+	maxListEntries = 200
+)
+
+// PackRef names one content pack and its version.
+type PackRef struct {
+	ID      string
+	Version int
+}
+
+// ListEdit is one pack's change to one list.
+type ListEdit[T any] struct {
+	Mode    string `json:"mode,omitempty"`
+	Entries []T    `json:"entries"`
+}
+
+// Pack is one content pack's lists, already read from its files.
+type Pack struct {
+	Ref             PackRef
+	BasementReasons *ListEdit[HardLuck]
+	QuestWants      *ListEdit[QuestWant]
+	Keepsakes       *ListEdit[Keepsake]
+}
+
+// TownContent is the lists a town was made with, and the packs that made them.
+type TownContent struct {
+	Packs           []PackRef
+	BasementReasons []HardLuck
+	QuestWants      []QuestWant
+	Keepsakes       []Keepsake
+}
+
+var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
+
+// ValidPackID reports whether an ID is a valid pack or entry ID.
+func ValidPackID(id string) bool { return len(id) <= 64 && contentID.MatchString(id) }
+
+// ComposeContent applies packs, in order, to the base game's lists.
+func ComposeContent(packs []Pack) (*TownContent, error) {
+	c := &TownContent{
+		BasementReasons: slices.Clone(basementReasons),
+		QuestWants:      slices.Clone(questWants),
+		Keepsakes:       slices.Clone(keepsakes),
+	}
+	seen := map[string]bool{}
+	for _, p := range packs {
+		if !ValidPackID(p.Ref.ID) || p.Ref.Version < 1 || seen[p.Ref.ID] {
+			return nil, fmt.Errorf("invalid or repeated pack %q", p.Ref.ID)
+		}
+		seen[p.Ref.ID] = true
+		c.Packs = append(c.Packs, p.Ref)
+		var err error
+		if c.BasementReasons, err = applyList(c.BasementReasons, p.BasementReasons, func(r HardLuck) string { return r.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, basement reasons: %w", p.Ref.ID, err)
+		}
+		if c.QuestWants, err = applyList(c.QuestWants, p.QuestWants, func(w QuestWant) string { return w.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, quest wants: %w", p.Ref.ID, err)
+		}
+		if c.Keepsakes, err = applyList(c.Keepsakes, p.Keepsakes, func(k Keepsake) string { return k.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, keepsakes: %w", p.Ref.ID, err)
+		}
+	}
+	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
+func applyList[T any](list []T, edit *ListEdit[T], id func(T) string) ([]T, error) {
+	if edit == nil {
+		return list, nil
+	}
+	if len(edit.Entries) == 0 {
+		return nil, fmt.Errorf("a list edit needs entries")
+	}
+	index := func(list []T, key string) int { return slices.IndexFunc(list, func(e T) bool { return id(e) == key }) }
+	switch edit.Mode {
+	case "", ListAdd:
+		for _, e := range edit.Entries {
+			if index(list, id(e)) >= 0 {
+				return nil, fmt.Errorf("entry %q is already in the list; use mode change to change it", id(e))
+			}
+			list = append(slices.Clip(list), e)
+		}
+	case ListChange:
+		list = slices.Clone(list)
+		for _, e := range edit.Entries {
+			i := index(list, id(e))
+			if i < 0 {
+				return nil, fmt.Errorf("entry %q isn't in the list to change", id(e))
+			}
+			list[i] = e
+		}
+	case ListReplace:
+		list = slices.Clone(edit.Entries)
+	default:
+		return nil, fmt.Errorf("unknown mode %q", edit.Mode)
+	}
+	return list, nil
+}
+
+// plainText reports whether a string is one line of printable text of a sensible length.
+func plainText(s string, longest int) bool {
+	if s == "" || !utf8.ValidString(s) || utf8.RuneCountInString(s) > longest || strings.TrimSpace(s) != s {
+		return false
+	}
+	for _, r := range s {
+		if !unicode.IsPrint(r) {
+			return false
+		}
+	}
+	return true
+}
+
+func checkList[T any](name string, list []T, id func(T) string, entry func(T) bool) error {
+	if len(list) == 0 || len(list) > maxListEntries {
+		return fmt.Errorf("%s: a list needs 1 to %d entries", name, maxListEntries)
+	}
+	seen := map[string]bool{}
+	for _, e := range list {
+		if !ValidPackID(id(e)) || seen[id(e)] || !entry(e) {
+			return fmt.Errorf("%s: invalid or repeated entry %q", name, id(e))
+		}
+		seen[id(e)] = true
+	}
+	return nil
+}
+
+func (c *TownContent) validate() error {
+	seen := map[string]bool{}
+	for _, p := range c.Packs {
+		if !ValidPackID(p.ID) || p.Version < 1 || seen[p.ID] {
+			return fmt.Errorf("invalid or repeated pack %q", p.ID)
+		}
+		seen[p.ID] = true
+	}
+	if err := checkList("basement reasons", c.BasementReasons, func(r HardLuck) string { return r.ID }, func(r HardLuck) bool {
+		// The only placeholder is {host}.
+		rest := strings.ReplaceAll(r.Story, "{host}", "")
+		return plainText(r.Story, 300) && !strings.ContainsAny(rest, "{}")
+	}); err != nil {
+		return err
+	}
+	if err := checkList("quest wants", c.QuestWants, func(w QuestWant) string { return w.ID }, func(w QuestWant) bool {
+		return plainText(w.Item, 40)
+	}); err != nil {
+		return err
+	}
+	return checkList("keepsakes", c.Keepsakes, func(k Keepsake) string { return k.ID }, func(k Keepsake) bool {
+		return plainText(k.Name, 40) && plainText(k.Use, 300)
+	})
+}
+
+func (b *Bakery) reasonList() []HardLuck {
+	if b.Content != nil {
+		return b.Content.BasementReasons
+	}
+	return basementReasons
+}
+
+func (b *Bakery) questWantList() []QuestWant {
+	if b.Content != nil {
+		return b.Content.QuestWants
+	}
+	return questWants
+}
+
+func (b *Bakery) keepsakeKinds() []Keepsake {
+	if b.Content != nil {
+		return b.Content.Keepsakes
+	}
+	return keepsakes
+}
+
+// suppliableWants are the wants this town can supply: an item somewhere in
+// town by that name, or a sprig from a planter.
+func (b *Bakery) suppliableWants() []QuestWant {
+	var wants []QuestWant
+	for _, w := range b.questWantList() {
+		supplied := false
+		for _, e := range b.Entities {
+			if (e.Kind == Item && e.Name == w.Item) || (e.Kind == Planter && w.Item == "mint sprig") {
+				supplied = true
+				break
+			}
+		}
+		if supplied {
+			wants = append(wants, w)
+		}
+	}
+	return wants
+}
+
+// ContentPacks lists the packs a town was made with.
+func (b *Bakery) ContentPacks() []PackRef {
+	if b.Content == nil {
+		return nil
+	}
+	return b.Content.Packs
+}
+
+func (b *Bakery) validContent() error {
+	if b.Content == nil {
+		return nil
+	}
+	if b.ContentVersion < relationshipContentVersion {
+		return fmt.Errorf("content packs need a newer town")
+	}
+	return b.Content.validate()
+}

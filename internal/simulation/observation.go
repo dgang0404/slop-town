@@ -33,6 +33,7 @@ type Scene struct {
 	FastTravel    bool             // Whether this level allows fast travel.
 	Tasks         []string         // Requests the observer has heard and not yet done.
 	QuickCommands bool             // Whether this level lets the player use one-letter directions and the menu.
+	Mods          []PackRef        // The content packs this town was made with.
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
@@ -103,6 +104,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.HomeStory = s.Bakery.HomeStory(actorID)
 	scene.Places, scene.FastTravel = s.Bakery.PlaceNames(actorID), s.Bakery.FastTravel()
 	scene.Tasks = s.Bakery.OpenTasks(actorID)
+	scene.Mods = s.Bakery.ContentPacks()
 	scene.QuickCommands = QuickCommands(s.Bakery.difficulty()) || Kinda(s.Bakery.Difficulty)
 	if scene.HomeStory != "" {
 		scene.HomeHost = s.Bakery.Home.Host

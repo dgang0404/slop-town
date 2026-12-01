@@ -1,6 +1,6 @@
 # Mods: directions from the owner
 
-Status: recorded 30 November 2026 from the owner's description. Nothing here is built except the hook it starts from, the basement reasons. Each mod would get its own plan before any code. It builds on the existing boundary between the base game and community mods ([Phase 6](phase-6.md#base-game-food-and-community-realism-mods)) and on the [content pack manifests](../content-packs.md).
+Status: recorded 30 November 2026 from the owner's description. The content loader is built (see “How a mod reaches the game”); the example mods aren't yet. Each mod would get its own plan before any code. It builds on the existing boundary between the base game and community mods ([Phase 6](phase-6.md#base-game-food-and-community-realism-mods)) and on the [content pack manifests](../content-packs.md).
 
 ## The base game and mods
 
@@ -40,18 +40,26 @@ Mods are also where the game can grow in new narrative directions: careers, skil
 
 ## Order
 
-1. The content loader, which every mod needs.
+1. ~~The content loader, which every mod needs.~~ Built 30 November 2026.
 2. The murder mystery mod.
 3. The grown-up mod: sex and drugs.
 
 ## How a mod reaches the game
 
-Content packs today are manifests only: `cmd/packcheck` validates the metadata, and nothing loads content yet. Until a loader exists, the base game keeps its lists in the simulation, with a stable ID for each entry. A save records the ID it drew, so a mod's list can later stand in for the base list without changing how a save works.
+Built on 30 November 2026: a pack can carry a `lists.json` that changes the base game's basement reasons, keepsakes and quest wants, and `-mod PACK_DIRECTORY` starts a new save with it. The format and rules are in the [content pack guide](../content-packs.md#lists). The loader does what this plan asked:
+- It reads a pack's lists as untrusted data (`internal/content`).
+- It checks every entry, and the save records the lists themselves and which packs and versions made them, so replay stays exact without the pack files (`internal/simulation/content.go`).
+- A mod's entries add to the base list by default. A mod can choose, for each list, to change or replace the base entries instead (owner decision, 30 November 2026).
 
-A loader would need to:
-- Read a pack's lists, such as basement reasons, as untrusted data.
-- Check every entry, and record in the save which packs and versions were active, so replay stays exact.
-- Add a mod's entries to the base list by default. A mod can choose, for each list, to change or replace the base entries instead (owner decision, 30 November 2026).
+More lists, such as names, items and the narrator's lines a mod needs, join as the example mods need them.
+
+Results:
+- **Simulation.** A pack added a basement reason and a keepsake and changed a quest want, without touching the base lists; a second pack replaced the keepsakes. No packs gave the base lists, and a town made through them matched one made without. Adding an existing ID, changing a missing one, an unknown mode, an empty edit, a bad ID, a control character, a line break, a placeholder other than `{host}`, text too long or empty, an ID repeated within a pack, and the same pack twice were all rejected. A super hard town made with a pack that replaced every list told the pack's story, asked for the pack's want and gave the pack's keepsake, with its own words when used; it recorded the pack and restored. A tampered keepsake, or a home reason missing from the saved list, was rejected. A want the town couldn't supply left the town without a quest. [Simulation checks](../../internal/simulation/content_test.go)
+- **Loader.** The example pack and the metadata-only smoke pack composed. Packs came after their dependencies and otherwise in ID order; a missing dependency, a cycle and a pack chosen twice were rejected. Unknown lists or fields, trailing data, a non-object, a bad entry, an oversize file and a linked file were rejected. [Loader checks](../../internal/content/content_test.go)
+- **Terminal.** A save made with `-mod` named its pack in `difficulty`, and still did on a visit without `-mod`; a plain save named none, and a pack that wouldn't load stopped the start with the reason. [Terminal test](../../cmd/sloptown/mods_test.go)
+- **Existing tests.** The quest and home tests now use the exported entry types and the town's own lists. `packcheck`'s tests are unchanged, and its output line is the same.
+
+The `go test ./...` suite (internal/simulation 122 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 

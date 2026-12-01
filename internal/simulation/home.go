@@ -123,11 +123,11 @@ var hostRoles = []string{"baker", "porter"}
 // someone's basement. Its ID is what a save records, so a mod's list can
 // stand in for the base game's later (docs/plans/mods.md). “{host}” is the
 // host's name.
-type hardLuck struct{ id, story string }
+type HardLuck struct{ ID, Story string }
 
 // basementReasons are the base game's reasons. Wholesome Whimsy keeps them
 // gentle; darker or magical reasons belong to mods.
-var basementReasons = []hardLuck{
+var basementReasons = []HardLuck{
 	{"flood", "The spring floods took your old cottage, and the {host} offered you their basement until you find your feet."},
 	{"shop-closed", "The shop you worked at closed its doors, and the {host}, an old friend of the family, took you in."},
 	{"building-sold", "Your landlord sold the building you lived in, and the {host} said their basement was yours for as long as you need it."},
@@ -158,9 +158,9 @@ func (b *Bakery) HomeStory(actor string) string {
 	if b.Home == nil || b.Home.Owner != actor || b.Home.Reason == "" {
 		return ""
 	}
-	for _, r := range basementReasons {
-		if r.id == b.Home.Reason {
-			return strings.ReplaceAll(r.story, "{host}", b.Entities[b.Home.Host].Name)
+	for _, r := range b.reasonList() {
+		if r.ID == b.Home.Reason {
+			return strings.ReplaceAll(r.Story, "{host}", b.Entities[b.Home.Host].Name)
 		}
 	}
 	return ""
@@ -235,7 +235,8 @@ func (b *Bakery) addHome() {
 		}
 		role := hosts[seededSample(b.Seed, "basement-host", 0)%uint64(len(hosts))]
 		home.Host = prefix + role
-		home.Reason = basementReasons[seededSample(b.Seed, "basement-reason", 0)%uint64(len(basementReasons))].id
+		reasons := b.reasonList()
+		home.Reason = reasons[seededSample(b.Seed, "basement-reason", 0)%uint64(len(reasons))].ID
 		style.underBakery = basementHosts[role].underBakery
 	}
 	home.Outside = b.homeOutside(style)
@@ -306,7 +307,7 @@ func (b *Bakery) validHome() error {
 	}
 	if homeStyles[h.Kind].hosted {
 		role, ok := strings.CutPrefix(h.Host, prefix)
-		if _, known := basementHosts[role]; !ok || !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(basementReasons, func(r hardLuck) bool { return r.id == h.Reason }) {
+		if _, known := basementHosts[role]; !ok || !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(b.reasonList(), func(r HardLuck) bool { return r.ID == h.Reason }) {
 			return fmt.Errorf("invalid host for the home")
 		}
 	} else if h.Host != "" || h.Reason != "" {

@@ -32,7 +32,7 @@ The Phase 7 bakery narrator offers brief and story settings. Both describe what 
 
 The demo writes its prose locally. Phase 10 adds optional narration from a local model first and a cloud API later. Both the built-in narrator and a model will work from what the character could see, feel or hear. [Narration API roadmap](docs/plans/phase-7.md#when-will-the-game-call-a-narration-api)
 
-To validate a local content pack, run `go run ./cmd/packcheck PACK_DIRECTORY`. The [manifest guide](docs/content-packs.md) includes a bundled example.
+To validate a local content pack, run `go run ./cmd/packcheck PACK_DIRECTORY`. The [manifest guide](docs/content-packs.md) includes a bundled example. A pack can change the game's lists, such as the reasons you might be staying in someone's basement, the keepsakes, and what a resident asks you for: start a new save with `-mod content/example-lists` (repeat `-mod` for more packs). The save keeps the lists, so later visits need no `-mod`. [Lists](docs/content-packs.md#lists)
 
 ## Run the Phase 0 fixture
 

@@ -313,7 +313,7 @@ func TestTheBasementHasAHostAndAReason(t *testing.T) {
 	if b.Validate() == nil {
 		t.Fatal("accepted an unknown reason")
 	}
-	b.Home.Reason = basementReasons[0].id
+	b.Home.Reason = basementReasons[0].ID
 	b.Home.Host = "bakery/guest"
 	if b.Validate() == nil {
 		t.Fatal("accepted the guest as a host")

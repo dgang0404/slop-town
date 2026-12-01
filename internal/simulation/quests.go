@@ -34,25 +34,25 @@ var HelpLine = SpeechLine{Topic: "help", Intent: helpIntent, Tone: "warm"}
 
 const helpWords = "Is there anything I can help you with?"
 
-// questWant is one thing a resident might ask for. Its ID is what a save
-// records, so a mod's list can stand in for the base game's later
-// (docs/plans/mods.md). Every entry must be something a new town can supply.
-type questWant struct{ id, item string }
+// QuestWant is one thing a resident might ask for. Its ID is what a save
+// records, and a content pack can add to the list (content.go). Every entry
+// must be something the town can supply.
+type QuestWant struct{ ID, Item string }
 
-var questWants = []questWant{
+var questWants = []QuestWant{
 	{"wooden-spoon", "wooden spoon"}, // In the crate by the bakery door.
 	{"mint-sprig", "mint sprig"},     // Harvested from the planter outside.
 }
 
-// keepsake is one thing that can show its owner themselves. The seed picks
+// Keepsake is one thing that can show its owner themselves. The seed picks
 // which a town has (owner request, 30 November 2026: everything is
-// procedural). Its ID is what a save records, so a mod can add its own.
-type keepsake struct{ id, name, use string }
+// procedural). Its ID is what a save records, and a content pack can add its own.
+type Keepsake struct{ ID, Name, Use string }
 
 // keepsakeVersion (65): the seed picks the keepsake, instead of always a mirror.
 const keepsakeVersion = 65
 
-var keepsakes = []keepsake{
+var keepsakes = []Keepsake{
 	{"pocket-mirror", "pocket mirror", "You spend a minute looking yourself over in the pocket mirror."},
 	{"brass-compass", "brass compass", "You spend a minute with the brass compass. Its needle swings round to point at you, and you see yourself plainly."},
 	{"pocket-watch", "old pocket watch", "You spend a minute with the old pocket watch. Its hands show you yourself instead of the time."},
@@ -62,16 +62,20 @@ var keepsakes = []keepsake{
 
 // keepsakeOf is the kind of keepsake an item is. Towns from before
 // keepsakeVersion always had the pocket mirror.
-func keepsakeOf(e SpatialEntity) (keepsake, bool) {
+func (b *Bakery) keepsakeOf(e SpatialEntity) (Keepsake, bool) {
+	kinds := b.keepsakeKinds()
+	if e.Keepsake == "" {
+		kinds = keepsakes
+	}
 	id := e.Keepsake
 	if id == "" {
 		id = "pocket-mirror"
 	}
-	i := slices.IndexFunc(keepsakes, func(k keepsake) bool { return k.id == id })
+	i := slices.IndexFunc(kinds, func(k Keepsake) bool { return k.ID == id })
 	if i < 0 {
-		return keepsake{}, false
+		return Keepsake{}, false
 	}
-	return keepsakes[i], true
+	return kinds[i], true
 }
 
 // questGiverRoles are the residents who might keep the mirror, in a fixed order.
@@ -87,12 +91,13 @@ type Quest struct {
 	DoneBy string   `json:",omitempty"` // Who brought the thing and was given the reward.
 }
 
-func wantFor(id string) (questWant, bool) {
-	i := slices.IndexFunc(questWants, func(w questWant) bool { return w.id == id })
+func (b *Bakery) wantFor(id string) (QuestWant, bool) {
+	wants := b.questWantList()
+	i := slices.IndexFunc(wants, func(w QuestWant) bool { return w.ID == id })
 	if i < 0 {
-		return questWant{}, false
+		return QuestWant{}, false
 	}
-	return questWants[i], true
+	return wants[i], true
 }
 
 // addQuests gives a new town its mirror quest.
@@ -111,17 +116,21 @@ func (b *Bakery) addQuests() {
 		return
 	}
 	giver := givers[seededSample(b.Seed, "quest-giver", 0)%uint64(len(givers))]
-	want := questWants[seededSample(b.Seed, "quest-want", 0)%uint64(len(questWants))]
-	reward, kind := prefix+"mirror", keepsakes[0]
-	if b.ContentVersion >= keepsakeVersion {
-		reward, kind = prefix+"keepsake", keepsakes[seededSample(b.Seed, "keepsake", 0)%uint64(len(keepsakes))]
+	wants := b.suppliableWants()
+	if len(wants) == 0 {
+		return // Nothing in this town to ask for.
 	}
-	item := SpatialEntity{Name: kind.name, Kind: Item, Portable: true, ShowsSelf: true, Placement: Placement{HolderID: giver}}
+	want := wants[seededSample(b.Seed, "quest-want", 0)%uint64(len(wants))]
+	reward, kind := prefix+"mirror", keepsakes[0]
+	if kinds := b.keepsakeKinds(); b.ContentVersion >= keepsakeVersion {
+		reward, kind = prefix+"keepsake", kinds[seededSample(b.Seed, "keepsake", 0)%uint64(len(kinds))]
+	}
+	item := SpatialEntity{Name: kind.Name, Kind: Item, Portable: true, ShowsSelf: true, Placement: Placement{HolderID: giver}}
 	if b.ContentVersion >= keepsakeVersion {
-		item.Keepsake = kind.id
+		item.Keepsake = kind.ID
 	}
 	b.Entities[reward] = item
-	b.Quests = []Quest{{ID: mirrorQuest, Giver: giver, Want: want.id, Reward: reward}}
+	b.Quests = []Quest{{ID: mirrorQuest, Giver: giver, Want: want.ID, Reward: reward}}
 }
 
 func (b *Bakery) questBy(giver string) (int, bool) {
@@ -137,17 +146,17 @@ func (b *Bakery) helpReply(speaker, listener string) (reply, quest string) {
 		return "Not right now, thanks.", ""
 	}
 	q := b.Quests[i]
-	want, _ := wantFor(q.Want)
+	want, _ := b.wantFor(q.Want)
 	reward := b.Entities[q.Reward]
 	switch {
 	case q.DoneBy == speaker:
-		return "Not any more. Thank you again for the " + want.item + ".", ""
+		return "Not any more. Thank you again for the " + want.Item + ".", ""
 	case q.DoneBy != "":
-		return "Not any more, thanks. Someone already brought me the " + want.item + ".", ""
+		return "Not any more, thanks. Someone already brought me the " + want.Item + ".", ""
 	case reward.Placement.HolderID != listener:
 		return "Not right now, thanks.", ""
 	}
-	return "If you could bring me a " + want.item + ", I'd give you my old " + reward.Name + ". I hardly use it.", q.ID
+	return "If you could bring me a " + want.Item + ", I'd give you my old " + reward.Name + ". I hardly use it.", q.ID
 }
 
 // noteRequest remembers that the speaker heard the request.
@@ -185,8 +194,8 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 	message := "You give the " + item.Name + " to the " + to.Name + "."
 	if i, ok := b.questBy(recipient); ok {
 		q := b.Quests[i]
-		want, _ := wantFor(q.Want)
-		if q.DoneBy == "" && slices.Contains(q.Told, actorID) && item.Name == want.item && b.Entities[q.Reward].Placement.HolderID == recipient {
+		want, _ := b.wantFor(q.Want)
+		if q.DoneBy == "" && slices.Contains(q.Told, actorID) && item.Name == want.Item && b.Entities[q.Reward].Placement.HolderID == recipient {
 			payload.Reward = q.Reward
 			message += "\nThe " + to.Name + " smiles and hands you the " + b.Entities[q.Reward].Name + "."
 		}
@@ -224,8 +233,8 @@ func (b *Bakery) OpenTasks(actor string) []string {
 		if q.DoneBy != "" || !slices.Contains(q.Told, actor) {
 			continue
 		}
-		want, _ := wantFor(q.Want)
-		tasks = append(tasks, "Bring the "+b.Entities[q.Giver].Name+" a "+want.item+" for their "+b.Entities[q.Reward].Name+".")
+		want, _ := b.wantFor(q.Want)
+		tasks = append(tasks, "Bring the "+b.Entities[q.Giver].Name+" a "+want.Item+" for their "+b.Entities[q.Reward].Name+".")
 	}
 	return tasks
 }
@@ -297,8 +306,8 @@ func (b *Bakery) useItem(actorID string, actor SpatialEntity, itemID string) (sp
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to do with the " + item.Name + "."}
 	}
 	reading := b.mirrorReading(actorID)
-	kind, _ := keepsakeOf(item)
-	message := kind.use + "\n" + strings.Join(reading.Lines(), "\n")
+	kind, _ := b.keepsakeOf(item)
+	message := kind.Use + "\n" + strings.Join(reading.Lines(), "\n")
 	return spatialEffect{kind: "mirror_used", payload: EventPayload{Target: itemID, Reading: &reading}, message: message,
 		entityID: actorID, entity: actor}, nil
 }
@@ -308,7 +317,7 @@ func (b *Bakery) useItem(actorID string, actor SpatialEntity, itemID string) (sp
 func (b *Bakery) validQuests() error {
 	seen := make(map[string]bool)
 	for _, q := range b.Quests {
-		_, wanted := wantFor(q.Want)
+		_, wanted := b.wantFor(q.Want)
 		reward := b.Entities[q.Reward]
 		if q.ID != mirrorQuest || seen[q.Giver] || b.Entities[q.Giver].Kind != Actor || !wanted || reward.Kind != Item || !reward.ShowsSelf {
 			return fmt.Errorf("invalid quest %q", q.ID)
@@ -327,7 +336,7 @@ func (b *Bakery) validQuests() error {
 		}
 	}
 	for id, e := range b.Entities {
-		if _, known := keepsakeOf(e); (e.ShowsSelf || e.Keepsake != "") && (e.Kind != Item || !e.ShowsSelf || !known) {
+		if _, known := b.keepsakeOf(e); (e.ShowsSelf || e.Keepsake != "") && (e.Kind != Item || !e.ShowsSelf || !known) {
 			return fmt.Errorf("invalid mirror %q", id)
 		}
 	}

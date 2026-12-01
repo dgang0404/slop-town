@@ -142,6 +142,7 @@ type Bakery struct {
 	Cells            [bakeryHeight][bakeryWidth]BakeryCell
 	Home             *Home        `json:",omitempty"` // The player's place to live, on a floor of its own.
 	Quests           []Quest      `json:",omitempty"` // Residents' requests and what they give back.
+	Content          *TownContent `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
 	PrepCell         CellPosition `json:",omitempty"`
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
@@ -169,6 +170,9 @@ type BakerySetup struct {
 	MinuteClock bool
 	// Difficulty is easy, medium, hard or super-hard. Empty means medium.
 	Difficulty string
+	// Content is the lists from content packs, made by ComposeContent. Nil
+	// keeps the base game's.
+	Content *TownContent
 }
 
 const (
@@ -257,6 +261,15 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 	practice := setup.Practice || setup.Generated || setup.Workroom || setup.SecondTable
 	if err == nil && b != nil && setup.MinuteClock {
 		b.MinuteClock, b.ClockRules = true, latestClockRules
+	}
+	if err == nil && b != nil && setup.Content != nil {
+		if b.ContentVersion < relationshipContentVersion {
+			return nil, fmt.Errorf("content packs need a practice town")
+		}
+		if err := setup.Content.validate(); err != nil {
+			return nil, err
+		}
+		b.Content = setup.Content // Before the home and the quest, which draw from its lists.
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -479,6 +492,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validBed(); err != nil {
+		return err
+	}
+	if err := b.validContent(); err != nil {
 		return err
 	}
 	if err := b.validQuests(); err != nil {
