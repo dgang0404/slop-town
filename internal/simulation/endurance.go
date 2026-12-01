@@ -11,6 +11,9 @@ import (
 const trainedBouts = 2
 
 func walkingCell(cell CellPosition) uint32 {
+	if cell.Y >= bakeryHeight {
+		return 0 // A town's street beyond the corner doesn't count (street.go).
+	}
 	return uint32(1) << (cell.Y*bakeryWidth + cell.X)
 }
 
@@ -63,7 +66,7 @@ func (b *Bakery) validatePractice(id string, actor SpatialEntity) error {
 	}
 	if actor.EnduranceBouts == trainedBouts || !walked ||
 		actor.WalkedCells>>(bakeryWidth*bakeryHeight) != 0 ||
-		(!b.atHome(actor.Placement.Cell) && actor.WalkedCells&walkingCell(actor.Placement.Cell) == 0) ||
+		(!b.atHome(actor.Placement.Cell) && walkingCell(actor.Placement.Cell) != 0 && actor.WalkedCells&walkingCell(actor.Placement.Cell) == 0) ||
 		(actor.Fatigue < fatigueLimit && bits.OnesCount32(actor.WalkedCells) > b.stepsSinceRest(actor)) {
 		return fmt.Errorf("invalid walking route for %q", id)
 	}

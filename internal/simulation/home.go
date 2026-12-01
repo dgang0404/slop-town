@@ -103,11 +103,13 @@ type Home struct {
 	Kind    string // What sort of home it is: “apartment” for now.
 	Owner   string // Whose home it is.
 	FloorID string // The home's own floor plan.
-	Cells   [bakeryHeight][bakeryWidth]BakeryCell
+	Cells   [][]BakeryCell
 	Entry   CellPosition // Where the owner arrives when they go home.
 	Outside CellPosition // Where they come out: on the street, or inside the bakery for a basement.
 	Host    string       `json:",omitempty"` // The resident whose place it is, for a basement.
 	Reason  string       `json:",omitempty"` // Why the player is staying there: the ID of a hard-luck reason.
+	Number  int          `json:",omitempty"` // A townsperson's house number on the street.
+	Door    string       `json:",omitempty"` // A townsperson's front door.
 }
 
 // Whose basement it is changes how it is reached and described.
@@ -179,16 +181,16 @@ func (b *Bakery) homeOutside(style homeStyle) CellPosition {
 }
 
 // grid is the floor plan a floor ID names, or nil.
-func (b *Bakery) grid(floor string) *[bakeryHeight][bakeryWidth]BakeryCell {
+func (b *Bakery) grid(floor string) [][]BakeryCell {
 	switch {
 	case floor == b.FloorID:
-		return &b.Cells
+		return b.Cells
 	case b.Home != nil && floor == b.Home.FloorID:
-		return &b.Home.Cells
+		return b.Home.Cells
 	}
 	for i := range b.Homes {
 		if b.Homes[i].FloorID == floor {
-			return &b.Homes[i].Cells
+			return b.Homes[i].Cells
 		}
 	}
 	return nil
@@ -196,7 +198,7 @@ func (b *Bakery) grid(floor string) *[bakeryHeight][bakeryWidth]BakeryCell {
 
 // cellAt is the cell at this position on whichever floor it is on.
 func (b *Bakery) cellAt(cell CellPosition) BakeryCell {
-	if g := b.grid(cell.FloorID); g != nil && cell.X >= 0 && cell.X < bakeryWidth && cell.Y >= 0 && cell.Y < bakeryHeight {
+	if g := b.grid(cell.FloorID); cell.Y >= 0 && cell.Y < len(g) && cell.X >= 0 && cell.X < len(g[cell.Y]) {
 		return g[cell.Y][cell.X]
 	}
 	return BakeryCell{}
@@ -245,6 +247,7 @@ func (b *Bakery) addHome() {
 		style.underBakery = basementHosts[role].underBakery
 	}
 	home.Outside = b.homeOutside(style)
+	home.Cells = newCells(bakeryHeight)
 	for y, line := range style.plan {
 		for x, tile := range line {
 			home.Cells[y][x] = BakeryCell{SpaceID: home.FloorID, Wall: tile == '#'}

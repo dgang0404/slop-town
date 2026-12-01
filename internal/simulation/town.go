@@ -150,7 +150,7 @@ func (b *Bakery) addTownsfolk(size string, population int) error {
 			return fmt.Errorf("the name lists are too short for a town of %d", population)
 		}
 		used[name] = true
-		home := Home{Kind: apartmentHome, Owner: id, FloorID: id + "-home", Outside: street}
+		home := Home{Kind: apartmentHome, Owner: id, FloorID: id + "-home", Outside: street, Cells: newCells(bakeryHeight)}
 		for y, line := range homeStyles[apartmentHome].plan {
 			for x, tile := range line {
 				home.Cells[y][x] = BakeryCell{SpaceID: home.FloorID, Wall: tile == '#'}
@@ -191,7 +191,11 @@ func (b *Bakery) Census() []Resident {
 	}
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
-		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: "an " + b.Homes[n-1].Kind})
+		home := "an " + b.Homes[n-1].Kind
+		if address := b.Address(id); address != "" {
+			home += " at " + address
+		}
+		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: home})
 	}
 	return people
 }

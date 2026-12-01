@@ -229,7 +229,10 @@ func TestBakeryActionsAreActorScoped(t *testing.T) {
 }
 
 func TestBakeryObservationSightLines(t *testing.T) {
-	var opaque cellMask
+	opaque := make(cellMask, bakeryHeight)
+	for y := range opaque {
+		opaque[y] = make([]bool, bakeryWidth)
+	}
 	opaque[0][1], opaque[1][0] = true, true
 	if opaque.canSee(0, 0, 1, 1) || opaque.canSee(1, 1, 0, 0) || opaque.canSee(0, 0, 2, 2) {
 		t.Fatal("sight crossed touching opaque corners")

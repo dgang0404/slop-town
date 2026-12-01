@@ -141,6 +141,7 @@ type lists struct {
 	Keepsakes       *simulation.ListEdit[simulation.Keepsake]  `json:"keepsakes"`
 	GivenNames      *simulation.ListEdit[simulation.NameEntry] `json:"given_names"`
 	FamilyNames     *simulation.ListEdit[simulation.NameEntry] `json:"family_names"`
+	StreetNames     *simulation.ListEdit[simulation.NameEntry] `json:"street_names"`
 	Themes          []string                                   `json:"themes"` // Mod-only themes to switch on, such as "death".
 }
 
@@ -184,7 +185,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 			return m, p, err
 		}
 		p.BasementReasons, p.QuestWants, p.Keepsakes, p.Themes = l.BasementReasons, l.QuestWants, l.Keepsakes, l.Themes
-		p.GivenNames, p.FamilyNames = l.GivenNames, l.FamilyNames
+		p.GivenNames, p.FamilyNames, p.StreetNames = l.GivenNames, l.FamilyNames, l.StreetNames
 	}
 	return m, p, nil
 }

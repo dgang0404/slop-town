@@ -1,6 +1,6 @@
 # Procedural towns
 
-Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`; see Results). The rules are in `internal/simulation/town.go`.
+Status: started 1 December 2026. Step 1, choosing the town's size and its townsfolk, is built (content version 73, `townVersion`), and so is step 2, homes on the street (content version 74, `streetVersion`); see Results. The rules are in `internal/simulation/town.go` and `street.go`.
 
 ## What the owner wants
 
@@ -57,7 +57,7 @@ The residents include the baker, the porter, the guest and the clerk. The top nu
 ## Order
 
 1. ~~**Choose the town, and its townsfolk.**~~ Built 1 December 2026. `-town village`, `-town town` or `-town N` makes a new game whose population comes from the choice and the seed. Each resident beyond the four is a townsperson: a seeded name from name lists that packs can change, every trait and stat by the shared rules, and an apartment of their own. They stay home for now.
-2. **Homes on the street.** The town grows past one short street: each home is a building with a door, and the street has room for them. The town's map is generated from the seed, starting with the first slice's street of 8 to 10 buildings.
+2. ~~**Homes on the street.**~~ Built 1 December 2026. The street runs south past the corner, with a numbered front door for each townsperson's home on one side or the other. The seed names the street and decides who lives at which number. Counting the bakery, a village's street has 4 to 9 buildings and a town's 10 to 21; the master design's first slice of 8 to 10 is a large village or a small town.
 3. **Out and about.** Townsfolk leave home, walk the street, come into the bakery as customers and go home again, by the same rules as the four. Level of detail keeps distant residents cheap. Their names need their own way of being written: “You see Hazel Thistlewood”, not “the Hazel Thistlewood”. New games then default to a village.
 4. **Measure the top number.** Time a turn and measure memory for towns of growing size on modest hardware (Lubuntu, the 4 GB and 8 GB tiers), and set the limits from it.
 5. **Careers and businesses.** More kinds of work and more shops, each seeded, and the player chooses how many buildings and businesses.
@@ -97,3 +97,46 @@ Tests:
 - **Terminal.** `-town 9` made a town of 9. `difficulty` said so, and still did on a later visit. `census` listed the four and five townsfolk in apartments. A plain game had no town, and `-town 99` was refused with the limits. [Terminal test](../../cmd/sloptown/town_test.go)
 
 The `go test ./...` suite (internal/simulation 135 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 2: homes on the street (1 December 2026)
+
+- **The street** (`street.go`). In a town the player sized, the street runs south past the corner where the guest and the clerk sit, one square wide, with one row for every two townsfolk.
+  - Each townsperson's home has a front door on the street, numbered the usual way: odd numbers on the west side and even on the east, counting from the corner.
+  - The seed decides who lives at which number. A plot nobody lives on is a hedge.
+  - The seed also names the street from a new list, `street_names` (eight names, such as Honeysuckle Row), which packs can change.
+- **Doors.** Walking down the street, the player sees “the closed door of number 3 to the west”.
+  - Anyone can knock.
+  - A front door is locked to everyone but whoever lives there (“The door of number 3 is locked.”), by the same rule for everyone.
+  - The townsfolk still stay home; going out through their own doors is step 3.
+- **Where to see it.** `difficulty` names the street: “Your town: a village, with 9 residents, on Honeysuckle Row.” `census` gives each townsperson's address, such as “an apartment at 3 Honeysuckle Row”.
+- **Floor plans of any size.** Floor plans used to be a fixed 5 by 4 squares; now a floor can be any length. Saves read and write them exactly as before, so older saves and the smoke hash are unchanged. A town from step 1 keeps its one short street.
+- **Endurance.** The street's squares beyond the corner don't count toward the walking that trains endurance, which still comes from the bakery's own squares. Endurance tracks squares in a fixed-size record.
+- **Checks.** A save is rejected if any of these is wrong:
+  - the street's length;
+  - a row's width;
+  - a hole in a wall;
+  - a street name it doesn't know;
+  - a repeated house number;
+  - a front door that has moved or been renamed.
+
+Tests:
+- **Simulation.** In a town of 13 to 24:
+  - the street had a row for every two homes, each with a numbered door on the right side, an address and a square in front;
+  - the same seed laid the same street, and other seeds named it or numbered it differently;
+  - it restored from a save.
+
+  Walking down it:
+  - the player saw a closed door by its number;
+  - opening it was refused as locked, and knocking was accepted;
+  - walking north led back to the corner, and the town restored after the walk.
+
+  Checks:
+  - a pack's street name named the street;
+  - eight kinds of tampering were rejected;
+  - a town from step 1 still loaded.
+
+  The test of the sight-line tracer was updated for floors of any size. [Simulation checks](../../internal/simulation/street_test.go)
+- **Loader.** A pack's `street_names` composed. [Loader checks](../../internal/content/content_test.go)
+- **Terminal.** `difficulty` named the street, and `census` gave five addresses. [Terminal test](../../cmd/sloptown/town_test.go)
+
+The `go test ./...` suite (internal/simulation 116 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

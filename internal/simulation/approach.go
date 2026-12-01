@@ -40,7 +40,7 @@ func (b *Bakery) approach(actorID, target string) (spatialEffect, *actionFailure
 		first Direction
 	}
 	queue := []step{{at: start}}
-	seen := cellMask{}
+	seen := b.maskFor(start.FloorID)
 	seen[start.Y][start.X] = true
 	opaque := b.opaqueCells(start.FloorID)
 	sight := b.withCover(opaque, actor.HiddenBehind)

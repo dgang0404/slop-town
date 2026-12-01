@@ -71,7 +71,7 @@ func (b *Bakery) routeStep(start CellPosition, arrived func(CellPosition) bool) 
 // moving a square.
 func (b *Bakery) walkTowards(actorID string, actor SpatialEntity, next CellPosition, dir Direction, walking, arriving string, arrived bool) (spatialEffect, *actionFailure) {
 	if door, ok := b.doorAt(next); ok && !b.Entities[door].Open {
-		return b.setOpen(actor.Placement.Cell, door, true)
+		return b.setOpen(actorID, actor.Placement.Cell, door, true)
 	}
 	effect, failure := b.move(actorID, actor, dir)
 	if failure == nil {

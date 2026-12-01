@@ -159,7 +159,7 @@ func (b *Bakery) travel(actorID string, actor SpatialEntity, place string) (spat
 			if effect.kind != "" {
 				break // The door waits for the next turn.
 			}
-			return b.setOpen(actor.Placement.Cell, door, true)
+			return b.setOpen(actorID, actor.Placement.Cell, door, true)
 		}
 		step, failure := b.move(actorID, actor, dir)
 		if failure != nil {

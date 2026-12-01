@@ -27,7 +27,7 @@ func (b *Bakery) addSecondTable(prefix string) error {
 	door := b.Entities[prefix+"door"].Placement
 	inside := door.Cell
 	inside.X++
-	var walls cellMask
+	walls := b.maskFor(b.FloorID)
 	for y, row := range b.Cells {
 		for x, cell := range row {
 			walls[y][x] = cell.Wall

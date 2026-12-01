@@ -59,7 +59,11 @@ func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
 			fmt.Fprintf(out, "Made with content packs: %s.\n", strings.Join(mods, ", "))
 		}
 		if scene.Town != "" {
-			fmt.Fprintf(out, "Your town: %s, with %d residents.\n", townName(scene.Town), scene.Population)
+			if scene.Street != "" {
+				fmt.Fprintf(out, "Your town: %s, with %d residents, on %s.\n", townName(scene.Town), scene.Population, scene.Street)
+			} else {
+				fmt.Fprintf(out, "Your town: %s, with %d residents.\n", townName(scene.Town), scene.Population)
+			}
 		}
 		if scene.HomeStory != "" {
 			fmt.Fprintln(out, scene.HomeStory)

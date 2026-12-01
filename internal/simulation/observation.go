@@ -36,6 +36,7 @@ type Scene struct {
 	Mods          []PackRef        // The content packs this town was made with.
 	Town          string           // The size of town the player chose, or "" for today's bakery.
 	Population    int              // How many residents live in town.
+	Street        string           // The name of the town's street, if it has one.
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
@@ -108,6 +109,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Tasks = s.Bakery.OpenTasks(actorID)
 	scene.Mods = s.Bakery.ContentPacks()
 	scene.Town, scene.Population = s.Bakery.TownSize()
+	scene.Street = s.Bakery.StreetName()
 	scene.QuickCommands = QuickCommands(s.Bakery.difficulty()) || Kinda(s.Bakery.Difficulty)
 	if scene.HomeStory != "" {
 		scene.HomeHost = s.Bakery.Home.Host
@@ -118,7 +120,25 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	return scene, err
 }
 
-type cellMask [bakeryHeight][bakeryWidth]bool
+type cellMask [][]bool
+
+// maskFor is an empty mask the size of a floor plan.
+func (b *Bakery) maskFor(floor string) cellMask {
+	g := b.grid(floor)
+	mask := make(cellMask, len(g))
+	for y := range g {
+		mask[y] = make([]bool, len(g[y]))
+	}
+	return mask
+}
+
+func (m cellMask) clone() cellMask {
+	out := make(cellMask, len(m))
+	for y := range m {
+		out[y] = slices.Clone(m[y])
+	}
+	return out
+}
 
 func sign(n int) int {
 	if n < 0 {
@@ -132,7 +152,7 @@ func sign(n int) int {
 
 // Trace between cell centers. Crossing a corner is possible if either side
 // is clear. The first opaque cell itself is visible.
-func (opaque *cellMask) canSee(x, y, destX, destY int) bool {
+func (opaque cellMask) canSee(x, y, destX, destY int) bool {
 	stepX, stepY := sign(destX-x), sign(destY-y)
 	dx, dy := (destX-x)*stepX, (destY-y)*stepY
 	for crossedX, crossedY := 0, 0; x != destX || y != destY; {
@@ -158,11 +178,8 @@ func (opaque *cellMask) canSee(x, y, destX, destY int) bool {
 
 // opaqueCells marks what blocks sight and sound on one floor.
 func (b *Bakery) opaqueCells(floor string) cellMask {
-	var opaque cellMask
+	opaque := b.maskFor(floor)
 	g := b.grid(floor)
-	if g == nil {
-		return opaque
-	}
 	for y, row := range g {
 		for x, cell := range row {
 			opaque[y][x] = cell.Wall
@@ -182,7 +199,10 @@ func (b *Bakery) opaqueCells(floor string) cellMask {
 func (b *Bakery) withCover(opaque cellMask, coverID string) cellMask {
 	if coverID != "" {
 		cell := b.Entities[coverID].Placement.Cell
-		opaque[cell.Y][cell.X] = true
+		if cell.Y < len(opaque) && cell.X < len(opaque[cell.Y]) {
+			opaque = opaque.clone()
+			opaque[cell.Y][cell.X] = true
+		}
 	}
 	return opaque
 }
@@ -201,8 +221,11 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 		return Observation{}, errors.New("invalid observing character")
 	}
 	opaque := b.withCover(b.opaqueCells(at.FloorID), actor.HiddenBehind)
-	var visible cellMask
-	var tiles [bakeryHeight][bakeryWidth]string
+	visible := b.maskFor(at.FloorID)
+	tiles := make([][]string, len(visible))
+	for y := range tiles {
+		tiles[y] = make([]string, len(visible[y]))
+	}
 	for y, row := range b.grid(at.FloorID) {
 		for x, cell := range row {
 			visible[y][x] = opaque.canSee(at.X, at.Y, x, y)
@@ -409,7 +432,7 @@ func relativeLocation(from, to CellPosition) string {
 }
 
 // Keep all symbols on a shared tile, including a spoon dropped at the observer's feet.
-func renderTiles(tiles [bakeryHeight][bakeryWidth]string) string {
+func renderTiles(tiles [][]string) string {
 	var widths [bakeryWidth]int
 	for _, row := range tiles {
 		for x, tile := range row {

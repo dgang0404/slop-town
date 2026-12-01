@@ -268,7 +268,7 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 			entityID: view.ObserverID, entity: actor, message: "You introduce yourself to the " + listener.Name + "."}, nil
 	}
 	if action == ActionOpen || action == ActionClose {
-		return b.setOpen(actor.Placement.Cell, args.Target, action == ActionOpen)
+		return b.setOpen(view.ObserverID, actor.Placement.Cell, args.Target, action == ActionOpen)
 	}
 	return b.transferItem(view.ObserverID, actor.Placement.Cell, action, args)
 }
@@ -331,14 +331,17 @@ func manhattanDistance(a, b CellPosition) int {
 	return dx + dy
 }
 
-func (b *Bakery) setOpen(actorCell CellPosition, target string, open bool) (spatialEffect, *actionFailure) {
+func (b *Bakery) setOpen(actorID string, actorCell CellPosition, target string, open bool) (spatialEffect, *actionFailure) {
 	entity := b.Entities[target]
 	if (entity.Kind != Door && entity.Kind != Container) || !inReach(actorCell, entity.Placement.Cell) {
 		return spatialEffect{}, targetUnavailable()
 	}
 	name := entity.Name
-	if entity.Kind == Door && b.GeneratorVersion < 3 {
+	if _, frontDoor := b.homeBehind(target); entity.Kind == Door && b.GeneratorVersion < 3 && !frontDoor {
 		name = "door"
+	}
+	if b.lockedTo(target, actorID) {
+		return spatialEffect{}, &actionFailure{"locked", "The " + name + " is locked."}
 	}
 	if entity.Open == open {
 		return spatialEffect{}, &actionFailure{"already_in_state", "The " + name + " is already in that position."}

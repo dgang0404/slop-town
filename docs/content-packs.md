@@ -33,6 +33,7 @@ A pack can also change the game's procedural lists with an optional `lists.json`
 | `basement_reasons` | `id`, `story` (up to 300 characters; `{host}` is replaced by the host's name, and no other braces are allowed) | Why the player is staying in someone's basement, from super hard up |
 | `keepsakes` | `id`, `name` (up to 40), `use` (up to 300) | The quest reward that shows its owner their own hidden numbers |
 | `given_names`, `family_names` | `id`, `name` (one word, up to 40) | The names of the townsfolk in a town the player sized ([procedural towns](plans/procedural-towns.md)). Each townsperson gets one of each, and no two share both |
+| `street_names` | `id`, `name` (up to 40) | The name of the street in a town the player sized; the seed picks one |
 | `quest_wants` | `id`, `item` (up to 40) | What the resident with the keepsake asks for. A want is only chosen if the town has an item by that name, or a planter for a mint sprig |
 
 - **Modes.** `add` (the default) appends entries with new IDs. `change` swaps base entries by ID. `replace` sets the whole list. This follows the owner's decision that a mod adds to the base by default and can change the base as an option.

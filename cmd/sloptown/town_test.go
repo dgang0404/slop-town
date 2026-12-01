@@ -13,10 +13,10 @@ import (
 func TestPlayInAChosenTown(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "village.sqlite")
 	out := playSave(t, save, "difficulty\n", "-second-table", "-seed", "42", "-town", "9")
-	if !strings.Contains(out, "Your town: a town of your own size, with 9 residents.") {
+	if !strings.Contains(out, "Your town: a town of your own size, with 9 residents, on ") {
 		t.Fatal(out)
 	}
-	if again := playSave(t, save, "difficulty\n"); !strings.Contains(again, "with 9 residents.") {
+	if again := playSave(t, save, "difficulty\n"); !strings.Contains(again, "with 9 residents, on ") {
 		t.Fatal(again)
 	}
 	var stdout, stderr bytes.Buffer
@@ -25,7 +25,7 @@ func TestPlayInAChosenTown(t *testing.T) {
 	}
 	census := stdout.String()
 	if !strings.Contains(census, "a town of your own size, with 9 residents") || !strings.Contains(census, "bakery/baker: baker, spends the day at the bakery") ||
-		!strings.Contains(census, "bakery/townsfolk-5: ") || strings.Count(census, "lives in an apartment") != 5 {
+		!strings.Contains(census, "bakery/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 5 {
 		t.Fatal(census)
 	}
 	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "difficulty\n", "-second-table", "-seed", "42"); strings.Contains(plain, "Your town") {

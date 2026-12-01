@@ -91,6 +91,10 @@ func TestListsAreStrict(t *testing.T) {
 		c.GivenNames[len(c.GivenNames)-1].Name != "Ada" || len(c.FamilyNames) != 1 {
 		t.Fatal(c, err)
 	}
+	if c, err := Compose([]string{writePack(t, root, "lanes", nil, `{"street_names":{"entries":[{"id":"gin-lane","name":"Gin Lane"}]}}`)}); err != nil ||
+		c.StreetNames[len(c.StreetNames)-1].Name != "Gin Lane" {
+		t.Fatal(c, err)
+	}
 	// A pack can switch on a mod-only theme.
 	if c, err := Compose([]string{writePack(t, root, "grim", nil, `{"themes":["death"]}`)}); err != nil || len(c.Themes) != 1 || c.Themes[0] != "death" {
 		t.Fatal(c, err)

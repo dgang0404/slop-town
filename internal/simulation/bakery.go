@@ -23,9 +23,16 @@ type BakeryCell struct {
 
 func (b *Bakery) isFloorCell(cell CellPosition) bool {
 	g := b.grid(cell.FloorID)
-	return g != nil &&
-		cell.X >= 0 && cell.X < bakeryWidth && cell.Y >= 0 && cell.Y < bakeryHeight &&
-		!g[cell.Y][cell.X].Wall
+	return cell.Y >= 0 && cell.Y < len(g) && cell.X >= 0 && cell.X < len(g[cell.Y]) && !g[cell.Y][cell.X].Wall
+}
+
+// newCells makes an empty floor plan, bakeryWidth squares wide.
+func newCells(height int) [][]BakeryCell {
+	cells := make([][]BakeryCell, height)
+	for y := range cells {
+		cells[y] = make([]BakeryCell, bakeryWidth)
+	}
+	return cells
 }
 
 // Placement has one direct parent. A holder is either an inventory owner or
@@ -140,14 +147,15 @@ type Bakery struct {
 	Seed             int64
 	GeneratorVersion int
 	ContentVersion   int
-	Cells            [bakeryHeight][bakeryWidth]BakeryCell
-	Home             *Home        `json:",omitempty"` // The player's place to live, on a floor of its own.
-	Quests           []Quest      `json:",omitempty"` // Residents' requests and what they give back.
-	Content          *TownContent `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
-	Town             string       `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
-	Population       int          `json:",omitempty"` // How many residents live in town, the four included.
-	Homes            []Home       `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
-	PrepCell         CellPosition `json:",omitempty"`
+	Cells            [][]BakeryCell // Rows north to south; bakeryHeight rows, and more for a town's street.
+	Home             *Home          `json:",omitempty"` // The player's place to live, on a floor of its own.
+	Quests           []Quest        `json:",omitempty"` // Residents' requests and what they give back.
+	Content          *TownContent   `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Town             string         `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
+	Population       int            `json:",omitempty"` // How many residents live in town, the four included.
+	Homes            []Home         `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
+	Street           string         `json:",omitempty"` // The ID of the street's name, from the street names list.
+	PrepCell         CellPosition   `json:",omitempty"`
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
 	Letters          []letter                   `json:",omitempty"`
@@ -256,10 +264,11 @@ const (
 	// workOutcomesVersion (71, in work_outcomes.go): the baker bakes bread and the porter restocks flour, drawing on their stats.
 	// tuningVersion (72, in strength.go): each stat level takes as many sessions of practice as the level.
 	// townVersion (73, in town.go): the player chooses the town's size, and the seed makes its townsfolk.
+	// streetVersion (74, in street.go): the townsfolk's homes line a street with numbered front doors.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = townVersion
+	latestContentVersion = streetVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -286,6 +295,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		if err := b.addTownsfolk(setup.Town, setup.Population); err != nil { // Before the stats, so everyone gets them.
 			return nil, err
 		}
+		b.addStreet()
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -432,6 +442,7 @@ func GenerateBakery(worldID string, timeline *Timeline) (*Bakery, error) {
 		StreetID: prefix + "street", InteriorID: prefix + "bakery",
 		Seed: timeline.seed, GeneratorVersion: 1, ContentVersion: 1,
 	}
+	b.Cells = newCells(bakeryHeight)
 	for y := range b.Cells {
 		for x := range b.Cells[y] {
 			space := b.InteriorID
@@ -514,6 +525,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validTown(); err != nil {
+		return err
+	}
+	if err := b.validStreet(); err != nil {
 		return err
 	}
 	if err := b.validQuests(); err != nil {

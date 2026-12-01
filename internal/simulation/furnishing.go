@@ -95,7 +95,7 @@ func (b *Bakery) furnish(clock *Timeline, prefix string) error {
 // stand at every fixture, even when all furniture is treated as impassable.
 // The front door opens from the aisle. Its square connects the two spaces.
 func (b *Bakery) checkFurnishingAccess(prefix string) error {
-	var occupied, reached cellMask
+	occupied, reached := b.maskFor(b.FloorID), b.maskFor(b.FloorID)
 	for _, e := range b.Entities {
 		if e.Kind == Telephone || e.Kind == Planter || e.Kind == Container {
 			at := e.Placement.Cell
