@@ -25,6 +25,8 @@ import "slices"
 //     drops a step, two if they liked the person, and to the bottom if they
 //     lived with them. Someone calm who didn't like them takes it in their
 //     stride.
+//
+// From keptVersion, the feelings are remembered (memories.go).
 const reactVersion = 85
 
 // Feelings a reaction can bring.
@@ -40,7 +42,10 @@ type reaction struct {
 	who     string
 	feeling string
 	steps   int
-	ownLine bool // The speaker's feeling about how their own line was received.
+	ownLine bool   // The speaker's feeling about how their own line was received.
+	about   string // Who the feeling is about, for a kept memory (memories.go).
+	kind    string // What happened, for a kept memory.
+	recall  bool   // A kept memory's feeling coming back as it's told.
 }
 
 // reactionsTo is how people react to this event.
@@ -49,7 +54,7 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 	if e.Kind == "actors_conversed" {
 		x := e.Payload.Dialogue
 		if x.Statement.Intent == drawInIntent {
-			out = append(out, reaction{who: e.Payload.Target, feeling: feelPleased, steps: 1})
+			out = append(out, reaction{who: e.Payload.Target, feeling: feelPleased, steps: 1, about: e.ActorID, kind: memoryDrawIn})
 		}
 		switch embarrassed, pleased := groupFeelingTrigger(e); {
 		case embarrassed:
@@ -64,14 +69,17 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 	switch e.Kind {
 	case "item_given":
 		if e.Payload.Errand != "" || e.Payload.Reward != "" {
-			out = append(out, reaction{who: e.Payload.HolderID, feeling: feelPleased, steps: 1})
+			out = append(out, reaction{who: e.Payload.HolderID, feeling: feelPleased, steps: 1, about: e.ActorID, kind: memoryHelp})
 		}
 	case "actors_conversed":
 		x := e.Payload.Dialogue
 		if x.Statement.Intent == "ask_witness" && x.ReplySource == 0 && !b.easygoing(e.ActorID) {
 			if account, ok := b.entryAt(e.ActorID, x.Statement.Source); ok && account.Witness != "" {
-				out = append(out, reaction{who: e.ActorID, feeling: feelIrritated, steps: 1})
+				out = append(out, reaction{who: e.ActorID, feeling: feelIrritated, steps: 1, about: account.Subject, kind: memoryLie})
 			}
+		}
+		if m, ok := b.recalled(e.Payload.Target, x.Recalled); ok && x.Recalled != 0 {
+			out = append(out, reaction{who: e.Payload.Target, feeling: m.Feeling, steps: 1, recall: true})
 		}
 	case "body_found":
 		victim := e.ActorID
@@ -91,7 +99,7 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 				steps = 0
 			}
 			if steps > 0 {
-				out = append(out, reaction{who: id, feeling: feelLow, steps: steps})
+				out = append(out, reaction{who: id, feeling: feelLow, steps: steps, about: victim, kind: memoryDeath})
 			}
 		}
 	}

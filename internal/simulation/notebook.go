@@ -10,25 +10,27 @@ import (
 // NotebookEntry records firsthand observations and reports received in conversation.
 // SourceSequence identifies the observation or exchange on the owner's timeline.
 type NotebookEntry struct {
-	Tick           int64          `json:"tick"`
-	SourceSequence uint64         `json:"source_sequence"`
-	Subject        string         `json:"subject"`
-	Action         ActionKind     `json:"action"`
-	Expression     string         `json:"expression,omitempty"` // A change in someone's face this owner saw.
-	Target         string         `json:"target,omitempty"`
-	Reported       uint64         `json:"reported,omitempty"`  // Entry in the immediate teller's notebook.
-	Condition      workCondition  `json:"condition,omitempty"` // Listener's answer during this owner's own exchange.
-	Overheard      bool           `json:"overheard,omitempty"` // This owner saw the exchange without taking part.
-	Open           bool           `json:"open,omitempty"`      // The question was heard and has not been answered by the person asked.
-	Answered       bool           `json:"answered,omitempty"`  // This owner answered a question addressed to someone else.
-	Heard          bool           `json:"heard,omitempty"`     // This owner heard someone else answer a question addressed to them.
-	Aside          bool           `json:"aside,omitempty"`     // This owner heard a separate circle they did not join.
-	Yielded        bool           `json:"yielded,omitempty"`   // The other person at that table let the speaker go first.
-	Missed         bool           `json:"missed,omitempty"`    // Both started, so this owner missed the words.
-	Elsewhere      bool           `json:"elsewhere,omitempty"` // Attention was on another circle, so the words were missed.
-	Fragment       bool           `json:"fragment,omitempty"`  // Words heard without knowing who spoke.
-	Murmur         bool           `json:"murmur,omitempty"`    // Atmosphere only. The words were not made out.
-	Bridged        bool           `json:"bridged,omitempty"`   // This owner already gave a light answer to this circle.
+	Tick           int64         `json:"tick"`
+	Feeling        string        `json:"feeling,omitempty"`  // How this owner felt about it (memories.go).
+	Strength       int           `json:"strength,omitempty"` // How strongly, from 1 to 10.
+	SourceSequence uint64        `json:"source_sequence"`
+	Subject        string        `json:"subject"`
+	Action         ActionKind    `json:"action"`
+	Expression     string        `json:"expression,omitempty"` // A change in someone's face this owner saw.
+	Target         string        `json:"target,omitempty"`
+	Reported       uint64        `json:"reported,omitempty"`  // Entry in the immediate teller's notebook.
+	Condition      workCondition `json:"condition,omitempty"` // Listener's answer during this owner's own exchange.
+	Overheard      bool          `json:"overheard,omitempty"` // This owner saw the exchange without taking part.
+	Open           bool          `json:"open,omitempty"`      // The question was heard and has not been answered by the person asked.
+	Answered       bool          `json:"answered,omitempty"`  // This owner answered a question addressed to someone else.
+	Heard          bool          `json:"heard,omitempty"`     // This owner heard someone else answer a question addressed to them.
+	Aside          bool          `json:"aside,omitempty"`     // This owner heard a separate circle they did not join.
+	Yielded        bool          `json:"yielded,omitempty"`   // The other person at that table let the speaker go first.
+	Missed         bool          `json:"missed,omitempty"`    // Both started, so this owner missed the words.
+	Elsewhere      bool          `json:"elsewhere,omitempty"` // Attention was on another circle, so the words were missed.
+	Fragment       bool          `json:"fragment,omitempty"`  // Words heard without knowing who spoke.
+	Murmur         bool          `json:"murmur,omitempty"`    // Atmosphere only. The words were not made out.
+	Bridged        bool          `json:"bridged,omitempty"`   // This owner already gave a light answer to this circle.
 	// Joined: this owner was at the table. For the speaker, Subject is the person addressed and
 	// Target is the owner. For the person addressed, Subject and Target are the speaker. For
 	// anyone else at the table, Subject is the speaker and Target is the person addressed.
@@ -41,13 +43,13 @@ type NotebookEntry struct {
 	// Checked: this owner asked Subject, the witness, about the rumor at this sequence.
 	// Denied: the witness didn't remember seeing it. Otherwise Reported is their sighting.
 	// Corrected: this owner, the witness, told Subject the rumor at Checked wasn't true.
-	Checked   uint64 `json:"checked,omitempty"`
-	Denied    bool   `json:"denied,omitempty"`
-	Corrected bool   `json:"corrected,omitempty"`
-	Alibi     bool   `json:"alibi,omitempty"` // A mystery's culprit said Witness saw them at home last evening (clues.go).
-	Asked          bool           `json:"asked,omitempty"`
-	Container      string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
-	Sound          PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
+	Checked   uint64         `json:"checked,omitempty"`
+	Denied    bool           `json:"denied,omitempty"`
+	Corrected bool           `json:"corrected,omitempty"`
+	Alibi     bool           `json:"alibi,omitempty"` // A mystery's culprit said Witness saw them at home last evening (clues.go).
+	Asked     bool           `json:"asked,omitempty"`
+	Container string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
+	Sound     PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
 }
 
 // Observe a take before the item enters a private inventory. A drop or put
@@ -503,6 +505,10 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 			}
 			if err := b.validRumorNote(owner, e); err != nil {
 				return err
+			}
+			if (e.Feeling != "" || e.Strength != 0) && (!b.keepsMemories() || e.Strength < 1 || e.Strength > maxFelt ||
+				!slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, e.Feeling)) {
+				return fmt.Errorf("invalid remembered feeling for %q at sequence %d", owner, e.SourceSequence)
 			}
 			if e.Complaint && (b.ContentVersion < complainVersion || e.Action != ActionSpeak || (!e.Aside && !e.Joined)) {
 				return fmt.Errorf("invalid complaint memory for %q at sequence %d", owner, e.SourceSequence)

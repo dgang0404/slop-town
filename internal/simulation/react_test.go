@@ -12,7 +12,7 @@ func TestBeingHelpedPleases(t *testing.T) {
 		t.Fatal("a gift nobody asked for pleased someone", rs)
 	}
 	rs := b.reactionsTo(Event{Kind: "item_given", ActorID: player, Payload: EventPayload{HolderID: guest, Errand: "an-errand"}})
-	if len(rs) != 1 || rs[0] != (reaction{who: guest, feeling: feelPleased, steps: 1}) {
+	if len(rs) != 1 || rs[0] != (reaction{who: guest, feeling: feelPleased, steps: 1, about: player, kind: memoryHelp}) {
 		t.Fatal(rs)
 	}
 	if felt := b.react(rs[0]); felt != FeltPleased || b.Entities[guest].Pleased != 1 {

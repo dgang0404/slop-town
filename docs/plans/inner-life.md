@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 5 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 6 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -70,7 +70,7 @@ A list of needs, each with a weight for each person (none, 1, 2, 5 or 10) that c
 - **Choosing the day.** Townsfolk choose their outings by their most pressing need among what the town offers: the bakery for company, a walk down the street for fresh air, a visit to family or a neighbour. Today they visit the bakery once a day. Some outings can be cut short for work and some can't.
 - **The player.** The player has needs too, and notices them as feelings, as with mood (“You feel restless.”), never as numbers.
 
-### 6. Kept memories
+### 6. ~~Kept memories~~ (built 1 December 2026)
 
 A notebook entry keeps the feeling it carried and how strong it was. A person keeps their few strongest memories, about eight. When something stronger comes along, it pushes out the faintest. Talking about a kept memory brings its feeling back a little. Over a long time, kept memories nudge traits and values, alongside practice.
 
@@ -223,6 +223,34 @@ Tests:
   [Simulation checks](../../internal/simulation/needs_test.go)
 
 The `go test ./...` suite (internal/simulation 142 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 6: kept memories (1 December 2026)
+
+- **The feeling in the notebook** (`memories.go`). When someone reacts to something (the reaction rule, step 3), their notebook entry for that event keeps the feeling and its strength, from 1 to 10.
+- **Strength.** A feeling's strength is its steps, plus a step if it's about family or someone they like. A death at home is felt at full strength.
+- **Kept memories.** A feeling of strength 2 or more is kept as a memory. A memory holds what happened (a death, a lie found out, being helped, being drawn in), who it was about, the feeling and its strength. Each person keeps eight at most. Something stronger pushes out the faintest, the oldest of the faintest first; something only as strong is let go.
+- **Talking brings it back.** Asked “What's been on your mind lately?”, someone with nothing pressing (no embarrassment, irritation, weariness or pleasure showing) tells their strongest memory in their own words, such as “I keep thinking about Alder Teacombe. I can't believe they're gone.” Its feeling comes back a step. Telling it isn't kept as a new memory.
+- **Memories shape people.** A memory kept for a week nudges who they are, once:
+  - grief raises Nerves a step;
+  - being helped or drawn in raises Warm a step;
+  - a lie found out raises how much they value honesty a step, if the town's list has honesty.
+- **Faint news is let go.** In a seed-42 mystery village the victim lived alone and nobody had come to like them yet, so the news was a one-step feeling for everyone and nobody kept it; moods dropped as before. The threshold of 2 is a placeholder to tune with the mystery's last steps.
+- **Developer tool.** `profile` lists someone's kept memories, with strength and whether they have settled.
+- **Version 88.** Towns the player sizes are made at content version 88. Older towns, the base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - A faint feeling marked its notebook entry but wasn't kept.
+  - Eight memories filled the list. One as strong as the faintest was let go. A stronger one pushed out the oldest faintest.
+  - The town's notebooks and entities stayed valid.
+  - When a death was found, everyone's reaction was about the dead, and the family at home felt it at full strength.
+  - Asked what was on their mind, someone told their strongest memory, a death, and their mood dropped a step without a new memory being kept. With irritation showing, they spoke of that instead.
+  - After a week, three memories raised Nerves, Warm and honesty once each and no more. They showed as settled in the developer list, and the town restored.
+  - An unknown kind or feeling, a strength out of range, a memory about nobody or of no event, nine memories and memories in an older town were rejected.
+
+  [Simulation checks](../../internal/simulation/memories_test.go)
+
+The `go test ./...` suite (internal/simulation 147 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

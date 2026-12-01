@@ -143,6 +143,7 @@ type SpatialEntity struct {
 	NeedFelt             PerceptionKind   `json:",omitempty"` // The strong need this person feels now, if any.
 	Outing               string           `json:",omitempty"` // Where this townsperson chose to go on OutingDay (outings.go).
 	OutingDay            int64            `json:",omitempty"`
+	Kept                 []KeptMemory     `json:",omitempty"` // The few strongest memories this person keeps (memories.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
@@ -304,10 +305,11 @@ const (
 	// reactVersion (85, in react.go): one rule decides how people feel, and adds being helped, a lie found out and bad news.
 	// valuesVersion (86, in values.go): people hold values, from the town's culture through their household, and honesty, family and privacy guide them.
 	// needsVersion (87, in needs.go): people have needs; focus, mood and the townsfolk's outings follow them.
+	// keptVersion (88, in memories.go): feelings are remembered, the strongest are kept, told and shape people.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = needsVersion
+	latestContentVersion = keptVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -347,7 +349,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = needsVersion
+		b.ContentVersion = keptVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}
@@ -627,6 +629,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validNeeds(id, e); err != nil {
+			return err
+		}
+		if err := b.validKept(id, e); err != nil {
 			return err
 		}
 		if err := b.validOuting(id, e); err != nil {

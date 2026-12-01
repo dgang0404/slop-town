@@ -83,24 +83,30 @@ func (b *Bakery) quickLearner(e SpatialEntity) bool {
 }
 
 // mindReply is how someone answers being asked what's on their mind: what
-// they feel most just now, in their own words.
-func (b *Bakery) mindReply(id string) string {
+// they feel most just now, in their own words, or else their strongest kept
+// memory, with that memory's event.
+func (b *Bakery) mindReply(id string) (string, uint64) {
 	e := b.Entities[id]
 	switch {
 	case e.Embarrassed > 0:
-		return "I made a fool of myself earlier, and I can't stop thinking about it."
+		return "I made a fool of myself earlier, and I can't stop thinking about it.", 0
 	case e.Irritated > 0:
-		return "Honestly, something's been getting on my nerves."
+		return "Honestly, something's been getting on my nerves.", 0
 	case b.wornOut(e):
-		return "I've had about enough of people for today, to be honest."
+		return "I've had about enough of people for today, to be honest.", 0
 	case e.Pleased > 0:
-		return "Something nice happened earlier, and I'm still smiling about it."
-	case e.Mood >= moodShown:
-		return "Things have been going well lately."
-	case e.Mood <= -moodShown:
-		return "I've been feeling low lately."
+		return "Something nice happened earlier, and I'm still smiling about it.", 0
 	}
-	return "Nothing much, really."
+	if m, ok := b.strongestMemory(id); ok {
+		return b.memoryReply(m), m.Sequence // Nothing pressing: what they keep with them (memories.go).
+	}
+	switch {
+	case e.Mood >= moodShown:
+		return "Things have been going well lately.", 0
+	case e.Mood <= -moodShown:
+		return "I've been feeling low lately.", 0
+	}
+	return "Nothing much, really.", 0
 }
 
 // read reads something the actor carries. Reading is study, at most one

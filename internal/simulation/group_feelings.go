@@ -105,6 +105,7 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		for _, r := range reactions {
 			if !r.ownLine {
 				b.react(r)
+				b.remember(e, r)
 			}
 		}
 		b.talkedOver(e)
@@ -115,6 +116,7 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		for _, r := range reactions {
 			if r.ownLine {
 				events[i].Payload.Felt = b.react(r)
+				b.remember(e, r)
 			}
 		}
 	}
