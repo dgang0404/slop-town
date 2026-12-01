@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, and the five traits with Nerves in effect (see “Results”). Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with Nerves in effect, and emotional endurance (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -114,4 +114,24 @@ Results:
 - **Terminal.** `profile` showed the player at 5 on every trait, the guest with an outgoing level, and the baker without one. [Terminal test](../../cmd/sloptown/traits_test.go)
 
 The `go test ./...` suite (internal/simulation 116 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Emotional endurance (30 November 2026)
+
+New second-table towns use content version 59 (`emotionalEnduranceVersion`). The rules are in `internal/simulation/emotional_endurance.go`.
+
+- **One level.** Every character has an emotional endurance from 1 to 10, as the owner decided. The player's comes from the difficulty: easy 8, medium 6, hard 5, super hard 4, and 3 on the duper levels. Residents' comes from the seed, from 3 to 8.
+- **Spending.** Being spoken to or introduced to costs a point (listening). Being talked over, cut in on, or hearing a complaint costs a point more (conflict). An exchange at a table of four or more costs everyone else sitting there a point (crowds). Four is a placeholder; a table of three isn't treated as a crowd.
+- **Recovering.** A point eases every half hour on town time without new strain. Introverts (outgoing 3 or less) recover only when nobody is in sight; outgoing people (7 or more) recover twice as fast with company; everyone else recovers either way. A night's sleep clears it.
+- **Worn out.** When the strain reaches the level, the character warms to nobody and is a step less ready to speak. The player sees “You've had enough of people for now.”, and later “You feel ready for company again.” The journal says “I'd had enough of people for now.”
+- **Growing.** Being worn out and then recovering fully, or sleeping it off, raises the level by one, up to 10, as physical endurance trains.
+- **Developer tools.** `profile` shows it, for example “Emotional endurance: 6 of 10, with 2 spent.”
+
+While building it, a bug from version 45 surfaced: asked what they had seen, someone who had noticed a face change answered with a broken sentence (“I saw the guest expression the .”). They now say “I saw the guest's jaw tighten.”, “I saw your face redden.” or “I saw the guest smile.”
+
+Results:
+- **Simulation.** The player started at 8, 6, 5, 4 and 3 on the levels from easy to the duper levels, residents between 3 and 8, and a practice town had none. Being spoken to cost a point and a complaint two, being talked over cost a point, and at the level the player was worn out: the scene said so, they warmed to nobody, and their readiness was a step lower than when fresh. A point eased in 30 minutes for an introvert alone, a middle person in company, or an outgoing person alone, and in 15 for an outgoing person in company; an introvert in company didn't recover. In play, an introvert stayed strained beside the porter and recovered at home. Recovering fully from being worn out, or sleeping, raised the level by one. Strain over the level, strain without a timer, a level of 11, or being worn out with no strain were rejected. [Simulation checks](../../internal/simulation/emotional_endurance_test.go)
+- **Existing tests.** One terminal test expected the irritated guest to talk over the player within 15 questions to the table. The table now tires under a run of questions, so it happens later; the test asks 40.
+- **Terminal.** The narration announces being worn out and getting over it, the journal remembers it, and `profile` shows the level. [Terminal tests](../../cmd/sloptown/traits_test.go)
+
+The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 

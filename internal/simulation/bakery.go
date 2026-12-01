@@ -63,6 +63,10 @@ type SpatialEntity struct {
 	Steady              int             `json:",omitempty"` // Hidden personality trait, 1 to 10: easygoing to steady and careful.
 	Warm                int             `json:",omitempty"` // Hidden personality trait, 1 to 10: prickly to warm.
 	Nerves              int             `json:",omitempty"` // Hidden personality trait, 1 to 10: calm to easily rattled.
+	EmotionalEndurance  int             `json:",omitempty"` // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
+	SocialWear          int             `json:",omitempty"` // Strain from people so far, up to EmotionalEndurance.
+	SocialWearFade      int             `json:",omitempty"` // Minutes on town time, or turns, until a point of strain eases.
+	SocialWornOut       bool            `json:",omitempty"` // Worn out since last fully recovered; recovering trains the level.
 	BusyWith            ActionKind      `json:",omitempty"` // A long action on town time that is still going on.
 	BusyUntil           int64           `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot     bool            `json:",omitempty"`
@@ -200,8 +204,9 @@ const (
 	witnessReactsVersion          = 56 // A witness whose name was used in a lie likes the teller less, and finds out when asked about it.
 	fadeVersion                   = 57 // Affection and trust fade a step toward nothing when nothing renews them.
 	// traitsVersion (58, in traits.go): characters have five personality traits, and Nerves sets how long unsettling feelings last.
+	// emotionalEnduranceVersion (59, in emotional_endurance.go): people wear on each other, and wearing out and recovering trains it.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = traitsVersion
+	latestTableVersion = emotionalEnduranceVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -217,6 +222,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
+		b.giveEmotionalEndurance() // The player's level depends on the difficulty.
 		if practice {
 			b.addHome() // Before the history: a basement's host knows the player.
 		}
@@ -523,6 +529,9 @@ func (b *Bakery) Validate() error {
 			return fmt.Errorf("invalid trust for %q", id)
 		}
 		if err := b.validKnownBefore(id, e); err != nil {
+			return err
+		}
+		if err := b.validEmotionalEndurance(id, e); err != nil {
 			return err
 		}
 		if err := b.validTraits(id, e); err != nil {

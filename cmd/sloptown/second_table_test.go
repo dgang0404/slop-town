@@ -217,11 +217,12 @@ func TestBreakingASilenceAcrossRestart(t *testing.T) {
 }
 
 // After the player cuts in at 7:05, the irritated guest talks over one of the
-// player's later questions to the table.
+// player's later questions to the table. Since version 59 a long run of
+// questions wears the table out, so it takes more of them to happen.
 func TestTheGuestTalksOverThePlayerAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "over.sqlite")
 	journalVisit(t, "south\nsouth\nwait\nwait\ntalk to the table\n5\njournal\n", "-second-table", "-minute-clock", "-seed", "42", "-db", db)
-	book := journalVisit(t, strings.Repeat("talk to the table\n2\n", 15)+"journal\n", "-db", db)
+	book := journalVisit(t, strings.Repeat("talk to the table\n2\n", 40)+"journal\n", "-db", db)
 	if !strings.Contains(book, "I asked the table, “What have you seen around here?” The guest talked over me.") {
 		t.Fatal(book)
 	}

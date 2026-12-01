@@ -40,7 +40,8 @@ type Scene struct {
 type ObserverDetail struct {
 	Cell                             CellPosition
 	Place, Condition, Feeling, Light PerceptionKind
-	Cover                            string // Reference to the cover the observer is using.
+	Social                           PerceptionKind // Worn out by people, if so.
+	Cover                            string         // Reference to the cover the observer is using.
 }
 
 // VisibleDetail describes a target in the observer's field of view.
@@ -234,6 +235,10 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 	}
 	if self.Feeling != "" {
 		lines = append(lines, self.Feeling.Description())
+	}
+	if b.wornOut(actor) {
+		self.Social = HadEnoughOfPeople
+		lines = append(lines, self.Social.Description())
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		if id == actorID {

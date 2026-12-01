@@ -251,6 +251,19 @@ func BakeryTraits(path string, scope simulation.Scope, actor string) ([]simulati
 	return bakery.Traits(actor), nil
 }
 
+// BakeryEmotionalStrain returns a saved character's emotional endurance and current strain.
+func BakeryEmotionalStrain(path string, scope simulation.Scope, actor string) (level, strain int, err error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return 0, 0, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return 0, 0, fmt.Errorf("no saved actor %q", actor)
+	}
+	level, strain = bakery.EmotionalStrain(actor)
+	return level, strain, nil
+}
+
 func readBakery(path string, scope simulation.Scope) (*simulation.Bakery, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {

@@ -20,7 +20,7 @@ const (
 // place, because staged turns share entity values with the committed state.
 func (b *Bakery) warmTo(id, toward string) {
 	e := b.Entities[id]
-	if b.ContentVersion < affectionVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Affection[toward] >= maxAffection {
+	if b.ContentVersion < affectionVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Affection[toward] >= maxAffection || b.wornOut(e) {
 		return
 	}
 	e.Affection = stepUp(e.Affection, toward)

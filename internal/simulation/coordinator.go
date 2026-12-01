@@ -371,6 +371,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextBakery.advanceWeight()
 		faces := nextBakery.faces()
 		nextBakery.advanceGroupFeelings(events)
+		nextBakery.advanceEmotionalEndurance(scope, events)
 		nextBakery.fadeRelationships()
 		nextBakery.advanceAffection(events)
 		nextBakery.advanceTrust(events)

@@ -193,6 +193,13 @@ func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string
 	} else if now.Condition != "" && now.Condition != was.Condition {
 		lines = append(lines, n.mark(now.Condition.Description()))
 	}
+	if now.Social != was.Social {
+		if now.Social != "" {
+			lines = append(lines, n.mark(now.Social.Description()))
+		} else {
+			lines = append(lines, n.mark("You feel ready for company again."))
+		}
+	}
 	if now.Feeling != was.Feeling {
 		feeling := now.Feeling.Description()
 		if feeling == "" {

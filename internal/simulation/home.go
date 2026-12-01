@@ -353,6 +353,7 @@ func (b *Bakery) sleep(actorID string, actor SpatialEntity) (spatialEffect, *act
 		EndurancePractice: actor.recoverEndurance(),
 	}
 	actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot, actor.HiddenBehind = 0, 0, false, false, ""
+	actor.restSocially() // A night's sleep clears the strain of people.
 	return spatialEffect{kind: "actor_slept", payload: recovery, message: sleepMessage, entityID: actorID, entity: actor}, nil
 }
 

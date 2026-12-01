@@ -180,3 +180,23 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+// Asked what they've seen, someone who noticed a face change tells it in
+// words: “I saw the guest's jaw tighten.”, not a broken sentence.
+func TestNoticedFacesAreToldInWords(t *testing.T) {
+	b := feelingsTown(t, 42).bakery
+	for kind, want := range map[string]string{
+		setJaw:  "I saw the guest's jaw tighten.",
+		flushed: "I saw the guest's face redden.",
+		smiling: "I saw the guest smile.",
+	} {
+		fact := NotebookEntry{Subject: "bakery/guest", Action: SightExpression, Expression: kind}
+		if got := b.sightingWords(fact, "bakery/player", false); got != want {
+			t.Fatal(got, want)
+		}
+	}
+	fact := NotebookEntry{Subject: "bakery/player", Action: SightExpression, Expression: flushed}
+	if got := b.sightingWords(fact, "bakery/player", false); got != "I saw your face redden." {
+		t.Fatal(got)
+	}
+}

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 const reportThanks = "Thanks for telling me."
 
@@ -30,6 +33,20 @@ func (b *Bakery) observedAct(fact NotebookEntry, me, you string) string {
 	}
 	if fact.Action == ActionRest {
 		return who + " sit down"
+	}
+	if fact.Action == SightExpression {
+		// “the guest's jaw tighten”, “your face redden”, “me smile”.
+		phrase := strings.TrimSuffix(expressionMemory[fact.Expression], ".")
+		if rest, possessive := strings.CutPrefix(phrase, "'s"); possessive {
+			switch who {
+			case "me":
+				return "my" + rest
+			case "you":
+				return "your" + rest
+			}
+			return who + "'s" + rest
+		}
+		return who + phrase
 	}
 	return who + " " + string(fact.Action) + " " + sight.ObjectPhrase()
 }
