@@ -283,3 +283,26 @@ Results:
 - **Terminal.** `profile` shows perception. [Terminal test](../../cmd/sloptown/traits_test.go)
 
 The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Stats in residents' jobs (30 November 2026)
+
+New second-table towns use content version 70 (`jobsVersion`). The rules are in `internal/simulation/jobs.go`. They follow owner decision 4: a resident's job draws on, and trains, the stats it uses.
+
+- **Where the work is.** The workers' round takes them between the prep area just inside the bakery door and the shopfront just outside it. A worker is on duty when they're standing at the station of the moment, during opening hours, not resting, worn out by walking, or hiding.
+- **What it trains.**
+
+| Worker | Prep area | Shopfront |
+| --- | --- | --- |
+| Baker | Working dough: strength and coordination | Serving: charm |
+| Porter | Hauling: strength | Watching the door and street: perception |
+
+- **Steady, not quick.** Work counts one session of practice a town day for each stat it uses, so a worker rises a level every four working days, up to 10. It shares each stat's session count with everything else that trains it.
+- **Town time only.** The 24-turn day has no hours to count, so it has no practice from work.
+- **The work always happens.** As the owner asked for the outgoing level, practice never decides whether a worker does their round. The round is identical with and without these rules.
+- **Draws on.** For now a job only trains stats. Drawing on them, such as a stronger baker's bread rising better, waits until work has outcomes. The baker's intellect and the porter's charm have no job practice yet.
+
+Results:
+- **Simulation.** Over four town days on seed 42, after the first day the baker had one session each of strength, coordination and charm and the porter one each of strength and perception; after the fourth, each of those stats had risen a level, and their other stats hadn't moved. The save restored. Over ten hours, the workers walked exactly the same cells under version 70 as under 69, and 48 turns of a 24-turn day counted no practice. A worker standing at the station was on duty there, and sitting down or standing elsewhere wasn't. [Simulation checks](../../internal/simulation/jobs_test.go)
+- **Existing tests.** None changed.
+
+The `go test ./...` suite (internal/simulation 103 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

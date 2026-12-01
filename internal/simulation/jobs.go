@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "net/url"
+
+// Stats in residents' jobs (docs/plans/stats.md, owner decision 4: a
+// resident's job draws on, and trains, the stats it uses). The workers' round
+// takes them between the prep area inside the door and the shopfront outside
+// it. While they're on duty at a station, the work there is practice for the
+// stats it uses:
+//   - The baker works dough at the prep bench (strength and coordination) and
+//     serves at the shopfront (charm).
+//   - The porter hauls in the prep area (strength) and keeps an eye on the
+//     door and the street at the shopfront (perception).
+//
+// A job is steady practice, not a burst of it: each stat counts one session a
+// town day from work, so a worker rises a level every few working days.
+// It runs on town time only; the 24-turn day has no hours to count.
+// Practice never decides whether the work happens: a worker at any level, or
+// any outgoing level, does the same round.
+const (
+	jobsVersion = 70
+	jobGap      = minutesPerDay // Minutes between sessions of practice from work.
+	maxStat     = 10            // Every stat's top level.
+)
+
+// jobStats are the stats each worker's stations train.
+var jobStats = map[string]struct{ prep, shopfront []string }{
+	"baker":  {prep: []string{"strength", "coordination"}, shopfront: []string{"charm"}},
+	"porter": {prep: []string{"strength"}, shopfront: []string{"perception"}},
+}
+
+// statPractice gives a stat's level, its count of sessions, and when the last
+// session was.
+func (e *SpatialEntity) statPractice(stat string) (level, sessions *int, last *int64) {
+	switch stat {
+	case "strength":
+		return &e.Strength, &e.StrengthPractice, &e.StrengthTick
+	case "intellect":
+		return &e.Intellect, &e.IntellectPractice, &e.IntellectTick
+	case "charm":
+		return &e.Charm, &e.CharmPractice, &e.CharmTick
+	case "coordination":
+		return &e.Coordination, &e.CoordinationPractice, &e.CoordinationTick
+	}
+	return &e.Perception, &e.PerceptionPractice, &e.PerceptionTick
+}
+
+// onDutyAt is the station a worker is working at now: "prep", "shopfront" or
+// nothing when they're on the way, resting or the bakery is shut.
+func (b *Bakery) onDutyAt(id string, tick int64) string {
+	e := b.Entities[id]
+	if e.Kind != Actor || !b.bakeryOpen(tick) || e.Seated || e.Fatigue >= fatigueLimit || e.HiddenBehind != "" {
+		return ""
+	}
+	door := b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell
+	goal := workStation(door, tick, b.routineLeg())
+	if e.Placement.HolderID != "" || e.Placement.Cell != goal {
+		return ""
+	}
+	if goal.X > door.X {
+		return "prep"
+	}
+	return "shopfront"
+}
+
+// workPractice lets each worker's job train the stats it uses.
+func (b *Bakery) workPractice(tick int64) {
+	if b.ContentVersion < jobsVersion || !b.MinuteClock {
+		return
+	}
+	prefix := url.PathEscape(b.WorldID) + "/"
+	for role, stats := range jobStats {
+		id := prefix + role
+		var trains []string
+		switch b.onDutyAt(id, tick) {
+		case "prep":
+			trains = stats.prep
+		case "shopfront":
+			trains = stats.shopfront
+		default:
+			continue
+		}
+		e := b.Entities[id]
+		for _, stat := range trains {
+			level, sessions, last := e.statPractice(stat)
+			if *level == 0 || (*last != 0 && tick-*last < jobGap) {
+				continue
+			}
+			practice(level, sessions, last, maxStat, true, tick)
+		}
+		b.Entities[id] = e
+	}
+}

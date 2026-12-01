@@ -364,6 +364,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			return reject("resolution_failed", "The resident could not finish the turn."), nil
 		}
 		events = append(events, residents...)
+		nextBakery.workPractice(next.Tick())
 		nextBakery.notePlace(actorID)
 		if len(nextBakery.Letters) > 0 {
 			events = nextBakery.deliverMail(events)

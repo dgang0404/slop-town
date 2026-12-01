@@ -237,8 +237,9 @@ const (
 	// charmVersion (67, in charm.go): everyone has a charm; it smooths things over and makes a first impression.
 	// coordinationVersion (68, in coordination.go): everyone has a coordination; it hides a discreet take and quiets a drop.
 	// perceptionVersion (69, in perception_stat.go): everyone has a perception; it notices, hears farther and spots the hidden.
+	// jobsVersion (70, in jobs.go): the workers' jobs train the stats they use.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = perceptionVersion
+	latestTableVersion = jobsVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
