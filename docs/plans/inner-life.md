@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 and 2 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 3 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -41,7 +41,7 @@ Some conversation lines are open only to people of a certain nature, as “What'
 
 Each line has its own effect, so a resident's nature shows in how they talk without being announced.
 
-### 3. The reaction rule
+### 3. ~~The reaction rule~~ (built 1 December 2026)
 
 Today each feeling has its own trigger. One rule would decide how a person reacts to something they saw or heard, from:
 - what happened;
@@ -137,6 +137,26 @@ Tests:
   [Simulation checks](../../internal/simulation/ways_test.go)
 
 The `go test ./...` suite (internal/simulation 137 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 3: the reaction rule (1 December 2026)
+
+- **One rule** (`react.go`). For each event, the rule says who feels what and how much. The feeling then goes through the same steps, fades and faces as before, and mood follows feelings as before.
+- **Moved in unchanged.** Being embarrassed when nobody answers a question to the table or a cut-in, being pleased when thanked, and being pleased when drawn into the talk. The whole existing suite passed after the move with no test changed, so behaviour is the same. Being talked over and hearing complaints keep their own rules, which weigh everyone at the table. They can move in later.
+- **New reactions**, from version 85:
+  - **Being helped.** Someone given what they asked for is pleased, and their mood lifts with it.
+  - **A lie found out.** Someone who asks a witness about a rumor and learns it was made up is irritated, unless they are easygoing. That includes the murder mystery's culprit's alibi.
+  - **Bad news.** When a death in town is found, everyone alive feels it, even those asleep, who wake to it. Mood drops a step for most people, two steps for anyone who liked the person, and to the bottom for anyone who lived with them. Someone calm (Nerves 3 or less) who didn't like them takes it in their stride. A low mood makes people a step less ready to speak and makes slights sting longer, by the existing mood rules.
+- **Version 85.** Towns the player sizes are made at content version 85. Older towns, the base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - Being helped: a gift that was asked for pleased its recipient, a plain gift didn't, and an older town didn't react.
+  - A lie found out: the asker was irritated, but not when the witness confirmed it or when the asker was easygoing.
+  - Bad news: in a mystery town where the victim lived with others, everyone who lived with them was low the morning after. Each person's reaction matched the rule for them, and the town restored.
+
+  [Simulation checks](../../internal/simulation/react_test.go)
+
+The `go test ./...` suite (internal/simulation 135 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

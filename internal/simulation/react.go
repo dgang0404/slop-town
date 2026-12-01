@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "slices"
+
+// The reaction rule (docs/plans/inner-life.md, step 3). One place decides how
+// people feel about what happens: reactionsTo takes an event and says who
+// feels what, from what happened, their nature and how they feel about the
+// people involved. Faces show the feelings as before, and anyone watching
+// remembers the face, never the feeling.
+//
+// From the start, the rule holds the triggers that were already in place:
+//   - A question to the table, or a cut-in, that nobody answers embarrasses
+//     its speaker. A reply that thanks them pleases them.
+//   - Someone drawn into the talk by name is pleased to be included.
+//
+// Being talked over and hearing complaints keep their own rules (cut_in.go,
+// complaint.go), which weigh the whole table.
+//
+// From reactVersion it adds:
+//   - Being helped. Someone given what they asked for is pleased.
+//   - A lie found out. Someone who asks a witness and finds that a rumor they
+//     were told was made up is irritated, unless they are easygoing.
+//   - Bad news. When a death in town is found, everyone feels it: their mood
+//     drops a step, two if they liked the person, and to the bottom if they
+//     lived with them. Someone calm who didn't like them takes it in their
+//     stride.
+const reactVersion = 85
+
+// Feelings a reaction can bring.
+const (
+	feelPleased     = "pleased"
+	feelEmbarrassed = "embarrassed"
+	feelIrritated   = "irritated"
+	feelLow         = "low" // The mood drops this many steps.
+)
+
+// reaction is one person's feeling about one event.
+type reaction struct {
+	who     string
+	feeling string
+	steps   int
+	ownLine bool // The speaker's feeling about how their own line was received.
+}
+
+// reactionsTo is how people react to this event.
+func (b *Bakery) reactionsTo(e Event) []reaction {
+	var out []reaction
+	if e.Kind == "actors_conversed" {
+		x := e.Payload.Dialogue
+		if x.Statement.Intent == drawInIntent {
+			out = append(out, reaction{who: e.Payload.Target, feeling: feelPleased, steps: 1})
+		}
+		switch embarrassed, pleased := groupFeelingTrigger(e); {
+		case embarrassed:
+			out = append(out, reaction{who: e.ActorID, feeling: feelEmbarrassed, steps: 1, ownLine: true})
+		case pleased:
+			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: 1, ownLine: true})
+		}
+	}
+	if b.ContentVersion < reactVersion {
+		return out
+	}
+	switch e.Kind {
+	case "item_given":
+		if e.Payload.Errand != "" || e.Payload.Reward != "" {
+			out = append(out, reaction{who: e.Payload.HolderID, feeling: feelPleased, steps: 1})
+		}
+	case "actors_conversed":
+		x := e.Payload.Dialogue
+		if x.Statement.Intent == "ask_witness" && x.ReplySource == 0 && !b.easygoing(e.ActorID) {
+			if account, ok := b.entryAt(e.ActorID, x.Statement.Source); ok && account.Witness != "" {
+				out = append(out, reaction{who: e.ActorID, feeling: feelIrritated, steps: 1})
+			}
+		}
+	case "body_found":
+		victim := e.ActorID
+		home := b.homeOf(victim)
+		for _, id := range b.sortedActors() {
+			p := b.Entities[id]
+			if id == victim || p.Dead { // Asleep, they wake to the news.
+				continue
+			}
+			steps := 1
+			switch {
+			case home != nil && home.livesIn(id):
+				steps = 2 * maxMood
+			case b.likes(id, victim):
+				steps = 2
+			case p.Nerves > 0 && p.Nerves <= calmLevel:
+				steps = 0
+			}
+			if steps > 0 {
+				out = append(out, reaction{who: id, feeling: feelLow, steps: steps})
+			}
+		}
+	}
+	return out
+}
+
+// sortedActors lists everyone who can feel, in a fixed order.
+func (b *Bakery) sortedActors() []string {
+	var ids []string
+	for id, e := range b.Entities {
+		if e.Kind == Actor {
+			ids = append(ids, id)
+		}
+	}
+	slices.Sort(ids)
+	return ids
+}
+
+// react applies one reaction and says how the feeling changed.
+func (b *Bakery) react(r reaction) FeltChange {
+	p := b.Entities[r.who]
+	if p.Kind != Actor {
+		return ""
+	}
+	var felt FeltChange
+	for range r.steps {
+		switch r.feeling {
+		case feelPleased:
+			felt = feel(&p.Pleased, &p.PleasedFade, &p.Embarrassed, &p.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
+		case feelEmbarrassed:
+			felt = feel(&p.Embarrassed, &p.EmbarrassedFade, &p.Pleased, &p.PleasedFade, b.embarrassedStepFor(p), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
+		case feelIrritated:
+			felt = FeltIrritated
+			if p.Irritated > 0 {
+				felt = FeltMoreIrritated
+			}
+			p.Irritated, p.IrritatedFade = min(p.Irritated+1, maxFeeling), b.irritatedStepFor(p)
+		case feelLow:
+			if b.ContentVersion >= moodVersion && p.Mood > -maxMood {
+				p.Mood--
+				p.MoodFade = 0
+				if p.Mood != 0 {
+					p.MoodFade = b.moodStep()
+				}
+			}
+		}
+	}
+	b.Entities[r.who] = p
+	return felt
+}

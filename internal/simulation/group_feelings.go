@@ -99,11 +99,12 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 		b.Entities[id] = actor
 	}
 	for i, e := range events {
-		// Someone drawn into the talk by name is pleased to be included.
-		if e.Kind == "actors_conversed" && e.Payload.Dialogue.Statement.Intent == drawInIntent {
-			if drawn := b.Entities[e.Payload.Target]; drawn.Kind == Actor {
-				feel(&drawn.Pleased, &drawn.PleasedFade, &drawn.Embarrassed, &drawn.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
-				b.Entities[e.Payload.Target] = drawn
+		// How people feel about it (react.go): first anyone else's feelings,
+		// then the speaker's about how their own line was received.
+		reactions := b.reactionsTo(e)
+		for _, r := range reactions {
+			if !r.ownLine {
+				b.react(r)
 			}
 		}
 		b.talkedOver(e)
@@ -111,22 +112,11 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 			events[i].Payload.Felt = b.feelTalkedOver(e.ActorID, by, append(b.tableCircle(), e.ActorID))
 			continue
 		}
-		embarrassed, pleased := groupFeelingTrigger(e)
-		if !embarrassed && !pleased {
-			continue
+		for _, r := range reactions {
+			if r.ownLine {
+				events[i].Payload.Felt = b.react(r)
+			}
 		}
-		actor := b.Entities[e.ActorID]
-		if actor.Kind != Actor {
-			continue
-		}
-		if embarrassed {
-			events[i].Payload.Felt = feel(&actor.Embarrassed, &actor.EmbarrassedFade, &actor.Pleased, &actor.PleasedFade, b.embarrassedStepFor(actor),
-				FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
-		} else {
-			events[i].Payload.Felt = feel(&actor.Pleased, &actor.PleasedFade, &actor.Embarrassed, &actor.EmbarrassedFade, b.pleasedStep(),
-				FeltPleased, FeltMorePleased, FeltEased)
-		}
-		b.Entities[e.ActorID] = actor
 	}
 	b.advanceComplaints(events)
 }
