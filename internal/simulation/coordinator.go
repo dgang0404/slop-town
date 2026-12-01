@@ -54,6 +54,7 @@ const (
 	ActionSpeak        ActionKind = "speak"
 	ActionGive         ActionKind = "give" // Hand a carried item to someone within reach. The recipient is the container argument.
 	ActionUse          ActionKind = "use"
+	ActionRead         ActionKind = "read" // Read something written that you carry.
 )
 
 type ActionArgs struct {

@@ -115,20 +115,33 @@ func (b *Bakery) canCarry(id string, item SpatialEntity, you bool) *actionFailur
 // practiseStrength counts a session of practice and reports whether it raised
 // the level. On town time, sessions less than an hour apart count once.
 func (b *Bakery) practiseStrength(e *SpatialEntity, tick int64) bool {
-	if b.ContentVersion < strengthVersion || e.Strength == 0 || e.Strength >= maxStrength {
+	if b.ContentVersion < strengthVersion {
 		return false
 	}
-	if b.MinuteClock {
-		if e.StrengthTick != 0 && tick-e.StrengthTick < strengthPracticeGap {
+	return practice(&e.Strength, &e.StrengthPractice, &e.StrengthTick, maxStrength, b.MinuteClock, tick)
+}
+
+// studySessions is how many sessions of study raise intellect a level.
+const studySessions = strengthSessions
+
+// practice counts a session toward a stat's next level and reports whether it
+// rose. Strength and intellect both grow this way. On town time, sessions
+// less than an hour apart count once. Someone without the stat doesn't practise it.
+func practice(level, sessions *int, last *int64, top int, minuteClock bool, tick int64) bool {
+	if *level == 0 || *level >= top {
+		return false
+	}
+	if minuteClock {
+		if *last != 0 && tick-*last < strengthPracticeGap {
 			return false
 		}
-		e.StrengthTick = max(tick, 1)
+		*last = max(tick, 1)
 	}
-	if e.StrengthPractice++; e.StrengthPractice < strengthSessions {
+	if *sessions++; *sessions < strengthSessions {
 		return false
 	}
-	e.Strength++
-	e.StrengthPractice = 0
+	*level++
+	*sessions = 0
 	return true
 }
 

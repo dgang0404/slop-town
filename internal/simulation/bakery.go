@@ -111,6 +111,10 @@ type SpatialEntity struct {
 	Strength            int             `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
 	StrengthPractice    int             `json:",omitempty"` // Sessions of practice toward the next level.
 	StrengthTick        int64           `json:",omitempty"` // Last session of strength practice, on town time.
+	Intellect           int             `json:",omitempty"` // How well this actor reads and works things out, 1 to 10. Hidden.
+	IntellectPractice   int             `json:",omitempty"` // Sessions of study toward the next level.
+	IntellectTick       int64           `json:",omitempty"` // Last session of study, on town time.
+	ReadingLevel        int             `json:",omitempty"` // The intellect it takes to read this item, if it has writing.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -220,8 +224,9 @@ const (
 	// questVersion (63, in quests.go): a resident keeps a mirror and asks for something in return.
 	// strengthVersion (64, in strength.go): everyone has a strength, and everything has a weight.
 	// keepsakeVersion (65, in quests.go): the seed picks the quest's keepsake, not always a mirror.
+	// intellectVersion (66, in intellect.go): everyone has an intellect; reading trains it and it opens a line.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = keepsakeVersion
+	latestTableVersion = intellectVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -239,6 +244,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		b.Difficulty = difficulty
 		b.giveEmotionalEndurance() // The player's level depends on the difficulty.
 		b.giveStrength()
+		b.giveIntellect()
 		if practice {
 			b.addHome() // Before the history: a basement's host knows the player.
 		}
@@ -555,6 +561,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validStrength(id, e); err != nil {
+			return err
+		}
+		if err := b.validIntellect(id, e); err != nil {
 			return err
 		}
 		if err := b.validEmotionalEndurance(id, e); err != nil {

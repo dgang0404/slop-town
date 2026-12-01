@@ -25,6 +25,9 @@ func (b *Bakery) knead(actor SpatialEntity, actorID string) (spatialEffect, *act
 			actor.KneadTick = b.now
 		}
 		actor.BakingKneads++
+		if b.quickLearner(actor) {
+			actor.BakingKneads = trainedKneads // A quick learner needs one session, not two.
+		}
 		if actor.BakingKneads >= trainedKneads {
 			actor.BakingBouts = 1
 			practice = true

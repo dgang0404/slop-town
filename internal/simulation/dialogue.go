@@ -86,6 +86,9 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 	if b.ContentVersion >= questVersion {
 		add(HelpLine, helpWords)
 	}
+	if b.thoughtful(view.ObserverID) {
+		add(MindLine, mindWords)
+	}
 
 	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && listener == url.PathEscape(b.WorldID)+"/baker" {
 		add(SpeechLine{Topic: "workroom", Intent: "ask_supplies", Tone: "curious"}, "Do you need anything for the workroom?")
@@ -393,6 +396,8 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	switch line.Intent {
 	case helpIntent:
 		x.Reply, x.Request = b.helpReply(speaker, listener)
+	case mindIntent:
+		x.Reply = b.mindReply(listener)
 	case "ask_supplies":
 		prefix := url.PathEscape(b.WorldID) + "/"
 		toolID := b.Entities[prefix+"order"].RequestedItem

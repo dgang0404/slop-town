@@ -27,7 +27,7 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 
 - **Saves.** Each `-db PATH` file is a save, and one file can hold several timelines with `-timeline NAME`. That is close to save slots already. `checkpoint` and `replay` can check a timeline from an earlier point, but nothing yet lets a player continue from an earlier point.
 - **Journals.** A journal is rebuilt from a timeline's own events, so separate slots keep separate journals without extra work.
-- **Resources.** Endurance exists as a trained level. Strength now starts higher on easy and lower on the hardest levels (6, 5, 4, then 3). Belongings, money and intellect don't exist yet, so the rest of the resource column waits for those systems.
+- **Resources.** Endurance exists as a trained level. Strength and intellect now start higher on easy and lower on the hardest levels (6, 5, 4, then 3). Belongings and money don't exist yet, so the rest of the resource column waits for those systems.
 
 ## Open questions for the owner
 

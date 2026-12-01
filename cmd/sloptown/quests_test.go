@@ -20,6 +20,8 @@ func TestQuestCommandsParse(t *testing.T) {
 		"give my number to the clerk":        {simulation.ActionSpeak, simulation.ActionArgs{Target: "clerk", Speech: simulation.OfferPhoneNumber}},
 		"use the pocket mirror":              {simulation.ActionUse, simulation.ActionArgs{Target: "pocket mirror"}},
 		"look in mirror":                     {simulation.ActionUse, simulation.ActionArgs{Target: "mirror"}},
+		"read the recipe book":               {simulation.ActionRead, simulation.ActionArgs{Target: "recipe book"}},
+		"read letter":                        {simulation.ActionReadLetter, simulation.ActionArgs{}},
 	} {
 		action, args, err := parsePlayAction(line, line)
 		if err != nil || action != want.action || args != want.args {

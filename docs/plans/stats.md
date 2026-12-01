@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, and strength with weights (see “Results”). Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, strength with weights, and intellect (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -209,3 +209,21 @@ Results:
 - **Terminal.** `profile` showed the player's strength of 5 above their personality. [Terminal test](../../cmd/sloptown/traits_test.go)
 
 The `go test ./...` suite (internal/simulation 104 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Intellect (30 November 2026)
+
+New second-table towns use content version 66 (`intellectVersion`). The rules are in `internal/simulation/intellect.go`. It is the second stat, and opens lines and actions, as the owner decided:
+
+- **A level for everyone.** Every character has an intellect from 1 to 10. The player's comes from the difficulty, as strength's does: easy 6, medium 5, hard 4, and 3 from super hard up. The baker has some head for baking, 4 to 7; everyone else gets 2 to 8 from the seed.
+- **Reading.** Written things have a reading level. New towns keep a recipe book (reading level 4, weight 2) in the crate. `read book` while holding it takes a turn. Below its level, “the words won't come together”.
+- **A thoughtful question.** From intellect 6, “What's been on your mind lately?” joins the talk menu. The answer is how the other person has been feeling: embarrassed, irritated, worn out by people, pleased, in good spirits or low, or “Nothing much, really.” Their face already shows some of this, so the question puts into words what a perceptive person could guess.
+- **Learning faster.** From intellect 7, someone picks up kneading in one session instead of two.
+- **Growing.** Reading is study: a session of practice, at most one an hour on town time, and four raise intellect a level, up to 10. Strength and intellect now share one practice rule. Puzzling things out, such as checking a rumor with its witness, could count as study later.
+- **Seeing it.** `profile` and the keepsake show it after strength.
+
+Results:
+- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, the baker at 4 to 7 and the others at 2 to 8, with the book in the crate; a plain practice town had none. At intellect 3 the book's words didn't come together and taught nothing. At 5, reading four times an hour apart raised intellect to 6, reading twice in a row counted once, a spoon couldn't be read, and the save restored. At intellect 5 the thoughtful question wasn't offered and couldn't be asked; at 6 it was, and the guest answered “Nothing much, really.”, then about being irritated, then about feeling low. At intellect 6 the first knead taught nothing lasting, and at 7 it did. The keepsake listed intellect after strength. Intellect 11, a reading level on a person or of 11, intellect on a spoon, and a full count of study were rejected. [Simulation checks](../../internal/simulation/intellect_test.go)
+- **Existing tests.** The profile test now expects the intellect line between strength and personality.
+- **Terminal.** `read NAME` reads what you carry, and `read letter` still opens your next envelope. `profile` shows intellect. [Terminal tests](../../cmd/sloptown/quests_test.go)
+
+The `go test ./...` suite (internal/simulation 99 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
