@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: proposed 1 December 2026. The owner settled the rooms, the tone and wrong accusations the same day; who dies is still open. No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Step 1, death for mod towns, is built (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -45,19 +45,39 @@ The prologue must always leave enough evidence to name the culprit, the room and
 
 ## Order
 
-1. **Death, for mod towns only.** A character can be dead: they no longer act, and can be found and examined. Base towns reject it.
-2. **Mystery lists.** The pack's victim, weapons, traces, motives and narrator lines, checked like the other lists.
-3. **The crime night.** The seeded prologue, played out as events.
-4. **Clues.** Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
-5. **Accusing**, and how the mystery ends.
-6. **The example pack**, `content/murder-mystery`.
-7. **Tuning**, checking every seed is solvable.
+1. ~~**Death, for mod towns only.**~~ Built 1 December 2026. A character can be dead: they no longer act, and can be found and examined. Base towns reject it.
+2. **The town carries on without them.** Each resident routine (the workers' rounds and jobs, the tables, conversations, mail and the phone) learns to leave a dead resident out, and a job nobody does goes undone. Until this is built, only someone who doesn't live in town can be dead.
+3. **Mystery lists.** The pack's victim, weapons, traces, motives and narrator lines, checked like the other lists.
+4. **The crime night.** The seeded prologue, played out as events.
+5. **Clues.** Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
+6. **Accusing**, and how the mystery ends.
+7. **The example pack**, `content/murder-mystery`.
+8. **Tuning**, checking every seed is solvable.
 
 Each step gets its tests, its results here and a commit, as the stats did.
 
+## Results
+
+### Step 1: death, for mod towns only (1 December 2026)
+
+- **The switch.** A pack's `lists.json` can now carry `"themes": ["death"]`. The town saves the themes its packs switched on, sorted and once each, beside its lists. The only theme so far is `death`; any other is rejected, and a town made without packs has none.
+- **The rules** (`internal/simulation/death.go`):
+  - A dead character is seen “lying still”, with no expression, and examining them within reach finds “They aren't breathing.”
+  - They take no actions: anything submitted for them is refused (“You can't do anything now.”).
+  - They see and hear nothing, and their notebook stays empty.
+  - They can't be talked to, introduced to or handed anything.
+- **Checks.** A save is rejected if it has a dead character but no death theme, or a dead resident or player (until step 2), a dead thing that isn't a person, or someone dead who is seated, hiding or busy.
+- **No content version.** Nothing in a town's making changes, so old saves and the smoke hash are untouched.
+
+Tests:
+- **Simulation.** A dead visitor beside the player restored from a save. A base town, a town without the theme, a dead resident, a dead player, a dead spoon, a seated body, an unknown theme and a repeated theme were all rejected. The player found the visitor lying still and not breathing, and the visitor offered no talk lines. An introduction and a gift were refused, and the visitor's own action was refused. Through a dropped spoon and thirty turns of waiting, the visitor remembered nothing and had no events. [Simulation checks](../../internal/simulation/death_test.go)
+- **Loader.** A pack with `"themes": ["death"]` composed, and an unknown theme was rejected. [Loader checks](../../internal/content/content_test.go)
+
+The `go test ./...` suite (internal/simulation 139 s), the phase 0 check script and the seed-42 smoke command passed for this step, and the smoke hash repeated unchanged.
+
 ## Questions for the owner
 
-1. **Who dies?** The town has four residents: the baker, the porter, the guest and the clerk. If one of them is the victim, only three are suspects, and a dead baker means no bread. Proposed: the pack brings in a visitor who arrived the evening before, and is the victim; the four residents are the suspects.
+1. ~~**Who dies?**~~ Settled on 1 December 2026: one of the town's own residents, not a visitor. The owner wants towns of at least seven residents, which leaves enough suspects; see [procedural towns](procedural-towns.md). The question was: the town has four residents: the baker, the porter, the guest and the clerk. If one of them is the victim, only three are suspects, and a dead baker means no bread. The proposal had been a visitor brought in by the pack.
 2. ~~**Whose rooms?**~~ Settled on 1 December 2026: the existing places first, in the pack's own words, and a new building later. “Its rooms are its own” could mean the pack names the town's existing places (the street, the shop with its tables, the workroom and the home the player stays in) in its own words, or that it brings a new building such as a manor house. A new building needs map files in packs, which is a much bigger step. Proposed: the existing places first, a new building later.
 3. ~~**How dark?**~~ Settled on 1 December 2026, as proposed: a cosy mystery. A death, not gore: the body and the harm are described plainly and briefly.
 4. ~~**Wrong accusations.**~~ Settled on 1 December 2026, as proposed: unlimited on easy, three on medium, two on hard, and one from super hard up. After the last one, the culprit gets away and the mystery ends unsolved.

@@ -319,7 +319,7 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 		}
 		if e.ReliefTurns == b.reliefLength() {
 			detail.Expression = "The " + e.Name + "'s shoulders look relaxed."
-		} else if id != actorID {
+		} else if id != actorID && !e.Dead {
 			detail.Expression = b.sceneExpression(e)
 		}
 		if detail.Expression != "" {
@@ -381,6 +381,9 @@ func appearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
 		}
 		return "closed " + e.Name, "C", "closed"
 	case Actor:
+		if e.Dead {
+			return e.Name + " lying still", "a", "lying still"
+		}
 		if e.HiddenBehind != "" {
 			return e.Name + " crouching", "a", "crouching"
 		}

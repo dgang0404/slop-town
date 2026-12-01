@@ -183,7 +183,7 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 	if item.Kind != Item || !item.Portable || item.Placement.HolderID != actorID {
 		return spatialEffect{}, &actionFailure{"target_unavailable", "You aren't carrying that."}
 	}
-	if to.Kind != Actor || recipient == actorID || !inReach(actor.Placement.Cell, to.Placement.Cell) {
+	if !to.aware() || recipient == actorID || !inReach(actor.Placement.Cell, to.Placement.Cell) {
 		return spatialEffect{}, &actionFailure{"target_unavailable", "You need someone within reach to give it to."}
 	}
 	if failure := b.canCarry(recipient, item, false); failure != nil {

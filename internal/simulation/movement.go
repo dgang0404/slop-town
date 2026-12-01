@@ -46,6 +46,9 @@ func targetUnavailable() *actionFailure {
 
 // resolveSpatial plans an action against the actor's view before anyone moves.
 func (b *Bakery) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actionFailure) {
+	if b.Entities[actorID].Dead {
+		return spatialEffect{}, &actionFailure{"actor_unavailable", "You can't do anything now."}
+	}
 	view, err := b.Observe(p.Scope, actorID)
 	if err != nil {
 		return spatialEffect{}, &actionFailure{"invalid_request", "Invalid acting character."}
@@ -258,7 +261,7 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 			return spatialEffect{}, &actionFailure{"action_unavailable", "Introductions are unavailable here."}
 		}
 		listener := b.Entities[args.Target]
-		if listener.Kind != Actor || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
+		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
 			return spatialEffect{}, targetUnavailable()
 		}
 		return spatialEffect{kind: "actor_introduced", payload: EventPayload{Target: args.Target},

@@ -86,12 +86,17 @@ func TestListsAreStrict(t *testing.T) {
 	if _, err := Compose([]string{writePack(t, root, "good", nil, good)}); err != nil {
 		t.Fatal(err)
 	}
+	// A pack can switch on a mod-only theme.
+	if c, err := Compose([]string{writePack(t, root, "grim", nil, `{"themes":["death"]}`)}); err != nil || len(c.Themes) != 1 || c.Themes[0] != "death" {
+		t.Fatal(c, err)
+	}
 	for name, lists := range map[string]string{
 		"unknown list":  `{"spells":{"entries":[]}}`,
 		"unknown field": `{"keepsakes":{"entries":[{"id":"bell","name":"bell","use":"You ring it.","colour":"gold"}]}}`,
 		"trailing data": good + `{}`,
 		"not an object": `[]`,
 		"bad entry":     `{"keepsakes":{"entries":[{"id":"Bell","name":"bell","use":"You ring it."}]}}`,
+		"unknown theme": `{"themes":["dragons"]}`,
 	} {
 		if _, err := Compose([]string{writePack(t, root, "bad-"+strings.ReplaceAll(name, " ", "-"), nil, lists)}); err == nil {
 			t.Fatal(name, "was accepted")

@@ -41,7 +41,7 @@ Mods are also where the game can grow in new narrative directions: careers, skil
 ## Order
 
 1. ~~The content loader, which every mod needs.~~ Built 30 November 2026.
-2. The murder mystery mod. Planned in [its own plan](murder-mystery.md); who dies is still to settle.
+2. The murder mystery mod. Planned in [its own plan](murder-mystery.md). Step 1, death for mod towns, is built. The victim is one of the town's residents, so it builds on [procedural towns](procedural-towns.md).
 3. The grown-up mod: sex and drugs.
 
 ## How a mod reaches the game

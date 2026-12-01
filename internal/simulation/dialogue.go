@@ -62,7 +62,7 @@ func (b *Bakery) DialogueChoices(scope Scope, actor, listener string) ([]Dialogu
 
 func (b *Bakery) canTalk(view Observation, listener string) bool {
 	return b.ContentVersion >= relationshipContentVersion && view.hasTarget(listener) &&
-		b.Entities[listener].Kind == Actor && inReach(b.Entities[view.ObserverID].Placement.Cell, b.Entities[listener].Placement.Cell)
+		b.Entities[listener].aware() && inReach(b.Entities[view.ObserverID].Placement.Cell, b.Entities[listener].Placement.Cell)
 }
 
 func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitnessQuestions bool) []DialogueChoice {

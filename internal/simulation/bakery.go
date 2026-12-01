@@ -127,6 +127,7 @@ type SpatialEntity struct {
 	BakedDay             int64           `json:",omitempty"` // The town day this baker last baked a batch.
 	Batch                int             `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
 	RestockedDay         int64           `json:",omitempty"` // The town day this porter last brought in a sack of flour.
+	Dead                 bool            `json:",omitempty"` // Mod towns only: this character has died.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -515,6 +516,9 @@ func (b *Bakery) Validate() error {
 		}
 		if id == b.FloorID || id == b.StreetID || id == b.InteriorID {
 			return fmt.Errorf("entity ID %q is already used by a space", id)
+		}
+		if err := b.validDeath(id, e); err != nil {
+			return err
 		}
 		if _, err := b.PositionOf(id); err != nil {
 			return err

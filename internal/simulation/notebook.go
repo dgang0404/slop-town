@@ -156,7 +156,7 @@ func (b *Bakery) recordOpenCheckIn(event Event) {
 	heard.Overheard, heard.Asked = true, false
 	heard.Subject, heard.Target = event.ActorID, event.Payload.Target
 	for id, e := range b.Entities {
-		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
+		if !e.aware() || id == event.ActorID || id == event.Payload.Target {
 			continue
 		}
 		view, err := b.sightOf(event.Scope, id)
@@ -196,7 +196,7 @@ func (b *Bakery) recordAside(event Event) {
 	}
 	table := b.Entities[event.Payload.Target].Placement.Cell
 	for id, e := range b.Entities {
-		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
+		if !e.aware() || id == event.ActorID || id == event.Payload.Target {
 			continue
 		}
 		if event.Payload.Dialogue.Statement.Topic == tableTopic && e.Placement.HolderID == "" && e.Placement.Cell == table {
@@ -258,7 +258,7 @@ func (b *Bakery) recordPickedUp(event Event) {
 	heard.Overheard, heard.Asked = true, false
 	heard.Subject, heard.Target = event.Payload.Target, event.ActorID
 	for id, e := range b.Entities {
-		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
+		if !e.aware() || id == event.ActorID || id == event.Payload.Target {
 			continue
 		}
 		view, err := b.sightOf(event.Scope, id)
@@ -301,7 +301,7 @@ func (b *Bakery) overhearCheckIn(event Event, heard NotebookEntry) {
 	heard.Target = event.Payload.Target
 	heard.Subject = event.ActorID
 	for id, e := range b.Entities {
-		if e.Kind != Actor || id == event.ActorID || id == event.Payload.Target {
+		if !e.aware() || id == event.ActorID || id == event.Payload.Target {
 			continue
 		}
 		view, err := b.sightOf(event.Scope, id)
@@ -404,7 +404,7 @@ func (b *Bakery) recordWitnesses(event Event) {
 		return
 	}
 	for id, e := range b.Entities {
-		if e.Kind != Actor || id == event.ActorID {
+		if !e.aware() || id == event.ActorID {
 			continue
 		}
 		view, err := b.sightOf(event.Scope, id)
@@ -421,6 +421,9 @@ func (b *Bakery) appendSighting(owner string, entry NotebookEntry) {
 		b.Notebooks = make(map[string][]NotebookEntry)
 	}
 	// A staged timeline shares its old pages with the committed one.
+	if b.Entities[owner].Dead {
+		return
+	}
 	b.Notebooks[owner] = append(slices.Clip(b.Notebooks[owner]), entry)
 }
 

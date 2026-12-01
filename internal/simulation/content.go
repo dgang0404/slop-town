@@ -50,6 +50,7 @@ type Pack struct {
 	BasementReasons *ListEdit[HardLuck]
 	QuestWants      *ListEdit[QuestWant]
 	Keepsakes       *ListEdit[Keepsake]
+	Themes          []string // Mod-only themes the pack switches on, such as "death".
 }
 
 // TownContent is the lists a town was made with, and the packs that made them.
@@ -58,6 +59,7 @@ type TownContent struct {
 	BasementReasons []HardLuck
 	QuestWants      []QuestWant
 	Keepsakes       []Keepsake
+	Themes          []string `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 }
 
 var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
@@ -89,7 +91,13 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		if c.Keepsakes, err = applyList(c.Keepsakes, p.Keepsakes, func(k Keepsake) string { return k.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, keepsakes: %w", p.Ref.ID, err)
 		}
+		for _, theme := range p.Themes {
+			if !slices.Contains(c.Themes, theme) {
+				c.Themes = append(c.Themes, theme)
+			}
+		}
 	}
+	slices.Sort(c.Themes)
 	if err := c.validate(); err != nil {
 		return nil, err
 	}
@@ -163,6 +171,14 @@ func (c *TownContent) validate() error {
 			return fmt.Errorf("invalid or repeated pack %q", p.ID)
 		}
 		seen[p.ID] = true
+	}
+	if !slices.IsSorted(c.Themes) || len(slices.Compact(slices.Clone(c.Themes))) != len(c.Themes) {
+		return fmt.Errorf("themes must be sorted and not repeated")
+	}
+	for _, theme := range c.Themes {
+		if !slices.Contains(knownThemes, theme) {
+			return fmt.Errorf("unknown theme %q", theme)
+		}
 	}
 	if err := checkList("basement reasons", c.BasementReasons, func(r HardLuck) string { return r.ID }, func(r HardLuck) bool {
 		// The only placeholder is {host}.

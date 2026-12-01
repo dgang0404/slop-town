@@ -134,11 +134,12 @@ func ReadManifest(dir string) (Manifest, error) {
 	return ParseManifest(data)
 }
 
-// lists is the shape of lists.json. Every list is optional.
+// lists is the shape of lists.json. Every list is optional, as are the themes.
 type lists struct {
 	BasementReasons *simulation.ListEdit[simulation.HardLuck]  `json:"basement_reasons"`
 	QuestWants      *simulation.ListEdit[simulation.QuestWant] `json:"quest_wants"`
 	Keepsakes       *simulation.ListEdit[simulation.Keepsake]  `json:"keepsakes"`
+	Themes          []string                                   `json:"themes"` // Mod-only themes to switch on, such as "death".
 }
 
 // parseLists reads the bytes of a pack's lists.json: one strict JSON object
@@ -180,7 +181,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		if err != nil {
 			return m, p, err
 		}
-		p.BasementReasons, p.QuestWants, p.Keepsakes = l.BasementReasons, l.QuestWants, l.Keepsakes
+		p.BasementReasons, p.QuestWants, p.Keepsakes, p.Themes = l.BasementReasons, l.QuestWants, l.Keepsakes, l.Themes
 	}
 	return m, p, nil
 }

@@ -63,6 +63,9 @@ func (b *Bakery) examination(view Observation, ref string) (finding, detail stri
 		state += " " + landmark
 	}
 	finding = "You find the " + target.Name + " " + state
+	if target.Dead && inReach(observer, at) {
+		finding += ". They aren't breathing"
+	}
 	if target.CloseDetail != "" && inReach(observer, at) && !b.dimAt(at) {
 		detail = target.CloseDetail
 		finding += ", " + detail
