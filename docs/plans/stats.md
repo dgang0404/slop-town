@@ -15,6 +15,7 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 9. **Feelings level up.** Emotional capacities grow with use like every other level.
 10. **Emotional endurance.** An overall emotional endurance decides how much a character can take in from other people, residents or players, before it wears on them. It is one number, and the difficulty level sets where the player starts.
 11. **Order.** The owner has no preference for what comes first.
+12. **A way to see yourself (owner request, 30 November 2026).** Every town generates an item that shows the player their own current hidden numbers. See “The mirror item”.
 
 ## What the master design already says
 
@@ -67,6 +68,16 @@ How the layers connect:
 - **Feelings move relationships.** As now: being heard out raises affection, a lie found out lowers trust.
 
 This builds on what exists rather than replacing it. The first step would be the five traits, with Outgoing as today's confidence, and Nerves changing how strongly the existing feelings start and how fast they fade.
+
+## The mirror item
+
+Recorded from the owner's request on 30 November 2026. Not built yet: it needs quests, which don't exist yet.
+
+- **In every town.** Town generation always places one, somewhere in town. A placeholder name is a pocket mirror; the item's name and look can vary with the town.
+- **Earned.** Getting it takes a task: a quest from a resident, such as helping the person who has it. It is never just lying around to pick up.
+- **Using it.** Using it takes one minute and shows the player their own current hidden numbers: strength, intellect and the other stats as they are added, the five traits, emotional endurance and strain, the current feelings and their intensity, and later mood. It shows only the player's own numbers, never anyone else's.
+- **For debugging too.** Its listing is the same as the developer `profile` for the player, so it doubles as a check that the hidden numbers are what they should be.
+- **An exception, on purpose.** AGENTS.md keeps hidden mechanics and character statistics in developer tools, and player views to what the character could observe. The mirror is the owner's deliberate exception: an earned, in-world way for the player to know themselves. Residents' numbers stay hidden.
 
 ## Both ends of every trait
 
@@ -134,4 +145,15 @@ Results:
 - **Terminal.** The narration announces being worn out and getting over it, the journal remembers it, and `profile` shows the level. [Terminal tests](../../cmd/sloptown/traits_test.go)
 
 The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### The workers' outgoing level (30 November 2026)
+
+New second-table towns use content version 60 (`workerOutgoingVersion`). The baker and the porter now have an outgoing level, seeded the same way as the table's guests (`workerConfidence` in `internal/simulation/traits.go`), so every character has all five traits. It affects them as it does anyone: their readiness to speak, how they recover from people (introverts alone, outgoing people in company), and their growth along the scale. A save that changes a worker's starting level is rejected on restore.
+
+Results:
+- **Simulation.** In a seed-42 town both workers had a level from 1 to 10 matching the seed, the save restored, and a changed level was rejected. The baker's readiness with no feelings was their level, and leaning moved it; before version 60 a worker had no level and nothing moved. [Simulation checks](../../internal/simulation/traits_test.go) · [Growth](../../internal/simulation/growth_test.go)
+- **Existing tests.** Three tests that expected the workers to have no level now expect one.
+- **Terminal.** `profile` shows the baker with an outgoing level. [Terminal test](../../cmd/sloptown/traits_test.go)
+
+The `go test ./...` suite (internal/simulation 115 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 

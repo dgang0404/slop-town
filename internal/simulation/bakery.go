@@ -205,8 +205,9 @@ const (
 	fadeVersion                   = 57 // Affection and trust fade a step toward nothing when nothing renews them.
 	// traitsVersion (58, in traits.go): characters have five personality traits, and Nerves sets how long unsettling feelings last.
 	// emotionalEnduranceVersion (59, in emotional_endurance.go): people wear on each other, and wearing out and recovering trains it.
+	// workerOutgoingVersion (60, in traits.go): the workers have an outgoing level too.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = emotionalEnduranceVersion
+	latestTableVersion = workerOutgoingVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

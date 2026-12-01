@@ -116,7 +116,8 @@ func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 	const guest, clerk = "bakery/guest", "bakery/clerk"
 	c := secondTableTown(t, true)
 	b := c.bakery
-	if b.ContentVersion != latestTableVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != 0 {
+	// Since workerOutgoingVersion the baker has a level too, and with no feelings it is their readiness.
+	if b.ContentVersion != latestTableVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != b.Entities["bakery/baker"].Confidence || b.Entities["bakery/baker"].Confidence == 0 {
 		t.Fatal(b.ContentVersion, b.readiness(clerk))
 	}
 	weigh := func(id string, confidence int, occupied bool) {

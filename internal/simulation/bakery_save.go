@@ -70,6 +70,15 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 			return nil, fmt.Errorf("invalid confidence for the player")
 		}
 		starts[prefix+"player"] = want
+		if b.ContentVersion >= workerOutgoingVersion {
+			for _, role := range workerRoles {
+				start := b.workerConfidence(role)
+				if b.Entities[prefix+role].Confidence != start+b.Entities[prefix+role].Grown {
+					return nil, fmt.Errorf("invalid confidence for the %s", role)
+				}
+				starts[prefix+role] = start
+			}
+		}
 	}
 	for id, e := range b.Entities {
 		if err := b.validateGrowth(id, e, starts[id]); err != nil {

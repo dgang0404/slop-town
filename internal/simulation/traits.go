@@ -26,6 +26,18 @@ import (
 // complaints half as long again before each step fades, and a calm one
 // (3 or less) half as long. Being pleased is unaffected. Curious, Steady and
 // Warm are in place for the slices that use them.
+// workerRoles are the residents with jobs, who were given no outgoing level
+// before workerOutgoingVersion; from it, the seed gives them one as it does
+// the table's guests, so every character has all five traits.
+var workerRoles = []string{"baker", "porter"}
+
+const workerOutgoingVersion = 60
+
+// workerConfidence is where a worker's outgoing level starts.
+func (b *Bakery) workerConfidence(role string) int {
+	return seededConfidence(seededSample(b.Seed, "confidence/"+role, 0))
+}
+
 const (
 	traitMiddle   = 5
 	rattledLevel  = 7
@@ -59,6 +71,15 @@ func (b *Bakery) giveTraits() {
 		return
 	}
 	player := url.PathEscape(b.WorldID) + "/player"
+	if b.ContentVersion >= workerOutgoingVersion {
+		for _, role := range workerRoles {
+			id := url.PathEscape(b.WorldID) + "/" + role
+			if e := b.Entities[id]; e.Kind == Actor && e.Confidence == 0 {
+				e.Confidence = b.workerConfidence(role)
+				b.Entities[id] = e
+			}
+		}
+	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
@@ -82,7 +103,7 @@ func (b *Bakery) Traits(id string) []Trait {
 	}
 	var traits []Trait
 	if e.Confidence != 0 {
-		traits = append(traits, Trait{"outgoing", e.Confidence}) // Workers have no outgoing level yet.
+		traits = append(traits, Trait{"outgoing", e.Confidence}) // Workers had none before workerOutgoingVersion.
 	}
 	for _, name := range traitNames {
 		traits = append(traits, Trait{name, *e.trait(name)})

@@ -76,9 +76,23 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 	if restores(t, &older, c) {
 		t.Fatal("an older town kept growth")
 	}
-	// The workers have no level, so nothing moves.
+	// Since workerOutgoingVersion the workers have a level, and it moves like anyone's.
 	b.lean("bakery/baker", 50)
-	if e := b.Entities["bakery/baker"]; e.Leaning != 0 || e.Confidence != 0 {
+	if e := b.Entities["bakery/baker"]; e.Confidence == 0 || (e.Leaning == 0 && e.Grown == 0) {
+		t.Fatal(e.Leaning, e.Confidence, e.Grown)
+	}
+	// Before it, a worker had no level, so nothing moved.
+	before := *b
+	before.ContentVersion = emotionalEnduranceVersion
+	before.Entities = map[string]SpatialEntity{}
+	for id, x := range b.Entities {
+		before.Entities[id] = x
+	}
+	baker := before.Entities["bakery/baker"]
+	baker.Confidence, baker.Leaning, baker.Grown = 0, 0, 0
+	before.Entities["bakery/baker"] = baker
+	before.lean("bakery/baker", 50)
+	if e := before.Entities["bakery/baker"]; e.Leaning != 0 || e.Confidence != 0 {
 		t.Fatal(e.Leaning, e.Confidence)
 	}
 }

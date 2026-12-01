@@ -36,8 +36,9 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 	if traits := b.Traits("bakery/guest"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.Entities["bakery/guest"].Confidence}) {
 		t.Fatal(traits)
 	}
-	if traits := b.Traits("bakery/baker"); len(traits) != 4 || traits[0].Name != "curious" {
-		t.Fatal("the baker has no outgoing level yet", traits)
+	// Since workerOutgoingVersion the workers have all five, the outgoing level from the seed.
+	if traits := b.Traits("bakery/baker"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.workerConfidence("baker") + b.Entities["bakery/baker"].Grown}) {
+		t.Fatal(traits)
 	}
 	// The same seed gives the same people; another seed, other people.
 	if again := feelingsTown(t, 42).bakery.Traits("bakery/clerk"); !slices.Equal(again, b.Traits("bakery/clerk")) {
@@ -132,5 +133,26 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 	b.Entities["bakery/spoon"] = spoon
 	if b.Validate() == nil {
 		t.Fatal("accepted a spoon with a personality")
+	}
+}
+
+// The workers' outgoing level comes from the seed, and a save that changes
+// it is rejected, as for the table's guests.
+func TestWorkersOutgoingLevelIsChecked(t *testing.T) {
+	c := feelingsTown(t, 42)
+	b := c.bakery
+	for _, role := range workerRoles {
+		if got := b.Entities["bakery/"+role].Confidence; got != b.workerConfidence(role) || got < 1 || got > maxConfidence {
+			t.Fatal(role, got)
+		}
+	}
+	if !restores(t, b, c) {
+		t.Fatal("rejected the save")
+	}
+	baker := b.Entities["bakery/baker"]
+	baker.Confidence = baker.Confidence%maxConfidence + 1
+	b.Entities["bakery/baker"] = baker
+	if restores(t, b, c) {
+		t.Fatal("restored a changed outgoing level")
 	}
 }
