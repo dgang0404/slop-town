@@ -55,6 +55,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if intellect, err := storage.BakeryIntellect(*path, scope, *actor); err == nil && intellect > 0 {
 			fmt.Fprintf(stdout, "Intellect: %d of 10.\n", intellect)
 		}
+		if charm, err := storage.BakeryCharm(*path, scope, *actor); err == nil && charm > 0 {
+			fmt.Fprintf(stdout, "Charm: %d of 10.\n", charm)
+		}
 		if len(traits) > 0 {
 			var parts []string
 			for _, trait := range traits {

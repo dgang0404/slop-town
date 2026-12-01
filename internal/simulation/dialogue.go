@@ -43,6 +43,7 @@ type Exchange struct {
 	RumorAbout    string        `json:",omitempty"` // Who the rumor is about, when it isn't the listener.
 	RumorFrom     string        `json:",omitempty"` // Who the speaker says told them, when passing on a rumor they heard.
 	Request       string        `json:",omitempty"` // The quest the listener told the speaker about.
+	Smoothed      bool          `json:",omitempty"` // The speaker's apology eased the listener's irritation.
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
@@ -88,6 +89,9 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 	}
 	if b.thoughtful(view.ObserverID) {
 		add(MindLine, mindWords)
+	}
+	if b.canApologize(view, listener) {
+		add(ApologyLine, apologyWords)
 	}
 
 	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && listener == url.PathEscape(b.WorldID)+"/baker" {
@@ -382,9 +386,11 @@ func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spat
 		if effect, ok := b.chimeIn(view, listener, choice, exchange); ok {
 			return effect, nil
 		}
+		speaker := b.Entities[view.ObserverID]
+		b.practiseCharm(&speaker, line)
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: exchange},
 			message:  exchange.message(b.Entities[listener].Name),
-			entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+			entityID: view.ObserverID, entity: speaker}, nil
 	}
 	return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
 }
@@ -398,6 +404,8 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 		x.Reply, x.Request = b.helpReply(speaker, listener)
 	case mindIntent:
 		x.Reply = b.mindReply(listener)
+	case apologyIntent:
+		x.Reply, x.Smoothed = "No harm done.", true
 	case "ask_supplies":
 		prefix := url.PathEscape(b.WorldID) + "/"
 		toolID := b.Entities[prefix+"order"].RequestedItem

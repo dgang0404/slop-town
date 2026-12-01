@@ -53,6 +53,7 @@ type NotebookEntry struct {
 // becomes visible on placement, before anyone else can act on the same tick.
 // A qualifying discreet take records the actor's practice on its event.
 func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timeline) error {
+	firstMeeting := event.Kind == "actor_introduced" && !b.recognizes(event.Payload.Target, event.ActorID)
 	placesItem := event.Kind == "item_put" || event.Kind == "item_dropped"
 	if event.Kind == "item_taken_discreetly" {
 		if err := b.observeDiscreetTake(event, clock); err != nil {
@@ -65,6 +66,7 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 	case "actors_conversed":
 		x := event.Payload.Dialogue
 		b.noteRequest(*event)
+		b.smoothOver(*event)
 		if x.ContactGiver != "" {
 			owner := event.ActorID
 			if owner == x.ContactGiver {
@@ -104,6 +106,7 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 		b.completeQuest(*event)
 	}
 	b.Entities[effect.entityID] = effect.entity
+	b.firstImpression(*event, firstMeeting)
 	if event.Kind == "actors_conversed" && event.Payload.Dialogue.Statement.Intent == "answer_first" && b.ContentVersion >= answerFirstVersion {
 		for _, id := range []string{event.ActorID, event.Payload.Target} {
 			if id == event.Payload.Target && !b.carriesTheNews(id, event.Payload.Dialogue.Statement.Topic) {

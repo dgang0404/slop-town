@@ -115,6 +115,9 @@ type SpatialEntity struct {
 	IntellectPractice   int             `json:",omitempty"` // Sessions of study toward the next level.
 	IntellectTick       int64           `json:",omitempty"` // Last session of study, on town time.
 	ReadingLevel        int             `json:",omitempty"` // The intellect it takes to read this item, if it has writing.
+	Charm               int             `json:",omitempty"` // This actor's way with people, 1 to 10. Hidden.
+	CharmPractice       int             `json:",omitempty"` // Sessions of friendly conversation toward the next level.
+	CharmTick           int64           `json:",omitempty"` // Last session of charm practice, on town time.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -225,8 +228,9 @@ const (
 	// strengthVersion (64, in strength.go): everyone has a strength, and everything has a weight.
 	// keepsakeVersion (65, in quests.go): the seed picks the quest's keepsake, not always a mirror.
 	// intellectVersion (66, in intellect.go): everyone has an intellect; reading trains it and it opens a line.
+	// charmVersion (67, in charm.go): everyone has a charm; it smooths things over and makes a first impression.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = intellectVersion
+	latestTableVersion = charmVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -245,6 +249,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		b.giveEmotionalEndurance() // The player's level depends on the difficulty.
 		b.giveStrength()
 		b.giveIntellect()
+		b.giveCharm()
 		if practice {
 			b.addHome() // Before the history: a basement's host knows the player.
 		}
@@ -564,6 +569,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validIntellect(id, e); err != nil {
+			return err
+		}
+		if err := b.validCharm(id, e); err != nil {
 			return err
 		}
 		if err := b.validEmotionalEndurance(id, e); err != nil {

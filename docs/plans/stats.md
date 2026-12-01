@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, strength with weights, and intellect (see “Results”). Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, strength with weights, intellect and charm (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -227,3 +227,21 @@ Results:
 - **Terminal.** `read NAME` reads what you carry, and `read letter` still opens your next envelope. `profile` shows intellect. [Terminal tests](../../cmd/sloptown/quests_test.go)
 
 The `go test ./...` suite (internal/simulation 99 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Charm (30 November 2026)
+
+New second-table towns use content version 67 (`charmVersion`). The rules are in `internal/simulation/charm.go`. The plan said charm means being liked sooner, smoothing over a bad moment, and persuading. Warm, a trait, already makes someone liked sooner by everyone they please, so charm is a skill with people, with moments of its own:
+
+- **A level for everyone.** Every character has a charm from 1 to 10. The player's comes from the difficulty: easy 6, medium 5, hard 4, and 3 from super hard up. The porter, whose rounds are spent with people, gets 4 to 8; everyone else 2 to 8 from the seed.
+- **Smoothing things over.** From charm 6, “I'm sorry if I upset you.” joins the talk menu for someone whose irritation shows in their face. They answer “No harm done.”, and their irritation eases a step.
+- **A good first impression.** From charm 7, whoever you introduce yourself to likes you a step from the start. Introducing yourself again to someone who knows you does nothing more.
+- **Growing.** Friendly conversation is practice: a greeting, offering help, asking what's on someone's mind, or apologising. Other lines aren't. It follows the same rule as strength and intellect: at most one session an hour on town time, four sessions a level.
+- **Persuading** waits for something worth persuading people of, such as a quest's reward or a resident's plans.
+- **Seeing it.** `profile` and the keepsake show it after intellect.
+
+Results:
+- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, the porter at 4 to 8 and the others at 2 to 8; a plain practice town had none. No apology was offered to a guest who wasn't irritated, nor at charm 5, where saying it was refused. At 6 it was offered, the guest said “No harm done.”, and their irritation fell from 2 to 1. At charm 6 two introductions left the guest's liking at nothing, and at 7 at one step. Asking for news didn't train charm, a greeting then an offer of help in the same hour counted once, four hours of greetings raised charm from 5 to 6, and the save restored. The keepsake listed charm after intellect. Charm 11, charm on a spoon, a full count of practice and a negative practice time were rejected. [Simulation checks](../../internal/simulation/charm_test.go)
+- **Existing tests.** The profile test now expects the charm line after intellect.
+- **Terminal.** `profile` shows charm. [Terminal test](../../cmd/sloptown/traits_test.go)
+
+The `go test ./...` suite (internal/simulation 101 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

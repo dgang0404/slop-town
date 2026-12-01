@@ -20,7 +20,7 @@ Every new second-table town has one:
 - **Asking.** Asked “Is there anything I can help you with?”, the resident says “If you could bring me a wooden spoon, I'd give you my old pocket mirror. I hardly use it.” Anyone else says “Not right now, thanks.”
 - **Giving.** `give ITEM to NAME` hands something you carry to someone within reach. A new action, usable for anything. If they asked you for it, they smile and hand you the mirror; they're pleased, and like you a little more. Given without being asked first, it's only a gift, and they keep the mirror.
 - **Afterwards.** Asked again, they thank you once more, or say someone else already brought it.
-- **Using it.** `use compass`, `use watch` and so on (or `look in mirror`) takes one minute and shows your own hidden numbers, the same as the developer `profile`: the five traits, emotional endurance and how much is spent, feelings and mood. Strength and intellect are listed first, and other stats will join them as they are added.
+- **Using it.** `use compass`, `use watch` and so on (or `look in mirror`) takes one minute and shows your own hidden numbers, the same as the developer `profile`: the five traits, emotional endurance and how much is spent, feelings and mood. Strength, intellect and charm are listed first, and other stats will join them as they are added.
 
 ## The workers' jobs
 
