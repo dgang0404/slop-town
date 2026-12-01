@@ -101,7 +101,7 @@ func TestTheBasementStory(t *testing.T) {
 	out := playSave(t, filepath.Join(t.TempDir(), "super.sqlite"), "difficulty\ngo home\njournal people\n", "-practice", "-seed", "1", "-difficulty", "super-hard")
 	for _, want := range []string{
 		story + "\nEnter one command per line.",
-		"You have 60 seconds to answer each prompt, or you wait.\n" + story,
+		"You have 60 seconds to answer each prompt, or you wait.\nType every command in full: there are no one-letter directions and no menu of choices.\n" + story,
 		"You go down to the porter's basement. You are in the porter's basement. The light is dim here.",
 		"The porter\nThey’re putting me up in their basement.",
 	} {

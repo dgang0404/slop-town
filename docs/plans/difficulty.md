@@ -280,3 +280,17 @@ Results:
 - **Terminal.** On easy every command the menus can offer had a note, the most specific note won (talking to the table rather than to a person), and on hard the commands were bare. A travel option now reads “travel to the bakery”, not “travel the bakery”. [Terminal tests](../../cmd/sloptown/command_notes_test.go)
 
 The `go test ./...` suite and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Typing in full, and kinda levels (30 November 2026)
+
+The owner decided that from hard up the player types every command by hand, and that putting “kinda” in front of a level keeps the quick commands. A kinda level loses the easy-only notes beside commands, like every level but easy.
+
+- **Typing in full.** On hard and every harder level, the one-letter directions (`n`, `s`, `e`, `w`, alone or after a verb such as `go n`) and `l` for look are refused with “On this level, type commands in full, such as north or look.” On a timed level a refused shortcut is spent as a wait, like any command the game doesn't understand. The arrow-key menu isn't offered. `difficulty` says “Type every command in full: there are no one-letter directions and no menu of choices.”
+- **Kinda levels.** `kinda-hard`, `kinda-super-hard`, `kinda-super-duper-hard` and the rest keep the quick commands and the menu. In every other way they are their plain level: the same home, starting strength and emotional endurance, no take-backs, and the same real-time limit. The save records the kinda name, and `difficulty` shows it, for example “Difficulty: kinda hard.” Kinda only goes on hard and up, since easy and medium have the quick commands anyway.
+- **Who owns it.** The simulation names the levels and treats a kinda level by its plain level's rules (`LevelName`, `Kinda` and `QuickCommands` in `internal/simulation/difficulty.go`). The terminal decides what to accept as typed.
+
+Results:
+- **Terminal.** On easy, medium, kinda hard and kinda super duper hard, `s` walked and `l` looked. On hard and super duper hard both were refused, the latter spending each as a wait, and `south` and `look` worked on hard. Kinda easy, kinda medium and a doubled kinda were rejected. A kinda level kept its plain level's take-back rule and timer, and a former name with kinda still resolved. [Terminal tests](../../cmd/sloptown/kinda_test.go)
+- **Existing tests.** The super hard basement test now expects the type-in-full line between the timer and the story in `difficulty`.
+
+The `go test ./...` suite and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

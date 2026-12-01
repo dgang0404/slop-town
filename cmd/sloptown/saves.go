@@ -36,12 +36,20 @@ func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
 	switch {
 	case line == "difficulty":
 		name := strings.ReplaceAll(level, "-", " ")
+		if scene.QuickCommands && noTakeBacks {
+			name = "kinda " + name
+		}
 		if seconds := simulation.ResponseSeconds(level); seconds > 0 {
 			fmt.Fprintf(out, "Difficulty: %s. There are no take-backs: this save is the only one, and every visit carries it on. You have %d seconds to answer each prompt, or you wait.\n", name, seconds)
 		} else if noTakeBacks {
 			fmt.Fprintf(out, "Difficulty: %s. There are no take-backs: this save is the only one, and every visit carries it on.\n", name)
 		} else {
 			fmt.Fprintf(out, "Difficulty: %s. You can keep copies of this save with save as NAME and go back to one later.\n", name)
+		}
+		if !scene.QuickCommands {
+			fmt.Fprintln(out, "Type every command in full: there are no one-letter directions and no menu of choices.")
+		} else if noTakeBacks {
+			fmt.Fprintln(out, "On a kinda level you keep the quick commands.")
 		}
 		if scene.HomeStory != "" {
 			fmt.Fprintln(out, scene.HomeStory)

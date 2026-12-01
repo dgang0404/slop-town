@@ -26,7 +26,7 @@ func (b *Bakery) knewBefore(listener, speaker string) bool {
 // knowing this person.
 func (b *Bakery) knownOnStart(id string) bool {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	switch b.Difficulty {
+	switch LevelName(b.Difficulty) {
 	case Easy:
 		return true
 	case "":

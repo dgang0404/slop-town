@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "strings"
+
 // Difficulty sets the player's resources and how saving works
 // (docs/plans/difficulty.md). It never sets personality. Saving belongs to
 // the terminal and storage; the save records the level it was started on.
@@ -27,17 +29,46 @@ var formerNames = map[string]string{
 	"super-hard-30": SuperDuperDuperDuperHard,
 }
 
-// LevelName is a level's current name, for one given by an earlier name.
+// kindaPrefix in front of hard or a harder level keeps the quick commands
+// (owner decision, 30 November 2026). From hard up, the plain levels make the
+// player type every command in full: no one-letter directions, no l for look,
+// no arrow-key menu. A kinda level plays exactly like its plain level
+// otherwise, and its notes beside commands stay easy's alone.
+const kindaPrefix = "kinda-"
+
+// LevelName is a level's current name, for one given by an earlier name. A
+// kinda level's rules are its plain level's, so it names that level.
 func LevelName(level string) string {
+	level = strings.TrimPrefix(level, kindaPrefix)
 	if current, ok := formerNames[level]; ok {
 		return current
 	}
 	return level
 }
 
+// Kinda reports whether a level was chosen with the kinda prefix.
+func Kinda(level string) bool { return strings.HasPrefix(level, kindaPrefix) }
+
+// QuickCommands reports whether the player may use one-letter directions, l
+// for look and the arrow-key menu: on easy and medium, and on a kinda level.
+func QuickCommands(level string) bool {
+	switch LevelName(level) {
+	case "", Easy, Medium:
+		return true
+	}
+	return Kinda(level)
+}
+
 // savedDifficulty is how a level is saved. Medium is saved as empty, like
-// every save made before difficulty existed.
+// every save made before difficulty existed. Kinda goes only on hard and up.
 func savedDifficulty(level string) (string, bool) {
+	if Kinda(level) {
+		base, ok := savedDifficulty(strings.TrimPrefix(level, kindaPrefix))
+		if !ok || Kinda(base) || QuickCommands(base) {
+			return "", false
+		}
+		return kindaPrefix + base, true
+	}
 	switch LevelName(level) {
 	case "", Medium:
 		return "", true

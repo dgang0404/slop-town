@@ -14,7 +14,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM to use something you carry, such as a compass, or look in a mirror. Short names work. Use it for the last object you acted on. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
+const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM to use something you carry, such as a compass, or look in a mirror. Short names work. Use it for the last object you acted on. On easy and medium, n, s, e and w walk and l looks; from hard up, type every command in full unless you started on a kinda level, such as kinda-hard. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -52,6 +52,9 @@ type bakerySession struct {
 	// responseLimit is the real time allowed for each prompt on super hard and
 	// above, or 0. clear wipes an interactive terminal when time runs out.
 	responseLimit time.Duration
+	// typeInFull is set from hard up, unless the level is kinda: no
+	// one-letter shortcuts and no arrow-key menu.
+	typeInFull bool
 	clear         func()
 	act           func(bakeryCommand) (simulation.Result, error)
 }
@@ -63,7 +66,11 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.")
 	var cmd bakeryCommand
 	var last string
-	readKeys, closeKeys := keyboardReader(in, out)
+	var readKeys readMenuLine
+	var closeKeys func()
+	if !s.typeInFull { // From hard up, unless kinda, every command is typed in full.
+		readKeys, closeKeys = keyboardReader(in, out)
+	}
 	if readKeys != nil {
 		defer closeKeys()
 		fmt.Fprintln(out, "Up/Down: browse · Enter: choose · Esc: return to typing")
@@ -115,6 +122,15 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			cmd, input, selectedScene = bakeryCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(input)), " "), ".")
+		if s.typeInFull && shortcut(line) {
+			if s.responseLimit == 0 {
+				fmt.Fprintln(out, typeInFullMessage)
+				continue
+			}
+			// On a timed level, a command that isn't real costs the turn as a wait.
+			fmt.Fprintln(out, "That isn't something you can do, so you wait.")
+			input, line = "wait", "wait"
+		}
 		if verb, style, _ := strings.Cut(line, " "); verb == "narration" {
 			switch {
 			case style == "":
@@ -729,4 +745,20 @@ func writeTasks(out io.Writer, tasks []string) {
 	for _, task := range tasks {
 		fmt.Fprintln(out, "  "+task)
 	}
+}
+
+const typeInFullMessage = "On this level, type commands in full, such as north or look. Start on a kinda level, such as kinda-hard, to keep the quick commands."
+
+// shortcut reports whether a line uses a one-letter quick command: n, s, e
+// or w for a direction, alone or after a verb, or l for look.
+func shortcut(line string) bool {
+	words := strings.Fields(line)
+	short := func(w string) bool { return w == "n" || w == "s" || w == "e" || w == "w" }
+	switch len(words) {
+	case 1:
+		return short(words[0]) || words[0] == "l"
+	case 2:
+		return short(words[1])
+	}
+	return false
 }
