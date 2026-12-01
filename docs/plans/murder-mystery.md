@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Step 1, death for mod towns, is built (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Step 1, death for mod towns, and step 2, the town carrying on without the dead, are built (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -46,7 +46,7 @@ The prologue must always leave enough evidence to name the culprit, the room and
 ## Order
 
 1. ~~**Death, for mod towns only.**~~ Built 1 December 2026. A character can be dead: they no longer act, and can be found and examined. Base towns reject it.
-2. **The town carries on without them.** Each resident routine (the workers' rounds and jobs, the tables, conversations, mail and the phone) learns to leave a dead resident out, and a job nobody does goes undone. Until this is built, only someone who doesn't live in town can be dead.
+2. ~~**The town carries on without them.**~~ Built 1 December 2026. In a town made with the death theme, a townsperson can die. Nobody acts for them, the shop they worked in stays shut, and a request they had out is dropped. The victim is one of the townsfolk: the procedural residents of the base game. The baker, the porter, the guest and the clerk have routines of their own that aren't ready for it, so they and the player still can't be dead.
 3. **Mystery lists.** The pack's victim, weapons, traces, motives and narrator lines, checked like the other lists.
 4. **The crime night.** The seeded prologue, played out as events.
 5. **Clues.** Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
@@ -74,6 +74,26 @@ Tests:
 - **Loader.** A pack with `"themes": ["death"]` composed, and an unknown theme was rejected. [Loader checks](../../internal/content/content_test.go)
 
 The `go test ./...` suite (internal/simulation 139 s), the phase 0 check script and the seed-42 smoke command passed for this step, and the smoke hash repeated unchanged.
+
+### Step 2: the town carries on without them (1 December 2026)
+
+- **Who can die.** In a town the player sized and made with a pack that switches on the `death` theme, any townsperson can be dead. The four and the player still can't: their routines would act for them.
+- **The town carries on.**
+  - The townsfolk's turns already skip anyone who isn't aware, so the dead take no turn.
+  - A shop whose worker has died never opens, so its door stays locked and nobody visits it.
+  - A request the dead person had out is dropped the next morning.
+  - Everyone else goes about their day.
+- **Census.** `census` adds “has died”.
+- **Not yet.** The death happens only when a test stages it. The crime night (step 4) will make it happen by the rules.
+
+Tests:
+- **Simulation.**
+  - In a 13-to-24-resident town made with the death theme, the first shop's worker lay dead with a request out. Through a working day the shop never opened and nobody got into it. The dead took no action, others went out as usual, the request was dropped, the census marked the death, and the town restored.
+  - The same death in a town without the theme was rejected.
+
+  [Simulation checks](../../internal/simulation/death_test.go)
+
+The `go test ./...` suite (internal/simulation 137 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 

@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -130,5 +131,73 @@ func TestTheDeadLieStill(t *testing.T) {
 	}
 	if !restores(t, c.bakery, c) {
 		t.Fatal("doesn't restore")
+	}
+}
+
+// In a town made with the death theme, a townsperson can die, and the town
+// carries on without them: nobody acts for them, the shop they worked in
+// stays shut, a request they had out is dropped, and everyone else goes
+// about their day.
+func TestTheTownCarriesOn(t *testing.T) {
+	lists, err := ComposeContent([]Pack{deathPack()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := townWith(t, 42, TownTown, 0, -1, lists)
+	b := c.bakery
+	bz := &b.Businesses[0]
+	dead := bz.Worker
+	withTraits(b, dead, func(e *SpatialEntity) { e.Dead = true })
+	b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: dead, Want: "mint-sprig", Day: 1})
+	b.ErrandsDay = 0
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	others := 0
+	for minute := range 11 * 60 {
+		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		now := c.bakery
+		if now.openAt(&now.Businesses[0], c.clock.Tick()) {
+			t.Fatal("a dead worker's shop opened at minute", minute)
+		}
+		for n := 1; n <= now.townsfolkCount(); n++ {
+			if id := now.TownsfolkID(n); now.Entities[id].Placement.Cell.FloorID == bz.FloorID {
+				t.Fatal(id, "got into a shut shop")
+			}
+		}
+	}
+	for _, e := range c.History() {
+		if e.ActorID == dead && e.Engine != "town" {
+			t.Fatal("the dead acted:", e.Kind)
+		}
+		if b.isTownsfolk(e.ActorID) && e.Kind == "actor_went_out" {
+			others++
+		}
+	}
+	b = c.bakery
+	if others == 0 {
+		t.Fatal("nobody else went out")
+	}
+	for _, q := range b.Quests {
+		if q.ID == "errand-1-1" && !q.Dropped {
+			t.Fatal("a dead person's request wasn't dropped")
+		}
+	}
+	census := b.Census()
+	for _, r := range census {
+		if r.ID == dead && !r.Dead {
+			t.Fatal("the census doesn't say they died")
+		}
+	}
+	if !restores(t, b, c) {
+		t.Fatal("doesn't restore")
+	}
+	// Without the theme, the same death is rejected.
+	plain := townWith(t, 42, TownTown, 0, -1, nil).bakery
+	withTraits(plain, dead, func(e *SpatialEntity) { e.Dead = true })
+	if plain.Validate() == nil {
+		t.Fatal("a death in a town without the theme was accepted")
 	}
 }

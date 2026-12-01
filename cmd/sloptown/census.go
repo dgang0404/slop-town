@@ -51,6 +51,9 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 		if p.Ties != "" {
 			home += "; " + p.Ties
 		}
+		if p.Dead {
+			home += "; has died"
+		}
 		fmt.Fprintf(stdout, "%s: %s, %s\n", p.ID, p.Name, home)
 	}
 	return 0

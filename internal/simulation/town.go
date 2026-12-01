@@ -182,6 +182,7 @@ type Resident struct {
 	ID, Name, Home string
 	Career         string // Such as “bookseller at the bookshop”, if they work.
 	Ties           string // Such as “married to Hazel Puddlefoot”, if they have a partner or family.
+	Dead           bool   // In a town made with the death theme (death.go).
 }
 
 // Census lists everyone who lives in town, the four first, for developer tools.
@@ -203,7 +204,7 @@ func (b *Bakery) Census() []Resident {
 		if address := b.Address(id); address != "" {
 			home += " at " + address
 		}
-		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: home, Career: b.Career(id), Ties: b.Ties(id)})
+		people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Home: home, Career: b.Career(id), Ties: b.Ties(id), Dead: b.Entities[id].Dead})
 	}
 	return people
 }

@@ -90,7 +90,7 @@ func (b *Bakery) useFlour(prefix string) {
 func (b *Bakery) morningErrands(today int64) {
 	quests := slices.Clone(b.Quests)
 	for i := range quests {
-		if q := &quests[i]; q.isErrand() && q.DoneBy == "" && !q.Dropped && today-q.Day >= errandDays {
+		if q := &quests[i]; q.isErrand() && q.DoneBy == "" && !q.Dropped && (today-q.Day >= errandDays || b.Entities[q.Giver].Dead) {
 			q.Dropped = true
 			b.note(q.Giver, "request_dropped", EventPayload{Errand: q.ID})
 		}

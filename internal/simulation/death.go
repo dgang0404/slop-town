@@ -18,9 +18,11 @@ import (
 // to, introduced to or handed anything.
 //
 // The owner wants the mystery's victim to be one of the town's own residents
-// (1 December 2026). The residents' routines don't yet carry on without one of
-// them, so until they do, nobody who lives in town, player included, can be
-// dead; teaching the routines is the next step.
+// (1 December 2026). The townsfolk's routines carry on without them (step 2 of
+// docs/plans/murder-mystery.md): nobody acts for the dead, a shop whose worker
+// has died stays shut, and a request they had out is dropped. The baker, the
+// porter, the guest and the clerk have routines of their own that aren't
+// ready for that yet, so they, and the player, can't be dead.
 const ThemeDeath = "death"
 
 // knownThemes are the mod-only themes a pack can switch on.
@@ -34,14 +36,15 @@ func (b *Bakery) allows(theme string) bool {
 	return b.Content != nil && slices.Contains(b.Content.Themes, theme)
 }
 
-// isTownsperson reports whether an ID is the player or one of the residents.
+// isTownsperson reports whether an ID is the player or one of the four
+// residents, whose routines can't yet carry on without them.
 func (b *Bakery) isTownsperson(id string) bool {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	switch id {
 	case prefix + "player", prefix + "baker", prefix + "porter", prefix + "guest", prefix + "clerk":
 		return true
 	}
-	return b.isTownsfolk(id)
+	return false
 }
 
 func (b *Bakery) validDeath(id string, e SpatialEntity) error {

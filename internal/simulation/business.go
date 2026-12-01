@@ -133,6 +133,9 @@ func (b *Bakery) workplaceOf(id string) *Business {
 
 // openAt reports whether a business is open at this tick.
 func (b *Bakery) openAt(bz *Business, tick int64) bool {
+	if b.Entities[bz.Worker].Dead {
+		return false // Nobody to open it (death.go).
+	}
 	k := b.kindOf(bz)
 	minute := b.ClockMinute(tick)
 	return minute >= int64(k.Opens*60) && minute < int64(k.Closes*60)
