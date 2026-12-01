@@ -154,11 +154,15 @@ func TestTownNamesFromPacks(t *testing.T) {
 // A tampered town is rejected.
 func TestBrokenTownIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Bakery){
-		"population":    func(b *Bakery) { b.Population++ },
-		"no size":       func(b *Bakery) { b.Town = "" },
-		"older town":    func(b *Bakery) { b.ContentVersion = tuningVersion },
-		"same names":    func(b *Bakery) { withTraits(b, b.TownsfolkID(2), func(e *SpatialEntity) { e.Name = b.Entities[b.TownsfolkID(1)].Name }) },
-		"outgoing":      func(b *Bakery) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Outgoing = e.Outgoing%10 + 1 }) },
+		"population": func(b *Bakery) { b.Population++ },
+		"no size":    func(b *Bakery) { b.Town = "" },
+		"older town": func(b *Bakery) { b.ContentVersion = tuningVersion },
+		"same names": func(b *Bakery) {
+			withTraits(b, b.TownsfolkID(2), func(e *SpatialEntity) { e.Name = b.Entities[b.TownsfolkID(1)].Name })
+		},
+		"outgoing": func(b *Bakery) {
+			withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Outgoing = e.Outgoing%10 + 1 })
+		},
 		"home's owner":  func(b *Bakery) { b.Homes[0].Owner = "bakery/baker" },
 		"walls":         func(b *Bakery) { b.Homes[0].Cells[0][0].Wall = false },
 		"extra":         func(b *Bakery) { b.Entities["bakery/townsfolk-99"] = b.Entities[b.TownsfolkID(1)] },
