@@ -157,3 +157,21 @@ Results:
 
 The `go test ./...` suite (internal/simulation 115 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+### First effects of Warm, Steady and Curious (30 November 2026)
+
+New second-table towns use content version 61 (`traitEffectsVersion`). The rules are in `internal/simulation/trait_effects.go`. Each end of each trait gets one effect, so neither end is the weaker one:
+
+| Trait | High end (7 or more) | Low end (3 or less) |
+| --- | --- | --- |
+| Warm | Warm: liked sooner. Whoever warms to them warms an extra step. | Prickly: honest. They never make up a rumor. |
+| Steady | Steady: more from practice. Recovering from being worn out by people raises emotional endurance two steps, not one. | Easygoing: shrugs off conflict. Being talked over, cut in on or complained to costs no extra strain. |
+| Curious | Curious: notices more. They hear a conversation from one square farther away. | Set in their ways: not taken in by a new story. They never pass on a rumor they haven't checked. |
+
+The same rules hold for the player, who starts at 5 on each, so none of these touch them yet. Together with Nerves, every trait now does something.
+
+Results:
+- **Simulation.** A warm guest (9) made the clerk like them 2 for one pleasing act, against 1 for a middling or prickly guest. A middling guest made up rumors at some table talks in 300, and a prickly one at none; a prickly player was offered no “Make up” lines. A porter at Curious 6 had a rumor to pass on, and at 3 none. A curious porter heard a conversation from a square beyond a middling one's reach. An easygoing clerk felt a complaint as one point, a middling one as two. A steady player rose from 4 to 6 on recovering from being worn out, a middling one to 5. Before version 61, warmth changed nothing. [Simulation checks](../../internal/simulation/trait_effects_test.go)
+- **Existing tests.** Four tests followed seeded people who now have these effects: two complaint tests where the guest is warm, the porter's rumor test where the porter is set in their ways, and the seed-2 rumor test where a curious baker overhears more. Each checks an older rule, so each now runs at version 60.
+
+The `go test ./...` suite (internal/simulation 120 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+

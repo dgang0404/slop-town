@@ -206,8 +206,9 @@ const (
 	// traitsVersion (58, in traits.go): characters have five personality traits, and Nerves sets how long unsettling feelings last.
 	// emotionalEnduranceVersion (59, in emotional_endurance.go): people wear on each other, and wearing out and recovering trains it.
 	// workerOutgoingVersion (60, in traits.go): the workers have an outgoing level too.
+	// traitEffectsVersion (61, in trait_effects.go): Warm, Steady and Curious have their first effects, at both ends.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = workerOutgoingVersion
+	latestTableVersion = traitEffectsVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

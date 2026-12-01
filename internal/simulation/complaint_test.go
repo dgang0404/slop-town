@@ -101,6 +101,7 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 func TestHearingSomeoneOut(t *testing.T) {
 	const player, guest = "bakery/player", "bakery/guest"
 	c := feelingsTown(t, 42)
+	c.bakery.ContentVersion = workerOutgoingVersion // The rule before Warm made the guest liked sooner.
 	irritate(c, guest, 2)
 	walkTo(t, c, South, South)
 	for len(complaintsIn(c)) == 0 && c.clock.Tick() < 30 {
@@ -154,6 +155,7 @@ func TestThePlayerComplains(t *testing.T) {
 	const player, guest = "bakery/player", "bakery/guest"
 	for _, liked := range []bool{false, true} {
 		c := feelingsTown(t, 42)
+		c.bakery.ContentVersion = workerOutgoingVersion // The rule before Warm made the guest liked sooner.
 		walkTo(t, c, South, South)
 		if choices, _ := c.TableChoices(player); choiceWith(choices, complainIntent, "") != nil {
 			t.Fatal("a calm player can complain")

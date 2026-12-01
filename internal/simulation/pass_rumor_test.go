@@ -140,6 +140,7 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 func TestRumorsAboutFriendsStop(t *testing.T) {
 	const guest, clerk, baker, porter = "bakery/guest", "bakery/clerk", "bakery/baker", "bakery/porter"
 	b := feelingsTown(t, 42).bakery
+	b.ContentVersion = workerOutgoingVersion // Before the porter, set in their ways, stopped passing rumors on at all.
 	b.Notebooks = map[string][]NotebookEntry{
 		porter: {{Tick: 5, SourceSequence: 50, Subject: guest, Action: ActionSpeak, Witness: clerk, About: guest}},
 	}

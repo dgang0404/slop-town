@@ -139,7 +139,11 @@ func (b *Bakery) advanceEmotionalEndurance(scope Scope, events []Event) {
 				}
 			}
 		}
+		before := e.EmotionalEndurance
 		e.recoverSocially(recoveryRate(e, company), b.socialStep())
+		if e.EmotionalEndurance > before && b.steady(id) {
+			e.EmotionalEndurance = min(e.EmotionalEndurance+1, maxEmotionalEndurance) // A steady person gets more from practice.
+		}
 		b.Entities[id] = e
 	}
 	circle := b.tableCircle()
@@ -152,13 +156,13 @@ func (b *Bakery) advanceEmotionalEndurance(scope Scope, events []Event) {
 			listener := ev.Payload.Target
 			b.strain(listener, 1)
 			if x.Complaint {
-				b.strain(listener, 1)
+				b.conflict(listener)
 			}
 			if x.CutIn != "" {
-				b.strain(x.CutIn, 1)
+				b.conflict(x.CutIn)
 			}
 			if x.TalkedOverBy != "" {
-				b.strain(ev.ActorID, 1)
+				b.conflict(ev.ActorID)
 			}
 			if len(circle) >= crowdSize && (contains(circle, ev.ActorID) || contains(circle, listener)) {
 				for _, seated := range circle {
@@ -188,6 +192,13 @@ func recoveryRate(e SpatialEntity, company bool) int {
 func (b *Bakery) EmotionalStrain(id string) (level, strain int) {
 	e := b.Entities[id]
 	return e.EmotionalEndurance, e.SocialWear
+}
+
+// conflict costs a point more, unless the person is easygoing and shrugs it off.
+func (b *Bakery) conflict(id string) {
+	if !b.easygoing(id) {
+		b.strain(id, 1)
+	}
 }
 
 func contains(ids []string, id string) bool {

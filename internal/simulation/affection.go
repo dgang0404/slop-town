@@ -24,6 +24,9 @@ func (b *Bakery) warmTo(id, toward string) {
 		return
 	}
 	e.Affection = stepUp(e.Affection, toward)
+	if b.warm(toward) && e.Affection[toward] < maxAffection {
+		e.Affection = stepUp(e.Affection, toward) // A warm person is liked sooner.
+	}
 	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStep())
 	b.Entities[id] = e
 }

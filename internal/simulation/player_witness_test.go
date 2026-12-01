@@ -25,6 +25,7 @@ func namingThePlayer(c *Coordinator) (named, passed []Event) {
 func TestResidentsNameThePlayer(t *testing.T) {
 	const player, guest, clerk, baker, porter = "bakery/player", "bakery/guest", "bakery/clerk", "bakery/baker", "bakery/porter"
 	c := feelingsTown(t, 2)
+	c.bakery.ContentVersion = workerOutgoingVersion // Before a curious baker heard farther.
 	waitUntilTick(t, c, 660)
 	named, passed := namingThePlayer(c)
 	if len(named) != 1 || named[0].Tick != 35 || named[0].ActorID != clerk || named[0].Payload.Target != guest ||

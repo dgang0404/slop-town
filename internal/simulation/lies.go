@@ -59,8 +59,8 @@ func (b *Bakery) rumorWords(witness string) string {
 // rumorLines are the made-up accounts a speaker can pass on to this listener,
 // one for each other person they could claim as the witness.
 func (b *Bakery) rumorLines(speaker, listener string) []DialogueChoice {
-	if b.ContentVersion < lieVersion || speaker == listener || b.Entities[listener].Kind != Actor {
-		return nil
+	if b.ContentVersion < lieVersion || speaker == listener || b.Entities[listener].Kind != Actor || b.prickly(speaker) {
+		return nil // A prickly person is honest: they never make up a rumor.
 	}
 	var lines []DialogueChoice
 	for _, w := range slices.Sorted(func(yield func(string) bool) {
@@ -94,7 +94,7 @@ func (b *Bakery) tellRumor(view Observation, listener string, line SpeechLine) (
 // the table. Before playerWitnessVersion they never named the player; from
 // it, the player is one of the people they might name.
 func (b *Bakery) residentRumor(speaker, listener string, tick int64) string {
-	if b.ContentVersion < lieVersion || b.trusts(speaker, listener) {
+	if b.ContentVersion < lieVersion || b.trusts(speaker, listener) || b.prickly(speaker) {
 		return ""
 	}
 	odds := uint64(1)
@@ -372,8 +372,8 @@ func (b *Bakery) passWords(rumor NotebookEntry, speaker, listener string) string
 // not to the witness, who would be asked instead, not back to whoever told
 // them, and not one they already told this listener.
 func (b *Bakery) passable(speaker, listener string) []NotebookEntry {
-	if b.ContentVersion < passRumorVersion {
-		return nil
+	if b.ContentVersion < passRumorVersion || b.setInWays(speaker) {
+		return nil // Someone set in their ways isn't taken in by a new story.
 	}
 	told := map[[2]string]bool{}
 	for _, e := range b.Notebooks[listener] {

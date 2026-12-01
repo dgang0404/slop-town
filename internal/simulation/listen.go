@@ -85,6 +85,9 @@ func (b *Bakery) withinEarshot(listener string, source CellPosition, reach int) 
 	if perceptionAptitude(b.Seed, listener) >= 14 {
 		reach++
 	}
+	if b.curious(listener) {
+		reach++ // A curious person notices more.
+	}
 	return b.soundReaches(source, b.Entities[listener].Placement.Cell, reach)
 }
 
