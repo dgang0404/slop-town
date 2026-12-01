@@ -143,6 +143,7 @@ type SpatialEntity struct {
 	Gone                 bool            `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
 	PickedTick           int64           `json:",omitempty"` // When a sprig was picked; it wilts a day later.
 	Measures             int             `json:",omitempty"` // Measures of flour left in a sack that has been used.
+	Weapon               string          `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -165,6 +166,7 @@ type Bakery struct {
 	Street           string         `json:",omitempty"` // The ID of the street's name, from the street names list.
 	Businesses       []Business     `json:",omitempty"` // The town's businesses besides the bakery.
 	ErrandsDay       int64          `json:",omitempty"` // The last town day requests came and went (changes.go).
+	Mystery          *Mystery       `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	PrepCell         CellPosition   `json:",omitempty"`
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
@@ -288,10 +290,11 @@ const (
 	// familyVersion (77, in family.go): the townsfolk live as singles, couples and families.
 	// changeVersion (78, in changes.go): flour is used up, sprigs wilt, and requests come and go.
 	// narratorVersion (79, in narrator.go): the town's changes are events, and each day opens with a line.
+	// visitVersion, mysteryVersion (80, in visit.go and mystery.go): someone home lets in a knocker they know, and a mystery pack's town gets its setup.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = narratorVersion
+	latestContentVersion = mysteryVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -331,7 +334,10 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = narratorVersion
+		b.ContentVersion = mysteryVersion
+		if err := b.addMystery(); err != nil {
+			return nil, err
+		}
 		if setup.beforeFamilies {
 			b.ContentVersion = businessVersion
 		}
@@ -573,6 +579,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validFamilies(); err != nil {
+		return err
+	}
+	if err := b.validMysterySetup(); err != nil {
 		return err
 	}
 	if err := b.validQuests(); err != nil {

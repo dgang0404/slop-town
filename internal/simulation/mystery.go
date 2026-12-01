@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 	"strings"
 )
@@ -92,4 +93,125 @@ func onlyPlaceholders(text string, allowed ...string) bool {
 		text = strings.ReplaceAll(text, p, "")
 	}
 	return !strings.ContainsAny(text, "{}")
+}
+
+// The mystery's setup (step 4). When a town is made with a mystery pack, the
+// seed decides what will happen on the first evening: who will die, who will
+// do it, with which of the pack's weapons, why, where, and when. Every weapon
+// on the pack's list is a real thing somewhere in town, so a red herring is
+// as solid as the real one. The murder weapon is kept at the culprit's home,
+// the others at other homes, in the shops and in the bakery's crate. The
+// crime itself is played out by the rules (crime.go).
+const (
+	mysteryVersion = visitVersion
+
+	crimeEarliest = 19 * 60 // The first evening, from 19:00 ...
+	crimeLatest   = 21 * 60 // ... to 21:00.
+
+	PlaceStreet = "street" // On the street outside the victim's home, out walking.
+	PlaceHome   = "home"   // In the victim's home, let in by the victim.
+
+	weaponPrefix = "weapon-"
+)
+
+// Mystery is what the seed decided, saved so it replays and so developer
+// tools can check a game. Nothing in it is shown to players.
+type Mystery struct {
+	Victim  string
+	Culprit string
+	Weapon  string // The murder weapon's entity ID.
+	Motive  string // A motive ID.
+	Place   string // PlaceStreet or PlaceHome.
+	Evening int64  // The tick the culprit sets out.
+	Done    bool   `json:",omitempty"` // The crime has happened.
+}
+
+// addMystery makes the seed's decisions and puts the weapons in town.
+func (b *Bakery) addMystery() error {
+	if b.Content == nil || !slices.Contains(b.Content.Themes, ThemeMystery) {
+		return nil
+	}
+	var adults []string
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if id := b.TownsfolkID(n); !b.isChild(id) {
+			adults = append(adults, id)
+		}
+	}
+	if len(adults) < 2 {
+		return fmt.Errorf("a mystery needs at least two grown-ups among the townsfolk")
+	}
+	shuffle(b.Seed, "mystery/people", adults)
+	victim, culprit := adults[0], adults[1]
+	weapons, motives := b.Content.Weapons, b.Content.Motives
+	murder := weapons[seededSample(b.Seed, "mystery/weapon", 0)%uint64(len(weapons))]
+	m := &Mystery{
+		Victim: victim, Culprit: culprit,
+		Weapon:  url.PathEscape(b.WorldID) + "/" + weaponPrefix + murder.ID,
+		Motive:  motives[seededSample(b.Seed, "mystery/motive", 0)%uint64(len(motives))].ID,
+		Place:   []string{PlaceStreet, PlaceHome}[seededSample(b.Seed, "mystery/place", 0)%2],
+		Evening: crimeEarliest - dayStartMinute + int64(seededSample(b.Seed, "mystery/evening", 0)%uint64(crimeLatest-crimeEarliest+1)),
+	}
+	// Where each weapon is kept: the murder weapon at the culprit's home, and
+	// the others wherever the seed puts them, never with the victim.
+	var spots []Placement
+	for _, h := range b.Homes {
+		if !h.livesIn(culprit) && !h.livesIn(victim) {
+			spots = append(spots, Placement{Cell: h.Entry})
+		}
+	}
+	for _, bz := range b.Businesses {
+		spots = append(spots, Placement{Cell: bz.Entry})
+	}
+	spots = append(spots, Placement{HolderID: url.PathEscape(b.WorldID) + "/crate"})
+	shuffle(b.Seed, "mystery/spots", spots)
+	next := 0
+	for _, w := range weapons {
+		place := Placement{Cell: b.homeOf(culprit).Entry}
+		if w.ID != murder.ID {
+			place = spots[next%len(spots)]
+			next++
+		}
+		b.Entities[url.PathEscape(b.WorldID)+"/"+weaponPrefix+w.ID] = SpatialEntity{Name: w.Name, Kind: Item, Portable: true, Weight: 2, Weapon: w.ID, Placement: place}
+	}
+	b.Mystery = m
+	return nil
+}
+
+// weaponKind is the pack's entry for a weapon item.
+func (b *Bakery) weaponKind(e SpatialEntity) (Weapon, bool) {
+	if b.Content == nil {
+		return Weapon{}, false
+	}
+	i := slices.IndexFunc(b.Content.Weapons, func(w Weapon) bool { return w.ID == e.Weapon })
+	if i < 0 {
+		return Weapon{}, false
+	}
+	return b.Content.Weapons[i], true
+}
+
+func (b *Bakery) validMysterySetup() error {
+	for id, e := range b.Entities {
+		if e.Weapon == "" {
+			continue
+		}
+		w, ok := b.weaponKind(e)
+		if !ok || b.Mystery == nil || id != url.PathEscape(b.WorldID)+"/"+weaponPrefix+w.ID || e.Kind != Item || e.Name != w.Name {
+			return fmt.Errorf("invalid weapon %q", id)
+		}
+	}
+	m := b.Mystery
+	if m == nil {
+		return nil
+	}
+	if b.ContentVersion < mysteryVersion || b.Content == nil || !slices.Contains(b.Content.Themes, ThemeMystery) {
+		return fmt.Errorf("a mystery in a town without one")
+	}
+	weapon, ok := b.weaponKind(b.Entities[m.Weapon])
+	if !b.isTownsfolk(m.Victim) || !b.isTownsfolk(m.Culprit) || m.Victim == m.Culprit || b.isChild(m.Victim) || b.isChild(m.Culprit) ||
+		!ok || weapon.ID == "" || (m.Place != PlaceStreet && m.Place != PlaceHome) ||
+		!slices.ContainsFunc(b.Content.Motives, func(x Motive) bool { return x.ID == m.Motive }) ||
+		m.Evening < crimeEarliest-dayStartMinute || m.Evening > crimeLatest-dayStartMinute {
+		return fmt.Errorf("invalid mystery")
+	}
+	return nil
 }

@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 3 are built: death for mod towns, the town carrying on without the dead, and the mystery's lists, with the example pack begun (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 3 are built, and the first half of step 4: death for mod towns, the town carrying on without the dead, the mystery's lists with the example pack begun, and the mystery's setup with visiting (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -48,7 +48,7 @@ The prologue must always leave enough evidence to name the culprit, the room and
 1. ~~**Death, for mod towns only.**~~ Built 1 December 2026. A character can be dead: they no longer act, and can be found and examined. Base towns reject it.
 2. ~~**The town carries on without them.**~~ Built 1 December 2026. In a town made with the death theme, a townsperson can die. Nobody acts for them, the shop they worked in stays shut, and a request they had out is dropped. The victim is one of the townsfolk: the procedural residents of the base game. The baker, the porter, the guest and the clerk have routines of their own that aren't ready for it, so they and the player still can't be dead.
 3. ~~**Mystery lists.**~~ Built 1 December 2026. A pack sets the `mystery` theme and brings weapons (with the harm each leaves and a trace to find), motives and the mod's own narrator lines. `content/murder-mystery` has them.
-4. **The crime night.** The seeded prologue, played out as events.
+4. **The crime night.** In two parts. First, built 1 December 2026: the seed's setup, every weapon placed in town, and visiting, so the culprit can reach a victim at home. Second: the crime played out as events by the rules, and the body found.
 5. **Clues.** Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
 6. **Accusing**, and how the mystery ends.
 7. **The example pack**, `content/murder-mystery`.
@@ -117,6 +117,33 @@ Tests:
 - **Loader.** The bundled pack loaded with both themes, its weapons, motives and four lines. [Loader checks](../../internal/content/content_test.go)
 
 The `go test ./...` suite (internal/simulation 130 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 4, first part: the setup, and visiting (1 December 2026)
+
+- **The setup** (`mystery.go`). When a town is made with a mystery pack, the seed decides what will happen:
+  - the victim and the culprit, both grown-up townsfolk (a married couple can be both);
+  - the weapon and the motive, from the pack's lists;
+  - the place, either out on the street or in the victim's home;
+  - the evening, between 19:00 and 21:00 on the first day.
+
+  The town saves it so it replays. Nothing in it is shown to players.
+- **Weapons in town.** Every weapon on the pack's list is a real thing somewhere in town, so a red herring is as solid as the real one. The murder weapon is kept at the culprit's home. The others are put by the seed in other homes, the shops and the bakery's crate, never in the victim's home.
+- **Visiting** (`visit.go`, for every town the player sizes, with or without a mod). Knocking on a home's front door brings whoever is in to open it. They let the knocker in if they know them: any neighbour, since everyone in a small town knows the townsfolk, or anyone they've been introduced to. A stranger hears “… opens the door, doesn't know you, and closes it again.” Anyone inside can “go out” again. It is the same rule for everyone, so the player can visit people they've met, and the culprit can reach a victim at home.
+- **Checks.** A save is rejected if:
+  - the victim and the culprit are the same person, or either is one of the four;
+  - the place is unknown, or the evening isn't the first one;
+  - the motive isn't on the list;
+  - the murder weapon isn't one of the pack's weapons, or a weapon doesn't match its entry;
+  - there is a mystery without the mystery theme.
+
+Tests:
+- **Simulation.**
+  - The setup: over twelve seeds, every mystery had a grown-up victim and culprit, an evening between 19:00 and 21:00 on day 1, and every weapon somewhere in town. The murder weapon was at the culprit's home, and no red herring was with the victim. Both places and at least four different victims came up, and each town restored. A town without the pack had no mystery. Eight kinds of tampering were rejected.
+  - Visiting: the player, a stranger, was turned away. A neighbour was let in and went out again. Once introduced, the player was let in. The town restored.
+
+  [Simulation checks](../../internal/simulation/mystery_test.go)
+
+The `go test ./...` suite (internal/simulation 138 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 

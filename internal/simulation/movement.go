@@ -242,8 +242,10 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		if door.Kind != Door || !inReach(actor.Placement.Cell, door.Placement.Cell) {
 			return spatialEffect{}, &actionFailure{"target_unavailable", "You need a door within reach to knock on."}
 		}
-		return spatialEffect{kind: "door_knocked", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
-			message: "You knock on the " + door.Name + "."}, nil
+		effect := spatialEffect{kind: "door_knocked", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
+			message: "You knock on the " + door.Name + "."}
+		b.letIn(view.ObserverID, args.Target, &effect) // Someone home may open up (visit.go).
+		return effect, nil
 	}
 	if action == ActionHide {
 		if !b.canHideBehind(actor, args.Target) {
