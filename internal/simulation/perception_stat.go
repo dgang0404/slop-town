@@ -75,7 +75,7 @@ func (b *Bakery) spotsHidden(observer string, at, hidden CellPosition) bool {
 // lookClosely counts listening or examining as practice.
 func (b *Bakery) lookClosely(e *SpatialEntity, tick int64) {
 	if b.ContentVersion >= perceptionVersion {
-		practice(&e.Perception, &e.PerceptionPractice, &e.PerceptionTick, maxPerception, b.MinuteClock, tick)
+		b.practice(&e.Perception, &e.PerceptionPractice, &e.PerceptionTick, maxPerception, tick)
 	}
 }
 
@@ -86,7 +86,7 @@ func (b *Bakery) validPerception(id string, e SpatialEntity) error {
 	if e.Perception == 0 && e.PerceptionPractice == 0 && e.PerceptionTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Perception < 1 || e.Perception > maxPerception || e.PerceptionPractice < 0 || e.PerceptionPractice >= studySessions ||
+	if e.Kind != Actor || e.Perception < 1 || e.Perception > maxPerception || e.PerceptionPractice < 0 || e.PerceptionPractice >= b.sessionsFor(e.Perception) ||
 		e.PerceptionTick < 0 || (e.PerceptionTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid perception for %q", id)
 	}

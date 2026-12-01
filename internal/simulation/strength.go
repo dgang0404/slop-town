@@ -22,7 +22,7 @@ import (
 const (
 	strengthVersion      = 64
 	maxStrength          = 10
-	strengthSessions     = 4  // Sessions of practice to the next level. A placeholder to tune.
+	strengthSessions     = 4  // Sessions of practice to the next level before tuningVersion.
 	strengthPracticeGap  = 60 // Minutes between sessions on town time.
 	flourSackWeight      = 6
 	heavyForYouWithin    = 1 // Lifting something this close to your strength is practice.
@@ -118,26 +118,37 @@ func (b *Bakery) practiseStrength(e *SpatialEntity, tick int64) bool {
 	if b.ContentVersion < strengthVersion {
 		return false
 	}
-	return practice(&e.Strength, &e.StrengthPractice, &e.StrengthTick, maxStrength, b.MinuteClock, tick)
+	return b.practice(&e.Strength, &e.StrengthPractice, &e.StrengthTick, maxStrength, tick)
 }
 
-// studySessions is how many sessions of study raise intellect a level.
-const studySessions = strengthSessions
+// tuningVersion (72): the first tuning pass (docs/plans/stats.md). Each level
+// takes as many sessions of practice as the level itself, so a stat at 5 needs
+// five to reach 6 and one at 9 needs nine to reach 10. Before it, every level
+// took strengthSessions.
+const tuningVersion = 72
+
+// sessionsFor is how many sessions of practice raise a stat from this level.
+func (b *Bakery) sessionsFor(level int) int {
+	if b.ContentVersion < tuningVersion {
+		return strengthSessions
+	}
+	return max(level, 2)
+}
 
 // practice counts a session toward a stat's next level and reports whether it
-// rose. Strength and intellect both grow this way. On town time, sessions
-// less than an hour apart count once. Someone without the stat doesn't practise it.
-func practice(level, sessions *int, last *int64, top int, minuteClock bool, tick int64) bool {
+// rose. Every stat grows this way. On town time, sessions less than an hour
+// apart count once. Someone without the stat doesn't practise it.
+func (b *Bakery) practice(level, sessions *int, last *int64, top int, tick int64) bool {
 	if *level == 0 || *level >= top {
 		return false
 	}
-	if minuteClock {
+	if b.MinuteClock {
 		if *last != 0 && tick-*last < strengthPracticeGap {
 			return false
 		}
 		*last = max(tick, 1)
 	}
-	if *sessions++; *sessions < strengthSessions {
+	if *sessions++; *sessions < b.sessionsFor(*level) {
 		return false
 	}
 	*level++
@@ -166,7 +177,7 @@ func (b *Bakery) validStrength(id string, e SpatialEntity) error {
 	if e.Strength == 0 && e.StrengthPractice == 0 && e.StrengthTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Strength < 1 || e.Strength > maxStrength || e.StrengthPractice < 0 || e.StrengthPractice >= strengthSessions ||
+	if e.Kind != Actor || e.Strength < 1 || e.Strength > maxStrength || e.StrengthPractice < 0 || e.StrengthPractice >= b.sessionsFor(e.Strength) ||
 		e.StrengthTick < 0 || (e.StrengthTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid strength for %q", id)
 	}

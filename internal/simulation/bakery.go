@@ -242,8 +242,9 @@ const (
 	// perceptionVersion (69, in perception_stat.go): everyone has a perception; it notices, hears farther and spots the hidden.
 	// jobsVersion (70, in jobs.go): the workers' jobs train the stats they use.
 	// workOutcomesVersion (71, in work_outcomes.go): the baker bakes bread and the porter restocks flour, drawing on their stats.
+	// tuningVersion (72, in strength.go): each stat level takes as many sessions of practice as the level.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = workOutcomesVersion
+	latestTableVersion = tuningVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 

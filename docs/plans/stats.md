@@ -321,3 +321,38 @@ Results:
 - **Existing tests.** None changed.
 
 The `go test ./...` suite (internal/simulation 129 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### The first tuning pass (30 November 2026)
+
+New second-table towns use content version 72 (`tuningVersion`). With no players yet to watch, the pass measured the simulation over 300 seeds and one full town day, and set each placeholder from what it showed.
+
+What the measurements showed:
+
+| Measure | Result |
+| --- | --- |
+| Residents at 6 or more, by stat | 43–53% |
+| Residents at 7 or more | 27–34% |
+| Residents at 8 or more | 10–16%, and perception 27% |
+| The first day's bread | 84% good, 13% excellent, 3% plain, none dense |
+| Porters who can carry a sack of flour at the start | 69% |
+| Each worker's time on duty at each station | about 5 hours a town day |
+| Practice before this pass | 4 sessions a level, at most one an hour (or a day from work) |
+
+What changed:
+
+- **Higher levels take longer.** A level now takes as many sessions of practice as the level itself, at least 2: a stat at 5 needs five sessions to reach 6, and one at 9 needs nine to reach 10. Before, every level took four. A player practising every hour could take a stat from 5 to 10 in about 20 hours of town time, a single day, while a worker's job took 20 days to do the same. Rising from 5 to 10 now takes 35 sessions: at least 35 hours of steady practice for the player, and 35 working days for a worker, whose job is a little practice every day rather than a burst. Early levels still come quickly, so the thresholds at 6 and 7 stay within reach of a medium player in a day or two of play.
+- **Older towns keep four sessions a level,** so their saves replay the same.
+
+What stayed, and why:
+
+- **The thresholds (6, 7 and 8).** About half of residents can already do the level-6 things, a third the level-7 things and one in ten the level-8 ones, so each is a real step up. Perception reaches 8 more often because it carries over the old aptitude, which went higher; sharp eyes stay uncommon enough to matter.
+- **The bread cut-offs (24, 18, 12).** Good bread is the norm, excellent the exception a baker grows into, and dense bread only comes from a weak, clumsy, untrained baker. That matches a working bakery.
+- **The flour sack's weight (6).** Two porters in three can carry it from the start, and the rest can grow into it, which gives strength a visible job without leaving most towns without flour.
+- **The gaps.** One session an hour for the player and one a day for each stat from work still suit how long things take.
+- **Emotional endurance, mood and feelings** weren't part of this pass; their numbers need watching play, not seed statistics.
+
+Results:
+- **Simulation.** From 5 to 10 took 35 sessions, a level took as many as the level, and level 1 took 2. A version 71 town kept four. A level 9 stat with eight sessions was valid and nine wasn't. Every stat test now practises as many sessions as its starting level needs, and the jobs test works out each worker's expected level and count from their starting levels. [Tuning check](../../internal/simulation/tuning_test.go) · [Jobs](../../internal/simulation/jobs_test.go)
+- **Existing tests.** The five stat tests and the jobs test now use the new pace in place of a fixed four sessions.
+
+The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

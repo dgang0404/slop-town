@@ -72,7 +72,7 @@ func TestFineWorkTrainsCoordination(t *testing.T) {
 	const player = "bakery/player"
 	c := crateTown(t, 5)
 	withTraits(c.bakery, player, func(e *SpatialEntity) { e.Coordination = 5 })
-	for i := range studySessions {
+	for i := range c.bakery.sessionsFor(5) {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("quietly-", i), ActionDiscreetTake, ActionArgs{Target: "bakery/spoon"})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
@@ -107,7 +107,7 @@ func TestBrokenCoordinationIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Bakery){
 		"too deft":      func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.Coordination = 11 }) },
 		"deft spoon":    func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Coordination = 3 }) },
-		"practice full": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.CoordinationPractice = studySessions }) },
+		"practice full": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.CoordinationPractice = b.sessionsFor(e.Coordination) }) },
 		"negative tick": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.CoordinationTick = -1 }) },
 	} {
 		b := feelingsTown(t, 42).bakery

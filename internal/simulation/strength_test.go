@@ -87,7 +87,7 @@ func TestStrengthLimitsWhatYouCarry(t *testing.T) {
 func TestStrengthGrowsWithWork(t *testing.T) {
 	scenario(t)
 	c := crateTown(t, 6)
-	for i := range strengthSessions {
+	for i := range c.bakery.sessionsFor(6) {
 		if r := take(c, "bakery/flour", fmt.Sprint("lift-", i)); r.Status != "accepted" {
 			t.Fatal(r)
 		}
@@ -148,7 +148,7 @@ func TestBrokenStrengthIsRejected(t *testing.T) {
 		"weight on person": func(b *Bakery) { withTraits(b, "bakery/guest", func(e *SpatialEntity) { e.Weight = 3 }) },
 		"strong spoon":     func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Strength = 3 }) },
 		"overloaded":       func(b *Bakery) { moveTo(b, "bakery/flour", Placement{HolderID: "bakery/player"}) },
-		"practice full":    func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.StrengthPractice = strengthSessions }) },
+		"practice full":    func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.StrengthPractice = b.sessionsFor(e.Strength) }) },
 	} {
 		b := feelingsTown(t, 42).bakery
 		breakIt(b)

@@ -120,7 +120,7 @@ func (b *Bakery) read(actorID string, actor SpatialEntity, itemID string) (spati
 		return spatialEffect{kind: "reading_lost", payload: EventPayload{Target: itemID}, entityID: actorID, entity: actor,
 			message: "You try to read the " + item.Name + ", but the words won't come together."}, nil
 	}
-	practice(&actor.Intellect, &actor.IntellectPractice, &actor.IntellectTick, maxIntellect, b.MinuteClock, b.now)
+	b.practice(&actor.Intellect, &actor.IntellectPractice, &actor.IntellectTick, maxIntellect, b.now)
 	return spatialEffect{kind: "item_read", payload: EventPayload{Target: itemID}, entityID: actorID, entity: actor,
 		message: "You read a few pages of the " + item.Name + "."}, nil
 }
@@ -135,7 +135,7 @@ func (b *Bakery) validIntellect(id string, e SpatialEntity) error {
 	if e.Intellect == 0 && e.IntellectPractice == 0 && e.IntellectTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Intellect < 1 || e.Intellect > maxIntellect || e.IntellectPractice < 0 || e.IntellectPractice >= studySessions ||
+	if e.Kind != Actor || e.Intellect < 1 || e.Intellect > maxIntellect || e.IntellectPractice < 0 || e.IntellectPractice >= b.sessionsFor(e.Intellect) ||
 		e.IntellectTick < 0 || (e.IntellectTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid intellect for %q", id)
 	}

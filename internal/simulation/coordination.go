@@ -80,7 +80,7 @@ func (b *Bakery) fineWork(actorID string, tick int64) {
 		return
 	}
 	e := b.Entities[actorID]
-	practice(&e.Coordination, &e.CoordinationPractice, &e.CoordinationTick, maxCoordination, b.MinuteClock, tick)
+	b.practice(&e.Coordination, &e.CoordinationPractice, &e.CoordinationTick, maxCoordination, tick)
 	b.Entities[actorID] = e
 }
 
@@ -91,7 +91,7 @@ func (b *Bakery) validCoordination(id string, e SpatialEntity) error {
 	if e.Coordination == 0 && e.CoordinationPractice == 0 && e.CoordinationTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Coordination < 1 || e.Coordination > maxCoordination || e.CoordinationPractice < 0 || e.CoordinationPractice >= studySessions ||
+	if e.Kind != Actor || e.Coordination < 1 || e.Coordination > maxCoordination || e.CoordinationPractice < 0 || e.CoordinationPractice >= b.sessionsFor(e.Coordination) ||
 		e.CoordinationTick < 0 || (e.CoordinationTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid coordination for %q", id)
 	}

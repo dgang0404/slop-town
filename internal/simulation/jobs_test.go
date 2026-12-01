@@ -23,13 +23,14 @@ func workDays(t *testing.T, c *Coordinator, days int) []map[string]SpatialEntity
 	return ends
 }
 
-// Each worker's job trains the stats it uses, one session a stat a day:
-// after four working days each has risen a level.
+// Each worker's job trains the stats it uses, one session a stat a day, and
+// a level takes as many sessions as the level.
 func TestJobsTrainTheWorkers(t *testing.T) {
 	scenario(t)
 	c := feelingsTown(t, 42)
 	start := map[string]SpatialEntity{"baker": c.bakery.Entities["bakery/baker"], "porter": c.bakery.Entities["bakery/porter"]}
-	ends := workDays(t, c, studySessions)
+	const days = 4
+	ends := workDays(t, c, days)
 	// A day's round includes the day's baking. Each wait runs from 7:00 to
 	// 7:00, so a day's end has seen the next morning's batch too.
 	for i := 1; i < len(ends); i++ {
@@ -43,10 +44,17 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 			was, first, last := start[role], ends[0][role], ends[len(ends)-1][role]
 			level0, _, _ := was.statPractice(stat)
 			_, sessions1, _ := first.statPractice(stat)
-			level4, _, _ := last.statPractice(stat)
+			level4, sessions4, _ := last.statPractice(stat)
 			if slices.Contains(stats, stat) {
-				if *sessions1 != 1 || *level4 != *level0+1 {
-					t.Fatal(role, stat, "sessions after a day", *sessions1, "levels", *level0, *level4)
+				// One session a day; a level takes as many sessions as the level.
+				wantLevel, wantSessions := *level0, 0
+				for range days {
+					if wantSessions++; wantSessions >= c.bakery.sessionsFor(wantLevel) {
+						wantLevel, wantSessions = wantLevel+1, 0
+					}
+				}
+				if *sessions1 != 1 || *level4 != wantLevel || *sessions4 != wantSessions {
+					t.Fatal(role, stat, "sessions after a day", *sessions1, "levels", *level0, *level4, "want", wantLevel, wantSessions)
 				}
 			} else if *level4 != *level0 {
 				t.Fatal(role, stat, "trained by a job that doesn't use it")

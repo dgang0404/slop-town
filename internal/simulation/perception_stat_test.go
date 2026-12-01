@@ -108,7 +108,7 @@ func TestLookingCloselyTrainsPerception(t *testing.T) {
 	const player = "bakery/player"
 	c := crateTown(t, 5)
 	withTraits(c.bakery, player, func(e *SpatialEntity) { e.Perception = 5 })
-	for i := range studySessions {
+	for i := range c.bakery.sessionsFor(5) {
 		action, args := ActionListen, ActionArgs{}
 		if i%2 == 1 {
 			action, args = ActionExamine, ActionArgs{Target: "bakery/crate"}
@@ -143,7 +143,7 @@ func TestBrokenPerceptionIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Bakery){
 		"too sharp":     func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.Perception = 11 }) },
 		"seeing spoon":  func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Perception = 3 }) },
-		"practice full": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.PerceptionPractice = studySessions }) },
+		"practice full": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.PerceptionPractice = b.sessionsFor(e.Perception) }) },
 		"negative tick": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.PerceptionTick = -1 }) },
 	} {
 		b := feelingsTown(t, 42).bakery

@@ -92,7 +92,7 @@ func TestFriendlyWordsTrainCharm(t *testing.T) {
 	if c.bakery.Entities[player].CharmPractice != 0 {
 		t.Fatal("asking for news trained charm")
 	}
-	for i := range studySessions {
+	for i := range c.bakery.sessionsFor(5) {
 		say(fmt.Sprint("hello-", i), SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"})
 		if i == 0 {
 			say("help", HelpLine)
@@ -122,7 +122,7 @@ func TestBrokenCharmIsRejected(t *testing.T) {
 		"too charming":   func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.Charm = 11 }) },
 		"charming spoon": func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Charm = 3 }) },
 		"practice full": func(b *Bakery) {
-			withTraits(b, "bakery/player", func(e *SpatialEntity) { e.CharmPractice = studySessions })
+			withTraits(b, "bakery/player", func(e *SpatialEntity) { e.CharmPractice = b.sessionsFor(e.Charm) })
 		},
 		"negative tick": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.CharmTick = -1 }) },
 	} {

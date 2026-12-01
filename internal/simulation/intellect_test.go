@@ -48,7 +48,7 @@ func TestReadingTrainsIntellect(t *testing.T) {
 		t.Fatal(r)
 	}
 	withTraits(c.bakery, player, func(e *SpatialEntity) { e.Intellect = 5 })
-	for i := range studySessions {
+	for i := range c.bakery.sessionsFor(5) {
 		if r := read(fmt.Sprint("read-", i)); r.Status != "accepted" || r.Message != "You read a few pages of the recipe book." {
 			t.Fatal(r)
 		}
@@ -139,7 +139,7 @@ func TestBrokenIntellectIsRejected(t *testing.T) {
 		"reading a person": func(b *Bakery) { withTraits(b, "bakery/guest", func(e *SpatialEntity) { e.ReadingLevel = 3 }) },
 		"clever spoon":     func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Intellect = 3 }) },
 		"study full": func(b *Bakery) {
-			withTraits(b, "bakery/player", func(e *SpatialEntity) { e.IntellectPractice = studySessions })
+			withTraits(b, "bakery/player", func(e *SpatialEntity) { e.IntellectPractice = b.sessionsFor(e.Intellect) })
 		},
 		"unreadable volume": func(b *Bakery) { withTraits(b, "bakery/book", func(e *SpatialEntity) { e.ReadingLevel = 11 }) },
 	} {

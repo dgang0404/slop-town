@@ -87,7 +87,7 @@ func (b *Bakery) workPractice(tick int64) {
 			if *level == 0 || (*last != 0 && tick-*last < jobGap) {
 				continue
 			}
-			practice(level, sessions, last, maxStat, true, tick)
+			b.practice(level, sessions, last, maxStat, tick)
 		}
 		b.Entities[id] = e
 	}
