@@ -106,6 +106,10 @@ type SpatialEntity struct {
 	Disconnected        bool            `json:",omitempty"` // A fixed telephone whose line is out of service.
 	Growth              plantGrowth     `json:",omitzero"`
 	ShowsSelf           bool            `json:",omitempty"` // A mirror: using it shows the user their own hidden numbers.
+	Weight              int             `json:",omitempty"` // How heavy an item is, 1 to 10; 1 when unset. Hidden.
+	Strength            int             `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
+	StrengthPractice    int             `json:",omitempty"` // Sessions of practice toward the next level.
+	StrengthTick        int64           `json:",omitempty"` // Last session of strength practice, on town time.
 }
 
 // Bakery is authoritative fixture state. Cells are in row-major order and
@@ -213,8 +217,9 @@ const (
 	// traitEffectsVersion (61, in trait_effects.go): Warm, Steady and Curious have their first effects, at both ends.
 	// moodVersion (62, in mood.go): a running mood moves readiness and how long slights last.
 	// questVersion (63, in quests.go): a resident keeps a mirror and asks for something in return.
+	// strengthVersion (64, in strength.go): everyone has a strength, and everything has a weight.
 	// latestTableVersion is the version new second-table towns use.
-	latestTableVersion = questVersion
+	latestTableVersion = strengthVersion
 	fatigueLimit       = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -231,6 +236,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
 		b.giveEmotionalEndurance() // The player's level depends on the difficulty.
+		b.giveStrength()
 		if practice {
 			b.addHome() // Before the history: a basement's host knows the player.
 		}
@@ -544,6 +550,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validMood(id, e); err != nil {
+			return err
+		}
+		if err := b.validStrength(id, e); err != nil {
 			return err
 		}
 		if err := b.validEmotionalEndurance(id, e); err != nil {

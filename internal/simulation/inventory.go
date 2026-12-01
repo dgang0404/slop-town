@@ -27,6 +27,9 @@ func (b *Bakery) transferItem(actorID string, actorCell CellPosition, action Act
 		if item.Kind != Item || !item.Portable {
 			return spatialEffect{}, &actionFailure{"not_portable", "You can't pick that up."}
 		}
+		if failure := b.canCarry(actorID, item, true); failure != nil {
+			return spatialEffect{}, failure
+		}
 		item.Placement = Placement{HolderID: actorID}
 		kind, message = "item_taken", "You take the "+item.Name+"."
 		if action == ActionDiscreetTake {

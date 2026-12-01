@@ -276,6 +276,18 @@ func BakeryMood(path string, scope simulation.Scope, actor string) (int, error) 
 	return bakery.MoodOf(actor), nil
 }
 
+// BakeryStrength returns a saved character's strength for developer tools.
+func BakeryStrength(path string, scope simulation.Scope, actor string) (int, error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return 0, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return 0, fmt.Errorf("no saved actor %q", actor)
+	}
+	return bakery.StrengthOf(actor), nil
+}
+
 func readBakery(path string, scope simulation.Scope) (*simulation.Bakery, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {

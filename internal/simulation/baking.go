@@ -30,6 +30,7 @@ func (b *Bakery) knead(actor SpatialEntity, actorID string) (spatialEffect, *act
 			practice = true
 		}
 	}
+	b.practiseStrength(&actor, b.now) // Kneading is hard work for the arms.
 	return spatialEffect{
 		kind:     "dough_kneaded",
 		payload:  EventPayload{BakingPractice: practice},

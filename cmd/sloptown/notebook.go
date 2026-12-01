@@ -49,6 +49,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if err == nil {
 			fmt.Fprintf(stdout, "%d%% chance of resting in place when both spots are available.\n", percent)
 		}
+		if strength, err := storage.BakeryStrength(*path, scope, *actor); err == nil && strength > 0 {
+			fmt.Fprintf(stdout, "Strength: %d of 10.\n", strength)
+		}
 		if len(traits) > 0 {
 			var parts []string
 			for _, trait := range traits {

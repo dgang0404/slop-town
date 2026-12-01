@@ -1,6 +1,6 @@
 # Stats, personality and feelings
 
-Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, and mood (see “Results”). Each new piece would get its own plan before any code.
+Status: recorded 30 November 2026 from the owner's decisions, with a proposal for how feelings tie in. Built so far: confidence (how outgoing someone is), trained endurance, the feelings embarrassed, pleased and irritated, one-way affection and trust, the five traits with effects at both ends, emotional endurance, mood, and strength with weights (see “Results”). Each new piece would get its own plan before any code.
 
 ## Owner decisions (30 November 2026)
 
@@ -192,3 +192,20 @@ Results:
 
 The `go test ./...` suite (internal/simulation 118 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+### Strength (30 November 2026)
+
+New second-table towns use content version 64 (`strengthVersion`). The rules are in `internal/simulation/strength.go`. Strength is the first stat, and opens actions, as the owner decided:
+
+- **A level for everyone.** Every character has a strength from 1 to 10. The player's comes from the difficulty: easy 6, medium 5, hard 4, and 3 from super hard up. The baker and the porter start strong, from 5 to 8, because their work needs it. The guest and the clerk get 2 to 7 from the seed.
+- **Everything has weight.** Each item has a weight from 1 to 10, and anything not given one weighs 1: the spoon, a mint sprig, the mirror. Nobody can lift anything heavier than their strength (“The sack of flour is too heavy for you to lift.”), or carry more in all than their strength (“You can't carry the wooden spoon as well as everything you have.”). Taking, harvesting and being given something all check it, for residents too.
+- **Something heavy.** New towns keep a sack of flour (weight 6) in the crate by the bakery door. A medium player can't lift it at first. An easy player can, and so can most bakers and porters.
+- **Growing.** Strength trains by practice, like endurance. Kneading at the prep bench, or lifting something within a level of your strength (weight 3 or more), is a session of practice, at most one an hour on town time. Four sessions raise strength a level, up to 10. Four is a placeholder to tune. Nothing announces it.
+- **Seeing it.** `profile` shows it, for example “Strength: 5 of 10.”, and so does the mirror.
+- **Next.** Carrying something heavy could tire you faster, and other heavy things (furniture, a stuck door) could open more actions. Intellect is the next stat.
+
+Results:
+- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level. The workers had 5 to 8, the guest and clerk 2 to 7, and the flour sack weighed 6 in the crate. A plain practice town had none. At strength 5 the sack was too heavy, and at 6 it lifted, after which the spoon was too much to carry as well; with the sack put down, the spoon lifted. A baker at strength 1 already carrying something couldn't be given the spoon. Lifting the sack four times an hour apart raised strength from 6 to 7, and lifting it twice in a row counted once. The spoon was no practice, kneading was, and the save restored. The mirror listed strength first. Strength 11, a weight on a person, a strength on a spoon, carrying more than your strength, and a full count of practice were rejected. [Simulation checks](../../internal/simulation/strength_test.go)
+- **Existing tests.** None changed.
+- **Terminal.** `profile` showed the player's strength of 5 above their personality. [Terminal test](../../cmd/sloptown/traits_test.go)
+
+The `go test ./...` suite (internal/simulation 104 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

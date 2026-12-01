@@ -96,6 +96,9 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 		}
 	case "plant_watered":
 		effect.entity.Growth = plantGrowth{WateredTick: event.Tick, WateredSequence: event.Sequence}
+	case "item_taken", "item_taken_discreetly":
+		b.Entities[effect.entityID] = effect.entity
+		b.haul(event.ActorID, effect.entityID, event.Tick)
 	case "item_given":
 		b.Entities[effect.entityID] = effect.entity // The thing changes hands before the reward does.
 		b.completeQuest(*event)

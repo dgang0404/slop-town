@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+)
+
+// Strength (docs/plans/stats.md, the owner's decisions of 30 November 2026).
+// It is the first of the stats, a hidden level from 1 to 10 for every
+// character, and the same for residents and the player:
+//   - Everything has weight. An item's weight is its own level from 1 to 10
+//     (1 unless set). Nobody can lift anything heavier than their strength,
+//     or carry more in all than their strength, so strength opens actions.
+//   - Work draws on it. The baker and the porter start strong; the others'
+//     comes from the seed, and the player's from the difficulty.
+//   - It grows with practice, as endurance does: kneading dough, or lifting
+//     something heavy for you, is a session of practice, at most one an hour
+//     on town time. Enough sessions raise it a level. Nothing announces it.
+//
+// Its first heavy thing is a sack of flour in the crate.
+const (
+	strengthVersion      = 64
+	maxStrength          = 10
+	strengthSessions     = 4  // Sessions of practice to the next level. A placeholder to tune.
+	strengthPracticeGap  = 60 // Minutes between sessions on town time.
+	flourSackWeight      = 6
+	heavyForYouWithin    = 1 // Lifting something this close to your strength is practice.
+	lightestTrainingLift = 3
+)
+
+// startingStrength is where the player starts on each level.
+func startingStrength(difficulty string) int {
+	switch LevelName(difficulty) {
+	case Easy:
+		return 6
+	case Hard:
+		return 4
+	case SuperHard, SuperDuperHard, SuperDuperDuperHard, SuperDuperDuperDuperHard:
+		return 3
+	}
+	return 5
+}
+
+// giveStrength sets everyone's starting strength and stocks the crate with
+// something heavy, in a new town.
+func (b *Bakery) giveStrength() {
+	if b.ContentVersion < strengthVersion {
+		return
+	}
+	prefix := url.PathEscape(b.WorldID) + "/"
+	for id, e := range b.Entities {
+		if e.Kind != Actor {
+			continue
+		}
+		switch id {
+		case b.playerID():
+			e.Strength = startingStrength(b.Difficulty)
+		case prefix + "baker", prefix + "porter":
+			e.Strength = 5 + int(seededSample(b.Seed, "strength/"+id, 0)%4) // Their work keeps them strong: 5 to 8.
+		default:
+			e.Strength = 2 + int(seededSample(b.Seed, "strength/"+id, 0)%6) // 2 to 7.
+		}
+		b.Entities[id] = e
+	}
+	if b.Entities[prefix+"crate"].Kind == Container {
+		b.Entities[prefix+"flour"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight,
+			Placement: Placement{HolderID: prefix + "crate"}}
+	}
+}
+
+// weightOf is how heavy an item is, once weight counts.
+func (b *Bakery) weightOf(e SpatialEntity) int {
+	if b.ContentVersion < strengthVersion || e.Kind != Item {
+		return 0
+	}
+	return max(e.Weight, 1)
+}
+
+// load is the weight of everything someone carries.
+func (b *Bakery) load(id string) int {
+	total := 0
+	for _, e := range b.Entities {
+		if e.Placement.HolderID == id {
+			total += b.weightOf(e)
+		}
+	}
+	return total
+}
+
+// canCarry reports why someone can't take on an item, if they can't. Who
+// doesn't yet have a strength carries anything, as before.
+func (b *Bakery) canCarry(id string, item SpatialEntity, you bool) *actionFailure {
+	person := b.Entities[id]
+	if b.ContentVersion < strengthVersion || person.Strength == 0 {
+		return nil
+	}
+	weight := b.weightOf(item)
+	subject, has := "You", "you"
+	if !you {
+		subject, has = "The "+person.Name, "they"
+	}
+	if weight > person.Strength {
+		if you {
+			return &actionFailure{"too_heavy", "The " + item.Name + " is too heavy for you to lift."}
+		}
+		return &actionFailure{"too_heavy", "The " + item.Name + " is too heavy for the " + person.Name + " to take."}
+	}
+	if b.load(id)+weight > person.Strength {
+		return &actionFailure{"hands_full", subject + " can't carry the " + item.Name + " as well as everything " + has + " have."}
+	}
+	return nil
+}
+
+// practiseStrength counts a session of practice and reports whether it raised
+// the level. On town time, sessions less than an hour apart count once.
+func (b *Bakery) practiseStrength(e *SpatialEntity, tick int64) bool {
+	if b.ContentVersion < strengthVersion || e.Strength == 0 || e.Strength >= maxStrength {
+		return false
+	}
+	if b.MinuteClock {
+		if e.StrengthTick != 0 && tick-e.StrengthTick < strengthPracticeGap {
+			return false
+		}
+		e.StrengthTick = max(tick, 1)
+	}
+	if e.StrengthPractice++; e.StrengthPractice < strengthSessions {
+		return false
+	}
+	e.Strength++
+	e.StrengthPractice = 0
+	return true
+}
+
+// haul lets lifting something heavy for you count as practice.
+func (b *Bakery) haul(actorID, itemID string, tick int64) {
+	actor := b.Entities[actorID]
+	weight := b.weightOf(b.Entities[itemID])
+	if weight < lightestTrainingLift || weight < actor.Strength-heavyForYouWithin {
+		return
+	}
+	b.practiseStrength(&actor, tick)
+	b.Entities[actorID] = actor
+}
+
+// StrengthOf is a character's strength, for developer tools.
+func (b *Bakery) StrengthOf(id string) int { return b.Entities[id].Strength }
+
+func (b *Bakery) validStrength(id string, e SpatialEntity) error {
+	if e.Weight != 0 && (e.Kind != Item || e.Weight < 1 || e.Weight > maxStrength) {
+		return fmt.Errorf("invalid weight for %q", id)
+	}
+	if e.Strength == 0 && e.StrengthPractice == 0 && e.StrengthTick == 0 {
+		return nil
+	}
+	if e.Kind != Actor || e.Strength < 1 || e.Strength > maxStrength || e.StrengthPractice < 0 || e.StrengthPractice >= strengthSessions ||
+		e.StrengthTick < 0 || (e.StrengthTick != 0 && !b.MinuteClock) {
+		return fmt.Errorf("invalid strength for %q", id)
+	}
+	if b.ContentVersion >= strengthVersion && b.load(id) > e.Strength {
+		return fmt.Errorf("%q carries more than they can", id)
+	}
+	return nil
+}

@@ -140,6 +140,9 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 	if to.Kind != Actor || recipient == actorID || !inReach(actor.Placement.Cell, to.Placement.Cell) {
 		return spatialEffect{}, &actionFailure{"target_unavailable", "You need someone within reach to give it to."}
 	}
+	if failure := b.canCarry(recipient, item, false); failure != nil {
+		return spatialEffect{}, failure
+	}
 	item.Placement = Placement{HolderID: recipient}
 	payload := EventPayload{Target: itemID, HolderID: recipient}
 	message := "You give the " + item.Name + " to the " + to.Name + "."
@@ -193,6 +196,7 @@ func (b *Bakery) OpenTasks(actor string) []string {
 // MirrorReading is everything hidden about the person looking in the mirror:
 // the same numbers as the developer profile.
 type MirrorReading struct {
+	Strength           int     `json:",omitempty"`
 	Traits             []Trait `json:",omitempty"`
 	EmotionalEndurance int     `json:",omitempty"`
 	Strain             int     `json:",omitempty"`
@@ -204,13 +208,16 @@ type MirrorReading struct {
 
 func (b *Bakery) mirrorReading(id string) MirrorReading {
 	e := b.Entities[id]
-	return MirrorReading{Traits: b.Traits(id), EmotionalEndurance: e.EmotionalEndurance, Strain: e.SocialWear,
+	return MirrorReading{Strength: e.Strength, Traits: b.Traits(id), EmotionalEndurance: e.EmotionalEndurance, Strain: e.SocialWear,
 		Embarrassed: e.Embarrassed, Irritated: e.Irritated, Pleased: e.Pleased, Mood: e.Mood}
 }
 
 // Lines are the reading as the terminal shows it, matching the profile.
 func (r MirrorReading) Lines() []string {
 	var lines []string
+	if r.Strength > 0 {
+		lines = append(lines, fmt.Sprintf("Strength: %d of 10.", r.Strength))
+	}
 	if len(r.Traits) > 0 {
 		var parts []string
 		for _, t := range r.Traits {

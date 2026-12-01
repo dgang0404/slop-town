@@ -82,6 +82,9 @@ func (b *Bakery) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 	case clippedStems:
 		return spatialEffect{}, &actionFailure{"already_in_state", "Only clipped stems remain."}
 	case newLeaves:
+		if failure := b.canCarry(actorID, SpatialEntity{Kind: Item, Name: "mint sprig"}, true); failure != nil {
+			return spatialEffect{}, failure
+		}
 		count := plant.Growth.HarvestCount + 1
 		if b.ContentVersion >= regrowthContentVersion {
 			if count > 2 {
