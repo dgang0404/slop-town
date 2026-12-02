@@ -43,6 +43,10 @@ func (b *Bakery) letIn(knocker, door string, effect *spatialEffect) {
 		effect.entity = actor
 		effect.payload.Destination = home.Entry
 		effect.message += "\n" + capitalize(b.called(id)) + " opens the door and lets you in."
+		if b.ContentVersion >= hostVersion && b.isTownsfolk(id) {
+			host.PausedUntil = b.now + talkPause // A host stays with the visitor they let in (depth.go).
+			b.Entities[id] = host
+		}
 		return
 	}
 }

@@ -60,7 +60,7 @@ The owner approved the plan on 2 December 2026.
 
 1. Match wound to weapon, and the culprit getting rid of it (road 3). This is small, and it makes things count. *The matching is built (see below); the culprit getting rid of the weapon comes with step 4, when the culprit acts on what they fear.*
 2. Confronting (road 4), for players and NPCs alike. *Built (see below).*
-3. The road-coverage test, with printouts of one town solved two ways.
+3. The road-coverage test, with printouts of one town solved two ways. *Built (see below).*
 4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7).
 5. Menus that differ by person.
 6. Noticing takes time: seeded furnishings, a first glance, looking around, closer looks, and listening, all by perception. It may come sooner, as it is also how a seeded room hides a clue.
@@ -93,3 +93,16 @@ Played through seed 42 (a new town, with the new names): Wei Vasquez gave an ali
 - Simulation: the player confronts a culprit once, the reply follows their nature, both notebooks and the player's story keep it, and the town restores. A nervous culprit confesses only with more against them. The shared rule serves townsfolk too, a rumor's teller owns up by warmth, older towns offer nothing, and tampered confrontations are rejected. [Simulation checks](../../internal/simulation/confront_test.go)
 
 The `go test ./...` suite (internal/simulation 432 s, 7 min 16 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+### Step 3: proving the roads (2 December 2026)
+
+`TestEveryRoadSolvesItsShare` plays 30 village towns with the mod's weapons, each three times. Each time an investigator uses one road alone, and the road solves a town when it names the culprit and nobody else:
+- **Watching.** Waiting on the street by the bakery, they name whoever they see beside the victim in the minute they fall. This solved 14 of 30. The rest were crimes inside a home, or out of sight. Standing in the middle of the street solved none, because the culprit won't strike with anyone within three squares.
+- **Asking.** They introduce themselves to every grown-up, ask what they saw last night, check each alibi with its witness, and name whoever's fell through. This solved 29 of 30. Introductions matter: a private culprit won't talk to a stranger.
+- **Things.** They find the weapon whose wound it fits and which carries a fresh trace, and name whoever holds it or the only grown-up of the home it's in. This solved 24 of 30. Couples sharing a home are the rest.
+
+Every town was solvable by some road. The test fails if watching drops below 10, asking below 25 or things below 20, so no change can quietly narrow the game back to one road. [Road checks](../../internal/simulation/roads_test.go)
+
+Seed 42 is printed solved two ways ([printouts](../printouts/README.md)): by watching, with no question asked, told after Twelfth Night; and by asking and confronting, ending in a confession, told after Hamlet. Playing them found one thing to fix. From content version 101, a host stays with the visitor they let in for a few minutes, instead of setting off on an outing the same minute. Still open, for step 4: a culprit who has confessed still lets the player in, and seeing the victim fall isn't yet a moment of the player's story.
+
+The `go test ./...` suite (internal/simulation 388 s, 6 min 35 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

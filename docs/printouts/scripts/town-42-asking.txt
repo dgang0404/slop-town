@@ -1,0 +1,49 @@
+what can I do here?
+go home
+sleep
+time
+sleep
+time
+wait until morning
+go out
+look
+walk to the clerk
+hi clerk
+talk to the clerk
+4
+hi guest
+talk to the guest
+4
+walk to alma delacroix
+examine alma delacroix
+look
+walk to wei vasquez
+go into the bakery
+hi wei vasquez
+talk to wei vasquez
+4
+journal leads
+go into the greengrocer's
+hi ruth ali
+talk to ruth ali
+3
+examine the flat iron
+go out to the street
+look
+walk to the vasquez door
+wait until noon
+wait until noon
+wait
+wait
+wait
+look
+talk to wei vasquez
+3
+cancel
+wait 10
+look
+knock on the vasquez door
+examine the marble bookend
+accuse wei vasquez on the street with the marble bookend
+story
+book

@@ -1,0 +1,49 @@
+what can I do here?
+look
+walk to the porter
+hi porter
+what's up, porter?
+2
+4
+go into the bakery
+look
+talk to the table
+go out to the street
+walk to the mint planter
+water the mint planter
+examine the mint planter
+walk to the clerk
+talk to the table
+2
+time
+wait until afternoon
+look
+wait until evening
+time
+story
+go home
+sleep
+time
+go out
+wait until evening
+time
+wait until late evening
+time
+wait until night
+walk to alma delacroix
+examine alma delacroix
+look
+go home
+sleep
+time
+wait until morning
+time
+go out
+walk to alma delacroix
+walk to the vasquez door
+knock on the vasquez door
+look
+examine the marble bookend
+accuse wei vasquez on the street with the marble bookend
+story
+book

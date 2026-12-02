@@ -1,11 +1,28 @@
-# Printouts: three played games
+# Printouts
+
+## One town, two ways (2 December 2026, content version 101)
+
+The owner asked to see that a story can be finished more than one way. The same town, seed 42, is played twice, on easy and in the tidy layout. Its people now have the new, varied names. The town, the crime and the culprit are the same both times. Only what the player does differs.
+- [The watching way](town-42-watching.md): the player is on the street when the victim falls, sees who was beside them, and never asks anyone a question. The book is told after Twelfth Night.
+- [The asking way](town-42-asking.md): the player sleeps through the crime, asks around, catches the alibi out, and confronts the culprit, who confesses. The book is told after Hamlet.
+
+Both end by finding the weapon whose look fits the wound. The test `TestEveryRoadSolvesItsShare` plays 30 towns with three investigators, each using one road alone. Watching solved 14, asking 29 and finding the weapon 24, and every town could be solved some way.
+
+**Fixed while playing them.** Wei Vasquez let the player in and walked out of the door in the same minute, because their morning outing began right then. From version 101, a host stays with the visitor they let in for a few minutes, as on the doorstep.
+
+**Still open.**
+- When a wait stops for voices, it names the first conversation heard, not necessarily the one that stopped it. In the asking way, the wait stopped as the baker talked with the townsfolk, but the message names the baker talking with the porter.
+- A culprit who has just confessed still lets the player into their home. Step 4 (the culprit acting on fear) will change what they do.
+- Seeing the victim fall, with someone beside them, isn't yet a moment of the player's story, though finding the body is.
+
+## Earlier: three played games (version 98)
 
 Made 2 December 2026, for the owner, who asked to read whole games as a player sees them before playing: every command typed and everything the terminal showed. Each is a village of 10 made with the murder mystery mod, at content version 98. They are played on easy, so the actions list shows a note beside each action, and in the tidy layout. I played them, reading every response before choosing the next command, as a player would.
 - [Game 1, seed 42](game-1-seed-42.md): the investigation, found by the player's own eyes. Solved.
 - [Game 2, seed 7](game-2-seed-7.md): a false lead, then solved after one wrong guess.
 - [Game 3, seed 19](game-3-seed-19.md): a quieter life, one wild guess. Unsolved; on easy the culprit can't get away, as there's no limit on guesses.
 
-Each transcript says how to play it again. The commands are in [scripts](scripts). Since they were made, new towns draw their people's names from new, more varied lists, so replaying a script today meets other people and the script no longer fits. They'll be replayed with the [depth](../plans/depth.md) work.
+Each transcript says how to play it again. The commands are in [scripts](scripts). Since they were made, new towns draw their people's names from new, more varied lists, so replaying these scripts today meets other people and they no longer fit. The seed 42 printouts above replace game 1, played with the new names.
 
 ## Replaying them on easy, in the tidy layout (version 98)
 

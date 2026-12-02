@@ -7,7 +7,14 @@ package simulation
 //     pack's harms describe the wound's shape, so the body points at the
 //     weapon by what it looks like, and a player can match the two without
 //     anyone telling them. Older towns keep their pack text, saved with them.
-const depthVersion = 99
+//
+// From hostVersion, someone who lets a visitor in stays with them a few
+// minutes, as on the doorstep, instead of setting off on an outing the same
+// minute (visit.go). Found while playing one town two ways (step 3).
+const (
+	depthVersion = 99
+	hostVersion  = 101
+)
 
 // weaponLook is what examining a mystery weapon shows of its build, or "".
 func (b *Bakery) weaponLook(e SpatialEntity) string {
