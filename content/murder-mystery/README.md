@@ -52,6 +52,6 @@ A pack is a folder with two files ([content packs](../../docs/content-packs.md))
 
 Check a pack with `go run ./cmd/packcheck murder-mystery`, and list installed packs with `go run ./cmd/sloptown mods`.
 
-## Still to come
+## Every seed can be solved
 
-The tuning that makes every seed solvable. See the plan.
+The harm on the body tells the weapon, and the culprit's alibi names a witness who can be asked. A seed that falls short draws the mystery again, and a check plays 300 seeds through the crime night to confirm it. If your pack's weapons share a harm, the game only ever picks one whose harm tells it apart, so give each weapon its own.

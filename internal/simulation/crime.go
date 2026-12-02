@@ -102,6 +102,9 @@ func (b *Bakery) mysteryTurn(scope Scope, id string, tick int64) (effect spatial
 		return b.strike(id, m.Victim), true
 	case b.homeAt(at) != nil && b.homeAt(at) != b.homeOf(m.Victim):
 		return act(Proposal{Action: ActionGoOut}), true
+	case b.homeAt(at) != nil && b.ContentVersion >= solvableVersion && b.homeAt(victim.Placement.Cell) != b.homeAt(at):
+		// Living with the victim, who has gone out: follow them (solvable.go).
+		return act(Proposal{Action: ActionGoOut}), true
 	case b.homeAt(at) != nil:
 		return spatialEffect{}, true // In the victim's home, beside them: wait.
 	}

@@ -314,10 +314,11 @@ const (
 	// hardenedVersion (90, in hardened.go): in a town with death, each death heard of softens the next.
 	// historyVersion (91, in history.go): the seed runs a town forward for years before the story, and relationships and memories come from it.
 	// slipsVersion (92, in slips.go): a lie's teller may slip, and a sharp-eyed listener who knows them sees it.
+	// solvableVersion (93, in solvable.go): a mystery the seed draws is drawn again until it can be solved, and a culprit living with the victim follows them out.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = slipsVersion
+	latestContentVersion = solvableVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -357,7 +358,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = slipsVersion
+		b.ContentVersion = solvableVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}

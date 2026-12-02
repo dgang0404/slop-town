@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 8 are built: death for mod towns, the town carrying on without the dead, the mystery's lists, the crime itself, set up by the seed and played out by the rules, the clues, accusing, so a mystery plays from start to end, the finished example pack, and lies that can slip (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. All nine steps are built: death for mod towns, the town carrying on without the dead, the mystery's lists, the crime itself, set up by the seed and played out by the rules, the clues, accusing, so a mystery plays from start to end, the finished example pack, lies that can slip, and a check that every seed can be solved (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -53,7 +53,7 @@ The prologue must always leave enough evidence to name the culprit, the room and
 6. ~~**Accusing**, and how the mystery ends.~~ Built 1 December 2026.
 7. ~~**The example pack**, `content/murder-mystery`.~~ Built 1 December 2026.
 8. ~~**Lies, told well and spotted.**~~ Built 1 December 2026. How convincing a lie is would depend on the liar's charm and intellect. Whether a listener notices a slip would depend on their perception and how well they know the liar. A slip shows on the face, so noticing it is seeing something real, and the clue stays fair.
-9. **Tuning**, checking every seed is solvable. If a crime leaves too little evidence to name the culprit, the room and the weapon, the setup draws again from the seed with a count of tries mixed in. It stays deterministic and needs no clues placed by hand.
+9. ~~**Tuning**, checking every seed is solvable.~~ Built 1 December 2026. If a crime leaves too little evidence to name the culprit, the room and the weapon, the setup draws again from the seed with a count of tries mixed in. It stays deterministic and needs no clues placed by hand.
 
 Steps 7 to 9 come after the first five steps of [inner life](inner-life.md), since needs change who is out in the evening, and the evidence depends on that (owner decision, 1 December 2026). The owner then asked for all of inner life first, so steps 7 to 9 are built on top of the town's history (inner life step 9) as well.
 
@@ -259,6 +259,26 @@ Tests:
   [Simulation checks](../../internal/simulation/slips_test.go)
 
 The `go test ./...` suite (internal/simulation 155 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 9: every seed solvable (1 December 2026)
+
+- **What solvable means** (`solvable.go`).
+  - The place is told when the body is found.
+  - The weapon: the harm on the body must tell the murder weapon from every other weapon, and its trace is on it at the culprit's home.
+  - The culprit: their alibi must name a grown-up townsperson outside their household, so asking that witness finds the lie out. A slip (step 8) and anyone who saw them that evening help, but the alibi is the evidence that's always there.
+- **Drawing again.** If a draw falls short, the seed draws the whole mystery again, with the count of draws mixed in, up to 20 times. It stays deterministic and no clue is placed by hand. The first draw is the one older towns had. With the example pack no seed has needed it: the harms all differ and there is always a witness to name. It is a safety net for other packs, such as one whose weapons share a harm.
+- **A crime that never happened.** Playing seeds through found 6 of the first 60 where the body was never found. In each, the culprit lived with the victim and the crime was out on the street. The culprit fetched the weapon and then waited at home, as if beside the victim, while the victim was out. Each evening ran out and the crime moved to the next. Now a culprit at home follows a victim who has gone out. Older towns keep the old rule, so their replays don't change.
+- **The tuning check** plays 300 seeds through the crime night, as the stats pass did. In every one, the crime happened and the body was found, the harm told the weapon, and the alibi's witness was there to ask. In 42 of the first 60, someone also saw the culprit out that evening. The check takes about 100 seconds, so a quick run (`go test -short`) skips it.
+- **Version 93.** Towns the player sizes are made at content version 93. Older towns, the base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - Over 300 seeds, every mystery came to light and could be solved. None needed a second draw.
+  - With two weapons that leave the same harm, every town's murder weapon was the third, and some seeds drew again. The town restored, too many draws were rejected, and drawing again was deterministic.
+
+  [Simulation checks](../../internal/simulation/solvable_test.go)
+
+The `go test ./...` suite (internal/simulation 312 s, with the 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 

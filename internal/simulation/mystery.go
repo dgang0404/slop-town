@@ -126,6 +126,7 @@ type Mystery struct {
 	Done      bool   `json:",omitempty"` // The crime has happened (crime.go).
 	CrimeTick int64  `json:",omitempty"`
 	Found     bool   `json:",omitempty"` // The body has been found.
+	Draw      int    `json:",omitempty"` // How many times the seed drew again to make it solvable (solvable.go).
 	// Accusing (accuse.go).
 	Wrong   map[string]int `json:",omitempty"` // Wrong accusations, by accuser.
 	Solved  string         `json:",omitempty"` // Who named the culprit, place and weapon.
@@ -137,25 +138,38 @@ func (b *Bakery) addMystery() error {
 	if b.Content == nil || !slices.Contains(b.Content.Themes, ThemeMystery) {
 		return nil
 	}
-	var adults []string
-	for n := 1; n <= b.townsfolkCount(); n++ {
-		if id := b.TownsfolkID(n); !b.isChild(id) {
-			adults = append(adults, id)
-		}
-	}
-	if len(adults) < 2 {
-		return fmt.Errorf("a mystery needs at least two grown-ups among the townsfolk")
-	}
-	shuffle(b.Seed, "mystery/people", adults)
-	victim, culprit := adults[0], adults[1]
+	var m *Mystery
+	var victim, culprit string
+	var murder Weapon
 	weapons, motives := b.Content.Weapons, b.Content.Motives
-	murder := weapons[seededSample(b.Seed, "mystery/weapon", 0)%uint64(len(weapons))]
-	m := &Mystery{
-		Victim: victim, Culprit: culprit,
-		Weapon:  url.PathEscape(b.WorldID) + "/" + weaponPrefix + murder.ID,
-		Motive:  motives[seededSample(b.Seed, "mystery/motive", 0)%uint64(len(motives))].ID,
-		Place:   []string{PlaceStreet, PlaceHome}[seededSample(b.Seed, "mystery/place", 0)%2],
-		Evening: crimeEarliest - dayStartMinute + int64(seededSample(b.Seed, "mystery/evening", 0)%uint64(crimeLatest-crimeEarliest+1)),
+	// The seed draws the mystery, and draws again, with the count of draws
+	// mixed in, while it couldn't be solved (solvable.go).
+	for draw := 0; ; draw++ {
+		stream := func(name string) string { return drawStream(name, draw) }
+		var adults []string
+		for n := 1; n <= b.townsfolkCount(); n++ {
+			if id := b.TownsfolkID(n); !b.isChild(id) {
+				adults = append(adults, id)
+			}
+		}
+		if len(adults) < 2 {
+			return fmt.Errorf("a mystery needs at least two grown-ups among the townsfolk")
+		}
+		shuffle(b.Seed, stream("mystery/people"), adults)
+		victim, culprit = adults[0], adults[1]
+		murder = weapons[seededSample(b.Seed, stream("mystery/weapon"), 0)%uint64(len(weapons))]
+		m = &Mystery{
+			Victim: victim, Culprit: culprit,
+			Weapon:  url.PathEscape(b.WorldID) + "/" + weaponPrefix + murder.ID,
+			Motive:  motives[seededSample(b.Seed, stream("mystery/motive"), 0)%uint64(len(motives))].ID,
+			Place:   []string{PlaceStreet, PlaceHome}[seededSample(b.Seed, stream("mystery/place"), 0)%2],
+			Evening: crimeEarliest - dayStartMinute + int64(seededSample(b.Seed, stream("mystery/evening"), 0)%uint64(crimeLatest-crimeEarliest+1)),
+			Draw:    draw,
+		}
+		b.Mystery = m
+		if b.ContentVersion < solvableVersion || b.unsolvable() == "" || draw == maxDraws {
+			break
+		}
 	}
 	// Where each weapon is kept: the murder weapon at the culprit's home, and
 	// the others wherever the seed puts them, never with the victim.
@@ -221,7 +235,8 @@ func (b *Bakery) validMysterySetup() error {
 	if !b.isTownsfolk(m.Victim) || !b.isTownsfolk(m.Culprit) || m.Victim == m.Culprit || b.isChild(m.Victim) || b.isChild(m.Culprit) ||
 		!ok || weapon.ID == "" || (m.Place != PlaceStreet && m.Place != PlaceHome) ||
 		!slices.ContainsFunc(b.Content.Motives, func(x Motive) bool { return x.ID == m.Motive }) ||
-		m.Evening < 0 || b.ClockMinute(m.Evening) < crimeEarliest || b.ClockMinute(m.Evening) > crimeLatest {
+		m.Evening < 0 || b.ClockMinute(m.Evening) < crimeEarliest || b.ClockMinute(m.Evening) > crimeLatest ||
+		m.Draw < 0 || m.Draw > maxDraws || m.Draw > 0 && b.ContentVersion < solvableVersion {
 		return fmt.Errorf("invalid mystery")
 	}
 	return nil
