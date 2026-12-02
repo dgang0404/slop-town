@@ -1,7 +1,55 @@
 # murder-mystery
 
-The first example mod: a cosy whodunit (docs/plans/murder-mystery.md). Someone in town is found dead, and the player works out who did it, where and with what, from what residents saw, heard and passed on.
+The first example mod: a cosy whodunit ([plan](../../docs/plans/murder-mystery.md)). Someone in town is found dead, and the player works out who did it, where and with what, from what residents saw, heard and passed on. The rules are the game's own, and the same rules apply to everyone. The pack brings only words, and the town's own lists changed to suit them.
 
-This pack switches on the `death` and `mystery` themes and supplies the mystery's words: its weapons (each with the harm it leaves and a trace to find), the motives, and the narrator's lines. The rules are the game's own, so the same rules apply to everyone.
+## Playing it
 
-Play it in a town the player sizes: `go run ./cmd/sloptown bakery -second-table -town village -mod murder-mystery -play`. It plays from start to end: on an evening soon after you arrive, someone in town is killed, and the next morning the town hears where the body lies. Examine the body and the things around town, ask people “What did you see last night?”, and check what they tell you with whoever they say saw it. When you think you know, find the culprit and `accuse NAME on the street with WEAPON` (or `at home`). How many wrong guesses you get depends on the difficulty. The example pack and the tuning that makes every seed solvable are still to come; see the plan.
+Play it in a town the player sizes:
+
+```
+go run ./cmd/sloptown bakery -second-table -town village -mod murder-mystery -play
+```
+
+The new game opens with a look at the town. Type `regenerate` for another, except from hard up.
+
+On an evening soon after you arrive, someone in town is killed, and the next morning the town hears where the body lies. Then:
+- Examine the body and the things around town.
+- Ask people “What did you see last night?”
+- Check what they tell you with whoever they say saw it.
+
+When you think you know, find the culprit and `accuse NAME on the street with WEAPON` (or `at home`). How many wrong guesses you get depends on the difficulty. Only when it ends, solved or not, do you learn why they did it.
+
+## What's in the pack
+
+A pack is a folder with two files ([content packs](../../docs/content-packs.md)).
+
+`manifest.json` names the pack (`murder-mystery`), its version, and the packs it depends on (none).
+
+`lists.json` changes the game's lists. This one uses three kinds of list:
+
+- **Switching the mystery on.** `"themes": ["death", "mystery"]`. The mystery theme needs death too: it is mod-only, and a base town never has it.
+- **The mystery's own lists**, which a mystery pack must bring. The base game has none of them.
+  - **`weapons`.** At least three things that belong in this town: a rolling pin, a flat iron, a garden trowel, a marble bookend and a copper kettle. Each has a `name`, the `harm` it leaves, told plainly and briefly as the cosy tone asks, and the `trace` examining it finds. A trace describes only the thing itself, never a fact the game doesn't have.
+  - **`motives`.** Why someone might have done it, written to follow the culprit's name, with `{victim}` for the victim: “owed {victim} more money than they could ever pay back”.
+  - **`mystery_narration`.** The narrator's line for each moment, using only that moment's placeholders:
+    - `found`: `{victim}`, `{place}`;
+    - `wrong`: `{accused}`;
+    - `solved`: `{culprit}`, `{victim}`, `{place}`, `{weapon}`, `{motive}`;
+    - `escaped`: `{culprit}`, `{motive}`.
+
+    The motive is told only in the last two lines, once the mystery is over.
+- **The town's own lists, changed to suit.**
+  - **`epigraphs`** with `"mode": "add"`: eight more lines from Shakespeare on murder and its coming to light, such as “Truth will come to light; murder cannot be hid long.”. They join the base game's lines that open each day, rather than replacing them.
+  - **`values`** with `"mode": "change"`: the town leans toward honesty (`"lean": 1`). More of its people hold honesty, so they mind a lie found out more.
+
+## Making your own
+
+- **To add to this mystery,** make a pack that depends on `murder-mystery` and adds entries: more weapons, motives or lines.
+- **To write a different mystery,** copy this pack, give it a new `id`, and replace the words.
+- **To change any other list,** use the same three modes: `add`, `change` and `replace`. The other lists are names, streets, businesses, values, life goals and the day's lines.
+
+Check a pack with `go run ./cmd/packcheck murder-mystery`, and list installed packs with `go run ./cmd/sloptown mods`.
+
+## Still to come
+
+Lies told well and spotted, and the tuning that makes every seed solvable. See the plan.

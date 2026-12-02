@@ -19,8 +19,8 @@ func mysteryPack() Pack {
 		MysteryNarration: &ListEdit[NarrationLine]{Entries: []NarrationLine{
 			{"found", "{victim} has been found in {place}."},
 			{"wrong", "{accused} is hurt."},
-			{"solved", "{culprit} did it, in {place}, with the {weapon}, to {victim}."},
-			{"escaped", "{culprit} got away."},
+			{"solved", "{culprit} did it, in {place}, with the {weapon}, to {victim}, because they {motive}."},
+			{"escaped", "{culprit} got away. They {motive}."},
 		}},
 	}
 }
@@ -51,6 +51,7 @@ func TestMysteryLists(t *testing.T) {
 		"unknown moment":     func(p *Pack) { p.MysteryNarration.Entries[0].ID = "teatime" },
 		"wrong placeholder":  func(p *Pack) { p.MysteryNarration.Entries[1].Text = "{culprit} is hurt." },
 		"motive placeholder": func(p *Pack) { p.Motives.Entries[0].Text = "owed {player} money" },
+		"motive too soon":    func(p *Pack) { p.MysteryNarration.Entries[0].Text = "{victim} is found; {motive}." },
 		"weapon braces":      func(p *Pack) { p.Weapons.Entries[0].Trace = "flour on {victim}" },
 		"empty harm":         func(p *Pack) { p.Weapons.Entries[0].Harm = "" },
 	} {

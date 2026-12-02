@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 6 are built: death for mod towns, the town carrying on without the dead, the mystery's lists with the example pack begun, the crime itself, set up by the seed and played out by the rules, the clues, and accusing, so a mystery now plays from start to end (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 7 are built: death for mod towns, the town carrying on without the dead, the mystery's lists, the crime itself, set up by the seed and played out by the rules, the clues, accusing, so a mystery plays from start to end, and the finished example pack (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -51,11 +51,11 @@ The prologue must always leave enough evidence to name the culprit, the room and
 4. ~~**The crime night.**~~ Built 1 December 2026, in two parts: the seed's setup with visiting, then the crime played out by the rules and the body found the next morning.
 5. ~~**Clues.**~~ Built 1 December 2026. Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
 6. ~~**Accusing**, and how the mystery ends.~~ Built 1 December 2026.
-7. **The example pack**, `content/murder-mystery`.
+7. ~~**The example pack**, `content/murder-mystery`.~~ Built 1 December 2026.
 8. **Lies, told well and spotted.** How convincing a lie is would depend on the liar's charm and intellect. Whether a listener notices a slip would depend on their perception and how well they know the liar. A slip shows on the face, so noticing it is seeing something real, and the clue stays fair.
 9. **Tuning**, checking every seed is solvable. If a crime leaves too little evidence to name the culprit, the room and the weapon, the setup draws again from the seed with a count of tries mixed in. It stays deterministic and needs no clues placed by hand.
 
-Steps 7 to 9 come after the first five steps of [inner life](inner-life.md), since needs change who is out in the evening, and the evidence depends on that (owner decision, 1 December 2026).
+Steps 7 to 9 come after the first five steps of [inner life](inner-life.md), since needs change who is out in the evening, and the evidence depends on that (owner decision, 1 December 2026). The owner then asked for all of inner life first, so steps 7 to 9 are built on top of the town's history (inner life step 9) as well.
 
 Each step gets its tests, its results here and a commit, as the stats did.
 
@@ -223,6 +223,22 @@ Tests:
 - **Terminal.** Three ways of saying it parsed, and five broken ones were refused. In a new mystery village, accusing the porter too soon was refused. [Terminal checks](../../cmd/sloptown/accuse_test.go)
 
 The `go test ./...` suite (internal/simulation 137 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 7: the example pack (1 December 2026)
+
+- **The motive is told** (`accuse.go`). The seed has picked a motive since step 4, but nothing told it. Now the `solved` and `escaped` lines may use `{motive}`: the motive's text with the victim named. The player learns why only when the mystery ends, solved or not. Any other line that uses it is rejected.
+- **The pack's lines** say why. For example, with illustrative names: “It all fits at last. Tansy Mossgrove did it, on the street outside 6 Honeysuckle Row, with the marble bookend, because they had never forgiven Alder Teacombe for an old quarrel.” and “Days pass, and the trail goes cold. Tansy Mossgrove had never forgiven Alder Teacombe for an old quarrel, and will never answer for it.”
+- **The town's own lists, changed to suit.** The pack now shows a modder the other kinds of list as well as the mystery's own:
+  - `epigraphs` in `add` mode: eight more lines from Shakespeare on murder and its coming to light, from Hamlet, Macbeth and The Merchant of Venice. They join the base game's fourteen.
+  - `values` in `change` mode: the town leans toward honesty, so more of its people mind a lie found out more (inner life step 4).
+- **The README** is now a guide for modders: how to play it, each file and list, every placeholder by moment, and how to add to the mystery, write another one, or change other lists.
+- **The motive isn't yet drawn from the past.** It is still the seed's pick from the pack's list. Matching it to what happened between the culprit and the victim before the story (inner life step 9) would be a later step.
+
+Tests:
+- **Simulation.** The solved line told the motive with the victim named, as did the escaped line on hard. A motive in the `found` line was rejected. [Simulation checks](../../internal/simulation/accuse_test.go)
+- **Loader.** The bundled pack composed with eight lines added to the base game's, every base line still there, the honesty lean changed and no value added. The motive was in the solved and escaped lines only. [Loader checks](../../internal/content/content_test.go)
+
+The `go test ./...` suite (internal/simulation 152 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 

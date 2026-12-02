@@ -17,7 +17,20 @@
   "mystery_narration": {"entries": [
     {"id": "found", "text": "Word spreads along the street like a chill: {victim} has been found in {place}, lying still."},
     {"id": "wrong", "text": "{accused} stares at you, hurt and astonished. Whoever did this is still out there."},
-    {"id": "solved", "text": "It all fits at last. {culprit} did it, in {place}, with the {weapon}. The town breathes out, and remembers {victim} kindly."},
-    {"id": "escaped", "text": "Days pass, and the trail goes cold. {culprit} will never answer for it."}
+    {"id": "solved", "text": "It all fits at last. {culprit} did it, in {place}, with the {weapon}, because they {motive}. The town breathes out, and remembers {victim} kindly."},
+    {"id": "escaped", "text": "Days pass, and the trail goes cold. {culprit} {motive}, and will never answer for it."}
+  ]},
+  "epigraphs": {"mode": "add", "entries": [
+    {"id": "murder-most-foul", "text": "Murder most foul, as in the best it is.", "source": "Hamlet, Act 1, Scene 5"},
+    {"id": "foul-deeds", "text": "Foul deeds will rise, though all the earth o'erwhelm them, to men's eyes.", "source": "Hamlet, Act 1, Scene 2"},
+    {"id": "truth-will-out", "text": "Truth will come to light; murder cannot be hid long.", "source": "The Merchant of Venice, Act 2, Scene 2"},
+    {"id": "something-wicked", "text": "By the pricking of my thumbs, something wicked this way comes.", "source": "Macbeth, Act 4, Scene 1"},
+    {"id": "daggers-in-smiles", "text": "There's daggers in men's smiles.", "source": "Macbeth, Act 2, Scene 3"},
+    {"id": "fair-is-foul", "text": "Fair is foul, and foul is fair.", "source": "Macbeth, Act 1, Scene 1"},
+    {"id": "protest-too-much", "text": "The lady doth protest too much, methinks.", "source": "Hamlet, Act 3, Scene 2"},
+    {"id": "no-tongue", "text": "For murder, though it have no tongue, will speak with most miraculous organ.", "source": "Hamlet, Act 2, Scene 2"}
+  ]},
+  "values": {"mode": "change", "entries": [
+    {"id": "honesty", "name": "honesty", "lean": 1}
   ]}
 }

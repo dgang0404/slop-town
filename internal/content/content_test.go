@@ -6,8 +6,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
 // writePack makes a pack directory with a manifest and, if given, lists.
@@ -220,5 +223,27 @@ func TestTheMurderMysteryPack(t *testing.T) {
 	}
 	if strings.Join(c.Themes, ",") != "death,mystery" || len(c.Weapons) < 3 || len(c.Motives) == 0 || len(c.MysteryNarration) != 4 {
 		t.Fatal(c.Themes, c.Weapons, c.Motives)
+	}
+	// The example pack also shows the other lists: Shakespeare's lines on
+	// murder added to the base game's, a town that prizes honesty, and the
+	// motive told when the mystery ends.
+	base, err := simulation.ComposeContent(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids := map[string]bool{}
+	for _, e := range c.Epigraphs {
+		ids[e.ID] = true
+	}
+	if len(c.Epigraphs) != len(base.Epigraphs)+8 || !ids["murder-most-foul"] || !ids["worlds-a-stage"] {
+		t.Fatal(len(c.Epigraphs), len(base.Epigraphs))
+	}
+	if i := slices.IndexFunc(c.Values, func(v simulation.Value) bool { return v.ID == "honesty" }); i < 0 || c.Values[i].Lean != 1 || len(c.Values) != len(base.Values) {
+		t.Fatal(c.Values)
+	}
+	for _, line := range c.MysteryNarration {
+		if (line.ID == "solved" || line.ID == "escaped") != strings.Contains(line.Text, "{motive}") {
+			t.Fatal(line)
+		}
 	}
 }

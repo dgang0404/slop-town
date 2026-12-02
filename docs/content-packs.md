@@ -40,7 +40,7 @@ A pack can also change the game's procedural lists with an optional `lists.json`
 | `epigraphs` | `id`, `text` (up to 300), `source` (up to 80) | The line each day opens with in a town the player sized; the base game's are from Shakespeare |
 | `weapons` | `id`, `name` (up to 40), `harm`, `trace` (up to 120 each) | A murder mystery's weapons; needs the `mystery` theme, and at least three |
 | `motives` | `id`, `text` (up to 200; `{victim}` only) | Why someone in a murder mystery might have done it |
-| `mystery_narration` | `id` (`found`, `wrong`, `solved` or `escaped`), `text` (up to 300) | A murder mystery's own narrator lines, one for each moment |
+| `mystery_narration` | `id` (`found`, `wrong`, `solved` or `escaped`), `text` (up to 300) | A murder mystery's own narrator lines, one for each moment. `found` may use `{victim}` and `{place}`, `wrong` `{accused}`, `solved` `{culprit}`, `{victim}`, `{place}`, `{weapon}` and `{motive}`, and `escaped` `{culprit}` and `{motive}`. `{motive}` is the motive's text with its victim named, told only when the mystery ends |
 | `quest_wants` | `id`, `item` (up to 40) | What the resident with the keepsake asks for. A want is only chosen if the town has an item by that name, or a planter for a mint sprig |
 
 - **Modes.** `add` (the default) appends entries with new IDs. `change` swaps base entries by ID. `replace` sets the whole list. This follows the owner's decision that a mod adds to the base by default and can change the base as an option.

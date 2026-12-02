@@ -49,7 +49,8 @@ func TestAccusingRightly(t *testing.T) {
 	weapon := c.bakery.Entities[m.Weapon].Name
 	r := accuse(c, "accuse", m.Culprit, m.Place, "the "+strings.ToUpper(weapon))
 	b := c.bakery
-	want := fmt.Sprintf("%s did it, in %s, with the %s, to %s.", b.Entities[m.Culprit].Name, b.crimePlace(), weapon, b.Entities[m.Victim].Name)
+	victim := b.Entities[m.Victim].Name
+	want := fmt.Sprintf("%s did it, in %s, with the %s, to %s, because they owed %s money.", b.Entities[m.Culprit].Name, b.crimePlace(), weapon, victim, victim)
 	if r.Status != "accepted" || !strings.Contains(r.Message, want) || b.Mystery.Solved != "bakery/player" || len(b.Mystery.Wrong) != 0 {
 		t.Fatal(r, want, b.Mystery)
 	}
@@ -88,7 +89,7 @@ func TestAccusingWrongly(t *testing.T) {
 		}
 	}
 	r = accuse(c, "wrong-person", innocent, m.Place, weapon)
-	if r.Status != "accepted" || !strings.Contains(r.Message, c.bakery.Entities[m.Culprit].Name+" got away.") || !c.bakery.Mystery.Escaped {
+	if r.Status != "accepted" || !strings.Contains(r.Message, c.bakery.Entities[m.Culprit].Name+" got away. They owed "+c.bakery.Entities[m.Victim].Name+" money.") || !c.bakery.Mystery.Escaped {
 		t.Fatal("the culprit didn't get away on hard's second wrong guess", r, c.bakery.Mystery)
 	}
 	if r := accuse(c, "after", m.Culprit, m.Place, weapon); r.Status == "accepted" {

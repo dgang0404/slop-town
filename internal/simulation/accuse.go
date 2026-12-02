@@ -84,12 +84,12 @@ func (b *Bakery) accuse(view Observation, actor SpatialEntity, args ActionArgs) 
 	case args.Target == m.Culprit && args.Place == m.Place && weapon == m.Weapon:
 		verdict = verdictSolved
 		message += "\n" + b.narration("solved", map[string]string{"{culprit}": b.Entities[m.Culprit].Name, "{victim}": b.Entities[m.Victim].Name,
-			"{place}": b.crimePlace(), "{weapon}": b.Entities[m.Weapon].Name})
+			"{place}": b.crimePlace(), "{weapon}": b.Entities[m.Weapon].Name, "{motive}": b.motiveText()})
 	default:
 		message += "\n" + b.narration("wrong", map[string]string{"{accused}": b.Entities[args.Target].Name})
 		if limit := WrongGuesses(b.Difficulty); limit > 0 && m.Wrong[view.ObserverID]+1 >= limit {
 			verdict = verdictEscaped
-			message += "\n" + b.narration("escaped", map[string]string{"{culprit}": b.Entities[m.Culprit].Name})
+			message += "\n" + b.narration("escaped", map[string]string{"{culprit}": b.Entities[m.Culprit].Name, "{motive}": b.motiveText()})
 		}
 	}
 	return spatialEffect{kind: "mystery_accused", payload: EventPayload{Target: args.Target, ItemID: weapon, Body: args.Place, Verdict: verdict},
@@ -163,4 +163,17 @@ func (b *Bakery) validAccusations() error {
 		return fmt.Errorf("invalid escape")
 	}
 	return nil
+}
+
+// motiveText is why the culprit did it, in the pack's words with the victim
+// named: “owed Alder Teacombe more money than they could ever pay back”. It
+// is told only when the mystery ends, in the solved and escaped lines.
+func (b *Bakery) motiveText() string {
+	m := b.Mystery
+	for _, x := range b.Content.Motives {
+		if x.ID == m.Motive {
+			return strings.ReplaceAll(x.Text, "{victim}", b.Entities[m.Victim].Name)
+		}
+	}
+	return ""
 }

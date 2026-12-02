@@ -44,8 +44,8 @@ type NarrationLine struct{ ID, Text string }
 var mysteryMoments = map[string][]string{
 	"found":   {"{victim}", "{place}"},
 	"wrong":   {"{accused}"},
-	"solved":  {"{culprit}", "{victim}", "{place}", "{weapon}"},
-	"escaped": {"{culprit}"},
+	"solved":  {"{culprit}", "{victim}", "{place}", "{weapon}", "{motive}"},
+	"escaped": {"{culprit}", "{motive}"}, // {motive} is the motive's text, with its victim named.
 }
 
 // validMystery checks a town's mystery lists against its themes.
