@@ -71,6 +71,13 @@ func BakeryBeats(path string, scope simulation.Scope, actor string) ([]string, e
 		if b.Entities[actor].Kind != simulation.Actor {
 			return fmt.Errorf("no saved actor %q", actor)
 		}
+		play, err := b.PlayLine(actor, visit)
+		if err != nil {
+			return err
+		}
+		if play != "" {
+			lines = append(lines, "Play: "+play)
+		}
 		story, err := b.Story(actor, visit)
 		for _, m := range story {
 			lines = append(lines, b.StoryLine(m))

@@ -1,6 +1,6 @@
 # The narration engine: from events to a story
 
-Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 3 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
+Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 4 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
 
 ## Where the narrator stands
 
@@ -47,7 +47,7 @@ Each beat gets a weight from how strongly it was felt (the kept-memory strength)
 
 At the end of each day, the journal tells the day's most important beats in a short first-person passage. The same passage shows when the player goes to sleep, or on request (`story`). For example: “I met Wren Wickerby at the bookshop. Alder Teacombe told me a story that wasn't true, and I found out. I keep thinking about it.”
 
-### 4. Story shapes from Shakespeare's plays
+### 4. ~~Story shapes from Shakespeare's plays~~ (built 1 December 2026)
 
 The story shapes are Shakespeare's plays, part of the base game (owner decision, 1 December 2026). Each play is a shape: a short list of stages, each recognised from beats, and the themes it needs. Shapes are a list a pack can extend. The narrator notices which play the player's days resemble, and how far into it they are. It opens a new chapter when the stage changes, titles it plainly from the stage, and draws the day's line from that play and stage. Nothing is forced: the plays are recognised, never scripted, and if the player's days go another way the shape simply doesn't advance.
 
@@ -197,3 +197,38 @@ Tests:
   [Terminal checks](../../cmd/sloptown/recap_test.go)
 
 The `go test ./...` suite (internal/simulation 314 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 4: story shapes from Shakespeare's plays (1 December 2026)
+
+- **The plays** (`internal/simulation/plays.go`). Each play is a few stages. Each stage is reached by one of its beats coming after the stage before. A stage can ask for the same person as the stage before, as falling for someone you've met does. The base game has six:
+
+  | Play | Stages | Needs |
+  | --- | --- | --- |
+  | Twelfth Night | A stranger in town; A new face; Fond of someone (the same person); An understanding | |
+  | As You Like It | A stranger in town; New faces; A welcome; A place among them | |
+  | Much Ado About Nothing | Idle talk; Found out; Trust mended | |
+  | The Tempest | A strange shore; Tales told; Wiser | |
+  | Hamlet | A death; Questions; The conscience caught; The truth named | death |
+  | Othello | Trust given; Poisoned words; Lies laid bare; A death | death |
+
+  Each stage has its own line from its play, so the base list of daily lines is unchanged and no town's lines shift.
+- **Which play.** The one the story has gone furthest into, by stages. On a tie it's the one the character's life goal names: love follows Twelfth Night, being liked As You Like It, trust Much Ado, learning The Tempest. Then the list's order. A play needing a theme its town doesn't have is never chosen. Goals gain a `play` field for this, and a pack can name its own.
+- **In the journal.** A chapter opens at each stage reached, titled plainly from it (owner decision 2), after the day's date if the day is new: “Chapter 2 — A stranger in town”. From the morning after a stage is reached, about half the days open with that stage's line instead of the base list's. A day's line depends only on what was reached before it began, so days already told keep their lines.
+- **A mod layers a play.** The murder mystery's death theme wakes Hamlet and Othello. Solving a mystery follows Hamlet to its end: a death, questions, the conscience caught by a slip or a lie found out, and the truth named. A pack adds plays with the new `plays` list, such as Romeo and Juliet, which needs the grown-up mod's theme, so it waits for that mod.
+- **Not yet.** Midsummer, The Winter's Tale and Macbeth need beats the story doesn't have yet: crossed affections, the town's past and the culprit's own deed. Shapes don't yet change the recap or the narration in play; that's for the voice (step 6).
+- **Seed-42 village.** A player hoping for love who went into the bakery and waited two days reached Twelfth Night's first stage. The journal titled that chapter “A stranger in town”.
+- **Developer tool.** `beats` opens with the play and the stages reached: “Play: Twelfth Night, 1 of 4 stages: A stranger in town”.
+- **No new content version.** Plays read what's recorded, and they're in the journal only for towns with the narrator. Older saves have no plays list in their content and use the base one, and the smoke hash is untouched.
+
+Tests:
+- **Simulation.**
+  - A first visit, a meeting and fondness for the same person reached three stages of both Twelfth Night and As You Like It. Hoping for love chose Twelfth Night, and hoping to be liked As You Like It.
+  - Fondness for someone else held Twelfth Night back, so As You Like It went further and won. Beats out of order didn't advance Much Ado.
+  - Hamlet's beats didn't make Hamlet in a town without death, and did in a mystery town. A stage counted only once its day was over.
+  - Solving a played mystery reached all four of Hamlet's stages, and the journal opened a chapter for each.
+  - After a first visit and four days, the journal had the stage's chapter, and the days opened by the play came only after the stage, with its lines.
+  - A pack's Romeo and Juliet was accepted. Seven kinds of broken play were rejected.
+
+  [Simulation checks](../../internal/simulation/plays_test.go)
+
+The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

@@ -36,6 +36,7 @@ type JournalEntry struct {
 	Opening        string             // The line the day opens with, in a town with a narrator (narrator.go).
 	Pull           string             // A pull the player feels toward their life goal that morning (goals.go).
 	Recap          []RecapLine        // On a day's first entry: the day before, looked back on (recap.go).
+	Stage          string             // A stage of the play the story resembles, reached on this entry (plays.go).
 	Place          JournalObservation // Location stated in the observer's own receipt, when present.
 	Conversation   JournalSpeech
 	Felt           string // How the reader felt when their line was received, in the past tense.
@@ -262,8 +263,8 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 		page := &entries[last.page]
 		page.LastSeen = append(page.LastSeen, locatedDiscovery(last.target, last.description, last.place))
 	}
-	// Each day that has ended is looked back on as the next one begins (recap.go).
-	if b.recaps() && len(entries) > 1 {
+	if b.recaps() && len(entries) > 0 {
+		// Each day that has ended is looked back on as the next one begins (recap.go).
 		story, err := b.Story(actor, visit)
 		if err != nil {
 			return nil, err
@@ -271,6 +272,27 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 		for i := 1; i < len(entries); i++ {
 			if day := townDay(ticks[i-1]); townDay(ticks[i]) != day {
 				entries[i].Recap = b.dayRecap(actor, story, day)
+			}
+		}
+		// The play the story resembles: a chapter for each stage reached, and
+		// its lines to open the days after (plays.go).
+		beats, err := b.Beats(actor, visit)
+		if err != nil {
+			return nil, err
+		}
+		if play, ok := b.playOf(actor, beats); ok {
+			for stage, tick := range play.Reached {
+				if i := slices.IndexFunc(ticks, func(t int64) bool { return t >= tick }); i >= 0 {
+					entries[i].Stage = play.Play.Stages[stage].Title
+				}
+			}
+			for i := range entries {
+				if entries[i].Opening == "" {
+					continue
+				}
+				if line := b.playOpening(play, ticks[i]); line != "" {
+					entries[i].Opening = line
+				}
 			}
 		}
 	}

@@ -151,6 +151,7 @@ type lists struct {
 	MysteryNarration *simulation.ListEdit[simulation.NarrationLine] `json:"mystery_narration"`
 	Values           *simulation.ListEdit[simulation.Value]         `json:"values"`
 	Goals            *simulation.ListEdit[simulation.Goal]          `json:"goals"`
+	Plays            *simulation.ListEdit[simulation.Play]          `json:"plays"`
 	Themes           []string                                       `json:"themes"` // Mod-only themes to switch on, such as "death".
 }
 
@@ -195,7 +196,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		}
 		p.BasementReasons, p.QuestWants, p.Keepsakes, p.Themes = l.BasementReasons, l.QuestWants, l.Keepsakes, l.Themes
 		p.GivenNames, p.FamilyNames, p.StreetNames, p.Businesses, p.Epigraphs = l.GivenNames, l.FamilyNames, l.StreetNames, l.Businesses, l.Epigraphs
-		p.Weapons, p.Motives, p.MysteryNarration, p.Values, p.Goals = l.Weapons, l.Motives, l.MysteryNarration, l.Values, l.Goals
+		p.Weapons, p.Motives, p.MysteryNarration, p.Values, p.Goals, p.Plays = l.Weapons, l.Motives, l.MysteryNarration, l.Values, l.Goals, l.Plays
 	}
 	return m, p, nil
 }
@@ -377,7 +378,7 @@ func changedLists(p simulation.Pack) []string {
 		"given_names": p.GivenNames != nil, "family_names": p.FamilyNames != nil, "street_names": p.StreetNames != nil,
 		"businesses": p.Businesses != nil, "epigraphs": p.Epigraphs != nil,
 		"weapons": p.Weapons != nil, "motives": p.Motives != nil, "mystery_narration": p.MysteryNarration != nil,
-		"values": p.Values != nil, "goals": p.Goals != nil,
+		"values": p.Values != nil, "goals": p.Goals != nil, "plays": p.Plays != nil,
 	} {
 		if set {
 			names = append(names, name)

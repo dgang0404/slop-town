@@ -148,7 +148,7 @@ func TestThePlayerFeelsThePull(t *testing.T) {
 // A pack can add a goal the game has no rule for; it never comes true.
 // Broken goals are rejected.
 func TestPacksAndBrokenGoals(t *testing.T) {
-	shop := Goal{"own-shop", "opening a shop of their own", needWork, "I'd like a shop of my own.", "You find yourself looking at empty shopfronts.", "I opened my own shop.", nil, nil}
+	shop := Goal{"own-shop", "opening a shop of their own", needWork, "I'd like a shop of my own.", "You find yourself looking at empty shopfronts.", "I opened my own shop.", nil, nil, ""}
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"shops", 1}, Goals: &ListEdit[Goal]{Entries: []Goal{shop}}}})
 	if err != nil {
 		t.Fatal(err)
@@ -159,10 +159,10 @@ func TestPacksAndBrokenGoals(t *testing.T) {
 		t.Fatal("a pack's goal came true, or was rejected")
 	}
 	for name, bad := range map[string]Goal{
-		"unknown need": {"x", "x", "cake", "a", "b", "c", nil, nil},
-		"braces":       {"y", "{y}", "", "a", "b", "c", nil, nil},
-		"no hope":      {"z", "z", "", "", "b", "c", nil, nil},
-		"unknown beat": {"w", "w", "", "a", "b", "c", nil, []string{"duel"}},
+		"unknown need": {"x", "x", "cake", "a", "b", "c", nil, nil, ""},
+		"braces":       {"y", "{y}", "", "a", "b", "c", nil, nil, ""},
+		"no hope":      {"z", "z", "", "", "b", "c", nil, nil, ""},
+		"unknown beat": {"w", "w", "", "a", "b", "c", nil, []string{"duel"}, ""},
 	} {
 		if _, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, Goals: &ListEdit[Goal]{Entries: []Goal{bad}}}}); err == nil {
 			t.Fatal(name, "was accepted")

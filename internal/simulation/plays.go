@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// Story shapes from Shakespeare's plays (docs/plans/narration-engine.md,
+// step 4; the owner's decision of 1 December 2026 that the plays are the
+// foundation). Each play is a few stages, each recognised from a beat
+// (beats.go) that comes after the stage before it. The narrator notices which
+// play a character's days resemble and how far into it they are. Nothing is
+// scripted: a play that the days don't follow simply doesn't advance.
+//   - Which play. The one the story has gone furthest into, by stages
+//     reached; on a tie, the one the character's life goal names (goals.go),
+//     then the list's order.
+//   - Themes. A play can need themes a mod switches on (death.go): the
+//     tragedies wake only in a town with death, so the murder mystery brings
+//     Hamlet and Othello. A pack can add plays of its own, as it adds any
+//     list: Romeo and Juliet belongs to the grown-up mod.
+//   - What it changes. The journal opens a chapter titled by each stage
+//     reached. From the morning after a stage is reached, the day's line is
+//     drawn on about half the days from the play's own lines for that stage.
+//     They are the play's, so the base list's picks don't shift.
+//
+// A stage names the beats that can reach it: a kind, or a kept feeling as
+// “felt:pleased”. A stage can ask for the same person as the stage before,
+// as falling for someone you've met does.
+const (
+	playShapeEvery = 2 // The play gives the day's line on about one day in this many.
+	maxStages      = 8
+)
+
+// Play is one of Shakespeare's plays, as a story shape.
+type Play struct {
+	ID     string
+	Name   string
+	Themes []string `json:",omitempty"` // Mod themes it needs, such as "death".
+	Stages []Stage
+}
+
+// Stage is one stretch of a play's story.
+type Stage struct {
+	Title string     // The chapter's plain title: “A stranger in town”.
+	Beats []string   // The beats that reach it: a kind, or "felt:FEELING".
+	Same  bool       `json:",omitempty"` // It must be with the same person as the stage before.
+	Lines []Epigraph `json:",omitempty"` // Lines from the play for the days in this stage.
+}
+
+// plays are the base game's: comedies and romances the town's own life can
+// follow, and two tragedies for towns with death.
+var plays = []Play{
+	{ID: "twelfth-night", Name: "Twelfth Night", Stages: []Stage{
+		{Title: "A stranger in town", Beats: []string{BeatPlace}, Lines: []Epigraph{
+			{"food-of-love", "If music be the food of love, play on.", "Twelfth Night, Act 1, Scene 1"}}},
+		{Title: "A new face", Beats: []string{BeatMet}, Lines: []Epigraph{
+			{"greatness", "Some are born great, some achieve greatness, and some have greatness thrust upon 'em.", "Twelfth Night, Act 2, Scene 5"}}},
+		{Title: "Fond of someone", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Same: true, Lines: []Epigraph{
+			{"love-unsought", "Love sought is good, but given unsought is better.", "Twelfth Night, Act 3, Scene 1"}}},
+		{Title: "An understanding", Beats: []string{BeatGoal}, Lines: []Epigraph{
+			{"journeys-end", "Journeys end in lovers meeting.", "Twelfth Night, Act 2, Scene 3"}}},
+	}},
+	{ID: "as-you-like-it", Name: "As You Like It", Stages: []Stage{
+		{Title: "A stranger in town", Beats: []string{BeatPlace}, Lines: []Epigraph{
+			{"worlds-a-stage", "All the world's a stage, and all the men and women merely players.", "As You Like It, Act 2, Scene 7"}}},
+		{Title: "New faces", Beats: []string{BeatMet}, Lines: []Epigraph{
+			{"uses-of-adversity", "Sweet are the uses of adversity.", "As You Like It, Act 2, Scene 1"}}},
+		{Title: "A welcome", Beats: []string{BeatLetIn, "felt:" + feelPleased}, Lines: []Epigraph{
+			{"wise-man", "The fool doth think he is wise, but the wise man knows himself to be a fool.", "As You Like It, Act 5, Scene 1"}}},
+		{Title: "A place among them", Beats: []string{BeatGoal}, Lines: []Epigraph{
+			{"mirth-in-heaven", "Then is there mirth in heaven, when earthly things made even atone together.", "As You Like It, Act 5, Scene 4"}}},
+	}},
+	{ID: "much-ado", Name: "Much Ado About Nothing", Stages: []Stage{
+		{Title: "Idle talk", Beats: []string{BeatRumor}, Lines: []Epigraph{
+			{"friendship-constant", "Friendship is constant in all other things save in the office and affairs of love.", "Much Ado About Nothing, Act 2, Scene 1"}}},
+		{Title: "Found out", Beats: []string{BeatLieFound, BeatSlip}, Lines: []Epigraph{
+			{"slanderous-tongues", "Done to death by slanderous tongues.", "Much Ado About Nothing, Act 5, Scene 3"}}},
+		{Title: "Trust mended", Beats: []string{BeatGoal, "felt:" + feelPleased}, Lines: []Epigraph{
+			{"silence-herald", "Silence is the perfectest herald of joy.", "Much Ado About Nothing, Act 2, Scene 1"}}},
+	}},
+	{ID: "the-tempest", Name: "The Tempest", Stages: []Stage{
+		{Title: "A strange shore", Beats: []string{BeatPlace}, Lines: []Epigraph{
+			{"brave-new-world", "O brave new world, that has such people in't!", "The Tempest, Act 5, Scene 1"}}},
+		{Title: "Tales told", Beats: []string{BeatRumor, BeatMet}, Lines: []Epigraph{
+			{"past-is-prologue", "What's past is prologue.", "The Tempest, Act 2, Scene 1"}}},
+		{Title: "Wiser", Beats: []string{BeatGoal}, Lines: []Epigraph{
+			{"such-stuff", "We are such stuff as dreams are made on, and our little life is rounded with a sleep.", "The Tempest, Act 4, Scene 1"}}},
+	}},
+	{ID: "hamlet", Name: "Hamlet", Themes: []string{ThemeDeath}, Stages: []Stage{
+		{Title: "A death", Beats: []string{BeatDeath}, Lines: []Epigraph{
+			{"something-rotten", "Something is rotten in the state of Denmark.", "Hamlet, Act 1, Scene 4"}}},
+		{Title: "Questions", Beats: []string{BeatRumor}, Lines: []Epigraph{
+			{"method-in-madness", "Though this be madness, yet there is method in't.", "Hamlet, Act 2, Scene 2"}}},
+		{Title: "The conscience caught", Beats: []string{BeatSlip, BeatLieFound}, Lines: []Epigraph{
+			{"plays-the-thing", "The play's the thing wherein I'll catch the conscience of the king.", "Hamlet, Act 2, Scene 2"}}},
+		{Title: "The truth named", Beats: []string{BeatAccused}, Lines: []Epigraph{
+			{"rest-is-silence", "The rest is silence.", "Hamlet, Act 5, Scene 2"}}},
+	}},
+	{ID: "othello", Name: "Othello", Themes: []string{ThemeDeath}, Stages: []Stage{
+		{Title: "Trust given", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Lines: []Epigraph{
+			{"what-they-seem", "Men should be what they seem.", "Othello, Act 3, Scene 3"}}},
+		{Title: "Poisoned words", Beats: []string{BeatRumor}, Lines: []Epigraph{
+			{"green-eyed-monster", "O, beware, my lord, of jealousy; it is the green-eyed monster which doth mock the meat it feeds on.", "Othello, Act 3, Scene 3"}}},
+		{Title: "Lies laid bare", Beats: []string{BeatLieFound}, Lines: []Epigraph{
+			{"not-what-i-am", "I am not what I am.", "Othello, Act 1, Scene 1"}}},
+		{Title: "A death", Beats: []string{BeatDeath}, Lines: []Epigraph{
+			{"loved-too-well", "One that loved not wisely but too well.", "Othello, Act 5, Scene 2"}}},
+	}},
+}
+
+func (b *Bakery) playList() []Play {
+	if b.Content != nil && len(b.Content.Plays) > 0 {
+		return b.Content.Plays
+	}
+	return plays
+}
+
+func validPlayEntry(p Play) bool {
+	if !plainText(p.Name, 80) || strings.ContainsAny(p.Name, "{}") || len(p.Stages) == 0 || len(p.Stages) > maxStages {
+		return false
+	}
+	for _, theme := range p.Themes {
+		if !slices.Contains(knownThemes, theme) {
+			return false
+		}
+	}
+	for _, s := range p.Stages {
+		if !plainText(s.Title, 80) || strings.ContainsAny(s.Title, "{}") || len(s.Beats) == 0 {
+			return false
+		}
+		for _, spec := range s.Beats {
+			if !validBeatSpec(spec) {
+				return false
+			}
+		}
+		for _, l := range s.Lines {
+			if !validEpigraph(l) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// validBeatSpec reports whether a stage's beat is a known kind, or a kept feeling.
+func validBeatSpec(spec string) bool {
+	if feeling, ok := strings.CutPrefix(spec, BeatFelt+":"); ok {
+		return slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, feeling)
+	}
+	_, ok := beatWeights[spec]
+	return ok
+}
+
+// matches reports whether a beat can reach a stage.
+func (s Stage) matches(beat Beat) bool {
+	for _, spec := range s.Beats {
+		if spec == beat.Kind || beat.Kind == BeatFelt && spec == BeatFelt+":"+beat.Feeling {
+			return true
+		}
+	}
+	return false
+}
+
+// PlayProgress is how far a character's story has gone into a play.
+type PlayProgress struct {
+	Play    Play
+	Reached []int64 // The tick each stage was reached, in order.
+}
+
+// progressIn follows a character's beats through one play.
+func progressIn(play Play, beats []Beat) PlayProgress {
+	p := PlayProgress{Play: play}
+	next, with := 0, ""
+	for _, stage := range play.Stages {
+		found := false
+		for i := next; i < len(beats); i++ {
+			beat := beats[i]
+			if !stage.matches(beat) || stage.Same && with != "" && beat.With != with {
+				continue
+			}
+			p.Reached = append(p.Reached, beat.Tick)
+			next, found = i+1, true
+			if beat.With != "" {
+				with = beat.With
+			}
+			break
+		}
+		if !found {
+			break
+		}
+	}
+	return p
+}
+
+// playOf is the play a character's story resembles most, if any: the one
+// gone furthest into; then their goal's; then the list's order.
+func (b *Bakery) playOf(actor string, beats []Beat) (PlayProgress, bool) {
+	goal, _ := b.goalOf(actor)
+	var best PlayProgress
+	found := false
+	better := func(p PlayProgress) bool {
+		if !found {
+			return true
+		}
+		if len(p.Reached) != len(best.Reached) {
+			return len(p.Reached) > len(best.Reached)
+		}
+		return p.Play.ID == goal.Play && best.Play.ID != goal.Play
+	}
+	for _, play := range b.playList() {
+		if !slices.ContainsFunc(play.Themes, func(t string) bool { return !b.allows(t) }) {
+			if p := progressIn(play, beats); len(p.Reached) > 0 && better(p) {
+				best, found = p, true
+			}
+		}
+	}
+	return best, found
+}
+
+// stageOn is the stage a play had reached before a town day began, or -1.
+func (p PlayProgress) stageOn(day int64) int {
+	stage := -1
+	for i, tick := range p.Reached {
+		if townDay(tick) < day {
+			stage = i
+		}
+	}
+	return stage
+}
+
+// playOpening is the day's line from the character's play, on the days the
+// play gives it, or "".
+func (b *Bakery) playOpening(p PlayProgress, tick int64) string {
+	day := townDay(tick)
+	stage := p.stageOn(day)
+	if stage < 0 || seededSample(b.Seed, "play/line", uint64(day))%playShapeEvery != 0 {
+		return ""
+	}
+	lines := p.Play.Stages[stage].Lines
+	if len(lines) == 0 {
+		return ""
+	}
+	e := lines[seededSample(b.Seed, "play/line/pick", uint64(day))%uint64(len(lines))]
+	return "“" + e.Text + "” — " + e.Source
+}
+
+// PlayLine describes a character's play for developer tools: “Hamlet, 3 of 4
+// stages: A death; Questions; The conscience caught”.
+func (b *Bakery) PlayLine(actor string, visit func(func(Event) error) error) (string, error) {
+	beats, err := b.Beats(actor, visit)
+	if err != nil {
+		return "", err
+	}
+	p, ok := b.playOf(actor, beats)
+	if !ok {
+		return "", nil
+	}
+	var titles []string
+	for i := range p.Reached {
+		titles = append(titles, p.Play.Stages[i].Title)
+	}
+	return fmt.Sprintf("%s, %d of %d stages: %s", p.Play.Name, len(p.Reached), len(p.Play.Stages), strings.Join(titles, "; ")), nil
+}

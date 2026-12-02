@@ -333,6 +333,10 @@ func (c *journalChapters) begin(entry simulation.JournalEntry) (title string, na
 		title = "Meeting " + proseList(names)
 		namesPlace = false // The meeting heading leaves the arrival to the prose.
 	}
+	if entry.Stage != "" {
+		title = entry.Stage // A stage of the play the story resembles (plays.go).
+		namesPlace = false
+	}
 	if entry.Date != c.date {
 		c.date = entry.Date
 		if title == "" {

@@ -55,6 +55,7 @@ type Goal struct {
 	Done    string   // How someone remembers it coming true: “I found someone to love.”
 	Lines   []string // The epigraphs (narrator.go) that suit its story.
 	Touches []string `json:",omitempty"` // The kinds of beat (beats.go) that bear on it, which weigh more in its story (story.go).
+	Play    string   `json:",omitempty"` // The play (plays.go) its story follows, on a tie.
 }
 
 // goals is the base game's list.
@@ -64,25 +65,25 @@ var goals = []Goal{
 		"You find yourself wondering who, in this town, you might come to love.",
 		"I found someone to love.",
 		[]string{"course-of-true-love", "food-of-love", "whats-in-a-name"},
-		[]string{BeatMet, BeatLetIn, BeatFelt}},
+		[]string{BeatMet, BeatLetIn, BeatFelt}, "twelfth-night"},
 	{goalLiked, "being well liked", needCompany,
 		"I'd like people round here to think well of me.",
 		"You find yourself wondering what the people on the street make of you.",
 		"People round here like me now.",
 		[]string{"touch-of-nature", "little-candle", "worlds-a-stage"},
-		[]string{BeatMet, BeatLetIn, BeatFelt}},
+		[]string{BeatMet, BeatLetIn, BeatFelt}, "as-you-like-it"},
 	{goalTrusted, "being trusted by the whole street", needCompany,
 		"I'd like to be someone the whole street can trust.",
 		"You find yourself thinking how good it would be to have this street's trust.",
 		"The whole street trusts me.",
 		[]string{"love-all", "little-candle", "three-hours-too-soon"},
-		[]string{BeatRumor, BeatLieFound, BeatSlip, BeatAccused, BeatAccusedBy}},
+		[]string{BeatRumor, BeatLieFound, BeatSlip, BeatAccused, BeatAccusedBy}, "much-ado"},
 	{goalLearned, "becoming learned", needSolitude,
 		"I'd like to know a great deal more than I do.",
 		"You find yourself longing to understand more than you do.",
 		"I've learned so much.",
 		[]string{"thinking-makes-it-so", "wise-man", "such-stuff"},
-		[]string{BeatPlace, BeatRumor}},
+		[]string{BeatPlace, BeatRumor}, "the-tempest"},
 }
 
 func validGoalEntry(g Goal) bool {

@@ -60,6 +60,7 @@ type Pack struct {
 	MysteryNarration *ListEdit[NarrationLine]
 	Values           *ListEdit[Value] // What people care about, and the town's culture (values.go).
 	Goals            *ListEdit[Goal]  // What people hope for in life (goals.go).
+	Plays            *ListEdit[Play]  // Shakespeare's plays as story shapes (plays.go).
 	Themes           []string         // Mod-only themes the pack switches on, such as "death".
 }
 
@@ -79,6 +80,7 @@ type TownContent struct {
 	MysteryNarration []NarrationLine `json:",omitempty"`
 	Values           []Value         `json:",omitempty"` // Empty in saves made before valuesVersion.
 	Goals            []Goal          `json:",omitempty"` // Empty in saves made before goalsVersion.
+	Plays            []Play          `json:",omitempty"` // Empty in saves made before plays; the base list then.
 	Themes           []string        `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 }
 
@@ -100,6 +102,7 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		Epigraphs:       slices.Clone(epigraphs),
 		Values:          slices.Clone(values),
 		Goals:           slices.Clone(goals),
+		Plays:           slices.Clone(plays),
 	}
 	seen := map[string]bool{}
 	for _, p := range packs {
@@ -147,6 +150,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.Goals, err = applyList(c.Goals, p.Goals, func(g Goal) string { return g.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, goals: %w", p.Ref.ID, err)
+		}
+		if c.Plays, err = applyList(c.Plays, p.Plays, func(x Play) string { return x.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, plays: %w", p.Ref.ID, err)
 		}
 		for _, theme := range p.Themes {
 			if !slices.Contains(c.Themes, theme) {
@@ -264,6 +270,11 @@ func (c *TownContent) validate() error {
 	}
 	if len(c.Goals) > 0 {
 		if err := checkList("goals", c.Goals, func(g Goal) string { return g.ID }, validGoalEntry); err != nil {
+			return err
+		}
+	}
+	if len(c.Plays) > 0 {
+		if err := checkList("plays", c.Plays, func(x Play) string { return x.ID }, validPlayEntry); err != nil {
 			return err
 		}
 	}
