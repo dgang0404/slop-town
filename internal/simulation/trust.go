@@ -84,6 +84,8 @@ func (b *Bakery) advanceTrust(events []Event) {
 		switch x.Statement.Intent {
 		case correctIntent:
 			b.correctionTrust(e)
+		case confrontIntent:
+			b.confrontTrust(e)
 		case "share", "relay":
 			// The listener saw or heard it too, so the account matches.
 			fact, ok := b.toldFact(e.ActorID, x)

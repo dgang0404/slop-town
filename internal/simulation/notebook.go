@@ -43,13 +43,19 @@ type NotebookEntry struct {
 	// Checked: this owner asked Subject, the witness, about the rumor at this sequence.
 	// Denied: the witness didn't remember seeing it. Otherwise Reported is their sighting.
 	// Corrected: this owner, the witness, told Subject the rumor at Checked wasn't true.
-	Checked   uint64         `json:"checked,omitempty"`
-	Denied    bool           `json:"denied,omitempty"`
-	Corrected bool           `json:"corrected,omitempty"`
-	Alibi     bool           `json:"alibi,omitempty"` // A mystery's culprit said Witness saw them at home last evening (clues.go).
-	Asked     bool           `json:"asked,omitempty"`
-	Container string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
-	Sound     PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
+	Checked   uint64 `json:"checked,omitempty"`
+	Denied    bool   `json:"denied,omitempty"`
+	Corrected bool   `json:"corrected,omitempty"`
+	Alibi     bool   `json:"alibi,omitempty"` // A mystery's culprit said Witness saw them at home last evening (clues.go).
+	// Confronted: this owner told Subject that their claim at this sequence wasn't
+	// true. ConfrontedBy: Subject told this owner so. Response: what the person
+	// confronted did (confront.go).
+	Confronted   uint64         `json:"confronted,omitempty"`
+	ConfrontedBy bool           `json:"confronted_by,omitempty"`
+	Response     string         `json:"response,omitempty"`
+	Asked        bool           `json:"asked,omitempty"`
+	Container    string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
+	Sound        PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
 }
 
 // Observe a take before the item enters a private inventory. A drop or put
@@ -506,6 +512,9 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 			if err := b.validRumorNote(owner, e); err != nil {
 				return err
 			}
+			if err := b.validConfrontNote(owner, e); err != nil {
+				return err
+			}
 			if (e.Feeling != "" || e.Strength != 0) && (!b.keepsMemories() || e.Strength < 1 || e.Strength > maxFelt ||
 				!slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, e.Feeling)) {
 				return fmt.Errorf("invalid remembered feeling for %q at sequence %d", owner, e.SourceSequence)
@@ -624,6 +633,9 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 						return fmt.Errorf("invalid rumor for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break // Checked by validRumorNote.
+				}
+				if e.Response != "" {
+					break // A confrontation, checked by validConfrontNote.
 				}
 				fact, ok := b.entryAt(e.Subject, e.Reported)
 				if ok && fact.Reported != 0 {

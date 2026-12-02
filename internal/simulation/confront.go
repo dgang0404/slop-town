@@ -1,0 +1,204 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Confronting someone about a lie (docs/plans/depth.md, step 2). From
+// confrontVersion, someone who has found out that what a person told them
+// wasn't true can tell them so: “Bramble Oakhollow doesn't remember seeing
+// you at home last evening.” It is offered once for each lie found out, for
+// anything the person told them firsthand: a made-up rumor, or a mystery
+// culprit's alibi. It's the same rule for everyone: a townsperson who found
+// out a lie confronts the teller the next time they talk, after any rumor
+// checks and corrections.
+//
+// What the person confronted does depends on who they are and what they did:
+//   - A culprit, about their alibi, confesses if they are nervous by nature
+//     and the confronter has more on them: they saw the culprit's face slip,
+//     or saw them out and about on the evening of the crime. Otherwise a
+//     careful culprit goes quiet, and anyone else insists.
+//   - Someone who made up a rumor owns up if they're warm or nervous by
+//     nature, and otherwise insists the witness has forgotten.
+//
+// Owning up wins back a step of trust; insisting on a lie costs one more. A
+// confession names no place or weapon: the case is still to be put together.
+const (
+	confrontVersion = 100
+	confrontIntent  = "confront"
+
+	confessed = "confessed"
+	silent    = "silent"
+	insisted  = "insisted"
+	admitted  = "admitted"
+)
+
+// confrontReplies are what each response says.
+var confrontReplies = map[string]string{
+	confessed: "… All right. It was me. I never meant it to go so far.",
+	silent:    "I've nothing more to say to you.",
+	insisted:  "Then they've forgotten. I know what I was told.",
+	admitted:  "You're right. I made it up. I'm sorry.",
+}
+
+// confrontReply is what the response says: insisting on an alibi is about where they were.
+func confrontReply(response string, alibi bool) string {
+	if response == insisted && alibi {
+		return "Then they've forgotten. I know where I was."
+	}
+	return confrontReplies[response]
+}
+
+// foundLie is a claim someone told the owner firsthand, and the check that
+// found it untrue.
+type foundLie struct{ claim, check NotebookEntry }
+
+// liesToConfront are the lies the speaker found out that the listener told
+// them firsthand and that the speaker hasn't confronted them with. Oldest first.
+func (b *Bakery) liesToConfront(speaker, listener string) []foundLie {
+	if b.ContentVersion < confrontVersion || speaker == listener {
+		return nil
+	}
+	notes := b.Notebooks[speaker]
+	confronted := map[uint64]bool{}
+	for _, n := range notes {
+		if n.Confronted != 0 {
+			confronted[n.Confronted] = true
+		}
+	}
+	var out []foundLie
+	for _, n := range notes {
+		if n.Checked == 0 || !n.Denied || n.Corrected {
+			continue
+		}
+		claim, ok := b.entryAt(speaker, n.Checked)
+		if !ok || claim.Subject != listener || claim.From != "" || claim.Witness == "" || confronted[claim.SourceSequence] {
+			continue
+		}
+		confronted[claim.SourceSequence] = true // One confrontation per lie, however many checks.
+		out = append(out, foundLie{claim, n})
+	}
+	return out
+}
+
+// confrontWords is what the speaker says.
+func (b *Bakery) confrontWords(lie foundLie, listener string) string {
+	who := "you"
+	if lie.claim.About != listener {
+		who = b.theName(lie.claim.About)
+	}
+	return capitalize(b.theName(lie.claim.Witness)) + " doesn't remember seeing " + who + claimedAct(lie.claim) + "."
+}
+
+// confrontResponse is what the listener does when confronted with this lie.
+func (b *Bakery) confrontResponse(lie foundLie, speaker, listener string) string {
+	nervous := b.Entities[listener].Nerves >= focusedLevel
+	if lie.claim.Alibi {
+		switch {
+		case nervous && b.hasMoreOn(speaker, listener):
+			return confessed
+		case b.careful(listener):
+			return silent
+		}
+		return insisted
+	}
+	if b.warm(listener) || nervous {
+		return admitted
+	}
+	return insisted
+}
+
+// hasMoreOn is whether the speaker has seen something else against the
+// listener: their face slip as they spoke, or them out on the crime's evening.
+func (b *Bakery) hasMoreOn(speaker, listener string) bool {
+	m := b.Mystery
+	return slices.ContainsFunc(b.Notebooks[speaker], func(n NotebookEntry) bool {
+		if n.Subject != listener {
+			return false
+		}
+		slipped := n.Action == SightExpression && n.Expression == glancedAway
+		outThatEvening := m != nil && eveningAction(n.Action) && n.Tick >= m.Evening && townDay(n.Tick) == townDay(m.Evening)
+		return slipped || outThatEvening
+	})
+}
+
+func (b *Bakery) confrontLines(speaker, listener string) []DialogueChoice {
+	var lines []DialogueChoice
+	for _, lie := range b.liesToConfront(speaker, listener) {
+		line := SpeechLine{Topic: lie.claim.Witness, Intent: confrontIntent, Tone: "firm", Source: lie.claim.SourceSequence}
+		lines = append(lines, DialogueChoice{Line: line, Words: b.confrontWords(lie, listener)})
+	}
+	return lines
+}
+
+// confrontExchange is the speaker confronting the listener with the lie told at this sequence.
+func (b *Bakery) confrontExchange(speaker, listener string, sequence uint64) (Exchange, bool) {
+	lies := b.liesToConfront(speaker, listener)
+	i := slices.IndexFunc(lies, func(l foundLie) bool { return l.claim.SourceSequence == sequence })
+	if i < 0 {
+		return Exchange{}, false
+	}
+	response := b.confrontResponse(lies[i], speaker, listener)
+	return Exchange{Words: b.confrontWords(lies[i], listener), Reply: confrontReply(response, lies[i].claim.Alibi), Response: response,
+		Statement: SpeechLine{Topic: lies[i].claim.Witness, Intent: confrontIntent, Tone: "firm", Source: sequence}}, true
+}
+
+func (b *Bakery) confront(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+	x, ok := b.confrontExchange(view.ObserverID, listener, line.Source)
+	if !ok {
+		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+	}
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
+		message: x.message(b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+}
+
+// residentConfront is a resident confronting the listener with a lie they found out, if they have one.
+func (b *Bakery) residentConfront(speaker, listener string) spatialEffect {
+	lies := b.liesToConfront(speaker, listener)
+	if len(lies) == 0 {
+		return spatialEffect{}
+	}
+	x, _ := b.confrontExchange(speaker, listener, lies[0].claim.SourceSequence)
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
+		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+}
+
+// recordConfront keeps the confrontation in both notebooks: the speaker
+// remembers what the listener did, and the listener being confronted.
+func (b *Bakery) recordConfront(event Event) {
+	x := event.Payload.Dialogue
+	speaker, listener := event.ActorID, event.Payload.Target
+	b.appendSighting(speaker, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: listener,
+		Action: ActionSpeak, Confronted: x.Statement.Source, Response: x.Response})
+	b.appendSighting(listener, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: speaker,
+		Action: ActionSpeak, ConfrontedBy: true, Response: x.Response})
+}
+
+// confrontTrust: owning up wins back a step of trust, and insisting on a lie costs one more.
+func (b *Bakery) confrontTrust(event Event) {
+	switch event.Payload.Dialogue.Response {
+	case admitted:
+		b.trustMore(event.ActorID, event.Payload.Target)
+	case insisted:
+		b.trustLess(event.ActorID, event.Payload.Target, 1)
+	}
+}
+
+func (b *Bakery) validConfrontNote(owner string, e NotebookEntry) error {
+	if e.Confronted == 0 && !e.ConfrontedBy && e.Response == "" {
+		return nil
+	}
+	_, known := confrontReplies[e.Response]
+	bad := b.ContentVersion < confrontVersion || e.Action != ActionSpeak || !known || (e.Confronted != 0) == e.ConfrontedBy ||
+		e.Witness != "" || e.Checked != 0 || e.Reported != 0
+	if !bad && e.Confronted != 0 {
+		claim, ok := b.entryAt(owner, e.Confronted)
+		bad = !ok || claim.Subject != e.Subject || claim.Witness == "" || e.Confronted >= e.SourceSequence
+	}
+	if bad {
+		return fmt.Errorf("invalid confrontation for %q at sequence %d", owner, e.SourceSequence)
+	}
+	return nil
+}

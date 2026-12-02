@@ -253,6 +253,9 @@ func (b *Bakery) recordRumor(event Event) bool {
 	case correctIntent:
 		b.recordCorrection(event)
 		return true
+	case confrontIntent:
+		b.recordConfront(event)
+		return true
 	case "ask_witness":
 		rumor, ok := b.entryAt(event.ActorID, x.Statement.Source)
 		if !ok || rumor.Witness == "" {

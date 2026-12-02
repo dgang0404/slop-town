@@ -32,6 +32,9 @@ const (
 	BeatSlip      = "slip"       // Saw a liar's face slip (slips.go).
 	BeatDeath     = "death"      // Heard of a death in town.
 	BeatFoundDead = "found-dead" // Found someone dead, themselves (readable.go).
+	BeatConfront  = "confronted" // Told someone their story didn't hold up (confront.go).
+	BeatConfessed = "confession" // Someone confessed to them.
+	BeatCalledOut = "called-out" // Was told their own story didn't hold up.
 	BeatGoal      = "goal"       // Their life goal came true.
 	BeatAccused   = "accused"    // Accused someone, wrongly.
 	BeatSolved    = "solved"     // Named the culprit, place and weapon: the truth.
@@ -134,6 +137,12 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatFelt, With: n.Subject, Feeling: n.Feeling, Strength: n.Strength, Events: []uint64{n.SourceSequence}})
 		}
 		switch {
+		case n.Confronted != 0 && n.Response == confessed:
+			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatConfessed, With: n.Subject, Events: []uint64{n.SourceSequence}})
+		case n.Confronted != 0:
+			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatConfront, With: n.Subject, Events: []uint64{n.SourceSequence}})
+		case n.ConfrontedBy:
+			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatCalledOut, With: n.Subject, Events: []uint64{n.SourceSequence}})
 		case n.Witness != "" && n.Checked == 0:
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatRumor, With: n.Subject, Events: []uint64{n.SourceSequence}})
 		case n.Checked != 0 && n.Denied:

@@ -92,6 +92,11 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 		return fix
 	} else if fix := b.residentCorrection(listener, speaker); fix.kind != "" {
 		return fix
+	} else if confront := b.residentConfront(speaker, listener); confront.kind != "" {
+		// Someone who found out the other's lie tells them so (confront.go).
+		return confront
+	} else if confront := b.residentConfront(listener, speaker); confront.kind != "" {
+		return confront
 	} else if pass, ok := b.residentPassRumor(speaker, listener, primary.Tick); ok {
 		b.fillPassedRumor(&x, pass, speaker, listener)
 	} else if witness := b.residentRumor(speaker, listener, primary.Tick); witness != "" {

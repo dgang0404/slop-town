@@ -94,7 +94,7 @@ var plays = []Play{
 			{"something-rotten", "Something is rotten in the state of Denmark.", "Hamlet, Act 1, Scene 4"}}},
 		{Title: "Questions", Beats: []string{BeatRumor}, Lines: []Epigraph{
 			{"method-in-madness", "Though this be madness, yet there is method in't.", "Hamlet, Act 2, Scene 2"}}},
-		{Title: "The conscience caught", Beats: []string{BeatSlip, BeatLieFound}, Lines: []Epigraph{
+		{Title: "The conscience caught", Beats: []string{BeatSlip, BeatLieFound, BeatConfront, BeatConfessed}, Lines: []Epigraph{
 			{"plays-the-thing", "The play's the thing wherein I'll catch the conscience of the king.", "Hamlet, Act 2, Scene 2"}}},
 		{Title: "The truth named", Beats: []string{BeatSolved}, Lines: []Epigraph{
 			{"rest-is-silence", "The rest is silence.", "Hamlet, Act 5, Scene 2"}}},
@@ -104,7 +104,7 @@ var plays = []Play{
 			{"what-they-seem", "Men should be what they seem.", "Othello, Act 3, Scene 3"}}},
 		{Title: "Poisoned words", Beats: []string{BeatRumor}, Lines: []Epigraph{
 			{"green-eyed-monster", "O, beware, my lord, of jealousy; it is the green-eyed monster which doth mock the meat it feeds on.", "Othello, Act 3, Scene 3"}}},
-		{Title: "Lies laid bare", Beats: []string{BeatLieFound}, Lines: []Epigraph{
+		{Title: "Lies laid bare", Beats: []string{BeatLieFound, BeatConfront, BeatCalledOut}, Lines: []Epigraph{
 			{"not-what-i-am", "I am not what I am.", "Othello, Act 1, Scene 1"}}},
 		{Title: "A death", Beats: []string{BeatDeath, BeatFoundDead}, Lines: []Epigraph{
 			{"loved-too-well", "One that loved not wisely but too well.", "Othello, Act 5, Scene 2"}}},

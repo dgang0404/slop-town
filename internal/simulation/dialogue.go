@@ -48,6 +48,7 @@ type Exchange struct {
 	Request       string        `json:",omitempty"` // The quest the listener told the speaker about.
 	Smoothed      bool          `json:",omitempty"` // The speaker's apology eased the listener's irritation.
 	Consoled      bool          `json:",omitempty"` // The speaker consoled the listener (ways.go).
+	Response      string        `json:",omitempty"` // What someone confronted with a lie did (confront.go).
 	Recalled      uint64        `json:",omitempty"` // The listener told the kept memory of this event (memories.go).
 	RecalledAt    int64         `json:",omitempty"` // And its time: before the story, it has no event (history.go).
 }
@@ -95,6 +96,9 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 		for _, choice := range b.witnessQuestions(view.ObserverID, listener, limitedWitness) {
 			add(choice.Line, choice.Words)
 		}
+	}
+	for _, choice := range b.confrontLines(view.ObserverID, listener) {
+		add(choice.Line, choice.Words) // Telling someone their story didn't hold up (confront.go).
 	}
 	add(SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?")
 	add(b.lastNightLine())
@@ -382,6 +386,9 @@ func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spat
 		}
 		if line.Intent == correctIntent {
 			return b.correctRumor(view, listener, line)
+		}
+		if line.Intent == confrontIntent {
+			return b.confront(view, listener, line)
 		}
 		if line.Intent == "pick_up" {
 			return b.pickUpCheckIn(view, listener, choice)

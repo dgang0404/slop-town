@@ -59,7 +59,7 @@ This adds a road to the mystery: **searching**, a careful look through a place f
 The owner approved the plan on 2 December 2026.
 
 1. Match wound to weapon, and the culprit getting rid of it (road 3). This is small, and it makes things count. *The matching is built (see below); the culprit getting rid of the weapon comes with step 4, when the culprit acts on what they fear.*
-2. Confronting (road 4), for players and NPCs alike.
+2. Confronting (road 4), for players and NPCs alike. *Built (see below).*
 3. The road-coverage test, with printouts of one town solved two ways.
 4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7).
 5. Menus that differ by person.
@@ -77,3 +77,19 @@ From content version 99, a pack's weapon can have a `look`, its build, which exa
 - Content: every weapon in the mod has a look, and each wound shares a word of shape with its weapon's look. [Content checks](../../internal/content/content_test.go)
 
 The `go test ./...` suite (internal/simulation 329 s, 5 min 29 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+### Step 2: confronting a lie (2 December 2026)
+
+From content version 100, someone who has found out that what a person told them wasn't true can tell them so, once for each lie. It's offered for anything told firsthand: a made-up rumor, or a culprit's alibi. In the menu it comes right after checking with witnesses: “Ruth Ali doesn't remember seeing you at home last evening.” Townsfolk do the same the next time they talk with the teller, after any rumor checks and corrections.
+
+What happens depends on who's confronted:
+- **A culprit, about their alibi,** confesses if they're nervous by nature and the confronter has more on them: they saw the culprit's face slip, or saw them out on the evening of the crime. “… All right. It was me. I never meant it to go so far.” Otherwise a careful culprit goes quiet, “I've nothing more to say to you.”, and anyone else insists, “Then they've forgotten. I know where I was.” A confession names no place or weapon, so the case still has to be put together.
+- **Someone who made up a rumor** owns up if they're warm or nervous by nature, “You're right. I made it up. I'm sorry.”, winning back a step of trust. Otherwise they insist, and are trusted a step less again.
+
+Both people remember it. The confronter's story gains a moment, “I told Wei Vasquez their story didn't hold up.” or, weighing 8, “Wei Vasquez confessed to me.”, and the person confronted gains “Wei Vasquez told me my story didn't hold up.” These reach Hamlet's “The conscience caught” and Othello's “Lies laid bare”.
+
+Played through seed 42 (a new town, with the new names): Wei Vasquez gave an alibi naming Ruth Ali, Ruth Ali didn't remember it, and confronted, Wei Vasquez insisted. Over 16 seeds, the culprits went quiet or insisted. None confessed, because a nervous culprit also needs the player to have seen something more. The confession is tested directly, and step 4 (the culprit acting on fear) and the noticing work will make it come up in play.
+
+- Simulation: the player confronts a culprit once, the reply follows their nature, both notebooks and the player's story keep it, and the town restores. A nervous culprit confesses only with more against them. The shared rule serves townsfolk too, a rumor's teller owns up by warmth, older towns offer nothing, and tampered confrontations are rejected. [Simulation checks](../../internal/simulation/confront_test.go)
+
+The `go test ./...` suite (internal/simulation 432 s, 7 min 16 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
