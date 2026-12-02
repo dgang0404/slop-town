@@ -59,3 +59,13 @@ func capitalizeFirst(s string) string {
 	}
 	return strings.ToUpper(s[:1]) + s[1:]
 }
+
+// rememberText words a memory recalled on seeing who it's about, or "" for a
+// kind of memory with no words.
+func rememberText(l simulation.RecapLine) string {
+	phrase := journalPhrases.Remember[l.Kind]
+	if phrase == "" {
+		return ""
+	}
+	return strings.ReplaceAll(phrase, "{who}", l.Who)
+}

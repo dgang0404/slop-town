@@ -22,6 +22,7 @@ var journalPhrases struct {
 		Journal, Sleep, Story, Empty  string
 		Beats, Felt, FeltAfter, Quiet map[string]string
 	}
+	Remember map[string]string // A memory recalled on seeing who it's about (remember.go in the simulation).
 }
 
 func init() {

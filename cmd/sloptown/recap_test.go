@@ -54,3 +54,16 @@ func TestEveryRecapLineHasWords(t *testing.T) {
 		t.Fatal(s)
 	}
 }
+
+// Each memory a player can recall on meeting someone has words; a hope come
+// true is about themselves and is never recalled that way.
+func TestRememberedMemoriesHaveWords(t *testing.T) {
+	for _, kind := range []string{"help", "drawn-in", "lie", "death", "quarrel", "wedding"} {
+		if s := rememberText(simulation.RecapLine{Kind: kind, Who: "Wren Wickerby"}); !strings.Contains(s, "Wren Wickerby") || strings.Contains(s, "{") {
+			t.Fatal(kind, s)
+		}
+	}
+	if s := rememberText(simulation.RecapLine{Kind: "help", Who: "Wren Wickerby"}); s != "You remember the day Wren Wickerby brought you what you'd asked for." {
+		t.Fatal(s)
+	}
+}

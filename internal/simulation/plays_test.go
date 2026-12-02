@@ -145,12 +145,12 @@ func TestThePlayOpensTheDays(t *testing.T) {
 
 // A pack can add a play; broken plays are rejected.
 func TestPacksAndBrokenPlays(t *testing.T) {
-	romeo := Play{ID: "romeo-and-juliet", Name: "Romeo and Juliet", Themes: []string{ThemeDeath}, Stages: []Stage{
-		{Title: "Two households", Beats: []string{BeatMet}},
-		{Title: "A secret bond", Beats: []string{"felt:" + feelPleased}, Same: true},
-		{Title: "A death", Beats: []string{BeatDeath}, Lines: []Epigraph{{"parting", "Parting is such sweet sorrow.", "Romeo and Juliet, Act 2, Scene 2"}}},
+	romeo := Play{ID: "midsummer", Name: "A Midsummer Night's Dream", Themes: []string{ThemeDeath}, Stages: []Stage{
+		{Title: "Crossed paths", Beats: []string{BeatMet}},
+		{Title: "Feelings astray", Beats: []string{"felt:" + feelIrritated}, Same: true},
+		{Title: "Set right", Beats: []string{BeatGoal}, Lines: []Epigraph{{"true-love", "The course of true love never did run smooth.", "A Midsummer Night's Dream, Act 1, Scene 1"}}},
 	}}
-	lists, err := ComposeContent([]Pack{{Ref: PackRef{"verona", 1}, Plays: &ListEdit[Play]{Entries: []Play{romeo}}}})
+	lists, err := ComposeContent([]Pack{{Ref: PackRef{"athens", 1}, Plays: &ListEdit[Play]{Entries: []Play{romeo}}}})
 	if err != nil || len(lists.Plays) != len(plays)+1 {
 		t.Fatal(err)
 	}
@@ -172,5 +172,31 @@ func TestPacksAndBrokenPlays(t *testing.T) {
 		if _, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, Plays: &ListEdit[Play]{Entries: []Play{p}}}}); err == nil {
 			t.Fatal(name, "was accepted")
 		}
+	}
+}
+
+// Romeo and Juliet: in a town with death, meeting someone, growing fond of
+// them and then their death follows the lovers' tragedy; a death of anyone
+// else doesn't part them.
+func TestRomeoAndJuliet(t *testing.T) {
+	b := mysteryTown(t, 0).bakery
+	a, o := unrelated(t, b)
+	romeo := plays[slices.IndexFunc(plays, func(p Play) bool { return p.ID == "romeo-and-juliet" })]
+	lovers := []Beat{{Tick: 1, Kind: BeatMet, With: a}, {Tick: 2, Kind: BeatFelt, With: a, Feeling: feelPleased}, {Tick: 3, Kind: BeatDeath, With: o}}
+	if p := progressIn(romeo, lovers); len(p.Reached) != 2 {
+		t.Fatal("parted by someone else's death:", p.Reached)
+	}
+	lovers = append(lovers, Beat{Tick: 4, Kind: BeatDeath, With: a})
+	if p := progressIn(romeo, lovers); len(p.Reached) != 3 || p.Reached[2] != 4 {
+		t.Fatal("the tragedy wasn't followed:", p.Reached)
+	}
+	if p, _ := b.playOf(player, lovers); p.Play.ID != "romeo-and-juliet" {
+		t.Fatal("chose", p.Play.ID)
+	}
+	if p, _ := townWith(t, 1, TownTown, 0, -1, nil).bakery.playOf(player, lovers); p.Play.ID == "romeo-and-juliet" {
+		t.Fatal("Romeo and Juliet in a town without death")
+	}
+	if len(plays) != 7 {
+		t.Fatal(len(plays), "plays")
 	}
 }

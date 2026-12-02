@@ -193,6 +193,11 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if text := recapText(journalPhrases.Recap.Sleep, leaving); text != "" {
 			fmt.Fprintln(stdout, text)
 		}
+		for _, memory := range turn.Remembered {
+			if text := rememberText(memory); text != "" {
+				fmt.Fprintln(stdout, text) // Memory in the telling (recap.go).
+			}
+		}
 		return turn.Result, nil
 	}
 	if *play {

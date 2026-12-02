@@ -1,6 +1,6 @@
 # The narration engine: from events to a story
 
-Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 4 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
+Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 5 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
 
 ## Where the narrator stands
 
@@ -71,7 +71,7 @@ So a mod layers a play on the foundation in three ways:
 
 The narrator, beats and recognition stay the same for every mod.
 
-### 5. Memory in the telling
+### 5. ~~Memory in the telling~~ (built 1 December 2026)
 
 When the player meets someone a kept memory is about, the narrator can recall it in a line, such as “You remember the day she brought you what you'd asked for.” Only the player's own memories are used, and the line is shown once a day at most. The town's past enters the story only as the player hears of it.
 
@@ -200,7 +200,7 @@ The `go test ./...` suite (internal/simulation 314 s, with the mystery's 300-see
 
 ### Step 4: story shapes from Shakespeare's plays (1 December 2026)
 
-- **The plays** (`internal/simulation/plays.go`). Each play is a few stages. Each stage is reached by one of its beats coming after the stage before. A stage can ask for the same person as the stage before, as falling for someone you've met does. The base game has six:
+- **The plays** (`internal/simulation/plays.go`). Each play is a few stages. Each stage is reached by one of its beats coming after the stage before. A stage can ask for the same person as the stage before, as falling for someone you've met does. The base game has seven. Romeo and Juliet was added at the owner's request (1 December 2026):
 
   | Play | Stages | Needs |
   | --- | --- | --- |
@@ -210,11 +210,12 @@ The `go test ./...` suite (internal/simulation 314 s, with the mystery's 300-see
   | The Tempest | A strange shore; Tales told; Wiser | |
   | Hamlet | A death; Questions; The conscience caught; The truth named | death |
   | Othello | Trust given; Poisoned words; Lies laid bare; A death | death |
+  | Romeo and Juliet | Two households; A secret bond (the same person); Parted (that person's death) | death |
 
   Each stage has its own line from its play, so the base list of daily lines is unchanged and no town's lines shift.
 - **Which play.** The one the story has gone furthest into, by stages. On a tie it's the one the character's life goal names: love follows Twelfth Night, being liked As You Like It, trust Much Ado, learning The Tempest. Then the list's order. A play needing a theme its town doesn't have is never chosen. Goals gain a `play` field for this, and a pack can name its own.
 - **In the journal.** A chapter opens at each stage reached, titled plainly from it (owner decision 2), after the day's date if the day is new: “Chapter 2 — A stranger in town”. From the morning after a stage is reached, about half the days open with that stage's line instead of the base list's. A day's line depends only on what was reached before it began, so days already told keep their lines.
-- **A mod layers a play.** The murder mystery's death theme wakes Hamlet and Othello. Solving a mystery follows Hamlet to its end: a death, questions, the conscience caught by a slip or a lie found out, and the truth named. A pack adds plays with the new `plays` list, such as Romeo and Juliet, which needs the grown-up mod's theme, so it waits for that mod.
+- **A mod layers a play.** The murder mystery's death theme wakes Hamlet, Othello and Romeo and Juliet. Solving a mystery follows Hamlet to its end: a death, questions, the conscience caught by a slip or a lie found out, and the truth named. Romeo and Juliet follows only when the one who dies is the one the player grew fond of. A pack adds or changes plays with the new `plays` list, so the grown-up mod can deepen Romeo and Juliet.
 - **Not yet.** Midsummer, The Winter's Tale and Macbeth need beats the story doesn't have yet: crossed affections, the town's past and the culprit's own deed. Shapes don't yet change the recap or the narration in play; that's for the voice (step 6).
 - **Seed-42 village.** A player hoping for love who went into the bakery and waited two days reached Twelfth Night's first stage. The journal titled that chapter “A stranger in town”.
 - **Developer tool.** `beats` opens with the play and the stages reached: “Play: Twelfth Night, 1 of 4 stages: A stranger in town”.
@@ -227,8 +228,35 @@ Tests:
   - Hamlet's beats didn't make Hamlet in a town without death, and did in a mystery town. A stage counted only once its day was over.
   - Solving a played mystery reached all four of Hamlet's stages, and the journal opened a chapter for each.
   - After a first visit and four days, the journal had the stage's chapter, and the days opened by the play came only after the stage, with its lines.
-  - A pack's Romeo and Juliet was accepted. Seven kinds of broken play were rejected.
+  - A pack's A Midsummer Night's Dream was accepted. Seven kinds of broken play were rejected.
+  - In a town with death, meeting someone, growing fond of them and their death followed Romeo and Juliet to its end. Another person's death didn't part them. Without death it was never chosen.
 
   [Simulation checks](../../internal/simulation/plays_test.go)
+
+The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 5: memory in the telling (1 December 2026)
+
+- **The rule** (`internal/simulation/remember.go`). When someone the player keeps a memory about comes into view, the turn recalls it in a line. It is the player's strongest memory of that person, at most once a day for each person (owner decision 3). Only the player's own kept memories of things since the story began count. The day each person was last recalled is kept in the save (`RecalledDay`).
+- **Its words** (`journal.en.json`, `remember`), second person, as in play:
+  - “You remember the day Wren Wickerby brought you what you'd asked for.”
+  - “You remember the day the baker drew you into the talk.”
+  - “You remember the story Alder Teacombe told you that wasn't true.”
+  - “You think of Alder Teacombe, and that they're gone.”
+  - There are also lines for a falling-out and a wedding, for memories from before the story, if the player ever has one.
+- **Narration only.** Recalling changes no feeling and nobody else hears it. Telling a memory aloud (inner life step 6) still brings its feeling back.
+- **Romeo and Juliet**, the seventh play, came with this step at the owner's request; see step 4.
+- **Not in the journal yet.** The recall shows in play; the book of a life (step 7) can gather such moments.
+- **No new content version.** Recalls read the kept memories, so only towns with them and with the narrator recall, and older towns and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - Seeing someone recalled the strongest memory of them, once that day, and again the next day.
+  - Seeing another person recalled theirs, not one from before the story. Nobody but the player recalled.
+  - The town restored, broken recall days were rejected, and an older town recalled nothing.
+  - In a played turn, a memory of someone in view was told once, then not on the next turn.
+
+  [Simulation checks](../../internal/simulation/remember_test.go)
+- **Terminal.** Every kind of memory had words with the person's name. [Terminal checks](../../cmd/sloptown/recap_test.go)
 
 The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

@@ -87,5 +87,13 @@
       "day": "The day passed quietly {where}.",
       "days": "The days passed quietly {where}."
     }
+  },
+  "remember": {
+    "help": "You remember the day {who} brought you what you'd asked for.",
+    "drawn-in": "You remember the day {who} drew you into the talk.",
+    "lie": "You remember the story {who} told you that wasn't true.",
+    "death": "You think of {who}, and that they're gone.",
+    "quarrel": "You remember your falling-out with {who}.",
+    "wedding": "You remember the day you married {who}."
   }
 }

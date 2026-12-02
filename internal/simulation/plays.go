@@ -18,8 +18,9 @@ import (
 //     then the list's order.
 //   - Themes. A play can need themes a mod switches on (death.go): the
 //     tragedies wake only in a town with death, so the murder mystery brings
-//     Hamlet and Othello. A pack can add plays of its own, as it adds any
-//     list: Romeo and Juliet belongs to the grown-up mod.
+//     Hamlet, Othello and Romeo and Juliet. A pack can add plays of its own,
+//     or change these, as it changes any list: the grown-up mod can deepen
+//     Romeo and Juliet.
 //   - What it changes. The journal opens a chapter titled by each stage
 //     reached. From the morning after a stage is reached, the day's line is
 //     drawn on about half the days from the play's own lines for that stage.
@@ -50,7 +51,7 @@ type Stage struct {
 }
 
 // plays are the base game's: comedies and romances the town's own life can
-// follow, and two tragedies for towns with death.
+// follow, and three tragedies for towns with death.
 var plays = []Play{
 	{ID: "twelfth-night", Name: "Twelfth Night", Stages: []Stage{
 		{Title: "A stranger in town", Beats: []string{BeatPlace}, Lines: []Epigraph{
@@ -107,6 +108,15 @@ var plays = []Play{
 			{"not-what-i-am", "I am not what I am.", "Othello, Act 1, Scene 1"}}},
 		{Title: "A death", Beats: []string{BeatDeath}, Lines: []Epigraph{
 			{"loved-too-well", "One that loved not wisely but too well.", "Othello, Act 5, Scene 2"}}},
+	}},
+	// The lovers' tragedy: the one you grew fond of is the one who dies.
+	{ID: "romeo-and-juliet", Name: "Romeo and Juliet", Themes: []string{ThemeDeath}, Stages: []Stage{
+		{Title: "Two households", Beats: []string{BeatMet}, Lines: []Epigraph{
+			{"two-households", "Two households, both alike in dignity, in fair Verona, where we lay our scene.", "Romeo and Juliet, Prologue"}}},
+		{Title: "A secret bond", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Same: true, Lines: []Epigraph{
+			{"boundless-as-the-sea", "My bounty is as boundless as the sea, my love as deep.", "Romeo and Juliet, Act 2, Scene 2"}}},
+		{Title: "Parted", Beats: []string{BeatDeath}, Same: true, Lines: []Epigraph{
+			{"story-of-more-woe", "For never was a story of more woe than this of Juliet and her Romeo.", "Romeo and Juliet, Act 5, Scene 3"}}},
 	}},
 }
 

@@ -116,7 +116,8 @@ type Result struct {
 	Observation    Observation `json:"observation,omitzero"`
 	SelectedTarget string      `json:"selected_target,omitempty"`
 	ContinueWalk   bool        `json:"continue_walk,omitempty"`
-	Busy           bool        `json:"busy,omitempty"` // This turn carried on a long action started earlier.
+	Busy           bool        `json:"busy,omitempty"`       // This turn carried on a long action started earlier.
+	Remembered     []RecapLine `json:"remembered,omitempty"` // Memories the player recalled on seeing someone (remember.go).
 }
 
 // Event is a developer-facing record. ParentID points to an earlier event
@@ -421,6 +422,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			message = strings.Join(soundLines, "\n")
 		}
+		result.Remembered = nextBakery.recallOnMeeting(actorID, scene, next.Tick()) // remember.go
 		for _, liar := range slipped {
 			message += "\n" + nextBakery.slipLine(liar) // A liar's face slipping, seen (slips.go).
 		}

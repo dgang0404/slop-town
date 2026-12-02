@@ -147,6 +147,7 @@ type SpatialEntity struct {
 	Goal                 string           `json:",omitempty"` // What this person hopes for in life (goals.go).
 	GoalMet              int64            `json:",omitempty"` // When it came true.
 	Hardened             int              `json:",omitempty"` // Deaths this person has heard of, up to 3 (hardened.go).
+	RecalledDay          map[string]int64 `json:",omitempty"` // The town day the player last recalled a memory of each person (remember.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
@@ -652,6 +653,9 @@ func (b *Bakery) Validate() error {
 			return err
 		}
 		if err := b.validHardened(id, e); err != nil {
+			return err
+		}
+		if err := b.validRecalled(id, e); err != nil {
 			return err
 		}
 		if err := b.validOuting(id, e); err != nil {
