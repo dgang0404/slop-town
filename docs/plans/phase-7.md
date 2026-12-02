@@ -674,3 +674,27 @@ On seed 42 (guest 6, clerk 7) the player waited at the starting square until tur
 Still open: emotion and relationships shifting these chances, the player talking over the table (option 2 from the same choice), and the workers' outgoing level (option 3). Being weighed down now shifts these chances through readiness ([group talk checkpoint 2](group-talk-feelings.md#checkpoint-2-results)).
 
 The `go test ./...` suite (internal/simulation 1035 s) and the seed-42 smoke command passed for checkpoint 41. The smoke hash repeated unchanged.
+
+## Other ways to say it (1 December 2026)
+
+Owner ideas: players can type an everyday word for some commands, and each game takes just one of each kind, drawn from the town's seed, rather than all of them at once. The lists are bundled (`cmd/sloptown/words.en.json`), so more words can be added without touching the game:
+- **Waiting**, one of: chill, chill out, hang out, hang around, kick back, loiter, idle. Any length follows it: “chill 30”, “chill for an hour”.
+- **Greeting**, one of: hi, hello, howdy, hey, hiya, heya, yo, good morning, good afternoon, good evening, greetings, say hi to, say hello to, greet, wave to. Followed by a name, it introduces you to them. Without a name, it asks who: “Say who you're greeting: howdy NAME.”
+- **Asking what's new**, one of: what's good, what's new, what's up, what's happening, any news, seen anything. With a name before or after it (“what's good, porter?”, “ask the clerk what's good”), it asks that person “What have you seen around here?”. The terminal also takes `ask NAME what they've seen` for it.
+
+How it works:
+- **One game, one word of each kind.** The seed's draw (`WordDraw` in the scene) picks the words, so the same game always has the same ones. Over many games every word turns up. The seed-42 village takes “idle”, “hi” and “what's up”. Seed 7 takes “kick back”, “hi” and “seen anything”.
+- **`help` names them**, as in “In this town, idle means wait, hi NAME introduces you, and what's up, NAME? asks what someone has seen.”
+- **The plain commands always work too,** so scripted games and the arrow menu are unchanged.
+- **Apostrophes are optional:** “whats up” is “what's up”.
+- **Every level.** They are full words, so they work from hard up too.
+- **The simulation is unchanged.** These are the same proposals the plain commands make. “Relax” was left out, as it sounds more like resting than waiting.
+
+Tests:
+- A game's words read as their commands, other games' words didn't, and plain commands such as `ask the porter for their number` were left alone. A bare greeting or question asked for a name.
+- Over 400 draws every word turned up, and the same draw always gave the same words.
+- In play, `help` named the game's words, and the waiting word waited. The greeting introduced the player to the porter, and the question asked the porter what they'd seen.
+
+[Terminal checks](../../cmd/sloptown/words_test.go)
+
+The `go test ./...` suite (internal/simulation 324 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged.

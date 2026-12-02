@@ -1,0 +1,36 @@
+{
+  "waiting": [
+    "chill",
+    "chill out",
+    "hang out",
+    "hang around",
+    "kick back",
+    "loiter",
+    "idle"
+  ],
+  "greetings": [
+    "hi",
+    "hello",
+    "howdy",
+    "hey",
+    "hiya",
+    "heya",
+    "yo",
+    "good morning",
+    "good afternoon",
+    "good evening",
+    "greetings",
+    "say hi to",
+    "say hello to",
+    "greet",
+    "wave to"
+  ],
+  "news": [
+    "what's good",
+    "what's new",
+    "what's up",
+    "what's happening",
+    "any news",
+    "seen anything"
+  ]
+}

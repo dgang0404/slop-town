@@ -45,6 +45,7 @@ type bakerySession struct {
 	table     func() ([]simulation.DialogueChoice, error)
 	journal   func() ([]simulation.JournalEntry, error)
 	story     func() (simulation.DayRecap, error) // The day so far, told short (recap.go).
+	words     gameWords                           // This game's everyday words (words.go).
 	accounts  func() ([]simulation.HeardAccount, error)
 	observe   func() (simulation.Scene, error)
 	available func() ([]simulation.ActionOption, error)
@@ -123,6 +124,13 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			cmd, input, selectedScene = bakeryCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(input)), " "), ".")
+		// Everyday words for some commands, such as “chill” or “hi NAME” (words.go).
+		if command, hint := s.words.inOtherWords(line); hint != "" {
+			fmt.Fprintln(out, hint)
+			continue
+		} else if command != line {
+			input, line = command, command
+		}
 		if s.typeInFull && shortcut(line) {
 			if s.responseLimit == 0 {
 				fmt.Fprintln(out, typeInFullMessage)
@@ -198,6 +206,9 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			return nil
 		case "help", "?":
 			fmt.Fprintln(out, bakeryHelp)
+			if s.words != (gameWords{}) {
+				fmt.Fprintln(out, s.words.help()) // This game's everyday words (words.go).
+			}
 			continue
 		case "actions", "what can i do here", "what can i do here?":
 			options, err := s.available()
@@ -661,6 +672,10 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 		}
 		return simulation.ActionUse, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "ask":
+		if len(rest) >= 4 && strings.Join(rest[len(rest)-3:], " ") == askNews && noun(rest[:len(rest)-3]) != "" {
+			// Asking someone what they've seen, as “what's good, NAME?” says too (words.go).
+			return simulation.ActionSpeak, simulation.ActionArgs{Target: noun(rest[:len(rest)-3]), Speech: simulation.NewsLine}, nil
+		}
 		if len(rest) < 4 || strings.Join(rest[len(rest)-3:], " ") != "for their number" || noun(rest[:len(rest)-3]) == "" {
 			return "", args, errors.New("Use ask NAME for their number.")
 		}

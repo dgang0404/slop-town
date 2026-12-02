@@ -37,6 +37,7 @@ type Scene struct {
 	Town          string           // The size of town the player chose, or "" for today's bakery.
 	Population    int              // How many residents live in town.
 	Street        string           // The name of the town's street, if it has one.
+	WordDraw      uint64           // A draw from the seed: which everyday words this game\'s terminal takes (cmd/sloptown/words.go).
 	Townsfolk     []string         // The townsfolk's names, written without “the”.
 	Businesses    []string         // The town's businesses besides the bakery, such as “bookshop”.
 	Self          ObserverDetail
@@ -113,6 +114,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Mods = s.Bakery.ContentPacks()
 	scene.Town, scene.Population = s.Bakery.TownSize()
 	scene.Street = s.Bakery.StreetName()
+	scene.WordDraw = seededSample(s.Bakery.Seed, "terminal/words", 0)
 	scene.Townsfolk = s.Bakery.townsfolkNames()
 	scene.Businesses = s.Bakery.BusinessNames()
 	scene.QuickCommands = QuickCommands(s.Bakery.difficulty()) || Kinda(s.Bakery.Difficulty)

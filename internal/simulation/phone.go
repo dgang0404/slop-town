@@ -7,6 +7,9 @@ import (
 )
 
 var AskPhoneNumber = SpeechLine{Topic: "phone", Intent: "ask_number", Tone: "curious"}
+
+// NewsLine asks someone what they've seen around here.
+var NewsLine = SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}
 var OfferPhoneNumber = SpeechLine{Topic: "phone", Intent: "offer_number", Tone: "warm"}
 
 // The two workers have individual extensions at the bakery handset.

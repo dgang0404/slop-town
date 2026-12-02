@@ -157,6 +157,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 1
 	}
 	session.showScene(stdout, scene)
+	session.words = wordsFor(scene.WordDraw)
 	session.responseLimit = responseLimit(scene.Difficulty)
 	session.typeInFull = !scene.QuickCommands
 	if session.responseLimit > 0 {
