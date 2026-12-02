@@ -32,7 +32,7 @@ func voiced(voice string, pick func(recapWords) string) string {
 // "" for a day with nothing to tell.
 func recapText(frame string, recap simulation.DayRecap) string {
 	var said []string
-	for _, l := range recap.Lines {
+	for _, l := range metTogether(recap.Lines) {
 		if s := recapSentence(recap.Voice, l); s != "" {
 			said = append(said, s)
 		}
@@ -70,6 +70,31 @@ func recapSentence(voice string, l simulation.RecapLine) string {
 		return ""
 	}
 	return strings.NewReplacer("{Who}", capitalizeFirst(l.Who), "{who}", l.Who, "{where}", l.Where).Replace(phrase)
+}
+
+// metTogether folds meetings told one after another into one line, so the
+// day reads “I met the porter, the clerk, and the guest.” rather than three
+// sentences of “I met”. A meeting with a feeling kept about it stays apart.
+func metTogether(lines []simulation.RecapLine) []simulation.RecapLine {
+	var out []simulation.RecapLine
+	var names []string
+	for i, l := range lines {
+		plain := l.Kind == simulation.BeatMet && l.Feeling == "" && l.Who != ""
+		if plain {
+			names = append(names, l.Who)
+		}
+		if plain && i+1 < len(lines) {
+			continue
+		}
+		if len(names) > 0 {
+			met := simulation.RecapLine{Kind: simulation.BeatMet, Who: proseList(names)}
+			out, names = append(out, met), nil
+		}
+		if !plain {
+			out = append(out, l)
+		}
+	}
+	return out
 }
 
 func capitalizeFirst(s string) string {

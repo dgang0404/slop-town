@@ -467,6 +467,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "come out"
 	case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen:
 		return string(option.Action)
+	case simulation.ActionKnead:
+		return "knead the dough"
 	case simulation.ActionMove:
 		return "go " + string(option.Args.Direction)
 	case simulation.ActionApproach:
@@ -612,6 +614,9 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 		}
 		return simulation.ActionSleep, args, nil
 	case "rest", "listen", "knead":
+		if verb == "knead" && (noun(rest) == "dough" || noun(rest) == "the dough") {
+			rest = nil
+		}
 		if len(rest) != 0 {
 			return "", args, fmt.Errorf("Type %s to spend one turn here.", verb)
 		}

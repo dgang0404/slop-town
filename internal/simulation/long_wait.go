@@ -34,22 +34,22 @@ func (b *Bakery) planWait(view Observation, p Proposal) (spatialEffect, *actionF
 // waitNoticed reports what would make someone stop a long wait this turn:
 // being spoken to or introduced to, a letter, a phone call, someone coming
 // into view, or voices whose words they can make out.
-func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events []Event, scene Scene) bool {
+//
+// From foundationVersion it also says who came, as “ Ruth Ali comes up to
+// you.”, and someone the waiter already knows stops it only by coming right
+// up to them (foundation.go).
+func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events []Event, scene Scene) (bool, string) {
 	if b.addressed(actorID, events) {
-		return true
+		return true, ""
 	}
 	for _, entry := range b.Notebooks[actorID][len(before.Notebooks[actorID]):] {
-		if b.ContentVersion >= talkPauseVersion && entry.Subject != "" && b.isTownsperson(entry.Subject) && entry.Subject != actorID &&
-			(entry.Target == "" || b.isTownsperson(entry.Target) && entry.Target != actorID) {
-			continue // The bakery's own people chatting among themselves don't stop a wait; the journal keeps it (talk_pause.go).
-		}
-		if (entry.Overheard || entry.Aside || entry.Fragment || entry.Heard) && !entry.Murmur && !entry.Missed && !entry.Elsewhere {
-			return true
+		if b.stopsWait(entry, actorID) {
+			return true, ""
 		}
 	}
 	earlier, err := before.Observe(scope, actorID)
 	if err != nil {
-		return false
+		return false, ""
 	}
 	for _, t := range scene.Targets {
 		if b.ContentVersion >= rereadVersion && b.isTownsperson(t.Ref) {
@@ -59,35 +59,58 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 			continue
 		}
 		if b.ContentVersion >= readableVersion && b.Entities[t.Ref].Dead && !before.Entities[t.Ref].Dead {
-			return true // Someone in sight falls: nobody waits through that (readable.go).
+			return true, "" // Someone in sight falls: nobody waits through that (readable.go).
 		}
 		if b.ContentVersion >= readableVersion {
 			// Someone coming close stops a wait: new in view or walking up.
 			// Far down the street, they're noticed but not worth stopping for (readable.go).
+			close := closeEnough
+			if b.ContentVersion >= foundationVersion && b.recognizes(actorID, t.Ref) {
+				close = 1 // Someone known passing by doesn't stop it; coming up to you does (foundation.go).
+			}
 			near := func(at *Bakery) bool {
-				return manhattanDistance(at.Entities[actorID].Placement.Cell, at.Entities[t.Ref].Placement.Cell) <= closeEnough
+				return manhattanDistance(at.Entities[actorID].Placement.Cell, at.Entities[t.Ref].Placement.Cell) <= close
 			}
 			if near(b) && (!earlier.hasTarget(t.Ref) || !near(before)) {
-				return true
+				if b.ContentVersion >= foundationVersion {
+					name := t.Name // As the waiter sees them.
+					if !b.isTownsfolk(t.Ref) {
+						name = "the " + name
+					}
+					return true, " " + capitalized(name) + " comes up to you."
+				}
+				return true, ""
 			}
 			continue
 		}
 		if !earlier.hasTarget(t.Ref) {
-			return true
+			return true, ""
 		}
 	}
-	return false
+	return false, ""
+}
+
+// stopsWait reports whether a new notebook entry is voices that stop a wait.
+func (b *Bakery) stopsWait(entry NotebookEntry, actorID string) bool {
+	if b.ContentVersion >= talkPauseVersion && entry.Subject != "" && b.isTownsperson(entry.Subject) && entry.Subject != actorID &&
+		(entry.Target == "" || b.isTownsperson(entry.Target) && entry.Target != actorID) {
+		return false // The bakery's own people chatting among themselves don't stop a wait; the journal keeps it (talk_pause.go).
+	}
+	return (entry.Overheard || entry.Aside || entry.Fragment || entry.Heard) && !entry.Murmur && !entry.Missed && !entry.Elsewhere
 }
 
 // continueWait decides whether a long wait goes on after this turn.
-func (b *Bakery) continueWait(p Proposal, tick int64, noticed bool) (bool, string) {
+func (b *Bakery) continueWait(p Proposal, tick int64, noticed bool, why string) (bool, string) {
 	args := p.Args
+	reached := args.Until != "" && b.timeOfDay(tick) == args.Until
 	switch {
 	case args.Minutes <= 1 && args.Until == "":
 		return false, ""
+	case reached && b.ContentVersion >= foundationVersion:
+		return false, "\nIt is " + args.Until + " now." + why // The hour came; whoever came too is still told (foundation.go).
 	case noticed:
-		return false, "\nYou stop waiting."
-	case args.Until != "" && b.timeOfDay(tick) == args.Until:
+		return false, "\nYou stop waiting." + why
+	case reached:
 		return false, "\nIt is " + args.Until + " now."
 	}
 	return true, ""

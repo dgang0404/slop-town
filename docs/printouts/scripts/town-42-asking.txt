@@ -33,10 +33,6 @@ look
 walk to the vasquez door
 wait until noon
 wait until noon
-wait
-wait
-wait
-look
 talk to wei vasquez
 3
 cancel

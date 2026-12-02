@@ -1,5 +1,32 @@
 # Printouts
 
+## The base game, then the mod on top (2 December 2026, content version 102)
+
+The owner asked to see the same town on the base game alone, with only the Shakespeare narration and no mod, and then with the murder mystery mod on top, to see how a mod stacks. Seed 42, on easy and in the tidy layout:
+- [The base game alone](town-42-base-game.md): a day of meeting people and running an errand for the porter (water the mint, pick a sprig, trade it for the pocket mirror), then a quiet second morning. Nobody dies. The book is told after Twelfth Night.
+- [The same day, with the mod](town-42-with-mod.md): the same commands all through the first day. The town does exactly the same things, and the mod adds only its garden trowel and flat iron. The player sleeps through the crime, and in the morning works it out by asking and by finding the weapon that fits the wound. Wei Vasquez insists rather than confessing, as the player never saw their face slip. The book is told after Hamlet.
+
+So the mod sits on the base game without changing it. It adds a death, a question, things to find and a different play to tell the story by.
+
+**Fixed while playing the base game.** Without a mystery to carry it, the foundation showed more gaps. From version 102:
+1. **The errand wasn't in the story.** The day read only “I met… I met…”. Bringing someone what they asked for is now a moment of both stories: “I brought the porter what they'd asked for.”, and the porter's story tells it from their side.
+2. **“I met the porter. I met the clerk. I met the guest.”** Meetings told one after another are now one sentence: “I met the porter, the clerk, the guest, and Kenji Kowalski.”
+3. **Waits stopped every few minutes,** whenever anyone walked past the bakery door. Someone you know now stops a wait only by coming right up to you, and the wait says who: “You stop waiting. Kenji Kowalski comes up to you.” Reaching the hour waited for is said even if someone comes by in the same minute.
+4. **The wrong voices named** (open since step 3). When voices stop a wait, it now names the talk that stopped it, not the bakery workers' chatter heard first.
+5. **“knead the ”** was listed in every actions list and worked only at the prep bench. It is now “knead the dough”, offered only at the bench.
+6. **Things in a box were scattered** as separate bullets: “You see the recipe book in the crate.”, “The sack of flour is in the crate inside the bakery.” They're now one bullet: “In the crate: the recipe book, the sack of flour, and the wooden spoon.”
+7. **Said twice:** “You reach Kenji Kowalski. Kenji Kowalski draws closer.”, and “The porter smiles and hands you the pocket mirror. … The porter is smiling.”
+8. **A question went unanswered without a word.** Asked “How are you holding up?”, the guest, seated and watched, held their answer and the terminal said nothing. It now says “The guest doesn't answer straight away.”
+
+The two printouts below were played again at version 102. Both still end the same way. In the asking way, the waits for Wei Vasquez now stop when Wei comes up, so three plain waits were taken out of its script.
+
+**Still open.**
+- Following someone who walks as fast as you stops after every step (“Your destination moved. You pause.”), so you type walk to them again and again.
+- The prep bench can't be seen, so a player has no way to find out that kneading is there. Seeded furnishings (depth step 6) will show it.
+- `tasks` says “Nobody has asked you for anything.” after you've done what was asked.
+- Saying hello again to someone you've met reintroduces you.
+- A long wait can list “Out of sight now” more than once as people come and go.
+
 ## One town, two ways (2 December 2026, content version 101)
 
 The owner asked to see that a story can be finished more than one way. The same town, seed 42, is played twice, on easy and in the tidy layout. Its people now have the new, varied names. The town, the crime and the culprit are the same both times. Only what the player does differs.
@@ -11,7 +38,7 @@ Both end by finding the weapon whose look fits the wound. The test `TestEveryRoa
 **Fixed while playing them.** Wei Vasquez let the player in and walked out of the door in the same minute, because their morning outing began right then. From version 101, a host stays with the visitor they let in for a few minutes, as on the doorstep.
 
 **Still open.**
-- When a wait stops for voices, it names the first conversation heard, not necessarily the one that stopped it. In the asking way, the wait stopped as the baker talked with the townsfolk, but the message names the baker talking with the porter.
+- ~~When a wait stops for voices, it names the first conversation heard, not necessarily the one that stopped it.~~ Fixed at version 102.
 - A culprit who has just confessed still lets the player into their home. Step 4 (the culprit acting on fear) will change what they do.
 - Seeing the victim fall, with someone beside them, isn't yet a moment of the player's story, though finding the body is.
 

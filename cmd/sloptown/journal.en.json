@@ -71,7 +71,9 @@
       "accused-by": "{Who} accused me.",
       "hope": "I found myself thinking about what I hope for.",
       "solved": "I named {who} as the one who did it, and it all came out.",
-      "escaped": "The trail went cold. {Who} got away with it."
+      "escaped": "The trail went cold. {Who} got away with it.",
+      "helped": "I brought {who} what they'd asked for.",
+      "helped-by": "{Who} brought me what I'd asked for."
     },
     "felt": {
       "pleased": "{Who} made me glad.",

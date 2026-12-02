@@ -6,6 +6,13 @@ import "fmt"
 // Two qualifying kneads earn one lasting improvement in this bakery.
 const trainedKneads = 2
 
+// atPrepBench reports whether the actor stands at the prep bench, the only place
+// kneading works, so the actions list offers it only there.
+func (b *Bakery) atPrepBench(actorID string) bool {
+	cell := b.Entities[actorID].Placement.Cell
+	return cell == b.PrepCell && b.isFloorCell(cell) && b.Cells[cell.Y][cell.X].SpaceID == b.InteriorID
+}
+
 func (b *Bakery) knead(actor SpatialEntity, actorID string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < bakingContentVersion || actor.Kind != Actor {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You can't knead dough here."}

@@ -67,6 +67,15 @@ Where the game stands:
 
 Open questions for the owner: which comes first, and whether the owner's lost message had more to it.
 
+### Windows of time (owner idea, 2 December 2026)
+
+The owner: give the player windows of time to explore the town at different stages of the game. Some things are open only for a while, and the player chooses what to spend those days on.
+
+- **Windows come from the town, not a script.** A guest staying only a few days, a trail that goes cold after the funeral, mint that grows back by evening, a courtship that ends by summer, a shop open only in the morning. Each window comes from what someone is doing or how something works, so nothing is forced, and residents face the same windows.
+- **Missing one is fine.** When a window closes, it's gone, and the town has already opened others. This is how failing stays fine: there is always a next thing.
+- **Between the big stretches, free time.** After a mystery ends, solved or not, the town has days of ordinary life (work, errands, people to know) before the next thing stirs. That's the time to explore.
+- **The player isn't told.** Nothing announces a window. People say when they're leaving, or that the trail is going cold, in their own words, and the player notices or doesn't.
+
 ## Order
 
 The owner approved the plan on 2 December 2026.
@@ -74,6 +83,7 @@ The owner approved the plan on 2 December 2026.
 1. Match wound to weapon, and the culprit getting rid of it (road 3). This is small, and it makes things count. *The matching is built (see below); the culprit getting rid of the weapon comes with step 4, when the culprit acts on what they fear.*
 2. Confronting (road 4), for players and NPCs alike. *Built (see below).*
 3. The road-coverage test, with printouts of one town solved two ways. *Built (see below).*
+   - The owner's exercise after step 3: the same town on the base game alone, then with the mod on top. *Done (see below).*
 4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7).
 5. Menus that differ by person.
 6. Noticing takes time: seeded furnishings, a first glance, looking around, closer looks, and listening, all by perception. It may come sooner, as it is also how a seeded room hides a clue.
@@ -119,3 +129,23 @@ Every town was solvable by some road. The test fails if watching drops below 10,
 Seed 42 is printed solved two ways ([printouts](../printouts/README.md)): by watching, with no question asked, told after Twelfth Night; and by asking and confronting, ending in a confession, told after Hamlet. Playing them found one thing to fix. From content version 101, a host stays with the visitor they let in for a few minutes, instead of setting off on an outing the same minute. Still open, for step 4: a culprit who has confessed still lets the player in, and seeing the victim fall isn't yet a moment of the player's story.
 
 The `go test ./...` suite (internal/simulation 388 s, 6 min 35 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+### The base game, then the mod on top (2 December 2026)
+
+The owner asked to see seed 42 on the base game alone, with only the Shakespeare narration, and then with the murder mystery mod on top. Both are printed ([printouts](../printouts/README.md)). The mod stacks without changing the base: through the whole first day the same commands get the same town, and the mod adds only its two things, a garden trowel and a flat iron. On the second morning the body is found and the mod's question appears. The player solves it by asking and by the weapon. The base game's book is told after Twelfth Night, and the mod's after Hamlet.
+
+Playing the base game alone showed gaps the mystery had covered. From content version 102 (`foundationVersion`, in [foundation.go](../../internal/simulation/foundation.go)):
+- **Errands are told.** Bringing someone what they asked for is a moment of both characters' stories (simulation). Meetings in a row are told as one sentence, “I met the porter, the clerk, the guest, and Kenji Kowalski.” (terminal).
+- **Waits.** Someone the waiter knows stops a wait only by coming right up to them, and the wait says who. When the hour waited for comes, that's what's said. Voices name the talk that stopped the wait, not the bakery's own chatter (simulation; this closes a step 3 open item).
+- **A held answer** to “How are you holding up?” is now said: “The guest doesn't answer straight away.” (simulation).
+- **The terminal.** “knead the dough” is offered only at the prep bench (simulation) and is worded properly (terminal). Things in a box are one bullet. “You reach X. X draws closer.” and a smile told twice are said once.
+
+The two step 3 printouts were played again at version 102 and end the same way. Three plain waits came out of the asking way's script, since the wait now stops when Wei Vasquez comes up.
+
+- Simulation: an errand is a moment of both stories from version 102 and not before, a known passer-by doesn't stop a wait while a stranger does, someone coming up says who, and the hour waited for is said. Kneading is offered only at the bench. [Version 102 checks](../../internal/simulation/foundation_test.go) · [Knead checks](../../internal/simulation/baking_test.go)
+- Terminal: meetings in a row read as one sentence. [Recap checks](../../cmd/sloptown/recap_test.go)
+
+The `go test ./...` suite (internal/simulation 372 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Still open: following someone who walks as fast as you stops at every step, the prep bench can't be seen, `tasks` after a finished errand says nobody asked you for anything, greeting someone again reintroduces you, and a long wait can list “Out of sight now” twice.
+

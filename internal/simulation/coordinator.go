@@ -487,9 +487,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		if p.Action == ActionWait {
-			noticed := interrupted || nextBakery.waitNoticed(bakery, scope, actorID, events, scene)
+			noticed, why := nextBakery.waitNoticed(bakery, scope, actorID, events, scene)
+			noticed = noticed || interrupted
 			var stop string
-			result.ContinueWalk, stop = nextBakery.continueWait(p, next.Tick(), noticed)
+			result.ContinueWalk, stop = nextBakery.continueWait(p, next.Tick(), noticed, why)
 			if stop != "" && !interrupted {
 				stop += nextBakery.heardWhileWaiting(bakery, actorID) // What voices stopped it (reread.go).
 			}

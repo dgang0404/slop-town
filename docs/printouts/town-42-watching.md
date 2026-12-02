@@ -227,7 +227,7 @@ Day 1 of spring, year 1, 7:19 (early morning).
 You wait.
   • To the south: Kenji Kowalski.
   • Known from around town: Kenji Kowalski.
-You stop waiting. Kenji Kowalski draws closer.
+You stop waiting. Kenji Kowalski comes up to you.
 
 > look
 You are on the street.
@@ -243,9 +243,9 @@ You are on the street.
 y  aa ? ? ?
 .  T  # ? ?
 aa @  # ? ?
-+  .  + ? ?
++  a  + ? ?
 ?  .  ? ? ?
-?  a  ? ? ?
+?  .  ? ? ?
 ?  .  ? ? ?
 
 > wait until evening
@@ -253,11 +253,11 @@ aa @  # ? ?
 You wait.
   • Out of sight now: Kenji Kowalski.
   • Out of sight now: the baker and the porter.
-You stop waiting.
   • To the north: Kenji Kowalski.
+You stop waiting. Kenji Kowalski comes up to you.
 
 > time
-Day 1 of spring, year 1, 8:25 (morning).
+Day 1 of spring, year 1, 8:26 (morning).
 
 > story
 The day so far: I met the porter.
@@ -267,11 +267,11 @@ The day so far: I met the porter.
 You head home.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
-  • Beside you: Kenji Kowalski.
+  • To the south: Kenji Kowalski.
   • Out of sight now: the Ali door.
   • Inside the bakery: the baker, the bakery phone, and the porter.
   • The baker is smiling.
-  • To the south: Kenji Kowalski.
+  • Kenji Kowalski moves farther away.
   • Known from around town: the porter.
   • Out of sight now: the crate.
 You head home to your house. You are in your living room.
@@ -289,7 +289,7 @@ Looking back on the day: I met the porter.
 You wake up.
 
 > time
-Day 1 of spring, year 1, 16:33 (afternoon).
+Day 1 of spring, year 1, 16:34 (afternoon).
 
 > go out
 
@@ -313,18 +313,20 @@ Day 1 of spring, year 1, 17:00 (evening).
 
 > wait until late evening
 
-You wait.
-  • Out of sight now: Nora Wong.
-  • Out of sight now: Wei Vasquez.
-The baker sits down. The porter sits down. The baker moves farther away. The porter moves farther away.
-It is late evening now.
+You stop waiting. Wei Vasquez comes up to you.
+  • In the bakery doorway: the baker, the porter, and Wei Vasquez.
+  • Nora Wong moves farther away.
 
 > time
-Day 1 of spring, year 1, 20:00 (late evening).
+Day 1 of spring, year 1, 17:01 (evening).
 
 > wait until night
 
 You wait.
+  • Out of sight now: Nora Wong.
+  • Out of sight now: Wei Vasquez.
+The baker sits down. The porter sits down.
+  • Inside the bakery: the baker and the porter.
   • To the south: Alma Delacroix.
   • Known from around town: Alma Delacroix.
   • To the south: Wei Vasquez.

@@ -63,6 +63,11 @@ var (
 	lostPattern = regexp.MustCompile(`^You lose sight of (.+)\.$`)
 	knowPattern = regexp.MustCompile(`^You know (.+) from around town\.$`)
 	nowPattern  = regexp.MustCompile(`^((?:The [a-z][a-z ]*)|(?:[A-Z][a-z]+ [A-Z][a-z]+)) is (now )?(.+)\.$`)
+	// A thing in a box, seen or seen again: “You see the recipe book in the
+	// crate.”, “The recipe book is in the crate inside the bakery.” They are
+	// grouped as “In the crate: the recipe book, the sack of flour.”
+	seeInPattern = regexp.MustCompile(`^You see (the [a-z ]+?) (in the [a-z ]+?)(?: inside the bakery| outside on the street)?\.$`)
+	isInPattern  = regexp.MustCompile(`^The ([a-z ]+?) is (in the [a-z ]+?)(?: inside the bakery| outside on the street)?\.$`)
 )
 
 // tidy arranges one step's sentences in the tidy layout. dim marks a place.
@@ -93,6 +98,14 @@ func tidy(sentences []string, dim func(string) string) string {
 		}
 		if m := knowPattern.FindStringSubmatch(s); m != nil {
 			known = append(known, m[1])
+			continue
+		}
+		if m := seeInPattern.FindStringSubmatch(s); m != nil {
+			add(m[2], m[1])
+			continue
+		}
+		if m := isInPattern.FindStringSubmatch(s); m != nil {
+			add(m[2], "the "+m[1])
 			continue
 		}
 		if m := seePattern.FindStringSubmatch(s); m != nil {

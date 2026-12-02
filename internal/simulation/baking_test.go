@@ -19,6 +19,22 @@ func TestKneadAtThePrepBench(t *testing.T) {
 		t.Fatal("baker should start with baking experience")
 	}
 	knead := spatialProposal(c, "knead", ActionKnead, ActionArgs{})
+	offersKnead := func() bool {
+		t.Helper()
+		options, err := c.AvailableActions(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range options {
+			if o.Action == ActionKnead {
+				return true
+			}
+		}
+		return false
+	}
+	if offersKnead() {
+		t.Fatal("kneading offered away from the prep bench")
+	}
 	if r := submitUnchanged(t, c, player, knead); r.Code != "action_unavailable" {
 		t.Fatal("player kneaded from the street", r)
 	}
@@ -35,6 +51,9 @@ func TestKneadAtThePrepBench(t *testing.T) {
 	walk(player, "east-2", East)
 	if c.bakery.Entities[player].Placement.Cell != c.bakery.PrepCell {
 		t.Fatal("player not at prep")
+	}
+	if !offersKnead() {
+		t.Fatal("kneading not offered at the prep bench")
 	}
 	if r := c.Submit(player, knead); r.Status != "accepted" || !strings.Contains(r.Message, "dense") {
 		t.Fatal("first knead", r)

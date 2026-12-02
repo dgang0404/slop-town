@@ -126,7 +126,7 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 	offer(ActionWait, ActionArgs{})
 	offer(ActionRest, ActionArgs{})
 	offer(ActionListen, ActionArgs{})
-	if b.ContentVersion >= bakingContentVersion {
+	if b.ContentVersion >= bakingContentVersion && b.atPrepBench(actorID) {
 		offer(ActionKnead, ActionArgs{})
 	}
 	if b.Entities[actorID].HiddenBehind != "" {

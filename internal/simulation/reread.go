@@ -91,6 +91,8 @@ func (b *Bakery) heardWhileWaiting(before *Bakery, actorID string) string {
 	for _, e := range b.Notebooks[actorID][len(before.Notebooks[actorID]):] {
 		switch {
 		case e.Murmur || e.Missed || e.Elsewhere:
+		case b.ContentVersion >= foundationVersion && !b.stopsWait(e, actorID):
+			// Talk that didn't stop the wait isn't what stopped it (foundation.go).
 		case e.Fragment:
 			return " You catch a few words nearby, but not who said them."
 		case (e.Overheard || e.Aside || e.Heard) && e.Subject != "" && e.Target != "" && e.Target != actorID:

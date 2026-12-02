@@ -411,52 +411,16 @@ You reach the Vasquez door.
 > wait until noon
 
 You wait.
-You stop waiting.
   • To the south: Nora Wong.
   • Known from around town: Nora Wong.
+You stop waiting. Nora Wong comes up to you.
+  • To the north: Wei Vasquez.
 
 > wait until noon
 
-  • To the north: Wei Vasquez.
-You stop waiting.
-  • Beside you: Nora Wong.
-  • Wei Vasquez draws closer.
-
-> wait
-
-Wei Vasquez draws closer.
+You wait.
   • Out of sight now: Nora Wong.
-
-> wait
-
-Wei Vasquez draws closer.
-
-> wait
-
-  • Beside you: Wei Vasquez.
-
-> look
-You are on the street.
-You feel low.
-  • To the west: the closed door of the bookshop.
-  • To the northwest: the closed door of the greengrocer's and the dry mint planter.
-  • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
-  • To the southeast: the closed Delacroix door.
-  • To the northeast: the closed Ali door.
-  • Beside you: Wei Vasquez.
-  • To the east: the closed Vasquez door.
-  • To the southwest: the closed Lindqvist door.
-  • Known from around town: Alma Delacroix and Wei Vasquez.
-
-. .  ? ? ?
-y .  ? ? ?
-. T  ? ? ?
-? .  ? ? ?
-+ .  + ? ?
-+ @a + ? ?
-+ .  + ? ?
-? a  ? ? ?
+You stop waiting. Wei Vasquez comes up to you.
 
 > talk to wei vasquez
 What do you say? Enter a number, or type cancel or another command to move on.

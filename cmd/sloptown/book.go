@@ -62,7 +62,7 @@ func bookHasDays(book simulation.Book) bool {
 // recapLines words a day's lines in its voice, without a frame.
 func recapLines(recap simulation.DayRecap) string {
 	var said []string
-	for _, l := range recap.Lines {
+	for _, l := range metTogether(recap.Lines) {
 		if s := recapSentence(recap.Voice, l); s != "" {
 			said = append(said, s)
 		}

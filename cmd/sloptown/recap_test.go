@@ -105,3 +105,17 @@ func TestTheVoices(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestMeetingsInARowAreOneLine(t *testing.T) {
+	lines := []simulation.RecapLine{
+		{Kind: simulation.BeatMet, Who: "the porter"}, {Kind: simulation.BeatMet, Who: "the clerk"}, {Kind: simulation.BeatMet, Who: "Kenji Kowalski"},
+		{Kind: simulation.RecapQuiet, Part: simulation.QuietMorning, Where: "on the street"},
+		{Kind: simulation.BeatMet, Who: "Ruth Ali"},
+		{Kind: simulation.BeatMet, Who: "the guest", Feeling: "pleased"},
+	}
+	got := recapText(frameStory, simulation.DayRecap{Lines: lines})
+	want := "The day so far: I met the porter, the clerk, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. I met the guest. It gladdened me."
+	if got != want {
+		t.Fatalf("got %q\nwant %q", got, want)
+	}
+}

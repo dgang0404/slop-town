@@ -54,7 +54,8 @@ func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return now.waitNoticed(&was, c.scope, player, nil, scene)
+		stopped, _ := now.waitNoticed(&was, c.scope, player, nil, scene)
+		return stopped
 	}
 	home := Placement{Cell: b.homeOf(someone).Entry}
 	if stops(home, Placement{Cell: far}) {

@@ -41,6 +41,8 @@ const (
 	BeatEscaped   = "escaped"    // The last wrong guess let the culprit get away.
 	BeatAccusedBy = "accused-by" // Was accused.
 	BeatHope      = "hope"       // Felt their life goal's pull that morning.
+	BeatHelped    = "helped"     // Brought someone what they'd asked for (foundation.go).
+	BeatHelpedBy  = "helped-by"  // Was brought what they'd asked for.
 )
 
 // Beat is one moment a character's story could be about.
@@ -91,6 +93,15 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 			if b.Entities[actor].Kind == Actor && e.ActorID != actor && !knewDead[e.ActorID] {
 				knewDead[e.ActorID] = true
 				add(BeatDeath, e.ActorID) // Word spreads to everyone (react.go).
+			}
+		case "item_given":
+			if b.ContentVersion >= foundationVersion && (p.Reward != "" || p.Errand != "") {
+				switch actor {
+				case e.ActorID:
+					add(BeatHelped, p.HolderID)
+				case p.HolderID:
+					add(BeatHelpedBy, e.ActorID)
+				}
 			}
 		case goalReached:
 			if e.ActorID == actor {

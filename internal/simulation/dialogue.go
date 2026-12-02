@@ -353,6 +353,9 @@ func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spat
 			x := &effect.payload.Dialogue
 			x.Words, x.Reply = x.lines()
 			effect.message = x.message(b.Entities[listener].Name)
+			if x.Open && x.Reply == "" && b.ContentVersion >= foundationVersion {
+				effect.message += "\nThe " + b.Entities[listener].Name + " doesn't answer straight away." // A held check-in (foundation.go).
+			}
 		}
 		return effect, failure
 	}

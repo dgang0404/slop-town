@@ -170,7 +170,7 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 			revealed = append(revealed, n.mark(indefiniteName(obj.Name)))
 		} else if holding && seen && explained[obj.Ref].Action == "" {
 			held = append(held, obj.Ref)
-		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref); detail != "" {
+		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref || strings.Contains(turn.Message, obj.Name+" comes up to you")); detail != "" {
 			lines = append(lines, detail)
 		}
 		if now.Recognition != "" && now.Recognition != was.Recognition && !introduced[obj.Ref] && !n.known[obj.Ref+now.Recognition] {
@@ -180,7 +180,9 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 			}
 			n.known[obj.Ref+now.Recognition] = true // Said once, not each time they come back into view.
 		}
-		if now.Expression != "" && now.Expression != was.Expression {
+		if now.Expression != "" && now.Expression != was.Expression &&
+			!(strings.HasSuffix(now.Expression, " is smiling.") && strings.Contains(turn.Message, "The "+obj.Name+" smiles")) {
+			// “The porter smiles and hands you the mirror” already shows the smile.
 			lines = append(lines, n.mark(now.Expression))
 		}
 	}
@@ -302,6 +304,8 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		before := squaredDistance(n.previous.Self.Cell, was.Cell)
 		after := squaredDistance(scene.Self.Cell, now.Cell)
 		switch {
+		case after < before && reached:
+			return "" // “You reach them”, or “they come up to you”, already says so.
 		case after < before:
 			return subject + " " + n.mark("draws closer") + "."
 		case after > before:
