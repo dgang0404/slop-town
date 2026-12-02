@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 9 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. All ten steps are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -88,7 +88,7 @@ In a town made with the death theme, each death someone sees or hears of affects
 
 Once the steps above give people enough reasons of their own, the seed can run the town forward before the story begins, for a number of years the seed also decides (owner decision, 1 December 2026). It would be a coarse run under the same rules, with marriages, moves, quarrels, favours and lies. Those events would be kept and marked as before the story. Relationships, values and kept memories would come from that history instead of being set directly, and the chronicle could tell the town's past. A history run without those reasons would only be a dull log, so this step comes last.
 
-### 10. A look at the town before you start
+### 10. ~~A look at the town before you start~~ (built 1 December 2026)
 
 The new-game screen would show a short preview of what the seed made: a few lines of the town's story and history, some of its people, and the player's own situation, all in the narrator's words and without hidden numbers. **Regenerate** draws a new seed and shows a new preview. From hard up there is no regenerating: the first town is the one you get (owner request, 1 December 2026). This belongs to the terminal, which asks the simulation for the preview, and it comes after the history (step 9), which gives the preview most of what it tells.
 
@@ -98,6 +98,8 @@ The new-game screen would show a short preview of what the seed made: a few line
 2. Steps 1 to 5 of this plan.
 3. Mystery steps 7 to 9: the example pack, lies told well and spotted, and checking every seed can be solved. Needs change who is out in the evening, and the mystery's evidence depends on that, so the checking has to come after needs.
 4. Steps 6 to 10 of this plan.
+
+The owner asked for steps 6 to 10 next, so they were built before the mystery's last steps, which come next. Those steps should be checked against the history (step 9), which changes who likes and trusts whom from day 1.
 
 Two more ideas belong to the mystery plan: how convincing a lie is against how readily it is spotted, and making every seed solvable by drawing again from the seed. See [the murder mystery](murder-mystery.md#order).
 
@@ -327,6 +329,35 @@ Tests:
   [Simulation checks](../../internal/simulation/history_test.go)
 
 The `go test ./...` suite (internal/simulation 150 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 10: a look at the town before you start (1 December 2026)
+
+- **The preview** (`preview.go`). The simulation describes what a seed made, in the narrator's words, with no hidden numbers:
+  - the town's size, its street and its businesses;
+  - three things from before the story (step 9), told in order: the most telling it has, weddings and quarrels before lies, courting, favours and moves;
+  - three of its grown-up townsfolk, as the town knows them: their work, who they're married to or walking out with, and where they live;
+  - the player's situation: new in town and known to nobody, with the pull of their life goal (step 7) as a feeling.
+
+  A town the player didn't size has no preview.
+- **The new-game screen** (`cmd/sloptown/preview.go`). Playing a new town the player sized (`-play -town …`, with no save yet at `-db`) first shows the preview with its seed.
+  - Typing `regenerate` draws the next town and shows it. The next seed comes from the current one, so a run of regenerations is the same from the same start.
+  - Any other command begins the game in the town shown last and is played as the first turn. Scripted games with no regenerate in them play as before, after the preview.
+  - A save that already exists opens straight away.
+- **From hard up there is no regenerating** (owner request, 1 December 2026). Kinda levels count. The preview says the town is the one you get, and the game begins; anything typed is played.
+- **Seed-42 village.** The preview tells of the village of 10 on Honeysuckle Row with a bookshop and a greengrocer's. It gives a couple starting to walk out, a lie found out and a favour from the year before the story, then three townsfolk and the player's pull toward love. Regenerating once gave a village of 12 on Willowbank Street, with a wedding and a quarrel in its past.
+- **No new content version.** The preview reads what the town already has, so the simulation's rules, older towns, the base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.** The seed-42 village's preview had the town line, three lines from its past, three people and the player's pull. It held no hidden words, and the same seed gave the same preview. The next seed was fixed and different, and a town the player didn't size had none. [Simulation checks](../../internal/simulation/preview_test.go)
+- **Terminal.**
+  - `regenerate` showed a second town, and the game began on that town's street.
+  - A save that exists opened without a preview, and a first command other than regenerate began the game and was played.
+  - On kinda hard there was one preview and no offer to regenerate.
+  - A bakery without a town had no preview.
+
+  [Terminal checks](../../cmd/sloptown/preview_test.go)
+
+The `go test ./...` suite (internal/simulation 151 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

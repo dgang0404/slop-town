@@ -106,6 +106,13 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	var submit func(simulation.Proposal, *simulation.CommandInput) (simulation.Turn, error)
 	request := 1
 	requestID := func() string { return *batch + "/" + strconv.Itoa(request) }
+	if *play && setup.Town != "" && newGame(*path) {
+		var err error
+		if *seed, stdin, err = chooseTown(setup, scope, *seed, stdin, stdout); err != nil { // The new-game screen (preview.go).
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+	}
 	if *path == "" {
 		c, err := setup.NewCoordinator(scope, *seed)
 		if err != nil {

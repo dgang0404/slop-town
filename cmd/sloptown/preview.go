@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+)
+
+// The new-game screen (docs/plans/inner-life.md, step 10). Before a new town
+// the player sized begins, the terminal shows what the seed made, as the
+// simulation tells it. Typing regenerate draws another town from the next
+// seed; any other command begins this one and is played as the first turn.
+// From hard up there is no regenerating: the first town is the one you get.
+
+const regenerateWord = "regenerate"
+
+// newGame reports whether starting now makes a new town rather than loading one.
+func newGame(path string) bool {
+	if path == "" {
+		return true
+	}
+	_, err := os.Stat(path)
+	return errors.Is(err, fs.ErrNotExist)
+}
+
+// chooseTown shows the preview and lets the player draw another town until
+// they begin. It returns the seed to make the town with, and what's left of
+// the input, the first command included.
+func chooseTown(setup simulation.BakerySetup, scope simulation.Scope, seed int64, in io.Reader, out io.Writer) (int64, io.Reader, error) {
+	r := bufio.NewReader(in)
+	regenerate := !simulation.NoTakeBacks(setup.Difficulty)
+	for {
+		c, err := setup.NewCoordinator(scope, seed)
+		if err != nil {
+			return seed, r, err
+		}
+		fmt.Fprintf(out, "A look at your town (seed %d)\n", seed)
+		for _, line := range c.Preview() {
+			fmt.Fprintln(out, "  "+line)
+		}
+		if !regenerate {
+			fmt.Fprintln(out, "There's no drawing another town at this difficulty: this is the one you get.")
+			fmt.Fprintln(out)
+			return seed, r, nil
+		}
+		fmt.Fprintln(out, "Type regenerate to draw another town, or any command to begin in this one.")
+		fmt.Fprintln(out)
+		line, err := r.ReadString('\n')
+		if strings.TrimSpace(line) != regenerateWord || err != nil && line == "" {
+			return seed, io.MultiReader(strings.NewReader(line), r), nil
+		}
+		seed = simulation.NextSeed(seed)
+	}
+}

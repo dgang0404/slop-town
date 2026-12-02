@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// A look at the town before you start (docs/plans/inner-life.md, step 10).
+// The terminal's new-game screen asks the simulation for a short preview of
+// what a seed made, in the narrator's words and without hidden numbers:
+//   - the town: its size, its street and its businesses;
+//   - a few things from before the story (history.go), the most telling;
+//   - some of its people, as anyone in town would know them: their work,
+//     and who they're married to or walking out with;
+//   - the player's own situation: new in town, and the pull of their life
+//     goal (goals.go), told as a feeling.
+//
+// Regenerating draws the next seed from this one (NextSeed), so a run of
+// regenerations is the same every time from the same start. Whether the
+// player may regenerate belongs to the terminal: from hard up they can't.
+const (
+	previewPast   = 3 // Things from before the story the preview tells.
+	previewPeople = 3
+)
+
+// pastPriority is which things from before the story say most about a town.
+var pastPriority = []string{pastMarried, pastQuarrel, pastLie, pastCourted, pastHelped, pastMoved}
+
+// NextSeed is the seed a regenerated town is made with.
+func NextSeed(seed int64) int64 {
+	return int64(seededSample(seed, "regenerate", 0) >> 1)
+}
+
+// Preview describes what this town's seed made, before the story begins.
+func (c *Coordinator) Preview() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.bakery.preview()
+}
+
+func (b *Bakery) preview() []string {
+	if b.Town == "" {
+		return nil
+	}
+	var lines []string
+	town := fmt.Sprintf("A %s of %d people", map[string]string{TownVillage: "village", TownTown: "town"}[b.Town], b.Population)
+	if b.Town != TownVillage && b.Town != TownTown {
+		town = fmt.Sprintf("A town of %d people", b.Population)
+	}
+	if street := b.StreetName(); street != "" {
+		town += " on " + street
+	}
+	var shops []string
+	for i := range b.Businesses {
+		shops = append(shops, "a "+b.kindOf(&b.Businesses[i]).Name)
+	}
+	switch n := len(shops); n {
+	case 0:
+		town += ", with the bakery at its heart."
+	case 1:
+		town += ", with the bakery and " + shops[0] + "."
+	default:
+		town += ", with the bakery, " + strings.Join(shops[:n-1], ", ") + " and " + shops[n-1] + "."
+	}
+	lines = append(lines, town)
+
+	// The most telling things from before the story, told in order.
+	var chosen []int
+	for _, kind := range pastPriority {
+		for i := len(b.History) - 1; i >= 0 && len(chosen) < previewPast; i-- {
+			if b.History[i].Kind == kind && !slices.Contains(chosen, i) {
+				chosen = append(chosen, i)
+				break
+			}
+		}
+	}
+	slices.Sort(chosen)
+	past := b.Past()
+	for _, i := range chosen {
+		lines = append(lines, past[i])
+	}
+
+	// Some of its people, as the town knows them.
+	grown := b.grownTownsfolk()
+	order := slices.Clone(grown)
+	shuffle(b.Seed, "preview/people", order)
+	for _, id := range order[:min(previewPeople, len(order))] {
+		e := b.Entities[id]
+		line := e.Name
+		var about []string
+		if bz := b.workplaceOf(id); bz != nil {
+			about = append(about, "the "+b.kindOf(bz).Job+" at the "+b.kindOf(bz).Name)
+		}
+		switch {
+		case e.Married:
+			about = append(about, "married to "+b.Entities[e.Partner].Name)
+		case e.Partner != "":
+			about = append(about, "walking out with "+b.Entities[e.Partner].Name)
+		}
+		if address := b.Address(id); address != "" {
+			about = append(about, "lives at "+address)
+		}
+		if len(about) > 0 {
+			line += ": " + strings.Join(about, ", ")
+		}
+		lines = append(lines, line+".")
+	}
+
+	// The player's own situation.
+	you := "You've just arrived in town, and nobody here knows you yet."
+	if g, ok := b.hoping(b.playerID()); ok {
+		you += " " + g.Pull
+	}
+	return append(lines, you)
+}
