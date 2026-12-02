@@ -323,10 +323,11 @@ const (
 	// rereadVersion (96, in reread.go): the street crime is at the far end, motives fit the past, and no two people ask for the same thing.
 	// talkPauseVersion (97, in talk_pause.go): a townsperson greeted or spoken to stops a few minutes to talk.
 	// readableVersion (98, in readable.go): front doors carry the family's name, and waits stop only for someone who comes close.
+	// depthVersion (99, in depth.go): a mystery weapon's build shows when examined, to match against the wound.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = readableVersion
+	latestContentVersion = depthVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -366,7 +367,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = readableVersion
+		b.ContentVersion = depthVersion
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {

@@ -247,3 +247,25 @@ func TestTheMurderMysteryPack(t *testing.T) {
 		}
 	}
 }
+
+// The mod's weapons each have a look, and each wound says something of the
+// shape that made it, so the two can be matched (content/murder-mystery).
+func TestTheModsWoundsFitTheirWeapons(t *testing.T) {
+	shapes := map[string][2]string{ // A word in the wound, and in the look.
+		"rolling-pin":    {"rounded", "round"},
+		"flat-iron":      {"pointed", "point"},
+		"garden-trowel":  {"edge", "edge"},
+		"marble-bookend": {"corner", "corners"},
+		"copper-kettle":  {"round", "round"},
+	}
+	c, err := Compose([]string{filepath.Join("..", "..", "content", "murder-mystery")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range c.Weapons {
+		want, ok := shapes[w.ID]
+		if !ok || !strings.Contains(w.Harm, want[0]) || !strings.Contains(w.Look, want[1]) {
+			t.Fatal(w.ID, w.Harm, "|", w.Look)
+		}
+	}
+}

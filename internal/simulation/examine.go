@@ -84,5 +84,8 @@ func (b *Bakery) examination(view Observation, ref string) (finding, detail stri
 			}
 		}
 	}
+	if look := b.weaponLook(target); look != "" && inReach(observer, at) {
+		finding += ". " + look // Its build, to match against a wound (depth.go).
+	}
 	return finding + ".", detail
 }

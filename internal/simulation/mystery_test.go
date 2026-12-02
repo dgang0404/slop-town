@@ -11,9 +11,9 @@ import (
 func mysteryPack() Pack {
 	return Pack{Ref: PackRef{"whodunit", 1}, Themes: []string{ThemeDeath, ThemeMystery},
 		Weapons: &ListEdit[Weapon]{Entries: []Weapon{
-			{"rolling-pin", "rolling pin", "a bruise at the temple", "a smear of flour on its handle"},
-			{"flat-iron", "flat iron", "a bruise at the back of the head", "a fresh scuff on its base"},
-			{"trowel", "garden trowel", "a scrape along the arm", "fresh soil under its rim"},
+			{"rolling-pin", "rolling pin", "a bruise at the temple", "a smear of flour on its handle", "long and round"},
+			{"flat-iron", "flat iron", "a bruise at the back of the head", "a fresh scuff on its base", ""},
+			{"trowel", "garden trowel", "a scrape along the arm", "fresh soil under its rim", ""},
 		}},
 		Motives: &ListEdit[Motive]{Entries: []Motive{{"debt", "owed {victim} money", ""}}},
 		MysteryNarration: &ListEdit[NarrationLine]{Entries: []NarrationLine{

@@ -102,7 +102,7 @@ The `go test ./...` suite (internal/simulation 137 s), the phase 0 check script 
 
 - **The theme** (`mystery.go`). A pack's `lists.json` sets `"themes": ["death", "mystery"]`; the mystery theme needs death too. The mystery's rules will switch on only in such a town.
 - **The lists.** The base game has none of these, and a mystery pack must bring them all:
-  - `weapons`: at least three, each with a `name`, the `harm` it leaves, told plainly and briefly as the owner's cosy tone asks, and the `trace` examining it finds;
+  - `weapons`: at least three, each with a `name`, the `harm` it leaves, told plainly and briefly as the owner's cosy tone asks, and the `trace` examining it finds, and optionally its `look`, its build, which examining it always shows, so a wound that describes its shape can be matched to it (from version 99, [depth](depth.md));
   - `motives`: why someone might have done it, with `{victim}` for the victim;
   - `mystery_narration`: the mod's own narrator lines, one for each moment, each with only its own placeholders. The moments are `found` (`{victim}`, `{place}`), `wrong` (`{accused}`), `solved` (`{culprit}`, `{victim}`, `{place}`, `{weapon}`) and `escaped` (`{culprit}`).
 

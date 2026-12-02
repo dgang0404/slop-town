@@ -31,6 +31,7 @@ type Weapon struct {
 	Name  string // Such as “rolling pin”.
 	Harm  string // What examining the victim finds, such as “a bruise at the temple”.
 	Trace string // What examining the weapon finds, such as “a smear of flour on its handle”.
+	Look  string `json:",omitempty"` // Its build, which examining it always shows, such as “long and round, and heavy at the ends” (depth.go).
 }
 
 // Motive is one reason someone might have done it.
@@ -67,7 +68,8 @@ func (c *TownContent) validMystery() error {
 		return fmt.Errorf("a mystery needs at least %d weapons", minWeapons)
 	}
 	if err := checkList("weapons", c.Weapons, func(w Weapon) string { return w.ID }, func(w Weapon) bool {
-		return plainText(w.Name, 40) && plainText(w.Harm, 120) && plainText(w.Trace, 120) && !strings.ContainsAny(w.Name+w.Harm+w.Trace, "{}")
+		return plainText(w.Name, 40) && plainText(w.Harm, 120) && plainText(w.Trace, 120) && (w.Look == "" || plainText(w.Look, 120)) &&
+			!strings.ContainsAny(w.Name+w.Harm+w.Trace+w.Look, "{}")
 	}); err != nil {
 		return err
 	}

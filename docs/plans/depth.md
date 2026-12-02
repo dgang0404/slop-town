@@ -40,12 +40,40 @@ A small town should still feel full.
 - **The town's own stories run alongside.** Courtships, falling-outs, errands and goals carry on through a mystery, and the player can step into them or not.
 - **Things to do that aren't questions.** Helping with work, sharing a meal, being let in more often as trust grows. These are ways to come to know people, which opens roads 4 and 5.
 
-## Order, if approved
+## Noticing takes time (owner idea, 2 December 2026)
 
-1. Match wound to weapon, and the culprit getting rid of it (road 3). This is small, and it makes things count.
+The owner: rooms will be seeded with furniture, pictures, shelves, drawers and other things, and `look` would grow huge if it listed them all. A person entering a room doesn't see everything at once. Some things you notice straight away, some only after a while, and some not at all. Looking and listening should be skills that grow with use, working with the perception stat the game already has.
+
+- **A first glance.** On entering, `look` shows the room's people, doors and the big, plain things. Smaller things each have a seeded noticeability, and a glance finds them by chance, weighed by perception.
+- **Looking around.** Staying and looking again, or `look around`, takes a minute and finds more each time, until the room has given up what this person can see. Waiting in a room lets things come to you the same way.
+- **A closer look.** `examine` a thing (a shelf, a desk, a picture) gives a look at that thing alone: what's on the shelf, what's in the picture, a drawer left ajar. This is where small clues hide: a chipped corner, a note, mud on a boot.
+- **Listening the same way.** `listen` picks up the loud things at once, and with time and skill the quiet ones: a murmur through a wall, footsteps outside.
+- **Skills that grow.** Looking, examining and listening already build perception. Perception decides how much a glance finds, how fast looking around finds the rest, and what a closer look reveals. Two players in the same room can come away with different things.
+- **Same rules for everyone.** Townsfolk notice by the same rules, so a sharp-eyed neighbour may spot what the player missed, and tell someone.
+- **Many seeds together.** Each game is composed from several seeds working together: the town, its people, the crime, each room's things, and what each person notices. A clue might be in plain sight in one game and tucked in a drawer in the next, and noticed by the player, a neighbour, or nobody. So every game unfolds differently, without anything being scripted.
+
+This adds a road to the mystery: **searching**, a careful look through a place finding what a glance missed. It also fills small towns, since every home becomes a place with its own things to find.
+
+## Order
+
+The owner approved the plan on 2 December 2026.
+
+1. Match wound to weapon, and the culprit getting rid of it (road 3). This is small, and it makes things count. *The matching is built (see below); the culprit getting rid of the weapon comes with step 4, when the culprit acts on what they fear.*
 2. Confronting (road 4), for players and NPCs alike.
 3. The road-coverage test, with printouts of one town solved two ways.
 4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7).
 5. Menus that differ by person.
+6. Noticing takes time: seeded furnishings, a first glance, looking around, closer looks, and listening, all by perception. It may come sooner, as it is also how a seeded room hides a clue.
 
 Each step comes with a content version, tests, and a playthrough read for coherence before it's printed.
+
+## Results
+
+### Step 1: the wound points to the weapon (2 December 2026)
+
+From content version 99, a pack's weapon can have a `look`, its build, which examining it always shows: “You find the flat iron in the crate. It's heavy, with a flat base that narrows to a point.” The murder mystery mod's wounds now describe the shape that made them, such as “a bruise on the brow, with a small cut where a corner struck”, beside a marble bookend that is “a heavy block of marble, with sharp corners”. So the body points at a kind of weapon before any trace is found, and a player can match them by reasoning. Towns made earlier keep their pack's old text, which is saved with them.
+
+- Simulation: a weapon's build shows from version 99, only for a weapon that has one, and not in older towns. [Simulation checks](../../internal/simulation/depth_test.go)
+- Content: every weapon in the mod has a look, and each wound shares a word of shape with its weapon's look. [Content checks](../../internal/content/content_test.go)
+
+The `go test ./...` suite (internal/simulation 329 s, 5 min 29 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

@@ -1,11 +1,11 @@
 {
   "themes": ["death", "mystery"],
   "weapons": {"entries": [
-    {"id": "rolling-pin", "name": "rolling pin", "harm": "a bruise at the temple", "trace": "a smear of flour on its handle, and a dent in the wood"},
-    {"id": "flat-iron", "name": "flat iron", "harm": "a bruise at the back of the head", "trace": "a fresh scuff on its base, and a thread caught on the handle"},
-    {"id": "garden-trowel", "name": "garden trowel", "harm": "a scrape along the arm and a bruise above the ear", "trace": "fresh soil packed under its rim"},
-    {"id": "marble-bookend", "name": "marble bookend", "harm": "a bruise on the brow", "trace": "a chip off one corner, freshly broken"},
-    {"id": "copper-kettle", "name": "copper kettle", "harm": "a bruise at the shoulder and the jaw", "trace": "a new dent in its side, still bright"}
+    {"id": "rolling-pin", "name": "rolling pin", "harm": "a long, rounded bruise at the temple", "trace": "a smear of flour on its handle, and a dent in the wood", "look": "long and round, and heavy at the ends"},
+    {"id": "flat-iron", "name": "flat iron", "harm": "a bruise at the back of the head, flat, and pointed at one end", "trace": "a fresh scuff on its base, and a thread caught on the handle", "look": "heavy, with a flat base that narrows to a point"},
+    {"id": "garden-trowel", "name": "garden trowel", "harm": "a thin scrape along the arm, as from an edge, and a bruise above the ear", "trace": "fresh soil packed under its rim", "look": "a thin metal blade with a hard edge, on a wooden handle"},
+    {"id": "marble-bookend", "name": "marble bookend", "harm": "a bruise on the brow, with a small cut where a corner struck", "trace": "a chip off one corner, freshly broken", "look": "a heavy block of marble, with sharp corners"},
+    {"id": "copper-kettle", "name": "copper kettle", "harm": "round bruises at the shoulder and the jaw", "trace": "a new dent in its side, still bright", "look": "round-bellied copper, heavy when full"}
   ]},
   "motives": {"entries": [
     {"id": "debt", "text": "owed {victim} more money than they could ever pay back"},

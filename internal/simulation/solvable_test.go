@@ -38,9 +38,9 @@ func TestEverySeedIsSolvable(t *testing.T) {
 func TestAnUnsolvableDrawIsDrawnAgain(t *testing.T) {
 	p := mysteryPack()
 	p.Weapons = &ListEdit[Weapon]{Entries: []Weapon{
-		{"rolling-pin", "rolling pin", "a bruise at the temple", "a smear of flour on its handle"},
-		{"flat-iron", "flat iron", "a bruise at the temple", "a fresh scuff on its base"},
-		{"trowel", "garden trowel", "a scrape along the arm", "fresh soil under its rim"},
+		{"rolling-pin", "rolling pin", "a bruise at the temple", "a smear of flour on its handle", ""},
+		{"flat-iron", "flat iron", "a bruise at the temple", "a fresh scuff on its base", ""},
+		{"trowel", "garden trowel", "a scrape along the arm", "fresh soil under its rim", ""},
 	}}
 	lists, err := ComposeContent([]Pack{p})
 	if err != nil {
