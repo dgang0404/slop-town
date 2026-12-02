@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// Story beats (docs/plans/narration-engine.md, step 1). The moments a story
+// could be about, found in what one character knew: their own events, their
+// notebook and their kept memories. Nothing else. Each beat keeps the events
+// it stands for, so it can always be traced:
+//   - firsts: meeting someone, going somewhere for the first time, being let
+//     into someone's home;
+//   - turning points: a feeling strong enough to keep (memories.go), a rumor
+//     heard, a lie found out, a liar's face slipping, a death in town, a
+//     life goal coming true, an accusation made or suffered;
+//   - hopes: the mornings the player felt their life goal's pull, which come
+//     from the day rather than an event.
+//
+// Beats read what's already recorded, so they need no new content version
+// and older towns have them too, as far as their rules recorded things.
+// Weighing which beats mattered is step 2; wording them, later steps.
+const (
+	BeatMet       = "met"        // Introduced to someone, or they to us.
+	BeatPlace     = "place"      // Went somewhere for the first time.
+	BeatLetIn     = "let-in"     // Let into someone's home.
+	BeatFelt      = "felt"       // A feeling strong enough to keep.
+	BeatRumor     = "rumor"      // Told something about someone, by someone who says another saw it.
+	BeatLieFound  = "lie-found"  // A rumor checked with its witness turned out made up.
+	BeatSlip      = "slip"       // Saw a liar's face slip (slips.go).
+	BeatDeath     = "death"      // Heard of a death in town.
+	BeatGoal      = "goal"       // Their life goal came true.
+	BeatAccused   = "accused"    // Accused someone.
+	BeatAccusedBy = "accused-by" // Was accused.
+	BeatHope      = "hope"       // Felt their life goal's pull that morning.
+)
+
+// Beat is one moment a character's story could be about.
+type Beat struct {
+	Tick     int64
+	Kind     string
+	With     string   // Who it was with or about, if anyone.
+	Place    string   // Where, for a first visit: a floor, or the bakery.
+	Feeling  string   // For a felt beat: the feeling (react.go).
+	Strength int      // For a felt beat: how strong, from 2 to 10.
+	Events   []uint64 // The events it stands for. A hope stands for a morning instead.
+}
+
+// Beats finds the moments of one character's story, in order, from the
+// events they knew of.
+func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Beat, error) {
+	var beats []Beat
+	met, places, felt := map[string]bool{}, map[string]bool{}, map[uint64]bool{}
+	var lastTick int64 = -1
+	err := visit(func(e Event) error {
+		lastTick = max(lastTick, e.Tick)
+		p := e.Payload
+		add := func(kind, with string) {
+			beats = append(beats, Beat{Tick: e.Tick, Kind: kind, With: with, Events: []uint64{e.Sequence}})
+		}
+		switch e.Kind {
+		case "actor_introduced":
+			other := ""
+			switch actor {
+			case e.ActorID:
+				other = p.Target
+			case p.Target:
+				other = e.ActorID
+			}
+			if other != "" && !met[other] {
+				met[other] = true
+				add(BeatMet, other)
+			}
+		case "body_found":
+			if b.Entities[actor].Kind == Actor && e.ActorID != actor {
+				add(BeatDeath, e.ActorID) // Word spreads to everyone (react.go).
+			}
+		case goalReached:
+			if e.ActorID == actor {
+				add(BeatGoal, "")
+			}
+		case "mystery_accused":
+			switch actor {
+			case e.ActorID:
+				add(BeatAccused, p.Target)
+			case p.Target:
+				add(BeatAccusedBy, e.ActorID)
+			}
+		}
+		if e.ActorID != actor {
+			return nil
+		}
+		// Their own moves: the first time somewhere, and being let in.
+		if place := b.beatPlace(e); place != "" && !places[place] {
+			places[place] = true
+			beats = append(beats, Beat{Tick: e.Tick, Kind: BeatPlace, Place: place, Events: []uint64{e.Sequence}})
+			if e.Kind == "door_knocked" {
+				beats = append(beats, Beat{Tick: e.Tick, Kind: BeatLetIn, With: b.hostOf(place, actor), Place: place, Events: []uint64{e.Sequence}})
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	// From their notebook: strong feelings, rumors, lies found out and slips.
+	notes := b.Notebooks[actor]
+	for _, n := range notes {
+		switch {
+		case n.Strength >= keptFrom:
+			felt[n.SourceSequence] = true
+			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatFelt, With: n.Subject, Feeling: n.Feeling, Strength: n.Strength, Events: []uint64{n.SourceSequence}})
+		}
+		switch {
+		case n.Witness != "" && n.Checked == 0:
+			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatRumor, With: n.Subject, Events: []uint64{n.SourceSequence}})
+		case n.Checked != 0 && n.Denied:
+			teller := ""
+			if i := slices.IndexFunc(notes, func(x NotebookEntry) bool { return x.SourceSequence == n.Checked }); i >= 0 {
+				teller = notes[i].Subject
+			}
+			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatLieFound, With: teller, Events: []uint64{n.Checked, n.SourceSequence}})
+		case n.Action == SightExpression && n.Expression == glancedAway:
+			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatSlip, With: n.Subject, Events: []uint64{n.SourceSequence}})
+		}
+	}
+	// Kept memories of things with no notebook entry, such as hearing of a
+	// death. Memories from before the story belong to the town's past.
+	for _, k := range b.Entities[actor].Kept {
+		if k.Sequence != 0 && k.Tick >= 0 && !felt[k.Sequence] {
+			beats = append(beats, Beat{Tick: k.Tick, Kind: BeatFelt, With: k.About, Feeling: k.Feeling, Strength: k.Strength, Events: []uint64{k.Sequence}})
+		}
+	}
+	// The mornings they felt their hope's pull, up to the last event.
+	for day := int64(0); lastTick >= 0 && day <= townDay(lastTick); day++ {
+		if b.DayPull(actor, day*minutesPerDay) != "" {
+			beats = append(beats, Beat{Tick: day * minutesPerDay, Kind: BeatHope})
+		}
+	}
+	slices.SortStableFunc(beats, func(x, y Beat) int {
+		switch {
+		case x.Tick < y.Tick:
+			return -1
+		case x.Tick > y.Tick:
+			return 1
+		}
+		return 0
+	})
+	return beats, nil
+}
+
+// beatPlace is where one of a character's own events took them, if it's
+// somewhere to go into: the bakery, a business or a home. The street isn't.
+func (b *Bakery) beatPlace(e Event) string {
+	d := e.Payload.Destination
+	switch e.Kind {
+	case "actor_went_in":
+		return e.Payload.Target
+	case "door_knocked":
+		if d.FloorID != "" && b.homeOn(d.FloorID) != nil {
+			return d.FloorID
+		}
+	case "actor_moved": // Walking in, entering included.
+		if d.FloorID != "" && b.inPlace(d, b.InteriorID) {
+			return b.InteriorID
+		}
+	}
+	return ""
+}
+
+// hostOf is who lives in the home on this floor, for a let-in beat: its first
+// resident other than the visitor.
+func (b *Bakery) hostOf(floor, visitor string) string {
+	if h := b.homeOn(floor); h != nil {
+		for _, id := range h.household() {
+			if id != visitor {
+				return id
+			}
+		}
+	}
+	return ""
+}
+
+// knew reports whether a character knew of an event: they took part in it,
+// it's in their notebook or memories, or it was news to the whole town.
+func (b *Bakery) knew(actor string, e Event) bool {
+	if e.ActorID == actor || e.Payload.Target == actor || e.Kind == "body_found" {
+		return true
+	}
+	if slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence }) {
+		return true
+	}
+	return slices.ContainsFunc(b.Entities[actor].Kept, func(k KeptMemory) bool { return k.Sequence == e.Sequence })
+}
+
+// StoryBeats finds a character's beats from this coordinator's history.
+func (c *Coordinator) StoryBeats(actor string) ([]Beat, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.bakery.Beats(actor, func(record func(Event) error) error {
+		for _, e := range c.events {
+			if err := record(e); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// BeatLine describes a beat plainly, with when it happened and the events it
+// stands for, for developer tools: “Day 2 of spring, 19:05  slip: Tansy
+// Mossgrove [events 412]”. A felt beat shows its hidden strength.
+func (b *Bakery) BeatLine(beat Beat) string {
+	d := b.dateAt(beat.Tick)
+	minute := b.ClockMinute(beat.Tick)
+	line := fmt.Sprintf("Day %d of %s, %d:%02d  %s", d.Day, d.Season, minute/60, minute%60, beat.Kind)
+	if beat.With != "" {
+		line += ": " + b.called(beat.With)
+	}
+	if beat.Place != "" {
+		line += " at " + b.beatPlaceName(beat.Place)
+	}
+	if beat.Kind == BeatFelt {
+		line += fmt.Sprintf(", %s %d", beat.Feeling, beat.Strength)
+	}
+	if len(beat.Events) > 0 {
+		line += fmt.Sprintf(" [events %s]", strings.Trim(fmt.Sprint(beat.Events), "[]"))
+	}
+	return line
+}
+
+// beatPlaceName names a place for developer tools: as a trip names it, or a home by its address.
+func (b *Bakery) beatPlaceName(place string) string {
+	if name := b.placeName(place); name != "" {
+		return name
+	}
+	if h := b.homeOn(place); h != nil {
+		for _, id := range h.household() {
+			if a := b.Address(id); a != "" {
+				return a
+			}
+		}
+	}
+	return place
+}

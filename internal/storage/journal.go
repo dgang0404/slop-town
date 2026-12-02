@@ -53,24 +53,52 @@ func BakeryJournal(path string, scope simulation.Scope, actor string) ([]simulat
 
 // BakeryChronicle tells a saved town's days from its events, for developer tools.
 func BakeryChronicle(path string, scope simulation.Scope) ([]simulation.ChronicleDay, error) {
+	var days []simulation.ChronicleDay
+	err := withTownEvents(path, scope, func(b *simulation.Bakery, visit func(func(simulation.Event) error) error) error {
+		var err error
+		days, err = b.Chronicle(visit)
+		return err
+	})
+	return days, err
+}
+
+// BakeryBeats lists the moments of a saved character's story, each with when
+// it happened, for developer tools (narration engine, step 1).
+func BakeryBeats(path string, scope simulation.Scope, actor string) ([]string, error) {
+	var lines []string
+	err := withTownEvents(path, scope, func(b *simulation.Bakery, visit func(func(simulation.Event) error) error) error {
+		if b.Entities[actor].Kind != simulation.Actor {
+			return fmt.Errorf("no saved actor %q", actor)
+		}
+		beats, err := b.Beats(actor, visit)
+		for _, beat := range beats {
+			lines = append(lines, b.BeatLine(beat))
+		}
+		return err
+	})
+	return lines, err
+}
+
+// withTownEvents opens a saved town and visits its events in order.
+func withTownEvents(path string, scope simulation.Scope, use func(*simulation.Bakery, func(func(simulation.Event) error) error) error) error {
 	db, err := openTimelineDB(path, true)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer db.Close()
 	tx, err := db.Begin()
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer tx.Rollback()
 	state, err := committedState(tx, scope, 4)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if state.Bakery == nil {
-		return nil, fmt.Errorf("no saved town")
+		return fmt.Errorf("no saved town")
 	}
-	return state.Bakery.Chronicle(func(record func(simulation.Event) error) error {
+	return use(state.Bakery, func(record func(simulation.Event) error) error {
 		rows, err := tx.Query("SELECT event FROM timeline_event WHERE world=? AND timeline=? ORDER BY seq", scope.WorldID, scope.TimelineID)
 		if err != nil {
 			return err

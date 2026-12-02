@@ -1,6 +1,6 @@
 # The narration engine: from events to a story
 
-Status: planned 1 December 2026, waiting for the owner's answers (see “Questions for the owner”). Nothing is built yet. The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
+Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Step 1 is built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
 
 ## Where the narrator stands
 
@@ -29,7 +29,7 @@ What's missing is the story. The narrator reports events one at a time and never
 
 ## The steps
 
-### 1. Story beats
+### 1. ~~Story beats~~ (built 1 December 2026)
 
 The simulation turns the events a character knew into **beats**, the moments a story could be about:
 - firsts: meeting someone, going somewhere new, being let into a home;
@@ -47,13 +47,29 @@ Each beat gets a weight from how strongly it was felt (the kept-memory strength)
 
 At the end of each day, the journal tells the day's most important beats in a short first-person passage. The same passage shows when the player goes to sleep, or on request (`story`). For example: “I met Wren Wickerby at the bookshop. Alder Teacombe told me a story that wasn't true, and I found out. I keep thinking about it.”
 
-### 4. Story shapes
+### 4. Story shapes from Shakespeare's plays
 
-Each life goal names a story shape, a list a pack can extend: the course of love, a good name earned, learning, an outsider finding a place, a wrong put right. A shape has stages, each recognised from beats:
-- **The course of love:** meeting someone; growing fond; something in the way; an understanding.
-- **A good name:** a stranger in town; a first kindness returned; trusted by one; trusted by the street.
+The story shapes are Shakespeare's plays, part of the base game (owner decision, 1 December 2026). Each play is a shape: a short list of stages, each recognised from beats, and the themes it needs. Shapes are a list a pack can extend. The narrator notices which play the player's days resemble, and how far into it they are. It opens a new chapter when the stage changes, titles it plainly from the stage, and draws the day's line from that play and stage. Nothing is forced: the plays are recognised, never scripted, and if the player's days go another way the shape simply doesn't advance.
 
-The narrator notices which stage the player's own story has reached. It opens a new chapter when the stage changes, gives the chapter a title, and draws the day's line from those that suit the stage. The shapes are patterns taken from Shakespeare's plays, already the narrator's source. Nothing is forced: if the player's days go another way, the shape simply doesn't advance, and another shape can be recognised instead.
+Many plays fit what the simulation already does:
+- **Much Ado About Nothing:** a lie told, believed and found out, then trust mended. This is the rumor and lie system.
+- **As You Like It:** a stranger arrives in a new place and finds friends and love. This is the player's own arrival.
+- **Twelfth Night:** affection that runs one way, and a mistake about who feels what. Affection here is already one-way.
+- **A Midsummer Night's Dream:** loves crossed and uncrossed among a few people.
+- **The Winter's Tale:** an old wrong, years passing, a reconciliation. This is the history before day 1.
+
+With a mod's themes switched on, the tragedies wake up:
+- **Hamlet** (death, so the murder mystery): someone close is killed, a suspicion, a test that catches the conscience (the slip of mystery step 8, “the play's the thing”), the truth named.
+- **Othello** (death): a teller of lies poisons trust between people who cared for each other.
+- **Macbeth** (death): ambition, and a crime that won't stay hidden, told from the culprit's side.
+- **Romeo and Juliet** (death and the grown-up mod): lovers from households at odds (quarrels in the town's past), a secret bond, a tragic end.
+
+So a mod layers a play on the foundation in three ways:
+- it switches on the themes the play needs;
+- it can arrange for the ingredients to exist, as the mystery already picks a victim and a culprit;
+- it can add its own plays, stages and wording.
+
+The narrator, beats and recognition stay the same for every mod.
 
 ### 5. Memory in the telling
 
@@ -85,9 +101,35 @@ Steps 1 and 2 come first: everything else reads beats and their weights. Step 3 
 
 Each step gets its tests, its results here and a commit, as inner life did. The existing transcripts and journal exports must stay as they are until a step changes them on purpose, and each change is recorded.
 
-## Questions for the owner
+## Owner decisions (1 December 2026)
 
-1. **When should the day be summed up?** Proposed: in the journal at the end of each day and when the player goes to sleep, plus a `story` command any time. It could also be the journal only.
-2. **Chapter titles.** Proposed: plain titles from the stage, such as “A stranger in town” or “Something in the way”. An alternative is play-like “Act One: …” headings, or both.
-3. **How often memories surface in play.** Proposed: at most once a day per person, only on meeting them. More often makes the past feel closer and the narration busier.
-4. **Other people's stories.** Residents have beats too. Should the player be able to hear someone's story, by asking how their week has been? Proposed for later, after step 7. It is the same rules for everyone, but more words to write.
+The owner took every proposal:
+1. **The day is summed up** in the journal at the end of each day, when the player goes to sleep, and with a `story` command any time.
+2. **Chapter titles** are plain, from the stage, such as “A stranger in town”.
+3. **Memories surface in play** at most once a day per person, on meeting them.
+4. **Other people's stories,** heard by asking how someone's week has been, come later, after step 7.
+5. **Shakespeare is the foundation.** The plays are the base game's story shapes, and mods layer on them: Hamlet with the murder mystery, Romeo and Juliet with the grown-up mod (step 4).
+
+## Results
+
+### Step 1: story beats (1 December 2026)
+
+- **The beats** (`internal/simulation/beats.go`). For any character, the simulation finds the moments their story could be about, from their own events, their notebook and their kept memories, and nothing else:
+  - **Firsts.** Meeting someone (an introduction either way), going somewhere new (the bakery, a business or a home, not the street) and being let into someone's home, with who let them in.
+  - **Turning points.** A feeling strong enough to keep (strength 2 or more), a rumor heard, a lie found out by checking with its witness (with who told it), a liar's face slipping, a death in town, their life goal coming true, and an accusation made or suffered.
+  - **Hopes.** The mornings the player felt their goal's pull. These stand for a morning rather than an event.
+
+  Each beat keeps the events it stands for. A first counts once. Memories from before the story belong to the town's past, not the story.
+- **Shakespeare's ingredients.** These are the beats the plays will be recognised from (step 4). A rumor heard, then found out, is Much Ado. A first arrival and new places are As You Like It. A death, a slip and an accusation are Hamlet.
+- **No new rules.** Beats read what's already recorded, so they need no content version, older towns have them as far as their rules recorded things, and the smoke hash is untouched.
+- **Developer tool.** `go run ./cmd/sloptown beats -db PATH [-actor ID]` lists a character's beats with their day, time and events. A felt beat shows its hidden strength, so the tool is for developers. In a seed-42 mystery village where the player only waited, the player's story so far was the death and a morning's pull. A townsperson's story was their first visit to the bakery, the death, and meeting the baker and the porter.
+
+Tests:
+- **Simulation.**
+  - Hand-made events and notes gave every kind of beat in order, each with its events. A second introduction and a second visit weren't new, someone else's introduction wasn't the player's, and a faint feeling and a memory from before the story weren't beats. Every hope had its morning's pull, and the accused had a beat of it too.
+  - In a played mystery, the player introduced themselves to the culprit, asked about last night and accused them. Every beat traced to events in the history the player knew of, the death, the rumor and the accusation were there, and asking again gave the same beats.
+
+  [Simulation checks](../../internal/simulation/beats_test.go)
+- **Terminal.** The tool listed a townsperson's beats from a save and refused someone who isn't there. [Terminal checks](../../cmd/sloptown/preview_test.go)
+
+The `go test ./...` suite (internal/simulation 307 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

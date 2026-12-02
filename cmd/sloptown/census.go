@@ -113,3 +113,37 @@ func runChronicle(args []string, stdout, stderr io.Writer) int {
 	}
 	return 0
 }
+
+// runBeats lists the moments of one character's story, from what they knew:
+// a developer tool for the narration engine (docs/plans/narration-engine.md).
+func runBeats(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sloptown beats", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	path := flags.String("db", "", "existing SQLite save")
+	world := flags.String("world", "bakery", "saved world")
+	timeline := flags.String("timeline", "main", "saved timeline")
+	actor := flags.String("actor", "bakery/player", "whose story")
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	scope := simulation.Scope{WorldID: *world, TimelineID: *timeline}
+	if flags.NArg() != 0 || *path == "" || !scope.Valid() {
+		flags.Usage()
+		return 2
+	}
+	lines, err := storage.BakeryBeats(*path, scope, *actor)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	if len(lines) == 0 {
+		fmt.Fprintln(stdout, "Nothing in this story yet.")
+	}
+	for _, line := range lines {
+		fmt.Fprintln(stdout, line)
+	}
+	return 0
+}
