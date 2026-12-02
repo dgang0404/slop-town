@@ -396,6 +396,8 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextBakery.advanceAffection(events)
 		nextBakery.advanceTrust(events)
 		events = nextBakery.noticeExpressions(faces, events)
+		var slipped []string
+		events, slipped = nextBakery.noticeSlips(events, actorID) // slips.go
 		nextBakery.advanceGrowth(events)
 		scene, err = (State{Clock: &next, Bakery: nextBakery}).Scene(scope, actorID)
 		if err != nil {
@@ -418,6 +420,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				soundLines = append([]string{message}, soundLines...)
 			}
 			message = strings.Join(soundLines, "\n")
+		}
+		for _, liar := range slipped {
+			message += "\n" + nextBakery.slipLine(liar) // A liar's face slipping, seen (slips.go).
 		}
 		result.Observation = scene.Observation
 		scene.ActionTarget = primary.payload.Target

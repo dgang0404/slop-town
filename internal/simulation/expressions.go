@@ -39,10 +39,11 @@ func (b *Bakery) sceneExpression(e SpatialEntity) string {
 	return ""
 }
 
-var expressionMemory = map[string]string{flushed: "'s face redden.", setJaw: "'s jaw tighten.", smiling: " smile."}
+var expressionMemory = map[string]string{flushed: "'s face redden.", setJaw: "'s jaw tighten.", smiling: " smile.",
+	glancedAway: " glance away."} // A liar's face slipping (slips.go).
 
 func (b *Bakery) expressionWords(s NotebookEntry) string {
-	return "I saw the " + b.Entities[s.Subject].Name + expressionMemory[s.Expression]
+	return "I saw " + b.theName(s.Subject) + expressionMemory[s.Expression]
 }
 
 type face struct{ embarrassed, irritated, pleased int }

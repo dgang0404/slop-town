@@ -19,6 +19,8 @@ On an evening soon after you arrive, someone in town is killed, and the next mor
 
 When you think you know, find the culprit and `accuse NAME on the street with WEAPON` (or `at home`). How many wrong guesses you get depends on the difficulty. Only when it ends, solved or not, do you learn why they did it.
 
+A liar's face can slip. Charm and intellect hide it, and a sharp eye or knowing them well sees it: “their eyes flick away from yours”. It's a real sign, but only the witness can prove it.
+
 ## What's in the pack
 
 A pack is a folder with two files ([content packs](../../docs/content-packs.md)).
@@ -52,4 +54,4 @@ Check a pack with `go run ./cmd/packcheck murder-mystery`, and list installed pa
 
 ## Still to come
 
-Lies told well and spotted, and the tuning that makes every seed solvable. See the plan.
+The tuning that makes every seed solvable. See the plan.

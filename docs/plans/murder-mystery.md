@@ -1,6 +1,6 @@
 # The murder mystery mod
 
-Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 7 are built: death for mod towns, the town carrying on without the dead, the mystery's lists, the crime itself, set up by the seed and played out by the rules, the clues, accusing, so a mystery plays from start to end, and the finished example pack (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
+Status: planned 1 December 2026, and all four questions are settled. Steps 1 to 8 are built: death for mod towns, the town carrying on without the dead, the mystery's lists, the crime itself, set up by the seed and played out by the rules, the clues, accusing, so a mystery plays from start to end, the finished example pack, and lies that can slip (see Results). The owner wants the victim to be one of the town's own residents, in towns of seven residents or more, so the mystery now builds on [procedural towns](procedural-towns.md), which come before every mod (owner decision, 1 December 2026). No code yet. This is the first example mod ([mods](mods.md#a-murder-mystery-mod)): a classic whodunit, in which someone in town is found dead and the player works out who did it, where and with what.
 
 ## What it builds on
 
@@ -52,7 +52,7 @@ The prologue must always leave enough evidence to name the culprit, the room and
 5. ~~**Clues.**~~ Built 1 December 2026. Examining the body and the weapons, the witnesses' accounts, and the culprit's lie.
 6. ~~**Accusing**, and how the mystery ends.~~ Built 1 December 2026.
 7. ~~**The example pack**, `content/murder-mystery`.~~ Built 1 December 2026.
-8. **Lies, told well and spotted.** How convincing a lie is would depend on the liar's charm and intellect. Whether a listener notices a slip would depend on their perception and how well they know the liar. A slip shows on the face, so noticing it is seeing something real, and the clue stays fair.
+8. ~~**Lies, told well and spotted.**~~ Built 1 December 2026. How convincing a lie is would depend on the liar's charm and intellect. Whether a listener notices a slip would depend on their perception and how well they know the liar. A slip shows on the face, so noticing it is seeing something real, and the clue stays fair.
 9. **Tuning**, checking every seed is solvable. If a crime leaves too little evidence to name the culprit, the room and the weapon, the setup draws again from the seed with a count of tries mixed in. It stays deterministic and needs no clues placed by hand.
 
 Steps 7 to 9 come after the first five steps of [inner life](inner-life.md), since needs change who is out in the evening, and the evidence depends on that (owner decision, 1 December 2026). The owner then asked for all of inner life first, so steps 7 to 9 are built on top of the town's history (inner life step 9) as well.
@@ -239,6 +239,26 @@ Tests:
 - **Loader.** The bundled pack composed with eight lines added to the base game's, every base line still there, the honesty lean changed and no value added. The motive was in the solved and escaped lines only. [Loader checks](../../internal/content/content_test.go)
 
 The `go test ./...` suite (internal/simulation 152 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 8: lies, told well and spotted (1 December 2026)
+
+- **Telling it well** (`slips.go`). Whenever someone tells a lie, their face may slip. That means a made-up rumor, or the culprit's alibi. How likely depends on the liar's charm and intellect together, out of twenty: at 10 between them about half the time, at 16 a fifth, at 20 never. Only a lie can slip, so a slip is always real.
+- **Spotting it.** The listener sees the slip if their perception reaches 7. Liking or being family with the liar counts two toward that, and knowing them one. A stranger's slip is hard to read. With the player's perception at 5 on medium, the player sees the slips of people they like, or of people they know once their perception reaches 6. A sharper eye, which listening and examining build, sees more.
+- **What's seen is the face.** The player reads “As Tansy Mossgrove says it, their eyes flick away from yours.” The listener keeps it as an expression in their notebook, and the journal says “I saw Tansy Mossgrove glance away.” It costs the liar a step of the listener's trust. It isn't proof: checking with the witness still is.
+- **Same rules for everyone.** A resident who hears a lie can see the slip, and the player's own made-up rumors can slip in front of a sharp-eyed neighbour. The player never sees their own face.
+- **A fix on the way.** A remembered expression named a townsperson with “the” (“I saw the Tansy Mossgrove smile.”). It now uses the name alone, as everything else does.
+- **Version 92.** Towns the player sizes are made at content version 92. Older towns, the base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - Out of 200 tellings, a liar at 1 and 1 slipped at least 160 times, at 5 and 5 between 70 and 130, at 8 and 8 at most 60, and at 10 and 10 never.
+  - A stranger's slip went unseen at perception 5, and was seen at 7 or by someone who likes the liar.
+  - In a mystery town, a clumsy culprit asked about last night slipped within ten tellings in front of a sharp-eyed player. The player read it, it cost a step of trust, and the notebook and journal kept it. The town restored, and a perfect liar never slipped.
+  - A glance away in an older town was rejected.
+
+  [Simulation checks](../../internal/simulation/slips_test.go)
+
+The `go test ./...` suite (internal/simulation 155 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Questions for the owner
 
