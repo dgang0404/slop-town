@@ -33,8 +33,9 @@ func TestADaysRecap(t *testing.T) {
 	for _, l := range lines {
 		kinds = append(kinds, l.Kind)
 	}
-	// The six weightiest, in order; of the two at 5, the earlier.
-	want := []string{RecapQuiet, BeatMet, BeatMet, BeatSlip, BeatLieFound, BeatAccused, BeatDeath, RecapQuiet}
+	// The six weightiest, in order. The two meetings share one place
+	// (stacking.go), so the let-in is told too.
+	want := []string{RecapQuiet, BeatMet, BeatMet, BeatSlip, BeatLieFound, BeatAccused, BeatLetIn, BeatDeath, RecapQuiet}
 	if len(kinds) != len(want) {
 		t.Fatal(kinds)
 	}
@@ -43,7 +44,7 @@ func TestADaysRecap(t *testing.T) {
 			t.Fatal(kinds)
 		}
 	}
-	if lines[0].Where != "at home" || lines[0].Part != QuietMorning || lines[7].Where != "on the street" || lines[2].Who != b.Entities[o].Name {
+	if lines[0].Where != "at home" || lines[0].Part != QuietMorning || lines[8].Where != "on the street" || lines[2].Who != b.Entities[o].Name {
 		t.Fatal(lines)
 	}
 }

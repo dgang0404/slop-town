@@ -1,0 +1,52 @@
+{
+  "basement_reasons": {"mode": "replace", "entries": [
+    {"id": "teapot-house", "story": "A charm you bought at a fair turned your house into a rather small teapot, and the {host} took you in until it wears off."},
+    {"id": "lost-shadow", "story": "You lost your shadow at cards, and the {host} let you stay in the basement, where nobody minds a missing shadow."},
+    {"id": "hen-house", "story": "The witch you rented from turned your rooms back into the hen house they once were, and the {host} took you in."}
+  ]},
+  "keepsakes": {"entries": [
+    {"id": "scrying-glass", "name": "scrying glass", "use": "You spend a minute gazing into the scrying glass, and the mist inside clears to show you as you really are."},
+    {"id": "talking-locket", "name": "talking locket", "use": "You open the talking locket, and for a minute it tells you, rather frankly, what you're made of."}
+  ]},
+  "given_names": {"entries": [
+    {"id": "rowan", "name": "Rowan"}, {"id": "sorrel", "name": "Sorrel"}, {"id": "juniper", "name": "Juniper"},
+    {"id": "anwen", "name": "Anwen"}, {"id": "briony", "name": "Briony"}, {"id": "linden", "name": "Linden"},
+    {"id": "marisol", "name": "Marisol"}, {"id": "ember", "name": "Ember"}
+  ]},
+  "family_names": {"entries": [
+    {"id": "thornbury", "name": "Thornbury"}, {"id": "ashgrove", "name": "Ashgrove"}, {"id": "nightingale", "name": "Nightingale"},
+    {"id": "silverleaf", "name": "Silverleaf"}, {"id": "moonfield", "name": "Moonfield"}, {"id": "hollins", "name": "Hollins"}
+  ]},
+  "street_names": {"mode": "replace", "entries": [
+    {"id": "wychwood-lane", "name": "Wychwood Lane"}, {"id": "moonwell-row", "name": "Moonwell Row"}, {"id": "hollyhock-hollow", "name": "Hollyhock Hollow"}
+  ]},
+  "businesses": {"entries": [
+    {"id": "apothecary", "name": "apothecary", "job": "apothecary", "opens": 8, "closes": 18},
+    {"id": "charm-shop", "name": "charm shop", "job": "charm-maker", "opens": 10, "closes": 17}
+  ]},
+  "epigraphs": {"entries": [
+    {"id": "isle-full-of-noises", "text": "Be not afeard; the isle is full of noises, sounds and sweet airs, that give delight and hurt not.", "source": "The Tempest, Act 3, Scene 2"},
+    {"id": "wild-thyme", "text": "I know a bank where the wild thyme blows.", "source": "A Midsummer Night's Dream, Act 2, Scene 1"},
+    {"id": "what-fools", "text": "Lord, what fools these mortals be!", "source": "A Midsummer Night's Dream, Act 3, Scene 2"},
+    {"id": "ill-met", "text": "Ill met by moonlight, proud Titania.", "source": "A Midsummer Night's Dream, Act 2, Scene 1"}
+  ]},
+  "goals": {"entries": [
+    {"id": "old-charms", "name": "learning the old charms", "need": "",
+     "hope": "I'd like to learn the old charms my grandmother knew.",
+     "pull": "You find yourself wondering what charms this town keeps, and who would teach you.",
+     "done": "I learned the old charms at last.",
+     "lines": ["wild-thyme", "such-stuff"], "touches": ["met", "helped", "helped-by"], "play": "midsummer"}
+  ]},
+  "plays": {"entries": [
+    {"id": "midsummer", "name": "A Midsummer Night's Dream", "stages": [
+      {"title": "Into the wood", "beats": ["place"], "lines": [
+        {"id": "wild-thyme-play", "text": "I know a bank where the wild thyme blows.", "source": "A Midsummer Night's Dream, Act 2, Scene 1"}]},
+      {"title": "Strangers met", "beats": ["met"], "lines": [
+        {"id": "what-fools-play", "text": "Lord, what fools these mortals be!", "source": "A Midsummer Night's Dream, Act 3, Scene 2"}]},
+      {"title": "A favour done", "beats": ["helped", "helped-by"], "lines": [
+        {"id": "friends-meet", "text": "Jack shall have Jill; nought shall go ill.", "source": "A Midsummer Night's Dream, Act 3, Scene 2"}]},
+      {"title": "All mended", "beats": ["goal"], "lines": [
+        {"id": "shadows-offended", "text": "If we shadows have offended, think but this, and all is mended.", "source": "A Midsummer Night's Dream, Act 5, Scene 1"}]}
+    ]}
+  ]}
+}

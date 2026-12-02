@@ -54,8 +54,24 @@ func (b *Bakery) dayRecap(actor string, story []StoryMoment, day int64) []RecapL
 	}
 	slices.SortStableFunc(beats, func(x, y int) int { return today[y].Weight - today[x].Weight })
 	keep := map[int]bool{}
-	for _, i := range beats[:min(recapBeats, len(beats))] {
-		keep[i] = true
+	slots, metSlot := 0, false
+	for _, i := range beats {
+		if today[i].Beat.Kind == BeatMet && b.ContentVersion >= stackVersion {
+			// The day's meetings are told together, “I met the porter, the
+			// clerk, and the guest.”, so they share one place (stacking.go).
+			if !metSlot && slots == recapBeats {
+				continue
+			}
+			if !metSlot {
+				slots, metSlot = slots+1, true
+			}
+			keep[i] = true
+			continue
+		}
+		if slots < recapBeats {
+			slots++
+			keep[i] = true
+		}
 	}
 	var lines []RecapLine
 	for i, m := range today {

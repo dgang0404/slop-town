@@ -798,7 +798,7 @@ It is already evening.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for.
+The day so far: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix.
 
 > wait until late evening
 
@@ -833,7 +833,7 @@ You see the bed in your bedroom.
   • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for.
+Looking back on the day: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix.
 You wake up.
 
 > time
@@ -1299,7 +1299,7 @@ A stranger's days in a village of 10 on Honeysuckle Row, after Hamlet.
 Chapter 1 — The story begins
 
 Day 1 of spring, year 1
-I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. The day passed quietly at home.
+I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix. The day passed quietly at home.
 
 Chapter 2 — A death · Questions · The conscience caught · The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2

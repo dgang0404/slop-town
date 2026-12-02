@@ -83,3 +83,32 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 		t.Fatal("the hour waited for wasn't said", stop)
 	}
 }
+
+// From stackVersion, a day's meetings share one of the recap's places, so
+// meeting many people doesn't crowd out an errand done the same day.
+func TestMeetingsShareOnePlace(t *testing.T) {
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	b := c.bakery
+	var story []StoryMoment
+	for n := 1; n <= recapBeats+1; n++ {
+		story = append(story, StoryMoment{Beat: Beat{Tick: int64(n), Kind: BeatMet, With: b.TownsfolkID(n)}, Weight: 6, Mattered: true})
+	}
+	story = append(story, StoryMoment{Beat: Beat{Tick: 50, Kind: BeatHelped, With: b.TownsfolkID(1)}, Weight: 6, Mattered: true})
+	for _, version := range []int{stackVersion - 1, stackVersion} {
+		b.ContentVersion = version
+		lines := b.dayRecap(player, story, townDay(1))
+		helped := slices.ContainsFunc(lines, func(l RecapLine) bool { return l.Kind == BeatHelped })
+		met := 0
+		for _, l := range lines {
+			if l.Kind == BeatMet {
+				met++
+			}
+		}
+		if version >= stackVersion && (!helped || met != recapBeats+1) {
+			t.Fatal("meetings crowded out the errand", lines)
+		}
+		if version < stackVersion && (helped || met != recapBeats) {
+			t.Fatal("an older town's recap changed", lines)
+		}
+	}
+}

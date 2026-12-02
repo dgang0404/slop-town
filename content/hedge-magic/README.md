@@ -1,0 +1,32 @@
+# hedge-magic
+
+The second example mod: a village where small, homely magic is part of everyday life ([mods plan](../../docs/plans/mods.md#a-magical-mod)). It is words and lists only. The rules are the base game's, and no rule is added yet, so the magic is in what the town is called, who lives there, what they hope for, and how the story is told.
+
+## Playing it
+
+```
+go run ./cmd/sloptown bakery -second-table -town village -mod hedge-magic -play
+```
+
+It stacks with the murder mystery:
+
+```
+go run ./cmd/sloptown bakery -second-table -town village -mod hedge-magic -mod murder-mystery -play
+```
+
+## What's in the pack
+
+`lists.json` changes these lists ([content packs](../../docs/content-packs.md#lists)):
+
+- **`basement_reasons`**, `replace`: on super hard, the player lodges in a basement for a magical reason, a house turned into a teapot or a shadow lost at cards, as the mods plan asks.
+- **`street_names`**, `replace`: Wychwood Lane, Moonwell Row or Hollyhock Hollow.
+- **`given_names`, `family_names`**, `add`: names such as Rowan, Juniper, Marisol, Thornbury and Silverleaf join the base lists, so a town mixes the two.
+- **`businesses`**, `add`: an apothecary and a charm shop, each with someone working there.
+- **`keepsakes`**, `add`: a scrying glass and a talking locket, which show their owner their own hidden numbers.
+- **`goals`**, `add`: “learning the old charms”. Nothing makes it come true yet, so it is a hope people tell and the narrator weighs.
+- **`epigraphs`**, `add`: lines from The Tempest and A Midsummer Night's Dream.
+- **`plays`**, `add`: A Midsummer Night's Dream as a story shape, “Into the wood”, “Strangers met”, “A favour done” and “All mended”. A day of meeting people and doing someone a favour is told after it.
+
+## Not yet
+
+Magic that does something (a charm that works, a potion that changes a level, as the grown-up mod plans for drink) needs rules in the simulation, and would get its own plan first. Shops hold nothing yet, the charm shop included.

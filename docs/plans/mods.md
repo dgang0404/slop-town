@@ -34,6 +34,8 @@ The first example mod (owner decision, 30 November 2026): a classic whodunit. So
 
 A town with magic in it. A player on super hard needs a magical reason to be staying in someone's basement, and the mod supplies those reasons in place of the base game's.
 
+*Started 2 December 2026 as [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists only: magical basement reasons in place of the base ones, its own street names, names added to the base lists, an apothecary and a charm shop, two keepsakes, a hope to learn the old charms, lines from The Tempest and A Midsummer Night's Dream, and A Midsummer Night's Dream as a story shape. Magic that does something needs rules, and a plan of its own first.*
+
 ### Careers, skills and adventures
 
 Mods are also where the game can grow in new narrative directions: careers, skills, tasks, and quests and adventures. These build on the use-based skills and professions already planned ([learnable skills](phase-5.md#planned-mechanic--professions-and-learnable-skills)), and on the first [quest](quests.md), whose list of wants has stable IDs a mod can add to.
@@ -45,6 +47,7 @@ Procedural towns and their residents come first, before every mod (owner decisio
 1. ~~The content loader, which every mod needs.~~ Built 30 November 2026.
 2. The murder mystery mod. Planned in [its own plan](murder-mystery.md). Step 1, death for mod towns, is built. The victim is one of the town's residents, so it builds on [procedural towns](procedural-towns.md).
 3. The grown-up mod: sex and drugs.
+4. Hedge magic, the second example, and a check that mods stack (owner request, 2 December 2026: “top priority”). *Built (see “Stacking” below).*
 
 ## How a mod reaches the game
 
@@ -72,6 +75,16 @@ Results:
 - **Existing tests.** The quest and home tests now use the exported entry types and the town's own lists. `packcheck`'s tests are unchanged, and its output line is the same.
 
 The `go test ./...` suite (internal/simulation 122 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## Stacking (2 December 2026)
+
+The owner asked for a stacking check first: the base game, the mystery alone, the magic alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town.
+
+- **The test.** `TestModsStack` makes twelve seeds four ways from the real pack files in `content/`. With the mystery and its weapons taken away, the town is made of the same things (layout, people and names, homes, families, businesses, street, past, hopes, keepsake and things) whether the mystery joined the base game or the magic town. Naming the packs in either order gives the identical town. The magic town has no mystery and no death, and its street and businesses come from its own lists. The mystery's values list leans its people toward honesty, which shifts their trust a little; the test leaves such inner numbers out, as they are the pack's own doing. [Stacking checks](../../internal/content/stacking_test.go)
+- **Printouts.** Seed 42 with hedge magic alone, and with both mods: the first day is the same apart from the mystery's two things. The magic town's book is told after A Midsummer Night's Dream, and the stacked town's after Hamlet. [Printouts](../printouts/README.md)
+- **Found while playing.** Meeting six people filled the six places in a day's story and pushed out the errand. From content version 103 (`stackVersion`, [stacking.go](../../internal/simulation/stacking.go)), a day's meetings share one place. [Recap checks](../../internal/simulation/foundation_test.go)
+
+The `go test ./...` suite (internal/simulation 380 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 ## Questions for the owner
 

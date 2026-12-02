@@ -1,5 +1,19 @@
 # Printouts
 
+## Two mods stacked (2 December 2026, content version 103)
+
+The owner asked for a stacking check as the top priority: the base game, the mystery mod alone, a magic mod alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town. The magic mod is new, [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists with no rules of its own.
+- [Hedge magic alone](town-42-magic.md): the same town shape with magical names, Moonwell Row, a charm shop, a hope to learn the old charms, and the base day's errand. Nobody dies. The book is told after A Midsummer Night's Dream, the mod's own play.
+- [Hedge magic and the mystery, stacked](town-42-magic-and-mystery.md): the first day's commands get exactly the same day, plus the mystery's trowel and flat iron. Alma Delacroix is found dead, and Mira Vasquez's eyes flick away as they give an alibi. Mira confesses when told it doesn't hold up. The book is told after Hamlet.
+
+**The test.** `TestModsStack` builds twelve seeds four ways, from the real pack files. Taking away the mystery and its weapons, the town is made of the same things (layout, people, names, homes, families, businesses, street, past, hopes, keepsake, things) whether the mystery was added to the base game or to the magic town. Naming the packs in either order gives the identical town. The magic town has no mystery and no death, and its street and businesses come from its own lists. The mystery does tilt its people toward honesty, which shifts trust a little; that is one of its own lists, and the test leaves inner numbers out. [Stacking checks](../../internal/content/stacking_test.go)
+
+**Fixed while playing them.** Meeting six people filled the six places a day's story has, so the errand done that day went untold. From version 103, a day's meetings share one place, as they're told in one sentence. The seed-42 printouts below were played again, and their days now tell everyone met.
+
+**Still open.**
+- The magic does nothing yet: no charm works, and the charm shop, like every shop, holds nothing.
+- Following someone who walks as fast as you stops after every step. Next on the list.
+
 ## The base game, then the mod on top (2 December 2026, content version 102)
 
 The owner asked to see the same town on the base game alone, with only the Shakespeare narration and no mod, and then with the murder mystery mod on top, to see how a mod stacks. Seed 42, on easy and in the tidy layout:

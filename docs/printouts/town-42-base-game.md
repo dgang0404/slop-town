@@ -798,7 +798,7 @@ It is already evening.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for.
+The day so far: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix.
 
 > wait until late evening
 
@@ -833,7 +833,7 @@ You see the bed in your bedroom.
   • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for.
+Looking back on the day: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix.
 You wake up.
 
 > time
@@ -942,5 +942,5 @@ Chapter 1 — A stranger in town · A new face
 “Some are born great, some achieve greatness, and some have greatness thrust upon 'em.” — Twelfth Night, Act 2, Scene 5
 
 Day 1 of spring, year 1
-I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. The day passed quietly at home.
+I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix. The day passed quietly at home.
 ```

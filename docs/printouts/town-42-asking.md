@@ -496,7 +496,7 @@ You find the marble bookend on the ground here, a chip off one corner, freshly b
 You tell Wei Vasquez, “It was you, on the street, with the marble bookend.” It all fits at last. Wei Vasquez did it, in the street at the far end of Honeysuckle Row, with the marble bookend, because they had a secret that Alma Delacroix had found out. The town breathes out, and remembers Alma Delacroix kindly.
 
 > story
-The day so far: Alma Delacroix is dead. I met the clerk. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me. Wei Vasquez let me in. I named Wei Vasquez as the one who did it, and it all came out.
+The day so far: Alma Delacroix is dead. I met the clerk, the guest, Wei Vasquez, and Ruth Ali. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me. Wei Vasquez let me in. I named Wei Vasquez as the one who did it, and it all came out.
 
 > book
 The Book of a Life
@@ -511,5 +511,5 @@ Chapter 2 — A death · Questions · The conscience caught · The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
 Day 2 of spring, year 1, so far
-Alma Delacroix is dead. I met the clerk. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me. Wei Vasquez let me in. I named Wei Vasquez as the one who did it, and it all came out.
+Alma Delacroix is dead. I met the clerk, the guest, Wei Vasquez, and Ruth Ali. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me. Wei Vasquez let me in. I named Wei Vasquez as the one who did it, and it all came out.
 ```
