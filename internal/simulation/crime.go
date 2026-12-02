@@ -73,6 +73,9 @@ func (b *Bakery) mysteryTurn(scope Scope, id string, tick int64) (effect spatial
 		return spatialEffect{}, true
 	}
 	// The culprit.
+	if b.disposing(tick) {
+		return b.disposeTurn(scope, id, act), true // Getting rid of the weapon (fear.go).
+	}
 	if m.Done && !holding && b.ContentVersion >= talkPauseVersion {
 		return spatialEffect{}, false // The deed done and the weapon put away, they go back to their life (talk_pause.go).
 	}
@@ -245,6 +248,14 @@ func (b *Bakery) validCrime() error {
 	victim := b.Entities[m.Victim]
 	if victim.Dead != m.Done || (m.Found && !m.Done) || (m.Done && (m.CrimeTick < m.Evening || victim.CloseDetail == "")) || (!m.Done && m.CrimeTick != 0) {
 		return fmt.Errorf("invalid crime")
+	}
+	if (len(m.Feared) > 0 || m.Disposed) && (b.ContentVersion < fearVersion || !m.Found) || m.Disposed && len(m.Feared) == 0 {
+		return fmt.Errorf("invalid fear") // fear.go
+	}
+	for _, id := range m.Feared {
+		if b.Entities[id].Kind != Actor || id == m.Culprit {
+			return fmt.Errorf("invalid fear")
+		}
 	}
 	return nil
 }

@@ -136,6 +136,9 @@ type Mystery struct {
 	Wrong   map[string]int `json:",omitempty"` // Wrong accusations, by accuser.
 	Solved  string         `json:",omitempty"` // Who named the culprit, place and weapon.
 	Escaped bool           `json:",omitempty"` // An accuser's last guess was wrong, and the culprit got away.
+	// The culprit's fear (fear.go).
+	Feared   []string `json:",omitempty"` // Who the culprit fears: those who asked about last night or confronted them.
+	Disposed bool     `json:",omitempty"` // The culprit has got rid of the weapon.
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.

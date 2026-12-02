@@ -2,7 +2,7 @@
 
 Both mods together. The first day's commands are the same as with [hedge magic alone](town-42-magic.md), and so is everything the town does that day. The mystery adds only its things: a garden trowel in the crate and a flat iron at the greengrocer's.
 
-The player sleeps through the night. In the morning, word spreads that Alma Delacroix has been found lying still at the far end of Moonwell Row. The player examines the body and follows Mira Vasquez into the bakery, where Mira gives an alibi naming Ruth Ashgrove, and their eyes flick away as they say it. Ruth Ashgrove doesn't remember it. Told so, Mira confesses: “… All right. It was me. I never meant it to go so far.” At the Vasquez door, Mira lets the player in, and the chipped marble bookend fits the wound. **Solved by asking and confronting. With a death in it, the book is told after Hamlet rather than the magic's play.**
+The player sleeps through the night. In the morning, word spreads that Alma Delacroix has been found lying still at the far end of Moonwell Row. The player examines the body and follows Mira Vasquez into the bakery, where Mira gives an alibi naming Ruth Ashgrove, and their eyes flick away as they say it. Ruth Ashgrove doesn't remember it. Told so, Mira confesses: “… All right. It was me. I never meant it to go so far.” At the Vasquez door, Mira, who now fears the player, opens it a crack and shuts it again. That night Mira leaves the bookend at the far end of the street. The player finds it there in the morning, chipped to fit the wound, and waits until Mira comes by. **Solved by asking and confronting. With a death in it, the book is told after Hamlet rather than the magic's play.**
 
 This is one of [the printouts of mods stacking](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic-and-mystery.txt](scripts/town-42-magic-and-mystery.txt). To play it again:
 
@@ -1333,19 +1333,186 @@ You wait.
 
 > knock on the vasquez door
 
-You knock on the Vasquez door. Mira Vasquez opens the door and lets you in. You are in Mira Vasquez's home, at 4 Moonwell Row.
-  • Beside you: Mira Vasquez and the marble bookend.
+You knock on the Vasquez door. Mira Vasquez opens the door a crack, sees it's you, and shuts it again.
+
+> look
+You are on the street.
+You feel low.
+  • To the west: the closed door of the charm shop.
+  • To the northwest: the closed door of the greengrocer's and the mint planter with new leaves.
+  • You carry the silver locket.
+  • To the north: the street phone.
+  • To the south: Alma Delacroix (lying still).
+  • To the southeast: the closed Delacroix door.
+  • To the northeast: the closed Ashgrove door.
+  • To the east: the closed Vasquez door.
+  • To the southwest: the closed Fischer door.
+  • Known from around town: Alma Delacroix.
+
+. . ? ? ?
+Y . ? ? ?
+. T ? ? ?
+? . ? ? ?
++ . + ? ?
++ @ + ? ?
++ . + ? ?
+? a ? ? ?
+
+> go home
+
+You head home.
+  • To the northwest: the clerk (sitting) and the guest (sitting).
+  • Out of sight now: the Delacroix door and the Fischer door.
+  • Out of sight now: the door of the charm shop and the Vasquez door.
+  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
+  • Inside the bakery: the open crate.
+  • To the northeast: the open bakery door.
+  • Out of sight now: the Ashgrove door.
+  • In the bakery doorway: the baker and the porter.
+  • Inside the bakery: the bakery phone and the prep bench.
+  • Out of sight now: the recipe book, the crate, the sack of flour, the wooden spoon, and the garden trowel.
+You head home to your house. You are in your living room.
+  • To the south: the closed pantry.
+  • You see the closed wardrobe in your bedroom.
+
+> sleep
+
+You head to bed.
+You see the bed in your bedroom.
+  • Out of sight now: the pantry.
+You are in your bedroom.
+You lie down and go to sleep.
+Looking back on the day: Alma Delacroix is dead. I met Mira Vasquez. Mira Vasquez's eyes slipped away from mine as they told me. I found out that what Mira Vasquez told me wasn't true. Mira Vasquez confessed to me.
+You wake up.
+
+> time
+Day 2 of spring, year 1, 17:07 (evening).
+
+> wait until morning
+
+You wait.
+You don't feel so low any more.
+It is morning now.
+
+> time
+Day 3 of spring, year 1, 8:00 (morning).
+
+> go out
+
+You go out onto the street.
+  • In the bakery doorway: the baker and the porter.
+  • Inside the bakery: the bakery phone and the prep bench.
+  • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
+  • To the east: the open bakery door.
+  • To the west: the mint planter with new leaves.
+  • To the south: the street phone, Alma Delacroix (lying still), and the marble bookend.
+
+> walk to alma delacroix
+
+You walk toward Alma Delacroix.
+  • In the crate: the recipe book, the wooden spoon, and the garden trowel.
+  • Inside the bakery: the open crate.
+  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
+  • To the southeast: the closed Ashgrove door.
+  • Out of sight now: the recipe book, the crate, the bakery door, the wooden spoon, and the garden trowel.
+  • To the southwest: the closed door of the charm shop.
+  • To the southeast: the closed Vasquez door.
+  • To the southeast: the closed Delacroix door.
+  • To the southwest: the closed Fischer door.
+  • Out of sight now: the clerk and the guest.
+You reach Alma Delacroix.
+  • To the southeast: the closed Silverleaf door.
+  • To the southwest: the closed Castillo door.
+  • Out of sight now: the door of the greengrocer's and the Ashgrove door.
+
+> look
+You are on the street.
+  • To the northwest: the closed door of the charm shop and the mint planter with new leaves.
+  • You carry the silver locket.
+  • To the north: the street phone.
+  • To the south: Alma Delacroix (lying still) and the marble bookend.
+  • To the east: the closed Delacroix door.
+  • To the southeast: the closed Silverleaf door.
+  • To the southwest: the closed Castillo door.
+  • To the northeast: the closed Vasquez door.
+  • To the west: the closed Fischer door.
+  • Known from around town: Alma Delacroix.
+
+. .  ? ? ?
+Y .  ? ? ?
+? T  ? ? ?
+? .  ? ? ?
+? .  ? ? ?
++ .  + ? ?
++ @  + ? ?
++ a* + ? ?
 
 > examine the marble bookend
 
-You find the marble bookend on the ground here, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
+You find the marble bookend on the ground to the south, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
+
+> take the marble bookend
+
+You take the marble bookend.
+
+> wait until evening
+
+You wait.
+  • To the north: the baker and the porter.
+You stop waiting. You catch a few words nearby, but not who said them.
+
+> wait until evening
+
+You wait.
+You stop waiting. Marisol Silverleaf comes up to you.
+  • To the south: Marisol Silverleaf.
+
+> wait until evening
+
+You wait.
+  • Out of sight now: Marisol Silverleaf.
+  • Out of sight now: the baker and the porter.
+You stop waiting. Tariq Fischer comes up to you.
+  • Beside you: Tariq Fischer.
+
+> wait until evening
+
+You wait.
+You hear a knock. Tariq Fischer knocks on the Silverleaf door.
+  • Out of sight now: Tariq Fischer.
+  • To the north: the baker and the porter.
+You stop waiting. You catch a few words nearby, but not who said them.
+
+> wait until evening
+
+You wait.
+  • Out of sight now: the baker and the porter.
+  • To the north: the baker and the porter.
+You stop waiting. You catch a few words nearby, but not who said them.
+
+> wait until evening
+
+You wait.
+You stop waiting. Kenji Castillo comes up to you.
+  • To the south: Kenji Castillo.
+
+> wait until evening
+
+You wait.
+  • Out of sight now: Kenji Castillo.
+  • Out of sight now: the baker and the porter.
+You stop waiting. Mira Vasquez comes up to you.
+  • To the north: Mira Vasquez.
+
+> time
+Day 3 of spring, year 1, 14:03 (afternoon).
 
 > accuse mira vasquez on the street with the marble bookend
 
-You tell Mira Vasquez, “It was you, on the street, with the marble bookend.” It all fits at last. Mira Vasquez did it, in the street at the far end of Moonwell Row, with the marble bookend, because they had a secret that Alma Delacroix had found out. The town breathes out, and remembers Alma Delacroix kindly.
+You tell Mira Vasquez, “It was you, on the street, with the marble bookend.” It all fits at last. Mira Vasquez did it, in the street at the far end of Moonwell Row, with the marble bookend, because they had a secret that Alma Delacroix had found out. The town breathes out, and remembers Alma Delacroix kindly. Mira Vasquez moves farther away.
 
 > story
-The day so far: Alma Delacroix is dead. I met Mira Vasquez. I found out that what Mira Vasquez told me wasn't true. Mira Vasquez confessed to me. Mira Vasquez let me in. I named Mira Vasquez as the one who did it, and it all came out.
+The day so far: I found the marble bookend, and it bore the mark of what had been done. The day passed quietly on the street. I named Mira Vasquez as the one who did it, and it all came out.
 
 > book
 The Book of a Life
@@ -1356,9 +1523,15 @@ Chapter 1 — The story begins
 Day 1 of spring, year 1
 I met the porter, the clerk, the guest, and Kenji Castillo. The morning passed quietly on the street. I met Ruth Ashgrove and Marisol Silverleaf. I brought the porter what they'd asked for. I met Alma Delacroix. The day passed quietly at home.
 
-Chapter 2 — A death · Questions · The conscience caught · The truth named
+Chapter 2 — A death · Questions · The conscience caught
+“The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
+
+Day 2 of spring, year 1
+Word came that Alma Delacroix had died. I met Mira Vasquez. Mira Vasquez's eyes slipped away from mine as they told me. I found out that what Mira Vasquez told me wasn't true. Mira Vasquez confessed to me. The day passed quietly at home.
+
+Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
-Day 2 of spring, year 1, so far
-Alma Delacroix is dead. I met Mira Vasquez. I found out that what Mira Vasquez told me wasn't true. Mira Vasquez confessed to me. Mira Vasquez let me in. I named Mira Vasquez as the one who did it, and it all came out.
+Day 3 of spring, year 1, so far
+I found the marble bookend, and it bore the mark of what had been done. The day passed quietly on the street. I named Mira Vasquez as the one who did it, and it all came out.
 ```

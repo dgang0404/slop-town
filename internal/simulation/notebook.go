@@ -77,10 +77,14 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 	switch event.Kind {
 	case "crime_committed":
 		b.commitCrime(*event) // A mystery's crime (crime.go).
+		b.sawFall(*event)     // fear.go
+	case "item_dropped":
+		b.noteDisposal(*event) // fear.go
 	case "mystery_accused":
 		b.recordAccusation(*event) // accuse.go
 	case "actors_conversed":
 		x := event.Payload.Dialogue
+		b.noteFear(*event) // fear.go
 		b.noteRequest(*event)
 		b.smoothOver(*event)
 		b.console(*event)    // ways.go
@@ -536,6 +540,10 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 					(e.Sound == Clatter && b.ContentVersion < dropSoundContentVersion) ||
 					(e.Sound == Knock && b.ContentVersion < knockContentVersion) {
 					return fmt.Errorf("invalid sound memory for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case SightFall:
+				if b.ContentVersion < fearVersion || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {
+					return fmt.Errorf("invalid fall sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightHandMovement:
 				if b.ContentVersion < discreetTakeContentVersion || e.Subject != "" || e.Target != "" ||

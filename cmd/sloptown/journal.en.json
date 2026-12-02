@@ -73,7 +73,9 @@
       "solved": "I named {who} as the one who did it, and it all came out.",
       "escaped": "The trail went cold. {Who} got away with it.",
       "helped": "I brought {who} what they'd asked for.",
-      "helped-by": "{Who} brought me what I'd asked for."
+      "helped-by": "{Who} brought me what I'd asked for.",
+      "saw-fall": "I saw {who} fall.",
+      "weapon": "I found {who}, and it bore the mark of what had been done."
     },
     "felt": {
       "pleased": "{Who} made me glad.",

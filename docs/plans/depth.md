@@ -80,11 +80,11 @@ The owner: give the player windows of time to explore the town at different stag
 
 The owner approved the plan on 2 December 2026.
 
-1. Match wound to weapon, and the culprit getting rid of it (road 3). This is small, and it makes things count. *The matching is built (see below); the culprit getting rid of the weapon comes with step 4, when the culprit acts on what they fear.*
+1. Match wound to weapon, and the culprit getting rid of it (road 3). This is small, and it makes things count. *The matching is built, and so is the culprit getting rid of the weapon (step 4, see below).*
 2. Confronting (road 4), for players and NPCs alike. *Built (see below).*
 3. The road-coverage test, with printouts of one town solved two ways. *Built (see below).*
    - The owner's exercise after step 3: the same town on the base game alone, then with the mod on top. *Done (see below).*
-4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7).
+4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7). *The culprit's fear is built (see below); overhearing comes next.*
 5. Menus that differ by person.
 6. Noticing takes time: seeded furnishings, a first glance, looking around, closer looks, and listening, all by perception. It may come sooner, as it is also how a seeded room hides a clue.
 
@@ -163,4 +163,21 @@ The six seed-42 printouts were played again and end as before; the two mystery s
 - Following at pace is shown in the [mystery printouts](../printouts/town-42-with-mod.md); no test drives a townsperson's walk yet.
 
 The `go test ./...` suite (internal/simulation 389 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+### Step 4, first half: the culprit acts on fear (2 December 2026)
+
+From content version 105 (`fearVersion`, in [fear.go](../../internal/simulation/fear.go)), all in the simulation, by the same rules for everyone:
+- **Who the culprit fears.** Once the body is found, anyone who asks the culprit what they saw last night, answered or not, or confronts them with a lie. The mystery keeps the list (`Feared`).
+- **The door.** The culprit won't let in someone they fear: “Wei Vasquez opens the door a crack, sees it's you, and shuts it again.” This fixes the step 3 bug: a culprit who has confessed was confronted, so they no longer let the confronter in.
+- **Getting rid of the weapon.** On the first night they fear someone, from 22:00, the culprit takes the weapon from home and leaves it at the far end of the street. By the rule of the blow, they put it down only when nobody within three squares can see. Watched until dawn, they take it home and try again the next night. The trace stays on it, so it still fits the wound. Nobody asked, nothing changes.
+- **Seeing the fall.** Anyone who can see the victim as they're struck remembers seeing them fall, with the culprit if they could see them too. They tell it when asked about last night, as “At (time), I saw (victim) fall, with (culprit) beside them.” It's a moment of their story, “I saw Alma Delacroix fall.”, which fixes the other step 3 bug. Finding the body afterwards is still a moment of its own.
+- **Finding the weapon** after the deed is a moment of the finder's story: “I found the marble bookend, and it bore the mark of what had been done.”
+
+Playing seed 42 again changed three printouts. Asking Wei about last night now makes Wei shut the door and move the bookend that night. So each road that ended at Wei's home now finds the bookend beside the body the next morning, and waits for Wei to come by before naming them. Wei walks up in the afternoon of day 3, after a few waits cut short by other passers-by. The watching road is unchanged: that player asks nothing, so Wei fears nobody.
+
+Still to do in step 4: overhearing a confidence (road 5). Also not built yet: a culprit avoiding someone they fear on the street, or spreading a rumour about them.
+
+The `go test ./...` suite (internal/simulation 600 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+- Simulation: the asker is feared, and a refused question counts. The weapon is left at the far end and keeps its trace, the culprit stops once it's done, and the feared asker is shut out. Nobody asking means no fear, and an older town's culprit fears nobody. Falls are seen, become story moments and are told, in 14 sightings across 30 towns. A broken fear list is rejected. [Step 4 checks](../../internal/simulation/fear_test.go)
 

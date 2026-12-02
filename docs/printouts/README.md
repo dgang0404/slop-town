@@ -1,5 +1,13 @@
 # Printouts
 
+## The culprit acts on fear (2 December 2026, content version 105)
+
+Depth step 4, the culprit's part (road 7), with two bugs from step 3. All six seed-42 printouts were played again. The base game and the magic mod alone are unchanged.
+- **Fear.** Once the body is found, whoever asks the culprit about last night (answered or not) or confronts them is someone the culprit fears. The culprit won't let them in: “Wei Vasquez opens the door a crack, sees it's you, and shuts it again.” That holds after a confession too, which fixes the step 3 bug of a confessed culprit letting the player in.
+- **The weapon.** On the first night they fear someone, from 22:00, the culprit takes the weapon out and leaves it at the far end of the street. As with the blow, they put it down only when nobody close by can see them. So in [with the mod](town-42-with-mod.md), [asking](town-42-asking.md) and [magic and mystery](town-42-magic-and-mystery.md), the player no longer finds the bookend at the culprit's home. They find it beside the body the next morning, then wait for the culprit to come by. Each script's ending was rewritten for this, and each is still solved.
+- **The fall.** Seeing the victim struck down is remembered, told when asked about last night, and is a moment of the story: “I saw Alma Delacroix fall.” This fixes the other step 3 bug. Going over and finding them is still a moment of its own ([watching](town-42-watching.md)).
+- **The weapon found** is a moment too: “I found the marble bookend, and it bore the mark of what had been done.”
+
 ## The open items fixed (2 December 2026, content version 104)
 
 The four things left open after playing the base game alone are fixed, and all six seed-42 printouts below were played again. Each ends as before.
@@ -61,8 +69,8 @@ Both end by finding the weapon whose look fits the wound. The test `TestEveryRoa
 
 **Still open.**
 - ~~When a wait stops for voices, it names the first conversation heard, not necessarily the one that stopped it.~~ Fixed at version 102.
-- A culprit who has just confessed still lets the player into their home. Step 4 (the culprit acting on fear) will change what they do.
-- Seeing the victim fall, with someone beside them, isn't yet a moment of the player's story, though finding the body is.
+- ~~A culprit who has just confessed still lets the player into their home.~~ Fixed at version 105: they fear whoever confronted them.
+- ~~Seeing the victim fall, with someone beside them, isn't yet a moment of the player's story, though finding the body is.~~ Fixed at version 105.
 
 ## Earlier: three played games (version 98)
 

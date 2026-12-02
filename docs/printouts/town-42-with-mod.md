@@ -2,7 +2,7 @@
 
 The same town and the same first day as [the base game alone](town-42-base-game.md), with the murder mystery mod on top. Every command of the first day is the same, and so is everything the town does that day. The mod adds only its own things: a garden trowel in the crate, and a flat iron at the greengrocer's. The player goes home early and sleeps through the night of the crime.
 
-In the morning, word comes that Alma Delacroix has been found lying still at the far end of the street, and the table's menu now offers “What did you see last night?”. The player examines the body (“a bruise on the brow, with a small cut where a corner struck”) and follows Wei Vasquez into the bakery. Wei gives an alibi naming Ruth Ali, and Ruth Ali doesn't remember it. The flat iron and the garden trowel don't fit the wound. Confronted, Wei insists, “Then they've forgotten. I know where I was.” Wei doesn't confess this time, because the player never saw their face slip. The player knocks at the Vasquez door, Wei lets them in, and a marble bookend with a freshly chipped corner fits the wound. **Solved by asking and finding the weapon. The same town's book is now told after Hamlet.**
+In the morning, word comes that Alma Delacroix has been found lying still at the far end of the street, and the table's menu now offers “What did you see last night?”. The player examines the body (“a bruise on the brow, with a small cut where a corner struck”) and follows Wei Vasquez into the bakery. Wei gives an alibi naming Ruth Ali, and Ruth Ali doesn't remember it. The flat iron and the garden trowel don't fit the wound. Confronted, Wei insists, “Then they've forgotten. I know where I was.” Wei doesn't confess this time, because the player never saw their face slip. The player knocks at the Vasquez door. From version 105 Wei fears whoever asked about last night: “Wei Vasquez opens the door a crack, sees it's you, and shuts it again.” The player goes home and sleeps. That night Wei takes the bookend out and leaves it at the far end of the street, where nobody is close by to see. In the morning the player finds it beside the body, a marble bookend with a freshly chipped corner that fits the wound (“I found the marble bookend, and it bore the mark of what had been done.”). They keep it and wait at the far end until Wei comes by in the afternoon, then name them. **Solved by asking and finding the weapon. The same town's book is now told after Hamlet.**
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-with-mod.txt](scripts/town-42-with-mod.txt). To play it again:
 
@@ -1250,19 +1250,186 @@ You wait.
 
 > knock on the vasquez door
 
-You knock on the Vasquez door. Wei Vasquez opens the door and lets you in. You are in Wei Vasquez's home, at 4 Honeysuckle Row.
-  • Beside you: Wei Vasquez and the marble bookend.
+You knock on the Vasquez door. Wei Vasquez opens the door a crack, sees it's you, and shuts it again.
+
+> look
+You are on the street.
+You feel low.
+  • To the west: the closed door of the bookshop.
+  • To the northwest: the closed door of the greengrocer's and the mint planter with new leaves.
+  • You carry the pocket mirror.
+  • To the north: the street phone.
+  • To the south: Alma Delacroix (lying still).
+  • To the southeast: the closed Delacroix door.
+  • To the northeast: the closed Ali door.
+  • To the east: the closed Vasquez door.
+  • To the southwest: the closed Lindqvist door.
+  • Known from around town: Alma Delacroix.
+
+. . ? ? ?
+Y . ? ? ?
+. T ? ? ?
+? . ? ? ?
++ . + ? ?
++ @ + ? ?
++ . + ? ?
+? a ? ? ?
+
+> go home
+
+You head home.
+  • To the northwest: the clerk (sitting) and the guest (sitting).
+  • Out of sight now: the Delacroix door and the Lindqvist door.
+  • Out of sight now: the door of the bookshop and the Vasquez door.
+  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
+  • Inside the bakery: the open crate.
+  • To the northeast: the open bakery door.
+  • Out of sight now: the Ali door.
+  • In the bakery doorway: the baker and the porter.
+  • Inside the bakery: the bakery phone and the prep bench.
+  • Out of sight now: the recipe book, the crate, the sack of flour, the wooden spoon, and the garden trowel.
+You head home to your house. You are in your living room.
+  • To the south: the closed pantry.
+  • You see the closed wardrobe in your bedroom.
+
+> sleep
+
+You head to bed.
+You see the bed in your bedroom.
+  • Out of sight now: the pantry.
+You are in your bedroom.
+You lie down and go to sleep.
+Looking back on the day: Alma Delacroix is dead. I met Wei Vasquez. I found out that what Wei Vasquez told me wasn't true. I told Wei Vasquez their story didn't hold up.
+You wake up.
+
+> time
+Day 2 of spring, year 1, 17:07 (evening).
+
+> wait until morning
+
+You wait.
+You don't feel so low any more.
+It is morning now.
+
+> time
+Day 3 of spring, year 1, 8:00 (morning).
+
+> go out
+
+You go out onto the street.
+  • In the bakery doorway: the baker and the porter.
+  • Inside the bakery: the bakery phone and the prep bench.
+  • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
+  • To the east: the open bakery door.
+  • To the west: the mint planter with new leaves.
+  • To the south: the street phone, Alma Delacroix (lying still), and the marble bookend.
+
+> walk to alma delacroix
+
+You walk toward Alma Delacroix.
+  • In the crate: the recipe book, the wooden spoon, and the garden trowel.
+  • Inside the bakery: the open crate.
+  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
+  • To the southeast: the closed Ali door.
+  • Out of sight now: the recipe book, the crate, the bakery door, the wooden spoon, and the garden trowel.
+  • To the southwest: the closed door of the bookshop.
+  • To the southeast: the closed Vasquez door.
+  • To the southeast: the closed Delacroix door.
+  • To the southwest: the closed Lindqvist door.
+  • Out of sight now: the clerk and the guest.
+You reach Alma Delacroix.
+  • To the southeast: the closed Wong door.
+  • To the southwest: the closed Kowalski door.
+  • Out of sight now: the door of the greengrocer's and the Ali door.
+
+> look
+You are on the street.
+  • To the northwest: the closed door of the bookshop and the mint planter with new leaves.
+  • You carry the pocket mirror.
+  • To the north: the street phone.
+  • To the south: Alma Delacroix (lying still) and the marble bookend.
+  • To the east: the closed Delacroix door.
+  • To the southeast: the closed Wong door.
+  • To the southwest: the closed Kowalski door.
+  • To the northeast: the closed Vasquez door.
+  • To the west: the closed Lindqvist door.
+  • Known from around town: Alma Delacroix.
+
+. .  ? ? ?
+Y .  ? ? ?
+? T  ? ? ?
+? .  ? ? ?
+? .  ? ? ?
++ .  + ? ?
++ @  + ? ?
++ a* + ? ?
 
 > examine the marble bookend
 
-You find the marble bookend on the ground here, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
+You find the marble bookend on the ground to the south, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
+
+> take the marble bookend
+
+You take the marble bookend.
+
+> wait until evening
+
+You wait.
+You stop waiting. Nora Wong comes up to you.
+  • To the south: Nora Wong.
+
+> wait until evening
+
+You wait.
+  • Out of sight now: Nora Wong.
+  • To the north: the baker and the porter.
+You stop waiting. You catch a few words nearby, but not who said them.
+
+> wait until evening
+
+You wait.
+  • Out of sight now: the baker and the porter.
+You stop waiting. Esther Lindqvist comes up to you.
+  • Beside you: Esther Lindqvist.
+
+> wait until evening
+
+You wait.
+You hear a knock. Esther Lindqvist knocks on the Wong door.
+  • Out of sight now: Esther Lindqvist.
+  • To the north: the baker and the porter.
+You stop waiting. You catch a few words nearby, but not who said them.
+
+> wait until evening
+
+You wait.
+  • Out of sight now: the baker and the porter.
+  • To the north: the baker and the porter.
+You stop waiting. You catch a few words nearby, but not who said them.
+
+> wait until evening
+
+You wait.
+You stop waiting. Kenji Kowalski comes up to you.
+  • To the south: Kenji Kowalski.
+
+> wait until evening
+
+You wait.
+  • Out of sight now: Kenji Kowalski.
+  • Out of sight now: the baker and the porter.
+You stop waiting. Wei Vasquez comes up to you.
+  • To the north: Wei Vasquez.
+
+> time
+Day 3 of spring, year 1, 14:03 (afternoon).
 
 > accuse wei vasquez on the street with the marble bookend
 
-You tell Wei Vasquez, “It was you, on the street, with the marble bookend.” It all fits at last. Wei Vasquez did it, in the street at the far end of Honeysuckle Row, with the marble bookend, because they had a secret that Alma Delacroix had found out. The town breathes out, and remembers Alma Delacroix kindly.
+You tell Wei Vasquez, “It was you, on the street, with the marble bookend.” It all fits at last. Wei Vasquez did it, in the street at the far end of Honeysuckle Row, with the marble bookend, because they had a secret that Alma Delacroix had found out. The town breathes out, and remembers Alma Delacroix kindly. Wei Vasquez moves farther away.
 
 > story
-The day so far: Alma Delacroix is dead. I met Wei Vasquez. I found out that what Wei Vasquez told me wasn't true. I told Wei Vasquez their story didn't hold up. Wei Vasquez let me in. I named Wei Vasquez as the one who did it, and it all came out.
+The day so far: I found the marble bookend, and it bore the mark of what had been done. The day passed quietly on the street. I named Wei Vasquez as the one who did it, and it all came out.
 
 > book
 The Book of a Life
@@ -1273,9 +1440,15 @@ Chapter 1 — The story begins
 Day 1 of spring, year 1
 I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix. The day passed quietly at home.
 
-Chapter 2 — A death · Questions · The conscience caught · The truth named
+Chapter 2 — A death · Questions · The conscience caught
+“The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
+
+Day 2 of spring, year 1
+Word came that Alma Delacroix had died. I met Wei Vasquez. I found out that what Wei Vasquez told me wasn't true. I told Wei Vasquez their story didn't hold up. The day passed quietly at home.
+
+Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
-Day 2 of spring, year 1, so far
-Alma Delacroix is dead. I met Wei Vasquez. I found out that what Wei Vasquez told me wasn't true. I told Wei Vasquez their story didn't hold up. Wei Vasquez let me in. I named Wei Vasquez as the one who did it, and it all came out.
+Day 3 of spring, year 1, so far
+I found the marble bookend, and it bore the mark of what had been done. The day passed quietly on the street. I named Wei Vasquez as the one who did it, and it all came out.
 ```

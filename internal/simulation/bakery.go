@@ -329,10 +329,11 @@ const (
 	// foundationVersion (102, in foundation.go): waits pass people you know and say who stopped them, and errands are told.
 	// stackVersion (103, in stacking.go): a day's meetings share one place in its recap.
 	// everydayVersion (104, in everyday.go): following at pace, a prep bench, no second introductions, and done errands remembered.
+	// fearVersion (105, in fear.go): the culprit fears who asks, keeps them out and gets rid of the weapon, and seeing the fall is remembered.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = everydayVersion
+	latestContentVersion = fearVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -372,7 +373,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = everydayVersion
+		b.ContentVersion = fearVersion
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {
@@ -384,8 +385,8 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			b.ContentVersion = businessVersion
 		}
 		b.addPrepBench() // After any step back to an older version, which has none (everyday.go).
-		b.addValues()  // After the families, whose households pass values on.
-		b.addHistory() // After the values, which the past's lies weigh; before the goals, which the past may have met.
+		b.addValues()    // After the families, whose households pass values on.
+		b.addHistory()   // After the values, which the past's lies weigh; before the goals, which the past may have met.
 		if afterThePast {
 			if err := b.addMystery(); err != nil {
 				return nil, err

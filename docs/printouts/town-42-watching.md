@@ -1,6 +1,6 @@
 # Seed 42, Honeysuckle Row: the watching way
 
-The watching way. On the first day the player meets the porter, waters the mint planter, chats at the table and sleeps the afternoon away. In the evening they wait on the street by the bakery. As night comes they see Alma Delacroix fall at the far end of the street, with Wei Vasquez beside them, and the wait stops. Up close: no breath, and “a bruise on the brow, with a small cut where a corner struck”. In the morning the player asks nobody anything. They knock at the Vasquez door, Wei Vasquez lets them in, and beside them is a marble bookend, “a heavy block of marble, with sharp corners”, freshly chipped. **Solved by what the player saw, and the weapon fitting the wound.** The book is told after Twelfth Night: a stranger's days, with no questions in them.
+The watching way. On the first day the player meets the porter, waters the mint planter, chats at the table and sleeps the afternoon away. In the evening they wait on the street by the bakery. As night comes they see Alma Delacroix fall at the far end of the street, with Wei Vasquez beside them, and the wait stops. From version 105 that's a moment of the player's story: “I saw Alma Delacroix fall.” Up close: no breath, and “a bruise on the brow, with a small cut where a corner struck”. In the morning the player asks nobody anything, so Wei has nobody to fear. They knock at the Vasquez door, Wei Vasquez lets them in, and beside them is a marble bookend, “a heavy block of marble, with sharp corners”, freshly chipped. **Solved by what the player saw, and the weapon fitting the wound.** The book is told after Twelfth Night: a stranger's days, with no questions in them.
 
 This is one of [two ways through the same town](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-watching.txt](scripts/town-42-watching.txt). To play it again:
 
@@ -401,7 +401,7 @@ You see the bed in your bedroom.
   • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I met the porter. The day passed quietly at home. I found Alma Delacroix lying still, and they weren't breathing.
+Looking back on the day: I met the porter. The day passed quietly at home. I saw Alma Delacroix fall. I found Alma Delacroix lying still, and they weren't breathing.
 You wake up.
 
 > time
@@ -474,7 +474,7 @@ You find the marble bookend on the ground here, a chip off one corner, freshly b
 You tell Wei Vasquez, “It was you, on the street, with the marble bookend.” It all fits at last. Wei Vasquez did it, in the street at the far end of Honeysuckle Row, with the marble bookend, because they had a secret that Alma Delacroix had found out. The town breathes out, and remembers Alma Delacroix kindly.
 
 > story
-The day so far: Wei Vasquez let me into their home. I named Wei Vasquez as the one who did it, and it all came out.
+The day so far: Wei Vasquez let me into their home. I found the marble bookend, and it bore the mark of what had been done. I named Wei Vasquez as the one who did it, and it all came out.
 
 > book
 The Book of a Life
@@ -484,8 +484,8 @@ Chapter 1 — A stranger in town
 “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 1 of spring, year 1
-I met the porter. The day passed quietly at home. I found Alma Delacroix lying still, and they weren't breathing. The day passed quietly at home.
+I met the porter. The day passed quietly at home. I saw Alma Delacroix fall. I found Alma Delacroix lying still, and they weren't breathing. The day passed quietly at home.
 
 Day 2 of spring, year 1, so far
-Wei Vasquez let me into their home. I named Wei Vasquez as the one who did it, and it all came out.
+Wei Vasquez let me into their home. I found the marble bookend, and it bore the mark of what had been done. I named Wei Vasquez as the one who did it, and it all came out.
 ```

@@ -25,6 +25,10 @@ func (b *Bakery) letIn(knocker, door string, effect *spatialEffect) {
 		if !host.aware() || b.homeAt(host.Placement.Cell) != home {
 			continue
 		}
+		if b.fears(id, knocker) {
+			effect.message += "\n" + capitalize(b.called(id)) + " opens the door a crack, sees it's you, and shuts it again." // fear.go
+			return
+		}
 		if !b.isTownsfolk(knocker) && !b.recognizes(id, knocker) {
 			if b.ContentVersion >= talkPauseVersion && b.isTownsfolk(id) {
 				// A stranger at the door: they step out to see who it is,

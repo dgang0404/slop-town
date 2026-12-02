@@ -127,7 +127,25 @@ knock on the vasquez door
 wait 10
 wait 10
 knock on the vasquez door
+look
+go home
+sleep
+time
+wait until morning
+time
+go out
+walk to alma delacroix
+look
 examine the marble bookend
+take the marble bookend
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+time
 accuse mira vasquez on the street with the marble bookend
 story
 book

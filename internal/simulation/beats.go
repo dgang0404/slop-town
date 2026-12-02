@@ -43,6 +43,8 @@ const (
 	BeatHope      = "hope"       // Felt their life goal's pull that morning.
 	BeatHelped    = "helped"     // Brought someone what they'd asked for (foundation.go).
 	BeatHelpedBy  = "helped-by"  // Was brought what they'd asked for.
+	BeatSawFall   = "saw-fall"   // Saw the victim struck down (fear.go).
+	BeatWeapon    = "weapon"     // Found the weapon, with the mark of the deed on it (fear.go).
 )
 
 // Beat is one moment a character's story could be about.
@@ -62,6 +64,7 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 	var beats []Beat
 	met, places, felt := map[string]bool{}, map[string]bool{}, map[uint64]bool{}
 	knewDead := map[string]bool{} // Whose death they already knew of.
+	foundWeapon := false
 	var lastTick int64 = -1
 	err := visit(func(e Event) error {
 		lastTick = max(lastTick, e.Tick)
@@ -83,11 +86,24 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 				add(BeatMet, other)
 			}
 		case "target_examined":
+			// Finding the weapon, the deed's mark on it (fear.go).
+			if m := b.Mystery; e.ActorID == actor && m != nil && m.Done && p.Target == m.Weapon && e.Tick >= m.CrimeTick && !foundWeapon &&
+				b.ContentVersion >= fearVersion {
+				foundWeapon = true
+				add(BeatWeapon, p.Target)
+			}
 			// Finding the body yourself, before word spreads (readable.go).
 			if m := b.Mystery; e.ActorID == actor && m != nil && m.Done && p.Target == m.Victim && e.Tick >= m.CrimeTick && !knewDead[p.Target] &&
 				b.ContentVersion >= readableVersion {
 				knewDead[p.Target] = true
 				add(BeatFoundDead, p.Target)
+			}
+		case "crime_committed":
+			// Seeing the victim fall (fear.go). Not yet knowing they're dead.
+			if b.ContentVersion >= fearVersion && slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
+				return n.Action == SightFall && n.SourceSequence == e.Sequence
+			}) {
+				add(BeatSawFall, p.Target)
 			}
 		case "body_found":
 			if b.Entities[actor].Kind == Actor && e.ActorID != actor && !knewDead[e.ActorID] {

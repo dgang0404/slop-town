@@ -259,6 +259,12 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 				lines = append(lines, "The "+sight.Actor.Name+" introduced themselves to me.")
 			case simulation.ActionRest:
 				lines = append(lines, "I saw "+who+" sit down.")
+			case simulation.SightFall:
+				if sight.Target.Name == "" {
+					lines = append(lines, "I saw "+sight.Actor.Name+" fall.")
+				} else {
+					lines = append(lines, "I saw "+sight.Actor.Name+" fall, with "+sight.Target.Name+" beside them.")
+				}
 			case simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDrop, simulation.ActionPut, simulation.ActionHide:
 				lines = append(lines, "I saw "+who+" "+string(sight.Action)+" "+sight.ObjectPhrase()+".")
 			}
