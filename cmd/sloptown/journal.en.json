@@ -48,5 +48,44 @@
     "bearing": "I saw the {object} to the {bearing}.",
     "container": "I saw the {object} in the {container}.",
     "inventory": "I carried the {object}."
+  },
+  "recap": {
+    "journal": "Looking back on the day: {lines}",
+    "sleep": "Looking back on the day: {lines}",
+    "story": "The day so far: {lines}",
+    "empty": "Nothing much has happened today.",
+    "beats": {
+      "met": "I met {who}.",
+      "place": "I went to {where} for the first time.",
+      "let-in": "{Who} let me into their home.",
+      "rumor": "{Who} told me something about someone else.",
+      "lie-found": "I found out that what {who} told me wasn't true.",
+      "slip": "{Who}'s eyes slipped away from mine as they told me.",
+      "death": "Word came that {who} had died.",
+      "goal": "Something I'd long hoped for came true.",
+      "accused": "I accused {who}.",
+      "accused-by": "{Who} accused me.",
+      "hope": "I found myself thinking about what I hope for."
+    },
+    "felt": {
+      "pleased": "{Who} made me glad.",
+      "irritated": "{Who} got on my nerves.",
+      "low": "I felt low about {who}.",
+      "embarrassed": "I felt foolish in front of {who}."
+    },
+    "feltAfter": {
+      "pleased": "It gladdened me.",
+      "irritated": "It rankled.",
+      "low": "It weighed on me.",
+      "embarrassed": "I felt foolish."
+    },
+    "quiet": {
+      "morning": "The morning passed quietly {where}.",
+      "afternoon": "The afternoon passed quietly {where}.",
+      "evening": "The evening passed quietly {where}.",
+      "night": "The night passed quietly {where}.",
+      "day": "The day passed quietly {where}.",
+      "days": "The days passed quietly {where}."
+    }
   }
 }

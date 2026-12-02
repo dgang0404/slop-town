@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+)
+
+// The story command tells the day so far, or that nothing much has happened;
+// going to sleep looks back on the day; the journal looks back on each day
+// that has ended.
+func TestTheDayInAFewLines(t *testing.T) {
+	save := filepath.Join(t.TempDir(), "day.sqlite")
+	input := "story\ngo home\nwalk to bed\n" + strings.Repeat("wait an hour\n", 4) + "sleep\nstory\n"
+	out := playSave(t, save, input, "-second-table", "-seed", "42", "-town", "village")
+	for _, want := range []string{
+		"Nothing much has happened today.",
+		"You lie down and go to sleep.\nLooking back on the day: The morning passed quietly at home.",
+		"The day so far: The day passed quietly at home.",
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatal(want, "\n", out)
+		}
+	}
+	out = playSave(t, save, strings.Repeat("wait an hour\n", 14)+"journal\n", "-second-table", "-seed", "42", "-town", "village")
+	journal := out[strings.LastIndex(out, "My journal"):]
+	recap := strings.Index(journal, "Looking back on the day: ")
+	if recap < 0 || recap > strings.Index(journal, "Day 2 of spring") {
+		t.Fatal("the journal didn't look back on day 1 before day 2:\n", journal)
+	}
+}
+
+// Every kind of beat and quiet stretch has words, and a feeling kept about a
+// beat follows it.
+func TestEveryRecapLineHasWords(t *testing.T) {
+	for _, kind := range []string{simulation.BeatMet, simulation.BeatPlace, simulation.BeatLetIn, simulation.BeatRumor, simulation.BeatLieFound,
+		simulation.BeatSlip, simulation.BeatDeath, simulation.BeatGoal, simulation.BeatAccused, simulation.BeatAccusedBy, simulation.BeatHope} {
+		if s := recapSentence(simulation.RecapLine{Kind: kind, Who: "the baker", Where: "the bakery"}); s == "" || strings.Contains(s, "{") {
+			t.Fatal(kind, s)
+		}
+	}
+	for _, part := range []string{simulation.QuietMorning, simulation.QuietAfternoon, simulation.QuietEvening, simulation.QuietNight, simulation.QuietDay, simulation.QuietDays} {
+		if s := recapSentence(simulation.RecapLine{Kind: simulation.RecapQuiet, Part: part, Where: "at home"}); !strings.HasSuffix(s, " quietly at home.") {
+			t.Fatal(part, s)
+		}
+	}
+	if s := recapSentence(simulation.RecapLine{Kind: simulation.BeatDeath, Who: "Alder Teacombe", Feeling: "low"}); s != "Word came that Alder Teacombe had died. It weighed on me." {
+		t.Fatal(s)
+	}
+	if s := recapSentence(simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker"}); s != "The baker let me into their home." {
+		t.Fatal(s)
+	}
+}

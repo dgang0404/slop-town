@@ -35,6 +35,7 @@ type JournalEntry struct {
 	Date           BakeryDate
 	Opening        string             // The line the day opens with, in a town with a narrator (narrator.go).
 	Pull           string             // A pull the player feels toward their life goal that morning (goals.go).
+	Recap          []RecapLine        // On a day's first entry: the day before, looked back on (recap.go).
 	Place          JournalObservation // Location stated in the observer's own receipt, when present.
 	Conversation   JournalSpeech
 	Felt           string // How the reader felt when their line was received, in the past tense.
@@ -62,10 +63,12 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 		return nil, fmt.Errorf("no journal for this character")
 	}
 	var entries []JournalEntry
+	var ticks []int64 // Each entry's tick, for the recaps.
 	var lastTick int64
 	entryAt := func(tick int64) *JournalEntry {
 		if len(entries) == 0 || tick != lastTick {
 			entries = append(entries, JournalEntry{Date: b.dateAt(tick), Opening: b.DayOpening(tick), Pull: b.DayPull(actor, tick)})
+			ticks = append(ticks, tick)
 			lastTick = tick
 		}
 		return &entries[len(entries)-1]
@@ -258,6 +261,18 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 		last := memory.latest[ref]
 		page := &entries[last.page]
 		page.LastSeen = append(page.LastSeen, locatedDiscovery(last.target, last.description, last.place))
+	}
+	// Each day that has ended is looked back on as the next one begins (recap.go).
+	if b.recaps() && len(entries) > 1 {
+		story, err := b.Story(actor, visit)
+		if err != nil {
+			return nil, err
+		}
+		for i := 1; i < len(entries); i++ {
+			if day := townDay(ticks[i-1]); townDay(ticks[i]) != day {
+				entries[i].Recap = b.dayRecap(actor, story, day)
+			}
+		}
 	}
 	return entries, nil
 }

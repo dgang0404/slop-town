@@ -123,6 +123,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		session.dialogue = func(listener string) ([]simulation.DialogueChoice, error) { return c.DialogueChoices(player, listener) }
 		session.table = func() ([]simulation.DialogueChoice, error) { return c.TableChoices(player) }
 		session.journal = func() ([]simulation.JournalEntry, error) { return c.Journal(player) }
+		session.story = func() ([]simulation.RecapLine, error) { return c.Recap(player) }
 		session.accounts = func() ([]simulation.HeardAccount, error) { return c.Accounts(player) }
 		session.available = func() ([]simulation.ActionOption, error) { return c.AvailableActions(player) }
 		submit = func(p simulation.Proposal, _ *simulation.CommandInput) (simulation.Turn, error) {
@@ -137,6 +138,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		session.table = func() ([]simulation.DialogueChoice, error) { return storage.BakeryTableChoices(*path, scope, player) }
 		session.journal = func() ([]simulation.JournalEntry, error) { return storage.BakeryJournal(*path, scope, player) }
+		session.story = func() ([]simulation.RecapLine, error) { return storage.BakeryRecap(*path, scope, player) }
 		session.accounts = func() ([]simulation.HeardAccount, error) { return storage.BakeryAccounts(*path, scope, player) }
 		session.available = func() ([]simulation.ActionOption, error) { return storage.BakeryActions(*path, scope, player) }
 		submit = func(p simulation.Proposal, input *simulation.CommandInput) (simulation.Turn, error) {
@@ -161,6 +163,11 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		session.clear = clearScreen(stdout)
 	}
 	session.act = func(cmd bakeryCommand) (simulation.Result, error) {
+		// Going to sleep looks back on the day being left (recap.go).
+		var leaving []simulation.RecapLine
+		if cmd.Action == simulation.ActionSleep && cmd.receipt == nil && !cmd.continuation {
+			leaving, _ = session.story()
+		}
 		var turn simulation.Turn
 		if cmd.receipt != nil {
 			turn = simulation.Turn{Result: cmd.receipt.Result, Repeated: true}
@@ -182,6 +189,9 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stdout, "This action was already completed.")
 		} else {
 			fmt.Fprintf(stdout, "\n%s\n%s\n%s\n", turn.Message, turn.Observation.Text, turn.Observation.Grid)
+		}
+		if text := recapText(journalPhrases.Recap.Sleep, leaving); text != "" {
+			fmt.Fprintln(stdout, text)
 		}
 		return turn.Result, nil
 	}

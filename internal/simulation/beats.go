@@ -134,9 +134,9 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 		}
 	}
 	// The mornings they felt their hope's pull, up to the last event.
-	for day := int64(0); lastTick >= 0 && day <= townDay(lastTick); day++ {
-		if b.DayPull(actor, day*minutesPerDay) != "" {
-			beats = append(beats, Beat{Tick: day * minutesPerDay, Kind: BeatHope})
+	for morning := int64(0); lastTick >= 0 && morning <= lastTick; morning += minutesPerDay {
+		if b.DayPull(actor, morning) != "" {
+			beats = append(beats, Beat{Tick: morning, Kind: BeatHope})
 		}
 	}
 	slices.SortStableFunc(beats, func(x, y Beat) int {

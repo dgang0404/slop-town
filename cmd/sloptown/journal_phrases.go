@@ -18,6 +18,10 @@ var journalPhrases struct {
 	Perceptions                   map[simulation.PerceptionKind]string
 	Discoveries, LastSeen         map[simulation.DiscoveryLocation]string
 	DiscoveryIndex, LastSeenIndex struct{ Title, Empty, NoMatch string }
+	Recap                         struct {
+		Journal, Sleep, Story, Empty  string
+		Beats, Felt, FeltAfter, Quiet map[string]string
+	}
 }
 
 func init() {

@@ -168,6 +168,13 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 		if entry.Place.Text != "" {
 			place = entry.Place
 		}
+		if newDay && len(book) > 0 {
+			// The day that ended, looked back on (recap.go).
+			if text := recapText(journalPhrases.Recap.Journal, entry.Recap); text != "" {
+				flushWaits()
+				addPassage(text, "")
+			}
+		}
 		title, namesPlace := chapters.begin(entry)
 		if title != "" {
 			flushWaits()

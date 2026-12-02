@@ -1,6 +1,6 @@
 # The narration engine: from events to a story
 
-Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 and 2 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
+Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 3 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
 
 ## Where the narrator stands
 
@@ -43,7 +43,7 @@ Each beat keeps the events it stands for, so it can always be traced. The first 
 
 Each beat gets a weight from how strongly it was felt (the kept-memory strength), whether it touches the character's hope, and whether it's a first. The quiet stretches in between become a single line, such as “The morning passed quietly at the bakery.” This turns Phase 7's editing rule (checkpoint 12) into one rule for the journal, live play and recaps.
 
-### 3. The day in a few lines
+### 3. ~~The day in a few lines~~ (built 1 December 2026)
 
 At the end of each day, the journal tells the day's most important beats in a short first-person passage. The same passage shows when the player goes to sleep, or on request (`story`). For example: “I met Wren Wickerby at the bookshop. Alder Teacombe told me a story that wasn't true, and I found out. I keep thinking about it.”
 
@@ -170,3 +170,30 @@ Tests:
   [Simulation checks](../../internal/simulation/story_test.go)
 
 The `go test ./...` suite (internal/simulation 308 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 3: the day in a few lines (1 December 2026)
+
+- **What a recap tells** (`internal/simulation/recap.go`). For one town day, the simulation picks the quiet stretches and the beats that mattered (step 2), in order. If more than four beats mattered, it keeps the four weightiest. It names who each was with as the character would (“the baker”, “Alder Teacombe”), and where a quiet stretch was spent (“at home”, “on the street”, “at the bakery”). Weights and feelings' strengths stay hidden.
+- **Its words** (`cmd/sloptown/recap.go`, phrases in `journal.en.json`). First person, past tense, one sentence a line: “I met Cedric Puddlefoot.”, “Word came that Alder Teacombe had died. It weighed on me.”, “The morning passed quietly at home.” A feeling kept about a beat follows it in a short sentence. A feeling kept on its own names who it was about.
+- **Where it shows** (owner decision 1):
+  - **The journal** looks back on each day that has ended, at the end of that day's chapter, before the next day opens.
+  - **Going to sleep** looks back on the day being left: “You lie down and go to sleep. Looking back on the day: The morning passed quietly at home.”
+  - **`story`**, any time, tells the day so far, or “Nothing much has happened today.”
+- **Only in a town with a narrator** and a minute clock, so older journals and transcripts read as they did. No content version: recaps read what's recorded.
+- **A fix from step 1.** Town days count from 1, and the mornings of a hope were counted one day too far, so the story could hold a pull on a morning that hadn't come. It now stops at the last event, and a test holds it.
+- **Seed-42 village.** A player who went into the bakery and waited out the day read “Looking back on the day: The day passed quietly at the bakery.” Going into the bakery for the first time weighs too little alone to be told. With the murder mystery, the next day's story so far began “Word came that Alder Teacombe had died.”
+
+Tests:
+- **Simulation.**
+  - A day with six beats that mattered told the four weightiest in order, with the quiet morning at home and the afternoon on the street. It left out a lighter beat and another day's.
+  - A village's journal looked back once, opening the second day, and an hour into that day there was nothing yet to tell. An older town didn't recap.
+
+  [Simulation checks](../../internal/simulation/recap_test.go)
+- **Terminal.**
+  - `story` first told that nothing much had happened. Sleeping at home after a quiet morning looked back on it, and after waking the day so far was told.
+  - The journal looked back on day 1 before day 2 began.
+  - Every kind of beat and every part of the day had words, a feeling followed its beat, and a sentence's first word was capitalised.
+
+  [Terminal checks](../../cmd/sloptown/recap_test.go)
+
+The `go test ./...` suite (internal/simulation 314 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

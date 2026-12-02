@@ -85,8 +85,8 @@ func TestBeatsFromWhatTheyKnew(t *testing.T) {
 	for _, beat := range beats {
 		if beat.Kind == BeatHope {
 			hopes++
-			if b.DayPull(player, beat.Tick) == "" || len(beat.Events) != 0 {
-				t.Fatal("a hope without its pull", beat)
+			if b.DayPull(player, beat.Tick) == "" || len(beat.Events) != 0 || beat.Tick > events[len(events)-1].Tick {
+				t.Fatal("a hope without its pull, or before its morning came", beat)
 			}
 		}
 	}
