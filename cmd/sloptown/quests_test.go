@@ -35,8 +35,8 @@ func TestQuestCommandsParse(t *testing.T) {
 
 func TestTasksList(t *testing.T) {
 	var out bytes.Buffer
-	writeTasks(&out, nil)
-	writeTasks(&out, []string{"Bring the guest a wooden spoon for their pocket mirror."})
+	writeTasks(&out, nil, nil)
+	writeTasks(&out, []string{"Bring the guest a wooden spoon for their pocket mirror."}, nil)
 	if got := out.String(); got != "Nobody has asked you for anything.\nWhat people have asked you for\n  Bring the guest a wooden spoon for their pocket mirror.\n" {
 		t.Fatal(got)
 	}

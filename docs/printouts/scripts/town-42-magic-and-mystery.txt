@@ -102,10 +102,6 @@ walk to alma delacroix
 examine alma delacroix
 look
 walk to mira vasquez
-look
-walk to mira vasquez
-walk to mira vasquez
-walk to mira vasquez
 go into the bakery
 hi mira vasquez
 talk to mira vasquez

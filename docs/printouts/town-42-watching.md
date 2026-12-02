@@ -150,7 +150,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
 > go into the bakery
 
 You walk toward the bakery.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • Out of sight now: the crate.
 You reach the bakery doorway.
   • Outside on the street: the baker, the clerk, the guest, the mint planter, the porter, and the street phone.
@@ -165,16 +165,17 @@ You are in the bakery.
   • To the east: the bakery phone.
   • To the north: the closed crate.
   • To the west: the open bakery door.
+  • Beside you: the prep bench.
   • Known from around town: the baker and the porter.
 
-. ?  # C .
-y aa / @ T
-. ?  # . .
-? ?  ? . .
-? ?  ? # #
-? ?  ? ? ?
-? ?  ? ? ?
-? ?  ? ? ?
+. ?  # C  .
+y aa / @* T
+. ?  # .  .
+? ?  ? .  .
+? ?  ? #  #
+? ?  ? ?  ?
+? ?  ? ?  ?
+? ?  ? ?  ?
 
 > talk to the table
 There is no table you can talk to here.
@@ -182,7 +183,7 @@ There is no table you can talk to here.
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the bakery phone and the crate.
+  • Inside the bakery: the bakery phone, the crate, and the prep bench.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • Known from around town: the clerk and the guest.
   • To the southwest: the closed door of the greengrocer's.
@@ -203,7 +204,7 @@ You find the mint planter damp, a brass watering spout over the soil.
 
 You walk toward the clerk.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the bakery phone.
+  • Out of sight now: the bakery phone and the prep bench.
 You reach the clerk.
   • To the southeast: the closed Ali door.
   • Out of sight now: the crate and the bakery door.
@@ -269,7 +270,7 @@ You head home.
   • To the northeast: the open bakery door.
   • To the south: Kenji Kowalski.
   • Out of sight now: the Ali door.
-  • Inside the bakery: the baker, the bakery phone, and the porter.
+  • Inside the bakery: the baker, the bakery phone, the porter, and the prep bench.
   • The baker is smiling.
   • Kenji Kowalski moves farther away.
   • Known from around town: the porter.
@@ -294,7 +295,7 @@ Day 1 of spring, year 1, 16:34 (afternoon).
 > go out
 
 You go out onto the street.
-  • Inside the bakery: the baker, the bakery phone, the porter, and Wei Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the porter, the prep bench, and Wei Vasquez.
   • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
   • To the east: the open bakery door.
   • To the west: the mint planter with new leaves.
@@ -337,7 +338,7 @@ You stop waiting. Alma Delacroix is now lying still. Wei Vasquez moves farther a
 You walk toward Alma Delacroix.
   • Inside the bakery: the closed crate.
   • Wei Vasquez draws closer.
-  • Out of sight now: the baker, the bakery phone, and the porter.
+  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
   • To the southeast: the closed Ali door.
   • Out of sight now: the crate, the bakery door, and Wei Vasquez.
   • To the southwest: the closed door of the bookshop.
@@ -387,7 +388,7 @@ You head home.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
   • Out of sight now: the Ali door.
-  • Inside the bakery: the baker (sitting), the bakery phone, and the porter (sitting).
+  • Inside the bakery: the baker (sitting), the bakery phone, the porter (sitting), and the prep bench.
   • Out of sight now: the crate.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
@@ -419,7 +420,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 
 You go out onto the street.
   • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
   • To the east: the open bakery door.
   • To the west: the mint planter with new leaves.
@@ -429,7 +430,7 @@ You go out onto the street.
 
 You walk toward Alma Delacroix.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the baker, the bakery phone, and the porter.
+  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
   • To the southeast: the closed Ali door.
   • Out of sight now: the crate and the bakery door.
   • To the southwest: the closed door of the bookshop.

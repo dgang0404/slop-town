@@ -94,10 +94,6 @@ walk to alma delacroix
 examine alma delacroix
 look
 walk to wei vasquez
-look
-walk to wei vasquez
-walk to wei vasquez
-walk to wei vasquez
 go into the bakery
 hi wei vasquez
 talk to wei vasquez

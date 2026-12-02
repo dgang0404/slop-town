@@ -149,3 +149,18 @@ The `go test ./...` suite (internal/simulation 372 s), the phase 0 check script 
 
 Still open: following someone who walks as fast as you stops at every step, the prep bench can't be seen, `tasks` after a finished errand says nobody asked you for anything, greeting someone again reintroduces you, and a long wait can list “Out of sight now” twice.
 
+### The open items fixed (2 December 2026)
+
+After the stacking check (the owner's top priority, see [mods](mods.md#stacking-2-december-2026)), the four items left open by the base-game run are fixed, from content version 104 (`everydayVersion`, in [everyday.go](../../internal/simulation/everyday.go)):
+- **Following.** A walk to someone on the move goes on while the walker keeps pace (simulation). The terminal caps one walk at 30 steps and then says “You stop following.” (terminal).
+- **The prep bench** is a bench where the baker works, seen, walked to and examined, and kneading is offered and works within reach of it (simulation).
+- **Greeting again.** Introducing yourself to someone you've already introduced yourself to is refused: “Ruth Ali already knows you.” (simulation).
+- **Done errands.** The scene carries what the player brought people (simulation), and `tasks` lists it (terminal).
+
+The six seed-42 printouts were played again and end as before; the two mystery scripts each lost three walks.
+
+- Simulation: the bench is where the baker works and kneading works beside it, a bench elsewhere is rejected, a second introduction is refused, done errands are remembered from version 104 and not before. [Version 104 checks](../../internal/simulation/foundation_test.go)
+- Following at pace is shown in the [mystery printouts](../printouts/town-42-with-mod.md); no test drives a townsperson's walk yet.
+
+The `go test ./...` suite (internal/simulation 389 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+

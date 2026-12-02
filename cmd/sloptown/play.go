@@ -163,7 +163,7 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			if err != nil {
 				return err
 			}
-			writeTasks(out, scene.Tasks)
+			writeTasks(out, scene.Tasks, scene.DoneTasks)
 			continue
 		}
 		if line == "places" {
@@ -399,6 +399,9 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 		result, err := s.execute(cmd)
 		if err != nil {
 			return err
+		}
+		if cmd.Action == simulation.ActionApproach && result.ContinueWalk {
+			fmt.Fprintln(out, "You stop following.") // Someone keeping ahead could lead you on all day (maxFollowSteps).
 		}
 		if result.Status != "accepted" {
 			fmt.Fprintln(out, result.Message)
@@ -850,14 +853,23 @@ func writePlaces(out io.Writer, scene simulation.Scene) {
 }
 
 // writeTasks lists the requests the player has heard and not yet done.
-func writeTasks(out io.Writer, tasks []string) {
-	if len(tasks) == 0 {
+func writeTasks(out io.Writer, tasks, done []string) {
+	switch {
+	case len(tasks) > 0:
+		fmt.Fprintln(out, "What people have asked you for")
+		for _, task := range tasks {
+			fmt.Fprintln(out, "  "+task)
+		}
+	case len(done) > 0:
+		fmt.Fprintln(out, "Nobody is waiting on you for anything now.")
+	default:
 		fmt.Fprintln(out, "Nobody has asked you for anything.")
-		return
 	}
-	fmt.Fprintln(out, "What people have asked you for")
-	for _, task := range tasks {
-		fmt.Fprintln(out, "  "+task)
+	if len(done) > 0 {
+		fmt.Fprintln(out, "What you've done for people")
+		for _, d := range done {
+			fmt.Fprintln(out, "  "+d)
+		}
 	}
 }
 

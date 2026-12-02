@@ -101,7 +101,7 @@ It is morning now.
 
 You go out onto the street.
   • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
   • To the east: the open bakery door.
   • To the west: the dry mint planter.
@@ -111,7 +111,7 @@ You go out onto the street.
 > look
 You are on the street.
   • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
   • To the east: the open bakery door.
   • To the west: the dry mint planter.
@@ -119,7 +119,7 @@ You are on the street.
   • Known from around town: the baker, the clerk, the guest, the porter, and Alma Delacroix.
 
 .  . #   ? .
-y  @ a/a . T
+y  @ a/a * T
 .  T #   ? .
 aa . ?   ? ?
 +  . ?   ? ?
@@ -131,7 +131,7 @@ aa . ?   ? ?
 
 You walk toward the clerk.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the baker, the bakery phone, and the porter.
+  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
 You reach the clerk.
   • To the southeast: the closed Ali door.
   • Out of sight now: the crate and the bakery door.
@@ -248,22 +248,22 @@ y .  ? ? ?
 
 > walk to wei vasquez
 
-You walk toward Wei Vasquez. Your destination moved. You pause.
+You walk toward Wei Vasquez.
   • To the northwest: the closed door of the greengrocer's.
   • To the northeast: the closed Ali door.
   • Wei Vasquez takes a step.
   • Out of sight now: the Wong door and the Kowalski door.
+  • To the northwest: the clerk (sitting) and the guest (sitting).
+  • Out of sight now: the Delacroix door, Wei Vasquez, and the Lindqvist door.
 
 > go into the bakery
 
 You walk toward the bakery.
-  • To the northwest: the clerk (sitting) and the guest (sitting).
-  • Out of sight now: the Delacroix door, Wei Vasquez, and the Lindqvist door.
   • Out of sight now: the door of the bookshop and the Vasquez door.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
   • Out of sight now: the Ali door.
-  • Inside the bakery: the baker, the bakery phone, the porter, and Wei Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the porter, the prep bench, and Wei Vasquez.
   • Out of sight now: the crate.
 You reach the bakery doorway.
   • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
@@ -315,14 +315,14 @@ Did Ruth Ali see Wei Vasquez at home last evening, as Wei Vasquez said?
 > go into the greengrocer's
 
 You walk toward the greengrocer's. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and Wei Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, the prep bench, and Wei Vasquez.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
 You step onto the street.
   • To the southwest: the closed door of the greengrocer's.
   • To the south: Alma Delacroix (lying still).
   • Out of sight now: the crate.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the baker, the bakery phone, the porter, and Wei Vasquez.
+  • Out of sight now: the baker, the bakery phone, the porter, the prep bench, and Wei Vasquez.
   • To the southeast: the closed Ali door.
   • Out of sight now: the crate and the bakery door.
   • To the southwest: the closed door of the bookshop.

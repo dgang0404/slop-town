@@ -328,10 +328,11 @@ const (
 	// hostVersion (101, in depth.go): a host stays a few minutes with the visitor they let in.
 	// foundationVersion (102, in foundation.go): waits pass people you know and say who stopped them, and errands are told.
 	// stackVersion (103, in stacking.go): a day's meetings share one place in its recap.
+	// everydayVersion (104, in everyday.go): following at pace, a prep bench, no second introductions, and done errands remembered.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = stackVersion
+	latestContentVersion = everydayVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -371,7 +372,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = stackVersion
+		b.ContentVersion = everydayVersion
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {
@@ -382,6 +383,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		if setup.beforeFamilies {
 			b.ContentVersion = businessVersion
 		}
+		b.addPrepBench() // After any step back to an older version, which has none (everyday.go).
 		b.addValues()  // After the families, whose households pass values on.
 		b.addHistory() // After the values, which the past's lies weigh; before the goals, which the past may have met.
 		if afterThePast {
@@ -693,6 +695,9 @@ func (b *Bakery) Validate() error {
 		}
 		if _, err := b.PositionOf(id); err != nil && !e.Gone {
 			return err
+		}
+		if e.Kind == Bench && (b.ContentVersion < everydayVersion || e.Portable || e.Placement.HolderID != "" || e.Placement.Cell != b.PrepCell) {
+			return fmt.Errorf("invalid bench %q", id)
 		}
 		if e.Kind == Telephone && (b.ContentVersion < phoneContentVersion || e.Portable || e.Placement.HolderID != "") {
 			return fmt.Errorf("invalid telephone %q", id)

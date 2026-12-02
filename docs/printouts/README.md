@@ -1,5 +1,13 @@
 # Printouts
 
+## The open items fixed (2 December 2026, content version 104)
+
+The four things left open after playing the base game alone are fixed, and all six seed-42 printouts below were played again. Each ends as before.
+1. **Following someone.** A walk to someone on the move now keeps going while you keep pace, not only while you gain on them. In the mystery printouts, one “walk to Wei Vasquez” follows Wei to the bakery door, where four walks used to stop with “Your destination moved. You pause.”, so three came out of each script. The terminal stops a walk after 30 steps with “You stop following.”, so someone keeping ahead can't lead you on all day.
+2. **The prep bench** is a thing in the bakery. You see it (“Inside the bakery: the bakery phone and the prep bench.”), can walk to it and examine it (“floury boards, worn smooth where the dough is kneaded”), and “knead the dough” is offered beside it.
+3. **Greeting again.** Saying hello to someone you've already introduced yourself to says “Ruth Ali already knows you.”
+4. **Done errands.** After the porter's errand, `tasks` says “Nobody is waiting on you for anything now.” and lists “What you've done for people”: “Brought the porter a mint sprig for their pocket mirror.”
+
 ## Two mods stacked (2 December 2026, content version 103)
 
 The owner asked for a stacking check as the top priority: the base game, the mystery mod alone, a magic mod alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town. The magic mod is new, [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists with no rules of its own.
@@ -12,7 +20,7 @@ The owner asked for a stacking check as the top priority: the base game, the mys
 
 **Still open.**
 - The magic does nothing yet: no charm works, and the charm shop, like every shop, holds nothing.
-- Following someone who walks as fast as you stops after every step. Next on the list.
+- ~~Following someone who walks as fast as you stops after every step.~~ Fixed at version 104.
 
 ## The base game, then the mod on top (2 December 2026, content version 102)
 

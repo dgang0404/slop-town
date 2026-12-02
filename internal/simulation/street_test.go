@@ -123,6 +123,7 @@ func TestBrokenStreetIsRejected(t *testing.T) {
 	}
 	b := c.bakery
 	b.ContentVersion, b.Street, b.Cells = townVersion, "", b.Cells[:bakeryHeight]
+	delete(b.Entities, "bakery/prep-bench") // Benches came later (everyday.go).
 	for i := range b.Homes {
 		delete(b.Entities, b.Homes[i].Door)
 		b.Homes[i].Door, b.Homes[i].Number, b.Homes[i].Outside = "", 0, b.Entities["bakery/player"].Placement.Cell

@@ -479,6 +479,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				case dest != was && nextBakery.ContentVersion >= readableVersion && dest.FloorID == was.FloorID &&
 					manhattanDistance(nextBakery.Entities[actorID].Placement.Cell, dest) < manhattanDistance(bakery.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Following someone on the move, while gaining on them (readable.go).
+				case dest != was && nextBakery.ContentVersion >= everydayVersion && dest.FloorID == was.FloorID &&
+					manhattanDistance(nextBakery.Entities[actorID].Placement.Cell, dest) == manhattanDistance(bakery.Entities[actorID].Placement.Cell, was):
+					result.ContinueWalk = true // Keeping pace with them, while they're in sight (everyday.go).
 				case dest != was:
 					result.Message += "\nYour destination moved. You pause."
 				default:

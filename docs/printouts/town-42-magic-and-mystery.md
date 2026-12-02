@@ -135,7 +135,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
 > go into the bakery
 
 You walk toward the bakery.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • Out of sight now: the crate.
 You reach the bakery doorway.
   • Outside on the street: the baker, the clerk, the guest, the mint planter, the porter, and the street phone.
@@ -150,16 +150,17 @@ You are in the bakery.
   • To the east: the bakery phone.
   • To the north: the closed crate.
   • To the west: the open bakery door.
+  • Beside you: the prep bench.
   • Known from around town: the baker and the porter.
 
-. ?  # C .
-y aa / @ T
-. ?  # . .
-? ?  ? . .
-? ?  ? # #
-? ?  ? ? ?
-? ?  ? ? ?
-? ?  ? ? ?
+. ?  # C  .
+y aa / @* T
+. ?  # .  .
+? ?  ? .  .
+? ?  ? #  #
+? ?  ? ?  ?
+? ?  ? ?  ?
+? ?  ? ?  ?
 
 > what can I do here?
 Available actions
@@ -183,6 +184,7 @@ Available actions
   examine the mint planter // take a closer look
   walk to the porter // walk over there
   examine the porter // take a closer look
+  examine the prep bench // take a closer look
   wait // let a little time pass
   rest // sit down and get your breath back
   listen // spend a moment just listening
@@ -195,7 +197,7 @@ You open the crate. Inside lie a recipe book, a sack of flour, a wooden spoon, a
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the bakery phone and the crate.
+  • Inside the bakery: the bakery phone, the crate, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • Known from around town: the clerk and the guest.
@@ -222,7 +224,7 @@ What people have asked you for
 You walk toward the clerk.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
-  • Out of sight now: the bakery phone.
+  • Out of sight now: the bakery phone and the prep bench.
 You reach the clerk.
   • To the southeast: the closed Ashgrove door.
   • Out of sight now: the recipe book, the crate, the bakery door, the sack of flour, the wooden spoon, and the garden trowel.
@@ -434,7 +436,7 @@ You walk toward the mint planter.
   • Out of sight now: the Ashgrove door.
 You reach the mint planter.
   • Beside you: the baker and the porter.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • Out of sight now: the recipe book, the crate, the sack of flour, the wooden spoon, and the garden trowel.
 
 > examine the mint planter
@@ -446,7 +448,7 @@ You find the mint planter damp, a brass watering spout over the soil.
 You walk toward the greengrocer's.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
-  • Out of sight now: the bakery phone.
+  • Out of sight now: the bakery phone and the prep bench.
   • To the southeast: the closed Ashgrove door.
   • Out of sight now: the recipe book, the crate, the bakery door, the sack of flour, the wooden spoon, and the garden trowel.
   • To the southwest: the closed door of the charm shop.
@@ -647,7 +649,7 @@ You walk toward the mint planter.
   • To the northeast: the open bakery door.
   • Out of sight now: the Ashgrove door.
 You reach the mint planter.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • Out of sight now: the recipe book, the crate, the sack of flour, the wooden spoon, and the garden trowel.
 
 > examine the mint planter
@@ -691,6 +693,8 @@ Available actions
   harvest the mint planter // pick what has grown
   walk to the porter // walk over there
   examine the porter // take a closer look
+  walk to the prep bench // walk over there
+  examine the prep bench // take a closer look
   examine the street phone // take a closer look
   wait // let a little time pass
   rest // sit down and get your breath back
@@ -716,7 +720,9 @@ You give the mint sprig to the porter. The porter smiles and hands you the silve
   • Out of sight now: the mint sprig.
 
 > tasks
-Nobody has asked you for anything.
+Nobody is waiting on you for anything now.
+What you've done for people
+  Brought the porter a mint sprig for their silver locket.
 
 > use the silver locket
 
@@ -724,7 +730,7 @@ You spend a minute with the silver locket open. The portrait inside is you, true
 
 > look
 You are in the bakery.
-  • Beside you: the baker and the porter.
+  • Beside you: the baker, the porter, and the prep bench.
   • To the east: the bakery phone.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • To the north: the open crate.
@@ -735,7 +741,7 @@ You are in the bakery.
   • Known from around town: the baker and the porter.
 
 . ? # *c*** .
-y . / @aa   T
+y . / @aa*  T
 . ? # .     .
 ? ? ? .     .
 ? ? ? #     #
@@ -779,7 +785,7 @@ Cancelled.
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, and the porter.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • To the southwest: the closed door of the greengrocer's.
@@ -937,7 +943,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 
 You go out onto the street.
   • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
   • To the east: the open bakery door.
   • To the west: the mint planter with new leaves.
@@ -946,7 +952,7 @@ You go out onto the street.
 > look
 You are on the street.
   • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: the bakery phone.
+  • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
   • To the east: the open bakery door.
   • You carry the silver locket.
@@ -955,7 +961,7 @@ You are on the street.
   • Known from around town: the baker, the clerk, the guest, the porter, and Alma Delacroix.
 
 .  . #   ? .
-Y  @ a/a . T
+Y  @ a/a * T
 .  T #   ? .
 aa . ?   ? ?
 +  . ?   ? ?
@@ -968,7 +974,7 @@ aa . ?   ? ?
 You walk toward the clerk.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
-  • Out of sight now: the baker, the bakery phone, and the porter.
+  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
 You reach the clerk.
   • To the southeast: the closed Ashgrove door.
   • Out of sight now: the recipe book, the crate, the bakery door, the sack of flour, the wooden spoon, and the garden trowel.
@@ -1059,66 +1065,32 @@ Y . ? ? ?
 
 > walk to mira vasquez
 
-You walk toward Mira Vasquez. Your destination moved. You pause.
+You walk toward Mira Vasquez.
   • To the northwest: the closed door of the greengrocer's.
   • To the northeast: the closed Ashgrove door.
   • Mira Vasquez takes a step.
   • Out of sight now: the Silverleaf door and the Castillo door.
-
-> look
-You are on the street.
-  • To the west: the closed door of the charm shop.
-  • To the northwest: the closed door of the greengrocer's and the mint planter with new leaves.
-  • You carry the silver locket.
-  • To the north: the street phone and Mira Vasquez.
-  • To the south: Alma Delacroix (lying still).
-  • To the southeast: the closed Delacroix door.
-  • To the northeast: the closed Ashgrove door.
-  • To the east: the closed Vasquez door.
-  • To the southwest: the closed Fischer door.
-  • Known from around town: Alma Delacroix and Mira Vasquez.
-
-. . ? ? ?
-Y . ? ? ?
-. T ? ? ?
-? a ? ? ?
-+ . + ? ?
-+ @ + ? ?
-+ . + ? ?
-? a ? ? ?
-
-> walk to mira vasquez
-
-You walk toward Mira Vasquez. Your destination moved. You pause.
   • To the northwest: the clerk (sitting) and the guest (sitting).
   • Mira Vasquez takes a step.
   • Out of sight now: the Delacroix door and the Fischer door.
-
-> walk to mira vasquez
-
-You walk toward Mira Vasquez. Your destination moved. You pause. Mira Vasquez takes a step.
+Mira Vasquez takes a step.
   • Out of sight now: the door of the charm shop and the Vasquez door.
-
-> walk to mira vasquez
-
-You walk toward Mira Vasquez. Your destination moved. You pause.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
   • To the northeast: the open bakery door.
   • In the bakery doorway: Mira Vasquez.
   • Out of sight now: the Ashgrove door.
-
-> go into the bakery
-
-You walk toward the bakery.
-  • Inside the bakery: the baker, the bakery phone, the porter, and Mira Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the porter, the prep bench, and Mira Vasquez.
   • Out of sight now: the recipe book, the crate, the sack of flour, the wooden spoon, and the garden trowel.
-You reach the bakery doorway.
+You reach Mira Vasquez.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
   • Inside the bakery: the open crate.
   • Out of sight now: the door of the greengrocer's and Alma Delacroix.
-You enter the bakery.
+
+> go into the bakery
+
+You go into the bakery. You enter the bakery.
   • Out of sight now: the clerk, the guest, and the street phone.
 
 > hi mira vasquez
@@ -1167,7 +1139,7 @@ Did Ruth Ashgrove see Mira Vasquez at home last evening, as Mira Vasquez said?
 > go into the greengrocer's
 
 You walk toward the greengrocer's. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and Mira Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, the prep bench, and Mira Vasquez.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
 You step onto the street.
@@ -1176,7 +1148,7 @@ You step onto the street.
   • Out of sight now: the recipe book, the crate, the sack of flour, the wooden spoon, and the garden trowel.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
-  • Out of sight now: the baker, the bakery phone, the porter, and Mira Vasquez.
+  • Out of sight now: the baker, the bakery phone, the porter, the prep bench, and Mira Vasquez.
   • To the southeast: the closed Ashgrove door.
   • Out of sight now: the recipe book, the crate, the bakery door, the sack of flour, the wooden spoon, and the garden trowel.
   • To the southwest: the closed door of the charm shop.
@@ -1262,7 +1234,7 @@ You walk toward the bakery.
   • Inside the bakery: the open crate.
   • To the northeast: the open bakery door.
   • Out of sight now: the Ashgrove door.
-  • Inside the bakery: the baker, the bakery phone, the porter, and Mira Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the porter, the prep bench, and Mira Vasquez.
   • Out of sight now: the recipe book, the crate, the sack of flour, the wooden spoon, and the garden trowel.
 You reach the bakery doorway.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
@@ -1312,7 +1284,7 @@ You find the garden trowel in the crate. It's a thin metal blade with a hard edg
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and Mira Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, the prep bench, and Mira Vasquez.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • To the southwest: the closed door of the greengrocer's.
@@ -1324,7 +1296,7 @@ You head outside. You reach the bakery doorway.
 You walk toward Alma Delacroix.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
-  • Out of sight now: the baker, the bakery phone, the porter, and Mira Vasquez.
+  • Out of sight now: the baker, the bakery phone, the porter, the prep bench, and Mira Vasquez.
   • To the southeast: the closed Ashgrove door.
   • Out of sight now: the recipe book, the crate, the bakery door, the sack of flour, the wooden spoon, and the garden trowel.
   • To the southwest: the closed door of the charm shop.

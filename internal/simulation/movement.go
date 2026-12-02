@@ -278,6 +278,9 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
 			return spatialEffect{}, targetUnavailable()
 		}
+		if b.ContentVersion >= everydayVersion && b.introducedTo(args.Target, view.ObserverID) {
+			return spatialEffect{}, &actionFailure{"already_in_state", capitalized(b.theName(args.Target)) + " already knows you."} // (everyday.go)
+		}
 		return spatialEffect{kind: "actor_introduced", payload: EventPayload{Target: args.Target},
 			entityID: view.ObserverID, entity: actor, message: "You introduce yourself to the " + listener.Name + "."}, nil
 	}

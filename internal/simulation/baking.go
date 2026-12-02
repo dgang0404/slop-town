@@ -10,15 +10,20 @@ const trainedKneads = 2
 // kneading works, so the actions list offers it only there.
 func (b *Bakery) atPrepBench(actorID string) bool {
 	cell := b.Entities[actorID].Placement.Cell
-	return cell == b.PrepCell && b.isFloorCell(cell) && b.Cells[cell.Y][cell.X].SpaceID == b.InteriorID
+	if !b.isFloorCell(cell) || b.Cells[cell.Y][cell.X].SpaceID != b.InteriorID {
+		return false
+	}
+	if b.ContentVersion >= everydayVersion {
+		return inReach(cell, b.PrepCell) // Beside the bench will do (everyday.go).
+	}
+	return cell == b.PrepCell
 }
 
 func (b *Bakery) knead(actor SpatialEntity, actorID string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < bakingContentVersion || actor.Kind != Actor {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You can't knead dough here."}
 	}
-	cell := actor.Placement.Cell
-	if cell != b.PrepCell || !b.isFloorCell(cell) || b.Cells[cell.Y][cell.X].SpaceID != b.InteriorID {
+	if !b.atPrepBench(actorID) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You need to stand at the prep bench to knead dough."}
 	}
 	light := actor.BakingBouts >= 1

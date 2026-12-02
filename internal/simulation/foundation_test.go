@@ -112,3 +112,68 @@ func TestMeetingsShareOnePlace(t *testing.T) {
 		}
 	}
 }
+
+// From everydayVersion a town's bakery has a prep bench where the baker works,
+// and kneading is offered and works beside it.
+func TestThePrepBench(t *testing.T) {
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	b := c.bakery
+	bench := b.Entities["bakery/prep-bench"]
+	if bench.Kind != Bench || bench.Placement.Cell != b.PrepCell || bench.Name != "prep bench" {
+		t.Fatal("no prep bench", bench)
+	}
+	beside := b.PrepCell
+	beside.Y++
+	if !b.isFloorCell(beside) || b.Cells[beside.Y][beside.X].SpaceID != b.InteriorID {
+		beside.Y -= 2
+	}
+	moveTo(b, player, Placement{Cell: beside})
+	options, err := c.AvailableActions(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(options, func(o ActionOption) bool { return o.Action == ActionKnead }) {
+		t.Fatal("kneading isn't offered beside the bench")
+	}
+	if r := c.Submit(player, spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	b.Entities["bakery/prep-bench"] = func(e SpatialEntity) SpatialEntity { e.Placement.Cell = beside; return e }(bench)
+	if err := b.Validate(); err == nil {
+		t.Fatal("a bench away from the prep bench's place was accepted")
+	}
+}
+
+// From everydayVersion, someone you've introduced yourself to already knows
+// you, and tasks remember what you brought people.
+func TestGreetingAgainAndDoneErrands(t *testing.T) {
+	const guest = "bakery/guest"
+	c, item := questTown(t, "wooden-spoon")
+	c.bakery.ContentVersion = everydayVersion
+	hi := func(label string) Result {
+		return c.Submit(player, spatialProposal(c, label, ActionIntroduce, ActionArgs{Target: guest}))
+	}
+	if r := hi("hi"); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	if r := hi("hi-again"); r.Status == "accepted" || r.Message != "The guest already knows you." {
+		t.Fatal("a second introduction", r)
+	}
+	if done := c.bakery.DoneTasks(player); len(done) != 0 {
+		t.Fatal(done)
+	}
+	askForHelp(t, c, player, guest, "ask-guest")
+	if r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	if done := c.bakery.DoneTasks(player); len(done) != 1 || done[0] != "Brought the guest a wooden spoon for their pocket mirror." {
+		t.Fatal(done)
+	}
+	if open := c.bakery.OpenTasks(player); len(open) != 0 {
+		t.Fatal(open)
+	}
+	c.bakery.ContentVersion = everydayVersion - 1
+	if done := c.bakery.DoneTasks(player); done != nil {
+		t.Fatal("an older town remembered done errands", done)
+	}
+}

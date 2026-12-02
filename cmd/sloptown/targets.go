@@ -183,13 +183,21 @@ func (cmd *bakeryCommand) proposal() simulation.Proposal {
 	return p
 }
 
+// maxFollowSteps caps one walk to someone, since the simulation keeps a
+// walk going while the walker keeps pace with someone on the move.
+const maxFollowSteps = 30
+
 // A walk commits one step per request. Each receipt records whether this
 // command should take another step, including when replaying a batch prefix.
 func (s bakerySession) execute(cmd bakeryCommand) (simulation.Result, error) {
+	steps := 0
 	for {
 		r, err := s.act(cmd)
 		if err != nil || !r.ContinueWalk {
 			return r, err
+		}
+		if steps++; cmd.Action == simulation.ActionApproach && steps >= maxFollowSteps {
+			return r, nil // Still going: play says the walker stops following.
 		}
 		cmd.receipt = nil
 		cmd.continuation = true

@@ -34,6 +34,7 @@ type Scene struct {
 	Places        []string         // Places the observer has been into, for fast travel.
 	FastTravel    bool             // Whether this level allows fast travel.
 	Tasks         []string         // Requests the observer has heard and not yet done.
+	DoneTasks     []string         // Requests the observer brought what was asked for (everyday.go).
 	QuickCommands bool             // Whether this level lets the player use one-letter directions and the menu.
 	Mods          []PackRef        // The content packs this town was made with.
 	Town          string           // The size of town the player chose, or "" for today's bakery.
@@ -117,6 +118,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.HomeStory = s.Bakery.HomeStory(actorID)
 	scene.Places, scene.FastTravel = s.Bakery.PlaceNames(actorID), s.Bakery.FastTravel()
 	scene.Tasks = s.Bakery.OpenTasks(actorID)
+	scene.DoneTasks = s.Bakery.DoneTasks(actorID)
 	scene.Mods = s.Bakery.ContentPacks()
 	scene.Town, scene.Population = s.Bakery.TownSize()
 	scene.Street = s.Bakery.StreetName()
