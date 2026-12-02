@@ -223,6 +223,9 @@ func (b *Bakery) neededOuting(id string, e SpatialEntity, tick int64, act func(P
 		return act(Proposal{Action: ActionGoOut}) // Out of the shop or the home first, then home.
 	case e.VisitedDay < day && place != "" && minute < start+2*outingWindow && b.outingOpen(place, tick):
 		if effect, ok := b.outingStep(id, e, place, act); ok {
+			if b.ContentVersion >= readableVersion && effect.kind == "door_knocked" && effect.payload.Destination.FloorID == "" && effect.entityID == id {
+				effect.entity.VisitedDay = day // Nobody answered: the visit is over, and they go home (readable.go).
+			}
 			return effect
 		}
 	}

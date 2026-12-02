@@ -1,3 +1,4 @@
+what can I do here?
 help
 go into the bakery
 walk to the crate
@@ -33,13 +34,11 @@ talk to odette hollyhock
 seen anything, odette?
 story
 go home
-walk to the bed
 sleep
 go out
 chill until night
 time
 go home
-walk to the bed
 sleep
 time
 go out
@@ -54,8 +53,5 @@ use the pocket watch
 talk to the clerk
 4
 accuse the guest at home with the flat iron
-accuse the clerk at home with the flat iron
-accuse the guest on the street with the flat iron
-accuse the guest on the street with the rolling pin
 story
 book

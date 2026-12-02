@@ -16,7 +16,7 @@ const noteMark = " // "
 var commandNotes = map[string]string{
 	"go north": "walk one square north", "go south": "walk one square south",
 	"go east": "walk one square east", "go west": "walk one square west",
-	"go home": "walk back to where you live", "go out": "step outside your home",
+	"go home": "walk back to where you live", "go out": "step outside",
 	"go into the": "walk there, opening doors on the way", "go out to the street": "walk out, opening doors on the way",
 	"walk to the": "walk over there", "enter the bakery": "step inside through the open door",
 	"travel to": "fast travel to its entrance",

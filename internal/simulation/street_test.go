@@ -18,11 +18,12 @@ func TestHomesOnTheStreet(t *testing.T) {
 		t.Fatal(b.ContentVersion, len(b.Cells), b.Street)
 	}
 	numbers := map[int]bool{}
-	for _, h := range b.Homes {
+	for i, h := range b.Homes {
 		id := h.Owner
-		door := b.Entities[h.Door]
+		door := b.Entities[h.Door] // Named for the family (readable.go).
 		if numbers[h.Number] || h.Number < 1 || h.Number > homes+1 || door.Kind != Door || door.Open ||
-			door.Name != fmt.Sprint("door of number ", h.Number) || (door.Placement.Cell.X == westPlots) != (h.Number%2 == 1) ||
+			door.Name != b.doorName(&b.Homes[i]) || !strings.HasSuffix(door.Name, "door") && !strings.Contains(door.Name, " door at number ") ||
+			(door.Placement.Cell.X == westPlots) != (h.Number%2 == 1) ||
 			h.Outside.Y != door.Placement.Cell.Y || !b.isFloorCell(h.Outside) || !b.isFloorCell(door.Placement.Cell) {
 			t.Fatal(id, h, door)
 		}
@@ -55,10 +56,10 @@ func TestWalkingDownTheStreet(t *testing.T) {
 	h := b.Homes[0]
 	moveTo(b, player, Placement{Cell: h.Outside})
 	scene, err := (State{Clock: c.clock, Bakery: b}).Scene(c.scope, player)
-	if err != nil || !strings.Contains(scene.Text, "closed door of number "+fmt.Sprint(h.Number)) {
+	if err != nil || !strings.Contains(scene.Text, "closed "+b.Entities[h.Door].Name) {
 		t.Fatal(scene.Text, err)
 	}
-	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: h.Door})); r.Status == "accepted" || r.Message != fmt.Sprintf("The door of number %d is locked.", h.Number) {
+	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: h.Door})); r.Status == "accepted" || r.Message != "The "+b.Entities[h.Door].Name+" is locked." {
 		t.Fatal(r)
 	}
 	if r := c.Submit(player, spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: h.Door})); r.Status != "accepted" {

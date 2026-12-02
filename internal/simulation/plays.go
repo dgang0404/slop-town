@@ -90,7 +90,7 @@ var plays = []Play{
 			{"such-stuff", "We are such stuff as dreams are made on, and our little life is rounded with a sleep.", "The Tempest, Act 4, Scene 1"}}},
 	}},
 	{ID: "hamlet", Name: "Hamlet", Themes: []string{ThemeDeath}, Stages: []Stage{
-		{Title: "A death", Beats: []string{BeatDeath}, Lines: []Epigraph{
+		{Title: "A death", Beats: []string{BeatDeath, BeatFoundDead}, Lines: []Epigraph{
 			{"something-rotten", "Something is rotten in the state of Denmark.", "Hamlet, Act 1, Scene 4"}}},
 		{Title: "Questions", Beats: []string{BeatRumor}, Lines: []Epigraph{
 			{"method-in-madness", "Though this be madness, yet there is method in't.", "Hamlet, Act 2, Scene 2"}}},
@@ -106,7 +106,7 @@ var plays = []Play{
 			{"green-eyed-monster", "O, beware, my lord, of jealousy; it is the green-eyed monster which doth mock the meat it feeds on.", "Othello, Act 3, Scene 3"}}},
 		{Title: "Lies laid bare", Beats: []string{BeatLieFound}, Lines: []Epigraph{
 			{"not-what-i-am", "I am not what I am.", "Othello, Act 1, Scene 1"}}},
-		{Title: "A death", Beats: []string{BeatDeath}, Lines: []Epigraph{
+		{Title: "A death", Beats: []string{BeatDeath, BeatFoundDead}, Lines: []Epigraph{
 			{"loved-too-well", "One that loved not wisely but too well.", "Othello, Act 5, Scene 2"}}},
 	}},
 	// The lovers' tragedy: the one you grew fond of is the one who dies.
@@ -115,7 +115,7 @@ var plays = []Play{
 			{"two-households", "Two households, both alike in dignity, in fair Verona, where we lay our scene.", "Romeo and Juliet, Prologue"}}},
 		{Title: "A secret bond", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Same: true, Lines: []Epigraph{
 			{"boundless-as-the-sea", "My bounty is as boundless as the sea, my love as deep.", "Romeo and Juliet, Act 2, Scene 2"}}},
-		{Title: "Parted", Beats: []string{BeatDeath}, Same: true, Lines: []Epigraph{
+		{Title: "Parted", Beats: []string{BeatDeath, BeatFoundDead}, Same: true, Lines: []Epigraph{
 			{"story-of-more-woe", "For never was a story of more woe than this of Juliet and her Romeo.", "Romeo and Juliet, Act 5, Scene 3"}}},
 	}},
 }

@@ -6,8 +6,10 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/mattn/go-isatty"
 	"io"
 	"strconv"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -24,6 +26,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	batch := flags.String("batch", "", "repeat the same batch ID to retry its ordered requests")
 	play := flags.Bool("play", false, "read one player command per line")
 	echo := flags.Bool("echo", false, "with -play, print each command as it's read, so the output reads as a transcript of the session")
+	pretty := flags.Bool("pretty", false, "lay turns out tidily, grouped by place with bullets, even when not in a terminal (it's on in one)")
 	full := flags.Bool("full", false, "show a full scene and grid after each positional action")
 	var style string
 	flags.Func("narration", "choose brief or story narration in play", func(value string) error {
@@ -103,7 +106,9 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	session.savePath = *path
 	session.echo = *echo
 	if !*full {
-		session.narrator = &turnNarrator{bold: terminalBold(stdout), style: style}
+		file, isFile := terminalFile(stdout)
+		inTerminal := isFile && isatty.IsTerminal(file.Fd()) // A real terminal, not a pipe or a file.
+		session.narrator = &turnNarrator{bold: terminalBold(stdout), style: style, pretty: *pretty || inTerminal}
 	}
 	var submit func(simulation.Proposal, *simulation.CommandInput) (simulation.Turn, error)
 	request := 1
@@ -167,9 +172,9 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if session.responseLimit > 0 {
 		session.clear = clearScreen(stdout)
 	}
+	// Going to sleep looks back on the day being left, as you lie down (recap.go).
+	var leaving simulation.DayRecap
 	session.act = func(cmd bakeryCommand) (simulation.Result, error) {
-		// Going to sleep looks back on the day being left (recap.go).
-		var leaving simulation.DayRecap
 		if cmd.Action == simulation.ActionSleep && cmd.receipt == nil && !cmd.continuation {
 			leaving, _ = session.story()
 		}
@@ -195,8 +200,11 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		} else {
 			fmt.Fprintf(stdout, "\n%s\n%s\n%s\n", turn.Message, turn.Observation.Text, turn.Observation.Grid)
 		}
-		if text := recapText(frameSleep, leaving); text != "" {
-			fmt.Fprintln(stdout, text)
+		if strings.Contains(turn.Message, "You lie down") {
+			if text := recapText(frameSleep, leaving); text != "" {
+				fmt.Fprintln(stdout, text)
+			}
+			leaving = simulation.DayRecap{}
 		}
 		for _, memory := range turn.Remembered {
 			if text := rememberText(memory); text != "" {

@@ -55,7 +55,24 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 		if b.ContentVersion >= rereadVersion && b.isTownsperson(t.Ref) {
 			continue // The bakery's own people pottering in and out don't stop a wait (reread.go).
 		}
-		if b.Entities[t.Ref].Kind == Actor && !earlier.hasTarget(t.Ref) {
+		if b.Entities[t.Ref].Kind != Actor {
+			continue
+		}
+		if b.ContentVersion >= readableVersion && b.Entities[t.Ref].Dead && !before.Entities[t.Ref].Dead {
+			return true // Someone in sight falls: nobody waits through that (readable.go).
+		}
+		if b.ContentVersion >= readableVersion {
+			// Someone coming close stops a wait: new in view or walking up.
+			// Far down the street, they're noticed but not worth stopping for (readable.go).
+			near := func(at *Bakery) bool {
+				return manhattanDistance(at.Entities[actorID].Placement.Cell, at.Entities[t.Ref].Placement.Cell) <= closeEnough
+			}
+			if near(b) && (!earlier.hasTarget(t.Ref) || !near(before)) {
+				return true
+			}
+			continue
+		}
+		if !earlier.hasTarget(t.Ref) {
 			return true
 		}
 	}

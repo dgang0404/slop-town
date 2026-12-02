@@ -1,13 +1,43 @@
 # Printouts: three played games
 
-Made 2 December 2026, for the owner, who asked to read whole games as a player sees them before playing: every command typed and everything the terminal showed. Each is a village of 10 made with the murder mystery mod, on medium, at content version 97. I played them, reading every response before choosing the next command, as a player would.
-- [Game 1, seed 42](game-1-seed-42.md): the investigation. Solved.
+Made 2 December 2026, for the owner, who asked to read whole games as a player sees them before playing: every command typed and everything the terminal showed. Each is a village of 10 made with the murder mystery mod, at content version 98. They are played on easy, so the actions list shows a note beside each action, and in the tidy layout. I played them, reading every response before choosing the next command, as a player would.
+- [Game 1, seed 42](game-1-seed-42.md): the investigation, found by the player's own eyes. Solved.
 - [Game 2, seed 7](game-2-seed-7.md): a false lead, then solved after one wrong guess.
-- [Game 3, seed 19](game-3-seed-19.md): a quieter life. Unsolved: the culprit gets away.
+- [Game 3, seed 19](game-3-seed-19.md): a quieter life, one wild guess. Unsolved; on easy the culprit can't get away, as there's no limit on guesses.
 
 Each transcript says how to play it again. The commands are in [scripts](scripts).
 
-## What playing them showed, and what was fixed
+## Replaying them on easy, in the tidy layout (version 98)
+
+The owner found the first printouts hard to read and asked for returns, indents and bullets, fewer stops while waiting, a clock, better names for doors, and easy mode's notes. Replaying the games that way showed more, all fixed before these were made.
+
+**Reading the terminal**
+1. **The tidy layout.** What you did comes first. What you see and where people are is grouped by place, one bullet each (“To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).”), with the place dimmed in a terminal. Who you know from around town is one line, and what went out of sight another. It's on in a real terminal, and `-pretty` turns it on anywhere.
+2. **The map.** The grid under each look is a map of what you can see. Its key (`@` you, `a` someone, `#` wall, `+`/`/` closed/open door, `?` out of sight, and so on) is printed after the first map, and `key` shows it again.
+3. **The clock.** `time` now says “Day 2 of spring, year 1, 4:57 (night).” Before, it said only the part of the day, so “chill until morning” at “night” was puzzling.
+4. **“Door of number 1”.** From version 98, a front door carries the family's name: “the Mossgrove door”, and, if two households share a name, “the Briarwell door at number 5”.
+5. **“The Tansy Mossgrove is in the bakery doorway.”** The tidy layout now writes names as names there too.
+6. **Easy's notes.** “go out” was noted “step outside your home” even in a neighbour's home. It's now “step outside”.
+
+**Waiting**
+1. **Waits stopped too often.** From version 98, someone stops a wait only when they come close, within three squares, not whenever they appear far down the street.
+2. **The player waited through a murder.** The narration said “Alder Teacombe is now lying still” and the wait went on to night. From version 98, seeing someone fall stops a wait.
+3. **A visitor knocked every minute** on a door nobody answered, all afternoon. From version 98, an unanswered knock ends the visit and they go home. A knock nobody answers now says “Nobody answers.”
+
+**Talking**
+1. **An alibi couldn't be checked.** On easy, the menu's eleven lines filled up before “Tansy Mossgrove said you saw them at home last evening. Is that right?”, so the witness could never be asked. From version 98 it comes third, after the greeting and “How are you holding up?”.
+2. **The journal wrote an empty reply,** “The baker replied, “””, when the baker hadn't answered yet. It now says “They didn't answer straight away.”
+3. **Walking to someone on the move stopped after one step.** From version 98 you follow them while you're gaining on them.
+
+**Sleeping and the story**
+1. **“Walk to the bed first”** came after going home to sleep, and “walk to the bed” failed from another room. From version 98, sleep walks you to bed.
+2. **The day's look back came before you'd lain down.** It now comes as you go to sleep.
+3. **Finding the body yourself wasn't in your story,** which said the day “passed quietly”. From version 98 it's a moment of its own, “I found Alder Teacombe lying still, and they weren't breathing.”, and the word that spreads next morning doesn't tell it twice.
+
+**Still open.** Two solved games take the same road: an alibi, its witness, the weapon at the culprit's home. There's no way to tell a liar you know they lied. See [the depth plan](../plans/depth.md).
+
+## Earlier, at version 97
+
 
 The owner asked that a played game hang together, so everything that didn't was fixed before these were made.
 

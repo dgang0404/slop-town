@@ -20,6 +20,8 @@ type turnNarrator struct {
 	bold     bool
 	walking  bool            // A live step of this command has already been narrated.
 	known    map[string]bool // Who has been told as someone you know, this session.
+	pretty   bool            // The tidy layout (pretty.go).
+	keyShown bool            // The map's key has been shown this session.
 }
 
 func validNarration(style string) bool {
@@ -29,6 +31,14 @@ func validNarration(style string) bool {
 func terminalBold(out io.Writer) bool {
 	file, ok := terminalFile(out)
 	return ok && os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb" && supportsBold(file)
+}
+
+// dim softens a place in the tidy layout, on a terminal that can.
+func (n *turnNarrator) dim(detail string) string {
+	if n.bold {
+		return "\x1b[2m" + detail + "\x1b[22m"
+	}
+	return detail
 }
 
 func (n *turnNarrator) mark(detail string) string {
@@ -65,6 +75,8 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 		}
 	} else if (cmd.Action == simulation.ActionSleep || cmd.Action == simulation.ActionGoHome) && !turn.ContinueWalk && message != "" {
 		lines = append(lines, n.mark(message)) // Waking up ends a night's sleep, and going in ends a walk home.
+	} else if cmd.Action == simulation.ActionSleep && strings.HasPrefix(message, "You lie down") {
+		lines = append(lines, n.mark(message)) // Having walked to bed, lying down.
 	}
 	for line := range strings.SplitSeq(news, "\n") {
 		// Name a lost destination once below, using its last visible description.
@@ -204,7 +216,11 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 				lines[0] = "You " + n.mark(verb) + " " + rest
 			}
 		}
-		fmt.Fprintln(out, strings.Join(lines, " "))
+		if n.pretty {
+			fmt.Fprintln(out, tidy(lines, n.dim))
+		} else {
+			fmt.Fprintln(out, strings.Join(lines, " "))
+		}
 	}
 	n.previous, n.walking = current, turn.ContinueWalk
 	if len(held) > 0 {

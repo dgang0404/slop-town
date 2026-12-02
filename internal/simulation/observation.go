@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"errors"
+	"fmt"
 	"maps"
 	"net/url"
 	"slices"
@@ -25,6 +26,7 @@ type Scene struct {
 	ActionTarget  string // Resolved object of the observer's action. Empty on a look.
 	Date          BakeryDate
 	TimeOfDay     string           // A rough time of day on the minute clock, such as “early morning”.
+	Clock         string           // The time on the minute clock, as “3:40”, or "".
 	Difficulty    string           // The difficulty this timeline was started on.
 	KnownBefore   []ObservedTarget // People the observer knew before the story began.
 	HomeStory     string           // Why the observer lives where they do, if their home has a story.
@@ -106,6 +108,10 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 		return Scene{}, errors.New("scene requires a timeline")
 	}
 	scene := Scene{Details: make(map[string]VisibleDetail), Date: s.Bakery.dateAt(s.Clock.Tick()), TimeOfDay: s.Bakery.timeOfDay(s.Clock.Tick()), Difficulty: s.Bakery.difficulty()}
+	if s.Bakery.MinuteClock {
+		m := s.Bakery.ClockMinute(s.Clock.Tick())
+		scene.Clock = fmt.Sprintf("%d:%02d", m/60, m%60)
+	}
 	view, err := s.Bakery.observe(scope, actorID, &scene)
 	scene.Observation = view
 	scene.HomeStory = s.Bakery.HomeStory(actorID)

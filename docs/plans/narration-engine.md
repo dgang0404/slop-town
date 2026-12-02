@@ -347,3 +347,18 @@ Playing three games through ([printouts](../printouts/README.md)) changed three 
 - **Two beats.** `solved`, for naming the culprit, place and weapon rightly, weighs 8. It is the only way to reach Hamlet's last stage, “The truth named”, which a wrong accusation used to reach. `escaped`, for the culprit getting away after the last wrong guess, weighs 7 and names them.
 - **Six moments.** A day's recap now tells up to six moments, enough for a day of investigation.
 - **The weightiest, chosen properly.** With ties at the cut-off, the earlier beats used to win over heavier ones; now the six weightiest are chosen and then told in order.
+
+### A readable terminal (2 December 2026)
+
+The owner found the terminal hard to read. A tidy layout now arranges each turn's sentences (`cmd/sloptown/pretty.go`). What you did comes first. What you see and where people are is grouped by place, one bullet each, with the place dimmed in a terminal. Who you know is one line, and what went out of sight another. It's on in a real terminal, and `-pretty` turns it on anywhere. A new beat, `found-dead`, weighing 7, tells finding a body yourself. It reaches Hamlet's and Othello's “A death”, and Romeo and Juliet's “Parted”, as hearing of a death does. Content version 98 has the rest ([printouts](../printouts/README.md)).
+
+The `go test ./...` suite (internal/simulation 329 s, 5 min 30 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+### Proposed: a Shakespearean voice (not built)
+
+The owner asked whether the narration could sound like Shakespeare, as an option. It can, offline, as a voice setting beside the voices from step 6, chosen with something like `narration shakespeare`. It would rework the same lines in Early Modern English:
+- **Rules for the everyday lines.** “You see the baker to the south.” becomes “Thou seest the baker, southward.” and “You wait.” becomes “Thou tarriest.” These are word swaps (you to thou, has to hath), and a phrase table for the sentence shapes the narrator uses.
+- **Written lines for the moments that matter.** The recap's beats and the mod's lines, such as “Word came that {who} had died.” becoming “Ill news is come: {who} is dead.”, are written by hand in a phrase file, `journal.shakespeare.json`, as the English ones are.
+- **Unchanged underneath.** Only the wording changes. Commands, the facts told and the plays' shapes stay as they are.
+
+It's an option, never the default, since plain English is easier to read. It would be built after the depth work ([depth](depth.md)), unless the owner wants it sooner.

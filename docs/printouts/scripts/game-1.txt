@@ -1,3 +1,4 @@
+what can I do here?
 look
 walk to the porter
 hi porter
@@ -21,7 +22,6 @@ wait until evening
 time
 story
 go home
-walk to the bed
 sleep
 time
 go out
@@ -30,57 +30,58 @@ time
 wait until late evening
 time
 wait until night
+walk to alder teacombe
+examine alder teacombe
+look
 go home
 sleep
 time
-walk to the bed
-sleep
+wait until morning
 time
 go out
 look
-walk to alder teacombe
-examine alder teacombe
-wait until morning
-time
-wait until morning
-time
-look
-walk to the baker
-talk to the baker
-4
-2
-walk to the porter
-talk to the porter
-4
 walk to the clerk
 talk to the clerk
 4
 talk to the guest
 4
-wait an hour
-wait an hour
-walk to wren wickerby
-walk to wren wickerby
-hi wren wickerby
-talk to wren wickerby
-4
-2
+what can I do here?
+walk to alder teacombe
+walk to the mossgrove door
+knock on the mossgrove door
+look
+walk to tansy mossgrove
+go into the bakery
 look
 hi tansy mossgrove
 talk to tansy mossgrove
 4
-2
+journal leads
 go into the greengrocer's
+look
 talk to bramble oakhollow
-6
+3
 examine the flat iron
-look
 go out to the street
+walk to the mossgrove door
+knock on the mossgrove door
+time
+wait until afternoon
+wait until afternoon
+time
 look
-walk to the door of number 4
-knock on the door of number 4
+wait
+wait
+knock on the mossgrove door
+look
+talk to tansy mossgrove
+cancel
+wait
+wait
+knock on the mossgrove door
 look
 examine the marble bookend
+what can I do here?
 accuse tansy mossgrove on the street with the marble bookend
 story
 book

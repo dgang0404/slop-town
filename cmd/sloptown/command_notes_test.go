@@ -16,7 +16,7 @@ func TestEasyCommandNotes(t *testing.T) {
 		"talk to the table":            "talk to the table // say something to everyone sitting there",
 		"talk to the guest":            "talk to the guest // choose something to say",
 		"go out to the street":         "go out to the street // walk out, opening doors on the way",
-		"go out":                       "go out // step outside your home",
+		"go out":                       "go out // step outside",
 		"write to the baker: Hello.":   "write to the baker: Hello. // post this letter",
 		"journal leads":                "journal leads // see which witnesses you could ask",
 		"give my number to the porter": "give my number to the porter // let them phone you",

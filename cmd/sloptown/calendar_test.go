@@ -91,11 +91,11 @@ func TestMinuteClockAcrossRestart(t *testing.T) {
 	}
 	// The minute clock is the default for a new timeline.
 	first := play("time\n"+strings.Repeat("wait\n", 30)+"calendar\n", "-practice")
-	if strings.Count(first, "Day 1 of spring, year 1, early morning.\n") != 2 {
+	if strings.Count(first, " (early morning).\n") != 2 {
 		t.Fatal(first)
 	}
 	book := play("time\njournal\n")
-	if !strings.Contains(book, "Day 1 of spring, year 1, early morning.\n") || strings.Contains(book, "Day 2") {
+	if !strings.Contains(book, "Day 1 of spring, year 1, 7:30 (early morning).\n") || strings.Contains(book, "Day 2") {
 		t.Fatal(book)
 	}
 	// A save made with -minute-clock=false keeps the 24-turn day and shows no time of day.

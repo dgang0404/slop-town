@@ -237,6 +237,8 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 				lines = append(lines, "I asked the table, “"+speech.Words+"”", "Nobody answered.")
 			} else if speech.ToTable {
 				lines = append(lines, "I asked the table, “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
+			} else if speech.IStarted && speech.Reply == "" {
+				lines = append(lines, "I asked the "+speech.With+", “"+speech.Words+"”", "They didn't answer straight away.") // A held check-in (check_in.go).
 			} else if speech.IStarted && speech.Asked {
 				lines = append(lines, "I asked the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
 			} else if speech.IStarted {

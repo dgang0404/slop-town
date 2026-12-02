@@ -401,6 +401,13 @@ func (b *Bakery) sleep(actorID string, actor SpatialEntity) (spatialEffect, *act
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You can only sleep in your own bed, at home."}
 	}
 	bed := b.Entities[url.PathEscape(b.WorldID)+"/bed"]
+	if !inReach(actor.Placement.Cell, bed.Placement.Cell) && b.ContentVersion >= readableVersion {
+		// At home, going to sleep walks you to your bed first, in whichever room (readable.go).
+		next, dir, ok := b.routeStep(actor.Placement.Cell, func(c CellPosition) bool { return inReach(c, bed.Placement.Cell) })
+		if ok {
+			return b.walkTowards(actorID, actor, next, dir, "You head to bed.", "You head to bed.", false)
+		}
+	}
 	if !inReach(actor.Placement.Cell, bed.Placement.Cell) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "Walk to the " + bed.Name + " first."}
 	}

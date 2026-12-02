@@ -4,6 +4,7 @@ package main
 import (
 	"bytes"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -55,20 +56,20 @@ func TestLongWaitAcrossRestart(t *testing.T) {
 	}
 	const input = "wait 45\nwait until morning\ntime\n"
 	first := play(input, "-minute-clock", "-batch", "day")
-	if !strings.Contains(first, "It is morning now.") || !strings.Contains(first, "Day 1 of spring, year 1, morning.\n") {
+	if !strings.Contains(first, "It is morning now.") || !strings.Contains(first, " (morning).\n") {
 		t.Fatal(first)
 	}
 	cp, err := storage.SaveCheckpoint(path, scope)
 	if err != nil || cp.Tick != 60 {
 		t.Fatal(cp, err)
 	}
-	if retry := play(input, "-batch", "day"); strings.Count(retry, "This action was already completed.") != 2 || !strings.Contains(retry, "Day 1 of spring, year 1, morning.\n") {
+	if retry := play(input, "-batch", "day"); strings.Count(retry, "This action was already completed.") != 2 || !strings.Contains(retry, " (morning).\n") {
 		t.Fatal(retry)
 	}
 	if cp, err := storage.SaveCheckpoint(path, scope); err != nil || cp.Tick != 60 {
 		t.Fatal("the retry spent more time", cp, err)
 	}
-	if again := play("time\nwait until morning\n"); !strings.Contains(again, "Day 1 of spring, year 1, morning.\n") || !strings.Contains(again, "It is already morning.") {
+	if again := play("time\nwait until morning\n"); !strings.Contains(again, " (morning).\n") || !strings.Contains(again, "It is already morning.") {
 		t.Fatal(again)
 	}
 	// Without the minute clock a time of day can't be waited for.
@@ -88,7 +89,7 @@ func TestHourWaitsInAPracticeBakery(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, &diag)
 	}
 	got := out.String()
-	if !strings.Contains(got, "Day 1 of spring, year 1, morning.\n") || strings.Count(got, "I heard the baker check in on the porter.") < 2 {
+	if !strings.Contains(got, " (morning).\n") || strings.Count(got, "I heard the baker check in on the porter.") < 2 {
 		t.Fatal(got)
 	}
 	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "bakery", TimelineID: "main"})
@@ -189,7 +190,7 @@ func TestTheBakeryClosesOvernightAcrossRestart(t *testing.T) {
 		t.Fatal(evening)
 	}
 	morning := play(strings.Repeat("wait until morning\n", 10) + "time\nlook\n")
-	if !strings.Contains(morning, "Day 2 of spring, year 1, morning.") || strings.Contains(lookAfter(morning), "sitting") {
+	if !regexp.MustCompile(`Day 2 of spring, year 1, [0-9]+:[0-9]{2} \(morning\)\.`).MatchString(morning) || strings.Contains(lookAfter(morning), "sitting") {
 		t.Fatal(morning)
 	}
 }

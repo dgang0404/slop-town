@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "strings"
+
 type Direction string
 
 const (
@@ -252,6 +254,9 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		effect := spatialEffect{kind: "door_knocked", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
 			message: "You knock on the " + door.Name + "."}
 		b.letIn(view.ObserverID, args.Target, &effect) // Someone home may open up (visit.go).
+		if b.ContentVersion >= readableVersion && !strings.Contains(effect.message, "\n") {
+			effect.message += "\nNobody answers." // Said, so a knock isn't left hanging (readable.go).
+		}
 		return effect, nil
 	}
 	if action == ActionHide {

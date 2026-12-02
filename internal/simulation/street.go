@@ -197,7 +197,7 @@ func (b *Bakery) validStreet() error {
 		i := slices.IndexFunc(plots, func(p plot) bool { return p.number == h.Number })
 		door := b.Entities[h.Door]
 		if i < 0 || numbers[h.Number] || h.Door != h.Owner+"-door" || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
-			door.Name != "door of number "+strconv.Itoa(h.Number) || h.Outside != (CellPosition{FloorID: b.FloorID, X: streetWalk, Y: plots[i].door.Y}) {
+			door.Name != b.doorName(&b.Homes[slices.IndexFunc(b.Homes, func(x Home) bool { return x.Owner == h.Owner })]) || h.Outside != (CellPosition{FloorID: b.FloorID, X: streetWalk, Y: plots[i].door.Y}) {
 			return fmt.Errorf("invalid front door for %q", h.Owner)
 		}
 		numbers[h.Number], doors[plots[i].door] = true, true

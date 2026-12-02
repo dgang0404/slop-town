@@ -89,6 +89,13 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 	add(b.answerFirstLine(view, listener))
 	add(b.pickUpLine(view.ObserverID, listener))
 	add(b.respondLine(view.ObserverID, listener))
+	if b.ContentVersion >= readableVersion && includeWitnessQuestions {
+		// Checking what someone said this person saw comes before small talk,
+		// so a full menu can't crowd it out (readable.go).
+		for _, choice := range b.witnessQuestions(view.ObserverID, listener, limitedWitness) {
+			add(choice.Line, choice.Words)
+		}
+	}
 	add(SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?")
 	add(b.lastNightLine())
 	for _, choice := range b.wayLines(view.ObserverID, listener) {

@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// A tidy terminal (an owner request, 2 December 2026: “this is hard for me to
+// read … we need returns and indents and bullets”). The narration's
+// sentences are the same; the tidy layout only arranges them:
+//   - what you did stays first, on its own line;
+//   - what you see and where people are now are grouped by place, as
+//     “Outside on the street: the baker, the clerk, the porter.”, each
+//     place a bullet, with the place dimmed on a terminal so the names
+//     stand out;
+//   - who you know from around town is one line, and what went out of
+//     sight another;
+//   - anything else is a bullet of its own.
+//
+// It is on in a real terminal, and -pretty turns it on anywhere, such as
+// for a printout. Tests and plain transcripts keep the flowing sentences.
+
+var ansi = regexp.MustCompile("\x1b\\[[0-9;]*m")
+
+// theName is “the Tansy Mossgrove”, which names.go writes as a name later.
+var theName = regexp.MustCompile(`\b[Tt]he ([A-Z][a-z]+ [A-Z][a-z]+)`)
+
+// placePhrases are where things can be, longest first, as the narration says them.
+var placePhrases = []string{
+	" outside on the street", " inside the bakery", " in the bakery doorway",
+	" to the northwest", " to the northeast", " to the southwest", " to the southeast",
+	" to the north", " to the south", " to the east", " to the west", " here",
+}
+
+// cutPlace splits “the clerk sitting to the southwest” into the thing,
+// “the clerk (sitting)”, and where it is.
+func cutPlace(s string) (thing, place string) {
+	for _, p := range placePhrases {
+		if t, ok := strings.CutSuffix(s, p); ok && t != "" {
+			for _, state := range []string{" sitting", " lying still", " crouching"} {
+				if who, ok := strings.CutSuffix(t, state); ok {
+					t = who + " (" + strings.TrimPrefix(state, " ") + ")"
+				}
+			}
+			return t, strings.TrimPrefix(p, " ")
+		}
+	}
+	return s, ""
+}
+
+// placeHeading names a place for its bullet: “Beside you” for here.
+func placeHeading(place string) string {
+	if place == "here" {
+		return "Beside you"
+	}
+	return capitalizeFirst(place)
+}
+
+var (
+	seePattern  = regexp.MustCompile(`^You see (.+)\.$`)
+	lostPattern = regexp.MustCompile(`^You lose sight of (.+)\.$`)
+	knowPattern = regexp.MustCompile(`^You know (.+) from around town\.$`)
+	nowPattern  = regexp.MustCompile(`^((?:The [a-z][a-z ]*)|(?:[A-Z][a-z]+ [A-Z][a-z]+)) is (now )?(.+)\.$`)
+)
+
+// tidy arranges one step's sentences in the tidy layout. dim marks a place.
+func tidy(sentences []string, dim func(string) string) string {
+	type group struct {
+		place  string
+		things []string
+	}
+	var head, bullets []string
+	var groups []*group
+	byPlace := map[string]*group{}
+	var lost, known []string
+	add := func(place, thing string) {
+		g := byPlace[place]
+		if g == nil {
+			g = &group{place: place}
+			byPlace[place] = g
+			groups = append(groups, g)
+			bullets = append(bullets, "\x00"+place) // Where the group's bullet goes.
+		}
+		g.things = append(g.things, thing)
+	}
+	for _, raw := range sentences {
+		s := theName.ReplaceAllString(ansi.ReplaceAllString(raw, ""), "$1")
+		if m := lostPattern.FindStringSubmatch(s); m != nil {
+			lost = append(lost, m[1])
+			continue
+		}
+		if m := knowPattern.FindStringSubmatch(s); m != nil {
+			known = append(known, m[1])
+			continue
+		}
+		if m := seePattern.FindStringSubmatch(s); m != nil {
+			if thing, place := cutPlace(m[1]); place != "" {
+				add(place, thing)
+				continue
+			}
+		}
+		if m := nowPattern.FindStringSubmatch(s); m != nil {
+			if slices.Contains(placePhrases, " "+m[3]) {
+				place := m[3]
+				who := m[1]
+				if strings.HasPrefix(who, "The ") {
+					who = "t" + who[1:]
+				}
+				add(place, who)
+				continue
+			}
+		}
+		if len(groups) == 0 && len(bullets) == 0 && len(lost) == 0 {
+			head = append(head, s) // What you did comes first.
+			continue
+		}
+		bullets = append(bullets, s)
+	}
+	var out []string
+	if len(head) > 0 {
+		out = append(out, strings.Join(head, " "))
+	}
+	for _, b := range bullets {
+		if place, ok := strings.CutPrefix(b, "\x00"); ok {
+			g := byPlace[place]
+			out = append(out, "  • "+dim(placeHeading(place)+":")+" "+proseList(g.things)+".")
+			continue
+		}
+		out = append(out, "  • "+b)
+	}
+	if len(known) > 0 {
+		out = append(out, "  • "+dim("Known from around town:")+" "+proseList(known)+".")
+	}
+	if len(lost) > 0 {
+		out = append(out, "  • "+dim("Out of sight now:")+" "+proseList(lost)+".")
+	}
+	return strings.Join(out, "\n")
+}
+
+// tidyScene arranges a scene's description (look) the same way, keeping the
+// first line, where you are, as it is.
+func tidyScene(text string, dim func(string) string) string {
+	lines := strings.Split(text, "\n")
+	if len(lines) < 2 {
+		return text
+	}
+	return lines[0] + "\n" + tidy(lines[1:], dim)
+}
+
+// mapKey explains the map's symbols.
+const mapKey = "Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there."

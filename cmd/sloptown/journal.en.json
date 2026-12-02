@@ -62,6 +62,7 @@
       "lie-found": "I found out that what {who} told me wasn't true.",
       "slip": "{Who}'s eyes slipped away from mine as they told me.",
       "death": "Word came that {who} had died.",
+      "found-dead": "I found {who} lying still, and they weren't breathing.",
       "goal": "Something I'd long hoped for came true.",
       "accused": "I accused {who}.",
       "accused-by": "{Who} accused me.",
@@ -94,6 +95,7 @@
         "beats": {
           "met": "I met {who}.",
           "death": "{Who} is dead.",
+          "found-dead": "I found {who} dead.",
           "goal": "What I'd hoped for came true.",
           "let-in": "{Who} let me in."
         },

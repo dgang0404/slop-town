@@ -31,6 +31,7 @@ const (
 	BeatLieFound  = "lie-found"  // A rumor checked with its witness turned out made up.
 	BeatSlip      = "slip"       // Saw a liar's face slip (slips.go).
 	BeatDeath     = "death"      // Heard of a death in town.
+	BeatFoundDead = "found-dead" // Found someone dead, themselves (readable.go).
 	BeatGoal      = "goal"       // Their life goal came true.
 	BeatAccused   = "accused"    // Accused someone, wrongly.
 	BeatSolved    = "solved"     // Named the culprit, place and weapon: the truth.
@@ -55,6 +56,7 @@ type Beat struct {
 func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Beat, error) {
 	var beats []Beat
 	met, places, felt := map[string]bool{}, map[string]bool{}, map[uint64]bool{}
+	knewDead := map[string]bool{} // Whose death they already knew of.
 	var lastTick int64 = -1
 	err := visit(func(e Event) error {
 		lastTick = max(lastTick, e.Tick)
@@ -75,8 +77,16 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 				met[other] = true
 				add(BeatMet, other)
 			}
+		case "target_examined":
+			// Finding the body yourself, before word spreads (readable.go).
+			if m := b.Mystery; e.ActorID == actor && m != nil && m.Done && p.Target == m.Victim && e.Tick >= m.CrimeTick && !knewDead[p.Target] &&
+				b.ContentVersion >= readableVersion {
+				knewDead[p.Target] = true
+				add(BeatFoundDead, p.Target)
+			}
 		case "body_found":
-			if b.Entities[actor].Kind == Actor && e.ActorID != actor {
+			if b.Entities[actor].Kind == Actor && e.ActorID != actor && !knewDead[e.ActorID] {
+				knewDead[e.ActorID] = true
 				add(BeatDeath, e.ActorID) // Word spreads to everyone (react.go).
 			}
 		case goalReached:

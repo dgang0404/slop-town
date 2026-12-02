@@ -1,3 +1,4 @@
+what can I do here?
 help
 look
 walk to the porter
@@ -24,7 +25,6 @@ wait until late evening
 time
 look
 go home
-walk to the bed
 sleep
 time
 go out
@@ -50,26 +50,28 @@ look
 kick back an hour
 kick back an hour
 kick back an hour
-walk to the door of number 2
+walk to the briarwell door
 look
-walk to the door of number 4
-knock on the door of number 4
+walk to the buttonsworth door
+knock on the buttonsworth door
 hi percy buttonsworth
 talk to percy buttonsworth
 4
+examine the rolling pin
+go out to the street
+look
+walk to the mossgrove door
+knock on the mossgrove door
 go into the sweet shop
 look
 talk to otto mossgrove
-6
+3
 examine the garden trowel
+journal leads
 go out to the street
-walk to the door of number 4
-knock on the door of number 4
+walk to the buttonsworth door
+knock on the buttonsworth door
 look
-knock on the door of number 4
-look
-examine the rolling pin
 accuse percy buttonsworth on the street with the rolling pin
 story
-journal leads
 book
