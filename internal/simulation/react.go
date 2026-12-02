@@ -79,7 +79,7 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 				out = append(out, reaction{who: e.ActorID, feeling: feelIrritated, steps: 1, about: account.Subject, kind: memoryLie})
 			}
 		}
-		if m, ok := b.recalled(e.Payload.Target, x.Recalled); ok && x.Recalled != 0 {
+		if m, ok := b.recalled(e.Payload.Target, x.Recalled, x.RecalledAt); ok && (x.Recalled != 0 || x.RecalledAt < 0) {
 			out = append(out, reaction{who: e.Payload.Target, feeling: m.Feeling, steps: 1, recall: true})
 		}
 	case goalReached:

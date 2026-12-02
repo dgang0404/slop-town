@@ -92,6 +92,13 @@ func runChronicle(args []string, stdout, stderr io.Writer) int {
 		if i > 0 {
 			fmt.Fprintln(stdout)
 		}
+		if day.Heading != "" {
+			fmt.Fprintln(stdout, day.Heading) // The town's past, before the story (history.go).
+			for _, line := range day.Lines {
+				fmt.Fprintln(stdout, line.Text)
+			}
+			continue
+		}
 		fmt.Fprintln(stdout, formatBakeryDate(day.Date))
 		if day.Epigraph != "" {
 			fmt.Fprintln(stdout, day.Epigraph)

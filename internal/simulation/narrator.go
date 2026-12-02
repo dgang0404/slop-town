@@ -100,6 +100,7 @@ func (b *Bakery) recordChanges(events []Event) []Event {
 
 // ChronicleDay is one town day as the chronicle tells it.
 type ChronicleDay struct {
+	Heading  string // Set instead of a date for the town's past (history.go).
 	Date     BakeryDate
 	Epigraph string
 	Lines    []ChronicleLine
@@ -118,6 +119,13 @@ var batchWords = map[int]string{denseBatch: "dense", plainBatch: "plain", goodBa
 // Chronicle tells the town's days from its events, for developer tools.
 func (b *Bakery) Chronicle(visit func(func(Event) error) error) ([]ChronicleDay, error) {
 	var days []ChronicleDay
+	if past := b.Past(); len(past) > 0 {
+		before := ChronicleDay{Heading: "Before the story"}
+		for _, line := range past {
+			before.Lines = append(before.Lines, ChronicleLine{Text: line})
+		}
+		days = append(days, before)
+	}
 	var day int64 = -1
 	err := visit(func(e Event) error {
 		text := b.chronicleLine(e)

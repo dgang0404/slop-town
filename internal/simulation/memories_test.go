@@ -27,6 +27,7 @@ func TestFeelingsAreKept(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.bakery
 	a, o := unrelated(t, b)
+	withTraits(b, a, func(e *SpatialEntity) { e.Kept = nil }) // Leave aside what they keep from before the story (history.go).
 	if b.Notebooks == nil {
 		b.Notebooks = map[string][]NotebookEntry{}
 	}

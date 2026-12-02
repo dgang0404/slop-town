@@ -38,7 +38,7 @@ const (
 	memoryDrawIn = "drawn-in"        // Someone drew them into the talk.
 )
 
-var memoryKinds = []string{memoryDeath, memoryLie, memoryHelp, memoryDrawIn, memoryGoal}
+var memoryKinds = []string{memoryDeath, memoryLie, memoryHelp, memoryDrawIn, memoryGoal, memoryWed, memoryQuarel}
 
 // KeptMemory is one thing someone keeps with them.
 type KeptMemory struct {
@@ -127,16 +127,20 @@ func (b *Bakery) memoryReply(id string, m KeptMemory) string {
 		return "I keep thinking about " + who + ". I can't believe they're gone."
 	case memoryLie:
 		return "I keep thinking about the story " + who + " told me. None of it was true."
+	case memoryWed:
+		return "I keep thinking of the day I married " + who + "."
+	case memoryQuarel:
+		return "I keep thinking about the falling-out I had with " + who + "."
 	case memoryHelp:
 		return "I keep thinking of the day " + who + " brought me what I'd asked for."
 	}
 	return "I keep thinking of the day " + who + " asked what I thought."
 }
 
-// recalled finds the kept memory of this event.
-func (b *Bakery) recalled(id string, sequence uint64) (KeptMemory, bool) {
+// recalled finds the kept memory of this event, or of this time before the story (history.go).
+func (b *Bakery) recalled(id string, sequence uint64, tick int64) (KeptMemory, bool) {
 	for _, k := range b.Entities[id].Kept {
-		if k.Sequence == sequence {
+		if k.Sequence == sequence && k.Tick == tick {
 			return k, true
 		}
 	}
@@ -159,12 +163,14 @@ func (b *Bakery) advanceMemories(tick int64) {
 				kept = slices.Clone(p.Kept)
 			}
 			kept[i].Settled = true
-			switch k.Feeling {
-			case feelLow:
+			switch {
+			case k.Kind == memoryQuarel:
+				nudge(&p.Warm, -1) // A falling-out leaves them pricklier (history.go).
+			case k.Feeling == feelLow:
 				nudge(&p.Nerves, 1)
-			case feelPleased:
+			case k.Feeling == feelPleased:
 				nudge(&p.Warm, 1)
-			case feelIrritated:
+			case k.Kind == memoryLie:
 				if slices.ContainsFunc(b.valueList(), func(v Value) bool { return v.ID == valueHonesty }) {
 					p.Values = maps.Clone(p.Values)
 					if p.Values == nil {
@@ -213,7 +219,7 @@ func (b *Bakery) validKept(id string, e SpatialEntity) error {
 	}
 	for _, k := range e.Kept {
 		if !slices.Contains(memoryKinds, k.Kind) || !slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, k.Feeling) ||
-			k.Strength < keptFrom || k.Strength > maxFelt || k.Sequence == 0 || k.Tick < 0 || b.Entities[k.About].Kind != Actor {
+			k.Strength < keptFrom || k.Strength > maxFelt || k.Sequence == 0 && k.Tick >= 0 || k.Tick < 0 && (k.Sequence != 0 || b.ContentVersion < historyVersion) || b.Entities[k.About].Kind != Actor {
 			return fmt.Errorf("invalid kept memory for %q", id)
 		}
 	}

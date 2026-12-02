@@ -107,7 +107,7 @@ func TestTheNarrator(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	chronicle := stdout.String()
-	if !strings.HasPrefix(chronicle, "Day 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Bramble Oakhollow sets off from 2 Honeysuckle Row. [event ") ||
+	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Bramble Oakhollow sets off from 2 Honeysuckle Row. [event ") ||
 		!strings.Contains(chronicle, "Cedric Puddlefoot goes into the bakery.") {
 		t.Fatal(chronicle)
 	}

@@ -110,8 +110,9 @@ func TestFamilyBonds(t *testing.T) {
 		}
 	}
 	s, d := b.Entities[spouse], b.Entities[date]
-	if s.Affection[s.Partner] != 8 || s.Trust[s.Partner] != 8 || d.Affection[d.Partner] != 7 ||
-		b.Entities[child].Affection[parent] != 9 || b.Entities[parent].Affection[child] != 9 {
+	// The bonds start here; favours before the story (history.go) may have raised them.
+	if s.Affection[s.Partner] < 8 || s.Trust[s.Partner] < 8 || d.Affection[d.Partner] < 7 ||
+		b.Entities[child].Affection[parent] < 9 || b.Entities[parent].Affection[child] < 9 {
 		t.Fatal(s.Affection, d.Affection, b.Entities[child].Affection)
 	}
 	if b.lockedTo(b.homeOf(spouse).Door, s.Partner) || !b.lockedTo(b.homeOf(spouse).Door, date) && !b.homeOf(spouse).livesIn(date) {

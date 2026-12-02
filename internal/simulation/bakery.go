@@ -182,6 +182,7 @@ type Bakery struct {
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
 	Letters          []letter                   `json:",omitempty"`
 	Notebooks        map[string][]NotebookEntry `json:",omitempty"`
+	History          []PastEvent                `json:",omitempty"` // What happened before the story, oldest first (history.go).
 	MinuteClock      bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
 	ClockRules       int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
 	Difficulty       string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
@@ -311,10 +312,11 @@ const (
 	// keptVersion (88, in memories.go): feelings are remembered, the strongest are kept, told and shape people.
 	// goalsVersion (89, in goals.go): grown-ups and the player hope for something in life; it colours needs and talk, pulls at the player and guides the narrator.
 	// hardenedVersion (90, in hardened.go): in a town with death, each death heard of softens the next.
+	// historyVersion (91, in history.go): the seed runs a town forward for years before the story, and relationships and memories come from it.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = hardenedVersion
+	latestContentVersion = historyVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -354,15 +356,16 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = hardenedVersion
+		b.ContentVersion = historyVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}
 		if setup.beforeFamilies {
 			b.ContentVersion = businessVersion
 		}
-		b.addValues() // After the families, whose households pass values on.
-		b.addGoals()  // After the families: someone with a partner doesn't hope to find one.
+		b.addValues()  // After the families, whose households pass values on.
+		b.addHistory() // After the values, which the past's lies weigh; before the goals, which the past may have met.
+		b.addGoals()   // After the families: someone with a partner doesn't hope to find one.
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty
@@ -568,6 +571,9 @@ func (b *Bakery) Validate() error {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if !validID(b.WorldID) || b.FloorID != prefix+"ground" || b.StreetID != prefix+"street" || b.InteriorID != prefix+"bakery" {
 		return fmt.Errorf("invalid bakery space identities")
+	}
+	if err := b.validHistory(); err != nil {
+		return err
 	}
 	if _, ok := savedDifficulty(b.Difficulty); !ok || b.Difficulty == Medium {
 		return fmt.Errorf("invalid difficulty %q", b.Difficulty)

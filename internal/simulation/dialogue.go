@@ -49,6 +49,7 @@ type Exchange struct {
 	Smoothed      bool          `json:",omitempty"` // The speaker's apology eased the listener's irritation.
 	Consoled      bool          `json:",omitempty"` // The speaker consoled the listener (ways.go).
 	Recalled      uint64        `json:",omitempty"` // The listener told the kept memory of this event (memories.go).
+	RecalledAt    int64         `json:",omitempty"` // And its time: before the story, it has no event (history.go).
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
@@ -423,7 +424,7 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	case helpIntent:
 		x.Reply, x.Request = b.helpReply(speaker, listener)
 	case mindIntent:
-		x.Reply, x.Recalled = b.mindReply(listener)
+		x.Reply, x.Recalled, x.RecalledAt = b.mindReply(listener)
 	case breadIntent:
 		x.Reply = b.breadReply(listener)
 	case apologyIntent:

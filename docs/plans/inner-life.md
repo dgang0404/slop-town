@@ -1,6 +1,6 @@
 # Inner life: clashes, ways of talking, values, needs and goals
 
-Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 8 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
+Status: planned 1 December 2026. The owner approved the direction and answered the questions the same day (see “Owner decisions”). It comes before the murder mystery's last steps. Steps 1 to 9 are built (see Results). Each step below gets its own tests, results here and a commit, as the stats did.
 
 The idea is to give each person more reasons of their own: who they get on with, how they talk, what they care about, what they need from a day and what they hope for in life. Everything stays inside the rules that already hold:
 - **The simulation decides.** These are rules in `internal/simulation`, worked out from the seed and the events, so replay stays exact.
@@ -84,7 +84,7 @@ Each grown-up has one life goal from a list, such as opening a shop of their own
 
 In a town made with the death theme, each death someone sees or hears of affects them a little less than the last.
 
-### 9. History before day 1
+### 9. ~~History before day 1~~ (built 1 December 2026)
 
 Once the steps above give people enough reasons of their own, the seed can run the town forward before the story begins, for a number of years the seed also decides (owner decision, 1 December 2026). It would be a coarse run under the same rules, with marriages, moves, quarrels, favours and lies. Those events would be kept and marked as before the story. Relationships, values and kept memories would come from that history instead of being set directly, and the chronicle could tell the town's past. A history run without those reasons would only be a dull log, so this step comes last.
 
@@ -300,6 +300,33 @@ Tests:
   [Simulation checks](../../internal/simulation/hardened_test.go)
 
 The `go test ./...` suite (internal/simulation 154 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 9: history before day 1 (1 December 2026)
+
+- **The run** (`history.go`). Before the story, the seed runs a town the player sized forward a season at a time, for two to six years, also from the seed. A season is the story's seven days. Each season, about a third as many pairs as there are grown-up townsfolk meet, under the rules people live by in the story:
+  - People at odds (step 1) quarrel. Each cools to the other a step and keeps the quarrel as a memory at strength 2.
+  - Otherwise one helps the other. The other warms to them by the usual rule, with kinship, warmth and valuing family, and trusts them a step more.
+  - About one meeting in four, someone who isn't prickly makes up a story instead and is found out. That costs them the listener's trust by the listener's values, as a lie does in the story (step 4).
+- **How the town came to be.** Every household moves into its home in a season the seed picks, all by the last year before the story. Couples start walking out once both are in town, and married couples marry later. People meet only once both have moved in. Homes, couples and children are still set directly: the history tells how they came about rather than deciding them.
+- **What comes from it.** Affection and trust beyond the family's starting bonds, a few distrusts, kept memories, and through those memories a nudge to who people are (step 6). Every memory from before the story has already settled. A falling-out leaves someone a step pricklier, which is new with this step. Being helped and a wedding make them warmer, and a lie found out makes them value honesty more. Life goals are drawn after the history, so nobody hopes for what the past already gave them.
+- **Telling old memories.** A memory from before the story has a time but no event: its time is the season before day 1, counted back. Told when someone's asked what's on their mind (“I keep thinking of the day I married Wren Briarwell.”, “I keep thinking about the falling-out I had with Bramble Oakhollow.”), its feeling comes back like any other.
+- **The chronicle** opens with “Before the story”, a line for each thing that happened, oldest first: “Two years before the story, in autumn: Wren Wickerby tells Wren Briarwell a story that isn't true, and is found out.” The player's journal doesn't show the past: the player is new in town.
+- **Who's in it.** The townsfolk only. The player is new, and the bakery's four keep their own routines, which the checks of their sameness confirm.
+- **A fix on the way.** Trust that rose from distrust back to nothing left a zero in the save, which the save then rejected. The past's favours after a lie found it. Trust back at nothing is now removed, as affection already was.
+- **Seed-42 village.** Eighteen things over four years: six households moving in, a couple starting to walk out, eight favours and three lies found out. No pair at odds happened to meet, so there were no quarrels.
+- **Version 91.** Towns the player sizes are made at content version 91. Older towns, the base game and the smoke hash are untouched.
+- **Four tests changed.** The family bonds check now treats the starting bonds as floors, since past favours may raise them. The chronicle checks, in the simulation and the terminal, expect the past first. The kept-memory check clears what someone keeps from the past before it starts.
+
+Tests:
+- **Simulation.**
+  - Over ten towns, every town had a past and every kind of past event turned up. The years varied with the seed, and nobody married who isn't married. The player and the four were never in it, the same seed made the same past, and the town restored.
+  - Townsfolk had warmed to people outside their family and kept settled memories from before the story. Someone married told the wedding when asked, and its pleasure came back.
+  - Seasons before the story were named back from a spring start, and the chronicle's past had a line for each event.
+  - An unknown kind, a season too long ago or after the start, events out of order, the player in the past, an empty history and a past memory in an older town were rejected.
+
+  [Simulation checks](../../internal/simulation/history_test.go)
+
+The `go test ./...` suite (internal/simulation 150 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ## Owner decisions (1 December 2026)
 

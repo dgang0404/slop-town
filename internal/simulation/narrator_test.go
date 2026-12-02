@@ -30,9 +30,11 @@ func TestTheChronicle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(days) < 2 {
-		t.Fatal(len(days))
+	// The town's past comes first, told from its history (history.go).
+	if len(days) < 3 || days[0].Heading != "Before the story" || len(days[0].Lines) != len(b.History) || days[0].Lines[0].Text != b.Past()[0] {
+		t.Fatal(len(days), days[0])
 	}
+	days = days[1:]
 	bySequence := map[uint64]Event{}
 	for _, e := range c.History() {
 		bySequence[e.Sequence] = e
