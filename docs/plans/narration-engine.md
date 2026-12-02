@@ -1,6 +1,6 @@
 # The narration engine: from events to a story
 
-Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 6 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
+Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 7 are built (see Results). Step 8 waits for the adapters of Phase 10. The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
 
 ## Where the narrator stands
 
@@ -79,7 +79,7 @@ When the player meets someone a kept memory is about, the narrator can recall it
 
 The player's mood and nature colour the wording, never the facts. Low, the narration is sparer. In good spirits it's warmer. A prickly player's journal is blunter than a warm one's. The phrase files gain variants keyed by mood and nature, and packs can add their own.
 
-### 7. The book of a life
+### 7. ~~The book of a life~~ (built 1 December 2026)
 
 The journal exports the player's whole story as a book. It has chapters by story stage, the day's lines, recaps and the moments that mattered, plain and illustrated as today. The printouts of played games the owner asked for come from this.
 
@@ -299,3 +299,44 @@ Tests:
   [Terminal checks](../../cmd/sloptown/recap_test.go)
 
 The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 7: the book of a life (1 December 2026)
+
+- **The book** (`internal/simulation/book.go`, `cmd/sloptown/book.go`). The player's whole story, built from what they knew. It isn't every turn, as the journal keeps. Each day is told in a few lines (step 3), in the voice it ended in (step 6). The days are gathered into chapters by the stages of the play the story resembles (step 4), each chapter opening with that stage's line from the play.
+  - **The title page** names the town and the play: “A stranger's days in a village of 10 on Honeysuckle Row, after Twelfth Night.”
+  - **The first chapter**, “The story begins”, holds the days before the play's first stage.
+  - **A day that passes through several stages**, as solving a mystery can, names them all: “A death · Questions”.
+  - **The current day** is told “so far”. Days with nothing to tell are left out.
+- **Reading and keeping it.** `book` reads it in play, and `export book` saves a text copy beside the game without overwriting one (`slop-town-book.txt`). The developer tool `go run ./cmd/sloptown book -db PATH [-actor ID]` prints a saved game's book: the printouts of played games the owner asked for.
+- **Seed-42 mystery village.** After going into the bakery and waiting through the murder, the book read:
+
+  ```
+  The Book of a Life
+  A stranger's days in a village of 10 on Honeysuckle Row, after Twelfth Night.
+
+  Chapter 1 — A stranger in town
+  “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
+
+  Day 1 of spring, year 1
+  The day passed quietly at the bakery.
+
+  Day 2 of spring, year 1
+  Word came that Alder Teacombe had died. The day passed quietly at the bakery.
+  ```
+- **Not yet.** The book is plain text; an illustrated edition with the journal's maps, and the memories recalled on meeting people (step 5), can join it later.
+- **No new content version.** The book reads what the other steps already record, only in towns with the narrator. Older towns and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - Solving a played mystery made a book after Hamlet, in a town. It had a first stretch and then a chapter opening with Hamlet's death, with Hamlet's line.
+  - Every day had lines, only the last day was so far, and the same game made the same book.
+  - A town without the narrator had none.
+
+  [Simulation checks](../../internal/simulation/book_test.go)
+- **Terminal.**
+  - A two-chapter book printed exactly as laid out, with a low day in its own voice, and an empty book said nothing had happened yet.
+  - In play, `book` read the book and `export book` saved it. The developer tool printed a saved game's book.
+
+  [Terminal checks](../../cmd/sloptown/book_test.go)
+
+The `go test ./...` suite (internal/simulation 316 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

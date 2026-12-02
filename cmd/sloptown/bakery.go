@@ -124,6 +124,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		session.table = func() ([]simulation.DialogueChoice, error) { return c.TableChoices(player) }
 		session.journal = func() ([]simulation.JournalEntry, error) { return c.Journal(player) }
 		session.story = func() (simulation.DayRecap, error) { return c.Recap(player) }
+		session.book = func() (simulation.Book, error) { return c.BookOf(player) }
 		session.accounts = func() ([]simulation.HeardAccount, error) { return c.Accounts(player) }
 		session.available = func() ([]simulation.ActionOption, error) { return c.AvailableActions(player) }
 		submit = func(p simulation.Proposal, _ *simulation.CommandInput) (simulation.Turn, error) {
@@ -139,6 +140,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		session.table = func() ([]simulation.DialogueChoice, error) { return storage.BakeryTableChoices(*path, scope, player) }
 		session.journal = func() ([]simulation.JournalEntry, error) { return storage.BakeryJournal(*path, scope, player) }
 		session.story = func() (simulation.DayRecap, error) { return storage.BakeryRecap(*path, scope, player) }
+		session.book = func() (simulation.Book, error) { return storage.BakeryBook(*path, scope, player) }
 		session.accounts = func() ([]simulation.HeardAccount, error) { return storage.BakeryAccounts(*path, scope, player) }
 		session.available = func() ([]simulation.ActionOption, error) { return storage.BakeryActions(*path, scope, player) }
 		submit = func(p simulation.Proposal, input *simulation.CommandInput) (simulation.Turn, error) {

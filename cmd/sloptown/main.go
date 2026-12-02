@@ -57,6 +57,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runChronicle(args[1:], stdout, stderr)
 		case "beats":
 			return runBeats(args[1:], stdout, stderr)
+		case "book":
+			return runBook(args[1:], stdout, stderr)
 		case "mods":
 			return runMods(args[1:], stdout, stderr)
 		case "newmod":

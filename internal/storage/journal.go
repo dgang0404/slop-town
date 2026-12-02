@@ -98,6 +98,20 @@ func BakeryRecap(path string, scope simulation.Scope, actor string) (simulation.
 	return lines, err
 }
 
+// BakeryBook builds a saved character's story as a book (narration engine, step 7).
+func BakeryBook(path string, scope simulation.Scope, actor string) (simulation.Book, error) {
+	var book simulation.Book
+	err := withTownEvents(path, scope, func(b *simulation.Bakery, tick int64, visit func(func(simulation.Event) error) error) error {
+		if b.Entities[actor].Kind != simulation.Actor {
+			return fmt.Errorf("no saved actor %q", actor)
+		}
+		var err error
+		book, err = b.Book(actor, tick, visit)
+		return err
+	})
+	return book, err
+}
+
 // withTownEvents opens a saved town and visits its events in order.
 func withTownEvents(path string, scope simulation.Scope, use func(*simulation.Bakery, int64, func(func(simulation.Event) error) error) error) error {
 	db, err := openTimelineDB(path, true)
