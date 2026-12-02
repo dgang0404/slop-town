@@ -175,7 +175,6 @@ func (b *Bakery) townsfolkNames() []string {
 	return names
 }
 
-
 // neededOuting is the move of a townsperson without a job whose day's outing
 // follows their needs. At the time they mean to set off, they choose by what
 // presses most: the bakery or a shop for company, a walk down the street for
@@ -228,6 +227,9 @@ func (b *Bakery) neededOuting(id string, e SpatialEntity, tick int64, act func(P
 
 // chooseOuting is where someone goes today, by what presses most.
 func (b *Bakery) chooseOuting(id string, tick int64) string {
+	if b.grieving(id) {
+		return outingHome // Too low to go out (livedin.go).
+	}
 	start := b.ClockMinute(tick)
 	type option struct {
 		place string

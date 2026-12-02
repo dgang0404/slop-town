@@ -1,6 +1,6 @@
 # Printouts: three mystery villages
 
-Made 1 December 2026, for the owner, who asked to read finished runs before playing. Each is a village of 10 made with the murder mystery mod, on medium, at content version 94. In each, the player goes into the bakery and then waits for about two and a half days, through the murder and the morning it's found. They don't investigate: a script can't steer them to the culprit without cheating. Solved mysteries are checked by the tests instead (`internal/simulation/plays_test.go`, `book_test.go`).
+Made 1 December 2026, for the owner, who asked to read finished runs before playing. Each is a village of 10 made with the murder mystery mod, on medium, at content version 95. In each, the player goes into the bakery and then waits for about two and a half days, through the murder and the morning it's found. They don't investigate: a script can't steer them to the culprit without cheating. Solved mysteries are checked by the tests instead (`internal/simulation/plays_test.go`, `book_test.go`).
 
 For each town:
 - **The preview** is what the new-game screen shows.
@@ -12,12 +12,18 @@ To make one: `go run ./cmd/sloptown bakery -second-table -town village -mod murd
 
 ## What reading them showed
 
-1. **Fixed:** the town's past told couples' stories that didn't fit their families. Parents of two “started walking out” after their children were born, and a married couple courted after moving in together. Now a married couple who share a home court and marry before moving in, and parents were married before the years the town recalls. A household is also named after a grown-up, not a child. These apply from content version 94 ([inner life, step 9](../plans/inner-life.md#step-9-history-before-day-1-1-december-2026)).
-2. **A player who only waits has a thin book:** a quiet day, then the news of the death. The book fills with what the player does: meeting people, hearing and checking stories, accusing. These runs show the floor, not the ceiling.
-3. **The body can point at the culprit.** In seed 7, the victim is found outside the culprit's own front door. The victim's evening stroll passes it, and the culprit strikes there. It's fair, but perhaps too easy. Worth a look in the mystery's tuning.
-4. **Motives aren't drawn from the past yet.** In seed 7, Otto Mossgrove quarrelled with the victim twice before the story, a natural suspect, but the culprit is Percy Buttonsworth, who once helped the victim. A false lead is good for a mystery, but the true motive could come from the past too (noted in the mystery plan, step 7).
-5. **Requests repeat.** On one morning in seed 7, four people want a wooden spoon. The town's wants list is short; a pack can add to it.
-6. **The play's lines come on about half the days:** day 2 opens with a line from the base list, as designed.
+Fixed, after reading the printouts and a full playthrough (the owner asked that it hang together):
+1. **The town's past didn't fit its families.** Parents of two “started walking out” after their children were born, and a married couple courted after moving in together. From content version 94, a married couple who share a home court and marry before moving in, and parents were married before the years the town recalls. A household is also named after a grown-up, not a child ([inner life, step 9](../plans/inner-life.md#step-9-history-before-day-1-1-december-2026)).
+2. **The bakery's workers paced.** On the minute clock, the baker and the porter walked between the shopfront and the prep area every fifteen minutes, all day. Every wait was cut short, and the transcript was mostly their comings and goings. From content version 95, they keep each station for an hour. Waits cut short over two and a half days fell from dozens a day to 10 to 14 in all.
+3. **A smile at a death.** As word of the murder spread, “The baker is smiling.” From version 95, news of a death wipes the smile from everyone who hears it, even someone it leaves unmoved.
+4. **The widow went for a pastry.** The morning her husband was found dead, the victim's wife strolled into the bakery. From version 95, someone whose spirits have hit bottom stays in that day; the victim's family now stays home.
+
+Still open:
+- **A player who only waits has a thin book:** a quiet day, then the news of the death. The book fills with what the player does: meeting people, hearing and checking stories, accusing. These runs show the floor, not the ceiling.
+- **The body can point at the culprit.** In seed 7 the victim is found outside the culprit's own front door: the victim's evening stroll passes it, and the culprit strikes there. It's fair, but perhaps too easy. Worth a look in the mystery's tuning.
+- **Motives aren't drawn from the past yet.** In seed 7, Otto Mossgrove quarrelled with the victim twice before the story, a natural suspect, but the culprit is Percy Buttonsworth, who once helped the victim. A false lead is good for a mystery, but the true motive could come from the past too (noted in the mystery plan, step 7).
+- **Requests repeat.** On one morning in seed 7, four people want a wooden spoon. The town's wants list is short; a pack can add to it.
+- **Walks through the doorway are told step by step during a long wait** (“The baker is in the bakery doorway.”, then “The baker is now here.”). Harmless at an hour's pace, but a long wait could tell only where people ended up.
 
 ## Seed 42: Honeysuckle Row
 
@@ -47,8 +53,11 @@ Chapter 1 — A stranger in town
 Day 1 of spring, year 1
 The day passed quietly at the bakery.
 
-Day 2 of spring, year 1, so far
+Day 2 of spring, year 1
 Word came that Alder Teacombe had died. The day passed quietly at the bakery.
+
+Day 3 of spring, year 1, so far
+The day passed quietly at the bakery.
 ```
 
 ### The chronicle
@@ -79,9 +88,9 @@ Day 1 of spring, year 1
 7:01  Bramble Oakhollow sets off from 2 Honeysuckle Row.
 7:02  Bramble Oakhollow goes into the greengrocer's.
 7:03  The player goes into the bakery.
-7:17  The baker bakes the day's bread. It turns out excellent.
 7:50  Cedric Puddlefoot sets off from 7 Honeysuckle Row.
 7:58  Cedric Puddlefoot goes into the bakery.
+8:02  The baker bakes the day's bread. It turns out excellent.
 8:32  Wren Wickerby sets off from 8 Honeysuckle Row.
 8:32  Cedric Puddlefoot goes home.
 8:35  Wren Wickerby goes into the bookshop.
@@ -121,6 +130,22 @@ Day 2 of spring, year 1
 16:39  Wren Briarwell goes home.
 17:00  Wren Wickerby leaves the bookshop.
 17:03  Wren Wickerby goes home.
+
+Day 3 of spring, year 1
+“The course of true love never did run smooth.” — A Midsummer Night's Dream, Act 1, Scene 1
+6:44  Bramble Oakhollow sets off from 2 Honeysuckle Row.
+6:45  Bramble Oakhollow goes into the greengrocer's.
+7:00  The last of a sack of flour is used up.
+7:00  The baker bakes the day's bread. It turns out good.
+8:00  Bramble Oakhollow would like a wooden spoon.
+8:00  The clerk would like a wooden spoon.
+8:48  Wren Wickerby sets off from 8 Honeysuckle Row.
+8:51  Wren Wickerby goes into the bookshop.
+10:24  Wren Briarwell sets off from 5 Honeysuckle Row.
+12:25  Wren Briarwell goes home.
+13:46  Cedric Puddlefoot sets off from 7 Honeysuckle Row.
+13:54  Cedric Puddlefoot goes into the bakery.
+14:33  Cedric Puddlefoot goes home.
 ```
 
 ### The census
@@ -167,8 +192,11 @@ Chapter 1 — A stranger in town
 Day 1 of spring, year 1
 The day passed quietly at the bakery.
 
-Day 2 of spring, year 1, so far
+Day 2 of spring, year 1
 Word came that Alder Briarwell had died. The day passed quietly at the bakery.
+
+Day 3 of spring, year 1, so far
+The day passed quietly at the bakery.
 ```
 
 ### The chronicle
@@ -186,9 +214,9 @@ The year before the story, in autumn: Percy Buttonsworth helps Alder Briarwell.
 Day 1 of spring, year 1
 “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 7:03  The player goes into the bakery.
-7:17  The baker bakes the day's bread. It turns out excellent.
 8:00  Rupert Briarwell would like a wooden spoon.
 8:00  The clerk would like a wooden spoon.
+8:02  The baker bakes the day's bread. It turns out excellent.
 9:47  Otto Mossgrove sets off from 1 Willowbank Street.
 9:49  Otto Mossgrove goes into the sweet shop.
 11:50  Rupert Briarwell sets off from 2 Willowbank Street.
@@ -220,12 +248,21 @@ Day 2 of spring, year 1
 8:00  Percy Buttonsworth would like a wooden spoon.
 9:42  Otto Mossgrove sets off from 1 Willowbank Street.
 9:44  Otto Mossgrove goes into the sweet shop.
-10:32  Odette Briarwell sets off from 2 Willowbank Street.
-10:37  Odette Briarwell goes into the bakery.
-11:05  Odette Briarwell goes home.
-14:52  Juniper Briarwell sets off from 2 Willowbank Street.
-15:07  Juniper Briarwell goes home.
-16:26  Rupert Briarwell sets off from 2 Willowbank Street.
+18:00  Otto Mossgrove leaves the sweet shop.
+18:02  Otto Mossgrove goes home.
+
+Day 3 of spring, year 1
+“The course of true love never did run smooth.” — A Midsummer Night's Dream, Act 1, Scene 1
+7:00  The last of a sack of flour is used up.
+7:00  The baker bakes the day's bread. It turns out excellent.
+8:00  Otto Mossgrove would like a mint sprig.
+9:34  Otto Mossgrove sets off from 1 Willowbank Street.
+9:36  Otto Mossgrove goes into the sweet shop.
+12:13  Juniper Briarwell sets off from 2 Willowbank Street.
+12:41  Juniper Briarwell goes home.
+12:44  Rupert Briarwell sets off from 2 Willowbank Street.
+12:48  Odette Briarwell sets off from 2 Willowbank Street.
+12:49  Rupert Briarwell goes into the bakery.
 ```
 
 ### The census
@@ -271,7 +308,7 @@ Chapter 1 — A stranger in town
 Day 1 of spring, year 1
 The day passed quietly at the bakery.
 
-Day 2 of spring, year 1, so far
+Day 2 of spring, year 1
 Word came that Tobias Marrowby had died. The day passed quietly at the bakery.
 ```
 
@@ -290,11 +327,11 @@ The year before the story, in winter: Tobias Marrowby helps Ivy Hollyhock.
 Day 1 of spring, year 1
 “How far that little candle throws his beams! So shines a good deed in a naughty world.” — The Merchant of Venice, Act 5, Scene 1
 7:03  The player goes into the bakery.
-7:17  The baker bakes the day's bread. It turns out excellent.
 7:31  Ivy Hollyhock sets off from 2 Bramblewood Road.
 7:35  Ivy Hollyhock goes into the bakery.
 7:45  Tobias Marrowby sets off from 1 Bramblewood Road.
 7:48  Tobias Marrowby goes into the tea room.
+8:02  The baker bakes the day's bread. It turns out excellent.
 8:08  Ivy Hollyhock goes home.
 8:34  Alder Thistlewood sets off from 3 Bramblewood Road.
 8:36  Alder Thistlewood goes into the tailor's.
@@ -330,6 +367,19 @@ Day 2 of spring, year 1
 15:50  Odette Hollyhock sets off from 2 Bramblewood Road.
 15:54  Odette Hollyhock goes into the bakery.
 16:26  Odette Hollyhock goes home.
+
+Day 3 of spring, year 1
+“How far that little candle throws his beams! So shines a good deed in a naughty world.” — The Merchant of Venice, Act 5, Scene 1
+7:00  The last of a sack of flour is used up.
+7:00  The baker bakes the day's bread. It turns out excellent.
+8:05  Jasper Hollyhock sets off from 2 Bramblewood Road.
+8:29  Jasper Hollyhock goes home.
+9:18  Odette Hollyhock sets off from 2 Bramblewood Road.
+9:22  Odette Hollyhock goes into the bakery.
+9:23  Ivy Hollyhock sets off from 2 Bramblewood Road.
+9:27  Ivy Hollyhock goes into the bakery.
+9:48  Odette Hollyhock goes home.
+10:01  Ivy Hollyhock goes home.
 ```
 
 ### The census

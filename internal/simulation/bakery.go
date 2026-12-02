@@ -318,10 +318,11 @@ const (
 	// slipsVersion (92, in slips.go): a lie's teller may slip, and a sharp-eyed listener who knows them sees it.
 	// solvableVersion (93, in solvable.go): a mystery the seed draws is drawn again until it can be solved, and a culprit living with the victim follows them out.
 	// familyPastVersion (94, in history.go): a couple's past fits their home and children.
+	// livedInVersion (95, in livedin.go): the workers keep each station an hour, a death wipes smiles, and the grieving stay home.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = familyPastVersion
+	latestContentVersion = livedInVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -361,7 +362,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = familyPastVersion
+		b.ContentVersion = livedInVersion
 		if err := b.addMystery(); err != nil {
 			return nil, err
 		}

@@ -131,6 +131,9 @@ func (b *Bakery) react(r reaction) FeltChange {
 		return ""
 	}
 	var felt FeltChange
+	if r.kind == memoryDeath && b.ContentVersion >= livedInVersion {
+		p.Pleased, p.PleasedFade = 0, 0 // Nobody smiles at the news of a death, even unmoved (livedin.go).
+	}
 	for range r.steps {
 		switch r.feeling {
 		case feelPleased:
