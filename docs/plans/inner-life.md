@@ -315,6 +315,12 @@ The `go test ./...` suite (internal/simulation 154 s), the phase 0 check script 
 - **The chronicle** opens with “Before the story”, a line for each thing that happened, oldest first: “Two years before the story, in autumn: Wren Wickerby tells Wren Briarwell a story that isn't true, and is found out.” The player's journal doesn't show the past: the player is new in town.
 - **Who's in it.** The townsfolk only. The player is new, and the bakery's four keep their own routines, which the checks of their sameness confirm.
 - **A fix on the way.** Trust that rose from distrust back to nothing left a zero in the save, which the save then rejected. The past's favours after a lie found it. Trust back at nothing is now removed, as affection already was.
+- **Fixed after the printouts (version 94).** Reading played towns ([printouts](../printouts/mystery-villages.md)) showed couples' pasts that didn't fit their families: parents who started walking out after their children, and a married couple who courted after moving in together. From content version 94, the past fits the family:
+  - a married couple who share a home court, then marry, before they move in together;
+  - parents were married before the years the town recalls, so no courting or wedding is told for them;
+  - a household is named after a grown-up member, not a child.
+
+  Towns made at versions 91 to 93 keep their past. A test checks twenty towns, including couples who share a home and couples with children. [Simulation checks](../../internal/simulation/history_test.go)
 - **Seed-42 village.** Eighteen things over four years: six households moving in, a couple starting to walk out, eight favours and three lies found out. No pair at odds happened to meet, so there were no quarrels.
 - **Version 91.** Towns the player sizes are made at content version 91. Older towns, the base game and the smoke hash are untouched.
 - **Four tests changed.** The family bonds check now treats the starting bonds as floors, since past favours may raise them. The chronicle checks, in the simulation and the terminal, expect the past first. The kept-memory check clears what someone keeps from the past before it starts.

@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -127,6 +128,66 @@ func TestBrokenHistoryIsRejected(t *testing.T) {
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
+		}
+	}
+}
+
+// A couple's past fits their home and children: parents' wedding is before
+// the years the town recalls, and a married couple who share a home courted
+// and married before they moved in together.
+func TestTheFamilyPastFits(t *testing.T) {
+	together, parents := 0, 0
+	for seed := range int64(20) {
+		b := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		season := map[string]map[string]int{}
+		for _, e := range b.History {
+			if season[e.Kind] == nil {
+				season[e.Kind] = map[string]int{}
+			}
+			season[e.Kind][e.Actor] = e.Season
+		}
+		for _, id := range b.grownTownsfolk() {
+			p := b.Entities[id].Partner
+			if p == "" || p < id {
+				continue
+			}
+			hasChildren := false
+			for n := 1; n <= b.townsfolkCount(); n++ {
+				hasChildren = hasChildren || slices.Contains(b.Entities[b.TownsfolkID(n)].Parents, id)
+			}
+			courted, wed := season[pastCourted][id], season[pastMarried][id]
+			switch {
+			case hasChildren:
+				parents++
+				if courted != 0 || wed != 0 {
+					t.Fatal(seed, "parents courted or married in the town's recalled years", id, courted, wed)
+				}
+			case b.homeOf(id) == b.homeOf(p):
+				moved := 0
+				for _, e := range b.History {
+					if e.Kind == pastMoved && b.homeOf(e.Actor) == b.homeOf(id) {
+						moved = e.Season
+					}
+				}
+				if courted == 0 {
+					continue // Married before the years recalled.
+				}
+				together++
+				if courted <= moved || b.Entities[id].Married && (wed <= moved || wed >= courted) {
+					t.Fatal(seed, "a couple courted or married after moving in together", courted, wed, moved)
+				}
+			}
+		}
+	}
+	if together == 0 || parents == 0 {
+		t.Fatal("no couple to check:", together, parents)
+	}
+	for seed := range int64(20) {
+		b := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		for _, e := range b.History {
+			if e.Kind == pastMoved && b.isChild(e.Actor) {
+				t.Fatal(seed, "a household went by a child's name", e)
+			}
 		}
 	}
 }

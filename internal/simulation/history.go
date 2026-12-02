@@ -84,7 +84,11 @@ func (b *Bakery) addHistory() {
 	for _, h := range b.Homes {
 		if members := h.household(); len(members) > 0 && b.isTownsfolk(members[0]) {
 			moved := seasonsPerYear + int(seededSample(b.Seed, "history/moved/"+h.FloorID, 0)%uint64(seasons-seasonsPerYear+1))
-			past = append(past, PastEvent{Season: moved, Kind: pastMoved, Actor: members[0], Other: h.FloorID})
+			named := members[0]
+			if i := slices.IndexFunc(members, func(id string) bool { return !b.isChild(id) }); i >= 0 && b.ContentVersion >= familyPastVersion {
+				named = members[i] // A household goes by a grown-up's name.
+			}
+			past = append(past, PastEvent{Season: moved, Kind: pastMoved, Actor: named, Other: h.FloorID})
 			for _, id := range members {
 				arrived[id] = moved
 			}
@@ -93,6 +97,10 @@ func (b *Bakery) addHistory() {
 	for _, id := range b.grownTownsfolk() {
 		p := b.Entities[id].Partner
 		if p == "" || p < id {
+			continue
+		}
+		if b.ContentVersion >= familyPastVersion {
+			past = append(past, b.familyPast(id, p, seasons, arrived)...)
 			continue
 		}
 		both := min(arrived[id], arrived[p]) // Courting once both are in town.
@@ -216,4 +224,39 @@ func (b *Bakery) validHistory() error {
 		last = e.Season
 	}
 	return nil
+}
+
+// familyPastVersion is when a couple's past fits their home and children: a
+// married couple who share a home courted and married before they moved in
+// together, and parents were married before the town's recorded years, so no
+// wedding is told after their children. Couples walking out from homes of
+// their own court once both are in town, as before.
+const familyPastVersion = 94
+
+// familyPast is how a couple came together, as the town's past tells it.
+func (b *Bakery) familyPast(id, p string, seasons int, arrived map[string]int) []PastEvent {
+	home := b.homeOf(id)
+	together := home != nil && home == b.homeOf(p)
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if parents := b.Entities[b.TownsfolkID(n)].Parents; slices.Contains(parents, id) || slices.Contains(parents, p) {
+			return nil // Married long before the years the town recalls.
+		}
+	}
+	if !together {
+		both := min(arrived[id], arrived[p]) // Courting once both are in town.
+		courted := both - int(seededSample(b.Seed, "history/courted/"+id, 0)%uint64(max(both, 1)))
+		return []PastEvent{{Season: courted, Kind: pastCourted, Actor: id, Other: p}}
+	}
+	// Courted, then married, then moved in together: earlier seasons count higher.
+	moved := arrived[id]
+	if moved+2 > seasons {
+		return nil // No room in the years recalled: married before them.
+	}
+	courted := moved + 2 + int(seededSample(b.Seed, "history/courted/"+id, 0)%uint64(seasons-moved-1))
+	married := moved + 1 + int(seededSample(b.Seed, "history/married/"+id, 0)%uint64(courted-moved-1))
+	past := []PastEvent{{Season: courted, Kind: pastCourted, Actor: id, Other: p}}
+	if b.Entities[id].Married {
+		past = append(past, PastEvent{Season: married, Kind: pastMarried, Actor: id, Other: p})
+	}
+	return past
 }
