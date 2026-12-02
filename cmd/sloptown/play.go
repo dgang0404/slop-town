@@ -44,7 +44,7 @@ type bakerySession struct {
 	dialogue  func(string) ([]simulation.DialogueChoice, error)
 	table     func() ([]simulation.DialogueChoice, error)
 	journal   func() ([]simulation.JournalEntry, error)
-	story     func() ([]simulation.RecapLine, error) // The day so far, told short (recap.go).
+	story     func() (simulation.DayRecap, error) // The day so far, told short (recap.go).
 	accounts  func() ([]simulation.HeardAccount, error)
 	observe   func() (simulation.Scene, error)
 	available func() ([]simulation.ActionOption, error)
@@ -232,11 +232,11 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			}
 			continue
 		case "story":
-			lines, err := s.story()
+			today, err := s.story()
 			if err != nil {
 				return err
 			}
-			if text := recapText(journalPhrases.Recap.Story, lines); text != "" {
+			if text := recapText(frameStory, today); text != "" {
 				fmt.Fprintln(out, text)
 			} else {
 				fmt.Fprintln(out, journalPhrases.Recap.Empty)

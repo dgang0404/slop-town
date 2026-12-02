@@ -88,8 +88,8 @@ func BakeryBeats(path string, scope simulation.Scope, actor string) ([]string, e
 }
 
 // BakeryRecap tells a saved character's day so far, short (narration engine, step 3).
-func BakeryRecap(path string, scope simulation.Scope, actor string) ([]simulation.RecapLine, error) {
-	var lines []simulation.RecapLine
+func BakeryRecap(path string, scope simulation.Scope, actor string) (simulation.DayRecap, error) {
+	var lines simulation.DayRecap
 	err := withTownEvents(path, scope, func(b *simulation.Bakery, tick int64, visit func(func(simulation.Event) error) error) error {
 		var err error
 		lines, err = b.Recap(actor, tick, visit)

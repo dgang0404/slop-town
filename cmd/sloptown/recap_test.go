@@ -38,19 +38,19 @@ func TestTheDayInAFewLines(t *testing.T) {
 func TestEveryRecapLineHasWords(t *testing.T) {
 	for _, kind := range []string{simulation.BeatMet, simulation.BeatPlace, simulation.BeatLetIn, simulation.BeatRumor, simulation.BeatLieFound,
 		simulation.BeatSlip, simulation.BeatDeath, simulation.BeatGoal, simulation.BeatAccused, simulation.BeatAccusedBy, simulation.BeatHope} {
-		if s := recapSentence(simulation.RecapLine{Kind: kind, Who: "the baker", Where: "the bakery"}); s == "" || strings.Contains(s, "{") {
+		if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: kind, Who: "the baker", Where: "the bakery"}); s == "" || strings.Contains(s, "{") {
 			t.Fatal(kind, s)
 		}
 	}
 	for _, part := range []string{simulation.QuietMorning, simulation.QuietAfternoon, simulation.QuietEvening, simulation.QuietNight, simulation.QuietDay, simulation.QuietDays} {
-		if s := recapSentence(simulation.RecapLine{Kind: simulation.RecapQuiet, Part: part, Where: "at home"}); !strings.HasSuffix(s, " quietly at home.") {
+		if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.RecapQuiet, Part: part, Where: "at home"}); !strings.HasSuffix(s, " quietly at home.") {
 			t.Fatal(part, s)
 		}
 	}
-	if s := recapSentence(simulation.RecapLine{Kind: simulation.BeatDeath, Who: "Alder Teacombe", Feeling: "low"}); s != "Word came that Alder Teacombe had died. It weighed on me." {
+	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatDeath, Who: "Alder Teacombe", Feeling: "low"}); s != "Word came that Alder Teacombe had died. It weighed on me." {
 		t.Fatal(s)
 	}
-	if s := recapSentence(simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker"}); s != "The baker let me into their home." {
+	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker"}); s != "The baker let me into their home." {
 		t.Fatal(s)
 	}
 }
@@ -65,5 +65,43 @@ func TestRememberedMemoriesHaveWords(t *testing.T) {
 	}
 	if s := rememberText(simulation.RecapLine{Kind: "help", Who: "Wren Wickerby"}); s != "You remember the day Wren Wickerby brought you what you'd asked for." {
 		t.Fatal(s)
+	}
+}
+
+// Each voice words only what the plain words have, falls back to them for the
+// rest, and keeps the facts.
+func TestTheVoices(t *testing.T) {
+	plain := journalPhrases.Recap.recapWords
+	for voice, w := range journalPhrases.Recap.Voices {
+		for name, pair := range map[string][2]map[string]string{"beats": {w.Beats, plain.Beats}, "felt": {w.Felt, plain.Felt}, "feltAfter": {w.FeltAfter, plain.FeltAfter}, "quiet": {w.Quiet, plain.Quiet}} {
+			for key := range pair[0] {
+				if _, ok := pair[1][key]; !ok {
+					t.Fatal(voice, name, key, "has no plain words")
+				}
+			}
+		}
+	}
+	quiet := simulation.RecapLine{Kind: simulation.RecapQuiet, Part: simulation.QuietMorning, Where: "at home"}
+	met := simulation.RecapLine{Kind: simulation.BeatMet, Who: "the baker"}
+	for _, c := range []struct {
+		voice string
+		line  simulation.RecapLine
+		want  string
+	}{
+		{simulation.VoicePlain, quiet, "The morning passed quietly at home."},
+		{simulation.VoiceLow, quiet, "The morning dragged by at home."},
+		{simulation.VoiceBright, quiet, "The morning passed pleasantly at home."},
+		{simulation.VoiceBlunt, met, "Met the baker."},
+		{simulation.VoiceWarm, met, "I was glad to meet the baker."},
+		{simulation.VoiceBlunt, simulation.RecapLine{Kind: simulation.BeatDeath, Who: "Alder Teacombe"}, "Word came that Alder Teacombe had died."}, // Falls back.
+		{"sing-song", met, "I met the baker."},
+	} {
+		if got := recapSentence(c.voice, c.line); got != c.want {
+			t.Fatal(c.voice, got)
+		}
+	}
+	recap := simulation.DayRecap{Voice: simulation.VoiceLow, Lines: []simulation.RecapLine{quiet}}
+	if got := recapText(frameStory, recap); got != "The day so far: The morning dragged by at home." {
+		t.Fatal(got)
 	}
 }

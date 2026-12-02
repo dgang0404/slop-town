@@ -56,7 +56,7 @@ func TestTheJournalLooksBack(t *testing.T) {
 	}
 	recaps := 0
 	for i, e := range entries {
-		if len(e.Recap) > 0 {
+		if len(e.Recap.Lines) > 0 {
 			recaps++
 			if i == 0 || e.Date == entries[i-1].Date {
 				t.Fatal("a recap that doesn't open a day", i)
@@ -66,14 +66,14 @@ func TestTheJournalLooksBack(t *testing.T) {
 	if recaps != 1 {
 		t.Fatal("recaps:", recaps)
 	}
-	lines, err := c.Recap(player)
-	if err != nil || len(lines) != 0 {
-		t.Fatal("an hour into the day, something to tell:", lines, err)
+	today, err := c.Recap(player)
+	if err != nil || len(today.Lines) != 0 {
+		t.Fatal("an hour into the day, something to tell:", today, err)
 	}
 
 	old := feelingsTown(t, 42)
 	waitMinutes(t, old, 30, "old")
-	if lines, _ := old.Recap(player); lines != nil {
-		t.Fatal("an older town recapped", lines)
+	if today, _ := old.Recap(player); today.Lines != nil {
+		t.Fatal("an older town recapped", today)
 	}
 }

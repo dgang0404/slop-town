@@ -11,39 +11,58 @@ import (
 // simulation picks the lines of a day's recap; these word them, in the first
 // person, from the phrase file.
 
-// recapText words a day's recap inside one of the phrase file's frames, or
+// The frames a recap is told in.
+const (
+	frameJournal = "journal"
+	frameSleep   = "sleep"
+	frameStory   = "story"
+)
+
+// voiced picks a word from a voice's own words, or else the plain ones.
+func voiced(voice string, pick func(recapWords) string) string {
+	if w, ok := journalPhrases.Recap.Voices[voice]; ok {
+		if s := pick(w); s != "" {
+			return s
+		}
+	}
+	return pick(journalPhrases.Recap.recapWords)
+}
+
+// recapText words a day's recap in its voice, inside one of the frames, or
 // "" for a day with nothing to tell.
-func recapText(frame string, lines []simulation.RecapLine) string {
+func recapText(frame string, recap simulation.DayRecap) string {
 	var said []string
-	for _, l := range lines {
-		if s := recapSentence(l); s != "" {
+	for _, l := range recap.Lines {
+		if s := recapSentence(recap.Voice, l); s != "" {
 			said = append(said, s)
 		}
 	}
 	if len(said) == 0 {
 		return ""
 	}
-	return strings.ReplaceAll(frame, "{lines}", strings.Join(said, " "))
+	words := voiced(recap.Voice, func(w recapWords) string {
+		return map[string]string{frameJournal: w.Journal, frameSleep: w.Sleep, frameStory: w.Story}[frame]
+	})
+	return strings.ReplaceAll(words, "{lines}", strings.Join(said, " "))
 }
 
-// recapSentence words one line of a recap.
-func recapSentence(l simulation.RecapLine) string {
-	p := journalPhrases.Recap
+// recapSentence words one line of a recap, in a voice.
+func recapSentence(voice string, l simulation.RecapLine) string {
 	var phrase string
 	switch {
 	case l.Kind == simulation.RecapQuiet:
-		phrase = p.Quiet[l.Part]
+		phrase = voiced(voice, func(w recapWords) string { return w.Quiet[l.Part] })
 		if l.Where == "" {
 			phrase = strings.ReplaceAll(phrase, " {where}", "")
 		}
 	case l.Kind == simulation.BeatFelt:
-		phrase = p.Felt[l.Feeling]
+		phrase = voiced(voice, func(w recapWords) string { return w.Felt[l.Feeling] })
 		if l.Who == "" {
-			phrase = p.FeltAfter[l.Feeling]
+			phrase = voiced(voice, func(w recapWords) string { return w.FeltAfter[l.Feeling] })
 		}
 	default:
-		phrase = p.Beats[l.Kind]
-		if after := p.FeltAfter[l.Feeling]; phrase != "" && after != "" {
+		phrase = voiced(voice, func(w recapWords) string { return w.Beats[l.Kind] })
+		if after := voiced(voice, func(w recapWords) string { return w.FeltAfter[l.Feeling] }); phrase != "" && after != "" {
 			phrase += " " + after
 		}
 	}

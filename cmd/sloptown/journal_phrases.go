@@ -19,10 +19,17 @@ var journalPhrases struct {
 	Discoveries, LastSeen         map[simulation.DiscoveryLocation]string
 	DiscoveryIndex, LastSeenIndex struct{ Title, Empty, NoMatch string }
 	Recap                         struct {
-		Journal, Sleep, Story, Empty  string
-		Beats, Felt, FeltAfter, Quiet map[string]string
+		recapWords
+		Empty  string
+		Voices map[string]recapWords // Each voice's own words, falling back to the plain ones (voice.go).
 	}
 	Remember map[string]string // A memory recalled on seeing who it's about (remember.go in the simulation).
+}
+
+// recapWords are the words of a day's recap, in one voice.
+type recapWords struct {
+	Journal, Sleep, Story         string
+	Beats, Felt, FeltAfter, Quiet map[string]string
 }
 
 func init() {

@@ -1,6 +1,6 @@
 # The narration engine: from events to a story
 
-Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 5 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
+Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 to 6 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
 
 ## Where the narrator stands
 
@@ -75,7 +75,7 @@ The narrator, beats and recognition stay the same for every mod.
 
 When the player meets someone a kept memory is about, the narrator can recall it in a line, such as “You remember the day she brought you what you'd asked for.” Only the player's own memories are used, and the line is shown once a day at most. The town's past enters the story only as the player hears of it.
 
-### 6. Voice
+### 6. ~~Voice~~ (built 1 December 2026)
 
 The player's mood and nature colour the wording, never the facts. Low, the narration is sparer. In good spirits it's warmer. A prickly player's journal is blunter than a warm one's. The phrase files gain variants keyed by mood and nature, and packs can add their own.
 
@@ -258,5 +258,44 @@ Tests:
 
   [Simulation checks](../../internal/simulation/remember_test.go)
 - **Terminal.** Every kind of memory had words with the person's name. [Terminal checks](../../cmd/sloptown/recap_test.go)
+
+The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 6: voice (1 December 2026)
+
+- **The voices** (`internal/simulation/voice.go`). The player's story is told in one of five voices. Mood comes first, then nature:
+  - **low**, in low spirits;
+  - **bright**, in good spirits;
+  - **blunt**, for someone prickly;
+  - **warm**, for someone warm;
+  - **plain** otherwise. The player starts in the middle of every trait, so plain until their mood or nature moves.
+- **A day keeps its voice.** Each turn notes the voice the player's day is in, and the day's recap is told in the voice it ended in. That voice is kept in the save (`DayVoices`, only when not plain), so a day already told keeps its tone when the mood moves on. The story so far and the look back on going to sleep use the voice of the moment.
+- **The words** (`journal.en.json`, `recap.voices`). Each voice words only what it changes and falls back to the plain words for the rest. The facts are the same in every voice:
+
+  | Voice | A quiet morning at home | Meeting the baker |
+  | --- | --- | --- |
+  | plain | The morning passed quietly at home. | I met the baker. |
+  | low | The morning dragged by at home. | I met the baker. |
+  | bright | The morning passed pleasantly at home. | I got to know the baker. |
+  | blunt | Nothing happened all morning at home. | Met the baker. |
+  | warm | The morning passed gently at home. | I was glad to meet the baker. |
+
+  The low voice also says “Alder Teacombe is dead.” and “It sat heavy on me.” The blunt voice says “Wren Wickerby lied to me.” and “The baker couldn't look me in the eye.”
+- **Not yet voiced.** The live narration of each turn and the memories recalled on meeting someone are still told in one voice. The recap is where the voice is heard first.
+- **No new content version.** The voice reads mood and nature, which towns with a narrator already have, and older towns and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - Low and good spirits set the voice before nature, a prickly or warm nature set it otherwise, and a middling one was plain.
+  - A blunt day was kept, a plain end to the day dropped it, nobody else's voice was kept, and the town restored.
+  - After a day had passed, the journal told day 1 in the voice it ended in.
+  - A voice on day 0, an unknown voice and a voice for someone else were rejected.
+
+  [Simulation checks](../../internal/simulation/voice_test.go)
+- **Terminal.**
+  - Every voice's words had plain words to fall back on. Each voice worded a quiet morning or a meeting its own way, a death in the blunt voice fell back to the plain words, and an unknown voice was plain.
+  - The story so far was told in the low voice.
+
+  [Terminal checks](../../cmd/sloptown/recap_test.go)
 
 The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.

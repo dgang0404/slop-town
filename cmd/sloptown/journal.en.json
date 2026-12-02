@@ -86,6 +86,84 @@
       "night": "The night passed quietly {where}.",
       "day": "The day passed quietly {where}.",
       "days": "The days passed quietly {where}."
+    },
+    "voices": {
+      "low": {
+        "beats": {
+          "met": "I met {who}.",
+          "death": "{Who} is dead.",
+          "goal": "What I'd hoped for came true.",
+          "let-in": "{Who} let me in."
+        },
+        "feltAfter": {
+          "low": "It sat heavy on me.",
+          "pleased": "It helped a little."
+        },
+        "quiet": {
+          "morning": "The morning dragged by {where}.",
+          "afternoon": "The afternoon dragged by {where}.",
+          "evening": "The evening dragged by {where}.",
+          "night": "The night crawled by {where}.",
+          "day": "The day dragged by {where}.",
+          "days": "The days dragged by {where}."
+        }
+      },
+      "bright": {
+        "beats": {
+          "met": "I got to know {who}.",
+          "let-in": "{Who} kindly let me into their home.",
+          "goal": "Something I'd long hoped for came true at last!"
+        },
+        "feltAfter": {
+          "pleased": "It made my day."
+        },
+        "quiet": {
+          "morning": "The morning passed pleasantly {where}.",
+          "afternoon": "The afternoon passed pleasantly {where}.",
+          "evening": "The evening passed pleasantly {where}.",
+          "night": "The night passed peacefully {where}.",
+          "day": "The day passed pleasantly {where}.",
+          "days": "The days passed pleasantly {where}."
+        }
+      },
+      "blunt": {
+        "beats": {
+          "met": "Met {who}.",
+          "lie-found": "{Who} lied to me.",
+          "slip": "{Who} couldn't look me in the eye.",
+          "accused-by": "{Who} had the nerve to accuse me.",
+          "rumor": "{Who} passed on some gossip."
+        },
+        "feltAfter": {
+          "irritated": "It annoyed me."
+        },
+        "quiet": {
+          "morning": "Nothing happened all morning {where}.",
+          "afternoon": "Nothing happened all afternoon {where}.",
+          "evening": "Nothing happened all evening {where}.",
+          "night": "Nothing happened all night {where}.",
+          "day": "Nothing happened all day {where}.",
+          "days": "Nothing happened for days {where}."
+        }
+      },
+      "warm": {
+        "beats": {
+          "met": "I was glad to meet {who}.",
+          "let-in": "{Who} welcomed me into their home.",
+          "lie-found": "I learned that what {who} told me wasn't true, and I was sorry for it."
+        },
+        "feltAfter": {
+          "pleased": "It warmed my heart."
+        },
+        "quiet": {
+          "morning": "The morning passed gently {where}.",
+          "afternoon": "The afternoon passed gently {where}.",
+          "evening": "The evening passed gently {where}.",
+          "night": "The night passed gently {where}.",
+          "day": "The day passed gently {where}.",
+          "days": "The days passed gently {where}."
+        }
+      }
     }
   },
   "remember": {

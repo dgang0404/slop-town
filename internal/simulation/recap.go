@@ -91,20 +91,21 @@ func (b *Bakery) whereWords(actor, place string) string {
 	return "at " + b.beatPlaceName(place)
 }
 
-// Recap is the recap of the town day a tick falls in, from a character's story.
-func (b *Bakery) Recap(actor string, tick int64, visit func(func(Event) error) error) ([]RecapLine, error) {
+// Recap is the recap of the town day a tick falls in, from a character's
+// story, in the voice they're in now (voice.go).
+func (b *Bakery) Recap(actor string, tick int64, visit func(func(Event) error) error) (DayRecap, error) {
 	if !b.recaps() {
-		return nil, nil
+		return DayRecap{}, nil
 	}
 	story, err := b.Story(actor, visit)
 	if err != nil {
-		return nil, err
+		return DayRecap{}, err
 	}
-	return b.dayRecap(actor, story, townDay(tick)), nil
+	return DayRecap{Lines: b.dayRecap(actor, story, townDay(tick)), Voice: b.voiceOf(actor)}, nil
 }
 
 // Recap is the recap of a character's day so far.
-func (c *Coordinator) Recap(actor string) ([]RecapLine, error) {
+func (c *Coordinator) Recap(actor string) (DayRecap, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.bakery.Recap(actor, c.clock.Tick(), func(record func(Event) error) error {

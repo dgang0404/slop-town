@@ -423,6 +423,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			message = strings.Join(soundLines, "\n")
 		}
 		result.Remembered = nextBakery.recallOnMeeting(actorID, scene, next.Tick()) // remember.go
+		nextBakery.noteVoice(actorID, next.Tick())                                  // voice.go
 		for _, liar := range slipped {
 			message += "\n" + nextBakery.slipLine(liar) // A liar's face slipping, seen (slips.go).
 		}

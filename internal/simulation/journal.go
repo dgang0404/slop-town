@@ -35,7 +35,7 @@ type JournalEntry struct {
 	Date           BakeryDate
 	Opening        string             // The line the day opens with, in a town with a narrator (narrator.go).
 	Pull           string             // A pull the player feels toward their life goal that morning (goals.go).
-	Recap          []RecapLine        // On a day's first entry: the day before, looked back on (recap.go).
+	Recap          DayRecap           // On a day's first entry: the day before, looked back on, in the voice it ended in (recap.go).
 	Stage          string             // A stage of the play the story resembles, reached on this entry (plays.go).
 	Place          JournalObservation // Location stated in the observer's own receipt, when present.
 	Conversation   JournalSpeech
@@ -271,7 +271,7 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 		}
 		for i := 1; i < len(entries); i++ {
 			if day := townDay(ticks[i-1]); townDay(ticks[i]) != day {
-				entries[i].Recap = b.dayRecap(actor, story, day)
+				entries[i].Recap = DayRecap{Lines: b.dayRecap(actor, story, day), Voice: b.Entities[actor].DayVoices[day]}
 			}
 		}
 		// The play the story resembles: a chapter for each stage reached, and
