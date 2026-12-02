@@ -63,16 +63,17 @@ func BakeryChronicle(path string, scope simulation.Scope) ([]simulation.Chronicl
 }
 
 // BakeryBeats lists the moments of a saved character's story, each with when
-// it happened, for developer tools (narration engine, step 1).
+// it happened and how much it weighed, and the quiet stretches between, for
+// developer tools (narration engine, steps 1 and 2).
 func BakeryBeats(path string, scope simulation.Scope, actor string) ([]string, error) {
 	var lines []string
 	err := withTownEvents(path, scope, func(b *simulation.Bakery, visit func(func(simulation.Event) error) error) error {
 		if b.Entities[actor].Kind != simulation.Actor {
 			return fmt.Errorf("no saved actor %q", actor)
 		}
-		beats, err := b.Beats(actor, visit)
-		for _, beat := range beats {
-			lines = append(lines, b.BeatLine(beat))
+		story, err := b.Story(actor, visit)
+		for _, m := range story {
+			lines = append(lines, b.StoryLine(m))
 		}
 		return err
 	})

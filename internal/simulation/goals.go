@@ -47,13 +47,14 @@ const (
 
 // Goal is something a person may hope for in life.
 type Goal struct {
-	ID    string
-	Name  string   // What it is, for developer tools: “finding someone to love”.
-	Need  string   // The need it leans on (needs.go), or "".
-	Hope  string   // How someone tells it: “I'd like to find someone to love, one day.”
-	Pull  string   // How the player feels it: “You find yourself wondering who you might love.”
-	Done  string   // How someone remembers it coming true: “I found someone to love.”
-	Lines []string // The epigraphs (narrator.go) that suit its story.
+	ID      string
+	Name    string   // What it is, for developer tools: “finding someone to love”.
+	Need    string   // The need it leans on (needs.go), or "".
+	Hope    string   // How someone tells it: “I'd like to find someone to love, one day.”
+	Pull    string   // How the player feels it: “You find yourself wondering who you might love.”
+	Done    string   // How someone remembers it coming true: “I found someone to love.”
+	Lines   []string // The epigraphs (narrator.go) that suit its story.
+	Touches []string `json:",omitempty"` // The kinds of beat (beats.go) that bear on it, which weigh more in its story (story.go).
 }
 
 // goals is the base game's list.
@@ -62,22 +63,26 @@ var goals = []Goal{
 		"I'd like to find someone to love, one day.",
 		"You find yourself wondering who, in this town, you might come to love.",
 		"I found someone to love.",
-		[]string{"course-of-true-love", "food-of-love", "whats-in-a-name"}},
+		[]string{"course-of-true-love", "food-of-love", "whats-in-a-name"},
+		[]string{BeatMet, BeatLetIn, BeatFelt}},
 	{goalLiked, "being well liked", needCompany,
 		"I'd like people round here to think well of me.",
 		"You find yourself wondering what the people on the street make of you.",
 		"People round here like me now.",
-		[]string{"touch-of-nature", "little-candle", "worlds-a-stage"}},
+		[]string{"touch-of-nature", "little-candle", "worlds-a-stage"},
+		[]string{BeatMet, BeatLetIn, BeatFelt}},
 	{goalTrusted, "being trusted by the whole street", needCompany,
 		"I'd like to be someone the whole street can trust.",
 		"You find yourself thinking how good it would be to have this street's trust.",
 		"The whole street trusts me.",
-		[]string{"love-all", "little-candle", "three-hours-too-soon"}},
+		[]string{"love-all", "little-candle", "three-hours-too-soon"},
+		[]string{BeatRumor, BeatLieFound, BeatSlip, BeatAccused, BeatAccusedBy}},
 	{goalLearned, "becoming learned", needSolitude,
 		"I'd like to know a great deal more than I do.",
 		"You find yourself longing to understand more than you do.",
 		"I've learned so much.",
-		[]string{"thinking-makes-it-so", "wise-man", "such-stuff"}},
+		[]string{"thinking-makes-it-so", "wise-man", "such-stuff"},
+		[]string{BeatPlace, BeatRumor}},
 }
 
 func validGoalEntry(g Goal) bool {
@@ -87,6 +92,11 @@ func validGoalEntry(g Goal) bool {
 	}
 	for _, l := range g.Lines {
 		if !plainText(l, 40) {
+			return false
+		}
+	}
+	for _, k := range g.Touches {
+		if _, ok := beatWeights[k]; !ok {
 			return false
 		}
 	}

@@ -1,6 +1,6 @@
 # The narration engine: from events to a story
 
-Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Step 1 is built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
+Status: planned 1 December 2026. The owner took every proposal and asked for Shakespeare's plays to be part of the foundation (see “Owner decisions”). Steps 1 and 2 are built (see Results). The owner wants the foundation before more mod work, and named the narrator as unfinished (1 December 2026). Mod work continues only where it builds the foundation.
 
 ## Where the narrator stands
 
@@ -39,7 +39,7 @@ The simulation turns the events a character knew into **beats**, the moments a s
 
 Each beat keeps the events it stands for, so it can always be traced. The first users are the developer chronicle, which can mark beats, and a test that every beat traces to recorded events the character knew.
 
-### 2. What mattered
+### 2. ~~What mattered~~ (built 1 December 2026)
 
 Each beat gets a weight from how strongly it was felt (the kept-memory strength), whether it touches the character's hope, and whether it's a first. The quiet stretches in between become a single line, such as “The morning passed quietly at the bakery.” This turns Phase 7's editing rule (checkpoint 12) into one rule for the journal, live play and recaps.
 
@@ -133,3 +133,40 @@ Tests:
 - **Terminal.** The tool listed a townsperson's beats from a save and refused someone who isn't there. [Terminal checks](../../cmd/sloptown/preview_test.go)
 
 The `go test ./...` suite (internal/simulation 307 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### Step 2: what mattered (1 December 2026)
+
+- **Weights** (`internal/simulation/story.go`). Each kind of beat has a weight:
+
+  | Beat | Weight |
+  | --- | --- |
+  | A hope come true | 8 |
+  | A death; being accused | 6 |
+  | Accusing someone; a lie found out | 5 |
+  | A slip seen | 4 |
+  | Meeting someone; being let in | 3 |
+  | A new place; a rumor | 2 |
+  | A morning's pull | 1 |
+
+  On top of that:
+  - A feeling kept about the same event adds its strength. It is told with that beat, not again.
+  - A feeling kept on its own weighs its strength.
+  - A beat that touches the character's life goal weighs three more, and the first of each kind two more.
+  - What a goal touches is a new field of the goals list, `touches`, so packs can set it. The base goals: love and being liked touch meetings, being let in and kept feelings; trust touches rumors, lies found out, slips and accusations; learning touches new places and rumors.
+- **Mattered.** A beat weighing 5 or more mattered: the day's recap (step 3) will tell it. Lighter beats stay in the story.
+- **Quiet stretches.** Three hours or more without a beat, while the character was in the story, fold into one quiet moment. It records which part of the day it filled (a morning, an afternoon, an evening, a night, a day, or days) and where the character spent most of it, from where their own moves took them. A character who never moved spent it where they are. The terminal will word it in step 3, such as “The morning passed quietly at the bakery.”
+- **Still out of sight.** Players see nothing new yet. The transcripts and journal are unchanged until step 3 puts the recap in them on purpose.
+- **Developer tool.** `beats` now shows each beat's weight, whether it mattered, and the quiet stretches. In the seed-42 mystery village a waiting player's story was a quiet day, the death (weight 8, mattered), another quiet day and a morning's pull. A townsperson's story was their first bakery visit, a quiet day at home, the death, and meeting the baker (mattered) and the porter.
+- **A save kept loading.** Adding `touches` to goals at first made saves from before it fail their canonical check, since an empty field was written out. It's now left out when empty, and a test holds it so.
+- **No new content version.** Weighing reads what's recorded, so older towns, the base game and the smoke hash are untouched.
+
+Tests:
+- **Simulation.**
+  - A first meeting for someone hoping for love weighed its kind, its novelty and the hope, and a second meeting the kind and the hope. A rumor weighed its kind and novelty. A death carried the feeling kept about it and wasn't told twice, and a kept feeling of its own weighed its strength.
+  - A morning at the bakery and an afternoon into evening on the street folded into two quiet moments with the right parts and places, and each part of the day was named right.
+  - A played day was in order with quiet stretches of three hours or more, and told the same twice.
+  - An unknown beat in a goal's touches was rejected, and a goal without touches encoded as before.
+
+  [Simulation checks](../../internal/simulation/story_test.go)
+
+The `go test ./...` suite (internal/simulation 308 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
