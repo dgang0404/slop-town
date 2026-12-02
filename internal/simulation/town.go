@@ -41,23 +41,31 @@ const (
 // NameEntry is one name on a name list. Its ID is what a mod's list can change.
 type NameEntry struct{ ID, Name string }
 
-// givenNames and familyNames are the base game's name lists: gentle,
-// whimsical names for Wholesome Whimsy.
+// givenNames and familyNames are the base game's name lists: varied names
+// from many places, ordinary and unusual alike (owner request, 2 December
+// 2026: “the important part is they are varied”). They replace a list of
+// whimsical English ones such as Tansy Mossgrove, a few of which stay.
+// Each is one word, so a family's name is a person's last word.
 var givenNames = []NameEntry{
-	{"hazel", "Hazel"}, {"basil", "Basil"}, {"clover", "Clover"}, {"rowan", "Rowan"}, {"juniper", "Juniper"},
-	{"otto", "Otto"}, {"mabel", "Mabel"}, {"felix", "Felix"}, {"wren", "Wren"}, {"tobias", "Tobias"},
-	{"posy", "Posy"}, {"arlo", "Arlo"}, {"marigold", "Marigold"}, {"jasper", "Jasper"}, {"elsie", "Elsie"},
-	{"barnaby", "Barnaby"}, {"poppy", "Poppy"}, {"cedric", "Cedric"}, {"ivy", "Ivy"}, {"rupert", "Rupert"},
-	{"tansy", "Tansy"}, {"florian", "Florian"}, {"bramble", "Bramble"}, {"odette", "Odette"}, {"percy", "Percy"},
-	{"winnie", "Winnie"}, {"alder", "Alder"}, {"pip", "Pip"}, {"saffron", "Saffron"}, {"hugo", "Hugo"},
+	{"maya", "Maya"}, {"daniel", "Daniel"}, {"amara", "Amara"}, {"luis", "Luis"}, {"priya", "Priya"}, {"samuel", "Samuel"}, {"mei", "Mei"}, {"omar", "Omar"},
+	{"hana", "Hana"}, {"kofi", "Kofi"}, {"sofia", "Sofia"}, {"arjun", "Arjun"}, {"leila", "Leila"}, {"mateo", "Mateo"}, {"grace", "Grace"}, {"tomas", "Tomas"},
+	{"aisha", "Aisha"}, {"kenji", "Kenji"}, {"nadia", "Nadia"}, {"diego", "Diego"}, {"fatima", "Fatima"}, {"ivan", "Ivan"}, {"zara", "Zara"}, {"elena", "Elena"},
+	{"malik", "Malik"}, {"rosa", "Rosa"}, {"wei", "Wei"}, {"ingrid", "Ingrid"}, {"tariq", "Tariq"}, {"lucia", "Lucia"}, {"noah", "Noah"}, {"yuki", "Yuki"},
+	{"sara", "Sara"}, {"ravi", "Ravi"}, {"anya", "Anya"}, {"marcus", "Marcus"}, {"imani", "Imani"}, {"felipe", "Felipe"}, {"nora", "Nora"}, {"hassan", "Hassan"},
+	{"lina", "Lina"}, {"jonas", "Jonas"}, {"ama", "Ama"}, {"kai", "Kai"}, {"esther", "Esther"}, {"ahmed", "Ahmed"}, {"clara", "Clara"}, {"rahul", "Rahul"},
+	{"julia", "Julia"}, {"emeka", "Emeka"}, {"mira", "Mira"}, {"pablo", "Pablo"}, {"ruth", "Ruth"}, {"sven", "Sven"}, {"leah", "Leah"}, {"dev", "Dev"},
+	{"alma", "Alma"}, {"kwame", "Kwame"}, {"ana", "Ana"}, {"oskar", "Oskar"}, {"thaddeus", "Thaddeus"}, {"ottilie", "Ottilie"}, {"isolde", "Isolde"}, {"caspian", "Caspian"},
+	{"anouk", "Anouk"}, {"oluwaseun", "Oluwaseun"}, {"xiomara", "Xiomara"}, {"leopold", "Leopold"}, {"saffron", "Saffron"}, {"wren", "Wren"}, {"bartholomew", "Bartholomew"}, {"soraya", "Soraya"},
 }
 
 var familyNames = []NameEntry{
-	{"thistlewood", "Thistlewood"}, {"puddlefoot", "Puddlefoot"}, {"marrowby", "Marrowby"}, {"honeyfield", "Honeyfield"},
-	{"buttonsworth", "Buttonsworth"}, {"applegate", "Applegate"}, {"fernsby", "Fernsby"}, {"crumbleton", "Crumbleton"},
-	{"mossgrove", "Mossgrove"}, {"pennywhistle", "Pennywhistle"}, {"larkspur", "Larkspur"}, {"teacombe", "Teacombe"},
-	{"briarwell", "Briarwell"}, {"quillfeather", "Quillfeather"}, {"dumbleby", "Dumbleby"}, {"oakhollow", "Oakhollow"},
-	{"sprigley", "Sprigley"}, {"wickerby", "Wickerby"}, {"hollyhock", "Hollyhock"}, {"nettlecombe", "Nettlecombe"},
+	{"garcia", "Garcia"}, {"nguyen", "Nguyen"}, {"okafor", "Okafor"}, {"patel", "Patel"}, {"kim", "Kim"}, {"silva", "Silva"}, {"haddad", "Haddad"}, {"novak", "Novak"},
+	{"mensah", "Mensah"}, {"rossi", "Rossi"}, {"tanaka", "Tanaka"}, {"kowalski", "Kowalski"}, {"fischer", "Fischer"}, {"rahman", "Rahman"}, {"murphy", "Murphy"}, {"johansson", "Johansson"},
+	{"mendoza", "Mendoza"}, {"chowdhury", "Chowdhury"}, {"adeyemi", "Adeyemi"}, {"petrov", "Petrov"}, {"santos", "Santos"}, {"moreau", "Moreau"}, {"yilmaz", "Yilmaz"}, {"sato", "Sato"},
+	{"lopez", "Lopez"}, {"ali", "Ali"}, {"cohen", "Cohen"}, {"brown", "Brown"}, {"osei", "Osei"}, {"kaur", "Kaur"}, {"dubois", "Dubois"}, {"bianchi", "Bianchi"},
+	{"reyes", "Reyes"}, {"nakamura", "Nakamura"}, {"jensen", "Jensen"}, {"abebe", "Abebe"}, {"shah", "Shah"}, {"morales", "Morales"}, {"walsh", "Walsh"}, {"wong", "Wong"},
+	{"hughes", "Hughes"}, {"castillo", "Castillo"}, {"lindqvist", "Lindqvist"}, {"farah", "Farah"}, {"torres", "Torres"}, {"popescu", "Popescu"},
+	{"thistlewood", "Thistlewood"}, {"okonkwo", "Okonkwo"}, {"vasquez", "Vasquez"}, {"achterberg", "Achterberg"}, {"featherstone", "Featherstone"}, {"delacroix", "Delacroix"}, {"blackwood", "Blackwood"}, {"zielinski", "Zielinski"},
 }
 
 // ParseTown reads a player's choice of town: village, town, or a number of

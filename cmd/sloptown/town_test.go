@@ -41,15 +41,15 @@ func TestPlayInAChosenTown(t *testing.T) {
 }
 
 // Out and about, a townsperson is written by name: “You see Cedric
-// Puddlefoot”, never “the Cedric Puddlefoot”.
+// Puddlefoot”, never “the Kenji Kowalski”.
 func TestTownsfolkAreWrittenByName(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := runBakery([]string{"-play", "-second-table", "-town", "village", "-seed", "42"}, strings.NewReader(strings.Repeat("wait\n", 160)), &stdout, &stderr); code != 0 {
 		t.Fatal(code, stderr.String())
 	}
 	out := stdout.String()
-	if !strings.Contains(out, "You see Cedric Puddlefoot to the south.") || !strings.Contains(out, "Cedric Puddlefoot is inside the bakery.") ||
-		strings.Contains(out, "the Cedric") || strings.Contains(out, "The Cedric") {
+	if !strings.Contains(out, "You see Kenji Kowalski to the south.") || !strings.Contains(out, "Kenji Kowalski is inside the bakery.") ||
+		strings.Contains(out, "the Kenji") || strings.Contains(out, "The Kenji") {
 		t.Fatal(out)
 	}
 }
@@ -80,7 +80,7 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 	input := "difficulty\n" + strings.Repeat("wait\n", 140) + strings.Repeat("go into the bookshop\n", 12) + "look\n"
 	out := playSave(t, save, input, "-second-table", "-seed", "42", "-town", "town", "-businesses", "2")
 	if !strings.Contains(out, "Besides the bakery, the town has a bookshop and a greengrocer's.") || !strings.Contains(out, "You go into the bookshop.") ||
-		!strings.Contains(out, "You see Elsie Puddlefoot here.") {
+		!strings.Contains(out, "You see Amara Nguyen here.") {
 		t.Fatal(out)
 	}
 	var stdout, stderr bytes.Buffer
@@ -107,8 +107,8 @@ func TestTheNarrator(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	chronicle := stdout.String()
-	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Bramble Oakhollow sets off from 2 Honeysuckle Row. [event ") ||
-		!strings.Contains(chronicle, "Cedric Puddlefoot goes into the bakery.") {
+	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Ruth Ali sets off from 2 Honeysuckle Row. [event ") ||
+		!strings.Contains(chronicle, "Kenji Kowalski goes into the bakery.") {
 		t.Fatal(chronicle)
 	}
 	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "wait\njournal\n", "-second-table", "-seed", "42"); strings.Contains(plain, "— As You Like It") || strings.Contains(plain, "Act ") {

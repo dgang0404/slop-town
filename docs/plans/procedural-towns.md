@@ -80,7 +80,7 @@ The owner suggested drawing on Shakespeare's works for the narration in the whim
   - IDs run `townsfolk-1`, `townsfolk-2` and so on, and each name is a given name and a family name, never repeated in a town.
   - Their traits and stats come from seed streams of their own, by the same rules as the guest and the clerk, so a bigger town never changes the four.
   - Each lives in an apartment on its own floor plan. Nobody outside can see or hear in, and they can't see or hear out.
-- **Name lists.** Two new lists, `given_names` (30 names) and `family_names` (20), each with stable IDs. Packs can add to, change or replace them. A name is one word of plain text, and a town too big for its name lists isn't made.
+- **Name lists.** Two new lists, `given_names` (30 names) and `family_names` (20), each with stable IDs. Packs can add to, change or replace them. A name is one word of plain text, and a town too big for its name lists isn't made. On 2 December 2026 the owner asked for varied names, ordinary and unusual, from many places, instead of whimsical English ones: the lists became 72 given names and 54 family names, keeping a few of the old.
 - **Developer tool.** `sloptown census -db PATH` lists everyone who lives in town, with the IDs that `profile` and `notebook` take.
 - **Checks.** A save is rejected if:
   - the population doesn't match its size and seed;

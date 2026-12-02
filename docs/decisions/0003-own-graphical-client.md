@@ -20,8 +20,23 @@ We looked at using an existing open-source tile-based game as the graphical fron
   - map layouts as rows of characters with a key to terrain and furniture, as `bakery-workroom.layout` already does, for procedural buildings;
   - tilesets as a small configuration file and image sheets assembled from parts, for the grid client;
   - weight and volume, containers within containers, and shortest-path walking, which build on the weight, containers and routing we already have.
-- **Art.** We make our own tiles. Outside art could only ever come in as a separately licensed asset pack with its own attribution, after the owner and a lawyer settle the licence.
+- **Art.** Free art packs, not our own drawing, as amended below.
 
 ## Consequences
 
 The Phase 9 client is our own work, but small. It draws a grid and sends commands. Replay, hidden stats, the developer tools and the terminal stay as they are, because the client is one more caller of the same contract.
+
+## Amended 2 December 2026: free art packs
+
+The owner doesn't want us drawing the graphics, since free tile art for grid games already exists. So the client uses free art packs, under licences that fit alongside our GPL code:
+- **CC0 packs, first.** Kenney's packs (the 1-Bit Pack and the roguelike packs) are public domain dedications, with no conditions. We credit them anyway, as a courtesy.
+- **CC-BY packs.** DawnLike is free to use as long as we credit its artist.
+- **Reference only, never copied.** The share-alike tilesets of the open-source game above (mostly CC-BY-SA) stay out. We may look at them for ideas, such as which things deserve a tile and how a sheet is laid out, as with its code.
+
+How they come in:
+- **Kept apart.** Art lives in its own folder, one subfolder per pack, each with the pack's licence file and where and when it was downloaded. It's never mixed into our code.
+- **Credited.** A credits file names every pack, its artist and its licence, and the client shows it.
+- **Checked on download.** Each pack's licence is read on the day it is downloaded, since a site can change it, and recorded with the pack. Anything not CC0 or CC-BY is asked about first.
+- **Swappable.** The client maps the observation's symbols to tiles through a small tileset file, so a pack can be replaced without touching the client.
+
+Nothing is downloaded until the client is built in Phase 9.

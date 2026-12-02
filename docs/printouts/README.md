@@ -5,7 +5,7 @@ Made 2 December 2026, for the owner, who asked to read whole games as a player s
 - [Game 2, seed 7](game-2-seed-7.md): a false lead, then solved after one wrong guess.
 - [Game 3, seed 19](game-3-seed-19.md): a quieter life, one wild guess. Unsolved; on easy the culprit can't get away, as there's no limit on guesses.
 
-Each transcript says how to play it again. The commands are in [scripts](scripts).
+Each transcript says how to play it again. The commands are in [scripts](scripts). Since they were made, new towns draw their people's names from new, more varied lists, so replaying a script today meets other people and the script no longer fits. They'll be replayed with the [depth](../plans/depth.md) work.
 
 ## Replaying them on easy, in the tidy layout (version 98)
 
