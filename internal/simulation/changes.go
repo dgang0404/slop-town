@@ -110,8 +110,15 @@ func (b *Bakery) morningErrands(today int64) {
 	day := uint64(today)
 	shuffle(b.Seed, "errand/askers/"+strconv.FormatUint(day, 10), askers)
 	n := min(int(seededSample(b.Seed, "errand/count", day)%(maxDailyErrands+1)), len(askers))
+	if b.ContentVersion >= rereadVersion {
+		wants = b.freshWants(wants, day) // Nobody asks for what someone else is asking for (reread.go).
+		n = min(n, len(wants))
+	}
 	for i, giver := range askers[:n] {
 		want := wants[seededSample(b.Seed, "errand/want/"+giver, day)%uint64(len(wants))]
+		if b.ContentVersion >= rereadVersion {
+			want = wants[i]
+		}
 		id := errandPrefix + strconv.FormatUint(day, 10) + "-" + strconv.Itoa(i+1)
 		b.Quests = append(b.Quests, Quest{ID: id, Giver: giver, Want: want.ID, Day: today})
 		b.note(giver, "request_made", EventPayload{Errand: id})

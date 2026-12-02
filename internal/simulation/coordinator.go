@@ -487,6 +487,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			noticed := interrupted || nextBakery.waitNoticed(bakery, scope, actorID, events, scene)
 			var stop string
 			result.ContinueWalk, stop = nextBakery.continueWait(p, next.Tick(), noticed)
+			if stop != "" && !interrupted {
+				stop += nextBakery.heardWhileWaiting(bakery, actorID) // What voices stopped it (reread.go).
+			}
 			result.Message += stop
 		}
 		if nextBakery.MinuteClock && nextBakery.ClockRules >= longActionsOnTownTime {

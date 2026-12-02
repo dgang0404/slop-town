@@ -1,6 +1,6 @@
 # Printouts: three mystery villages
 
-Made 1 December 2026, for the owner, who asked to read finished runs before playing. Each is a village of 10 made with the murder mystery mod, on medium, at content version 95. In each, the player goes into the bakery and then waits for about two and a half days, through the murder and the morning it's found. They don't investigate: a script can't steer them to the culprit without cheating. Solved mysteries are checked by the tests instead (`internal/simulation/plays_test.go`, `book_test.go`).
+Made 1 and 2 December 2026, for the owner, who asked to read finished runs before playing. Each is a village of 10 made with the murder mystery mod, on medium, at content version 96. In each, the player goes into the bakery and then waits for about two and a half days, through the murder and the morning it's found. They don't investigate: a script can't steer them to the culprit without cheating. Solved mysteries are checked by the tests instead (`internal/simulation/plays_test.go`, `book_test.go`).
 
 For each town:
 - **The preview** is what the new-game screen shows.
@@ -10,20 +10,21 @@ For each town:
 
 To make one: `go run ./cmd/sloptown bakery -second-table -town village -mod murder-mystery -seed N -play -db PATH`, then `go run ./cmd/sloptown book -db PATH` (and `chronicle`, `census`).
 
-## What reading them showed
+## What reading them showed, and what was fixed
 
-Fixed, after reading the printouts and a full playthrough (the owner asked that it hang together):
-1. **The town's past didn't fit its families.** Parents of two “started walking out” after their children were born, and a married couple courted after moving in together. From content version 94, a married couple who share a home court and marry before moving in, and parents were married before the years the town recalls. A household is also named after a grown-up, not a child ([inner life, step 9](../plans/inner-life.md#step-9-history-before-day-1-1-december-2026)).
-2. **The bakery's workers paced.** On the minute clock, the baker and the porter walked between the shopfront and the prep area every fifteen minutes, all day. Every wait was cut short, and the transcript was mostly their comings and goings. From content version 95, they keep each station for an hour. Waits cut short over two and a half days fell from dozens a day to 10 to 14 in all.
-3. **A smile at a death.** As word of the murder spread, “The baker is smiling.” From version 95, news of a death wipes the smile from everyone who hears it, even someone it leaves unmoved.
-4. **The widow went for a pastry.** The morning her husband was found dead, the victim's wife strolled into the bakery. From version 95, someone whose spirits have hit bottom stays in that day; the victim's family now stays home.
+The owner asked that a played town hang together, so the printouts and full playthroughs were read twice and everything found was fixed before these were made:
+1. **The town's past didn't fit its families.** Parents “started walking out” after their children were born, and a married couple courted after moving in together. From version 94, a married couple who share a home court and marry before moving in, parents were married before the years the town recalls, and a household is named after a grown-up ([inner life, step 9](../plans/inner-life.md#step-9-history-before-day-1-1-december-2026)).
+2. **The bakery's workers paced** between the shopfront and the prep area every fifteen minutes. From version 95, they keep each station for an hour.
+3. **A smile at a death.** From version 95, news of a death wipes the smile from everyone who hears it.
+4. **The widow went for a pastry** the morning her husband was found. From version 95, someone whose spirits have hit bottom stays in that day.
+5. **The body pointed at the culprit.** In seed 7 the victim lay outside the culprit's own front door. From version 96, a street crime happens only once the victim reaches the quiet far end of the street, and the body is found “in the street at the far end of” it, not by anyone's door.
+6. **Motives ignored the past.** From version 96, the mystery is drawn after the town's past, and its motive fits what happened between culprit and victim if anything did: an old quarrel, or a lie the victim told the culprit. A pack marks which past each motive fits; the murder mystery has one for each, and the rest fit anyone. The culprit is still the seed's pick, so an old quarrel between others is a false lead ([murder mystery](../plans/murder-mystery.md)).
+7. **Requests repeated:** four people wanted a wooden spoon one morning. From version 96, nobody asks for what someone else is already asking for, and a morning's requests don't repeat.
+8. **Long waits told every step through the doorway.** A long wait now tells where people ended up, once, not each step on the way.
+9. **Waits stopped without saying why.** Some were stopped by the bakery's own workers stepping briefly out of view and back, and some by the porter checking on the baker within earshot, which play never mentioned. From version 96, the bakery's own people stepping in and out don't stop a wait. A wait stopped by voices says whose (“You stop waiting. You hear the porter talking with the baker.”), and their words go to the journal as before.
 
 Still open:
 - **A player who only waits has a thin book:** a quiet day, then the news of the death. The book fills with what the player does: meeting people, hearing and checking stories, accusing. These runs show the floor, not the ceiling.
-- **The body can point at the culprit.** In seed 7 the victim is found outside the culprit's own front door: the victim's evening stroll passes it, and the culprit strikes there. It's fair, but perhaps too easy. Worth a look in the mystery's tuning.
-- **Motives aren't drawn from the past yet.** In seed 7, Otto Mossgrove quarrelled with the victim twice before the story, a natural suspect, but the culprit is Percy Buttonsworth, who once helped the victim. A false lead is good for a mystery, but the true motive could come from the past too (noted in the mystery plan, step 7).
-- **Requests repeat.** On one morning in seed 7, four people want a wooden spoon. The town's wants list is short; a pack can add to it.
-- **Walks through the doorway are told step by step during a long wait** (“The baker is in the bakery doorway.”, then “The baker is now here.”). Harmless at an hour's pace, but a long wait could tell only where people ended up.
 
 ## Seed 42: Honeysuckle Row
 
@@ -117,8 +118,8 @@ Day 2 of spring, year 1
 6:46  Bramble Oakhollow sets off from 2 Honeysuckle Row.
 6:47  Bramble Oakhollow goes into the greengrocer's.
 7:00  The baker bakes the day's bread. It turns out good.
-7:00  Word spreads along the street like a chill: Alder Teacombe has been found in the street outside 8 Honeysuckle Row, lying still.
-8:00  The guest would like a mint sprig.
+7:00  Word spreads along the street like a chill: Alder Teacombe has been found in the street at the far end of Honeysuckle Row, lying still.
+8:00  The guest would like a wooden spoon.
 8:42  Wren Wickerby sets off from 8 Honeysuckle Row.
 8:45  Wren Wickerby goes into the bookshop.
 12:54  Cedric Puddlefoot sets off from 7 Honeysuckle Row.
@@ -137,8 +138,7 @@ Day 3 of spring, year 1
 6:45  Bramble Oakhollow goes into the greengrocer's.
 7:00  The last of a sack of flour is used up.
 7:00  The baker bakes the day's bread. It turns out good.
-8:00  Bramble Oakhollow would like a wooden spoon.
-8:00  The clerk would like a wooden spoon.
+8:00  Bramble Oakhollow would like a mint sprig.
 8:48  Wren Wickerby sets off from 8 Honeysuckle Row.
 8:51  Wren Wickerby goes into the bookshop.
 10:24  Wren Briarwell sets off from 5 Honeysuckle Row.
@@ -215,7 +215,7 @@ Day 1 of spring, year 1
 “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 7:03  The player goes into the bakery.
 8:00  Rupert Briarwell would like a wooden spoon.
-8:00  The clerk would like a wooden spoon.
+8:00  The clerk would like a mint sprig.
 8:02  The baker bakes the day's bread. It turns out excellent.
 9:47  Otto Mossgrove sets off from 1 Willowbank Street.
 9:49  Otto Mossgrove goes into the sweet shop.
@@ -243,9 +243,7 @@ Day 1 of spring, year 1
 Day 2 of spring, year 1
 “What's in a name? That which we call a rose by any other name would smell as sweet.” — Romeo and Juliet, Act 2, Scene 2
 7:00  The baker bakes the day's bread. It turns out excellent.
-7:00  Word spreads along the street like a chill: Alder Briarwell has been found in the street outside 4 Willowbank Street, lying still.
-8:00  Juniper Briarwell would like a wooden spoon.
-8:00  Percy Buttonsworth would like a wooden spoon.
+7:00  Word spreads along the street like a chill: Alder Briarwell has been found in the street at the far end of Willowbank Street, lying still.
 9:42  Otto Mossgrove sets off from 1 Willowbank Street.
 9:44  Otto Mossgrove goes into the sweet shop.
 18:00  Otto Mossgrove leaves the sweet shop.
@@ -255,7 +253,6 @@ Day 3 of spring, year 1
 “The course of true love never did run smooth.” — A Midsummer Night's Dream, Act 1, Scene 1
 7:00  The last of a sack of flour is used up.
 7:00  The baker bakes the day's bread. It turns out excellent.
-8:00  Otto Mossgrove would like a mint sprig.
 9:34  Otto Mossgrove sets off from 1 Willowbank Street.
 9:36  Otto Mossgrove goes into the sweet shop.
 12:13  Juniper Briarwell sets off from 2 Willowbank Street.

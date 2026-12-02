@@ -95,7 +95,7 @@ func (b *Bakery) mysteryTurn(scope Scope, id string, tick int64) (effect spatial
 		return act(Proposal{Action: ActionTake, Args: ActionArgs{Target: m.Weapon}}), true
 	case !holding:
 		return act(Proposal{Action: ActionGoHome}), true
-	case inReach(at, victim.Placement.Cell) && !victim.Dead:
+	case inReach(at, victim.Placement.Cell) && !victim.Dead && (m.Place != PlaceStreet || b.ContentVersion < rereadVersion || victim.Placement.Cell == b.streetEnd()):
 		if b.watched(scope, id, m.Victim) {
 			return spatialEffect{}, true // Wait for a moment nobody sees.
 		}
@@ -201,6 +201,9 @@ func (b *Bakery) crimePlace() string {
 		return "their home at " + b.Address(b.Mystery.Victim)
 	}
 	at := b.Entities[b.Mystery.Victim].Placement.Cell
+	if at == b.streetEnd() && b.ContentVersion >= rereadVersion {
+		return "the street at the far end of " + b.StreetName() // Not by the door of whoever lives there (reread.go).
+	}
 	for _, h := range b.Homes {
 		if h.Outside == at {
 			return "the street outside " + strconv.Itoa(h.Number) + " " + b.StreetName()

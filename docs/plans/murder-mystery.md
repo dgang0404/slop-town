@@ -280,6 +280,21 @@ Tests:
 
 The `go test ./...` suite (internal/simulation 312 s, with the 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+### After reading played towns (2 December 2026)
+
+Reading printouts of played mystery villages ([printouts](../printouts/mystery-villages.md)) showed two things that made the mystery less fair or less believable. From content version 96 (`internal/simulation/reread.go`):
+- **The body doesn't point at anyone.** On the street, the culprit strikes only once the victim has reached the quiet far end of the street. The body is found “in the street at the far end of” it, not outside someone's door. Before, a victim could be struck as they passed the culprit's own house. All 300 seeds of the tuning check still come to light and can be solved.
+- **The motive fits the past.** The mystery is now drawn after the town's past (inner life step 9). A motive can name the past it fits: `quarrelled`, if culprit and victim quarrelled, or `lied`, if the victim was found out in a lie to the culprit. When the past gives a reason, the motive comes from those that fit it; otherwise from those that name none. The example pack's “old quarrel” motive fits a quarrel, and a new one, “had never forgiven {victim} for a lie that cost them dearly”, fits a lie. The culprit is still the seed's pick, so someone else's old quarrel with the victim can be a false lead.
+
+Tests:
+- In twelve mystery towns, every street crime's body lay at the far end of the street.
+- With a quarrel or a lie between culprit and victim, the motive fitted it. The culprit's own lie was no grievance, and with no past the motive came from those needing none.
+- A motive naming an unknown past was rejected.
+
+[Simulation checks](../../internal/simulation/reread_test.go)
+
+The `go test ./...` suite, with the 300-seed check, the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged.
+
 ## Questions for the owner
 
 1. ~~**Who dies?**~~ Settled on 1 December 2026: one of the town's own residents, not a visitor. The owner wants towns of at least seven residents, which leaves enough suspects; see [procedural towns](procedural-towns.md). The question was: the town has four residents: the baker, the porter, the guest and the clerk. If one of them is the victim, only three are suspects, and a dead baker means no bread. The proposal had been a visitor brought in by the pack.

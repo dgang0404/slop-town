@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"strings"
 	"unicode"
@@ -133,6 +134,10 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 		opened = target
 	}
 	var revealed []string
+	// A long wait still going tells where people end up, not each step on the
+	// way: their places are held back and told, if changed, when it ends.
+	holding := cmd.Action == simulation.ActionWait && turn.ContinueWalk
+	var held []string
 	for _, obj := range current.Targets {
 		if cmd.Action == simulation.ActionHarvest && obj.Ref == turn.SelectedTarget {
 			continue // The harvest sentence already introduces the sprig.
@@ -146,6 +151,8 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 			} else {
 				lines = append(lines, "Inside lies "+item+".")
 			}
+		} else if holding && seen && explained[obj.Ref].Action == "" {
+			held = append(held, obj.Ref)
 		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref); detail != "" {
 			lines = append(lines, detail)
 		}
@@ -185,6 +192,18 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 		fmt.Fprintln(out, strings.Join(lines, " "))
 	}
 	n.previous, n.walking = current, turn.ContinueWalk
+	if len(held) > 0 {
+		// Remember each held person as they were last told, so the end of the
+		// wait tells only the change since then.
+		n.previous.Details = maps.Clone(current.Details)
+		for _, ref := range held {
+			if was, ok := prior.Details[ref]; ok {
+				now := current.Details[ref]
+				was.Expression, was.Recognition = now.Expression, now.Recognition // Faces are told as they change.
+				n.previous.Details[ref] = was
+			}
+		}
+	}
 }
 
 func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string {

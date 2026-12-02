@@ -319,10 +319,11 @@ const (
 	// solvableVersion (93, in solvable.go): a mystery the seed draws is drawn again until it can be solved, and a culprit living with the victim follows them out.
 	// familyPastVersion (94, in history.go): a couple's past fits their home and children.
 	// livedInVersion (95, in livedin.go): the workers keep each station an hour, a death wipes smiles, and the grieving stay home.
+	// rereadVersion (96, in reread.go): the street crime is at the far end, motives fit the past, and no two people ask for the same thing.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = livedInVersion
+	latestContentVersion = rereadVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -362,16 +363,24 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = livedInVersion
-		if err := b.addMystery(); err != nil {
-			return nil, err
+		b.ContentVersion = rereadVersion
+		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
+		if !afterThePast {
+			if err := b.addMystery(); err != nil {
+				return nil, err
+			}
 		}
 		if setup.beforeFamilies {
 			b.ContentVersion = businessVersion
 		}
 		b.addValues()  // After the families, whose households pass values on.
 		b.addHistory() // After the values, which the past's lies weigh; before the goals, which the past may have met.
-		b.addGoals()   // After the families: someone with a partner doesn't hope to find one.
+		if afterThePast {
+			if err := b.addMystery(); err != nil {
+				return nil, err
+			}
+		}
+		b.addGoals() // After the families: someone with a partner doesn't hope to find one.
 	}
 	if err == nil && b != nil {
 		b.Difficulty = difficulty

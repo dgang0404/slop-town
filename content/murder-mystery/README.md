@@ -32,7 +32,7 @@ A pack is a folder with two files ([content packs](../../docs/content-packs.md))
 - **Switching the mystery on.** `"themes": ["death", "mystery"]`. The mystery theme needs death too: it is mod-only, and a base town never has it.
 - **The mystery's own lists**, which a mystery pack must bring. The base game has none of them.
   - **`weapons`.** At least three things that belong in this town: a rolling pin, a flat iron, a garden trowel, a marble bookend and a copper kettle. Each has a `name`, the `harm` it leaves, told plainly and briefly as the cosy tone asks, and the `trace` examining it finds. A trace describes only the thing itself, never a fact the game doesn't have.
-  - **`motives`.** Why someone might have done it, written to follow the culprit's name, with `{victim}` for the victim: “owed {victim} more money than they could ever pay back”.
+  - **`motives`.** Why someone might have done it, written to follow the culprit's name, with `{victim}` for the victim: “owed {victim} more money than they could ever pay back”. A motive can name the past it fits with `past`: `quarrelled` if the two quarrelled before the story, or `lied` if the victim was found out in a lie to the culprit. When the town's past gives such a reason, the motive is drawn from those that fit it; otherwise from those that name no past.
   - **`mystery_narration`.** The narrator's line for each moment, using only that moment's placeholders:
     - `found`: `{victim}`, `{place}`;
     - `wrong`: `{accused}`;

@@ -12,7 +12,8 @@
     {"id": "envy", "text": "had long envied {victim}'s good fortune"},
     {"id": "secret", "text": "had a secret that {victim} had found out"},
     {"id": "inheritance", "text": "stood to inherit from {victim}"},
-    {"id": "old-quarrel", "text": "had never forgiven {victim} for an old quarrel"}
+    {"id": "old-quarrel", "text": "had never forgiven {victim} for an old quarrel", "past": "quarrelled"},
+    {"id": "old-lie", "text": "had never forgiven {victim} for a lie that cost them dearly", "past": "lied"}
   ]},
   "mystery_narration": {"entries": [
     {"id": "found", "text": "Word spreads along the street like a chill: {victim} has been found in {place}, lying still."},

@@ -34,7 +34,10 @@ type Weapon struct {
 }
 
 // Motive is one reason someone might have done it.
-type Motive struct{ ID, Text string }
+type Motive struct {
+	ID, Text string
+	Past     string `json:",omitempty"` // What between culprit and victim it fits: "quarrelled", "lied", or "" for any (reread.go).
+}
 
 // NarrationLine is one of the mod's own narrator lines, by the moment it is for.
 type NarrationLine struct{ ID, Text string }
@@ -69,7 +72,7 @@ func (c *TownContent) validMystery() error {
 		return err
 	}
 	if err := checkList("motives", c.Motives, func(m Motive) string { return m.ID }, func(m Motive) bool {
-		return plainText(m.Text, 200) && onlyPlaceholders(m.Text, "{victim}")
+		return plainText(m.Text, 200) && onlyPlaceholders(m.Text, "{victim}") && validMotivePast(m)
 	}); err != nil {
 		return err
 	}
@@ -141,7 +144,7 @@ func (b *Bakery) addMystery() error {
 	var m *Mystery
 	var victim, culprit string
 	var murder Weapon
-	weapons, motives := b.Content.Weapons, b.Content.Motives
+	weapons := b.Content.Weapons
 	// The seed draws the mystery, and draws again, with the count of draws
 	// mixed in, while it couldn't be solved (solvable.go).
 	for draw := 0; ; draw++ {
@@ -161,7 +164,7 @@ func (b *Bakery) addMystery() error {
 		m = &Mystery{
 			Victim: victim, Culprit: culprit,
 			Weapon:  url.PathEscape(b.WorldID) + "/" + weaponPrefix + murder.ID,
-			Motive:  motives[seededSample(b.Seed, stream("mystery/motive"), 0)%uint64(len(motives))].ID,
+			Motive:  b.drawMotive(culprit, victim, stream("mystery/motive")),
 			Place:   []string{PlaceStreet, PlaceHome}[seededSample(b.Seed, stream("mystery/place"), 0)%2],
 			Evening: crimeEarliest - dayStartMinute + int64(seededSample(b.Seed, stream("mystery/evening"), 0)%uint64(crimeLatest-crimeEarliest+1)),
 			Draw:    draw,

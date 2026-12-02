@@ -48,6 +48,9 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 		return false
 	}
 	for _, t := range scene.Targets {
+		if b.ContentVersion >= rereadVersion && b.isTownsperson(t.Ref) {
+			continue // The bakery's own people pottering in and out don't stop a wait (reread.go).
+		}
 		if b.Entities[t.Ref].Kind == Actor && !earlier.hasTarget(t.Ref) {
 			return true
 		}

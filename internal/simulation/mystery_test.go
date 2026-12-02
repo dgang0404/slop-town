@@ -15,7 +15,7 @@ func mysteryPack() Pack {
 			{"flat-iron", "flat iron", "a bruise at the back of the head", "a fresh scuff on its base"},
 			{"trowel", "garden trowel", "a scrape along the arm", "fresh soil under its rim"},
 		}},
-		Motives: &ListEdit[Motive]{Entries: []Motive{{"debt", "owed {victim} money"}}},
+		Motives: &ListEdit[Motive]{Entries: []Motive{{"debt", "owed {victim} money", ""}}},
 		MysteryNarration: &ListEdit[NarrationLine]{Entries: []NarrationLine{
 			{"found", "{victim} has been found in {place}."},
 			{"wrong", "{accused} is hurt."},
