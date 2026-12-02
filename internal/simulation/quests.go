@@ -169,7 +169,11 @@ func (b *Bakery) helpReply(speaker, listener string) (reply, quest string) {
 	case reward.Placement.HolderID != listener:
 		return "Not right now, thanks.", ""
 	}
-	return "If you could bring me a " + want.Item + ", I'd give you my old " + reward.Name + ". I hardly use it.", q.ID
+	old := "old "
+	if strings.HasPrefix(reward.Name, "old ") {
+		old = "" // “my old pocket watch”, not “my old old pocket watch”.
+	}
+	return "If you could bring me a " + want.Item + ", I'd give you my " + old + reward.Name + ". I hardly use it.", q.ID
 }
 
 // noteRequest remembers that the speaker heard the request.
@@ -380,4 +384,16 @@ func (b *Bakery) validQuests() error {
 		}
 	}
 	return nil
+}
+
+// askedFor reports whether someone has an open request, told to this actor,
+// for an item like this one.
+func (b *Bakery) askedFor(giver, actorID, itemID string) bool {
+	i, ok := b.questBy(giver)
+	if !ok {
+		return false
+	}
+	q := b.Quests[i]
+	want, _ := b.wantFor(q.Want)
+	return q.DoneBy == "" && !q.Dropped && slices.Contains(q.Told, actorID) && b.Entities[itemID].Name == want.Item
 }

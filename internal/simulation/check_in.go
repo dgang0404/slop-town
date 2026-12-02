@@ -12,6 +12,7 @@ const (
 	needsSeat workCondition = "needs_rest"
 	resting   workCondition = "resting"
 	relieved  workCondition = "relieved"
+	shaken    workCondition = "shaken" // Low in spirits, from talkPauseVersion (talk_pause.go).
 )
 
 var checkInAnswers = map[workCondition]struct{ reply, remembered string }{
@@ -19,6 +20,19 @@ var checkInAnswers = map[workCondition]struct{ reply, remembered string }{
 	needsSeat: {"I could use a place to sit.", "needed a seat"},
 	resting:   {"I'm taking a breather.", "had stopped for a breather"},
 	relieved:  {"Better. I needed that rest.", "felt better after a rest"},
+	shaken:    {"Not so good, to be honest. It's been a hard day.", "were having a hard time"},
+}
+
+// conditionOf is how someone would say they're holding up: their work
+// condition, or, from talkPauseVersion, shaken when their spirits are low,
+// as after a death in town.
+func (b *Bakery) conditionOf(id string) workCondition {
+	e := b.Entities[id]
+	c := e.workCondition()
+	if c == doingFine && b.ContentVersion >= talkPauseVersion && e.Mood <= -moodShown {
+		return shaken
+	}
+	return c
 }
 
 func (actor SpatialEntity) workCondition() workCondition {
@@ -40,7 +54,7 @@ func (b *Bakery) checkIn(view Observation, listener string) (spatialEffect, *act
 	if !b.canTalk(view, listener) {
 		return spatialEffect{}, targetUnavailable()
 	}
-	x := Exchange{Question: checkInQuestion, Condition: b.Entities[listener].workCondition()}
+	x := Exchange{Question: checkInQuestion, Condition: b.conditionOf(listener)}
 	if b.ContentVersion < conversationContentVersion {
 		// Existing explicit check-ins predate structured conversation memories.
 		words, reply := x.lines()

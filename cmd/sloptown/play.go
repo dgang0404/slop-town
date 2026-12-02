@@ -47,6 +47,7 @@ type bakerySession struct {
 	story     func() (simulation.DayRecap, error) // The day so far, told short (recap.go).
 	words     gameWords                           // This game's everyday words (words.go).
 	book      func() (simulation.Book, error)     // The story as a book (book.go).
+	echo      bool                                // Print each command as it's read, for a transcript.
 	accounts  func() ([]simulation.HeardAccount, error)
 	observe   func() (simulation.Scene, error)
 	available func() ([]simulation.ActionOption, error)
@@ -118,6 +119,9 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 				return lines.Err()
 			}
 			input = lines.Text()
+		}
+		if s.echo && !timedOut {
+			fmt.Fprintln(out, "\n> "+input) // As the player typed it, for a transcript.
 		}
 		if timedOut {
 			// Out of time: whatever was half-typed or half-chosen is dropped and the character waits.
@@ -302,6 +306,12 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			}
 			continue
 		}
+		if n := cmd.question(); n == &cmd.speech && n.repeatNumber == 0 && cmd.speech.number == 0 {
+			if _, err := strconv.Atoi(line); err != nil {
+				// Typing something else ends the conversation and does it instead.
+				cmd = bakeryCommand{}
+			}
+		}
 		if n := cmd.question(); n != nil {
 			i, err := strconv.Atoi(line)
 			if n.repeatNumber > 0 {
@@ -363,6 +373,12 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 		if cmd.Action == simulation.ActionSpeak && cmd.question() == nil && cmd.Args.Speech == (simulation.SpeechLine{}) {
 			if err := s.loadLines(&cmd); err != nil {
 				return err
+			}
+			if len(cmd.speech.options) == 0 && cmd.target.ref != "" {
+				// They're in sight, just not close enough.
+				fmt.Fprintln(out, "They're too far away to talk to. Walk over to them first.")
+				cmd = bakeryCommand{}
+				continue
 			}
 			if len(cmd.speech.options) == 0 {
 				fmt.Fprintln(out, "There is nobody you can talk to by that name here.")

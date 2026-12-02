@@ -106,6 +106,9 @@ func (b *Bakery) goInto(actorID string, actor SpatialEntity, space string) (spat
 		return spatialEffect{}, &actionFailure{"invalid_request", "You can go into the bakery or a shop on the street, out to the street, or home."}
 	}
 	at := actor.Placement.Cell
+	if space == b.StreetID && b.ContentVersion >= talkPauseVersion && (b.atHome(at) || b.businessAt(at) != nil) {
+		return b.goOut(actorID, actor) // “Go out to the street” from a shop or home goes out.
+	}
 	if b.atHome(at) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "Go out first."}
 	}
@@ -168,4 +171,3 @@ func (b *Bakery) tripGoesOn(p Proposal, actorID string, interrupted bool, events
 	}
 	return true, false
 }
-

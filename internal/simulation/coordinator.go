@@ -306,7 +306,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		return reject("invalid_request", "Invalid request context."), nil
 	}
 	if p.Observed != (NameBindings{}) && (!p.ByName || p.Observed.Target == "" || p.Args.Target == "" ||
-		(p.Observed.Container != "" && p.Action != ActionPut)) {
+		(p.Observed.Container != "" && p.Action != ActionPut && p.Action != ActionGive)) { // Giving names the recipient as the container.
 		return reject("invalid_request", "Invalid observed targets."), nil
 	}
 	if saved != nil {

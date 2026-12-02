@@ -96,7 +96,7 @@ var plays = []Play{
 			{"method-in-madness", "Though this be madness, yet there is method in't.", "Hamlet, Act 2, Scene 2"}}},
 		{Title: "The conscience caught", Beats: []string{BeatSlip, BeatLieFound}, Lines: []Epigraph{
 			{"plays-the-thing", "The play's the thing wherein I'll catch the conscience of the king.", "Hamlet, Act 2, Scene 2"}}},
-		{Title: "The truth named", Beats: []string{BeatAccused}, Lines: []Epigraph{
+		{Title: "The truth named", Beats: []string{BeatSolved}, Lines: []Epigraph{
 			{"rest-is-silence", "The rest is silence.", "Hamlet, Act 5, Scene 2"}}},
 	}},
 	{ID: "othello", Name: "Othello", Themes: []string{ThemeDeath}, Stages: []Stage{

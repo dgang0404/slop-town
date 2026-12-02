@@ -282,7 +282,7 @@ The `go test ./...` suite (internal/simulation 312 s, with the 300-seed check), 
 
 ### After reading played towns (2 December 2026)
 
-Reading printouts of played mystery villages ([printouts](../printouts/mystery-villages.md)) showed two things that made the mystery less fair or less believable. From content version 96 (`internal/simulation/reread.go`):
+Reading printouts of played mystery villages ([printouts](../printouts/README.md)) showed two things that made the mystery less fair or less believable. From content version 96 (`internal/simulation/reread.go`):
 - **The body doesn't point at anyone.** On the street, the culprit strikes only once the victim has reached the quiet far end of the street. The body is found “in the street at the far end of” it, not outside someone's door. Before, a victim could be struck as they passed the culprit's own house. All 300 seeds of the tuning check still come to light and can be solved.
 - **The motive fits the past.** The mystery is now drawn after the town's past (inner life step 9). A motive can name the past it fits: `quarrelled`, if culprit and victim quarrelled, or `lied`, if the victim was found out in a lie to the culprit. When the past gives a reason, the motive comes from those that fit it; otherwise from those that name none. The example pack's “old quarrel” motive fits a quarrel, and a new one, “had never forgiven {victim} for a lie that cost them dearly”, fits a lie. The culprit is still the seed's pick, so someone else's old quarrel with the victim can be a false lead.
 

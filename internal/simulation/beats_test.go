@@ -133,7 +133,7 @@ func TestBeatsInAPlayedMystery(t *testing.T) {
 				}
 			}
 		}
-		for _, k := range []string{BeatDeath, BeatRumor, BeatAccused} {
+		for _, k := range []string{BeatDeath, BeatRumor, BeatSolved} { // Accusing rightly is the truth named.
 			if !kinds[k] {
 				t.Fatal(seed, "no", k, "beat in", beats)
 			}

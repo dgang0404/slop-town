@@ -6,7 +6,7 @@ import (
 )
 
 // A day's recap tells the quiet stretches and the beats that mattered, the
-// four weightiest if there were more, in order, naming who and where as the
+// six weightiest if there were more, in order, naming who and where as the
 // character would; other days and lighter beats stay out.
 func TestADaysRecap(t *testing.T) {
 	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
@@ -22,6 +22,8 @@ func TestADaysRecap(t *testing.T) {
 		beat(240, BeatSlip, o, 9),
 		beat(250, BeatLieFound, o, 8),
 		beat(260, BeatAccused, o, 7),
+		beat(270, BeatLetIn, o, 5),
+		beat(280, BeatDeath, a, 6),
 		{Quiet: true, From: 300, To: 600, Part: QuietAfternoon, Place: b.StreetID},
 		beat(minutesPerDay+10, BeatDeath, a, 8), // Another day.
 	}
@@ -31,7 +33,8 @@ func TestADaysRecap(t *testing.T) {
 	for _, l := range lines {
 		kinds = append(kinds, l.Kind)
 	}
-	want := []string{RecapQuiet, BeatMet, BeatSlip, BeatLieFound, BeatAccused, RecapQuiet}
+	// The six weightiest, in order; of the two at 5, the earlier.
+	want := []string{RecapQuiet, BeatMet, BeatMet, BeatSlip, BeatLieFound, BeatAccused, BeatDeath, RecapQuiet}
 	if len(kinds) != len(want) {
 		t.Fatal(kinds)
 	}
@@ -40,7 +43,7 @@ func TestADaysRecap(t *testing.T) {
 			t.Fatal(kinds)
 		}
 	}
-	if lines[0].Where != "at home" || lines[0].Part != QuietMorning || lines[5].Where != "on the street" || lines[1].Who != b.Entities[o].Name {
+	if lines[0].Where != "at home" || lines[0].Part != QuietMorning || lines[7].Where != "on the street" || lines[2].Who != b.Entities[o].Name {
 		t.Fatal(lines)
 	}
 }

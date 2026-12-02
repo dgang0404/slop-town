@@ -1,0 +1,61 @@
+help
+go into the bakery
+walk to the crate
+open the crate
+look
+take the recipe book
+read the book
+walk to the baker
+talk to the baker
+4
+cancel
+go out to the street
+walk to the guest
+talk to the guest
+4
+wait 90
+talk to the clerk
+4
+walk to the porter
+talk to the porter
+4
+tasks
+walk to the mint planter
+water the mint planter
+chill until afternoon
+chill until afternoon
+chill until afternoon
+look
+walk to odette hollyhock
+hi odette hollyhock
+talk to odette hollyhock
+2
+seen anything, odette?
+story
+go home
+walk to the bed
+sleep
+go out
+chill until night
+time
+go home
+walk to the bed
+sleep
+time
+go out
+chill until morning
+look
+walk to the mint planter
+harvest the mint planter
+walk to the clerk
+actions
+give the mint sprig to the clerk
+use the pocket watch
+talk to the clerk
+4
+accuse the guest at home with the flat iron
+accuse the clerk at home with the flat iron
+accuse the guest on the street with the flat iron
+accuse the guest on the street with the rolling pin
+story
+book

@@ -27,9 +27,12 @@ func TestGoHomeToTheApartment(t *testing.T) {
 		t.Fatal("going home listed everything left behind", out)
 	}
 	out = playSave(t, town, "look\ngo out\njournal\n")
+	if strings.Contains(out, "onto the street. You step onto the street.") {
+		t.Fatal("going out said it twice", out)
+	}
 	for _, want := range []string{
 		"You are in your apartment.\nYou see the bed here.\nYou see the open cupboard to the south.",
-		"You go out onto the street. You step onto the street.",
+		"You go out onto the street.",
 		"I was in my apartment. I headed home to my apartment.",
 		"I went out onto the street.",
 	} {
@@ -52,7 +55,7 @@ func TestGoHomeToTheApartment(t *testing.T) {
 	out = playSave(t, filepath.Join(dir, "hard.sqlite"), "go home\ngo out\njournal\n", "-practice", "-seed", "42", "-difficulty", "hard")
 	for _, want := range []string{
 		"You climb into your van. You are in your van. You see the mattress here. You see the closed storage box to the east.\n",
-		"You climb out onto the street. You step onto the street.",
+		"You climb out onto the street. You see the baker",
 		"I was in my van. I climbed into my van.",
 		"I climbed out onto the street.",
 	} {

@@ -73,6 +73,9 @@ func (b *Bakery) mysteryTurn(scope Scope, id string, tick int64) (effect spatial
 		return spatialEffect{}, true
 	}
 	// The culprit.
+	if m.Done && !holding && b.ContentVersion >= talkPauseVersion {
+		return spatialEffect{}, false // The deed done and the weapon put away, they go back to their life (talk_pause.go).
+	}
 	if m.Done || late {
 		switch {
 		case holding && b.homeAt(at) == ownHome:

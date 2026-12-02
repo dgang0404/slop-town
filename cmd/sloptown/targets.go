@@ -164,7 +164,7 @@ func (cmd *bakeryCommand) prompt(out io.Writer, n *promptChoice) {
 		return
 	}
 	if n == &cmd.speech {
-		fmt.Fprintln(out, "What do you say? Enter a number or type cancel.")
+		fmt.Fprintln(out, "What do you say? Enter a number, or type cancel or another command to move on.")
 	} else {
 		fmt.Fprintf(out, "Which %s do you mean? Enter a number or type cancel.\n", n.phrase)
 	}

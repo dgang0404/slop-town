@@ -39,6 +39,10 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 		return true
 	}
 	for _, entry := range b.Notebooks[actorID][len(before.Notebooks[actorID]):] {
+		if b.ContentVersion >= talkPauseVersion && entry.Subject != "" && b.isTownsperson(entry.Subject) && entry.Subject != actorID &&
+			(entry.Target == "" || b.isTownsperson(entry.Target) && entry.Target != actorID) {
+			continue // The bakery's own people chatting among themselves don't stop a wait; the journal keeps it (talk_pause.go).
+		}
 		if (entry.Overheard || entry.Aside || entry.Fragment || entry.Heard) && !entry.Murmur && !entry.Missed && !entry.Elsewhere {
 			return true
 		}

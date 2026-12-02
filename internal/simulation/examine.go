@@ -68,7 +68,11 @@ func (b *Bakery) examination(view Observation, ref string) (finding, detail stri
 	}
 	if target.CloseDetail != "" && inReach(observer, at) && !b.dimAt(at) {
 		detail = target.CloseDetail
-		finding += ", " + detail
+		if target.Dead {
+			finding += ". There's " + detail // “They aren't breathing. There's a bruise on the brow.”
+		} else {
+			finding += ", " + detail
+		}
 	}
 	if target.RequestedItem != "" && detail != "" {
 		drawer := url.PathEscape(b.WorldID) + "/workbench"

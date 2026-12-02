@@ -165,7 +165,11 @@ func (b *Bakery) rumorQuestions(speaker, listener string) []DialogueChoice {
 		if e.Witness != listener {
 			continue
 		}
-		words := capitalize(b.theName(e.Subject)) + " said you saw " + b.rumoredWho(e.About, speaker) + claimedAct(e) + ". Is that right?"
+		who := b.rumoredWho(e.About, speaker)
+		if e.About == e.Subject && b.ContentVersion >= talkPauseVersion {
+			who = "them" // “Tansy Mossgrove said you saw them at home last evening.”
+		}
+		words := capitalize(b.theName(e.Subject)) + " said you saw " + who + claimedAct(e) + ". Is that right?"
 		if e.From != "" {
 			words = "The " + b.Entities[e.Subject].Name + " said the " + b.Entities[e.From].Name + " told them you saw " + b.rumoredWho(e.About, speaker) + rumoredAct + ". Is that right?"
 		}

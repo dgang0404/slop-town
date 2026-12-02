@@ -45,7 +45,7 @@ func TestRecognisingAPlay(t *testing.T) {
 		t.Fatal("out of order:", p.Reached)
 	}
 	// Hamlet needs death.
-	hamlet := []Beat{beat(1, BeatDeath, a, ""), beat(2, BeatRumor, o, ""), beat(3, BeatSlip, o, ""), beat(4, BeatAccused, o, "")}
+	hamlet := []Beat{beat(1, BeatDeath, a, ""), beat(2, BeatRumor, o, ""), beat(3, BeatSlip, o, ""), beat(4, BeatSolved, o, "")}
 	if p := playFor(goalLove, hamlet); p.Play.ID == "hamlet" {
 		t.Fatal("Hamlet in a town without death")
 	}

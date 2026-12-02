@@ -151,9 +151,12 @@ func TestVisiting(t *testing.T) {
 	}
 	moveTo(b, player, Placement{Cell: h.Outside})
 	r := c.Submit(player, spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: h.Door}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, "doesn't know you, and closes it again.") || c.bakery.atHome(c.bakery.Entities[player].Placement.Cell) {
+	// A stranger isn't let in; the host steps out to see who it is, and stays a few minutes to talk (talk_pause.go).
+	if r.Status != "accepted" || !strings.Contains(r.Message, "opens the door and steps out to see who it is.") || c.bakery.atHome(c.bakery.Entities[player].Placement.Cell) ||
+		c.bakery.Entities[host].Placement.Cell != h.Outside || c.bakery.Entities[host].PausedUntil <= c.clock.Tick() {
 		t.Fatal(r)
 	}
+	moveTo(c.bakery, host, Placement{Cell: h.Entry})
 	// A neighbour is let in, and goes out again the usual way.
 	moveTo(c.bakery, neighbour, Placement{Cell: h.Outside})
 	r = c.Submit(neighbour, spatialProposal(c, "visit", ActionKnock, ActionArgs{Target: h.Door}))

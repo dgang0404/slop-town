@@ -101,6 +101,10 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 				if b.Entities[dest.Ref].Kind == Container {
 					offer(ActionPut, ActionArgs{Target: target.Ref, Container: dest.Ref})
 				}
+				// Giving is offered to someone who asked this actor for just this.
+				if b.Entities[dest.Ref].Kind == Actor && b.Entities[target.Ref].Placement.HolderID == actorID && b.askedFor(dest.Ref, actorID, target.Ref) {
+					offer(ActionGive, ActionArgs{Target: target.Ref, Container: dest.Ref})
+				}
 			}
 		}
 	}

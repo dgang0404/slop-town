@@ -162,7 +162,7 @@ func TestTheCulpritLies(t *testing.T) {
 		playerTrust, witnessTrust := c.bakery.Entities["bakery/player"].Trust[m.Culprit], c.bakery.Entities[w].Trust[m.Culprit]
 		moveTo(c.bakery, "bakery/player", Placement{Cell: c.bakery.Entities[w].Placement.Cell})
 		choices, _ := c.bakery.DialogueChoices(c.scope, "bakery/player", w)
-		question := "Said you saw " + c.bakery.Entities[m.Culprit].Name + alibiAct + ". Is that right?"
+		question := "Said you saw them" + alibiAct + ". Is that right?" // An alibi is about its teller.
 		i := slices.IndexFunc(choices, func(d DialogueChoice) bool { return strings.HasSuffix(d.Words, question[len("Said"):]) })
 		if i < 0 {
 			t.Fatal(seed, "no way to check it", choices)

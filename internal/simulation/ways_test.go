@@ -77,33 +77,24 @@ func TestDrawingSomeoneOut(t *testing.T) {
 	if r := say(t, c, "nothing", guest, MoreNewsLine); !strings.Contains(r.Message, "Nothing else comes to mind.") && !strings.Contains(r.Message, "I saw") {
 		t.Fatal(r)
 	}
-	// The guest watches the player sit down twice.
+	// The guest watches the porter sit down twice: news is of others, not of
+	// what the asker did themselves (talk_pause.go).
+	const porter = "bakery/porter"
 	for i, request := range []string{"sit-1", "sit-2"} {
-		moveTo(b, player, Placement{Cell: b.Entities[guest].Placement.Cell})
-		withTraits(c.bakery, player, func(e *SpatialEntity) { e.Seated = false })
-		if r := c.Submit(player, spatialProposal(c, request, ActionRest, ActionArgs{})); r.Status != "accepted" {
+		moveTo(c.bakery, porter, Placement{Cell: c.bakery.Entities[guest].Placement.Cell})
+		withTraits(c.bakery, porter, func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })
+		if r := c.Submit(porter, spatialProposal(c, request, ActionRest, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(i, r)
 		}
 		for minute := range 20 { // Until the rest is over.
-			c.Submit(player, spatialProposal(c, request+"-wait-"+string(rune('a'+minute)), ActionWait, ActionArgs{}))
+			c.Submit(porter, spatialProposal(c, request+"-wait-"+string(rune('a'+minute)), ActionWait, ActionArgs{}))
 		}
 		b = c.bakery
 	}
-	var news []NotebookEntry
-	for _, e := range b.Notebooks[guest] {
-		if e.Reported == 0 && !e.rumorNote() && !e.Aside && !e.Joined && !e.Bridged && !e.Fragment && !e.Murmur && e.Action != ActionListen && e.isObservation() {
-			news = append(news, e)
-		}
-	}
-	if len(news) < 2 {
-		t.Fatal("the guest didn't see the player sit down twice", b.Notebooks[guest])
-	}
-	say(t, c, "first", guest, SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"})
-	history := c.History()
-	first := history[len(history)-1].Payload.Dialogue.ReplySource
-	say(t, c, "more", guest, MoreNewsLine)
-	history = c.History()
-	more := history[len(history)-1].Payload.Dialogue.ReplySource
+	// Asked, and then drawn out, the guest tells the first thing and then the next.
+	view, _ := c.bakery.Observe(c.scope, guest)
+	first := c.bakery.answer(player, view, DialogueChoice{SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?"}).ReplySource
+	more := c.bakery.answer(player, view, DialogueChoice{MoreNewsLine, moreNewsWords}).ReplySource
 	if first == 0 || more == 0 || first == more {
 		t.Fatal("drawn out, the guest told the same thing", first, more)
 	}

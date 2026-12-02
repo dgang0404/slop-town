@@ -340,3 +340,10 @@ Tests:
   [Terminal checks](../../cmd/sloptown/book_test.go)
 
 The `go test ./...` suite (internal/simulation 316 s, with the mystery's 300-seed check), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### After playing whole games (2 December 2026)
+
+Playing three games through ([printouts](../printouts/README.md)) changed three things here:
+- **Two beats.** `solved`, for naming the culprit, place and weapon rightly, weighs 8. It is the only way to reach Hamlet's last stage, “The truth named”, which a wrong accusation used to reach. `escaped`, for the culprit getting away after the last wrong guess, weighs 7 and names them.
+- **Six moments.** A day's recap now tells up to six moments, enough for a day of investigation.
+- **The weightiest, chosen properly.** With ties at the cut-off, the earlier beats used to win over heavier ones; now the six weightiest are chosen and then told in order.

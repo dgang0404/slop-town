@@ -149,6 +149,7 @@ type SpatialEntity struct {
 	Hardened             int              `json:",omitempty"` // Deaths this person has heard of, up to 3 (hardened.go).
 	RecalledDay          map[string]int64 `json:",omitempty"` // The town day the player last recalled a memory of each person (remember.go).
 	DayVoices            map[int64]string `json:",omitempty"` // The voice each of the player\'s days ended in, when not plain (voice.go).
+	PausedUntil          int64            `json:",omitempty"` // A townsperson spoken to stays put until this minute (talk_pause.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
@@ -320,10 +321,11 @@ const (
 	// familyPastVersion (94, in history.go): a couple's past fits their home and children.
 	// livedInVersion (95, in livedin.go): the workers keep each station an hour, a death wipes smiles, and the grieving stay home.
 	// rereadVersion (96, in reread.go): the street crime is at the far end, motives fit the past, and no two people ask for the same thing.
+	// talkPauseVersion (97, in talk_pause.go): a townsperson greeted or spoken to stops a few minutes to talk.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = rereadVersion
+	latestContentVersion = talkPauseVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -363,7 +365,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = rereadVersion
+		b.ContentVersion = talkPauseVersion
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {
 			if err := b.addMystery(); err != nil {
@@ -672,6 +674,9 @@ func (b *Bakery) Validate() error {
 		}
 		if err := b.validDayVoices(id, e); err != nil {
 			return err
+		}
+		if e.PausedUntil != 0 && (b.ContentVersion < talkPauseVersion || e.PausedUntil < 0 || !b.isTownsfolk(id)) {
+			return fmt.Errorf("invalid pause for %q", id)
 		}
 		if err := b.validOuting(id, e); err != nil {
 			return err

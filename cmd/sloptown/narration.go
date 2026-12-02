@@ -6,6 +6,7 @@ import (
 	"io"
 	"maps"
 	"os"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -17,7 +18,8 @@ type turnNarrator struct {
 	previous simulation.Scene
 	style    string
 	bold     bool
-	walking  bool // A live step of this command has already been narrated.
+	walking  bool            // A live step of this command has already been narrated.
+	known    map[string]bool // Who has been told as someone you know, this session.
 }
 
 func validNarration(style string) bool {
@@ -75,18 +77,26 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 		case simulation.InBakery:
 			lines = append(lines, "You enter "+n.mark("the bakery")+".")
 		case simulation.InBakeryDoorway:
-			// Entering passes the doorway on the way in, so name the arrival only.
-			if !(cmd.Action == simulation.ActionEnter && turn.ContinueWalk) {
+			// Entering passes the doorway on the way in, so name the arrival only;
+			// reaching someone who stands in it already says where you are.
+			if !(cmd.Action == simulation.ActionEnter && turn.ContinueWalk) && arrival.Ref == "" {
 				lines = append(lines, "You reach "+n.mark("the bakery doorway")+".")
 			}
 		case simulation.OnStreet:
-			lines = append(lines, "You step onto "+n.mark("the street")+".")
+			if !strings.Contains(message, "onto the street") { // “You go out onto the street.” says it already.
+				lines = append(lines, "You step onto "+n.mark("the street")+".")
+			}
 		case simulation.InBusiness:
-			if message != "" {
-				lines = append(lines, n.mark(message)) // “You go into the bookshop.”
+			if message != "" && !slices.Contains(lines, message) && !slices.Contains(lines, n.mark(message)) {
+				lines = append(lines, n.mark(message)) // “You go into the bookshop.”, once.
 			}
 		default:
-			lines = append(lines, n.mark(place.Description()))
+			// A home is told as the scene tells it: yours, or someone else's.
+			if first, _, _ := strings.Cut(current.Text, "\n"); strings.HasPrefix(first, "You are in ") {
+				lines = append(lines, n.mark(first))
+			} else {
+				lines = append(lines, n.mark(place.Description()))
+			}
 		}
 	}
 	lines = append(lines, n.describeSelf(prior.Self, current.Self)...)
@@ -145,19 +155,18 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 		now := current.Details[obj.Ref]
 		was, seen := prior.Details[obj.Ref]
 		if !seen && opened != "" && now.Holder == opened {
-			item := n.mark(indefiniteName(obj.Name))
-			if n.style == "story" {
-				revealed = append(revealed, item)
-			} else {
-				lines = append(lines, "Inside lies "+item+".")
-			}
+			revealed = append(revealed, n.mark(indefiniteName(obj.Name)))
 		} else if holding && seen && explained[obj.Ref].Action == "" {
 			held = append(held, obj.Ref)
 		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref); detail != "" {
 			lines = append(lines, detail)
 		}
-		if now.Recognition != "" && now.Recognition != was.Recognition && !introduced[obj.Ref] {
+		if now.Recognition != "" && now.Recognition != was.Recognition && !introduced[obj.Ref] && !n.known[obj.Ref+now.Recognition] {
 			lines = append(lines, n.mark(now.Recognition))
+			if n.known == nil {
+				n.known = map[string]bool{}
+			}
+			n.known[obj.Ref+now.Recognition] = true // Said once, not each time they come back into view.
 		}
 		if now.Expression != "" && now.Expression != was.Expression {
 			lines = append(lines, n.mark(now.Expression))
@@ -165,7 +174,13 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 	}
 	if len(revealed) > 0 {
 		// Opening a container is a single action. Keep the discovery beside its cause.
-		lines[0] = strings.TrimSuffix(message, ".") + " and find " + proseList(revealed) + " inside."
+		if n.style == "story" {
+			lines[0] = strings.TrimSuffix(message, ".") + " and find " + proseList(revealed) + " inside."
+		} else if len(revealed) == 1 {
+			lines = append(lines, "Inside lies "+revealed[0]+".")
+		} else {
+			lines = append(lines, "Inside lie "+proseList(revealed)+".") // One sentence, not one each.
+		}
 	}
 	if current.Self.Cell.FloorID == prior.Self.Cell.FloorID {
 		// Going home or out leaves the whole place behind, so there is nothing to lose sight of one by one.

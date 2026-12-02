@@ -23,6 +23,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	timeline := flags.String("timeline", "main", "bakery timeline")
 	batch := flags.String("batch", "", "repeat the same batch ID to retry its ordered requests")
 	play := flags.Bool("play", false, "read one player command per line")
+	echo := flags.Bool("echo", false, "with -play, print each command as it's read, so the output reads as a transcript of the session")
 	full := flags.Bool("full", false, "show a full scene and grid after each positional action")
 	var style string
 	flags.Func("narration", "choose brief or story narration in play", func(value string) error {
@@ -100,6 +101,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	const player = "bakery/player"
 	var session bakerySession
 	session.savePath = *path
+	session.echo = *echo
 	if !*full {
 		session.narrator = &turnNarrator{bold: terminalBold(stdout), style: style}
 	}
@@ -108,7 +110,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	requestID := func() string { return *batch + "/" + strconv.Itoa(request) }
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		if *seed, stdin, err = chooseTown(setup, scope, *seed, stdin, stdout); err != nil { // The new-game screen (preview.go).
+		if *seed, stdin, err = chooseTown(setup, scope, *seed, stdin, stdout, *echo); err != nil { // The new-game screen (preview.go).
 			fmt.Fprintln(stderr, err)
 			return 1
 		}

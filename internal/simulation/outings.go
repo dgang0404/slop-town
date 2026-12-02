@@ -133,12 +133,16 @@ func (b *Bakery) advanceTownsfolk(primary Event, events []Event, heard []heardSo
 	saved := b.now
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
+	b.stopToTalk(primary, clock.Tick()) // Someone spoken to stops a while (talk_pause.go).
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		if id == primary.ActorID {
 			continue
 		}
 		effect, handled := b.mysteryTurn(primary.Scope, id, clock.Tick()) // The mystery comes first (crime.go).
+		if !handled && b.Entities[id].PausedUntil > clock.Tick() {
+			continue // Stopped to talk.
+		}
 		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 		}

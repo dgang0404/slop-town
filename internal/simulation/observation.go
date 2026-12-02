@@ -262,6 +262,14 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 		self.Feeling = LingeringRelief
 	}
 	lines := []string{self.Place.Description()}
+	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {
+		lines[0] = "You are in the " + b.kindOf(bz).Name + "." // A shop's name is its own.
+	}
+	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) && b.ContentVersion >= talkPauseVersion {
+		if members := home.household(); len(members) > 0 {
+			lines[0] = "You are in " + b.theName(members[0]) + "'s home, at " + b.Address(members[0]) + "." // Not “your apartment”.
+		}
+	}
 	if actor.HiddenBehind != "" {
 		self.Cover = actor.HiddenBehind
 		lines = append(lines, crouchingBehind+b.Entities[self.Cover].Name+".")

@@ -287,7 +287,7 @@ func (b *Bakery) respondLine(speaker, listener string) (SpeechLine, string) {
 		if !e.Open || e.Overheard || e.Asked || e.Subject != listener || b.heardAnswer(speaker, e.SourceSequence) || b.pickedUpCheckIn(speaker, listener, e.SourceSequence) {
 			continue
 		}
-		return SpeechLine{Topic: "condition", Intent: "respond", Tone: "plain", Source: e.SourceSequence}, checkInAnswers[b.Entities[speaker].workCondition()].reply
+		return SpeechLine{Topic: "condition", Intent: "respond", Tone: "plain", Source: e.SourceSequence}, checkInAnswers[b.conditionOf(speaker)].reply
 	}
 	return SpeechLine{}, ""
 }
@@ -296,7 +296,7 @@ func (b *Bakery) respondCheckIn(view Observation, listener string, choice Dialog
 	reject := &actionFailure{"line_unavailable", "That line is no longer available."}
 	speaker := view.ObserverID
 	entry, ok := b.entryAt(speaker, choice.Line.Source)
-	cond := b.Entities[speaker].workCondition()
+	cond := b.conditionOf(speaker)
 	if !b.canTalk(view, listener) || !ok || !entry.Open || entry.Overheard || entry.Asked || entry.Subject != listener ||
 		b.heardAnswer(speaker, entry.SourceSequence) || b.pickedUpCheckIn(speaker, listener, entry.SourceSequence) || choice.Words != checkInAnswers[cond].reply {
 		return spatialEffect{}, reject
@@ -586,6 +586,9 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 			}
 			if line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered && b.missedAsideWith(listener, speaker) {
 				continue
+			}
+			if (line.Topic == "news" || line.Topic == moreNewsTopic) && b.ContentVersion >= talkPauseVersion && (fact.Subject == speaker || fact.Target == speaker) {
+				continue // News isn't telling someone what they did themselves (talk_pause.go).
 			}
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||
 				((line.Topic == "news" || line.Topic == moreNewsTopic) && fact.Reported == 0 && !fact.rumorNote() && !fact.Aside && !fact.Joined && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||

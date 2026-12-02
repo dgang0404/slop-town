@@ -65,7 +65,9 @@
       "goal": "Something I'd long hoped for came true.",
       "accused": "I accused {who}.",
       "accused-by": "{Who} accused me.",
-      "hope": "I found myself thinking about what I hope for."
+      "hope": "I found myself thinking about what I hope for.",
+      "solved": "I named {who} as the one who did it, and it all came out.",
+      "escaped": "The trail went cold. {Who} got away with it."
     },
     "felt": {
       "pleased": "{Who} made me glad.",
@@ -132,7 +134,8 @@
           "lie-found": "{Who} lied to me.",
           "slip": "{Who} couldn't look me in the eye.",
           "accused-by": "{Who} had the nerve to accuse me.",
-          "rumor": "{Who} passed on some gossip."
+          "rumor": "{Who} passed on some gossip.",
+          "solved": "I worked out it was {who}, and said so."
         },
         "feltAfter": {
           "irritated": "It annoyed me."

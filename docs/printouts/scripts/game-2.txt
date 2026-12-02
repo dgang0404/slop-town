@@ -1,0 +1,75 @@
+help
+look
+walk to the porter
+talk to the porter
+4
+2
+walk to the mint planter
+water the mint planter
+go into the bakery
+walk to the baker
+talk to the baker
+6
+5
+kick back an hour
+go out to the street
+walk to the clerk
+talk to the table
+1
+wait until afternoon
+wait until evening
+time
+look
+wait until late evening
+time
+look
+go home
+walk to the bed
+sleep
+time
+go out
+wait until morning
+wait until morning
+time
+walk to the clerk
+talk to the table
+cancel
+talk to the clerk
+4
+talk to the guest
+4
+kick back an hour
+kick back an hour
+kick back an hour
+hi otto mossgrove
+talk to otto mossgrove
+4
+2
+accuse otto mossgrove on the street with the flat iron
+look
+kick back an hour
+kick back an hour
+kick back an hour
+walk to the door of number 2
+look
+walk to the door of number 4
+knock on the door of number 4
+hi percy buttonsworth
+talk to percy buttonsworth
+4
+go into the sweet shop
+look
+talk to otto mossgrove
+6
+examine the garden trowel
+go out to the street
+walk to the door of number 4
+knock on the door of number 4
+look
+knock on the door of number 4
+look
+examine the rolling pin
+accuse percy buttonsworth on the street with the rolling pin
+story
+journal leads
+book

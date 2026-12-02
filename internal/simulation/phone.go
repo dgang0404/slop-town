@@ -86,7 +86,7 @@ func (b *Bakery) phoneCall(view Observation, p Proposal) (spatialEffect, *action
 
 	// A check-in over a working line uses the same words and firsthand knowledge as one in person.
 	effect.kind = "call_answered"
-	x := Exchange{Question: checkInQuestion, Condition: receiver.workCondition()}
+	x := Exchange{Question: checkInQuestion, Condition: b.conditionOf(ref)}
 	question, reply := x.lines()
 	x.Words, x.Reply = "It’s the "+b.Entities[caller].Name+". "+question, reply
 	effect.payload.Dialogue = x

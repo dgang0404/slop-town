@@ -7,7 +7,7 @@ import (
 
 // The day in a few lines (docs/plans/narration-engine.md, step 3). A
 // character's day, told short: the beats that mattered (story.go), the most
-// weighty four if there were more, and the quiet stretches between, in order.
+// weighty six if there were more, and the quiet stretches between, in order.
 // The simulation picks the lines and names who and where; the terminal words
 // them from its phrase file, in the first person:
 //   - in the journal, at the end of each day that has ended;
@@ -16,7 +16,7 @@ import (
 //
 // Only in a town with a narrator and a minute clock, so older journals read
 // as they did. Nothing in a recap is a number: weights stay hidden.
-const recapBeats = 4 // The most beats a day's recap tells.
+const recapBeats = 6 // The most beats a day's recap tells: enough for a busy day, as an investigation is.
 
 // RecapLine is one line of a day's recap, for the terminal to word.
 type RecapLine struct {
@@ -44,26 +44,25 @@ func (b *Bakery) dayRecap(actor string, story []StoryMoment, day int64) []RecapL
 			today = append(today, m)
 		}
 	}
-	// The weightiest beats, if there were too many, kept in order.
-	var weights []int
-	for _, m := range today {
+	// The weightiest beats, if there were too many, told in order: the
+	// earlier of equal weights first.
+	var beats []int
+	for i, m := range today {
 		if !m.Quiet {
-			weights = append(weights, m.Weight)
+			beats = append(beats, i)
 		}
 	}
-	slices.Sort(weights)
-	cut := 0
-	if len(weights) > recapBeats {
-		cut = weights[len(weights)-recapBeats]
+	slices.SortStableFunc(beats, func(x, y int) int { return today[y].Weight - today[x].Weight })
+	keep := map[int]bool{}
+	for _, i := range beats[:min(recapBeats, len(beats))] {
+		keep[i] = true
 	}
 	var lines []RecapLine
-	kept := 0
-	for _, m := range today {
+	for i, m := range today {
 		switch {
 		case m.Quiet:
 			lines = append(lines, RecapLine{Kind: RecapQuiet, Where: b.whereWords(actor, m.Place), Part: m.Part})
-		case m.Weight >= cut && kept < recapBeats:
-			kept++
+		case keep[i]:
 			line := RecapLine{Kind: m.Beat.Kind, Feeling: m.Beat.Feeling}
 			if m.Beat.With != "" {
 				line.Who = b.called(m.Beat.With)

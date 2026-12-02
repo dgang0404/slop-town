@@ -32,7 +32,9 @@ const (
 	BeatSlip      = "slip"       // Saw a liar's face slip (slips.go).
 	BeatDeath     = "death"      // Heard of a death in town.
 	BeatGoal      = "goal"       // Their life goal came true.
-	BeatAccused   = "accused"    // Accused someone.
+	BeatAccused   = "accused"    // Accused someone, wrongly.
+	BeatSolved    = "solved"     // Named the culprit, place and weapon: the truth.
+	BeatEscaped   = "escaped"    // The last wrong guess let the culprit get away.
 	BeatAccusedBy = "accused-by" // Was accused.
 	BeatHope      = "hope"       // Felt their life goal's pull that morning.
 )
@@ -84,7 +86,15 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 		case "mystery_accused":
 			switch actor {
 			case e.ActorID:
-				add(BeatAccused, p.Target)
+				switch {
+				case p.Verdict == verdictSolved:
+					add(BeatSolved, p.Target) // The truth named.
+				case p.Verdict == verdictEscaped && b.Mystery != nil:
+					add(BeatAccused, p.Target)
+					add(BeatEscaped, b.Mystery.Culprit) // And the culprit, now named, got away.
+				default:
+					add(BeatAccused, p.Target)
+				}
 			case p.Target:
 				add(BeatAccusedBy, e.ActorID)
 			}

@@ -86,7 +86,7 @@ func (b *Bakery) accuse(view Observation, actor SpatialEntity, args ActionArgs) 
 		message += "\n" + b.narration("solved", map[string]string{"{culprit}": b.Entities[m.Culprit].Name, "{victim}": b.Entities[m.Victim].Name,
 			"{place}": b.crimePlace(), "{weapon}": b.Entities[m.Weapon].Name, "{motive}": b.motiveText()})
 	default:
-		message += "\n" + b.narration("wrong", map[string]string{"{accused}": b.Entities[args.Target].Name})
+		message += "\n" + b.narration("wrong", map[string]string{"{accused}": capitalize(b.theName(args.Target))})
 		if limit := WrongGuesses(b.Difficulty); limit > 0 && m.Wrong[view.ObserverID]+1 >= limit {
 			verdict = verdictEscaped
 			message += "\n" + b.narration("escaped", map[string]string{"{culprit}": b.Entities[m.Culprit].Name, "{motive}": b.motiveText()})

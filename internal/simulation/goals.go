@@ -77,7 +77,7 @@ var goals = []Goal{
 		"You find yourself thinking how good it would be to have this street's trust.",
 		"The whole street trusts me.",
 		[]string{"love-all", "little-candle", "three-hours-too-soon"},
-		[]string{BeatRumor, BeatLieFound, BeatSlip, BeatAccused, BeatAccusedBy}, "much-ado"},
+		[]string{BeatRumor, BeatLieFound, BeatSlip, BeatAccused, BeatSolved, BeatAccusedBy}, "much-ado"},
 	{goalLearned, "becoming learned", needSolitude,
 		"I'd like to know a great deal more than I do.",
 		"You find yourself longing to understand more than you do.",
