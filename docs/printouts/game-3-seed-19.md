@@ -1,5 +1,7 @@
 # Game 3: seed 19, Bramblewood Road
 
+**Written after playing — summary and spoilers, not game output.**
+
 A quieter life. The player reads, runs an errand for the clerk, and sleeps through the night of the crime. When word comes, they make one wild guess, and it's wrong. On easy there's no limit on guesses, so the case stays open. **Unsolved.**
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It is played on easy, so the list of what you can do (“What can I do here?”) shows a note beside each action, and in the tidy layout (`-pretty`), with bullets grouping what you see by place. The player's commands are in [scripts/game-3.txt](scripts/game-3.txt). To play it again:

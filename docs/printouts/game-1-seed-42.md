@@ -1,5 +1,7 @@
 # Game 1: seed 42, Honeysuckle Row
 
+**Written after playing — summary and spoilers, not game output.**
+
 The investigation, found by the player's own eyes. The player meets the porter and spends a quiet day. Waiting on the street that night, they see Alder Teacombe fall, with Tansy Mossgrove beside them, and go to find the body before the town does. In the morning Tansy Mossgrove says they were at home all evening, as Bramble Oakhollow saw, and their eyes slip away as they say it. Bramble Oakhollow doesn't remember seeing that. The player waits by the Mossgrove door until Tansy comes home, is let in, finds the marble bookend with a fresh chip off one corner, and names Tansy. **Solved.**
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It is played on easy, so the list of what you can do (“What can I do here?”) shows a note beside each action, and in the tidy layout (`-pretty`), with bullets grouping what you see by place. The player's commands are in [scripts/game-1.txt](scripts/game-1.txt). To play it again:

@@ -93,7 +93,7 @@ func (b *Bakery) advanceGroupFeelings(events []Event) {
 			continue
 		}
 		fade(&actor.Embarrassed, &actor.EmbarrassedFade, b.embarrassedStepFor(actor))
-		fade(&actor.Pleased, &actor.PleasedFade, b.pleasedStep())
+		fade(&actor.Pleased, &actor.PleasedFade, b.pleasedStepFor(id))
 		fade(&actor.Irritated, &actor.IrritatedFade, b.irritatedStepFor(actor))
 		fade(&actor.HeardComplaints, &actor.HeardComplaintsFade, b.irritatedStepFor(actor))
 		b.Entities[id] = actor
@@ -173,5 +173,5 @@ func (b *Bakery) validateGroupFeelings(id string, e SpatialEntity) bool {
 		}
 		return intensity > 0 && intensity <= maxFeeling && left > 0 && left <= step
 	}
-	return ok(e.Embarrassed, e.EmbarrassedFade, b.longestStep(e, b.embarrassedStep())) && ok(e.Pleased, e.PleasedFade, b.pleasedStep())
+	return ok(e.Embarrassed, e.EmbarrassedFade, b.longestStep(e, b.embarrassedStep())) && ok(e.Pleased, e.PleasedFade, b.mostPleasedStep())
 }

@@ -244,7 +244,7 @@ func (b *Bakery) completeQuest(event Event) {
 		b.Entities[reward] = item
 	}
 	person := b.Entities[giver]
-	feel(&person.Pleased, &person.PleasedFade, &person.Embarrassed, &person.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
+	feel(&person.Pleased, &person.PleasedFade, &person.Embarrassed, &person.EmbarrassedFade, b.pleasedStepFor(giver), FeltPleased, FeltMorePleased, FeltEased)
 	b.Entities[giver] = person
 	b.warmTo(giver, event.ActorID)
 }

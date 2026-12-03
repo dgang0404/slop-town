@@ -1,5 +1,11 @@
 # Printouts
 
+## Pleasure differs by person; summaries labelled (content version 111, 3 December 2026)
+
+Opening summaries now say **Written after playing — summary and spoilers, not game output.** This label is only in these documents. The new-game screen still opens with the world, its genre and time period, then the town. The overhearing summary follows the played order and distinguishes developer background from what the player learned. Its wording does not assign a character pronouns before the seeded-identity feature exists.
+
+Pleasure now lasts by each person's warmth and the seed; prickly people may shrug off thanks, and a goal brings each person their own lift. All nine current printouts were replayed with the final build; their full game output is unchanged and their endings were read for coherence. No player script needed changing. The full `go test ./...` suite passed (simulation 516.444 s); the phase-0 script also passed (simulation 533.458 s), including both smoke runs. The smoke SHA-256 remains `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The three games under “Earlier” remain records of version 98.
+
 ## Moods move at each person's pace (content version 110, 3 December 2026)
 
 In [the overhearing way](town-28-overhearing.md), Lina Osei, nervous by nature, is still low and red-eyed on the third morning, and comes up to the player at the body before Priya does; the script waits an hour more, and the story ends as it did. The other printouts are unchanged.

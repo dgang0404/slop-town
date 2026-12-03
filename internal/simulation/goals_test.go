@@ -80,7 +80,7 @@ func TestAGoalComesTrue(t *testing.T) {
 	}
 	b.advanceGroupFeelings([]Event{{Sequence: 50, Tick: 600, Kind: goalReached, ActorID: a, Payload: EventPayload{Goal: goalLearned}}})
 	e := b.Entities[a]
-	if e.Pleased == 0 || len(e.Kept) != 1 || e.Kept[0].Kind != memoryGoal || e.Kept[0].Strength != goalJoy {
+	if e.Pleased == 0 || len(e.Kept) != 1 || e.Kept[0].Kind != memoryGoal || e.Kept[0].Strength != b.goalJoyFor(a) {
 		t.Fatal("no joy, or no memory", e.Pleased, e.Kept)
 	}
 	if b.GoalOf(a) != "becoming learned, come true" {

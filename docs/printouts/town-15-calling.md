@@ -1,5 +1,7 @@
 # Seed 15, Willowbank Street: calling on the bereaved
 
+**Written after playing — summary and spoilers, not game output.**
+
 Grief and sympathy differ by person (content version 108). On the first evening Marcus Santos, the hardware shopkeeper, is killed at the far end of Willowbank Street. In the morning the player knocks at the Santos home, where his husband Oskar is alone, and stays the day with him.
 
 The day after a death, some townsfolk call on the bereaved. Who goes is drawn from the seed: someone who liked the dead more often, someone warm sometimes, others rarely, and some never. Here Saffron and Ruth Fischer, a married couple from number 2, both come, separately. Each offers sympathy in their own words, by their nature: Saffron, warm (and an introvert, but warmth speaks first), “I'm so sorry about Marcus.”; Ruth, outgoing, “I was so sorry to hear about Marcus.” Rosa Yilmaz, prickly and with no particular liking for Marcus, doesn't come. Oskar grieves openly, and steps through his own answers, so he doesn't say the same thing twice: to the player “That's kind of you. I keep expecting them to walk in.”, to Saffron “They'd have liked that you came by.”, to Ruth “It helps to hear it. I keep telling myself they'll be home soon.” The player, beside them, hears each visit, and the wait stops for it. Each caller says their word once and goes on with their day.

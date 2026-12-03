@@ -4,6 +4,13 @@ The owner, 2 December 2026: “we need to prove there is more than one path to c
 
 This is a plan, for the owner to approve before any of it is built.
 
+## Owner decisions and remaining work (3 December 2026)
+
+- **Printout summaries:** label them as written after playing, outside the terminal transcript. They may contain spoilers and developer knowledge. The new-game opening remains in-world: the town's culture, genre and time period, followed by its history.
+- **Familiar greetings, approved and still to build:** `hi NAME` should give someone the character knows a plain hello using ordinary conversation, without another introduction or “I met…” story entry. Recognition remains directional; the simulation owns that decision for players and residents.
+- **Seeded characters, approved and still to build:** the player plays a seeded person, including their identity and pronouns, just as the residents are seeded. Queer people belong in this cast, including women, men, nonbinary and trans people. Use each person's pronouns consistently; this replaces the earlier handoff instruction to use they/them for every townsperson and the Phase 6 proposal to let the player choose gender and pronouns. Names and personality do not determine pronouns, attraction or identity. Save and replay must retain generated identities. Existing generic pronouns are not evidence of a character's identity.
+- **Order from the feelings audit:** pleasure (111, done below), faces (112), fear (113). The greeting fix and seeded identities remain separate small checkpoints; this entry records approval rather than claiming they exist. Per-person mood thresholds, the sci-fi pack and noticing over time also remain open.
+
 ## What the printouts show today
 
 The three printouts at version 98 ([docs/printouts](../printouts/README.md)) show both sides.
@@ -334,3 +341,15 @@ The owner, reading the printouts:
 - **Seed 28:** Lina Osei, nervous, is still low and red-eyed on the third morning and comes up to the player at the body before Priya does, so the overhearing script waits an hour more. The accusation and every story end as before; the other printouts are unchanged.
 - **Checks.** The phase 0 check script, which runs the `go test ./...` suite (internal/simulation 460 s), and the seed-42 smoke command passed, with the smoke hash unchanged. The profile shows mood pace only in towns from version 110.
 
+
+### Pleasure differs by person (version 111, 3 December 2026)
+
+The simulation owns the rule in [pleasure.go](../../internal/simulation/pleasure.go). Each person's pleasure lasts by warmth with a seeded lean of up to a fifth either way: warm people carry each step about half as long again, prickly people about three tenths less. The seed decides whether a particular thank-you moves a prickly person; being unmoved produces no pleasure announcement. A goal come true lifts someone two or three steps, drawn per person, with warmth leaning toward the stronger lift. Either is strong enough to leave a kept memory. Players and residents use the same rule, including pleasure from help, good work and recalled memories. Older towns retain the previous duration, thanks and goal rules.
+
+`profile` reads the pace and goal lift through `internal/storage`; these numbers stay outside player views. No schema or saved identity fields were added. Tests exercise different people and seeds, actual reactions, an unfelt thank-you, fading, snapshot validation and the old rules.
+
+The printout summaries are labelled as written afterwards. The overhearing summary now follows the played order and separates background from what the player learned. It names Priya rather than guessing pronouns; character-specific pronouns remain the separate approved feature above. The three version-98 games remain historical transcripts; all nine current towns were replayed with the final version-111 build. Their complete terminal output matches the previous printouts byte for byte, and their endings were read for coherence; no player script changed.
+
+An actual version-110 SQLite save was continued by both executables from a saved checkpoint. Both produced identical player output and replayed to tick 3, sequence 14, SHA-256 `8280015d6d64fa89b85917330b938a67d2d46be56f1c6aff38fa37993ca1b0e5`. The new pleasure profile correctly stayed absent.
+
+**Verification:** final printout replay passed. The initial concurrent full-suite and phase-0 runs both hit Go's ten-minute timeout in `TestEverySeedIsSolvable`, without a failed assertion. The checks were rerun sequentially with `GOMAXPROCS=2` to reduce contention: `go test ./...` passed (simulation 516.444 s); the phase-0 script passed (simulation 533.458 s), including vet, builds, pack validation and both smoke runs. The direct seed-42 README smoke run passed with SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. No requirement blockers; familiar greetings and seeded character identities remain approved follow-up work.

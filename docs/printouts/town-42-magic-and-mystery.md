@@ -1,5 +1,7 @@
 # Seed 42, Moonwell Row: hedge magic and the mystery, stacked
 
+**Written after playing — summary and spoilers, not game output.**
+
 Both mods together. The first day's commands are the same as with [hedge magic alone](town-42-magic.md), and so is everything the town does that day. The mystery adds only its things: a garden trowel in the crate and a flat iron at the greengrocer's.
 
 The player sleeps through the night. In the morning, word spreads that Alma Delacroix has been found lying still at the far end of Moonwell Row. The player examines the body and follows Mira Vasquez into the bakery, where Mira gives an alibi naming Ruth Ashgrove, and their eyes flick away as they say it. Ruth Ashgrove doesn't remember it. Told so, Mira confesses: “… All right. It was me. I never meant it to go so far.” At the Vasquez door, Mira, who now fears the player, opens it a crack and shuts it again. That night Mira leaves the bookend at the far end of the street. The player finds it there in the morning, chipped to fit the wound, and waits until Mira comes by. **Solved by asking and confronting. With a death in it, the book is told after Hamlet rather than the magic's play.**

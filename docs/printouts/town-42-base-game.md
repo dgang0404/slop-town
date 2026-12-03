@@ -1,5 +1,7 @@
 # Seed 42, Honeysuckle Row: the base game alone
 
+**Written after playing — summary and spoilers, not game output.**
+
 The base game, with no mod. This is the same town as the two mystery printouts (same seed, people, names and past), with only the foundation: the town's routines, errands, talk, and the narrator telling the player's story after a Shakespeare play. Nobody dies.
 
 On the first morning the player meets the porter, who would trade an old pocket mirror for a mint sprig. The mint planter is dry, so the player waters it and spends the day meeting people: the clerk and the guest at their table, Kenji Kowalski (“I'd like people round here to think well of me.”), Ruth Ali in the greengrocer's, and Alma Delacroix. By early afternoon the mint has new leaves. The player picks a sprig, takes it to the porter in the bakery, gets the mirror and looks into it. They go home early, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after Twelfth Night.**

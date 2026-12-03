@@ -326,6 +326,19 @@ func BakeryMoodPace(path string, scope simulation.Scope, actor string) (low, goo
 	return low, good, swing, nil
 }
 
+// BakeryPleasure returns a saved character's pleasure pace and goal joy, for developer tools.
+func BakeryPleasure(path string, scope simulation.Scope, actor string) (pace, goal int, err error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return 0, 0, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return 0, 0, fmt.Errorf("no saved actor %q", actor)
+	}
+	pace, goal = bakery.PleasureOf(actor)
+	return pace, goal, nil
+}
+
 // BakeryKin returns who a saved character is kindred with and at odds with, for developer tools.
 func BakeryKin(path string, scope simulation.Scope, actor string) (kindred, atOdds []string, err error) {
 	bakery, err := readBakery(path, scope)

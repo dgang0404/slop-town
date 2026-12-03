@@ -83,6 +83,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if low, good, swing, err := storage.BakeryMoodPace(*path, scope, *actor); err == nil && swing > 0 {
 			fmt.Fprintf(stdout, "Mood pace: low spirits fade a step every %d turns, good spirits every %d; each feeling moves the mood %d step(s).\n", low, good, swing)
 		}
+		if pace, goal, err := storage.BakeryPleasure(*path, scope, *actor); err == nil && pace > 0 {
+			fmt.Fprintf(stdout, "Pleasure: fades a step every %d turns; a goal brings %d step(s). Prickly people sometimes shrug off thanks.\n", pace, goal)
+		}
 		if way, shows, err := storage.BakeryGriefWay(*path, scope, *actor); err == nil && way != "" {
 			show := "it shows on their face"
 			if !shows {

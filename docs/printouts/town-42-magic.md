@@ -1,5 +1,7 @@
 # Seed 42, Moonwell Row: the hedge magic mod alone
 
+**Written after playing — summary and spoilers, not game output.**
+
 Seed 42 with the hedge magic mod, a pack of words and lists with no rules of its own. It keeps the base town's shape: ten people, the same homes, the same past and the same jobs. But some of the people have the mod's names, the street is Moonwell Row, and the bookshop is a charm shop. Ruth Ali is Ruth Ashgrove here, Kenji Kowalski is Kenji Castillo, Wei Vasquez is Mira Vasquez, and Nora Wong is Marisol Silverleaf, the charm-maker. The clerk hopes “to learn the old charms my grandmother knew”, one of the mod's own hopes. The porter's keepsake happens to be the base game's silver locket.
 
 The player plays the same day as in [the base game alone](town-42-base-game.md), with the names changed, and calls in at the charm shop. **Nobody dies. The book is told after A Midsummer Night's Dream, the mod's play, whose stages follow the day: “Into the wood”, “Strangers met” and “A favour done”.**

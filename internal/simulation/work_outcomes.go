@@ -70,10 +70,10 @@ func (b *Bakery) workOutcomes(tick int64) {
 	baker := prefix + "baker"
 	if e := b.Entities[baker]; b.onDutyAt(baker, tick) == "prep" && e.BakedDay != today {
 		e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(baker, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
-		b.useFlour(prefix) // In a town that changes, baking uses flour (changes.go).
+		b.useFlour(prefix)                                                                                      // In a town that changes, baking uses flour (changes.go).
 		b.note(baker, "bread_baked", EventPayload{Batch: e.Batch})
 		if e.Batch == excellentBatch {
-			feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
+			feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(baker), FeltPleased, FeltMorePleased, FeltEased)
 		}
 		b.Entities[baker] = e
 	}

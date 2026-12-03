@@ -60,7 +60,7 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 		switch embarrassed, pleased := groupFeelingTrigger(e); {
 		case embarrassed:
 			out = append(out, reaction{who: e.ActorID, feeling: feelEmbarrassed, steps: 1, ownLine: true})
-		case pleased:
+		case pleased && b.thanksPleases(e):
 			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: 1, ownLine: true})
 		}
 	}
@@ -84,7 +84,7 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 		}
 	case goalReached:
 		if b.hasGoals() {
-			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: goalJoy, about: e.ActorID, kind: memoryGoal})
+			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: b.goalJoyFor(e.ActorID), about: e.ActorID, kind: memoryGoal})
 		}
 	case "body_found":
 		victim := e.ActorID
@@ -140,7 +140,7 @@ func (b *Bakery) react(r reaction) FeltChange {
 	for range r.steps {
 		switch r.feeling {
 		case feelPleased:
-			felt = feel(&p.Pleased, &p.PleasedFade, &p.Embarrassed, &p.EmbarrassedFade, b.pleasedStep(), FeltPleased, FeltMorePleased, FeltEased)
+			felt = feel(&p.Pleased, &p.PleasedFade, &p.Embarrassed, &p.EmbarrassedFade, b.pleasedStepFor(r.who), FeltPleased, FeltMorePleased, FeltEased)
 		case feelEmbarrassed:
 			felt = feel(&p.Embarrassed, &p.EmbarrassedFade, &p.Pleased, &p.PleasedFade, b.embarrassedStepFor(p), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
 		case feelIrritated:

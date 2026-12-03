@@ -1,5 +1,7 @@
 # Seed 42, Honeysuckle Row: the watching way
 
+**Written after playing — summary and spoilers, not game output.**
+
 The watching way. On the first day the player meets the porter, waters the mint planter, chats at the table and sleeps the afternoon away. In the evening they wait on the street by the bakery. As night comes they see Alma Delacroix fall at the far end of the street, with Wei Vasquez beside them, and the wait stops. From version 105 that's a moment of the player's story: “I saw Alma Delacroix fall.” Up close: no breath, and “a bruise on the brow, with a small cut where a corner struck”. In the morning the player asks nobody anything, so Wei has nobody to fear. They knock at the Vasquez door, Wei Vasquez lets them in, and beside them is a marble bookend, “a heavy block of marble, with sharp corners”, freshly chipped. **Solved by what the player saw, and the weapon fitting the wound.** The book is told after Twelfth Night: a stranger's days, with no questions in them.
 
 This is one of [two ways through the same town](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-watching.txt](scripts/town-42-watching.txt). To play it again:
