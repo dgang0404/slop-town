@@ -15,7 +15,7 @@ func migrate(tx *sql.Tx) error {
 		return err
 	}
 	switch version {
-	case 4:
+	case 5:
 		return nil
 	case 0:
 		// The original runner created smoke_fixture without setting a version.
@@ -66,7 +66,12 @@ func migrate(tx *sql.Tx) error {
 	case 3:
 		_, err := tx.Exec(`ALTER TABLE timeline_state ADD COLUMN bakery BLOB;
 			PRAGMA user_version = 4;`)
-		return err
+		if err != nil {
+			return err
+		}
+		fallthrough
+	case 4:
+		return migrateTownRows(tx)
 	default:
 		return fmt.Errorf("unsupported save schema version %d", version)
 	}

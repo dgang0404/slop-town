@@ -147,8 +147,8 @@ func Replay(path string, scope simulation.Scope, from uint64) (ReplayReport, err
 	if err := tx.QueryRow("PRAGMA user_version").Scan(&schema); err != nil {
 		return empty, err
 	}
-	if schema != 3 && schema != 4 {
-		return empty, fmt.Errorf("replay requires save schema 3 or 4, found %d", schema)
+	if schema < 3 || schema > 5 {
+		return empty, fmt.Errorf("replay requires save schema 3 through 5, found %d", schema)
 	}
 	state, err := restoreCheckpoint(tx, scope, from)
 	if err != nil {

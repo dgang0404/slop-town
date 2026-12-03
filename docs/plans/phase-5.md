@@ -136,3 +136,7 @@ Focused and short-suite checks passed. A failed SQLite receipt write rolled back
 `internal/simulation` owns greeting a familiar face through ordinary conversation, introducing a stranger, and keeping recognition directional. `cmd/sloptown` routes seeded greeting words and offers the quick greeting; old saves retain their original proposals and behavior. No new storage fields are needed. [Results and replay hashes](depth.md#familiar-greetings-version-114-3-december-2026)
 
 Focused and short-suite checks passed. A failed receipt write rolled back the greeting and its consequences; retry/restart replay matched uninterrupted play. Version-113 saves continued and replayed identically under both executables. All nine current scripts replayed without changes, and false meeting moments disappeared from the six seed-42 transcripts. The corrected full `go test ./...` suite passed (simulation 551.522 s); phase 0 passed (simulation 538.175 s), including vet, builds, pack validation and both unchanged smoke hashes. The existing Easy-mode stranger framing is queued in the requested [next-ten plan](depth.md#proposed-next-ten-after-familiar-greetings-3-december-2026).
+
+## Queryable town rows (3 December 2026)
+
+SQLite schema 5 adds queryable location, person and item rows. A version-4 save reopened and continued with actor and item positions matching the snapshot. The full suite and Phase 0 passed. Both smoke runs produced `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

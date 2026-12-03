@@ -562,7 +562,10 @@ func writeState(tx *sql.Tx, scope simulation.Scope, state timelineState) error {
 	_, err = tx.Exec(`INSERT INTO timeline_state(world,timeline,clock,last_sequence,bakery) VALUES (?,?,?,?,?)
 		ON CONFLICT(world,timeline) DO UPDATE SET clock=excluded.clock, last_sequence=excluded.last_sequence, bakery=excluded.bakery`,
 		scope.WorldID, scope.TimelineID, clock, state.sequence, bakery)
-	return err
+	if err != nil {
+		return err
+	}
+	return saveTownRows(tx, scope.WorldID, scope.TimelineID, state.Bakery)
 }
 
 func openTimelineDB(path string, readOnly bool) (*sql.DB, error) {

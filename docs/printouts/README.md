@@ -1,5 +1,9 @@
 # Printouts
 
+## Queryable town rows (3 December 2026)
+
+SQLite schema 5 adds queryable location, person and item rows. A version-4 save reopened and continued with actor and item positions matching the snapshot. The full suite and Phase 0 passed. Both smoke runs produced `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. This storage checkpoint changes no simulation rules.
+
 ## Town architecture roadmap (3 December 2026)
 
 The [updated plan](../plans/depth.md#current-roadmap-3-december-2026) puts a bakery-free playthrough first. This checkpoint changes documentation only. The full test suite and Phase 0 passed, including both expected smoke hashes.

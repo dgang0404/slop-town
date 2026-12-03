@@ -1,6 +1,6 @@
 # How a Slop Town save fits together
 
-Start with [the roadmap](../plans/depth.md#current-roadmap-3-december-2026) for planned changes. The current storage format is SQLite schema version 4. Its [migration](../../internal/storage/fixture.go) defines six tables.
+Start with [the roadmap](../plans/depth.md#current-roadmap-3-december-2026) for planned changes. The current storage format is SQLite schema version 5. Its [migration](../../internal/storage/fixture.go) creates the original six tables and calls the [town-row migration](../../internal/storage/town_rows.go) for three more.
 
 | Table | Primary key | Contents |
 | --- | --- | --- |
@@ -10,6 +10,11 @@ Start with [the roadmap](../plans/depth.md#current-roadmap-3-december-2026) for 
 | timeline_event | world, timeline, seq | Recorded event |
 | request_receipt | world, timeline, actor, request | Result of a request, used when retrying |
 | timeline_checkpoint | world, timeline, seq | Saved checkpoint and digest |
+| location | world, timeline, id | Location kind |
+| person | world, timeline, id | Actor name, location and coordinates |
+| item | world, timeline, id | Item name, location, coordinates and immediate holder |
+
+The snapshot supplies the full state on load. These three tables are inspection copies refreshed in the same save transaction. Opening an older save for play populates them. For example, use `SELECT id, kind FROM location ORDER BY kind, id;`.
 
 The dotted lines below follow shared world and timeline identifiers. The migration declares no foreign keys.
 
@@ -18,13 +23,16 @@ erDiagram
     timeline_state ||..o{ timeline_event : records
     timeline_state ||..o{ request_receipt : tracks
     timeline_state ||..o{ timeline_checkpoint : retains
+    timeline_state ||..o{ location : contains
+    location ||..o{ person : hosts
+    location ||..o{ item : holds
     smoke_fixture
     fixture_metadata
 ```
 
 ## Proposed town model
 
-This sketch describes the location design to test. Each location has an identity and a kind. Two places can both be bakeries, and a town can have none. People can move between places and carry objects. The physical save format for this design is still open.
+This sketch describes the location design to test. Each location has an identity and a kind. Two places can both be bakeries, and a town can have none. People can move between places and carry objects. Schema 5 exposes location rows. Separating location identities from kinds in generation is the next checkpoint.
 
 ```mermaid
 erDiagram
