@@ -57,6 +57,7 @@ type NotebookEntry struct {
 	Container    string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound        PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
 	Confessed    string         `json:"confessed,omitempty"` // Heard a culprit confess to killing this person (confide.go).
+	Sympathy     string         `json:"sympathy,omitempty"`  // Heard sympathy offered for this person's death (grief.go).
 }
 
 // Observe a take before the item enters a private inventory. A drop or put
@@ -521,6 +522,9 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 			}
 			if err := b.validConfrontNote(owner, e); err != nil {
 				return err
+			}
+			if e.Sympathy != "" && (!b.hasGrief() || !e.Aside || e.Action != ActionSpeak || b.Entities[e.Sympathy].Kind != Actor) {
+				return fmt.Errorf("invalid sympathy heard for %q at sequence %d", owner, e.SourceSequence)
 			}
 			if !b.validConfession(owner, e) {
 				return fmt.Errorf("invalid confession memory for %q at sequence %d", owner, e.SourceSequence)

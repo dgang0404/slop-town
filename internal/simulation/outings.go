@@ -66,6 +66,8 @@ func (b *Bakery) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect
 	// A worker goes before opening; a visitor only while the place is open.
 	canGo := b.placeOpen(place, tick) || until != 0 && tick < until
 	switch {
+	case b.hasGrief() && b.atHome(at) && b.homeAt(at) != b.homeOf(id):
+		return act(Proposal{Action: ActionGoOut}) // In someone else's home: out, then on with the day (grief.go).
 	case b.atHome(at):
 		if e.VisitedDay < day && minute >= start && minute < start+outingWindow && canGo {
 			return act(Proposal{Action: ActionGoOut})
@@ -142,6 +144,9 @@ func (b *Bakery) advanceTownsfolk(primary Event, events []Event, heard []heardSo
 		effect, handled := b.mysteryTurn(primary.Scope, id, clock.Tick()) // The mystery comes first (crime.go).
 		if !handled && b.Entities[id].PausedUntil > clock.Tick() {
 			continue // Stopped to talk.
+		}
+		if !handled {
+			effect, handled = b.callingTurn(primary.Scope, id, clock.Tick()) // Calling on the bereaved (grief.go).
 		}
 		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())

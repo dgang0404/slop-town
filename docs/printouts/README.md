@@ -1,5 +1,16 @@
 # Printouts
 
+## Grief and sympathy that differ by person (2 December 2026, content version 108)
+
+[Calling on the bereaved, seed 15](town-15-calling.md): the morning after Marcus Santos is killed, the player sits with his husband Oskar. Saffron and Ruth Fischer each call during the day, each with their own words of sympathy (“I'm so sorry about Marcus.”, “I was so sorry to hear about Marcus.”), and Oskar answers each one differently. The player, beside them, hears it.
+
+- **How someone grieves** is drawn once per person from their nature with a seeded lean: open, quiet, brisk or raw. Each answers sympathy in their own words, stepping through their own answers so as not to repeat themselves, and never with thanks. Quiet grief keeps its news to itself. Raw grief isn't warmed by sympathy yet.
+- **How someone offers sympathy** comes from their nature: warm, outgoing, introverted, plain-spoken or careful.
+- **Calling on the bereaved.** The day after a death, some townsfolk knock to offer sympathy, drawn by how they felt about the dead and how warm they are. Some never go.
+- Offering sympathy is a moment of the story for both. Someone who walks into the home where you're waiting “comes in”. A worker who called on someone goes back out.
+
+[Talking after a death](town-28-talking.md) is reprinted with the Oseis' own answers, and [overhearing](town-28-overhearing.md) changes by two lines: Priya Nakamura now leaves Hassan Abebe's home after confessing. The six seed-42 printouts don't change.
+
 ## Talking differs by who you talk to (2 December 2026, content version 107)
 
 Depth step 5. [Talking after a death, seed 28](town-28-talking.md): on the morning Arjun Osei is found, the player visits his family. To each of them the menu offers “I'm so sorry about Arjun.” first. His widow answers “That's kind of you. I keep expecting them to walk in.”, and his children “It doesn't feel real yet. They were here at supper.” Lucia and Lina are outgoing, so a hello brings their news unasked, said gently: “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.” At the bakery the baker's menu still has the bread.

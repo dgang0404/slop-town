@@ -97,6 +97,8 @@ func (b *Bakery) heardWhileWaiting(before *Bakery, actorID string) string {
 			return " " + b.throughDoor(actorID) + "“" + confessionWords(b.Entities[e.Confessed].Name) + "” You can't tell who said it." // confide.go
 		case e.Confessed != "":
 			return " You hear " + b.theName(e.Subject) + " tell " + b.theName(e.Target) + ", “" + confessionWords(b.Entities[e.Confessed].Name) + "”"
+		case e.Sympathy != "":
+			return " " + b.sympathyHeard(e) // grief.go
 		case e.Fragment:
 			return " You catch a few words nearby, but not who said them."
 		case (e.Overheard || e.Aside || e.Heard) && e.Subject != "" && e.Target != "" && e.Target != actorID:

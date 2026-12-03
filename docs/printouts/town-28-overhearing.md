@@ -285,8 +285,10 @@ The day so far: Word came that Arjun Osei had died. I met Priya Nakamura. The da
 You head home.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
+  • To the south: Priya Nakamura.
   • Out of sight now: the door of the bookshop and the door of the florist's.
   • Inside the bakery: the bakery phone and the prep bench.
+  • Priya Nakamura moves farther away.
   • Out of sight now: the crate and the Osei door.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.

@@ -236,7 +236,8 @@ Each way has a few answers, and the seed picks one for each person, so one famil
 - warm: “I'm so sorry about Arjun.”
 - plain-spoken: “Hard news about Arjun.”
 - introverted: “I heard about Arjun. I'm sorry.”
-- outgoing: “I came as soon as I heard about Arjun.”
+- outgoing: “I was so sorry to hear about Arjun.”
+- careful: “I'm sorry for your loss.”
 
 The player starts in the middle, so they're offered the warm words, and others open as their nature moves. A townsperson offers sympathy on their own only if they liked the dead or are warm, with a seeded chance. Some never say anything.
 
@@ -245,4 +246,52 @@ The player starts in the middle, so they're offered the warm words, and others o
 **In the story.** Offering sympathy is a moment for both people: “I told Lucia Osei I was sorry about Arjun.” and “Ravi Silva told me they were sorry about Arjun.”
 
 **All emotions, not just grief.** The owner: “this goes for all emotions.” Every feeling in the game should differ by person, drawn from their nature and the seed: pleasure, embarrassment, irritation, low spirits, fear, grief, sympathy, and any added later. That covers how strongly it's felt, how long it lasts, how it shows, and whether it shows at all. Version 108 does this for grief and sympathy. Next comes an audit of the feelings already in the game, to find the rules that are the same for everyone, such as everyone in a household dropping to the bottom of their mood at a death, or every “Thank you” pleasing the speaker. Each one found gets a seeded, nature-drawn version in its own content version.
+
+### Grief and sympathy results (2 December 2026, content version 108)
+
+Built in [grief.go](../../internal/simulation/grief.go), as designed above, with these changes found by playing:
+- **Answers step through, not repeat.** Each grieving person goes through their own answers in a seeded order, one per person who offers sympathy, so Oskar Santos gives three callers three different answers. Each way has three or four answers; open grief adds the one fitting who the dead was to them (step 5).
+- **Calling on the bereaved.** Townsfolk rarely visit each other's homes (a probe of six towns over three days found three knocks, none let in), so a visit opening with a word wouldn't come up. Instead, the day after a death, some townsfolk call on the bereaved: 70 in 100 of those who liked the dead, 40 in 100 of the warm, 10 in 100 of the rest. They set off between 10:00 and 16:00, knock, introduce themselves if needed, say their word to one of the grieving (the dead's partner first), and go. If the grieving person is an introvert and they're alone, it's also a quiet word (step 5).
+- **Heard by others.** Whoever else sees both and is within earshot hears the sympathy offered, and a wait stops for it: “You hear Ruth Fischer tell Oskar Santos, “I was so sorry to hear about Marcus.” Oskar Santos answers, “It helps to hear it. …””.
+- **“Comes in.”** A wait in a home stopped by someone walking in now says “Saffron Fischer comes in.”, not “comes up to you.”: they may have come for someone else.
+- **Visitors leave.** A townsperson with a job who found themselves in someone else's home stayed there until their next outing. From version 108 they go out and on with their day. This also moves the culprit on after confessing in the [overhearing printout](../printouts/town-28-overhearing.md) (two lines).
+- **Not yet done:** how hard the news of a death hits is still the same for the whole household (the bottom of their mood). That moves to the audit of all feelings, next.
+
+[Calling on the bereaved, seed 15](../printouts/town-15-calling.md) prints it; [talking after a death](../printouts/town-28-talking.md) is reprinted, with the Oseis' own answers. In the small seed-28 town nobody happens to call. Across 24 village seeds, townsfolk called in 6, and across 8 larger test towns, in 4; in the rest nobody grieving was at home, or nobody chose to go.
+
+The `go test ./...` suite (internal/simulation 453 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+- Simulation: the four ways of grieving are all drawn, a person's way is fixed, introverts lean to quiet grief, there are at least four ways of offering sympathy, and no answer is a thank-you. The bereaved are called on in at least three of eight towns, each caller once, answered in at least four ways, both remember it as a moment of their story, nobody is left in someone else's home, and the town restores. Step 5's sympathy check now expects each person's own words and answer, and no warmth from raw grief. [Grief checks](../../internal/simulation/grief_test.go)
+
+### Audit: feelings that are the same for everyone (2 December 2026)
+
+The owner: every emotion should differ by person, by nature and the seed: how strongly it's felt, how long it lasts, how it shows, and whether it shows at all. Read through every feeling in the simulation, what already differs and what doesn't:
+
+| Feeling | Already differs | Same for everyone |
+|---|---|---|
+| **A death** (react.go) | Calm people living elsewhere aren't moved. Earlier deaths harden people (hardened.go). | The whole household drops to the bottom of their mood (-3) and stays home the next day. Anyone who liked the dead drops 2, everyone else 1. |
+| **Low spirits and good spirits** (mood.go) | Nothing. | Every feeling moves mood exactly one step. It drifts back a step every 12 hours for everyone, so the bottom takes 36 hours for anyone to climb out of. Good spirits (+2) and low (-2) begin at the same point for all. |
+| **Pleasure** (group_feelings.go) | Nothing. | Each step lasts an hour for everyone. Any “Thank you” pleases whoever is thanked by one step. A goal come true is three steps for everyone. |
+| **Embarrassment and irritation** (traits.go) | Lasts half again as long for the nervous, half as long for the calm, half again in a low mood. | What triggers it: anyone ignored at the table is embarrassed, anyone lied to (unless easygoing) is irritated. One step each time for all. |
+| **How feelings show** (expressions.go) | Nothing. | Everyone's face shows the same way: “is smiling”, “'s jaw is set”, “'s face is flushed”. Nobody hides a feeling, and grief has no face at all. |
+| **The culprit's fear** (fear.go) | Nothing. | Every culprit shuts out whoever asked, gets rid of the weapon the same night, and confides as soon as they can. |
+| **A memory's feeling recalled** (memories.go) | Which memories someone keeps. | Telling it again brings back one step for everyone. |
+| **Grief and sympathy** (grief.go) | Done in version 108. | |
+
+**The order, one content version each, smallest first:**
+1. **A death hits each person differently** (version 109). How far the news drops someone's mood is drawn from their nature and closeness, with a seeded lean. In the household: nervous people and raw grief fall to the bottom; calm people and brisk grief drop less, and may go out the next day to keep busy. Those who liked the dead: one to three steps. Others: none to one, with the calm least moved. Grief shows on the face: red eyes, or a far-off look.
+2. **Moods move at each person's pace** (version 110). How long a mood takes to drift back, and how far one feeling moves it, drawn from nerves and the seed: the calm settle in hours, the nervous carry it for a day or more. Where good spirits and low begin differs a little too.
+3. **Pleasure differs** (version 111). How long it lasts (warm people longer), whether thanks pleases at all (prickly people shrug it off sometimes), and how much a goal come true lifts someone.
+4. **Faces differ** (version 112). Each person shows each feeling their own way, drawn once: some flush, some go quiet, some laugh it off. Some people's faces don't show it at all; careful people hide irritation more often.
+5. **Fear differs** (version 113). A culprit's fear drawn by nature: some get rid of the weapon at once, some hold on to it a night longer, some never confide, some shut no one out but go quiet instead.
+
+### Names and the town's opening (2 December 2026)
+
+The owner, reading the town preview: two people shared a first name (“Wren Wickerby and Wren Briarwell”, from an old build), and “this history is kinda goofy … it gives irrelevant random info. People will want culture, what genre, like sci-fi, fantasy”. Agreed with the owner:
+
+1. **First names rarely repeat.** When a new town draws a first name already taken, it draws again, up to 64 times. Only a very short mod name list could still allow a repeat. Families renaming their children follow the same rule. Saved towns keep their names.
+2. **The opening tells the world first, then the town's story.** It begins with a setting line: era, genre and culture, such as “Present day. An ordinary village where everyone knows the baker's hours.” Then come two or three lines of the town's own history: how the street came to be, when a shop opened, a quarrel between two families. Only then come the people. Small personal events (who told whom a fib, who helped whom) leave the opening. They stay in the town's past, and people still remember them.
+3. **A setting for the base game and each content pack.** The base game is a present-day, everyday village. Hedge magic is folk fantasy, with charms and brews. The murder mystery changes no setting, and gives no spoilers. The opening and, later, the narration use the setting. A sci-fi pack comes later, as its own step (foundation first).
+
+Order: commit version 108, then names, then the opening and settings, then the feelings audit's first item (a death hits each person differently).
 

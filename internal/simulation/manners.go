@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strings"
 )
 
 // Talking differs by who you talk to (docs/plans/depth.md, step 5). The
@@ -75,11 +74,11 @@ func (b *Bakery) condoleLine(speaker, listener string) (SpeechLine, string) {
 	if dead == "" || slices.Contains(b.Entities[listener].Condoled, speaker) {
 		return SpeechLine{}, ""
 	}
-	name := b.theName(dead)
-	if first, _, ok := strings.Cut(name, " "); ok && b.isTownsfolk(dead) {
-		name = first // To their family, by their first name.
+	line := SpeechLine{Topic: dead, Intent: condoleIntent, Tone: "warm"}
+	if b.hasGrief() {
+		return line, b.condoleWords(speaker, b.shortName(dead)) // By the speaker's nature (grief.go).
 	}
-	return SpeechLine{Topic: dead, Intent: condoleIntent, Tone: "warm"}, "I'm so sorry about " + name + "."
+	return line, "I'm so sorry about " + b.shortName(dead) + "."
 }
 
 // outgoingNews is what an outgoing listener tells a greeter unasked: the
@@ -112,7 +111,7 @@ func (b *Bakery) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
 // greetWithNews adds an outgoing listener's news to their greeting.
 func (b *Bakery) greetWithNews(x *Exchange, speaker, listener string) {
 	fact, ok := b.outgoingNews(speaker, listener)
-	if !ok {
+	if !ok || b.hasGrief() && b.mourns(listener) != "" && b.griefWay(listener) == griefQuiet {
 		return
 	}
 	minute := b.ClockMinute(fact.Tick)
@@ -159,7 +158,10 @@ func (b *Bakery) noteManners(event Event) {
 		e := b.Entities[listener]
 		e.Condoled = append(slices.Clone(e.Condoled), speaker)
 		b.Entities[listener] = e
-		b.warmTo(listener, speaker)
+		if !b.hasGrief() || b.griefWay(listener) != griefRaw {
+			b.warmTo(listener, speaker) // Raw grief isn't warmed yet (grief.go).
+		}
+		b.overhearSympathy(event) // grief.go
 	}
 	day := int(townDay(event.Tick))
 	if e := b.Entities[listener]; e.QuietWord[speaker] != day && b.quietWord(event.Scope, speaker, listener) {

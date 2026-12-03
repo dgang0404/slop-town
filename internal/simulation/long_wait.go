@@ -77,6 +77,9 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 					if !b.isTownsfolk(t.Ref) {
 						name = "the " + name
 					}
+					if b.hasGrief() && b.homeAt(b.Entities[actorID].Placement.Cell) != nil && !earlier.hasTarget(t.Ref) {
+						return true, " " + capitalized(name) + " comes in." // Into the home, not necessarily to you (grief.go).
+					}
 					return true, " " + capitalized(name) + " comes up to you."
 				}
 				return true, ""
@@ -92,8 +95,8 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 
 // stopsWait reports whether a new notebook entry is voices that stop a wait.
 func (b *Bakery) stopsWait(entry NotebookEntry, actorID string) bool {
-	if entry.Confessed != "" {
-		return true // A confession overheard (confide.go).
+	if entry.Confessed != "" || entry.Sympathy != "" {
+		return true // A confession overheard (confide.go), or sympathy offered nearby (grief.go).
 	}
 	if b.ContentVersion >= talkPauseVersion && entry.Subject != "" && b.isTownsperson(entry.Subject) && entry.Subject != actorID &&
 		(entry.Target == "" || b.isTownsperson(entry.Target) && entry.Target != actorID) {

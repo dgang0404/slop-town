@@ -23,31 +23,33 @@ import (
 // and older towns have them too, as far as their rules recorded things.
 // Weighing which beats mattered is step 2; wording them, later steps.
 const (
-	BeatMet       = "met"        // Introduced to someone, or they to us.
-	BeatPlace     = "place"      // Went somewhere for the first time.
-	BeatLetIn     = "let-in"     // Let into someone's home.
-	BeatFelt      = "felt"       // A feeling strong enough to keep.
-	BeatRumor     = "rumor"      // Told something about someone, by someone who says another saw it.
-	BeatLieFound  = "lie-found"  // A rumor checked with its witness turned out made up.
-	BeatSlip      = "slip"       // Saw a liar's face slip (slips.go).
-	BeatDeath     = "death"      // Heard of a death in town.
-	BeatFoundDead = "found-dead" // Found someone dead, themselves (readable.go).
-	BeatConfront  = "confronted" // Told someone their story didn't hold up (confront.go).
-	BeatConfessed = "confession" // Someone confessed to them.
-	BeatCalledOut = "called-out" // Was told their own story didn't hold up.
-	BeatGoal      = "goal"       // Their life goal came true.
-	BeatAccused   = "accused"    // Accused someone, wrongly.
-	BeatSolved    = "solved"     // Named the culprit, place and weapon: the truth.
-	BeatEscaped   = "escaped"    // The last wrong guess let the culprit get away.
-	BeatAccusedBy = "accused-by" // Was accused.
-	BeatHope      = "hope"       // Felt their life goal's pull that morning.
-	BeatHelped    = "helped"     // Brought someone what they'd asked for (foundation.go).
-	BeatHelpedBy  = "helped-by"  // Was brought what they'd asked for.
-	BeatSawFall   = "saw-fall"   // Saw the victim struck down (fear.go).
-	BeatWeapon    = "weapon"     // Found the weapon, with the mark of the deed on it (fear.go).
-	BeatConfided  = "confided"   // The culprit told them they did it (confide.go).
-	BeatOverheard = "overheard"  // Overheard the culprit say they did it.
-	BeatCaught    = "caught"     // Caught words of a confession, not knowing who spoke.
+	BeatMet        = "met"         // Introduced to someone, or they to us.
+	BeatPlace      = "place"       // Went somewhere for the first time.
+	BeatLetIn      = "let-in"      // Let into someone's home.
+	BeatFelt       = "felt"        // A feeling strong enough to keep.
+	BeatRumor      = "rumor"       // Told something about someone, by someone who says another saw it.
+	BeatLieFound   = "lie-found"   // A rumor checked with its witness turned out made up.
+	BeatSlip       = "slip"        // Saw a liar's face slip (slips.go).
+	BeatDeath      = "death"       // Heard of a death in town.
+	BeatFoundDead  = "found-dead"  // Found someone dead, themselves (readable.go).
+	BeatConfront   = "confronted"  // Told someone their story didn't hold up (confront.go).
+	BeatConfessed  = "confession"  // Someone confessed to them.
+	BeatCalledOut  = "called-out"  // Was told their own story didn't hold up.
+	BeatGoal       = "goal"        // Their life goal came true.
+	BeatAccused    = "accused"     // Accused someone, wrongly.
+	BeatSolved     = "solved"      // Named the culprit, place and weapon: the truth.
+	BeatEscaped    = "escaped"     // The last wrong guess let the culprit get away.
+	BeatAccusedBy  = "accused-by"  // Was accused.
+	BeatHope       = "hope"        // Felt their life goal's pull that morning.
+	BeatHelped     = "helped"      // Brought someone what they'd asked for (foundation.go).
+	BeatHelpedBy   = "helped-by"   // Was brought what they'd asked for.
+	BeatSawFall    = "saw-fall"    // Saw the victim struck down (fear.go).
+	BeatWeapon     = "weapon"      // Found the weapon, with the mark of the deed on it (fear.go).
+	BeatConfided   = "confided"    // The culprit told them they did it (confide.go).
+	BeatOverheard  = "overheard"   // Overheard the culprit say they did it.
+	BeatCaught     = "caught"      // Caught words of a confession, not knowing who spoke.
+	BeatCondoled   = "condoled"    // Offered someone sympathy (grief.go).
+	BeatCondoledBy = "condoled-by" // Was offered sympathy.
 )
 
 // Beat is one moment a character's story could be about.
@@ -102,6 +104,14 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 				add(BeatFoundDead, p.Target)
 			}
 		case "actors_conversed":
+			if p.Dialogue.Statement.Intent == condoleIntent && b.hasGrief() {
+				switch actor {
+				case e.ActorID:
+					add(BeatCondoled, p.Target)
+				case p.Target:
+					add(BeatCondoledBy, e.ActorID)
+				}
+			}
 			if p.Dialogue.Statement.Intent == confideIntent && b.ContentVersion >= confideVersion && actor != e.ActorID {
 				i := slices.IndexFunc(b.Notebooks[actor], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Confessed != "" })
 				switch {

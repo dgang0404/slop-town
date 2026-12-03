@@ -450,6 +450,9 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 		x.Reply, x.Smoothed = "No harm done.", true
 	case condoleIntent:
 		x.Reply, x.Statement = b.condoleReply(listener, line.Topic), line // manners.go
+		if b.hasGrief() {
+			x.Reply = b.griefReply(speaker, listener, line.Topic) // In their own way (grief.go).
+		}
 	case consoleIntent:
 		x.Reply, x.Consoled, x.Statement = consoleReply, true, line
 	case shortIntent:

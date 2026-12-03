@@ -78,7 +78,9 @@
       "weapon": "I found {who}, and it bore the mark of what had been done.",
       "confided": "{Who} told me they did it.",
       "overheard": "I overheard {who} say they did it.",
-      "caught": "I caught someone saying they'd done it, but not who."
+      "caught": "I caught someone saying they'd done it, but not who.",
+      "condoled": "I told {who} I was sorry for their loss.",
+      "condoled-by": "{Who} came to say they were sorry for my loss."
     },
     "felt": {
       "pleased": "{Who} made me glad.",

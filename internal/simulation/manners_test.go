@@ -126,8 +126,8 @@ func TestAQuietWord(t *testing.T) {
 	}
 }
 
-// The grieving are offered a word of sympathy first, once, and warm to
-// whoever says it.
+// The grieving are offered a word of sympathy first, once, and answer it
+// in their own way: warmed by it, unless their grief is raw (grief.go).
 func TestSympathyForTheGrieving(t *testing.T) {
 	said := 0
 	for seed := range int64(12) {
@@ -148,8 +148,7 @@ func TestSympathyForTheGrieving(t *testing.T) {
 		}
 		moveTo(b, player, Placement{Cell: b.Entities[who].Placement.Cell})
 		choices, _ := c.DialogueChoices(player, who)
-		first, _, _ := strings.Cut(b.theName(b.Mystery.Victim), " ")
-		want := "I'm so sorry about " + first + "."
+		want := b.condoleWords(player, b.shortName(b.Mystery.Victim))
 		if len(choices) == 0 || choices[0].Words != want {
 			t.Fatal(seed, "no sympathy first", choices)
 		}
@@ -158,10 +157,10 @@ func TestSympathyForTheGrieving(t *testing.T) {
 		}
 		warmth := b.Entities[who].Affection[player]
 		r := sayTo(t, c, who, "sorry", choices[0].Line)
-		if r.Status != "accepted" || !strings.Contains(r.Message, b.condoleReply(who, b.Mystery.Victim)) || strings.Contains(r.Message, "Thank") {
+		if r.Status != "accepted" || !strings.Contains(r.Message, b.griefReply(player, who, b.Mystery.Victim)) || strings.Contains(r.Message, "Thank") {
 			t.Fatal(seed, r)
 		}
-		if got := c.bakery.Entities[who].Affection[player]; got <= warmth {
+		if got := c.bakery.Entities[who].Affection[player]; (got <= warmth) != (b.griefWay(who) == griefRaw) {
 			t.Fatal(seed, "no warmth for sympathy", warmth, got)
 		}
 		again, _ := c.DialogueChoices(player, who)

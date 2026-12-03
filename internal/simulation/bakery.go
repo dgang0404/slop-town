@@ -334,10 +334,11 @@ const (
 	// fearVersion (105, in fear.go): the culprit fears who asks, keeps them out and gets rid of the weapon, and seeing the fall is remembered.
 	// confideVersion (106, in confide.go): the frightened culprit tells the one they trust most, and others may overhear.
 	// mannersVersion (107, in manners.go): outgoing people offer news unasked, introverts open up in a quiet word, and the grieving are offered sympathy.
+	// griefVersion (108, in grief.go): grief and sympathy differ by person, the bereaved are called on, and sympathy is a moment of the story.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = mannersVersion
+	latestContentVersion = griefVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -377,7 +378,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = mannersVersion
+		b.ContentVersion = griefVersion
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {
