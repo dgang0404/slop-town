@@ -477,14 +477,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “What's been on your mind lately?” Ruth Ali replies, “I keep thinking of the day Alma Delacroix brought me what I'd asked for.” Ruth Ali is smiling.
+You say, “What's been on your mind lately?” Ruth Ali replies, “I keep thinking of the day Alma Delacroix brought me what I'd asked for.” Ruth Ali has a small smile at the corners of their mouth.
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I saw you smile.
+  6. I saw you give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -501,7 +501,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I saw you smile.
+  6. I saw you give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -639,7 +639,6 @@ You are in the bakery.
   • To the west: the open bakery door.
   • You carry the pocket mirror.
   • Outside on the street: the mint planter with clipped stems.
-  • The porter is smiling.
   • Familiar faces: the baker and the porter.
 
 . ? # *c** .
@@ -658,7 +657,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I saw you smile.
+  6. I checked in on Ruth Ali. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?

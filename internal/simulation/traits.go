@@ -96,7 +96,7 @@ func (b *Bakery) giveTraits() {
 		}
 		if id == player {
 			for _, name := range traitNames {
-				*e.trait(name) = traitMiddle
+				*e.trait(name) = b.startingTrait(id, name)
 			}
 		} else {
 			b.seedTraits(id, &e)
@@ -105,10 +105,20 @@ func (b *Bakery) giveTraits() {
 	}
 }
 
+// startingTrait is the original trait draw, before life in town changes it.
+// The player starts in the middle in these content versions. Stable seeded
+// expression styles use this same source rather than a mutable trait.
+func (b *Bakery) startingTrait(id, name string) int {
+	if id == url.PathEscape(b.WorldID)+"/player" {
+		return traitMiddle
+	}
+	return 1 + int(seededSample(b.Seed, "trait/"+traitSeedName(name)+"/"+id, 0)%10)
+}
+
 // seedTraits gives someone other than the player their traits from the seed.
 func (b *Bakery) seedTraits(id string, e *SpatialEntity) {
 	for _, name := range traitNames {
-		*e.trait(name) = 1 + int(seededSample(b.Seed, "trait/"+traitSeedName(name)+"/"+id, 0)%10)
+		*e.trait(name) = b.startingTrait(id, name)
 	}
 }
 

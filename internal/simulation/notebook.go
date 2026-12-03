@@ -542,7 +542,8 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 			switch e.Action {
 			case SightExpression:
 				if b.ContentVersion < expressionsVersion || !validExpression(e.Expression) || e.Target != "" || e.Container != "" ||
-					e.Expression == glancedAway && b.ContentVersion < slipsVersion {
+					e.Expression == glancedAway && b.ContentVersion < slipsVersion ||
+					b.ContentVersion < facesVersion && expressionMemory[e.Expression] == "" {
 					return fmt.Errorf("invalid expression sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case ActionListen:

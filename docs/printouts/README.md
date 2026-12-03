@@ -1,5 +1,13 @@
 # Printouts
 
+## Faces differ (content version 112, 3 December 2026)
+
+All nine current printouts were replayed, with no script changes. Seven changed; the asking and watching ways are unchanged. The seed-15 baker now has a small smile, and the seed-28 baker's eyes brighten. Ruth Ali, Ruth Ashgrove and Marisol Silverleaf have small smiles; the seed-42 porter's pleasure does not show, and nobody remembers seeing a smile. People describe the gesture they saw when they tell it again.
+
+In [the same day with the mystery mod](town-42-with-mod.md), the existing seeded lie check now lets the player see Wei's eyes flick away, and Wei confesses when confronted. The written summary has been updated to match. The culprit, evidence and final solution are unchanged. Changed passages and endings were read for coherence. The three earlier version-98 games remain historical transcripts.
+
+Focused checks, the short suite, save/replay comparisons and the direct seed-42 smoke run passed; the smoke hash is unchanged. The full suite passed (simulation 524.315 s); phase 0 also passed (simulation 530.286 s), including vet, builds, pack validation and both smoke runs. The smoke SHA-256 remains `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
 ## Pleasure differs by person; summaries labelled (content version 111, 3 December 2026)
 
 Opening summaries now say **Written after playing — summary and spoilers, not game output.** This label is only in these documents. The new-game screen still opens with the world, its genre and time period, then the town. The overhearing summary follows the played order and distinguishes developer background from what the player learned. Its wording does not assign a character pronouns before the seeded-identity feature exists.

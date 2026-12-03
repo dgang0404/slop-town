@@ -63,7 +63,7 @@ y  @  + ? ?
 
 You notice the baker inside the bakery, a familiar face.
   • Inside the bakery: the bakery phone and the prep bench.
-The baker is smiling.
+The baker's eyes have brightened.
 You notice Ravi Silva to the south, a familiar face.
 Ravi Silva goes out of sight.
 You notice Arjun Osei to the south, a familiar face (the florist at the florist's).

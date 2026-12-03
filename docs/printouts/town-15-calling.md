@@ -66,7 +66,7 @@ You notice the baker inside the bakery, a familiar face.
   • Inside the bakery: the bakery phone and the prep bench.
 You notice Marcus Santos to the south, a familiar face (the shopkeeper at the hardware shop).
 Marcus Santos goes out of sight.
-The baker is smiling.
+The baker has a small smile at the corners of their mouth.
 You notice Ruth Fischer to the south, a familiar face (the confectioner at the sweet shop).
 Ruth Fischer goes out of sight.
 You notice Rosa Yilmaz to the south, a familiar face.

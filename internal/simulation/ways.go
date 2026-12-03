@@ -48,7 +48,7 @@ func (b *Bakery) hasWays() bool { return b.ContentVersion >= waysVersion }
 // canConsole reports whether a warm speaker can see something to console in the listener.
 func (b *Bakery) canConsole(speaker, listener string) bool {
 	e := b.Entities[listener]
-	return b.hasWays() && speaker != listener && b.warm(speaker) && (e.Embarrassed > 0 || e.Irritated > 0) && b.sceneExpression(e) != ""
+	return b.hasWays() && speaker != listener && b.warm(speaker) && (e.Embarrassed > 0 || e.Irritated > 0) && b.sceneExpression(listener, e) != ""
 }
 
 // wayLines are the lines this speaker's nature opens with this listener.

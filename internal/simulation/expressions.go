@@ -19,11 +19,22 @@ const (
 )
 
 // sceneExpression is how a person's face looks to someone else now.
-func (b *Bakery) sceneExpression(e SpatialEntity) string {
+func (b *Bakery) sceneExpression(id string, e SpatialEntity) string {
 	if b.ContentVersion < expressionsVersion || e.Kind != Actor {
 		return ""
 	}
 	the := "The " + e.Name
+	if b.ContentVersion >= facesVersion && (e.Embarrassed > 0 || e.Irritated > 0 || e.Pleased > 0) {
+		kind := b.visibleFaceKind(id, e)
+		if kind == "" {
+			return ""
+		}
+		form, _ := personalExpression(kind)
+		if kind == flushed && e.Embarrassed >= 2 {
+			return the + " is red in the face and looking down."
+		}
+		return the + form.look
+	}
 	switch {
 	case e.Embarrassed >= 2:
 		return the + " is red in the face and looking down."
@@ -43,7 +54,7 @@ var expressionMemory = map[string]string{flushed: "'s face redden.", setJaw: "'s
 	glancedAway: " glance away."} // A liar's face slipping (slips.go).
 
 func (b *Bakery) expressionWords(s NotebookEntry) string {
-	return "I saw " + b.theName(s.Subject) + expressionMemory[s.Expression]
+	return "I saw " + b.theName(s.Subject) + expressionPhrase(s.Expression)
 }
 
 type face struct{ embarrassed, irritated, pleased int }
@@ -88,6 +99,12 @@ func (b *Bakery) noticeExpressions(before map[string]face, events []Event) []Eve
 		if kind == "" {
 			continue
 		}
+		if b.ContentVersion >= facesVersion {
+			kind = b.expressionKindFor(person, kind)
+			if kind == "" || kind != b.visibleFaceKind(person, e) {
+				continue
+			}
+		}
 		for _, observer := range people {
 			if observer == person {
 				continue
@@ -106,5 +123,8 @@ func (b *Bakery) noticeExpressions(before map[string]face, events []Event) []Eve
 
 func validExpression(kind string) bool {
 	_, ok := expressionMemory[kind]
+	if !ok {
+		_, ok = personalExpression(kind)
+	}
 	return ok && !strings.Contains(kind, " ")
 }

@@ -77,7 +77,12 @@ func (b *Bakery) charmAtLeast(id string, level int) bool {
 // canApologize reports whether the speaker can smooth things over with the
 // listener: charming enough, and the listener's irritation shows.
 func (b *Bakery) canApologize(view Observation, listener string) bool {
-	return b.charmAtLeast(view.ObserverID, smoothingLevel) && b.Entities[listener].Irritated > 0 && b.sceneExpression(b.Entities[listener]) != ""
+	if b.ContentVersion >= facesVersion {
+		kind := b.expressionKindFor(listener, setJaw)
+		return b.charmAtLeast(view.ObserverID, smoothingLevel) && b.Entities[listener].Irritated > 0 &&
+			kind != "" && kind == b.visibleFaceKind(listener, b.Entities[listener])
+	}
+	return b.charmAtLeast(view.ObserverID, smoothingLevel) && b.Entities[listener].Irritated > 0 && b.sceneExpression(listener, b.Entities[listener]) != ""
 }
 
 // smoothOver eases the listener's irritation a step after an apology.

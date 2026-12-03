@@ -4,7 +4,7 @@
 
 The same town and the same first day as [the base game alone](town-42-base-game.md), with the murder mystery mod on top. Every command of the first day is the same, and so is everything the town does that day. The mod adds only its own things: a garden trowel in the crate, and a flat iron at the greengrocer's. The player goes home early and sleeps through the night of the crime.
 
-In the morning, word comes that Alma Delacroix has been found lying still at the far end of the street, and the table's menu now offers “What did you see last night?”. The player examines the body (“a bruise on the brow, with a small cut where a corner struck”) and follows Wei Vasquez into the bakery. Wei gives an alibi naming Ruth Ali, and Ruth Ali doesn't remember it. The flat iron and the garden trowel don't fit the wound. Confronted, Wei insists, “Then they've forgotten. I know where I was.” Wei doesn't confess this time, because the player never saw their face slip. The player knocks at the Vasquez door. From version 105 Wei fears whoever asked about last night: “Wei Vasquez opens the door a crack, sees it's you, and shuts it again.” The player goes home and sleeps. That night Wei takes the bookend out and leaves it at the far end of the street, where nobody is close by to see. In the morning the player finds it beside the body, a marble bookend with a freshly chipped corner that fits the wound (“I found the marble bookend, and it bore the mark of what had been done.”). They keep it and wait at the far end until Wei comes by in the afternoon, then name them. **Solved by asking and finding the weapon. The same town's book is now told after Hamlet.**
+In the morning, word comes that Alma Delacroix has been found lying still at the far end of the street, and the table's menu now offers “What did you see last night?”. The player examines the body (“a bruise on the brow, with a small cut where a corner struck”) and follows Wei Vasquez into the bakery. Wei gives an alibi naming Ruth Ali, and the player sees Wei's eyes flick away. Ruth Ali doesn't remember the alibi. The flat iron and the garden trowel don't fit the wound. Confronted with the checked alibi after that visible slip, Wei confesses: “… All right. It was me. I never meant it to go so far.” The player knocks at the Vasquez door. From version 105 Wei fears whoever asked about last night: “Wei Vasquez opens the door a crack, sees it's you, and shuts it again.” The player goes home and sleeps. That night Wei takes the bookend out and leaves it at the far end of the street, where nobody is close by to see. In the morning the player finds it beside the body, a marble bookend with a freshly chipped corner that fits the wound (“I found the marble bookend, and it bore the mark of what had been done.”). They keep it and wait at the far end until Wei comes by in the afternoon, then name them. **Solved by asking and finding the weapon. The same town's book is now told after Hamlet.**
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-with-mod.txt](scripts/town-42-with-mod.txt). To play it again:
 
@@ -477,14 +477,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “What's been on your mind lately?” Ruth Ali replies, “I keep thinking of the day Alma Delacroix brought me what I'd asked for.” Ruth Ali is smiling.
+You say, “What's been on your mind lately?” Ruth Ali replies, “I keep thinking of the day Alma Delacroix brought me what I'd asked for.” Ruth Ali has a small smile at the corners of their mouth.
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I saw you smile.
+  6. I saw you give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -501,7 +501,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I saw you smile.
+  6. I saw you give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -639,7 +639,6 @@ You are in the bakery.
   • To the west: the open bakery door.
   • You carry the pocket mirror.
   • Outside on the street: the mint planter with clipped stems.
-  • The porter is smiling.
   • Familiar faces: the baker and the porter.
 
 . ? # *c*** .
@@ -658,7 +657,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I saw you smile.
+  6. I checked in on Ruth Ali. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -1002,7 +1001,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You say, “What did you see last night?” Wei Vasquez replies, “I was at home all evening. Ask Ruth Ali. They saw me there.”
+You say, “What did you see last night?” Wei Vasquez replies, “I was at home all evening. Ask Ruth Ali. They saw me there.” As Wei Vasquez says it, their eyes flick away from yours.
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -1145,7 +1144,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 3
 
-You say, “Ruth Ali doesn't remember seeing you at home last evening.” Wei Vasquez replies, “Then they've forgotten. I know where I was.”
+You say, “Ruth Ali doesn't remember seeing you at home last evening.” Wei Vasquez replies, “… All right. It was me. I never meant it to go so far.”
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -1259,7 +1258,7 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Alma Delacroix is dead. I met Wei Vasquez. I found out that what Wei Vasquez told me wasn't true. I told Wei Vasquez their story didn't hold up.
+Looking back on the day: Alma Delacroix is dead. I met Wei Vasquez. Wei Vasquez's eyes slipped away from mine as they told me. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me.
 You wake up.
 
 > time
@@ -1393,7 +1392,7 @@ Chapter 2 — A death · Questions · The conscience caught
 “The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Alma Delacroix had died. I met Wei Vasquez. I found out that what Wei Vasquez told me wasn't true. I told Wei Vasquez their story didn't hold up. The day passed quietly at home.
+Word came that Alma Delacroix had died. I met Wei Vasquez. Wei Vasquez's eyes slipped away from mine as they told me. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me. The day passed quietly at home.
 
 Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2

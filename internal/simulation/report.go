@@ -59,7 +59,7 @@ func (b *Bakery) observedAct(fact NotebookEntry, me, you string) string {
 	}
 	if fact.Action == SightExpression {
 		// “the guest's jaw tighten”, “your face redden”, “me smile”.
-		phrase := strings.TrimSuffix(expressionMemory[fact.Expression], ".")
+		phrase := strings.TrimSuffix(expressionPhrase(fact.Expression), ".")
 		if rest, possessive := strings.CutPrefix(phrase, "'s"); possessive {
 			switch who {
 			case "me":

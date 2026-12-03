@@ -120,14 +120,14 @@ func TestHowFacesLook(t *testing.T) {
 	} {
 		e := clerk
 		tc.set(&e)
-		if got := b.sceneExpression(e); got != tc.want {
+		if got := b.sceneExpression("bakery/clerk", e); got != tc.want {
 			t.Fatal(got, tc.want)
 		}
 	}
 	b.ContentVersion = growthVersion
 	e := clerk
 	e.Pleased = 1
-	if got := b.sceneExpression(e); got != "" || b.faces() != nil {
+	if got := b.sceneExpression("bakery/clerk", e); got != "" || b.faces() != nil {
 		t.Fatal(got)
 	}
 	// A remembered expression needs a version 45 town and a known kind.
@@ -176,7 +176,7 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 	// Coming back into view later shows the flushed face, but there is no memory of it reddening.
 	e.Placement = b.Entities[player].Placement
 	b.Entities[baker] = e
-	if got := b.sceneExpression(b.Entities[guest]); got != "The guest's face is flushed." || len(expressionsSeen(b, baker)) != 0 {
+	if got := b.sceneExpression(guest, b.Entities[guest]); got != "The guest's face is flushed." || len(expressionsSeen(b, baker)) != 0 {
 		t.Fatal(got)
 	}
 }
