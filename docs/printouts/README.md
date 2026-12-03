@@ -1,5 +1,9 @@
 # Printouts
 
+## Starting food (content version 117, 3 December 2026)
+
+New towns start with a community food stand on a seeded public street square. Its initial apple, pear or carrot can be taken and carried using the ordinary item rules. Across 24 town and village starts, walking to the food, taking it and reopening the save retained it in inventory. All nine transcripts replayed with their existing scripts. The stand appears in observations and action lists when visible. The full suite and Phase 0 passed, including both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
 ## Street before buildings (3 December 2026)
 
 Street generation now creates the outdoor floor and places the player before bakery construction. A street-only generation test passed. A seed-42 play/save/reopen comparison matched the previous executable’s output, town snapshot and queryable rows. The full suite and Phase 0 passed, including both expected smoke hashes. Generating a playable town without a bakery and guaranteeing a reachable food source in every seed remain open.

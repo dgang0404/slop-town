@@ -27,8 +27,9 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (sitting) and the guest (sitting).
   • To the east: the closed bakery door.
+  • To the south: the open community food stand, the porter, and the street phone.
   • To the west: the dry mint planter.
-  • To the south: the porter and the street phone.
+  • In the community food stand: the carrot.
   • To the southwest: the closed Abebe door.
   • Familiar faces: the clerk, the guest, and the porter.
 
@@ -37,7 +38,7 @@ aa .  ? ? ?
 y  @  + ? ?
 .  aT # ? ?
 +  .  ? ? ?
-?  .  ? ? ?
+?  c* ? ? ?
 ?  .  ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
@@ -46,8 +47,9 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 You are on the street.
   • To the northwest: the clerk (sitting) and the guest (sitting).
   • To the east: the closed bakery door.
+  • To the south: the open community food stand, the porter, and the street phone.
   • To the west: the dry mint planter.
-  • To the south: the porter and the street phone.
+  • In the community food stand: the carrot.
   • To the southwest: the closed Abebe door.
   • Familiar faces: the clerk, the guest, and the porter.
 
@@ -56,7 +58,7 @@ aa .  ? ? ?
 y  @  + ? ?
 .  aT # ? ?
 +  .  ? ? ?
-?  .  ? ? ?
+?  c* ? ? ?
 ?  .  ? ? ?
 
 > wait until evening
@@ -109,8 +111,9 @@ You go out onto the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the northwest: the clerk (sitting) and the guest (sitting).
   • To the east: the open bakery door.
+  • To the south: the open community food stand, the street phone, Arjun Osei (lying still), and Hassan Abebe.
   • To the west: the dry mint planter.
-  • To the south: the street phone, Arjun Osei (lying still), and Hassan Abebe.
+  • In the community food stand: the carrot.
   • To the southwest: the closed Abebe door.
   • Familiar face: Hassan Abebe (walking out with Priya Nakamura).
 
@@ -326,10 +329,11 @@ Cancelled.
 
 You go out onto the street.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
+  • To the south: the open community food stand and Arjun Osei (lying still).
   • To the southeast: the closed door of the florist's.
   • To the southwest: the closed door of the bookshop.
+  • In the community food stand: the carrot.
   • To the north: the street phone.
-  • To the south: Arjun Osei (lying still).
   • To the east: the closed Osei door.
   • To the west: the closed Abebe door.
 

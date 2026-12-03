@@ -341,13 +341,14 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// streetFoodVersion (117, in street_food.go): each new town starts with food on its public street.
 	// perceivedActionsVersion (116, in perceived_actions.go): action hints follow the observer’s view.
 	// locationIDVersion (115, in location_id.go): a shop has its own identity independent of its kind.
 	// greetingsVersion (114, in greetings.go): familiar greetings use ordinary conversation without another introduction.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = perceivedActionsVersion
+	latestContentVersion = streetFoodVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -390,7 +391,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = perceivedActionsVersion
+		b.ContentVersion = streetFoodVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -411,6 +412,9 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			if err := b.addMystery(); err != nil {
 				return nil, err
 			}
+		}
+		if b.ContentVersion >= streetFoodVersion {
+			b.addStreetFood()
 		}
 		b.addGoals() // After the families: someone with a partner doesn't hope to find one.
 	}

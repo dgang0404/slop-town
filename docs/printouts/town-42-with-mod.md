@@ -27,18 +27,19 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the closed bakery door.
+  • To the south: the open community food stand, the porter, and the street phone.
   • To the west: the dry mint planter.
-  • To the south: the porter and the street phone.
+  • In the community food stand: the apple.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  . # ? ?
-y  @ + ? ?
-.  T # ? ?
-aa a ? ? ?
-+  . ? ? ?
-?  . ? ? ?
-?  . ? ? ?
-?  . ? ? ?
+.  .  # ? ?
+y  @  + ? ?
+.  T  # ? ?
+aa a  ? ? ?
++  .  ? ? ?
+?  .  ? ? ?
+?  .  ? ? ?
+?  c* ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -55,6 +56,8 @@ Available actions
   examine the bakery door // take a closer look
   open the bakery door // open it
   knock on the bakery door // knock and see who answers
+  walk to the community food stand // walk over there
+  examine the community food stand // take a closer look
   walk to the guest // walk over there
   examine the guest // take a closer look
   walk to the door of the greengrocer's // walk over there
@@ -63,6 +66,8 @@ Available actions
   water the mint planter // water the plant
   walk to the porter // walk over there
   examine the porter // take a closer look
+  walk to the apple // walk over there
+  examine the apple // take a closer look
   examine the street phone // take a closer look
   wait // let a little time pass
   rest // sit down and get your breath back
@@ -199,7 +204,9 @@ You head outside. You reach the bakery doorway.
   • Inside the bakery: the bakery phone, the crate, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
+  • To the south: the open community food stand.
   • To the southwest: the closed door of the greengrocer's.
+  • In the community food stand: the apple.
 
 > water the mint planter
 
@@ -332,9 +339,10 @@ You stop waiting. Kenji Kowalski comes up to you.
 You are on the street.
   • To the north: the baker, the porter, and the street phone.
   • To the west: the clerk (sitting) and the guest (sitting).
+  • To the south: the open community food stand and Kenji Kowalski.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the damp mint planter.
-  • To the south: Kenji Kowalski.
+  • In the community food stand: the apple.
   • To the southeast: the closed Ali door.
   • Familiar faces: the baker, the clerk, the guest, the porter, and Kenji Kowalski.
 
@@ -345,7 +353,7 @@ aa @  # ? ?
 +  a  + ? ?
 ?  .  ? ? ?
 ?  .  ? ? ?
-?  .  ? ? ?
+?  c* ? ? ?
 
 > hi kenji kowalski
 
@@ -533,8 +541,10 @@ Cancelled.
 You go out onto the street.
   • To the north: the baker, the porter, and the street phone.
   • To the northwest: the clerk (sitting), the guest (sitting), and the damp mint planter.
+  • To the south: the open community food stand.
   • To the southwest: the closed door of the bookshop.
   • To the west: the closed door of the greengrocer's.
+  • In the community food stand: the apple.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
 
@@ -589,6 +599,8 @@ Available actions
   examine the bakery door // take a closer look
   close the bakery door // close it
   knock on the bakery door // knock and see who answers
+  walk to the community food stand // walk over there
+  examine the community food stand // take a closer look
   walk to the guest // walk over there
   examine the guest // take a closer look
   walk to the door of the greengrocer's // walk over there
@@ -599,6 +611,8 @@ Available actions
   examine the porter // take a closer look
   walk to the prep bench // walk over there
   examine the prep bench // take a closer look
+  walk to the apple // walk over there
+  examine the apple // take a closer look
   examine the street phone // take a closer look
   wait // let a little time pass
   rest // sit down and get your breath back
@@ -690,7 +704,9 @@ You head outside. You reach the bakery doorway.
   • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
+  • To the south: the open community food stand.
   • To the southwest: the closed door of the greengrocer's.
+  • In the community food stand: the apple.
 
 > wait until evening
 
@@ -840,8 +856,9 @@ You go out onto the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open bakery door.
+  • To the south: the open community food stand, the street phone, and Alma Delacroix (lying still).
   • To the west: the mint planter with new leaves.
-  • To the south: the street phone and Alma Delacroix (lying still).
+  • In the community food stand: the apple.
 
 > look
 You are on the street.
@@ -849,19 +866,20 @@ You are on the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open bakery door.
+  • To the south: the open community food stand, the street phone, and Alma Delacroix (lying still).
   • You carry the pocket mirror.
   • To the west: the mint planter with new leaves.
-  • To the south: the street phone and Alma Delacroix (lying still).
+  • In the community food stand: the apple.
   • Familiar faces: the baker, the clerk, the guest, the porter, and Alma Delacroix.
 
-.  . #   ? .
-Y  @ a/a * T
-.  T #   ? .
-aa . ?   ? ?
-+  . ?   ? ?
-?  . ?   ? ?
-?  . ?   ? ?
-?  a ?   ? ?
+.  .   #   ? .
+Y  @   a/a * T
+.  T   #   ? .
+aa .   ?   ? ?
++  .   ?   ? ?
+?  .   ?   ? ?
+?  .   ?   ? ?
+?  c*a ?   ? ?
 
 > walk to the clerk
 
@@ -936,10 +954,11 @@ You find Alma Delacroix lying still. They aren't breathing. There's a bruise on 
 
 > look
 You are on the street.
-You carry the pocket mirror.
+  • To the south: the open community food stand and Alma Delacroix (lying still).
+  • You carry the pocket mirror.
   • To the northwest: the closed door of the bookshop and the mint planter with new leaves.
+  • In the community food stand: the apple.
   • To the north: the street phone and Wei Vasquez.
-  • To the south: Alma Delacroix (lying still).
   • To the east: the closed Delacroix door.
   • To the southeast: the closed Wong door.
   • To the southwest: the closed Kowalski door.
@@ -947,14 +966,14 @@ You carry the pocket mirror.
   • To the west: the closed Lindqvist door.
   • Familiar faces: Alma Delacroix and Wei Vasquez.
 
-. . ? ? ?
-Y . ? ? ?
-? T ? ? ?
-? . ? ? ?
-? a ? ? ?
-+ . + ? ?
-+ @ + ? ?
-+ a + ? ?
+. .   ? ? ?
+Y .   ? ? ?
+? T   ? ? ?
+? .   ? ? ?
+? a   ? ? ?
++ .   + ? ?
++ @   + ? ?
++ c*a + ? ?
 
 > walk to wei vasquez
 
@@ -1032,8 +1051,9 @@ You walk toward the greengrocer's. You reach the bakery doorway.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), the street phone, and Wei Vasquez.
 You step onto the street.
+  • To the south: the open community food stand, Alma Delacroix (lying still), and Wei Vasquez.
   • To the southwest: the closed door of the greengrocer's.
-  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
+  • In the community food stand: the apple.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
   • Wei Vasquez takes a step.
@@ -1088,10 +1108,11 @@ You find the flat iron on the ground here. It's heavy, with a flat base that nar
 
 You go out onto the street.
   • To the northwest: the clerk (sitting), the guest (sitting), and the mint planter with new leaves.
+  • To the south: the open community food stand, Alma Delacroix (lying still), and Wei Vasquez.
   • To the southwest: the closed door of the bookshop.
   • To the west: the closed door of the greengrocer's.
+  • In the community food stand: the apple.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
 
@@ -1099,23 +1120,24 @@ You go out onto the street.
 You are on the street.
 You feel low.
   • To the northwest: the clerk (sitting), the guest (sitting), and the mint planter with new leaves.
+  • To the south: the open community food stand, Alma Delacroix (lying still), and Wei Vasquez.
   • You carry the pocket mirror.
   • To the southwest: the closed door of the bookshop.
   • To the west: the closed door of the greengrocer's.
+  • In the community food stand: the apple.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
   • Familiar faces: the clerk, the guest, Alma Delacroix, and Wei Vasquez.
 
-.  . ? ? ?
-Y  . ? ? ?
-.  T ? ? ?
-aa . # ? ?
-+  @ + ? ?
-+  . + ? ?
-?  a ? ? ?
-?  a ? ? ?
+.  .   ? ? ?
+Y  .   ? ? ?
+.  T   ? ? ?
+aa .   # ? ?
++  @   + ? ?
++  .   + ? ?
+?  a   ? ? ?
+?  c*a ? ? ?
 
 > walk to wei vasquez
 
@@ -1191,8 +1213,9 @@ You head outside. You reach the bakery doorway.
   • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
+  • To the south: the open community food stand, Alma Delacroix (lying still), and the marble bookend.
   • To the southwest: the closed door of the greengrocer's.
-  • To the south: Alma Delacroix (lying still) and the marble bookend.
+  • In the community food stand: the apple.
 
 > walk to alma delacroix
 
@@ -1239,24 +1262,25 @@ You knock on the Vasquez door. Wei Vasquez opens the door a crack, sees it's you
 You are on the street.
 You feel low.
   • To the north: the baker, the porter, and the street phone.
+  • To the south: the open community food stand, Alma Delacroix (lying still), and the marble bookend.
   • You carry the pocket mirror.
   • To the west: the closed door of the bookshop.
   • To the northwest: the closed door of the greengrocer's and the mint planter with new leaves.
-  • To the south: Alma Delacroix (lying still) and the marble bookend.
+  • In the community food stand: the apple.
   • To the southeast: the closed Delacroix door.
   • To the northeast: the closed Ali door.
   • To the east: the closed Vasquez door.
   • To the southwest: the closed Lindqvist door.
   • Familiar faces: the baker, the porter, and Alma Delacroix.
 
-. .  ? ? ?
-Y aa ? ? ?
-. T  ? ? ?
-? .  ? ? ?
-+ .  + ? ?
-+ @  + ? ?
-+ .  + ? ?
-? a* ? ? ?
+. .    ? ? ?
+Y aa   ? ? ?
+. T    ? ? ?
+? .    ? ? ?
++ .    + ? ?
++ @    + ? ?
++ .    + ? ?
+? c*a* ? ? ?
 
 > go home
 
@@ -1298,8 +1322,9 @@ You go out onto the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open bakery door.
+  • To the south: the open community food stand, the street phone, Alma Delacroix (lying still), and the marble bookend.
   • To the west: the mint planter with new leaves.
-  • To the south: the street phone, Alma Delacroix (lying still), and the marble bookend.
+  • In the community food stand: the apple.
 
 > walk to alma delacroix
 
@@ -1317,10 +1342,11 @@ You reach Alma Delacroix.
 
 > look
 You are on the street.
-You carry the pocket mirror.
+  • To the south: the open community food stand, Alma Delacroix (lying still), and the marble bookend.
+  • You carry the pocket mirror.
   • To the northwest: the closed door of the bookshop and the mint planter with new leaves.
+  • In the community food stand: the apple.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still) and the marble bookend.
   • To the east: the closed Delacroix door.
   • To the southeast: the closed Wong door.
   • To the southwest: the closed Kowalski door.
@@ -1328,14 +1354,14 @@ You carry the pocket mirror.
   • To the west: the closed Lindqvist door.
   • Familiar face: Alma Delacroix.
 
-. .  ? ? ?
-Y .  ? ? ?
-? T  ? ? ?
-? .  ? ? ?
-? .  ? ? ?
-+ .  + ? ?
-+ @  + ? ?
-+ a* + ? ?
+. .    ? ? ?
+Y .    ? ? ?
+? T    ? ? ?
+? .    ? ? ?
+? .    ? ? ?
++ .    + ? ?
++ @    + ? ?
++ c*a* + ? ?
 
 > examine the marble bookend
 
