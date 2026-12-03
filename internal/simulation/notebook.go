@@ -87,6 +87,7 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 		x := event.Payload.Dialogue
 		b.noteFear(*event)       // fear.go
 		b.noteConfidence(*event) // confide.go
+		b.noteManners(*event)    // manners.go
 		b.noteRequest(*event)
 		b.smoothOver(*event)
 		b.console(*event)    // ways.go

@@ -85,6 +85,7 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 			seen[words] = true
 		}
 	}
+	add(b.condoleLine(view.ObserverID, listener)) // A word of sympathy first (manners.go).
 	add(SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, "Hello.")
 	add(checkInQuestion, checkInWords)
 	add(b.answerFirstLine(view, listener))
@@ -114,11 +115,12 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 	if b.canApologize(view, listener) {
 		add(ApologyLine, apologyWords)
 	}
-	if b.isBaker(listener) {
+	grieving := b.mourns(listener) != "" // No small talk about the bakery with the grieving (manners.go).
+	if b.isBaker(listener) && !grieving {
 		add(BreadLine, breadWords)
 	}
 
-	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && listener == url.PathEscape(b.WorldID)+"/baker" {
+	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && listener == url.PathEscape(b.WorldID)+"/baker" && !grieving {
 		add(SpeechLine{Topic: "workroom", Intent: "ask_supplies", Tone: "curious"}, "Do you need anything for the workroom?")
 	}
 
@@ -446,6 +448,8 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 		x.Reply = b.breadReply(listener)
 	case apologyIntent:
 		x.Reply, x.Smoothed = "No harm done.", true
+	case condoleIntent:
+		x.Reply, x.Statement = b.condoleReply(listener, line.Topic), line // manners.go
 	case consoleIntent:
 		x.Reply, x.Consoled, x.Statement = consoleReply, true, line
 	case shortIntent:
@@ -514,6 +518,7 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 				b.offerHelperNumber(&x, listener, speaker)
 			}
 		}
+		b.greetWithNews(&x, speaker, listener) // An outgoing person's news, unasked (manners.go).
 	case "notice":
 		x.Reply = "I can't see it from here."
 		if view.hasTarget(line.Topic) {

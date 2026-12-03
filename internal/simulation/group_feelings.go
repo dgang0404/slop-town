@@ -59,7 +59,7 @@ func (f FeltChange) Line() string { return feltLines[f][0] }
 func (f FeltChange) Remembered() string { return feltLines[f][1] }
 
 // tableStaysQuiet reports whether nobody at the table answers. When nobody
-// knows, the readiest person usually says so; if even they are shy, the
+// knows, the readiest person usually says so; if even they are introverted, the
 // asker hears silence.
 func (b *Bakery) tableStaysQuiet(answerer string, circle []string, x Exchange, blank string) bool {
 	return b.ContentVersion >= groupFeelingsVersion && x.Reply == blank && b.readinessIn(answerer, circle) <= introvertedLevel

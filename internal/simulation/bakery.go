@@ -103,6 +103,8 @@ type SpatialEntity struct {
 	AffectionFade        map[string]int   `json:",omitempty"` // Minutes on town time, or turns, until each level of affection fades a step.
 	HalfWarm             map[string]bool  `json:",omitempty"` // Half a step of warming toward someone this actor is at odds with (kinship.go).
 	Values               map[string]int   `json:",omitempty"` // What this person cares about, by value ID, from -3 to +3 (values.go).
+	QuietWord            map[string]int   `json:",omitempty"` // The town day of this introvert's last quiet word with each person (manners.go).
+	Condoled             []string         `json:",omitempty"` // Who has offered this grieving person sympathy (manners.go).
 	TrustFade            map[string]int   `json:",omitempty"` // Minutes on town time, or turns, until each level of trust or distrust fades a step toward zero.
 	HeardComplaints      int              `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
 	HeardComplaintsFade  int              `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
@@ -331,10 +333,11 @@ const (
 	// everydayVersion (104, in everyday.go): following at pace, a prep bench, no second introductions, and done errands remembered.
 	// fearVersion (105, in fear.go): the culprit fears who asks, keeps them out and gets rid of the weapon, and seeing the fall is remembered.
 	// confideVersion (106, in confide.go): the frightened culprit tells the one they trust most, and others may overhear.
+	// mannersVersion (107, in manners.go): outgoing people offer news unasked, introverts open up in a quiet word, and the grieving are offered sympathy.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = confideVersion
+	latestContentVersion = mannersVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -374,7 +377,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = confideVersion
+		b.ContentVersion = mannersVersion
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {
@@ -771,6 +774,9 @@ func (b *Bakery) Validate() error {
 			return fmt.Errorf("invalid affection for %q", id)
 		}
 		if err := b.validHalfWarm(id, e); err != nil {
+			return err
+		}
+		if err := b.validManners(id, e); err != nil {
 			return err
 		}
 		if err := b.validValues(id, e); err != nil {

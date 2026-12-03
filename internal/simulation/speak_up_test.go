@@ -71,18 +71,18 @@ func TestSpeakingUpIsASeededChance(t *testing.T) {
 	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
-	// A shy clerk never answers for the guest, whatever the roll.
-	shy := c.bakery.Entities[clerk]
-	shy.Outgoing = introvertedLevel
-	c.bakery.Entities[clerk] = shy
+	// An introverted clerk never answers for the guest, whatever the roll.
+	introvert := c.bakery.Entities[clerk]
+	introvert.Outgoing = introvertedLevel
+	c.bakery.Entities[clerk] = introvert
 	for i := 0; i < 6; i++ {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("shy-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay})); strings.Contains(r.Message, "answers first") {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("introverted-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay})); strings.Contains(r.Message, "answers first") {
 			t.Fatal(r)
 		}
 	}
 	// The most outgoing clerk always does.
-	shy.Outgoing = maxOutgoing
-	c.bakery.Entities[clerk] = shy
+	introvert.Outgoing = maxOutgoing
+	c.bakery.Entities[clerk] = introvert
 	for i := 0; i < 6; i++ {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("bold-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay})); !strings.Contains(r.Message, "answers first") {
 			t.Fatal(r)

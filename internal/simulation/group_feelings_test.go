@@ -102,7 +102,7 @@ func TestBeingThankedPleases(t *testing.T) {
 	}
 }
 
-// Asking a whole table of shy people something none of them knows gets
+// Asking a whole table of introverted people something none of them knows gets
 // silence, and silence embarrasses the asker. Being thanked later eases it.
 func TestASilentTableEmbarrasses(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
@@ -152,9 +152,9 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 	}
 
 	// A table with someone ready to speak says it doesn't know instead.
-	bold := feelingsTown(t, 42)
-	walkTo(t, bold, South, South)
-	if r := bold.Submit(player, spatialProposal(bold, "ask", ActionAskTable, ActionArgs{Speech: sounds})); strings.Contains(r.Message, "Nobody") || strings.Contains(r.Message, "face") {
+	outgoing := feelingsTown(t, 42)
+	walkTo(t, outgoing, South, South)
+	if r := outgoing.Submit(player, spatialProposal(outgoing, "ask", ActionAskTable, ActionArgs{Speech: sounds})); strings.Contains(r.Message, "Nobody") || strings.Contains(r.Message, "face") {
 		t.Fatal(r)
 	}
 }

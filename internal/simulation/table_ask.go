@@ -158,7 +158,7 @@ func (b *Bakery) askWholeTable(view Observation, line SpeechLine, members []stri
 
 // Choose who speaks for the table. Before outgoing levels existed, the first person
 // who knew answered, or else the first person at the table. With outgoing levels,
-// the most outgoing person who knows answers. A shy person who is the only
+// the most outgoing person who knows answers. An introvert who is the only
 // one who knows lets someone else reply. If nobody knows, the most outgoing
 // person says so. Ties keep the table's order.
 func (b *Bakery) tableAnswerer(circle, members []string, knows func(string) bool) string {
@@ -205,7 +205,7 @@ const chimeInLevel = 7
 
 // speaksUp reports whether this person answers first for someone else. At
 // first the outgoing level was a threshold. From speakUpChanceVersion it is a chance:
-// a seeded roll out of ten must fall below the person's outgoing level, and shy
+// a seeded roll out of ten must fall below the person's outgoing level, and introvert
 // people never answer for others. The roll is keyed by the turn, so asking
 // again later can turn out differently while a replay of the same history
 // always does the same thing.

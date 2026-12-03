@@ -247,14 +247,14 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 		}
 		return seen
 	}
-	shy, outgoing, worn := routine(1, false), routine(maxOutgoing, false), routine(1, true)
-	if !slices.Equal(shy, outgoing) || !slices.Equal(shy, worn) {
+	introvert, outgoing, worn := routine(1, false), routine(maxOutgoing, false), routine(1, true)
+	if !slices.Equal(introvert, outgoing) || !slices.Equal(introvert, worn) {
 		t.Fatal("the workers' routine depends on how outgoing they are")
 	}
 	// Both walk their routine between the shopfront and the prep area.
 	for _, id := range []string{"bakery/baker", "bakery/porter"} {
 		places := map[string]bool{}
-		for _, s := range shy {
+		for _, s := range introvert {
 			if strings.HasPrefix(s, id) {
 				places[s] = true
 			}

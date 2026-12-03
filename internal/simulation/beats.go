@@ -246,7 +246,7 @@ func (b *Bakery) beatPlace(e Event) string {
 func (b *Bakery) hostOf(floor, visitor string) string {
 	if h := b.homeOn(floor); h != nil {
 		for _, id := range h.household() {
-			if id != visitor {
+			if id != visitor && !(b.Entities[id].Dead && b.hasManners()) { // Not the dead (manners.go).
 				return id
 			}
 		}

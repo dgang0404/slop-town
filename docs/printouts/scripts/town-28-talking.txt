@@ -1,0 +1,38 @@
+look
+wait until evening
+go home
+sleep
+time
+wait until morning
+time
+go out
+walk to arjun osei
+walk to the osei door
+knock on the osei door
+look
+introduce yourself to lucia osei
+talk to lucia osei
+1
+talk to lucia osei
+1
+2
+cancel
+introduce yourself to lina osei
+talk to lina osei
+1
+1
+cancel
+introduce yourself to tariq osei
+talk to tariq osei
+1
+cancel
+go out
+go into the bakery
+look
+talk to the baker
+1
+cancel
+talk to the porter
+1
+cancel
+story

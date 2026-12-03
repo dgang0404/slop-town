@@ -144,10 +144,10 @@ func TestEitherPersonOpensTheTableAcrossRestart(t *testing.T) {
 	}
 }
 
-// A shy table that knows nothing stays quiet, which embarrasses the asker.
+// An introverted table that knows nothing stays quiet, which embarrasses the asker.
 // Telling the clerk something earns thanks, which pleases them.
 func TestTableFeelingsAcrossRestart(t *testing.T) {
-	db := filepath.Join(t.TempDir(), "shy.sqlite")
+	db := filepath.Join(t.TempDir(), "introverted.sqlite")
 	asked := journalVisit(t, "south\nsouth\ntalk to the table\n4\njournal\n", "-second-table", "-minute-clock", "-seed", "1", "-db", db)
 	const silence = "I asked the table, “What sounds have you heard lately?” Nobody answered. My face felt warm."
 	if !strings.Contains(asked, silence) {
@@ -162,7 +162,7 @@ func TestTableFeelingsAcrossRestart(t *testing.T) {
 	}
 }
 
-// On seed 12 the table is shy. It goes quiet for a stranger, but after the
+// On seed 12 the table is introverted. It goes quiet for a stranger, but after the
 // player introduces themselves to both, the clerk answers.
 func TestIntroductionsDrawOutAShyTableAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "company.sqlite")

@@ -52,11 +52,11 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 		t.Fatal(got)
 	}
 
-	// The same shy member answers for the table among familiar people but not
+	// The same introverted member answers for the table among familiar people but not
 	// among strangers.
-	shy := b.Entities[clerk]
-	shy.Outgoing = 4
-	b.Entities[clerk] = shy
+	introvert := b.Entities[clerk]
+	introvert.Outgoing = 4
+	b.Entities[clerk] = introvert
 	speaks := func(circle []string) (n int) {
 		for tick := int64(1); tick <= 200; tick++ {
 			b.now = tick
@@ -95,7 +95,7 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 	}
 }
 
-// A shy table that knows nothing goes quiet for a stranger. Once the player
+// An introverted table that knows nothing goes quiet for a stranger. Once the player
 // has introduced themselves to both, the clerk says they don't know instead.
 func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
 	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"

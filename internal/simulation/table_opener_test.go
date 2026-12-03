@@ -71,18 +71,18 @@ func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 }
 
 func TestOpeningTheTableFollowsOutgoing(t *testing.T) {
-	bold, shy := 0, 0
+	outgoing, introvert := 0, 0
 	for tick := int64(1); tick <= 2000; tick++ {
 		if opensTable(42, tick, 9, 1) {
-			bold++
+			outgoing++
 		}
 		if opensTable(42, tick, 1, 9) {
-			shy++
+			introvert++
 		}
 	}
 	// About nine in ten and one in ten.
-	if bold < 1700 || shy > 300 {
-		t.Fatal(bold, shy)
+	if outgoing < 1700 || introvert > 300 {
+		t.Fatal(outgoing, introvert)
 	}
 }
 

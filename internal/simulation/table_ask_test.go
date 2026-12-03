@@ -76,24 +76,24 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	if r.Status != "accepted" || !strings.Contains(r.Message, "The clerk replies, “You told me "+told) {
 		t.Fatal(r, told)
 	}
-	// A shy clerk who alone knows lets the guest answer for the table, but
+	// An introverted clerk who alone knows lets the guest answer for the table, but
 	// still tells the story when asked by name.
-	shy := c.bakery.Entities[clerk]
-	shy.Outgoing = introvertedLevel
-	c.bakery.Entities[clerk] = shy
-	if r := ask("shy-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
+	introvert := c.bakery.Entities[clerk]
+	introvert.Outgoing = introvertedLevel
+	c.bakery.Entities[clerk] = introvert
+	if r := ask("introvert-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: hearsay})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "The clerk replies, “You told me "+told) {
 		t.Fatal(r)
 	}
-	// When both know, a shy guest lets the outgoing clerk speak, and a shy clerk lets the guest.
-	if r := ask("shy-clerk-both", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies,") {
+	// When both know, a introvert guest lets the outgoing clerk speak, and a introvert clerk lets the guest.
+	if r := ask("introvert-clerk-both", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies,") {
 		t.Fatal(r)
 	}
-	shy.Outgoing = 7
-	c.bakery.Entities[clerk] = shy
+	introvert.Outgoing = 7
+	c.bakery.Entities[clerk] = introvert
 	pages, err := c.Journal(player)
 	if err != nil {
 		t.Fatal(err)

@@ -36,7 +36,7 @@ The Shakespeare plays shape the telling. They decide how the story is told and w
 
 A small town should still feel full.
 
-- **People differ in how they talk.** Menus draw on what each person is like and what they know: a gossip offers news unasked, a shy person says little until trusted, someone grieving can't talk about the bakery's bread.
+- **People differ in how they talk.** Menus draw on what each person is like and what they know: an outgoing person offers news unasked, an introvert tells more in a quiet word alone, someone grieving can't talk about the bakery's bread.
 - **The town's own stories run alongside.** Courtships, falling-outs, errands and goals carry on through a mystery, and the player can step into them or not.
 - **Things to do that aren't questions.** Helping with work, sharing a meal, being let in more often as trust grows. These are ways to come to know people, which opens roads 4 and 5.
 
@@ -85,7 +85,7 @@ The owner approved the plan on 2 December 2026.
 3. The road-coverage test, with printouts of one town solved two ways. *Built (see below).*
    - The owner's exercise after step 3: the same town on the base game alone, then with the mod on top. *Done (see below).*
 4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7). *Both built (see below).*
-5. Menus that differ by person.
+5. Menus that differ by person. *Built (see below).*
 6. Noticing takes time: seeded furnishings, a first glance, looking around, closer looks, and listening, all by perception. It may come sooner, as it is also how a seeded room hides a clue.
 
 Each step comes with a content version, tests, and a playthrough read for coherence before it's printed.
@@ -198,4 +198,51 @@ Still open: a confidant or overhearer doesn't yet tell anyone what they heard, a
 The `go test ./...` suite (internal/simulation 418 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 - Simulation: the culprit tells the one they trust most, once, and the confidant remembers it as a story moment. The confession's words, a fragment of them, an overheard telling, and a murmur or the culprit's own words not kept as hearing. Listening at the door, and Hamlet's stages. [Step 4 checks](../../internal/simulation/confide_test.go)
+
+### Step 5 design: talking differs by who you talk to (2 December 2026)
+
+The owner's word: introverted and outgoing, never shy or confident, and both are good. So each end of the scale gets its own strength in how they answer, by the same rules for the player and for townsfolk. From content version 107 (`mannersVersion`, in manners.go), the person spoken to shapes the conversation:
+- **An outgoing person (outgoing 7 or more) offers news unasked.** Greeted, they answer with their latest news the greeter hasn't had from them, in the same breath: “Hello. Have you heard? At 9:12, I saw Ruth Ali take the trowel.” Grieving, they say it gently: “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.” It counts as told, so it isn't offered twice. Someone who keeps things private still keeps them from people they don't know.
+- **An introvert (outgoing 3 or less) opens up in a quiet word.** Talking with someone they know, with nobody else they can see within earshot, they trust that person a step more, once a day. Nothing announces it. Quiet talks over days add up, so an introvert may come to trust the player enough to confide in them (road 5).
+- **Someone grieving gets a word of sympathy, not small talk.** When the dead person was their partner, parent or child and they know of the death, the menu offers “I'm so sorry about Arjun.” first, by first name, and drops the bakery's bread and the workroom. Said once, it's met with an answer that fits who the dead was to them, never a thank-you (thanks would please the one who said it): a partner, “That's kind of you. I keep expecting them to walk in.”; a child, “It doesn't feel real yet. They were here at supper.”; a parent, “No one should outlive their child. But it's kind of you.” They warm a step to whoever said it.
+
+Owned by the simulation: who is which, the answers, trust and warmth. The terminal shows the menu and replies as it does now.
+
+### Step 5 results (2 December 2026)
+
+Built as designed above, in [manners.go](../../internal/simulation/manners.go), with two changes found by playing seed 28. The sympathy answer differs by who the dead was to the person, so a family doesn't answer in one voice. And it's never a thank-you, because being thanked pleases the one thanked (group_feelings.go), and sympathy shouldn't. A grieving outgoing person still offers their news, gently. Also fixed: from version 107, the story's “let me in” no longer names a dead member of the household.
+
+[Talking after a death](../printouts/town-28-talking.md) prints it. The other seven printouts don't change.
+
+Still open: offering sympathy isn't yet a moment of the story. Townsfolk don't yet offer each other sympathy unprompted. An introvert's quiet word works for townsfolk talking to each other, but no townsperson seeks one out. In the base game, townsfolk see too little day to day for outgoing news to come up often; noticing (step 6) will give them more to tell.
+
+The `go test ./...` suite (internal/simulation 429 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+- Simulation: an outgoing person offers news unasked, and not the same news twice; an introvert wouldn't. A quiet word gives trust once a day, not with someone else in earshot, and not to an outgoing person. Sympathy comes first, is answered without thanks, warms the grieving person, and isn't offered twice. Broken saves are rejected. [Step 5 checks](../../internal/simulation/manners_test.go)
+
+### Grief and sympathy that differ by person: design (2 December 2026)
+
+The owner, after reading step 5: “everyone shouldn't grieve the same and everyone should not have sympathy showing in the same way, it should be a seed dynamically.” So from content version 108 (`griefVersion`, in grief.go), each grieving person and each person offering sympathy does it their own way, drawn from their nature and the seed. The same rules hold for the player and the townsfolk.
+
+**How someone grieves.** Each bereaved person (the dead was their partner, parent or child) has a way of grieving, drawn once from their nature with a seeded lean:
+- **Open** (warm or outgoing, mostly): they talk about the dead, and a word of sympathy helps. “They'd have liked that you came by.”
+- **Quiet** (introverts, mostly): “Yes. I'd rather not talk about it just now.” They don't offer news unasked while grieving, even if outgoing. Sympathy still warms them a step.
+- **Brisk** (careful people, mostly): they keep busy. “There's a lot to see to. But it's kind of you.”
+- **Raw** (prickly people, mostly): “Everyone keeps saying that.” Sympathy doesn't warm them yet.
+
+Each way has a few answers, and the seed picks one for each person, so one family doesn't answer in one voice. How hard the news hits also varies. Today everyone in the household drops to the bottom of their mood and stays home the next day. From version 108, the drop is drawn by nature (calm people less, nervous people more), so some go out the next day and some don't.
+
+**How someone shows sympathy.** The words come from the speaker's nature:
+- warm: “I'm so sorry about Arjun.”
+- plain-spoken: “Hard news about Arjun.”
+- introverted: “I heard about Arjun. I'm sorry.”
+- outgoing: “I came as soon as I heard about Arjun.”
+
+The player starts in the middle, so they're offered the warm words, and others open as their nature moves. A townsperson offers sympathy on their own only if they liked the dead or are warm, with a seeded chance. Some never say anything.
+
+**A visit opens with a word.** A townsperson let into a home speaks to their host by those rules. They offer sympathy if the host grieves and it's theirs to offer. Otherwise, if one of them is an introvert and they're alone, it's a quiet word (step 5).
+
+**In the story.** Offering sympathy is a moment for both people: “I told Lucia Osei I was sorry about Arjun.” and “Ravi Silva told me they were sorry about Arjun.”
+
+**All emotions, not just grief.** The owner: “this goes for all emotions.” Every feeling in the game should differ by person, drawn from their nature and the seed: pleasure, embarrassment, irritation, low spirits, fear, grief, sympathy, and any added later. That covers how strongly it's felt, how long it lasts, how it shows, and whether it shows at all. Version 108 does this for grief and sympathy. Next comes an audit of the feelings already in the game, to find the rules that are the same for everyone, such as everyone in a household dropping to the bottom of their mood at a death, or every “Thank you” pleasing the speaker. Each one found gets a seeded, nature-drawn version in its own content version.
 

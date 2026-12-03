@@ -1,5 +1,16 @@
 # Printouts
 
+## Talking differs by who you talk to (2 December 2026, content version 107)
+
+Depth step 5. [Talking after a death, seed 28](town-28-talking.md): on the morning Arjun Osei is found, the player visits his family. To each of them the menu offers “I'm so sorry about Arjun.” first. His widow answers “That's kind of you. I keep expecting them to walk in.”, and his children “It doesn't feel real yet. They were here at supper.” Lucia and Lina are outgoing, so a hello brings their news unasked, said gently: “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.” At the bakery the baker's menu still has the bread.
+
+- **Outgoing people** (outgoing 7 or more) offer their latest news from the last day unasked when greeted, once each.
+- **Introverts** (outgoing 3 or less) open up in a quiet word: alone with someone they know, they trust them a step more, once a day, unannounced.
+- **The grieving** are offered sympathy first, by first name, and no talk of bread or the workroom. Each answers by who the dead was to them, warms a step to whoever said it, and isn't offered it again. The answer is never a thank-you, because being thanked would please the person offering sympathy.
+- **Fixed while playing it.** The story said “Arjun Osei let me into their home.” about the dead man's house. From version 107, the dead aren't named as the one who let you in.
+
+The other seven printouts don't change: none of them greets an outgoing person the morning after a crime, or visits the victim's family.
+
 ## Overheard (2 December 2026, content version 106)
 
 Depth step 4, the second half (road 5). [The overhearing way, seed 28](town-28-overhearing.md): the player asks the bookseller, Priya Nakamura, what she saw last night, then waits at her sweetheart's door. When her shop closes she comes and knocks, and through the door the player catches: “I have to tell someone. It was me. Arjun Osei. I never meant it to go so far.” The next morning the copper kettle lies by the body, and the player names her. The book is told after Hamlet.
