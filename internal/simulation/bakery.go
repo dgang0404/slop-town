@@ -542,43 +542,32 @@ func generateNotebookBakery(worldID string, clock *Timeline) (*Bakery, error) {
 // GenerateBakery initializes a world at tick zero using the first geography
 // draw. Rejecting a late or repeated initialization consumes no randomness.
 func GenerateBakery(worldID string, timeline *Timeline) (*Bakery, error) {
-	if !validID(worldID) || timeline == nil {
-		return nil, fmt.Errorf("bakery generation requires a world ID and a timeline")
-	}
-	if timeline.Tick() != 0 || timeline.draws["geography"] != 0 {
-		return nil, fmt.Errorf("bakery generation requires tick zero and an unused geography stream")
-	}
-	draw, err := timeline.Draw("geography")
+	b, streetEntry, err := generateStreet(worldID, timeline)
 	if err != nil {
 		return nil, err
 	}
-	row := 1 + int(draw&1)
-	prefix := url.PathEscape(worldID) + "/"
-	b := &Bakery{
-		WorldID: worldID, FloorID: prefix + "ground",
-		StreetID: prefix + "street", InteriorID: prefix + "bakery",
-		Seed: timeline.seed, GeneratorVersion: 1, ContentVersion: 1,
-	}
-	b.Cells = newCells(bakeryHeight)
-	for y := range b.Cells {
-		for x := range b.Cells[y] {
-			space := b.InteriorID
-			if x < 2 {
-				space = b.StreetID
-			}
-			b.Cells[y][x] = BakeryCell{SpaceID: space, Wall: x == 2 && y != row}
+	b.addBakeryInterior(streetEntry)
+	return b, nil
+}
+
+func (b *Bakery) addBakeryInterior(row int) {
+	prefix := url.PathEscape(b.WorldID) + "/"
+	b.InteriorID = prefix + "bakery"
+	for y, cells := range b.Cells {
+		for x := 2; x < len(cells); x++ {
+			cells[x] = BakeryCell{SpaceID: b.InteriorID, Wall: x == 2 && y != row}
 		}
 	}
 	onFloor := func(x, y int) Placement {
 		return Placement{Cell: CellPosition{FloorID: b.FloorID, X: x, Y: y}}
 	}
-	b.Entities = map[string]SpatialEntity{
-		prefix + "player": {Name: "player", Kind: Actor, Placement: onFloor(1, row)},
-		prefix + "door":   {Name: "bakery door", Kind: Door, Placement: onFloor(2, row)},
-		prefix + "crate":  {Name: "crate", Kind: Container, Placement: onFloor(3, row-1)},
-		prefix + "spoon":  {Name: "wooden spoon", Kind: Item, Portable: true, Placement: Placement{HolderID: prefix + "crate"}},
+	for id, e := range map[string]SpatialEntity{
+		prefix + "door":  {Name: "bakery door", Kind: Door, Placement: onFloor(2, row)},
+		prefix + "crate": {Name: "crate", Kind: Container, Placement: onFloor(3, row-1)},
+		prefix + "spoon": {Name: "wooden spoon", Kind: Item, Portable: true, Placement: Placement{HolderID: prefix + "crate"}},
+	} {
+		b.Entities[id] = e
 	}
-	return b, nil
 }
 
 // PositionOf follows the placement chain to its floor cell, checking each
@@ -616,7 +605,10 @@ func (b *Bakery) PositionOf(id string) (CellPosition, error) {
 // Validate checks space references and every entity's chain of parents.
 func (b *Bakery) Validate() error {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if !validID(b.WorldID) || b.FloorID != prefix+"ground" || b.StreetID != prefix+"street" || b.InteriorID != prefix+"bakery" {
+	if err := b.validateGround(); err != nil {
+		return err
+	}
+	if b.InteriorID != prefix+"bakery" {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {

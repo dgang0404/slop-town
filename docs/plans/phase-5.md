@@ -148,3 +148,7 @@ New towns give each shop an individual ID. Shops sharing a kind have distinct nu
 ## Town location inventory (3 December 2026)
 
 SQLite saves the locations reported by the simulation. The seed-42 play/save/reopen comparison matched the previous build. The full suite and Phase 0 passed with both expected smoke hashes.
+
+## Street before buildings (3 December 2026)
+
+Street generation now creates the outdoor floor and places the player before bakery construction. A street-only generation test passed. A seed-42 play/save/reopen comparison matched the previous executable’s output, town snapshot and queryable rows. The full suite and Phase 0 passed, including both expected smoke hashes. Generating a playable town without a bakery and guaranteeing a reachable food source in every seed remain open.
