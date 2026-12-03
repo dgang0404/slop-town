@@ -18,28 +18,8 @@ func saveTownRows(tx *sql.Tx, world, timeline string, b *simulation.Bakery) erro
 	if b == nil {
 		return nil
 	}
-	location := func(id, kind string) error {
-		_, err := tx.Exec("INSERT INTO location VALUES(?,?,?,?)", world, timeline, id, kind)
-		return err
-	}
-	for _, place := range []struct{ id, kind string }{{b.StreetID, "street"}, {b.InteriorID, "bakery"}} {
-		if err := location(place.id, place.kind); err != nil {
-			return err
-		}
-	}
-	for _, p := range b.Businesses {
-		if err := location(p.FloorID, p.Kind); err != nil {
-			return err
-		}
-	}
-
-	if b.Home != nil {
-		if err := location(b.Home.FloorID, b.Home.Kind); err != nil {
-			return err
-		}
-	}
-	for _, h := range b.Homes {
-		if err := location(h.FloorID, h.Kind); err != nil {
+	for _, place := range b.Locations() {
+		if _, err := tx.Exec("INSERT INTO location(world,timeline,id,kind) VALUES(?,?,?,?)", world, timeline, place.ID, place.Kind); err != nil {
 			return err
 		}
 	}
@@ -57,14 +37,7 @@ func saveTownRows(tx *sql.Tx, world, timeline string, b *simulation.Bakery) erro
 		if err != nil {
 			return err
 		}
-		place := cell.FloorID
-		if place == b.FloorID {
-			// The workroom is a room inside the bakery.
-			place = b.InteriorID
-			if b.Cells[cell.Y][cell.X].SpaceID == b.StreetID {
-				place = b.StreetID
-			}
-		}
+		place := b.LocationAt(cell)
 		if _, err = tx.Exec("INSERT INTO "+table+" VALUES(?,?,?,?,?,?,?,?)", world, timeline, id, e.Name, place, cell.X, cell.Y, e.Placement.HolderID); err != nil {
 			return err
 		}

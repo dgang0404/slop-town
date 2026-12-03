@@ -1,5 +1,9 @@
 # Printouts
 
+## Town location inventory (3 December 2026)
+
+SQLite saves the locations reported by the simulation. The seed-42 play/save/reopen comparison matched the previous build. The full suite and Phase 0 passed with both expected smoke hashes. This checkpoint changes the source of the save rows only.
+
 ## Shop identities and perceived actions (3 December 2026)
 
 New towns give each shop an individual ID. Shops sharing a kind have distinct numbered doors. The action menu checks the observing actor’s view before naming shops or offering work at a visible prep bench. In the seed-42 bakery scene, the menu now omits the unseen greengrocer’s. All nine scripts replayed and all five mysteries reached their solutions. Different shop IDs affect seeded shop ages and the ordering of visible doors. No player scripts needed edits. Replaying seed 28 also exposed an attempted SQLite position lookup for consumed flour. Consumed items now leave the current item table when the simulation removes their placement. The full test suite and Phase 0 passed. Both seed-42 smoke runs produced `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

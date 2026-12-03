@@ -14,6 +14,8 @@ Start with [the roadmap](../plans/depth.md#current-roadmap-3-december-2026) for 
 | person | world, timeline, id | Actor name, location and coordinates |
 | item | world, timeline, id | Item name, location, coordinates and immediate holder |
 
+[locations.go](../../internal/simulation/locations.go) supplies the places in a town and maps entity positions to their containing location. SQLite writes those IDs when saving and when upgrading older saves.
+
 The snapshot supplies the full state on load. These three tables are inspection copies refreshed in the same save transaction. Opening an older save for play populates them. For example, use `SELECT id, kind FROM location ORDER BY kind, id;`.
 
 The dotted lines below follow shared world and timeline identifiers. The migration declares no foreign keys.
