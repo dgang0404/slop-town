@@ -194,9 +194,11 @@ func townsfolkNumber(id string) int {
 // familyNames gives a married couple and their children one family name, the
 // first partner's, keeping every name in town different.
 func (b *Bakery) familyNames() error {
-	used := map[string]bool{}
+	used, firsts := map[string]bool{}, map[string]int{}
 	for _, e := range b.Entities {
 		used[e.Name] = true
+		first, _, _ := strings.Cut(e.Name, " ")
+		firsts[first]++
 	}
 	given := b.givenNameList()
 	for _, h := range b.Homes {
@@ -208,8 +210,15 @@ func (b *Bakery) familyNames() error {
 			e := b.Entities[id]
 			first, _, _ := strings.Cut(e.Name, " ")
 			name := first + " " + family
-			for try := uint64(0); used[name] && name != e.Name; try++ {
-				if try == 64 {
+			// Another first name if the whole name is taken, or, while the
+			// list allows, if someone else already has this first name.
+			taken := func(name string, try uint64) bool {
+				given, _, _ := strings.Cut(name, " ")
+				shared := firsts[given] > 1 || given != first && firsts[given] > 0
+				return used[name] && name != e.Name || shared && try < firstNameTries
+			}
+			for try := uint64(0); taken(name, try); try++ {
+				if try == firstNameTries+16 {
 					return fmt.Errorf("the name lists are too short for this town's families")
 				}
 				name = given[seededSample(b.Seed, "name/family-given/"+id, try)%uint64(len(given))].Name + " " + family
@@ -217,6 +226,10 @@ func (b *Bakery) familyNames() error {
 			if name != e.Name {
 				delete(used, e.Name)
 				used[name] = true
+				was, _, _ := strings.Cut(e.Name, " ")
+				now, _, _ := strings.Cut(name, " ")
+				firsts[was]--
+				firsts[now]++
 				e.Name = name
 				b.Entities[id] = e
 			}

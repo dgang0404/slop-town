@@ -293,5 +293,15 @@ The owner, reading the town preview: two people shared a first name (“Wren Wic
 2. **The opening tells the world first, then the town's story.** It begins with a setting line: era, genre and culture, such as “Present day. An ordinary village where everyone knows the baker's hours.” Then come two or three lines of the town's own history: how the street came to be, when a shop opened, a quarrel between two families. Only then come the people. Small personal events (who told whom a fib, who helped whom) leave the opening. They stay in the town's past, and people still remember them.
 3. **A setting for the base game and each content pack.** The base game is a present-day, everyday village. Hedge magic is folk fantasy, with charms and brews. The murder mystery changes no setting, and gives no spoilers. The opening and, later, the narration use the setting. A sci-fi pack comes later, as its own step (foundation first).
 
+**First names, done.** New towns and families redraw a first name already taken, up to 48 times. In 40 seeds, every village and town has no repeated first name; in the largest town (96 townsfolk, 72 given names) a name repeats only once the list runs out. Before the change, seed 1's town had Daniel Mensah and Daniel Blackwood. None of the nine printouts changes. The `go test ./...` suite, the phase 0 check script and the seed-42 smoke command passed, with the smoke hash unchanged ([names check](../../internal/simulation/names_test.go)).
+
 Order: commit version 108, then names, then the opening and settings, then the feelings audit's first item (a death hits each person differently).
+
+### Reading the terminal (2 December 2026)
+
+The owner, reading the printouts:
+- **“You notice …”.** When a person comes into view while you stay in the same place, the turn says so on its own line: “You notice Bramble Oakhollow to the south.” It isn't folded into “To the south: …”. Things are still listed as before. Going into a new place still lists everyone, because everything there is new.
+- **The menu's instructions go under the choices.** “What do you say?”, then the numbered choices, then “Enter a number, or type cancel or another command to move on.” on the last line, where the eye is when choosing. The “Which … do you mean?” menus follow the same layout.
+- **Only what you can see.** “Out of sight now: the clerk, the guest, and the street phone.” takes space and doesn't help. When you move, nothing is said about what's now behind you. When you stay put and a person you were watching walks out of view, one short line says so: “Saffron Fischer goes out of sight.” Things get no such line.
+- **The map key.** It already prints under the first map of a game, and `key` shows it again. `help` will say so.
 

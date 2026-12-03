@@ -38,6 +38,10 @@ const (
 	townsfolkPrefix = "townsfolk-"
 )
 
+// firstNameTries is how many draws a new resident gets to find a first name
+// nobody in town has. Only past it may a first name repeat.
+const firstNameTries = 48
+
 // NameEntry is one name on a name list. Its ID is what a mod's list can change.
 type NameEntry struct{ ID, Name string }
 
@@ -140,7 +144,7 @@ func (b *Bakery) addTownsfolk(size string, population int) error {
 	b.ContentVersion = townVersion
 	b.Town, b.Population = size, population
 	given, family := b.givenNameList(), b.familyNameList()
-	used := map[string]bool{}
+	used, usedFirst := map[string]bool{}, map[string]bool{}
 	for _, e := range b.Entities {
 		used[e.Name] = true
 	}
@@ -148,10 +152,12 @@ func (b *Bakery) addTownsfolk(size string, population int) error {
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		name := ""
-		for try := range uint64(64) {
+		for try := range uint64(firstNameTries + 16) {
 			first := given[seededSample(b.Seed, "name/given/"+id, try)%uint64(len(given))]
 			last := family[seededSample(b.Seed, "name/family/"+id, try)%uint64(len(family))]
-			if full := first.Name + " " + last.Name; !used[full] {
+			// A first name already in town is drawn again, unless the list
+			// runs short (owner request, 2 December 2026).
+			if full := first.Name + " " + last.Name; !used[full] && (!usedFirst[first.Name] || try >= firstNameTries) {
 				name = full
 				break
 			}
@@ -160,6 +166,8 @@ func (b *Bakery) addTownsfolk(size string, population int) error {
 			return fmt.Errorf("the name lists are too short for a town of %d", population)
 		}
 		used[name] = true
+		first, _, _ := strings.Cut(name, " ")
+		usedFirst[first] = true
 		home := Home{Kind: apartmentHome, Owner: id, FloorID: id + "-home", Outside: street, Cells: newCells(bakeryHeight)}
 		for y, line := range homeStyles[apartmentHome].plan {
 			for x, tile := range line {
