@@ -4,7 +4,7 @@
 
 Seed 42 with the hedge magic mod, a pack of words and lists with no rules of its own. It keeps the base town's shape: ten people, the same homes, the same past and the same jobs. But some of the people have the mod's names, the street is Moonwell Row, and the bookshop is a charm shop. Ruth Ali is Ruth Ashgrove here, Kenji Kowalski is Kenji Castillo, Wei Vasquez is Mira Vasquez, and Nora Wong is Marisol Silverleaf, the charm-maker. The clerk hopes “to learn the old charms my grandmother knew”, one of the mod's own hopes. The porter's keepsake happens to be the base game's silver locket.
 
-The player plays the same day as in [the base game alone](town-42-base-game.md), with the names changed, and calls in at the charm shop. **Nobody dies. The book is told after A Midsummer Night's Dream, the mod's play, whose stages follow the day: “Into the wood”, “Strangers met” and “A favour done”.**
+The player plays the same day as in [the base game alone](town-42-base-game.md), with the names changed, and calls in at the charm shop. **Nobody dies. Familiar greetings no longer create new-meeting moments, so this quieter day is now told after Twelfth Night. The mod's A Midsummer Night's Dream remains available when the events fit it.**
 
 This is one of [the printouts of mods stacking](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
@@ -78,7 +78,7 @@ You reach the porter.
 
 > hi porter
 
-You introduce yourself to the porter.
+You say, “Hello.” The porter replies, “Good to see you again.”
   • You notice the baker in the bakery doorway, a familiar face.
   • To the north: the porter.
   • Ruth Ashgrove goes out of sight.
@@ -236,7 +236,7 @@ You ask the table, “What have you seen around here?” The clerk replies, “I
 
 > hi clerk
 
-You introduce yourself to the clerk.
+You say, “Hello.” The clerk replies, “Good to see you again.”
 
 > talk to the clerk
 What do you say?
@@ -272,7 +272,7 @@ Enter a number, or type cancel or another command to move on.
 
 > hi guest
 
-You introduce yourself to the guest.
+You say, “Hello.” The guest replies, “Good to see you again.”
 
 > talk to the guest
 What do you say?
@@ -350,7 +350,7 @@ aa @  # ? ?
 
 > hi kenji castillo
 
-You introduce yourself to Kenji Castillo.
+You say, “Hello.” Kenji Castillo replies, “Good to see you again.”
 
 > talk to kenji castillo
 What do you say?
@@ -458,7 +458,7 @@ You are in the greengrocer's.
 
 > hi ruth ashgrove
 
-You introduce yourself to Ruth Ashgrove.
+You say, “Hello.” Ruth Ashgrove replies, “Good to see you again.”
 
 > talk to ruth ashgrove
 What do you say?
@@ -559,7 +559,7 @@ You are in the charm shop.
 
 > hi marisol silverleaf
 
-You introduce yourself to Marisol Silverleaf.
+You say, “Hello.” Marisol Silverleaf replies, “Good to see you again.”
 
 > talk to marisol silverleaf
 What do you say?
@@ -788,7 +788,7 @@ You stop waiting. Alma Delacroix comes up to you.
 
 > hi alma delacroix
 
-You introduce yourself to Alma Delacroix.
+You say, “Hello.” Alma Delacroix replies, “Good to see you again.”
 
 > talk to alma delacroix
 What do you say?
@@ -871,7 +871,7 @@ It is evening now.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: I met the porter, the clerk, the guest, and Kenji Castillo. The morning passed quietly on the street. I met Ruth Ashgrove and Marisol Silverleaf. I brought the porter what they'd asked for. I met Alma Delacroix.
+The day so far: The morning passed quietly on the street. I brought the porter what they'd asked for.
 
 > wait until late evening
 
@@ -905,7 +905,7 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I met the porter, the clerk, the guest, and Kenji Castillo. The morning passed quietly on the street. I met Ruth Ashgrove and Marisol Silverleaf. I brought the porter what they'd asked for. I met Alma Delacroix.
+Looking back on the day: The morning passed quietly on the street. I brought the porter what they'd asked for.
 You wake up.
 
 > time
@@ -1009,11 +1009,11 @@ Nothing much has happened today.
 
 > book
 The Book of a Life
-A stranger's days in a village of 10 on Moonwell Row, after A Midsummer Night's Dream.
+A stranger's days in a village of 10 on Moonwell Row, after Twelfth Night.
 
-Chapter 1 — Into the wood · Strangers met · A favour done
-“Jack shall have Jill; nought shall go ill.” — A Midsummer Night's Dream, Act 3, Scene 2
+Chapter 1 — A stranger in town
+“If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 1 of spring, year 1
-I met the porter, the clerk, the guest, and Kenji Castillo. The morning passed quietly on the street. I met Ruth Ashgrove and Marisol Silverleaf. I brought the porter what they'd asked for. I met Alma Delacroix. The day passed quietly at home.
+The morning passed quietly on the street. I brought the porter what they'd asked for. The day passed quietly at home.
 ```

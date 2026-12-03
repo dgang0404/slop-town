@@ -4,7 +4,7 @@
 
 The base game, with no mod. This is the same town as the two mystery printouts (same seed, people, names and past), with only the foundation: the town's routines, errands, talk, and the narrator telling the player's story after a Shakespeare play. Nobody dies.
 
-On the first morning the player meets the porter, who would trade an old pocket mirror for a mint sprig. The mint planter is dry, so the player waters it and spends the day meeting people: the clerk and the guest at their table, Kenji Kowalski (“I'd like people round here to think well of me.”), Ruth Ali in the greengrocer's, and Alma Delacroix. By early afternoon the mint has new leaves. The player picks a sprig, takes it to the porter in the bakery, gets the mirror and looks into it. They go home early, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after Twelfth Night.**
+On the first morning the player greets the porter, who would trade an old pocket mirror for a mint sprig. The mint planter is dry, so the player waters it and spends the day talking with familiar people: the clerk and the guest at their table, Kenji Kowalski (“I'd like people round here to think well of me.”), Ruth Ali in the greengrocer's, and Alma Delacroix. By early afternoon the mint has new leaves. The player picks a sprig, takes it to the porter in the bakery, gets the mirror and looks into it. They go home early, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after Twelfth Night.**
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -78,7 +78,7 @@ You reach the porter.
 
 > hi porter
 
-You introduce yourself to the porter.
+You say, “Hello.” The porter replies, “Good to see you again.”
   • You notice the baker in the bakery doorway, a familiar face.
   • To the north: the porter.
   • Ruth Ali goes out of sight.
@@ -236,7 +236,7 @@ You ask the table, “What have you seen around here?” The clerk replies, “I
 
 > hi clerk
 
-You introduce yourself to the clerk.
+You say, “Hello.” The clerk replies, “Good to see you again.”
 
 > talk to the clerk
 What do you say?
@@ -272,7 +272,7 @@ Enter a number, or type cancel or another command to move on.
 
 > hi guest
 
-You introduce yourself to the guest.
+You say, “Hello.” The guest replies, “Good to see you again.”
 
 > talk to the guest
 What do you say?
@@ -350,7 +350,7 @@ aa @  # ? ?
 
 > hi kenji kowalski
 
-You introduce yourself to Kenji Kowalski.
+You say, “Hello.” Kenji Kowalski replies, “Good to see you again.”
 
 > talk to kenji kowalski
 What do you say?
@@ -458,7 +458,7 @@ You are in the greengrocer's.
 
 > hi ruth ali
 
-You introduce yourself to Ruth Ali.
+You say, “Hello.” Ruth Ali replies, “Good to see you again.”
 
 > talk to ruth ali
 What do you say?
@@ -702,7 +702,7 @@ You stop waiting. Alma Delacroix comes up to you.
 
 > hi alma delacroix
 
-You introduce yourself to Alma Delacroix.
+You say, “Hello.” Alma Delacroix replies, “Good to see you again.”
 
 > talk to alma delacroix
 What do you say?
@@ -785,7 +785,7 @@ It is evening now.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix.
+The day so far: The morning passed quietly on the street. The day passed quietly on the street. I brought the porter what they'd asked for.
 
 > wait until late evening
 
@@ -819,7 +819,7 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix.
+Looking back on the day: The morning passed quietly on the street. The day passed quietly on the street. I brought the porter what they'd asked for.
 You wake up.
 
 > time
@@ -925,9 +925,9 @@ Nothing much has happened today.
 The Book of a Life
 A stranger's days in a village of 10 on Honeysuckle Row, after Twelfth Night.
 
-Chapter 1 — A stranger in town · A new face
-“Some are born great, some achieve greatness, and some have greatness thrust upon 'em.” — Twelfth Night, Act 2, Scene 5
+Chapter 1 — A stranger in town
+“If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 1 of spring, year 1
-I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix. The day passed quietly at home.
+The morning passed quietly on the street. The day passed quietly on the street. I brought the porter what they'd asked for. The day passed quietly at home.
 ```

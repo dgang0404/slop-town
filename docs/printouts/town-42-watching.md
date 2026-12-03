@@ -2,7 +2,7 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The watching way. On the first day the player meets the porter, waters the mint planter, chats at the table and sleeps the afternoon away. In the evening they wait on the street by the bakery. As night comes they see Alma Delacroix fall at the far end of the street, with Wei Vasquez beside them, and the wait stops. From version 105 that's a moment of the player's story: “I saw Alma Delacroix fall.” Up close: no breath, and “a bruise on the brow, with a small cut where a corner struck”. In the morning the player asks nobody anything, so Wei has nobody to fear. They knock at the Vasquez door, Wei Vasquez lets them in, and beside them is a marble bookend, “a heavy block of marble, with sharp corners”, freshly chipped. **Solved by what the player saw, and the weapon fitting the wound.** The book is told after Twelfth Night: a stranger's days, with no questions in them.
+The watching way. On the first day the player greets the porter, waters the mint planter, chats at the table and sleeps the afternoon away. In the evening they wait on the street by the bakery. As night comes they see Alma Delacroix fall at the far end of the street, with Wei Vasquez beside them, and the wait stops. From version 105 that's a moment of the player's story: “I saw Alma Delacroix fall.” Up close: no breath, and “a bruise on the brow, with a small cut where a corner struck”. In the morning the player asks nobody anything, so Wei has nobody to fear. They knock at the Vasquez door, Wei Vasquez lets them in, and beside them is a marble bookend, “a heavy block of marble, with sharp corners”, freshly chipped. **Solved by what the player saw, and the weapon fitting the wound.** The book is told after Twelfth Night: a stranger's days, with no questions in them.
 
 This is one of [two ways through the same town](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-watching.txt](scripts/town-42-watching.txt). To play it again:
 
@@ -93,7 +93,7 @@ You reach the porter.
 
 > hi porter
 
-You introduce yourself to the porter.
+You say, “Hello.” The porter replies, “Good to see you again.”
   • You notice the baker in the bakery doorway, a familiar face.
   • To the north: the porter.
   • Ruth Ali goes out of sight.
@@ -250,7 +250,7 @@ You stop waiting. Kenji Kowalski comes up to you.
 Day 1 of spring, year 1, 8:26 (morning).
 
 > story
-The day so far: I met the porter.
+Nothing much has happened today.
 
 > go home
 
@@ -271,7 +271,6 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I met the porter.
 You wake up.
 
 > time
@@ -374,7 +373,7 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I met the porter. The day passed quietly at home. I saw Alma Delacroix fall. I found Alma Delacroix lying still, and they weren't breathing.
+Looking back on the day: The day passed quietly at home. I saw Alma Delacroix fall. I found Alma Delacroix lying still, and they weren't breathing.
 You wake up.
 
 > time
@@ -452,7 +451,7 @@ Chapter 1 — A stranger in town
 “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 1 of spring, year 1
-I met the porter. The day passed quietly at home. I saw Alma Delacroix fall. I found Alma Delacroix lying still, and they weren't breathing. The day passed quietly at home.
+The day passed quietly at home. I saw Alma Delacroix fall. I found Alma Delacroix lying still, and they weren't breathing. The day passed quietly at home.
 
 Day 2 of spring, year 1, so far
 Wei Vasquez let me into their home. I found the marble bookend, and it bore the mark of what had been done. I named Wei Vasquez as the one who did it, and it all came out.

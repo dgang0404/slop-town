@@ -80,3 +80,18 @@ func TestTheGamesWordsInPlay(t *testing.T) {
 		}
 	}
 }
+
+func TestGreetingWordsInNewTowns(t *testing.T) {
+	w := gameWords{Greet: "howdy", QuickGreetings: true}
+	if command, hint := w.inOtherWords("howdy the porter"); command != "greet the porter" || hint != "" {
+		t.Fatal(command, hint)
+	}
+	action, args, err := parsePlayAction("greet porter", "greet porter")
+	if err != nil || action != simulation.ActionGreet || args.Target != "porter" {
+		t.Fatal(action, args, err)
+	}
+	out := playSave(t, t.TempDir()+"/hello.sqlite", "south\nhi porter\nhi porter\nstory\n", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	if strings.Count(out, "You say, “Hello.”") != 2 || strings.Contains(out, "You introduce yourself") || strings.Contains(out, "I met the porter") {
+		t.Fatal(out)
+	}
+}

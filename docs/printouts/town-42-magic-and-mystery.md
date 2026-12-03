@@ -78,7 +78,7 @@ You reach the porter.
 
 > hi porter
 
-You introduce yourself to the porter.
+You say, “Hello.” The porter replies, “Good to see you again.”
   • You notice the baker in the bakery doorway, a familiar face.
   • To the north: the porter.
   • Ruth Ashgrove goes out of sight.
@@ -236,7 +236,7 @@ You ask the table, “What have you seen around here?” The clerk replies, “I
 
 > hi clerk
 
-You introduce yourself to the clerk.
+You say, “Hello.” The clerk replies, “Good to see you again.”
 
 > talk to the clerk
 What do you say?
@@ -272,7 +272,7 @@ Enter a number, or type cancel or another command to move on.
 
 > hi guest
 
-You introduce yourself to the guest.
+You say, “Hello.” The guest replies, “Good to see you again.”
 
 > talk to the guest
 What do you say?
@@ -350,7 +350,7 @@ aa @  # ? ?
 
 > hi kenji castillo
 
-You introduce yourself to Kenji Castillo.
+You say, “Hello.” Kenji Castillo replies, “Good to see you again.”
 
 > talk to kenji castillo
 What do you say?
@@ -458,7 +458,7 @@ You are in the greengrocer's.
 
 > hi ruth ashgrove
 
-You introduce yourself to Ruth Ashgrove.
+You say, “Hello.” Ruth Ashgrove replies, “Good to see you again.”
 
 > talk to ruth ashgrove
 What do you say?
@@ -559,7 +559,7 @@ You are in the charm shop.
 
 > hi marisol silverleaf
 
-You introduce yourself to Marisol Silverleaf.
+You say, “Hello.” Marisol Silverleaf replies, “Good to see you again.”
 
 > talk to marisol silverleaf
 What do you say?
@@ -788,7 +788,7 @@ You stop waiting. Alma Delacroix comes up to you.
 
 > hi alma delacroix
 
-You introduce yourself to Alma Delacroix.
+You say, “Hello.” Alma Delacroix replies, “Good to see you again.”
 
 > talk to alma delacroix
 What do you say?
@@ -871,7 +871,7 @@ It is evening now.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: I met the porter, the clerk, the guest, and Kenji Castillo. The morning passed quietly on the street. I met Ruth Ashgrove and Marisol Silverleaf. I brought the porter what they'd asked for. I met Alma Delacroix.
+The day so far: The morning passed quietly on the street. I brought the porter what they'd asked for.
 
 > wait until late evening
 
@@ -905,7 +905,7 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I met the porter, the clerk, the guest, and Kenji Castillo. The morning passed quietly on the street. I met Ruth Ashgrove and Marisol Silverleaf. I brought the porter what they'd asked for. I met Alma Delacroix.
+Looking back on the day: The morning passed quietly on the street. I brought the porter what they'd asked for.
 You wake up.
 
 > time
@@ -1068,7 +1068,7 @@ You go into the bakery. You enter the bakery.
 
 > hi mira vasquez
 
-You introduce yourself to Mira Vasquez.
+You say, “Hello.” Mira Vasquez replies, “Good to see you again.”
 
 > talk to mira vasquez
 What do you say?
@@ -1360,7 +1360,7 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Alma Delacroix is dead. I met Mira Vasquez. Mira Vasquez's eyes slipped away from mine as they told me. I found out that what Mira Vasquez told me wasn't true. Mira Vasquez confessed to me.
+Looking back on the day: Alma Delacroix is dead. Mira Vasquez's eyes slipped away from mine as they told me. I found out that what Mira Vasquez told me wasn't true. Mira Vasquez confessed to me.
 You wake up.
 
 > time
@@ -1488,13 +1488,13 @@ A stranger's days in a village of 10 on Moonwell Row, after Hamlet.
 Chapter 1 — The story begins
 
 Day 1 of spring, year 1
-I met the porter, the clerk, the guest, and Kenji Castillo. The morning passed quietly on the street. I met Ruth Ashgrove and Marisol Silverleaf. I brought the porter what they'd asked for. I met Alma Delacroix. The day passed quietly at home.
+The morning passed quietly on the street. I brought the porter what they'd asked for. The day passed quietly at home.
 
 Chapter 2 — A death · Questions · The conscience caught
 “The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Alma Delacroix had died. I met Mira Vasquez. Mira Vasquez's eyes slipped away from mine as they told me. I found out that what Mira Vasquez told me wasn't true. Mira Vasquez confessed to me. The day passed quietly at home.
+Word came that Alma Delacroix had died. Mira Vasquez's eyes slipped away from mine as they told me. I found out that what Mira Vasquez told me wasn't true. Mira Vasquez confessed to me. The day passed quietly at home.
 
 Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2

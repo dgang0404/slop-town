@@ -167,6 +167,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	session.showScene(stdout, scene)
 	session.words = wordsFor(scene.WordDraw)
+	session.words.QuickGreetings = scene.QuickGreetings
 	session.responseLimit = responseLimit(scene.Difficulty)
 	session.typeInFull = !scene.QuickCommands
 	if session.responseLimit > 0 {
@@ -233,7 +234,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			count = 1
 		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive:
 			count = 3
-		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel, simulation.ActionUse, simulation.ActionRead:
+		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionGreet, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel, simulation.ActionUse, simulation.ActionRead:
 		default:
 			flags.Usage()
 			return 2

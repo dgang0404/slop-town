@@ -184,7 +184,7 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		if b.ContentVersion < questVersion {
 			return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to use here."}
 		}
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionApproach, ActionHide:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Choose one target."}
 		}
@@ -219,6 +219,9 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 	}
 	if action == ActionRead {
 		return b.read(view.ObserverID, actor, args.Target)
+	}
+	if action == ActionGreet {
+		return b.greet(view, args.Target)
 	}
 	if action == ActionSpeak {
 		return b.speak(view, args.Target, args.Speech)
@@ -278,7 +281,8 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
 			return spatialEffect{}, targetUnavailable()
 		}
-		if b.ContentVersion >= everydayVersion && b.introducedTo(args.Target, view.ObserverID) {
+		if b.ContentVersion >= greetingsVersion && b.familiar(args.Target, view.ObserverID) ||
+			b.ContentVersion >= everydayVersion && b.introducedTo(args.Target, view.ObserverID) {
 			return spatialEffect{}, &actionFailure{"already_in_state", capitalized(b.theName(args.Target)) + " already knows you."} // (everyday.go)
 		}
 		return spatialEffect{kind: "actor_introduced", payload: EventPayload{Target: args.Target},

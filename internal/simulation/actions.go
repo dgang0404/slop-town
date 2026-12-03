@@ -73,7 +73,12 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 			offer(ActionWater, args)
 			offer(ActionHarvest, args)
 		case Actor:
-			offer(ActionIntroduce, args)
+			if b.ContentVersion >= greetingsVersion && b.familiarGreeting(actorID, target.Ref) {
+				offer(ActionGreet, args)
+			}
+			if b.ContentVersion < greetingsVersion || !b.familiar(target.Ref, actorID) {
+				offer(ActionIntroduce, args)
+			}
 			if lines := b.dialogueChoices(view, target.Ref, true); len(lines) > 0 {
 				add(ActionSpeak, ActionArgs{Target: target.Ref, Speech: lines[0].Line})
 				if b.ContentVersion >= phoneContentVersion {

@@ -506,6 +506,8 @@ func actionCommand(option simulation.ActionOption) string {
 			return "ask the " + option.Args.Target + " for their number"
 		}
 		return "talk to the " + option.Args.Target
+	case simulation.ActionGreet:
+		return "greet the " + option.Args.Target
 	case simulation.ActionIntroduce:
 		return "introduce yourself to the " + option.Args.Target
 	case simulation.ActionPut:
@@ -746,6 +748,11 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 			return simulation.ActionAskTable, simulation.ActionArgs{Target: "table"}, nil
 		}
 		return simulation.ActionSpeak, simulation.ActionArgs{Target: noun(rest[1:])}, nil
+	case "greet":
+		if noun(rest) == "" {
+			return "", args, errors.New("Use greet NAME.")
+		}
+		return simulation.ActionGreet, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "introduce":
 		if len(rest) < 3 || rest[0] != "yourself" || rest[1] != "to" || noun(rest[2:]) == "" {
 			return "", args, errors.New("Use introduce yourself to NAME.")

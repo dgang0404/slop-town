@@ -137,7 +137,7 @@ You reach the clerk.
 
 > hi clerk
 
-You introduce yourself to the clerk.
+You say, “Hello.” The clerk replies, “Good to see you again. Have you heard? At 20:40, I heard a heavy thud.”
 
 > talk to the clerk
 What do you say?
@@ -156,7 +156,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You say, “What did you see last night?” The clerk replies, “At 20:40, I heard a heavy thud.”
+You say, “What did you see last night?” The clerk replies, “That's all I noticed last night.”
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -173,7 +173,7 @@ Enter a number, or type cancel or another command to move on.
 
 > hi guest
 
-You introduce yourself to the guest.
+You say, “Hello.” The guest replies, “Good to see you again.”
 
 > talk to the guest
 What do you say?
@@ -267,7 +267,7 @@ You enter the bakery.
 
 > hi wei vasquez
 
-You introduce yourself to Wei Vasquez.
+You say, “Hello.” Wei Vasquez replies, “Good to see you again.”
 
 > talk to wei vasquez
 What do you say?
@@ -329,7 +329,7 @@ You go into the greengrocer's.
 
 > hi ruth ali
 
-You introduce yourself to Ruth Ali.
+You say, “Hello.” Ruth Ali replies, “Good to see you again.”
 
 > talk to ruth ali
 What do you say?
@@ -487,7 +487,7 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Alma Delacroix is dead. I met the clerk, the guest, and Wei Vasquez. Wei Vasquez's eyes slipped away from mine as they told me. I met Ruth Ali. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me.
+Looking back on the day: Alma Delacroix is dead. Wei Vasquez's eyes slipped away from mine as they told me. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me.
 You wake up.
 
 > time
@@ -622,7 +622,7 @@ Chapter 2 — A death · Questions · The conscience caught
 “The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Alma Delacroix had died. I met the clerk, the guest, and Wei Vasquez. Wei Vasquez's eyes slipped away from mine as they told me. I met Ruth Ali. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me. The day passed quietly at home.
+Word came that Alma Delacroix had died. Wei Vasquez's eyes slipped away from mine as they told me. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me. The day passed quietly at home.
 
 Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2

@@ -13,7 +13,7 @@ import (
 // everyday word for some commands, drawn from the town's seed, so one game
 // says “chill” where another says “hang out”:
 //   - a word for waiting, such as “chill”, with any length after it;
-//   - a greeting, such as “howdy NAME”, to introduce yourself;
+//   - a greeting, such as “howdy NAME”, to say hello or introduce yourself;
 //   - a way of asking what's new, such as “what's good, NAME?”, to ask what
 //     someone has seen around here.
 //
@@ -38,7 +38,10 @@ func init() {
 const askNews = "what they've seen"
 
 // gameWords are the everyday words one game takes.
-type gameWords struct{ Wait, Greet, News string }
+type gameWords struct {
+	Wait, Greet, News string
+	QuickGreetings    bool
+}
 
 // wordsFor draws a game's words from the seed's draw.
 func wordsFor(draw uint64) gameWords {
@@ -52,6 +55,9 @@ func wordsFor(draw uint64) gameWords {
 
 // help says which words this game takes.
 func (w gameWords) help() string {
+	if w.QuickGreetings {
+		return fmt.Sprintf("In this town, %s means wait, %s NAME says hello or introduces you to a stranger, and %s, NAME? asks what someone has seen.", w.Wait, w.Greet, w.News)
+	}
 	return fmt.Sprintf("In this town, %s means wait, %s NAME introduces you, and %s, NAME? asks what someone has seen.", w.Wait, w.Greet, w.News)
 }
 
@@ -90,6 +96,9 @@ func (w gameWords) inOtherWords(line string) (command, hint string) {
 		rest = strings.TrimPrefix(strings.TrimPrefix(rest, "to "), "there ")
 		if rest == "" || rest == "there" {
 			return line, "Say who you're greeting: " + w.Greet + " NAME."
+		}
+		if w.QuickGreetings {
+			return "greet " + rest, ""
 		}
 		return "introduce yourself to " + rest, ""
 	}

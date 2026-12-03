@@ -1,5 +1,13 @@
 # Printouts
 
+## Familiar greetings (content version 114, 3 December 2026)
+
+All nine current printouts were replayed without script changes. The six seed-42 transcripts now greet familiar people with “Hello.” and ordinary replies; their stories no longer invent meetings with people they already knew. The three seed-15/28 transcripts are unchanged. All five printed mysteries retain their solutions.
+
+The magic-only day now selects Twelfth Night because its new-meeting moments are gone. Its written summary has been updated. The game's existing “stranger” book framing on Easy remains a separate seeded-character presentation task, recorded in the [next-ten plan](../plans/depth.md#proposed-next-ten-after-familiar-greetings-3-december-2026). The earlier version-98 transcripts remain historical records.
+
+Focused checks, the short suite and failed-write/restart and old-save comparisons passed. The direct smoke hash is unchanged; the corrected full suite passed (simulation 551.522 s), and phase 0 passed (simulation 538.175 s), including vet, builds, pack validation and both smoke runs. The smoke SHA-256 remains `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
 ## Fear differs (content version 113, 3 December 2026)
 
 All nine current printouts were replayed. In the seed-42 investigations, Wei and Mira fetch the bookend immediately after being questioned. The scripts now approach them on the street to confront them; as the player leaves, they drop the bookend. The three cases still end in a confession, the weapon found and the culprit named.

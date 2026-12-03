@@ -28,7 +28,7 @@ var commandNotes = map[string]string{
 	"examine the": "take a closer look", "water the": "water the plant", "harvest the": "pick what has grown",
 	"knock on the": "knock and see who answers", "hide behind the": "crouch out of sight", "come out": "stand up from your cover",
 	"talk to the": "choose something to say", "talk to the table": "say something to everyone sitting there",
-	"introduce yourself to the": "tell them who you are", "give my number to the": "let them phone you",
+	"greet the": "say hello", "introduce yourself to the": "tell them who you are", "give my number to the": "let them phone you",
 	"ask the": "ask for their phone number", "give the": "hand it over", "use the": "use something you carry", "read the": "read a few pages",
 	"write to the": "post this letter", "read letter": "open your oldest unread letter", "call the": "phone them",
 	"look": "get a description of what you see", "calendar": "see today's date and time",
