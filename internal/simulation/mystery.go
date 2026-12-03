@@ -139,6 +139,7 @@ type Mystery struct {
 	// The culprit's fear (fear.go).
 	Feared   []string `json:",omitempty"` // Who the culprit fears: those who asked about last night or confronted them.
 	Disposed bool     `json:",omitempty"` // The culprit has got rid of the weapon.
+	Confided string   `json:",omitempty"` // Who the culprit told (confide.go).
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.

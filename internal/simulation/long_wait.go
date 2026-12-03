@@ -92,6 +92,9 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 
 // stopsWait reports whether a new notebook entry is voices that stop a wait.
 func (b *Bakery) stopsWait(entry NotebookEntry, actorID string) bool {
+	if entry.Confessed != "" {
+		return true // A confession overheard (confide.go).
+	}
 	if b.ContentVersion >= talkPauseVersion && entry.Subject != "" && b.isTownsperson(entry.Subject) && entry.Subject != actorID &&
 		(entry.Target == "" || b.isTownsperson(entry.Target) && entry.Target != actorID) {
 		return false // The bakery's own people chatting among themselves don't stop a wait; the journal keeps it (talk_pause.go).

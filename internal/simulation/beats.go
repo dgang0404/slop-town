@@ -45,6 +45,9 @@ const (
 	BeatHelpedBy  = "helped-by"  // Was brought what they'd asked for.
 	BeatSawFall   = "saw-fall"   // Saw the victim struck down (fear.go).
 	BeatWeapon    = "weapon"     // Found the weapon, with the mark of the deed on it (fear.go).
+	BeatConfided  = "confided"   // The culprit told them they did it (confide.go).
+	BeatOverheard = "overheard"  // Overheard the culprit say they did it.
+	BeatCaught    = "caught"     // Caught words of a confession, not knowing who spoke.
 )
 
 // Beat is one moment a character's story could be about.
@@ -97,6 +100,18 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 				b.ContentVersion >= readableVersion {
 				knewDead[p.Target] = true
 				add(BeatFoundDead, p.Target)
+			}
+		case "actors_conversed":
+			if p.Dialogue.Statement.Intent == confideIntent && b.ContentVersion >= confideVersion && actor != e.ActorID {
+				i := slices.IndexFunc(b.Notebooks[actor], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Confessed != "" })
+				switch {
+				case actor == p.Target:
+					add(BeatConfided, e.ActorID)
+				case i >= 0 && b.Notebooks[actor][i].Fragment:
+					add(BeatCaught, "")
+				case i >= 0:
+					add(BeatOverheard, e.ActorID)
+				}
 			}
 		case "crime_committed":
 			// Seeing the victim fall (fear.go). Not yet knowing they're dead.

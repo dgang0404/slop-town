@@ -81,6 +81,8 @@ func (b *Bakery) disposeTurn(scope Scope, id string, act func(Proposal) spatialE
 	switch {
 	case !holding && b.homeAt(at) == b.homeOf(id):
 		return act(Proposal{Action: ActionTake, Args: ActionArgs{Target: m.Weapon}})
+	case b.ContentVersion >= confideVersion && (b.businessAt(at) != nil || !holding && b.homeAt(at) != nil):
+		return act(Proposal{Action: ActionGoOut}) // Out of a shop, or someone else's home, first (confide.go).
 	case !holding:
 		return act(Proposal{Action: ActionGoHome})
 	case b.homeAt(at) != nil:

@@ -56,6 +56,7 @@ type NotebookEntry struct {
 	Asked        bool           `json:"asked,omitempty"`
 	Container    string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound        PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
+	Confessed    string         `json:"confessed,omitempty"` // Heard a culprit confess to killing this person (confide.go).
 }
 
 // Observe a take before the item enters a private inventory. A drop or put
@@ -84,7 +85,8 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 		b.recordAccusation(*event) // accuse.go
 	case "actors_conversed":
 		x := event.Payload.Dialogue
-		b.noteFear(*event) // fear.go
+		b.noteFear(*event)       // fear.go
+		b.noteConfidence(*event) // confide.go
 		b.noteRequest(*event)
 		b.smoothOver(*event)
 		b.console(*event)    // ways.go
@@ -519,6 +521,9 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 			if err := b.validConfrontNote(owner, e); err != nil {
 				return err
 			}
+			if !b.validConfession(owner, e) {
+				return fmt.Errorf("invalid confession memory for %q at sequence %d", owner, e.SourceSequence)
+			}
 			if (e.Feeling != "" || e.Strength != 0) && (!b.keepsMemories() || e.Strength < 1 || e.Strength > maxFelt ||
 				!slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, e.Feeling)) {
 				return fmt.Errorf("invalid remembered feeling for %q at sequence %d", owner, e.SourceSequence)
@@ -644,6 +649,9 @@ func (b *Bakery) validateNotebooks(tick int64) error {
 				}
 				if e.Response != "" {
 					break // A confrontation, checked by validConfrontNote.
+				}
+				if e.Confessed != "" {
+					break // A confidence told, checked by validConfession (confide.go).
 				}
 				fact, ok := b.entryAt(e.Subject, e.Reported)
 				if ok && fact.Reported != 0 {

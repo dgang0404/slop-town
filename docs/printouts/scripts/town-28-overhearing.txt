@@ -1,0 +1,38 @@
+look
+wait until evening
+go home
+sleep
+time
+wait until morning
+time
+go out
+look
+wait 60
+time
+go into the bookshop
+introduce yourself to priya nakamura
+talk to priya nakamura
+4
+cancel
+go out to the street
+walk to the abebe door
+look
+wait until evening
+wait 10
+look
+story
+go home
+sleep
+time
+wait until morning
+time
+go out
+walk to arjun osei
+look
+examine the copper kettle
+take the copper kettle
+wait 60
+look
+accuse priya nakamura on the street with the copper kettle
+story
+book

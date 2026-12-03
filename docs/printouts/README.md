@@ -1,5 +1,15 @@
 # Printouts
 
+## Overheard (2 December 2026, content version 106)
+
+Depth step 4, the second half (road 5). [The overhearing way, seed 28](town-28-overhearing.md): the player asks the bookseller, Priya Nakamura, what she saw last night, then waits at her sweetheart's door. When her shop closes she comes and knocks, and through the door the player catches: “I have to tell someone. It was me. Arjun Osei. I never meant it to go so far.” The next morning the copper kettle lies by the body, and the player names her. The book is told after Hamlet.
+
+- **Who the culprit tells.** The one person they trust most, if anyone at all trusts that far, never the victim. In the seed-42 town Wei Vasquez trusts nobody that far, so none of the seed-42 printouts change. Across 30 village seeds, 12 culprits have someone; ten of them live with that person.
+- **When.** From the morning after they first fear someone, by day, once their shop has closed. They go to that person (to their door, into a shop, or along the street) and tell them when nobody else they can see is within earshot.
+- **Who hears it.** As any talk is heard: someone seeing both of them within earshot, with who said it; round a corner, the words alone. And, new, someone standing just outside the door when it's said near the door inside, the words alone: “Through the Abebe door, you catch words: …” It stops a wait and is a moment of the story: “I caught someone saying they'd done it, but not who.”, “I overheard Priya Nakamura say they did it.”, or, for the confidant, “Priya Nakamura told me they did it.”
+- **Hamlet's stages** now take the new moments. Seeing the fall reaches “A death”. A confession caught, overheard or told reaches “Questions” and “The conscience caught”. Finding the weapon reaches “The conscience caught”. Without that, this game was told after As You Like It.
+- **Fixed while playing it.** At night a frightened culprit couldn't fetch the weapon from inside a shop or someone else's home. They now step out first.
+
 ## The culprit acts on fear (2 December 2026, content version 105)
 
 Depth step 4, the culprit's part (road 7), with two bugs from step 3. All six seed-42 printouts were played again. The base game and the magic mod alone are unchanged.

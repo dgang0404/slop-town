@@ -114,6 +114,7 @@ func TestBeatsInAPlayedMystery(t *testing.T) {
 		moveTo(b, player, Placement{Cell: b.Entities[m.Culprit].Placement.Cell})
 		c.Submit(player, spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: m.Culprit}))
 		ask(t, c, m.Culprit, "alibi", LastNightLine)
+		moveTo(c.bakery, player, Placement{Cell: c.bakery.Entities[m.Culprit].Placement.Cell}) // Feared, they may set off to tell someone (confide.go).
 		c.Submit(player, spatialProposal(c, "accuse", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: c.bakery.Entities[m.Weapon].Name}))
 		beats, err := c.StoryBeats(player)
 		if err != nil {

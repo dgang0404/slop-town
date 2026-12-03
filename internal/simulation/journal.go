@@ -219,6 +219,9 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 			} else if s.Murmur {
 				page := entryAt(e.Tick)
 				page.Observations = append(page.Observations, JournalObservation{Text: b.murmurWords()})
+			} else if s.Confessed != "" && (s.Fragment || s.Aside) {
+				page := entryAt(e.Tick)
+				page.Observations = append(page.Observations, JournalObservation{Text: b.confessionHeard(s)}) // confide.go
 			} else if s.Fragment {
 				page := entryAt(e.Tick)
 				page.Observations = append(page.Observations, JournalObservation{Text: b.fragmentWords()})

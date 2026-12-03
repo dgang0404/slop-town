@@ -330,10 +330,11 @@ const (
 	// stackVersion (103, in stacking.go): a day's meetings share one place in its recap.
 	// everydayVersion (104, in everyday.go): following at pace, a prep bench, no second introductions, and done errands remembered.
 	// fearVersion (105, in fear.go): the culprit fears who asks, keeps them out and gets rid of the weapon, and seeing the fall is remembered.
+	// confideVersion (106, in confide.go): the frightened culprit tells the one they trust most, and others may overhear.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = fearVersion
+	latestContentVersion = confideVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -373,7 +374,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = fearVersion
+		b.ContentVersion = confideVersion
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {

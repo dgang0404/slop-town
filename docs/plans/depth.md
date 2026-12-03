@@ -84,7 +84,7 @@ The owner approved the plan on 2 December 2026.
 2. Confronting (road 4), for players and NPCs alike. *Built (see below).*
 3. The road-coverage test, with printouts of one town solved two ways. *Built (see below).*
    - The owner's exercise after step 3: the same town on the base game alone, then with the mod on top. *Done (see below).*
-4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7). *The culprit's fear is built (see below); overhearing comes next.*
+4. Overhearing a confidence (road 5), and the culprit acting on what they fear (road 7). *Both built (see below).*
 5. Menus that differ by person.
 6. Noticing takes time: seeded furnishings, a first glance, looking around, closer looks, and listening, all by perception. It may come sooner, as it is also how a seeded room hides a clue.
 
@@ -175,9 +175,27 @@ From content version 105 (`fearVersion`, in [fear.go](../../internal/simulation/
 
 Playing seed 42 again changed three printouts. Asking Wei about last night now makes Wei shut the door and move the bookend that night. So each road that ended at Wei's home now finds the bookend beside the body the next morning, and waits for Wei to come by before naming them. Wei walks up in the afternoon of day 3, after a few waits cut short by other passers-by. The watching road is unchanged: that player asks nothing, so Wei fears nobody.
 
-Still to do in step 4: overhearing a confidence (road 5). Also not built yet: a culprit avoiding someone they fear on the street, or spreading a rumour about them.
+Overhearing came next (below). Not built yet: a culprit avoiding someone they fear on the street, or spreading a rumour about them.
 
 The `go test ./...` suite (internal/simulation 600 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 - Simulation: the asker is feared, and a refused question counts. The weapon is left at the far end and keeps its trace, the culprit stops once it's done, and the feared asker is shut out. Nobody asking means no fear, and an older town's culprit fears nobody. Falls are seen, become story moments and are told, in 14 sightings across 30 towns. A broken fear list is rejected. [Step 4 checks](../../internal/simulation/fear_test.go)
+
+### Step 4, second half: overhearing a confidence (2 December 2026)
+
+From content version 106 (`confideVersion`, in [confide.go](../../internal/simulation/confide.go)), all in the simulation, by the same rules for everyone:
+- **The confidant** is the one person the culprit trusts most, at trust 3 or more, alive and not the victim. Without one there's nobody to tell, and no road. In 30 village seeds with the mod, 12 culprits had someone: ten a partner or family in the same home, two someone living elsewhere.
+- **Going to them.** From the morning after they first fear someone, from 7:00 until 22:00, and not while at work in an open shop, the culprit goes to the confidant. They go to the confidant's door and knock to be let in, into the shop where the confidant is, or along the street to them.
+- **Telling it,** once, when the culprit sees nobody else within earshot: “I have to tell someone. It was me. (victim). I never meant it to go so far.” The confidant can only stare (“…”). It names no place or weapon.
+- **Hearing it.** The confidant remembers it. Anyone who sees both of them within earshot hears it with who said it. Anyone round a corner within a voice's carry hears the words alone. New: anyone just outside the front door, when it's said within two squares of where a visitor steps in, hears the words through the door. Each memory carries `Confessed`, stops a wait, and is a story moment (confided, overheard or caught). Ordinary townsfolk talk still doesn't stop a wait.
+- **The plays.** Hamlet's stages take the new moments, as listed in the [printouts](../printouts/README.md#overheard-2-december-2026-content-version-106).
+- **Fixed.** A culprit going for the weapon at night now steps out of a shop or someone else's home first. Before, they stayed put until the night was over.
+
+The seed-42 printouts don't change: Wei Vasquez trusts nobody that far. [Seed 28 is printed solved by overhearing](../printouts/town-28-overhearing.md). The player asks Priya Nakamura about last night, waits at her sweetheart Hassan Abebe's door, and catches her confession through it after her shop closes. The next morning they find the kettle by the body and name her.
+
+Still open: a confidant or overhearer doesn't yet tell anyone what they heard, and nobody can be asked about it. The player can't yet hide to listen on purpose, though hiding already keeps them out of the culprit's sight. A crowded home rarely gives the culprit a quiet moment.
+
+The `go test ./...` suite (internal/simulation 418 s), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+- Simulation: the culprit tells the one they trust most, once, and the confidant remembers it as a story moment. The confession's words, a fragment of them, an overheard telling, and a murmur or the culprit's own words not kept as hearing. Listening at the door, and Hamlet's stages. [Step 4 checks](../../internal/simulation/confide_test.go)
 

@@ -73,6 +73,9 @@ func (b *Bakery) mysteryTurn(scope Scope, id string, tick int64) (effect spatial
 		return spatialEffect{}, true
 	}
 	// The culprit.
+	if b.confiding(tick) {
+		return b.confideTurn(scope, id, act), true // Going to tell someone (confide.go).
+	}
 	if b.disposing(tick) {
 		return b.disposeTurn(scope, id, act), true // Getting rid of the weapon (fear.go).
 	}
@@ -251,6 +254,9 @@ func (b *Bakery) validCrime() error {
 	}
 	if (len(m.Feared) > 0 || m.Disposed) && (b.ContentVersion < fearVersion || !m.Found) || m.Disposed && len(m.Feared) == 0 {
 		return fmt.Errorf("invalid fear") // fear.go
+	}
+	if m.Confided != "" && (b.ContentVersion < confideVersion || len(m.Feared) == 0 || b.Entities[m.Confided].Kind != Actor || m.Confided == m.Culprit) {
+		return fmt.Errorf("invalid confidence") // confide.go
 	}
 	for _, id := range m.Feared {
 		if b.Entities[id].Kind != Actor || id == m.Culprit {
