@@ -1,5 +1,9 @@
 # Printouts
 
+## A death hits each person differently (content version 109, 2 December 2026)
+
+In [talking after a death](town-28-talking.md) the Osei family no longer all fall alike: Lina's and Tariq's eyes are red, Lucia's grief doesn't show, and Bartholomew, calm and brisk in grief, keeps busy. In [the overhearing way](town-28-overhearing.md) Bartholomew comes up to the player twice while they wait at the Abebe door, so the script waits twice more; the confession is overheard at 17:00 as before, and the story ends as it did. The other printouts are unchanged.
+
 ## The town's opening tells the world first (2 December 2026)
 
 Every printout opens anew. First the kind of world: “Present day. A working village, busy on weekdays and slow on Sundays.”, or with hedge magic, “Present day, with a little folk magic. A village where a brew for a cough is as ordinary as bread.” Then the town, how its street began (“Honeysuckle Row grew up around a chapel that became a library, then a chapel again.”), how long its shops have stood, and one thing from its past that still holds (“Oskar and Marcus Santos married three years ago.”). Then its people, as before. Nothing after the opening changes.

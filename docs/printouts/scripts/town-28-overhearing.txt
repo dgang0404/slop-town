@@ -17,6 +17,8 @@ go out to the street
 walk to the abebe door
 look
 wait until evening
+wait until evening
+wait until evening
 wait 10
 look
 story

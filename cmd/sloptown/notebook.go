@@ -80,6 +80,13 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if hardened, err := storage.BakeryHardened(*path, scope, *actor); err == nil && hardened > 0 {
 			fmt.Fprintf(stdout, "Hardened by tragedy: %d of 3.\n", hardened)
 		}
+		if way, shows, err := storage.BakeryGriefWay(*path, scope, *actor); err == nil && way != "" {
+			show := "it shows on their face"
+			if !shows {
+				show = "it doesn't show on their face"
+			}
+			fmt.Fprintf(stdout, "Way of grieving: %s; %s.\n", way, show)
+		}
 		if memories, err := storage.BakeryMemories(*path, scope, *actor); err == nil && len(memories) > 0 {
 			fmt.Fprintf(stdout, "Kept memories: %s (strength out of 10).\n", strings.Join(memories, "; "))
 		}

@@ -4,7 +4,7 @@ package simulation
 import "testing"
 
 // In a town with death, each death heard of lowers mood a step less than the
-// last, three times at most; a town without death never hardens anyone.
+// last, from each person's own first fall (death_hits.go), three times at most; a town without death never hardens anyone.
 func TestHardenedByTragedy(t *testing.T) {
 	c := mysteryTown(t, 1)
 	b := c.bakery
@@ -21,7 +21,8 @@ func TestHardenedByTragedy(t *testing.T) {
 		drops = append(drops, before-b.Entities[a].Mood)
 		withTraits(b, a, func(e *SpatialEntity) { e.Mood, e.MoodFade = maxMood, b.moodStep() })
 	}
-	if drops[0] != 2 || drops[1] != 1 || drops[2] != 0 || drops[3] != 0 || b.HardenedOf(a) != maxHardened {
+	first := b.deathSteps(a, o, false) // Each person's own fall (death_hits.go).
+	if first < 2 || drops[0] != first || drops[1] != first-1 || drops[2] != max(first-2, 0) || drops[3] != max(first-3, 0) || b.HardenedOf(a) != maxHardened {
 		t.Fatal("drops", drops, "hardened", b.HardenedOf(a))
 	}
 	if !restores(t, b, c) {
@@ -37,7 +38,7 @@ func TestHardenedByTragedy(t *testing.T) {
 	for range 2 {
 		withTraits(plain, p, func(e *SpatialEntity) { e.Mood, e.MoodFade, e.Nerves = maxMood, 0, 5 })
 		plain.advanceGroupFeelings([]Event{{Sequence: 100, Tick: 600, Kind: "body_found", ActorID: q}})
-		if plain.Entities[p].Mood != maxMood-1 || plain.HardenedOf(p) != 0 {
+		if plain.Entities[p].Mood != maxMood-plain.deathSteps(p, q, false) || plain.HardenedOf(p) != 0 {
 			t.Fatal("a town without death hardened someone", plain.Entities[p].Mood, plain.HardenedOf(p))
 		}
 	}

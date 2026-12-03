@@ -378,6 +378,9 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 			detail.Expression = "The " + e.Name + "'s shoulders look relaxed."
 		} else if id != actorID && !e.Dead {
 			detail.Expression = b.sceneExpression(e)
+			if detail.Expression == "" {
+				detail.Expression = b.griefFace(id) // death_hits.go
+			}
 		}
 		if detail.Expression != "" {
 			lines = append(lines, detail.Expression)

@@ -49,8 +49,9 @@ func TestALieFoundOutIrritates(t *testing.T) {
 	}
 }
 
-// When a death is found, the town feels it: whoever lived with them most,
-// someone who liked them more, someone calm and indifferent not at all.
+// When a death is found, the town feels it, each person by their own fall
+// (death_hits.go): whoever lived with them most, someone who liked them
+// less, someone calm and indifferent not at all.
 func TestBadNews(t *testing.T) {
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
@@ -60,21 +61,22 @@ func TestBadNews(t *testing.T) {
 		}
 		m := b.Mystery
 		for _, id := range b.homeOf(m.Victim).household() {
-			if id != m.Victim && b.Entities[id].Mood > -2 {
+			if id != m.Victim && b.Entities[id].Mood > -1 {
 				t.Fatal(seed, "someone who lived with them hardly felt it", b.Entities[id].Mood)
 			}
 		}
 		event := Event{Kind: "body_found", ActorID: m.Victim}
 		for _, r := range b.reactionsTo(event) {
 			p := b.Entities[r.who]
-			want := 1
+			atHome := b.homeOf(m.Victim).livesIn(r.who)
+			want := b.deathSteps(r.who, m.Victim, atHome)
 			switch {
-			case b.homeOf(m.Victim).livesIn(r.who):
-				want = 2 * maxMood
-			case b.likes(r.who, m.Victim):
-				want = 2
-			case p.Nerves > 0 && p.Nerves <= calmLevel:
-				want = 0
+			case atHome && want < 1:
+				t.Fatal(seed, "someone at home with the dead isn't moved", r)
+			case !atHome && b.likes(r.who, m.Victim) && (want < 1 || want > 3):
+				t.Fatal(seed, "someone who liked them", r)
+			case !atHome && !b.likes(r.who, m.Victim) && p.Nerves > 0 && p.Nerves <= calmLevel && want != 0:
+				t.Fatal(seed, "someone calm and indifferent was moved", r)
 			}
 			want = max(want-p.Hardened, 0) // They've heard of this death already (hardened.go).
 			if r.feeling != feelLow || r.steps != want || r.who == m.Victim || p.Hardened != 1 {

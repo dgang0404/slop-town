@@ -103,6 +103,9 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 			case p.Nerves > 0 && p.Nerves <= calmLevel:
 				steps = 0
 			}
+			if b.hasDeathHits() {
+				steps = b.deathSteps(id, victim, home != nil && home.livesIn(id)) // Each person in their own way (death_hits.go).
+			}
 			steps = b.hardenedSteps(id, steps) // Hardened by earlier deaths (hardened.go).
 			if steps > 0 || b.hardens() {
 				out = append(out, reaction{who: id, feeling: feelLow, steps: steps, about: victim, kind: memoryDeath})

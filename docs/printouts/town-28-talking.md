@@ -2,7 +2,7 @@
 
 Talking differs by who you talk to (depth step 5, content version 107). The same town as [the overhearing way](town-28-overhearing.md). The player sleeps the first day away, and in the morning word comes that Arjun Osei, the florist, has been found at the far end of the street. They knock at the Osei house, and Bartholomew, one of Arjun's children, lets them in. Inside are Arjun's widow Lucia and their other children, Lina and Tariq.
 
-To each of the family the menu offers first “I'm so sorry about Arjun.”, and it's gone once said. From content version 108 each grieves in their own way, drawn from their nature and the seed, and steps through their own answers. All three here are outgoing and warm, and grieve openly, but each answers in their own words. Lucia, his wife: “They'd have liked that you came by.” Lina, his daughter: “It doesn't feel real yet. They were here at supper.” Tariq, his son: “Come and sit a minute. I don't want to be alone with it.” Lucia and Lina are outgoing, so a hello brings their news unasked, said gently in grief: “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.” That's the last time the family saw him. At the bakery, where nobody is grieving, the baker's menu still asks “How's the bread today?”. The porter, an introvert, just says hello. Introverts open up in a quiet word instead: alone with someone they know, they trust them a step more, once a day, unannounced, so it doesn't show in a transcript. Nobody else in this small town happens to call on the Oseis; [calling on the bereaved](town-15-calling.md) shows a town where they do.
+To each of the family the menu offers first “I'm so sorry about Arjun.”, and it's gone once said. From content version 108 each grieves in their own way, drawn from their nature and the seed, and steps through their own answers. All three here are outgoing and warm, and grieve openly, but each answers in their own words. From content version 109 the news hits each of them differently too, and shows differently: Lina's and Tariq's eyes are red, while Lucia's grief, as deep as theirs, doesn't show on the face. Bartholomew, calm by nature, grieves by keeping busy; the news weighs less on Bartholomew, and nothing shows. Lucia, his wife: “They'd have liked that you came by.” Lina, his daughter: “It doesn't feel real yet. They were here at supper.” Tariq, his son: “Come and sit a minute. I don't want to be alone with it.” Lucia and Lina are outgoing, so a hello brings their news unasked, said gently in grief: “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.” That's the last time the family saw him. At the bakery, where nobody is grieving, the baker's menu still asks “How's the bread today?”. The porter, an introvert, just says hello. Introverts open up in a quiet word instead: alone with someone they know, they trust them a step more, once a day, unannounced, so it doesn't show in a transcript. Nobody else in this small town happens to call on the Oseis; [calling on the bereaved](town-15-calling.md) shows a town where they do.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
@@ -133,11 +133,15 @@ You reach the Osei door.
 
 You knock on the Osei door. Bartholomew Osei opens the door and lets you in. You are in Arjun Osei's home, at 2 Marmalade Row.
   • Beside you: Bartholomew Osei, Lina Osei, Lucia Osei, and Tariq Osei.
+  • Lina Osei's eyes are red.
+  • Tariq Osei's eyes are red.
   • Familiar faces: Bartholomew Osei (Arjun Osei's child), Lucia Osei (married to the late Arjun Osei), and Tariq Osei (Arjun Osei's child).
 
 > look
 You are in Arjun Osei's home, at 2 Marmalade Row.
   • Beside you: Bartholomew Osei, Lina Osei, Lucia Osei, and Tariq Osei.
+  • Lina Osei's eyes are red.
+  • Tariq Osei's eyes are red.
   • Familiar faces: Bartholomew Osei (Arjun Osei's child), Lina Osei (Arjun Osei's child), Lucia Osei (married to the late Arjun Osei), and Tariq Osei (Arjun Osei's child).
 
 @aaaa . . . .
