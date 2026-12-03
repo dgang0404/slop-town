@@ -12,10 +12,10 @@ go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table 
 
 ```
 A look at your town (seed 42)
+  Present day, with a little folk magic. A village where a brew for a cough is as ordinary as bread.
   A village of 10 people on Moonwell Row, with the bakery, a charm shop and a greengrocer's.
-  The year before the story, in spring: Marisol Silverleaf and Tariq Fischer start walking out together.
-  The year before the story, in summer: Alma Delacroix tells Ruth Ashgrove a story that isn't true, and is found out.
-  The year before the story, in winter: Ruth Ashgrove helps Mira Vasquez.
+  Moonwell Row began as a moonlit market for herbs, and the herb sellers never quite left.
+  The bakery has stood here for seventy years; the charm shop opened twenty years ago and the greengrocer's seventeen.
   Tariq Fischer: walking out with Marisol Silverleaf, lives at 5 Moonwell Row.
   Ruth Ashgrove: the greengrocer at the greengrocer's, lives at 2 Moonwell Row.
   Marisol Silverleaf: the charm-maker at the charm shop, walking out with Tariq Fischer, lives at 8 Moonwell Row.

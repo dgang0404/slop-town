@@ -12,10 +12,11 @@ go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table 
 
 ```
 A look at your town (seed 15)
+  Present day. A village a little off the main road, where most faces are known by sight.
   A village of 9 people on Willowbank Street, with the bakery, a sweet shop and a hardware shop.
-  Four years before the story, in autumn: Oskar Santos and Marcus Santos start walking out together.
-  Three years before the story, in spring: Oskar Santos and Marcus Santos marry.
-  The year before the story, in autumn: Oskar Santos tells Ruth Fischer a story that isn't true, and is found out.
+  Willowbank Street was built for the quarry workers, and the stone in its walls came from up the hill.
+  The bakery has stood here for ninety years; the sweet shop opened fourteen years ago and the hardware shop nineteen.
+  Oskar and Marcus Santos married three years ago.
   Marcus Santos: the shopkeeper at the hardware shop, married to Oskar Santos, lives at 5 Willowbank Street.
   Oskar Santos: married to Marcus Santos, lives at 5 Willowbank Street.
   Ruth Fischer: the confectioner at the sweet shop, married to Saffron Fischer, lives at 2 Willowbank Street.

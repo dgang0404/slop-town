@@ -20,6 +20,12 @@
   "street_names": {"mode": "replace", "entries": [
     {"id": "wychwood-lane", "name": "Wychwood Lane"}, {"id": "moonwell-row", "name": "Moonwell Row"}, {"id": "hollyhock-hollow", "name": "Hollyhock Hollow"}
   ]},
+  "setting": {"mode": "replace", "entries": [
+    {"id": "folk-charms", "kind": "world", "text": "Present day, with a little folk magic. A {place} where hedge witches sell charms, and nobody thinks it strange."},
+    {"id": "folk-brews", "kind": "world", "text": "Present day, with a little folk magic. A {place} where a brew for a cough is as ordinary as bread."},
+    {"id": "wishing-well", "kind": "origin", "text": "{street} grew up around a well said to grant small wishes, if asked politely."},
+    {"id": "moon-market", "kind": "origin", "text": "{street} began as a moonlit market for herbs, and the herb sellers never quite left."}
+  ]},
   "businesses": {"entries": [
     {"id": "apothecary", "name": "apothecary", "job": "apothecary", "opens": 8, "closes": 18},
     {"id": "charm-shop", "name": "charm shop", "job": "charm-maker", "opens": 10, "closes": 17}

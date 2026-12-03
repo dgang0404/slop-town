@@ -10,23 +10,21 @@ import (
 // A look at the town before you start (docs/plans/inner-life.md, step 10).
 // The terminal's new-game screen asks the simulation for a short preview of
 // what a seed made, in the narrator's words and without hidden numbers:
+//   - the world: its era, genre and feel (setting.go);
 //   - the town: its size, its street and its businesses;
-//   - a few things from before the story (history.go), the most telling;
+//   - the town's own story: how its street began, how long its shops have
+//     stood, and one thing from its past that still holds (setting.go);
 //   - some of its people, as anyone in town would know them: their work,
 //     and who they're married to or walking out with;
-//   - the player's own situation: new in town, and the pull of their life
+//   - the player's own situation: new in town (or, on easy, known), and the pull of their life
 //     goal (goals.go), told as a feeling.
 //
 // Regenerating draws the next seed from this one (NextSeed), so a run of
 // regenerations is the same every time from the same start. Whether the
 // player may regenerate belongs to the terminal: from hard up they can't.
 const (
-	previewPast   = 3 // Things from before the story the preview tells.
 	previewPeople = 3
 )
-
-// pastPriority is which things from before the story say most about a town.
-var pastPriority = []string{pastMarried, pastQuarrel, pastLie, pastCourted, pastHelped, pastMoved}
 
 // NextSeed is the seed a regenerated town is made with.
 func NextSeed(seed int64) int64 {
@@ -44,7 +42,11 @@ func (b *Bakery) preview() []string {
 	if b.Town == "" {
 		return nil
 	}
+	// The world first: era, genre and feel (setting.go).
 	var lines []string
+	if world := b.settingLine(settingWorld); world != "" {
+		lines = append(lines, world)
+	}
 	town := fmt.Sprintf("A %s of %d people", map[string]string{TownVillage: "village", TownTown: "town"}[b.Town], b.Population)
 	if b.Town != TownVillage && b.Town != TownTown {
 		town = fmt.Sprintf("A town of %d people", b.Population)
@@ -66,20 +68,14 @@ func (b *Bakery) preview() []string {
 	}
 	lines = append(lines, town)
 
-	// The most telling things from before the story, told in order.
-	var chosen []int
-	for _, kind := range pastPriority {
-		for i := len(b.History) - 1; i >= 0 && len(chosen) < previewPast; i-- {
-			if b.History[i].Kind == kind && !slices.Contains(chosen, i) {
-				chosen = append(chosen, i)
-				break
-			}
+	// Then the town's own story: how the street began, how long its shops
+	// have stood, and one thing from its past that still holds. Small
+	// personal events stay in the town's past, not here (owner request,
+	// 2 December 2026).
+	for _, line := range []string{b.settingLine(settingOrigin), b.townAges(), b.lastingTie()} {
+		if line != "" {
+			lines = append(lines, line)
 		}
-	}
-	slices.Sort(chosen)
-	past := b.Past()
-	for _, i := range chosen {
-		lines = append(lines, past[i])
 	}
 
 	// Some of its people, as the town knows them.

@@ -55,7 +55,8 @@ type Pack struct {
 	StreetNames      *ListEdit[NameEntry]
 	Businesses       *ListEdit[BusinessKind]
 	Epigraphs        *ListEdit[Epigraph]
-	Weapons          *ListEdit[Weapon] // The mystery's (mystery.go).
+	Settings         *ListEdit[SettingLine] // The world and how the street began (setting.go).
+	Weapons          *ListEdit[Weapon]      // The mystery's (mystery.go).
 	Motives          *ListEdit[Motive]
 	MysteryNarration *ListEdit[NarrationLine]
 	Values           *ListEdit[Value] // What people care about, and the town's culture (values.go).
@@ -75,6 +76,7 @@ type TownContent struct {
 	StreetNames      []NameEntry     `json:",omitempty"` // Empty in saves made before streetVersion.
 	Businesses       []BusinessKind  `json:",omitempty"` // Empty in saves made before businessVersion.
 	Epigraphs        []Epigraph      `json:",omitempty"` // Empty in saves made before narratorVersion.
+	Settings         []SettingLine   `json:",omitempty"` // Empty in saves made before settings; the base list then (setting.go).
 	Weapons          []Weapon        `json:",omitempty"` // A mystery's only (mystery.go); the base game has none.
 	Motives          []Motive        `json:",omitempty"`
 	MysteryNarration []NarrationLine `json:",omitempty"`
@@ -100,6 +102,7 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		StreetNames:     slices.Clone(streetNames),
 		Businesses:      slices.Clone(businessKinds),
 		Epigraphs:       slices.Clone(epigraphs),
+		Settings:        slices.Clone(settingLines),
 		Values:          slices.Clone(values),
 		Goals:           slices.Clone(goals),
 		Plays:           slices.Clone(plays),
@@ -135,6 +138,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.Epigraphs, err = applyList(c.Epigraphs, p.Epigraphs, func(e Epigraph) string { return e.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, epigraphs: %w", p.Ref.ID, err)
+		}
+		if c.Settings, err = applyList(c.Settings, p.Settings, func(l SettingLine) string { return l.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, setting: %w", p.Ref.ID, err)
 		}
 		if c.Weapons, err = applyList(c.Weapons, p.Weapons, func(w Weapon) string { return w.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, weapons: %w", p.Ref.ID, err)
@@ -275,6 +281,11 @@ func (c *TownContent) validate() error {
 	}
 	if len(c.Plays) > 0 {
 		if err := checkList("plays", c.Plays, func(x Play) string { return x.ID }, validPlayEntry); err != nil {
+			return err
+		}
+	}
+	if len(c.Settings) > 0 {
+		if err := checkList("setting", c.Settings, func(l SettingLine) string { return l.ID }, validSettingLine); err != nil {
 			return err
 		}
 	}

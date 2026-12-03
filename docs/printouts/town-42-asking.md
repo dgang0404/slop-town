@@ -10,10 +10,10 @@ go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table 
 
 ```
 A look at your town (seed 42)
+  Present day. A working village, busy on weekdays and slow on Sundays.
   A village of 10 people on Honeysuckle Row, with the bakery, a bookshop and a greengrocer's.
-  The year before the story, in spring: Nora Wong and Esther Lindqvist start walking out together.
-  The year before the story, in summer: Alma Delacroix tells Ruth Ali a story that isn't true, and is found out.
-  The year before the story, in winter: Ruth Ali helps Wei Vasquez.
+  Honeysuckle Row grew up around a chapel that became a library, then a chapel again.
+  The bakery has stood here for seventy years; the bookshop opened forty-six years ago and the greengrocer's seventeen.
   Esther Lindqvist: walking out with Nora Wong, lives at 5 Honeysuckle Row.
   Ruth Ali: the greengrocer at the greengrocer's, lives at 2 Honeysuckle Row.
   Nora Wong: the bookseller at the bookshop, walking out with Esther Lindqvist, lives at 8 Honeysuckle Row.

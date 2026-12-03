@@ -12,10 +12,10 @@ go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table 
 
 ```
 A look at your town (seed 28)
+  Present day. An ordinary village, where everyone knows the baker's hours.
   A village of 12 people on Marmalade Row, with the bakery, a florist's and a bookshop.
-  Five years before the story, in winter: Hassan Abebe and Ravi Silva quarrel.
-  The year before the story, in autumn: Priya Nakamura and Hassan Abebe start walking out together.
-  The year before the story, in winter: Priya Nakamura tells Arjun Osei a story that isn't true, and is found out.
+  Marmalade Row follows an old drovers' road, and still bends where the cattle once did.
+  The bakery has stood here for a hundred and twenty years; the florist's opened twenty-nine years ago and the bookshop forty-nine.
   Ravi Silva: lives at 6 Marmalade Row.
   Priya Nakamura: the bookseller at the bookshop, walking out with Hassan Abebe, lives at 5 Marmalade Row.
   Lucia Osei: married to Arjun Osei, lives at 2 Marmalade Row.

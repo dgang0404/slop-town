@@ -20,6 +20,7 @@ go run ./cmd/sloptown bakery -second-table -town village -mod hedge-magic -mod m
 
 - **`basement_reasons`**, `replace`: on super hard, the player lodges in a basement for a magical reason, a house turned into a teapot or a shadow lost at cards, as the mods plan asks.
 - **`street_names`**, `replace`: Wychwood Lane, Moonwell Row or Hollyhock Hollow.
+- **`setting`**, `replace`: the town opens as folk fantasy in the present day, “a village where hedge witches sell charms, and nobody thinks it strange”, on a street that grew up around a wishing well or a moonlit herb market.
 - **`given_names`, `family_names`**, `add`: names such as Rowan, Juniper, Marisol, Thornbury and Silverleaf join the base lists, so a town mixes the two.
 - **`businesses`**, `add`: an apothecary and a charm shop, each with someone working there.
 - **`keepsakes`**, `add`: a scrying glass and a talking locket, which show their owner their own hidden numbers.
