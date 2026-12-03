@@ -25,7 +25,7 @@ func (b *Bakery) letIn(knocker, door string, effect *spatialEffect) {
 		if !host.aware() || b.homeAt(host.Placement.Cell) != home {
 			continue
 		}
-		if b.fears(id, knocker) {
+		if b.fears(id, knocker) && b.fearWayOf(id).shutsOut {
 			effect.message += "\n" + capitalize(b.called(id)) + " opens the door a crack, sees it's you, and shuts it again." // fear.go
 			return
 		}

@@ -30,6 +30,7 @@ time
 go out
 walk to arjun osei
 look
+examine arjun osei
 examine the copper kettle
 take the copper kettle
 wait 60

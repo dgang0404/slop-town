@@ -48,6 +48,9 @@ func (b *Bakery) noteFear(event Event) {
 		return
 	}
 	next := *m
+	if b.ContentVersion >= fearWaysVersion && len(m.Feared) == 0 {
+		next.FearTick = event.Tick
+	}
 	next.Feared = append(slices.Clone(m.Feared), event.ActorID)
 	b.Mystery = &next
 }
@@ -65,7 +68,11 @@ func (b *Bakery) disposing(tick int64) bool {
 		return false
 	}
 	minute := b.ClockMinute(tick)
-	if minute < disposeFrom && minute >= foundMinute {
+	if b.ContentVersion >= fearWaysVersion {
+		if !b.disposalReady(tick) {
+			return false
+		}
+	} else if minute < disposeFrom && minute >= foundMinute {
 		return false
 	}
 	holder := b.Entities[m.Weapon].Placement.HolderID

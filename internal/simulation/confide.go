@@ -65,6 +65,9 @@ func (b *Bakery) confiding(tick int64) bool {
 	if b.ContentVersion < confideVersion || m == nil || !m.Found || len(m.Feared) == 0 || m.Confided != "" || m.Solved != "" || m.Escaped {
 		return false
 	}
+	if !b.fearWayOf(m.Culprit).confides {
+		return false
+	}
 	minute := b.ClockMinute(tick)
 	if minute < foundMinute || minute >= disposeFrom {
 		return false

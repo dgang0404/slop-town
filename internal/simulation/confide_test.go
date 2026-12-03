@@ -10,6 +10,7 @@ import (
 // Feared, the culprit goes to the one they trust most and tells them, once,
 // with nobody else they can see within earshot. The confidant remembers it,
 // and it's a moment of their story.
+// Version-112 saves keep the universal willingness to confide.
 func TestTheCulpritConfides(t *testing.T) {
 	told := 0
 	for seed := range int64(16) {
@@ -17,6 +18,7 @@ func TestTheCulpritConfides(t *testing.T) {
 		if !found || !c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
 			continue
 		}
+		c.bakery.ContentVersion = fearWaysVersion - 1
 		m := *c.bakery.Mystery
 		confidant := c.bakery.confidant()
 		if r := ask(t, c, m.Culprit, "ask-culprit", LastNightLine); r.Status != "accepted" {

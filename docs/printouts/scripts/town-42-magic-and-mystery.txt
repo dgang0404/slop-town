@@ -111,10 +111,11 @@ cancel
 examine the flat iron
 go out to the street
 look
-go into the bakery
+walk to mira vasquez
 talk to mira vasquez
 3
 cancel
+go into the bakery
 examine the garden trowel
 go out to the street
 walk to alma delacroix

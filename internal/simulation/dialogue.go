@@ -431,6 +431,13 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	listener := view.ObserverID
 	line := choice.Line
 	x := Exchange{Words: choice.Words}
+	if b.quietWith(speaker, listener, line) {
+		x.Reply = "I don't feel like talking just now."
+		if line == LastNightLine {
+			x.Statement = LastNightLine
+		}
+		return x
+	}
 	if b.keepsToThemselves(listener, speaker) && (line == LastNightLine || line.Intent == "ask" && slices.Contains([]string{"news", moreNewsTopic, "sounds", "hearsay"}, line.Topic)) {
 		x.Reply = privateReply // A private person tells only people they know (values.go).
 		return x

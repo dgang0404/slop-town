@@ -4,7 +4,7 @@
 
 Both mods together. The first day's commands are the same as with [hedge magic alone](town-42-magic.md), and so is everything the town does that day. The mystery adds only its things: a garden trowel in the crate and a flat iron at the greengrocer's.
 
-The player sleeps through the night. In the morning, word spreads that Alma Delacroix has been found lying still at the far end of Moonwell Row. The player examines the body and follows Mira Vasquez into the bakery, where Mira gives an alibi naming Ruth Ashgrove, and their eyes flick away as they say it. Ruth Ashgrove doesn't remember it. Told so, Mira confesses: “… All right. It was me. I never meant it to go so far.” At the Vasquez door, Mira, who now fears the player, opens it a crack and shuts it again. That night Mira leaves the bookend at the far end of the street. The player finds it there in the morning, chipped to fit the wound, and waits until Mira comes by. **Solved by asking and confronting. With a death in it, the book is told after Hamlet rather than the magic's play.**
+The player sleeps through the night. In the morning, word spreads that Alma Delacroix has been found lying still at the far end of Moonwell Row. The player examines the body and follows Mira Vasquez into the bakery, where Mira gives an alibi naming Ruth Ashgrove, and their eyes flick away as they say it. Ruth Ashgrove doesn't remember it. The player approaches Mira on the street and says so. Mira confesses: “… All right. It was me. I never meant it to go so far.” As the player goes back toward the bakery, Mira drops the bookend at the far end of the street. Later, Mira opens the Vasquez door a crack and shuts it on the player. The player finds it there in the morning, chipped to fit the wound, and waits until Mira comes by. **Solved by asking and confronting. With a death in it, the book is told after Hamlet rather than the magic's play.**
 
 This is one of [the printouts of mods stacking](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic-and-mystery.txt](scripts/town-42-magic-and-mystery.txt). To play it again:
 
@@ -1088,6 +1088,7 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You say, “What did you see last night?” Mira Vasquez replies, “I was at home all evening. Ask Ruth Ashgrove. They saw me there.” As Mira Vasquez says it, their eyes flick away from yours.
+  • In the bakery doorway: Mira Vasquez.
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -1114,16 +1115,19 @@ Did Ruth Ashgrove see Mira Vasquez at home last evening, as Mira Vasquez said?
 > go into the greengrocer's
 
 You walk toward the greengrocer's. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, the prep bench, and Mira Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
-  • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
+  • Outside on the street: the clerk (sitting), the guest (sitting), the street phone, and Mira Vasquez.
 You step onto the street.
   • To the southwest: the closed door of the greengrocer's.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Mira Vasquez.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
+  • Mira Vasquez takes a step.
   • To the southeast: the closed Ashgrove door.
+  • Mira Vasquez takes a step.
   • To the southwest: the closed door of the charm shop.
+  • Mira Vasquez takes a step.
   • To the southeast: the closed Vasquez door.
 You go into the greengrocer's.
   • Beside you: Ruth Ashgrove and the flat iron.
@@ -1174,7 +1178,7 @@ You go out onto the street.
   • To the northwest: the clerk (sitting), the guest (sitting), and the mint planter with new leaves.
   • To the west: the closed door of the greengrocer's.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Mira Vasquez.
   • To the east: the closed Ashgrove door.
   • To the southeast: the closed Vasquez door.
 
@@ -1186,10 +1190,10 @@ You feel low.
   • To the west: the closed door of the greengrocer's.
   • You carry the silver locket.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Mira Vasquez.
   • To the east: the closed Ashgrove door.
   • To the southeast: the closed Vasquez door.
-  • Familiar faces: the clerk, the guest, and Alma Delacroix.
+  • Familiar faces: the clerk, the guest, Alma Delacroix, and Mira Vasquez.
 
 .  . ? ? ?
 Y  . ? ? ?
@@ -1197,21 +1201,18 @@ Y  . ? ? ?
 aa . # ? ?
 +  @ + ? ?
 +  . + ? ?
-?  . ? ? ?
+?  a ? ? ?
 ?  a ? ? ?
 
-> go into the bakery
+> walk to mira vasquez
 
-You walk toward the bakery.
-  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
-  • Inside the bakery: the open crate.
-  • To the northeast: the open bakery door.
-  • Inside the bakery: the baker, the bakery phone, the porter, the prep bench, and Mira Vasquez.
-You reach the bakery doorway.
-  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
-  • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
-  • Inside the bakery: the open crate.
-You enter the bakery.
+You walk toward Mira Vasquez.
+  • To the southeast: the closed Delacroix door.
+  • Mira Vasquez takes a step.
+  • To the southwest: the closed Fischer door.
+You reach Mira Vasquez.
+  • To the southeast: the closed Silverleaf door.
+  • To the southwest: the closed Castillo door.
 
 > talk to mira vasquez
 What do you say?
@@ -1248,6 +1249,25 @@ Enter a number, or type cancel or another command to move on.
 > cancel
 Cancelled.
 
+> go into the bakery
+
+You walk toward the bakery.
+  • To the northwest: the closed door of the greengrocer's.
+  • To the northeast: the closed Ashgrove door.
+  • To the northwest: the clerk (sitting) and the guest (sitting).
+Mira Vasquez drops the marble bookend.
+  • To the south: the marble bookend.
+  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
+  • Inside the bakery: the open crate.
+  • To the northeast: the open bakery door.
+  • Inside the bakery: the baker, the bakery phone, the porter, and the prep bench.
+  • Mira Vasquez takes a step.
+You reach the bakery doorway.
+  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
+  • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
+  • Inside the bakery: the open crate.
+You enter the bakery.
+
 > examine the garden trowel
 
 You find the garden trowel in the crate. It's a thin metal blade with a hard edge, on a wooden handle.
@@ -1255,11 +1275,11 @@ You find the garden trowel in the crate. It's a thin metal blade with a hard edg
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, the prep bench, and Mira Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • To the southwest: the closed door of the greengrocer's.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and the marble bookend.
 
 > walk to alma delacroix
 
@@ -1283,18 +1303,17 @@ You reach the Vasquez door.
 
 > knock on the vasquez door
 
-You knock on the Vasquez door. Nobody answers.
-  • Mira Vasquez comes back into view, to the north.
+You knock on the Vasquez door. Mira Vasquez opens the door a crack, sees it's you, and shuts it again.
 
 > wait 10
 
 You wait.
-You stop waiting. Mira Vasquez comes up to you.
 
 > wait 10
 
 You wait.
-Mira Vasquez goes out of sight.
+  • To the north: the baker and the porter.
+You stop waiting. You catch a few words nearby, but not who said them.
 
 > knock on the vasquez door
 
@@ -1303,25 +1322,25 @@ You knock on the Vasquez door. Mira Vasquez opens the door a crack, sees it's yo
 > look
 You are on the street.
 You feel low.
+  • To the north: the baker, the porter, and the street phone.
   • To the west: the closed door of the charm shop.
   • To the northwest: the closed door of the greengrocer's and the mint planter with new leaves.
   • You carry the silver locket.
-  • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and the marble bookend.
   • To the southeast: the closed Delacroix door.
   • To the northeast: the closed Ashgrove door.
   • To the east: the closed Vasquez door.
   • To the southwest: the closed Fischer door.
-  • Familiar face: Alma Delacroix.
+  • Familiar faces: the baker, the porter, and Alma Delacroix.
 
-. . ? ? ?
-Y . ? ? ?
-. T ? ? ?
-? . ? ? ?
-+ . + ? ?
-+ @ + ? ?
-+ . + ? ?
-? a ? ? ?
+. .  ? ? ?
+Y aa ? ? ?
+. T  ? ? ?
+? .  ? ? ?
++ .  + ? ?
++ @  + ? ?
++ .  + ? ?
+? a* ? ? ?
 
 > go home
 
@@ -1330,7 +1349,6 @@ You head home.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
   • To the northeast: the open bakery door.
-  • In the bakery doorway: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
@@ -1346,7 +1364,7 @@ Looking back on the day: Alma Delacroix is dead. I met Mira Vasquez. Mira Vasque
 You wake up.
 
 > time
-Day 2 of spring, year 1, 17:07 (evening).
+Day 2 of spring, year 1, 17:14 (evening).
 
 > wait until morning
 

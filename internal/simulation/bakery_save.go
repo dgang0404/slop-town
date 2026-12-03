@@ -35,6 +35,9 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 	if b.GeneratorVersion >= 2 && (b.ContentVersion < phoneContentVersion || clock.draws["furnishing"] != 5) {
 		return nil, fmt.Errorf("invalid furnished bakery version or stream")
 	}
+	if b.Mystery != nil && b.Mystery.FearTick > clock.Tick() {
+		return nil, fmt.Errorf("fear onset is in the future")
+	}
 	if err := b.Validate(); err != nil {
 		return nil, err
 	}

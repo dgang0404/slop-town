@@ -2,7 +2,7 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The asking way. The player sleeps through the night of the crime and hears of it in the morning. They introduce themselves around and ask what people saw last night: the clerk and the guest heard a heavy thud at 20:40. They examine the body. Following Wei Vasquez into the bakery, they ask them too: “I was at home all evening. Ask Ruth Ali.”, and Wei's eyes flick away as they say it. Ruth Ali doesn't remember seeing that. At the greengrocer's, the flat iron is “heavy, with a flat base that narrows to a point”, which doesn't fit a cut from a corner. Back on the street, the player tells Wei, “Ruth Ali doesn't remember seeing you at home last evening.” Wei, nervous by nature and having already let their face slip, confesses. A confession names no weapon. At the Vasquez door, Wei, fearing the one who asked, opens it a crack and shuts it again. That night they leave the bookend at the far end of the street, and the player finds it there in the morning, chipped, and waits until Wei comes by. **Solved by asking and confronting.** The book is told after Hamlet.
+The asking way. The player sleeps through the night of the crime and hears of it in the morning. They introduce themselves around and ask what people saw last night: the clerk and the guest heard a heavy thud at 20:40. They examine the body. Following Wei Vasquez into the bakery, they ask them too: “I was at home all evening. Ask Ruth Ali.”, and Wei's eyes flick away as they say it. Ruth Ali doesn't remember seeing that. At the greengrocer's, the flat iron is “heavy, with a flat base that narrows to a point”, which doesn't fit a cut from a corner. Back on the street, the player tells Wei, “Ruth Ali doesn't remember seeing you at home last evening.” Wei, nervous by nature and having already let their face slip, confesses. A confession names no weapon. Wei has already fetched the bookend and is standing at the far end of the street; the player approaches them there instead of waiting by their door. As the player leaves for home, Wei drops it. The player finds it there the next morning, chipped, and waits until Wei comes by. **Solved by asking and confronting.** The book is told after Hamlet.
 
 This is one of [two ways through the same town](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-asking.txt](scripts/town-42-asking.txt). To play it again:
 
@@ -287,6 +287,7 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You say, “What did you see last night?” Wei Vasquez replies, “I was at home all evening. Ask Ruth Ali. They saw me there.” As Wei Vasquez says it, their eyes flick away from yours.
+  • In the bakery doorway: Wei Vasquez.
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -310,14 +311,17 @@ Did Ruth Ali see Wei Vasquez at home last evening, as Wei Vasquez said?
 > go into the greengrocer's
 
 You walk toward the greengrocer's. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, the prep bench, and Wei Vasquez.
-  • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
+  • Outside on the street: the clerk (sitting), the guest (sitting), the street phone, and Wei Vasquez.
 You step onto the street.
   • To the southwest: the closed door of the greengrocer's.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
   • Inside the bakery: the closed crate.
+  • Wei Vasquez takes a step.
   • To the southeast: the closed Ali door.
+  • Wei Vasquez takes a step.
   • To the southwest: the closed door of the bookshop.
+  • Wei Vasquez takes a step.
   • To the southeast: the closed Vasquez door.
 You go into the greengrocer's.
   • Beside you: Ruth Ali and the flat iron.
@@ -370,7 +374,7 @@ You go out onto the street.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
   • To the west: the closed door of the greengrocer's.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
 
@@ -381,38 +385,28 @@ You feel low.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
   • To the west: the closed door of the greengrocer's.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
-  • Familiar faces: the clerk, the guest, and Alma Delacroix.
+  • Familiar faces: the clerk, the guest, Alma Delacroix, and Wei Vasquez.
 
-.  . ? ? ?
-y  . ? ? ?
-.  T ? ? ?
-aa . # ? ?
-+  @ + ? ?
-+  . + ? ?
-?  . ? ? ?
-?  a ? ? ?
+.  .  ? ? ?
+y  .  ? ? ?
+.  T  ? ? ?
+aa .  # ? ?
++  @  + ? ?
++  .  + ? ?
+?  .  ? ? ?
+?  aa ? ? ?
 
-> walk to the vasquez door
+> walk to wei vasquez
 
-You reach the Vasquez door.
+You walk toward Wei Vasquez.
   • To the southeast: the closed Delacroix door.
   • To the southwest: the closed Lindqvist door.
-
-> wait until noon
-
-You wait.
-You notice Nora Wong to the south, a familiar face (the bookseller at the bookshop).
-You stop waiting. Nora Wong comes up to you.
-  • Wei Vasquez comes back into view, to the north.
-
-> wait until noon
-
-You wait.
-Nora Wong goes out of sight.
-You stop waiting. Wei Vasquez comes up to you.
+You reach Wei Vasquez.
+  • To the southeast: the closed Wong door.
+  • To the southwest: the closed Kowalski door.
 
 > talk to wei vasquez
 What do you say?
@@ -449,68 +443,40 @@ Enter a number, or type cancel or another command to move on.
 > cancel
 Cancelled.
 
-> wait 10
-
-You wait.
-Wei Vasquez goes out of sight.
-
 > look
 You are on the street.
 You feel low.
-  • To the west: the closed door of the bookshop.
-  • To the northwest: the closed door of the greengrocer's and the dry mint planter.
+  • To the northwest: the closed door of the bookshop and the dry mint planter.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
-  • To the southeast: the closed Delacroix door.
-  • To the northeast: the closed Ali door.
-  • To the east: the closed Vasquez door.
-  • To the southwest: the closed Lindqvist door.
-  • Familiar face: Alma Delacroix.
+  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
+  • To the east: the closed Delacroix door.
+  • To the southeast: the closed Wong door.
+  • To the southwest: the closed Kowalski door.
+  • To the northeast: the closed Vasquez door.
+  • To the west: the closed Lindqvist door.
+  • Familiar faces: Alma Delacroix and Wei Vasquez.
 
-. . ? ? ?
-y . ? ? ?
-. T ? ? ?
-? . ? ? ?
-+ . + ? ?
-+ @ + ? ?
-+ . + ? ?
-? a ? ? ?
-
-> knock on the vasquez door
-
-You knock on the Vasquez door. Wei Vasquez opens the door a crack, sees it's you, and shuts it again.
-
-> look
-You are on the street.
-You feel low.
-  • To the west: the closed door of the bookshop.
-  • To the northwest: the closed door of the greengrocer's and the dry mint planter.
-  • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
-  • To the southeast: the closed Delacroix door.
-  • To the northeast: the closed Ali door.
-  • To the east: the closed Vasquez door.
-  • To the southwest: the closed Lindqvist door.
-  • Familiar face: Alma Delacroix.
-
-. . ? ? ?
-y . ? ? ?
-. T ? ? ?
-? . ? ? ?
-+ . + ? ?
-+ @ + ? ?
-+ . + ? ?
-? a ? ? ?
+. .  ? ? ?
+y .  ? ? ?
+? T  ? ? ?
+? .  ? ? ?
+? .  ? ? ?
++ .  + ? ?
++ @  + ? ?
++ aa + ? ?
 
 > go home
 
 You head home.
+  • To the northwest: the closed door of the greengrocer's.
+  • To the northeast: the closed Ali door.
   • To the northwest: the clerk (sitting) and the guest (sitting).
-  • In the bakery doorway: the baker and the porter.
+Wei Vasquez drops the marble bookend.
+  • To the south: the marble bookend.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
-  • Beside you: the baker and the porter.
-  • Inside the bakery: the bakery phone and the prep bench.
+  • Inside the bakery: the baker, the bakery phone, the porter, and the prep bench.
+  • Wei Vasquez takes a step.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
   • You see the closed wardrobe in your bedroom.
@@ -525,7 +491,7 @@ Looking back on the day: Alma Delacroix is dead. I met the clerk, the guest, and
 You wake up.
 
 > time
-Day 2 of spring, year 1, 17:08 (evening).
+Day 2 of spring, year 1, 16:44 (afternoon).
 
 > wait until morning
 
@@ -592,6 +558,7 @@ You take the marble bookend.
 
 You wait.
 You stop waiting. Nora Wong comes up to you.
+  • Familiar face: Nora Wong (the bookseller at the bookshop).
 
 > wait until evening
 

@@ -1,5 +1,13 @@
 # Printouts
 
+## Fear differs (content version 113, 3 December 2026)
+
+All nine current printouts were replayed. In the seed-42 investigations, Wei and Mira fetch the bookend immediately after being questioned. The scripts now approach them on the street to confront them; as the player leaves, they drop the bookend. The three cases still end in a confession, the weapon found and the culprit named.
+
+[Seed 28: waiting for a confidence](town-28-overhearing.md) no longer ends by overhearing a confession. Priya's seeded response is never to confide, despite trusting Hassan. The player's wait gets no confession; leaving lets them see Priya discard the kettle instead. The following morning they examine the wound and kettle and solve it by that route. This is a changed story, not a town adjusted to force the old one.
+
+Four player scripts and their summaries were adjusted; only four current transcripts changed. The other five are unchanged, as are the historical version-98 games. Changed passages and endings were read for coherence. Focused checks, the short suite, failed-write/restart replay and old-save compatibility checks passed. The direct seed-42 smoke hash is unchanged; the full suite passed (simulation 546.797 s), and phase 0 passed (simulation 532.569 s), including vet, builds, pack validation and both smoke runs. The smoke SHA-256 remains `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
 ## Faces differ (content version 112, 3 December 2026)
 
 All nine current printouts were replayed, with no script changes. Seven changed; the asking and watching ways are unchanged. The seed-15 baker now has a small smile, and the seed-28 baker's eyes brighten. Ruth Ali, Ruth Ashgrove and Marisol Silverleaf have small smiles; the seed-42 porter's pleasure does not show, and nobody remembers seeing a smile. People describe the gesture they saw when they tell it again.

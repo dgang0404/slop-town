@@ -26,6 +26,7 @@ func waitUntil(t *testing.T, c *Coordinator, name string, done func() bool) bool
 // the weapon from home and leave it at the far end of the street, its trace
 // still on it, and they won't let the asker in again. Someone they don't
 // fear is let in as before.
+// The universal response remains the rule in version-112 saves.
 func TestTheCulpritFears(t *testing.T) {
 	disposed, shut := 0, 0
 	for seed := range int64(12) {
@@ -33,6 +34,7 @@ func TestTheCulpritFears(t *testing.T) {
 		if !found || !c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
 			continue
 		}
+		c.bakery.ContentVersion = fearWaysVersion - 1
 		m := *c.bakery.Mystery
 		if len(m.Feared) != 0 {
 			t.Fatal(seed, "feared before anyone asked", m.Feared)

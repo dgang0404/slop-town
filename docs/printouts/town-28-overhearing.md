@@ -1,10 +1,10 @@
-# Seed 28, Marmalade Row: the overhearing way
+# Seed 28, Marmalade Row: waiting for a confidence
 
 **Written after playing — summary and spoilers, not game output.**
 
-The overhearing way. Priya Nakamura, the bookseller, is walking out with Hassan Abebe. The player spends the first day quietly, sleeps at home and waits for morning. Word then comes that Arjun Osei has been found at the far end of the street. In the bookshop, the player asks Priya about last night: “I was at home all evening. Ask Lucia Osei. They saw me there.” That question makes Priya fear the player. Outside the Abebe door, the player waits while Bartholomew Osei comes up twice and moves on. After the bookshop closes, Priya knocks at Hassan's door and goes inside. Through the door the player catches: “I have to tell someone. It was me. Arjun Osei. I never meant it to go so far.” The voice isn't identified, but the player saw Priya enter. That night Priya leaves the copper kettle at the far end of the street, unseen by anyone close by. The following morning, the player finds the dented kettle beside the body. Lina Osei approaches first; after waiting longer, the player sees Priya and makes the accusation. **Solved by overhearing and finding the weapon.** The book is told after Hamlet.
+The player tries waiting for a confidence. After Arjun Osei is found, Priya Nakamura gives an alibi naming Lucia Osei. The player waits outside the home of Priya's sweetheart, Hassan Abebe. Bartholomew Osei comes up twice and moves on, but no confession comes through the door. As the player heads home, they see Priya drop the copper kettle at the far end of the street. The next morning, they examine Arjun's body and find round bruises at the shoulder and jaw; the round-bellied kettle has a fresh dent. After Lina Osei comes up first and moves on, Priya comes within reach and the player makes the accusation. **Solved by seeing the weapon discarded and matching it to the wound.** The book is told after Hamlet.
 
-Background learned from developer inspection, not from this playthrough: Priya trusts Hassan most. The town's past also contains a lie Priya told Arjun, but the accusation at the end names envy of Arjun's good fortune as the motive.
+Background from developer inspection: Priya's seeded fear response is to try to dispose of the weapon immediately, never confide, and go quiet with feared people. Trusting Hassan does not guarantee a confession. The player staying close prevented the drop; moving away gave Priya room, but the player was still far enough to see it. This playthrough no longer demonstrates a successful overhearing route.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-28-overhearing.txt](scripts/town-28-overhearing.txt). To play it again:
 
@@ -177,19 +177,8 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You say, “What did you see last night?” Priya Nakamura replies, “I was at home all evening. Ask Lucia Osei. They saw me there.”
-What do you say?
-  1. Hello.
-  2. How are you holding up?
-  3. What have you seen around here?
-  4. What did you see last night?
-  5. Is there anything I can help you with?
-  6. What's been on your mind lately?
-  7. Have you had a chance to talk with anyone lately?
-  8. What have you heard from other people?
-  9. What sounds have you heard lately?
-  10. You can write to me at Box 1, Town Post.
-  11. You can reach me on 101 at the street phone.
-Enter a number, or type cancel or another command to move on.
+  • Priya Nakamura goes out of sight.
+The conversation ends.
 
 > cancel
 Cancelled.
@@ -201,7 +190,7 @@ You go out onto the street.
   • To the west: the closed door of the bookshop.
   • To the northwest: the clerk (sitting), the guest (sitting), the dry mint planter, and the closed Abebe door.
   • To the east: the closed door of the florist's.
-  • To the south: Arjun Osei (lying still).
+  • To the south: Arjun Osei (lying still) and Priya Nakamura.
   • To the northeast: the closed Osei door.
   • To the southeast: the closed Silva door.
   • To the southwest: the closed Nakamura door.
@@ -232,6 +221,7 @@ y  aa ? ? ?
 > wait until evening
 
 You wait.
+Priya Nakamura comes back into view, to the south.
 You stop waiting. Bartholomew Osei comes up to you.
   • Familiar face: Bartholomew Osei (Arjun Osei's child).
 
@@ -251,15 +241,12 @@ Ravi Silva comes back into view, to the south.
 Ravi Silva goes out of sight.
   • To the north: the baker and the porter.
   • To the north: the baker and the porter.
-It is evening now. Priya Nakamura comes up to you.
+It is evening now.
 
 > wait 10
 
 You wait.
-You hear a knock. Priya Nakamura knocks on the Abebe door.
   • To the north: the baker and the porter.
-  • Priya Nakamura goes out of sight.
-You stop waiting. Through the Abebe door, you catch words: “I have to tell someone. It was me. Arjun Osei. I never meant it to go so far.” You can't tell who said it.
 
 > look
 You are on the street.
@@ -267,10 +254,10 @@ You are on the street.
   • To the southwest: the closed door of the bookshop.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
   • To the southeast: the closed door of the florist's.
-  • To the south: Arjun Osei (lying still).
+  • To the south: Arjun Osei (lying still) and Priya Nakamura.
   • To the east: the closed Osei door.
   • To the west: the closed Abebe door.
-  • Familiar faces: the baker, the clerk, the guest, the porter, and Arjun Osei (the florist at the florist's).
+  • Familiar faces: the baker, the clerk, the guest, the porter, Arjun Osei (the florist at the florist's), and Priya Nakamura (the bookseller at the bookshop).
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -278,19 +265,19 @@ y  aa ? ? ?
 .  T  # ? ?
 +  @  + ? ?
 +  .  + ? ?
-?  a  ? ? ?
+?  aa ? ? ?
 
 > story
-The day so far: Word came that Arjun Osei had died. The day passed quietly on the street. I caught someone saying they'd done it, but not who.
+The day so far: Word came that Arjun Osei had died. The day passed quietly on the street.
 
 > go home
 
 You head home.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
-  • To the south: Priya Nakamura.
+Priya Nakamura drops the copper kettle.
   • Inside the bakery: the bakery phone and the prep bench.
-  • Priya Nakamura moves farther away.
+  • To the south: the copper kettle.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
   • You see the closed wardrobe in your bedroom.
@@ -301,11 +288,11 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Arjun Osei had died. The day passed quietly on the street. I caught someone saying they'd done it, but not who.
+Looking back on the day: Word came that Arjun Osei had died. The day passed quietly on the street.
 You wake up.
 
 > time
-Day 3 of spring, year 1, 1:11 (night).
+Day 3 of spring, year 1, 1:18 (night).
 
 > wait until morning
 
@@ -356,6 +343,10 @@ y  .  ? ? ?
 +  .  + ? ?
 +  @  + ? ?
 +  a* + ? ?
+
+> examine arjun osei
+
+You find Arjun Osei lying still. They aren't breathing. There's round bruises at the shoulder and the jaw.
 
 > examine the copper kettle
 
@@ -414,13 +405,13 @@ Chapter 1 — The story begins
 Day 1 of spring, year 1
 The day passed quietly at home.
 
-Chapter 2 — A death · Questions · The conscience caught
-“The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
+Chapter 2 — A death · Questions
+“Though this be madness, yet there is method in't.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Arjun Osei had died. The day passed quietly on the street. I caught someone saying they'd done it, but not who. The day passed quietly at home.
+Word came that Arjun Osei had died. The day passed quietly at home.
 
-Chapter 3 — The truth named
+Chapter 3 — The conscience caught · The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
 Day 3 of spring, year 1, so far

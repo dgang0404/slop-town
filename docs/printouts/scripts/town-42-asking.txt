@@ -30,15 +30,10 @@ talk to ruth ali
 examine the flat iron
 go out to the street
 look
-walk to the vasquez door
-wait until noon
-wait until noon
+walk to wei vasquez
 talk to wei vasquez
 3
 cancel
-wait 10
-look
-knock on the vasquez door
 look
 go home
 sleep

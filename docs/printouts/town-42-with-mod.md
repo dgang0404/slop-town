@@ -4,7 +4,7 @@
 
 The same town and the same first day as [the base game alone](town-42-base-game.md), with the murder mystery mod on top. Every command of the first day is the same, and so is everything the town does that day. The mod adds only its own things: a garden trowel in the crate, and a flat iron at the greengrocer's. The player goes home early and sleeps through the night of the crime.
 
-In the morning, word comes that Alma Delacroix has been found lying still at the far end of the street, and the table's menu now offers “What did you see last night?”. The player examines the body (“a bruise on the brow, with a small cut where a corner struck”) and follows Wei Vasquez into the bakery. Wei gives an alibi naming Ruth Ali, and the player sees Wei's eyes flick away. Ruth Ali doesn't remember the alibi. The flat iron and the garden trowel don't fit the wound. Confronted with the checked alibi after that visible slip, Wei confesses: “… All right. It was me. I never meant it to go so far.” The player knocks at the Vasquez door. From version 105 Wei fears whoever asked about last night: “Wei Vasquez opens the door a crack, sees it's you, and shuts it again.” The player goes home and sleeps. That night Wei takes the bookend out and leaves it at the far end of the street, where nobody is close by to see. In the morning the player finds it beside the body, a marble bookend with a freshly chipped corner that fits the wound (“I found the marble bookend, and it bore the mark of what had been done.”). They keep it and wait at the far end until Wei comes by in the afternoon, then name them. **Solved by asking and finding the weapon. The same town's book is now told after Hamlet.**
+In the morning, word comes that Alma Delacroix has been found lying still at the far end of the street, and the table's menu now offers “What did you see last night?”. The player examines the body (“a bruise on the brow, with a small cut where a corner struck”) and follows Wei Vasquez into the bakery. Wei gives an alibi naming Ruth Ali, and the player sees Wei's eyes flick away. Ruth Ali doesn't remember the alibi. The flat iron and the garden trowel don't fit the wound. The player approaches Wei on the street, rather than returning to the bakery. Confronted with the checked alibi after that visible slip, Wei confesses: “… All right. It was me. I never meant it to go so far.” As the player heads back to the bakery, Wei drops the bookend at the far end of the street. Later, the player knocks at the Vasquez door; Wei still shuts out someone they fear: “Wei Vasquez opens the door a crack, sees it's you, and shuts it again.” The player goes home and sleeps. In the morning the player finds it beside the body, a marble bookend with a freshly chipped corner that fits the wound (“I found the marble bookend, and it bore the mark of what had been done.”). They keep it and wait at the far end until Wei comes by in the afternoon, then name them. **Solved by asking and finding the weapon. The same town's book is now told after Hamlet.**
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-with-mod.txt](scripts/town-42-with-mod.txt). To play it again:
 
@@ -1002,6 +1002,7 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You say, “What did you see last night?” Wei Vasquez replies, “I was at home all evening. Ask Ruth Ali. They saw me there.” As Wei Vasquez says it, their eyes flick away from yours.
+  • In the bakery doorway: Wei Vasquez.
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -1028,16 +1029,19 @@ Did Ruth Ali see Wei Vasquez at home last evening, as Wei Vasquez said?
 > go into the greengrocer's
 
 You walk toward the greengrocer's. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, the prep bench, and Wei Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
-  • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
+  • Outside on the street: the clerk (sitting), the guest (sitting), the street phone, and Wei Vasquez.
 You step onto the street.
   • To the southwest: the closed door of the greengrocer's.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
+  • Wei Vasquez takes a step.
   • To the southeast: the closed Ali door.
+  • Wei Vasquez takes a step.
   • To the southwest: the closed door of the bookshop.
+  • Wei Vasquez takes a step.
   • To the southeast: the closed Vasquez door.
 You go into the greengrocer's.
   • Beside you: Ruth Ali and the flat iron.
@@ -1088,7 +1092,7 @@ You go out onto the street.
   • To the northwest: the clerk (sitting), the guest (sitting), and the mint planter with new leaves.
   • To the west: the closed door of the greengrocer's.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
 
@@ -1100,10 +1104,10 @@ You feel low.
   • To the west: the closed door of the greengrocer's.
   • You carry the pocket mirror.
   • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and Wei Vasquez.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
-  • Familiar faces: the clerk, the guest, and Alma Delacroix.
+  • Familiar faces: the clerk, the guest, Alma Delacroix, and Wei Vasquez.
 
 .  . ? ? ?
 Y  . ? ? ?
@@ -1111,21 +1115,18 @@ Y  . ? ? ?
 aa . # ? ?
 +  @ + ? ?
 +  . + ? ?
-?  . ? ? ?
+?  a ? ? ?
 ?  a ? ? ?
 
-> go into the bakery
+> walk to wei vasquez
 
-You walk toward the bakery.
-  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
-  • Inside the bakery: the open crate.
-  • To the northeast: the open bakery door.
-  • Inside the bakery: the baker, the bakery phone, the porter, the prep bench, and Wei Vasquez.
-You reach the bakery doorway.
-  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
-  • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
-  • Inside the bakery: the open crate.
-You enter the bakery.
+You walk toward Wei Vasquez.
+  • To the southeast: the closed Delacroix door.
+  • Wei Vasquez takes a step.
+  • To the southwest: the closed Lindqvist door.
+You reach Wei Vasquez.
+  • To the southeast: the closed Wong door.
+  • To the southwest: the closed Kowalski door.
 
 > talk to wei vasquez
 What do you say?
@@ -1162,6 +1163,25 @@ Enter a number, or type cancel or another command to move on.
 > cancel
 Cancelled.
 
+> go into the bakery
+
+You walk toward the bakery.
+  • To the northwest: the closed door of the greengrocer's.
+  • To the northeast: the closed Ali door.
+  • To the northwest: the clerk (sitting) and the guest (sitting).
+Wei Vasquez drops the marble bookend.
+  • To the south: the marble bookend.
+  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
+  • Inside the bakery: the open crate.
+  • To the northeast: the open bakery door.
+  • Inside the bakery: the baker, the bakery phone, the porter, and the prep bench.
+  • Wei Vasquez takes a step.
+You reach the bakery doorway.
+  • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
+  • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
+  • Inside the bakery: the open crate.
+You enter the bakery.
+
 > examine the garden trowel
 
 You find the garden trowel in the crate. It's a thin metal blade with a hard edge, on a wooden handle.
@@ -1169,21 +1189,24 @@ You find the garden trowel in the crate. It's a thin metal blade with a hard edg
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, the prep bench, and Wei Vasquez.
+  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • To the southwest: the closed door of the greengrocer's.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and the marble bookend.
 
 > walk to alma delacroix
 
 You walk toward Alma Delacroix.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
+  • To the south: Nora Wong.
   • To the southeast: the closed Ali door.
   • To the southwest: the closed door of the bookshop.
+  • Nora Wong draws closer.
   • To the southeast: the closed Vasquez door.
   • To the southeast: the closed Delacroix door.
+  • Beside you: Nora Wong.
   • To the southwest: the closed Lindqvist door.
 You reach Alma Delacroix.
   • To the southeast: the closed Wong door.
@@ -1193,24 +1216,21 @@ You reach Alma Delacroix.
 
 You reach the Vasquez door.
   • To the northwest: the closed door of the greengrocer's.
-  • To the south: Nora Wong.
   • To the northeast: the closed Ali door.
 
 > knock on the vasquez door
 
-You knock on the Vasquez door. Nobody answers. Nora Wong draws closer.
-  • Wei Vasquez comes back into view, to the north.
+You knock on the Vasquez door. Wei Vasquez opens the door a crack, sees it's you, and shuts it again.
 
 > wait 10
 
 You wait.
-Nora Wong goes out of sight.
-You stop waiting. Wei Vasquez comes up to you.
 
 > wait 10
 
 You wait.
-Wei Vasquez goes out of sight.
+  • To the north: the baker and the porter.
+You stop waiting. You catch a few words nearby, but not who said them.
 
 > knock on the vasquez door
 
@@ -1219,25 +1239,25 @@ You knock on the Vasquez door. Wei Vasquez opens the door a crack, sees it's you
 > look
 You are on the street.
 You feel low.
+  • To the north: the baker, the porter, and the street phone.
   • To the west: the closed door of the bookshop.
   • To the northwest: the closed door of the greengrocer's and the mint planter with new leaves.
   • You carry the pocket mirror.
-  • To the north: the street phone.
-  • To the south: Alma Delacroix (lying still).
+  • To the south: Alma Delacroix (lying still) and the marble bookend.
   • To the southeast: the closed Delacroix door.
   • To the northeast: the closed Ali door.
   • To the east: the closed Vasquez door.
   • To the southwest: the closed Lindqvist door.
-  • Familiar face: Alma Delacroix.
+  • Familiar faces: the baker, the porter, and Alma Delacroix.
 
-. . ? ? ?
-Y . ? ? ?
-. T ? ? ?
-? . ? ? ?
-+ . + ? ?
-+ @ + ? ?
-+ . + ? ?
-? a ? ? ?
+. .  ? ? ?
+Y aa ? ? ?
+. T  ? ? ?
+? .  ? ? ?
++ .  + ? ?
++ @  + ? ?
++ .  + ? ?
+? a* ? ? ?
 
 > go home
 
@@ -1246,7 +1266,6 @@ You head home.
   • In the crate: the recipe book, the sack of flour, the wooden spoon, and the garden trowel.
   • Inside the bakery: the open crate.
   • To the northeast: the open bakery door.
-  • In the bakery doorway: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
@@ -1262,7 +1281,7 @@ Looking back on the day: Alma Delacroix is dead. I met Wei Vasquez. Wei Vasquez'
 You wake up.
 
 > time
-Day 2 of spring, year 1, 17:07 (evening).
+Day 2 of spring, year 1, 17:14 (evening).
 
 > wait until morning
 

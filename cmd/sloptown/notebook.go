@@ -89,6 +89,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if ways, err := storage.BakeryFaceWays(*path, scope, *actor); err == nil && len(ways) > 0 {
 			fmt.Fprintf(stdout, "Expression styles: %s\n", strings.Join(ways, "; "))
 		}
+		if way, err := storage.BakeryFearWay(*path, scope, *actor); err == nil && len(way) > 0 {
+			fmt.Fprintf(stdout, "Fear response: %s.\n", strings.Join(way, "; "))
+		}
 		if way, shows, err := storage.BakeryGriefWay(*path, scope, *actor); err == nil && way != "" {
 			show := "it shows on their face"
 			if !shows {
