@@ -371,7 +371,7 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if len(cmd.speech.options) == 0 {
-				fmt.Fprintln(out, "There is no table you can talk to here.")
+				fmt.Fprintln(out, "Nobody's sitting at a table near you.")
 				cmd = bakeryCommand{}
 				continue
 			}
@@ -437,6 +437,9 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 }
 
 func (s bakerySession) showScene(out io.Writer, scene simulation.Scene) {
+	if s.narrator != nil {
+		s.narrator.rememberFaces(scene) // Named here, not again as they come and go.
+	}
 	if s.narrator != nil && s.narrator.pretty {
 		fmt.Fprintln(out, tidyScene(scene.Text, s.narrator.dim)+"\n\n"+scene.Grid)
 		if !s.narrator.keyShown {

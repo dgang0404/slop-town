@@ -19,7 +19,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	if choices, err := c.TableChoices(player); err != nil || choices != nil {
 		t.Fatal(choices, err)
 	}
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "far", ActionAskTable, ActionArgs{Speech: conversation})); r.Message != "There is no table you can talk to here." {
+	if r := submitUnchanged(t, c, player, spatialProposal(c, "far", ActionAskTable, ActionArgs{Speech: conversation})); r.Message != "Nobody's sitting at a table near you." {
 		t.Fatal(r)
 	}
 	for i, d := range []Direction{South, South} {

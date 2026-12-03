@@ -10,7 +10,6 @@ look
 wait 60
 time
 go into the bookshop
-introduce yourself to priya nakamura
 talk to priya nakamura
 4
 cancel

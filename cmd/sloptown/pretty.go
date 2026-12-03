@@ -61,7 +61,8 @@ func placeHeading(place string) string {
 var (
 	seePattern  = regexp.MustCompile(`^You see (.+)\.$`)
 	lostPattern = regexp.MustCompile(`^You lose sight of (.+)\.$`)
-	knowPattern = regexp.MustCompile(`^You know (.+) from around town\.$`)
+	knowPattern = regexp.MustCompile(`^(.+?) is a familiar face(?:: (.+))?\.$`)
+	metPattern  = regexp.MustCompile(`^You recognize (.+) from their introduction\.$`)
 	nowPattern  = regexp.MustCompile(`^((?:The [a-z][a-z ]*)|(?:[A-Z][a-z]+ [A-Z][a-z]+)) is (now )?(.+)\.$`)
 	// A thing in a box, seen or seen again: “You see the recipe book in the
 	// crate.”, “The recipe book is in the crate inside the bakery.” They are
@@ -79,7 +80,7 @@ func tidy(sentences []string, dim func(string) string) string {
 	var head, bullets []string
 	var groups []*group
 	byPlace := map[string]*group{}
-	var lost, known []string
+	var lost, known, met []string
 	add := func(place, thing string) {
 		g := byPlace[place]
 		if g == nil {
@@ -97,7 +98,15 @@ func tidy(sentences []string, dim func(string) string) string {
 			continue
 		}
 		if m := knowPattern.FindStringSubmatch(s); m != nil {
-			known = append(known, m[1])
+			face := lowerThe(m[1])
+			if m[2] != "" {
+				face += " (" + m[2] + ")"
+			}
+			known = append(known, face)
+			continue
+		}
+		if m := metPattern.FindStringSubmatch(s); m != nil {
+			met = append(met, m[1])
 			continue
 		}
 		if m := seeInPattern.FindStringSubmatch(s); m != nil {
@@ -125,6 +134,10 @@ func tidy(sentences []string, dim func(string) string) string {
 				continue
 			}
 		}
+		if (strings.HasPrefix(s, "You notice ") || strings.Contains(s, " comes back into view, ") || strings.HasSuffix(s, " goes out of sight.")) && len(head) > 0 {
+			bullets = append(bullets, s) // Someone coming or going: their own line, not tacked onto what you did.
+			continue
+		}
 		if len(groups) == 0 && len(bullets) == 0 && len(lost) == 0 {
 			head = append(head, s) // What you did comes first.
 			continue
@@ -144,7 +157,10 @@ func tidy(sentences []string, dim func(string) string) string {
 		out = append(out, "  • "+b)
 	}
 	if len(known) > 0 {
-		out = append(out, "  • "+dim("Known from around town:")+" "+proseList(known)+".")
+		out = append(out, "  • "+dim(plural(len(known), "Familiar face:", "Familiar faces:"))+" "+proseList(known)+".")
+	}
+	if len(met) > 0 {
+		out = append(out, "  • "+dim(plural(len(met), "Someone you've met:", "People you've met:"))+" "+proseList(met)+".")
 	}
 	if len(lost) > 0 {
 		out = append(out, "  • "+dim("Out of sight now:")+" "+proseList(lost)+".")
@@ -164,3 +180,18 @@ func tidyScene(text string, dim func(string) string) string {
 
 // mapKey explains the map's symbols.
 const mapKey = "Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there."
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
+}
+
+// lowerThe is a sentence's subject for the middle of a list: “the baker”.
+func lowerThe(s string) string {
+	if rest, ok := strings.CutPrefix(s, "The "); ok {
+		return "the " + rest
+	}
+	return s
+}

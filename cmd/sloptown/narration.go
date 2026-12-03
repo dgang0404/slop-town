@@ -20,6 +20,7 @@ type turnNarrator struct {
 	bold     bool
 	walking  bool            // A live step of this command has already been narrated.
 	known    map[string]bool // Who has been told as someone you know, this session.
+	seen     map[string]bool // Everyone seen this session, for telling who's new.
 	pretty   bool            // The tidy layout (pretty.go).
 	keyShown bool            // The map's key has been shown this session.
 }
@@ -170,7 +171,15 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 			revealed = append(revealed, n.mark(indefiniteName(obj.Name)))
 		} else if holding && seen && explained[obj.Ref].Action == "" {
 			held = append(held, obj.Ref)
-		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref || strings.Contains(turn.Message, obj.Name+" comes up to you")); detail != "" {
+		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref || strings.Contains(turn.Message, obj.Name+" comes up to you") || strings.Contains(turn.Message, obj.Name+" comes in")); detail != "" {
+			if face, ok := familiarFace(now.Recognition); ok && strings.HasPrefix(detail, "You notice ") && !n.known[obj.Ref+now.Recognition] {
+				// Noticed and known in one: “You notice Ravi Silva to the south, a familiar face.”
+				detail = strings.TrimSuffix(detail, ".") + ", " + face + "."
+				if n.known == nil {
+					n.known = map[string]bool{}
+				}
+				n.known[obj.Ref+now.Recognition] = true
+			}
 			lines = append(lines, detail)
 		}
 		if now.Recognition != "" && now.Recognition != was.Recognition && !introduced[obj.Ref] && !n.known[obj.Ref+now.Recognition] {
@@ -224,6 +233,7 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 			fmt.Fprintln(out, strings.Join(lines, " "))
 		}
 	}
+	n.rememberFaces(current)
 	n.previous, n.walking = current, turn.ContinueWalk
 	if len(held) > 0 {
 		// Remember each held person as they were last told, so the end of the
@@ -285,6 +295,19 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		return "" // The witnessed placement already names the item and its container.
 	case !seen && now.Holder == scene.ObserverID:
 		return "You carry " + n.mark("the "+obj.Name) + "."
+	case !seen && reached && isPerson(now.State):
+		return "" // “They come up to you” already says they're here.
+	case !seen && isPerson(now.State) && n.previous.Self.Cell.FloorID == scene.Self.Cell.FloorID && len(n.previous.Details) > 0 &&
+		(scene.Self.Cell == n.previous.Self.Cell || !n.seen[obj.Ref]) && !(n.seen[obj.Ref] && !townsperson(obj.Name)):
+		// Someone coming into view is told on its own line (owner request, 2
+		// December 2026): seen for the first time, they're noticed; known
+		// and coming back while you stay, they come back into view. Back in
+		// view because you moved, or the bakery's own people pottering about,
+		// they're only placed, below.
+		if n.seen[obj.Ref] {
+			return capitalizeFirst(personName(obj.Name)) + " " + n.mark("comes back into view") + ", " + now.Location + "."
+		}
+		return "You notice " + n.mark(personName(obj.Name)) + " " + now.Location + "."
 	case !seen:
 		return "You see " + n.mark("the "+now.Label) + " " + now.Location + "."
 	case scene.Landmarks[obj.Ref] != "" && scene.Landmarks[obj.Ref] != n.previous.Landmarks[obj.Ref]:
@@ -322,56 +345,32 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 }
 
 func (n *turnNarrator) lostFromView(scene simulation.Scene, explained map[string]simulation.WitnessedAction) []string {
-	var lines []string
-	var names []string
-	var lastPlace string
+	var lines, names []string
 	takingCover := scene.Self.Cover != "" && n.previous.Self.Cover != scene.Self.Cover
-	flush := func() {
-		if len(names) > 0 {
-			lines = append(lines, "You lose sight of "+proseList(names)+", last seen "+lastPlace+".")
-			names = names[:0]
-		}
-	}
+	moved := scene.Self.Cell != n.previous.Self.Cell
 	for _, obj := range n.previous.Targets {
 		if _, visible := scene.Details[obj.Ref]; visible || explained[obj.Ref].Action == simulation.ActionTake || explained[obj.Ref].Action == simulation.ActionHide {
 			continue
 		}
-		name := "the " + obj.Name
-		where := n.previous.Details[obj.Ref].Location
-		ambiguous := len(n.previous.MatchingTargets(obj.Name)) > 1 || len(scene.MatchingTargets(obj.Name)) > 0
 		if takingCover {
-			if ambiguous {
-				name += " " + where
+			// From cover, what you can no longer see is what you hid from.
+			name := "the " + obj.Name
+			if len(n.previous.MatchingTargets(obj.Name)) > 1 || len(scene.MatchingTargets(obj.Name)) > 0 {
+				name += " " + n.previous.Details[obj.Ref].Location
 			}
 			names = append(names, n.mark(name))
 			continue
 		}
-		if n.style == "story" && scene.Self.Cell != n.previous.Self.Cell {
-			switch {
-			case where == "here":
-				where = "where you stood before your last step"
-			case strings.HasPrefix(where, "to the "):
-				where += " before your last step"
-			}
+		// Only what you can see is told (owner request, 2 December 2026):
+		// nothing about what your own steps left behind, and of what leaves
+		// your sight while you stay, only people.
+		if !moved && isPerson(n.previous.Details[obj.Ref].State) && townsperson(obj.Name) {
+			lines = append(lines, capitalizeFirst(personName(obj.Name))+" "+n.mark("goes out of sight")+".")
 		}
-		if n.style == "story" && !ambiguous {
-			if where != lastPlace {
-				flush()
-				lastPlace = where
-			}
-			names = append(names, n.mark(name))
-			continue
-		}
-		flush()
-		if ambiguous {
-			name += " " + where
-		}
-		lines = append(lines, "You lose sight of "+n.mark(name)+".")
 	}
-	if takingCover && len(names) > 0 {
+	if len(names) > 0 {
 		return []string{"From here you can no longer see " + proseList(names) + "."}
 	}
-	flush()
 	return lines
 }
 
@@ -427,3 +426,52 @@ func squaredDistance(a, b simulation.CellPosition) int {
 	dx, dy := a.X-b.X, a.Y-b.Y
 	return dx*dx + dy*dy
 }
+
+// isPerson reports whether a seen thing's state is a person's.
+func isPerson(state string) bool {
+	return slices.Contains([]string{"standing", "sitting", "crouching", "lying still"}, state)
+}
+
+// personName is how a person is named in a sentence: a townsperson by
+// their name, anyone else by their role.
+func personName(name string) string {
+	if theName.MatchString("the " + name) {
+		return name
+	}
+	return "the " + name
+}
+
+// familiarFace is a recognition as a phrase: “a familiar face (the florist
+// at the florist's)”.
+func familiarFace(recognition string) (string, bool) {
+	m := knowPattern.FindStringSubmatch(recognition)
+	if m == nil {
+		return "", false
+	}
+	if m[2] != "" {
+		return "a familiar face (" + m[2] + ")", true
+	}
+	return "a familiar face", true
+}
+
+// rememberFaces marks every recognition in a scene as told, so a familiar
+// face is named once, not each time they come back into view.
+func (n *turnNarrator) rememberFaces(scene simulation.Scene) {
+	for ref, detail := range scene.Details {
+		if n.seen == nil {
+			n.seen = map[string]bool{}
+		}
+		n.seen[ref] = true
+		if detail.Recognition == "" {
+			continue
+		}
+		if n.known == nil {
+			n.known = map[string]bool{}
+		}
+		n.known[ref+detail.Recognition] = true
+	}
+}
+
+// townsperson reports whether someone is named, not known by their role
+// like the bakery's own people, whose comings and goings are background.
+func townsperson(name string) bool { return personName(name) == name }

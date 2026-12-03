@@ -45,15 +45,15 @@ func TestReadableBakeryTranscript(t *testing.T) {
 	const loseResidents = "wait\nwait\nwait\nwest\nnorth\nwalk to baker\nlook\n"
 	lost := play(loseResidents, "-practice")
 	_, last, ok := strings.Cut(lost, "You walk toward the baker.")
-	if !ok || strings.Count(last, "baker.") != 1 || !strings.Contains(last, "You lose sight of the baker.") ||
+	// Your own steps leave people behind without a word: only what you can
+	// see is told (owner request, 2 December 2026).
+	if !ok || strings.Contains(last, "lose sight") || strings.Contains(last, "out of sight") ||
 		strings.Contains(last, "destination") || strings.Count(last, "@") != 1 {
 		t.Fatal(lost)
 	}
 	story := play(loseResidents, "-practice", "-narration", "story")
 	_, storyEnd, _ := strings.Cut(story, "You walk toward the baker.")
-	notice, fullScene, _ := strings.Cut(storyEnd, "\n")
-	if notice != " You lose sight of the baker and the porter, last seen in the bakery doorway." ||
-		strings.Contains(fullScene, "the baker ") || strings.Contains(fullScene, "the porter") {
+	if strings.Contains(storyEnd, "lose sight") || strings.Contains(storyEnd, "last seen") {
 		t.Fatal(storyEnd)
 	}
 }
@@ -307,8 +307,36 @@ func TestNarrateReplacedSpoonByReference(t *testing.T) {
 	turn := simulation.Turn{Result: simulation.Result{Message: "You wait."}, Scene: spoon("second", "to the north")}
 	var out bytes.Buffer
 	n.write(&out, bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}, turn)
-	const want = "\nYou see \x1b[1mthe wooden spoon\x1b[0m to the north. You lose sight of \x1b[1mthe wooden spoon here\x1b[0m.\n"
+	const want = "\nYou see \x1b[1mthe wooden spoon\x1b[0m to the north.\n" // A thing gone from sight isn't told.
 	if out.String() != want {
 		t.Fatalf("got %q, want %q", out.String(), want)
+	}
+}
+
+// Someone you were watching who walks out of view while you stay is told;
+// coming into view where you are, they're noticed (owner request, 2
+// December 2026).
+func TestPeopleComeAndGoFromSight(t *testing.T) {
+	scene := func(cell int, people map[string]string) simulation.Scene {
+		s := simulation.Scene{Observation: simulation.Observation{ObserverID: "player"}, Details: map[string]simulation.VisibleDetail{}}
+		s.Self.Cell = simulation.CellPosition{FloorID: "street", X: cell}
+		for ref, name := range people {
+			s.Targets = append(s.Targets, simulation.ObservedTarget{Ref: ref, Name: name})
+			s.Details[ref] = simulation.VisibleDetail{Label: name, State: "standing", Location: "to the south"}
+		}
+		return s
+	}
+	wait := bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}
+	var out bytes.Buffer
+	n := turnNarrator{previous: scene(1, map[string]string{"a": "Saffron Fischer"})}
+	n.write(&out, wait, simulation.Turn{Result: simulation.Result{Message: "You wait."}, Scene: scene(1, map[string]string{"b": "Bramble Oakhollow"})})
+	if got := out.String(); !strings.Contains(got, "You notice Bramble Oakhollow to the south.") || !strings.Contains(got, "Saffron Fischer goes out of sight.") {
+		t.Fatal(got)
+	}
+	out.Reset()
+	n = turnNarrator{previous: scene(1, map[string]string{"a": "Saffron Fischer"})}
+	n.write(&out, bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionMove}}, simulation.Turn{Result: simulation.Result{Message: "One step east."}, Scene: scene(2, nil)})
+	if got := out.String(); strings.Contains(got, "Saffron") {
+		t.Fatal("your own step left someone behind, and it was told:", got)
 	}
 }

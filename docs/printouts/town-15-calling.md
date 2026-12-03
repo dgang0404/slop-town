@@ -19,7 +19,7 @@ A look at your town (seed 15)
   Marcus Santos: the shopkeeper at the hardware shop, married to Oskar Santos, lives at 5 Willowbank Street.
   Oskar Santos: married to Marcus Santos, lives at 5 Willowbank Street.
   Ruth Fischer: the confectioner at the sweet shop, married to Saffron Fischer, lives at 2 Willowbank Street.
-  You've just arrived in town, and nobody here knows you yet. You find yourself thinking how good it would be to have this street's trust.
+  You've lived here a while, and know most faces. You find yourself thinking how good it would be to have this street's trust.
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
@@ -28,7 +28,7 @@ You are on the street.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
   • To the southwest: the closed Yilmaz door.
-  • Known from around town: the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, and the porter.
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -47,7 +47,7 @@ You are on the street.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
   • To the southwest: the closed Yilmaz door.
-  • Known from around town: the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, and the porter.
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -59,17 +59,14 @@ y  @  + ? ?
 
 > wait until evening
 
-  • Inside the bakery: the baker, the bakery phone, and the prep bench.
-  • Known from around town: the baker.
-  • To the south: Marcus Santos.
-  • Known from around town: Marcus Santos.
-  • Out of sight now: Marcus Santos.
+You notice the baker inside the bakery, a familiar face.
+  • Inside the bakery: the bakery phone and the prep bench.
+You notice Marcus Santos to the south, a familiar face (the shopkeeper at the hardware shop).
+Marcus Santos goes out of sight.
 The baker is smiling.
-  • To the south: Ruth Fischer.
-  • Known from around town: Ruth Fischer.
-  • Out of sight now: Ruth Fischer.
-  • To the south: Rosa Yilmaz.
-  • Known from around town: Rosa Yilmaz.
+You notice Ruth Fischer to the south, a familiar face (the confectioner at the sweet shop).
+Ruth Fischer goes out of sight.
+You notice Rosa Yilmaz to the south, a familiar face.
 You stop waiting. Rosa Yilmaz comes up to you. The bakery door is now open.
   • Inside the bakery: the porter.
 
@@ -83,7 +80,6 @@ You head home to your house. You are in your living room.
 
 You head to bed.
 You see the bed in your bedroom.
-  • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
 Looking back on the day: The morning passed quietly.
@@ -111,7 +107,6 @@ You go out onto the street.
   • To the west: the dry mint planter.
   • To the south: the street phone and Marcus Santos (lying still).
   • To the southwest: the closed Yilmaz door.
-  • Known from around town: the clerk, the guest, and the porter.
 
 > look
 You are on the street.
@@ -122,7 +117,7 @@ You are on the street.
   • To the west: the dry mint planter.
   • To the south: the street phone and Marcus Santos (lying still).
   • To the southwest: the closed Yilmaz door.
-  • Known from around town: the baker, the clerk, the guest, the porter, and Marcus Santos.
+  • Familiar faces: the baker, the clerk, the guest, the porter, and Marcus Santos (the shopkeeper at the hardware shop).
 
 aa . ?   ? ?
 .  . #   ? .
@@ -137,40 +132,33 @@ y  @ a/a * T
 You walk toward Marcus Santos.
   • Inside the bakery: the closed crate.
   • To the southeast: the closed Fischer door.
-  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
   • To the southwest: the closed door of the hardware shop.
   • To the southeast: the closed door of the sweet shop.
-  • Out of sight now: the crate and the bakery door.
 You reach Marcus Santos.
   • To the southwest: the closed Santos door.
 
 > walk to the santos door
 
 You reach the Santos door.
-  • Out of sight now: the mint planter, the Fischer door, and the Yilmaz door.
 
 > knock on the santos door
 
 You knock on the Santos door. Oskar Santos opens the door and lets you in. You are in Oskar Santos's home, at 5 Willowbank Street.
   • Beside you: Oskar Santos.
-  • Known from around town: Oskar Santos.
+  • Familiar face: Oskar Santos (married to the late Marcus Santos).
 
 > look
 You are in Oskar Santos's home, at 5 Willowbank Street.
   • Beside you: Oskar Santos.
-  • Known from around town: Oskar Santos.
+  • Familiar face: Oskar Santos (married to the late Marcus Santos).
 
 ? #  # ? ?
 # @a . . #
 # .  . . #
 ? #  # # ?
 
-> introduce yourself to oskar santos
-
-You introduce yourself to Oskar Santos.
-
 > talk to oskar santos
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. I'm so sorry about Marcus.
   2. Hello.
   3. How are you holding up?
@@ -182,11 +170,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “I'm so sorry about Marcus.” Oskar Santos replies, “That's kind of you. I keep expecting them to walk in.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -198,6 +187,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -206,8 +196,7 @@ Cancelled.
 
 You wait.
 You stop waiting. Saffron Fischer comes in.
-  • Beside you: Saffron Fischer.
-  • Known from around town: Saffron Fischer.
+  • Familiar face: Saffron Fischer (married to Ruth Fischer).
 
 > wait until evening
 
@@ -216,9 +205,8 @@ You stop waiting. You hear Saffron Fischer tell Oskar Santos, “I'm so sorry ab
 
 > wait until evening
 
-  • Out of sight now: Saffron Fischer.
+Saffron Fischer goes out of sight.
 You stop waiting. Ruth Fischer comes in.
-  • Beside you: Ruth Fischer.
 
 > wait until evening
 
@@ -227,9 +215,9 @@ You stop waiting. You hear Ruth Fischer tell Oskar Santos, “I was so sorry to 
 
 > wait until evening
 
-  • Out of sight now: Ruth Fischer.
+Ruth Fischer goes out of sight.
 It is evening now.
 
 > story
-The day so far: Word came that Marcus Santos had died. Oskar Santos let me into their home. I met Oskar Santos. I told Oskar Santos I was sorry for their loss. The day passed quietly at 5 Willowbank Street.
+The day so far: Word came that Marcus Santos had died. Oskar Santos let me into their home. I told Oskar Santos I was sorry for their loss. The day passed quietly at 5 Willowbank Street.
 ```

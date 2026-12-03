@@ -19,7 +19,7 @@ A look at your town (seed 42)
   Esther Lindqvist: walking out with Nora Wong, lives at 5 Honeysuckle Row.
   Ruth Ali: the greengrocer at the greengrocer's, lives at 2 Honeysuckle Row.
   Nora Wong: the bookseller at the bookshop, walking out with Esther Lindqvist, lives at 8 Honeysuckle Row.
-  You've just arrived in town, and nobody here knows you yet. You find yourself wondering who, in this town, you might come to love.
+  You've lived here a while, and know most faces. You find yourself wondering who, in this town, you might come to love.
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
@@ -27,7 +27,7 @@ You are on the street.
   • To the east: the closed bakery door.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
-  • Known from around town: the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, and the porter.
 
 .  . # ? ?
 y  @ + ? ?
@@ -72,22 +72,20 @@ You reach the porter.
   • Inside the bakery: the closed crate.
   • The bakery door is now open.
   • Beside you: the porter.
-  • To the south: Ruth Ali.
-  • Known from around town: Ruth Ali.
+  • You notice Ruth Ali to the south, a familiar face (the greengrocer at the greengrocer's).
 
 > hi porter
 
 You introduce yourself to the porter.
-  • In the bakery doorway: the baker.
+  • You notice the baker in the bakery doorway, a familiar face.
   • To the north: the porter.
-  • Known from around town: the baker.
-  • Out of sight now: Ruth Ali.
+  • Ruth Ali goes out of sight.
 
 > what's up, porter?
 
 You say, “What have you seen around here?” The porter replies, “Nothing comes to mind.”
   • To the north: the baker.
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -99,11 +97,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. Where can I write to you?
   10. What number can I reach you on?
   11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “Is there anything I can help you with?” The porter replies, “If you could bring me a mint sprig, I'd give you my old pocket mirror. I hardly use it.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -115,11 +114,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. Where can I write to you?
   10. What number can I reach you on?
   11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You say, “How are you holding up?” The porter replies, “Doing all right, thank you.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -131,18 +131,16 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. Where can I write to you?
   11. What number can I reach you on?
+Enter a number, or type cancel or another command to move on.
 
 > go into the bakery
 
 You walk toward the bakery.
   • Inside the bakery: the bakery phone and the prep bench.
-  • Out of sight now: the crate.
 You reach the bakery doorway.
   • Outside on the street: the baker, the clerk, the guest, the mint planter, the porter, and the street phone.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the door of the greengrocer's.
 You enter the bakery.
-  • Out of sight now: the clerk, the guest, and the street phone.
 
 > look
 You are in the bakery.
@@ -151,7 +149,7 @@ You are in the bakery.
   • To the north: the closed crate.
   • To the west: the open bakery door.
   • Beside you: the prep bench.
-  • Known from around town: the baker and the porter.
+  • Familiar faces: the baker and the porter.
 
 . ?  # C  .
 y aa / @* T
@@ -200,12 +198,7 @@ You head outside. You reach the bakery doorway.
   • Inside the bakery: the bakery phone, the crate, and the prep bench.
   • In the crate: the recipe book, the sack of flour, and the wooden spoon.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
-  • Known from around town: the clerk and the guest.
   • To the southwest: the closed door of the greengrocer's.
-  • Out of sight now: the recipe book, the crate, the sack of flour, and the wooden spoon.
-
-> walk to the mint planter
-You are already within reach of the mint planter.
 
 > water the mint planter
 
@@ -224,17 +217,16 @@ What people have asked you for
 You walk toward the clerk.
   • In the crate: the recipe book, the sack of flour, and the wooden spoon.
   • Inside the bakery: the open crate.
-  • Out of sight now: the bakery phone and the prep bench.
 You reach the clerk.
   • To the southeast: the closed Ali door.
-  • Out of sight now: the recipe book, the crate, the bakery door, the sack of flour, and the wooden spoon.
 
 > talk to the table
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Have you had a chance to talk with anyone lately?
   2. What have you seen around here?
   3. What have you heard from other people?
   4. What sounds have you heard lately?
+Enter a number, or type cancel or another command to move on.
 
 > 2
 
@@ -245,7 +237,7 @@ You ask the table, “What have you seen around here?” The clerk replies, “I
 You introduce yourself to the clerk.
 
 > talk to the clerk
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -257,11 +249,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 5
 
 You say, “What's been on your mind lately?” The clerk replies, “I'd like to know a great deal more than I do.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -273,13 +266,14 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > hi guest
 
 You introduce yourself to the guest.
 
 > talk to the guest
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -291,11 +285,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You say, “How are you holding up?” The guest doesn't answer straight away.
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -307,11 +302,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “Is there anything I can help you with?” The guest replies, “Not right now, thanks.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -323,12 +319,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > wait until noon
 
 You wait.
-  • To the south: Kenji Kowalski.
-  • Known from around town: Kenji Kowalski.
+You notice Kenji Kowalski to the south, a familiar face.
 You stop waiting. Kenji Kowalski comes up to you.
 
 > look
@@ -339,7 +335,7 @@ You are on the street.
   • To the northwest: the damp mint planter.
   • To the south: Kenji Kowalski.
   • To the southeast: the closed Ali door.
-  • Known from around town: the baker, the clerk, the guest, the porter, and Kenji Kowalski.
+  • Familiar faces: the baker, the clerk, the guest, the porter, and Kenji Kowalski.
 
 .  .  # ? ?
 y  aa ? ? ?
@@ -350,15 +346,12 @@ aa @  # ? ?
 ?  .  ? ? ?
 ?  .  ? ? ?
 
-> walk to kenji kowalski
-You are already within reach of Kenji Kowalski.
-
 > hi kenji kowalski
 
 You introduce yourself to Kenji Kowalski.
 
 > talk to kenji kowalski
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -370,11 +363,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 5
 
 You say, “What's been on your mind lately?” Kenji Kowalski replies, “I'd like people round here to think well of me.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -386,11 +380,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “Is there anything I can help you with?” Kenji Kowalski replies, “Not right now, thanks.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -402,6 +397,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -409,21 +405,17 @@ Cancelled.
 > wait until noon
 
 You wait.
-  • Out of sight now: the baker and the porter.
-  • Out of sight now: Kenji Kowalski.
-  • To the south: Nora Wong.
-  • To the north: Kenji Kowalski.
-  • Known from around town: Nora Wong.
+Kenji Kowalski goes out of sight.
+You notice Nora Wong to the south, a familiar face (the bookseller at the bookshop).
+  • Kenji Kowalski comes back into view, to the north.
 You stop waiting. Kenji Kowalski comes up to you. Nora Wong draws closer.
 
 > wait until noon
 
 You wait.
-  • Out of sight now: Nora Wong.
-  • Out of sight now: Kenji Kowalski.
+Nora Wong goes out of sight.
+Kenji Kowalski goes out of sight.
   • To the north: the baker and the porter.
-  • Known from around town: the porter.
-  • Out of sight now: the baker and the porter.
 It is around noon now.
 
 > walk to the mint planter
@@ -433,11 +425,9 @@ You walk toward the mint planter.
   • In the crate: the recipe book, the sack of flour, and the wooden spoon.
   • Inside the bakery: the open crate.
   • To the northeast: the open bakery door.
-  • Out of sight now: the Ali door.
 You reach the mint planter.
   • Beside you: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
-  • Out of sight now: the recipe book, the crate, the sack of flour, and the wooden spoon.
 
 > examine the mint planter
 
@@ -448,9 +438,7 @@ You find the mint planter damp, a brass watering spout over the soil.
 You walk toward the greengrocer's.
   • In the crate: the recipe book, the sack of flour, and the wooden spoon.
   • Inside the bakery: the open crate.
-  • Out of sight now: the bakery phone and the prep bench.
   • To the southeast: the closed Ali door.
-  • Out of sight now: the recipe book, the crate, the bakery door, the sack of flour, and the wooden spoon.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed Vasquez door.
 You go into the greengrocer's.
@@ -459,7 +447,7 @@ You go into the greengrocer's.
 > look
 You are in the greengrocer's.
   • Beside you: Ruth Ali.
-  • Known from around town: Ruth Ali.
+  • Familiar face: Ruth Ali (the greengrocer at the greengrocer's).
 
 ? #  # ? ?
 # @a . . #
@@ -471,7 +459,7 @@ You are in the greengrocer's.
 You introduce yourself to Ruth Ali.
 
 > talk to ruth ali
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -483,11 +471,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 5
 
 You say, “What's been on your mind lately?” Ruth Ali replies, “I keep thinking of the day Alma Delacroix brought me what I'd asked for.” Ruth Ali is smiling.
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -499,11 +488,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “Is there anything I can help you with?” Ruth Ali replies, “Not right now, thanks.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -515,11 +505,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You say, “How are you holding up?” Ruth Ali replies, “Doing all right, thank you.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -531,6 +522,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -548,7 +540,6 @@ You go out onto the street.
 > wait until afternoon
 
 You wait.
-  • Out of sight now: the baker and the porter.
 It is afternoon now.
 
 > time
@@ -557,15 +548,12 @@ Day 1 of spring, year 1, 13:00 (afternoon).
 > walk to the mint planter
 
 You walk toward the mint planter.
-  • Out of sight now: the door of the bookshop and the Vasquez door.
   • To the north: the baker and the porter.
   • In the crate: the recipe book, the sack of flour, and the wooden spoon.
   • Inside the bakery: the open crate.
   • To the northeast: the open bakery door.
-  • Out of sight now: the Ali door.
 You reach the mint planter.
   • Inside the bakery: the bakery phone and the prep bench.
-  • Out of sight now: the recipe book, the crate, the sack of flour, and the wooden spoon.
 
 > examine the mint planter
 
@@ -625,14 +613,11 @@ You walk toward the bakery. You reach the bakery doorway.
   • In the crate: the recipe book, the sack of flour, and the wooden spoon.
   • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
   • Inside the bakery: the open crate.
-  • Out of sight now: the door of the greengrocer's.
 You enter the bakery.
-  • Out of sight now: the clerk, the guest, and the street phone.
 
 > give the mint sprig to the porter
 
 You give the mint sprig to the porter. The porter smiles and hands you the pocket mirror. You carry the pocket mirror.
-  • Out of sight now: the mint sprig.
 
 > tasks
 Nobody is waiting on you for anything now.
@@ -653,7 +638,7 @@ You are in the bakery.
   • You carry the pocket mirror.
   • Outside on the street: the mint planter with clipped stems.
   • The porter is smiling.
-  • Known from around town: the baker and the porter.
+  • Familiar faces: the baker and the porter.
 
 . ? # *c** .
 y . / @aa* T
@@ -665,7 +650,7 @@ y . / @aa* T
 ? ? ? ?    ?
 
 > talk to the porter
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -677,11 +662,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. Where can I write to you?
   11. What number can I reach you on?
+Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You say, “How are you holding up?” The porter replies, “Doing all right, thank you.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -693,6 +679,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. Where can I write to you?
   11. What number can I reach you on?
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -704,25 +691,20 @@ You head outside. You reach the bakery doorway.
   • In the crate: the recipe book, the sack of flour, and the wooden spoon.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • To the southwest: the closed door of the greengrocer's.
-  • Out of sight now: the recipe book, the crate, the sack of flour, and the wooden spoon.
 
 > wait until evening
 
 You wait.
-  • To the south: Alma Delacroix.
-  • Known from around town: Alma Delacroix.
+You notice Alma Delacroix to the south, a familiar face.
 You stop waiting. Alma Delacroix comes up to you.
   • Beside you: the baker and the porter.
-
-> walk to alma delacroix
-You are already within reach of Alma Delacroix.
 
 > hi alma delacroix
 
 You introduce yourself to Alma Delacroix.
 
 > talk to alma delacroix
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -734,11 +716,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 5
 
 You say, “What's been on your mind lately?” Alma Delacroix replies, “I'd like to know a great deal more than I do.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -750,13 +733,13 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “Is there anything I can help you with?” Alma Delacroix replies, “Not right now, thanks.”
-  • To the south: Esther Lindqvist.
-  • Known from around town: Esther Lindqvist.
-What do you say? Enter a number, or type cancel or another command to move on.
+  • You notice Esther Lindqvist to the south, a familiar face (walking out with Nora Wong).
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -768,6 +751,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -775,9 +759,9 @@ Cancelled.
 > wait until evening
 
 You wait.
-  • Out of sight now: Esther Lindqvist.
-  • To the south: Ruth Ali.
-  • Out of sight now: Ruth Ali.
+Esther Lindqvist goes out of sight.
+Ruth Ali comes back into view, to the south.
+Ruth Ali goes out of sight.
 You stop waiting. Alma Delacroix comes up to you.
   • Inside the bakery: the baker and the porter.
   • In the bakery doorway: Alma Delacroix.
@@ -785,20 +769,16 @@ You stop waiting. Alma Delacroix comes up to you.
 > wait until evening
 
 You wait.
-  • Out of sight now: Alma Delacroix.
-  • To the south: Wei Vasquez.
-  • Known from around town: Wei Vasquez.
+Alma Delacroix goes out of sight.
+You notice Wei Vasquez to the south, a familiar face.
 You stop waiting. Wei Vasquez comes up to you.
 
 > wait until evening
 
 You wait.
 It is evening now.
-  • To the south: Nora Wong.
+  • Nora Wong comes back into view, to the south.
   • Inside the bakery: Wei Vasquez.
-
-> wait until evening
-It is already evening.
 
 > time
 Day 1 of spring, year 1, 17:00 (evening).
@@ -836,7 +816,6 @@ C . ? ? ?
 
 You head to bed.
 You see the bed in your bedroom.
-  • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
 Looking back on the day: I met the porter, the clerk, the guest, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. The day passed quietly on the street. I brought the porter what they'd asked for. I met Alma Delacroix.
@@ -872,7 +851,7 @@ You are on the street.
   • You carry the pocket mirror.
   • To the west: the mint planter with new leaves.
   • To the south: the street phone.
-  • Known from around town: the baker, the clerk, the guest, and the porter.
+  • Familiar faces: the baker, the clerk, the guest, and the porter.
 
 .  . #   ? .
 Y  @ a/a * T
@@ -888,24 +867,23 @@ aa . ?   ? ?
 You walk toward the clerk.
   • In the crate: the recipe book, the sack of flour, and the wooden spoon.
   • Inside the bakery: the open crate.
-  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
 You reach the clerk.
   • To the southeast: the closed Ali door.
-  • Out of sight now: the recipe book, the crate, the bakery door, the sack of flour, and the wooden spoon.
 
 > talk to the table
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Have you had a chance to talk with anyone lately?
   2. What have you seen around here?
   3. What have you heard from other people?
   4. What sounds have you heard lately?
+Enter a number, or type cancel or another command to move on.
 
 > 3
 
 You ask the table, “What have you heard from other people?” The clerk replies, “I haven't heard a firsthand account I can pass on.”
 
 > talk to the clerk
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -917,11 +895,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “Is there anything I can help you with?” The clerk replies, “Not right now, thanks.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -933,6 +912,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.

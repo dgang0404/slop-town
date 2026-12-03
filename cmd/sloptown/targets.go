@@ -163,13 +163,20 @@ func (cmd *bakeryCommand) prompt(out io.Writer, n *promptChoice) {
 		fmt.Fprintf(out, "Repeat your original choice number for %s, or type cancel.\n", n.phrase)
 		return
 	}
+	// The question, the choices, then how to answer, under the choices
+	// where the eye is (owner request, 2 December 2026).
 	if n == &cmd.speech {
-		fmt.Fprintln(out, "What do you say? Enter a number, or type cancel or another command to move on.")
+		fmt.Fprintln(out, "What do you say?")
 	} else {
-		fmt.Fprintf(out, "Which %s do you mean? Enter a number or type cancel.\n", n.phrase)
+		fmt.Fprintf(out, "Which %s do you mean?\n", n.phrase)
 	}
 	for i, t := range n.options {
 		fmt.Fprintf(out, "  %d. %s\n", i+1, t.label)
+	}
+	if n == &cmd.speech {
+		fmt.Fprintln(out, "Enter a number, or type cancel or another command to move on.")
+	} else {
+		fmt.Fprintln(out, "Enter a number or type cancel.")
 	}
 }
 

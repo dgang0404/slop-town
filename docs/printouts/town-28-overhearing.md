@@ -17,7 +17,7 @@ A look at your town (seed 28)
   Ravi Silva: lives at 6 Marmalade Row.
   Priya Nakamura: the bookseller at the bookshop, walking out with Hassan Abebe, lives at 5 Marmalade Row.
   Lucia Osei: married to Arjun Osei, lives at 2 Marmalade Row.
-  You've just arrived in town, and nobody here knows you yet. You find yourself wondering what the people on the street make of you.
+  You've lived here a while, and know most faces. You find yourself wondering what the people on the street make of you.
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
@@ -26,7 +26,7 @@ You are on the street.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
   • To the southwest: the closed Abebe door.
-  • Known from around town: the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, and the porter.
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -45,7 +45,7 @@ You are on the street.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
   • To the southwest: the closed Abebe door.
-  • Known from around town: the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, and the porter.
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -57,20 +57,16 @@ y  @  + ? ?
 
 > wait until evening
 
-  • Inside the bakery: the baker, the bakery phone, and the prep bench.
-  • Known from around town: the baker.
+You notice the baker inside the bakery, a familiar face.
+  • Inside the bakery: the bakery phone and the prep bench.
 The baker is smiling.
-  • To the south: Ravi Silva.
-  • Known from around town: Ravi Silva.
-  • Out of sight now: Ravi Silva.
-  • To the south: Arjun Osei.
-  • Known from around town: Arjun Osei.
-  • Out of sight now: Arjun Osei.
-  • To the south: Priya Nakamura.
-  • Known from around town: Priya Nakamura.
-  • Out of sight now: Priya Nakamura.
-  • To the south: Lina Osei.
-  • Known from around town: Lina Osei.
+You notice Ravi Silva to the south, a familiar face.
+Ravi Silva goes out of sight.
+You notice Arjun Osei to the south, a familiar face (the florist at the florist's).
+Arjun Osei goes out of sight.
+You notice Priya Nakamura to the south, a familiar face (the bookseller at the bookshop).
+Priya Nakamura goes out of sight.
+You notice Lina Osei to the south, a familiar face (Arjun Osei's child).
 You stop waiting. Lina Osei comes up to you.
   • Beside you: the baker and the porter.
   • The bakery door is now open.
@@ -85,7 +81,6 @@ You head home to your house. You are in your living room.
 
 You head to bed.
 You see the bed in your bedroom.
-  • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
 Looking back on the day: The morning passed quietly.
@@ -113,7 +108,7 @@ You go out onto the street.
   • To the west: the dry mint planter.
   • To the south: the street phone, Arjun Osei (lying still), and Hassan Abebe.
   • To the southwest: the closed Abebe door.
-  • Known from around town: the clerk, the guest, the porter, and Hassan Abebe.
+  • Familiar face: Hassan Abebe (walking out with Priya Nakamura).
 
 > look
 You are on the street.
@@ -124,7 +119,7 @@ You are on the street.
   • To the west: the dry mint planter.
   • To the south: the street phone, Arjun Osei (lying still), and Hassan Abebe.
   • To the southwest: the closed Abebe door.
-  • Known from around town: the baker, the clerk, the guest, the porter, Arjun Osei, and Hassan Abebe.
+  • Familiar faces: the baker, the clerk, the guest, the porter, Arjun Osei (the florist at the florist's), and Hassan Abebe (walking out with Priya Nakamura).
 
 aa . ?   ? ?
 .  . #   ? .
@@ -137,11 +132,11 @@ y  @ a/a * T
 > wait 60
 
 You wait.
-  • Out of sight now: Hassan Abebe.
-  • To the south: Hassan Abebe.
-  • Out of sight now: Hassan Abebe.
-  • To the south: Priya Nakamura.
-  • Out of sight now: Priya Nakamura.
+Hassan Abebe goes out of sight.
+Hassan Abebe comes back into view, to the south.
+Hassan Abebe goes out of sight.
+Priya Nakamura comes back into view, to the south.
+Priya Nakamura goes out of sight.
   • In the bakery doorway: the baker and the porter.
 
 > time
@@ -153,21 +148,15 @@ You walk toward the bookshop.
   • To the north: the baker and the porter.
   • Inside the bakery: the closed crate.
   • To the southeast: the closed Osei door.
-  • Out of sight now: the bakery phone and the prep bench.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed door of the florist's.
-  • Out of sight now: the crate and the bakery door.
   • To the southeast: the closed Silva door.
   • To the southwest: the closed Nakamura door.
 You go into the bookshop.
   • Beside you: Priya Nakamura and the flat iron.
 
-> introduce yourself to priya nakamura
-
-You introduce yourself to Priya Nakamura.
-
 > talk to priya nakamura
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -179,11 +168,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “What did you see last night?” Priya Nakamura replies, “I was at home all evening. Ask Lucia Osei. They saw me there.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -195,6 +185,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -214,7 +205,6 @@ You go out onto the street.
 > walk to the abebe door
 
 You reach the Abebe door.
-  • Out of sight now: the Silva door and the Nakamura door.
 
 > look
 You are on the street.
@@ -225,7 +215,7 @@ You are on the street.
   • To the south: Arjun Osei (lying still).
   • To the east: the closed Osei door.
   • To the west: the closed Abebe door.
-  • Known from around town: the baker, the clerk, the guest, the porter, and Arjun Osei.
+  • Familiar faces: the baker, the clerk, the guest, the porter, and Arjun Osei (the florist at the florist's).
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -238,24 +228,19 @@ y  aa ? ? ?
 > wait until evening
 
 You wait.
-  • Out of sight now: the baker and the porter.
   • To the north: the baker and the porter.
-  • Out of sight now: the baker and the porter.
-  • To the south: Ravi Silva.
-  • Out of sight now: Ravi Silva.
+Ravi Silva comes back into view, to the south.
+Ravi Silva goes out of sight.
   • To the north: the baker and the porter.
-  • Out of sight now: the baker and the porter.
   • To the north: the baker and the porter.
-  • Out of sight now: the baker and the porter.
 It is evening now. Priya Nakamura comes up to you.
-  • To the south: Priya Nakamura.
 
 > wait 10
 
 You wait.
 You hear a knock. Priya Nakamura knocks on the Abebe door.
   • To the north: the baker and the porter.
-  • Out of sight now: Priya Nakamura.
+  • Priya Nakamura goes out of sight.
 You stop waiting. Through the Abebe door, you catch words: “I have to tell someone. It was me. Arjun Osei. I never meant it to go so far.” You can't tell who said it.
 
 > look
@@ -267,7 +252,7 @@ You are on the street.
   • To the south: Arjun Osei (lying still).
   • To the east: the closed Osei door.
   • To the west: the closed Abebe door.
-  • Known from around town: the baker, the clerk, the guest, the porter, and Arjun Osei.
+  • Familiar faces: the baker, the clerk, the guest, the porter, and Arjun Osei (the florist at the florist's).
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -278,7 +263,7 @@ y  aa ? ? ?
 ?  a  ? ? ?
 
 > story
-The day so far: Word came that Arjun Osei had died. I met Priya Nakamura. The day passed quietly on the street. I caught someone saying they'd done it, but not who.
+The day so far: Word came that Arjun Osei had died. The day passed quietly on the street. I caught someone saying they'd done it, but not who.
 
 > go home
 
@@ -286,10 +271,8 @@ You head home.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
   • To the south: Priya Nakamura.
-  • Out of sight now: the door of the bookshop and the door of the florist's.
   • Inside the bakery: the bakery phone and the prep bench.
   • Priya Nakamura moves farther away.
-  • Out of sight now: the crate and the Osei door.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
   • You see the closed wardrobe in your bedroom.
@@ -298,10 +281,9 @@ You head home to your house. You are in your living room.
 
 You head to bed.
 You see the bed in your bedroom.
-  • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Arjun Osei had died. I met Priya Nakamura. The day passed quietly on the street. I caught someone saying they'd done it, but not who.
+Looking back on the day: Word came that Arjun Osei had died. The day passed quietly on the street. I caught someone saying they'd done it, but not who.
 You wake up.
 
 > time
@@ -331,10 +313,8 @@ You go out onto the street.
 You walk toward Arjun Osei.
   • Inside the bakery: the closed crate.
   • To the southeast: the closed Osei door.
-  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed door of the florist's.
-  • Out of sight now: the crate and the bakery door.
 You reach Arjun Osei.
   • To the southeast: the closed Silva door.
   • To the southwest: the closed Nakamura door.
@@ -349,7 +329,7 @@ You are on the street.
   • To the northeast: the closed Osei door.
   • To the southeast: the closed Silva door.
   • To the southwest: the closed Nakamura door.
-  • Known from around town: the clerk, the guest, and Arjun Osei.
+  • Familiar faces: the clerk, the guest, and Arjun Osei (the florist at the florist's).
 
 aa .  ? ? ?
 .  .  ? ? ?
@@ -371,7 +351,6 @@ You take the copper kettle.
 
 You wait.
 You stop waiting. Priya Nakamura comes up to you.
-  • To the south: Priya Nakamura.
 
 > look
 You are on the street.
@@ -384,7 +363,7 @@ You are on the street.
   • To the southeast: the closed Silva door.
   • To the southwest: the closed Nakamura door.
   • You carry the copper kettle.
-  • Known from around town: the clerk, the guest, Arjun Osei, and Priya Nakamura.
+  • Familiar faces: the clerk, the guest, Arjun Osei (the florist at the florist's), and Priya Nakamura (the bookseller at the bookshop).
 
 aa .  ? ? ?
 .  .  ? ? ?
@@ -415,7 +394,7 @@ Chapter 2 — A death · Questions · The conscience caught
 “The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Arjun Osei had died. I met Priya Nakamura. The day passed quietly on the street. I caught someone saying they'd done it, but not who. The day passed quietly at home.
+Word came that Arjun Osei had died. The day passed quietly on the street. I caught someone saying they'd done it, but not who. The day passed quietly at home.
 
 Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2

@@ -19,7 +19,7 @@ A look at your town (seed 28)
   Ravi Silva: lives at 6 Marmalade Row.
   Priya Nakamura: the bookseller at the bookshop, walking out with Hassan Abebe, lives at 5 Marmalade Row.
   Lucia Osei: married to Arjun Osei, lives at 2 Marmalade Row.
-  You've just arrived in town, and nobody here knows you yet. You find yourself wondering what the people on the street make of you.
+  You've lived here a while, and know most faces. You find yourself wondering what the people on the street make of you.
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
@@ -28,7 +28,7 @@ You are on the street.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
   • To the southwest: the closed Abebe door.
-  • Known from around town: the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, and the porter.
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -47,7 +47,7 @@ You are on the street.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
   • To the southwest: the closed Abebe door.
-  • Known from around town: the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, and the porter.
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -59,20 +59,16 @@ y  @  + ? ?
 
 > wait until evening
 
-  • Inside the bakery: the baker, the bakery phone, and the prep bench.
-  • Known from around town: the baker.
+You notice the baker inside the bakery, a familiar face.
+  • Inside the bakery: the bakery phone and the prep bench.
 The baker is smiling.
-  • To the south: Ravi Silva.
-  • Known from around town: Ravi Silva.
-  • Out of sight now: Ravi Silva.
-  • To the south: Arjun Osei.
-  • Known from around town: Arjun Osei.
-  • Out of sight now: Arjun Osei.
-  • To the south: Priya Nakamura.
-  • Known from around town: Priya Nakamura.
-  • Out of sight now: Priya Nakamura.
-  • To the south: Lina Osei.
-  • Known from around town: Lina Osei.
+You notice Ravi Silva to the south, a familiar face.
+Ravi Silva goes out of sight.
+You notice Arjun Osei to the south, a familiar face (the florist at the florist's).
+Arjun Osei goes out of sight.
+You notice Priya Nakamura to the south, a familiar face (the bookseller at the bookshop).
+Priya Nakamura goes out of sight.
+You notice Lina Osei to the south, a familiar face (Arjun Osei's child).
 You stop waiting. Lina Osei comes up to you.
   • Beside you: the baker and the porter.
   • The bakery door is now open.
@@ -87,7 +83,6 @@ You head home to your house. You are in your living room.
 
 You head to bed.
 You see the bed in your bedroom.
-  • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
 Looking back on the day: The morning passed quietly.
@@ -115,7 +110,7 @@ You go out onto the street.
   • To the west: the dry mint planter.
   • To the south: the street phone, Arjun Osei (lying still), and Hassan Abebe.
   • To the southwest: the closed Abebe door.
-  • Known from around town: the clerk, the guest, the porter, and Hassan Abebe.
+  • Familiar face: Hassan Abebe (walking out with Priya Nakamura).
 
 > walk to arjun osei
 
@@ -123,43 +118,35 @@ You walk toward Arjun Osei.
   • Inside the bakery: the closed crate.
   • To the southeast: the closed Osei door.
   • Hassan Abebe takes a step.
-  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed door of the florist's.
   • Hassan Abebe takes a step.
-  • Out of sight now: the crate and the bakery door.
 You reach Arjun Osei. You hear a knock. Hassan Abebe knocks on the Nakamura door.
   • To the southeast: the closed Silva door.
   • To the southwest: the closed Nakamura door.
-  • Out of sight now: Hassan Abebe.
 
 > walk to the osei door
 
 You reach the Osei door.
-  • Out of sight now: the Silva door and the Nakamura door.
 
 > knock on the osei door
 
 You knock on the Osei door. Bartholomew Osei opens the door and lets you in. You are in Arjun Osei's home, at 2 Marmalade Row.
   • Beside you: Bartholomew Osei, Lina Osei, Lucia Osei, and Tariq Osei.
-  • Known from around town: Bartholomew Osei, Lucia Osei, and Tariq Osei.
+  • Familiar faces: Bartholomew Osei (Arjun Osei's child), Lucia Osei (married to the late Arjun Osei), and Tariq Osei (Arjun Osei's child).
 
 > look
 You are in Arjun Osei's home, at 2 Marmalade Row.
   • Beside you: Bartholomew Osei, Lina Osei, Lucia Osei, and Tariq Osei.
-  • Known from around town: Bartholomew Osei, Lina Osei, Lucia Osei, and Tariq Osei.
+  • Familiar faces: Bartholomew Osei (Arjun Osei's child), Lina Osei (Arjun Osei's child), Lucia Osei (married to the late Arjun Osei), and Tariq Osei (Arjun Osei's child).
 
 @aaaa . . . .
 .     . # ? ?
 .     . # ? ?
 .     . ? ? ?
 
-> introduce yourself to lucia osei
-
-You introduce yourself to Lucia Osei.
-
 > talk to lucia osei
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. I'm so sorry about Arjun.
   2. Hello.
   3. How are you holding up?
@@ -171,11 +158,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “I'm so sorry about Arjun.” Lucia Osei replies, “They'd have liked that you came by.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -187,9 +175,10 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > talk to lucia osei
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -201,11 +190,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “Hello.” Lucia Osei replies, “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -217,11 +207,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You say, “How are you holding up?” Lucia Osei replies, “Not so good, to be honest. It's been a hard day.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -233,16 +224,13 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
 
-> introduce yourself to lina osei
-
-You introduce yourself to Lina Osei.
-
 > talk to lina osei
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. I'm so sorry about Arjun.
   2. Hello.
   3. How are you holding up?
@@ -254,11 +242,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “I'm so sorry about Arjun.” Lina Osei replies, “It doesn't feel real yet. They were here at supper.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -270,11 +259,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “Hello.” Lina Osei replies, “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -286,16 +276,13 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
 
-> introduce yourself to tariq osei
-
-You introduce yourself to Tariq Osei.
-
 > talk to tariq osei
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. I'm so sorry about Arjun.
   2. Hello.
   3. How are you holding up?
@@ -307,11 +294,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “I'm so sorry about Arjun.” Tariq Osei replies, “Come and sit a minute. I don't want to be alone with it.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -323,6 +311,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -343,15 +332,11 @@ You go out onto the street.
 You walk toward the bakery.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
-  • Out of sight now: the door of the bookshop and the door of the florist's.
   • Inside the bakery: the baker, the bakery phone, the porter, and the prep bench.
-  • Out of sight now: the crate and the Osei door.
 You reach the bakery doorway.
   • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
   • Inside the bakery: the closed crate.
-  • Out of sight now: Arjun Osei.
 You enter the bakery.
-  • Out of sight now: the clerk, the guest, the street phone, and the Abebe door.
 
 > look
 You are in the bakery.
@@ -360,7 +345,7 @@ You are in the bakery.
   • To the north: the closed crate.
   • To the west: the open bakery door.
   • Outside on the street: the dry mint planter.
-  • Known from around town: the baker and the porter.
+  • Familiar faces: the baker and the porter.
 
 ? ? ? .    .
 . ? # C    .
@@ -371,7 +356,7 @@ y . / @aa* T
 ? ? ? ?    ?
 
 > talk to the baker
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -383,11 +368,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. Where can I write to you?
+Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “Hello.” The baker replies, “Good to see you again.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -399,12 +385,13 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. Where can I write to you?
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
 
 > talk to the porter
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -416,11 +403,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. Where can I write to you?
   11. What number can I reach you on?
+Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “Hello.” The porter replies, “Good to see you again.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -432,10 +420,11 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. Where can I write to you?
   11. What number can I reach you on?
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
 
 > story
-The day so far: Word came that Arjun Osei had died. Bartholomew Osei let me into their home. I met Lucia Osei. I told Lucia Osei I was sorry for their loss. I met Lina Osei and Tariq Osei.
+The day so far: Word came that Arjun Osei had died. Bartholomew Osei let me into their home. I told Lucia Osei I was sorry for their loss.
 ```

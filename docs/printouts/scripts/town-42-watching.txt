@@ -7,9 +7,7 @@ what's up, porter?
 4
 go into the bakery
 look
-talk to the table
 go out to the street
-walk to the mint planter
 water the mint planter
 examine the mint planter
 walk to the clerk

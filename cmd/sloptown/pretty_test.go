@@ -7,13 +7,16 @@ import (
 )
 
 // The tidy layout keeps what you did first, groups what you see and where
-// people are by place, gathers what went out of sight, and bullets the rest.
+// people are by place, gathers familiar faces, people met and what went out
+// of sight, and bullets the rest.
 func TestTheTidyLayout(t *testing.T) {
 	plain := func(s string) string { return s }
 	got := tidy([]string{
 		"You open the door.",
 		"You see the baker in the bakery doorway.",
-		"You know the baker from around town.",
+		"The baker is a familiar face.",
+		"The Tansy Mossgrove is a familiar face: the bookseller at the bookshop.",
+		"You recognize the Ivy Hollyhock from their introduction.",
 		"You see the bakery phone inside the bakery.",
 		"The bakery door is now open.",
 		"The porter is now here.",
@@ -31,7 +34,8 @@ func TestTheTidyLayout(t *testing.T) {
   • Beside you: the porter.
   • To the southwest: the clerk (sitting).
   • Outside on the street: Ivy Hollyhock and the guest.
-  • Known from around town: the baker.
+  • Familiar faces: the baker and Tansy Mossgrove (the bookseller at the bookshop).
+  • Someone you've met: Ivy Hollyhock.
   • Out of sight now: the clerk and the street phone.`
 	if got != want {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)

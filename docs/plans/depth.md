@@ -305,3 +305,12 @@ The owner, reading the printouts:
 - **Only what you can see.** “Out of sight now: the clerk, the guest, and the street phone.” takes space and doesn't help. When you move, nothing is said about what's now behind you. When you stay put and a person you were watching walks out of view, one short line says so: “Saffron Fischer goes out of sight.” Things get no such line.
 - **The map key.** It already prints under the first map of a game, and `key` shows it again. `help` will say so.
 
+**Reading the terminal, done.** In the terminal and its tidy layout (cmd/sloptown), with the wording of who you know in the simulation (observation.go):
+- **Who comes and goes.** Someone seen for the first time this session is noticed, on their own line: “You notice Ruth Ali to the south, a familiar face (the greengrocer at the greengrocer's).” Someone known who comes back while you stay “comes back into view”. Someone who walks out of view while you stay “goes out of sight”. Your own steps leave nothing to tell: people back in view because you moved are only placed, and what you walked away from isn't listed. The bakery's own people, once seen, potter in and out without a word.
+- **Who you know.** “Known from around town” becomes what they are to you, as anyone in town would know it: “Familiar faces: the baker and Lucia Osei (married to the late Arjun Osei).” That's their work, their partner, or whose child they are; never a feeling or a level. Each familiar face is named once a session, including faces from `look` or the opening scene. On easy, where you know everyone, the opening says “You've lived here a while, and know most faces.”
+- **Menus.** The question, then the choices, then how to answer.
+- **No table.** “Nobody's sitting at a table near you.”
+- **Printout scripts** no longer try what the game refuses (walking to what's already in reach, waiting for an hour that has come, the table indoors), or introduce the player to people they already know on easy. Every story ends as before.
+- **Checks.** The `go test ./...` suite (internal/simulation 450 s), the phase 0 check script and the seed-42 smoke command passed, with the smoke hash unchanged.
+- **Still open:** “hi NAME” still introduces you to someone who already knows you. Refusing it, as a second introduction is refused, is a rule change for the owner to decide.
+

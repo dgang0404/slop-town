@@ -1,5 +1,12 @@
 # Printouts
 
+## Reading the terminal (2 December 2026)
+
+Every printout is reprinted with the owner's changes to how a turn reads:
+- Someone coming into view is noticed on their own line ("You notice Ruth Ali to the south, a familiar face (the greengrocer at the greengrocer's)."). Someone leaving while you stay "goes out of sight". Your own steps no longer list what you left behind.
+- "Known from around town" now says what each person is to you, once a session ("Familiar face: Oskar Santos (married to the late Marcus Santos).").
+- Menus end with how to answer. The scripts no longer try commands the game refuses, or introduce the player to people they already know on easy. Every story ends as it did.
+
 ## Grief and sympathy that differ by person (2 December 2026, content version 108)
 
 [Calling on the bereaved, seed 15](town-15-calling.md): the morning after Marcus Santos is killed, the player sits with his husband Oskar. Saffron and Ruth Fischer each call during the day, each with their own words of sympathy (“I'm so sorry about Marcus.”, “I was so sorry to hear about Marcus.”), and Oskar answers each one differently. The player, beside them, hears it.

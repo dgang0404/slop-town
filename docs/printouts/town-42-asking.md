@@ -17,7 +17,7 @@ A look at your town (seed 42)
   Esther Lindqvist: walking out with Nora Wong, lives at 5 Honeysuckle Row.
   Ruth Ali: the greengrocer at the greengrocer's, lives at 2 Honeysuckle Row.
   Nora Wong: the bookseller at the bookshop, walking out with Esther Lindqvist, lives at 8 Honeysuckle Row.
-  You've just arrived in town, and nobody here knows you yet. You find yourself wondering who, in this town, you might come to love.
+  You've lived here a while, and know most faces. You find yourself wondering who, in this town, you might come to love.
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
@@ -25,7 +25,7 @@ You are on the street.
   • To the east: the closed bakery door.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
-  • Known from around town: the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, and the porter.
 
 .  . # ? ?
 y  @ + ? ?
@@ -74,7 +74,6 @@ You head home to your house. You are in your living room.
 
 You head to bed.
 You see the bed in your bedroom.
-  • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
 You wake up.
@@ -106,7 +105,7 @@ You go out onto the street.
   • To the east: the open bakery door.
   • To the west: the dry mint planter.
   • To the south: the street phone and Alma Delacroix (lying still).
-  • Known from around town: the baker, the clerk, the guest, the porter, and Alma Delacroix.
+  • Familiar faces: the baker and Alma Delacroix.
 
 > look
 You are on the street.
@@ -116,7 +115,7 @@ You are on the street.
   • To the east: the open bakery door.
   • To the west: the dry mint planter.
   • To the south: the street phone and Alma Delacroix (lying still).
-  • Known from around town: the baker, the clerk, the guest, the porter, and Alma Delacroix.
+  • Familiar faces: the baker, the clerk, the guest, the porter, and Alma Delacroix.
 
 .  . #   ? .
 y  @ a/a * T
@@ -131,17 +130,15 @@ aa . ?   ? ?
 
 You walk toward the clerk.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
 You reach the clerk.
   • To the southeast: the closed Ali door.
-  • Out of sight now: the crate and the bakery door.
 
 > hi clerk
 
 You introduce yourself to the clerk.
 
 > talk to the clerk
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -153,11 +150,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “What did you see last night?” The clerk replies, “At 20:40, I heard a heavy thud.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -169,13 +167,14 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > hi guest
 
 You introduce yourself to the guest.
 
 > talk to the guest
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -187,11 +186,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “What did you see last night?” The guest replies, “At 20:40, I heard a heavy thud.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -203,23 +203,21 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > walk to alma delacroix
 
 You walk toward Alma Delacroix.
   • To the southwest: the closed door of the bookshop.
-  • To the south: Wei Vasquez.
+  • You notice Wei Vasquez to the south, a familiar face.
   • To the southeast: the closed Vasquez door.
-  • Known from around town: Wei Vasquez.
   • To the southeast: the closed Delacroix door.
   • To the north: Wei Vasquez.
   • To the southwest: the closed Lindqvist door.
-  • Out of sight now: the clerk and the guest.
 You reach Alma Delacroix.
   • To the southeast: the closed Wong door.
   • To the southwest: the closed Kowalski door.
   • Wei Vasquez moves farther away.
-  • Out of sight now: the door of the greengrocer's and the Ali door.
 
 > examine alma delacroix
 
@@ -235,7 +233,7 @@ You are on the street.
   • To the southwest: the closed Kowalski door.
   • To the northeast: the closed Vasquez door.
   • To the west: the closed Lindqvist door.
-  • Known from around town: Alma Delacroix and Wei Vasquez.
+  • Familiar faces: Alma Delacroix and Wei Vasquez.
 
 . .  ? ? ?
 y .  ? ? ?
@@ -252,32 +250,25 @@ You walk toward Wei Vasquez.
   • To the northwest: the closed door of the greengrocer's.
   • To the northeast: the closed Ali door.
   • Wei Vasquez takes a step.
-  • Out of sight now: the Wong door and the Kowalski door.
   • To the northwest: the clerk (sitting) and the guest (sitting).
-  • Out of sight now: the Delacroix door, Wei Vasquez, and the Lindqvist door.
 
 > go into the bakery
 
 You walk toward the bakery.
-  • Out of sight now: the door of the bookshop and the Vasquez door.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
-  • Out of sight now: the Ali door.
   • Inside the bakery: the baker, the bakery phone, the porter, the prep bench, and Wei Vasquez.
-  • Out of sight now: the crate.
 You reach the bakery doorway.
   • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the door of the greengrocer's and Alma Delacroix.
 You enter the bakery.
-  • Out of sight now: the clerk, the guest, and the street phone.
 
 > hi wei vasquez
 
 You introduce yourself to Wei Vasquez.
 
 > talk to wei vasquez
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -289,11 +280,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > 4
 
 You say, “What did you see last night?” Wei Vasquez replies, “I was at home all evening. Ask Ruth Ali. They saw me there.” As Wei Vasquez says it, their eyes flick away from yours.
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -305,6 +297,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > journal leads
 Open leads
@@ -320,23 +313,20 @@ You walk toward the greengrocer's. You reach the bakery doorway.
 You step onto the street.
   • To the southwest: the closed door of the greengrocer's.
   • To the south: Alma Delacroix (lying still).
-  • Out of sight now: the crate.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the baker, the bakery phone, the porter, the prep bench, and Wei Vasquez.
   • To the southeast: the closed Ali door.
-  • Out of sight now: the crate and the bakery door.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed Vasquez door.
 You go into the greengrocer's.
   • Beside you: Ruth Ali and the flat iron.
-  • Known from around town: Ruth Ali.
+  • Familiar face: Ruth Ali (the greengrocer at the greengrocer's).
 
 > hi ruth ali
 
 You introduce yourself to Ruth Ali.
 
 > talk to ruth ali
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. Wei Vasquez said you saw them at home last evening. Is that right?
@@ -348,11 +338,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
 
 > 3
 
 You say, “Wei Vasquez said you saw them at home last evening. Is that right?” Ruth Ali replies, “I don't remember seeing that.” You feel low.
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -364,6 +355,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > examine the flat iron
 
@@ -390,7 +382,7 @@ You feel low.
   • To the south: Alma Delacroix (lying still).
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
-  • Known from around town: the clerk, the guest, and Alma Delacroix.
+  • Familiar faces: the clerk, the guest, and Alma Delacroix.
 
 .  . ? ? ?
 y  . ? ? ?
@@ -406,24 +398,22 @@ aa . # ? ?
 You reach the Vasquez door.
   • To the southeast: the closed Delacroix door.
   • To the southwest: the closed Lindqvist door.
-  • Out of sight now: the clerk and the guest.
 
 > wait until noon
 
 You wait.
-  • To the south: Nora Wong.
-  • Known from around town: Nora Wong.
+You notice Nora Wong to the south, a familiar face (the bookseller at the bookshop).
 You stop waiting. Nora Wong comes up to you.
-  • To the north: Wei Vasquez.
+  • Wei Vasquez comes back into view, to the north.
 
 > wait until noon
 
 You wait.
-  • Out of sight now: Nora Wong.
+Nora Wong goes out of sight.
 You stop waiting. Wei Vasquez comes up to you.
 
 > talk to wei vasquez
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. Ruth Ali doesn't remember seeing you at home last evening.
@@ -435,11 +425,12 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
 
 > 3
 
 You say, “Ruth Ali doesn't remember seeing you at home last evening.” Wei Vasquez replies, “… All right. It was me. I never meant it to go so far.”
-What do you say? Enter a number, or type cancel or another command to move on.
+What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
@@ -451,6 +442,7 @@ What do you say? Enter a number, or type cancel or another command to move on.
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -458,7 +450,7 @@ Cancelled.
 > wait 10
 
 You wait.
-  • Out of sight now: Wei Vasquez.
+Wei Vasquez goes out of sight.
 
 > look
 You are on the street.
@@ -471,7 +463,7 @@ You feel low.
   • To the northeast: the closed Ali door.
   • To the east: the closed Vasquez door.
   • To the southwest: the closed Lindqvist door.
-  • Known from around town: Alma Delacroix.
+  • Familiar face: Alma Delacroix.
 
 . . ? ? ?
 y . ? ? ?
@@ -497,7 +489,7 @@ You feel low.
   • To the northeast: the closed Ali door.
   • To the east: the closed Vasquez door.
   • To the southwest: the closed Lindqvist door.
-  • Known from around town: Alma Delacroix.
+  • Familiar face: Alma Delacroix.
 
 . . ? ? ?
 y . ? ? ?
@@ -512,15 +504,11 @@ y . ? ? ?
 
 You head home.
   • To the northwest: the clerk (sitting) and the guest (sitting).
-  • Out of sight now: the Delacroix door and the Lindqvist door.
-  • Out of sight now: the door of the bookshop and the Vasquez door.
   • In the bakery doorway: the baker and the porter.
   • Inside the bakery: the closed crate.
   • To the northeast: the open bakery door.
-  • Out of sight now: the Ali door.
   • Beside you: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
-  • Out of sight now: the crate.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
   • You see the closed wardrobe in your bedroom.
@@ -529,7 +517,6 @@ You head home to your house. You are in your living room.
 
 You head to bed.
 You see the bed in your bedroom.
-  • Out of sight now: the pantry.
 You are in your bedroom.
 You lie down and go to sleep.
 Looking back on the day: Alma Delacroix is dead. I met the clerk, the guest, and Wei Vasquez. Wei Vasquez's eyes slipped away from mine as they told me. I met Ruth Ali. I found out that what Wei Vasquez told me wasn't true. Wei Vasquez confessed to me.
@@ -561,18 +548,14 @@ You go out onto the street.
 
 You walk toward Alma Delacroix.
   • Inside the bakery: the closed crate.
-  • Out of sight now: the baker, the bakery phone, the porter, and the prep bench.
   • To the southeast: the closed Ali door.
-  • Out of sight now: the crate and the bakery door.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed Vasquez door.
   • To the southeast: the closed Delacroix door.
   • To the southwest: the closed Lindqvist door.
-  • Out of sight now: the clerk and the guest.
 You reach Alma Delacroix.
   • To the southeast: the closed Wong door.
   • To the southwest: the closed Kowalski door.
-  • Out of sight now: the door of the greengrocer's and the Ali door.
 
 > look
 You are on the street.
@@ -584,7 +567,7 @@ You are on the street.
   • To the southwest: the closed Kowalski door.
   • To the northeast: the closed Vasquez door.
   • To the west: the closed Lindqvist door.
-  • Known from around town: Alma Delacroix.
+  • Familiar face: Alma Delacroix.
 
 . .  ? ? ?
 y .  ? ? ?
@@ -607,35 +590,31 @@ You take the marble bookend.
 
 You wait.
 You stop waiting. Nora Wong comes up to you.
-  • To the south: Nora Wong.
 
 > wait until evening
 
 You wait.
-  • Out of sight now: Nora Wong.
+Nora Wong goes out of sight.
   • To the north: the baker and the porter.
 You stop waiting. You catch a few words nearby, but not who said them.
 
 > wait until evening
 
 You wait.
-  • Out of sight now: the baker and the porter.
 You stop waiting. Esther Lindqvist comes up to you.
-  • Beside you: Esther Lindqvist.
-  • Known from around town: Esther Lindqvist.
+  • Familiar face: Esther Lindqvist (walking out with Nora Wong).
 
 > wait until evening
 
 You wait.
 You hear a knock. Esther Lindqvist knocks on the Wong door.
-  • Out of sight now: Esther Lindqvist.
+Esther Lindqvist goes out of sight.
   • To the north: the baker and the porter.
 You stop waiting. You catch a few words nearby, but not who said them.
 
 > wait until evening
 
 You wait.
-  • Out of sight now: the baker and the porter.
   • To the north: the baker and the porter.
 You stop waiting. You catch a few words nearby, but not who said them.
 
@@ -643,16 +622,13 @@ You stop waiting. You catch a few words nearby, but not who said them.
 
 You wait.
 You stop waiting. Kenji Kowalski comes up to you.
-  • To the south: Kenji Kowalski.
-  • Known from around town: Kenji Kowalski.
+  • Familiar face: Kenji Kowalski.
 
 > wait until evening
 
 You wait.
-  • Out of sight now: Kenji Kowalski.
-  • Out of sight now: the baker and the porter.
+Kenji Kowalski goes out of sight.
 You stop waiting. Wei Vasquez comes up to you.
-  • To the north: Wei Vasquez.
 
 > time
 Day 3 of spring, year 1, 14:03 (afternoon).

@@ -15,7 +15,7 @@ func TestEasyStartsWithAHistory(t *testing.T) {
 	easy := filepath.Join(dir, "easy.sqlite")
 	out := playSave(t, easy, "journal people\n", "-practice", "-seed", "42", "-difficulty", "easy")
 	for _, want := range []string{
-		"You know the porter from around town.",
+		"The porter is a familiar face.",
 		"People I’ve met\n\nThe baker\nI’ve known them from around town for a while.\n\nThe porter\nI’ve known them from around town for a while.",
 	} {
 		if !strings.Contains(out, want) {
@@ -32,7 +32,7 @@ func TestEasyStartsWithAHistory(t *testing.T) {
 		t.Fatal(out)
 	}
 	out = playSave(t, filepath.Join(dir, "hard.sqlite"), "journal people\n", "-practice", "-seed", "42", "-difficulty", "hard")
-	if strings.Contains(out, "around town") || !strings.Contains(out, "I haven’t exchanged introductions with anyone yet.") {
+	if strings.Contains(out, "around town") || strings.Contains(out, "familiar face") || !strings.Contains(out, "I haven’t exchanged introductions with anyone yet.") {
 		t.Fatal(out)
 	}
 }

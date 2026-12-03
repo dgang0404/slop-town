@@ -9,7 +9,6 @@ look
 what can I do here?
 open the crate
 go out to the street
-walk to the mint planter
 water the mint planter
 examine the mint planter
 tasks
@@ -25,7 +24,6 @@ talk to the guest
 4
 wait until noon
 look
-walk to kenji kowalski
 hi kenji kowalski
 talk to kenji kowalski
 5
@@ -62,13 +60,11 @@ talk to the porter
 cancel
 go out to the street
 wait until evening
-walk to alma delacroix
 hi alma delacroix
 talk to alma delacroix
 5
 4
 cancel
-wait until evening
 wait until evening
 wait until evening
 wait until evening

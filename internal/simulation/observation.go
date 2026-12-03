@@ -365,7 +365,12 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 		if b.ContentVersion >= relationshipContentVersion && e.Kind == Actor && b.recognizes(actorID, id) {
 			detail.Recognition = "You recognize the " + e.Name + " from their introduction."
 			if b.knewBefore(actorID, id) && !b.introducedTo(actorID, id) {
-				detail.Recognition = "You know the " + e.Name + " from around town."
+				// What they are to you, as anyone in town would know it (owner
+				// request, 2 December 2026): never a feeling or a level.
+				detail.Recognition = "The " + e.Name + " is a familiar face."
+				if role := b.knownRole(id); role != "" {
+					detail.Recognition = "The " + e.Name + " is a familiar face: " + role + "."
+				}
 			}
 			lines = append(lines, detail.Recognition)
 		}
@@ -536,4 +541,24 @@ func (v Observation) selectTarget(query string, byName bool, observed string) (s
 	default:
 		return "", &actionFailure{"ambiguous_target", "That name matches more than one visible target."}
 	}
+}
+
+// knownRole is what someone is in town, as anyone who knows them would know
+// it: their work, or who they're with, or whose child they are.
+func (b *Bakery) knownRole(id string) string {
+	e := b.Entities[id]
+	if bz := b.workplaceOf(id); bz != nil {
+		return "the " + b.kindOf(bz).Job + " at the " + b.kindOf(bz).Name
+	}
+	switch {
+	case e.Married && b.Entities[e.Partner].Dead && b.Mystery != nil && b.Mystery.Found: // Once word has spread.
+		return "married to the late " + b.theName(e.Partner)
+	case e.Married:
+		return "married to " + b.theName(e.Partner)
+	case e.Partner != "":
+		return "walking out with " + b.theName(e.Partner)
+	case len(e.Parents) > 0:
+		return b.theName(e.Parents[0]) + "'s child"
+	}
+	return ""
 }

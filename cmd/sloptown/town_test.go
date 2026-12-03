@@ -40,15 +40,15 @@ func TestPlayInAChosenTown(t *testing.T) {
 	}
 }
 
-// Out and about, a townsperson is written by name: “You see Cedric
-// Puddlefoot”, never “the Kenji Kowalski”.
+// Out and about, a townsperson is written by name: “You notice Kenji
+// Kowalski”, never “the Kenji Kowalski”.
 func TestTownsfolkAreWrittenByName(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := runBakery([]string{"-play", "-second-table", "-town", "village", "-seed", "42"}, strings.NewReader(strings.Repeat("wait\n", 160)), &stdout, &stderr); code != 0 {
 		t.Fatal(code, stderr.String())
 	}
 	out := stdout.String()
-	if !strings.Contains(out, "You see Kenji Kowalski to the south.") || !strings.Contains(out, "Kenji Kowalski is inside the bakery.") ||
+	if !strings.Contains(out, "You notice Kenji Kowalski to the south.") || !strings.Contains(out, "Kenji Kowalski is inside the bakery.") ||
 		strings.Contains(out, "the Kenji") || strings.Contains(out, "The Kenji") {
 		t.Fatal(out)
 	}
