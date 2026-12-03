@@ -154,7 +154,7 @@ func (b *Bakery) react(r reaction) FeltChange {
 				p.Mood--
 				p.MoodFade = 0
 				if p.Mood != 0 {
-					p.MoodFade = b.moodStep()
+					p.MoodFade = b.moodStepFor(r.who, p.Mood) // Each at their own pace (mood_pace.go).
 				}
 			}
 		}

@@ -69,7 +69,7 @@ func (b *Bakery) advanceMood(before *Bakery) {
 				}
 				e.MoodFade = 0
 				if e.Mood != 0 {
-					e.MoodFade = b.moodStep()
+					e.MoodFade = b.moodStepFor(id, e.Mood) // Each at their own pace (mood_pace.go).
 				}
 			}
 		}
@@ -84,10 +84,11 @@ func (b *Bakery) advanceMood(before *Bakery) {
 			shift--
 		}
 		if shift != 0 {
+			shift *= b.moodSwing(id) // Some swing further (mood_pace.go).
 			e.Mood = min(max(e.Mood+shift, -maxMood), maxMood)
 			e.MoodFade = 0
 			if e.Mood != 0 {
-				e.MoodFade = b.moodStep()
+				e.MoodFade = b.moodStepFor(id, e.Mood)
 			}
 		}
 		b.Entities[id] = e
@@ -101,7 +102,7 @@ func (b *Bakery) validMood(id string, e SpatialEntity) error {
 	if e.Mood == 0 && e.MoodFade == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Mood < -maxMood || e.Mood > maxMood || (e.Mood == 0) != (e.MoodFade == 0) || e.MoodFade < 0 || e.MoodFade > b.moodStep() {
+	if e.Kind != Actor || e.Mood < -maxMood || e.Mood > maxMood || (e.Mood == 0) != (e.MoodFade == 0) || e.MoodFade < 0 || e.MoodFade > b.mostMoodStep() {
 		return fmt.Errorf("invalid mood for %q", id)
 	}
 	return nil

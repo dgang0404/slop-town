@@ -324,3 +324,13 @@ The owner, reading the printouts:
 - **Seed 28's Osei family** now differ. Lina and Tariq, nervous and open, are at the bottom with red eyes. Lucia, as low, doesn't show it. Bartholomew, calm and brisk, is at −1 and out on the street, coming up to the player twice while they wait at the Abebe door. The overhearing script waits twice more, so Priya's confession is overheard at 17:00 as before. Every story ends as it did; the other printouts are unchanged.
 - **Tests and checks.** TestBadNews and TestHardenedByTragedy now check each person's own fall rather than a fixed one. The `go test ./...` suite (internal/simulation 471 s), the phase 0 check script and the seed-42 smoke command passed, with the smoke hash unchanged.
 
+**Moods move at each person's pace, done (version 110).** In the simulation (mood_pace.go, mood.go, react.go). Each time a mood moves, the time it takes to drift a step back toward even is drawn for that person:
+- **Low spirits** linger by nerves: the calm settle a step in about six hours, the nervous take about eighteen, everyone else about twelve.
+- **Good spirits** linger by warmth: warm people keep them about half as long again, prickly people lose them sooner.
+- **A seeded lean** of up to a fifth either way on top, so two people of the same nature still differ.
+- **Some moods swing:** each feeling moves them two steps, not one. Two in five of the nervous, one in ten of those in between, none of the calm.
+- **Developer tools:** `profile` shows each person's pace and swing.
+- **Not done, on purpose:** where low and good spirits begin (−2 and +2) is still the same for everyone. Faces, readiness to speak, check-ins and the narrator all read that line, so moving it per person is its own later step.
+- **Seed 28:** Lina Osei, nervous, is still low and red-eyed on the third morning and comes up to the player at the body before Priya does, so the overhearing script waits an hour more. The accusation and every story end as before; the other printouts are unchanged.
+- **Checks.** The phase 0 check script, which runs the `go test ./...` suite (internal/simulation 460 s), and the seed-42 smoke command passed, with the smoke hash unchanged. The profile shows mood pace only in towns from version 110.
+

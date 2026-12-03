@@ -1,5 +1,9 @@
 # Printouts
 
+## Moods move at each person's pace (content version 110, 3 December 2026)
+
+In [the overhearing way](town-28-overhearing.md), Lina Osei, nervous by nature, is still low and red-eyed on the third morning, and comes up to the player at the body before Priya does; the script waits an hour more, and the story ends as it did. The other printouts are unchanged.
+
 ## A death hits each person differently (content version 109, 2 December 2026)
 
 In [talking after a death](town-28-talking.md) the Osei family no longer all fall alike: Lina's and Tariq's eyes are red, Lucia's grief doesn't show, and Bartholomew, calm and brisk in grief, keeps busy. In [the overhearing way](town-28-overhearing.md) Bartholomew comes up to the player twice while they wait at the Abebe door, so the script waits twice more; the confession is overheard at 17:00 as before, and the story ends as it did. The other printouts are unchanged.

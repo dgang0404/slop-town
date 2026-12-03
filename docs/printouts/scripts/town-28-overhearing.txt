@@ -33,6 +33,7 @@ look
 examine the copper kettle
 take the copper kettle
 wait 60
+wait 60
 look
 accuse priya nakamura on the street with the copper kettle
 story

@@ -312,6 +312,20 @@ func BakeryGriefWay(path string, scope simulation.Scope, actor string) (string, 
 	return way, shows, nil
 }
 
+// BakeryMoodPace returns how long a saved character's low and good spirits take
+// to drift a step, in turns, and how many steps one feeling moves them, for developer tools.
+func BakeryMoodPace(path string, scope simulation.Scope, actor string) (low, good, swing int, err error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return 0, 0, 0, err
+	}
+	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+		return 0, 0, 0, fmt.Errorf("no saved actor %q", actor)
+	}
+	low, good, swing = bakery.MoodPaceOf(actor)
+	return low, good, swing, nil
+}
+
 // BakeryKin returns who a saved character is kindred with and at odds with, for developer tools.
 func BakeryKin(path string, scope simulation.Scope, actor string) (kindred, atOdds []string, err error) {
 	bakery, err := readBakery(path, scope)

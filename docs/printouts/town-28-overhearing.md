@@ -1,6 +1,6 @@
 # Seed 28, Marmalade Row: the overhearing way
 
-The overhearing way. Priya Nakamura, the bookseller, is walking out with Hassan Abebe, and the year before the story she told Arjun Osei a story that wasn't true and was found out. The player sleeps the first day and night away, and in the morning word comes that Arjun Osei has been found at the far end of the street. In the bookshop the player asks Priya what she saw last night: “I was at home all evening. Ask Lucia Osei. They saw me there.” Asked, Priya now fears the player. While the player waits outside the Abebe door, Bartholomew Osei, one of Arjun's children, who grieves by keeping busy, comes up to them twice and moves on. When the shop closes she goes to the one she trusts most, Hassan, and the player is waiting at the Abebe door. They see Priya knock and go in, and through the door they catch: “I have to tell someone. It was me. Arjun Osei. I never meant it to go so far.” They can't tell who said it, but they saw who went in. That night Priya takes the copper kettle out and leaves it at the far end, where nobody is close by to see. In the morning the player finds it beside the body, dented, waits until Priya comes by, and names her. **Solved by overhearing and finding the weapon.** The book is told after Hamlet.
+The overhearing way. Priya Nakamura, the bookseller, is walking out with Hassan Abebe, and the year before the story she told Arjun Osei a story that wasn't true and was found out. The player sleeps the first day and night away, and in the morning word comes that Arjun Osei has been found at the far end of the street. In the bookshop the player asks Priya what she saw last night: “I was at home all evening. Ask Lucia Osei. They saw me there.” Asked, Priya now fears the player. While the player waits outside the Abebe door, Bartholomew Osei, one of Arjun's children, who grieves by keeping busy, comes up to them twice and moves on. When the shop closes she goes to the one she trusts most, Hassan, and the player is waiting at the Abebe door. They see Priya knock and go in, and through the door they catch: “I have to tell someone. It was me. Arjun Osei. I never meant it to go so far.” They can't tell who said it, but they saw who went in. That night Priya takes the copper kettle out and leaves it at the far end, where nobody is close by to see. In the morning the player finds it beside the body, dented, waits until Priya comes by (Lina Osei, nervous by nature and still red-eyed two days on, comes up first), and names her. **Solved by overhearing and finding the weapon.** The book is told after Hamlet.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-28-overhearing.txt](scripts/town-28-overhearing.txt). To play it again:
 
@@ -364,6 +364,12 @@ You take the copper kettle.
 > wait 60
 
 You wait.
+You stop waiting. Lina Osei comes up to you. Lina Osei's eyes are red.
+
+> wait 60
+
+You wait.
+Lina Osei goes out of sight.
 You stop waiting. Priya Nakamura comes up to you.
 
 > look

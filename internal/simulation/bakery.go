@@ -336,10 +336,11 @@ const (
 	// mannersVersion (107, in manners.go): outgoing people offer news unasked, introverts open up in a quiet word, and the grieving are offered sympathy.
 	// griefVersion (108, in grief.go): grief and sympathy differ by person, the bereaved are called on, and sympathy is a moment of the story.
 	// deathHitsVersion (109, in death_hits.go): a death lowers each person's mood by their way of grieving, nerves and the seed, and grief shows on the face.
+	// moodPaceVersion (110, in mood_pace.go): moods fade at each person's pace, by nerves, warmth and the seed, and some swing two steps a feeling.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = deathHitsVersion
+	latestContentVersion = moodPaceVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -379,7 +380,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = deathHitsVersion
+		b.ContentVersion = moodPaceVersion
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {
