@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"io"
 	"os"
 	"path/filepath"
@@ -75,7 +76,7 @@ type measurement struct {
 }
 
 func measureSetup(n int) simulation.BakerySetup {
-	return simulation.BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Town: simulation.TownCustom, Population: n}
+	return simulation.BakerySetup{FoodCatalog: lexicon.Food, Practice: true, SecondTable: true, MinuteClock: true, Town: simulation.TownCustom, Population: n}
 }
 
 func waitProposal(scope simulation.Scope, i int) simulation.Proposal {

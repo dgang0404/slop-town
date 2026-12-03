@@ -25,9 +25,9 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the closed bakery door.
-  • To the south: the open community food stand, the porter, and the street phone.
+  • To the south: the open painted food basket, the porter, and the street phone.
   • To the west: the dry mint planter.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
 .  .  # ? ?
@@ -54,8 +54,8 @@ Available actions
   examine the bakery door // take a closer look
   open the bakery door // open it
   knock on the bakery door // knock and see who answers
-  walk to the community food stand // walk over there
-  examine the community food stand // take a closer look
+  walk to the painted food basket // walk over there
+  examine the painted food basket // take a closer look
   walk to the guest // walk over there
   examine the guest // take a closer look
   walk to the door of the greengrocer's // walk over there
@@ -64,8 +64,8 @@ Available actions
   water the mint planter // water the plant
   walk to the porter // walk over there
   examine the porter // take a closer look
-  walk to the apple // walk over there
-  examine the apple // take a closer look
+  walk to the carrot // walk over there
+  examine the carrot // take a closer look
   examine the street phone // take a closer look
   wait // let a little time pass
   rest // sit down and get your breath back
@@ -110,9 +110,9 @@ You go out onto the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open bakery door.
-  • To the south: the open community food stand, the street phone, and Alma Delacroix (lying still).
+  • To the south: the open painted food basket, the street phone, and Alma Delacroix (lying still).
   • To the west: the dry mint planter.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • Familiar faces: the baker and Alma Delacroix.
 
 > look
@@ -121,9 +121,9 @@ You are on the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open bakery door.
-  • To the south: the open community food stand, the street phone, and Alma Delacroix (lying still).
+  • To the south: the open painted food basket, the street phone, and Alma Delacroix (lying still).
   • To the west: the dry mint planter.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • Familiar faces: the baker, the clerk, the guest, the porter, and Alma Delacroix.
 
 .  .   #   ? .
@@ -234,9 +234,9 @@ You find Alma Delacroix lying still. They aren't breathing. There's a bruise on 
 
 > look
 You are on the street.
-  • To the south: the open community food stand and Alma Delacroix (lying still).
+  • To the south: the open painted food basket and Alma Delacroix (lying still).
   • To the northwest: the closed door of the bookshop and the dry mint planter.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • To the north: the street phone and Wei Vasquez.
   • To the east: the closed Delacroix door.
   • To the southeast: the closed Wong door.
@@ -322,9 +322,9 @@ You walk toward the greengrocer's. You reach the bakery doorway.
   • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
   • Outside on the street: the clerk (sitting), the guest (sitting), the street phone, and Wei Vasquez.
 You step onto the street.
-  • To the south: the open community food stand, Alma Delacroix (lying still), and Wei Vasquez.
+  • To the south: the open painted food basket, Alma Delacroix (lying still), and Wei Vasquez.
   • To the southwest: the closed door of the greengrocer's.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • Inside the bakery: the closed crate.
   • Wei Vasquez takes a step.
   • To the southeast: the closed Ali door.
@@ -380,10 +380,10 @@ You find the flat iron on the ground here. It's heavy, with a flat base that nar
 
 You go out onto the street.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
-  • To the south: the open community food stand, Alma Delacroix (lying still), and Wei Vasquez.
+  • To the south: the open painted food basket, Alma Delacroix (lying still), and Wei Vasquez.
   • To the southwest: the closed door of the bookshop.
   • To the west: the closed door of the greengrocer's.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • To the north: the street phone.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
@@ -392,10 +392,10 @@ You go out onto the street.
 You are on the street.
 You feel low.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
-  • To the south: the open community food stand, Alma Delacroix (lying still), and Wei Vasquez.
+  • To the south: the open painted food basket, Alma Delacroix (lying still), and Wei Vasquez.
   • To the southwest: the closed door of the bookshop.
   • To the west: the closed door of the greengrocer's.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • To the north: the street phone.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
@@ -457,9 +457,9 @@ Cancelled.
 > look
 You are on the street.
 You feel low.
-  • To the south: the open community food stand, Alma Delacroix (lying still), and Wei Vasquez.
+  • To the south: the open painted food basket, Alma Delacroix (lying still), and Wei Vasquez.
   • To the northwest: the closed door of the bookshop and the dry mint planter.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • To the north: the street phone.
   • To the east: the closed Delacroix door.
   • To the southeast: the closed Wong door.
@@ -521,9 +521,9 @@ You go out onto the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open bakery door.
-  • To the south: the open community food stand, the street phone, Alma Delacroix (lying still), and the marble bookend.
+  • To the south: the open painted food basket, the street phone, Alma Delacroix (lying still), and the marble bookend.
   • To the west: the dry mint planter.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
 
 > walk to alma delacroix
 
@@ -540,9 +540,9 @@ You reach Alma Delacroix.
 
 > look
 You are on the street.
-  • To the south: the open community food stand, Alma Delacroix (lying still), and the marble bookend.
+  • To the south: the open painted food basket, Alma Delacroix (lying still), and the marble bookend.
   • To the northwest: the closed door of the bookshop and the dry mint planter.
-  • In the community food stand: the apple.
+  • In the painted food basket: the carrot.
   • To the north: the street phone.
   • To the east: the closed Delacroix door.
   • To the southeast: the closed Wong door.

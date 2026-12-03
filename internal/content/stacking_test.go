@@ -4,6 +4,7 @@ package content
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"maps"
 	"slices"
 	"testing"
@@ -26,7 +27,7 @@ func stackedTown(t *testing.T, seed int64, ids ...string) *simulation.Bakery {
 		}
 	}
 	b, err := simulation.BakerySetup{Difficulty: simulation.Easy, Practice: true, SecondTable: true, MinuteClock: true,
-		Town: simulation.TownVillage, Content: lists}.Generate("bakery", simulation.NewTimeline(seed))
+		FoodCatalog: lexicon.Food, Town: simulation.TownVillage, Content: lists}.Generate("bakery", simulation.NewTimeline(seed))
 	if err != nil {
 		t.Fatal(err)
 	}

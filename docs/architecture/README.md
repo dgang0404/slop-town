@@ -32,6 +32,10 @@ erDiagram
     fixture_metadata
 ```
 
+## Generation content
+
+The offline [content catalog](../../internal/storage/lexicon/README.md) supplies WordNet vocabulary, compatible food generation choices and phrase patterns. This catalog is a separate SQLite database shared by all new games. The save tables above record the resulting instances.
+
 ## Proposed town model
 
 This sketch describes the location design to test. Each location has an identity and a kind. Two places can both be bakeries, and a town can have none. People can move between places and carry objects. Schema 5 exposes location rows. Since content version 115, a new shop has an ID such as `bakery/location/shop-2`. The prefix identifies the world, the number identifies the individual shop, and the separate kind column can hold `bookshop` for several rows. Older towns retain their saved IDs.

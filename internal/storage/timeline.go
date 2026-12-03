@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"maps"
 	"net/url"
 	"path/filepath"
@@ -138,6 +139,9 @@ func OpenBakerySceneWithSetup(path string, scope simulation.Scope, seed int64, a
 	state, err := committedState(tx, scope, 4)
 	if errors.Is(err, sql.ErrNoRows) {
 		state.Clock = simulation.NewTimeline(seed)
+		if setup.FoodCatalog == nil {
+			setup.FoodCatalog = lexicon.Food
+		}
 		state.Bakery, err = setup.Generate(scope.WorldID, state.Clock)
 		if err == nil {
 			err = writeState(tx, scope, state)

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"github.com/mattn/go-isatty"
 	"io"
 	"strconv"
@@ -86,7 +87,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		style = "brief"
 	}
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: *timeline}
-	setup := simulation.BakerySetup{Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
+	setup := simulation.BakerySetup{FoodCatalog: lexicon.Food, Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)

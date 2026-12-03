@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"strings"
 	"testing"
 )
@@ -46,7 +47,7 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 	if b := townWith(t, 42, TownCustom, 9, 0, nil).bakery; len(b.Businesses) != 0 {
 		t.Fatal("asked for none, got", len(b.Businesses))
 	}
-	if _, err := (BakerySetup{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 9, Businesses: 6, BusinessesChosen: true}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+	if _, err := (BakerySetup{SecondTable: true, MinuteClock: true, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 9, Businesses: 6, BusinessesChosen: true}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
 		t.Fatal("six businesses with five townsfolk to work in them")
 	}
 }

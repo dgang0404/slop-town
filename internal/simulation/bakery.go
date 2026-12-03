@@ -201,10 +201,11 @@ type Bakery struct {
 // BakerySetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type BakerySetup struct {
-	Resident  bool
-	Practice  bool // Includes both workers in a bakery with use-based endurance.
-	Workroom  bool // Add a linked workroom to a generated bakery.
-	Generated bool // Furnish a new practice bakery from its seed.
+	FoodCatalog func(func(string) uint64) (string, string, string, error) `json:"-"`
+	Resident    bool
+	Practice    bool // Includes both workers in a bakery with use-based endurance.
+	Workroom    bool // Add a linked workroom to a generated bakery.
+	Generated   bool // Furnish a new practice bakery from its seed.
 	// SecondTable seats a guest and a clerk around the corner in a practice bakery.
 	SecondTable bool
 	// MinuteClock makes each turn one minute of town time, starting at 7:00.
@@ -341,6 +342,7 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// lexiconVersion (118, in lexicon_version.go): seeded food content comes from the offline SQLite lexicon.
 	// streetFoodVersion (117, in street_food.go): each new town starts with food on its public street.
 	// perceivedActionsVersion (116, in perceived_actions.go): action hints follow the observer’s view.
 	// locationIDVersion (115, in location_id.go): a shop has its own identity independent of its kind.
@@ -348,7 +350,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = streetFoodVersion
+	latestContentVersion = lexiconVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -391,7 +393,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = streetFoodVersion
+		b.ContentVersion = lexiconVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -414,7 +416,12 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			}
 		}
 		if b.ContentVersion >= streetFoodVersion {
-			b.addStreetFood()
+			if setup.FoodCatalog == nil {
+				return nil, fmt.Errorf("missing town content catalog")
+			}
+			if err := b.addStreetFood(setup); err != nil {
+				return nil, err
+			}
 		}
 		b.addGoals() // After the families: someone with a partner doesn't hope to find one.
 	}

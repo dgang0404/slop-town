@@ -28,9 +28,9 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (sitting) and the guest (sitting).
   • To the east: the closed bakery door.
-  • To the south: the open community food stand, the porter, and the street phone.
+  • To the south: the open painted food stand, the porter, and the street phone.
   • To the west: the dry mint planter.
-  • In the community food stand: the carrot.
+  • In the painted food stand: the pear.
   • To the southwest: the closed Yilmaz door.
   • Familiar faces: the clerk, the guest, and the porter.
 
@@ -48,9 +48,9 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 You are on the street.
   • To the northwest: the clerk (sitting) and the guest (sitting).
   • To the east: the closed bakery door.
-  • To the south: the open community food stand, the porter, and the street phone.
+  • To the south: the open painted food stand, the porter, and the street phone.
   • To the west: the dry mint planter.
-  • In the community food stand: the carrot.
+  • In the painted food stand: the pear.
   • To the southwest: the closed Yilmaz door.
   • Familiar faces: the clerk, the guest, and the porter.
 
@@ -109,9 +109,9 @@ You go out onto the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the northwest: the clerk (sitting) and the guest (sitting).
   • To the east: the open bakery door.
-  • To the south: the open community food stand, the street phone, and Marcus Santos (lying still).
+  • To the south: the open painted food stand, the street phone, and Marcus Santos (lying still).
   • To the west: the dry mint planter.
-  • In the community food stand: the carrot.
+  • In the painted food stand: the pear.
   • To the southwest: the closed Yilmaz door.
 
 > look
@@ -120,9 +120,9 @@ You are on the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the northwest: the clerk (sitting) and the guest (sitting).
   • To the east: the open bakery door.
-  • To the south: the open community food stand, the street phone, and Marcus Santos (lying still).
+  • To the south: the open painted food stand, the street phone, and Marcus Santos (lying still).
   • To the west: the dry mint planter.
-  • In the community food stand: the carrot.
+  • In the painted food stand: the pear.
   • To the southwest: the closed Yilmaz door.
   • Familiar faces: the baker, the clerk, the guest, the porter, and Marcus Santos (the shopkeeper at the hardware shop).
 

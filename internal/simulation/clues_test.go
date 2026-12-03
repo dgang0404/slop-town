@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"slices"
 	"strings"
 	"testing"
@@ -31,7 +32,7 @@ func untilFoundLegacy(t *testing.T, seed int64) (*Coordinator, bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Town: TownTown, Content: lists, beforeLocationIDs: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, FoodCatalog: lexicon.Food, Town: TownTown, Content: lists, beforeLocationIDs: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}

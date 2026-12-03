@@ -7,3 +7,5 @@ Keep simulation rules in `internal/simulation`. The simulation owns world state 
 Apply the same rules to players and NPCs. Allow missed encounters and independent relationships. Avoid forced plots, friendships and automatic progression feedback. Player-facing views consume only observations available to the character. Hidden mechanics, character statistics and world-wide diagnostics belong in developer tools.
 
 Keep changes small and identify which package owns each behavior. Run `go test ./...` and the README smoke command when changing the fixture or persistence. Record checkpoint results and blockers in the phase plan. Discuss requirement changes or paid dependencies with the owner first.
+
+For routine gameplay transcript checks, replay and read the base-game printout (`docs/printouts/town-42-base-game.md`). Replay additional scenarios when their specific behavior changes or when investigating a failure. Record which printouts were checked.

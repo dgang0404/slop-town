@@ -156,3 +156,7 @@ Street generation now creates the outdoor floor and places the player before bak
 ## Starting food (version 117, 3 December 2026)
 
 New towns start with a community food stand on a seeded public street square. Its initial apple, pear or carrot can be taken and carried using the ordinary item rules. Across 24 town and village starts, walking to the food, taking it and reopening the save retained it in inventory. All nine transcripts replayed with their existing scripts. The stand appears in observations and action lists when visible. The full suite and Phase 0 passed, including both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Offline generation catalog (version 118, 3 December 2026)
+
+The starting food source now draws its name, item and sign from the bundled WordNet-backed SQLite catalog. Seed 42 has a painted food basket with a carrot. In 24 town and village starts the food could be reached, taken and retained across restart. All nine transcripts were updated before the owner changed the routine check to base mode. On the final build the base transcript matched. The full suite and Phase 0 passed, including both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Retiring mandatory fixture buildings and objects remains the top-priority bug.
