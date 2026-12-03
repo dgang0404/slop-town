@@ -11,6 +11,18 @@ This is a plan, for the owner to approve before any of it is built.
 - **Seeded characters, approved and still to build:** the player plays a seeded person, including their identity and pronouns, just as the residents are seeded. Queer people belong in this cast, including women, men, nonbinary and trans people. Use each person's pronouns consistently; this replaces the earlier handoff instruction to use they/them for every townsperson and the Phase 6 proposal to let the player choose gender and pronouns. Names and personality do not determine pronouns, attraction or identity. Save and replay must retain generated identities. Existing generic pronouns are not evidence of a character's identity.
 - **Order from the feelings audit:** pleasure (111, done below), faces (112, done below), fear (113, done below). The greeting fix is built in version 114; seeded identities remain approved work for their own checkpoints. Per-person mood thresholds, the sci-fi pack and noticing over time also remain open.
 
+## Current roadmap (3 December 2026)
+
+**First milestone, approved by the owner.** Generate, play, save and reopen a town with no bakery. The ten features below follow this milestone in their listed order.
+
+1. The [architecture guide](../architecture/README.md) now diagrams the current SQLite tables and sketches the intended town model. Decide whether locations need individually queryable SQL rows before changing the schema.
+2. Trace the places where generation, validation, jobs, dialogue and terminal commands require a bakery. Give locations stable identities and let the generator choose their kinds. A bakery should be one possible location.
+3. Demonstrate the result through ordinary play. Start a seed with no bakery, visit another place, interact there, save, quit and reopen. Check the location, people and effects of that interaction after reopening. Check an existing bakery-town save too.
+
+**Folder organization.** Keep technical references in the [architecture guide](../architecture/README.md), implementation plans here, and recorded decisions in [decisions](../decisions/). Start with a guide to the simulation files grouped by subject. Moving Go files into subfolders creates separate packages. Extract a package when it owns a distinct job and can be tested independently. Keep each test near the code it exercises.
+
+The documentation checkpoint passed `go test ./...` and Phase 0, including both expected smoke hashes. The bakery-free playthrough remains to be built.
+
 ## Proposed next ten after familiar greetings (3 December 2026)
 
 Requested by the owner after version 113. This is a recommended order through existing plans, not a claim that every detail is already approved or that each line fits one commit. Seeded characters and per-person feelings are approved directions. The exact everyday-work and reputation rules still need the owner's decisions before implementation.

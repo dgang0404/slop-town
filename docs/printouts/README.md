@@ -1,5 +1,9 @@
 # Printouts
 
+## Town architecture roadmap (3 December 2026)
+
+The [updated plan](../plans/depth.md#current-roadmap-3-december-2026) puts a bakery-free playthrough first. This checkpoint changes documentation only. The full test suite and Phase 0 passed, including both expected smoke hashes.
+
 ## Familiar greetings (content version 114, 3 December 2026)
 
 All nine current printouts were replayed without script changes. The six seed-42 transcripts now greet familiar people with “Hello.” and ordinary replies; their stories no longer invent meetings with people they already knew. The three seed-15/28 transcripts are unchanged. All five printed mysteries retain their solutions.
