@@ -30,7 +30,7 @@ func waitUntil(t *testing.T, c *Coordinator, name string, done func() bool) bool
 func TestTheCulpritFears(t *testing.T) {
 	disposed, shut := 0, 0
 	for seed := range int64(12) {
-		c, found := untilFound(t, seed)
+		c, found := untilFoundLegacy(t, seed)
 		if !found || !c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
 			continue
 		}

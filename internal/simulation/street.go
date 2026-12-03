@@ -90,7 +90,7 @@ func (b *Bakery) streetRow() []BakeryCell {
 
 // addStreet lays the street out, and gives each townsperson's home a door on it.
 func (b *Bakery) addStreet() {
-	b.ContentVersion = streetVersion
+	b.ContentVersion = max(b.ContentVersion, streetVersion)
 	names := b.streetNameList()
 	b.Street = names[seededSample(b.Seed, "street/name", 0)%uint64(len(names))].ID
 	for range b.streetRows() {
@@ -122,7 +122,7 @@ func (b *Bakery) addStreet() {
 }
 
 // businessDoorName is how a business's front door reads: “door of the bookshop”.
-func (b *Bakery) businessDoorName(bz *Business) string { return "door of the " + b.kindOf(bz).Name }
+func (b *Bakery) businessDoorName(bz *Business) string { return "door of the " + b.shopName(bz) }
 
 // homeBehind is the home whose front door this is, if it is one.
 func (b *Bakery) homeBehind(door string) (*Home, bool) {

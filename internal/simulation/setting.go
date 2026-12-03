@@ -81,9 +81,9 @@ func (b *Bakery) townAges() string {
 	for i := range b.Businesses {
 		years := 2 + int(seededSample(b.Seed, "setting/shop-age/"+b.Businesses[i].FloorID, 0)%uint64(bakery-2))
 		if len(shops) == 0 {
-			shops = append(shops, fmt.Sprintf("the %s opened %s years ago", b.kindOf(&b.Businesses[i]).Name, numberWords(years)))
+			shops = append(shops, fmt.Sprintf("the %s opened %s years ago", b.shopName(&b.Businesses[i]), numberWords(years)))
 		} else {
-			shops = append(shops, fmt.Sprintf("the %s %s", b.kindOf(&b.Businesses[i]).Name, numberWords(years)))
+			shops = append(shops, fmt.Sprintf("the %s %s", b.shopName(&b.Businesses[i]), numberWords(years)))
 		}
 	}
 	if len(shops) == 0 {

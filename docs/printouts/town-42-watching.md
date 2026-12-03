@@ -15,7 +15,7 @@ A look at your town (seed 42)
   Present day. A working village, busy on weekdays and slow on Sundays.
   A village of 10 people on Honeysuckle Row, with the bakery, a bookshop and a greengrocer's.
   Honeysuckle Row grew up around a chapel that became a library, then a chapel again.
-  The bakery has stood here for seventy years; the bookshop opened forty-six years ago and the greengrocer's seventeen.
+  The bakery has stood here for seventy years; the bookshop opened five years ago and the greengrocer's thirty-six.
   Esther Lindqvist: walking out with Nora Wong, lives at 5 Honeysuckle Row.
   Ruth Ali: the greengrocer at the greengrocer's, lives at 2 Honeysuckle Row.
   Nora Wong: the bookseller at the bookshop, walking out with Esther Lindqvist, lives at 8 Honeysuckle Row.
@@ -23,7 +23,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
-  • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
+  • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the closed bakery door.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
@@ -53,10 +53,10 @@ Available actions
   examine the bakery door // take a closer look
   open the bakery door // open it
   knock on the bakery door // knock and see who answers
-  walk to the door of the greengrocer's // walk over there
-  examine the door of the greengrocer's // take a closer look
   walk to the guest // walk over there
   examine the guest // take a closer look
+  walk to the door of the greengrocer's // walk over there
+  examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
   water the mint planter // water the plant
   walk to the porter // walk over there
@@ -68,7 +68,7 @@ Available actions
 
 > look
 You are on the street.
-  • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
+  • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the closed bakery door.
   • To the west: the dry mint planter.
   • To the south: the porter and the street phone.
@@ -280,7 +280,7 @@ Day 1 of spring, year 1, 16:34 (afternoon).
 
 You go out onto the street.
   • Inside the bakery: the baker, the bakery phone, the porter, the prep bench, and Wei Vasquez.
-  • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
+  • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open bakery door.
   • To the west: the mint planter with new leaves.
   • To the south: the street phone.
@@ -393,7 +393,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 You go out onto the street.
   • In the bakery doorway: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
-  • To the southwest: the clerk (sitting), the closed door of the greengrocer's, and the guest (sitting).
+  • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open bakery door.
   • To the west: the mint planter with new leaves.
   • To the south: the street phone and Alma Delacroix (lying still).

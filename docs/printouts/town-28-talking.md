@@ -17,7 +17,7 @@ A look at your town (seed 28)
   Present day. An ordinary village, where everyone knows the baker's hours.
   A village of 12 people on Marmalade Row, with the bakery, a florist's and a bookshop.
   Marmalade Row follows an old drovers' road, and still bends where the cattle once did.
-  The bakery has stood here for a hundred and twenty years; the florist's opened twenty-nine years ago and the bookshop forty-nine.
+  The bakery has stood here for a hundred and twenty years; the florist's opened fifty-two years ago and the bookshop a hundred.
   Ravi Silva: lives at 6 Marmalade Row.
   Priya Nakamura: the bookseller at the bookshop, walking out with Hassan Abebe, lives at 5 Marmalade Row.
   Lucia Osei: married to Arjun Osei, lives at 2 Marmalade Row.
@@ -120,8 +120,8 @@ You walk toward Arjun Osei.
   • Inside the bakery: the closed crate.
   • To the southeast: the closed Osei door.
   • Hassan Abebe takes a step.
-  • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed door of the florist's.
+  • To the southwest: the closed door of the bookshop.
   • Hassan Abebe takes a step.
 You reach Arjun Osei. You hear a knock. Hassan Abebe knocks on the Nakamura door.
   • To the southeast: the closed Silva door.
@@ -325,9 +325,9 @@ Cancelled.
 > go out
 
 You go out onto the street.
-  • To the southwest: the closed door of the bookshop.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
   • To the southeast: the closed door of the florist's.
+  • To the southwest: the closed door of the bookshop.
   • To the north: the street phone.
   • To the south: Arjun Osei (lying still).
   • To the east: the closed Osei door.

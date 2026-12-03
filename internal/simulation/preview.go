@@ -56,7 +56,7 @@ func (b *Bakery) preview() []string {
 	}
 	var shops []string
 	for i := range b.Businesses {
-		shops = append(shops, "a "+b.kindOf(&b.Businesses[i]).Name)
+		shops = append(shops, "a "+b.shopName(&b.Businesses[i]))
 	}
 	switch n := len(shops); n {
 	case 0:
@@ -87,7 +87,7 @@ func (b *Bakery) preview() []string {
 		line := e.Name
 		var about []string
 		if bz := b.workplaceOf(id); bz != nil {
-			about = append(about, "the "+b.kindOf(bz).Job+" at the "+b.kindOf(bz).Name)
+			about = append(about, "the "+b.kindOf(bz).Job+" at the "+b.shopName(bz))
 		}
 		switch {
 		case e.Married:

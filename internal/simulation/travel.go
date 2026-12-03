@@ -24,7 +24,7 @@ func (b *Bakery) placeName(space string) string {
 		return "the workroom"
 	}
 	if bz := b.businessOn(space); bz != nil {
-		return "the " + b.kindOf(bz).Name
+		return "the " + b.shopName(bz)
 	}
 	return ""
 }

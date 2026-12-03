@@ -17,7 +17,7 @@ A look at your town (seed 15)
   Present day. A village a little off the main road, where most faces are known by sight.
   A village of 9 people on Willowbank Street, with the bakery, a sweet shop and a hardware shop.
   Willowbank Street was built for the quarry workers, and the stone in its walls came from up the hill.
-  The bakery has stood here for ninety years; the sweet shop opened fourteen years ago and the hardware shop nineteen.
+  The bakery has stood here for ninety years; the sweet shop opened forty-three years ago and the hardware shop eighty-six.
   Oskar and Marcus Santos married three years ago.
   Marcus Santos: the shopkeeper at the hardware shop, married to Oskar Santos, lives at 5 Willowbank Street.
   Oskar Santos: married to Marcus Santos, lives at 5 Willowbank Street.
@@ -135,8 +135,8 @@ y  @ a/a * T
 You walk toward Marcus Santos.
   • Inside the bakery: the closed crate.
   • To the southeast: the closed Fischer door.
-  • To the southwest: the closed door of the hardware shop.
   • To the southeast: the closed door of the sweet shop.
+  • To the southwest: the closed door of the hardware shop.
 You reach Marcus Santos.
   • To the southwest: the closed Santos door.
 

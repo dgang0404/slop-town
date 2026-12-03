@@ -178,16 +178,28 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 	if b := townWith(t, 42, TownCustom, 9, 1, lists).bakery; b.kindOf(&b.Businesses[0]).Name != "forge" {
 		t.Fatal(b.Businesses)
 	}
+	c := townWith(t, 42, TownCustom, 30, 2, lists)
+	b := c.bakery
+	for i := range b.Businesses {
+		shop := &b.Businesses[i]
+		alias := "bakery/" + strings.ReplaceAll(b.shopName(shop), " ", "-")
+		if shop.Kind != "forge" || b.businessNamed(alias) != shop || b.businessNamed(shop.FloorID) != shop {
+			t.Fatal(alias, shop)
+		}
+	}
+	if b.businessNamed("bakery/forge") != nil || !restores(t, b, c) {
+		t.Fatalf("duplicate shops: alias %v, validation %v", b.businessNamed("bakery/forge"), b.Validate())
+	}
 	for _, bad := range []BusinessKind{{"owl", "owlery", "", 9, 17}, {"night", "night market", "trader", 20, 23}, {"short", "kiosk", "vendor", 9, 10}} {
 		if _, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{bad}}}}); err == nil {
 			t.Fatal(bad, "was accepted")
 		}
 	}
 	for name, breakIt := range map[string]func(*Bakery){
-		"same worker":  func(b *Bakery) { b.Businesses[1].Worker = b.Businesses[0].Worker },
-		"same kind":    func(b *Bakery) { b.Businesses[1].Kind = b.Businesses[0].Kind },
-		"unknown kind": func(b *Bakery) { b.Businesses[0].Kind = "spaceport" },
-		"worker":       func(b *Bakery) { b.Businesses[0].Worker = "bakery/baker" },
+		"same worker":   func(b *Bakery) { b.Businesses[1].Worker = b.Businesses[0].Worker },
+		"same location": func(b *Bakery) { b.Businesses[1].FloorID = b.Businesses[0].FloorID },
+		"unknown kind":  func(b *Bakery) { b.Businesses[0].Kind = "spaceport" },
+		"worker":        func(b *Bakery) { b.Businesses[0].Worker = "bakery/baker" },
 		"door renamed": func(b *Bakery) {
 			d := b.Entities[b.Businesses[0].Door]
 			d.Name = "door"

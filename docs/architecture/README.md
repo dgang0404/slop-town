@@ -32,7 +32,7 @@ erDiagram
 
 ## Proposed town model
 
-This sketch describes the location design to test. Each location has an identity and a kind. Two places can both be bakeries, and a town can have none. People can move between places and carry objects. Schema 5 exposes location rows. Separating location identities from kinds in generation is the next checkpoint.
+This sketch describes the location design to test. Each location has an identity and a kind. Two places can both be bakeries, and a town can have none. People can move between places and carry objects. Schema 5 exposes location rows. Since content version 115, a new shop has an ID such as `bakery/location/shop-2`. The prefix identifies the world, the number identifies the individual shop, and the separate kind column can hold `bookshop` for several rows. Older towns retain their saved IDs.
 
 ```mermaid
 erDiagram

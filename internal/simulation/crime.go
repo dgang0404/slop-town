@@ -223,7 +223,7 @@ func (b *Bakery) crimePlace() string {
 	}
 	for _, bz := range b.Businesses {
 		if bz.Outside == at {
-			return "the street outside the " + b.kindOf(&bz).Name
+			return "the street outside the " + b.shopName(&bz)
 		}
 	}
 	if at == b.streetEnd() {

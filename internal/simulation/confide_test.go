@@ -14,7 +14,7 @@ import (
 func TestTheCulpritConfides(t *testing.T) {
 	told := 0
 	for seed := range int64(16) {
-		c, found := untilFound(t, seed)
+		c, found := untilFoundLegacy(t, seed)
 		if !found || !c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
 			continue
 		}

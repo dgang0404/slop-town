@@ -224,7 +224,8 @@ type BakerySetup struct {
 	BusinessesChosen bool
 	// beforeFamilies makes a town as towns were made before familyVersion,
 	// for tests of older saves.
-	beforeFamilies bool
+	beforeFamilies    bool
+	beforeLocationIDs bool // Generate a legacy town for compatibility checks.
 }
 
 const (
@@ -340,11 +341,13 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// perceivedActionsVersion (116, in perceived_actions.go): action hints follow the observer’s view.
+	// locationIDVersion (115, in location_id.go): a shop has its own identity independent of its kind.
 	// greetingsVersion (114, in greetings.go): familiar greetings use ordinary conversation without another introduction.
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = greetingsVersion
+	latestContentVersion = perceivedActionsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -380,11 +383,17 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		if setup.BusinessesChosen {
 			chosen = setup.Businesses
 		}
+		if !setup.beforeFamilies && !setup.beforeLocationIDs {
+			b.ContentVersion = locationIDVersion
+		}
 		if err := b.addBusinesses(chosen); err != nil {
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = greetingsVersion
+		b.ContentVersion = perceivedActionsVersion
+		if setup.beforeLocationIDs {
+			b.ContentVersion = greetingsVersion
+		}
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
 		if !afterThePast {

@@ -151,7 +151,7 @@ func (b *Bakery) chronicleLine(e Event) string {
 	switch e.Kind {
 	case "actor_went_out":
 		if bz := b.businessOn(p.Target); bz != nil {
-			return who + " leaves the " + b.kindOf(bz).Name + "."
+			return who + " leaves the " + b.shopName(bz) + "."
 		}
 		if address := b.Address(e.ActorID); address != "" && b.homeOf(e.ActorID).FloorID == p.Target {
 			return who + " sets off from " + address + "."
@@ -159,7 +159,7 @@ func (b *Bakery) chronicleLine(e Event) string {
 		return who + " goes out."
 	case "actor_went_in":
 		if bz := b.businessOn(p.Target); bz != nil {
-			return who + " goes into the " + b.kindOf(bz).Name + "."
+			return who + " goes into the " + b.shopName(bz) + "."
 		}
 	case "actor_moved":
 		if p.Target == b.InteriorID && b.inPlace(p.Destination, b.InteriorID) {

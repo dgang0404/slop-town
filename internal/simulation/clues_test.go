@@ -25,6 +25,19 @@ func untilFound(t *testing.T, seed int64) (*Coordinator, bool) {
 	return c, false
 }
 
+// Version-112 fear checks need a map generated with the original shop IDs.
+func untilFoundLegacy(t *testing.T, seed int64) (*Coordinator, bool) {
+	lists, err := ComposeContent([]Pack{mysteryPack()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Town: TownTown, Content: lists, beforeLocationIDs: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return untilFoundIn(t, c)
+}
+
 // ask has the player, beside them, ask someone a line, and returns the reply.
 func ask(t *testing.T, c *Coordinator, id, request string, line SpeechLine) Result {
 	t.Helper()

@@ -53,11 +53,7 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 	}
 	offer(ActionEnter, ActionArgs{})
 	offer(ActionGoHome, ActionArgs{})
-	spaces := []string{b.InteriorID, b.StreetID, url.PathEscape(b.WorldID) + "/workroom"}
-	for _, bz := range b.Businesses {
-		spaces = append(spaces, bz.FloorID)
-	}
-	for _, space := range spaces {
+	for _, space := range b.perceivedDestinations(view) {
 		offer(ActionGoInto, ActionArgs{Target: space})
 	}
 	offer(ActionGoOut, ActionArgs{})
@@ -131,7 +127,7 @@ func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, 
 	offer(ActionWait, ActionArgs{})
 	offer(ActionRest, ActionArgs{})
 	offer(ActionListen, ActionArgs{})
-	if b.ContentVersion >= bakingContentVersion && b.atPrepBench(actorID) {
+	if b.ContentVersion >= bakingContentVersion && (b.ContentVersion < everydayVersion || view.hasTarget(url.PathEscape(b.WorldID)+"/prep-bench")) && b.atPrepBench(actorID) {
 		offer(ActionKnead, ActionArgs{})
 	}
 	if b.Entities[actorID].HiddenBehind != "" {

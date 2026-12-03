@@ -114,7 +114,7 @@ func (b *Bakery) businessNamed(space string) *Business {
 	}
 	for i := range b.Businesses {
 		k := b.kindOf(&b.Businesses[i])
-		if local == k.ID || local == strings.NewReplacer(" ", "-", "'", "", "’", "").Replace(k.Name) {
+		if local == strings.NewReplacer(" ", "-", "'", "", "’", "").Replace(b.shopName(&b.Businesses[i])) || (local == k.ID && b.shopName(&b.Businesses[i]) == k.Name) {
 			return &b.Businesses[i]
 		}
 	}
@@ -164,7 +164,10 @@ func (b *Bakery) addBusinesses(chosen int) error {
 	if n < 0 {
 		n = b.seededBusinesses()
 	}
-	n = min(n, len(workers), len(kinds), maxBusinesses)
+	n = min(n, len(workers), maxBusinesses)
+	if b.ContentVersion < locationIDVersion || len(kinds) == 0 {
+		n = min(n, len(kinds))
+	}
 	if chosen > n || chosen < -1 {
 		return fmt.Errorf("a town of %d can have at most %d businesses besides the bakery", b.Population, n)
 	}
@@ -175,8 +178,8 @@ func (b *Bakery) addBusinesses(chosen int) error {
 	shuffle(b.Seed, "town/business-kinds", order)
 	shuffle(b.Seed, "town/workers", workers)
 	for i := range n {
-		k := kinds[order[i]]
-		bz := Business{Kind: k.ID, FloorID: url.PathEscape(b.WorldID) + "/" + k.ID, Worker: b.TownsfolkID(workers[i])}
+		k := kinds[order[i%len(order)]]
+		bz := Business{Kind: k.ID, FloorID: b.shopFloorID(i, k.ID), Worker: b.TownsfolkID(workers[i])}
 		bz.Cells = newCells(bakeryHeight)
 		for y, line := range splitPlan(shopFloorPlan) {
 			for x, tile := range line {
@@ -204,7 +207,7 @@ func splitPlan(plan string) []string { return strings.Split(plan, "/") }
 // enterBusiness takes one step of a trip into a business: a walk to its front
 // door, then in.
 func (b *Bakery) enterBusiness(actorID string, actor SpatialEntity, bz *Business) (spatialEffect, *actionFailure) {
-	name := "the " + b.kindOf(bz).Name
+	name := "the " + b.shopName(bz)
 	at := actor.Placement.Cell
 	switch {
 	case at.FloorID == bz.FloorID:
@@ -249,7 +252,7 @@ func (b *Bakery) Career(id string) string {
 func (b *Bakery) BusinessNames() []string {
 	var names []string
 	for i := range b.Businesses {
-		names = append(names, b.kindOf(&b.Businesses[i]).Name)
+		names = append(names, b.shopName(&b.Businesses[i]))
 	}
 	return names
 }
@@ -265,7 +268,7 @@ func (b *Bakery) validBusinesses() error {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
-		if k.ID == "" || kinds[k.ID] || bz.FloorID != url.PathEscape(b.WorldID)+"/"+k.ID || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
+		if k.ID == "" || (b.ContentVersion < locationIDVersion && kinds[k.ID]) || bz.FloorID != b.shopFloorID(i, k.ID) || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
 			return fmt.Errorf("invalid business %q", bz.Kind)
 		}
 		kinds[k.ID], workers[bz.Worker] = true, true

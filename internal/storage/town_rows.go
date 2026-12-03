@@ -44,6 +44,9 @@ func saveTownRows(tx *sql.Tx, world, timeline string, b *simulation.Bakery) erro
 		}
 	}
 	for id, e := range b.Entities {
+		if e.Gone {
+			continue
+		} // Consumed items have no current location.
 		table := "item"
 		if e.Kind == simulation.Actor {
 			table = "person"

@@ -274,7 +274,7 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 	}
 	lines := []string{self.Place.Description()}
 	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {
-		lines[0] = "You are in the " + b.kindOf(bz).Name + "." // A shop's name is its own.
+		lines[0] = "You are in the " + b.shopName(bz) + "." // A shop's name is its own.
 	}
 	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) && b.ContentVersion >= talkPauseVersion {
 		if members := home.household(); len(members) > 0 {
@@ -554,7 +554,7 @@ func (v Observation) selectTarget(query string, byName bool, observed string) (s
 func (b *Bakery) knownRole(id string) string {
 	e := b.Entities[id]
 	if bz := b.workplaceOf(id); bz != nil {
-		return "the " + b.kindOf(bz).Job + " at the " + b.kindOf(bz).Name
+		return "the " + b.kindOf(bz).Job + " at the " + b.shopName(bz)
 	}
 	switch {
 	case e.Married && b.Entities[e.Partner].Dead && b.Mystery != nil && b.Mystery.Found: // Once word has spread.

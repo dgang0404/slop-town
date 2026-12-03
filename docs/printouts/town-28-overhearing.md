@@ -17,7 +17,7 @@ A look at your town (seed 28)
   Present day. An ordinary village, where everyone knows the baker's hours.
   A village of 12 people on Marmalade Row, with the bakery, a florist's and a bookshop.
   Marmalade Row follows an old drovers' road, and still bends where the cattle once did.
-  The bakery has stood here for a hundred and twenty years; the florist's opened twenty-nine years ago and the bookshop forty-nine.
+  The bakery has stood here for a hundred and twenty years; the florist's opened fifty-two years ago and the bookshop a hundred.
   Ravi Silva: lives at 6 Marmalade Row.
   Priya Nakamura: the bookseller at the bookshop, walking out with Hassan Abebe, lives at 5 Marmalade Row.
   Lucia Osei: married to Arjun Osei, lives at 2 Marmalade Row.
@@ -152,8 +152,8 @@ You walk toward the bookshop.
   • To the north: the baker and the porter.
   • Inside the bakery: the closed crate.
   • To the southeast: the closed Osei door.
-  • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed door of the florist's.
+  • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed Silva door.
   • To the southwest: the closed Nakamura door.
 You go into the bookshop.
@@ -187,9 +187,9 @@ Cancelled.
 
 You go out onto the street.
   • To the north: the baker, the porter, and the street phone.
-  • To the west: the closed door of the bookshop.
   • To the northwest: the clerk (sitting), the guest (sitting), the dry mint planter, and the closed Abebe door.
   • To the east: the closed door of the florist's.
+  • To the west: the closed door of the bookshop.
   • To the south: Arjun Osei (lying still) and Priya Nakamura.
   • To the northeast: the closed Osei door.
   • To the southeast: the closed Silva door.
@@ -202,9 +202,9 @@ You reach the Abebe door.
 > look
 You are on the street.
   • To the north: the baker, the porter, and the street phone.
-  • To the southwest: the closed door of the bookshop.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
   • To the southeast: the closed door of the florist's.
+  • To the southwest: the closed door of the bookshop.
   • To the south: Arjun Osei (lying still).
   • To the east: the closed Osei door.
   • To the west: the closed Abebe door.
@@ -251,9 +251,9 @@ You wait.
 > look
 You are on the street.
   • To the north: the baker, the porter, and the street phone.
-  • To the southwest: the closed door of the bookshop.
   • To the northwest: the clerk (sitting), the guest (sitting), and the dry mint planter.
   • To the southeast: the closed door of the florist's.
+  • To the southwest: the closed door of the bookshop.
   • To the south: Arjun Osei (lying still) and Priya Nakamura.
   • To the east: the closed Osei door.
   • To the west: the closed Abebe door.
@@ -318,17 +318,17 @@ You go out onto the street.
 You walk toward Arjun Osei.
   • Inside the bakery: the closed crate.
   • To the southeast: the closed Osei door.
-  • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed door of the florist's.
+  • To the southwest: the closed door of the bookshop.
 You reach Arjun Osei.
   • To the southeast: the closed Silva door.
   • To the southwest: the closed Nakamura door.
 
 > look
 You are on the street.
-  • To the west: the closed door of the bookshop.
   • To the northwest: the clerk (sitting), the guest (sitting), the dry mint planter, and the closed Abebe door.
   • To the east: the closed door of the florist's.
+  • To the west: the closed door of the bookshop.
   • To the north: the street phone.
   • To the south: Arjun Osei (lying still) and the copper kettle.
   • To the northeast: the closed Osei door.
@@ -369,9 +369,9 @@ You stop waiting. Priya Nakamura comes up to you.
 
 > look
 You are on the street.
-  • To the west: the closed door of the bookshop.
   • To the northwest: the clerk (sitting), the guest (sitting), the dry mint planter, and the closed Abebe door.
   • To the east: the closed door of the florist's.
+  • To the west: the closed door of the bookshop.
   • To the north: the street phone.
   • To the south: Arjun Osei (lying still) and Priya Nakamura.
   • To the northeast: the closed Osei door.
