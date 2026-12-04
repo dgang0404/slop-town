@@ -141,7 +141,8 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 func TestWorkersOutgoingLevelIsChecked(t *testing.T) {
 	c := feelingsTown(t, 42)
 	b := c.bakery
-	for _, role := range workerRoles {
+	for _, post := range b.staffPosts() {
+		role := post.Role
 		if got := b.Entities["bakery/"+role].Outgoing; got != b.workerOutgoing(role) || got < 1 || got > maxOutgoing {
 			t.Fatal(role, got)
 		}

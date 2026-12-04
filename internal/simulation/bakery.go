@@ -6,6 +6,8 @@ import (
 	"maps"
 	"net/url"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 const bakeryWidth, bakeryHeight = 5, 4
@@ -168,6 +170,7 @@ type Bakery struct {
 	WorldID          string
 	FloorID          string
 	StreetID         string
+	Staff            []catalog.StaffPost `json:",omitempty"`
 	InteriorID       string
 	InteriorKind     string `json:",omitempty"`
 	Seed             int64
@@ -203,7 +206,7 @@ type Bakery struct {
 // BakerySetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type BakerySetup struct {
-	Workplace   func(func(string) uint64) (string, string, error)                 `json:"-"`
+	Workplace   func(func(string) uint64) (catalog.Workplace, error)              `json:"-"`
 	Furnishings func(func(string) uint64) (string, string, string, string, error) `json:"-"`
 	FoodCatalog func(func(string) uint64) (string, string, string, error)         `json:"-"`
 	Resident    bool
@@ -346,6 +349,7 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// workplaceStaffVersion (121, in workplace_staff.go): saved catalog posts govern staffing.
 	// workplaceLocationVersion (120, in workplace_location.go): the starting workplace has a location ID, catalog kind and entrance.
 	// furnishingCatalogVersion (119, in catalog_furnishings.go): generated room objects have catalog names and instance IDs.
 	// lexiconVersion (118, in lexicon_version.go): seeded food content comes from the offline SQLite lexicon.
@@ -356,7 +360,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = workplaceLocationVersion
+	latestContentVersion = workplaceStaffVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -399,7 +403,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = workplaceLocationVersion
+		b.ContentVersion = workplaceStaffVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -462,12 +466,13 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 	staged.draws = maps.Clone(clock.draws)
 	b, err := setup.generateStartingRoom(worldID, &staged)
 	if err == nil {
-		addNotebookWorkers(b, worldID)
+		err = b.addWorkplaceStaff()
 	}
 	if err != nil {
 		return nil, err
 	}
-	for _, role := range []string{"baker", "porter"} {
+	for _, post := range b.staffPosts() {
+		role := post.Role
 		draw, err := staged.Draw("personality/" + role)
 		if err != nil {
 			return nil, err
@@ -554,18 +559,7 @@ func generateNotebookBakery(worldID string, clock *Timeline) (*Bakery, error) {
 	if err != nil {
 		return nil, err
 	}
-	addNotebookWorkers(b, worldID)
-	return b, nil
-}
-func addNotebookWorkers(b *Bakery, worldID string) {
-	prefix := url.PathEscape(worldID) + "/"
-	station := b.Entities[prefix+"door"].Placement
-	station.Cell.X++
-	b.ContentVersion = notebookContentVersion
-	b.Entities[prefix+"baker"] = SpatialEntity{Name: "baker", Kind: Actor, Placement: station}
-	street := b.Entities[prefix+"player"].Placement
-	street.Cell.Y = bakeryHeight - 1
-	b.Entities[prefix+"porter"] = SpatialEntity{Name: "porter", Kind: Actor, Placement: street}
+	return b, b.addWorkplaceStaff()
 }
 
 // GenerateBakery initializes a world at tick zero using the first geography
@@ -673,6 +667,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validContent(); err != nil {
+		return err
+	}
+	if err := b.validateStaff(); err != nil {
 		return err
 	}
 	if err := b.validTown(); err != nil {
@@ -880,7 +877,7 @@ func (b *Bakery) Validate() error {
 		if err := b.validateBaking(id, e); err != nil {
 			return err
 		}
-		hasProfile := b.ContentVersion >= personalityContentVersion && (id == prefix+"baker" || id == prefix+"porter")
+		hasProfile := b.ContentVersion >= personalityContentVersion && b.staffRole(localID)
 		if hasProfile {
 			if e.Kind != Actor || e.RestInPlacePercent < 1 || e.RestInPlacePercent > 99 {
 				return fmt.Errorf("invalid rest preference for %q", id)

@@ -27,7 +27,7 @@ func (setup BakerySetup) generateStartingRoom(world string, clock *Timeline) (*B
 	if err != nil {
 		return nil, err
 	}
-	kind, door, err := setup.Workplace(func(role string) uint64 { return seededSample(clock.seed, "workplace/"+role, 0) })
+	work, err := setup.Workplace(func(role string) uint64 { return seededSample(clock.seed, "workplace/"+role, 0) })
 	if err != nil {
 		return nil, err
 	}
@@ -36,8 +36,12 @@ func (setup BakerySetup) generateStartingRoom(world string, clock *Timeline) (*B
 		return nil, err
 	}
 	prefix := url.PathEscape(world) + "/"
-	b.InteriorKind = kind
-	b.addInteriorWalls(row, prefix+"workplace-1", door)
+	if len(work.Staff) == 0 {
+		return nil, fmt.Errorf("workplace %q has no staff", work.Kind)
+	}
+	b.InteriorKind = work.Kind
+	b.Staff = work.Staff
+	b.addInteriorWalls(row, prefix+"workplace-1", work.Entrance)
 	b.SupplyHolder = prefix + "object-1"
 	b.Entities[b.SupplyHolder] = SpatialEntity{Name: holder, Kind: Container, Placement: Placement{Cell: CellPosition{b.FloorID, 3, row - 1}}, CloseDetail: hd}
 	b.Entities[b.startingUtensilID()] = SpatialEntity{Name: tool, Kind: Item, Portable: true, DropSound: Clatter, Placement: Placement{HolderID: b.SupplyHolder}, CloseDetail: td}

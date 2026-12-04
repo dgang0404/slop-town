@@ -7,21 +7,24 @@ import (
 	"database/sql"
 	_ "embed"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	_ "modernc.org/sqlite"
 )
 
 //go:embed words.sqlite3
 var database []byte
 
-type catalog struct {
+type wordIndex struct {
 	words    map[string][]string
 	patterns map[string]string
+	staff    map[string][]catalog.StaffPost
 }
 
-var load = sync.OnceValues(func() (*catalog, error) {
+var load = sync.OnceValues(func() (*wordIndex, error) {
 	db, err := sql.Open("sqlite", ":memory:")
 	if err != nil {
 		return nil, err
@@ -36,7 +39,7 @@ var load = sync.OnceValues(func() (*catalog, error) {
 	if err := conn.Raw(func(driver any) error { return driver.(interface{ Deserialize([]byte) error }).Deserialize(database) }); err != nil {
 		return nil, err
 	}
-	c := &catalog{map[string][]string{}, map[string]string{}}
+	c := &wordIndex{words: map[string][]string{}, patterns: map[string]string{}, staff: map[string][]catalog.StaffPost{}}
 	rows, err := conn.QueryContext(ctx, "SELECT role, lemma FROM choice JOIN word USING(pos,lemma) ORDER BY role,lemma")
 	if err != nil {
 		return nil, err
@@ -64,7 +67,23 @@ var load = sync.OnceValues(func() (*catalog, error) {
 		}
 		c.patterns[id] = body
 	}
-	return c, patterns.Err()
+	if err := patterns.Err(); err != nil {
+		return nil, err
+	}
+	jobs, err := conn.QueryContext(ctx, "SELECT workplace, role, station FROM workplace_staff ORDER BY workplace, shift_order")
+	if err != nil {
+		return nil, err
+	}
+	defer jobs.Close()
+	for jobs.Next() {
+		var kind string
+		var post catalog.StaffPost
+		if err := jobs.Scan(&kind, &post.Role, &post.Station); err != nil {
+			return nil, err
+		}
+		c.staff[kind] = append(c.staff[kind], post)
+	}
+	return c, jobs.Err()
 })
 
 func Food(draw func(string) uint64) (source, food, detail string, err error) {
@@ -115,27 +134,33 @@ func Furnishings(draw func(string) uint64) (container, utensil, containerDetail,
 }
 
 // Workplace describes a place compatible with the current baking routine.
-func Workplace(draw func(string) uint64) (kind, entrance string, err error) {
+func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
+	var work catalog.Workplace
 	c, err := load()
 	if err != nil {
-		return "", "", err
+		return work, err
 	}
 	parts := []string{}
 	for _, role := range []string{"baking-workplace", "material", "entrance"} {
 		words := c.words[role]
 		if len(words) == 0 {
-			return "", "", fmt.Errorf("missing workplace role %q", role)
+			return work, fmt.Errorf("missing workplace role %q", role)
 		}
 		word := words[draw(role)%uint64(len(words))]
 		if role == "baking-workplace" {
-			kind = word
+			work.Kind = word
 		} else {
 			parts = append(parts, "{"+role+"}", word)
 		}
 	}
 	pattern := c.patterns["workplace-entrance"]
 	if pattern == "" {
-		return "", "", fmt.Errorf("missing workplace entrance pattern")
+		return work, fmt.Errorf("missing workplace entrance pattern")
 	}
-	return kind, strings.NewReplacer(parts...).Replace(pattern), nil
+	work.Entrance = strings.NewReplacer(parts...).Replace(pattern)
+	work.Staff = slices.Clone(c.staff[work.Kind])
+	if len(work.Staff) == 0 {
+		return work, fmt.Errorf("missing staff for workplace %q", work.Kind)
+	}
+	return work, nil
 }

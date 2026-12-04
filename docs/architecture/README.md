@@ -61,3 +61,5 @@ erDiagram
 | Player commands | [play.go](../../cmd/sloptown/play.go) |
 
 Starting with version 120, the first workplace also has an instance ID. For example, in the seed-42 world named `bakery`, its `location` row has ID `bakery/workplace-1` and kind `bakery`. Join people and items to the location by world, timeline and ID. Old saves retain the original IDs.
+
+Version 121 adds `workplace_staff` to the offline content catalog. Its primary key is the workplace kind and shift order. Each row names a job and its starting station. Both workplace and job are nouns in the WordNet `word` table. A new town copies the ordered rows into its saved workplace roster. See [the catalog schema](../../internal/storage/lexicon/workplaces.sql).

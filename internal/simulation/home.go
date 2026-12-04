@@ -119,9 +119,6 @@ var basementHosts = map[string]homeStyle{
 	"porter": {place: InPortersBasement, goHome: "You go down to the porter's basement.", goOut: "You climb up to the street."},
 }
 
-// hostRoles are the residents who might put the player up, in a fixed order.
-var hostRoles = []string{"baker", "porter"}
-
 // hardLuck is one reason the player is down on their luck and staying in
 // someone's basement. Its ID is what a save records, so a mod's list can
 // stand in for the base game's later (docs/plans/mods.md). “{host}” is the
@@ -272,7 +269,11 @@ func (b *Bakery) addHome() {
 	if style.hosted {
 		// The seed chooses whose basement it is and why the player is there.
 		var hosts []string
-		for _, role := range hostRoles {
+		for _, post := range b.staffPosts() {
+			role := post.Role
+			if _, canHost := basementHosts[role]; !canHost {
+				continue
+			}
 			if b.Entities[prefix+role].Kind == Actor {
 				hosts = append(hosts, role)
 			}

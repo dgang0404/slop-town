@@ -11,9 +11,24 @@ The bakery work routine still determines which starting building and staff are e
 For routine transcript checks, use the seed-42 base game. Add a scenario when its own behavior changes or needs investigation.
 
 1. Import a licensed offline vocabulary with parts of speech and use it in normal generation. Version 118 starts with WordNet 3.1 and food-source objects.
-2. **Partly complete.** Version 119 replaces the crate and spoon in new towns with catalog-selected supply furniture and a portable utensil. Runtime placement, restocking, discovery and requests use the saved objects. Old saves and explicit fixtures keep their original identities. Version 120 gives the starting workplace an instance ID and sources its kind and door name from SQLite. **Next** decouple the required baker and porter and their work routines from town generation so other workplace kinds can be eligible. Start with the two actors created in `addNotebookWorkers`. Population counting, shift scheduling, home-host selection and save validation all currently assume those same workers exist. Generate a reachable food provider from eligible data for every new seed.
+2. **Partly complete.** Version 119 replaces the crate and spoon in new towns with catalog-selected supply furniture and a portable utensil. Runtime placement, restocking, discovery and requests use the saved objects. Old saves and explicit fixtures keep their original identities. Version 120 gives the starting workplace an instance ID and sources its kind and door name from SQLite. Version 121 reads the ordered staff posts and starting stations for the chosen workplace from SQLite. The simulation uses the saved roster for population, personal traits, shift scheduling and host candidates. **Next** give each worker a person ID independent of their job. Baking, housing, conversation and save checks still refer to particular workers. Generate a reachable food provider from eligible data for every new seed.
 3. Trace every remaining player-facing content path, including item placement, actions, descriptions, dialogue and narration, to the database. Check semantic fit, grammar, deterministic replay, pack overrides and old saves.
 4. Prove the fix through ordinary play in multiple seeds, including a town with no bakery, crate or spoon. Obtain food, interact, save, quit and reopen. Keep the historical fixture available to compatibility tests.
+
+## Next ten priorities after the workplace staff catalog
+
+1. Give each workplace worker a person ID independent of their job. A shift, memory or saved relationship must refer to the right individual even if another person has the same job.
+2. Assign shifts, skills and work actions from the jobs and equipment present. Remove rules that expect a baker to be on duty in every town.
+3. Resolve hosts, conversations, errands and save checks from actual residents. Remove the required porter and baker references from those paths.
+4. Seed the starting workplace from multiple eligible building kinds, with matching jobs, rooms, entrances and equipment. Every seed must still provide a reachable source of food.
+5. Verify a bakery-free town through ordinary play. Find food, take it, meet a resident, save, reopen and continue. Check other seeds and an older save too.
+6. Extend seeded locations, layouts and room contents across town. Use catalog relationships to place furniture and portable items where they belong.
+7. Draw action wording, descriptions, dialogue, errands and narration from database-backed vocabulary and patterns. Verify grammar, content pack overrides and what the character can perceive.
+8. Generate the player as a seeded person with a role, starting abilities and an opening that fits their life.
+9. Generate identities and pronouns for the whole cast, including queer and trans people. Carry them through conversation, narration and saves.
+10. Give each character personal thresholds for low and good spirits. Continue the feelings audit from there.
+
+The older feature list below retains the later plans for memories, searching, listening, everyday activities and the sci-fi pack.
 
 ## Owner decisions and remaining work (3 December 2026)
 
@@ -461,3 +476,7 @@ In the seed-42 base game, the player opens a cupboard and finds a spatula. Acros
 ## Starting workplace identity (version 120, 3 December 2026)
 
 The SQLite catalog supplies the workplace kind and the words for its entrance. The baking routine currently has one eligible kind. Seed 42 has a painted door. The player entered the workplace, went home, reopened the game and traveled back to its entrance. A version-119 save retained its original location and door, with identical travel output and resulting snapshot under both builds. The seed-42 base transcript was replayed. The player completed the mint errand and received the mirror. In 24 town and village starts the player reached food and retained it after reopening. The full Go suite and Phase 0 passed. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Workplace staffing (version 121, 3 December 2026)
+
+New towns read staff posts, starting stations and shift order from the offline catalog. The current bakery still employs a baker and porter. A test workplace with a third staff post generated the selected population of 12, reopened with all three posts and scheduled the extra worker. The seed-42 base-game transcript matched all 933 output lines. In 24 town and village starts the player could walk to food, take it and keep it through restart. A version-120 save produced identical travel output and resulting snapshot under both builds. The full Go suite and Phase 0 passed, including the simulation dependency check and both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

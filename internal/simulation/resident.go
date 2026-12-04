@@ -12,9 +12,9 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 	if b.ContentVersion < residentContentVersion {
 		return nil, nil, nil
 	}
-	roles := []string{"baker"}
-	if b.ContentVersion >= personalityContentVersion {
-		roles = append(roles, "porter")
+	posts := b.staffPosts()
+	if b.ContentVersion < personalityContentVersion {
+		posts = posts[:1]
 	}
 	var events []Event
 	heard := b.soundsDuringAction(nil, primary, primary)
@@ -37,7 +37,8 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 			spoke = true
 		}
 	}
-	for _, role := range roles {
+	for _, post := range posts {
+		role := post.Role
 		if spoke && role == "porter" {
 			continue
 		}

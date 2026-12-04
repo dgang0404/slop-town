@@ -1,5 +1,9 @@
 # Printouts
 
+## Workplace staffing (version 121, 3 December 2026)
+
+New towns read staff posts, starting stations and shift order from the offline catalog. The current bakery still employs a baker and porter. A test workplace with a third staff post generated the selected population of 12, reopened with all three posts and scheduled the extra worker. The seed-42 base-game transcript matched all 933 output lines. In 24 town and village starts the player could walk to food, take it and keep it through restart. A version-120 save produced identical travel output and resulting snapshot under both builds. The full Go suite and Phase 0 passed, including the simulation dependency check and both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
 ## Starting workplace identity (version 120, 3 December 2026)
 
 The SQLite catalog supplies the workplace kind and the words for its entrance. The baking routine currently has one eligible kind. Seed 42 has a painted door. The player entered the workplace, went home, reopened the game and traveled back to its entrance. A version-119 save retained its original location and door, with identical travel output and resulting snapshot under both builds. The seed-42 base transcript was replayed. The player completed the mint errand and received the mirror. In 24 town and village starts the player reached food and retained it after reopening. The full Go suite and Phase 0 passed. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

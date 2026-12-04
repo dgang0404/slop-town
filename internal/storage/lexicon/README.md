@@ -4,6 +4,8 @@ The game reads `words.sqlite3` locally. The `word` table contains lemma and part
 
 Game-authored rows in [food.sql](food.sql), [furnishings.sql](furnishings.sql) and [workplaces.sql](workplaces.sql) assign words to compatible roles and supply phrase patterns. These roles keep a generated food source usable and its description coherent. The simulation uses independent seed draws for each role, then saves the resulting objects. The catalog is bundled separately from town saves.
 
+The `workplace_staff` table lists each building kind’s jobs in shift order and the starting station for each job. The catalog supplies the roster when a town is generated. Its save keeps the assigned posts across restarts.
+
 To reproduce the database, download [Princeton’s WordNet 3.1 dictionary](https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz). Its SHA-256 is `3f7d8be8ef6ecc7167d39b10d66954ec734280b5bdcd57f7d9eafe429d11c22a`. From this directory run the following with a fresh output path.
 
 ```sh

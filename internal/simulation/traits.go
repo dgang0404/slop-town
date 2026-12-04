@@ -26,11 +26,6 @@ import (
 // complaints half as long again before each step fades, and a calm one
 // (3 or less) half as long. Being pleased is unaffected. Curious, Careful and
 // Warm are in place for the slices that use them.
-// workerRoles are the residents with jobs, who were given no outgoing level
-// before workerOutgoingVersion; from it, the seed gives them one as it does
-// the table's guests, so every character has all five traits.
-var workerRoles = []string{"baker", "porter"}
-
 const workerOutgoingVersion = 60
 
 // workerOutgoing is where a worker's outgoing level starts.
@@ -82,7 +77,8 @@ func (b *Bakery) giveTraits() {
 	}
 	player := url.PathEscape(b.WorldID) + "/player"
 	if b.ContentVersion >= workerOutgoingVersion {
-		for _, role := range workerRoles {
+		for _, post := range b.staffPosts() {
+			role := post.Role
 			id := url.PathEscape(b.WorldID) + "/" + role
 			if e := b.Entities[id]; e.Kind == Actor && e.Outgoing == 0 {
 				e.Outgoing = b.workerOutgoing(role)

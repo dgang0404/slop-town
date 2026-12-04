@@ -119,7 +119,7 @@ func (b *Bakery) townsfolkCount() int {
 	if b.Population == 0 {
 		return 0
 	}
-	return b.Population - len(workerRoles) - len(tableRoles)
+	return b.Population - len(b.staffPosts()) - len(tableRoles)
 }
 
 // TownsfolkID is the ID of the nth of the seed's residents, counting from 1.
@@ -205,7 +205,11 @@ type Resident struct {
 func (b *Bakery) Census() []Resident {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	var people []Resident
-	for _, role := range append(slices.Clone(workerRoles), tableRoles...) {
+	roles := make([]string, 0, len(b.staffPosts())+len(tableRoles))
+	for _, post := range b.staffPosts() {
+		roles = append(roles, post.Role)
+	}
+	for _, role := range append(roles, tableRoles...) {
 		if e := b.Entities[prefix+role]; e.Kind == Actor {
 			people = append(people, Resident{ID: prefix + role, Name: e.Name})
 		}

@@ -74,7 +74,8 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 		}
 		starts[prefix+"player"] = want
 		if b.ContentVersion >= workerOutgoingVersion {
-			for _, role := range workerRoles {
+			for _, post := range b.staffPosts() {
+				role := post.Role
 				start := b.workerOutgoing(role)
 				if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown {
 					return nil, fmt.Errorf("invalid outgoing level for the %s", role)
