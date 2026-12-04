@@ -81,13 +81,21 @@ func (b *Bakery) hasFamily(id string) bool {
 
 // hasJob reports whether someone works: at a business, or as one of the bakery's workers.
 func (b *Bakery) hasJob(id string) bool {
-	return b.workplaceOf(id) != nil || b.staffRole(b.role(id))
+	return b.workplaceOf(id) != nil || b.isStaffMember(id)
 }
 
 // role is a resident's role, such as "baker", or "".
 func (b *Bakery) role(id string) string {
 	local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/")
-	if ok && (b.staffRole(local) || slices.Contains(tableRoles, local)) {
+	if !ok {
+		return ""
+	}
+	for _, post := range b.staffPosts() {
+		if post.LocalID() == local {
+			return post.Role
+		}
+	}
+	if slices.Contains(tableRoles, local) {
 		return local
 	}
 	return ""
@@ -186,7 +194,7 @@ func (b *Bakery) needsMet(id string, occ map[string][]string) []string {
 	if e.Seated {
 		met = append(met, needEasy)
 	}
-	if bz := b.workplaceOf(id); bz != nil && at.FloorID == bz.FloorID || b.staffRole(b.role(id)) && home == nil {
+	if bz := b.workplaceOf(id); bz != nil && at.FloorID == bz.FloorID || b.isStaffMember(id) && home == nil {
 		met = append(met, needWork)
 	}
 	return met

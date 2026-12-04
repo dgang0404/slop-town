@@ -9,7 +9,6 @@ CREATE TABLE workplace_staff (
     station TEXT NOT NULL,
     pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
     PRIMARY KEY (workplace, shift_order),
-    UNIQUE (workplace, role),
     FOREIGN KEY (pos, workplace) REFERENCES word(pos, lemma),
     FOREIGN KEY (pos, role) REFERENCES word(pos, lemma)
 ) WITHOUT ROWID;

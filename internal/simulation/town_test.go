@@ -81,6 +81,13 @@ func TestTownsfolk(t *testing.T) {
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.bakery
 	for id, e := range plain.Entities {
+		if plain.isStaffMember(id) {
+			person := b.firstWorker(plain.role(id))
+			if person == id || b.Entities[person].Kind != Actor || b.Entities[person].Name != e.Name || b.Entities[person].Placement != e.Placement {
+				t.Fatal("worker lost their role or starting station", id, person)
+			}
+			continue // The generated worker's personal traits are drawn using their individual ID.
+		}
 		sized := b.Entities[id]
 		sized.Values = nil // From valuesVersion the four hold values, like everyone (values.go).
 		sized.Goal = ""    // And from goalsVersion a life goal (goals.go).

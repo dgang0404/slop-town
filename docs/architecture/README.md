@@ -63,3 +63,5 @@ erDiagram
 Starting with version 120, the first workplace also has an instance ID. For example, in the seed-42 world named `bakery`, its `location` row has ID `bakery/workplace-1` and kind `bakery`. Join people and items to the location by world, timeline and ID. Old saves retain the original IDs.
 
 Version 121 adds `workplace_staff` to the offline content catalog. Its primary key is the workplace kind and shift order. Each row names a job and its starting station. Both workplace and job are nouns in the WordNet `word` table. A new town copies the ordered rows into its saved workplace roster. See [the catalog schema](../../internal/storage/lexicon/workplaces.sql).
+
+From version 122, multiple posts may have the same role. For example, two porter posts can point to `bakery/person-2` and `bakery/person-3` in the save's `person` table. The snapshot stores the local part of each ID in `Staff[].PersonID`. The entity, notebook owner, relationship target and event use the world-scoped ID. Older towns keep their original references.

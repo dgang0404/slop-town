@@ -154,7 +154,7 @@ func TestBrokenFamilyIsRejected(t *testing.T) {
 		"married apart":   func(b *Bakery) { withTraits(b, find(b, func(e SpatialEntity) bool { return e.Partner != "" && !e.Married }), func(e *SpatialEntity) { e.Married = true }) },
 		"orphaned":        func(b *Bakery) { withTraits(b, find(b, child), func(e *SpatialEntity) { e.Parents = nil }) },
 		"wrong parents":   func(b *Bakery) { withTraits(b, find(b, alone), func(e *SpatialEntity) { e.Parents = b.Entities[find(b, child)].Parents }) },
-		"baker's partner": func(b *Bakery) { withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.Partner = find(b, alone) }) },
+		"baker's partner": func(b *Bakery) { withTraits(b, b.firstWorker("baker"), func(e *SpatialEntity) { e.Partner = find(b, alone) }) },
 		"working child":   func(b *Bakery) { b.Businesses[0].Worker = find(b, child) },
 		"lodger": func(b *Bakery) {
 			for i := range b.Homes {

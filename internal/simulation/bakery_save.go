@@ -75,7 +75,7 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 		starts[prefix+"player"] = want
 		if b.ContentVersion >= workerOutgoingVersion {
 			for _, post := range b.staffPosts() {
-				role := post.Role
+				role := post.LocalID()
 				start := b.workerOutgoing(role)
 				if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown {
 					return nil, fmt.Errorf("invalid outgoing level for the %s", role)
@@ -103,7 +103,7 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 		}
 	}
 	if b.ContentVersion >= notebookContentVersion {
-		porter := b.Entities[prefix+"porter"]
+		porter := b.Entities[b.firstWorker("porter")]
 		if porter.Kind != Actor || !b.isFloorCell(porter.Placement.Cell) {
 			return nil, fmt.Errorf("invalid saved porter")
 		}
@@ -115,7 +115,7 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 		return nil, err
 	}
 	if b.ContentVersion >= residentContentVersion {
-		baker := b.Entities[prefix+"baker"]
+		baker := b.Entities[b.firstWorker("baker")]
 		if baker.Kind != Actor || !b.isFloorCell(baker.Placement.Cell) {
 			return nil, fmt.Errorf("invalid saved baker")
 		}

@@ -67,24 +67,31 @@ func (b *Bakery) workOutcomes(tick int64) {
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	today := townDay(tick)
-	baker := prefix + "baker"
-	if e := b.Entities[baker]; b.onDutyAt(baker, tick) == "prep" && e.BakedDay != today {
-		e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(baker, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
-		b.useFlour(prefix)                                                                                      // In a town that changes, baking uses flour (changes.go).
-		b.note(baker, "bread_baked", EventPayload{Batch: e.Batch})
-		if e.Batch == excellentBatch {
-			feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(baker), FeltPleased, FeltMorePleased, FeltEased)
+	for _, post := range b.staffPosts() {
+		id := prefix + post.LocalID()
+		switch post.Role {
+		case "baker":
+			baker := id
+			if e := b.Entities[baker]; b.onDutyAt(baker, tick) == "prep" && e.BakedDay != today {
+				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(baker, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
+				b.useFlour(baker)                                                                                       // In a town that changes, baking uses flour (changes.go).
+				b.note(baker, "bread_baked", EventPayload{Batch: e.Batch})
+				if e.Batch == excellentBatch {
+					feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(baker), FeltPleased, FeltMorePleased, FeltEased)
+				}
+				b.Entities[baker] = e
+			}
+		case "porter":
+			porter := id
+			if e := b.Entities[porter]; b.onDutyAt(porter, tick) == "prep" && e.RestockedDay != today && !b.hasStoredFlour() &&
+				b.Entities[b.supplyHolderID()].Kind == Container && e.Strength >= flourSackWeight {
+				e.RestockedDay = today
+				b.Entities[porter] = e
+				b.Entities[prefix+"flour-day-"+strconv.FormatInt(today, 10)] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true,
+					Weight: flourSackWeight, Placement: Placement{HolderID: b.supplyHolderID()}}
+				b.note(porter, "flour_restocked", EventPayload{Target: prefix + "flour-day-" + strconv.FormatInt(today, 10)})
+			}
 		}
-		b.Entities[baker] = e
-	}
-	porter := prefix + "porter"
-	if e := b.Entities[porter]; b.onDutyAt(porter, tick) == "prep" && e.RestockedDay != today && !b.hasStoredFlour() &&
-		b.Entities[b.supplyHolderID()].Kind == Container && e.Strength >= flourSackWeight {
-		e.RestockedDay = today
-		b.Entities[porter] = e
-		b.Entities[prefix+"flour-day-"+strconv.FormatInt(today, 10)] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true,
-			Weight: flourSackWeight, Placement: Placement{HolderID: b.supplyHolderID()}}
-		b.note(porter, "flour_restocked", EventPayload{Target: prefix + "flour-day-" + strconv.FormatInt(today, 10)})
 	}
 }
 
@@ -115,7 +122,7 @@ func (b *Bakery) breadReply(baker string) string {
 }
 
 func (b *Bakery) isBaker(id string) bool {
-	return b.ContentVersion >= workOutcomesVersion && id == url.PathEscape(b.WorldID)+"/baker"
+	return b.ContentVersion >= workOutcomesVersion && b.role(id) == "baker"
 }
 
 func (b *Bakery) validWorkOutcomes(id string, e SpatialEntity) error {

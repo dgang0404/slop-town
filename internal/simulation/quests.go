@@ -78,9 +78,6 @@ func (b *Bakery) keepsakeOf(e SpatialEntity) (Keepsake, bool) {
 	return kinds[i], true
 }
 
-// questGiverRoles are the residents who might keep the mirror, in a fixed order.
-var questGiverRoles = []string{"baker", "porter", "guest", "clerk"}
-
 // Quest is one resident's request and what they give back for it.
 type Quest struct {
 	ID      string
@@ -109,7 +106,11 @@ func (b *Bakery) addQuests() {
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	var givers []string
-	for _, role := range questGiverRoles {
+	var roles []string
+	for _, post := range b.staffPosts() {
+		roles = append(roles, post.LocalID())
+	}
+	for _, role := range append(roles, tableRoles...) {
 		if b.Entities[prefix+role].Kind == Actor {
 			givers = append(givers, prefix+role)
 		}

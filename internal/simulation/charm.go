@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 )
 
 // Charm (docs/plans/stats.md, the owner's decisions of 30 November 2026).
@@ -53,15 +52,15 @@ func (b *Bakery) giveCharm() {
 	if b.ContentVersion < charmVersion {
 		return
 	}
-	prefix := url.PathEscape(b.WorldID) + "/"
+
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
 		}
-		switch id {
-		case b.playerID():
+		switch {
+		case id == b.playerID():
 			e.Charm = startingCharm(b.Difficulty)
-		case prefix + "porter":
+		case b.role(id) == "porter":
 			e.Charm = 4 + int(seededSample(b.Seed, "charm/"+id, 0)%5) // Their rounds are spent with people: 4 to 8.
 		default:
 			e.Charm = 2 + int(seededSample(b.Seed, "charm/"+id, 0)%7) // 2 to 8.

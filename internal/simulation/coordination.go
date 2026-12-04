@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 )
 
 // Coordination (docs/plans/stats.md, the owner's decisions of 30 November
@@ -44,15 +43,15 @@ func (b *Bakery) giveCoordination() {
 	if b.ContentVersion < coordinationVersion {
 		return
 	}
-	prefix := url.PathEscape(b.WorldID) + "/"
+
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
 		}
-		switch id {
-		case b.playerID():
+		switch {
+		case id == b.playerID():
 			e.Coordination = startingCoordination(b.Difficulty)
-		case prefix + "baker":
+		case b.role(id) == "baker":
 			e.Coordination = 4 + int(seededSample(b.Seed, "coordination/"+id, 0)%5) // Shaping dough takes deft hands: 4 to 8.
 		default:
 			e.Coordination = 2 + int(seededSample(b.Seed, "coordination/"+id, 0)%7) // 2 to 8.

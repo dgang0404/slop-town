@@ -38,11 +38,11 @@ func waitMinutes(t *testing.T, c *Coordinator, minutes int, label string) {
 // is gone. A strong porter then brings another.
 func TestFlourIsUsedUp(t *testing.T) {
 	c := changingTown(t)
-	strong := c.bakery.Entities["bakery/porter"].Strength >= flourSackWeight
+	strong := c.bakery.Entities[c.bakery.firstWorker("porter")].Strength >= flourSackWeight
 	waitMinutes(t, c, 3*minutesPerDay+12*60, "days")
 	b := c.bakery
-	if !b.Entities["bakery/flour"].Gone || b.Entities["bakery/baker"].BakedDay != 4 {
-		t.Fatal("the first sack wasn't used up", b.Entities["bakery/flour"], b.Entities["bakery/baker"].BakedDay)
+	if !b.Entities["bakery/flour"].Gone || b.Entities[b.firstWorker("baker")].BakedDay != 4 {
+		t.Fatal("the first sack wasn't used up", b.Entities["bakery/flour"], b.Entities[b.firstWorker("baker")].BakedDay)
 	}
 	if strong != b.hasStoredFlour() {
 		t.Fatal("a strong porter didn't restock, or a weak one did", strong)
@@ -89,9 +89,10 @@ func TestASprigWilts(t *testing.T) {
 // Each morning a few people may want something; asking hears it, bringing it
 // pleases them, and a request nobody brings is dropped after three days.
 func TestRequestsComeAndGo(t *testing.T) {
-	const player, baker = "bakery/player", "bakery/baker"
+	const player = "bakery/player"
 	c := changingTown(t)
 	b := c.bakery
+	baker := b.firstWorker("baker")
 	// Over a few mornings, requests appear from the seed.
 	made := 0
 	for day := int64(1); day <= 6; day++ {
@@ -157,17 +158,17 @@ func TestBrokenChangeIsRejected(t *testing.T) {
 		"too much flour": func(b *Bakery) { withTraits(b, "bakery/flour", func(e *SpatialEntity) { e.Measures = 4 }) },
 		"picked spoon":   func(b *Bakery) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.PickedTick = 3 }) },
 		"gone baker": func(b *Bakery) {
-			withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.Gone, e.Placement = true, Placement{} })
+			withTraits(b, b.firstWorker("baker"), func(e *SpatialEntity) { e.Gone, e.Placement = true, Placement{} })
 		},
 		"request with gift": func(b *Bakery) {
-			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "starting-utensil", Day: 1, Reward: b.startingUtensilID()})
+			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: b.firstWorker("baker"), Want: "starting-utensil", Day: 1, Reward: b.startingUtensilID()})
 		},
 		"two requests out": func(b *Bakery) {
-			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "starting-utensil", Day: 1},
-				Quest{ID: "errand-1-2", Giver: "bakery/baker", Want: "mint-sprig", Day: 1})
+			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: b.firstWorker("baker"), Want: "starting-utensil", Day: 1},
+				Quest{ID: "errand-1-2", Giver: b.firstWorker("baker"), Want: "mint-sprig", Day: 1})
 		},
 		"done and dropped": func(b *Bakery) {
-			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "starting-utensil", Day: 1, Dropped: true, DoneBy: "bakery/player", Told: []string{"bakery/player"}})
+			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: b.firstWorker("baker"), Want: "starting-utensil", Day: 1, Dropped: true, DoneBy: "bakery/player", Told: []string{"bakery/player"}})
 		},
 		"older town": func(b *Bakery) {
 			b.ContentVersion = familyVersion

@@ -79,7 +79,7 @@ func TestDrawingSomeoneOut(t *testing.T) {
 	}
 	// The guest watches the porter sit down twice: news is of others, not of
 	// what the asker did themselves (talk_pause.go).
-	const porter = "bakery/porter"
+	porter := b.firstWorker("porter")
 	for i, request := range []string{"sit-1", "sit-2"} {
 		moveTo(c.bakery, porter, Placement{Cell: c.bakery.Entities[guest].Placement.Cell})
 		withTraits(c.bakery, porter, func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })

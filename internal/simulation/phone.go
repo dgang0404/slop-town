@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"net/url"
+	"strconv"
 	"strings"
 )
 
@@ -18,6 +19,9 @@ func (b *Bakery) phoneLine(person string) (number, handset string) {
 	role, ok := strings.CutPrefix(person, prefix)
 	if !ok || b.ContentVersion < phoneContentVersion || b.Entities[person].Kind != Actor {
 		return "", ""
+	}
+	if n := workerNumber(role); n > 0 && b.staffRole(role) {
+		return strconv.Itoa(200 + n), prefix + "bakery-phone"
 	}
 	switch role {
 	case "player":

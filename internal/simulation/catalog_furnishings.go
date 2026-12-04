@@ -4,6 +4,8 @@ package simulation
 import (
 	"fmt"
 	"net/url"
+	"slices"
+	"strconv"
 )
 
 const furnishingCatalogVersion = 119
@@ -40,7 +42,10 @@ func (setup BakerySetup) generateStartingRoom(world string, clock *Timeline) (*B
 		return nil, fmt.Errorf("workplace %q has no staff", work.Kind)
 	}
 	b.InteriorKind = work.Kind
-	b.Staff = work.Staff
+	b.Staff = slices.Clone(work.Staff)
+	for i := range b.Staff {
+		b.Staff[i].PersonID = "person-" + strconv.Itoa(i+1)
+	}
 	b.addInteriorWalls(row, prefix+"workplace-1", work.Entrance)
 	b.SupplyHolder = prefix + "object-1"
 	b.Entities[b.SupplyHolder] = SpatialEntity{Name: holder, Kind: Container, Placement: Placement{Cell: CellPosition{b.FloorID, 3, row - 1}}, CloseDetail: hd}

@@ -64,7 +64,7 @@ func (b *Bakery) makeGone(id string) {
 
 // useFlour takes a measure of flour from the oldest sack in the crate for the
 // day's baking. An empty sack is gone.
-func (b *Bakery) useFlour(prefix string) {
+func (b *Bakery) useFlour(baker string) {
 	if b.ContentVersion < changeVersion {
 		return
 	}
@@ -80,7 +80,7 @@ func (b *Bakery) useFlour(prefix string) {
 		b.Entities[id] = e
 		if e.Measures == 0 {
 			b.makeGone(id)
-			b.note(prefix+"baker", "item_used_up", EventPayload{Target: id})
+			b.note(baker, "item_used_up", EventPayload{Target: id})
 		}
 		return
 	}

@@ -41,10 +41,10 @@ func (b *Bakery) allows(theme string) bool {
 func (b *Bakery) isTownsperson(id string) bool {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	switch id {
-	case prefix + "player", prefix + "baker", prefix + "porter", prefix + "guest", prefix + "clerk":
+	case prefix + "player", prefix + "guest", prefix + "clerk":
 		return true
 	}
-	return false
+	return b.isStaffMember(id)
 }
 
 func (b *Bakery) validDeath(id string, e SpatialEntity) error {

@@ -149,8 +149,7 @@ func (b *Bakery) homeStyle() homeStyle {
 }
 
 func (b *Bakery) hostRole() string {
-	_, role, _ := strings.Cut(b.Home.Host, "/")
-	return role
+	return b.role(b.Home.Host)
 }
 
 // HomeStory is why the player lives where they do, if their home has a story.
@@ -274,8 +273,8 @@ func (b *Bakery) addHome() {
 			if _, canHost := basementHosts[role]; !canHost {
 				continue
 			}
-			if b.Entities[prefix+role].Kind == Actor {
-				hosts = append(hosts, role)
+			if b.Entities[prefix+post.LocalID()].Kind == Actor {
+				hosts = append(hosts, post.LocalID())
 			}
 		}
 		if len(hosts) == 0 {
@@ -285,7 +284,7 @@ func (b *Bakery) addHome() {
 		home.Host = prefix + role
 		reasons := b.reasonList()
 		home.Reason = reasons[seededSample(b.Seed, "basement-reason", 0)%uint64(len(reasons))].ID
-		style.underBakery = basementHosts[role].underBakery
+		style.underBakery = basementHosts[b.role(home.Host)].underBakery
 	}
 	home.Outside = b.homeOutside(style)
 	home.Cells = newCells(bakeryHeight)
@@ -362,8 +361,8 @@ func (b *Bakery) validHome() error {
 		return fmt.Errorf("invalid home")
 	}
 	if homeStyles[h.Kind].hosted {
-		role, ok := strings.CutPrefix(h.Host, prefix)
-		if _, known := basementHosts[role]; !ok || !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(b.reasonList(), func(r HardLuck) bool { return r.ID == h.Reason }) {
+		role := b.role(h.Host)
+		if _, known := basementHosts[role]; !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(b.reasonList(), func(r HardLuck) bool { return r.ID == h.Reason }) {
 			return fmt.Errorf("invalid host for the home")
 		}
 	} else if h.Host != "" || h.Reason != "" {

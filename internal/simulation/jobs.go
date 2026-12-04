@@ -70,8 +70,9 @@ func (b *Bakery) workPractice(tick int64) {
 		return
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
-	for role, stats := range jobStats {
-		id := prefix + role
+	for _, post := range b.staffPosts() {
+		stats := jobStats[post.Role]
+		id := prefix + post.LocalID()
 		var trains []string
 		switch b.onDutyAt(id, tick) {
 		case "prep":

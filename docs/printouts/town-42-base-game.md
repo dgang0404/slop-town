@@ -144,15 +144,15 @@ Enter a number, or type cancel or another command to move on.
 You walk toward the bakery.
   • Inside the bakery: the bakery phone and the prep bench.
 You reach the bakery doorway.
-  • Outside on the street: the baker, the clerk, the guest, the mint planter, the porter, and the street phone.
+  • Outside on the street: the clerk, the guest, the mint planter, the baker, the porter, and the street phone.
   • Inside the bakery: the closed cupboard.
 You enter the bakery.
 
 > look
 You are in the bakery.
-  • Outside on the street: the baker, the dry mint planter, and the porter.
   • To the east: the bakery phone.
   • To the west: the open painted door.
+  • Outside on the street: the dry mint planter, the baker, and the porter.
   • To the north: the closed cupboard.
   • Beside you: the prep bench.
   • Familiar faces: the baker and the porter.
@@ -174,8 +174,6 @@ Available actions
   go west // walk one square west
   go home // walk back to where you live
   go out to the street // walk out, opening doors on the way
-  walk to the baker // walk over there
-  examine the baker // take a closer look
   examine the bakery phone // take a closer look
   examine the painted door // take a closer look
   close the painted door // close it
@@ -185,6 +183,8 @@ Available actions
   examine the cupboard // take a closer look
   open the cupboard // open it
   hide behind the cupboard // crouch out of sight
+  walk to the baker // walk over there
+  examine the baker // take a closer look
   walk to the porter // walk over there
   examine the porter // take a closer look
   examine the prep bench // take a closer look
@@ -296,7 +296,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You say, “How are you holding up?” The guest doesn't answer straight away.
+You say, “How are you holding up?” The guest doesn't answer straight away. The baker looks preoccupied.
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -336,14 +336,15 @@ You stop waiting. Kenji Kowalski comes up to you.
 
 > look
 You are on the street.
-  • To the north: the baker, the porter, and the street phone.
   • To the west: the clerk (sitting) and the guest (sitting).
   • To the south: the open painted food basket and Kenji Kowalski.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the damp mint planter.
+  • To the north: the baker, the porter, and the street phone.
+  • The baker looks preoccupied.
   • In the painted food basket: the carrot.
   • To the southeast: the closed Ali door.
-  • Familiar faces: the baker, the clerk, the guest, the porter, and Kenji Kowalski.
+  • Familiar faces: the clerk, the guest, the baker, the porter, and Kenji Kowalski.
 
 .  .  # ? ?
 y  aa ? ? ?
@@ -424,18 +425,21 @@ You wait.
 Nora Wong goes out of sight.
 Kenji Kowalski goes out of sight.
   • To the north: the baker and the porter.
+  • The baker looks preoccupied.
+The baker looks preoccupied.
 It is around noon now.
 
 > walk to the mint planter
 
 You walk toward the mint planter.
-  • In the bakery doorway: the baker and the porter.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the northeast: the open painted door.
   • Inside the bakery: the open cupboard.
+  • In the bakery doorway: the baker and the porter.
+  • The baker looks preoccupied.
 You reach the mint planter.
-  • Beside you: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
+  • Beside you: the baker and the porter.
 
 > examine the mint planter
 
@@ -538,11 +542,11 @@ Cancelled.
 > go out to the street
 
 You go out onto the street.
-  • To the north: the baker, the porter, and the street phone.
   • To the northwest: the clerk (sitting), the guest (sitting), and the damp mint planter.
   • To the south: the open painted food basket.
   • To the southwest: the closed door of the bookshop.
   • To the west: the closed door of the greengrocer's.
+  • To the north: the baker, the porter, and the street phone.
   • In the painted food basket: the carrot.
   • To the east: the closed Ali door.
   • To the southeast: the closed Vasquez door.
@@ -558,10 +562,10 @@ Day 1 of spring, year 1, 13:00 (afternoon).
 > walk to the mint planter
 
 You walk toward the mint planter.
-  • To the north: the baker and the porter.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the northeast: the open painted door.
   • Inside the bakery: the open cupboard.
+  • To the north: the baker and the porter.
 You reach the mint planter.
   • Inside the bakery: the bakery phone and the prep bench.
 
@@ -572,8 +576,8 @@ You find the mint planter damp, a brass watering spout over the soil.
 > wait an hour
 
 You wait.
+The mint planter is now putting out new leaves.
   • Inside the bakery: the baker and the porter.
-  • The mint planter is now putting out new leaves.
 
 > examine the mint planter
 
@@ -589,8 +593,6 @@ Available actions
   go home // walk back to where you live
   go into the bakery // walk there, opening doors on the way
   go into the greengrocer's // walk there, opening doors on the way
-  walk to the baker // walk over there
-  examine the baker // take a closer look
   walk to the bakery phone // walk over there
   examine the bakery phone // take a closer look
   walk to the clerk // walk over there
@@ -606,6 +608,8 @@ Available actions
   examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
   harvest the mint planter // pick what has grown
+  walk to the baker // walk over there
+  examine the baker // take a closer look
   walk to the porter // walk over there
   examine the porter // take a closer look
   walk to the prep bench // walk over there
@@ -631,7 +635,7 @@ You enter the bakery.
 
 > give the mint sprig to the porter
 
-You give the mint sprig to the porter. The porter smiles and hands you the pocket mirror. You carry the pocket mirror.
+You give the mint sprig to the porter. The porter smiles and hands you the pocket mirror. You carry the pocket mirror. The porter's eyes have brightened.
 
 > tasks
 Nobody is waiting on you for anything now.
@@ -644,13 +648,14 @@ You spend a minute looking yourself over in the pocket mirror. Strength: 6 of 10
 
 > look
 You are in the bakery.
-  • Beside you: the baker, the porter, and the prep bench.
   • To the east: the bakery phone.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the west: the open painted door.
   • You carry the pocket mirror.
   • Outside on the street: the mint planter with clipped stems.
   • To the north: the open cupboard.
+  • Beside you: the baker, the porter, and the prep bench.
+  • The porter's eyes have brightened.
   • Familiar faces: the baker and the porter.
 
 . ? # **c* .
@@ -669,7 +674,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I checked in on Ruth Ali. They said they felt fine.
+  6. I saw your eyes brighten.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -700,7 +705,7 @@ Cancelled.
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the cupboard, the porter, and the prep bench.
+  • Inside the bakery: the bakery phone, the cupboard, the baker, the porter, and the prep bench.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • To the south: the open painted food basket.
@@ -850,28 +855,28 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • In the bakery doorway: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • To the south: the open painted food basket and the street phone.
   • To the west: the mint planter with new leaves.
+  • In the bakery doorway: the baker and the porter.
   • In the painted food basket: the carrot.
 
 > look
 You are on the street.
-  • In the bakery doorway: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • To the south: the open painted food basket and the street phone.
   • You carry the pocket mirror.
   • To the west: the mint planter with new leaves.
+  • In the bakery doorway: the baker and the porter.
   • In the painted food basket: the carrot.
-  • Familiar faces: the baker, the clerk, the guest, and the porter.
+  • Familiar faces: the clerk, the guest, the baker, and the porter.
 
 .  .  #   ? .
-Y  @  a/a * T
+Y  @  /aa * T
 .  T  #   ? .
 aa .  ?   ? ?
 +  .  ?   ? ?

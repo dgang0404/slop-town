@@ -13,7 +13,7 @@ func TestFamiliarGreetingsAreConversation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const porter = "bakery/porter"
+	porter := c.bakery.firstWorker("porter")
 	for _, request := range []string{"hello", "hello-again"} {
 		moveTo(c.bakery, player, c.bakery.Entities[porter].Placement)
 		r := c.Submit(player, spatialProposal(c, request, ActionGreet, ActionArgs{Target: porter}))
@@ -88,7 +88,7 @@ func TestGreetingsValidateVisibleReachableActors(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
 	for _, args := range []ActionArgs{
 		{}, {Target: "bakery/door"}, {Target: "absent"},
-		{Target: "bakery/porter", Speech: greetingLine},
+		{Target: c.bakery.firstWorker("porter"), Speech: greetingLine},
 	} {
 		if r := submitUnchanged(t, c, player, spatialProposal(c, "bad-greeting", ActionGreet, args)); r.Status != "rejected" {
 			t.Fatal(r)
@@ -100,7 +100,7 @@ func TestGreetingsValidateVisibleReachableActors(t *testing.T) {
 		t.Fatal(r)
 	}
 	c.bakery.ContentVersion = greetingsVersion - 1
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "old-greeting", ActionGreet, ActionArgs{Target: "bakery/porter"})); r.Status != "rejected" || r.Code != "action_unavailable" {
+	if r := submitUnchanged(t, c, player, spatialProposal(c, "old-greeting", ActionGreet, ActionArgs{Target: c.bakery.firstWorker("porter")})); r.Status != "rejected" || r.Code != "action_unavailable" {
 		t.Fatal(r)
 	}
 }

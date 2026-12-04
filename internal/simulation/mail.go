@@ -19,6 +19,7 @@ func (b *Bakery) mailDelay() int64 {
 	}
 	return mailTurns
 }
+
 const invitation = "Please write back when you have a moment."
 
 type letter struct {
@@ -33,6 +34,9 @@ func (b *Bakery) addressOf(person string) string {
 	role, ok := strings.CutPrefix(person, url.PathEscape(b.WorldID)+"/")
 	if !ok || b.ContentVersion < mailContentVersion || b.Entities[person].Kind != Actor {
 		return ""
+	}
+	if n := workerNumber(role); n > 0 && b.staffRole(role) {
+		return fmt.Sprintf("Box %d, Town Post", 1+n)
 	}
 	switch role {
 	case "player":

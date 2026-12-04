@@ -22,7 +22,7 @@ func (b *Bakery) staffPosts() []catalog.StaffPost {
 
 func (b *Bakery) staffRole(localID string) bool {
 	for _, post := range b.staffPosts() {
-		if post.Role == localID {
+		if post.LocalID() == localID {
 			return true
 		}
 	}
@@ -42,14 +42,17 @@ func (b *Bakery) validateStaff() error {
 	seen := make(map[string]bool)
 	prefix := url.PathEscape(b.WorldID) + "/"
 	for _, post := range b.Staff {
-		if post.Role == "" || strings.Contains(post.Role, "/") || seen[post.Role] || (post.Station != "inside" && post.Station != "street") {
+		if post.Role == "" || strings.Contains(post.Role, "/") || seen[post.LocalID()] || (post.Station != "inside" && post.Station != "street") {
 			return fmt.Errorf("invalid workplace post for %q", post.Role)
 		}
-		e := b.Entities[prefix+post.Role]
+		if b.ContentVersion >= workerIdentityVersion && workerNumber(post.PersonID) == 0 || b.ContentVersion < workerIdentityVersion && post.PersonID != "" {
+			return fmt.Errorf("invalid staff person ID %q", post.PersonID)
+		}
+		e := b.Entities[prefix+post.LocalID()]
 		if e.Kind != Actor || !b.isFloorCell(e.Placement.Cell) {
 			return fmt.Errorf("invalid workplace actor for %q", post.Role)
 		}
-		seen[post.Role] = true
+		seen[post.LocalID()] = true
 	}
 	return nil
 }
@@ -70,7 +73,7 @@ func (b *Bakery) addWorkplaceStaff() error {
 		default:
 			return fmt.Errorf("unknown starting station %q", post.Station)
 		}
-		id := prefix + post.Role
+		id := prefix + post.LocalID()
 		if _, exists := b.Entities[id]; exists || post.Role == "" || strings.Contains(post.Role, "/") {
 			return fmt.Errorf("invalid workplace role %q", post.Role)
 		}

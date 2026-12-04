@@ -78,7 +78,7 @@ func (b *Bakery) giveTraits() {
 	player := url.PathEscape(b.WorldID) + "/player"
 	if b.ContentVersion >= workerOutgoingVersion {
 		for _, post := range b.staffPosts() {
-			role := post.Role
+			role := post.LocalID()
 			id := url.PathEscape(b.WorldID) + "/" + role
 			if e := b.Entities[id]; e.Kind == Actor && e.Outgoing == 0 {
 				e.Outgoing = b.workerOutgoing(role)

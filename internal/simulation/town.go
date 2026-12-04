@@ -207,7 +207,7 @@ func (b *Bakery) Census() []Resident {
 	var people []Resident
 	roles := make([]string, 0, len(b.staffPosts())+len(tableRoles))
 	for _, post := range b.staffPosts() {
-		roles = append(roles, post.Role)
+		roles = append(roles, post.LocalID())
 	}
 	for _, role := range append(roles, tableRoles...) {
 		if e := b.Entities[prefix+role]; e.Kind == Actor {

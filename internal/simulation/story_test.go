@@ -62,7 +62,7 @@ func TestQuietStretches(t *testing.T) {
 	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
 	a, _ := unrelated(t, b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
-	inside := b.Entities["bakery/baker"].Placement.Cell
+	inside := b.Entities[b.firstWorker("baker")].Placement.Cell
 	if b.cellPlace(inside) != b.InteriorID {
 		t.Fatal("the baker isn't inside", inside)
 	}

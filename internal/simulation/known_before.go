@@ -25,12 +25,11 @@ func (b *Bakery) knewBefore(listener, speaker string) bool {
 // knownOnStart reports whether, on this town's level, the player starts out
 // knowing this person.
 func (b *Bakery) knownOnStart(id string) bool {
-	prefix := url.PathEscape(b.WorldID) + "/"
 	switch LevelName(b.Difficulty) {
 	case Easy:
 		return true
 	case "":
-		return id == prefix+"baker" || id == prefix+"porter"
+		return b.isStaffMember(id)
 	}
 	// From hard up the player is a stranger, except to whoever puts them up.
 	return b.Home != nil && b.Home.Host != "" && id == b.Home.Host

@@ -53,10 +53,10 @@ func (b *Bakery) giveStrength() {
 		if e.Kind != Actor {
 			continue
 		}
-		switch id {
-		case b.playerID():
+		switch {
+		case id == b.playerID():
 			e.Strength = startingStrength(b.Difficulty)
-		case prefix + "baker", prefix + "porter":
+		case b.role(id) == "baker" || b.role(id) == "porter":
 			e.Strength = 5 + int(seededSample(b.Seed, "strength/"+id, 0)%4) // Their work keeps them strong: 5 to 8.
 		default:
 			e.Strength = 2 + int(seededSample(b.Seed, "strength/"+id, 0)%6) // 2 to 7.

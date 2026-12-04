@@ -25,7 +25,7 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 		}
 		events = append(events, action)
 	}
-	porterID := url.PathEscape(b.WorldID) + "/porter"
+	porterID := b.firstWorker("porter")
 	spoke := false
 	if porterID != primary.ActorID && (b.holdsBothCircles(porterID) || b.missedTheOtherCircle(porterID)) {
 		for _, effect := range b.residentBothCircles(porterID) {
@@ -38,8 +38,8 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 		}
 	}
 	for _, post := range posts {
-		role := post.Role
-		if spoke && role == "porter" {
+		role := post.LocalID()
+		if spoke && url.PathEscape(b.WorldID)+"/"+role == porterID {
 			continue
 		}
 		id := url.PathEscape(b.WorldID) + "/" + role
@@ -111,7 +111,7 @@ func (b *Bakery) residentTurn(scope Scope, role string, clock *Timeline) (spatia
 	if b.ContentVersion < restContentVersion || actor.Fatigue < fatigueLimit {
 		// The baker checks the workbench during the last quarter of each shift.
 		// The visit happens even if nobody filled the order.
-		if role == "baker" && b.GeneratorVersion >= 4 && b.ContentVersion >= workroomRoundsVersion && b.inWorkroomRound(clock.Tick()) {
+		if b.role(id) == "baker" && b.GeneratorVersion >= 4 && b.ContentVersion >= workroomRoundsVersion && b.inWorkroomRound(clock.Tick()) {
 			return b.workroomRound(scope, id, doorID, clock), nil, nil
 		}
 		if b.ContentVersion >= relationshipContentVersion && actor.Placement.Cell == goal && goal.X == door.X-1 && !actor.Seated {
@@ -331,7 +331,7 @@ func (b *Bakery) weighDeliveryTime(event Event) {
 	if b.ContentVersion < answerFirstVersion || event.Payload.Dialogue.Words != "At noon." {
 		return
 	}
-	bakerID := url.PathEscape(b.WorldID) + "/baker"
+	bakerID := b.firstWorker("baker")
 	if bakerID == event.ActorID {
 		return
 	}
@@ -403,7 +403,7 @@ func (b *Bakery) apartFrom(primary Event, speaker, listener string) bool {
 
 func (b *Bakery) residentConversation(primary Event) spatialEffect {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	baker, porter := prefix+"baker", prefix+"porter"
+	baker, porter := b.firstWorker("baker"), b.firstWorker("porter")
 	if primary.ActorID == baker || primary.ActorID == porter {
 		return spatialEffect{}
 	}

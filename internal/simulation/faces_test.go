@@ -44,7 +44,7 @@ func TestFacesDifferByPersonAndStartingNature(t *testing.T) {
 }
 
 func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
-	const guest, baker = "bakery/guest", "bakery/baker"
+	const guest = "bakery/guest"
 	for _, feeling := range []string{flushed, setJaw, smiling} {
 		for _, hidden := range []bool{false, true} {
 			var c *Coordinator
@@ -61,6 +61,7 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 				t.Fatal("no test subject", feeling, hidden)
 			}
 			b := c.bakery
+			baker := b.firstWorker("baker")
 			moveTo(b, guest, b.Entities[player].Placement)
 			inside := b.Entities["bakery/door"].Placement.Cell
 			inside.X++
