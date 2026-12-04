@@ -324,10 +324,22 @@ func (b *Bakery) reasonList() []HardLuck {
 }
 
 func (b *Bakery) questWantList() []QuestWant {
+	wants := questWants
 	if b.Content != nil {
-		return b.Content.QuestWants
+		wants = b.Content.QuestWants
 	}
-	return questWants
+	// The built-in utensil request follows the generated object. Explicit
+	// replacements in a content pack continue to name the pack's own items.
+	if b.SupplyHolder != "" {
+		for i, w := range wants {
+			if w == questWants[0] {
+				wants = slices.Clone(wants)
+				wants[i] = QuestWant{"starting-utensil", b.Entities[b.startingUtensilID()].Name}
+				break
+			}
+		}
+	}
+	return wants
 }
 
 func (b *Bakery) keepsakeKinds() []Keepsake {

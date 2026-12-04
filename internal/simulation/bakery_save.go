@@ -119,7 +119,17 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 			return nil, fmt.Errorf("invalid saved baker")
 		}
 	}
-	for name, kind := range map[string]EntityKind{"player": Actor, "door": Door, "crate": Container, "spoon": Item} {
+	required := map[string]EntityKind{"player": Actor, "door": Door}
+	if b.SupplyHolder == "" {
+		if b.ContentVersion >= furnishingCatalogVersion {
+			return nil, fmt.Errorf("missing supply holder")
+		}
+		required["crate"] = Container
+		required["spoon"] = Item
+	} else if b.SupplyHolder != prefix+"object-1" || b.Entities[b.SupplyHolder].Kind != Container || b.Entities[b.startingUtensilID()].Kind != Item {
+		return nil, fmt.Errorf("invalid supply holder")
+	}
+	for name, kind := range required {
 		if b.Entities[prefix+name].Kind != kind {
 			return nil, fmt.Errorf("invalid saved bakery entity %q", name)
 		}

@@ -13,9 +13,9 @@ func changingTown(t *testing.T) *Coordinator {
 	t.Helper()
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
 	b := c.bakery
-	crate := b.Entities["bakery/crate"]
+	crate := b.Entities[b.supplyHolderID()]
 	crate.Open = true
-	b.Entities["bakery/crate"] = crate
+	b.Entities[b.supplyHolderID()] = crate
 	beside := crate.Placement.Cell
 	beside.Y++
 	moveTo(b, "bakery/player", Placement{Cell: beside})
@@ -44,7 +44,7 @@ func TestFlourIsUsedUp(t *testing.T) {
 	if !b.Entities["bakery/flour"].Gone || b.Entities["bakery/baker"].BakedDay != 4 {
 		t.Fatal("the first sack wasn't used up", b.Entities["bakery/flour"], b.Entities["bakery/baker"].BakedDay)
 	}
-	if strong != b.crateHasFlour("bakery/") {
+	if strong != b.hasStoredFlour() {
 		t.Fatal("a strong porter didn't restock, or a weak one did", strong)
 	}
 	if !restores(t, b, c) {
@@ -118,21 +118,21 @@ func TestRequestsComeAndGo(t *testing.T) {
 	c = changingTown(t)
 	b = c.bakery
 	b.ErrandsDay = 1
-	b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: baker, Want: "wooden-spoon", Day: 1})
+	b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: baker, Want: "starting-utensil", Day: 1})
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	if reply := askForHelp(t, c, player, baker, "ask"); !strings.Contains(reply, "If you could bring me a wooden spoon, I'd be ever so grateful.") {
+	if reply := askForHelp(t, c, player, baker, "ask"); !strings.Contains(reply, "If you could bring me a spatula, I'd be ever so grateful.") {
 		t.Fatal(reply)
 	}
-	if tasks := c.bakery.OpenTasks(player); len(tasks) != 1 || tasks[0] != "Bring the baker a wooden spoon." {
+	if tasks := c.bakery.OpenTasks(player); len(tasks) != 1 || tasks[0] != "Bring the baker a spatula." {
 		t.Fatal(tasks)
 	}
-	if r := take(c, "bakery/spoon", "take"); r.Status != "accepted" {
+	if r := take(c, b.startingUtensilID(), "take"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	liked := c.bakery.Entities[baker].Affection[player]
-	r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: "bakery/spoon", Container: baker}))
+	r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: b.startingUtensilID(), Container: baker}))
 	if r.Status != "accepted" || !strings.Contains(r.Message, "smiles. “Thank you, that's just what I needed.”") {
 		t.Fatal(r)
 	}
@@ -141,7 +141,7 @@ func TestRequestsComeAndGo(t *testing.T) {
 		t.Fatal(q, b.Entities[baker].Affection)
 	}
 	moveTo(c.bakery, player, c.bakery.Entities[baker].Placement) // The baker gets on with their work.
-	if reply := askForHelp(t, c, player, baker, "again"); !strings.Contains(reply, "Thank you again for the wooden spoon.") {
+	if reply := askForHelp(t, c, player, baker, "again"); !strings.Contains(reply, "Thank you again for the spatula.") {
 		t.Fatal(reply)
 	}
 	if !restores(t, c.bakery, c) {
@@ -152,18 +152,22 @@ func TestRequestsComeAndGo(t *testing.T) {
 // A tampered change is rejected.
 func TestBrokenChangeIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Bakery){
-		"gone but here":     func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Gone = true }) },
-		"measured spoon":    func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Measures = 2 }) },
-		"too much flour":    func(b *Bakery) { withTraits(b, "bakery/flour", func(e *SpatialEntity) { e.Measures = 4 }) },
-		"picked spoon":      func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.PickedTick = 3 }) },
-		"gone baker":        func(b *Bakery) { withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.Gone, e.Placement = true, Placement{} }) },
-		"request with gift": func(b *Bakery) { b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "wooden-spoon", Day: 1, Reward: "bakery/spoon"}) },
+		"gone but here":  func(b *Bakery) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Gone = true }) },
+		"measured spoon": func(b *Bakery) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Measures = 2 }) },
+		"too much flour": func(b *Bakery) { withTraits(b, "bakery/flour", func(e *SpatialEntity) { e.Measures = 4 }) },
+		"picked spoon":   func(b *Bakery) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.PickedTick = 3 }) },
+		"gone baker": func(b *Bakery) {
+			withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.Gone, e.Placement = true, Placement{} })
+		},
+		"request with gift": func(b *Bakery) {
+			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "starting-utensil", Day: 1, Reward: b.startingUtensilID()})
+		},
 		"two requests out": func(b *Bakery) {
-			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "wooden-spoon", Day: 1},
+			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "starting-utensil", Day: 1},
 				Quest{ID: "errand-1-2", Giver: "bakery/baker", Want: "mint-sprig", Day: 1})
 		},
 		"done and dropped": func(b *Bakery) {
-			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "wooden-spoon", Day: 1, Dropped: true, DoneBy: "bakery/player", Told: []string{"bakery/player"}})
+			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: "bakery/baker", Want: "starting-utensil", Day: 1, Dropped: true, DoneBy: "bakery/player", Told: []string{"bakery/player"}})
 		},
 		"older town": func(b *Bakery) {
 			b.ContentVersion = familyVersion

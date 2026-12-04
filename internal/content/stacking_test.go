@@ -27,7 +27,7 @@ func stackedTown(t *testing.T, seed int64, ids ...string) *simulation.Bakery {
 		}
 	}
 	b, err := simulation.BakerySetup{Difficulty: simulation.Easy, Practice: true, SecondTable: true, MinuteClock: true,
-		FoodCatalog: lexicon.Food, Town: simulation.TownVillage, Content: lists}.Generate("bakery", simulation.NewTimeline(seed))
+		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: simulation.TownVillage, Content: lists}.Generate("bakery", simulation.NewTimeline(seed))
 	if err != nil {
 		t.Fatal(err)
 	}

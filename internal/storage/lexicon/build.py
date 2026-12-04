@@ -13,5 +13,6 @@ with tarfile.open(sys.argv[1]) as source, sqlite3.connect(sys.argv[2]) as db:
         db.executemany("INSERT INTO word VALUES (?,?)",
                        ((pos, line.split()[0].decode('ascii')) for line in lines if not line.startswith(b' ')))
     db.executescript((root / 'food.sql').read_text())
+    db.executescript((root / 'furnishings.sql').read_text())
     db.execute("CREATE TABLE attribution(notice TEXT)")
     db.execute("INSERT INTO attribution VALUES (?)", ((root/'LICENSE-WordNet').read_text(),))

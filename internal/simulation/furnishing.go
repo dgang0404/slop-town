@@ -24,7 +24,7 @@ func (b *Bakery) furnish(clock *Timeline, prefix string) error {
 		used[b.Entities[prefix+"workroom-door"].Placement.Cell] = true
 	}
 	for _, slot := range []struct{ id, space string }{
-		{"bakery-phone", b.InteriorID}, {"crate", b.InteriorID},
+		{"bakery-phone", b.InteriorID}, {b.supplyHolderID()[len(prefix):], b.InteriorID},
 		{"street-phone", b.StreetID}, {"mint", b.StreetID},
 	} {
 		var choices []CellPosition
@@ -74,7 +74,7 @@ func (b *Bakery) furnish(clock *Timeline, prefix string) error {
 		return fmt.Errorf("invalid bakery supply %q", supply.ID)
 	}
 	b.Entities[prefix+supply.ID] = SpatialEntity{Name: supply.Name, Kind: Item, Portable: true,
-		Placement: Placement{HolderID: prefix + "crate"}, CloseDetail: supply.Detail, DropSound: Clatter}
+		Placement: Placement{HolderID: b.supplyHolderID()}, CloseDetail: supply.Detail, DropSound: Clatter}
 	if b.GeneratorVersion == 4 {
 		b.Entities[prefix+"order"] = SpatialEntity{
 			Name: "supply order", Kind: Item, Placement: b.Entities[prefix+"workbench"].Placement,

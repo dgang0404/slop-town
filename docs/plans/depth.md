@@ -6,12 +6,12 @@ This is a plan, for the owner to approve before any of it is built.
 
 ## Top priority bug — hardcoded playable content (3 December 2026)
 
-The bakery test fixture currently determines the building, staff, door, crate and spoon in every playable town. Retire that dependency from normal new games. The owner requires every noun, adjective, verb and adverb used for generated content to come from a database. Generate locations, objects, inhabitants, actions and descriptions from seeded content records and their relationships. Keep stable instance IDs separate from the words used to describe them. Generic simulation rules validate what an actor can do. Content packs must be able to supply suitable vocabulary and objects. A bakery yes/no switch in storage, code or setup would leave this bug unresolved.
+The bakery test fixture still determines the starting building, staff and door. Through version 118 it also supplied a mandatory crate and spoon. Retire that dependency from normal new games. The owner requires every noun, adjective, verb and adverb used for generated content to come from a database. Generate locations, objects, inhabitants, actions and descriptions from seeded content records and their relationships. Keep stable instance IDs separate from the words used to describe them. Generic simulation rules validate what an actor can do. Content packs must be able to supply suitable vocabulary and objects. A bakery yes/no switch in storage, code or setup would leave this bug unresolved.
 
 For routine transcript checks, use the seed-42 base game. Add a scenario when its own behavior changes or needs investigation.
 
 1. Import a licensed offline vocabulary with parts of speech and use it in normal generation. Version 118 starts with WordNet 3.1 and food-source objects.
-2. Replace the mandatory building and fixture-specific object IDs and role lookups on the playable path. Generate a reachable food provider from eligible data for every new seed.
+2. **Partly complete.** Version 119 replaces the crate and spoon in new towns with catalog-selected supply furniture and a portable utensil. Runtime placement, restocking, discovery and requests use the saved objects. Old saves and explicit fixtures keep their original identities. **Next** replace the mandatory building, door and fixture-specific staff and role lookups on the playable path. Generate a reachable food provider from eligible data for every new seed.
 3. Trace every remaining player-facing content path, including item placement, actions, descriptions, dialogue and narration, to the database. Check semantic fit, grammar, deterministic replay, pack overrides and old saves.
 4. Prove the fix through ordinary play in multiple seeds, including a town with no bakery, crate or spoon. Obtain food, interact, save, quit and reopen. Keep the historical fixture available to compatibility tests.
 
@@ -453,3 +453,7 @@ New towns start with a community food stand on a seeded public street square. It
 ## Offline generation catalog (version 118, 3 December 2026)
 
 The starting food source now draws its name, item and sign from the bundled WordNet-backed SQLite catalog. Seed 42 has a painted food basket with a carrot. In 24 town and village starts the food could be reached, taken and retained across restart. All nine transcripts were updated before the owner changed the routine check to base mode. On the final build the base transcript matched. The full suite and Phase 0 passed, including both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Retiring mandatory fixture buildings and objects remains the top-priority bug.
+
+## Seeded supply furniture and utensils (version 119, 3 December 2026)
+
+In the seed-42 base game, the player opens a cupboard and finds a spatula. Across 12 seeds, six combinations appeared. In each town the player could open the generated container, take the utensil and keep it through a save and restart. A version-118 save still let the player take its original wooden spoon and produced the same snapshot under both builds. The routine replay covered the base game. The full Go suite and Phase 0 passed. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

@@ -2,7 +2,7 @@
 
 The game reads `words.sqlite3` locally. The `word` table contains lemma and part-of-speech pairs from the four Princeton WordNet 3.1 index files. Underscores in multiword lemmas retain WordNet’s spelling. The import covers the word indexes only. The upstream copyright and permission notice is in [LICENSE-WordNet](LICENSE-WordNet) and the database’s attribution table.
 
-Game-authored rows in [food.sql](food.sql) assign words to compatible roles and supply phrase patterns. These roles keep a generated food source usable and its description coherent. The simulation uses independent seed draws for each role, then saves the resulting objects. The catalog is bundled separately from town saves.
+Game-authored rows in [food.sql](food.sql) and [furnishings.sql](furnishings.sql) assign words to compatible roles and supply phrase patterns. These roles keep a generated food source usable and its description coherent. The simulation uses independent seed draws for each role, then saves the resulting objects. The catalog is bundled separately from town saves.
 
 To reproduce the database, download [Princeton’s WordNet 3.1 dictionary](https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz). Its SHA-256 is `3f7d8be8ef6ecc7167d39b10d66954ec734280b5bdcd57f7d9eafe429d11c22a`. From this directory run the following with a fresh output path.
 

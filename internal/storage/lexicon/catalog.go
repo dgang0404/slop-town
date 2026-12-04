@@ -93,3 +93,23 @@ func Food(draw func(string) uint64) (source, food, detail string, err error) {
 	}
 	return fill.Replace(c.patterns["source"]), food, fill.Replace(c.patterns["detail"]), nil
 }
+
+func Furnishings(draw func(string) uint64) (container, utensil, containerDetail, utensilDetail string, err error) {
+	c, err := load()
+	if err != nil {
+		return "", "", "", "", err
+	}
+	pick := func(role string) string {
+		options := c.words[role]
+		if len(options) == 0 {
+			return ""
+		}
+		return options[draw(role)%uint64(len(options))]
+	}
+	container, utensil = pick("supply-container"), pick("utensil")
+	containerDetail, utensilDetail = c.patterns["container-detail"], c.patterns["utensil-detail"]
+	if container == "" || utensil == "" || containerDetail == "" || utensilDetail == "" {
+		err = fmt.Errorf("incomplete furnishing catalog")
+	}
+	return
+}

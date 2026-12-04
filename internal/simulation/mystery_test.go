@@ -124,9 +124,11 @@ func TestTheMysterySetup(t *testing.T) {
 		"unknown place": func(b *Bakery) { b.Mystery.Place = "moon" },
 		"noon":          func(b *Bakery) { b.Mystery.Evening = 5 * 60 },
 		"no motive":     func(b *Bakery) { b.Mystery.Motive = "boredom" },
-		"not a weapon":  func(b *Bakery) { b.Mystery.Weapon = "bakery/spoon" },
-		"stray weapon":  func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Weapon = "rolling-pin" }) },
-		"no theme":      func(b *Bakery) { b.Content.Themes = []string{ThemeDeath} },
+		"not a weapon":  func(b *Bakery) { b.Mystery.Weapon = b.startingUtensilID() },
+		"stray weapon": func(b *Bakery) {
+			withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Weapon = "rolling-pin" })
+		},
+		"no theme": func(b *Bakery) { b.Content.Themes = []string{ThemeDeath} },
 	} {
 		b := mysteryTown(t, 42).bakery
 		breakIt(b)

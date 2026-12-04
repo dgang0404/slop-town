@@ -75,9 +75,8 @@ Available actions
 
 > walk to the porter
 
-You reach the porter.
-  • Inside the bakery: the closed crate.
-  • The bakery door is now open.
+You reach the porter. The bakery door is now open.
+  • Inside the bakery: the closed cupboard.
   • Beside you: the porter.
   • You notice Ruth Ali to the south, a familiar face (the greengrocer at the greengrocer's).
 
@@ -146,15 +145,15 @@ You walk toward the bakery.
   • Inside the bakery: the bakery phone and the prep bench.
 You reach the bakery doorway.
   • Outside on the street: the baker, the clerk, the guest, the mint planter, the porter, and the street phone.
-  • Inside the bakery: the closed crate.
+  • Inside the bakery: the closed cupboard.
 You enter the bakery.
 
 > look
 You are in the bakery.
   • Outside on the street: the baker, the dry mint planter, and the porter.
   • To the east: the bakery phone.
-  • To the north: the closed crate.
   • To the west: the open bakery door.
+  • To the north: the closed cupboard.
   • Beside you: the prep bench.
   • Familiar faces: the baker and the porter.
 
@@ -178,14 +177,14 @@ Available actions
   walk to the baker // walk over there
   examine the baker // take a closer look
   examine the bakery phone // take a closer look
-  examine the crate // take a closer look
-  open the crate // open it
-  hide behind the crate // crouch out of sight
   examine the bakery door // take a closer look
   close the bakery door // close it
   knock on the bakery door // knock and see who answers
   walk to the mint planter // walk over there
   examine the mint planter // take a closer look
+  examine the cupboard // take a closer look
+  open the cupboard // open it
+  hide behind the cupboard // crouch out of sight
   walk to the porter // walk over there
   examine the porter // take a closer look
   examine the prep bench // take a closer look
@@ -194,15 +193,15 @@ Available actions
   listen // spend a moment just listening
   knead the dough // work dough at the prep bench
 
-> open the crate
+> open the cupboard
 
-You open the crate. Inside lie a recipe book, a sack of flour, and a wooden spoon.
+You open the cupboard. Inside lie a recipe book, a sack of flour, and a spatula.
 
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the bakery phone, the crate, and the prep bench.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
+  • Inside the bakery: the bakery phone, the cupboard, and the prep bench.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • To the south: the open painted food basket.
   • To the southwest: the closed door of the greengrocer's.
@@ -223,8 +222,8 @@ What people have asked you for
 > walk to the clerk
 
 You walk toward the clerk.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
-  • Inside the bakery: the open crate.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
+  • Inside the bakery: the open cupboard.
 You reach the clerk.
   • To the southeast: the closed Ali door.
 
@@ -431,9 +430,9 @@ It is around noon now.
 
 You walk toward the mint planter.
   • In the bakery doorway: the baker and the porter.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
-  • Inside the bakery: the open crate.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the northeast: the open bakery door.
+  • Inside the bakery: the open cupboard.
 You reach the mint planter.
   • Beside you: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
@@ -445,8 +444,8 @@ You find the mint planter damp, a brass watering spout over the soil.
 > go into the greengrocer's
 
 You walk toward the greengrocer's.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
-  • Inside the bakery: the open crate.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
+  • Inside the bakery: the open cupboard.
   • To the southeast: the closed Ali door.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed Vasquez door.
@@ -560,9 +559,9 @@ Day 1 of spring, year 1, 13:00 (afternoon).
 
 You walk toward the mint planter.
   • To the north: the baker and the porter.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
-  • Inside the bakery: the open crate.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the northeast: the open bakery door.
+  • Inside the bakery: the open cupboard.
 You reach the mint planter.
   • Inside the bakery: the bakery phone and the prep bench.
 
@@ -625,9 +624,9 @@ You harvest a mint sprig from the mint planter. The mint planter is now cut back
 > go into the bakery
 
 You walk toward the bakery. You reach the bakery doorway.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
-  • Inside the bakery: the open crate.
+  • Inside the bakery: the open cupboard.
 You enter the bakery.
 
 > give the mint sprig to the porter
@@ -647,14 +646,14 @@ You spend a minute looking yourself over in the pocket mirror. Strength: 6 of 10
 You are in the bakery.
   • Beside you: the baker, the porter, and the prep bench.
   • To the east: the bakery phone.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
-  • To the north: the open crate.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the west: the open bakery door.
   • You carry the pocket mirror.
   • Outside on the street: the mint planter with clipped stems.
+  • To the north: the open cupboard.
   • Familiar faces: the baker and the porter.
 
-. ? # *c** .
+. ? # **c* .
 y . / @aa* T
 . ? # .    .
 ? ? ? .    .
@@ -701,8 +700,8 @@ Cancelled.
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Inside the bakery: the baker, the bakery phone, the crate, the porter, and the prep bench.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
+  • Inside the bakery: the baker, the bakery phone, the cupboard, the porter, and the prep bench.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
   • To the south: the open painted food basket.
   • To the southwest: the closed door of the greengrocer's.
@@ -883,8 +882,8 @@ aa .  ?   ? ?
 > walk to the clerk
 
 You walk toward the clerk.
-  • In the crate: the recipe book, the sack of flour, and the wooden spoon.
-  • Inside the bakery: the open crate.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
+  • Inside the bakery: the open cupboard.
 You reach the clerk.
   • To the southeast: the closed Ali door.
 

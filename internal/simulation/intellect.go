@@ -68,9 +68,9 @@ func (b *Bakery) giveIntellect() {
 		}
 		b.Entities[id] = e
 	}
-	if b.Entities[prefix+"crate"].Kind == Container {
+	if b.Entities[b.supplyHolderID()].Kind == Container {
 		b.Entities[prefix+"book"] = SpatialEntity{Name: "recipe book", Kind: Item, Portable: true, Weight: 2, ReadingLevel: recipeBookLevel,
-			Placement: Placement{HolderID: prefix + "crate"}}
+			Placement: Placement{HolderID: b.supplyHolderID()}}
 	}
 }
 

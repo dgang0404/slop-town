@@ -63,9 +63,9 @@ func (b *Bakery) giveStrength() {
 		}
 		b.Entities[id] = e
 	}
-	if b.Entities[prefix+"crate"].Kind == Container {
+	if b.Entities[b.supplyHolderID()].Kind == Container {
 		b.Entities[prefix+"flour"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight,
-			Placement: Placement{HolderID: prefix + "crate"}}
+			Placement: Placement{HolderID: b.supplyHolderID()}}
 	}
 }
 

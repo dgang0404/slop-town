@@ -34,7 +34,7 @@ erDiagram
 
 ## Generation content
 
-The offline [content catalog](../../internal/storage/lexicon/README.md) supplies WordNet vocabulary, compatible food generation choices and phrase patterns. This catalog is a separate SQLite database shared by all new games. The save tables above record the resulting instances.
+The offline [content catalog](../../internal/storage/lexicon/README.md) supplies WordNet vocabulary, food and furnishing choices, examination details and phrase patterns. This catalog is a separate SQLite database shared by all new games. The save tables above record the resulting instances.
 
 ## Proposed town model
 

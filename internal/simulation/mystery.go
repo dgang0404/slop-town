@@ -192,7 +192,7 @@ func (b *Bakery) addMystery() error {
 	for _, bz := range b.Businesses {
 		spots = append(spots, Placement{Cell: bz.Entry})
 	}
-	spots = append(spots, Placement{HolderID: url.PathEscape(b.WorldID) + "/crate"})
+	spots = append(spots, Placement{HolderID: b.supplyHolderID()})
 	shuffle(b.Seed, "mystery/spots", spots)
 	next := 0
 	for _, w := range weapons {

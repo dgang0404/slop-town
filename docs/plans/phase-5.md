@@ -160,3 +160,7 @@ New towns start with a community food stand on a seeded public street square. It
 ## Offline generation catalog (version 118, 3 December 2026)
 
 The starting food source now draws its name, item and sign from the bundled WordNet-backed SQLite catalog. Seed 42 has a painted food basket with a carrot. In 24 town and village starts the food could be reached, taken and retained across restart. All nine transcripts were updated before the owner changed the routine check to base mode. On the final build the base transcript matched. The full suite and Phase 0 passed, including both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Retiring mandatory fixture buildings and objects remains the top-priority bug.
+
+## Seeded supply furniture and utensils (version 119, 3 December 2026)
+
+In the seed-42 base game, the player opens a cupboard and finds a spatula. Across 12 seeds, six combinations appeared. In each town the player could open the generated container, take the utensil and keep it through a save and restart. A version-118 save still let the player take its original wooden spoon and produced the same snapshot under both builds. The routine replay covered the base game. The full Go suite and Phase 0 passed. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

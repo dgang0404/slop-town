@@ -78,19 +78,19 @@ func (b *Bakery) workOutcomes(tick int64) {
 		b.Entities[baker] = e
 	}
 	porter := prefix + "porter"
-	if e := b.Entities[porter]; b.onDutyAt(porter, tick) == "prep" && e.RestockedDay != today && !b.crateHasFlour(prefix) &&
-		b.Entities[prefix+"crate"].Kind == Container && e.Strength >= flourSackWeight {
+	if e := b.Entities[porter]; b.onDutyAt(porter, tick) == "prep" && e.RestockedDay != today && !b.hasStoredFlour() &&
+		b.Entities[b.supplyHolderID()].Kind == Container && e.Strength >= flourSackWeight {
 		e.RestockedDay = today
 		b.Entities[porter] = e
 		b.Entities[prefix+"flour-day-"+strconv.FormatInt(today, 10)] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true,
-			Weight: flourSackWeight, Placement: Placement{HolderID: prefix + "crate"}}
+			Weight: flourSackWeight, Placement: Placement{HolderID: b.supplyHolderID()}}
 		b.note(porter, "flour_restocked", EventPayload{Target: prefix + "flour-day-" + strconv.FormatInt(today, 10)})
 	}
 }
 
-func (b *Bakery) crateHasFlour(prefix string) bool {
+func (b *Bakery) hasStoredFlour() bool {
 	for _, e := range b.Entities {
-		if e.Placement.HolderID == prefix+"crate" && e.Name == "sack of flour" {
+		if e.Placement.HolderID == b.supplyHolderID() && e.Name == "sack of flour" {
 			return true
 		}
 	}

@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+)
+
+const furnishingCatalogVersion = 119
+
+func (b *Bakery) startingUtensilID() string { return url.PathEscape(b.WorldID) + "/object-2" }
+
+func (b *Bakery) supplyHolderID() string {
+	if b.SupplyHolder != "" {
+		return b.SupplyHolder
+	}
+	return url.PathEscape(b.WorldID) + "/crate"
+}
+func (setup BakerySetup) generateStartingRoom(world string, clock *Timeline) (*Bakery, error) {
+	if setup.Town == "" || setup.beforeFamilies || setup.beforeLocationIDs {
+		return GenerateBakery(world, clock)
+	}
+	if setup.Furnishings == nil || clock == nil {
+		return nil, fmt.Errorf("missing generation context for room furnishings")
+	}
+	holder, tool, hd, td, err := setup.Furnishings(func(role string) uint64 { return seededSample(clock.seed, "furnishings/"+role, 0) })
+	if err != nil {
+		return nil, err
+	}
+	b, row, err := generateStreet(world, clock)
+	if err != nil {
+		return nil, err
+	}
+	b.addInteriorWalls(row)
+	prefix := url.PathEscape(world) + "/"
+	b.SupplyHolder = prefix + "object-1"
+	b.Entities[b.SupplyHolder] = SpatialEntity{Name: holder, Kind: Container, Placement: Placement{Cell: CellPosition{b.FloorID, 3, row - 1}}, CloseDetail: hd}
+	b.Entities[b.startingUtensilID()] = SpatialEntity{Name: tool, Kind: Item, Portable: true, DropSound: Clatter, Placement: Placement{HolderID: b.SupplyHolder}, CloseDetail: td}
+	return b, nil
+}

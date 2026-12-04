@@ -19,7 +19,7 @@ func townOf(t *testing.T, seed int64, size string, population int, content *Town
 // townWith is a town with the businesses asked for, or as many as the seed picks for -1.
 func townWith(t *testing.T, seed int64, size string, population, businesses int, content *TownContent) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, FoodCatalog: lexicon.Food, Town: size, Population: population,
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: size, Population: population,
 		Businesses: businesses, BusinessesChosen: businesses >= 0, Content: content}).NewCoordinator(Scope{"bakery", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
@@ -62,11 +62,11 @@ func TestTownSizes(t *testing.T) {
 		t.Fatal(b.Population, len(b.Homes))
 	}
 	for _, setup := range []BakerySetup{
-		{SecondTable: true, MinuteClock: true, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 6},
-		{SecondTable: true, MinuteClock: true, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 101},
+		{SecondTable: true, MinuteClock: true, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 6},
+		{SecondTable: true, MinuteClock: true, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 101},
 		{SecondTable: true, MinuteClock: true, Town: "city"},
-		{Practice: true, MinuteClock: true, FoodCatalog: lexicon.Food, Town: TownVillage},
-		{SecondTable: true, FoodCatalog: lexicon.Food, Town: TownVillage},
+		{Practice: true, MinuteClock: true, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage},
+		{SecondTable: true, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage},
 	} {
 		if _, err := setup.NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
 			t.Fatal(setup, "was accepted")
@@ -154,7 +154,7 @@ func TestTownNamesFromPacks(t *testing.T) {
 			t.Fatal(name)
 		}
 	}
-	if _, err := (BakerySetup{SecondTable: true, MinuteClock: true, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 11, Content: lists}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+	if _, err := (BakerySetup{SecondTable: true, MinuteClock: true, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 11, Content: lists}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
 		t.Fatal("six names made seven people")
 	}
 	bad := Pack{Ref: PackRef{"bad", 1}, GivenNames: &ListEdit[NameEntry]{Entries: []NameEntry{{"two-words", "Mary Ann"}}}}

@@ -164,6 +164,7 @@ type SpatialEntity struct {
 // Bakery is authoritative fixture state. Cells are in row-major order and
 // entity IDs are independent of position, inventory and timeline.
 type Bakery struct {
+	SupplyHolder     string `json:",omitempty"`
 	WorldID          string
 	FloorID          string
 	StreetID         string
@@ -201,7 +202,8 @@ type Bakery struct {
 // BakerySetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type BakerySetup struct {
-	FoodCatalog func(func(string) uint64) (string, string, string, error) `json:"-"`
+	Furnishings func(func(string) uint64) (string, string, string, string, error) `json:"-"`
+	FoodCatalog func(func(string) uint64) (string, string, string, error)         `json:"-"`
 	Resident    bool
 	Practice    bool // Includes both workers in a bakery with use-based endurance.
 	Workroom    bool // Add a linked workroom to a generated bakery.
@@ -342,6 +344,7 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// furnishingCatalogVersion (119, in catalog_furnishings.go): generated room objects have catalog names and instance IDs.
 	// lexiconVersion (118, in lexicon_version.go): seeded food content comes from the offline SQLite lexicon.
 	// streetFoodVersion (117, in street_food.go): each new town starts with food on its public street.
 	// perceivedActionsVersion (116, in perceived_actions.go): action hints follow the observer’s view.
@@ -350,7 +353,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = lexiconVersion
+	latestContentVersion = furnishingCatalogVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -393,7 +396,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = lexiconVersion
+		b.ContentVersion = furnishingCatalogVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -449,12 +452,15 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 	}
 	setup.Practice = setup.Practice || setup.SecondTable
 	if (!setup.Resident && !setup.Practice && !setup.Generated) || clock == nil {
-		return GenerateBakery(worldID, clock)
+		return setup.generateStartingRoom(worldID, clock)
 	}
 	// Publish the geography and both profile draws together.
 	staged := *clock
 	staged.draws = maps.Clone(clock.draws)
-	b, err := generateNotebookBakery(worldID, &staged)
+	b, err := setup.generateStartingRoom(worldID, &staged)
+	if err == nil {
+		addNotebookWorkers(b, worldID)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -476,16 +482,22 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		prefix := url.PathEscape(worldID) + "/"
 		for localID, detail := range bakeryCloseDetails {
 			id := prefix + localID
-			entity := b.Entities[id]
+			entity, ok := b.Entities[id]
+			if !ok {
+				continue
+			}
 			entity.CloseDetail = detail
 			b.Entities[id] = entity
 		}
-		spoon := b.Entities[prefix+"spoon"]
-		spoon.DropSound = Clatter
-		b.Entities[prefix+"spoon"] = spoon
-		crate := b.Entities[prefix+"crate"]
-		crate.ProvidesCover = true
-		b.Entities[prefix+"crate"] = crate
+		if b.SupplyHolder == "" {
+			utensil := b.Entities[prefix+"spoon"]
+			utensil.DropSound = Clatter
+			b.Entities[prefix+"spoon"] = utensil
+		}
+		id := b.supplyHolderID()
+		holder := b.Entities[id]
+		holder.ProvidesCover = true
+		b.Entities[id] = holder
 		streetPhone := b.Entities[prefix+"player"].Placement
 		streetPhone.Cell.Y++
 		insidePhone := b.Entities[prefix+"baker"].Placement
@@ -539,6 +551,10 @@ func generateNotebookBakery(worldID string, clock *Timeline) (*Bakery, error) {
 	if err != nil {
 		return nil, err
 	}
+	addNotebookWorkers(b, worldID)
+	return b, nil
+}
+func addNotebookWorkers(b *Bakery, worldID string) {
 	prefix := url.PathEscape(worldID) + "/"
 	station := b.Entities[prefix+"door"].Placement
 	station.Cell.X++
@@ -547,7 +563,6 @@ func generateNotebookBakery(worldID string, clock *Timeline) (*Bakery, error) {
 	street := b.Entities[prefix+"player"].Placement
 	street.Cell.Y = bakeryHeight - 1
 	b.Entities[prefix+"porter"] = SpatialEntity{Name: "porter", Kind: Actor, Placement: street}
-	return b, nil
 }
 
 // GenerateBakery initializes a world at tick zero using the first geography
@@ -561,7 +576,7 @@ func GenerateBakery(worldID string, timeline *Timeline) (*Bakery, error) {
 	return b, nil
 }
 
-func (b *Bakery) addBakeryInterior(row int) {
+func (b *Bakery) addInteriorWalls(row int) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	b.InteriorID = prefix + "bakery"
 	for y, cells := range b.Cells {
@@ -569,11 +584,15 @@ func (b *Bakery) addBakeryInterior(row int) {
 			cells[x] = BakeryCell{SpaceID: b.InteriorID, Wall: x == 2 && y != row}
 		}
 	}
+	b.Entities[prefix+"door"] = SpatialEntity{Name: "bakery door", Kind: Door, Placement: Placement{Cell: CellPosition{b.FloorID, 2, row}}}
+}
+func (b *Bakery) addBakeryInterior(row int) {
+	b.addInteriorWalls(row)
+	prefix := url.PathEscape(b.WorldID) + "/"
 	onFloor := func(x, y int) Placement {
 		return Placement{Cell: CellPosition{FloorID: b.FloorID, X: x, Y: y}}
 	}
 	for id, e := range map[string]SpatialEntity{
-		prefix + "door":  {Name: "bakery door", Kind: Door, Placement: onFloor(2, row)},
 		prefix + "crate": {Name: "crate", Kind: Container, Placement: onFloor(3, row-1)},
 		prefix + "spoon": {Name: "wooden spoon", Kind: Item, Portable: true, Placement: Placement{HolderID: prefix + "crate"}},
 	} {

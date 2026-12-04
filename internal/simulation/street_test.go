@@ -118,7 +118,7 @@ func TestBrokenStreetIsRejected(t *testing.T) {
 		}
 	}
 	// A town from the first step: the townsfolk's homes have no doors yet.
-	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, FoodCatalog: lexicon.Food, Town: TownVillage, BusinessesChosen: true, beforeFamilies: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, BusinessesChosen: true, beforeFamilies: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

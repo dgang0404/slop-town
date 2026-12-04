@@ -76,7 +76,7 @@ type measurement struct {
 }
 
 func measureSetup(n int) simulation.BakerySetup {
-	return simulation.BakerySetup{FoodCatalog: lexicon.Food, Practice: true, SecondTable: true, MinuteClock: true, Town: simulation.TownCustom, Population: n}
+	return simulation.BakerySetup{Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Practice: true, SecondTable: true, MinuteClock: true, Town: simulation.TownCustom, Population: n}
 }
 
 func waitProposal(scope simulation.Scope, i int) simulation.Proposal {

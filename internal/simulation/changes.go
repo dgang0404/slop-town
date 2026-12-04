@@ -70,7 +70,7 @@ func (b *Bakery) useFlour(prefix string) {
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
-		if e.Placement.HolderID != prefix+"crate" || e.Name != "sack of flour" || e.Gone {
+		if e.Placement.HolderID != b.supplyHolderID() || e.Name != "sack of flour" || e.Gone {
 			continue
 		}
 		if e.Measures == 0 {
