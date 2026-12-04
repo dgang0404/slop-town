@@ -28,6 +28,14 @@ func (b *Bakery) bakeryOpen(tick int64) bool {
 		return true
 	}
 	minute := b.ClockMinute(tick)
+	if b.ContentVersion >= jobDutyVersion {
+		for _, post := range b.Staff {
+			if shiftIncludes(b.WorkJobs[post.Role], minute) {
+				return true
+			}
+		}
+		return false
+	}
 	return minute >= openingMinute && minute < closingMinute
 }
 

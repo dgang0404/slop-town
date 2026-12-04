@@ -170,7 +170,9 @@ type Bakery struct {
 	WorldID          string
 	FloorID          string
 	StreetID         string
-	Staff            []catalog.StaffPost `json:",omitempty"`
+	BusinessDuty     *catalog.Duty          `json:",omitempty"`
+	WorkJobs         map[string]catalog.Job `json:",omitempty"`
+	Staff            []catalog.StaffPost    `json:",omitempty"`
 	InteriorID       string
 	InteriorKind     string `json:",omitempty"`
 	Seed             int64
@@ -349,6 +351,7 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// jobDutyVersion (123, in job_duty.go): workplace shifts, experience and duties come from catalog jobs.
 	// workerIdentityVersion (122, in worker_identity.go): staff posts refer to separate people.
 	// workplaceStaffVersion (121, in workplace_staff.go): saved catalog posts govern staffing.
 	// workplaceLocationVersion (120, in workplace_location.go): the starting workplace has a location ID, catalog kind and entrance.
@@ -361,7 +364,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = workerIdentityVersion
+	latestContentVersion = jobDutyVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -404,7 +407,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = workerIdentityVersion
+		b.ContentVersion = jobDutyVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -509,7 +512,8 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		b.Entities[id] = holder
 		streetPhone := b.Entities[prefix+"player"].Placement
 		streetPhone.Cell.Y++
-		insidePhone := b.Entities[b.firstWorker("baker")].Placement
+		insidePhone := b.Entities[b.streetDoorID()].Placement
+		insidePhone.Cell.X++
 		insidePhone.Cell.X++
 		b.Entities[prefix+"street-phone"] = SpatialEntity{Name: "street phone", Kind: Telephone, Placement: streetPhone}
 		b.Entities[prefix+"bakery-phone"] = SpatialEntity{Name: "bakery phone", Kind: Telephone, Placement: insidePhone}
@@ -517,9 +521,10 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		at.Cell.X--
 		b.Entities[prefix+"mint"] = SpatialEntity{Name: "mint planter", Kind: Planter, Placement: at,
 			CloseDetail: "a brass watering spout over the soil"}
-		b.PrepCell = b.Entities[b.firstWorker("baker")].Placement.Cell
+		b.PrepCell = b.Entities[b.streetDoorID()].Placement.Cell
+		b.PrepCell.X++
 		for _, post := range b.staffPosts() {
-			if post.Role == "baker" {
+			if b.startsWithBaking(post.Role) {
 				id := prefix + post.LocalID()
 				baker := b.Entities[id]
 				baker.BakingBouts = 1

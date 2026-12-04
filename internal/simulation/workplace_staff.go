@@ -39,6 +39,14 @@ func (b *Bakery) validateStaff() error {
 	if len(b.Staff) == 0 {
 		return fmt.Errorf("missing workplace staff")
 	}
+	if b.ContentVersion >= jobDutyVersion {
+		if err := validateShopDuty(b.BusinessDuty); err != nil {
+			return err
+		}
+		if err := validateJobDefinitions(b.Staff, b.WorkJobs); err != nil {
+			return err
+		}
+	}
 	seen := make(map[string]bool)
 	prefix := url.PathEscape(b.WorldID) + "/"
 	for _, post := range b.Staff {

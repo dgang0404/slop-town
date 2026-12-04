@@ -51,6 +51,8 @@ func (b *Bakery) givePerception() {
 		e.Perception = min(max(perceptionAptitude(b.Seed, id)/2, 1), maxPerception)
 		if id == b.playerID() {
 			e.Perception = startingPerception(b.Difficulty)
+		} else if b.experiencedAt(id, "perception") {
+			e.Perception = min(maxPerception, e.Perception+1)
 		}
 		b.Entities[id] = e
 	}

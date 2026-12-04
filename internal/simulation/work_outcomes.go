@@ -69,10 +69,10 @@ func (b *Bakery) workOutcomes(tick int64) {
 	today := townDay(tick)
 	for _, post := range b.staffPosts() {
 		id := prefix + post.LocalID()
-		switch post.Role {
-		case "baker":
+		switch b.assignedDuty(id, post.Role, tick).Action {
+		case "bake":
 			baker := id
-			if e := b.Entities[baker]; b.onDutyAt(baker, tick) == "prep" && e.BakedDay != today {
+			if e := b.Entities[baker]; e.BakedDay != today {
 				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(baker, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
 				b.useFlour(baker)                                                                                       // In a town that changes, baking uses flour (changes.go).
 				b.note(baker, "bread_baked", EventPayload{Batch: e.Batch})
@@ -81,9 +81,9 @@ func (b *Bakery) workOutcomes(tick int64) {
 				}
 				b.Entities[baker] = e
 			}
-		case "porter":
+		case "restock":
 			porter := id
-			if e := b.Entities[porter]; b.onDutyAt(porter, tick) == "prep" && e.RestockedDay != today && !b.hasStoredFlour() &&
+			if e := b.Entities[porter]; e.RestockedDay != today && !b.hasStoredFlour() &&
 				b.Entities[b.supplyHolderID()].Kind == Container && e.Strength >= flourSackWeight {
 				e.RestockedDay = today
 				b.Entities[porter] = e
@@ -122,6 +122,10 @@ func (b *Bakery) breadReply(baker string) string {
 }
 
 func (b *Bakery) isBaker(id string) bool {
+	if b.ContentVersion >= jobDutyVersion {
+		j := b.WorkJobs[b.role(id)]
+		return j.Prep.Action == "bake" || j.Front.Action == "bake"
+	}
 	return b.ContentVersion >= workOutcomesVersion && b.role(id) == "baker"
 }
 

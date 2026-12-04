@@ -19,9 +19,11 @@ import (
 var database []byte
 
 type wordIndex struct {
-	words    map[string][]string
-	patterns map[string]string
-	staff    map[string][]catalog.StaffPost
+	businessEntrance catalog.Duty
+	words            map[string][]string
+	patterns         map[string]string
+	staff            map[string][]catalog.StaffPost
+	jobs             map[string]map[string]catalog.Job
 }
 
 var load = sync.OnceValues(func() (*wordIndex, error) {
@@ -83,7 +85,11 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		}
 		c.staff[kind] = append(c.staff[kind], post)
 	}
-	return c, jobs.Err()
+	if err := jobs.Err(); err != nil {
+		return nil, err
+	}
+	err = c.readJobs(ctx, conn)
+	return c, err
 })
 
 func Food(draw func(string) uint64) (source, food, detail string, err error) {
@@ -158,9 +164,89 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 		return work, fmt.Errorf("missing workplace entrance pattern")
 	}
 	work.Entrance = strings.NewReplacer(parts...).Replace(pattern)
+	work.BusinessEntrance = c.businessEntrance
+	work.BusinessEntrance.Practice = slices.Clone(c.businessEntrance.Practice)
+	work.Jobs = make(map[string]catalog.Job)
+	for role, job := range c.jobs[work.Kind] {
+		job.Experience = slices.Clone(job.Experience)
+		job.Prep.Practice = slices.Clone(job.Prep.Practice)
+		job.Front.Practice = slices.Clone(job.Front.Practice)
+		work.Jobs[role] = job
+	}
 	work.Staff = slices.Clone(c.staff[work.Kind])
 	if len(work.Staff) == 0 {
 		return work, fmt.Errorf("missing staff for workplace %q", work.Kind)
 	}
 	return work, nil
+}
+
+// readJobs resolves catalog task and practice references once, before play.
+func (c *wordIndex) readJobs(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT t.action,t.equipment,p.stat FROM work_task t LEFT JOIN task_practice p ON p.action=t.action ORDER BY t.action,p.stat")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	tasks := map[string]catalog.Duty{}
+	for rows.Next() {
+		var action, equipment string
+		var stat sql.NullString
+		if err := rows.Scan(&action, &equipment, &stat); err != nil {
+			return err
+		}
+		duty := tasks[action]
+		duty.Action, duty.Equipment = action, equipment
+		if stat.Valid {
+			duty.Practice = append(duty.Practice, stat.String)
+		}
+		tasks[action] = duty
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	jobs, err := conn.QueryContext(ctx, "SELECT workplace,role,start_minute,end_minute,starting_skill,prep_action,front_action FROM workplace_job")
+	if err != nil {
+		return err
+	}
+	defer jobs.Close()
+	byKind := map[string]map[string]catalog.Job{}
+	for jobs.Next() {
+		var kind, role, prep, front string
+		var job catalog.Job
+		if err := jobs.Scan(&kind, &role, &job.Start, &job.End, &job.Skill, &prep, &front); err != nil {
+			return err
+		}
+		job.Prep, job.Front = tasks[prep], tasks[front]
+		if byKind[kind] == nil {
+			byKind[kind] = map[string]catalog.Job{}
+		}
+		byKind[kind][role] = job
+	}
+	if err := jobs.Err(); err != nil {
+		return err
+	}
+	exp, err := conn.QueryContext(ctx, "SELECT workplace,role,stat FROM job_experience ORDER BY workplace,role,stat")
+	if err != nil {
+		return err
+	}
+	defer exp.Close()
+	for exp.Next() {
+		var kind, role, stat string
+		if err := exp.Scan(&kind, &role, &stat); err != nil {
+			return err
+		}
+		j := byKind[kind][role]
+		j.Experience = append(j.Experience, stat)
+		byKind[kind][role] = j
+	}
+	if err := exp.Err(); err != nil {
+		return err
+	}
+	var action string
+	if err := conn.QueryRowContext(ctx, "SELECT action FROM business_task WHERE station='entrance'").Scan(&action); err != nil {
+		return err
+	}
+	c.businessEntrance = tasks[action]
+	c.jobs = byKind
+	return nil
 }

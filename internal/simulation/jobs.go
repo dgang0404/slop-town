@@ -50,18 +50,14 @@ func (e *SpatialEntity) statPractice(stat string) (level, sessions *int, last *i
 // nothing when they're on the way, resting or the bakery is shut.
 func (b *Bakery) onDutyAt(id string, tick int64) string {
 	e := b.Entities[id]
-	if e.Kind != Actor || !b.bakeryOpen(tick) || e.Seated || e.Fatigue >= fatigueLimit || e.HiddenBehind != "" {
+	if e.Kind != Actor || e.Dead || e.Seated || e.Fatigue >= fatigueLimit || e.HiddenBehind != "" {
 		return ""
 	}
-	door := b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell
-	goal := workStation(door, tick, b.routineLeg())
+	goal, station := b.shiftStation(id, tick)
 	if e.Placement.HolderID != "" || e.Placement.Cell != goal {
 		return ""
 	}
-	if goal.X > door.X {
-		return "prep"
-	}
-	return "shopfront"
+	return station
 }
 
 // workPractice lets each worker's job train the stats it uses.
@@ -71,25 +67,32 @@ func (b *Bakery) workPractice(tick int64) {
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	for _, post := range b.staffPosts() {
-		stats := jobStats[post.Role]
 		id := prefix + post.LocalID()
-		var trains []string
-		switch b.onDutyAt(id, tick) {
-		case "prep":
-			trains = stats.prep
-		case "shopfront":
-			trains = stats.shopfront
-		default:
+		trains := b.assignedDuty(id, post.Role, tick).Practice
+		b.trainAtWork(id, trains, tick)
+	}
+	if b.ContentVersion >= jobDutyVersion {
+		for i := range b.Businesses {
+			shop := &b.Businesses[i]
+			e := b.Entities[shop.Worker]
+			door := b.Entities[shop.Door]
+			if b.openAt(shop, tick) && door.Kind == Door && !door.Gone && !e.Seated && !e.Dead && e.HiddenBehind == "" && e.Fatigue < fatigueLimit && inReach(e.Placement.Cell, shop.Entry) {
+				b.trainAtWork(shop.Worker, b.BusinessDuty.Practice, tick)
+			}
+		}
+	}
+}
+func (b *Bakery) trainAtWork(id string, trains []string, tick int64) {
+	if len(trains) == 0 {
+		return
+	}
+	e := b.Entities[id]
+	for _, stat := range trains {
+		level, sessions, last := e.statPractice(stat)
+		if *level == 0 || (*last != 0 && tick-*last < jobGap) {
 			continue
 		}
-		e := b.Entities[id]
-		for _, stat := range trains {
-			level, sessions, last := e.statPractice(stat)
-			if *level == 0 || (*last != 0 && tick-*last < jobGap) {
-				continue
-			}
-			b.practice(level, sessions, last, maxStat, tick)
-		}
-		b.Entities[id] = e
+		b.practice(level, sessions, last, maxStat, tick)
 	}
+	b.Entities[id] = e
 }

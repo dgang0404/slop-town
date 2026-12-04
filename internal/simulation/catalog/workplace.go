@@ -10,9 +10,11 @@ type StaffPost struct {
 }
 
 type Workplace struct {
-	Kind     string
-	Entrance string
-	Staff    []StaffPost
+	BusinessEntrance Duty
+	Jobs             map[string]Job
+	Kind             string
+	Entrance         string
+	Staff            []StaffPost
 }
 
 // LocalID also accepts the job-keyed posts kept in earlier saves.
@@ -21,4 +23,17 @@ func (p StaffPost) LocalID() string {
 		return p.PersonID
 	}
 	return p.Role
+}
+
+// Job describes a shift in minutes after midnight and the duties at its stations.
+type Job struct {
+	Experience  []string
+	Start, End  int64
+	Skill       string
+	Prep, Front Duty
+}
+
+type Duty struct {
+	Action, Equipment string
+	Practice          []string
 }

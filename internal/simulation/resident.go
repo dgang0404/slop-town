@@ -103,9 +103,9 @@ func (b *Bakery) residentTurn(scope Scope, role string, clock *Timeline) (spatia
 	id := url.PathEscape(scope.WorldID) + "/" + role
 	doorID := url.PathEscape(scope.WorldID) + "/door"
 	door := b.Entities[doorID].Placement.Cell
-	goal := workStation(door, clock.Tick(), b.routineLeg())
+	goal, station := b.shiftStation(id, clock.Tick())
 	actor := b.Entities[id]
-	if !b.bakeryOpen(clock.Tick()) {
+	if station == "" {
 		return b.afterClosing(scope, id, doorID, door), nil, nil
 	}
 	if b.ContentVersion < restContentVersion || actor.Fatigue < fatigueLimit {

@@ -51,7 +51,7 @@ func (b *Bakery) giveCoordination() {
 		switch {
 		case id == b.playerID():
 			e.Coordination = startingCoordination(b.Difficulty)
-		case b.role(id) == "baker":
+		case b.experiencedAt(id, "coordination"):
 			e.Coordination = 4 + int(seededSample(b.Seed, "coordination/"+id, 0)%5) // Shaping dough takes deft hands: 4 to 8.
 		default:
 			e.Coordination = 2 + int(seededSample(b.Seed, "coordination/"+id, 0)%7) // 2 to 8.

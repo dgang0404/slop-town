@@ -1,5 +1,11 @@
 # Printouts
 
+## Job shifts, skills and equipment (version 123, 4 December 2026)
+
+New towns save the starting workplace’s job definitions from SQLite. Each job specifies shift hours, starting experience, station duties, the equipment each duty needs and the stats it exercises. At a missing station workers can switch to an equipped one. Player kneading also requires a bench within reach. Street businesses use their listed hours and the catalog’s entrance duty for on-site practice.
+
+In a test catalog a cook and a steward filled the two posts. The cook started with baking experience, made no batch before 08:00, and baked during the 08:00–09:00 shift after the save reopened under the regular catalog. Removing the bench in the simulation prevented baking and kneading while leaving the supply duty available. A version-122 save produced matching travel output and snapshots under both builds. All 938 lines of the seed-42 base-game transcript replayed identically. In 24 town and village starts the player could reach food and keep it through restart. The full Go suite and Phase 0 passed. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
 ## Worker person IDs (version 122, 4 December 2026)
 
 New starting-workplace staff have stable person IDs. Each saved post links its job to one person. In a test catalog with two porter posts, SQLite stored both people. The player walked south, selected the second porter for an introduction, saved and reopened. Only that porter remembered the meeting. The simulation test checked directional affection, separate mailboxes and phone extensions, and a shift after restart. A version-121 save continued with its original IDs and produced the same travel output and resulting snapshot as the earlier build. The seed-42 base-game transcript was replayed and reviewed. The existing script still completed the mint errand. In 24 village and town starts the player obtained food and kept it through restart. The full Go suite and Phase 0 passed. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

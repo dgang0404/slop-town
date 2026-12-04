@@ -61,7 +61,7 @@ func (b *Bakery) giveIntellect() {
 		switch {
 		case id == b.playerID():
 			e.Intellect = startingIntellect(b.Difficulty)
-		case b.role(id) == "baker":
+		case b.experiencedAt(id, "intellect"):
 			e.Intellect = 4 + int(seededSample(b.Seed, "intellect/"+id, 0)%4) // Baking takes some head for it: 4 to 7.
 		default:
 			e.Intellect = 2 + int(seededSample(b.Seed, "intellect/"+id, 0)%7) // 2 to 8.

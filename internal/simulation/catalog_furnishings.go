@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"maps"
 	"net/url"
 	"slices"
 	"strconv"
@@ -40,6 +41,14 @@ func (setup BakerySetup) generateStartingRoom(world string, clock *Timeline) (*B
 	prefix := url.PathEscape(world) + "/"
 	if len(work.Staff) == 0 {
 		return nil, fmt.Errorf("workplace %q has no staff", work.Kind)
+	}
+	b.BusinessDuty = &work.BusinessEntrance
+	if err := validateShopDuty(b.BusinessDuty); err != nil {
+		return nil, err
+	}
+	b.WorkJobs = maps.Clone(work.Jobs)
+	if err := validateJobDefinitions(work.Staff, b.WorkJobs); err != nil {
+		return nil, err
 	}
 	b.InteriorKind = work.Kind
 	b.Staff = slices.Clone(work.Staff)

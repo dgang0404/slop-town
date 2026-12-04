@@ -60,7 +60,7 @@ func (b *Bakery) giveCharm() {
 		switch {
 		case id == b.playerID():
 			e.Charm = startingCharm(b.Difficulty)
-		case b.role(id) == "porter":
+		case b.experiencedAt(id, "charm"):
 			e.Charm = 4 + int(seededSample(b.Seed, "charm/"+id, 0)%5) // Their rounds are spent with people: 4 to 8.
 		default:
 			e.Charm = 2 + int(seededSample(b.Seed, "charm/"+id, 0)%7) // 2 to 8.

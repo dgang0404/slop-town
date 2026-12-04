@@ -102,7 +102,7 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 			}
 		}
 	}
-	if b.ContentVersion >= notebookContentVersion {
+	if b.ContentVersion >= notebookContentVersion && b.ContentVersion < jobDutyVersion {
 		porter := b.Entities[b.firstWorker("porter")]
 		if porter.Kind != Actor || !b.isFloorCell(porter.Placement.Cell) {
 			return nil, fmt.Errorf("invalid saved porter")
@@ -114,7 +114,7 @@ func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) 
 	if err := b.validateNotebooks(clock.Tick()); err != nil {
 		return nil, err
 	}
-	if b.ContentVersion >= residentContentVersion {
+	if b.ContentVersion >= residentContentVersion && b.ContentVersion < jobDutyVersion {
 		baker := b.Entities[b.firstWorker("baker")]
 		if baker.Kind != Actor || !b.isFloorCell(baker.Placement.Cell) {
 			return nil, fmt.Errorf("invalid saved baker")

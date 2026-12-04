@@ -13,6 +13,9 @@ func (b *Bakery) atPrepBench(actorID string) bool {
 	if !b.isFloorCell(cell) || b.Cells[cell.Y][cell.X].SpaceID != b.InteriorID {
 		return false
 	}
+	if b.ContentVersion >= jobDutyVersion {
+		return b.equipmentInReach("bench", cell)
+	}
 	if b.ContentVersion >= everydayVersion {
 		return inReach(cell, b.PrepCell) // Beside the bench will do (everyday.go).
 	}
