@@ -11,7 +11,7 @@ type Location struct {
 func (b *Bakery) Locations() []Location {
 	places := []Location{{b.StreetID, "street"}}
 	if b.InteriorID != "" {
-		places = append(places, Location{b.InteriorID, "bakery"})
+		places = append(places, Location{b.InteriorID, b.workplaceKind()})
 	}
 	for _, shop := range b.Businesses {
 		places = append(places, Location{shop.FloorID, shop.Kind})

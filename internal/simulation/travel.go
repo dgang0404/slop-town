@@ -17,7 +17,7 @@ import "net/url"
 func (b *Bakery) placeName(space string) string {
 	switch space {
 	case b.InteriorID:
-		return "the bakery"
+		return "the " + b.workplaceKind()
 	case b.StreetID:
 		return "the street"
 	case url.PathEscape(b.WorldID) + "/workroom":
@@ -145,6 +145,7 @@ func (b *Bakery) hasSpace(space string) bool {
 // arrivedFor reports whether this trip has reached where it was going.
 func (b *Bakery) arrivedFor(p Proposal, actorID string) bool {
 	at := b.Entities[actorID].Placement.Cell
+	p.Args.Target = b.resolveWorkplace(p.Args.Target)
 	if p.Action == ActionGoHome {
 		return b.atHome(at)
 	}

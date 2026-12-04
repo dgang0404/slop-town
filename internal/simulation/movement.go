@@ -145,12 +145,12 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		if p.ByName || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Choose a place to travel to."}
 		}
-		return b.travel(view.ObserverID, actor, args.Target)
+		return b.travel(view.ObserverID, actor, b.resolveWorkplace(args.Target))
 	case ActionGoInto:
 		if p.ByName || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Choose a place to go into."}
 		}
-		return b.goInto(view.ObserverID, actor, args.Target)
+		return b.goInto(view.ObserverID, actor, b.resolveWorkplace(args.Target))
 	case ActionSleep:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Sleep takes no arguments."}

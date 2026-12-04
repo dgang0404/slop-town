@@ -139,6 +139,9 @@ func OpenBakerySceneWithSetup(path string, scope simulation.Scope, seed int64, a
 	state, err := committedState(tx, scope, 4)
 	if errors.Is(err, sql.ErrNoRows) {
 		state.Clock = simulation.NewTimeline(seed)
+		if setup.Workplace == nil {
+			setup.Workplace = lexicon.Workplace
+		}
 		if setup.Furnishings == nil {
 			setup.Furnishings = lexicon.Furnishings
 		}

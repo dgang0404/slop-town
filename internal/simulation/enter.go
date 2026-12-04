@@ -23,10 +23,10 @@ func (b *Bakery) enter(actorID string, actor SpatialEntity) (spatialEffect, *act
 		return spatialEffect{}, &actionFailure{"already_in_state", "You are already inside the bakery."}
 	}
 	if !inReach(at, doorway) {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "You need to be at the bakery door to go in."}
+		return spatialEffect{}, &actionFailure{"action_unavailable", "You need to be at the " + door.Name + " to go in."}
 	}
 	if !door.Open {
-		return spatialEffect{}, &actionFailure{"movement_blocked", "The bakery door is closed."}
+		return spatialEffect{}, &actionFailure{"movement_blocked", "The " + door.Name + " is closed."}
 	}
 	for _, dir := range []Direction{North, East, South, West} {
 		next, _ := at.neighbor(dir)

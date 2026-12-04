@@ -26,7 +26,7 @@ Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
-  • To the east: the closed bakery door.
+  • To the east: the closed painted door.
   • To the south: the open painted food basket, the porter, and the street phone.
   • To the west: the dry mint planter.
   • In the painted food basket: the carrot.
@@ -53,9 +53,9 @@ Available actions
   go into the greengrocer's // walk there, opening doors on the way
   walk to the clerk // walk over there
   examine the clerk // take a closer look
-  examine the bakery door // take a closer look
-  open the bakery door // open it
-  knock on the bakery door // knock and see who answers
+  examine the painted door // take a closer look
+  open the painted door // open it
+  knock on the painted door // knock and see who answers
   walk to the painted food basket // walk over there
   examine the painted food basket // take a closer look
   walk to the guest // walk over there
@@ -75,7 +75,7 @@ Available actions
 
 > walk to the porter
 
-You reach the porter. The bakery door is now open.
+You reach the porter. The painted door is now open.
   • Inside the bakery: the closed cupboard.
   • Beside you: the porter.
   • You notice Ruth Ali to the south, a familiar face (the greengrocer at the greengrocer's).
@@ -152,7 +152,7 @@ You enter the bakery.
 You are in the bakery.
   • Outside on the street: the baker, the dry mint planter, and the porter.
   • To the east: the bakery phone.
-  • To the west: the open bakery door.
+  • To the west: the open painted door.
   • To the north: the closed cupboard.
   • Beside you: the prep bench.
   • Familiar faces: the baker and the porter.
@@ -177,9 +177,9 @@ Available actions
   walk to the baker // walk over there
   examine the baker // take a closer look
   examine the bakery phone // take a closer look
-  examine the bakery door // take a closer look
-  close the bakery door // close it
-  knock on the bakery door // knock and see who answers
+  examine the painted door // take a closer look
+  close the painted door // close it
+  knock on the painted door // knock and see who answers
   walk to the mint planter // walk over there
   examine the mint planter // take a closer look
   examine the cupboard // take a closer look
@@ -431,7 +431,7 @@ It is around noon now.
 You walk toward the mint planter.
   • In the bakery doorway: the baker and the porter.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • To the northeast: the open bakery door.
+  • To the northeast: the open painted door.
   • Inside the bakery: the open cupboard.
 You reach the mint planter.
   • Beside you: the baker and the porter.
@@ -560,7 +560,7 @@ Day 1 of spring, year 1, 13:00 (afternoon).
 You walk toward the mint planter.
   • To the north: the baker and the porter.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • To the northeast: the open bakery door.
+  • To the northeast: the open painted door.
   • Inside the bakery: the open cupboard.
 You reach the mint planter.
   • Inside the bakery: the bakery phone and the prep bench.
@@ -595,9 +595,9 @@ Available actions
   examine the bakery phone // take a closer look
   walk to the clerk // walk over there
   examine the clerk // take a closer look
-  examine the bakery door // take a closer look
-  close the bakery door // close it
-  knock on the bakery door // knock and see who answers
+  examine the painted door // take a closer look
+  close the painted door // close it
+  knock on the painted door // knock and see who answers
   walk to the painted food basket // walk over there
   examine the painted food basket // take a closer look
   walk to the guest // walk over there
@@ -647,7 +647,7 @@ You are in the bakery.
   • Beside you: the baker, the porter, and the prep bench.
   • To the east: the bakery phone.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • To the west: the open bakery door.
+  • To the west: the open painted door.
   • You carry the pocket mirror.
   • Outside on the street: the mint planter with clipped stems.
   • To the north: the open cupboard.
@@ -853,7 +853,7 @@ You go out onto the street.
   • In the bakery doorway: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
-  • To the east: the open bakery door.
+  • To the east: the open painted door.
   • To the south: the open painted food basket and the street phone.
   • To the west: the mint planter with new leaves.
   • In the painted food basket: the carrot.
@@ -863,7 +863,7 @@ You are on the street.
   • In the bakery doorway: the baker and the porter.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
-  • To the east: the open bakery door.
+  • To the east: the open painted door.
   • To the south: the open painted food basket and the street phone.
   • You carry the pocket mirror.
   • To the west: the mint planter with new leaves.

@@ -169,6 +169,7 @@ type Bakery struct {
 	FloorID          string
 	StreetID         string
 	InteriorID       string
+	InteriorKind     string `json:",omitempty"`
 	Seed             int64
 	GeneratorVersion int
 	ContentVersion   int
@@ -202,6 +203,7 @@ type Bakery struct {
 // BakerySetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type BakerySetup struct {
+	Workplace   func(func(string) uint64) (string, string, error)                 `json:"-"`
 	Furnishings func(func(string) uint64) (string, string, string, string, error) `json:"-"`
 	FoodCatalog func(func(string) uint64) (string, string, string, error)         `json:"-"`
 	Resident    bool
@@ -344,6 +346,7 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// workplaceLocationVersion (120, in workplace_location.go): the starting workplace has a location ID, catalog kind and entrance.
 	// furnishingCatalogVersion (119, in catalog_furnishings.go): generated room objects have catalog names and instance IDs.
 	// lexiconVersion (118, in lexicon_version.go): seeded food content comes from the offline SQLite lexicon.
 	// streetFoodVersion (117, in street_food.go): each new town starts with food on its public street.
@@ -353,7 +356,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = furnishingCatalogVersion
+	latestContentVersion = workplaceLocationVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -396,7 +399,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = furnishingCatalogVersion
+		b.ContentVersion = workplaceLocationVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -576,19 +579,18 @@ func GenerateBakery(worldID string, timeline *Timeline) (*Bakery, error) {
 	return b, nil
 }
 
-func (b *Bakery) addInteriorWalls(row int) {
-	prefix := url.PathEscape(b.WorldID) + "/"
-	b.InteriorID = prefix + "bakery"
+func (b *Bakery) addInteriorWalls(row int, spaceID, doorName string) {
+	b.InteriorID = spaceID
 	for y, cells := range b.Cells {
 		for x := 2; x < len(cells); x++ {
 			cells[x] = BakeryCell{SpaceID: b.InteriorID, Wall: x == 2 && y != row}
 		}
 	}
-	b.Entities[prefix+"door"] = SpatialEntity{Name: "bakery door", Kind: Door, Placement: Placement{Cell: CellPosition{b.FloorID, 2, row}}}
+	b.Entities[b.streetDoorID()] = SpatialEntity{Name: doorName, Kind: Door, Placement: Placement{Cell: CellPosition{b.FloorID, 2, row}}}
 }
 func (b *Bakery) addBakeryInterior(row int) {
-	b.addInteriorWalls(row)
 	prefix := url.PathEscape(b.WorldID) + "/"
+	b.addInteriorWalls(row, prefix+"bakery", "bakery door")
 	onFloor := func(x, y int) Placement {
 		return Placement{Cell: CellPosition{FloorID: b.FloorID, X: x, Y: y}}
 	}
@@ -638,7 +640,14 @@ func (b *Bakery) Validate() error {
 	if err := b.validateGround(); err != nil {
 		return err
 	}
-	if b.InteriorID != prefix+"bakery" {
+	expectedInterior := prefix + "bakery"
+	if b.ContentVersion >= workplaceLocationVersion {
+		if b.InteriorKind == "" {
+			return fmt.Errorf("missing workplace kind")
+		}
+		expectedInterior = prefix + "workplace-1"
+	}
+	if b.InteriorID != expectedInterior {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {

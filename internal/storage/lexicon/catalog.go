@@ -113,3 +113,29 @@ func Furnishings(draw func(string) uint64) (container, utensil, containerDetail,
 	}
 	return
 }
+
+// Workplace describes a place compatible with the current baking routine.
+func Workplace(draw func(string) uint64) (kind, entrance string, err error) {
+	c, err := load()
+	if err != nil {
+		return "", "", err
+	}
+	parts := []string{}
+	for _, role := range []string{"baking-workplace", "material", "entrance"} {
+		words := c.words[role]
+		if len(words) == 0 {
+			return "", "", fmt.Errorf("missing workplace role %q", role)
+		}
+		word := words[draw(role)%uint64(len(words))]
+		if role == "baking-workplace" {
+			kind = word
+		} else {
+			parts = append(parts, "{"+role+"}", word)
+		}
+	}
+	pattern := c.patterns["workplace-entrance"]
+	if pattern == "" {
+		return "", "", fmt.Errorf("missing workplace entrance pattern")
+	}
+	return kind, strings.NewReplacer(parts...).Replace(pattern), nil
+}

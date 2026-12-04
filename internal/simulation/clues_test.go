@@ -32,7 +32,7 @@ func untilFoundLegacy(t *testing.T, seed int64) (*Coordinator, bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownTown, Content: lists, beforeLocationIDs: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownTown, Content: lists, beforeLocationIDs: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}

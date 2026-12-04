@@ -20,10 +20,14 @@ func (setup BakerySetup) generateStartingRoom(world string, clock *Timeline) (*B
 	if setup.Town == "" || setup.beforeFamilies || setup.beforeLocationIDs {
 		return GenerateBakery(world, clock)
 	}
-	if setup.Furnishings == nil || clock == nil {
+	if setup.Workplace == nil || setup.Furnishings == nil || clock == nil {
 		return nil, fmt.Errorf("missing generation context for room furnishings")
 	}
 	holder, tool, hd, td, err := setup.Furnishings(func(role string) uint64 { return seededSample(clock.seed, "furnishings/"+role, 0) })
+	if err != nil {
+		return nil, err
+	}
+	kind, door, err := setup.Workplace(func(role string) uint64 { return seededSample(clock.seed, "workplace/"+role, 0) })
 	if err != nil {
 		return nil, err
 	}
@@ -31,8 +35,9 @@ func (setup BakerySetup) generateStartingRoom(world string, clock *Timeline) (*B
 	if err != nil {
 		return nil, err
 	}
-	b.addInteriorWalls(row)
 	prefix := url.PathEscape(world) + "/"
+	b.InteriorKind = kind
+	b.addInteriorWalls(row, prefix+"workplace-1", door)
 	b.SupplyHolder = prefix + "object-1"
 	b.Entities[b.SupplyHolder] = SpatialEntity{Name: holder, Kind: Container, Placement: Placement{Cell: CellPosition{b.FloorID, 3, row - 1}}, CloseDetail: hd}
 	b.Entities[b.startingUtensilID()] = SpatialEntity{Name: tool, Kind: Item, Portable: true, DropSound: Clatter, Placement: Placement{HolderID: b.SupplyHolder}, CloseDetail: td}

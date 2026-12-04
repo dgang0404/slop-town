@@ -59,3 +59,5 @@ erDiagram
 | Requests and narration | [quests.go](../../internal/simulation/quests.go), [narrator.go](../../internal/simulation/narrator.go) |
 | Saving and replay | [timeline.go](../../internal/storage/timeline.go), [replay.go](../../internal/storage/replay.go) |
 | Player commands | [play.go](../../cmd/sloptown/play.go) |
+
+Starting with version 120, the first workplace also has an instance ID. For example, in the seed-42 world named `bakery`, its `location` row has ID `bakery/workplace-1` and kind `bakery`. Join people and items to the location by world, timeline and ID. Old saves retain the original IDs.

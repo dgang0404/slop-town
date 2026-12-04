@@ -87,7 +87,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		style = "brief"
 	}
 	scope := simulation.Scope{WorldID: "bakery", TimelineID: *timeline}
-	setup := simulation.BakerySetup{Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
+	setup := simulation.BakerySetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)

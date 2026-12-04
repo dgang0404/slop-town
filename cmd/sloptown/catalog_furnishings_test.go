@@ -12,6 +12,7 @@ import (
 
 func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 	seen := map[string]bool{}
+	entrances := map[string]bool{}
 	for _, seed := range []int{0, 1, 2, 42} {
 		path := filepath.Join(t.TempDir(), "save.sqlite")
 		args := []string{"-difficulty", "easy", "-second-table", "-town", "village", "-seed", strconv.Itoa(seed)}
@@ -34,6 +35,10 @@ func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 				t.Fatalf("seed %d generated legacy object %s", seed, legacy)
 			}
 		}
+		if save.Bakery.InteriorKind != "bakery" || save.Bakery.InteriorID == "bakery/bakery" {
+			t.Fatal(seed, "workplace kind and instance", save.Bakery.InteriorKind, save.Bakery.InteriorID)
+		}
+		entrances[objects["bakery/door"].Name] = true
 		holder := objects[save.Bakery.SupplyHolder]
 		tool := objects["bakery/object-2"]
 		if holder.Kind != simulation.Container || tool.Kind != simulation.Item || tool.Placement.HolderID != save.Bakery.SupplyHolder {
@@ -45,7 +50,17 @@ func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 		if got := readInt(t, db, "SELECT count(*) FROM item WHERE id='bakery/object-2' AND holder_id='bakery/player'"); got != 1 {
 			t.Fatal(seed, "generated utensil missing from inventory after restart")
 		}
+		var location, kind string
+		if err := db.QueryRow("SELECT location.id, kind FROM person JOIN location ON location.id = person.location_id AND location.world = person.world AND location.timeline = person.timeline WHERE person.id = 'bakery/player'").Scan(&location, &kind); err != nil {
+			t.Fatal(err)
+		}
+		if location != save.Bakery.InteriorID || kind != save.Bakery.InteriorKind {
+			t.Fatal(seed, "player reopened in", location, kind)
+		}
 		db.Close()
+	}
+	if len(entrances) < 2 {
+		t.Fatal("expected different entrances across seeds", entrances)
 	}
 	if len(seen) < 2 {
 		t.Fatal("all towns generated the same furnishings", seen)
