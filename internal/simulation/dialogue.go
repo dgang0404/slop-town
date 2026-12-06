@@ -107,7 +107,7 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 		add(choice.Line, choice.Words) // Ways of talking that come from the speaker's nature (ways.go).
 	}
 	if b.ContentVersion >= questVersion {
-		add(HelpLine, helpWords)
+		add(HelpLine, b.helpIntentWords())
 	}
 	if b.thoughtful(view.ObserverID) {
 		add(MindLine, mindWords)

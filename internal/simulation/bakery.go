@@ -361,6 +361,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// dialogueWordingVersion (132, in action_wording.go): give and help dialogue lines come from the catalog.
 	// playerIdentityVersion (131, in player_identity.go): the player has a seeded name, role and pronouns.
 	// questWordingVersion (130, in action_wording.go): errand and request wording comes from the catalog.
 	// actionWordingVersion (128, in action_wording.go): knead feedback and easy command hints come from the catalog.
@@ -379,7 +380,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = playerIdentityVersion
+	latestContentVersion = dialogueWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -422,7 +423,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = playerIdentityVersion
+		b.ContentVersion = dialogueWordingVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}

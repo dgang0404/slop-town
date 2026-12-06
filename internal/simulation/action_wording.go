@@ -11,6 +11,7 @@ const (
 	actionWordingVersion     = 128
 	longActionWordingVersion = 129
 	questWordingVersion        = 130
+	dialogueWordingVersion       = 132
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -18,6 +19,10 @@ var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable
 var questPhraseIDs = []string{
 	"task-open-errand", "task-open-keepsake", "task-done-errand", "task-done-keepsake",
 	"help-ask-errand", "help-ask-keepsake", "help-no", "help-done-speaker", "help-done-other",
+}
+
+var dialoguePhraseIDs = []string{
+	"help-intent", "give-base", "give-errand-thanks", "give-reward-thanks",
 }
 
 var longActionPhraseIDs = []string{
@@ -37,6 +42,9 @@ func (setup BakerySetup) addActionPhrases(b *Bakery) error {
 	}
 	if b.ContentVersion >= questWordingVersion {
 		ids = append(ids, questPhraseIDs...)
+	}
+	if b.ContentVersion >= dialogueWordingVersion {
+		ids = append(ids, dialoguePhraseIDs...)
 	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -143,6 +151,14 @@ func (b *Bakery) validatePhrases() error {
 		return nil
 	}
 	for _, id := range questPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < dialogueWordingVersion {
+		return nil
+	}
+	for _, id := range dialoguePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

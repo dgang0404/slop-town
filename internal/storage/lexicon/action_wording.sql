@@ -25,7 +25,11 @@ INSERT INTO pattern VALUES
  ('help-ask-keepsake','If you could bring me a {item}, I''d give you my {old}{reward}. I hardly use it.'),
  ('help-no','Not right now, thanks.'),
  ('help-done-speaker','Not any more. Thank you again for the {item}.'),
- ('help-done-other','Not any more, thanks. Someone already brought me the {item}.');
+ ('help-done-other','Not any more, thanks. Someone already brought me the {item}.'),
+ ('help-intent','Is there anything I can help you with?'),
+ ('give-base','You give the {item} to {recipient}.'),
+ ('give-errand-thanks','{speaker} smiles. “Thank you, that''s just what I needed.”'),
+ ('give-reward-thanks','{speaker} smiles and hands you the {reward}.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

@@ -46,6 +46,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 			return 1
 		}
 		fmt.Fprintf(stdout, "Profile of %s (timeline %s)\n", *actor, *timeline)
+		if name, role, subj, obj, _, err := storage.BakeryPlayerIdentity(*path, scope, *actor); err == nil {
+			fmt.Fprintf(stdout, "You are %s, a %s. Pronouns: %s/%s.\n", name, role, subj, obj)
+		}
 		if err == nil {
 			fmt.Fprintf(stdout, "%d%% chance of resting in place when both spots are available.\n", percent)
 		}

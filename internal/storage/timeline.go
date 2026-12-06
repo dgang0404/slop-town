@@ -294,6 +294,22 @@ func BakeryMemories(path string, scope simulation.Scope, actor string) ([]string
 	return bakery.MemoriesOf(actor), nil
 }
 
+// BakeryPlayerIdentity returns the player's seeded name, role and pronouns, for developer tools.
+func BakeryPlayerIdentity(path string, scope simulation.Scope, actor string) (name, role, subject, object, possessive string, err error) {
+	bakery, err := readBakery(path, scope)
+	if err != nil {
+		return "", "", "", "", "", err
+	}
+	if bakery == nil {
+		return "", "", "", "", "", fmt.Errorf("no saved town")
+	}
+	n, r, subj, obj, poss, ok := bakery.PlayerIdentityOf(actor)
+	if !ok {
+		return "", "", "", "", "", fmt.Errorf("no saved player identity for %q", actor)
+	}
+	return n, r, subj, obj, poss, nil
+}
+
 // BakeryGoal returns a saved character's life goal, for developer tools.
 func BakeryGoal(path string, scope simulation.Scope, actor string) (string, error) {
 	bakery, err := readBakery(path, scope)

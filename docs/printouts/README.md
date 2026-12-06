@@ -1,5 +1,9 @@
 # Printouts
 
+## Give dialogue and profile pronouns (version 132, 6 December 2026)
+
+Help-offer and give-item lines come from the catalog. The developer `profile` command shows the player’s saved name, role and pronouns on new towns.
+
 ## Seeded player and quest wording (versions 130–131, 6 December 2026)
 
 Errand task lists and help replies use catalog phrases. New towns save the player’s name, role and pronouns; the preview adds “You are …” before the arrival line.

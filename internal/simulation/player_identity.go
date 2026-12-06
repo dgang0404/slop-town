@@ -75,6 +75,18 @@ func (b *Bakery) playerIntroLine() string {
 	return strings.TrimSpace(text)
 }
 
+// PlayerIdentityOf returns the seeded person the player embodies, when saved.
+func (b *Bakery) PlayerIdentityOf(actor string) (name, role, subject, object, possessive string, ok bool) {
+	if b.ContentVersion < playerIdentityVersion || actor != b.playerID() {
+		return "", "", "", "", "", false
+	}
+	player := b.Entities[actor]
+	if player.IdentityName == "" {
+		return "", "", "", "", "", false
+	}
+	return player.IdentityName, player.PlayerRole, player.PronounSubject, player.PronounObject, player.PronounPossessive, true
+}
+
 func (b *Bakery) validatePlayerIdentity() error {
 	if b.ContentVersion < playerIdentityVersion || b.Town == "" {
 		return nil

@@ -34,6 +34,10 @@ var HelpLine = SpeechLine{Topic: "help", Intent: helpIntent, Tone: "warm"}
 
 const helpWords = "Is there anything I can help you with?"
 
+func (b *Bakery) helpIntentWords() string {
+	return b.phrase("help-intent", helpWords)
+}
+
 // QuestWant is one thing a resident might ask for. Its ID is what a save
 // records, and a content pack can add to the list (content.go). Every entry
 // must be something the town can supply.
@@ -210,18 +214,23 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 	}
 	item.Placement = Placement{HolderID: recipient}
 	payload := EventPayload{Target: itemID, HolderID: recipient}
-	message := "You give the " + item.Name + " to " + b.theName(recipient) + "."
+	recipientName := b.theName(recipient)
+	message := b.fillPhrase("give-base", "You give the {item} to {recipient}.", map[string]string{
+		"item": item.Name, "recipient": recipientName,
+	})
 	if i, ok := b.questBy(recipient); ok {
 		q := b.Quests[i]
 		want, _ := b.wantFor(q.Want)
+		speaker := capitalize(recipientName)
 		switch {
 		case q.DoneBy != "" || q.Dropped || !slices.Contains(q.Told, actorID) || item.Name != want.Item:
 		case q.isErrand():
 			payload.Errand = q.ID
-			message += "\n" + capitalize(b.theName(recipient)) + " smiles. “Thank you, that's just what I needed.”"
+			message += "\n" + b.fillPhrase("give-errand-thanks", speaker+" smiles. “Thank you, that's just what I needed.”", map[string]string{"speaker": speaker})
 		case b.Entities[q.Reward].Placement.HolderID == recipient:
 			payload.Reward = q.Reward
-			message += "\n" + capitalize(b.theName(recipient)) + " smiles and hands you the " + b.Entities[q.Reward].Name + "."
+			reward := b.Entities[q.Reward].Name
+			message += "\n" + b.fillPhrase("give-reward-thanks", speaker+" smiles and hands you the {reward}.", map[string]string{"speaker": speaker, "reward": reward})
 		}
 	}
 	return spatialEffect{kind: "item_given", payload: payload, message: message, entityID: itemID, entity: item}, nil
