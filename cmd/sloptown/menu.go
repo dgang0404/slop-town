@@ -57,7 +57,7 @@ func (s bakerySession) menu(cmd bakeryCommand) ([]menuChoice, *simulation.Scene,
 	}
 	choices = append(choices, menuChoice{setting, setting}, menuChoice{"quit", "quit"})
 	for i := range choices {
-		choices[i].label = noted(choices[i].label, scene.Difficulty) // Only the label: choosing sends the bare command.
+		choices[i].label = noted(choices[i].label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
 	}
 	return choices, &scene, nil
 }

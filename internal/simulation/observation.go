@@ -47,7 +47,8 @@ type Scene struct {
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
 
-	QuickGreetings bool // Whether greeting words distinguish familiar people from strangers.
+	QuickGreetings bool   // Whether greeting words distinguish familiar people from strangers.
+	WorkBench      string // Name of the workplace prep surface for command hints, if saved.
 }
 
 // ObserverDetail contains only the surroundings and sensations described to the actor.
@@ -125,6 +126,9 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Town, scene.Population = s.Bakery.TownSize()
 	scene.Street = s.Bakery.StreetName()
 	scene.QuickGreetings = s.Bakery.ContentVersion >= greetingsVersion
+	if s.Bakery.ContentVersion >= actionWordingVersion {
+		scene.WorkBench = s.Bakery.prepBenchName()
+	}
 	scene.WordDraw = seededSample(s.Bakery.Seed, "terminal/words", 0)
 	scene.Townsfolk = s.Bakery.townsfolkNames()
 	scene.Businesses = s.Bakery.BusinessNames()

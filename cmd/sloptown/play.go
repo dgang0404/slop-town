@@ -230,7 +230,7 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			}
 			fmt.Fprintln(out, "Available actions")
 			for _, option := range options {
-				fmt.Fprintln(out, "  "+noted(actionCommand(option), scene.Difficulty))
+				fmt.Fprintln(out, "  "+noted(actionCommand(option), scene.Difficulty, scene.WorkBench))
 			}
 			continue
 		case "journal accounts", leadsCommand:

@@ -23,7 +23,7 @@ For routine transcript checks, use the seed-42 base game. Add a scenario when it
 4. **Done in version 125.** Seed the starting workplace from multiple eligible building kinds, with matching jobs, rooms, entrances and equipment. Every seed must still provide a reachable source of food.
 5. **Done in version 126.** Verify a bakery-free town through ordinary play. Find food, take it, meet a resident, save, reopen and continue. Check other seeds and an older save too.
 6. **Done in version 127.** Extend seeded locations, layouts and room contents across town. The catalog supplies workplace prep fixtures and a shop-floor fixture per business, with seeded names and close details. Seed 42 still names the prep bench “prep bench”.
-7. Draw action wording, descriptions, dialogue, errands and narration from database-backed vocabulary and patterns. Verify grammar, content pack overrides and what the character can perceive.
+7. **Partly complete in version 128.** Easy-mode command hints and knead feedback phrases come from SQLite; knead hints name the saved workplace bench. **Next** extend the same pattern to other action outcomes, dialogue, errands and narration.
 8. Generate the player as a seeded person with a role, starting abilities and an opening that fits their life.
 9. Generate identities and pronouns for the whole cast, including queer and trans people. Carry them through conversation, narration and saves.
 10. Give each character personal thresholds for low and good spirits. Continue the feelings audit from there.

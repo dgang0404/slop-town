@@ -1,5 +1,9 @@
 # Printouts
 
+## Action wording from the catalog (version 128, 6 December 2026)
+
+Easy command notes and knead outcome lines are loaded from SQLite. New towns save those knead phrases on the timeline. Seed 42 knead text is unchanged.
+
 ## Room fixtures from the catalog (version 127, 6 December 2026)
 
 New towns read workplace prep surfaces and one shop fixture per street business from SQLite. Each fixture gets a seeded display name and close detail; validation allows shop counters on business floors. Seed 42 still names the workplace bench “prep bench”. The Phase 0 fixture hash is unchanged (`60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`). Routine seed-42 base-game replay is still the owner’s checkpoint before push.

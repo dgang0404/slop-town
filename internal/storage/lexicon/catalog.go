@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	_ "embed"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -26,6 +27,7 @@ type wordIndex struct {
 	jobs             map[string]map[string]catalog.Job
 	workplaceKinds   []string
 	fixtures         map[string][]roomFixtureRow
+	hints            map[string]string
 }
 
 type roomFixtureRow struct {
@@ -47,7 +49,7 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := conn.Raw(func(driver any) error { return driver.(interface{ Deserialize([]byte) error }).Deserialize(database) }); err != nil {
 		return nil, err
 	}
-	c := &wordIndex{words: map[string][]string{}, patterns: map[string]string{}, staff: map[string][]catalog.StaffPost{}, fixtures: map[string][]roomFixtureRow{}}
+	c := &wordIndex{words: map[string][]string{}, patterns: map[string]string{}, staff: map[string][]catalog.StaffPost{}, fixtures: map[string][]roomFixtureRow{}, hints: map[string]string{}}
 	rows, err := conn.QueryContext(ctx, "SELECT role, lemma FROM choice JOIN word USING(pos,lemma) ORDER BY role,lemma")
 	if err != nil {
 		return nil, err
@@ -113,6 +115,21 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := fixtures.Err(); err != nil {
 		return nil, err
 	}
+	hints, err := conn.QueryContext(ctx, "SELECT prefix,hint FROM command_hint")
+	if err != nil {
+		return nil, err
+	}
+	defer hints.Close()
+	for hints.Next() {
+		var prefix, hint string
+		if err := hints.Scan(&prefix, &hint); err != nil {
+			return nil, err
+		}
+		c.hints[prefix] = hint
+	}
+	if err := hints.Err(); err != nil {
+		return nil, err
+	}
 	for kind := range c.staff {
 		if len(c.staff[kind]) > 0 && c.jobs[kind] != nil {
 			c.workplaceKinds = append(c.workplaceKinds, kind)
@@ -147,6 +164,28 @@ func Food(draw func(string) uint64) (source, food, detail string, err error) {
 		return "", "", "", fmt.Errorf("missing food generation pattern")
 	}
 	return fill.Replace(c.patterns["source"]), food, fill.Replace(c.patterns["detail"]), nil
+}
+
+// Pattern returns one saved phrase body.
+func Pattern(id string) (string, error) {
+	c, err := load()
+	if err != nil {
+		return "", err
+	}
+	body := c.patterns[id]
+	if body == "" {
+		return "", fmt.Errorf("missing pattern %q", id)
+	}
+	return body, nil
+}
+
+// CommandHints returns easy-mode command prefixes and their notes.
+func CommandHints() (map[string]string, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	return maps.Clone(c.hints), nil
 }
 
 // RoomFixtures returns catalog furnishings for a location key such as *workplace or *shop.

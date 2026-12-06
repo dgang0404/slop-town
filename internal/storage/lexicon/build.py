@@ -16,5 +16,6 @@ with tarfile.open(sys.argv[1]) as source, sqlite3.connect(sys.argv[2]) as db:
     db.executescript((root / 'furnishings.sql').read_text())
     db.executescript((root / 'workplaces.sql').read_text())
     db.executescript((root / 'room_contents.sql').read_text())
+    db.executescript((root / 'action_wording.sql').read_text())
     db.execute("CREATE TABLE attribution(notice TEXT)")
     db.execute("INSERT INTO attribution VALUES (?)", ((root/'LICENSE-WordNet').read_text(),))

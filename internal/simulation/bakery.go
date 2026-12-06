@@ -189,7 +189,8 @@ type Bakery struct {
 	Businesses       []Business     `json:",omitempty"` // The town's businesses besides the bakery.
 	ErrandsDay       int64          `json:",omitempty"` // The last town day requests came and went (changes.go).
 	Mystery          *Mystery       `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
-	PrepCell         CellPosition   `json:",omitempty"`
+	PrepCell         CellPosition       `json:",omitempty"`
+	Phrases          map[string]string  `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
 	Letters          []letter                   `json:",omitempty"`
@@ -212,6 +213,7 @@ type BakerySetup struct {
 	Furnishings   func(func(string) uint64) (string, string, string, string, error) `json:"-"`
 	FoodCatalog   func(func(string) uint64) (string, string, string, error)         `json:"-"`
 	RoomFixtures  func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
+	Phrases       func(string) (string, error)                                     `json:"-"`
 	Resident    bool
 	Practice    bool // Includes both workers in a bakery with use-based endurance.
 	Workroom    bool // Add a linked workroom to a generated bakery.
@@ -352,6 +354,7 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// actionWordingVersion (128, in action_wording.go): knead feedback and easy command hints come from the catalog.
 	// roomContentVersion (127, in room_contents.go): workplace and shop fixtures come from the catalog.
 	// residentContactVersion (124, in resident_contacts.go): hosts and contacts come from the residents.
 	// jobDutyVersion (123, in job_duty.go): workplace shifts, experience and duties come from catalog jobs.
@@ -367,7 +370,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = roomContentVersion
+	latestContentVersion = actionWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -410,7 +413,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = roomContentVersion
+		b.ContentVersion = actionWordingVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -428,6 +431,9 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			b.ContentVersion = businessVersion
 		}
 		if err := b.addPrepBench(setup, clock); err != nil { // After any step back to an older version, which has none (everyday.go).
+			return nil, err
+		}
+		if err := setup.addActionPhrases(b); err != nil {
 			return nil, err
 		}
 		b.addValues()    // After the families, whose households pass values on.
@@ -713,6 +719,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validQuests(); err != nil {
+		return err
+	}
+	if err := b.validatePhrases(); err != nil {
 		return err
 	}
 	if b.ContentVersion >= bakingContentVersion {

@@ -21,10 +21,10 @@ func TestEasyCommandNotes(t *testing.T) {
 		"journal leads":                "journal leads // see which witnesses you could ask",
 		"give my number to the porter": "give my number to the porter // let them phone you",
 	} {
-		if got := noted(command, simulation.Easy); got != want {
+		if got := noted(command, simulation.Easy, "prep bench"); got != want {
 			t.Fatal(got)
 		}
-		if got := noted(command, simulation.Hard); got != command {
+		if got := noted(command, simulation.Hard, "prep bench"); got != command {
 			t.Fatal(got)
 		}
 	}
@@ -54,7 +54,7 @@ func TestEasyCommandNotes(t *testing.T) {
 		{Action: simulation.ActionWater, Args: simulation.ActionArgs{Target: "mint"}},
 		{Action: simulation.ActionHarvest, Args: simulation.ActionArgs{Target: "mint"}},
 	} {
-		if command := actionCommand(option); !strings.Contains(noted(command, simulation.Easy), noteMark) {
+		if command := actionCommand(option); !strings.Contains(noted(command, simulation.Easy, "prep bench"), noteMark) {
 			t.Fatal("no note for", command)
 		}
 	}
