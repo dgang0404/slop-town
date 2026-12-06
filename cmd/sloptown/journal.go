@@ -409,6 +409,8 @@ func remembered(sentence string) string {
 		return "I went down to the basement."
 	case "You climb the stairs into the bakery.":
 		return "I climbed the stairs into the bakery."
+	case "You are in the basement.":
+		return "I was in the basement."
 	case "You are in the basement under the bakery.":
 		return "I was in the basement under the bakery."
 	case "You go down to the porter's basement.":

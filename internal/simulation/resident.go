@@ -25,24 +25,33 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 		}
 		events = append(events, action)
 	}
-	porterID := b.firstWorker("porter")
-	spoke := false
-	if porterID != primary.ActorID && (b.holdsBothCircles(porterID) || b.missedTheOtherCircle(porterID)) {
-		for _, effect := range b.residentBothCircles(porterID) {
-			action := primary.child(primary.Sequence+uint64(len(events))+1, effect.entityID, "spatial", effect.kind, effect.payload)
+	var spoke string
+	for _, post := range posts {
+		id := url.PathEscape(b.WorldID) + "/" + post.LocalID()
+		if b.ContentVersion < residentContactVersion && id != b.firstWorker("porter") {
+			continue
+		}
+		if id == primary.ActorID || !(b.holdsBothCircles(id) || b.missedTheOtherCircle(id)) {
+			continue
+		}
+		for _, effect := range b.residentBothCircles(id) {
+			action := primary.child(primary.Sequence+uint64(len(events))+1, id, "spatial", effect.kind, effect.payload)
 			if err := b.applySpatial(&action, effect, clock); err != nil {
 				return nil, nil, err
 			}
 			events = append(events, action)
-			spoke = true
+			spoke = id
+		}
+		if spoke != "" {
+			break
 		}
 	}
 	for _, post := range posts {
 		role := post.LocalID()
-		if spoke && url.PathEscape(b.WorldID)+"/"+role == porterID {
+		id := url.PathEscape(b.WorldID) + "/" + role
+		if spoke == id {
 			continue
 		}
-		id := url.PathEscape(b.WorldID) + "/" + role
 		if id == primary.ActorID || (primary.Kind == "call_answered" && primary.Payload.Target == id) || b.residentBusy(id, clock.Tick()) {
 			continue
 		}
@@ -288,7 +297,7 @@ func (b *Bakery) secondCircle(primary Event) spatialEffect {
 	busy := map[string]bool{primary.ActorID: true, primary.Payload.Target: true}
 	var idle []string
 	for id, e := range b.Entities {
-		if e.Kind != Actor || busy[id] {
+		if !e.aware() || busy[id] {
 			continue
 		}
 		idle = append(idle, id)
@@ -331,21 +340,17 @@ func (b *Bakery) weighDeliveryTime(event Event) {
 	if b.ContentVersion < answerFirstVersion || event.Payload.Dialogue.Words != "At noon." {
 		return
 	}
-	bakerID := b.firstWorker("baker")
-	if bakerID == event.ActorID {
-		return
-	}
-	baker := b.Entities[bakerID]
-	if baker.Kind != Actor {
-		return
-	}
 	speaker := b.Entities[event.ActorID].Placement.Cell
-	if !b.soundReaches(speaker, baker.Placement.Cell, conversationReach) {
-		return
+	for _, post := range b.staffPosts() {
+		id := url.PathEscape(b.WorldID) + "/" + post.LocalID()
+		listener := b.Entities[id]
+		if id == event.ActorID || !b.supplyContact(id) || !listener.aware() || !b.soundReaches(speaker, listener.Placement.Cell, conversationReach) {
+			continue
+		}
+		listener.Occupied = true
+		listener.WeightTurns = b.weightLength()
+		b.Entities[id] = listener
 	}
-	baker.Occupied = true
-	baker.WeightTurns = b.weightLength()
-	b.Entities[bakerID] = baker
 }
 
 // A rested resident who can hear both circles answers each one once.
@@ -372,6 +377,9 @@ func (b *Bakery) residentBothCircles(speaker string) []spatialEffect {
 		aside, asideLine = missed, b.repeatWords()
 	}
 	say := func(to, words string) spatialEffect {
+		if b.ContentVersion >= residentContactVersion && (!b.Entities[to].aware() || !b.soundReaches(b.Entities[speaker].Placement.Cell, b.Entities[to].Placement.Cell, conversationReach)) {
+			return spatialEffect{}
+		}
 		if b.alreadyBridged(speaker, to) {
 			return spatialEffect{}
 		}
@@ -403,6 +411,24 @@ func (b *Bakery) apartFrom(primary Event, speaker, listener string) bool {
 
 func (b *Bakery) residentConversation(primary Event) spatialEffect {
 	prefix := url.PathEscape(b.WorldID) + "/"
+	if b.ContentVersion >= residentContactVersion {
+		var available []string
+		for _, post := range b.staffPosts() {
+			id := prefix + post.LocalID()
+			if id == primary.ActorID || id == primary.Payload.Target || b.onDutyAt(id, primary.Tick) == "" || b.residentBusy(id, primary.Tick) {
+				continue
+			}
+			for _, other := range available {
+				if b.Entities[other].Placement.Cell == b.Entities[id].Placement.Cell {
+					if effect := b.coworkerConversation(primary, other, id); effect.kind != "" {
+						return effect
+					}
+				}
+			}
+			available = append(available, id)
+		}
+		return spatialEffect{}
+	}
 	baker, porter := b.firstWorker("baker"), b.firstWorker("porter")
 	if primary.ActorID == baker || primary.ActorID == porter {
 		return spatialEffect{}
@@ -415,7 +441,10 @@ func (b *Bakery) residentConversation(primary Event) spatialEffect {
 	if b.Entities[baker].Placement.Cell != station || b.Entities[porter].Placement.Cell != station {
 		return spatialEffect{}
 	}
-	speaker, listener := baker, porter
+	return b.coworkerConversation(primary, baker, porter)
+}
+
+func (b *Bakery) coworkerConversation(primary Event, speaker, listener string) spatialEffect {
 	if !b.recognizes(speaker, listener) {
 		speaker, listener = listener, speaker
 		if !b.recognizes(speaker, listener) {

@@ -100,7 +100,7 @@ func (b *Bakery) PlaceNames(actorID string) []string {
 		switch place {
 		case homePlace:
 			if b.homeStyle().hosted {
-				names = append(names, "home: the "+b.Entities[b.Home.Host].Name+"'s basement")
+				names = append(names, "home: "+b.theName(b.Home.Host)+"'s basement")
 			} else {
 				names = append(names, "home: your "+b.Home.Kind)
 			}

@@ -203,19 +203,12 @@ type Resident struct {
 
 // Census lists everyone who lives in town, the four first, for developer tools.
 func (b *Bakery) Census() []Resident {
-	prefix := url.PathEscape(b.WorldID) + "/"
 	var people []Resident
-	roles := make([]string, 0, len(b.staffPosts())+len(tableRoles))
-	for _, post := range b.staffPosts() {
-		roles = append(roles, post.LocalID())
-	}
-	for _, role := range append(roles, tableRoles...) {
-		if e := b.Entities[prefix+role]; e.Kind == Actor {
-			people = append(people, Resident{ID: prefix + role, Name: e.Name})
+	for _, id := range b.residentIDs() {
+		if !b.isTownsfolk(id) {
+			people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Dead: b.Entities[id].Dead})
+			continue
 		}
-	}
-	for n := 1; n <= b.townsfolkCount(); n++ {
-		id := b.TownsfolkID(n)
 		kind := b.homeOf(id).Kind
 		home := "a " + kind
 		if kind == apartmentHome {

@@ -4,7 +4,7 @@
 
 The base game, with no mod. This is the same town as the two mystery printouts (same seed, people, names and past), with only the foundation: the town's routines, errands, talk, and the narrator telling the player's story after a Shakespeare play. Nobody dies.
 
-On the first morning the player greets the porter, who would trade an old pocket mirror for a mint sprig. The mint planter is dry, so the player waters it and spends the day talking with familiar people: the clerk and the guest at their table, Kenji Kowalski (“I'd like people round here to think well of me.”), Ruth Ali in the greengrocer's, and Alma Delacroix. By early afternoon the mint has new leaves. The player picks a sprig, takes it to the porter in the bakery, gets the mirror and looks into it. They go home early, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after Twelfth Night.**
+On the first morning the player greets the porter and waters the dry mint planter. At the table, the clerk offers an old pocket mirror for a mint sprig. While the leaves grow, the player talks with the guest, Kenji Kowalski (“I'd like people round here to think well of me.”), Ruth Ali in the greengrocer's, and Alma Delacroix. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home early, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after Twelfth Night.**
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -107,7 +107,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You say, “Is there anything I can help you with?” The porter replies, “If you could bring me a mint sprig, I'd give you my old pocket mirror. I hardly use it.”
+You say, “Is there anything I can help you with?” The porter replies, “Not right now, thanks.”
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -216,8 +216,7 @@ You water the mint planter using its spout.
 You find the mint planter damp, a brass watering spout over the soil.
 
 > tasks
-What people have asked you for
-  Bring the porter a mint sprig for their pocket mirror.
+Nobody has asked you for anything.
 
 > walk to the clerk
 
@@ -258,9 +257,9 @@ What do you say?
   11. You can reach me on 101 at the street phone.
 Enter a number, or type cancel or another command to move on.
 
-> 5
+> 4
 
-You say, “What's been on your mind lately?” The clerk replies, “I'd like to know a great deal more than I do.”
+You say, “Is there anything I can help you with?” The clerk replies, “If you could bring me a mint sprig, I'd give you my old pocket mirror. I hardly use it.”
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -296,7 +295,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You say, “How are you holding up?” The guest doesn't answer straight away. The baker looks preoccupied.
+You say, “How are you holding up?” The guest doesn't answer straight away.
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -341,7 +340,6 @@ You are on the street.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the damp mint planter.
   • To the north: the baker, the porter, and the street phone.
-  • The baker looks preoccupied.
   • In the painted food basket: the carrot.
   • To the southeast: the closed Ali door.
   • Familiar faces: the clerk, the guest, the baker, the porter, and Kenji Kowalski.
@@ -425,8 +423,6 @@ You wait.
 Nora Wong goes out of sight.
 Kenji Kowalski goes out of sight.
   • To the north: the baker and the porter.
-  • The baker looks preoccupied.
-The baker looks preoccupied.
 It is around noon now.
 
 > walk to the mint planter
@@ -436,7 +432,6 @@ You walk toward the mint planter.
   • To the northeast: the open painted door.
   • Inside the bakery: the open cupboard.
   • In the bakery doorway: the baker and the porter.
-  • The baker looks preoccupied.
 You reach the mint planter.
   • Inside the bakery: the bakery phone and the prep bench.
   • Beside you: the baker and the porter.
@@ -625,99 +620,90 @@ Available actions
 
 You harvest a mint sprig from the mint planter. The mint planter is now cut back to short stems.
 
-> go into the bakery
+> walk to the clerk
 
-You walk toward the bakery. You reach the bakery doorway.
+You walk toward the clerk.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • Outside on the street: the clerk, the guest, the mint planter, and the street phone.
   • Inside the bakery: the open cupboard.
-You enter the bakery.
+You reach the clerk.
+  • To the southeast: the closed Ali door.
 
-> give the mint sprig to the porter
+> give the mint sprig to the clerk
 
-You give the mint sprig to the porter. The porter smiles and hands you the pocket mirror. You carry the pocket mirror. The porter's eyes have brightened.
+You give the mint sprig to the clerk. The clerk smiles and hands you the pocket mirror. The clerk has a small smile at the corners of their mouth. You carry the pocket mirror.
 
 > tasks
 Nobody is waiting on you for anything now.
 What you've done for people
-  Brought the porter a mint sprig for their pocket mirror.
+  Brought the clerk a mint sprig for their pocket mirror.
 
 > look in the mirror
 
 You spend a minute looking yourself over in the pocket mirror. Strength: 6 of 10. Intellect: 6 of 10. Charm: 6 of 10. Coordination: 6 of 10. Perception: 6 of 10. Personality: outgoing 5, curious 5, careful 5, warm 5, nerves 5 (out of 10). Emotional endurance: 8 of 10, with 0 spent. Feelings: embarrassed 0, irritated 0, pleased 0 (out of 3). Mood: +0 (from -3 to +3).
 
 > look
-You are in the bakery.
-  • To the east: the bakery phone.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • To the west: the open painted door.
+You are on the street.
+  • To the west: the clerk (sitting) and the guest (sitting).
+  • The clerk has a small smile at the corners of their mouth.
+  • To the south: the open painted food basket.
   • You carry the pocket mirror.
-  • Outside on the street: the mint planter with clipped stems.
-  • To the north: the open cupboard.
-  • Beside you: the baker, the porter, and the prep bench.
-  • The porter's eyes have brightened.
-  • Familiar faces: the baker and the porter.
+  • To the southwest: the closed door of the greengrocer's.
+  • To the northwest: the mint planter with clipped stems.
+  • In the painted food basket: the carrot.
+  • To the north: the street phone.
+  • To the southeast: the closed Ali door.
+  • Familiar faces: the clerk and the guest.
 
-. ? # **c* .
-y . / @aa* T
-. ? # .    .
-? ? ? .    .
-? ? ? #    #
-? ? ? ?    ?
-? ? ? ?    ?
-? ? ? ?    ?
+.  .  # ? ?
+y  .  ? ? ?
+.  T  # ? ?
+aa @  # ? ?
++  .  + ? ?
+?  .  ? ? ?
+?  .  ? ? ?
+?  c* ? ? ?
 
-> talk to the porter
+> talk to the clerk
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I saw your eyes brighten.
+  6. I saw you give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
-  10. Where can I write to you?
-  11. What number can I reach you on?
+  10. You can write to me at Box 1, Town Post.
+  11. You can reach me on 101 at the street phone.
 Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You say, “How are you holding up?” The porter replies, “Doing all right, thank you.”
+You say, “How are you holding up?” The clerk doesn't answer straight away.
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I checked in on you. You said you felt fine.
+  6. I saw you give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
-  10. Where can I write to you?
-  11. What number can I reach you on?
+  10. You can write to me at Box 1, Town Post.
+  11. You can reach me on 101 at the street phone.
 Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
 
-> go out to the street
-
-You head outside. You reach the bakery doorway.
-  • Inside the bakery: the bakery phone, the cupboard, the baker, the porter, and the prep bench.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
-  • To the south: the open painted food basket.
-  • To the southwest: the closed door of the greengrocer's.
-  • In the painted food basket: the carrot.
-
 > wait until evening
 
 You wait.
+  • To the north: the baker and the porter.
 You notice Alma Delacroix to the south, a familiar face.
 You stop waiting. Alma Delacroix comes up to you.
-  • Beside you: the baker and the porter.
 
 > hi alma delacroix
 
@@ -730,7 +716,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I checked in on the porter. They said they felt fine.
+  6. I saw the clerk give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -747,7 +733,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I checked in on the porter. They said they felt fine.
+  6. I saw the clerk give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -758,14 +744,13 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You say, “Is there anything I can help you with?” Alma Delacroix replies, “Not right now, thanks.”
-  • You notice Esther Lindqvist to the south, a familiar face (walking out with Nora Wong).
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I checked in on the porter. They said they felt fine.
+  6. I saw the clerk give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -779,12 +764,16 @@ Cancelled.
 > wait until evening
 
 You wait.
+You notice Esther Lindqvist to the south, a familiar face (walking out with Nora Wong).
 Esther Lindqvist goes out of sight.
-Ruth Ali comes back into view, to the south.
+Alma Delacroix goes out of sight.
+You stop waiting. Ruth Ali comes up to you.
+
+> wait until evening
+
 Ruth Ali goes out of sight.
+Alma Delacroix comes back into view, to the north.
 You stop waiting. Alma Delacroix comes up to you.
-  • Inside the bakery: the baker and the porter.
-  • In the bakery doorway: Alma Delacroix.
 
 > wait until evening
 
@@ -793,30 +782,34 @@ Alma Delacroix goes out of sight.
 You notice Wei Vasquez to the south, a familiar face.
 You stop waiting. Wei Vasquez comes up to you.
 
-> wait until evening
-
-You wait.
-It is evening now.
-  • Nora Wong comes back into view, to the south.
-  • Inside the bakery: Wei Vasquez.
-
 > time
-Day 1 of spring, year 1, 17:00 (evening).
+Day 1 of spring, year 1, 16:29 (afternoon).
 
 > story
-The day so far: The morning passed quietly on the street. The day passed quietly on the street. I brought the porter what they'd asked for.
+The day so far: The morning passed quietly on the street. The day passed quietly on the street. I brought the clerk what they'd asked for.
 
 > wait until late evening
 
+You wait.
+Wei Vasquez goes out of sight.
+Nora Wong comes back into view, to the south.
+  • To the north: the baker and the porter.
+  • Wei Vasquez comes back into view, to the north.
 You stop waiting. Wei Vasquez comes up to you.
-  • In the bakery doorway: the baker, the porter, and Wei Vasquez.
-  • Nora Wong moves farther away.
+  • Nora Wong goes out of sight.
 
 > time
-Day 1 of spring, year 1, 17:01 (evening).
+Day 1 of spring, year 1, 17:03 (evening).
 
 > go home
 
+You head home.
+  • In the cupboard: the recipe book, the sack of flour, and the spatula.
+  • To the northeast: the open painted door.
+  • Inside the bakery: the open cupboard.
+  • To the south: Wei Vasquez.
+  • Inside the bakery: the bakery phone and the prep bench.
+  • Wei Vasquez moves farther away.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
   • You see the closed wardrobe in your bedroom.
@@ -838,11 +831,11 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: The morning passed quietly on the street. The day passed quietly on the street. I brought the porter what they'd asked for.
+Looking back on the day: The morning passed quietly on the street. The day passed quietly on the street. I brought the clerk what they'd asked for.
 You wake up.
 
 > time
-Day 2 of spring, year 1, 1:07 (night).
+Day 2 of spring, year 1, 1:11 (night).
 
 > wait until morning
 
@@ -911,7 +904,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I checked in on the porter. They said they felt fine.
+  6. I saw you give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -921,14 +914,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You say, “Is there anything I can help you with?” The clerk replies, “Not right now, thanks.”
+You say, “Is there anything I can help you with?” The clerk replies, “Not any more. Thank you again for the mint sprig.” You feel a small glow of pleasure.
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. What's been on your mind lately?
-  6. I checked in on the porter. They said they felt fine.
+  6. I saw you give a small smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -950,5 +943,5 @@ Chapter 1 — A stranger in town
 “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 1 of spring, year 1
-The morning passed quietly on the street. The day passed quietly on the street. I brought the porter what they'd asked for. The day passed quietly at home.
+The morning passed quietly on the street. The day passed quietly on the street. I brought the clerk what they'd asked for. The day passed quietly at home.
 ```

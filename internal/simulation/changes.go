@@ -102,9 +102,9 @@ func (b *Bakery) morningErrands(today int64) {
 		return
 	}
 	var askers []string
-	for _, c := range b.Census() {
-		if _, open := b.openRequest(c.ID); !open && b.Entities[c.ID].aware() {
-			askers = append(askers, c.ID)
+	for _, id := range b.residentIDs() {
+		if _, open := b.openRequest(id); !open && b.Entities[id].aware() {
+			askers = append(askers, id)
 		}
 	}
 	day := uint64(today)

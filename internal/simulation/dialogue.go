@@ -120,7 +120,7 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 		add(BreadLine, breadWords)
 	}
 
-	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && listener == b.firstWorker("baker") && !grieving {
+	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && b.supplyContact(listener) && !grieving {
 		add(SpeechLine{Topic: "workroom", Intent: "ask_supplies", Tone: "curious"}, "Do you need anything for the workroom?")
 	}
 
@@ -651,7 +651,7 @@ func (b *Bakery) sawSupplyDelivery(witness, helper, tool, drawer string) bool {
 // one person's number to one listener through the ordinary disclosure event.
 func (b *Bakery) offerHelperNumber(x *Exchange, baker, helper string) {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if baker != b.firstWorker("baker") || b.contact(helper, baker, ActionCall).Number != "" {
+	if !b.supplyContact(baker) || b.contact(helper, baker, ActionCall).Number != "" {
 		return
 	}
 	tool := b.Entities[prefix+"order"].RequestedItem

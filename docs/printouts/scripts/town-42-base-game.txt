@@ -17,7 +17,7 @@ talk to the table
 2
 hi clerk
 talk to the clerk
-5
+4
 hi guest
 talk to the guest
 2
@@ -50,15 +50,14 @@ wait an hour
 examine the mint planter
 what can I do here?
 harvest the mint planter
-go into the bakery
-give the mint sprig to the porter
+walk to the clerk
+give the mint sprig to the clerk
 tasks
 look in the mirror
 look
-talk to the porter
+talk to the clerk
 2
 cancel
-go out to the street
 wait until evening
 hi alma delacroix
 talk to alma delacroix

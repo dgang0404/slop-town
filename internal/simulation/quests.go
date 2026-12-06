@@ -106,13 +106,12 @@ func (b *Bakery) addQuests() {
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	var givers []string
-	var roles []string
-	for _, post := range b.staffPosts() {
-		roles = append(roles, post.LocalID())
-	}
-	for _, role := range append(roles, tableRoles...) {
-		if b.Entities[prefix+role].Kind == Actor {
-			givers = append(givers, prefix+role)
+	for _, id := range b.residentIDs() {
+		if b.ContentVersion < residentContactVersion && b.isTownsfolk(id) {
+			continue
+		}
+		if b.Entities[id].aware() && b.canKeepReward(id) {
+			givers = append(givers, id)
 		}
 	}
 	if len(givers) == 0 {
@@ -209,7 +208,7 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 	}
 	item.Placement = Placement{HolderID: recipient}
 	payload := EventPayload{Target: itemID, HolderID: recipient}
-	message := "You give the " + item.Name + " to the " + to.Name + "."
+	message := "You give the " + item.Name + " to " + b.theName(recipient) + "."
 	if i, ok := b.questBy(recipient); ok {
 		q := b.Quests[i]
 		want, _ := b.wantFor(q.Want)
@@ -217,10 +216,10 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 		case q.DoneBy != "" || q.Dropped || !slices.Contains(q.Told, actorID) || item.Name != want.Item:
 		case q.isErrand():
 			payload.Errand = q.ID
-			message += "\nThe " + to.Name + " smiles. “Thank you, that's just what I needed.”"
+			message += "\n" + capitalize(b.theName(recipient)) + " smiles. “Thank you, that's just what I needed.”"
 		case b.Entities[q.Reward].Placement.HolderID == recipient:
 			payload.Reward = q.Reward
-			message += "\nThe " + to.Name + " smiles and hands you the " + b.Entities[q.Reward].Name + "."
+			message += "\n" + capitalize(b.theName(recipient)) + " smiles and hands you the " + b.Entities[q.Reward].Name + "."
 		}
 	}
 	return spatialEffect{kind: "item_given", payload: payload, message: message, entityID: itemID, entity: item}, nil
@@ -260,10 +259,10 @@ func (b *Bakery) OpenTasks(actor string) []string {
 		}
 		want, _ := b.wantFor(q.Want)
 		if q.isErrand() {
-			tasks = append(tasks, "Bring the "+b.Entities[q.Giver].Name+" a "+want.Item+".")
+			tasks = append(tasks, "Bring "+b.theName(q.Giver)+" a "+want.Item+".")
 			continue
 		}
-		tasks = append(tasks, "Bring the "+b.Entities[q.Giver].Name+" a "+want.Item+" for their "+b.Entities[q.Reward].Name+".")
+		tasks = append(tasks, "Bring "+b.theName(q.Giver)+" a "+want.Item+" for their "+b.Entities[q.Reward].Name+".")
 	}
 	return tasks
 }
@@ -348,7 +347,8 @@ func (b *Bakery) validQuests() error {
 	for _, q := range b.Quests {
 		_, wanted := b.wantFor(q.Want)
 		reward := b.Entities[q.Reward]
-		if ids[q.ID] || b.Entities[q.Giver].Kind != Actor || !wanted {
+		if ids[q.ID] || b.Entities[q.Giver].Kind != Actor || !wanted ||
+			(b.ContentVersion >= residentContactVersion && (q.Giver == b.playerID() || !(b.isTownsperson(q.Giver) || b.isTownsfolk(q.Giver)))) {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
 		ids[q.ID] = true

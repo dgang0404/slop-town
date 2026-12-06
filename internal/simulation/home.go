@@ -142,6 +142,10 @@ var basementReasons = []HardLuck{
 func (b *Bakery) homeStyle() homeStyle {
 	style := homeStyles[b.Home.Kind]
 	if style.hosted {
+		if b.ContentVersion >= residentContactVersion {
+			style.place, style.goOut = InHostedBasement, "You climb up to the street."
+			return style
+		}
 		host := basementHosts[b.hostRole()]
 		style.place, style.goHome, style.goOut, style.underBakery = host.place, host.goHome, host.goOut, host.underBakery
 	}
@@ -159,7 +163,11 @@ func (b *Bakery) HomeStory(actor string) string {
 	}
 	for _, r := range b.reasonList() {
 		if r.ID == b.Home.Reason {
-			return strings.ReplaceAll(r.Story, "{host}", b.Entities[b.Home.Host].Name)
+			story := r.Story
+			if b.isTownsfolk(b.Home.Host) {
+				story = strings.NewReplacer("the {host}", "{host}", "The {host}", "{host}").Replace(story)
+			}
+			return strings.ReplaceAll(story, "{host}", b.Entities[b.Home.Host].Name)
 		}
 	}
 	return ""
@@ -265,28 +273,42 @@ func (b *Bakery) addHome() {
 	style := homeStyles[kind]
 	prefix := url.PathEscape(b.WorldID) + "/"
 	home := &Home{Kind: kind, Owner: prefix + "player", FloorID: prefix + kind}
+	home.Outside = b.homeOutside(style)
 	if style.hosted {
 		// The seed chooses whose basement it is and why the player is there.
 		var hosts []string
-		for _, post := range b.staffPosts() {
-			role := post.Role
-			if _, canHost := basementHosts[role]; !canHost {
-				continue
+		if b.ContentVersion >= residentContactVersion {
+			for _, h := range b.Homes {
+				for _, id := range h.household() {
+					if b.Entities[id].aware() && !b.isChild(id) {
+						hosts = append(hosts, id)
+					}
+				}
 			}
-			if b.Entities[prefix+post.LocalID()].Kind == Actor {
-				hosts = append(hosts, post.LocalID())
+		} else {
+			for _, post := range b.staffPosts() {
+				role := post.Role
+				if _, canHost := basementHosts[role]; !canHost {
+					continue
+				}
+				if b.Entities[prefix+post.LocalID()].Kind == Actor {
+					hosts = append(hosts, prefix+post.LocalID())
+				}
 			}
 		}
 		if len(hosts) == 0 {
 			return
 		}
-		role := hosts[seededSample(b.Seed, "basement-host", 0)%uint64(len(hosts))]
-		home.Host = prefix + role
+		home.Host = hosts[seededSample(b.Seed, "basement-host", 0)%uint64(len(hosts))]
 		reasons := b.reasonList()
 		home.Reason = reasons[seededSample(b.Seed, "basement-reason", 0)%uint64(len(reasons))].ID
-		style.underBakery = basementHosts[b.role(home.Host)].underBakery
+		if b.ContentVersion >= residentContactVersion {
+			home.Outside = b.homeOf(home.Host).Outside
+		} else {
+			style.underBakery = basementHosts[b.role(home.Host)].underBakery
+			home.Outside = b.homeOutside(style)
+		}
 	}
-	home.Outside = b.homeOutside(style)
 	home.Cells = newCells(bakeryHeight)
 	for y, line := range style.plan {
 		for x, tile := range line {
@@ -353,6 +375,9 @@ func (b *Bakery) goOut(actorID string, actor SpatialEntity) (spatialEffect, *act
 func (b *Bakery) validHome() error {
 	h := b.Home
 	if h == nil {
+		if b.ContentVersion >= residentContactVersion && homeFor(b.Difficulty) != "" {
+			return fmt.Errorf("missing player home")
+		}
 		return nil
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
@@ -361,8 +386,12 @@ func (b *Bakery) validHome() error {
 		return fmt.Errorf("invalid home")
 	}
 	if homeStyles[h.Kind].hosted {
-		role := b.role(h.Host)
-		if _, known := basementHosts[role]; !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(b.reasonList(), func(r HardLuck) bool { return r.ID == h.Reason }) {
+		_, known := basementHosts[b.role(h.Host)]
+		if b.ContentVersion >= residentContactVersion {
+			hostHome := b.homeOf(h.Host)
+			known = hostHome != nil && hostHome != h && hostHome.Outside == h.Outside && !b.isChild(h.Host) && b.isTownsfolk(h.Host)
+		}
+		if !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(b.reasonList(), func(r HardLuck) bool { return r.ID == h.Reason }) {
 			return fmt.Errorf("invalid host for the home")
 		}
 	} else if h.Host != "" || h.Reason != "" {

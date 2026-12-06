@@ -1,5 +1,11 @@
 # Printouts
 
+## Hosts, coworkers and errand contacts (version 124, 6 December 2026)
+
+In new towns, the seed chooses a basement host from the adults who live in a generated household. The player knows the host and enters and leaves the basement at that household’s address. On super hard, seeds 1, 4 and 42 placed the player with Dev Zielinski, Ottilie Kowalski and Wei Vasquez respectively. Each player walked home, reopened the save inside and came out at the host’s street entrance.
+
+Workers on the same shift can check in when they know each other and meet at a station. A test town with two cooks reopened with both workers and their distinct IDs. The cooks could talk together at work and missed each other on different floors. The first keepsake request now draws from living residents across town. The giver must have room for the keepsake alongside any item they are already committed to carrying. This mattered in mystery seed 129, where assigning both objects to one person exceeded their strength. In the seed-42 base printout the clerk asked for mint, received the sprig at the table and gave the player the mirror. A second replay matched all 931 lines. A version-123 save continued with its original basement, with matching output and saved state under both builds. In 24 village and town starts, the player reached food, took it and kept it through restart. The full Go suite and Phase 0 passed, including the 300-seed mystery check. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
 ## Job shifts, skills and equipment (version 123, 4 December 2026)
 
 New towns save the starting workplace’s job definitions from SQLite. Each job specifies shift hours, starting experience, station duties, the equipment each duty needs and the stats it exercises. At a missing station workers can switch to an equipped one. Player kneading also requires a bench within reach. Street businesses use their listed hours and the catalog’s entrance duty for on-site practice.
