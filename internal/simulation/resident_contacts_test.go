@@ -10,7 +10,7 @@ import (
 )
 
 func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
-	setup := BakerySetup{SecondTable: true, MinuteClock: true, Difficulty: SuperHard, Town: TownCustom, Population: 12,
+	setup := townCatalog(BakerySetup{SecondTable: true, MinuteClock: true, Difficulty: SuperHard, Town: TownCustom, Population: 12,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			w, err := lexicon.Workplace(draw)
@@ -21,7 +21,7 @@ func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
 				}
 			}
 			return w, err
-		}}
+		}})
 	scope := Scope{"contacts", "main"}
 	c, err := setup.NewCoordinator(scope, 42)
 	if err != nil {

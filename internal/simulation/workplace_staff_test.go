@@ -12,13 +12,13 @@ import (
 // An extra post in a workplace definition counts toward the same town size,
 // takes ordinary shifts and survives a restart.
 func TestWorkplaceStaffFromDefinition(t *testing.T) {
-	setup := BakerySetup{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true,
+	setup := townCatalog(BakerySetup{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			work, err := lexicon.Workplace(draw)
 			work.Staff = append(work.Staff, catalog.StaffPost{Role: "porter", Station: "street"})
 			return work, err
-		}}
+		}})
 	scope := Scope{"town", "main"}
 	c, err := setup.NewCoordinator(scope, 42)
 	if err != nil {

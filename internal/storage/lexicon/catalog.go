@@ -198,6 +198,19 @@ func Food(draw func(string) uint64) (source, food, detail string, err error) {
 	return fill.Replace(c.patterns["source"]), food, fill.Replace(c.patterns["detail"]), nil
 }
 
+// Pronouns picks a seeded pronoun set.
+func Pronouns(draw func(string) uint64) (subject, object, possessive string, err error) {
+	c, err := load()
+	if err != nil {
+		return "", "", "", err
+	}
+	if len(c.pronounSets) == 0 {
+		return "", "", "", fmt.Errorf("missing pronoun sets")
+	}
+	p := c.pronounSets[draw("pronouns")%uint64(len(c.pronounSets))]
+	return p.Subject, p.Object, p.Possessive, nil
+}
+
 // PlayerProfile picks a seeded role label and pronouns.
 func PlayerProfile(draw func(string) uint64) (catalog.PlayerProfile, error) {
 	c, err := load()

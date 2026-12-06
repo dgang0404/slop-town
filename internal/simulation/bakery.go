@@ -218,7 +218,8 @@ type BakerySetup struct {
 	Furnishings   func(func(string) uint64) (string, string, string, string, error) `json:"-"`
 	FoodCatalog   func(func(string) uint64) (string, string, string, error)         `json:"-"`
 	RoomFixtures   func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
-	Phrases        func(string) (string, error)                                     `json:"-"`
+	Phrases        func(string) (string, error)                                       `json:"-"`
+	Pronouns       func(func(string) uint64) (string, string, string, error)          `json:"-"`
 	PlayerProfile  func(func(string) uint64) (catalog.PlayerProfile, error)           `json:"-"`
 	Resident    bool
 	Practice    bool // Includes both workers in a bakery with use-based endurance.
@@ -361,7 +362,8 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
-	// dialogueWordingVersion (132, in action_wording.go): give and help dialogue lines come from the catalog.
+	// castPronounVersion (133, in cast_pronouns.go): every grown actor gets seeded pronouns in sized towns.
+	// dialogueWordingVersion (133, in action_wording.go): preview, introductions and give dialogue come from the catalog.
 	// playerIdentityVersion (131, in player_identity.go): the player has a seeded name, role and pronouns.
 	// questWordingVersion (130, in action_wording.go): errand and request wording comes from the catalog.
 	// actionWordingVersion (128, in action_wording.go): knead feedback and easy command hints come from the catalog.
@@ -447,6 +449,9 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		if err := setup.addPlayerIdentity(b); err != nil {
+			return nil, err
+		}
+		if err := setup.seedCastPronouns(b); err != nil {
 			return nil, err
 		}
 		b.addValues()    // After the families, whose households pass values on.
@@ -738,6 +743,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validatePlayerIdentity(); err != nil {
+		return err
+	}
+	if err := b.validateCastPronouns(); err != nil {
 		return err
 	}
 	if b.ContentVersion >= bakingContentVersion {

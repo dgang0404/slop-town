@@ -280,10 +280,18 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		}
 		if b.ContentVersion >= greetingsVersion && b.familiar(args.Target, view.ObserverID) ||
 			b.ContentVersion >= everydayVersion && b.introducedTo(args.Target, view.ObserverID) {
-			return spatialEffect{}, &actionFailure{"already_in_state", capitalized(b.theName(args.Target)) + " already knows you."} // (everyday.go)
+			msg := b.fillPhrase("intro-already-knows", capitalized(b.theName(args.Target))+" already knows you.", map[string]string{
+				"name": capitalized(b.theName(args.Target)),
+			})
+			return spatialEffect{}, &actionFailure{"already_in_state", msg} // (everyday.go)
 		}
+		target := listener.Name
+		if !b.isTownsfolk(args.Target) {
+			target = "the " + listener.Name
+		}
+		msg := b.fillPhrase("intro-self-to", "You introduce yourself to "+target+".", map[string]string{"target": target})
 		return spatialEffect{kind: "actor_introduced", payload: EventPayload{Target: args.Target},
-			entityID: view.ObserverID, entity: actor, message: "You introduce yourself to the " + listener.Name + "."}, nil
+			entityID: view.ObserverID, entity: actor, message: msg}, nil
 	}
 	if action == ActionOpen || action == ActionClose {
 		return b.setOpen(view.ObserverID, actor.Placement.Cell, args.Target, action == ActionOpen)

@@ -19,7 +19,7 @@ func townOf(t *testing.T, seed int64, size string, population int, content *Town
 // townWith is a town with the businesses asked for, or as many as the seed picks for -1.
 func townWith(t *testing.T, seed int64, size string, population, businesses int, content *TownContent) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, PlayerProfile: lexicon.PlayerProfile, Town: size, Population: population,
+	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, Town: size, Population: population,
 		Businesses: businesses, BusinessesChosen: businesses >= 0, Content: content}).NewCoordinator(Scope{"bakery", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
@@ -88,7 +88,7 @@ func TestTownsfolk(t *testing.T) {
 			}
 			continue // The generated worker's personal traits are drawn using their individual ID.
 		}
-		sized := b.Entities[id]
+		sized := withoutSizedTownExtras(b.Entities[id])
 		sized.Values = nil // From valuesVersion the four hold values, like everyone (values.go).
 		sized.Goal = ""    // And from goalsVersion a life goal (goals.go).
 		if e.Kind == Actor && id != "bakery/player" && !reflect.DeepEqual(e, sized) {
@@ -108,6 +108,9 @@ func TestTownsfolk(t *testing.T) {
 		if e.Placement.Cell != home.Entry || !home.livesIn(id) || e.Outgoing < 1 || e.Nerves < 1 || e.Strength < 2 || e.Intellect < 2 ||
 			e.Charm < 2 || e.Coordination < 2 || e.Perception < 1 || e.EmotionalEndurance < 1 {
 			t.Fatal(id, e)
+		}
+		if e.PronounSubject == "" || e.PronounObject == "" || e.PronounPossessive == "" {
+			t.Fatal("missing pronouns", id)
 		}
 	}
 	// The same seed makes the same town; another seed, another.

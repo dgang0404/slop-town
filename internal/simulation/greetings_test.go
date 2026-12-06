@@ -2,14 +2,13 @@
 package simulation
 
 import (
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"slices"
 	"strings"
 	"testing"
 )
 
 func TestFamiliarGreetingsAreConversation(t *testing.T) {
-	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := townCatalog(BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"bakery", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

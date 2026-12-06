@@ -11,7 +11,7 @@ const (
 	actionWordingVersion     = 128
 	longActionWordingVersion = 129
 	questWordingVersion        = 130
-	dialogueWordingVersion       = 132
+	dialogueWordingVersion       = 133
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -23,6 +23,7 @@ var questPhraseIDs = []string{
 
 var dialoguePhraseIDs = []string{
 	"help-intent", "give-base", "give-errand-thanks", "give-reward-thanks",
+	"preview-arrived-unknown", "preview-arrived-known", "intro-already-knows", "intro-self-to",
 }
 
 var longActionPhraseIDs = []string{

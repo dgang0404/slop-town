@@ -29,7 +29,11 @@ INSERT INTO pattern VALUES
  ('help-intent','Is there anything I can help you with?'),
  ('give-base','You give the {item} to {recipient}.'),
  ('give-errand-thanks','{speaker} smiles. “Thank you, that''s just what I needed.”'),
- ('give-reward-thanks','{speaker} smiles and hands you the {reward}.');
+ ('give-reward-thanks','{speaker} smiles and hands you the {reward}.'),
+ ('preview-arrived-unknown','You''ve just arrived in town, and nobody here knows you yet.'),
+ ('preview-arrived-known','You''ve lived here a while, and know most faces.'),
+ ('intro-already-knows','{name} already knows you.'),
+ ('intro-self-to','You introduce yourself to {target}.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

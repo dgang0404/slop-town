@@ -8,7 +8,7 @@ import (
 )
 
 func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
-	setup := BakerySetup{SecondTable: true, MinuteClock: true, Difficulty: Hard, Town: TownCustom, Population: 12,
+	setup := townCatalog(BakerySetup{SecondTable: true, MinuteClock: true, Difficulty: Hard, Town: TownCustom, Population: 12,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			w, err := lexicon.Workplace(draw)
@@ -22,7 +22,7 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 			w.Staff[0].Role = "cook"
 			w.Staff[1].Role = "steward"
 			return w, nil
-		}}
+		}})
 	c, err := setup.NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

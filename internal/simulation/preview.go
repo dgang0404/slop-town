@@ -108,9 +108,9 @@ func (b *Bakery) preview() []string {
 	if intro := b.playerIntroLine(); intro != "" {
 		lines = append(lines, intro)
 	}
-	you := "You've just arrived in town, and nobody here knows you yet."
+	you := b.phrase("preview-arrived-unknown", "You've just arrived in town, and nobody here knows you yet.")
 	if b.knownOnStart(b.TownsfolkID(1)) {
-		you = "You've lived here a while, and know most faces." // On easy, everyone is known from the start (known_before.go).
+		you = b.phrase("preview-arrived-known", "You've lived here a while, and know most faces.") // On easy, everyone is known from the start (known_before.go).
 	}
 	if g, ok := b.hoping(b.playerID()); ok {
 		you += " " + g.Pull
