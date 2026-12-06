@@ -28,6 +28,25 @@ func (b *Bakery) firstWorker(role string) string {
 	return ""
 }
 
+func (b *Bakery) firstBakingWorker() string {
+	for _, post := range b.staffPosts() {
+		id := url.PathEscape(b.WorldID) + "/" + post.LocalID()
+		if b.isBaker(id) {
+			return id
+		}
+	}
+	return ""
+}
+
+func (b *Bakery) firstStreetWorker() string {
+	for _, post := range b.staffPosts() {
+		if post.Station == "street" {
+			return url.PathEscape(b.WorldID) + "/" + post.LocalID()
+		}
+	}
+	return ""
+}
+
 func (b *Bakery) isStaffMember(id string) bool {
 	local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/")
 	return ok && b.staffRole(local)

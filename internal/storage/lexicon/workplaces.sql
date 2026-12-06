@@ -1,5 +1,8 @@
 -- The existing work routine needs a place equipped for baking.
-INSERT INTO choice VALUES ('baking-workplace','noun','bakery'),('entrance','noun','door');
+INSERT INTO choice VALUES
+ ('baking-workplace','noun','bakery'),('baking-workplace','noun','bakeshop'),
+ ('baking-workplace','noun','confectionery'),('baking-workplace','noun','cookhouse'),
+ ('baking-workplace','noun','restaurant'),('entrance','noun','door');
 INSERT INTO pattern VALUES ('workplace-entrance','{material} {entrance}');
 
 CREATE TABLE workplace_staff (
@@ -13,7 +16,11 @@ CREATE TABLE workplace_staff (
     FOREIGN KEY (pos, role) REFERENCES word(pos, lemma)
 ) WITHOUT ROWID;
 INSERT INTO workplace_staff(workplace, shift_order, role, station) VALUES
- ('bakery', 1, 'baker', 'inside'), ('bakery', 2, 'porter', 'street');
+ ('bakery', 1, 'baker', 'inside'), ('bakery', 2, 'porter', 'street'),
+ ('bakeshop', 1, 'cook', 'inside'), ('bakeshop', 2, 'steward', 'street'),
+ ('confectionery', 1, 'chef', 'inside'), ('confectionery', 2, 'clerk', 'street'),
+ ('cookhouse', 1, 'cook', 'inside'), ('cookhouse', 2, 'steward', 'street'),
+ ('restaurant', 1, 'chef', 'inside'), ('restaurant', 2, 'server', 'street');
 
 CREATE TABLE work_task (
  action TEXT PRIMARY KEY, equipment TEXT NOT NULL
@@ -33,7 +40,15 @@ INSERT INTO work_task VALUES ('bake','bench'),('restock','supplies'),('serve','e
 INSERT INTO task_practice VALUES ('bake','strength'),('bake','coordination'),('restock','strength'),('serve','charm'),('watch','perception');
 INSERT INTO workplace_job VALUES
  ('bakery','baker',420,1080,'baking','bake','serve'),
- ('bakery','porter',420,1080,'','restock','watch');
+ ('bakery','porter',420,1080,'','restock','watch'),
+ ('bakeshop','cook',420,1080,'baking','bake','serve'),
+ ('bakeshop','steward',420,1080,'','restock','watch'),
+ ('confectionery','chef',420,1080,'baking','bake','serve'),
+ ('confectionery','clerk',420,1080,'','restock','watch'),
+ ('cookhouse','cook',420,1080,'baking','bake','serve'),
+ ('cookhouse','steward',420,1080,'','restock','watch'),
+ ('restaurant','chef',420,1080,'baking','bake','serve'),
+ ('restaurant','server',420,1080,'','restock','watch');
 
 CREATE TABLE job_experience (
  workplace TEXT NOT NULL, role TEXT NOT NULL, stat TEXT NOT NULL,
@@ -42,7 +57,15 @@ CREATE TABLE job_experience (
 ) WITHOUT ROWID;
 INSERT INTO job_experience VALUES
  ('bakery','baker','strength'),('bakery','baker','coordination'),('bakery','baker','intellect'),
- ('bakery','porter','strength'),('bakery','porter','charm');
+ ('bakery','porter','strength'),('bakery','porter','charm'),
+ ('bakeshop','cook','strength'),('bakeshop','cook','coordination'),('bakeshop','cook','intellect'),
+ ('bakeshop','steward','strength'),('bakeshop','steward','charm'),
+ ('confectionery','chef','strength'),('confectionery','chef','coordination'),('confectionery','chef','intellect'),
+ ('confectionery','clerk','strength'),('confectionery','clerk','charm'),
+ ('cookhouse','cook','strength'),('cookhouse','cook','coordination'),('cookhouse','cook','intellect'),
+ ('cookhouse','steward','strength'),('cookhouse','steward','charm'),
+ ('restaurant','chef','strength'),('restaurant','chef','coordination'),('restaurant','chef','intellect'),
+ ('restaurant','server','strength'),('restaurant','server','charm');
 
 -- Street businesses provide a staffed entrance during their listed hours.
 CREATE TABLE business_task (station TEXT PRIMARY KEY, action TEXT NOT NULL REFERENCES work_task(action)) WITHOUT ROWID;

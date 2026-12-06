@@ -24,6 +24,7 @@ type wordIndex struct {
 	patterns         map[string]string
 	staff            map[string][]catalog.StaffPost
 	jobs             map[string]map[string]catalog.Job
+	workplaceKinds   []string
 }
 
 var load = sync.OnceValues(func() (*wordIndex, error) {
@@ -88,8 +89,16 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := jobs.Err(); err != nil {
 		return nil, err
 	}
-	err = c.readJobs(ctx, conn)
-	return c, err
+	if err = c.readJobs(ctx, conn); err != nil {
+		return nil, err
+	}
+	for kind := range c.staff {
+		if len(c.staff[kind]) > 0 && c.jobs[kind] != nil {
+			c.workplaceKinds = append(c.workplaceKinds, kind)
+		}
+	}
+	slices.Sort(c.workplaceKinds)
+	return c, nil
 })
 
 func Food(draw func(string) uint64) (source, food, detail string, err error) {
@@ -139,25 +148,24 @@ func Furnishings(draw func(string) uint64) (container, utensil, containerDetail,
 	return
 }
 
-// Workplace describes a place compatible with the current baking routine.
+// Workplace describes a seeded starting business with catalog jobs and staff.
 func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 	var work catalog.Workplace
 	c, err := load()
 	if err != nil {
 		return work, err
 	}
+	if len(c.workplaceKinds) == 0 {
+		return work, fmt.Errorf("missing staffed workplace kinds")
+	}
+	work.Kind = c.workplaceKinds[draw("baking-workplace")%uint64(len(c.workplaceKinds))]
 	parts := []string{}
-	for _, role := range []string{"baking-workplace", "material", "entrance"} {
+	for _, role := range []string{"material", "entrance"} {
 		words := c.words[role]
 		if len(words) == 0 {
 			return work, fmt.Errorf("missing workplace role %q", role)
 		}
-		word := words[draw(role)%uint64(len(words))]
-		if role == "baking-workplace" {
-			work.Kind = word
-		} else {
-			parts = append(parts, "{"+role+"}", word)
-		}
+		parts = append(parts, "{"+role+"}", words[draw(role)%uint64(len(words))])
 	}
 	pattern := c.patterns["workplace-entrance"]
 	if pattern == "" {

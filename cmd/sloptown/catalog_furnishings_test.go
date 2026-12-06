@@ -35,8 +35,11 @@ func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 				t.Fatalf("seed %d generated legacy object %s", seed, legacy)
 			}
 		}
-		if save.Bakery.InteriorKind != "bakery" || save.Bakery.InteriorID == "bakery/bakery" {
+		if save.Bakery.InteriorKind == "" || save.Bakery.InteriorID == "bakery/bakery" || save.Bakery.InteriorID != "bakery/workplace-1" {
 			t.Fatal(seed, "workplace kind and instance", save.Bakery.InteriorKind, save.Bakery.InteriorID)
+		}
+		if seed == 42 && save.Bakery.InteriorKind != "bakery" {
+			t.Fatal("seed 42 base game should keep the bakery")
 		}
 		entrances[objects["bakery/door"].Name] = true
 		holder := objects[save.Bakery.SupplyHolder]
@@ -45,7 +48,7 @@ func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 			t.Fatal(seed, holder.Name, tool.Name)
 		}
 		seen[holder.Name+"/"+tool.Name] = true
-		playSave(t, path, "go into the bakery\nwalk to the "+holder.Name+"\nopen the "+holder.Name+"\ntake the "+tool.Name+"\nquit\n", args...)
+		playSave(t, path, "go into the "+save.Bakery.InteriorKind+"\nwalk to the "+holder.Name+"\nopen the "+holder.Name+"\ntake the "+tool.Name+"\nquit\n", args...)
 		playSave(t, path, "look\nquit\n", args...)
 		if got := readInt(t, db, "SELECT count(*) FROM item WHERE id='bakery/object-2' AND holder_id='bakery/player'"); got != 1 {
 			t.Fatal(seed, "generated utensil missing from inventory after restart")

@@ -62,7 +62,7 @@ func TestQuietStretches(t *testing.T) {
 	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
 	a, _ := unrelated(t, b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
-	inside := b.Entities[b.firstWorker("baker")].Placement.Cell
+	inside := b.Entities[b.firstBakingWorker()].Placement.Cell
 	if b.cellPlace(inside) != b.InteriorID {
 		t.Fatal("the baker isn't inside", inside)
 	}
@@ -98,7 +98,8 @@ func TestQuietStretches(t *testing.T) {
 			t.Fatal(c, got)
 		}
 	}
-	if line := b.StoryLine(morning); line != "Day 1 of spring, 7:00  quiet morning until 12:00, mostly at the bakery" {
+	want := "Day 1 of spring, 7:00  quiet morning until 12:00, mostly at the " + b.workplaceKind()
+	if line := b.StoryLine(morning); line != want {
 		t.Fatal(line)
 	}
 }

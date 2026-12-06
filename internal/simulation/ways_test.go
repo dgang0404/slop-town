@@ -79,15 +79,15 @@ func TestDrawingSomeoneOut(t *testing.T) {
 	}
 	// The guest watches the porter sit down twice: news is of others, not of
 	// what the asker did themselves (talk_pause.go).
-	porter := b.firstWorker("porter")
+	streetWorker := b.firstStreetWorker()
 	for i, request := range []string{"sit-1", "sit-2"} {
-		moveTo(c.bakery, porter, Placement{Cell: c.bakery.Entities[guest].Placement.Cell})
-		withTraits(c.bakery, porter, func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })
-		if r := c.Submit(porter, spatialProposal(c, request, ActionRest, ActionArgs{})); r.Status != "accepted" {
+		moveTo(c.bakery, streetWorker, Placement{Cell: c.bakery.Entities[guest].Placement.Cell})
+		withTraits(c.bakery, streetWorker, func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })
+		if r := c.Submit(streetWorker, spatialProposal(c, request, ActionRest, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(i, r)
 		}
 		for minute := range 20 { // Until the rest is over.
-			c.Submit(porter, spatialProposal(c, request+"-wait-"+string(rune('a'+minute)), ActionWait, ActionArgs{}))
+			c.Submit(streetWorker, spatialProposal(c, request+"-wait-"+string(rune('a'+minute)), ActionWait, ActionArgs{}))
 		}
 		b = c.bakery
 	}

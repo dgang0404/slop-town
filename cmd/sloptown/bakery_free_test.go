@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+)
+
+// Non-bakery catalog towns still support ordinary play: street food, legacy
+// workplace commands, meeting a familiar worker and continuing after restart.
+func TestBakeryFreeTownOrdinaryPlay(t *testing.T) {
+	for _, seed := range []int{1, 3, 5} {
+		t.Run(strconv.Itoa(seed), func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), fmt.Sprintf("seed-%d.sqlite", seed))
+			args := []string{"-difficulty", "easy", "-second-table", "-town", "village", "-seed", strconv.Itoa(seed)}
+			playSave(t, path, "quit\n", args...)
+			db := openBakeDB(t, path)
+			defer db.Close()
+			var save struct{ Bakery simulation.Bakery }
+			loadBakeSave(t, db, &save)
+			if save.Bakery.InteriorKind == "" || save.Bakery.InteriorKind == "bakery" {
+				t.Fatal(save.Bakery.InteriorKind)
+			}
+			food, distance := streetFoodRoute(t, db)
+			playSave(t, path, strings.Repeat("south\n", distance)+"take "+food+"\nquit\n", args...)
+			out := playSave(t, path, "walk to the guest\ngreet guest\ngo into the bakery\nwait\nquit\n", args...)
+			if !strings.Contains(out, "Hello.") && !strings.Contains(out, "You say") {
+				t.Fatal("expected a greeting", out)
+			}
+			playSave(t, path, "look\nquit\n", args...)
+			if got := readInt(t, db, "SELECT count(*) FROM item WHERE id='bakery/stand-food' AND holder_id='bakery/player'"); got != 1 {
+				t.Fatal("food lost after restart")
+			}
+		})
+	}
+}
+
+func TestBakeryTownSaveStillWelcomesLegacyCommands(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "bakery-42.sqlite")
+	args := []string{"-difficulty", "easy", "-second-table", "-town", "village", "-seed", "42"}
+	playSave(t, path, "quit\n", args...)
+	db := openBakeDB(t, path)
+	defer db.Close()
+	var save struct{ Bakery simulation.Bakery }
+	loadBakeSave(t, db, &save)
+	if save.Bakery.InteriorKind != "bakery" {
+		t.Fatal(save.Bakery.InteriorKind)
+	}
+	out := playSave(t, path, "go into the bakery\nlook\nquit\n", args...)
+	if !strings.Contains(out, "You are in the bakery.") {
+		t.Fatal(out)
+	}
+	playSave(t, path, "wait\nquit\n", args...)
+}
+
+func openBakeDB(t *testing.T, path string) *sql.DB {
+	t.Helper()
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return db
+}
+
+func loadBakeSave(t *testing.T, db *sql.DB, save any) {
+	t.Helper()
+	var data []byte
+	if err := db.QueryRow("SELECT bakery FROM timeline_state").Scan(&data); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, save); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func streetFoodRoute(t *testing.T, db *sql.DB) (food string, distance int) {
+	t.Helper()
+	if err := db.QueryRow("SELECT i.name, i.y-p.y FROM item i JOIN person p USING(world,timeline) WHERE i.id='bakery/stand-food' AND p.id='bakery/player'").Scan(&food, &distance); err != nil || distance < 0 {
+		t.Fatalf("food route: %q %d %v", food, distance, err)
+	}
+	return
+}

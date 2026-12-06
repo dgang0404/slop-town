@@ -183,6 +183,14 @@ New towns save the starting workplace’s job definitions from SQLite. Each job 
 
 In a test catalog a cook and a steward filled the two posts. The cook started with baking experience, made no batch before 08:00, and baked during the 08:00–09:00 shift after the save reopened under the regular catalog. Removing the bench in the simulation prevented baking and kneading while leaving the supply duty available. A version-122 save produced matching travel output and snapshots under both builds. All 938 lines of the seed-42 base-game transcript replayed identically. In 24 town and village starts the player could reach food and keep it through restart. The full Go suite and Phase 0 passed. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
+## Bakery-free ordinary play (version 126, 6 December 2026)
+
+Legacy `go into the bakery` commands reach the catalog starting workplace. Seeds 1, 3 and 5 took street food, greeted the guest, entered with the legacy command and continued after restart. Seed 42 still behaves as a bakery town.
+
+## Starting workplace kinds (version 125, 6 December 2026)
+
+The offline catalog now lists more than one `baking-workplace` kind. A new town draws bakery or bakeshop from the seed, along with matching staff, shifts and entrance wording. Seed 42 still starts with a bakery. Across 24 village and town seeds the street food stand remains reachable south of the player. The seed-42 base-game transcript still completed the mint errand. A version-124 save kept its bakery kind and matched under both builds. The full Go suite and Phase 0 passed, including the 300-seed mystery check. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
 ## Hosts, coworkers and errand contacts (version 124, 6 December 2026)
 
 In new towns, the seed chooses a basement host from the adults who live in a generated household. The player knows the host and enters and leaves the basement at that household’s address. On super hard, seeds 1, 4 and 42 placed the player with Dev Zielinski, Ottilie Kowalski and Wei Vasquez respectively. Each player walked home, reopened the save inside and came out at the host’s street entrance.

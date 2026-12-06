@@ -1,5 +1,13 @@
 # Printouts
 
+## Bakery-free ordinary play (version 126, 6 December 2026)
+
+Ordinary play tests cover seeds 1, 3 and 5 with non-bakery workplaces. Each run takes street food, greets the guest, enters with `go into the bakery`, and keeps the food after save and restart. Seed 42 remains the routine bakery transcript check.
+
+## Starting workplace kinds (version 125, 6 December 2026)
+
+Five staffed workplace kinds now appear in the offline catalog. The seed picks one for each new town, with matching jobs and entrance wording. Seed 42 still starts at the bakery. Street food remains reachable across village and town seeds. The seed-42 base-game transcript was replayed unchanged.
+
 ## Hosts, coworkers and errand contacts (version 124, 6 December 2026)
 
 In new towns, the seed chooses a basement host from the adults who live in a generated household. The player knows the host and enters and leaves the basement at that household’s address. On super hard, seeds 1, 4 and 42 placed the player with Dev Zielinski, Ottilie Kowalski and Wei Vasquez respectively. Each player walked home, reopened the save inside and came out at the host’s street entrance.

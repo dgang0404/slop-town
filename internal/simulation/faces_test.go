@@ -61,7 +61,7 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 				t.Fatal("no test subject", feeling, hidden)
 			}
 			b := c.bakery
-			baker := b.firstWorker("baker")
+			baker := b.firstBakingWorker()
 			moveTo(b, guest, b.Entities[player].Placement)
 			inside := b.Entities["bakery/door"].Placement.Cell
 			inside.X++
