@@ -30,8 +30,11 @@ func TestThePreview(t *testing.T) {
 			t.Fatal("small personal events in the opening:", trivia)
 		}
 	}
-	if len(lines) < 4+previewPeople+1 || len(lines) > 5+previewPeople+1 {
+	if len(lines) < 4+previewPeople+2 || len(lines) > 5+previewPeople+2 {
 		t.Fatal(len(lines), lines)
+	}
+	if !strings.HasPrefix(lines[len(lines)-2], "You are ") {
+		t.Fatal("missing player intro:", lines[len(lines)-2])
 	}
 	g, _ := b.hoping(player)
 	if !strings.HasPrefix(lines[len(lines)-1], "You've just arrived in town") || !strings.HasSuffix(lines[len(lines)-1], g.Pull) {

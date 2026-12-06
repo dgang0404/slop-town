@@ -23,8 +23,8 @@ For routine transcript checks, use the seed-42 base game. Add a scenario when it
 4. **Done in version 125.** Seed the starting workplace from multiple eligible building kinds, with matching jobs, rooms, entrances and equipment. Every seed must still provide a reachable source of food.
 5. **Done in version 126.** Verify a bakery-free town through ordinary play. Find food, take it, meet a resident, save, reopen and continue. Check other seeds and an older save too.
 6. **Done in version 127.** Extend seeded locations, layouts and room contents across town. The catalog supplies workplace prep fixtures and a shop-floor fixture per business, with seeded names and close details. Seed 42 still names the prep bench “prep bench”.
-7. **Partly complete through version 129.** Easy-mode command hints, knead feedback and long-action rest/knead/water lines come from SQLite, saved on new towns. **Next** dialogue, errands and narration.
-8. Generate the player as a seeded person with a role, starting abilities and an opening that fits their life.
+7. **Partly complete through version 130.** Easy-mode command hints, knead and long-action lines, and errand request wording come from SQLite on new towns. **Next** dialogue, give/reply lines beyond tasks, and narration.
+8. **Partly complete in version 131.** New towns give the player a seeded name, catalog role and pronouns, saved on the timeline and shown in the preview. **Next** use pronouns in conversation and narration, and align opening abilities with the role.
 9. Generate identities and pronouns for the whole cast, including queer and trans people. Carry them through conversation, narration and saves.
 10. Give each character personal thresholds for low and good spirits. Continue the feelings audit from there.
 

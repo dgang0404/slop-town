@@ -159,21 +159,23 @@ func (b *Bakery) helpReply(speaker, listener string) (reply, quest string) {
 	q := b.Quests[i]
 	want, _ := b.wantFor(q.Want)
 	reward := b.Entities[q.Reward]
+	vars := map[string]string{"item": want.Item}
 	switch {
 	case q.DoneBy == speaker:
-		return "Not any more. Thank you again for the " + want.Item + ".", ""
+		return b.fillPhrase("help-done-speaker", "Not any more. Thank you again for the {item}.", vars), ""
 	case q.DoneBy != "":
-		return "Not any more, thanks. Someone already brought me the " + want.Item + ".", ""
+		return b.fillPhrase("help-done-other", "Not any more, thanks. Someone already brought me the {item}.", vars), ""
 	case q.isErrand():
-		return "If you could bring me a " + want.Item + ", I'd be ever so grateful.", q.ID
+		return b.fillPhrase("help-ask-errand", "If you could bring me a {item}, I'd be ever so grateful.", vars), q.ID
 	case reward.Placement.HolderID != listener:
-		return "Not right now, thanks.", ""
+		return b.phrase("help-no", "Not right now, thanks."), ""
 	}
 	old := "old "
 	if strings.HasPrefix(reward.Name, "old ") {
-		old = "" // “my old pocket watch”, not “my old old pocket watch”.
+		old = ""
 	}
-	return "If you could bring me a " + want.Item + ", I'd give you my " + old + reward.Name + ". I hardly use it.", q.ID
+	vars["old"], vars["reward"] = old, reward.Name
+	return b.fillPhrase("help-ask-keepsake", "If you could bring me a {item}, I'd give you my {old}{reward}. I hardly use it.", vars), q.ID
 }
 
 // noteRequest remembers that the speaker heard the request.
@@ -249,6 +251,26 @@ func (b *Bakery) completeQuest(event Event) {
 	b.warmTo(giver, event.ActorID)
 }
 
+func (b *Bakery) formatOpenTask(q Quest) string {
+	want, _ := b.wantFor(q.Want)
+	vars := map[string]string{"giver": b.theName(q.Giver), "item": want.Item}
+	if q.isErrand() {
+		return b.fillPhrase("task-open-errand", "Bring {giver} a {item}.", vars)
+	}
+	vars["reward"] = b.Entities[q.Reward].Name
+	return b.fillPhrase("task-open-keepsake", "Bring {giver} a {item} for their {reward}.", vars)
+}
+
+func (b *Bakery) formatDoneTask(q Quest) string {
+	want, _ := b.wantFor(q.Want)
+	vars := map[string]string{"giver": b.theName(q.Giver), "item": want.Item}
+	if q.isErrand() {
+		return b.fillPhrase("task-done-errand", "Brought {giver} a {item}.", vars)
+	}
+	vars["reward"] = b.Entities[q.Reward].Name
+	return b.fillPhrase("task-done-keepsake", "Brought {giver} a {item} for their {reward}.", vars)
+}
+
 // OpenTasks are the requests this character has heard and not yet done, in
 // their own words. It is what they remember, not what the town knows.
 func (b *Bakery) OpenTasks(actor string) []string {
@@ -257,12 +279,7 @@ func (b *Bakery) OpenTasks(actor string) []string {
 		if q.DoneBy != "" || q.Dropped || !slices.Contains(q.Told, actor) {
 			continue
 		}
-		want, _ := b.wantFor(q.Want)
-		if q.isErrand() {
-			tasks = append(tasks, "Bring "+b.theName(q.Giver)+" a "+want.Item+".")
-			continue
-		}
-		tasks = append(tasks, "Bring "+b.theName(q.Giver)+" a "+want.Item+" for their "+b.Entities[q.Reward].Name+".")
+		tasks = append(tasks, b.formatOpenTask(q))
 	}
 	return tasks
 }

@@ -62,12 +62,7 @@ func (b *Bakery) DoneTasks(actor string) []string {
 		if q.DoneBy != actor {
 			continue
 		}
-		want, _ := b.wantFor(q.Want)
-		if q.isErrand() {
-			done = append(done, "Brought "+b.theName(q.Giver)+" a "+want.Item+".")
-			continue
-		}
-		done = append(done, "Brought "+b.theName(q.Giver)+" a "+want.Item+" for their "+b.Entities[q.Reward].Name+".")
+		done = append(done, b.formatDoneTask(q))
 	}
 	return done
 }

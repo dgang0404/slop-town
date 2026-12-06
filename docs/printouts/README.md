@@ -1,5 +1,9 @@
 # Printouts
 
+## Seeded player and quest wording (versions 130–131, 6 December 2026)
+
+Errand task lists and help replies use catalog phrases. New towns save the player’s name, role and pronouns; the preview adds “You are …” before the arrival line.
+
 ## Long-action wording (version 129, 6 December 2026)
 
 Rest, knead and water keep/finish/stop lines and the first rest and water messages are catalog phrases on new towns.

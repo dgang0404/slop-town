@@ -28,6 +28,8 @@ type wordIndex struct {
 	workplaceKinds   []string
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
+	playerRoles      []string
+	pronounSets      []catalog.PlayerProfile
 }
 
 type roomFixtureRow struct {
@@ -130,6 +132,36 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := hints.Err(); err != nil {
 		return nil, err
 	}
+	roles, err := conn.QueryContext(ctx, "SELECT label FROM player_role ORDER BY id")
+	if err != nil {
+		return nil, err
+	}
+	defer roles.Close()
+	for roles.Next() {
+		var label string
+		if err := roles.Scan(&label); err != nil {
+			return nil, err
+		}
+		c.playerRoles = append(c.playerRoles, label)
+	}
+	if err := roles.Err(); err != nil {
+		return nil, err
+	}
+	pronouns, err := conn.QueryContext(ctx, "SELECT subject,object,possessive FROM pronoun_set ORDER BY id")
+	if err != nil {
+		return nil, err
+	}
+	defer pronouns.Close()
+	for pronouns.Next() {
+		var row catalog.PlayerProfile
+		if err := pronouns.Scan(&row.Subject, &row.Object, &row.Possessive); err != nil {
+			return nil, err
+		}
+		c.pronounSets = append(c.pronounSets, row)
+	}
+	if err := pronouns.Err(); err != nil {
+		return nil, err
+	}
 	for kind := range c.staff {
 		if len(c.staff[kind]) > 0 && c.jobs[kind] != nil {
 			c.workplaceKinds = append(c.workplaceKinds, kind)
@@ -164,6 +196,20 @@ func Food(draw func(string) uint64) (source, food, detail string, err error) {
 		return "", "", "", fmt.Errorf("missing food generation pattern")
 	}
 	return fill.Replace(c.patterns["source"]), food, fill.Replace(c.patterns["detail"]), nil
+}
+
+// PlayerProfile picks a seeded role label and pronouns.
+func PlayerProfile(draw func(string) uint64) (catalog.PlayerProfile, error) {
+	c, err := load()
+	if err != nil {
+		return catalog.PlayerProfile{}, err
+	}
+	if len(c.playerRoles) == 0 || len(c.pronounSets) == 0 {
+		return catalog.PlayerProfile{}, fmt.Errorf("incomplete player identity catalog")
+	}
+	profile := c.pronounSets[draw("pronouns")%uint64(len(c.pronounSets))]
+	profile.Role = c.playerRoles[draw("role")%uint64(len(c.playerRoles))]
+	return profile, nil
 }
 
 // Pattern returns one saved phrase body.

@@ -59,6 +59,11 @@ const (
 type SpatialEntity struct {
 	RequestedItem        string `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
+	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
+	PlayerRole           string `json:",omitempty"` // How the opening describes their situation, from the catalog.
+	PronounSubject       string `json:",omitempty"`
+	PronounObject        string `json:",omitempty"`
+	PronounPossessive    string `json:",omitempty"`
 	Kind                 EntityKind
 	Placement            Placement
 	Open                 bool
@@ -212,8 +217,9 @@ type BakerySetup struct {
 	Workplace   func(func(string) uint64) (catalog.Workplace, error)              `json:"-"`
 	Furnishings   func(func(string) uint64) (string, string, string, string, error) `json:"-"`
 	FoodCatalog   func(func(string) uint64) (string, string, string, error)         `json:"-"`
-	RoomFixtures  func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
-	Phrases       func(string) (string, error)                                     `json:"-"`
+	RoomFixtures   func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
+	Phrases        func(string) (string, error)                                     `json:"-"`
+	PlayerProfile  func(func(string) uint64) (catalog.PlayerProfile, error)           `json:"-"`
 	Resident    bool
 	Practice    bool // Includes both workers in a bakery with use-based endurance.
 	Workroom    bool // Add a linked workroom to a generated bakery.
@@ -355,6 +361,8 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// playerIdentityVersion (131, in player_identity.go): the player has a seeded name, role and pronouns.
+	// questWordingVersion (130, in action_wording.go): errand and request wording comes from the catalog.
 	// actionWordingVersion (128, in action_wording.go): knead feedback and easy command hints come from the catalog.
 	// roomContentVersion (127, in room_contents.go): workplace and shop fixtures come from the catalog.
 	// residentContactVersion (124, in resident_contacts.go): hosts and contacts come from the residents.
@@ -371,7 +379,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = longActionWordingVersion
+	latestContentVersion = playerIdentityVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -414,7 +422,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = longActionWordingVersion
+		b.ContentVersion = playerIdentityVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -435,6 +443,9 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		if err := setup.addActionPhrases(b); err != nil {
+			return nil, err
+		}
+		if err := setup.addPlayerIdentity(b); err != nil {
 			return nil, err
 		}
 		b.addValues()    // After the families, whose households pass values on.
@@ -723,6 +734,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validatePhrases(); err != nil {
+		return err
+	}
+	if err := b.validatePlayerIdentity(); err != nil {
 		return err
 	}
 	if b.ContentVersion >= bakingContentVersion {

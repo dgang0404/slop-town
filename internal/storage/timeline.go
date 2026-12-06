@@ -154,6 +154,9 @@ func OpenBakerySceneWithSetup(path string, scope simulation.Scope, seed int64, a
 		if setup.Phrases == nil {
 			setup.Phrases = lexicon.Pattern
 		}
+		if setup.PlayerProfile == nil {
+			setup.PlayerProfile = lexicon.PlayerProfile
+		}
 		state.Bakery, err = setup.Generate(scope.WorldID, state.Clock)
 		if err == nil {
 			err = writeState(tx, scope, state)

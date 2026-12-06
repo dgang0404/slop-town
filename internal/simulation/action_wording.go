@@ -10,9 +10,15 @@ import (
 const (
 	actionWordingVersion     = 128
 	longActionWordingVersion = 129
+	questWordingVersion        = 130
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
+
+var questPhraseIDs = []string{
+	"task-open-errand", "task-open-keepsake", "task-done-errand", "task-done-keepsake",
+	"help-ask-errand", "help-ask-keepsake", "help-no", "help-done-speaker", "help-done-other",
+}
 
 var longActionPhraseIDs = []string{
 	"long-keep-resting", "long-finish-resting", "long-stop-resting",
@@ -29,6 +35,9 @@ func (setup BakerySetup) addActionPhrases(b *Bakery) error {
 	if b.ContentVersion >= longActionWordingVersion {
 		ids = append(ids, longActionPhraseIDs...)
 	}
+	if b.ContentVersion >= questWordingVersion {
+		ids = append(ids, questPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -38,6 +47,15 @@ func (setup BakerySetup) addActionPhrases(b *Bakery) error {
 		b.Phrases[id] = body
 	}
 	return nil
+}
+
+func (b *Bakery) fillPhrase(id, fallback string, vars map[string]string) string {
+	text := b.phrase(id, fallback)
+	parts := make([]string, 0, len(vars)*2)
+	for key, val := range vars {
+		parts = append(parts, "{"+key+"}", val)
+	}
+	return strings.NewReplacer(parts...).Replace(text)
 }
 
 func (b *Bakery) phrase(id, fallback string) string {
@@ -117,6 +135,14 @@ func (b *Bakery) validatePhrases() error {
 		return nil
 	}
 	for _, id := range longActionPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < questWordingVersion {
+		return nil
+	}
+	for _, id := range questPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

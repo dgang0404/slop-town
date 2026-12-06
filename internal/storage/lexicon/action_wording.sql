@@ -16,7 +16,16 @@ INSERT INTO pattern VALUES
  ('rest-turn','You rest for a turn.'),
  ('rest-begin','You sit down to rest.'),
  ('water-plant','You water the {plant} using its spout.'),
- ('wake-up','You wake up.');
+ ('wake-up','You wake up.'),
+ ('task-open-errand','Bring {giver} a {item}.'),
+ ('task-open-keepsake','Bring {giver} a {item} for their {reward}.'),
+ ('task-done-errand','Brought {giver} a {item}.'),
+ ('task-done-keepsake','Brought {giver} a {item} for their {reward}.'),
+ ('help-ask-errand','If you could bring me a {item}, I''d be ever so grateful.'),
+ ('help-ask-keepsake','If you could bring me a {item}, I''d give you my {old}{reward}. I hardly use it.'),
+ ('help-no','Not right now, thanks.'),
+ ('help-done-speaker','Not any more. Thank you again for the {item}.'),
+ ('help-done-other','Not any more, thanks. Someone already brought me the {item}.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
