@@ -11,14 +11,14 @@ import (
 // From foundationVersion, bringing someone what they asked for is a moment of
 // both stories. Older towns keep their stories as they were.
 func TestAnErrandIsTold(t *testing.T) {
-	const guest = "bakery/guest"
+	const guest = "town/guest"
 	for _, version := range []int{foundationVersion - 1, foundationVersion} {
 		c, item := questTown(t, "wooden-spoon")
 		askForHelp(t, c, player, guest, "ask-guest")
 		if r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		c.bakery.ContentVersion = version
+		c.town.ContentVersion = version
 		has := func(actor, kind, with string) bool {
 			beats, err := c.StoryBeats(actor)
 			if err != nil {
@@ -38,7 +38,7 @@ func TestAnErrandIsTold(t *testing.T) {
 // within three squares.
 func TestWaitsPassPeopleYouKnow(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	if b.ContentVersion < foundationVersion {
 		t.Fatal(b.ContentVersion)
 	}
@@ -56,7 +56,7 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 		now := *b
 		now.Entities = maps.Clone(b.Entities)
 		moveTo(&now, someone, after)
-		scene, err := (State{Clock: c.clock, Bakery: &now}).Scene(c.scope, player)
+		scene, err := (State{Clock: c.clock, Town: &now}).Scene(c.scope, player)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -88,7 +88,7 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 // meeting many people doesn't crowd out an errand done the same day.
 func TestMeetingsShareOnePlace(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	var story []StoryMoment
 	for n := 1; n <= recapBeats+1; n++ {
 		story = append(story, StoryMoment{Beat: Beat{Tick: int64(n), Kind: BeatMet, With: b.TownsfolkID(n)}, Weight: 6, Mattered: true})
@@ -117,8 +117,8 @@ func TestMeetingsShareOnePlace(t *testing.T) {
 // and kneading is offered and works beside it.
 func TestThePrepBench(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	b := c.bakery
-	bench := b.Entities["bakery/prep-bench"]
+	b := c.town
+	bench := b.Entities["town/prep-bench"]
 	if bench.Kind != Bench || bench.Placement.Cell != b.PrepCell || bench.Name != "prep bench" {
 		t.Fatal("no prep bench", bench)
 	}
@@ -138,7 +138,7 @@ func TestThePrepBench(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	b.Entities["bakery/prep-bench"] = func(e SpatialEntity) SpatialEntity { e.Placement.Cell = beside; return e }(bench)
+	b.Entities["town/prep-bench"] = func(e SpatialEntity) SpatialEntity { e.Placement.Cell = beside; return e }(bench)
 	if err := b.Validate(); err == nil {
 		t.Fatal("a bench away from the prep bench's place was accepted")
 	}
@@ -147,9 +147,9 @@ func TestThePrepBench(t *testing.T) {
 // From everydayVersion, someone you've introduced yourself to already knows
 // you, and tasks remember what you brought people.
 func TestGreetingAgainAndDoneErrands(t *testing.T) {
-	const guest = "bakery/guest"
+	const guest = "town/guest"
 	c, item := questTown(t, "wooden-spoon")
-	c.bakery.ContentVersion = everydayVersion
+	c.town.ContentVersion = everydayVersion
 	hi := func(label string) Result {
 		return c.Submit(player, spatialProposal(c, label, ActionIntroduce, ActionArgs{Target: guest}))
 	}
@@ -159,21 +159,21 @@ func TestGreetingAgainAndDoneErrands(t *testing.T) {
 	if r := hi("hi-again"); r.Status == "accepted" || r.Message != "The guest already knows you." {
 		t.Fatal("a second introduction", r)
 	}
-	if done := c.bakery.DoneTasks(player); len(done) != 0 {
+	if done := c.town.DoneTasks(player); len(done) != 0 {
 		t.Fatal(done)
 	}
 	askForHelp(t, c, player, guest, "ask-guest")
 	if r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	if done := c.bakery.DoneTasks(player); len(done) != 1 || done[0] != "Brought the guest a wooden spoon for their pocket mirror." {
+	if done := c.town.DoneTasks(player); len(done) != 1 || done[0] != "Brought the guest a wooden spoon for their pocket mirror." {
 		t.Fatal(done)
 	}
-	if open := c.bakery.OpenTasks(player); len(open) != 0 {
+	if open := c.town.OpenTasks(player); len(open) != 0 {
 		t.Fatal(open)
 	}
-	c.bakery.ContentVersion = everydayVersion - 1
-	if done := c.bakery.DoneTasks(player); done != nil {
+	c.town.ContentVersion = everydayVersion - 1
+	if done := c.town.DoneTasks(player); done != nil {
 		t.Fatal("an older town remembered done errands", done)
 	}
 }

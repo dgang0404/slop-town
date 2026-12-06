@@ -34,7 +34,7 @@ func TestPhase3Acceptance(t *testing.T) {
 		}
 		return string(out)
 	}
-	s := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	s := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	parsed, explicit := filepath.Join(dir, "parsed.sqlite"), filepath.Join(dir, "explicit.sqlite")
 	report := func(path, command string, args ...string) storage.ReplayReport {
 		t.Helper()
@@ -47,28 +47,28 @@ func TestPhase3Acceptance(t *testing.T) {
 	}
 	// Give the two spoons and the two crates distinct full names so the
 	// explicit runner can choose the same objects without a menu.
-	bakery, err := simulation.GenerateBakery(s.WorldID, simulation.NewTimeline(42))
+	town, err := simulation.GenerateTown(s.WorldID, simulation.NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}
-	brass := bakery.Entities["bakery/spoon"]
+	brass := town.Entities["town/spoon"]
 	brass.Name = "brass spoon"
-	bakery.Entities["bakery/brass"] = brass
-	crate := bakery.Entities["bakery/crate"]
+	town.Entities["town/brass"] = brass
+	crate := town.Entities["town/crate"]
 	crate.Name = "wooden crate"
-	bakery.Entities["bakery/crate"] = crate
+	town.Entities["town/crate"] = crate
 	crate.Name = "flour crate"
 	crate.Open = true
 	crate.Placement.Cell.X++
 	crate.Placement.Cell.Y++
-	bakery.Entities["bakery/flour"] = crate
-	stocked, err := bakery.Snapshot()
+	town.Entities["town/flour"] = crate
+	stocked, err := town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, path := range []string{parsed, explicit} {
 		run(path, "", "bakery", "-seed", "42")
-		execSQL(t, path, "UPDATE timeline_state SET bakery=? WHERE world=? AND timeline=?", stocked, s.WorldID, s.TimelineID)
+		execSQL(t, path, "UPDATE timeline_state SET town=? WHERE world=? AND timeline=?", stocked, s.WorldID, s.TimelineID)
 		report(path, "checkpoint")
 	}
 	compare := func(tick int64) {
@@ -76,7 +76,7 @@ func TestPhase3Acceptance(t *testing.T) {
 		a, b := inspectScope(t, parsed, s), inspectScope(t, explicit, s)
 		if a.seq != tick*2 || a.seq != b.seq || a.clock != b.clock || !slices.Equal(a.events, b.events) ||
 			int64(len(a.receipts)) != tick || len(a.receipts) != len(b.receipts) ||
-			!bytes.Equal(bakeryBytes(t, parsed, s), bakeryBytes(t, explicit, s)) {
+			!bytes.Equal(townBytes(t, parsed, s), townBytes(t, explicit, s)) {
 			t.Fatalf("saves diverged at tick %d", tick)
 		}
 		for i, receipt := range a.receipts {

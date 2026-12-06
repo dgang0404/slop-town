@@ -21,11 +21,11 @@ type plantGrowth struct {
 // plants take four to six more town turns to unfold them. On the 24-turn day
 // a turn is about an hour, so on town time the same plant takes four to six
 // hours, and regrowth after a harvest takes as long again.
-func (b *Bakery) leafDelay(id string) int64 {
+func (b *Town) leafDelay(id string) int64 {
 	return (4 + int64(seededSample(b.Seed, "growth/mint/"+id, 0)%3)) * b.growthHour()
 }
 
-func (b *Bakery) regrowthDelay(id string) int64 {
+func (b *Town) regrowthDelay(id string) int64 {
 	return (4 + int64(seededSample(b.Seed, "growth/mint-regrow/"+id, 0)%3)) * b.growthHour()
 }
 
@@ -53,7 +53,7 @@ func (g plantGrowth) valid(tick, leafDelay, regrowthDelay int64, regrowth bool) 
 	return g.NewLeaves == regrown
 }
 
-func (b *Bakery) water(actor SpatialEntity, ref string) (spatialEffect, *actionFailure) {
+func (b *Town) water(actor SpatialEntity, ref string) (spatialEffect, *actionFailure) {
 	plant := b.Entities[ref]
 	if b.ContentVersion < plantContentVersion || plant.Kind != Planter || !inReach(actor.Placement.Cell, plant.Placement.Cell) {
 		return spatialEffect{}, targetUnavailable()
@@ -73,7 +73,7 @@ func sprigID(planter string, harvest int) string {
 	return fmt.Sprintf("%s/sprig-%d", planter, harvest)
 }
 
-func (b *Bakery) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
+func (b *Town) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 	plant := b.Entities[ref]
 	if b.ContentVersion < harvestContentVersion || plant.Kind != Planter || !inReach(b.Entities[actorID].Placement.Cell, plant.Placement.Cell) {
 		return spatialEffect{}, targetUnavailable()
@@ -105,7 +105,7 @@ func (b *Bakery) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 
 // Publish due growth after the workers move and before the end-of-turn view.
 // The watering remains the causal parent even after a save and restart.
-func (b *Bakery) advancePlants(events []Event) []Event {
+func (b *Town) advancePlants(events []Event) []Event {
 	turn := events[0]
 	type unfold struct {
 		id      string

@@ -14,7 +14,7 @@ import "net/url"
 // The same rules hold for residents, though their routines don't use it yet.
 
 // placeName is how a place reads in a trip's lines, or "" for no place.
-func (b *Bakery) placeName(space string) string {
+func (b *Town) placeName(space string) string {
 	switch space {
 	case b.InteriorID:
 		return "the " + b.workplaceKind()
@@ -30,7 +30,7 @@ func (b *Bakery) placeName(space string) string {
 }
 
 // doorAt is the door on this square, if there is one.
-func (b *Bakery) doorAt(cell CellPosition) (string, bool) {
+func (b *Town) doorAt(cell CellPosition) (string, bool) {
 	for id, e := range b.Entities {
 		if e.Kind == Door && e.Placement.HolderID == "" && e.Placement.Cell == cell {
 			return id, true
@@ -42,7 +42,7 @@ func (b *Bakery) doorAt(cell CellPosition) (string, bool) {
 // routeStep is the first step on the shortest walk from start to a square
 // that arrived accepts, on start's floor. Doors are on the way, open or not:
 // a shut one is opened when the walker reaches it.
-func (b *Bakery) routeStep(start CellPosition, arrived func(CellPosition) bool) (CellPosition, Direction, bool) {
+func (b *Town) routeStep(start CellPosition, arrived func(CellPosition) bool) (CellPosition, Direction, bool) {
 	type step struct {
 		at    CellPosition
 		first Direction
@@ -72,7 +72,7 @@ func (b *Bakery) routeStep(start CellPosition, arrived func(CellPosition) bool) 
 
 // walkTowards takes one step of a trip: opening a shut door in the way, or
 // moving a square.
-func (b *Bakery) walkTowards(actorID string, actor SpatialEntity, next CellPosition, dir Direction, walking, arriving string, arrived bool) (spatialEffect, *actionFailure) {
+func (b *Town) walkTowards(actorID string, actor SpatialEntity, next CellPosition, dir Direction, walking, arriving string, arrived bool) (spatialEffect, *actionFailure) {
 	if door, ok := b.doorAt(next); ok && !b.Entities[door].Open {
 		return b.setOpen(actorID, actor.Placement.Cell, door, true)
 	}
@@ -88,7 +88,7 @@ func (b *Bakery) walkTowards(actorID string, actor SpatialEntity, next CellPosit
 
 // inPlace reports whether this square is properly inside a place, past its
 // doorway.
-func (b *Bakery) inPlace(cell CellPosition, space string) bool {
+func (b *Town) inPlace(cell CellPosition, space string) bool {
 	if cell.FloorID != b.FloorID || b.cellAt(cell).SpaceID != space {
 		return false
 	}
@@ -97,7 +97,7 @@ func (b *Bakery) inPlace(cell CellPosition, space string) bool {
 }
 
 // goInto takes one step of a trip into a place.
-func (b *Bakery) goInto(actorID string, actor SpatialEntity, space string) (spatialEffect, *actionFailure) {
+func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatialEffect, *actionFailure) {
 	if bz := b.businessNamed(space); bz != nil {
 		return b.enterBusiness(actorID, actor, bz)
 	}
@@ -131,7 +131,7 @@ func (b *Bakery) goInto(actorID string, actor SpatialEntity, space string) (spat
 	return effect, failure
 }
 
-func (b *Bakery) hasSpace(space string) bool {
+func (b *Town) hasSpace(space string) bool {
 	for _, row := range b.Cells {
 		for _, cell := range row {
 			if cell.SpaceID == space && !cell.Wall {
@@ -143,7 +143,7 @@ func (b *Bakery) hasSpace(space string) bool {
 }
 
 // arrivedFor reports whether this trip has reached where it was going.
-func (b *Bakery) arrivedFor(p Proposal, actorID string) bool {
+func (b *Town) arrivedFor(p Proposal, actorID string) bool {
 	at := b.Entities[actorID].Placement.Cell
 	p.Args.Target = b.resolveWorkplace(p.Args.Target)
 	if p.Action == ActionGoHome {
@@ -163,7 +163,7 @@ func (b *Bakery) arrivedFor(p Proposal, actorID string) bool {
 // arrives, unless someone spoke to the traveller, which pauses it. The player
 // then chooses what to do; asking again picks the trip up where it stopped,
 // and doing anything else leaves it.
-func (b *Bakery) tripGoesOn(p Proposal, actorID string, interrupted bool, events []Event) (goesOn, paused bool) {
+func (b *Town) tripGoesOn(p Proposal, actorID string, interrupted bool, events []Event) (goesOn, paused bool) {
 	switch {
 	case b.arrivedFor(p, actorID):
 		return false, false

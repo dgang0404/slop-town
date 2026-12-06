@@ -45,8 +45,8 @@ func verifyFixture(path string, seed int64) (string, error) {
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 {
 		switch args[0] {
-		case "bakery":
-			return runBakery(args[1:], os.Stdin, stdout, stderr)
+		case "town", "bakery": // bakery is the older command name
+			return runTown(args[1:], os.Stdin, stdout, stderr)
 		case "journal":
 			return runJournal(args[1:], stdout, stderr)
 		case "notebook", "profile":

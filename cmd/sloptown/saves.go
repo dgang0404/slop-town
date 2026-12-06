@@ -23,7 +23,7 @@ func slotPath(save, name string) string {
 
 // saveCommand handles the commands about difficulty and save slots. None of
 // them takes game time.
-func (s bakerySession) saveCommand(out io.Writer, line string) (bool, error) {
+func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 	if line != "difficulty" && line != "saves" && !strings.HasPrefix(line, "save as") {
 		return false, nil
 	}

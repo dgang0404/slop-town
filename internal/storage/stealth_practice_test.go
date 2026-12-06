@@ -15,9 +15,9 @@ import (
 
 func TestStealthPracticeAcrossRestart(t *testing.T) {
 	scenario(t)
-	const player = "bakery/player"
+	const player = "town/player"
 	const opening = "wait\ne\ne\nopen crate\nwait\ndiscreetly take spoon\n"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	play := newAcceptancePlayer(t, "practice")
 	for _, tc := range []struct {
 		placement string
@@ -29,7 +29,7 @@ func TestStealthPracticeAcrossRestart(t *testing.T) {
 	} {
 		t.Run(tc.placement, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "spoon.sqlite")
-			if _, err := storage.OpenBakerySceneWithSetup(path, scope, 51, player, simulation.BakerySetup{Practice: true}); err != nil {
+			if _, err := storage.OpenTownSceneWithSetup(path, scope, 51, player, simulation.TownSetup{Practice: true}); err != nil {
 				t.Fatal(err)
 			}
 			start := checkpointAtHead(t, path, scope)
@@ -38,11 +38,11 @@ func TestStealthPracticeAcrossRestart(t *testing.T) {
 			before := checkpointAtHead(t, path, scope)
 			pickup := beforePickup + "discreetly take spoon\n"
 			if tc.placement == "drop spoon" {
-				state, history := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+				state, history := townBytes(t, path, scope), inspectScope(t, path, scope)
 				play(path, "look\nactions\njournal\n", "")
 				execSQL(t, path, "CREATE TRIGGER fail_practice BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted practice'); END")
 				play(path, pickup, "interrupted practice")
-				if !bytes.Equal(state, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
+				if !bytes.Equal(state, townBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
 					t.Fatal("interrupted pickup changed the item, practice, draws, memories or history")
 				}
 				execSQL(t, path, "DROP TRIGGER fail_practice")
@@ -64,7 +64,7 @@ func TestStealthPracticeAcrossRestart(t *testing.T) {
 			var credits []string
 			for _, event := range inspectScope(t, path, scope).events {
 				if practice := event.Payload.StealthPractice; practice != "" {
-					if event.Kind != "item_taken_discreetly" || event.ActorID != player || event.Payload.Target != "bakery/spoon" {
+					if event.Kind != "item_taken_discreetly" || event.ActorID != player || event.Payload.Target != "town/spoon" {
 						t.Fatal(event)
 					}
 					credits = append(credits, practice)

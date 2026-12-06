@@ -16,6 +16,6 @@ const (
 )
 
 // grieving reports whether someone is too low to go out today.
-func (b *Bakery) grieving(id string) bool {
+func (b *Town) grieving(id string) bool {
 	return b.ContentVersion >= livedInVersion && b.Entities[id].Mood <= -maxMood
 }

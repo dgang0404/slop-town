@@ -63,7 +63,7 @@ func validValueEntry(v Value) bool {
 	return plainText(v.Name, 40) && !strings.ContainsAny(v.Name, "{}") && v.Lean >= -maxValue && v.Lean <= maxValue
 }
 
-func (b *Bakery) valueList() []Value {
+func (b *Town) valueList() []Value {
 	if b.Content != nil && len(b.Content.Values) > 0 {
 		return b.Content.Values
 	}
@@ -71,19 +71,19 @@ func (b *Bakery) valueList() []Value {
 }
 
 // holds reports whether someone holds a value strongly enough to act on it.
-func (b *Bakery) holds(id, value string) bool {
+func (b *Town) holds(id, value string) bool {
 	return b.ContentVersion >= valuesVersion && b.Entities[id].Values[value] >= heldValue
 }
 
 // step is −1, 0 or +1 from the seed.
-func (b *Bakery) valueStep(stream string) int {
+func (b *Town) valueStep(stream string) int {
 	return int(seededSample(b.Seed, stream, 0)%3) - 1
 }
 
 func clampValue(v int) int { return min(max(v, -maxValue), maxValue) }
 
 // addValues gives everyone in a new town their values.
-func (b *Bakery) addValues() {
+func (b *Town) addValues() {
 	if b.ContentVersion < valuesVersion {
 		return
 	}
@@ -136,7 +136,7 @@ func (b *Bakery) addValues() {
 }
 
 // Values lists someone's values, strongest first, for developer tools.
-func (b *Bakery) ValuesOf(id string) []string {
+func (b *Town) ValuesOf(id string) []string {
 	var out []string
 	for _, v := range b.valueList() {
 		if level := b.Entities[id].Values[v.ID]; level != 0 {
@@ -148,7 +148,7 @@ func (b *Bakery) ValuesOf(id string) []string {
 
 // lieCost is what a lie found out costs a teller in this person's trust: an
 // honest person minds it a step more.
-func (b *Bakery) lieCost(id, from string) int {
+func (b *Town) lieCost(id, from string) int {
 	cost := b.rumorCost(from)
 	if b.holds(id, valueHonesty) {
 		cost++
@@ -157,7 +157,7 @@ func (b *Bakery) lieCost(id, from string) int {
 }
 
 // isFamily reports whether two people are family: a partner, or someone they live with.
-func (b *Bakery) isFamily(id, other string) bool {
+func (b *Town) isFamily(id, other string) bool {
 	if b.Entities[id].Partner == other {
 		return true
 	}
@@ -167,7 +167,7 @@ func (b *Bakery) isFamily(id, other string) bool {
 
 // keepsToThemselves reports whether a private person won't tell this asker
 // what they've seen or heard: someone they don't know, or distrust.
-func (b *Bakery) keepsToThemselves(id, asker string) bool {
+func (b *Town) keepsToThemselves(id, asker string) bool {
 	if !b.holds(id, valuePrivacy) {
 		return false
 	}
@@ -175,7 +175,7 @@ func (b *Bakery) keepsToThemselves(id, asker string) bool {
 	return !known || b.distrusts(id, asker)
 }
 
-func (b *Bakery) validValues(id string, e SpatialEntity) error {
+func (b *Town) validValues(id string, e SpatialEntity) error {
 	if e.Values == nil {
 		return nil
 	}

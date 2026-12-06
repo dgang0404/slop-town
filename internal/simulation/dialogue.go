@@ -56,10 +56,10 @@ type Exchange struct {
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.DialogueChoices(c.scope, actor, listener)
+	return c.town.DialogueChoices(c.scope, actor, listener)
 }
 
-func (b *Bakery) DialogueChoices(scope Scope, actor, listener string) ([]DialogueChoice, error) {
+func (b *Town) DialogueChoices(scope Scope, actor, listener string) ([]DialogueChoice, error) {
 	view, err := b.Observe(scope, actor)
 	if err != nil {
 		return nil, err
@@ -67,12 +67,12 @@ func (b *Bakery) DialogueChoices(scope Scope, actor, listener string) ([]Dialogu
 	return b.dialogueChoices(view, listener, true), nil
 }
 
-func (b *Bakery) canTalk(view Observation, listener string) bool {
+func (b *Town) canTalk(view Observation, listener string) bool {
 	return b.ContentVersion >= relationshipContentVersion && view.hasTarget(listener) &&
 		b.Entities[listener].aware() && inReach(b.Entities[view.ObserverID].Placement.Cell, b.Entities[listener].Placement.Cell)
 }
 
-func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitnessQuestions bool) []DialogueChoice {
+func (b *Town) dialogueChoices(view Observation, listener string, includeWitnessQuestions bool) []DialogueChoice {
 	if !b.canTalk(view, listener) {
 		return nil
 	}
@@ -190,13 +190,13 @@ func (b *Bakery) dialogueChoices(view Observation, listener string, includeWitne
 }
 
 // A confirmation gives the same event back to its source in the hearer's voice.
-func (b *Bakery) sightingWords(fact NotebookEntry, hearer string, confirm bool) string {
+func (b *Town) sightingWords(fact NotebookEntry, hearer string, confirm bool) string {
 	name := b.Entities[fact.Subject].Name
 	if fact.Overheard {
-		return fact.overheardAccount(name, b.Entities[fact.Target].Name, fact.Subject == hearer, fact.Target == hearer, confirm)
+		return b.overheardAccount(fact, fact.Subject == hearer, fact.Target == hearer, confirm)
 	}
 	if fact.Condition != "" {
-		return fact.checkInAccount(name, fact.Subject == hearer, confirm)
+		return b.checkInAccount(fact, hearer, confirm)
 	}
 	if fact.Action == ActionIntroduce {
 		if fact.Subject == hearer {
@@ -205,10 +205,11 @@ func (b *Bakery) sightingWords(fact NotebookEntry, hearer string, confirm bool) 
 			}
 			return "You introduced yourself to me."
 		}
+		self := b.reflexiveFrom(narrationPronounVersion, fact.Subject)
 		if confirm {
-			return "So the " + name + " introduced themselves to you?"
+			return "So the " + name + " introduced " + self + " to you?"
 		}
-		return "The " + name + " introduced themselves to me."
+		return "The " + name + " introduced " + self + " to me."
 	}
 	if confirm {
 		return "You " + b.perceivedAct(fact, hearer, "") + "?"
@@ -216,7 +217,7 @@ func (b *Bakery) sightingWords(fact NotebookEntry, hearer string, confirm bool) 
 	return "I " + b.perceivedAct(fact, "", hearer) + "."
 }
 
-func (b *Bakery) answerFirstLine(view Observation, listener string) (SpeechLine, string) {
+func (b *Town) answerFirstLine(view Observation, listener string) (SpeechLine, string) {
 	if b.ContentVersion < answerFirstVersion {
 		return SpeechLine{}, ""
 	}
@@ -235,7 +236,7 @@ func (b *Bakery) answerFirstLine(view Observation, listener string) (SpeechLine,
 	return SpeechLine{}, ""
 }
 
-func (b *Bakery) answeredCheckIn(owner, about string, question uint64) bool {
+func (b *Town) answeredCheckIn(owner, about string, question uint64) bool {
 	for _, e := range b.Notebooks[owner] {
 		if e.Answered && e.Subject == about && e.SourceSequence > question {
 			return true
@@ -244,7 +245,7 @@ func (b *Bakery) answeredCheckIn(owner, about string, question uint64) bool {
 	return false
 }
 
-func (b *Bakery) pickUpLine(speaker, listener string) (SpeechLine, string) {
+func (b *Town) pickUpLine(speaker, listener string) (SpeechLine, string) {
 	if b.ContentVersion < answerFirstVersion {
 		return SpeechLine{}, ""
 	}
@@ -259,7 +260,7 @@ func (b *Bakery) pickUpLine(speaker, listener string) (SpeechLine, string) {
 	return SpeechLine{}, ""
 }
 
-func (b *Bakery) earlyAnswerAbout(about string, question uint64) bool {
+func (b *Town) earlyAnswerAbout(about string, question uint64) bool {
 	for id, notes := range b.Notebooks {
 		if id == about {
 			continue
@@ -273,7 +274,7 @@ func (b *Bakery) earlyAnswerAbout(about string, question uint64) bool {
 	return false
 }
 
-func (b *Bakery) pickedUpCheckIn(speaker, asker string, question uint64) bool {
+func (b *Town) pickedUpCheckIn(speaker, asker string, question uint64) bool {
 	for _, e := range b.Notebooks[speaker] {
 		if e.Condition != "" && !e.Asked && !e.Overheard && !e.Answered && e.Subject == asker && e.SourceSequence > question {
 			return true
@@ -282,7 +283,7 @@ func (b *Bakery) pickedUpCheckIn(speaker, asker string, question uint64) bool {
 	return false
 }
 
-func (b *Bakery) heardAnswer(owner string, question uint64) bool {
+func (b *Town) heardAnswer(owner string, question uint64) bool {
 	for _, e := range b.Notebooks[owner] {
 		if e.Heard && e.SourceSequence > question {
 			return true
@@ -291,7 +292,7 @@ func (b *Bakery) heardAnswer(owner string, question uint64) bool {
 	return false
 }
 
-func (b *Bakery) respondLine(speaker, listener string) (SpeechLine, string) {
+func (b *Town) respondLine(speaker, listener string) (SpeechLine, string) {
 	if b.ContentVersion < answerFirstVersion {
 		return SpeechLine{}, ""
 	}
@@ -305,7 +306,7 @@ func (b *Bakery) respondLine(speaker, listener string) (SpeechLine, string) {
 	return SpeechLine{}, ""
 }
 
-func (b *Bakery) respondCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
+func (b *Town) respondCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
 	reject := &actionFailure{"line_unavailable", "That line is no longer available."}
 	speaker := view.ObserverID
 	entry, ok := b.entryAt(speaker, choice.Line.Source)
@@ -319,7 +320,7 @@ func (b *Bakery) respondCheckIn(view Observation, listener string, choice Dialog
 		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}, nil
 }
 
-func (b *Bakery) pickUpCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
+func (b *Town) pickUpCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
 	reject := &actionFailure{"line_unavailable", "That line is no longer available."}
 	speaker := view.ObserverID
 	entry, ok := b.entryAt(speaker, choice.Line.Source)
@@ -332,7 +333,7 @@ func (b *Bakery) pickUpCheckIn(view Observation, listener string, choice Dialogu
 		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}, nil
 }
 
-func (b *Bakery) answerCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
+func (b *Town) answerCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
 	line := choice.Line
 	unavailable := spatialEffect{}
 	reject := &actionFailure{"line_unavailable", "That line is no longer available."}
@@ -348,7 +349,7 @@ func (b *Bakery) answerCheckIn(view Observation, listener string, choice Dialogu
 		message: x.message(b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
-func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	if line == checkInQuestion {
 		effect, failure := b.checkIn(view, listener)
 		if failure == nil {
@@ -427,7 +428,7 @@ func (b *Bakery) speak(view Observation, listener string, line SpeechLine) (spat
 	return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
 }
 
-func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice) Exchange {
+func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) Exchange {
 	listener := view.ObserverID
 	line := choice.Line
 	x := Exchange{Words: choice.Words}
@@ -518,7 +519,7 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	case "confirm":
 		x.Reply = "Yes. That's what I said."
 		if fact, ok := b.entryAt(listener, line.Source); ok && fact.Overheard {
-			x.Reply = "Yes. " + fact.overheardAccount(b.Entities[fact.Subject].Name, b.Entities[fact.Target].Name, fact.Subject == speaker, fact.Target == speaker, false)
+			x.Reply = "Yes. " + b.overheardAccount(fact, fact.Subject == speaker, fact.Target == speaker, false)
 		}
 	case "greet":
 		x.Reply = "Hello."
@@ -591,7 +592,7 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 				}
 			}
 			if line.Topic == "conversation" && (b.holdsBothCircles(listener) || b.missedTheOtherCircle(listener)) && fact.Overheard && fact.Open && (fact.Subject == speaker || fact.Target == speaker) {
-				x.Reply = fact.overheardCheckIn(b.Entities[fact.Subject].Name, b.Entities[fact.Target].Name)
+				x.Reply = b.overheardCheckIn(fact)
 				break
 			}
 			if line.Topic == "conversation" && b.keptOwnAnswer(listener, fact) {
@@ -638,7 +639,7 @@ func (b *Bakery) answer(speaker string, view Observation, choice DialogueChoice)
 	return x
 }
 
-func (b *Bakery) sawSupplyDelivery(witness, helper, tool, drawer string) bool {
+func (b *Town) sawSupplyDelivery(witness, helper, tool, drawer string) bool {
 	for _, note := range b.Notebooks[witness] {
 		if note.Action == ActionPut && note.Subject == helper && note.Target == tool && note.Container == drawer {
 			return true
@@ -649,7 +650,7 @@ func (b *Bakery) sawSupplyDelivery(witness, helper, tool, drawer string) bool {
 
 // The baker can follow up on a favor they personally witnessed. This passes
 // one person's number to one listener through the ordinary disclosure event.
-func (b *Bakery) offerHelperNumber(x *Exchange, baker, helper string) {
+func (b *Town) offerHelperNumber(x *Exchange, baker, helper string) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if !b.supplyContact(baker) || b.contact(helper, baker, ActionCall).Number != "" {
 		return
@@ -667,7 +668,7 @@ func (b *Bakery) offerHelperNumber(x *Exchange, baker, helper string) {
 }
 
 // The reply to an open question when the listener has nothing that fits.
-func (b *Bakery) noMemoryReply(topic string) string {
+func (b *Town) noMemoryReply(topic string) string {
 	switch topic {
 	case "hearsay":
 		if b.ContentVersion >= soundAccountContentVersion {

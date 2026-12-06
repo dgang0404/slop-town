@@ -14,7 +14,7 @@ func familyTown(t *testing.T) *Coordinator {
 	t.Helper()
 	for seed := range int64(50) {
 		c := townWith(t, seed, TownTown, 0, -1, nil)
-		b := c.bakery
+		b := c.town
 		var family, couple, dating bool
 		for _, h := range b.Homes {
 			family = family || len(h.household()) > 2
@@ -37,7 +37,7 @@ func familyTown(t *testing.T) *Coordinator {
 func TestFamiliesFromTheSeed(t *testing.T) {
 	kinds := map[string]int{}
 	for seed := range int64(30) {
-		b := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
 		names := map[string]bool{}
 		for _, h := range b.Homes {
 			members := h.household()
@@ -94,7 +94,7 @@ func TestFamiliesFromTheSeed(t *testing.T) {
 // it always has.
 func TestFamilyBonds(t *testing.T) {
 	c := familyTown(t)
-	b := c.bakery
+	b := c.town
 	var spouse, child, date string
 	var parent string
 	for n := 1; n <= b.townsfolkCount(); n++ {
@@ -123,12 +123,12 @@ func TestFamilyBonds(t *testing.T) {
 		t.Fatal(b.Ties(spouse), b.Ties(child), b.Ties(parent), b.Ties(date))
 	}
 	for minute := range 3 * minutesPerDay {
-		c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
-		if minute%(6*60) == 0 && !restores(t, c.bakery, c) {
-			t.Fatal("doesn't restore at minute", minute, c.bakery.Validate())
+		c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
+		if minute%(6*60) == 0 && !restores(t, c.town, c) {
+			t.Fatal("doesn't restore at minute", minute, c.town.Validate())
 		}
 	}
-	b = c.bakery
+	b = c.town
 	s, d = b.Entities[spouse], b.Entities[date]
 	if s.Affection[s.Partner] != familyFondness || b.Entities[child].Affection[parent] != familyFondness || d.Affection[d.Partner] >= 7 {
 		t.Fatal(s.Affection, b.Entities[child].Affection, d.Affection)
@@ -137,7 +137,7 @@ func TestFamilyBonds(t *testing.T) {
 
 // A tampered family is rejected.
 func TestBrokenFamilyIsRejected(t *testing.T) {
-	find := func(b *Bakery, ok func(SpatialEntity) bool) string {
+	find := func(b *Town, ok func(SpatialEntity) bool) string {
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			if ok(b.Entities[b.TownsfolkID(n)]) {
 				return b.TownsfolkID(n)
@@ -149,14 +149,22 @@ func TestBrokenFamilyIsRejected(t *testing.T) {
 	married := func(e SpatialEntity) bool { return e.Married }
 	child := func(e SpatialEntity) bool { return len(e.Parents) > 0 }
 	alone := func(e SpatialEntity) bool { return e.Partner == "" && len(e.Parents) == 0 }
-	for name, breakIt := range map[string]func(*Bakery){
-		"one-sided":       func(b *Bakery) { withTraits(b, find(b, married), func(e *SpatialEntity) { e.Partner = find(b, alone) }) },
-		"married apart":   func(b *Bakery) { withTraits(b, find(b, func(e SpatialEntity) bool { return e.Partner != "" && !e.Married }), func(e *SpatialEntity) { e.Married = true }) },
-		"orphaned":        func(b *Bakery) { withTraits(b, find(b, child), func(e *SpatialEntity) { e.Parents = nil }) },
-		"wrong parents":   func(b *Bakery) { withTraits(b, find(b, alone), func(e *SpatialEntity) { e.Parents = b.Entities[find(b, child)].Parents }) },
-		"baker's partner": func(b *Bakery) { withTraits(b, b.firstWorker("baker"), func(e *SpatialEntity) { e.Partner = find(b, alone) }) },
-		"working child":   func(b *Bakery) { b.Businesses[0].Worker = find(b, child) },
-		"lodger": func(b *Bakery) {
+	for name, breakIt := range map[string]func(*Town){
+		"one-sided": func(b *Town) {
+			withTraits(b, find(b, married), func(e *SpatialEntity) { e.Partner = find(b, alone) })
+		},
+		"married apart": func(b *Town) {
+			withTraits(b, find(b, func(e SpatialEntity) bool { return e.Partner != "" && !e.Married }), func(e *SpatialEntity) { e.Married = true })
+		},
+		"orphaned": func(b *Town) { withTraits(b, find(b, child), func(e *SpatialEntity) { e.Parents = nil }) },
+		"wrong parents": func(b *Town) {
+			withTraits(b, find(b, alone), func(e *SpatialEntity) { e.Parents = b.Entities[find(b, child)].Parents })
+		},
+		"baker's partner": func(b *Town) {
+			withTraits(b, b.firstWorker("baker"), func(e *SpatialEntity) { e.Partner = find(b, alone) })
+		},
+		"working child": func(b *Town) { b.Businesses[0].Worker = find(b, child) },
+		"lodger": func(b *Town) {
 			for i := range b.Homes {
 				if len(b.Homes[i].household()) > 2 {
 					b.Homes[i].Members = append(b.Homes[i].Members, find(b, alone))
@@ -164,7 +172,7 @@ func TestBrokenFamilyIsRejected(t *testing.T) {
 				}
 			}
 		},
-		"two homes": func(b *Bakery) {
+		"two homes": func(b *Town) {
 			for i := range b.Homes {
 				if len(b.Homes[i].household()) == 1 {
 					b.Homes[i].Members = []string{b.Homes[i].Owner, find(b, married)}
@@ -172,15 +180,15 @@ func TestBrokenFamilyIsRejected(t *testing.T) {
 				}
 			}
 		},
-		"older town": func(b *Bakery) { b.ContentVersion = businessVersion },
+		"older town": func(b *Town) { b.ContentVersion = businessVersion },
 	} {
-		b := familyTown(t).bakery
+		b := familyTown(t).town
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	if b := familyTown(t).bakery; !slices.ContainsFunc(b.Census(), func(r Resident) bool { return strings.HasPrefix(r.Ties, "married to ") }) {
+	if b := familyTown(t).town; !slices.ContainsFunc(b.Census(), func(r Resident) bool { return strings.HasPrefix(r.Ties, "married to ") }) {
 		t.Fatal("the census doesn't say who is married")
 	}
 }

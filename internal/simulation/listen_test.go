@@ -7,22 +7,22 @@ import (
 )
 
 func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
-	const player, baker, porter, doorID = "bakery/player", "bakery/baker", "bakery/porter", "bakery/door"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, baker, porter, doorID = "town/player", "town/baker", "town/porter", "town/door"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	door := c.bakery.Entities[doorID]
+	door := c.town.Entities[doorID]
 	// The baker steps up behind the closed door, then the porter opens it.
 	for id, offset := range map[string]int{baker: 2, porter: 1, player: -1} {
-		a := c.bakery.Entities[id]
+		a := c.town.Entities[id]
 		a.Placement = door.Placement
 		a.Placement.Cell.X += offset
-		c.bakery.Entities[id] = a
+		c.town.Entities[id] = a
 	}
 	p := spatialProposal(c, "listen", ActionListen, ActionArgs{})
 	r := c.Submit(player, p)
-	if r.Status != "accepted" || !slices.Equal(r.Observation.Heard, []PerceptionKind{DoorCreak}) || !c.bakery.Entities[doorID].Open {
+	if r.Status != "accepted" || !slices.Equal(r.Observation.Heard, []PerceptionKind{DoorCreak}) || !c.town.Entities[doorID].Open {
 		t.Fatal(r)
 	}
 	events := c.History()
@@ -48,12 +48,12 @@ func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 }
 
 func TestAResidentCanListenAroundACorner(t *testing.T) {
-	const baker, porter, doorID = "bakery/baker", "bakery/porter", "bakery/door"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const baker, porter, doorID = "town/baker", "town/porter", "town/door"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	door := b.Entities[doorID]
 	door.Open = true
 	b.Entities[doorID] = door
@@ -81,13 +81,13 @@ func TestAResidentCanListenAroundACorner(t *testing.T) {
 }
 
 func TestListenMenuAndOldTimelines(t *testing.T) {
-	const player = "bakery/player"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player = "town/player"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, version := range []int{listenContentVersion, discreetTakeContentVersion} {
-		c.bakery.ContentVersion = version
+		c.town.ContentVersion = version
 		menu, err := c.AvailableActions(player)
 		if err != nil || slices.Contains(menu, ActionOption{Action: ActionListen}) != (version == listenContentVersion) {
 			t.Fatal(version, menu, err)

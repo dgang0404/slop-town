@@ -14,19 +14,19 @@ import (
 
 func TestMintGrowsWhilePlayerIsInside(t *testing.T) {
 	scenario(t)
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "mint.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "mint")
 	start := checkpointAtHead(t, path, scope)
 	interrupt := func(commands string) {
 		t.Helper()
-		before, events := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+		before, events := townBytes(t, path, scope), inspectScope(t, path, scope)
 		execSQL(t, path, "CREATE TRIGGER fail_plant BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted plant turn'); END")
 		play(path, commands, "interrupted plant turn")
-		if !bytes.Equal(before, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(events, inspectScope(t, path, scope)) {
+		if !bytes.Equal(before, townBytes(t, path, scope)) || !reflect.DeepEqual(events, inspectScope(t, path, scope)) {
 			t.Fatal("interrupted plant turn changed the town or its history")
 		}
 		execSQL(t, path, "DROP TRIGGER fail_plant")

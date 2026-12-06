@@ -7,7 +7,7 @@ import "testing"
 // rising from 5 to 10 takes 35 sessions where it took 20. Older towns keep
 // four sessions a level, so their saves replay the same.
 func TestHigherLevelsTakeLonger(t *testing.T) {
-	b := feelingsTown(t, 42).bakery
+	b := feelingsTown(t, 42).town
 	total := 0
 	for level := 5; level < maxStat; level++ {
 		if b.sessionsFor(level) != level {
@@ -23,12 +23,12 @@ func TestHigherLevelsTakeLonger(t *testing.T) {
 		t.Fatal("an older town's pace changed")
 	}
 	// A level 9 stat with eight sessions is valid, one with nine isn't.
-	b = feelingsTown(t, 42).bakery
-	withTraits(b, "bakery/player", func(e *SpatialEntity) { e.Strength, e.StrengthPractice = 9, 8 })
+	b = feelingsTown(t, 42).town
+	withTraits(b, "town/player", func(e *SpatialEntity) { e.Strength, e.StrengthPractice = 9, 8 })
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	withTraits(b, "bakery/player", func(e *SpatialEntity) { e.StrengthPractice = 9 })
+	withTraits(b, "town/player", func(e *SpatialEntity) { e.StrengthPractice = 9 })
 	if b.Validate() == nil {
 		t.Fatal("a full count at level 9 was accepted")
 	}

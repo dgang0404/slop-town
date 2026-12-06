@@ -11,10 +11,10 @@ import (
 const trainedBouts = 2
 
 func walkingCell(cell CellPosition) uint32 {
-	if cell.Y >= bakeryHeight {
+	if cell.Y >= roomHeight {
 		return 0 // A town's street beyond the corner doesn't count (street.go).
 	}
-	return uint32(1) << (cell.Y*bakeryWidth + cell.X)
+	return uint32(1) << (cell.Y*roomWidth + cell.X)
 }
 
 func (actor *SpatialEntity) walkStep(version int, dest CellPosition, perLevel int) {
@@ -43,7 +43,7 @@ func (actor *SpatialEntity) recoverEndurance() bool {
 	return qualified
 }
 
-func (b *Bakery) validatePractice(id string, actor SpatialEntity) error {
+func (b *Town) validatePractice(id string, actor SpatialEntity) error {
 	if b.ContentVersion < practiceContentVersion || actor.Kind != Actor {
 		if actor.EnduranceBouts != 0 || actor.WalkedCells != 0 {
 			return fmt.Errorf("unexpected endurance practice for %q", id)
@@ -67,7 +67,7 @@ func (b *Bakery) validatePractice(id string, actor SpatialEntity) error {
 		return nil
 	}
 	if actor.EnduranceBouts == trainedBouts || !walked ||
-		actor.WalkedCells>>(bakeryWidth*bakeryHeight) != 0 ||
+		actor.WalkedCells>>(roomWidth*roomHeight) != 0 ||
 		(actor.Placement.Cell.FloorID == b.FloorID && walkingCell(actor.Placement.Cell) != 0 && actor.WalkedCells&walkingCell(actor.Placement.Cell) == 0) ||
 		(actor.Fatigue < fatigueLimit && bits.OnesCount32(actor.WalkedCells) > b.stepsSinceRest(actor)) {
 		return fmt.Errorf("invalid walking route for %q", id)

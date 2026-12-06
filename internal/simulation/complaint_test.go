@@ -17,9 +17,9 @@ func complaintsIn(c *Coordinator) []Event {
 }
 
 func irritate(c *Coordinator, id string, level int) {
-	e := c.bakery.Entities[id]
+	e := c.town.Entities[id]
 	e.Irritated, e.IrritatedFade = level, 6*60
-	c.bakery.Entities[id] = e
+	c.town.Entities[id] = e
 }
 
 func choiceWith(choices []DialogueChoice, intent, to string) *DialogueChoice {
@@ -33,11 +33,11 @@ func choiceWith(choices []DialogueChoice, intent, to string) *DialogueChoice {
 
 // An irritated resident complains at the table's talk instead of the usual
 // question. It eases them and they like the listener for hearing it out. On
-// seed 42 it wears on the clerk, who complains back at 7:35, and then the
+// seed 5 it wears on the clerk, who complains back at 7:35, and then the
 // table is calm for the rest of the day.
 func TestResidentsComplainAtTheTable(t *testing.T) {
-	const guest, clerk = "bakery/guest", "bakery/clerk"
-	c, irritated := irritatedDay(t, complainVersion)
+	const guest, clerk = "town/guest", "town/clerk"
+	c, irritated := irritatedDay(t, complainVersion, 5)
 	got := complaintsIn(c)
 	if len(got) != 2 || got[0].Tick != 5 || got[0].ActorID != guest || got[0].Payload.Target != clerk ||
 		got[1].Tick != 35 || got[1].ActorID != clerk || got[1].Payload.Target != guest {
@@ -57,7 +57,7 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 	if len(tableTalkOvers(c)) != 0 {
 		t.Fatal("someone talked over instead of complaining", tableTalkOvers(c))
 	}
-	b := c.bakery
+	b := c.town
 	if b.Entities[guest].Affection[clerk] != 1 || b.Entities[clerk].Affection[guest] != 1 {
 		t.Fatal(b.Entities[guest].Affection, b.Entities[clerk].Affection)
 	}
@@ -89,7 +89,7 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 		t.Fatal("rejected the save")
 	}
 	// A version 49 town doesn't complain.
-	old, _ := irritatedDay(t, affectionVersion)
+	old, _ := irritatedDay(t, affectionVersion, 5)
 	if len(complaintsIn(old)) != 0 {
 		t.Fatal("a version 49 town complained")
 	}
@@ -99,9 +99,9 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 // calms, likes the player for listening and thanks them, which pleases the
 // player and warms them to the complainer.
 func TestHearingSomeoneOut(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
-	c.bakery.ContentVersion = workerOutgoingVersion // The rule before Warm made the guest liked sooner.
+	c.town.ContentVersion = workerOutgoingVersion // The rule before Warm made the guest liked sooner.
 	irritate(c, guest, 2)
 	walkTo(t, c, South, South)
 	for len(complaintsIn(c)) == 0 && c.clock.Tick() < 30 {
@@ -118,12 +118,12 @@ func TestHearingSomeoneOut(t *testing.T) {
 	if hear == nil || hear.Words != "Hear the guest out: “That sounds hard. What happened?”" || choiceWith(choices, complainIntent, "") != nil {
 		t.Fatal(choices)
 	}
-	before := c.bakery.Entities[guest].Irritated
+	before := c.town.Entities[guest].Irritated
 	r := c.Submit(player, spatialProposal(c, "hear", ActionAskTable, ActionArgs{Speech: hear.Line}))
 	if r.Status != "accepted" || !strings.HasPrefix(r.Message, "You turn to the guest. “That sounds hard. What happened?”\nThe guest tells you about it, then says, “Thanks for listening.”") {
 		t.Fatal(r)
 	}
-	b := c.bakery
+	b := c.town
 	g, me := b.Entities[guest], b.Entities[player]
 	if g.Irritated != before-1 || g.Affection[player] != 1 || me.Affection[guest] != 1 || me.HeardComplaints != 1 {
 		t.Fatal(g.Irritated, g.Affection, me.Affection, me.HeardComplaints)
@@ -152,19 +152,19 @@ func TestHearingSomeoneOut(t *testing.T) {
 // An irritated player can complain to someone at the table. It eases them a
 // step, or two if they like the listener, and they warm to the listener.
 func TestThePlayerComplains(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	for _, liked := range []bool{false, true} {
 		c := feelingsTown(t, 42)
-		c.bakery.ContentVersion = workerOutgoingVersion // The rule before Warm made the guest liked sooner.
+		c.town.ContentVersion = workerOutgoingVersion // The rule before Warm made the guest liked sooner.
 		walkTo(t, c, South, South)
 		if choices, _ := c.TableChoices(player); choiceWith(choices, complainIntent, "") != nil {
 			t.Fatal("a calm player can complain")
 		}
 		irritate(c, player, 2)
 		if liked {
-			me := c.bakery.Entities[player]
+			me := c.town.Entities[player]
 			me.Affection = map[string]int{guest: likedLevel}
-			c.bakery.Entities[player] = me
+			c.town.Entities[player] = me
 		}
 		choices, err := c.TableChoices(player)
 		if err != nil {
@@ -178,7 +178,7 @@ func TestThePlayerComplains(t *testing.T) {
 		if r.Status != "accepted" || !strings.HasPrefix(r.Message, "You tell the guest, “Someone talked right over me earlier. It's still bothering me.”\nThe guest replies, “That sounds hard.”") {
 			t.Fatal(r)
 		}
-		me, g := c.bakery.Entities[player], c.bakery.Entities[guest]
+		me, g := c.town.Entities[player], c.town.Entities[guest]
 		want := 1
 		if liked {
 			want = 0
@@ -193,7 +193,7 @@ func TestThePlayerComplains(t *testing.T) {
 		if last := pages[len(pages)-1].Conversation; !last.Complained || last.With != "guest" {
 			t.Fatal(last)
 		}
-		if !restores(t, c.bakery, c) {
+		if !restores(t, c.town, c) {
 			t.Fatal("rejected the save")
 		}
 	}
@@ -202,8 +202,8 @@ func TestThePlayerComplains(t *testing.T) {
 // Complaining wears on a listener more the more of it they have heard lately,
 // and more if they are irritated already. It fades on town time.
 func TestComplainingWearsOnTheListener(t *testing.T) {
-	const guest = "bakery/guest"
-	b := feelingsTown(t, 42).bakery
+	const guest = "town/guest"
+	b := feelingsTown(t, 42).town
 	count := func() (n int) {
 		for tick := int64(1); tick <= 400; tick++ {
 			if b.wearsOn(guest, tick) {

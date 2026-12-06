@@ -11,7 +11,7 @@ import "maps"
 // more slowly than affection. Both rates are placeholders to tune.
 
 // affectionStep is how long a step of affection lasts: half a day on town time.
-func (b *Bakery) affectionStep() int {
+func (b *Town) affectionStep() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return 12 * 60
 	}
@@ -19,7 +19,7 @@ func (b *Bakery) affectionStep() int {
 }
 
 // trustStep is how long a step of trust or distrust lasts: a day on town time.
-func (b *Bakery) trustStep() int {
+func (b *Town) trustStep() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return 24 * 60
 	}
@@ -28,7 +28,7 @@ func (b *Bakery) trustStep() int {
 
 // renewed returns a copy of timers with toward's timer started again, or
 // cleared if the level is gone. Before fadeVersion there are no timers.
-func (b *Bakery) renewed(timers, levels map[string]int, toward string, step int) map[string]int {
+func (b *Town) renewed(timers, levels map[string]int, toward string, step int) map[string]int {
 	if b.ContentVersion < fadeVersion {
 		return nil
 	}
@@ -80,7 +80,7 @@ func fadeLevels(levels, timers map[string]int, step int) (map[string]int, map[st
 }
 
 // fadeRelationships ages everyone's affection and trust by one turn.
-func (b *Bakery) fadeRelationships() {
+func (b *Town) fadeRelationships() {
 	if b.ContentVersion < fadeVersion {
 		return
 	}
@@ -96,7 +96,7 @@ func (b *Bakery) fadeRelationships() {
 }
 
 // validFade checks that every level has a running timer and every timer a level.
-func (b *Bakery) validFade(e SpatialEntity) bool {
+func (b *Town) validFade(e SpatialEntity) bool {
 	check := func(levels, timers map[string]int, step int) bool {
 		if timers == nil {
 			return b.ContentVersion < fadeVersion || levels == nil

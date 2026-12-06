@@ -8,13 +8,13 @@ import (
 
 // On town time relief after a tiring walk lasts about an hour, not three minutes.
 func TestReliefLastsAboutAnHour(t *testing.T) {
-	const player = "bakery/player"
-	c, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player = "town/player"
+	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.ClockRules != latestClockRules || c.bakery.reliefLength() != 60 || c.bakery.weightLength() != 240 {
-		t.Fatal(c.bakery.ClockRules)
+	if c.town.ClockRules != latestClockRules || c.town.reliefLength() != 60 || c.town.weightLength() != 240 {
+		t.Fatal(c.town.ClockRules)
 	}
 	walkBackAndForth(t, c, 0, 60)
 	rest := c.Submit(player, spatialProposal(c, "rest", ActionRest, ActionArgs{}))
@@ -34,11 +34,11 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 	if feeling() != LingeringRelief {
 		t.Fatal("relief faded within half an hour", feeling())
 	}
-	data, err := c.bakery.Snapshot()
+	data, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := RestoreBakery(data, "bakery", c.clock); err != nil {
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
 		t.Fatal(err)
 	}
 	waitUntilTick(t, c, started+59)
@@ -51,14 +51,14 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 	}
 
 	// A minute-clock save from before this step keeps three turns of relief.
-	older, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	older.bakery.ClockRules = fatigueOnTownTime
+	older.town.ClockRules = fatigueOnTownTime
 	walkBackAndForth(t, older, 0, 60)
 	older.Submit(player, spatialProposal(older, "rest", ActionRest, ActionArgs{}))
-	if me := older.bakery.Entities[player]; me.ReliefTurns != reliefDuration {
+	if me := older.town.Entities[player]; me.ReliefTurns != reliefDuration {
 		t.Fatal(me.ReliefTurns)
 	}
 }
@@ -66,12 +66,12 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 // A heavy answer weighs on someone for about four hours on town time, and a
 // save can hold that much but no more. Heavy answers come with the second table.
 func TestAHeavyAnswerFadesOverHours(t *testing.T) {
-	const baker = "bakery/baker"
-	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const baker = "town/baker"
+	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	set := func(minutes int) {
 		e := b.Entities[baker]
 		e.Occupied, e.WeightTurns = minutes > 0, minutes
@@ -82,7 +82,7 @@ func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = RestoreBakery(data, "bakery", c.clock)
+		_, err = RestoreTown(data, "town", c.clock)
 		return err == nil
 	}
 	set(b.weightLength())
@@ -113,11 +113,11 @@ func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 // Readiness is outgoing level moved by feelings. At the second table a weighed-down
 // person is one step less ready to speak. Older towns use outgoing level alone.
 func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
-	const guest, clerk = "bakery/guest", "bakery/clerk"
+	const guest, clerk = "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
-	b := c.bakery
+	b := c.town
 	// Since workerOutgoingVersion the baker has a level too, and with no feelings it is their readiness.
-	if b.ContentVersion != latestTableVersion || b.readiness(clerk) != 7 || b.readiness("bakery/baker") != b.Entities["bakery/baker"].Outgoing || b.Entities["bakery/baker"].Outgoing == 0 {
+	if b.ContentVersion != latestTableVersion || b.readiness(clerk) != 7 || b.readiness("town/baker") != b.Entities["town/baker"].Outgoing || b.Entities["town/baker"].Outgoing == 0 {
 		t.Fatal(b.ContentVersion, b.readiness(clerk))
 	}
 	weigh := func(id string, outgoing int, occupied bool) {

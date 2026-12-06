@@ -28,7 +28,7 @@ func shortLimits(t *testing.T, limit time.Duration) {
 
 func timedTick(t *testing.T, path string) int64 {
 	t.Helper()
-	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "bakery", TimelineID: "main"})
+	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "town", TimelineID: "main"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func TestTimeRunsOutOnSuperHard(t *testing.T) {
 		typing.Close()
 	}()
 	var out, diag bytes.Buffer
-	if code := runBakery([]string{"-play", "-practice", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-practice", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
 	timeouts := strings.Count(out.String(), "Time's up.")
@@ -98,7 +98,7 @@ func TestTimeRunsOutDuringAChoice(t *testing.T) {
 		typing.Close()
 	}()
 	var out, diag bytes.Buffer
-	if code := runBakery([]string{"-play", "-practice", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-practice", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
 	text := out.String()

@@ -29,12 +29,12 @@ func longWait(t *testing.T, c *Coordinator, actor string, args ActionArgs) (Resu
 }
 
 func TestLongWaitsAreChecked(t *testing.T) {
-	const player = "bakery/player"
-	minute, err := (BakerySetup{MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player = "town/player"
+	minute, err := (TownSetup{MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	hours, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	hours, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func TestLongWaitsAreChecked(t *testing.T) {
 		{minute, spatialProposal(minute, "negative", ActionWait, ActionArgs{Minutes: -1}), "You can wait up to 720 minutes at a time."},
 		{minute, spatialProposal(minute, "too-long", ActionWait, ActionArgs{Minutes: maxWaitMinutes + 1}), "You can wait up to 720 minutes at a time."},
 		{minute, spatialProposal(minute, "both", ActionWait, ActionArgs{Minutes: 5, Until: "morning"}), "Wait takes a number of minutes or a time of day."},
-		{minute, spatialProposal(minute, "target", ActionWait, ActionArgs{Target: "bakery/door"}), "Wait takes a number of minutes or a time of day."},
+		{minute, spatialProposal(minute, "target", ActionWait, ActionArgs{Target: "town/door"}), "Wait takes a number of minutes or a time of day."},
 		{minute, spatialProposal(minute, "teatime", ActionWait, ActionArgs{Until: "teatime"}), "That is not a time of day you can wait for."},
 		{minute, spatialProposal(minute, "already", ActionWait, ActionArgs{Until: "early morning"}), "It is already early morning."},
 		{hours, spatialProposal(hours, "no-clock", ActionWait, ActionArgs{Until: "morning"}), "Without the minute clock, you can only wait a number of turns."},
@@ -59,8 +59,8 @@ func TestLongWaitsAreChecked(t *testing.T) {
 
 // In a quiet town a wait runs its full length, one turn per minute.
 func TestALongWaitRunsItsLength(t *testing.T) {
-	const player = "bakery/player"
-	c, err := (BakerySetup{MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player = "town/player"
+	c, err := (TownSetup{MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,15 +74,15 @@ func TestALongWaitRunsItsLength(t *testing.T) {
 		t.Fatal(turns, c.clock.Tick(), r)
 	}
 	r, _ = longWait(t, c, player, ActionArgs{Until: "around noon"})
-	if c.bakery.ClockMinute(c.clock.Tick()) != 11*60 || !strings.HasSuffix(r.Message, "It is around noon now.") {
-		t.Fatal(c.bakery.ClockMinute(c.clock.Tick()), r)
+	if c.town.ClockMinute(c.clock.Tick()) != 11*60 || !strings.HasSuffix(r.Message, "It is around noon now.") {
+		t.Fatal(c.town.ClockMinute(c.clock.Tick()), r)
 	}
 	// A wait of one minute is an ordinary wait.
 	if r := c.Submit(player, spatialProposal(c, "one", ActionWait, ActionArgs{Minutes: 1})); r.Status != "accepted" || r.ContinueWalk || r.Message != "You wait." {
 		t.Fatal(r)
 	}
 	// On the 24-turn day a long wait counts turns.
-	hours, err := (BakerySetup{}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	hours, err := (TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,8 +94,8 @@ func TestALongWaitRunsItsLength(t *testing.T) {
 // Something the character notices ends the wait early: here the workers
 // introducing themselves and their check-in heard from the doorway.
 func TestNoticingSomethingEndsALongWait(t *testing.T) {
-	const player = "bakery/player"
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player = "town/player"
+	c, err := (TownSetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,13 +114,13 @@ func TestNoticingSomethingEndsALongWait(t *testing.T) {
 		t.Fatal("nothing ended a wait")
 	}
 	var introduced bool
-	for _, e := range c.bakery.Notebooks[player] {
+	for _, e := range c.town.Notebooks[player] {
 		introduced = introduced || e.Action == ActionIntroduce
 	}
 	if !introduced {
 		t.Fatal("the workers never introduced themselves")
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }

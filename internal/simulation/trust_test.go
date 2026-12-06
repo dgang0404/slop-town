@@ -8,10 +8,10 @@ import (
 
 // trustTown has the porter sit down at sequence 100, seen by the player and
 // the baker. The guest, who didn't see it, heard it from the player at 110.
-func trustTown(t *testing.T) *Bakery {
+func trustTown(t *testing.T) *Town {
 	t.Helper()
-	const player, baker, porter, guest = "bakery/player", "bakery/baker", "bakery/porter", "bakery/guest"
-	b := feelingsTown(t, 42).bakery
+	const player, baker, porter, guest = "town/player", "town/baker", "town/porter", "town/guest"
+	b := feelingsTown(t, 42).town
 	if b.ContentVersion != latestTableVersion {
 		t.Fatal(b.ContentVersion)
 	}
@@ -32,7 +32,7 @@ func told(teller, listener string, source uint64, intent string) Event {
 // Telling someone what they saw themselves makes them trust your word a step
 // more. Telling someone who didn't see it proves nothing.
 func TestAMatchingAccountEarnsTrust(t *testing.T) {
-	const player, baker, guest, clerk = "bakery/player", "bakery/baker", "bakery/guest", "bakery/clerk"
+	const player, baker, guest, clerk = "town/player", "town/baker", "town/guest", "town/clerk"
 	b := trustTown(t)
 	b.advanceTrust([]Event{told(player, baker, 100, "share"), told(player, clerk, 100, "share")})
 	if b.Entities[baker].Trust[player] != 1 || b.Entities[clerk].Trust != nil || b.Entities[player].Trust != nil {
@@ -59,7 +59,7 @@ func TestAMatchingAccountEarnsTrust(t *testing.T) {
 // Asking the witness about an account and hearing it confirmed makes you
 // trust whoever passed it on.
 func TestACheckedLeadEarnsTrust(t *testing.T) {
-	const player, porter, guest = "bakery/player", "bakery/porter", "bakery/guest"
+	const player, porter, guest = "town/player", "town/porter", "town/guest"
 	b := trustTown(t)
 	// The porter told the player they sat down, and the player passed it on
 	// to the guest. The guest asks the porter, the witness.
@@ -67,7 +67,7 @@ func TestACheckedLeadEarnsTrust(t *testing.T) {
 	b.Notebooks[player] = append(b.Notebooks[player], NotebookEntry{Tick: 3, SourceSequence: 105, Subject: porter, Action: ActionSpeak, Reported: 100})
 	b.Notebooks[guest] = []NotebookEntry{{Tick: 4, SourceSequence: 110, Subject: player, Action: ActionSpeak, Reported: 105}}
 	line := SpeechLine{Topic: porter, Intent: "ask_witness", Source: 110}
-	view := Observation{ObserverID: porter, Scope: Scope{"bakery", "main"}}
+	view := Observation{ObserverID: porter, Scope: Scope{"town", "main"}}
 	x := b.answer(guest, view, DialogueChoice{Line: line, Words: "Did you sit down, as the player said?"})
 	if x.Statement != line || x.ReplySource != 100 {
 		t.Fatal("the witness should confirm, and version 51 keeps the account on the question", x)
@@ -92,7 +92,7 @@ func TestACheckedLeadEarnsTrust(t *testing.T) {
 // A trusted person at the table makes someone readier to speak, on top of a
 // liked one. The shift still stops at +3.
 func TestTrustedCompany(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	b := trustTown(t)
 	circle := []string{guest, clerk, player}
 	if got := b.companyShift(guest, circle); got != 0 {
@@ -122,7 +122,7 @@ func TestTrustedCompany(t *testing.T) {
 }
 
 func TestSavedTrustIsChecked(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	for _, tc := range []struct {
 		name    string
@@ -132,13 +132,13 @@ func TestSavedTrustIsChecked(t *testing.T) {
 	}{
 		{"trusted", map[string]int{guest: 3}, trustVersion, true},
 		{"self", map[string]int{player: 1}, trustVersion, false},
-		{"thing", map[string]int{"bakery/crate": 1}, trustVersion, false},
+		{"thing", map[string]int{"town/crate": 1}, trustVersion, false},
 		{"zero", map[string]int{guest: 0}, trustVersion, false},
 		{"too much", map[string]int{guest: 11}, trustVersion, false},
 		{"old town", map[string]int{guest: 1}, complainVersion, false},
 	} {
-		b := *c.bakery
-		b.Entities = maps.Clone(c.bakery.Entities)
+		b := *c.town
+		b.Entities = maps.Clone(c.town.Entities)
 		b.ContentVersion = tc.version
 		me := b.Entities[player]
 		me.Trust = tc.trust

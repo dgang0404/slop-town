@@ -12,7 +12,7 @@ func TestTheStreetCrimeIsAtTheFarEnd(t *testing.T) {
 	street := 0
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
-		b := c.bakery
+		b := c.town
 		if !found || b.Mystery.Place != PlaceStreet {
 			continue
 		}
@@ -39,7 +39,7 @@ func TestTheMotiveFitsThePast(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := townWith(t, 3, TownTown, 0, -1, lists).bakery
+	b := townWith(t, 3, TownTown, 0, -1, lists).town
 	if len(b.History) == 0 || b.Mystery == nil {
 		t.Fatal("no past, or no mystery")
 	}
@@ -74,7 +74,7 @@ func TestRequestsDontRepeat(t *testing.T) {
 	for day := range 4 {
 		waitMinutes(t, c, minutesPerDay, fmt.Sprint("day-", day))
 		open := map[string]string{}
-		for _, q := range c.bakery.Quests {
+		for _, q := range c.town.Quests {
 			if !q.isErrand() || q.DoneBy != "" || q.Dropped {
 				continue
 			}

@@ -58,13 +58,13 @@
     "beats": {
       "met": "I met {who}.",
       "place": "I went to {where} for the first time.",
-      "let-in": "{Who} let me into their home.",
+      "let-in": "{Who} let me into {possessive} home.",
       "rumor": "{Who} told me something about someone else.",
       "lie-found": "I found out that what {who} told me wasn't true.",
-      "slip": "{Who}'s eyes slipped away from mine as they told me.",
+      "slip": "{Who}'s eyes slipped away from mine as {subject} told me.",
       "death": "Word came that {who} had died.",
-      "found-dead": "I found {who} lying still, and they weren't breathing.",
-      "confronted": "I told {who} their story didn't hold up.",
+      "found-dead": "I found {who} lying still, and {subject} {werent} breathing.",
+      "confronted": "I told {who} {possessive} story didn't hold up.",
       "confession": "{Who} confessed to me.",
       "called-out": "{Who} told me my story didn't hold up.",
       "goal": "Something I'd long hoped for came true.",
@@ -73,15 +73,15 @@
       "hope": "I found myself thinking about what I hope for.",
       "solved": "I named {who} as the one who did it, and it all came out.",
       "escaped": "The trail went cold. {Who} got away with it.",
-      "helped": "I brought {who} what they'd asked for.",
+      "helped": "I brought {who} what {theyd} asked for.",
       "helped-by": "{Who} brought me what I'd asked for.",
       "saw-fall": "I saw {who} fall.",
       "weapon": "I found {who}, and it bore the mark of what had been done.",
-      "confided": "{Who} told me they did it.",
-      "overheard": "I overheard {who} say they did it.",
+      "confided": "{Who} told me {subject} did it.",
+      "overheard": "I overheard {who} say {subject} did it.",
       "caught": "I caught someone saying they'd done it, but not who.",
-      "condoled": "I told {who} I was sorry for their loss.",
-      "condoled-by": "{Who} came to say they were sorry for my loss."
+      "condoled": "I told {who} I was sorry for {possessive} loss.",
+      "condoled-by": "{Who} came to say {subject} {were} sorry for my loss."
     },
     "felt": {
       "pleased": "{Who} made me glad.",
@@ -128,7 +128,7 @@
       "bright": {
         "beats": {
           "met": "I got to know {who}.",
-          "let-in": "{Who} kindly let me into their home.",
+          "let-in": "{Who} kindly let me into {possessive} home.",
           "goal": "Something I'd long hoped for came true at last!"
         },
         "feltAfter": {
@@ -167,7 +167,7 @@
       "warm": {
         "beats": {
           "met": "I was glad to meet {who}.",
-          "let-in": "{Who} welcomed me into their home.",
+          "let-in": "{Who} welcomed me into {possessive} home.",
           "lie-found": "I learned that what {who} told me wasn't true, and I was sorry for it."
         },
         "feltAfter": {

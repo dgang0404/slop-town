@@ -10,7 +10,7 @@ const perceivedActionsVersion = 116
 
 // A destination needs a visible entrance, a remembered visit, or an exit
 // from the space the character occupies. Listing actions never teaches a place.
-func (b *Bakery) perceivedDestinations(view Observation) []string {
+func (b *Town) perceivedDestinations(view Observation) []string {
 	actor := b.Entities[view.ObserverID]
 	prefix := url.PathEscape(b.WorldID) + "/"
 	var places []string

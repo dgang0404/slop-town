@@ -11,7 +11,7 @@ import (
 // down by a heavy answer lowers it by one step. Relief leaves it as it is.
 // Before readinessVersion, and for anyone without an outgoing level level, it is
 // just the outgoing level.
-func (b *Bakery) readiness(id string) int {
+func (b *Town) readiness(id string) int {
 	person := b.Entities[id]
 	if b.ContentVersion < readinessVersion || person.Outgoing == 0 {
 		return person.Outgoing
@@ -22,7 +22,7 @@ func (b *Bakery) readiness(id string) int {
 // feelingShift sums the person's current feelings, scaled by intensity,
 // between -3 and +3. Weighed down is one step down, each step of
 // embarrassment one more, and each step of being pleased one up.
-func (b *Bakery) feelingShift(person SpatialEntity) int {
+func (b *Town) feelingShift(person SpatialEntity) int {
 	shift := person.Pleased - person.Embarrassed
 	if person.Occupied {
 		shift--
@@ -34,7 +34,7 @@ func (b *Bakery) feelingShift(person SpatialEntity) int {
 // feelings and by the company (group-talk-feelings.md §2). The circle is
 // everyone taking part, the person included. Before companyShiftVersion the
 // company makes no difference.
-func (b *Bakery) readinessIn(id string, circle []string) int {
+func (b *Town) readinessIn(id string, circle []string) int {
 	person := b.Entities[id]
 	if b.ContentVersion < companyShiftVersion || person.Outgoing == 0 {
 		return b.readiness(id)
@@ -50,7 +50,7 @@ func (b *Bakery) readinessIn(id string, circle []string) int {
 // someone there is liked, +1 more when someone there is trusted, -1 when
 // someone there is distrusted, and -1 for each stranger beyond the first. Fear or resentment (-2) come with a later
 // checkpoint. It runs from -2 to +3.
-func (b *Bakery) companyShift(id string, circle []string) int {
+func (b *Town) companyShift(id string, circle []string) int {
 	others, familiar := 0, 0
 	for _, other := range circle {
 		if other == id || b.Entities[other].Kind != Actor {
@@ -82,7 +82,7 @@ func (b *Bakery) companyShift(id string, circle []string) int {
 
 // familiar reports whether id knows other: other introduced themselves to
 // id, or they are the guest and the clerk, who came to the bakery together.
-func (b *Bakery) familiar(id, other string) bool {
+func (b *Town) familiar(id, other string) bool {
 	if b.recognizes(id, other) {
 		return true
 	}
@@ -92,7 +92,7 @@ func (b *Bakery) familiar(id, other string) bool {
 }
 
 // tableCircle is everyone sitting at the second table.
-func (b *Bakery) tableCircle() []string {
+func (b *Town) tableCircle() []string {
 	table := b.Entities[url.PathEscape(b.WorldID)+"/guest"].Placement
 	var circle []string
 	for id, e := range b.Entities {

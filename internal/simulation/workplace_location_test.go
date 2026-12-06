@@ -9,7 +9,7 @@ import (
 )
 
 func TestLegacyWorkplaceCommandReachesCatalogInterior(t *testing.T) {
-	b := townWith(t, 1, TownVillage, 0, -1, nil).bakery
+	b := townWith(t, 1, TownVillage, 0, -1, nil).town
 	if b.InteriorKind == "bakery" {
 		t.Fatal("test needs a non-bakery workplace")
 	}
@@ -22,21 +22,21 @@ func TestLegacyWorkplaceCommandReachesCatalogInterior(t *testing.T) {
 	if name := b.placeName(b.resolveWorkplace(prefix + "bakery")); name != "the "+b.InteriorKind {
 		t.Fatal(name)
 	}
-	c, err := (BakerySetup{SecondTable: true, MinuteClock: true, Town: TownVillage, Difficulty: Easy,
-		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"bakery", "main"}, 1)
+	c, err := (TownSetup{SecondTable: true, MinuteClock: true, Town: TownVillage, Difficulty: Easy,
+		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	player := c.bakery.playerID()
+	player := c.town.playerID()
 	for _, r := range trip(t, c, "in", prefix+"bakery") {
 		if r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	if !c.bakery.inPlace(c.bakery.Entities[player].Placement.Cell, c.bakery.InteriorID) {
+	if !c.town.inPlace(c.town.Entities[player].Placement.Cell, c.town.InteriorID) {
 		t.Fatal("legacy command did not enter the starting workplace")
 	}
-	if b42 := townWith(t, 42, TownVillage, 0, -1, nil).bakery; b42.InteriorKind != "bakery" ||
+	if b42 := townWith(t, 42, TownVillage, 0, -1, nil).town; b42.InteriorKind != "bakery" ||
 		b42.resolveWorkplace(prefix+"bakery") != b42.InteriorID {
 		t.Fatal("seed 42 bakery alias", b42.InteriorKind, b42.InteriorID)
 	}

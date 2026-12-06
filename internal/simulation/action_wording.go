@@ -10,8 +10,8 @@ import (
 const (
 	actionWordingVersion     = 128
 	longActionWordingVersion = 129
-	questWordingVersion        = 130
-	dialogueWordingVersion       = 133
+	questWordingVersion      = 130
+	dialogueWordingVersion   = 133
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -33,7 +33,7 @@ var longActionPhraseIDs = []string{
 	"rest-turn", "rest-begin", "water-plant", "wake-up",
 }
 
-func (setup BakerySetup) addActionPhrases(b *Bakery) error {
+func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion < actionWordingVersion || setup.Phrases == nil {
 		return nil
 	}
@@ -58,7 +58,7 @@ func (setup BakerySetup) addActionPhrases(b *Bakery) error {
 	return nil
 }
 
-func (b *Bakery) fillPhrase(id, fallback string, vars map[string]string) string {
+func (b *Town) fillPhrase(id, fallback string, vars map[string]string) string {
 	text := b.phrase(id, fallback)
 	parts := make([]string, 0, len(vars)*2)
 	for key, val := range vars {
@@ -67,7 +67,7 @@ func (b *Bakery) fillPhrase(id, fallback string, vars map[string]string) string 
 	return strings.NewReplacer(parts...).Replace(text)
 }
 
-func (b *Bakery) phrase(id, fallback string) string {
+func (b *Town) phrase(id, fallback string) string {
 	if b.ContentVersion >= actionWordingVersion && b.Phrases != nil {
 		if body := b.Phrases[id]; body != "" {
 			return body
@@ -76,7 +76,7 @@ func (b *Bakery) phrase(id, fallback string) string {
 	return fallback
 }
 
-func (b *Bakery) prepBenchName() string {
+func (b *Town) prepBenchName() string {
 	id := url.PathEscape(b.WorldID) + "/prep-bench"
 	if e, ok := b.Entities[id]; ok && e.Name != "" {
 		return e.Name
@@ -84,29 +84,29 @@ func (b *Bakery) prepBenchName() string {
 	return "prep bench"
 }
 
-func (b *Bakery) kneadMessage(light bool) string {
+func (b *Town) kneadMessage(light bool) string {
 	if light {
 		return b.phrase("knead-springy", "You knead the dough until it feels light and springy.")
 	}
 	return b.phrase("knead-dense", "You knead the dough into a dense loaf.")
 }
 
-func (b *Bakery) kneadUnavailableHere() string {
+func (b *Town) kneadUnavailableHere() string {
 	return b.phrase("knead-unavailable", "You can't knead dough here.")
 }
 
-func (b *Bakery) kneadNeedBench() string {
+func (b *Town) kneadNeedBench() string {
 	fallback := "You need to stand at the prep bench to knead dough."
 	text := b.phrase("knead-need-bench", fallback)
 	return strings.NewReplacer("{bench}", b.prepBenchName()).Replace(text)
 }
 
-func (b *Bakery) longKeepMessage(action ActionKind) string {
+func (b *Town) longKeepMessage(action ActionKind) string {
 	verb := longActionVerb[action]
 	return b.phrase("long-keep-"+verb, "You keep "+verb+".")
 }
 
-func (b *Bakery) longFinishMessage(action ActionKind) string {
+func (b *Town) longFinishMessage(action ActionKind) string {
 	if action == ActionSleep {
 		return b.phrase("wake-up", wakeMessage)
 	}
@@ -114,24 +114,24 @@ func (b *Bakery) longFinishMessage(action ActionKind) string {
 	return b.phrase("long-finish-"+verb, "You finish "+verb+".")
 }
 
-func (b *Bakery) longStopMessage(action ActionKind) string {
+func (b *Town) longStopMessage(action ActionKind) string {
 	verb := longActionVerb[action]
 	return "\n" + b.phrase("long-stop-"+verb, "You stop "+verb+".")
 }
 
-func (b *Bakery) restMessage() string {
+func (b *Town) restMessage() string {
 	if b.longMinutes(ActionRest) > 0 {
 		return b.phrase("rest-begin", "You sit down to rest.")
 	}
 	return b.phrase("rest-turn", "You rest for a turn.")
 }
 
-func (b *Bakery) waterPlantMessage(name string) string {
+func (b *Town) waterPlantMessage(name string) string {
 	text := b.phrase("water-plant", "You water the {plant} using its spout.")
 	return strings.NewReplacer("{plant}", name).Replace(text)
 }
 
-func (b *Bakery) validatePhrases() error {
+func (b *Town) validatePhrases() error {
 	if b.ContentVersion < actionWordingVersion {
 		return nil
 	}

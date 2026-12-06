@@ -21,7 +21,7 @@ import (
 
 // recallOnMeeting picks the memories the player recalls this turn, on seeing
 // the people they're about, and keeps the day each was recalled.
-func (b *Bakery) recallOnMeeting(actor string, scene Scene, tick int64) []RecapLine {
+func (b *Town) recallOnMeeting(actor string, scene Scene, tick int64) []RecapLine {
 	if actor != b.playerID() || !b.recaps() || !b.keepsMemories() {
 		return nil
 	}
@@ -50,7 +50,7 @@ func (b *Bakery) recallOnMeeting(actor string, scene Scene, tick int64) []RecapL
 	return lines
 }
 
-func (b *Bakery) validRecalled(id string, e SpatialEntity) error {
+func (b *Town) validRecalled(id string, e SpatialEntity) error {
 	if e.RecalledDay == nil {
 		return nil
 	}

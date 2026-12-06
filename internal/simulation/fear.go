@@ -36,7 +36,7 @@ const disposeFrom = 22 * 60
 
 // noteFear marks the asker as someone the culprit fears, when they ask the
 // culprit about last night or confront them.
-func (b *Bakery) noteFear(event Event) {
+func (b *Town) noteFear(event Event) {
 	m := b.Mystery
 	if b.ContentVersion < fearVersion || m == nil || !m.Found || m.Solved != "" || m.Escaped ||
 		event.Payload.Target != m.Culprit || slices.Contains(m.Feared, event.ActorID) {
@@ -56,13 +56,13 @@ func (b *Bakery) noteFear(event Event) {
 }
 
 // fears reports whether the culprit fears this person.
-func (b *Bakery) fears(host, knocker string) bool {
+func (b *Town) fears(host, knocker string) bool {
 	m := b.Mystery
 	return b.ContentVersion >= fearVersion && m != nil && host == m.Culprit && slices.Contains(m.Feared, knocker)
 }
 
 // disposing reports whether the culprit is out to get rid of the weapon now.
-func (b *Bakery) disposing(tick int64) bool {
+func (b *Town) disposing(tick int64) bool {
 	m := b.Mystery
 	if b.ContentVersion < fearVersion || m == nil || !m.Found || len(m.Feared) == 0 || m.Disposed || m.Solved != "" || m.Escaped {
 		return false
@@ -80,7 +80,7 @@ func (b *Bakery) disposing(tick int64) bool {
 }
 
 // disposeTurn is the culprit's move while getting rid of the weapon.
-func (b *Bakery) disposeTurn(scope Scope, id string, act func(Proposal) spatialEffect) spatialEffect {
+func (b *Town) disposeTurn(scope Scope, id string, act func(Proposal) spatialEffect) spatialEffect {
 	m := b.Mystery
 	e := b.Entities[id]
 	at := e.Placement.Cell
@@ -112,7 +112,7 @@ func (b *Bakery) disposeTurn(scope Scope, id string, act func(Proposal) spatialE
 
 // noteDisposal marks the weapon got rid of, once the culprit puts it down
 // out on the street.
-func (b *Bakery) noteDisposal(event Event) {
+func (b *Town) noteDisposal(event Event) {
 	m := b.Mystery
 	if b.ContentVersion < fearVersion || m == nil || event.ActorID != m.Culprit || event.Payload.Target != m.Weapon ||
 		b.homeAt(b.Entities[m.Culprit].Placement.Cell) != nil || len(m.Feared) == 0 {
@@ -125,7 +125,7 @@ func (b *Bakery) noteDisposal(event Event) {
 
 // sawFall gives everyone who can see the victim as they're struck a memory
 // of seeing them fall, with the culprit beside them if they can see them too.
-func (b *Bakery) sawFall(event Event) {
+func (b *Town) sawFall(event Event) {
 	m := b.Mystery
 	if b.ContentVersion < fearVersion || m == nil {
 		return

@@ -9,9 +9,9 @@ import (
 )
 
 func TestShopfrontIntroduction(t *testing.T) {
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
 	for _, leave := range []bool{false, true} {
-		c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+		c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -25,8 +25,8 @@ func TestShopfrontIntroduction(t *testing.T) {
 				t.Fatal(r)
 			}
 			if tick == 3 {
-				if !c.bakery.recognizes(baker, porter) || c.bakery.recognizes(porter, baker) ||
-					c.bakery.recognizes(player, porter) || strings.Contains(r.Message, "introduc") || strings.Contains(r.Observation.Text, "recognize") {
+				if !c.town.recognizes(baker, porter) || c.town.recognizes(porter, baker) ||
+					c.town.recognizes(player, porter) || strings.Contains(r.Message, "introduc") || strings.Contains(r.Observation.Text, "recognize") {
 					t.Fatalf("the porter's introduction to the baker reached the wrong actor: %+v", r)
 				}
 				view, err := c.Observe(baker)
@@ -34,7 +34,7 @@ func TestShopfrontIntroduction(t *testing.T) {
 					t.Fatal(view, err)
 				}
 			}
-			if tick == 4 && (strings.Contains(r.Message, "The baker introduces themselves to you.") != !leave || c.bakery.recognizes(player, baker) != !leave) {
+			if tick == 4 && (strings.Contains(r.Message, "The baker introduces themselves to you.") != !leave || c.town.recognizes(player, baker) != !leave) {
 				t.Fatalf("player at shopfront=%t, got %+v", !leave, r)
 			}
 		}
@@ -42,13 +42,13 @@ func TestShopfrontIntroduction(t *testing.T) {
 }
 
 func TestDirectedIntroduction(t *testing.T) {
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
+	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	intro := spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: porter})
-	for _, target := range []string{porter, baker, player, "bakery/door"} {
+	for _, target := range []string{porter, baker, player, "town/door"} {
 		bad := intro
 		bad.Args.Target = target
 		if r := submitUnchanged(t, c, player, bad); r.Status != "rejected" {
@@ -75,30 +75,30 @@ func TestDirectedIntroduction(t *testing.T) {
 	}
 	first := NotebookEntry{Tick: 2, SourceSequence: 6, Subject: player, Target: porter, Action: ActionIntroduce}
 	var notes []NotebookEntry
-	for _, n := range c.bakery.Notebooks[porter] {
+	for _, n := range c.town.Notebooks[porter] {
 		if n.Action == ActionIntroduce {
 			notes = append(notes, n)
 		}
 	}
-	if !slices.Equal(notes, []NotebookEntry{first}) || c.bakery.recognizes(player, porter) || c.bakery.recognizes(baker, player) {
+	if !slices.Equal(notes, []NotebookEntry{first}) || c.town.recognizes(player, porter) || c.town.recognizes(baker, player) {
 		t.Fatal("unexpected familiarity after repeated introduction", notes)
 	}
 	// The porter can choose to return the introduction on a separate turn.
 	back := spatialProposal(c, "reply", ActionIntroduce, ActionArgs{Target: player})
-	if r := c.Submit(porter, back); r.Status != "accepted" || !c.bakery.recognizes(player, porter) {
+	if r := c.Submit(porter, back); r.Status != "accepted" || !c.town.recognizes(player, porter) {
 		t.Fatal(r)
 	}
 }
 
 func TestRestoreInvalidIntroduction(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := c.clock.Advance(1); err != nil {
 		t.Fatal(err)
 	}
-	const player, porter = "bakery/player", "bakery/porter"
+	const player, porter = "town/player", "town/porter"
 	first := NotebookEntry{Tick: 1, SourceSequence: 2, Action: ActionIntroduce, Subject: player, Target: porter}
 	second := first
 	second.SourceSequence++
@@ -107,17 +107,17 @@ func TestRestoreInvalidIntroduction(t *testing.T) {
 		version int
 		notes   []NotebookEntry
 	}{
-		{"bakery/baker", relationshipContentVersion, []NotebookEntry{first}},
+		{"town/baker", relationshipContentVersion, []NotebookEntry{first}},
 		{porter, emotionContentVersion, []NotebookEntry{first}},
 		{porter, relationshipContentVersion, []NotebookEntry{first, second}},
 	} {
-		usePracticeVersion(c.bakery, tc.version)
-		c.bakery.Notebooks = map[string][]NotebookEntry{tc.owner: tc.notes}
-		raw, err := c.bakery.Snapshot()
+		usePracticeVersion(c.town, tc.version)
+		c.town.Notebooks = map[string][]NotebookEntry{tc.owner: tc.notes}
+		raw, err := c.town.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreBakery(raw, c.scope.WorldID, c.clock); err == nil {
+		if _, err := RestoreTown(raw, c.scope.WorldID, c.clock); err == nil {
 			t.Fatalf("invalid introduction accepted: %+v", tc)
 		}
 	}

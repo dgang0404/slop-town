@@ -9,7 +9,7 @@ import (
 )
 
 // The snapshot and its queryable rows are committed in the same transaction.
-func saveTownRows(tx *sql.Tx, world, timeline string, b *simulation.Bakery) error {
+func saveTownRows(tx *sql.Tx, world, timeline string, b *simulation.Town) error {
 	for _, table := range []string{"person", "item", "location"} {
 		if _, err := tx.Exec("DELETE FROM "+table+" WHERE world=? AND timeline=?", world, timeline); err != nil {
 			return err
@@ -55,7 +55,7 @@ func migrateTownRows(tx *sql.Tx) error {
 			return err
 		}
 	}
-	rows, err := tx.Query("SELECT world,timeline,bakery FROM timeline_state WHERE bakery IS NOT NULL")
+	rows, err := tx.Query("SELECT world,timeline,town FROM timeline_state WHERE town IS NOT NULL")
 	if err != nil {
 		return err
 	}
@@ -66,11 +66,13 @@ func migrateTownRows(tx *sql.Tx) error {
 		if err := rows.Scan(&world, &timeline, &data); err != nil {
 			return err
 		}
-		var stored struct{ Bakery *simulation.Bakery }
+		var stored struct {
+			Town *simulation.Town `json:"town"`
+		}
 		if err := json.Unmarshal(data, &stored); err != nil {
 			return err
 		}
-		if err := saveTownRows(tx, world, timeline, stored.Bakery); err != nil {
+		if err := saveTownRows(tx, world, timeline, stored.Town); err != nil {
 			return err
 		}
 	}

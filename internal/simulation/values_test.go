@@ -12,7 +12,7 @@ func TestValuesComeFromTheTown(t *testing.T) {
 	sums := map[string]int{}
 	for seed := range int64(10) {
 		c := townWith(t, seed, TownTown, 0, -1, nil)
-		b := c.bakery
+		b := c.town
 		if b.Entities[player].Values != nil {
 			t.Fatal(seed, "the player has leanings", b.Entities[player].Values)
 		}
@@ -65,7 +65,7 @@ func TestAPackSetsTheCulture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := townWith(t, 3, TownTown, 0, -1, lists).bakery
+	b := townWith(t, 3, TownTown, 0, -1, lists).town
 	honest, adults := 0, 0
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		if id := b.TownsfolkID(n); !b.isChild(id) {
@@ -89,7 +89,7 @@ func TestAPackSetsTheCulture(t *testing.T) {
 // only people one knows.
 func TestValuesGuideWhatPeopleDo(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	someone := b.TownsfolkID(1)
 
 	withTraits(b, someone, func(e *SpatialEntity) { e.Values = map[string]int{valueHonesty: 2} })
@@ -149,13 +149,13 @@ func TestBrokenValuesAreRejected(t *testing.T) {
 		"too far":       {valueHonesty: 4},
 		"empty":         {},
 	} {
-		b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+		b := townWith(t, 1, TownTown, 0, -1, nil).town
 		withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Values = values })
 		if err := b.Validate(); err == nil || !strings.Contains(err.Error(), "value") {
 			t.Fatal(name, "was accepted", err)
 		}
 	}
-	old := feelingsTown(t, 42).bakery
+	old := feelingsTown(t, 42).town
 	withTraits(old, guest, func(e *SpatialEntity) { e.Values = map[string]int{valueHonesty: 1} })
 	if old.Validate() == nil {
 		t.Fatal("values in an older town were accepted")

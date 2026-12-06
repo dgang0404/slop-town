@@ -34,7 +34,7 @@ const (
 var LastNightLine = SpeechLine{Topic: lastNightTopic, Intent: "ask", Tone: "careful"}
 
 // inMysteryEvening reports whether sightings at this tick are the mystery's.
-func (b *Bakery) inMysteryEvening(tick int64) bool {
+func (b *Town) inMysteryEvening(tick int64) bool {
 	m := b.Mystery
 	return b.ContentVersion >= clueVersion && m != nil && !m.Found && tick >= m.Evening
 }
@@ -42,7 +42,7 @@ func (b *Bakery) inMysteryEvening(tick int64) bool {
 // eveningSighting records who saw someone go out, come home or walk along the
 // street during the mystery's evening. Going out and walking are seen from
 // where they start; coming home, from where they arrive.
-func (b *Bakery) eveningSighting(event Event) {
+func (b *Town) eveningSighting(event Event) {
 	if !b.inMysteryEvening(event.Tick) || b.Entities[event.ActorID].Kind != Actor {
 		return
 	}
@@ -100,7 +100,7 @@ func eveningAction(a ActionKind) bool {
 }
 
 // lastNightLine is the question, once the body has been found.
-func (b *Bakery) lastNightLine() (SpeechLine, string) {
+func (b *Town) lastNightLine() (SpeechLine, string) {
 	if b.ContentVersion < clueVersion || b.Mystery == nil || !b.Mystery.Found {
 		return SpeechLine{}, ""
 	}
@@ -108,14 +108,14 @@ func (b *Bakery) lastNightLine() (SpeechLine, string) {
 }
 
 // nightStart is the evening of the crime, from 19:00.
-func (b *Bakery) nightStart() int64 {
+func (b *Town) nightStart() int64 {
 	m := b.Mystery
 	return m.CrimeTick - int64(b.ClockMinute(m.CrimeTick)-crimeEarliest)
 }
 
 // answerLastNight is the listener's answer: the culprit's lie, or the next
 // thing they saw or heard that night that they haven't told the asker.
-func (b *Bakery) answerLastNight(x *Exchange, speaker, listener string) {
+func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 	m := b.Mystery
 	if listener == m.Culprit {
 		x.Statement = LastNightLine
@@ -155,7 +155,7 @@ func (b *Bakery) answerLastNight(x *Exchange, speaker, listener string) {
 // alibiWitness is who the culprit says saw them at home: the same grown-up
 // townsperson every time, not the victim, nobody who lives with the culprit,
 // and not the person asking.
-func (b *Bakery) alibiWitness(asker string) string {
+func (b *Town) alibiWitness(asker string) string {
 	m := b.Mystery
 	var names []string
 	for n := 1; n <= b.townsfolkCount(); n++ {
@@ -178,7 +178,7 @@ func (b *Bakery) alibiWitness(asker string) string {
 
 // recordAlibi keeps the culprit's lie in the asker's notebook, as a rumor
 // about the culprit that names its witness.
-func (b *Bakery) recordAlibi(event Event) bool {
+func (b *Town) recordAlibi(event Event) bool {
 	x := event.Payload.Dialogue
 	if b.ContentVersion < clueVersion || x.Statement.Topic != lastNightTopic || x.RumorWitness == "" {
 		return false
@@ -196,7 +196,7 @@ func claimedAct(e NotebookEntry) string {
 	return rumoredAct
 }
 
-func (b *Bakery) validClueNote(owner string, e NotebookEntry) error {
+func (b *Town) validClueNote(owner string, e NotebookEntry) error {
 	switch {
 	case e.Alibi && (b.ContentVersion < clueVersion || b.Mystery == nil || e.Subject != b.Mystery.Culprit || e.About != e.Subject || e.From != "" || e.Witness == ""):
 		return fmt.Errorf("invalid alibi for %q at sequence %d", owner, e.SourceSequence)

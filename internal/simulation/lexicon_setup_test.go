@@ -4,7 +4,7 @@ package simulation
 import "github.com/dgang0404/slop-town/internal/storage/lexicon"
 
 // townCatalog fills catalog callbacks sized towns need from version 127 onward.
-func townCatalog(setup BakerySetup) BakerySetup {
+func townCatalog(setup TownSetup) TownSetup {
 	if setup.Workplace == nil {
 		setup.Workplace = lexicon.Workplace
 	}
@@ -26,12 +26,16 @@ func townCatalog(setup BakerySetup) BakerySetup {
 	if setup.PlayerProfile == nil {
 		setup.PlayerProfile = lexicon.PlayerProfile
 	}
+	if setup.CastIdentity == nil {
+		setup.CastIdentity = lexicon.CastIdentity
+	}
 	return setup
 }
 
 // withoutSizedTownExtras drops fields a sized town adds beyond a second-table practice bakery.
 func withoutSizedTownExtras(e SpatialEntity) SpatialEntity {
 	e.PronounSubject, e.PronounObject, e.PronounPossessive = "", "", ""
+	e.Identity, e.IdentityPhrase, e.Attraction = "", "", ""
 	e.IdentityName, e.PlayerRole = "", ""
 	return e
 }

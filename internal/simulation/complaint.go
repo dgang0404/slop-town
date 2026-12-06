@@ -26,13 +26,13 @@ const (
 )
 
 // complains reports whether this person complains when they start the table's talk.
-func (b *Bakery) complains(id string) bool {
+func (b *Town) complains(id string) bool {
 	return b.ContentVersion >= complainVersion && b.Entities[id].Irritated > 0
 }
 
 // tableComplainer is the person at the table the actor heard complain on the
 // last turn, if any.
-func (b *Bakery) tableComplainer(actor string, members []string) string {
+func (b *Town) tableComplainer(actor string, members []string) string {
 	if b.ContentVersion < complainVersion || b.now <= 1 {
 		return ""
 	}
@@ -52,7 +52,7 @@ func (b *Bakery) tableComplainer(actor string, members []string) string {
 }
 
 // complaintLines are the player's own ways to complain or to listen.
-func (b *Bakery) complaintLines(actor string, members []string) []DialogueChoice {
+func (b *Town) complaintLines(actor string, members []string) []DialogueChoice {
 	if b.ContentVersion < complainVersion {
 		return nil
 	}
@@ -71,7 +71,7 @@ func (b *Bakery) complaintLines(actor string, members []string) []DialogueChoice
 }
 
 // speakComplaint resolves the player's complaint or hearing someone out.
-func (b *Bakery) speakComplaint(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
+func (b *Town) speakComplaint(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
 	name := b.Entities[line.To].Name
 	x := Exchange{Words: complaintWords, Reply: complaintReply, Statement: SpeechLine{Topic: tableTopic, Intent: line.Intent}, Complaint: true}
 	message := "You tell the " + name + ", “" + complaintWords + "”\nThe " + name + " replies, “" + complaintReply + "”"
@@ -84,7 +84,7 @@ func (b *Bakery) speakComplaint(view Observation, line SpeechLine) (spatialEffec
 }
 
 // wearsOn rolls whether a complaint wears on this listener.
-func (b *Bakery) wearsOn(listener string, tick int64) bool {
+func (b *Town) wearsOn(listener string, tick int64) bool {
 	e := b.Entities[listener]
 	odds := 1 + e.HeardComplaints
 	if e.Irritated > 0 {
@@ -96,7 +96,7 @@ func (b *Bakery) wearsOn(listener string, tick int64) bool {
 // advanceComplaints applies this turn's complaints and hearing-outs. It runs
 // after the other group feelings, so a worn listener's line replaces the
 // pleasure of being thanked.
-func (b *Bakery) advanceComplaints(events []Event) {
+func (b *Town) advanceComplaints(events []Event) {
 	if b.ContentVersion < complainVersion {
 		return
 	}
@@ -133,7 +133,7 @@ func (b *Bakery) advanceComplaints(events []Event) {
 }
 
 // complaintTableWords retells a complaint at the table in the first person.
-func (b *Bakery) complaintTableWords(fact NotebookEntry, owner, asker string) string {
+func (b *Town) complaintTableWords(fact NotebookEntry, owner, asker string) string {
 	const about = " about being talked over."
 	name := func(id string) string {
 		if id == asker {
@@ -154,7 +154,7 @@ func complaintAside(speaker string) string {
 	return "I heard the " + speaker + " complaining at the other table."
 }
 
-func (b *Bakery) validHeardComplaints(e SpatialEntity) bool {
+func (b *Town) validHeardComplaints(e SpatialEntity) bool {
 	if e.HeardComplaints == 0 && e.HeardComplaintsFade == 0 {
 		return true
 	}

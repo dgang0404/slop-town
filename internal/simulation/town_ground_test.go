@@ -26,7 +26,7 @@ func TestStreetBeforeBuildings(t *testing.T) {
 			}
 		}
 	}
-	b.addBakeryInterior(entry)
+	b.addWorkplaceInterior(entry)
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}

@@ -16,9 +16,9 @@ import (
 func TestWritingABook(t *testing.T) {
 	quiet := simulation.RecapLine{Kind: simulation.RecapQuiet, Part: simulation.QuietDay, Where: "at the bakery"}
 	book := simulation.Book{Town: "a village of 10 on Honeysuckle Row", Play: "Twelfth Night", Chapters: []simulation.BookChapter{
-		{Days: []simulation.BookDay{{Date: simulation.BakeryDate{Day: 1, Season: "spring", Year: 1}, Recap: simulation.DayRecap{Lines: []simulation.RecapLine{quiet}}}}},
+		{Days: []simulation.BookDay{{Date: simulation.TownDate{Day: 1, Season: "spring", Year: 1}, Recap: simulation.DayRecap{Lines: []simulation.RecapLine{quiet}}}}},
 		{Title: "A stranger in town", Line: "“If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1",
-			Days: []simulation.BookDay{{Date: simulation.BakeryDate{Day: 2, Season: "spring", Year: 1}, SoFar: true,
+			Days: []simulation.BookDay{{Date: simulation.TownDate{Day: 2, Season: "spring", Year: 1}, SoFar: true,
 				Recap: simulation.DayRecap{Voice: simulation.VoiceLow, Lines: []simulation.RecapLine{quiet}}}}},
 	}}
 	var out bytes.Buffer

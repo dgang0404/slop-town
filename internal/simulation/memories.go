@@ -51,11 +51,11 @@ type KeptMemory struct {
 	Settled  bool // It has nudged who they are.
 }
 
-func (b *Bakery) keepsMemories() bool { return b.ContentVersion >= keptVersion }
+func (b *Town) keepsMemories() bool { return b.ContentVersion >= keptVersion }
 
 // strength is how strongly a reaction is felt: its steps, a step more about
 // family or someone liked.
-func (b *Bakery) strength(r reaction) int {
+func (b *Town) strength(r reaction) int {
 	s := r.steps
 	if r.about != "" && r.about != r.who && (b.isFamily(r.who, r.about) || b.likes(r.who, r.about)) {
 		s++
@@ -65,7 +65,7 @@ func (b *Bakery) strength(r reaction) int {
 
 // remember records the feeling of a reaction to this event: in the notebook
 // entry for it, and as a kept memory if it's strong enough.
-func (b *Bakery) remember(e Event, r reaction) {
+func (b *Town) remember(e Event, r reaction) {
 	if !b.keepsMemories() || r.recall || r.steps == 0 || b.Entities[r.who].Kind != Actor {
 		return
 	}
@@ -100,7 +100,7 @@ func (b *Bakery) remember(e Event, r reaction) {
 }
 
 // strongestMemory is someone's strongest kept memory, the newest of equals.
-func (b *Bakery) strongestMemory(id string) (KeptMemory, bool) {
+func (b *Town) strongestMemory(id string) (KeptMemory, bool) {
 	kept := b.Entities[id].Kept
 	if len(kept) == 0 {
 		return KeptMemory{}, false
@@ -115,7 +115,7 @@ func (b *Bakery) strongestMemory(id string) (KeptMemory, bool) {
 }
 
 // memoryReply is how someone tells a kept memory.
-func (b *Bakery) memoryReply(id string, m KeptMemory) string {
+func (b *Town) memoryReply(id string, m KeptMemory) string {
 	who := b.theName(m.About)
 	switch m.Kind {
 	case memoryGoal:
@@ -138,7 +138,7 @@ func (b *Bakery) memoryReply(id string, m KeptMemory) string {
 }
 
 // recalled finds the kept memory of this event, or of this time before the story (history.go).
-func (b *Bakery) recalled(id string, sequence uint64, tick int64) (KeptMemory, bool) {
+func (b *Town) recalled(id string, sequence uint64, tick int64) (KeptMemory, bool) {
 	for _, k := range b.Entities[id].Kept {
 		if k.Sequence == sequence && k.Tick == tick {
 			return k, true
@@ -148,7 +148,7 @@ func (b *Bakery) recalled(id string, sequence uint64, tick int64) (KeptMemory, b
 }
 
 // advanceMemories lets each memory kept for a week nudge who they are, once.
-func (b *Bakery) advanceMemories(tick int64) {
+func (b *Town) advanceMemories(tick int64) {
 	if !b.keepsMemories() {
 		return
 	}
@@ -198,7 +198,7 @@ func nudge(trait *int, by int) {
 }
 
 // MemoriesOf lists someone's kept memories, for developer tools.
-func (b *Bakery) MemoriesOf(id string) []string {
+func (b *Town) MemoriesOf(id string) []string {
 	var out []string
 	for _, k := range b.Entities[id].Kept {
 		line := fmt.Sprintf("%s about %s, %s %d", k.Kind, b.theName(k.About), k.Feeling, k.Strength)
@@ -210,7 +210,7 @@ func (b *Bakery) MemoriesOf(id string) []string {
 	return out
 }
 
-func (b *Bakery) validKept(id string, e SpatialEntity) error {
+func (b *Town) validKept(id string, e SpatialEntity) error {
 	if e.Kept == nil {
 		return nil
 	}

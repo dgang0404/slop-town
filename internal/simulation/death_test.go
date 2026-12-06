@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const visitor = "bakery/visitor"
+const visitor = "town/visitor"
 
 // deathPack is a pack that switches on the death theme and nothing else.
 func deathPack() Pack { return Pack{Ref: PackRef{"mystery", 1}, Themes: []string{ThemeDeath}} }
@@ -18,13 +18,13 @@ func deathPack() Pack { return Pack{Ref: PackRef{"mystery", 1}, Themes: []string
 func deadVisitorTown(t *testing.T) *Coordinator {
 	t.Helper()
 	c := crateTown(t, 5)
-	b := c.bakery
+	b := c.town
 	lists, err := ComposeContent([]Pack{deathPack()})
 	if err != nil {
 		t.Fatal(err)
 	}
 	b.Content = lists
-	at := b.Entities["bakery/player"].Placement.Cell
+	at := b.Entities["town/player"].Placement.Cell
 	for _, step := range []CellPosition{{X: 1}, {X: -1}, {Y: 1}, {Y: -1}} {
 		cell := at
 		cell.X, cell.Y = at.X+step.X, at.Y+step.Y
@@ -52,20 +52,20 @@ func deadVisitorTown(t *testing.T) *Coordinator {
 // dead character, and for now only someone who doesn't live in town.
 func TestDeathIsModOnly(t *testing.T) {
 	c := deadVisitorTown(t)
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("a town with a dead visitor doesn't restore")
 	}
-	for name, breakIt := range map[string]func(*Bakery){
-		"base town":     func(b *Bakery) { b.Content = nil },
-		"no theme":      func(b *Bakery) { b.Content.Themes = nil },
-		"dead resident": func(b *Bakery) { withTraits(b, "bakery/guest", func(e *SpatialEntity) { e.Dead = true }) },
-		"dead player":   func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.Dead = true }) },
-		"dead spoon":    func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Dead = true }) },
-		"dead, seated":  func(b *Bakery) { withTraits(b, visitor, func(e *SpatialEntity) { e.Seated = true }) },
-		"unknown theme": func(b *Bakery) { b.Content.Themes = []string{"death", "dragons"} },
-		"theme twice":   func(b *Bakery) { b.Content.Themes = []string{"death", "death"} },
+	for name, breakIt := range map[string]func(*Town){
+		"base town":     func(b *Town) { b.Content = nil },
+		"no theme":      func(b *Town) { b.Content.Themes = nil },
+		"dead resident": func(b *Town) { withTraits(b, "town/guest", func(e *SpatialEntity) { e.Dead = true }) },
+		"dead player":   func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Dead = true }) },
+		"dead spoon":    func(b *Town) { withTraits(b, "town/spoon", func(e *SpatialEntity) { e.Dead = true }) },
+		"dead, seated":  func(b *Town) { withTraits(b, visitor, func(e *SpatialEntity) { e.Seated = true }) },
+		"unknown theme": func(b *Town) { b.Content.Themes = []string{"death", "dragons"} },
+		"theme twice":   func(b *Town) { b.Content.Themes = []string{"death", "death"} },
 	} {
-		b := deadVisitorTown(t).bakery
+		b := deadVisitorTown(t).town
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
@@ -88,17 +88,17 @@ func TestDeathIsModOnly(t *testing.T) {
 // The dead are seen lying still and found not breathing; they don't act,
 // perceive or remember, and can't be talked to or handed anything.
 func TestTheDeadLieStill(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := deadVisitorTown(t)
-	b := c.bakery
-	if r := take(c, "bakery/spoon", "spoon"); r.Status != "accepted" {
+	b := c.town
+	if r := take(c, "town/spoon", "spoon"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	if r := c.Submit(player, spatialProposal(c, "look", ActionExamine, ActionArgs{Target: visitor})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "You find the visitor lying still") || !strings.Contains(r.Message, "They aren't breathing.") {
 		t.Fatal(r)
 	}
-	scene, err := (State{Clock: c.clock, Bakery: c.bakery}).Scene(c.scope, player)
+	scene, err := (State{Clock: c.clock, Town: c.town}).Scene(c.scope, player)
 	if err != nil || !strings.Contains(scene.Text, "You see the visitor lying still") || scene.Details[visitor].Expression != "" {
 		t.Fatal(scene.Text, err)
 	}
@@ -108,28 +108,28 @@ func TestTheDeadLieStill(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: visitor})); r.Code != "target_unavailable" {
 		t.Fatal("introduced to the dead", r)
 	}
-	if r := c.Submit(player, spatialProposal(c, "gift", ActionGive, ActionArgs{Target: "bakery/spoon", Container: visitor})); r.Message != "You need someone within reach to give it to." {
+	if r := c.Submit(player, spatialProposal(c, "gift", ActionGive, ActionArgs{Target: "town/spoon", Container: visitor})); r.Message != "You need someone within reach to give it to." {
 		t.Fatal("handed something to the dead", r)
 	}
 	if r := c.Submit(visitor, spatialProposal(c, "rise", ActionWait, ActionArgs{})); r.Status != "rejected" || r.Code != "actor_unavailable" {
 		t.Fatal("the dead acted", r)
 	}
 	// A dropped spoon clatters right beside them, and they hear nothing.
-	if r := c.Submit(player, spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "bakery/spoon"})); r.Status != "accepted" {
+	if r := c.Submit(player, spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/spoon"})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	for i := range 30 {
 		c.Submit(player, spatialProposal(c, "wait-"+string(rune('a'+i)), ActionWait, ActionArgs{}))
 	}
-	if len(c.bakery.Notebooks[visitor]) != 0 {
-		t.Fatal("the dead remembered", c.bakery.Notebooks[visitor])
+	if len(c.town.Notebooks[visitor]) != 0 {
+		t.Fatal("the dead remembered", c.town.Notebooks[visitor])
 	}
 	for _, e := range c.History() {
 		if e.ActorID == visitor {
 			t.Fatal("the dead have an event", e)
 		}
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("doesn't restore")
 	}
 }
@@ -144,7 +144,7 @@ func TestTheTownCarriesOn(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := townWith(t, 42, TownTown, 0, -1, lists)
-	b := c.bakery
+	b := c.town
 	bz := &b.Businesses[0]
 	dead := bz.Worker
 	withTraits(b, dead, func(e *SpatialEntity) { e.Dead = true })
@@ -155,10 +155,10 @@ func TestTheTownCarriesOn(t *testing.T) {
 	}
 	others := 0
 	for minute := range 11 * 60 {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
-		now := c.bakery
+		now := c.town
 		if now.openAt(&now.Businesses[0], c.clock.Tick()) {
 			t.Fatal("a dead worker's shop opened at minute", minute)
 		}
@@ -176,7 +176,7 @@ func TestTheTownCarriesOn(t *testing.T) {
 			others++
 		}
 	}
-	b = c.bakery
+	b = c.town
 	if others == 0 {
 		t.Fatal("nobody else went out")
 	}
@@ -195,7 +195,7 @@ func TestTheTownCarriesOn(t *testing.T) {
 		t.Fatal("doesn't restore")
 	}
 	// Without the theme, the same death is rejected.
-	plain := townWith(t, 42, TownTown, 0, -1, nil).bakery
+	plain := townWith(t, 42, TownTown, 0, -1, nil).town
 	withTraits(plain, dead, func(e *SpatialEntity) { e.Dead = true })
 	if plain.Validate() == nil {
 		t.Fatal("a death in a town without the theme was accepted")

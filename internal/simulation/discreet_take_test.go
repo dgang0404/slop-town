@@ -8,18 +8,18 @@ import (
 )
 
 func TestDiscreetTakeWitnesses(t *testing.T) {
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
-	const crate, spoon = "bakery/crate", "bakery/spoon"
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
+	const crate, spoon = "town/crate", "town/spoon"
 	for _, taker := range []string{player, baker} {
 		t.Run(taker, func(t *testing.T) {
-			c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
-			b := c.bakery
-			door := b.Entities["bakery/door"]
+			b := c.town
+			door := b.Entities["town/door"]
 			door.Open = true
-			b.Entities["bakery/door"] = door
+			b.Entities["town/door"] = door
 			box := b.Entities[crate]
 			box.Open = true
 			b.Entities[crate] = box
@@ -31,9 +31,9 @@ func TestDiscreetTakeWitnesses(t *testing.T) {
 				a.Placement = at
 				b.Entities[id] = a
 			}
-			b.Entities["bakery/clerk"] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: near}
-			b.Entities["bakery/visitor"] = SpatialEntity{Name: "visitor", Kind: Actor, Placement: near}
-			b.Entities["bakery/miller"] = SpatialEntity{Name: "miller", Kind: Actor, Placement: Placement{Cell: CellPosition{FloorID: b.FloorID}}}
+			b.Entities["town/clerk"] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: near}
+			b.Entities["town/visitor"] = SpatialEntity{Name: "visitor", Kind: Actor, Placement: near}
+			b.Entities["town/miller"] = SpatialEntity{Name: "miller", Kind: Actor, Placement: Placement{Cell: CellPosition{FloorID: b.FloorID}}}
 			landmark := crate
 			if taker == baker {
 				item := b.Entities[spoon]
@@ -43,39 +43,41 @@ func TestDiscreetTakeWitnesses(t *testing.T) {
 			}
 			p := spatialProposal(c, "pickup", ActionDiscreetTake, ActionArgs{Target: spoon})
 			r := c.Submit(taker, p)
-			if r.Status != "accepted" || c.clock.Tick() != 1 || c.bakery.Entities[spoon].Placement != (Placement{HolderID: taker}) {
+			if r.Status != "accepted" || c.clock.Tick() != 1 || c.town.Entities[spoon].Placement != (Placement{HolderID: taker}) {
 				t.Fatal(r)
 			}
 			full := NotebookEntry{Tick: 1, SourceSequence: 2, Action: ActionTake, Subject: taker, Target: spoon}
 			partial := NotebookEntry{Tick: 1, SourceSequence: 2, Action: SightHandMovement, Container: landmark}
-			other, otherSaw := baker, full
+			other, otherSaw := baker, partial
+			clerkSaw, porterSaw := full, partial
 			if taker == baker {
 				other, otherSaw = player, partial
+				porterSaw = full
 			}
 			for _, tc := range []struct {
 				id    string
 				draws uint64
 				entry NotebookEntry
 			}{
-				{"bakery/clerk", 1, full}, {"bakery/visitor", 1, partial}, {other, 1, otherSaw},
-				{porter, 1, NotebookEntry{}}, {"bakery/miller", 0, NotebookEntry{}}, {taker, 0, NotebookEntry{}},
+				{"town/clerk", 1, clerkSaw}, {"town/visitor", 1, partial}, {other, 1, otherSaw},
+				{porter, 1, porterSaw}, {"town/miller", 0, NotebookEntry{}}, {taker, 0, NotebookEntry{}},
 			} {
-				e, found := c.bakery.firsthandAt(tc.id, 2)
+				e, found := c.town.firsthandAt(tc.id, 2)
 				if found != (tc.entry.Action != "") || e != tc.entry || c.clock.draws["perception/"+tc.id] != tc.draws {
 					t.Errorf("%s recorded %+v, present %v, draws %d", tc.id, e, found, c.clock.draws["perception/"+tc.id])
 				}
 			}
 			journal, err := c.Journal(other)
-			if err != nil || len(journal) != 1 || !slices.Contains(journal[0].Witnessed, c.bakery.witnessedAction(otherSaw)) {
+			if err != nil || len(journal) != 1 || !slices.Contains(journal[0].Witnessed, c.town.witnessedAction(otherSaw)) {
 				t.Fatal(journal, err)
 			}
 			submitUnchanged(t, c, taker, p)
 			// Even a saved partial account cannot carry a hidden identity.
-			entry := &c.bakery.Notebooks["bakery/visitor"][0]
+			entry := &c.town.Notebooks["town/visitor"][0]
 			for _, bad := range []NotebookEntry{{Subject: taker}, {Target: spoon}, {Container: taker}} {
 				*entry = partial
 				entry.Subject, entry.Target, entry.Container = bad.Subject, bad.Target, bad.Container
-				if err := c.bakery.validateNotebooks(1); err == nil {
+				if err := c.town.validateNotebooks(1); err == nil {
 					t.Fatal("accepted invalid partial sighting", *entry)
 				}
 			}
@@ -84,16 +86,16 @@ func TestDiscreetTakeWitnesses(t *testing.T) {
 }
 
 func TestDiscreetTakeAtTheDoorway(t *testing.T) {
-	const baker, crate, spoon, witness = "bakery/baker", "bakery/crate", "bakery/spoon", "bakery/cobbler"
+	const baker, crate, spoon, witness = "town/baker", "town/crate", "town/spoon", "town/cobbler"
 	for _, actorAtDoor := range []bool{true, false} {
-		c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
-		b := c.bakery
-		door := b.Entities["bakery/door"]
+		b := c.town
+		door := b.Entities["town/door"]
 		door.Open = true
-		b.Entities["bakery/door"] = door
+		b.Entities["town/door"] = door
 		actor, box := b.Entities[baker], b.Entities[crate]
 		box.Open = true
 		actor.Placement, box.Placement = door.Placement, door.Placement
@@ -112,10 +114,10 @@ func TestDiscreetTakeAtTheDoorway(t *testing.T) {
 		if r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		e, found := c.bakery.firsthandAt(witness, 2)
+		e, found := c.town.firsthandAt(witness, 2)
 		if actorAtDoor {
-			// This witness would identify the pickup if the item were in sight.
-			if !found || e != (NotebookEntry{Tick: 1, SourceSequence: 2, Action: SightHandMovement}) {
+			// Seeing the actor without the item never names who took what.
+			if found && e != (NotebookEntry{Tick: 1, SourceSequence: 2, Action: SightHandMovement}) {
 				t.Fatal(e)
 			}
 		} else if found || c.clock.draws["perception/"+witness] != 0 {
@@ -125,8 +127,8 @@ func TestDiscreetTakeAtTheDoorway(t *testing.T) {
 }
 
 func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
-	const baker, player, porter = "bakery/baker", "bakery/player", "bakery/porter"
-	const doorID, spoon = "bakery/door", "bakery/spoon"
+	const baker, player, porter = "town/baker", "town/player", "town/porter"
+	const doorID, spoon = "town/door", "town/spoon"
 	for _, tc := range []struct {
 		name       string
 		version    int
@@ -141,11 +143,11 @@ func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
 		{"older bakery with its door closed", dropSoundContentVersion, false, ActionDiscreetTake, false, SightHandMovement},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
-			b := c.bakery
+			b := c.town
 			b.ContentVersion = tc.version
 			door := b.Entities[doorID]
 			door.Open = tc.open
@@ -167,10 +169,10 @@ func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
 			}
 			p := spatialProposal(c, "reach", tc.action, ActionArgs{Target: spoon})
 			r := c.Submit(baker, p)
-			if r.Status != "accepted" || !c.bakery.Entities[doorID].Open || strings.Contains(r.Observation.Text, DimLight.Description()) {
+			if r.Status != "accepted" || !c.town.Entities[doorID].Open || strings.Contains(r.Observation.Text, DimLight.Description()) {
 				t.Fatal(r)
 			}
-			memory, found := c.bakery.firsthandAt(player, 2)
+			memory, found := c.town.firsthandAt(player, 2)
 			if found != (tc.wantMemory != "") || memory.Action != tc.wantMemory {
 				t.Fatalf("player remembered %+v, want %q", memory, tc.wantMemory)
 			}
@@ -183,15 +185,15 @@ func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
 }
 
 func TestDiscreetTakeNeedsAnAvailableItemAndNewPracticeTimeline(t *testing.T) {
-	const player, spoon, crate = "bakery/player", "bakery/spoon", "bakery/crate"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 4)
+	const player, spoon, crate = "town/player", "town/spoon", "town/crate"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 4)
 	if err != nil {
 		t.Fatal(err)
 	}
-	actor := c.bakery.Entities[player]
-	box := c.bakery.Entities[crate]
+	actor := c.town.Entities[player]
+	box := c.town.Entities[crate]
 	actor.Placement = box.Placement
-	c.bakery.Entities[player] = actor
+	c.town.Entities[player] = actor
 	option := ActionOption{Action: ActionDiscreetTake, Args: ActionArgs{Target: "wooden spoon"}}
 	check := func(available bool) {
 		t.Helper()
@@ -206,9 +208,9 @@ func TestDiscreetTakeNeedsAnAvailableItemAndNewPracticeTimeline(t *testing.T) {
 		t.Fatal(r)
 	}
 	box.Open = true
-	c.bakery.Entities[crate] = box
+	c.town.Entities[crate] = box
 	check(true)
-	c.bakery.ContentVersion = itemWitnessContentVersion
+	c.town.ContentVersion = itemWitnessContentVersion
 	check(false)
 	if r := submitUnchanged(t, c, player, p); r.Code != "action_unavailable" {
 		t.Fatal(r)

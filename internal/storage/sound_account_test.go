@@ -16,16 +16,16 @@ import (
 
 func TestFollowingASoundAccountAcrossRestart(t *testing.T) {
 	scenario(t)
-	const player, porter, baker = "bakery/player", "bakery/porter", "bakery/baker"
+	const player, porter, baker = "town/player", "town/porter", "town/baker"
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, player, simulation.BakerySetup{Practice: true}); err != nil {
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	start := checkpointAtHead(t, path, scope)
 	submit := func(actor, request string, action simulation.ActionKind, args simulation.ActionArgs) simulation.Result {
 		t.Helper()
-		r, repeated, err := storage.SubmitBakery(path, scope, actor, simulation.Proposal{Scope: scope, Version: 1, RequestID: request, Action: action, Args: args})
+		r, repeated, err := storage.SubmitTown(path, scope, actor, simulation.Proposal{Scope: scope, Version: 1, RequestID: request, Action: action, Args: args})
 		if err != nil || repeated || r.Status != "accepted" {
 			t.Fatal(r, err)
 		}
@@ -43,7 +43,7 @@ func TestFollowingASoundAccountAcrossRestart(t *testing.T) {
 	before := checkpointAtHead(t, path, scope)
 	menuNumber := func(person, words string) int {
 		t.Helper()
-		options, err := storage.BakeryDialogueChoices(path, scope, player, person)
+		options, err := storage.TownDialogueChoices(path, scope, player, person)
 		if err != nil || len(options) > 11 {
 			t.Fatal(options, err)
 		}
@@ -57,10 +57,10 @@ func TestFollowingASoundAccountAcrossRestart(t *testing.T) {
 	}
 	play := newAcceptancePlayer(t, "sound-report")
 	ask := fmt.Sprintf("talk to baker\n%d\ncancel\njournal leads\n", menuNumber(baker, "What have you heard from other people?"))
-	town, history := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+	town, history := townBytes(t, path, scope), inspectScope(t, path, scope)
 	execSQL(t, path, "CREATE TRIGGER fail_relay BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted sound report'); END")
 	play(path, ask, "interrupted sound report")
-	if !bytes.Equal(town, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
+	if !bytes.Equal(town, townBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
 		t.Fatal("interrupted exchange changed the town, memories or history")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_relay")

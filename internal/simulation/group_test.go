@@ -8,44 +8,44 @@ import (
 )
 
 func TestFreshTownCheckInIsOverheard(t *testing.T) {
-	scope := Scope{"bakery", "main"}
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(scope, 42)
+	scope := Scope{"town", "main"}
+	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.ContentVersion < groupConversationVersion {
-		t.Fatalf("new practice town is content %d", c.bakery.ContentVersion)
+	if c.town.ContentVersion < groupConversationVersion {
+		t.Fatalf("new practice town is content %d", c.town.ContentVersion)
 	}
-	const baker, porter, player = "bakery/baker", "bakery/porter", "bakery/player"
-	spot := c.bakery.Entities[baker].Placement
+	const baker, porter, player = "town/baker", "town/porter", "town/player"
+	spot := c.town.Entities[baker].Placement
 	for _, id := range []string{porter, player} {
-		actor := c.bakery.Entities[id]
+		actor := c.town.Entities[id]
 		actor.Placement = spot
-		c.bakery.Entities[id] = actor
+		c.town.Entities[id] = actor
 	}
 	if r := c.Submit(baker, spatialProposal(c, "check-in", ActionSpeak, ActionArgs{Target: porter, Speech: checkInQuestion})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	var overheard bool
-	for _, note := range c.bakery.Notebooks[player] {
+	for _, note := range c.town.Notebooks[player] {
 		if note.Overheard && note.Subject == baker && note.Target == porter {
 			overheard = true
 		}
 	}
 	if !overheard {
-		t.Fatal(c.bakery.Notebooks[player])
+		t.Fatal(c.town.Notebooks[player])
 	}
 }
 
 func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
-	scope := Scope{"bakery", "main"}
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(scope, 42)
+	scope := Scope{"town", "main"}
+	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	b.ContentVersion = groupConversationVersion
-	const baker, porter, player = "bakery/baker", "bakery/porter", "bakery/player"
+	const baker, porter, player = "town/baker", "town/porter", "town/player"
 	spot := b.Entities[baker].Placement
 	for _, id := range []string{porter, player} {
 		actor := b.Entities[id]
@@ -77,7 +77,7 @@ func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
 	}
 
 	away := b.Entities[player]
-	away.Placement = b.Entities["bakery/door"].Placement
+	away.Placement = b.Entities["town/door"].Placement
 	away.Placement.Cell.X = 0
 	b.Entities[player] = away
 	b.Notebooks[player] = nil
@@ -96,14 +96,14 @@ func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
 }
 
 func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
-	scope := Scope{"bakery", "main"}
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(scope, 42)
+	scope := Scope{"town", "main"}
+	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	b.ContentVersion = groupConversationVersion
-	const baker, porter, player = "bakery/baker", "bakery/porter", "bakery/player"
+	const baker, porter, player = "town/baker", "town/porter", "town/player"
 	spot := b.Entities[baker].Placement
 	for _, id := range []string{porter, player} {
 		actor := b.Entities[id]
@@ -118,7 +118,7 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 		!strings.Contains(r.Message, "I heard you check in on the porter. They said they felt fine.") {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	heard := b.Entities[player]
 	heard.Placement = b.Entities[baker].Placement
 	b.Entities[player] = heard
@@ -127,7 +127,7 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 		!strings.Contains(r.Message, "You told me you heard me check in on the porter. They said they felt fine.") {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	heard = b.Entities[player]
 	heard.Placement = b.Entities[baker].Placement
 	b.Entities[player] = heard
@@ -148,7 +148,7 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 		!strings.Contains(r.Message, "Yes. I heard you check in on the porter. They said they felt fine.") {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	beside := b.Entities[porter]
 	beside.Placement = b.Entities[baker].Placement
 	b.Entities[porter] = beside
@@ -170,7 +170,7 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 		!strings.Contains(r.Message, passed) {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	back := b.Entities[baker]
 	back.Placement = b.Entities[porter].Placement
 	b.Entities[baker] = back
@@ -192,7 +192,7 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 		!strings.Contains(r.Message, "Yes. "+passed) {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	askPorter := b.Entities[player]
 	askPorter.Placement = b.Entities[porter].Placement
 	b.Entities[player] = askPorter
@@ -201,7 +201,7 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 		!strings.Contains(r.Message, secondhand) {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	askPorter = b.Entities[player]
 	askPorter.Placement = b.Entities[porter].Placement
 	b.Entities[player] = askPorter
@@ -212,14 +212,14 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 }
 
 func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
-	scope := Scope{"bakery", "main"}
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(scope, 42)
+	scope := Scope{"town", "main"}
+	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const baker, porter, player = "bakery/baker", "bakery/porter", "bakery/player"
+	const baker, porter, player = "town/baker", "town/porter", "town/player"
 	place := func() {
-		b := c.bakery
+		b := c.town
 		b.ContentVersion = answerFirstVersion
 		spot := b.Entities[baker].Placement
 		for _, id := range []string{porter, player} {
@@ -234,27 +234,27 @@ func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 		t.Fatal(r)
 	}
 	place()
-	seated := c.bakery.Entities[porter]
+	seated := c.town.Entities[porter]
 	seated.Seated = true
-	c.bakery.Entities[porter] = seated
+	c.town.Entities[porter] = seated
 	if r := c.Submit(baker, spatialProposal(c, "sitting", ActionSpeak, ActionArgs{Target: porter, Speech: checkInQuestion})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "How are you holding up?") || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	place()
-	seated = c.bakery.Entities[porter]
+	seated = c.town.Entities[porter]
 	seated.Seated = true
-	c.bakery.Entities[porter] = seated
+	c.town.Entities[porter] = seated
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[player] {
+	for _, note := range c.town.Notebooks[player] {
 		if note.Overheard && note.Open && note.Subject == baker && note.Target == porter && note.Condition == "" {
 			open = note
 		}
 	}
 	if open.SourceSequence == 0 {
-		t.Fatal(c.bakery.Notebooks[player])
+		t.Fatal(c.town.Notebooks[player])
 	}
-	for _, note := range c.bakery.Notebooks[porter] {
+	for _, note := range c.town.Notebooks[porter] {
 		if note.Open && note.Condition != "" {
 			t.Fatal(note)
 		}
@@ -278,16 +278,16 @@ func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 		t.Fatal(r)
 	}
 	var answered bool
-	for _, note := range c.bakery.Notebooks[player] {
+	for _, note := range c.town.Notebooks[player] {
 		if note.Answered && note.Subject == porter && note.Condition == resting {
 			answered = true
 		}
 	}
 	if !answered {
-		t.Fatal(c.bakery.Notebooks[player])
+		t.Fatal(c.town.Notebooks[player])
 	}
 	var heardAnswer bool
-	for _, note := range c.bakery.Notebooks[porter] {
+	for _, note := range c.town.Notebooks[porter] {
 		if note.Heard && note.Subject == player && note.Condition == resting {
 			heardAnswer = true
 		}
@@ -296,9 +296,9 @@ func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 		}
 	}
 	if !heardAnswer {
-		t.Fatal(c.bakery.Notebooks[porter])
+		t.Fatal(c.town.Notebooks[porter])
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 	place()
@@ -317,9 +317,9 @@ func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 		t.Fatal(r)
 	}
 	place()
-	seated = c.bakery.Entities[porter]
+	seated = c.town.Entities[porter]
 	seated.Seated = true
-	c.bakery.Entities[porter] = seated
+	c.town.Entities[porter] = seated
 	choices, err = c.DialogueChoices(porter, baker)
 	if err != nil {
 		t.Fatal(err)
@@ -339,22 +339,22 @@ func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 		t.Fatal(r)
 	}
 	var own bool
-	for _, note := range c.bakery.Notebooks[porter] {
+	for _, note := range c.town.Notebooks[porter] {
 		if note.Condition == resting && !note.Asked && !note.Answered && note.Subject == baker && note.SourceSequence > open.SourceSequence {
 			own = true
 		}
 	}
 	if !own {
-		t.Fatal(c.bakery.Notebooks[porter])
+		t.Fatal(c.town.Notebooks[porter])
 	}
 	var heard bool
-	for _, note := range c.bakery.Notebooks[player] {
+	for _, note := range c.town.Notebooks[player] {
 		if note.Overheard && !note.Open && note.Subject == baker && note.Target == porter && note.Condition == resting {
 			heard = true
 		}
 	}
 	if !heard {
-		t.Fatal(c.bakery.Notebooks[player])
+		t.Fatal(c.town.Notebooks[player])
 	}
 	place()
 	if r := c.Submit(baker, spatialProposal(c, "after", ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
@@ -366,22 +366,22 @@ func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 		!strings.Contains(r.Message, "I said the porter was taking a breather.") || strings.Contains(r.Message, "I heard the baker check in") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
-	scope := Scope{"bakery", "main"}
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(scope, 42)
+	scope := Scope{"town", "main"}
+	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const baker, porter, player = "bakery/baker", "bakery/porter", "bakery/player"
-	spot := c.bakery.Entities[baker].Placement
-	c.bakery.ContentVersion = answerFirstVersion
+	const baker, porter, player = "town/baker", "town/porter", "town/player"
+	spot := c.town.Entities[baker].Placement
+	c.town.ContentVersion = answerFirstVersion
 	together := func() {
-		b := c.bakery
+		b := c.town
 		for _, id := range []string{baker, porter, player} {
 			actor := b.Entities[id]
 			actor.Placement = spot
@@ -389,25 +389,25 @@ func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
 		}
 	}
 	together()
-	seated := c.bakery.Entities[porter]
+	seated := c.town.Entities[porter]
 	seated.Seated = true
-	c.bakery.Entities[porter] = seated
+	c.town.Entities[porter] = seated
 	if r := c.Submit(baker, spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: porter, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	together()
-	away := c.bakery.Entities[porter]
+	away := c.town.Entities[porter]
 	away.Seated = false
-	doorY := c.bakery.Entities["bakery/door"].Placement.Cell.Y
+	doorY := c.town.Entities["town/door"].Placement.Cell.Y
 	hidden := false
-	for y := 0; y < bakeryHeight; y++ {
+	for y := 0; y < roomHeight; y++ {
 		if y == doorY {
 			continue
 		}
-		away.Placement = c.bakery.Entities["bakery/door"].Placement
+		away.Placement = c.town.Entities["town/door"].Placement
 		away.Placement.Cell.X, away.Placement.Cell.Y = 0, y
-		c.bakery.Entities[porter] = away
-		view, err := c.bakery.Observe(scope, porter)
+		c.town.Entities[porter] = away
+		view, err := c.town.Observe(scope, porter)
 		if err == nil && !view.hasTarget(baker) && !view.hasTarget(player) {
 			hidden = true
 			break
@@ -417,7 +417,7 @@ func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
 		t.Fatal("no cell hides the other conversation")
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[player] {
+	for _, note := range c.town.Notebooks[player] {
 		if note.Overheard && note.Open && note.Subject == baker && note.Target == porter {
 			open = note
 		}
@@ -438,7 +438,7 @@ func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "answer", ActionSpeak, ActionArgs{Target: baker, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	for _, note := range c.bakery.Notebooks[porter] {
+	for _, note := range c.town.Notebooks[porter] {
 		if note.Heard {
 			t.Fatal("the porter heard an answer given out of sight", note)
 		}
@@ -449,9 +449,9 @@ func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
 		t.Fatal(r)
 	}
 	together()
-	ready := c.bakery.Entities[porter]
+	ready := c.town.Entities[porter]
 	ready.Seated, ready.SeekingRestSpot, ready.Fatigue, ready.ReliefTurns = false, false, 0, 0
-	c.bakery.Entities[porter] = ready
+	c.town.Entities[porter] = ready
 	choices, err = c.DialogueChoices(porter, baker)
 	if err != nil {
 		t.Fatal(err)
@@ -476,13 +476,13 @@ func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
 		t.Fatal(r)
 	}
 	var differed bool
-	for _, note := range c.bakery.Notebooks[player] {
+	for _, note := range c.town.Notebooks[player] {
 		if note.Overheard && note.Condition == doingFine && note.Target == porter {
 			differed = true
 		}
 	}
 	if !differed {
-		t.Fatal(c.bakery.Notebooks[player])
+		t.Fatal(c.town.Notebooks[player])
 	}
 	together()
 	if r := c.Submit(baker, spatialProposal(c, "different", ActionSpeak, ActionArgs{Target: player, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
@@ -503,7 +503,7 @@ func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
 
 func TestOverlappingStartIsMissed(t *testing.T) {
 	c := separateCircle(t, true, false)
-	const baker, porter, player, customer = "bakery/baker", "bakery/porter", "bakery/player", "bakery/customer"
+	const baker, porter, player, customer = "town/baker", "town/porter", "town/player", "town/customer"
 	playerJournal, err := c.Journal(player)
 	besideJournal, err2 := c.Journal(porter)
 	speakerJournal, err3 := c.Journal(customer)
@@ -517,13 +517,13 @@ func TestOverlappingStartIsMissed(t *testing.T) {
 		!strings.Contains(speakerText, "Hello from the other table.") {
 		t.Fatal(playerText, besideText, speakerText)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
-	at := c.bakery.Entities[baker].Placement
-	who := c.bakery.Entities[porter]
+	at := c.town.Entities[baker].Placement
+	who := c.town.Entities[porter]
 	who.Placement = at
-	c.bakery.Entities[porter] = who
+	c.town.Entities[porter] = who
 	if r := c.Submit(baker, spatialProposal(c, "retell", ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "The customer and the neighbor spoke at once. I missed what they said.") ||
 		strings.Contains(r.Message, "other table") || strings.Contains(r.Message, "breather") || strings.Contains(r.Message, "checked in") {
@@ -533,7 +533,7 @@ func TestOverlappingStartIsMissed(t *testing.T) {
 
 func TestSeparateCircleSpeaksDuringTheSameTurn(t *testing.T) {
 	c := separateCircle(t, false, false)
-	const baker, porter, player = "bakery/baker", "bakery/porter", "bakery/player"
+	const baker, porter, player = "town/baker", "town/porter", "town/player"
 	playerJournal, err := c.Journal(player)
 	besideJournal, err2 := c.Journal(porter)
 	if err != nil || err2 != nil {
@@ -544,13 +544,13 @@ func TestSeparateCircleSpeaksDuringTheSameTurn(t *testing.T) {
 		!strings.Contains(besideText, "I heard the customer speak from the other table.") || !strings.Contains(besideText, "The neighbor let them go first.") {
 		t.Fatal(playerText, besideText)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
-	at := c.bakery.Entities[baker].Placement
-	who := c.bakery.Entities[porter]
+	at := c.town.Entities[baker].Placement
+	who := c.town.Entities[porter]
 	who.Placement = at
-	c.bakery.Entities[porter] = who
+	c.town.Entities[porter] = who
 	if r := c.Submit(baker, spatialProposal(c, "retell", ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard the customer speak from the other table.") || !strings.Contains(r.Message, "The neighbor let them go first.") ||
 		strings.Contains(r.Message, "breather") || strings.Contains(r.Message, "checked in") {
@@ -560,7 +560,7 @@ func TestSeparateCircleSpeaksDuringTheSameTurn(t *testing.T) {
 
 func TestRestedListenerAnswersBothCircles(t *testing.T) {
 	c := separateCircle(t, false, true)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	pages, err := c.Journal(guest)
 	if err != nil {
 		t.Fatal(err)
@@ -570,10 +570,10 @@ func TestRestedListenerAnswersBothCircles(t *testing.T) {
 		t.Fatal(text)
 	}
 	ask := func(who, id string) Result {
-		at := c.bakery.Entities[who].Placement
-		listener := c.bakery.Entities[guest]
+		at := c.town.Entities[who].Placement
+		listener := c.town.Entities[guest]
 		listener.Placement = at
-		c.bakery.Entities[guest] = listener
+		c.town.Entities[guest] = listener
 		return c.Submit(who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: guest, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the baker ask the porter how they were holding up.") || strings.Contains(r.Message, "other table") {
@@ -589,30 +589,30 @@ func TestRestedListenerAnswersBothCircles(t *testing.T) {
 	if r := ask(customer, "still-greeting"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "holding up") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestNoonWeighsOnTheBaker(t *testing.T) {
 	c := residentBetween(t, false, false, false)
-	const baker, porter = "bakery/baker", "bakery/porter"
-	if c.bakery.Entities[porter].Occupied || !c.bakery.Entities[baker].Occupied {
-		t.Fatal(c.bakery.Entities[porter].Occupied, c.bakery.Entities[baker].Occupied)
+	const baker, porter = "town/baker", "town/porter"
+	if c.town.Entities[porter].Occupied || !c.town.Entities[baker].Occupied {
+		t.Fatal(c.town.Entities[porter].Occupied, c.town.Entities[baker].Occupied)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestNoonMakesTheBakerMiss(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	if c.bakery.Entities[porter].Occupied || !c.bakery.Entities[baker].Occupied {
-		t.Fatal(c.bakery.Entities[porter].Occupied, c.bakery.Entities[baker].Occupied)
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	if c.town.Entities[porter].Occupied || !c.town.Entities[baker].Occupied {
+		t.Fatal(c.town.Entities[porter].Occupied, c.town.Entities[baker].Occupied)
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -621,28 +621,28 @@ func TestNoonMakesTheBakerMiss(t *testing.T) {
 		t.Fatal(journalSpeech(before))
 	}
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	bakerAt := c.bakery.Entities[baker]
+	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
-	c.bakery.Entities[baker] = bakerAt
-	porterAt := c.bakery.Entities[porter]
+	c.town.Entities[baker] = bakerAt
+	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
-	c.bakery.Entities[porter] = porterAt
+	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -668,46 +668,46 @@ func TestNoonMakesTheBakerMiss(t *testing.T) {
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	if c.bakery.Entities[porter].Occupied || !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
+	if c.town.Entities[porter].Occupied || !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
 		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestNoonDrawsTheBakersAttention(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	const guestFocus = "bakery/guest"
-	if c.bakery.Entities[baker].Attention != guestFocus || c.bakery.Entities[porter].Attention != "" {
-		t.Fatal(c.bakery.Entities[baker].Attention, c.bakery.Entities[porter].Attention)
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	const guestFocus = "town/guest"
+	if c.town.Entities[baker].Attention != guestFocus || c.town.Entities[porter].Attention != "" {
+		t.Fatal(c.town.Entities[baker].Attention, c.town.Entities[porter].Attention)
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, porter} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -732,50 +732,50 @@ func TestNoonDrawsTheBakersAttention(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.Entities[baker].Attention != "" || !strings.Contains(journalSpeech(pages), "I was following another conversation. I missed what they said.") || strings.Contains(journalSpeech(pages), "other table") {
-		t.Fatal(c.bakery.Entities[baker].Attention, journalSpeech(pages))
+	if c.town.Entities[baker].Attention != "" || !strings.Contains(journalSpeech(pages), "I was following another conversation. I missed what they said.") || strings.Contains(journalSpeech(pages), "other table") {
+		t.Fatal(c.town.Entities[baker].Attention, journalSpeech(pages))
 	}
 }
 
 func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	if c.bakery.Entities[baker].Attention != guest {
-		t.Fatal(c.bakery.Entities[baker].Attention)
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	if c.town.Entities[baker].Attention != guest {
+		t.Fatal(c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, porter} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -801,52 +801,52 @@ func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if c.bakery.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
-		t.Fatal(c.bakery.Entities[baker].Attention, text)
+	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+		t.Fatal(c.town.Entities[baker].Attention, text)
 	}
 }
 
 func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare, clerk = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare", "bakery/clerk"
-	if c.bakery.Entities[guest].Attention != baker || c.bakery.Entities[baker].Attention != guest {
-		t.Fatal(c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Attention)
+	const baker, porter, player, guest, spare, clerk = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/clerk"
+	if c.town.Entities[guest].Attention != baker || c.town.Entities[baker].Attention != guest {
+		t.Fatal(c.town.Entities[guest].Attention, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[guest].Attention != baker {
-		t.Fatal(r, c.bakery.Entities[baker].Attention, c.bakery.Entities[guest].Attention)
+	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[baker].Attention != "" || c.town.Entities[guest].Attention != baker {
+		t.Fatal(r, c.town.Entities[baker].Attention, c.town.Entities[guest].Attention)
 	}
-	c.bakery.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
+	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
 	for _, id := range []string{player, spare, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -881,17 +881,17 @@ func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 
 func TestReleasedAttentionSurvivesReopen(t *testing.T) {
 	c := releasedBringerHearsTheCircle(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -899,7 +899,7 @@ func TestReleasedAttentionSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
@@ -916,11 +916,11 @@ func TestReleasedAttentionSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheHeardLine(t *testing.T) {
 	c := releasedBringerHearsTheCircle(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -933,12 +933,12 @@ func TestBothRepeatTheHeardLine(t *testing.T) {
 
 func TestRepeatedLineSurvivesReopen(t *testing.T) {
 	c := releasedBringerHearsTheCircle(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
-	raw, err := c.bakery.Snapshot()
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -946,11 +946,11 @@ func TestRepeatedLineSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -963,15 +963,15 @@ func TestRepeatedLineSurvivesReopen(t *testing.T) {
 
 func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
 	c, heard, station := attentionDrawnBack(t)
-	const baker, player = "bakery/baker", "bakery/player"
+	const baker, player = "town/baker", "town/player"
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "release", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(player, spatialProposal(c, "release", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
 	finishDrawnAside(t, c, heard, station)
 	pages, err := c.Journal(baker)
@@ -979,23 +979,23 @@ func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if c.bakery.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
-		t.Fatal(c.bakery.Entities[baker].Attention, text)
+	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+		t.Fatal(c.town.Entities[baker].Attention, text)
 	}
 }
 
 func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
 	c := fadedFreshAnswerHearsTheCircle(t)
-	const baker = "bakery/baker"
+	const baker = "town/baker"
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1003,7 +1003,7 @@ func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	after, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -1023,11 +1023,11 @@ func TestFadedBringerRepeatsTheHeardLine(t *testing.T) {
 
 func TestFadedBringerReplySurvivesReopen(t *testing.T) {
 	c := fadedBringerHearsTheCircle(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1035,7 +1035,7 @@ func TestFadedBringerReplySurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	if r := askFadedBringer(c, "reopened-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
@@ -1043,17 +1043,17 @@ func TestFadedBringerReplySurvivesReopen(t *testing.T) {
 
 func TestDrawnBringerSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsTheBringerBack(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1061,7 +1061,7 @@ func TestDrawnBringerSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -1079,11 +1079,11 @@ func TestDrawnBringerSplitSurvivesReopen(t *testing.T) {
 
 func TestDrawnBringerSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsTheBringerBack(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1096,11 +1096,11 @@ func TestDrawnBringerSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnBringerRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsTheBringerBack(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1108,12 +1108,12 @@ func TestDrawnBringerRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1126,11 +1126,11 @@ func TestDrawnBringerRepliesSurviveReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheMiss(t *testing.T) {
 	c := nextCircleAfterTheMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1142,11 +1142,11 @@ func TestBothRepeatTheLineAfterTheMiss(t *testing.T) {
 
 func TestRepeatedLineAfterTheMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1154,12 +1154,12 @@ func TestRepeatedLineAfterTheMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1171,11 +1171,11 @@ func TestRepeatedLineAfterTheMissSurvivesReopen(t *testing.T) {
 
 func TestDrawnAgainSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAgain(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1188,11 +1188,11 @@ func TestDrawnAgainSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnAgainRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAgain(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1200,12 +1200,12 @@ func TestDrawnAgainRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1218,11 +1218,11 @@ func TestDrawnAgainRepliesSurviveReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheSecondMiss(t *testing.T) {
 	c := nextCircleAfterTheSecondMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1234,11 +1234,11 @@ func TestBothRepeatTheLineAfterTheSecondMiss(t *testing.T) {
 
 func TestRepeatedLineAfterTheSecondMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheSecondMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1246,12 +1246,12 @@ func TestRepeatedLineAfterTheSecondMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1263,11 +1263,11 @@ func TestRepeatedLineAfterTheSecondMissSurvivesReopen(t *testing.T) {
 
 func TestDrawnOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOnceMore(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1280,11 +1280,11 @@ func TestDrawnOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnOnceMoreRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOnceMore(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1292,12 +1292,12 @@ func TestDrawnOnceMoreRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1310,11 +1310,11 @@ func TestDrawnOnceMoreRepliesSurviveReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheLatestMiss(t *testing.T) {
 	c := nextCircleAfterTheLatestMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1326,11 +1326,11 @@ func TestBothRepeatTheLineAfterTheLatestMiss(t *testing.T) {
 
 func TestRepeatedLineAfterTheLatestMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheLatestMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1338,12 +1338,12 @@ func TestRepeatedLineAfterTheLatestMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1355,11 +1355,11 @@ func TestRepeatedLineAfterTheLatestMissSurvivesReopen(t *testing.T) {
 
 func TestDrawnYetAgainSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackYetAgain(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-yet-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1372,11 +1372,11 @@ func TestDrawnYetAgainSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnYetAgainRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackYetAgain(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1384,12 +1384,12 @@ func TestDrawnYetAgainRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-yet-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1402,11 +1402,11 @@ func TestDrawnYetAgainRepliesSurviveReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheFurtherMiss(t *testing.T) {
 	c := nextCircleAfterTheFurtherMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1418,11 +1418,11 @@ func TestBothRepeatTheLineAfterTheFurtherMiss(t *testing.T) {
 
 func TestRepeatedLineAfterTheFurtherMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheFurtherMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1430,12 +1430,12 @@ func TestRepeatedLineAfterTheFurtherMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1453,17 +1453,17 @@ func TestFreshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOv
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1471,7 +1471,7 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t 
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -1490,11 +1490,11 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t 
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-yet-over-and-over-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1508,11 +1508,11 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1520,12 +1520,12 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-yet-over-and-over-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1544,36 +1544,36 @@ func TestNextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHea
 func nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, precentor, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/precentor", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, precentor, clerk = "town/baker", "town/guest", "town/player", "town/precentor", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[precentor] = SpatialEntity{Name: "precentor", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[precentor] = SpatialEntity{Name: "precentor", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, precentor, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == precentor
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-precentor-yet-over-and-over-again-afresh", ActionSpeak, ActionArgs{Target: precentor, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == precentor {
 			open = note
 		}
@@ -1610,17 +1610,17 @@ func nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t
 func TestHeardCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1628,7 +1628,7 @@ func TestHeardCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurv
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -1647,11 +1647,11 @@ func TestHeardCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurv
 func TestBothRepeatTheLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1664,11 +1664,11 @@ func TestBothRepeatTheLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMi
 func TestRepeatedLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1676,12 +1676,12 @@ func TestRepeatedLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSur
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1699,17 +1699,17 @@ func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOv
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1717,7 +1717,7 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t 
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -1736,11 +1736,11 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t 
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-once-more-over-and-over-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1754,11 +1754,11 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1766,12 +1766,12 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-once-more-over-and-over-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -1790,36 +1790,36 @@ func TestNextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHea
 func nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, archivist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/archivist", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, archivist, clerk = "town/baker", "town/guest", "town/player", "town/archivist", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, archivist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == archivist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-archivist-once-more-over-and-over-afresh", ActionSpeak, ActionArgs{Target: archivist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == archivist {
 			open = note
 		}
@@ -1856,17 +1856,17 @@ func nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t
 func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1874,7 +1874,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurv
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -1893,11 +1893,11 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurv
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1910,11 +1910,11 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMi
 func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1922,12 +1922,12 @@ func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSur
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -1945,17 +1945,17 @@ func TestFreshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t *te
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1963,7 +1963,7 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -1982,11 +1982,11 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-and-over-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2000,11 +2000,11 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testi
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2012,12 +2012,12 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testin
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-and-over-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2036,36 +2036,36 @@ func TestNextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *te
 func nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, precentor, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/precentor", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, precentor, clerk = "town/baker", "town/guest", "town/player", "town/precentor", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[precentor] = SpatialEntity{Name: "precentor", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[precentor] = SpatialEntity{Name: "precentor", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, precentor, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == precentor
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-precentor-over-and-over-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: precentor, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == precentor {
 			open = note
 		}
@@ -2102,17 +2102,17 @@ func nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testin
 func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2120,7 +2120,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReop
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -2139,11 +2139,11 @@ func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReop
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -2156,11 +2156,11 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMiss(t *te
 func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2168,12 +2168,12 @@ func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReo
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -2191,17 +2191,17 @@ func TestFreshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t *te
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2209,7 +2209,7 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitSurvivesReopen(t *testing
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -2228,11 +2228,11 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitSurvivesReopen(t *testing
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-afresh-over-and-over-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2246,11 +2246,11 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testi
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2258,12 +2258,12 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverRepliesSurviveReopen(t *testin
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-afresh-over-and-over-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2282,36 +2282,36 @@ func TestNextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t *te
 func nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
-	const baker, guest, player, registrar, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/registrar", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, registrar, clerk = "town/baker", "town/guest", "town/player", "town/registrar", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, registrar, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == registrar
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-registrar-afresh-over-and-over-once-more-over-and-over", ActionSpeak, ActionArgs{Target: registrar, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == registrar {
 			open = note
 		}
@@ -2348,17 +2348,17 @@ func nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t *testin
 func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2366,7 +2366,7 @@ func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissSurvivesReop
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -2390,17 +2390,17 @@ func TestFreshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2408,7 +2408,7 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *te
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -2427,11 +2427,11 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *te
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-and-over-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2445,11 +2445,11 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2457,12 +2457,12 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *t
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-and-over-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2481,36 +2481,36 @@ func TestNextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(
 func nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, precentor, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/precentor", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, precentor, clerk = "town/baker", "town/guest", "town/player", "town/precentor", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[precentor] = SpatialEntity{Name: "precentor", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[precentor] = SpatialEntity{Name: "precentor", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, precentor, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == precentor
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-precentor-over-and-over-again-afresh", ActionSpeak, ActionArgs{Target: precentor, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == precentor {
 			open = note
 		}
@@ -2547,17 +2547,17 @@ func nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *t
 func TestHeardCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2565,7 +2565,7 @@ func TestHeardCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvive
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -2584,11 +2584,11 @@ func TestHeardCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvive
 func TestBothRepeatTheLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -2601,11 +2601,11 @@ func TestBothRepeatTheLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMiss(
 func TestRepeatedLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2613,12 +2613,12 @@ func TestRepeatedLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurviv
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -2636,17 +2636,17 @@ func TestFreshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t *t
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2654,7 +2654,7 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testin
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -2673,11 +2673,11 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testin
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-all-over-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2691,11 +2691,11 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *test
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2703,12 +2703,12 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testi
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-all-over-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2727,36 +2727,36 @@ func TestNextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *t
 func nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, archivist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/archivist", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, archivist, clerk = "town/baker", "town/guest", "town/player", "town/archivist", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, archivist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == archivist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-archivist-all-over-again-afresh", ActionSpeak, ActionArgs{Target: archivist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == archivist {
 			open = note
 		}
@@ -2793,17 +2793,17 @@ func nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testi
 func TestHeardCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2811,7 +2811,7 @@ func TestHeardCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReo
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -2830,11 +2830,11 @@ func TestHeardCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReo
 func TestBothRepeatTheLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -2847,11 +2847,11 @@ func TestBothRepeatTheLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMiss(t *t
 func TestRepeatedLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2859,12 +2859,12 @@ func TestRepeatedLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesRe
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -2882,17 +2882,17 @@ func TestFreshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t *test
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2900,7 +2900,7 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -2919,11 +2919,11 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2937,11 +2937,11 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2949,12 +2949,12 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -2973,36 +2973,36 @@ func TestNextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *test
 func nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, registrar, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/registrar", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, registrar, clerk = "town/baker", "town/guest", "town/player", "town/registrar", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, registrar, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == registrar
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-registrar-over-again-afresh", ActionSpeak, ActionArgs{Target: registrar, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == registrar {
 			open = note
 		}
@@ -3039,17 +3039,17 @@ func nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.
 func TestHeardCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3057,7 +3057,7 @@ func TestHeardCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -3076,11 +3076,11 @@ func TestHeardCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen
 func TestBothRepeatTheLineAfterTheOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -3093,11 +3093,11 @@ func TestBothRepeatTheLineAfterTheOverAgainAfreshOnceMoreOverAndOverMiss(t *test
 func TestRepeatedLineAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3105,12 +3105,12 @@ func TestRepeatedLineAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReope
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -3128,17 +3128,17 @@ func TestFreshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t *testing.
 func TestDrawnAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3146,7 +3146,7 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -3165,11 +3165,11 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 func TestDrawnAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -3183,11 +3183,11 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) 
 func TestDrawnAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3195,12 +3195,12 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-again-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -3219,36 +3219,36 @@ func TestNextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.
 func nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, verger, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/verger", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, verger, clerk = "town/baker", "town/guest", "town/player", "town/verger", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[verger] = SpatialEntity{Name: "verger", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[verger] = SpatialEntity{Name: "verger", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, verger, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == verger
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-verger-again-afresh", ActionSpeak, ActionArgs{Target: verger, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == verger {
 			open = note
 		}
@@ -3285,17 +3285,17 @@ func nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *
 func TestHeardCircleAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3303,7 +3303,7 @@ func TestHeardCircleAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -3322,11 +3322,11 @@ func TestHeardCircleAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 func TestBothRepeatTheLineAfterTheAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -3339,11 +3339,11 @@ func TestBothRepeatTheLineAfterTheAgainAfreshOnceMoreOverAndOverMiss(t *testing.
 func TestRepeatedLineAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3351,12 +3351,12 @@ func TestRepeatedLineAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t 
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -3374,17 +3374,17 @@ func TestFreshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t *testin
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3392,7 +3392,7 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) 
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -3411,11 +3411,11 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) 
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-freshly-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -3429,11 +3429,11 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3441,12 +3441,12 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T)
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-freshly-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -3465,36 +3465,36 @@ func TestNextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t *testin
 func nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, registrar, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/registrar", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, registrar, clerk = "town/baker", "town/guest", "town/player", "town/registrar", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, registrar, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == registrar
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-registrar-freshly-afresh", ActionSpeak, ActionArgs{Target: registrar, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == registrar {
 			open = note
 		}
@@ -3531,17 +3531,17 @@ func nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T)
 func TestHeardCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3549,7 +3549,7 @@ func TestHeardCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -3568,11 +3568,11 @@ func TestHeardCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t
 func TestBothRepeatTheLineAfterTheFreshlyAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -3585,11 +3585,11 @@ func TestBothRepeatTheLineAfterTheFreshlyAfreshOnceMoreOverAndOverMiss(t *testin
 func TestRepeatedLineAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3597,12 +3597,12 @@ func TestRepeatedLineAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -3620,17 +3620,17 @@ func TestFreshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t *testing.T
 func TestDrawnAnewAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3638,7 +3638,7 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -3657,11 +3657,11 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 func TestDrawnAnewAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-anew-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -3675,11 +3675,11 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnAnewAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3687,12 +3687,12 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-anew-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -3711,36 +3711,36 @@ func TestNextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T
 func nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, archivist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/archivist", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, archivist, clerk = "town/baker", "town/guest", "town/player", "town/archivist", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, archivist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == archivist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-archivist-anew-afresh", ActionSpeak, ActionArgs{Target: archivist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == archivist {
 			open = note
 		}
@@ -3777,17 +3777,17 @@ func nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *C
 func TestHeardCircleAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3795,7 +3795,7 @@ func TestHeardCircleAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *t
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -3814,11 +3814,11 @@ func TestHeardCircleAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *t
 func TestBothRepeatTheLineAfterTheAnewAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -3831,11 +3831,11 @@ func TestBothRepeatTheLineAfterTheAnewAfreshOnceMoreOverAndOverMiss(t *testing.T
 func TestRepeatedLineAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3843,12 +3843,12 @@ func TestRepeatedLineAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -3866,17 +3866,17 @@ func TestFreshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t *testing.
 func TestDrawnStillAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3884,7 +3884,7 @@ func TestDrawnStillAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -3903,11 +3903,11 @@ func TestDrawnStillAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 func TestDrawnStillAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-still-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -3921,11 +3921,11 @@ func TestDrawnStillAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) 
 func TestDrawnStillAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3933,12 +3933,12 @@ func TestDrawnStillAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-still-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -3957,36 +3957,36 @@ func TestNextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t *testing.
 func nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, registrar, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/registrar", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, registrar, clerk = "town/baker", "town/guest", "town/player", "town/registrar", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, registrar, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == registrar
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-registrar-still-afresh", ActionSpeak, ActionArgs{Target: registrar, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == registrar {
 			open = note
 		}
@@ -4023,17 +4023,17 @@ func nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *
 func TestHeardCircleAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4041,7 +4041,7 @@ func TestHeardCircleAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -4060,11 +4060,11 @@ func TestHeardCircleAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 func TestBothRepeatTheLineAfterTheStillAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -4077,11 +4077,11 @@ func TestBothRepeatTheLineAfterTheStillAfreshOnceMoreOverAndOverMiss(t *testing.
 func TestRepeatedLineAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4089,12 +4089,12 @@ func TestRepeatedLineAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t 
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -4112,17 +4112,17 @@ func TestFreshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t *testing.T)
 func TestDrawnYetAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4130,7 +4130,7 @@ func TestDrawnYetAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -4149,11 +4149,11 @@ func TestDrawnYetAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 func TestDrawnYetAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-yet-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -4167,11 +4167,11 @@ func TestDrawnYetAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnYetAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4179,12 +4179,12 @@ func TestDrawnYetAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-yet-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -4203,36 +4203,36 @@ func TestNextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T)
 func nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, archivist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/archivist", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, archivist, clerk = "town/baker", "town/guest", "town/player", "town/archivist", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, archivist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == archivist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-archivist-yet-afresh", ActionSpeak, ActionArgs{Target: archivist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == archivist {
 			open = note
 		}
@@ -4269,17 +4269,17 @@ func nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Co
 func TestHeardCircleAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4287,7 +4287,7 @@ func TestHeardCircleAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *te
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -4306,11 +4306,11 @@ func TestHeardCircleAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *te
 func TestBothRepeatTheLineAfterTheYetAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -4323,11 +4323,11 @@ func TestBothRepeatTheLineAfterTheYetAfreshOnceMoreOverAndOverMiss(t *testing.T)
 func TestRepeatedLineAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4335,12 +4335,12 @@ func TestRepeatedLineAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *t
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -4353,21 +4353,21 @@ func TestRepeatedLineAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *t
 func freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, sacristan, organist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/sacristan", "bakery/organist", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[sacristan] = SpatialEntity{Name: "sacristan", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, sacristan, organist, clerk = "town/baker", "town/guest", "town/player", "town/sacristan", "town/organist", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[sacristan] = SpatialEntity{Name: "sacristan", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, sacristan} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sacristan
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sacristan-afresh-over-and-over-once-more-over-and-over", ActionSpeak, ActionArgs{Target: sacristan, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == sacristan {
 			open = note
 		}
@@ -4385,33 +4385,33 @@ func freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t *testin
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-afresh-over-and-over-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-afresh-over-and-over-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[organist] = SpatialEntity{Name: "organist", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[organist] = SpatialEntity{Name: "organist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, organist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == organist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-organist-afresh-over-and-over-once-more-over-and-over", ActionSpeak, ActionArgs{Target: organist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == organist {
 			open = note
 		}
@@ -4448,21 +4448,21 @@ func freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t *testin
 func freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, curate, canon, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/curate", "bakery/canon", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[curate] = SpatialEntity{Name: "curate", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, curate, canon, clerk = "town/baker", "town/guest", "town/player", "town/curate", "town/canon", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[curate] = SpatialEntity{Name: "curate", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, curate} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == curate
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-curate-over-and-over-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: curate, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == curate {
 			open = note
 		}
@@ -4480,33 +4480,33 @@ func freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t *testin
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[canon] = SpatialEntity{Name: "canon", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[canon] = SpatialEntity{Name: "canon", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, canon, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == canon
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-canon-over-and-over-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: canon, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == canon {
 			open = note
 		}
@@ -4543,21 +4543,21 @@ func freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t *testin
 func freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, chaplain, sexton, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/chaplain", "bakery/sexton", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[chaplain] = SpatialEntity{Name: "chaplain", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, chaplain, sexton, clerk = "town/baker", "town/guest", "town/player", "town/chaplain", "town/sexton", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[chaplain] = SpatialEntity{Name: "chaplain", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, chaplain} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == chaplain
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-chaplain-once-more-over-and-over-afresh", ActionSpeak, ActionArgs{Target: chaplain, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == chaplain {
 			open = note
 		}
@@ -4575,33 +4575,33 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-once-more-over-and-over-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-once-more-over-and-over-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[sexton] = SpatialEntity{Name: "sexton", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[sexton] = SpatialEntity{Name: "sexton", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, sexton, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sexton
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sexton-once-more-over-and-over-afresh", ActionSpeak, ActionArgs{Target: sexton, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == sexton {
 			open = note
 		}
@@ -4638,21 +4638,21 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t
 func freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, illuminator, rubricator, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/illuminator", "bakery/rubricator", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[illuminator] = SpatialEntity{Name: "illuminator", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, illuminator, rubricator, clerk = "town/baker", "town/guest", "town/player", "town/illuminator", "town/rubricator", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[illuminator] = SpatialEntity{Name: "illuminator", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, illuminator} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == illuminator
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-illuminator-yet-over-and-over-again-afresh", ActionSpeak, ActionArgs{Target: illuminator, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == illuminator {
 			open = note
 		}
@@ -4670,33 +4670,33 @@ func freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-yet-over-and-over-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-yet-over-and-over-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[rubricator] = SpatialEntity{Name: "rubricator", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[rubricator] = SpatialEntity{Name: "rubricator", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, rubricator, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == rubricator
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-rubricator-yet-over-and-over-again-afresh", ActionSpeak, ActionArgs{Target: rubricator, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == rubricator {
 			open = note
 		}
@@ -4733,21 +4733,21 @@ func freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t
 func freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, sacristan, organist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/sacristan", "bakery/organist", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[sacristan] = SpatialEntity{Name: "sacristan", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, sacristan, organist, clerk = "town/baker", "town/guest", "town/player", "town/sacristan", "town/organist", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[sacristan] = SpatialEntity{Name: "sacristan", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, sacristan} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sacristan
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sacristan-over-and-over-again-afresh", ActionSpeak, ActionArgs{Target: sacristan, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == sacristan {
 			open = note
 		}
@@ -4765,33 +4765,33 @@ func freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t *t
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[organist] = SpatialEntity{Name: "organist", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[organist] = SpatialEntity{Name: "organist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, organist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == organist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-organist-over-and-over-again-afresh", ActionSpeak, ActionArgs{Target: organist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == organist {
 			open = note
 		}
@@ -4828,21 +4828,21 @@ func freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t *t
 func freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, curate, canon, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/curate", "bakery/canon", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[curate] = SpatialEntity{Name: "curate", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, curate, canon, clerk = "town/baker", "town/guest", "town/player", "town/curate", "town/canon", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[curate] = SpatialEntity{Name: "curate", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, curate} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == curate
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-curate-all-over-again-afresh", ActionSpeak, ActionArgs{Target: curate, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == curate {
 			open = note
 		}
@@ -4860,33 +4860,33 @@ func freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t *testi
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-all-over-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-all-over-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[canon] = SpatialEntity{Name: "canon", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[canon] = SpatialEntity{Name: "canon", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, canon, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == canon
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-canon-all-over-again-afresh", ActionSpeak, ActionArgs{Target: canon, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == canon {
 			open = note
 		}
@@ -4923,21 +4923,21 @@ func freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t *testi
 func freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, beadle, sentry, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/beadle", "bakery/sentry", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[beadle] = SpatialEntity{Name: "beadle", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, beadle, sentry, clerk = "town/baker", "town/guest", "town/player", "town/beadle", "town/sentry", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[beadle] = SpatialEntity{Name: "beadle", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, beadle} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == beadle
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-beadle-over-again-afresh", ActionSpeak, ActionArgs{Target: beadle, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == beadle {
 			open = note
 		}
@@ -4955,33 +4955,33 @@ func freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t *testing.
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[sentry] = SpatialEntity{Name: "sentry", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[sentry] = SpatialEntity{Name: "sentry", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, sentry, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sentry
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sentry-over-again-afresh", ActionSpeak, ActionArgs{Target: sentry, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == sentry {
 			open = note
 		}
@@ -5018,21 +5018,21 @@ func freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t *testing.
 func freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, chaplain, sexton, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/chaplain", "bakery/sexton", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[chaplain] = SpatialEntity{Name: "chaplain", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, chaplain, sexton, clerk = "town/baker", "town/guest", "town/player", "town/chaplain", "town/sexton", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[chaplain] = SpatialEntity{Name: "chaplain", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, chaplain} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == chaplain
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-chaplain-again-afresh", ActionSpeak, ActionArgs{Target: chaplain, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == chaplain {
 			open = note
 		}
@@ -5050,33 +5050,33 @@ func freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t *testing.T) *
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-again-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[sexton] = SpatialEntity{Name: "sexton", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[sexton] = SpatialEntity{Name: "sexton", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, sexton, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sexton
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sexton-again-afresh", ActionSpeak, ActionArgs{Target: sexton, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == sexton {
 			open = note
 		}
@@ -5113,21 +5113,21 @@ func freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t *testing.T) *
 func freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, illuminator, copyist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/illuminator", "bakery/copyist", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[illuminator] = SpatialEntity{Name: "illuminator", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, illuminator, copyist, clerk = "town/baker", "town/guest", "town/player", "town/illuminator", "town/copyist", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[illuminator] = SpatialEntity{Name: "illuminator", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, illuminator} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == illuminator
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-illuminator-freshly-afresh", ActionSpeak, ActionArgs{Target: illuminator, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == illuminator {
 			open = note
 		}
@@ -5145,33 +5145,33 @@ func freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t *testing.T)
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-freshly-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-freshly-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[copyist] = SpatialEntity{Name: "copyist", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[copyist] = SpatialEntity{Name: "copyist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, copyist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == copyist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-copyist-freshly-afresh", ActionSpeak, ActionArgs{Target: copyist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == copyist {
 			open = note
 		}
@@ -5208,21 +5208,21 @@ func freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t *testing.T)
 func freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, proctor, binder, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/proctor", "bakery/binder", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[proctor] = SpatialEntity{Name: "proctor", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, proctor, binder, clerk = "town/baker", "town/guest", "town/player", "town/proctor", "town/binder", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[proctor] = SpatialEntity{Name: "proctor", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, proctor} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == proctor
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-proctor-anew-afresh", ActionSpeak, ActionArgs{Target: proctor, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == proctor {
 			open = note
 		}
@@ -5240,33 +5240,33 @@ func freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t *testing.T) *C
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-anew-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-anew-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[binder] = SpatialEntity{Name: "binder", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[binder] = SpatialEntity{Name: "binder", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, binder, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == binder
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-binder-anew-afresh", ActionSpeak, ActionArgs{Target: binder, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == binder {
 			open = note
 		}
@@ -5303,21 +5303,21 @@ func freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t *testing.T) *C
 func freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, librarian, curator, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/librarian", "bakery/curator", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[librarian] = SpatialEntity{Name: "librarian", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, librarian, curator, clerk = "town/baker", "town/guest", "town/player", "town/librarian", "town/curator", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[librarian] = SpatialEntity{Name: "librarian", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, librarian} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == librarian
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-librarian-still-afresh", ActionSpeak, ActionArgs{Target: librarian, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == librarian {
 			open = note
 		}
@@ -5335,33 +5335,33 @@ func freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t *testing.T) *
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-still-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-still-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[curator] = SpatialEntity{Name: "curator", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[curator] = SpatialEntity{Name: "curator", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, curator, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == curator
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-curator", ActionSpeak, ActionArgs{Target: curator, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == curator {
 			open = note
 		}
@@ -5403,17 +5403,17 @@ func TestFreshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t *testing.T) {
 func TestDrawnAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5421,7 +5421,7 @@ func TestDrawnAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -5440,11 +5440,11 @@ func TestDrawnAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 func TestDrawnAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -5458,11 +5458,11 @@ func TestDrawnAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5470,12 +5470,12 @@ func TestDrawnAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-afresh-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -5494,36 +5494,36 @@ func TestNextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
 func nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
-	const baker, guest, player, registrar, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/registrar", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, registrar, clerk = "town/baker", "town/guest", "town/player", "town/registrar", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[registrar] = SpatialEntity{Name: "registrar", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, registrar, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == registrar
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-registrar", ActionSpeak, ActionArgs{Target: registrar, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == registrar {
 			open = note
 		}
@@ -5560,17 +5560,17 @@ func nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coord
 func TestHeardCircleAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5578,7 +5578,7 @@ func TestHeardCircleAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testi
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -5597,11 +5597,11 @@ func TestHeardCircleAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testi
 func TestBothRepeatTheLineAfterTheAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -5614,11 +5614,11 @@ func TestBothRepeatTheLineAfterTheAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 func TestRepeatedLineAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5626,12 +5626,12 @@ func TestRepeatedLineAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *test
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -5644,21 +5644,21 @@ func TestRepeatedLineAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *test
 func freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, illuminator, rubricator, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/illuminator", "bakery/rubricator", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[illuminator] = SpatialEntity{Name: "illuminator", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, illuminator, rubricator, clerk = "town/baker", "town/guest", "town/player", "town/illuminator", "town/rubricator", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[illuminator] = SpatialEntity{Name: "illuminator", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, illuminator} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == illuminator
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-illuminator-yet-afresh", ActionSpeak, ActionArgs{Target: illuminator, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == illuminator {
 			open = note
 		}
@@ -5676,33 +5676,33 @@ func freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t *testing.T) *Co
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-yet-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-yet-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[rubricator] = SpatialEntity{Name: "rubricator", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[rubricator] = SpatialEntity{Name: "rubricator", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, rubricator, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == rubricator
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-rubricator", ActionSpeak, ActionArgs{Target: rubricator, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == rubricator {
 			open = note
 		}
@@ -5739,21 +5739,21 @@ func freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t *testing.T) *Co
 func freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
-	const baker, guest, player, proctor, binder, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/proctor", "bakery/binder", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[proctor] = SpatialEntity{Name: "proctor", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, proctor, binder, clerk = "town/baker", "town/guest", "town/player", "town/proctor", "town/binder", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[proctor] = SpatialEntity{Name: "proctor", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, proctor} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == proctor
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-proctor", ActionSpeak, ActionArgs{Target: proctor, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == proctor {
 			open = note
 		}
@@ -5771,33 +5771,33 @@ func freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t *testing.T) *Coord
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-afresh-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[binder] = SpatialEntity{Name: "binder", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[binder] = SpatialEntity{Name: "binder", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, binder, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == binder
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-binder", ActionSpeak, ActionArgs{Target: binder, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == binder {
 			open = note
 		}
@@ -5839,17 +5839,17 @@ func TestFreshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t *testing.T) {
 func TestDrawnOverAndOverAfreshOnceMoreSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5857,7 +5857,7 @@ func TestDrawnOverAndOverAfreshOnceMoreSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -5876,11 +5876,11 @@ func TestDrawnOverAndOverAfreshOnceMoreSplitSurvivesReopen(t *testing.T) {
 func TestDrawnOverAndOverAfreshOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-and-over-afresh-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -5894,11 +5894,11 @@ func TestDrawnOverAndOverAfreshOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnOverAndOverAfreshOnceMoreRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5906,12 +5906,12 @@ func TestDrawnOverAndOverAfreshOnceMoreRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-and-over-afresh-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -5930,36 +5930,36 @@ func TestNextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
-	const baker, guest, player, archivist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/archivist", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, archivist, clerk = "town/baker", "town/guest", "town/player", "town/archivist", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[archivist] = SpatialEntity{Name: "archivist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, archivist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == archivist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-archivist", ActionSpeak, ActionArgs{Target: archivist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == archivist {
 			open = note
 		}
@@ -5996,17 +5996,17 @@ func nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t *testing.T) *Coord
 func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6014,7 +6014,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testi
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -6033,11 +6033,11 @@ func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testi
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -6050,11 +6050,11 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreMiss(t *testing.T) {
 func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6062,12 +6062,12 @@ func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *test
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -6080,21 +6080,21 @@ func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *test
 func freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
-	const baker, guest, player, illuminator, copyist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/illuminator", "bakery/copyist", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[illuminator] = SpatialEntity{Name: "illuminator", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, illuminator, copyist, clerk = "town/baker", "town/guest", "town/player", "town/illuminator", "town/copyist", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[illuminator] = SpatialEntity{Name: "illuminator", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, illuminator} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == illuminator
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-illuminator", ActionSpeak, ActionArgs{Target: illuminator, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == illuminator {
 			open = note
 		}
@@ -6112,33 +6112,33 @@ func freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t *testing.T) *Coord
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-afresh-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-afresh-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[copyist] = SpatialEntity{Name: "copyist", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[copyist] = SpatialEntity{Name: "copyist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, copyist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == copyist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-copyist", ActionSpeak, ActionArgs{Target: copyist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == copyist {
 			open = note
 		}
@@ -6180,17 +6180,17 @@ func TestFreshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t *testing.T) {
 func TestDrawnOnceMoreAfreshOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6198,7 +6198,7 @@ func TestDrawnOnceMoreAfreshOverAndOverSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -6217,11 +6217,11 @@ func TestDrawnOnceMoreAfreshOverAndOverSplitSurvivesReopen(t *testing.T) {
 func TestDrawnOnceMoreAfreshOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-once-more-afresh-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -6235,11 +6235,11 @@ func TestDrawnOnceMoreAfreshOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnOnceMoreAfreshOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6247,12 +6247,12 @@ func TestDrawnOnceMoreAfreshOverAndOverRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-once-more-afresh-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -6271,36 +6271,36 @@ func TestNextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
-	const baker, guest, player, collator, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/collator", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, collator, clerk = "town/baker", "town/guest", "town/player", "town/collator", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[collator] = SpatialEntity{Name: "collator", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[collator] = SpatialEntity{Name: "collator", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, collator, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == collator
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-collator", ActionSpeak, ActionArgs{Target: collator, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == collator {
 			open = note
 		}
@@ -6337,17 +6337,17 @@ func nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t *testing.T) *Coord
 func TestHeardCircleAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6355,7 +6355,7 @@ func TestHeardCircleAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testi
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -6374,11 +6374,11 @@ func TestHeardCircleAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testi
 func TestBothRepeatTheLineAfterTheOnceMoreAfreshOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -6391,11 +6391,11 @@ func TestBothRepeatTheLineAfterTheOnceMoreAfreshOverAndOverMiss(t *testing.T) {
 func TestRepeatedLineAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6403,12 +6403,12 @@ func TestRepeatedLineAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *test
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -6421,21 +6421,21 @@ func TestRepeatedLineAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *test
 func freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest, player, laybrother, mason, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/laybrother", "bakery/mason", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[laybrother] = SpatialEntity{Name: "laybrother", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, laybrother, mason, clerk = "town/baker", "town/guest", "town/player", "town/laybrother", "town/mason", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[laybrother] = SpatialEntity{Name: "laybrother", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, laybrother} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == laybrother
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-laybrother", ActionSpeak, ActionArgs{Target: laybrother, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == laybrother {
 			open = note
 		}
@@ -6453,33 +6453,33 @@ func freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t *testing.T) *Coord
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-once-more-afresh-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-once-more-afresh-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[mason] = SpatialEntity{Name: "mason", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[mason] = SpatialEntity{Name: "mason", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, mason, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == mason
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-mason", ActionSpeak, ActionArgs{Target: mason, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == mason {
 			open = note
 		}
@@ -6521,17 +6521,17 @@ func TestFreshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t *testing.T) {
 func TestDrawnAfreshOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6539,7 +6539,7 @@ func TestDrawnAfreshOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -6558,11 +6558,11 @@ func TestDrawnAfreshOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 func TestDrawnAfreshOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-afresh-over-and-over-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -6576,11 +6576,11 @@ func TestDrawnAfreshOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnAfreshOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6588,12 +6588,12 @@ func TestDrawnAfreshOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-afresh-over-and-over-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -6612,36 +6612,36 @@ func TestNextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t *testing.T) {
 func nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
-	const baker, guest, player, cellarer, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/cellarer", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, cellarer, clerk = "town/baker", "town/guest", "town/player", "town/cellarer", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[cellarer] = SpatialEntity{Name: "cellarer", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[cellarer] = SpatialEntity{Name: "cellarer", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, cellarer, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == cellarer
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-cellarer", ActionSpeak, ActionArgs{Target: cellarer, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == cellarer {
 			open = note
 		}
@@ -6678,17 +6678,17 @@ func nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coord
 func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6696,7 +6696,7 @@ func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testi
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -6715,11 +6715,11 @@ func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testi
 func TestBothRepeatTheLineAfterTheAfreshOverAndOverOnceMoreMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -6732,11 +6732,11 @@ func TestBothRepeatTheLineAfterTheAfreshOverAndOverOnceMoreMiss(t *testing.T) {
 func TestRepeatedLineAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6744,12 +6744,12 @@ func TestRepeatedLineAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *test
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -6762,21 +6762,21 @@ func TestRepeatedLineAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *test
 func freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
-	const baker, guest, player, infirmarian, hospitaller, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/infirmarian", "bakery/hospitaller", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[infirmarian] = SpatialEntity{Name: "infirmarian", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, infirmarian, hospitaller, clerk = "town/baker", "town/guest", "town/player", "town/infirmarian", "town/hospitaller", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[infirmarian] = SpatialEntity{Name: "infirmarian", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, infirmarian} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == infirmarian
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-infirmarian", ActionSpeak, ActionArgs{Target: infirmarian, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == infirmarian {
 			open = note
 		}
@@ -6794,33 +6794,33 @@ func freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t *testing.T) *Coord
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-afresh-over-and-over-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-afresh-over-and-over-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[hospitaller] = SpatialEntity{Name: "hospitaller", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[hospitaller] = SpatialEntity{Name: "hospitaller", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, hospitaller, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == hospitaller
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-hospitaller", ActionSpeak, ActionArgs{Target: hospitaller, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == hospitaller {
 			open = note
 		}
@@ -6862,17 +6862,17 @@ func TestFreshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t *testing.T) {
 func TestDrawnOverAndOverOnceMoreAfreshSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6880,7 +6880,7 @@ func TestDrawnOverAndOverOnceMoreAfreshSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -6899,11 +6899,11 @@ func TestDrawnOverAndOverOnceMoreAfreshSplitSurvivesReopen(t *testing.T) {
 func TestDrawnOverAndOverOnceMoreAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-and-over-once-more-afresh"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -6917,11 +6917,11 @@ func TestDrawnOverAndOverOnceMoreAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnOverAndOverOnceMoreAfreshRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6929,12 +6929,12 @@ func TestDrawnOverAndOverOnceMoreAfreshRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-and-over-once-more-afresh"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -6953,36 +6953,36 @@ func TestNextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
-	const baker, guest, player, custodian, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/custodian", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, custodian, clerk = "town/baker", "town/guest", "town/player", "town/custodian", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[custodian] = SpatialEntity{Name: "custodian", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[custodian] = SpatialEntity{Name: "custodian", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, custodian, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == custodian
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-custodian", ActionSpeak, ActionArgs{Target: custodian, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == custodian {
 			open = note
 		}
@@ -7019,17 +7019,17 @@ func nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t *testing.T) *Coord
 func TestHeardCircleAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7037,7 +7037,7 @@ func TestHeardCircleAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testi
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -7056,11 +7056,11 @@ func TestHeardCircleAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testi
 func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreAfreshMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -7073,11 +7073,11 @@ func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreAfreshMiss(t *testing.T) {
 func TestRepeatedLineAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7085,12 +7085,12 @@ func TestRepeatedLineAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *test
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -7103,21 +7103,21 @@ func TestRepeatedLineAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *test
 func freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
-	const baker, guest, player, oblate, anchorite, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/oblate", "bakery/anchorite", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[oblate] = SpatialEntity{Name: "oblate", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, oblate, anchorite, clerk = "town/baker", "town/guest", "town/player", "town/oblate", "town/anchorite", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[oblate] = SpatialEntity{Name: "oblate", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, oblate} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == oblate
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-oblate", ActionSpeak, ActionArgs{Target: oblate, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == oblate {
 			open = note
 		}
@@ -7135,33 +7135,33 @@ func freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t *testing.T) *Coord
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-once-more-afresh", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-once-more-afresh", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[anchorite] = SpatialEntity{Name: "anchorite", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[anchorite] = SpatialEntity{Name: "anchorite", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, anchorite, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == anchorite
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-anchorite", ActionSpeak, ActionArgs{Target: anchorite, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == anchorite {
 			open = note
 		}
@@ -7203,17 +7203,17 @@ func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t *testing.T) {
 func TestDrawnOnceMoreOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7221,7 +7221,7 @@ func TestDrawnOnceMoreOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -7240,11 +7240,11 @@ func TestDrawnOnceMoreOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 func TestDrawnOnceMoreOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-once-more-over-and-over-afresh"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -7258,11 +7258,11 @@ func TestDrawnOnceMoreOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnOnceMoreOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7270,12 +7270,12 @@ func TestDrawnOnceMoreOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-once-more-over-and-over-afresh"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -7294,36 +7294,36 @@ func TestNextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
-	const baker, guest, player, postulant, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/postulant", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, postulant, clerk = "town/baker", "town/guest", "town/player", "town/postulant", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[postulant] = SpatialEntity{Name: "postulant", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[postulant] = SpatialEntity{Name: "postulant", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, postulant, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == postulant
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-postulant", ActionSpeak, ActionArgs{Target: postulant, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == postulant {
 			open = note
 		}
@@ -7360,17 +7360,17 @@ func nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t *testing.T) *Coord
 func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7378,7 +7378,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testi
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -7397,11 +7397,11 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testi
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -7414,11 +7414,11 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshMiss(t *testing.T) {
 func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7426,12 +7426,12 @@ func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *test
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -7444,21 +7444,21 @@ func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *test
 func freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
-	const baker, guest, player, almoner, lector, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/almoner", "bakery/lector", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[almoner] = SpatialEntity{Name: "almoner", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, almoner, lector, clerk = "town/baker", "town/guest", "town/player", "town/almoner", "town/lector", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[almoner] = SpatialEntity{Name: "almoner", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, almoner} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == almoner
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-almoner", ActionSpeak, ActionArgs{Target: almoner, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == almoner {
 			open = note
 		}
@@ -7476,33 +7476,33 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t *testing.T) *Coord
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-once-more-over-and-over-afresh", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-once-more-over-and-over-afresh", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[lector] = SpatialEntity{Name: "lector", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[lector] = SpatialEntity{Name: "lector", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, lector, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == lector
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-lector", ActionSpeak, ActionArgs{Target: lector, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == lector {
 			open = note
 		}
@@ -7544,17 +7544,17 @@ func TestFreshAnswerDrawsAttentionBackOverAndOverAfresh(t *testing.T) {
 func TestDrawnOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7562,7 +7562,7 @@ func TestDrawnOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -7581,11 +7581,11 @@ func TestDrawnOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 func TestDrawnOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-and-over-afresh"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -7599,11 +7599,11 @@ func TestDrawnOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7611,12 +7611,12 @@ func TestDrawnOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-and-over-afresh"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -7635,36 +7635,36 @@ func TestNextCircleAfterTheOverAndOverAfreshMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOverAndOverAfreshMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
-	const baker, guest, player, novice, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/novice", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, novice, clerk = "town/baker", "town/guest", "town/player", "town/novice", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[novice] = SpatialEntity{Name: "novice", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[novice] = SpatialEntity{Name: "novice", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, novice, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == novice
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-novice", ActionSpeak, ActionArgs{Target: novice, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == novice {
 			open = note
 		}
@@ -7701,17 +7701,17 @@ func nextCircleAfterTheOverAndOverAfreshMissIsHeard(t *testing.T) *Coordinator {
 func TestHeardCircleAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7719,7 +7719,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -7738,11 +7738,11 @@ func TestHeardCircleAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -7755,11 +7755,11 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshMiss(t *testing.T) {
 func TestRepeatedLineAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7767,12 +7767,12 @@ func TestRepeatedLineAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -7785,21 +7785,21 @@ func TestRepeatedLineAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 func freshAnswerDrawsAttentionBackOverAndOverAfresh(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest, player, penitent, pilgrim, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/penitent", "bakery/pilgrim", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[penitent] = SpatialEntity{Name: "penitent", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, penitent, pilgrim, clerk = "town/baker", "town/guest", "town/player", "town/penitent", "town/pilgrim", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[penitent] = SpatialEntity{Name: "penitent", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, penitent} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == penitent
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-penitent", ActionSpeak, ActionArgs{Target: penitent, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == penitent {
 			open = note
 		}
@@ -7817,33 +7817,33 @@ func freshAnswerDrawsAttentionBackOverAndOverAfresh(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-afresh", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-afresh", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[pilgrim] = SpatialEntity{Name: "pilgrim", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[pilgrim] = SpatialEntity{Name: "pilgrim", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, pilgrim, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == pilgrim
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-pilgrim", ActionSpeak, ActionArgs{Target: pilgrim, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == pilgrim {
 			open = note
 		}
@@ -7885,21 +7885,21 @@ func TestFreshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t *testing.T) {
 func freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest, player, abbess, nun, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/abbess", "bakery/nun", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[abbess] = SpatialEntity{Name: "abbess", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, abbess, nun, clerk = "town/baker", "town/guest", "town/player", "town/abbess", "town/nun", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[abbess] = SpatialEntity{Name: "abbess", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, abbess} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == abbess
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-abbess", ActionSpeak, ActionArgs{Target: abbess, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == abbess {
 			open = note
 		}
@@ -7917,33 +7917,33 @@ func freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t *testing.T) *Coordina
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-yet-over-and-over-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-yet-over-and-over-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[nun] = SpatialEntity{Name: "nun", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[nun] = SpatialEntity{Name: "nun", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, nun, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == nun
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-nun", ActionSpeak, ActionArgs{Target: nun, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == nun {
 			open = note
 		}
@@ -7980,17 +7980,17 @@ func freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t *testing.T) *Coordina
 func TestDrawnYetOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7998,7 +7998,7 @@ func TestDrawnYetOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -8017,11 +8017,11 @@ func TestDrawnYetOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 func TestDrawnYetOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-yet-over-and-over-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -8035,11 +8035,11 @@ func TestDrawnYetOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnYetOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8047,12 +8047,12 @@ func TestDrawnYetOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-yet-over-and-over-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -8071,36 +8071,36 @@ func TestNextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t *testing.T) {
 func nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
-	const baker, guest, player, hermit, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/hermit", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, hermit, clerk = "town/baker", "town/guest", "town/player", "town/hermit", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[hermit] = SpatialEntity{Name: "hermit", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[hermit] = SpatialEntity{Name: "hermit", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, hermit, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == hermit
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-hermit", ActionSpeak, ActionArgs{Target: hermit, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == hermit {
 			open = note
 		}
@@ -8137,17 +8137,17 @@ func nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordina
 func TestHeardCircleAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8155,7 +8155,7 @@ func TestHeardCircleAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -8174,11 +8174,11 @@ func TestHeardCircleAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.
 func TestBothRepeatTheLineAfterTheYetOverAndOverOnceMoreMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -8191,11 +8191,11 @@ func TestBothRepeatTheLineAfterTheYetOverAndOverOnceMoreMiss(t *testing.T) {
 func TestRepeatedLineAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8203,12 +8203,12 @@ func TestRepeatedLineAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -8226,21 +8226,21 @@ func TestFreshAnswerDrawsAttentionBackOverAndOverOnceMore(t *testing.T) {
 func freshAnswerDrawsAttentionBackOverAndOverOnceMore(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, player, bellringer, layreader, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/bellringer", "bakery/layreader", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[bellringer] = SpatialEntity{Name: "bellringer", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, bellringer, layreader, clerk = "town/baker", "town/guest", "town/player", "town/bellringer", "town/layreader", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[bellringer] = SpatialEntity{Name: "bellringer", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, bellringer} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == bellringer
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-bellringer", ActionSpeak, ActionArgs{Target: bellringer, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == bellringer {
 			open = note
 		}
@@ -8258,33 +8258,33 @@ func freshAnswerDrawsAttentionBackOverAndOverOnceMore(t *testing.T) *Coordinator
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[layreader] = SpatialEntity{Name: "layreader", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[layreader] = SpatialEntity{Name: "layreader", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, layreader, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == layreader
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-layreader", ActionSpeak, ActionArgs{Target: layreader, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == layreader {
 			open = note
 		}
@@ -8321,17 +8321,17 @@ func freshAnswerDrawsAttentionBackOverAndOverOnceMore(t *testing.T) *Coordinator
 func TestDrawnOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8339,7 +8339,7 @@ func TestDrawnOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -8358,11 +8358,11 @@ func TestDrawnOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 func TestDrawnOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-and-over-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -8376,11 +8376,11 @@ func TestDrawnOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8388,12 +8388,12 @@ func TestDrawnOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-and-over-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -8412,36 +8412,36 @@ func TestNextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
-	const baker, guest, player, sidesman, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/sidesman", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, sidesman, clerk = "town/baker", "town/guest", "town/player", "town/sidesman", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[sidesman] = SpatialEntity{Name: "sidesman", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[sidesman] = SpatialEntity{Name: "sidesman", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, sidesman, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sidesman
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sidesman", ActionSpeak, ActionArgs{Target: sidesman, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == sidesman {
 			open = note
 		}
@@ -8478,17 +8478,17 @@ func nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordinator
 func TestHeardCircleAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8496,7 +8496,7 @@ func TestHeardCircleAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) 
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -8515,11 +8515,11 @@ func TestHeardCircleAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) 
 func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -8532,11 +8532,11 @@ func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreMiss(t *testing.T) {
 func TestRepeatedLineAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8544,12 +8544,12 @@ func TestRepeatedLineAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T)
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -8567,21 +8567,21 @@ func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOver(t *testing.T) {
 func freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
-	const baker, guest, player, chorister, cantor, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/chorister", "bakery/cantor", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[chorister] = SpatialEntity{Name: "chorister", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, chorister, cantor, clerk = "town/baker", "town/guest", "town/player", "town/chorister", "town/cantor", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[chorister] = SpatialEntity{Name: "chorister", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, chorister} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == chorister
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-chorister", ActionSpeak, ActionArgs{Target: chorister, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == chorister {
 			open = note
 		}
@@ -8599,33 +8599,33 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t *testing.T) *Coordinator
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-once-more-over-and-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[cantor] = SpatialEntity{Name: "cantor", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[cantor] = SpatialEntity{Name: "cantor", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, cantor, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == cantor
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-cantor", ActionSpeak, ActionArgs{Target: cantor, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == cantor {
 			open = note
 		}
@@ -8662,17 +8662,17 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t *testing.T) *Coordinator
 func TestDrawnOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8680,7 +8680,7 @@ func TestDrawnOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -8699,11 +8699,11 @@ func TestDrawnOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 func TestDrawnOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -8717,11 +8717,11 @@ func TestDrawnOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8729,12 +8729,12 @@ func TestDrawnOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-once-more-over-and-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -8753,36 +8753,36 @@ func TestNextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
-	const baker, guest, player, precentor, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/precentor", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, precentor, clerk = "town/baker", "town/guest", "town/player", "town/precentor", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[precentor] = SpatialEntity{Name: "precentor", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[precentor] = SpatialEntity{Name: "precentor", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, precentor, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == precentor
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-precentor", ActionSpeak, ActionArgs{Target: precentor, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == precentor {
 			open = note
 		}
@@ -8819,17 +8819,17 @@ func nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator
 func TestHeardCircleAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8837,7 +8837,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) 
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -8856,11 +8856,11 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) 
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -8873,11 +8873,11 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverMiss(t *testing.T) {
 func TestRepeatedLineAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8885,12 +8885,12 @@ func TestRepeatedLineAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T)
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -8908,21 +8908,21 @@ func TestFreshAnswerDrawsAttentionBackOverAndOverAgain(t *testing.T) {
 func freshAnswerDrawsAttentionBackOverAndOverAgain(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
-	const baker, guest, player, sacristan, organist, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/sacristan", "bakery/organist", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[sacristan] = SpatialEntity{Name: "sacristan", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, sacristan, organist, clerk = "town/baker", "town/guest", "town/player", "town/sacristan", "town/organist", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[sacristan] = SpatialEntity{Name: "sacristan", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, sacristan} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sacristan
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sacristan", ActionSpeak, ActionArgs{Target: sacristan, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == sacristan {
 			open = note
 		}
@@ -8940,33 +8940,33 @@ func freshAnswerDrawsAttentionBackOverAndOverAgain(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-and-over-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[organist] = SpatialEntity{Name: "organist", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[organist] = SpatialEntity{Name: "organist", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, organist, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == organist
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-organist", ActionSpeak, ActionArgs{Target: organist, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == organist {
 			open = note
 		}
@@ -9003,17 +9003,17 @@ func freshAnswerDrawsAttentionBackOverAndOverAgain(t *testing.T) *Coordinator {
 func TestDrawnOverAndOverAgainSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9021,7 +9021,7 @@ func TestDrawnOverAndOverAgainSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -9040,11 +9040,11 @@ func TestDrawnOverAndOverAgainSplitSurvivesReopen(t *testing.T) {
 func TestDrawnOverAndOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-and-over-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -9058,11 +9058,11 @@ func TestDrawnOverAndOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnOverAndOverAgainRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9070,12 +9070,12 @@ func TestDrawnOverAndOverAgainRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-and-over-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -9094,36 +9094,36 @@ func TestNextCircleAfterTheOverAndOverAgainMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOverAndOverAgainMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
-	const baker, guest, player, dean, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/dean", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, dean, clerk = "town/baker", "town/guest", "town/player", "town/dean", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[dean] = SpatialEntity{Name: "dean", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[dean] = SpatialEntity{Name: "dean", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, dean, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == dean
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-dean", ActionSpeak, ActionArgs{Target: dean, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == dean {
 			open = note
 		}
@@ -9160,17 +9160,17 @@ func nextCircleAfterTheOverAndOverAgainMissIsHeard(t *testing.T) *Coordinator {
 func TestHeardCircleAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9178,7 +9178,7 @@ func TestHeardCircleAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -9197,11 +9197,11 @@ func TestHeardCircleAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 func TestBothRepeatTheLineAfterTheOverAndOverAgainMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -9214,11 +9214,11 @@ func TestBothRepeatTheLineAfterTheOverAndOverAgainMiss(t *testing.T) {
 func TestRepeatedLineAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9226,12 +9226,12 @@ func TestRepeatedLineAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -9249,21 +9249,21 @@ func TestFreshAnswerDrawsAttentionBackAllOverAgain(t *testing.T) {
 func freshAnswerDrawsAttentionBackAllOverAgain(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
-	const baker, guest, player, chaplain, sexton, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/chaplain", "bakery/sexton", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[chaplain] = SpatialEntity{Name: "chaplain", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, chaplain, sexton, clerk = "town/baker", "town/guest", "town/player", "town/chaplain", "town/sexton", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[chaplain] = SpatialEntity{Name: "chaplain", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, chaplain} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == chaplain
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-chaplain", ActionSpeak, ActionArgs{Target: chaplain, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == chaplain {
 			open = note
 		}
@@ -9281,33 +9281,33 @@ func freshAnswerDrawsAttentionBackAllOverAgain(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-all-over-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-all-over-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[sexton] = SpatialEntity{Name: "sexton", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[sexton] = SpatialEntity{Name: "sexton", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, sexton, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sexton
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sexton", ActionSpeak, ActionArgs{Target: sexton, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == sexton {
 			open = note
 		}
@@ -9344,17 +9344,17 @@ func freshAnswerDrawsAttentionBackAllOverAgain(t *testing.T) *Coordinator {
 func TestDrawnAllOverAgainSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9362,7 +9362,7 @@ func TestDrawnAllOverAgainSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -9381,11 +9381,11 @@ func TestDrawnAllOverAgainSplitSurvivesReopen(t *testing.T) {
 func TestDrawnAllOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-all-over-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -9399,11 +9399,11 @@ func TestDrawnAllOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnAllOverAgainRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9411,12 +9411,12 @@ func TestDrawnAllOverAgainRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-all-over-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -9435,36 +9435,36 @@ func TestNextCircleAfterTheAllOverAgainMissIsHeard(t *testing.T) {
 func nextCircleAfterTheAllOverAgainMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
-	const baker, guest, player, verger, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/verger", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, verger, clerk = "town/baker", "town/guest", "town/player", "town/verger", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[verger] = SpatialEntity{Name: "verger", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[verger] = SpatialEntity{Name: "verger", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, verger, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == verger
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-verger", ActionSpeak, ActionArgs{Target: verger, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == verger {
 			open = note
 		}
@@ -9501,17 +9501,17 @@ func nextCircleAfterTheAllOverAgainMissIsHeard(t *testing.T) *Coordinator {
 func TestHeardCircleAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9519,7 +9519,7 @@ func TestHeardCircleAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -9538,11 +9538,11 @@ func TestHeardCircleAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 func TestBothRepeatTheLineAfterTheAllOverAgainMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -9555,11 +9555,11 @@ func TestBothRepeatTheLineAfterTheAllOverAgainMiss(t *testing.T) {
 func TestRepeatedLineAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9567,12 +9567,12 @@ func TestRepeatedLineAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -9585,11 +9585,11 @@ func TestRepeatedLineAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 func TestRepeatedLineAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9597,12 +9597,12 @@ func TestRepeatedLineAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -9615,11 +9615,11 @@ func TestRepeatedLineAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
 func TestBothRepeatTheLineAfterTheAnewOnceMoreMiss(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -9632,17 +9632,17 @@ func TestBothRepeatTheLineAfterTheAnewOnceMoreMiss(t *testing.T) {
 func TestHeardCircleAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9650,7 +9650,7 @@ func TestHeardCircleAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -9673,36 +9673,36 @@ func TestNextCircleAfterTheAnewOnceMoreMissIsHeard(t *testing.T) {
 func nextCircleAfterTheAnewOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
-	const baker, guest, player, rector, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/rector", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, rector, clerk = "town/baker", "town/guest", "town/player", "town/rector", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[rector] = SpatialEntity{Name: "rector", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[rector] = SpatialEntity{Name: "rector", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, rector, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == rector
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-rector", ActionSpeak, ActionArgs{Target: rector, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == rector {
 			open = note
 		}
@@ -9739,11 +9739,11 @@ func nextCircleAfterTheAnewOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 func TestDrawnAnewOnceMoreRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9751,12 +9751,12 @@ func TestDrawnAnewOnceMoreRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-anew-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -9769,11 +9769,11 @@ func TestDrawnAnewOnceMoreRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnAnewOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-anew-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -9787,17 +9787,17 @@ func TestDrawnAnewOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 func TestDrawnAnewOnceMoreSplitSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9805,7 +9805,7 @@ func TestDrawnAnewOnceMoreSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -9828,21 +9828,21 @@ func TestFreshAnswerDrawsAttentionBackAnewOnceMore(t *testing.T) {
 func freshAnswerDrawsAttentionBackAnewOnceMore(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverAgainMissIsHeard(t)
-	const baker, guest, player, curate, canon, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/curate", "bakery/canon", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[curate] = SpatialEntity{Name: "curate", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, curate, canon, clerk = "town/baker", "town/guest", "town/player", "town/curate", "town/canon", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[curate] = SpatialEntity{Name: "curate", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, curate} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == curate
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-curate", ActionSpeak, ActionArgs{Target: curate, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == curate {
 			open = note
 		}
@@ -9860,33 +9860,33 @@ func freshAnswerDrawsAttentionBackAnewOnceMore(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-anew-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-anew-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[canon] = SpatialEntity{Name: "canon", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[canon] = SpatialEntity{Name: "canon", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, canon, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == canon
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-canon", ActionSpeak, ActionArgs{Target: canon, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == canon {
 			open = note
 		}
@@ -9922,11 +9922,11 @@ func freshAnswerDrawsAttentionBackAnewOnceMore(t *testing.T) *Coordinator {
 
 func TestRepeatedLineAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheOverAgainMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9934,12 +9934,12 @@ func TestRepeatedLineAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -9951,11 +9951,11 @@ func TestRepeatedLineAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheOverAgainMiss(t *testing.T) {
 	c := nextCircleAfterTheOverAgainMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -9968,17 +9968,17 @@ func TestBothRepeatTheLineAfterTheOverAgainMiss(t *testing.T) {
 func TestHeardCircleAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
 	scenario(t)
 	c := nextCircleAfterTheOverAgainMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -9986,7 +9986,7 @@ func TestHeardCircleAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -10009,36 +10009,36 @@ func TestNextCircleAfterTheOverAgainMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOverAgainMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOverAgain(t)
-	const baker, guest, player, vicar, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/vicar", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, vicar, clerk = "town/baker", "town/guest", "town/player", "town/vicar", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[vicar] = SpatialEntity{Name: "vicar", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[vicar] = SpatialEntity{Name: "vicar", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, vicar, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == vicar
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-vicar", ActionSpeak, ActionArgs{Target: vicar, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == vicar {
 			open = note
 		}
@@ -10075,11 +10075,11 @@ func nextCircleAfterTheOverAgainMissIsHeard(t *testing.T) *Coordinator {
 func TestDrawnOverAgainRepliesSurviveReopen(t *testing.T) {
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgain(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10087,12 +10087,12 @@ func TestDrawnOverAgainRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -10105,11 +10105,11 @@ func TestDrawnOverAgainRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOverAgain(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -10122,17 +10122,17 @@ func TestDrawnOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnOverAgainSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOverAgain(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10140,7 +10140,7 @@ func TestDrawnOverAgainSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -10163,21 +10163,21 @@ func TestFreshAnswerDrawsAttentionBackOverAgain(t *testing.T) {
 func freshAnswerDrawsAttentionBackOverAgain(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheFreshlyMissIsHeard(t)
-	const baker, guest, player, deacon, sheriff, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/deacon", "bakery/sheriff", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[deacon] = SpatialEntity{Name: "deacon", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, deacon, sheriff, clerk = "town/baker", "town/guest", "town/player", "town/deacon", "town/sheriff", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[deacon] = SpatialEntity{Name: "deacon", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, deacon} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == deacon
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-deacon", ActionSpeak, ActionArgs{Target: deacon, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == deacon {
 			open = note
 		}
@@ -10195,33 +10195,33 @@ func freshAnswerDrawsAttentionBackOverAgain(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[sheriff] = SpatialEntity{Name: "sheriff", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[sheriff] = SpatialEntity{Name: "sheriff", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, sheriff, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sheriff
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sheriff", ActionSpeak, ActionArgs{Target: sheriff, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == sheriff {
 			open = note
 		}
@@ -10257,11 +10257,11 @@ func freshAnswerDrawsAttentionBackOverAgain(t *testing.T) *Coordinator {
 
 func TestRepeatedLineAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheFreshlyMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10269,12 +10269,12 @@ func TestRepeatedLineAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -10286,11 +10286,11 @@ func TestRepeatedLineAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheFreshlyMiss(t *testing.T) {
 	c := nextCircleAfterTheFreshlyMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -10302,17 +10302,17 @@ func TestBothRepeatTheLineAfterTheFreshlyMiss(t *testing.T) {
 
 func TestHeardCircleAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheFreshlyMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10320,7 +10320,7 @@ func TestHeardCircleAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -10343,36 +10343,36 @@ func TestNextCircleAfterTheFreshlyMissIsHeard(t *testing.T) {
 func nextCircleAfterTheFreshlyMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackFreshly(t)
-	const baker, guest, player, abbot, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/abbot", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, abbot, clerk = "town/baker", "town/guest", "town/player", "town/abbot", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[abbot] = SpatialEntity{Name: "abbot", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[abbot] = SpatialEntity{Name: "abbot", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, abbot, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == abbot
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-abbot", ActionSpeak, ActionArgs{Target: abbot, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == abbot {
 			open = note
 		}
@@ -10408,11 +10408,11 @@ func nextCircleAfterTheFreshlyMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnFreshlyRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackFreshly(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10420,12 +10420,12 @@ func TestDrawnFreshlyRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-freshly"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -10438,11 +10438,11 @@ func TestDrawnFreshlyRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnFreshlySplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackFreshly(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-freshly"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -10455,17 +10455,17 @@ func TestDrawnFreshlySplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnFreshlySplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackFreshly(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10473,7 +10473,7 @@ func TestDrawnFreshlySplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -10496,21 +10496,21 @@ func TestFreshAnswerDrawsAttentionBackFreshly(t *testing.T) {
 func freshAnswerDrawsAttentionBackFreshly(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheStillMissIsHeard(t)
-	const baker, guest, player, duke, monk, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/duke", "bakery/monk", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[duke] = SpatialEntity{Name: "duke", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, duke, monk, clerk = "town/baker", "town/guest", "town/player", "town/duke", "town/monk", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[duke] = SpatialEntity{Name: "duke", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, duke} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == duke
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-duke", ActionSpeak, ActionArgs{Target: duke, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == duke {
 			open = note
 		}
@@ -10528,33 +10528,33 @@ func freshAnswerDrawsAttentionBackFreshly(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-freshly", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-freshly", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[monk] = SpatialEntity{Name: "monk", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[monk] = SpatialEntity{Name: "monk", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, monk, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == monk
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-monk", ActionSpeak, ActionArgs{Target: monk, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == monk {
 			open = note
 		}
@@ -10590,11 +10590,11 @@ func freshAnswerDrawsAttentionBackFreshly(t *testing.T) *Coordinator {
 
 func TestRepeatedLineAfterTheStillMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheStillMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10602,12 +10602,12 @@ func TestRepeatedLineAfterTheStillMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -10619,11 +10619,11 @@ func TestRepeatedLineAfterTheStillMissSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheStillMiss(t *testing.T) {
 	c := nextCircleAfterTheStillMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -10635,17 +10635,17 @@ func TestBothRepeatTheLineAfterTheStillMiss(t *testing.T) {
 
 func TestHeardCircleAfterTheStillMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheStillMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10653,7 +10653,7 @@ func TestHeardCircleAfterTheStillMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -10676,36 +10676,36 @@ func TestNextCircleAfterTheStillMissIsHeard(t *testing.T) {
 func nextCircleAfterTheStillMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackStill(t)
-	const baker, guest, player, prior, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/prior", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, prior, clerk = "town/baker", "town/guest", "town/player", "town/prior", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[prior] = SpatialEntity{Name: "prior", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[prior] = SpatialEntity{Name: "prior", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, prior, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == prior
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-prior", ActionSpeak, ActionArgs{Target: prior, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == prior {
 			open = note
 		}
@@ -10741,11 +10741,11 @@ func nextCircleAfterTheStillMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnStillRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackStill(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10753,12 +10753,12 @@ func TestDrawnStillRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-still"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -10771,11 +10771,11 @@ func TestDrawnStillRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnStillSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackStill(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-still"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -10788,17 +10788,17 @@ func TestDrawnStillSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnStillSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackStill(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10806,7 +10806,7 @@ func TestDrawnStillSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -10829,21 +10829,21 @@ func TestFreshAnswerDrawsAttentionBackStill(t *testing.T) {
 func freshAnswerDrawsAttentionBackStill(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheYetOnceMoreMissIsHeard(t)
-	const baker, guest, player, acolyte, baron, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/acolyte", "bakery/baron", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[acolyte] = SpatialEntity{Name: "acolyte", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, acolyte, baron, clerk = "town/baker", "town/guest", "town/player", "town/acolyte", "town/baron", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[acolyte] = SpatialEntity{Name: "acolyte", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, acolyte} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == acolyte
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-acolyte", ActionSpeak, ActionArgs{Target: acolyte, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == acolyte {
 			open = note
 		}
@@ -10861,33 +10861,33 @@ func freshAnswerDrawsAttentionBackStill(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-still", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-still", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[baron] = SpatialEntity{Name: "baron", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[baron] = SpatialEntity{Name: "baron", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, baron, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == baron
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-baron", ActionSpeak, ActionArgs{Target: baron, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == baron {
 			open = note
 		}
@@ -10923,11 +10923,11 @@ func freshAnswerDrawsAttentionBackStill(t *testing.T) *Coordinator {
 
 func TestRepeatedLineAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheYetOnceMoreMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10935,12 +10935,12 @@ func TestRepeatedLineAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -10952,11 +10952,11 @@ func TestRepeatedLineAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheYetOnceMoreMiss(t *testing.T) {
 	c := nextCircleAfterTheYetOnceMoreMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -10968,17 +10968,17 @@ func TestBothRepeatTheLineAfterTheYetOnceMoreMiss(t *testing.T) {
 
 func TestHeardCircleAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheYetOnceMoreMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10986,7 +10986,7 @@ func TestHeardCircleAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -11009,36 +11009,36 @@ func TestNextCircleAfterTheYetOnceMoreMissIsHeard(t *testing.T) {
 func nextCircleAfterTheYetOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackYetOnceMore(t)
-	const baker, guest, player, squire, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/squire", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, squire, clerk = "town/baker", "town/guest", "town/player", "town/squire", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[squire] = SpatialEntity{Name: "squire", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[squire] = SpatialEntity{Name: "squire", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, squire, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == squire
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-squire", ActionSpeak, ActionArgs{Target: squire, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == squire {
 			open = note
 		}
@@ -11074,11 +11074,11 @@ func nextCircleAfterTheYetOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnYetOnceMoreRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackYetOnceMore(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11086,12 +11086,12 @@ func TestDrawnYetOnceMoreRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-yet-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -11104,11 +11104,11 @@ func TestDrawnYetOnceMoreRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnYetOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackYetOnceMore(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-yet-once-more"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -11121,17 +11121,17 @@ func TestDrawnYetOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnYetOnceMoreSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackYetOnceMore(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11139,7 +11139,7 @@ func TestDrawnYetOnceMoreSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -11162,21 +11162,21 @@ func TestFreshAnswerDrawsAttentionBackYetOnceMore(t *testing.T) {
 func freshAnswerDrawsAttentionBackYetOnceMore(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOnceAgainMissIsHeard(t)
-	const baker, guest, player, beadle, sentry, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/beadle", "bakery/sentry", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[beadle] = SpatialEntity{Name: "beadle", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, beadle, sentry, clerk = "town/baker", "town/guest", "town/player", "town/beadle", "town/sentry", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[beadle] = SpatialEntity{Name: "beadle", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, beadle} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == beadle
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-beadle", ActionSpeak, ActionArgs{Target: beadle, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == beadle {
 			open = note
 		}
@@ -11194,33 +11194,33 @@ func freshAnswerDrawsAttentionBackYetOnceMore(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-yet-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-yet-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[sentry] = SpatialEntity{Name: "sentry", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[sentry] = SpatialEntity{Name: "sentry", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, sentry, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == sentry
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-sentry", ActionSpeak, ActionArgs{Target: sentry, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == sentry {
 			open = note
 		}
@@ -11256,11 +11256,11 @@ func freshAnswerDrawsAttentionBackYetOnceMore(t *testing.T) *Coordinator {
 
 func TestRepeatedLineAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheOnceAgainMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11268,12 +11268,12 @@ func TestRepeatedLineAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -11285,11 +11285,11 @@ func TestRepeatedLineAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheOnceAgainMiss(t *testing.T) {
 	c := nextCircleAfterTheOnceAgainMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -11301,17 +11301,17 @@ func TestBothRepeatTheLineAfterTheOnceAgainMiss(t *testing.T) {
 
 func TestHeardCircleAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheOnceAgainMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11319,7 +11319,7 @@ func TestHeardCircleAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -11342,36 +11342,36 @@ func TestNextCircleAfterTheOnceAgainMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOnceAgainMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOnceAgain(t)
-	const baker, guest, player, warden, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/warden", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, warden, clerk = "town/baker", "town/guest", "town/player", "town/warden", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[warden] = SpatialEntity{Name: "warden", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[warden] = SpatialEntity{Name: "warden", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, warden, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == warden
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-warden", ActionSpeak, ActionArgs{Target: warden, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == warden {
 			open = note
 		}
@@ -11407,11 +11407,11 @@ func nextCircleAfterTheOnceAgainMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnOnceAgainRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOnceAgain(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11419,12 +11419,12 @@ func TestDrawnOnceAgainRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-once-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -11437,11 +11437,11 @@ func TestDrawnOnceAgainRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnOnceAgainSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOnceAgain(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-once-again"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -11454,17 +11454,17 @@ func TestDrawnOnceAgainSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnOnceAgainSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOnceAgain(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11472,7 +11472,7 @@ func TestDrawnOnceAgainSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -11495,21 +11495,21 @@ func TestFreshAnswerDrawsAttentionBackOnceAgain(t *testing.T) {
 func freshAnswerDrawsAttentionBackOnceAgain(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheOverMissIsHeard(t)
-	const baker, guest, player, crier, notary, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/crier", "bakery/notary", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[crier] = SpatialEntity{Name: "crier", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, crier, notary, clerk = "town/baker", "town/guest", "town/player", "town/crier", "town/notary", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[crier] = SpatialEntity{Name: "crier", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, crier} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == crier
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-crier", ActionSpeak, ActionArgs{Target: crier, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == crier {
 			open = note
 		}
@@ -11527,33 +11527,33 @@ func freshAnswerDrawsAttentionBackOnceAgain(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-once-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-once-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[notary] = SpatialEntity{Name: "notary", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[notary] = SpatialEntity{Name: "notary", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, notary, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == notary
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-notary", ActionSpeak, ActionArgs{Target: notary, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == notary {
 			open = note
 		}
@@ -11589,11 +11589,11 @@ func freshAnswerDrawsAttentionBackOnceAgain(t *testing.T) *Coordinator {
 
 func TestRepeatedLineAfterTheOverMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheOverMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11601,12 +11601,12 @@ func TestRepeatedLineAfterTheOverMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -11618,11 +11618,11 @@ func TestRepeatedLineAfterTheOverMissSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheOverMiss(t *testing.T) {
 	c := nextCircleAfterTheOverMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -11634,17 +11634,17 @@ func TestBothRepeatTheLineAfterTheOverMiss(t *testing.T) {
 
 func TestHeardCircleAfterTheOverMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheOverMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11652,7 +11652,7 @@ func TestHeardCircleAfterTheOverMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -11675,36 +11675,36 @@ func TestNextCircleAfterTheOverMissIsHeard(t *testing.T) {
 func nextCircleAfterTheOverMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOver(t)
-	const baker, guest, player, usher, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/usher", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, usher, clerk = "town/baker", "town/guest", "town/player", "town/usher", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[usher] = SpatialEntity{Name: "usher", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[usher] = SpatialEntity{Name: "usher", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, usher, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == usher
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-usher", ActionSpeak, ActionArgs{Target: usher, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == usher {
 			open = note
 		}
@@ -11740,11 +11740,11 @@ func nextCircleAfterTheOverMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnOverRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOver(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11752,12 +11752,12 @@ func TestDrawnOverRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -11770,11 +11770,11 @@ func TestDrawnOverRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnOverSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOver(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-over"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -11787,17 +11787,17 @@ func TestDrawnOverSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnOverSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOver(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11805,7 +11805,7 @@ func TestDrawnOverSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -11828,21 +11828,21 @@ func TestFreshAnswerDrawsAttentionBackOver(t *testing.T) {
 func freshAnswerDrawsAttentionBackOver(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAfreshMissIsHeard(t)
-	const baker, guest, player, marshal, scribe, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/marshal", "bakery/scribe", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[marshal] = SpatialEntity{Name: "marshal", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, marshal, scribe, clerk = "town/baker", "town/guest", "town/player", "town/marshal", "town/scribe", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[marshal] = SpatialEntity{Name: "marshal", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, marshal} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == marshal
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-marshal", ActionSpeak, ActionArgs{Target: marshal, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == marshal {
 			open = note
 		}
@@ -11860,33 +11860,33 @@ func freshAnswerDrawsAttentionBackOver(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-over", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[scribe] = SpatialEntity{Name: "scribe", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[scribe] = SpatialEntity{Name: "scribe", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, scribe, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == scribe
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-scribe", ActionSpeak, ActionArgs{Target: scribe, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == scribe {
 			open = note
 		}
@@ -11922,11 +11922,11 @@ func freshAnswerDrawsAttentionBackOver(t *testing.T) *Coordinator {
 
 func TestRepeatedLineAfterTheAfreshMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheAfreshMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11934,12 +11934,12 @@ func TestRepeatedLineAfterTheAfreshMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -11951,11 +11951,11 @@ func TestRepeatedLineAfterTheAfreshMissSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheAfreshMiss(t *testing.T) {
 	c := nextCircleAfterTheAfreshMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -11967,17 +11967,17 @@ func TestBothRepeatTheLineAfterTheAfreshMiss(t *testing.T) {
 
 func TestHeardCircleAfterTheAfreshMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheAfreshMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -11985,7 +11985,7 @@ func TestHeardCircleAfterTheAfreshMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -12008,36 +12008,36 @@ func TestNextCircleAfterTheAfreshMissIsHeard(t *testing.T) {
 func nextCircleAfterTheAfreshMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAfresh(t)
-	const baker, guest, player, herald, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/herald", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, herald, clerk = "town/baker", "town/guest", "town/player", "town/herald", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[herald] = SpatialEntity{Name: "herald", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[herald] = SpatialEntity{Name: "herald", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, herald, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == herald
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-herald", ActionSpeak, ActionArgs{Target: herald, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == herald {
 			open = note
 		}
@@ -12073,11 +12073,11 @@ func nextCircleAfterTheAfreshMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnAfreshRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAfresh(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12085,12 +12085,12 @@ func TestDrawnAfreshRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-afresh"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -12103,11 +12103,11 @@ func TestDrawnAfreshRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAfresh(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-afresh"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -12120,17 +12120,17 @@ func TestDrawnAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnAfreshSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAfresh(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12138,7 +12138,7 @@ func TestDrawnAfreshSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -12161,21 +12161,21 @@ func TestFreshAnswerDrawsAttentionBackAfresh(t *testing.T) {
 func freshAnswerDrawsAttentionBackAfresh(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheAnewMissIsHeard(t)
-	const baker, guest, player, steward, valet, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/steward", "bakery/valet", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[steward] = SpatialEntity{Name: "steward", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, steward, valet, clerk = "town/baker", "town/guest", "town/player", "town/steward", "town/valet", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[steward] = SpatialEntity{Name: "steward", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, steward} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == steward
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-steward", ActionSpeak, ActionArgs{Target: steward, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == steward {
 			open = note
 		}
@@ -12193,33 +12193,33 @@ func freshAnswerDrawsAttentionBackAfresh(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-afresh", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-afresh", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[valet] = SpatialEntity{Name: "valet", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[valet] = SpatialEntity{Name: "valet", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, valet, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == valet
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-valet", ActionSpeak, ActionArgs{Target: valet, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == valet {
 			open = note
 		}
@@ -12255,11 +12255,11 @@ func freshAnswerDrawsAttentionBackAfresh(t *testing.T) *Coordinator {
 
 func TestRepeatedLineAfterTheAnewMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheAnewMissIsHeard(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12267,12 +12267,12 @@ func TestRepeatedLineAfterTheAnewMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -12284,11 +12284,11 @@ func TestRepeatedLineAfterTheAnewMissSurvivesReopen(t *testing.T) {
 
 func TestBothRepeatTheLineAfterTheAnewMiss(t *testing.T) {
 	c := nextCircleAfterTheAnewMissIsHeard(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
@@ -12300,17 +12300,17 @@ func TestBothRepeatTheLineAfterTheAnewMiss(t *testing.T) {
 
 func TestHeardCircleAfterTheAnewMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheAnewMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12318,7 +12318,7 @@ func TestHeardCircleAfterTheAnewMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -12341,36 +12341,36 @@ func TestNextCircleAfterTheAnewMissIsHeard(t *testing.T) {
 func nextCircleAfterTheAnewMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAnew(t)
-	const baker, guest, player, envoy, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/envoy", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, envoy, clerk = "town/baker", "town/guest", "town/player", "town/envoy", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[envoy] = SpatialEntity{Name: "envoy", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[envoy] = SpatialEntity{Name: "envoy", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, envoy, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == envoy
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-envoy", ActionSpeak, ActionArgs{Target: envoy, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == envoy {
 			open = note
 		}
@@ -12406,11 +12406,11 @@ func nextCircleAfterTheAnewMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnAnewRepliesSurviveReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAnew(t)
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12418,12 +12418,12 @@ func TestDrawnAnewRepliesSurviveReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	c.town = restored
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "reopened-baker-anew"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -12436,11 +12436,11 @@ func TestDrawnAnewRepliesSurviveReopen(t *testing.T) {
 
 func TestDrawnAnewSplitIsWhatTheyRepeat(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAnew(t)
-	const baker, guest, customer = "bakery/baker", "bakery/guest", "bakery/customer"
+	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
-		who := c.bakery.Entities[id]
-		who.Placement = c.bakery.Entities[customer].Placement
-		c.bakery.Entities[id] = who
+		who := c.town.Entities[id]
+		who.Placement = c.town.Entities[customer].Placement
+		c.town.Entities[id] = who
 		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "ask-baker-anew"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
@@ -12453,17 +12453,17 @@ func TestDrawnAnewSplitIsWhatTheyRepeat(t *testing.T) {
 
 func TestDrawnAnewSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAnew(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12471,7 +12471,7 @@ func TestDrawnAnewSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -12494,21 +12494,21 @@ func TestFreshAnswerDrawsAttentionBackAnew(t *testing.T) {
 func freshAnswerDrawsAttentionBackAnew(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheFurtherMissIsHeard(t)
-	const baker, guest, player, pilot, guard, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/pilot", "bakery/guard", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[pilot] = SpatialEntity{Name: "pilot", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, pilot, guard, clerk = "town/baker", "town/guest", "town/player", "town/pilot", "town/guard", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[pilot] = SpatialEntity{Name: "pilot", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, pilot} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == pilot
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-pilot", ActionSpeak, ActionArgs{Target: pilot, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == pilot {
 			open = note
 		}
@@ -12526,33 +12526,33 @@ func freshAnswerDrawsAttentionBackAnew(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-anew", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-anew", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[guard] = SpatialEntity{Name: "guard", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[guard] = SpatialEntity{Name: "guard", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, guard, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == guard
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-guard", ActionSpeak, ActionArgs{Target: guard, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == guard {
 			open = note
 		}
@@ -12588,17 +12588,17 @@ func freshAnswerDrawsAttentionBackAnew(t *testing.T) *Coordinator {
 
 func TestHeardCircleAfterTheFurtherMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheFurtherMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12606,7 +12606,7 @@ func TestHeardCircleAfterTheFurtherMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -12629,36 +12629,36 @@ func TestNextCircleAfterTheFurtherMissIsHeard(t *testing.T) {
 func nextCircleAfterTheFurtherMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackYetAgain(t)
-	const baker, guest, player, scout, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/scout", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, scout, clerk = "town/baker", "town/guest", "town/player", "town/scout", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[scout] = SpatialEntity{Name: "scout", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[scout] = SpatialEntity{Name: "scout", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, scout, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == scout
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-scout", ActionSpeak, ActionArgs{Target: scout, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == scout {
 			open = note
 		}
@@ -12694,17 +12694,17 @@ func nextCircleAfterTheFurtherMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnYetAgainSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackYetAgain(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12712,7 +12712,7 @@ func TestDrawnYetAgainSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -12735,21 +12735,21 @@ func TestFreshAnswerDrawsAttentionBackYetAgain(t *testing.T) {
 func freshAnswerDrawsAttentionBackYetAgain(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheLatestMissIsHeard(t)
-	const baker, guest, player, guide, host, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/guide", "bakery/host", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[guide] = SpatialEntity{Name: "guide", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, guide, host, clerk = "town/baker", "town/guest", "town/player", "town/guide", "town/host", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[guide] = SpatialEntity{Name: "guide", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, guide} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == guide
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-guide", ActionSpeak, ActionArgs{Target: guide, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == guide {
 			open = note
 		}
@@ -12767,33 +12767,33 @@ func freshAnswerDrawsAttentionBackYetAgain(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-yet-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-yet-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[host] = SpatialEntity{Name: "host", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[host] = SpatialEntity{Name: "host", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, host, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == host
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-host", ActionSpeak, ActionArgs{Target: host, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == host {
 			open = note
 		}
@@ -12829,17 +12829,17 @@ func freshAnswerDrawsAttentionBackYetAgain(t *testing.T) *Coordinator {
 
 func TestHeardCircleAfterTheLatestMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheLatestMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12847,7 +12847,7 @@ func TestHeardCircleAfterTheLatestMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -12870,36 +12870,36 @@ func TestNextCircleAfterTheLatestMissIsHeard(t *testing.T) {
 func nextCircleAfterTheLatestMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackOnceMore(t)
-	const baker, guest, player, rider, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/rider", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, rider, clerk = "town/baker", "town/guest", "town/player", "town/rider", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[rider] = SpatialEntity{Name: "rider", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[rider] = SpatialEntity{Name: "rider", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, rider, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == rider
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-rider", ActionSpeak, ActionArgs{Target: rider, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == rider {
 			open = note
 		}
@@ -12935,17 +12935,17 @@ func nextCircleAfterTheLatestMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnOnceMoreSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackOnceMore(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -12953,7 +12953,7 @@ func TestDrawnOnceMoreSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -12976,21 +12976,21 @@ func TestFreshAnswerDrawsAttentionBackOnceMore(t *testing.T) {
 func freshAnswerDrawsAttentionBackOnceMore(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheSecondMissIsHeard(t)
-	const baker, guest, player, miller, page, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/miller", "bakery/page", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[miller] = SpatialEntity{Name: "miller", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, miller, page, clerk = "town/baker", "town/guest", "town/player", "town/miller", "town/page", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[miller] = SpatialEntity{Name: "miller", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, miller} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == miller
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-miller", ActionSpeak, ActionArgs{Target: miller, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == miller {
 			open = note
 		}
@@ -13008,33 +13008,33 @@ func freshAnswerDrawsAttentionBackOnceMore(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-once-more", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[page] = SpatialEntity{Name: "page", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[page] = SpatialEntity{Name: "page", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, page, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == page
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-page", ActionSpeak, ActionArgs{Target: page, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == page {
 			open = note
 		}
@@ -13070,17 +13070,17 @@ func freshAnswerDrawsAttentionBackOnceMore(t *testing.T) *Coordinator {
 
 func TestHeardCircleAfterTheSecondMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheSecondMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -13088,7 +13088,7 @@ func TestHeardCircleAfterTheSecondMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -13111,36 +13111,36 @@ func TestNextCircleAfterTheSecondMissIsHeard(t *testing.T) {
 func nextCircleAfterTheSecondMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsAttentionBackAgain(t)
-	const baker, guest, player, courier, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/courier", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, courier, clerk = "town/baker", "town/guest", "town/player", "town/courier", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[courier] = SpatialEntity{Name: "courier", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[courier] = SpatialEntity{Name: "courier", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, courier, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == courier
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-courier", ActionSpeak, ActionArgs{Target: courier, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == courier {
 			open = note
 		}
@@ -13176,17 +13176,17 @@ func nextCircleAfterTheSecondMissIsHeard(t *testing.T) *Coordinator {
 
 func TestDrawnAgainSplitSurvivesReopen(t *testing.T) {
 	c := freshAnswerDrawsAttentionBackAgain(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -13194,7 +13194,7 @@ func TestDrawnAgainSplitSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -13217,21 +13217,21 @@ func TestFreshAnswerDrawsAttentionBackAgain(t *testing.T) {
 func freshAnswerDrawsAttentionBackAgain(t *testing.T) *Coordinator {
 	t.Helper()
 	c := nextCircleAfterTheMissIsHeard(t)
-	const baker, guest, player, patron, regular, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/patron", "bakery/regular", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[patron] = SpatialEntity{Name: "patron", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, patron, regular, clerk = "town/baker", "town/guest", "town/player", "town/patron", "town/regular", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[patron] = SpatialEntity{Name: "patron", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, patron} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == patron
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-patron", ActionSpeak, ActionArgs{Target: patron, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == patron {
 			open = note
 		}
@@ -13249,33 +13249,33 @@ func freshAnswerDrawsAttentionBackAgain(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-again", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[regular] = SpatialEntity{Name: "regular", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[regular] = SpatialEntity{Name: "regular", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, regular, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == regular
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-regular", ActionSpeak, ActionArgs{Target: regular, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == regular {
 			open = note
 		}
@@ -13311,17 +13311,17 @@ func freshAnswerDrawsAttentionBackAgain(t *testing.T) *Coordinator {
 
 func TestHeardCircleAfterTheMissSurvivesReopen(t *testing.T) {
 	c := nextCircleAfterTheMissIsHeard(t)
-	const baker, guest = "bakery/baker", "bakery/guest"
+	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -13329,7 +13329,7 @@ func TestHeardCircleAfterTheMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	afterGuest, err := c.Journal(guest)
 	afterBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil || len(afterGuest) == 0 || len(afterBaker) == 0 {
@@ -13352,36 +13352,36 @@ func TestNextCircleAfterTheMissIsHeard(t *testing.T) {
 func nextCircleAfterTheMissIsHeard(t *testing.T) *Coordinator {
 	t.Helper()
 	c := freshAnswerDrawsTheBringerBack(t)
-	const baker, guest, player, zeal, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/zeal", "bakery/clerk"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention, c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	const baker, guest, player, zeal, clerk = "town/baker", "town/guest", "town/player", "town/zeal", "town/clerk"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" || c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention, c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[zeal] = SpatialEntity{Name: "zeal", Kind: Actor, Placement: station, Seated: true}
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[zeal] = SpatialEntity{Name: "zeal", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, zeal, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == zeal
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-zeal", ActionSpeak, ActionArgs{Target: zeal, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == zeal {
 			open = note
 		}
@@ -13422,21 +13422,21 @@ func TestFreshAnswerDrawsTheBringerBack(t *testing.T) {
 func freshAnswerDrawsTheBringerBack(t *testing.T) *Coordinator {
 	t.Helper()
 	c := fadedBringerHearsTheCircle(t)
-	const baker, guest, player, visitor, calm, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/visitor", "bakery/calm", "bakery/clerk"
-	heard := c.bakery.Entities[guest].Placement
-	station := c.bakery.Entities[player].Placement
-	c.bakery.Entities[visitor] = SpatialEntity{Name: "visitor", Kind: Actor, Placement: station, Seated: true}
+	const baker, guest, player, visitor, calm, clerk = "town/baker", "town/guest", "town/player", "town/visitor", "town/calm", "town/clerk"
+	heard := c.town.Entities[guest].Placement
+	station := c.town.Entities[player].Placement
+	c.town.Entities[visitor] = SpatialEntity{Name: "visitor", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{baker, guest, player, visitor} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == visitor
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-visitor", ActionSpeak, ActionArgs{Target: visitor, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == visitor {
 			open = note
 		}
@@ -13454,33 +13454,33 @@ func freshAnswerDrawsTheBringerBack(t *testing.T) *Coordinator {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "draw-back", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != player || !c.bakery.Entities[guest].Occupied || c.bakery.Entities[baker].Attention != "" || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied, c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(guest, spatialProposal(c, "draw-back", ActionSpeak, ActionArgs{Target: player, Speech: heavy})); r.Status != "accepted" || c.town.Entities[guest].Attention != player || !c.town.Entities[guest].Occupied || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
-	c.bakery.Entities[calm] = SpatialEntity{Name: "calm", Kind: Actor, Placement: station, Seated: true}
+	c.town.Entities[calm] = SpatialEntity{Name: "calm", Kind: Actor, Placement: station, Seated: true}
 	for _, id := range []string{player, calm, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == calm
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-calm", ActionSpeak, ActionArgs{Target: calm, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	open = NotebookEntry{}
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == calm {
 			open = note
 		}
@@ -13515,25 +13515,25 @@ func freshAnswerDrawsTheBringerBack(t *testing.T) *Coordinator {
 }
 
 func askFadedBringer(c *Coordinator, name string) Result {
-	const guest, customer = "bakery/guest", "bakery/customer"
-	who := c.bakery.Entities[guest]
-	who.Placement = c.bakery.Entities[customer].Placement
-	c.bakery.Entities[guest] = who
+	const guest, customer = "town/guest", "town/customer"
+	who := c.town.Entities[guest]
+	who.Placement = c.town.Entities[customer].Placement
+	c.town.Entities[guest] = who
 	return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: guest, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 }
 
 func TestFadedBringerSurvivesReopen(t *testing.T) {
 	c := fadedBringerHearsTheCircle(t)
-	const guest = "bakery/guest"
+	const guest = "town/guest"
 	before, err := c.Journal(guest)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -13541,7 +13541,7 @@ func TestFadedBringerSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	after, err := c.Journal(guest)
 	if err != nil {
 		t.Fatal(err)
@@ -13559,9 +13559,9 @@ func TestFadedBringerHearsTheCircle(t *testing.T) {
 func fadedBringerHearsTheCircle(t *testing.T) *Coordinator {
 	t.Helper()
 	c := fadedFreshAnswerHearsTheCircle(t)
-	const guest = "bakery/guest"
-	if c.bakery.Entities[guest].Occupied || c.bakery.Entities[guest].Attention != "" {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[guest].Attention)
+	const guest = "town/guest"
+	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention)
 	}
 	pages, err := c.Journal(guest)
 	if err != nil {
@@ -13581,26 +13581,26 @@ func TestFadedFreshAnswerReleasesAttention(t *testing.T) {
 func fadedFreshAnswerHearsTheCircle(t *testing.T) *Coordinator {
 	t.Helper()
 	c, heard, station := attentionDrawnBack(t)
-	const baker, player = "bakery/baker", "bakery/player"
-	if c.bakery.Entities[baker].Attention == "" || !c.bakery.Entities[baker].Occupied {
-		t.Fatal(c.bakery.Entities[baker].Attention, c.bakery.Entities[baker].Occupied)
+	const baker, player = "town/baker", "town/player"
+	if c.town.Entities[baker].Attention == "" || !c.town.Entities[baker].Occupied {
+		t.Fatal(c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
 	for _, name := range []string{"quiet-a", "quiet-b", "quiet-c", "quiet-d"} {
-		if !c.bakery.Entities[baker].Occupied {
+		if !c.town.Entities[baker].Occupied {
 			break
 		}
 		for _, id := range []string{baker, player} {
-			who := c.bakery.Entities[id]
+			who := c.town.Entities[id]
 			who.Placement = station
 			who.Seated = false
-			c.bakery.Entities[id] = who
+			c.town.Entities[id] = who
 		}
 		if r := c.Submit(player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") {
 			t.Fatal(r)
 		}
 	}
-	if c.bakery.Entities[baker].Occupied || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(c.bakery.Entities[baker].Occupied, c.bakery.Entities[baker].Attention)
+	if c.town.Entities[baker].Occupied || c.town.Entities[baker].Attention != "" {
+		t.Fatal(c.town.Entities[baker].Occupied, c.town.Entities[baker].Attention)
 	}
 	finishDrawnAside(t, c, heard, station)
 	pages, err := c.Journal(baker)
@@ -13617,41 +13617,41 @@ func fadedFreshAnswerHearsTheCircle(t *testing.T) *Coordinator {
 func TestFreshHeavyAnswerDrawsAttentionBack(t *testing.T) {
 	c, heard, station := attentionDrawnBack(t)
 	finishDrawnAside(t, c, heard, station)
-	pages, err := c.Journal("bakery/baker")
+	pages, err := c.Journal("town/baker")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.Entities["bakery/baker"].Attention != "" || !strings.Contains(journalSpeech(pages), "I was following another conversation. I missed what they said.") {
-		t.Fatal(c.bakery.Entities["bakery/baker"].Attention, journalSpeech(pages))
+	if c.town.Entities["town/baker"].Attention != "" || !strings.Contains(journalSpeech(pages), "I was following another conversation. I missed what they said.") {
+		t.Fatal(c.town.Entities["town/baker"].Attention, journalSpeech(pages))
 	}
 }
 
 func attentionDrawnBack(t *testing.T) (*Coordinator, Placement, Placement) {
 	t.Helper()
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare, clerk = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare", "bakery/clerk"
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	const baker, porter, player, guest, spare, clerk = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/clerk"
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.bakery.Entities[baker].Attention != "" {
-		t.Fatal(r, c.bakery.Entities[baker].Attention)
+	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[baker].Attention != "" {
+		t.Fatal(r, c.town.Entities[baker].Attention)
 	}
 	for _, id := range []string{baker, player, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == player
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(baker, spatialProposal(c, "ask-again", ActionSpeak, ActionArgs{Target: player, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == player {
 			open = note
 		}
@@ -13669,39 +13669,39 @@ func attentionDrawnBack(t *testing.T) (*Coordinator, Placement, Placement) {
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: heavy})); r.Status != "accepted" || c.bakery.Entities[baker].Attention != guest {
-		t.Fatal(r, c.bakery.Entities[baker].Attention)
+	if r := c.Submit(guest, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: heavy})); r.Status != "accepted" || c.town.Entities[baker].Attention != guest {
+		t.Fatal(r, c.town.Entities[baker].Attention)
 	}
 	return c, heard, station
 }
 
 func finishDrawnAside(t *testing.T, c *Coordinator, heard, station Placement) {
 	t.Helper()
-	const baker, guest, player, spare, clerk = "bakery/baker", "bakery/guest", "bakery/player", "bakery/spare", "bakery/clerk"
-	c.bakery.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
+	const baker, guest, player, spare, clerk = "town/baker", "town/guest", "town/player", "town/spare", "town/clerk"
+	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
 	for _, id := range []string{player, spare, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		person := c.bakery.Entities[id]
+		person := c.town.Entities[id]
 		person.Placement = station
 		person.Seated = false
-		c.bakery.Entities[id] = person
+		c.town.Entities[id] = person
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -13731,51 +13731,51 @@ func TestRoutineAnswerReleasesTheBringer(t *testing.T) {
 func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 	t.Helper()
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare, clerk = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare", "bakery/clerk"
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	const baker, porter, player, guest, spare, clerk = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/clerk"
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.bakery.Entities[guest].Attention != baker {
-		t.Fatal(r, c.bakery.Entities[guest].Attention)
+	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[guest].Attention != baker {
+		t.Fatal(r, c.town.Entities[guest].Attention)
 	}
 	for _, id := range []string{guest, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "guest-routine", ActionSpeak, ActionArgs{Target: guest, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.bakery.Entities[guest].Attention != "" || c.bakery.Entities[guest].Occupied {
-		t.Fatal(r, c.bakery.Entities[guest].Attention, c.bakery.Entities[guest].Occupied)
+	if r := c.Submit(player, spatialProposal(c, "guest-routine", ActionSpeak, ActionArgs{Target: guest, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[guest].Attention != "" || c.town.Entities[guest].Occupied {
+		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied)
 	}
-	c.bakery.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
+	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
 	for _, id := range []string{player, spare, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = heard
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[clerk] {
+	for _, note := range c.town.Notebooks[clerk] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -13811,16 +13811,16 @@ func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 
 func TestUnrestoredMissSurvivesReopen(t *testing.T) {
 	c := weightLiftedAfterTheMiss(t)
-	const baker, customer = "bakery/baker", "bakery/customer"
+	const baker, customer = "town/baker", "town/customer"
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -13828,7 +13828,7 @@ func TestUnrestoredMissSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	after, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -13845,11 +13845,11 @@ func TestUnrestoredMissSurvivesReopen(t *testing.T) {
 
 func TestRoutineAskerStillHearsTheCheckIn(t *testing.T) {
 	c := weightLiftedAfterTheMiss(t)
-	const baker, player = "bakery/baker", "bakery/player"
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[player].Placement
+	const baker, player = "town/baker", "town/player"
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[player].Placement
 	who.Seated = false
-	c.bakery.Entities[baker] = who
+	c.town.Entities[baker] = who
 	if r := c.Submit(player, spatialProposal(c, "own-check-in", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "You checked in on me. I told you I felt fine.") ||
 		strings.Contains(r.Message, "I missed what you said.") || strings.Contains(r.Message, "other table") {
@@ -13866,10 +13866,10 @@ func TestRoutineAskerStillHearsTheCheckIn(t *testing.T) {
 
 func TestHeardLineIsWhatGetsRepeated(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	const baker, customer = "bakery/baker", "bakery/customer"
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[customer].Placement
-	c.bakery.Entities[baker] = who
+	const baker, customer = "town/baker", "town/customer"
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[customer].Placement
+	c.town.Entities[baker] = who
 	if r := c.Submit(customer, spatialProposal(c, "retell", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
@@ -13885,11 +13885,11 @@ func TestHeardLineIsWhatGetsRepeated(t *testing.T) {
 
 func TestRoutineAskerDoesNotHearTheOtherCircle(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	const baker, player = "bakery/baker", "bakery/player"
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[player].Placement
+	const baker, player = "town/baker", "town/player"
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[player].Placement
 	who.Seated = false
-	c.bakery.Entities[baker] = who
+	c.town.Entities[baker] = who
 	if r := c.Submit(player, spatialProposal(c, "own-check-in", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "You checked in on me. I told you I felt fine.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
@@ -13906,16 +13906,16 @@ func TestRoutineAskerDoesNotHearTheOtherCircle(t *testing.T) {
 
 func TestSplitAccountSurvivesReopen(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	const baker, player, customer = "bakery/baker", "bakery/player", "bakery/customer"
+	const baker, player, customer = "town/baker", "town/player", "town/customer"
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -13923,7 +13923,7 @@ func TestSplitAccountSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	after, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -13932,17 +13932,17 @@ func TestSplitAccountSurvivesReopen(t *testing.T) {
 	if journalSpeech(before) != text || !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the customer speak from the other table.") {
 		t.Fatal(text)
 	}
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[player].Placement
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[player].Placement
 	who.Seated = false
-	c.bakery.Entities[baker] = who
+	c.town.Entities[baker] = who
 	if r := c.Submit(player, spatialProposal(c, "own-check-in", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "You checked in on me. I told you I felt fine.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	who = c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[customer].Placement
-	c.bakery.Entities[baker] = who
+	who = c.town.Entities[baker]
+	who.Placement = c.town.Entities[customer].Placement
+	c.town.Entities[baker] = who
 	if r := c.Submit(customer, spatialProposal(c, "retell", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I missed what you said.") || strings.Contains(r.Message, "felt fine") {
 		t.Fatal(r)
@@ -13951,10 +13951,10 @@ func TestSplitAccountSurvivesReopen(t *testing.T) {
 
 func TestYieldedListenerHearsThatTheyLetThemGoFirst(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	const baker, neighbor = "bakery/baker", "bakery/neighbor"
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[neighbor].Placement
-	c.bakery.Entities[baker] = who
+	const baker, neighbor = "town/baker", "town/neighbor"
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[neighbor].Placement
+	c.town.Entities[baker] = who
 	if r := c.Submit(neighbor, spatialProposal(c, "yield", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
 		!strings.Contains(r.Message, "The neighbor let them go first.") ||
@@ -13972,16 +13972,16 @@ func TestYieldedListenerHearsThatTheyLetThemGoFirst(t *testing.T) {
 
 func TestYieldSurvivesReopen(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	const baker, neighbor = "bakery/baker", "bakery/neighbor"
+	const baker, neighbor = "town/baker", "town/neighbor"
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -13989,7 +13989,7 @@ func TestYieldSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	after, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -13998,9 +13998,9 @@ func TestYieldSurvivesReopen(t *testing.T) {
 	if journalSpeech(before) != text || !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the customer speak from the other table.") {
 		t.Fatal(text)
 	}
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[neighbor].Placement
-	c.bakery.Entities[baker] = who
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[neighbor].Placement
+	c.town.Entities[baker] = who
 	if r := c.Submit(neighbor, spatialProposal(c, "yield", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
 		!strings.Contains(r.Message, "The neighbor let them go first.") ||
@@ -14011,10 +14011,10 @@ func TestYieldSurvivesReopen(t *testing.T) {
 
 func TestOutsiderHearsTheYield(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	const baker, spare = "bakery/baker", "bakery/spare"
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[spare].Placement
-	c.bakery.Entities[baker] = who
+	const baker, spare = "town/baker", "town/spare"
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[spare].Placement
+	c.town.Entities[baker] = who
 	if r := c.Submit(spare, spatialProposal(c, "outside", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
 		!strings.Contains(r.Message, "The neighbor let them go first.") ||
@@ -14032,18 +14032,18 @@ func TestOutsiderHearsTheYield(t *testing.T) {
 
 func TestCheckInReplyLeavesTheOutsiderAccount(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	const baker, player, spare = "bakery/baker", "bakery/player", "bakery/spare"
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[player].Placement
+	const baker, player, spare = "town/baker", "town/player", "town/spare"
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[player].Placement
 	who.Seated = false
-	c.bakery.Entities[baker] = who
+	c.town.Entities[baker] = who
 	if r := c.Submit(player, spatialProposal(c, "own-check-in", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "You checked in on me. I told you I felt fine.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	who = c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[spare].Placement
-	c.bakery.Entities[baker] = who
+	who = c.town.Entities[baker]
+	who.Placement = c.town.Entities[spare].Placement
+	c.town.Entities[baker] = who
 	if r := c.Submit(spare, spatialProposal(c, "outside", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
 		!strings.Contains(r.Message, "The neighbor let them go first.") ||
@@ -14061,16 +14061,16 @@ func TestCheckInReplyLeavesTheOutsiderAccount(t *testing.T) {
 
 func TestCheckInThenOutsiderSurvivesReopen(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	const baker, player, spare = "bakery/baker", "bakery/player", "bakery/spare"
+	const baker, player, spare = "town/baker", "town/player", "town/spare"
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -14078,7 +14078,7 @@ func TestCheckInThenOutsiderSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	after, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -14087,17 +14087,17 @@ func TestCheckInThenOutsiderSurvivesReopen(t *testing.T) {
 	if journalSpeech(before) != text || !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the customer speak from the other table.") {
 		t.Fatal(text)
 	}
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[player].Placement
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[player].Placement
 	who.Seated = false
-	c.bakery.Entities[baker] = who
+	c.town.Entities[baker] = who
 	if r := c.Submit(player, spatialProposal(c, "own-check-in", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "You checked in on me. I told you I felt fine.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	who = c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[spare].Placement
-	c.bakery.Entities[baker] = who
+	who = c.town.Entities[baker]
+	who.Placement = c.town.Entities[spare].Placement
+	c.town.Entities[baker] = who
 	if r := c.Submit(spare, spatialProposal(c, "outside", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
 		!strings.Contains(r.Message, "The neighbor let them go first.") ||
@@ -14108,7 +14108,7 @@ func TestCheckInThenOutsiderSurvivesReopen(t *testing.T) {
 
 func TestNextWordsGetThroughAfterTheLift(t *testing.T) {
 	c := nextWordsAfterTheLift(t)
-	pages, err := c.Journal("bakery/baker")
+	pages, err := c.Journal("town/baker")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -14121,42 +14121,42 @@ func TestNextWordsGetThroughAfterTheLift(t *testing.T) {
 func nextWordsAfterTheLift(t *testing.T) *Coordinator {
 	t.Helper()
 	c := weightLiftedAfterTheMiss(t)
-	const baker, player, guest, spare, customer, neighbor = "bakery/baker", "bakery/player", "bakery/guest", "bakery/spare", "bakery/customer", "bakery/neighbor"
-	station := c.bakery.Entities[player].Placement
+	const baker, player, guest, spare, customer, neighbor = "town/baker", "town/player", "town/guest", "town/spare", "town/customer", "town/neighbor"
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-again", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	hide := c.bakery.Entities[customer].Placement
+	hide := c.town.Entities[customer].Placement
 	found := false
-	for y := 0; y < bakeryHeight && !found; y++ {
-		for x := 0; x < bakeryWidth; x++ {
+	for y := 0; y < roomHeight && !found; y++ {
+		for x := 0; x < roomWidth; x++ {
 			heard := hide
 			heard.Cell.X, heard.Cell.Y = x, y
-			if heard == hide || !c.bakery.isFloorCell(heard.Cell) {
+			if heard == hide || !c.town.isFloorCell(heard.Cell) {
 				continue
 			}
-			who := c.bakery.Entities[baker]
+			who := c.town.Entities[baker]
 			who.Placement, who.Seated = heard, false
-			c.bakery.Entities[baker] = who
-			view, err := c.bakery.Observe(c.scope, baker)
+			c.town.Entities[baker] = who
+			view, err := c.town.Observe(c.scope, baker)
 			if err == nil && view.hasTarget(customer) && view.hasTarget(neighbor) && view.hasTarget(player) && view.hasTarget(guest) &&
-				c.bakery.soundReaches(hide.Cell, heard.Cell, conversationReach) {
+				c.town.soundReaches(hide.Cell, heard.Cell, conversationReach) {
 				found = true
 				break
 			}
 		}
 	}
-	if !found || c.bakery.Entities[baker].Occupied {
-		t.Fatal(found, c.bakery.Entities[baker].Occupied)
+	if !found || c.town.Entities[baker].Occupied {
+		t.Fatal(found, c.town.Entities[baker].Occupied)
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -14190,7 +14190,7 @@ func nextWordsAfterTheLift(t *testing.T) *Coordinator {
 
 func TestLiftedWeightLeavesTheMiss(t *testing.T) {
 	c := weightLiftedAfterTheMiss(t)
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -14198,29 +14198,29 @@ func TestLiftedWeightLeavesTheMiss(t *testing.T) {
 func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 	t.Helper()
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare, customer = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare", "bakery/customer"
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	const baker, porter, player, guest, spare, customer = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/customer"
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	bakerAt := c.bakery.Entities[baker]
+	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
-	c.bakery.Entities[baker] = bakerAt
+	c.town.Entities[baker] = bakerAt
 	for _, id := range []string{player, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -14249,17 +14249,17 @@ func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 		t.Fatal(journalSpeech(missed))
 	}
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
-	who := c.bakery.Entities[baker]
-	who.Placement = c.bakery.Entities[customer].Placement
-	c.bakery.Entities[baker] = who
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[customer].Placement
+	c.town.Entities[baker] = who
 	if r := c.Submit(customer, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I missed what you said.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
@@ -14269,44 +14269,44 @@ func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 
 func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	if !c.bakery.Entities[baker].Occupied {
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the delivery time to linger")
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	bakerAt := c.bakery.Entities[baker]
+	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
-	c.bakery.Entities[baker] = bakerAt
-	porterAt := c.bakery.Entities[porter]
+	c.town.Entities[baker] = bakerAt
+	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
-	c.bakery.Entities[porter] = porterAt
+	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -14331,17 +14331,17 @@ func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
-		t.Fatal(c.bakery.Entities[baker].Occupied, journalSpeech(pages))
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestResidentAnswersBothCircles(t *testing.T) {
 	c := residentBetween(t, false, false, false)
-	const baker, porter, customer = "bakery/baker", "bakery/porter", "bakery/customer"
+	const baker, porter, customer = "town/baker", "town/porter", "town/customer"
 	var said []string
 	for _, e := range c.History() {
 		if e.ActorID == porter && e.Payload.Dialogue.Statement.Intent == "both" {
@@ -14353,10 +14353,10 @@ func TestResidentAnswersBothCircles(t *testing.T) {
 		t.Fatal(said)
 	}
 	ask := func(who, id string) Result {
-		at := c.bakery.Entities[who].Placement
-		listener := c.bakery.Entities[porter]
+		at := c.town.Entities[who].Placement
+		listener := c.town.Entities[porter]
 		listener.Placement = at
-		c.bakery.Entities[porter] = listener
+		c.town.Entities[porter] = listener
 		return c.Submit(who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the baker ask the player how they were holding up.") || strings.Contains(r.Message, "other table") {
@@ -14374,14 +14374,14 @@ func TestResidentAnswersBothCircles(t *testing.T) {
 	if again != 2 {
 		t.Fatal(again)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestResidentAsksToRepeatOverlap(t *testing.T) {
 	c := residentBetween(t, true, false, false)
-	const baker, porter, customer = "bakery/baker", "bakery/porter", "bakery/customer"
+	const baker, porter, customer = "town/baker", "town/porter", "town/customer"
 	var said []string
 	for _, e := range c.History() {
 		if e.ActorID == porter && e.Payload.Dialogue.Statement.Intent == "both" {
@@ -14394,10 +14394,10 @@ func TestResidentAsksToRepeatOverlap(t *testing.T) {
 		t.Fatal(said)
 	}
 	ask := func(who, id string) Result {
-		at := c.bakery.Entities[who].Placement
-		listener := c.bakery.Entities[porter]
+		at := c.town.Entities[who].Placement
+		listener := c.town.Entities[porter]
 		listener.Placement = at
-		c.bakery.Entities[porter] = listener
+		c.town.Entities[porter] = listener
 		return c.Submit(who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the baker ask the player how they were holding up.") || strings.Contains(r.Message, "other table") {
@@ -14416,14 +14416,14 @@ func TestResidentAsksToRepeatOverlap(t *testing.T) {
 	if again != 2 {
 		t.Fatal(again)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHeavyAnswerMissesTheOtherCircle(t *testing.T) {
 	c := residentBetween(t, false, true, false)
-	const baker, porter, customer, calm = "bakery/baker", "bakery/porter", "bakery/customer", "bakery/calm"
+	const baker, porter, customer, calm = "town/baker", "town/porter", "town/customer", "town/calm"
 	var said []string
 	for _, e := range c.History() {
 		if e.ActorID == porter && e.Payload.Dialogue.Statement.Intent == "both" {
@@ -14442,23 +14442,23 @@ func TestHeavyAnswerMissesTheOtherCircle(t *testing.T) {
 	if !strings.Contains(journalSpeech(calmJournal), "I heard the customer speak from the other table.") {
 		t.Fatal(journalSpeech(calmJournal))
 	}
-	at := c.bakery.Entities[customer].Placement
-	who := c.bakery.Entities[porter]
+	at := c.town.Entities[customer].Placement
+	who := c.town.Entities[porter]
 	who.Placement = at
-	c.bakery.Entities[porter] = who
+	c.town.Entities[porter] = who
 	if r := c.Submit(customer, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "Could you say that again? I missed what you said.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHeavyAnswerEases(t *testing.T) {
 	c := residentBetween(t, false, true, true)
-	const baker, porter, spare = "bakery/baker", "bakery/porter", "bakery/spare"
-	if c.bakery.Entities[porter].Occupied {
+	const baker, porter, spare = "town/baker", "town/porter", "town/spare"
+	if c.town.Entities[porter].Occupied {
 		t.Fatal("still occupied")
 	}
 	pages, err := c.Journal(porter)
@@ -14468,15 +14468,15 @@ func TestHeavyAnswerEases(t *testing.T) {
 	if !strings.Contains(journalSpeech(pages), "I missed what they said.") || strings.Contains(journalSpeech(pages), "other table") {
 		t.Fatal(journalSpeech(pages))
 	}
-	station := c.bakery.Entities["bakery/player"].Placement
+	station := c.town.Entities["town/player"].Placement
 	for _, id := range []string{baker, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[spare] {
-		if note.Overheard && note.Open && note.Target == "bakery/player" {
+	for _, note := range c.town.Notebooks[spare] {
+		if note.Overheard && note.Open && note.Target == "town/player" {
 			open = note
 		}
 	}
@@ -14500,32 +14500,32 @@ func TestHeavyAnswerEases(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.Entities[porter].Occupied || !strings.Contains(journalSpeech(after), "I heard the customer speak from the other table.") || !strings.Contains(journalSpeech(after), "I missed what they said.") {
+	if c.town.Entities[porter].Occupied || !strings.Contains(journalSpeech(after), "I heard the customer speak from the other table.") || !strings.Contains(journalSpeech(after), "I missed what they said.") {
 		t.Fatal(journalSpeech(after))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, guest, spare = "bakery/baker", "bakery/porter", "bakery/guest", "bakery/spare"
-	if !c.bakery.Entities[guest].Occupied || c.bakery.Entities[porter].Occupied {
-		t.Fatal(c.bakery.Entities[guest].Occupied, c.bakery.Entities[porter].Occupied)
+	const baker, porter, guest, spare = "town/baker", "town/porter", "town/guest", "town/spare"
+	if !c.town.Entities[guest].Occupied || c.town.Entities[porter].Occupied {
+		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[porter].Occupied)
 	}
-	who := c.bakery.Entities[guest]
-	who.Placement = c.bakery.Entities[porter].Placement
-	c.bakery.Entities[guest] = who
-	station := c.bakery.Entities["bakery/player"].Placement
+	who := c.town.Entities[guest]
+	who.Placement = c.town.Entities[porter].Placement
+	c.town.Entities[guest] = who
+	station := c.town.Entities["town/player"].Placement
 	for _, id := range []string{baker, spare} {
-		at := c.bakery.Entities[id]
+		at := c.town.Entities[id]
 		at.Placement = station
-		c.bakery.Entities[id] = at
+		c.town.Entities[id] = at
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[spare] {
-		if note.Overheard && note.Open && note.Target == "bakery/player" {
+	for _, note := range c.town.Notebooks[spare] {
+		if note.Overheard && note.Open && note.Target == "town/player" {
 			open = note
 		}
 	}
@@ -14550,47 +14550,47 @@ func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	if c.bakery.Entities[guest].Occupied || !strings.Contains(journalSpeech(guestJournal), "I missed what they said.") || strings.Contains(journalSpeech(guestJournal), "other table") ||
+	if c.town.Entities[guest].Occupied || !strings.Contains(journalSpeech(guestJournal), "I missed what they said.") || strings.Contains(journalSpeech(guestJournal), "other table") ||
 		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
 		t.Fatal(journalSpeech(guestJournal), journalSpeech(porterJournal))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	if !c.bakery.Entities[baker].Occupied || c.bakery.Entities[porter].Occupied {
-		t.Fatal(c.bakery.Entities[baker].Occupied, c.bakery.Entities[porter].Occupied)
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	if !c.town.Entities[baker].Occupied || c.town.Entities[porter].Occupied {
+		t.Fatal(c.town.Entities[baker].Occupied, c.town.Entities[porter].Occupied)
 	}
-	station := c.bakery.Entities[player].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		if id == spare {
 			who.Seated = true
 		}
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	heard := c.bakery.Entities[porter].Placement
-	bakerAt := c.bakery.Entities[baker]
+	heard := c.town.Entities[porter].Placement
+	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
-	c.bakery.Entities[baker] = bakerAt
+	c.town.Entities[baker] = bakerAt
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		if id == spare {
 			who.Seated = true
 		}
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -14616,55 +14616,55 @@ func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	if c.bakery.Entities[baker].Occupied || !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
 		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	if !c.bakery.Entities[baker].Occupied {
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the heavy news to linger")
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	bakerAt := c.bakery.Entities[baker]
+	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
-	c.bakery.Entities[baker] = bakerAt
-	porterAt := c.bakery.Entities[porter]
+	c.town.Entities[baker] = bakerAt
+	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
-	c.bakery.Entities[porter] = porterAt
+	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -14689,54 +14689,54 @@ func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
-		t.Fatal(c.bakery.Entities[baker].Occupied, journalSpeech(pages))
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	if !c.bakery.Entities[baker].Occupied {
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the heavy news to linger")
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "other-subject", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") || !c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(player, spatialProposal(c, "other-subject", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") || !c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	bakerAt := c.bakery.Entities[baker]
+	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
-	c.bakery.Entities[baker] = bakerAt
-	porterAt := c.bakery.Entities[porter]
+	c.town.Entities[baker] = bakerAt
+	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
-	c.bakery.Entities[porter] = porterAt
+	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -14766,59 +14766,59 @@ func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHeavyFeelingFades(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	if !c.bakery.Entities[baker].Occupied {
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the heavy news to linger")
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	for _, name := range []string{"quiet-a", "quiet-b", "quiet-c", "quiet-d"} {
-		if !c.bakery.Entities[baker].Occupied {
+		if !c.town.Entities[baker].Occupied {
 			break
 		}
 		for _, id := range []string{baker, player} {
-			who := c.bakery.Entities[id]
+			who := c.town.Entities[id]
 			who.Placement = station
 			who.Seated = false
-			c.bakery.Entities[id] = who
+			c.town.Entities[id] = who
 		}
 		if r := c.Submit(player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	if c.bakery.Entities[baker].Occupied {
+	if c.town.Entities[baker].Occupied {
 		t.Fatal("still occupied")
 	}
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	bakerAt := c.bakery.Entities[baker]
+	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
-	c.bakery.Entities[baker] = bakerAt
-	porterAt := c.bakery.Entities[porter]
+	c.town.Entities[baker] = bakerAt
+	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
-	c.bakery.Entities[porter] = porterAt
+	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -14843,52 +14843,52 @@ func TestHeavyFeelingFades(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
-		t.Fatal(c.bakery.Entities[baker].Occupied, journalSpeech(pages))
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/spare"
-	if !c.bakery.Entities[baker].Occupied {
+	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the heavy news to linger")
 	}
-	heard := c.bakery.Entities[porter].Placement
-	station := c.bakery.Entities[player].Placement
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
 	news := func(name string) {
 		t.Helper()
 		for _, id := range []string{baker, player} {
-			who := c.bakery.Entities[id]
+			who := c.town.Entities[id]
 			who.Placement = station
 			who.Seated = false
-			c.bakery.Entities[id] = who
+			c.town.Entities[id] = who
 		}
 		if r := c.Submit(player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") {
 			t.Fatal(r)
 		}
 	}
 	news("before")
-	if !c.bakery.Entities[baker].Occupied {
+	if !c.town.Entities[baker].Occupied {
 		t.Fatal("faded before the fresh answer")
 	}
 	for _, id := range []string{player, guest, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = id == spare
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	choices, err := c.DialogueChoices(spare, baker)
 	if err != nil {
@@ -14903,28 +14903,28 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 	if reinforce.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(spare, spatialProposal(c, "reinforce", ActionSpeak, ActionArgs{Target: baker, Speech: reinforce})); r.Status != "accepted" || !c.bakery.Entities[baker].Occupied {
-		t.Fatal(r, c.bakery.Entities[baker].Occupied)
+	if r := c.Submit(spare, spatialProposal(c, "reinforce", ActionSpeak, ActionArgs{Target: baker, Speech: reinforce})); r.Status != "accepted" || !c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	news("after-a")
 	news("after-b")
-	if !c.bakery.Entities[baker].Occupied {
+	if !c.town.Entities[baker].Occupied {
 		t.Fatal("faded despite the fresh answer")
 	}
-	bakerAt := c.bakery.Entities[baker]
+	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
-	c.bakery.Entities[baker] = bakerAt
-	porterAt := c.bakery.Entities[porter]
+	c.town.Entities[baker] = bakerAt
+	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
-	c.bakery.Entities[porter] = porterAt
+	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == spare {
 			open = note
 		}
@@ -14954,34 +14954,34 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHeavyNewsStaysWithTheAsker(t *testing.T) {
 	c := residentBetween(t, false, false, true)
-	const baker, player, spare = "bakery/baker", "bakery/player", "bakery/spare"
+	const baker, player, spare = "town/baker", "town/player", "town/spare"
 	heardNews := false
-	for _, note := range c.bakery.Notebooks[player] {
+	for _, note := range c.town.Notebooks[player] {
 		if note.Heard && note.Condition == resting {
 			heardNews = true
 		}
 	}
-	if !heardNews || c.bakery.Entities[player].Occupied || !c.bakery.Entities[baker].Occupied {
-		t.Fatal(heardNews, c.bakery.Entities[player].Occupied, c.bakery.Entities[baker].Occupied)
+	if !heardNews || c.town.Entities[player].Occupied || !c.town.Entities[baker].Occupied {
+		t.Fatal(heardNews, c.town.Entities[player].Occupied, c.town.Entities[baker].Occupied)
 	}
-	heard := c.bakery.Entities["bakery/porter"].Placement
-	station := c.bakery.Entities[player].Placement
-	playerAt := c.bakery.Entities[player]
+	heard := c.town.Entities["town/porter"].Placement
+	station := c.town.Entities[player].Placement
+	playerAt := c.town.Entities[player]
 	playerAt.Placement = heard
 	playerAt.Seated = false
-	c.bakery.Entities[player] = playerAt
+	c.town.Entities[player] = playerAt
 	for _, id := range []string{baker, spare} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		who.Placement = station
 		who.Seated = false
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	choices, err := c.DialogueChoices(spare, baker)
 	if err != nil {
@@ -15003,60 +15003,60 @@ func TestHeavyNewsStaysWithTheAsker(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.Entities[player].Occupied || !c.bakery.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
-		t.Fatal(c.bakery.Entities[player].Occupied, c.bakery.Entities[baker].Occupied, journalSpeech(pages))
+	if c.town.Entities[player].Occupied || !c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+		t.Fatal(c.town.Entities[player].Occupied, c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func residentBetween(t *testing.T, overlap, weighted, spare bool) *Coordinator {
 	t.Helper()
-	scope := Scope{"bakery", "main"}
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(scope, 42)
+	scope := Scope{"town", "main"}
+	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const baker, porter, player, guest, customer = "bakery/baker", "bakery/porter", "bakery/player", "bakery/guest", "bakery/customer"
-	c.bakery.ContentVersion = answerFirstVersion
-	spot := c.bakery.Entities[baker].Placement
+	const baker, porter, player, guest, customer = "town/baker", "town/porter", "town/player", "town/guest", "town/customer"
+	c.town.ContentVersion = answerFirstVersion
+	spot := c.town.Entities[baker].Placement
 	for _, id := range []string{porter, player} {
-		actor := c.bakery.Entities[id]
+		actor := c.town.Entities[id]
 		actor.Placement = spot
-		c.bakery.Entities[id] = actor
+		c.town.Entities[id] = actor
 	}
-	seated := c.bakery.Entities[player]
+	seated := c.town.Entities[player]
 	seated.Seated = true
-	c.bakery.Entities[player] = seated
-	c.bakery.Entities[guest] = SpatialEntity{Name: "guest", Kind: Actor, Placement: spot}
+	c.town.Entities[player] = seated
+	c.town.Entities[guest] = SpatialEntity{Name: "guest", Kind: Actor, Placement: spot}
 	if spare {
-		c.bakery.Entities["bakery/spare"] = SpatialEntity{Name: "spare", Kind: Actor, Placement: spot}
+		c.town.Entities["town/spare"] = SpatialEntity{Name: "spare", Kind: Actor, Placement: spot}
 	}
 	if r := c.Submit(baker, spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: player, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, player, guest} {
-		actor := c.bakery.Entities[id]
+		actor := c.town.Entities[id]
 		actor.Placement = spot
 		if id == player {
 			actor.Seated = true
 		}
-		c.bakery.Entities[id] = actor
+		c.town.Entities[id] = actor
 	}
-	doorY := c.bakery.Entities["bakery/door"].Placement.Cell.Y
+	doorY := c.town.Entities["town/door"].Placement.Cell.Y
 	hidden := false
 	var hide Placement
-	for y := 0; y < bakeryHeight; y++ {
+	for y := 0; y < roomHeight; y++ {
 		if y == doorY {
 			continue
 		}
-		hide = c.bakery.Entities["bakery/door"].Placement
+		hide = c.town.Entities["town/door"].Placement
 		hide.Cell.X, hide.Cell.Y = 0, y
-		away := c.bakery.Entities[porter]
+		away := c.town.Entities[porter]
 		away.Placement, away.Seated = hide, false
-		c.bakery.Entities[porter] = away
-		view, err := c.bakery.Observe(scope, porter)
+		c.town.Entities[porter] = away
+		view, err := c.town.Observe(scope, porter)
 		if err == nil && !view.hasTarget(baker) && !view.hasTarget(player) {
 			hidden = true
 			break
@@ -15065,23 +15065,23 @@ func residentBetween(t *testing.T, overlap, weighted, spare bool) *Coordinator {
 	if !hidden {
 		t.Fatal("no cell hides the other conversation")
 	}
-	c.bakery.Entities[customer] = SpatialEntity{Name: "customer", Kind: Actor, Placement: hide}
-	const neighbor = "bakery/neighbor"
-	c.bakery.Entities[neighbor] = SpatialEntity{Name: "neighbor", Kind: Actor, Placement: hide, Seated: overlap}
+	c.town.Entities[customer] = SpatialEntity{Name: "customer", Kind: Actor, Placement: hide}
+	const neighbor = "town/neighbor"
+	c.town.Entities[neighbor] = SpatialEntity{Name: "neighbor", Kind: Actor, Placement: hide, Seated: overlap}
 	found := false
-	for y := 0; y < bakeryHeight && !found; y++ {
-		for x := 0; x < bakeryWidth; x++ {
+	for y := 0; y < roomHeight && !found; y++ {
+		for x := 0; x < roomWidth; x++ {
 			at := hide
 			at.Cell.X, at.Cell.Y = x, y
-			if at == hide || !c.bakery.isFloorCell(at.Cell) {
+			if at == hide || !c.town.isFloorCell(at.Cell) {
 				continue
 			}
-			who := c.bakery.Entities[porter]
+			who := c.town.Entities[porter]
 			who.Placement, who.Seated, who.Fatigue = at, false, 0
-			c.bakery.Entities[porter] = who
-			view, err := c.bakery.Observe(scope, porter)
+			c.town.Entities[porter] = who
+			view, err := c.town.Observe(scope, porter)
 			if err == nil && view.hasTarget(baker) && view.hasTarget(player) && view.hasTarget(customer) && view.hasTarget(neighbor) &&
-				c.bakery.soundReaches(hide.Cell, at.Cell, conversationReach) {
+				c.town.soundReaches(hide.Cell, at.Cell, conversationReach) {
 				found = true
 				break
 			}
@@ -15091,7 +15091,7 @@ func residentBetween(t *testing.T, overlap, weighted, spare bool) *Coordinator {
 		t.Fatal("no cell sees both circles")
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[guest] {
+	for _, note := range c.town.Notebooks[guest] {
 		if note.Overheard && note.Open && note.Target == player {
 			open = note
 		}
@@ -15110,10 +15110,10 @@ func residentBetween(t *testing.T, overlap, weighted, spare bool) *Coordinator {
 		t.Fatal(choices)
 	}
 	if weighted {
-		who := c.bakery.Entities[porter]
+		who := c.town.Entities[porter]
 		who.Occupied = true
-		c.bakery.Entities[porter] = who
-		c.bakery.Entities["bakery/calm"] = SpatialEntity{Name: "calm", Kind: Actor, Placement: who.Placement}
+		c.town.Entities[porter] = who
+		c.town.Entities["town/calm"] = SpatialEntity{Name: "calm", Kind: Actor, Placement: who.Placement}
 	}
 	if r := c.Submit(guest, spatialProposal(c, "answer", ActionSpeak, ActionArgs{Target: baker, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
@@ -15123,7 +15123,7 @@ func residentBetween(t *testing.T, overlap, weighted, spare bool) *Coordinator {
 
 func TestSpeechBeyondEarshotStaysMissing(t *testing.T) {
 	c := separateCircleFar(t, false, false, true, false, false, false)
-	const porter, customer, zeal = "bakery/porter", "bakery/customer", "bakery/zeal"
+	const porter, customer, zeal = "town/porter", "town/customer", "town/zeal"
 	nearJournal, err := c.Journal(porter)
 	farJournal, err2 := c.Journal(zeal)
 	if err != nil || err2 != nil {
@@ -15132,30 +15132,30 @@ func TestSpeechBeyondEarshotStaysMissing(t *testing.T) {
 	if !strings.Contains(journalSpeech(nearJournal), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(farJournal), "other table") {
 		t.Fatal(journalSpeech(nearJournal), journalSpeech(farJournal))
 	}
-	at := c.bakery.Entities[customer].Placement
-	who := c.bakery.Entities[zeal]
+	at := c.town.Entities[customer].Placement
+	who := c.town.Entities[zeal]
 	who.Placement = at
-	c.bakery.Entities[zeal] = who
+	c.town.Entities[zeal] = who
 	if r := c.Submit(customer, spatialProposal(c, "closer", ActionSpeak, ActionArgs{Target: zeal, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "other table") || strings.Contains(r.Message, "customer speak") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestMissedLineSurvivesReopen(t *testing.T) {
 	c := separateCircleFar(t, false, false, false, true, false, false)
-	const zeal, baker = "bakery/zeal", "bakery/baker"
+	const zeal, baker = "town/zeal", "town/baker"
 	before, err := c.Journal(zeal)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -15163,7 +15163,7 @@ func TestMissedLineSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	after, err := c.Journal(zeal)
 	if err != nil {
 		t.Fatal(err)
@@ -15184,7 +15184,7 @@ func separateCircle(t *testing.T, neighborSeated, between bool) *Coordinator {
 
 func TestAttentionSwitchLeavesTheMiss(t *testing.T) {
 	c := separateCircleFar(t, false, false, false, true, false, false)
-	const porter, customer, zeal = "bakery/porter", "bakery/customer", "bakery/zeal"
+	const porter, customer, zeal = "town/porter", "town/customer", "town/zeal"
 	nearJournal, err := c.Journal(porter)
 	awayJournal, err2 := c.Journal(zeal)
 	if err != nil || err2 != nil {
@@ -15195,22 +15195,22 @@ func TestAttentionSwitchLeavesTheMiss(t *testing.T) {
 		strings.Contains(journalSpeech(awayJournal), "other table") {
 		t.Fatal(journalSpeech(nearJournal), journalSpeech(awayJournal))
 	}
-	who := c.bakery.Entities[zeal]
+	who := c.town.Entities[zeal]
 	who.Attention = customer
-	who.Placement = c.bakery.Entities[customer].Placement
-	c.bakery.Entities[zeal] = who
+	who.Placement = c.town.Entities[customer].Placement
+	c.town.Entities[zeal] = who
 	if r := c.Submit(customer, spatialProposal(c, "switch", ActionSpeak, ActionArgs{Target: zeal, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I missed what you said.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestFragmentHidesTheSpeaker(t *testing.T) {
 	c := separateCircleFar(t, false, false, false, false, true, false)
-	const baker, visitor = "bakery/baker", "bakery/visitor"
+	const baker, visitor = "town/baker", "town/visitor"
 	pages, err := c.Journal(visitor)
 	if err != nil {
 		t.Fatal(err)
@@ -15218,21 +15218,21 @@ func TestFragmentHidesTheSpeaker(t *testing.T) {
 	if !strings.Contains(journalSpeech(pages), "I heard “after closing.” I don't know who spoke.") || strings.Contains(journalSpeech(pages), "customer") || strings.Contains(journalSpeech(pages), "other table") {
 		t.Fatal(journalSpeech(pages))
 	}
-	who := c.bakery.Entities[visitor]
-	who.Placement = c.bakery.Entities[baker].Placement
-	c.bakery.Entities[visitor] = who
+	who := c.town.Entities[visitor]
+	who.Placement = c.town.Entities[baker].Placement
+	c.town.Entities[visitor] = who
 	if r := c.Submit(baker, spatialProposal(c, "fragment", ActionSpeak, ActionArgs{Target: visitor, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard “after closing.” I don't know who spoke.") || strings.Contains(r.Message, "customer") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestMurmurIsNotWords(t *testing.T) {
 	c := separateCircleFar(t, false, false, false, false, false, true)
-	const baker, listener = "bakery/baker", "bakery/murmur"
+	const baker, listener = "town/baker", "town/murmur"
 	pages, err := c.Journal(listener)
 	if err != nil {
 		t.Fatal(err)
@@ -15240,22 +15240,22 @@ func TestMurmurIsNotWords(t *testing.T) {
 	if !strings.Contains(journalSpeech(pages), "I heard a murmur.") || strings.Contains(journalSpeech(pages), "after closing") || strings.Contains(journalSpeech(pages), "customer") {
 		t.Fatal(journalSpeech(pages))
 	}
-	who := c.bakery.Entities[listener]
-	who.Placement = c.bakery.Entities[baker].Placement
-	c.bakery.Entities[listener] = who
+	who := c.town.Entities[listener]
+	who.Placement = c.town.Entities[baker].Placement
+	c.town.Entities[listener] = who
 	if r := c.Submit(baker, spatialProposal(c, "murmur", ActionSpeak, ActionArgs{Target: listener, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		strings.Contains(r.Message, "after closing") || strings.Contains(r.Message, "customer") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestFragmentRetellingKeepsTheSpeakerUnknown(t *testing.T) {
 	c := separateCircleFar(t, false, false, false, false, true, false)
-	const visitor, clerk = "bakery/visitor", "bakery/clerk"
-	c.bakery.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: c.bakery.Entities[visitor].Placement}
+	const visitor, clerk = "town/visitor", "town/clerk"
+	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: c.town.Entities[visitor].Placement}
 	before, err := c.Journal(clerk)
 	if err != nil {
 		t.Fatal(err)
@@ -15286,22 +15286,22 @@ func TestFragmentRetellingKeepsTheSpeakerUnknown(t *testing.T) {
 	if r := ask("again", visitor, clerk, "conversation"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard “after closing.” I don't know who spoke.") || strings.Contains(r.Message, "customer") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestResidentKeepsTheCircleTheyJoined(t *testing.T) {
 	c := separateCircleFar(t, false, false, false, false, true, false)
-	const baker, porter, clerk = "bakery/baker", "bakery/porter", "bakery/clerk"
-	spot := c.bakery.Entities[baker].Placement
+	const baker, porter, clerk = "town/baker", "town/porter", "town/clerk"
+	spot := c.town.Entities[baker].Placement
 	for _, id := range []string{porter, clerk} {
-		who := c.bakery.Entities[id]
+		who := c.town.Entities[id]
 		if id == clerk {
 			who = SpatialEntity{Name: "clerk", Kind: Actor}
 		}
 		who.Placement = spot
-		c.bakery.Entities[id] = who
+		c.town.Entities[id] = who
 	}
 	if r := c.Submit(porter, spatialProposal(c, "joined", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "The player said you were taking a breather.") || strings.Contains(r.Message, "after closing") || strings.Contains(r.Message, "customer") || strings.Contains(r.Message, "other table") {
@@ -15311,15 +15311,15 @@ func TestResidentKeepsTheCircleTheyJoined(t *testing.T) {
 		!strings.Contains(r.Message, "I heard “after closing.” I don't know who spoke.") || strings.Contains(r.Message, "checked in") || strings.Contains(r.Message, "customer") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestFragmentSurvivesReopen(t *testing.T) {
 	c := separateCircleFar(t, false, false, false, false, true, false)
-	const visitor, clerk = "bakery/visitor", "bakery/clerk"
-	c.bakery.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: c.bakery.Entities[visitor].Placement}
+	const visitor, clerk = "town/visitor", "town/clerk"
+	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: c.town.Entities[visitor].Placement}
 	if r := c.Submit(clerk, spatialProposal(c, "retell", ActionSpeak, ActionArgs{Target: visitor, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I heard “after closing.” I don't know who spoke.") || strings.Contains(r.Message, "customer") {
 		t.Fatal(r)
@@ -15329,11 +15329,11 @@ func TestFragmentSurvivesReopen(t *testing.T) {
 	if err != nil || err2 != nil {
 		t.Fatal(err, err2)
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := RestoreBakery(raw, c.scope.WorldID, c.clock)
+	restored, err := RestoreTown(raw, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -15341,7 +15341,7 @@ func TestFragmentSurvivesReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(raw, again) {
 		t.Fatal(err)
 	}
-	c.bakery = restored
+	c.town = restored
 	heardAgain, err := c.Journal(visitor)
 	passedAgain, err2 := c.Journal(clerk)
 	if err != nil || err2 != nil {
@@ -15363,46 +15363,46 @@ func TestFragmentSurvivesReopen(t *testing.T) {
 
 func separateCircleFar(t *testing.T, neighborSeated, between, far, attend, fragment, murmur bool) *Coordinator {
 	t.Helper()
-	scope := Scope{"bakery", "main"}
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(scope, 42)
+	scope := Scope{"town", "main"}
+	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const baker, porter, player, customer = "bakery/baker", "bakery/porter", "bakery/player", "bakery/customer"
-	c.bakery.ContentVersion = answerFirstVersion
-	spot := c.bakery.Entities[baker].Placement
+	const baker, porter, player, customer = "town/baker", "town/porter", "town/player", "town/customer"
+	c.town.ContentVersion = answerFirstVersion
+	spot := c.town.Entities[baker].Placement
 	for _, id := range []string{porter, player} {
-		actor := c.bakery.Entities[id]
+		actor := c.town.Entities[id]
 		actor.Placement = spot
-		c.bakery.Entities[id] = actor
+		c.town.Entities[id] = actor
 	}
-	seated := c.bakery.Entities[porter]
+	seated := c.town.Entities[porter]
 	seated.Seated = true
-	c.bakery.Entities[porter] = seated
+	c.town.Entities[porter] = seated
 	if between {
-		c.bakery.Entities["bakery/guest"] = SpatialEntity{Name: "guest", Kind: Actor, Placement: spot}
+		c.town.Entities["town/guest"] = SpatialEntity{Name: "guest", Kind: Actor, Placement: spot}
 	}
 	if r := c.Submit(baker, spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: porter, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, player} {
-		actor := c.bakery.Entities[id]
+		actor := c.town.Entities[id]
 		actor.Placement = spot
-		c.bakery.Entities[id] = actor
+		c.town.Entities[id] = actor
 	}
-	doorY := c.bakery.Entities["bakery/door"].Placement.Cell.Y
+	doorY := c.town.Entities["town/door"].Placement.Cell.Y
 	hidden := false
 	var hide Placement
-	for y := 0; y < bakeryHeight; y++ {
+	for y := 0; y < roomHeight; y++ {
 		if y == doorY {
 			continue
 		}
-		hide = c.bakery.Entities["bakery/door"].Placement
+		hide = c.town.Entities["town/door"].Placement
 		hide.Cell.X, hide.Cell.Y = 0, y
-		away := c.bakery.Entities[porter]
+		away := c.town.Entities[porter]
 		away.Placement, away.Seated = hide, false
-		c.bakery.Entities[porter] = away
-		view, err := c.bakery.Observe(scope, porter)
+		c.town.Entities[porter] = away
+		view, err := c.town.Observe(scope, porter)
 		if err == nil && !view.hasTarget(baker) && !view.hasTarget(player) {
 			hidden = true
 			break
@@ -15411,26 +15411,26 @@ func separateCircleFar(t *testing.T, neighborSeated, between, far, attend, fragm
 	if !hidden {
 		t.Fatal("no cell hides the other conversation")
 	}
-	c.bakery.Entities[customer] = SpatialEntity{Name: "customer", Kind: Actor, Placement: hide}
-	const neighbor = "bakery/neighbor"
-	c.bakery.Entities[neighbor] = SpatialEntity{Name: "neighbor", Kind: Actor, Placement: hide, Seated: neighborSeated}
+	c.town.Entities[customer] = SpatialEntity{Name: "customer", Kind: Actor, Placement: hide}
+	const neighbor = "town/neighbor"
+	c.town.Entities[neighbor] = SpatialEntity{Name: "neighbor", Kind: Actor, Placement: hide, Seated: neighborSeated}
 	if between {
-		const guest = "bakery/guest"
+		const guest = "town/guest"
 		found := false
 		var at Placement
-		for y := 0; y < bakeryHeight && !found; y++ {
-			for x := 0; x < bakeryWidth; x++ {
+		for y := 0; y < roomHeight && !found; y++ {
+			for x := 0; x < roomWidth; x++ {
 				at = hide
 				at.Cell.X, at.Cell.Y = x, y
-				if at == hide || !c.bakery.isFloorCell(at.Cell) {
+				if at == hide || !c.town.isFloorCell(at.Cell) {
 					continue
 				}
-				who := c.bakery.Entities[guest]
+				who := c.town.Entities[guest]
 				who.Placement = at
-				c.bakery.Entities[guest] = who
-				view, err := c.bakery.Observe(scope, guest)
+				c.town.Entities[guest] = who
+				view, err := c.town.Observe(scope, guest)
 				if err == nil && view.hasTarget(baker) && view.hasTarget(player) && view.hasTarget(customer) && view.hasTarget(neighbor) &&
-					c.bakery.soundReaches(hide.Cell, at.Cell, conversationReach) {
+					c.town.soundReaches(hide.Cell, at.Cell, conversationReach) {
 					found = true
 					break
 				}
@@ -15441,21 +15441,21 @@ func separateCircleFar(t *testing.T, neighborSeated, between, far, attend, fragm
 		}
 	}
 	if far {
-		const zeal = "bakery/zeal"
-		c.bakery.Entities[zeal] = SpatialEntity{Name: "zeal", Kind: Actor, Placement: hide}
+		const zeal = "town/zeal"
+		c.town.Entities[zeal] = SpatialEntity{Name: "zeal", Kind: Actor, Placement: hide}
 		found := false
-		for y := 0; y < bakeryHeight && !found; y++ {
-			for x := 0; x < bakeryWidth; x++ {
+		for y := 0; y < roomHeight && !found; y++ {
+			for x := 0; x < roomWidth; x++ {
 				at := hide
 				at.Cell.X, at.Cell.Y = x, y
-				if at == hide || !c.bakery.isFloorCell(at.Cell) {
+				if at == hide || !c.town.isFloorCell(at.Cell) {
 					continue
 				}
-				who := c.bakery.Entities[zeal]
+				who := c.town.Entities[zeal]
 				who.Placement = at
-				c.bakery.Entities[zeal] = who
-				view, err := c.bakery.Observe(scope, zeal)
-				if err != nil || !view.hasTarget(customer) || !view.hasTarget(neighbor) || c.bakery.soundReaches(hide.Cell, at.Cell, conversationReach+1) {
+				c.town.Entities[zeal] = who
+				view, err := c.town.Observe(scope, zeal)
+				if err != nil || !view.hasTarget(customer) || !view.hasTarget(neighbor) || c.town.soundReaches(hide.Cell, at.Cell, conversationReach+1) {
 					continue
 				}
 				found = true
@@ -15467,21 +15467,21 @@ func separateCircleFar(t *testing.T, neighborSeated, between, far, attend, fragm
 		}
 	}
 	if attend {
-		const zeal = "bakery/zeal"
-		c.bakery.Entities[zeal] = SpatialEntity{Name: "zeal", Kind: Actor, Placement: hide, Attention: baker}
+		const zeal = "town/zeal"
+		c.town.Entities[zeal] = SpatialEntity{Name: "zeal", Kind: Actor, Placement: hide, Attention: baker}
 		found := false
-		for y := 0; y < bakeryHeight && !found; y++ {
-			for x := 0; x < bakeryWidth; x++ {
+		for y := 0; y < roomHeight && !found; y++ {
+			for x := 0; x < roomWidth; x++ {
 				at := hide
 				at.Cell.X, at.Cell.Y = x, y
-				if at == hide || !c.bakery.isFloorCell(at.Cell) {
+				if at == hide || !c.town.isFloorCell(at.Cell) {
 					continue
 				}
-				who := c.bakery.Entities[zeal]
+				who := c.town.Entities[zeal]
 				who.Placement = at
-				c.bakery.Entities[zeal] = who
-				view, err := c.bakery.Observe(scope, zeal)
-				if err != nil || !view.hasTarget(customer) || !view.hasTarget(neighbor) || !c.bakery.soundReaches(hide.Cell, at.Cell, conversationReach) {
+				c.town.Entities[zeal] = who
+				view, err := c.town.Observe(scope, zeal)
+				if err != nil || !view.hasTarget(customer) || !view.hasTarget(neighbor) || !c.town.soundReaches(hide.Cell, at.Cell, conversationReach) {
 					continue
 				}
 				found = true
@@ -15493,21 +15493,21 @@ func separateCircleFar(t *testing.T, neighborSeated, between, far, attend, fragm
 		}
 	}
 	if fragment {
-		const visitor = "bakery/visitor"
-		c.bakery.Entities[visitor] = SpatialEntity{Name: "visitor", Kind: Actor, Placement: hide}
+		const visitor = "town/visitor"
+		c.town.Entities[visitor] = SpatialEntity{Name: "visitor", Kind: Actor, Placement: hide}
 		found := false
-		for y := 0; y < bakeryHeight && !found; y++ {
-			for x := 0; x < bakeryWidth; x++ {
+		for y := 0; y < roomHeight && !found; y++ {
+			for x := 0; x < roomWidth; x++ {
 				at := hide
 				at.Cell.X, at.Cell.Y = x, y
-				if at == hide || !c.bakery.isFloorCell(at.Cell) {
+				if at == hide || !c.town.isFloorCell(at.Cell) {
 					continue
 				}
-				who := c.bakery.Entities[visitor]
+				who := c.town.Entities[visitor]
 				who.Placement = at
-				c.bakery.Entities[visitor] = who
-				view, err := c.bakery.Observe(scope, visitor)
-				if err != nil || view.hasTarget(customer) || !c.bakery.soundReaches(hide.Cell, at.Cell, fragmentReach) {
+				c.town.Entities[visitor] = who
+				view, err := c.town.Observe(scope, visitor)
+				if err != nil || view.hasTarget(customer) || !c.town.soundReaches(hide.Cell, at.Cell, fragmentReach) {
 					continue
 				}
 				found = true
@@ -15519,21 +15519,21 @@ func separateCircleFar(t *testing.T, neighborSeated, between, far, attend, fragm
 		}
 	}
 	if murmur {
-		const listener = "bakery/murmur"
-		c.bakery.Entities[listener] = SpatialEntity{Name: "murmur", Kind: Actor, Placement: hide}
+		const listener = "town/murmur"
+		c.town.Entities[listener] = SpatialEntity{Name: "murmur", Kind: Actor, Placement: hide}
 		found := false
-		for y := 0; y < bakeryHeight && !found; y++ {
-			for x := 0; x < bakeryWidth; x++ {
+		for y := 0; y < roomHeight && !found; y++ {
+			for x := 0; x < roomWidth; x++ {
 				at := hide
 				at.Cell.X, at.Cell.Y = x, y
-				if at == hide || !c.bakery.isFloorCell(at.Cell) {
+				if at == hide || !c.town.isFloorCell(at.Cell) {
 					continue
 				}
-				who := c.bakery.Entities[listener]
+				who := c.town.Entities[listener]
 				who.Placement = at
-				c.bakery.Entities[listener] = who
-				view, err := c.bakery.Observe(scope, listener)
-				if err != nil || view.hasTarget(customer) || c.bakery.soundReaches(hide.Cell, at.Cell, fragmentReach) || !c.bakery.soundReaches(hide.Cell, at.Cell, murmurReach) {
+				c.town.Entities[listener] = who
+				view, err := c.town.Observe(scope, listener)
+				if err != nil || view.hasTarget(customer) || c.town.soundReaches(hide.Cell, at.Cell, fragmentReach) || !c.town.soundReaches(hide.Cell, at.Cell, murmurReach) {
 					continue
 				}
 				found = true
@@ -15545,7 +15545,7 @@ func separateCircleFar(t *testing.T, neighborSeated, between, far, attend, fragm
 		}
 	}
 	var open NotebookEntry
-	for _, note := range c.bakery.Notebooks[player] {
+	for _, note := range c.town.Notebooks[player] {
 		if note.Overheard && note.Open && note.Target == porter {
 			open = note
 		}

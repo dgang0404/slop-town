@@ -8,7 +8,7 @@ import (
 )
 
 func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
-	setup := townCatalog(BakerySetup{SecondTable: true, MinuteClock: true, Difficulty: Hard, Town: TownCustom, Population: 12,
+	setup := townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Difficulty: Hard, Town: TownCustom, Population: 12,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			w, err := lexicon.Workplace(draw)
@@ -27,7 +27,7 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	id := b.firstWorker("cook")
 	other := b.firstWorker("steward")
 	if b.Entities[id].BakingBouts != 1 || b.Entities[other].BakingBouts != 0 || !b.isBaker(id) {
@@ -37,12 +37,12 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 	if r := c.Submit(b.playerID(), spatialProposal(c, "shift", ActionWait, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	data, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err = RestoreBakery(data, "town", c.clock)
+	b, err = RestoreTown(data, "town", c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 }
 
 func TestBusinessPracticeNeedsStaffedEntrance(t *testing.T) {
-	b := townWith(t, 42, TownTown, 0, 1, nil).bakery
+	b := townWith(t, 42, TownTown, 0, 1, nil).town
 	shop := &b.Businesses[0]
 	worker := shop.Worker
 	tick := int64(b.kindOf(shop).Opens*60 - dayStartMinute + 1)

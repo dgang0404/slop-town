@@ -11,7 +11,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage"
 )
 
-func TestParseBakeryAction(t *testing.T) {
+func TestParseTownAction(t *testing.T) {
 	for _, tc := range []struct {
 		line string
 		want simulation.ActionKind
@@ -35,38 +35,38 @@ func TestParseBakeryAction(t *testing.T) {
 		{"enter", simulation.ActionEnter, simulation.ActionArgs{}},
 		{"go in", simulation.ActionEnter, simulation.ActionArgs{}},
 		{"go inside", simulation.ActionEnter, simulation.ActionArgs{}},
-		{"walk into the bakery", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/bakery"}},
-		{"go into the bakery", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/bakery"}},
-		{"go into the shop", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/bakery"}},
-		{"go out to the street", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/street"}},
-		{"go into the workroom", simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/workroom"}},
+		{"walk into the bakery", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/bakery"}},
+		{"go into the bakery", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/bakery"}},
+		{"go into the shop", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/bakery"}},
+		{"go out to the street", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/street"}},
+		{"go into the workroom", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/workroom"}},
 		{"go home", simulation.ActionGoHome, simulation.ActionArgs{}},
 		{"go into my apartment", simulation.ActionGoHome, simulation.ActionArgs{}},
 	} {
-		action, args, err := parseBakeryAction(strings.Fields(tc.line))
+		action, args, err := parseTownAction(strings.Fields(tc.line))
 		if err != nil || action != tc.want || args != tc.args {
 			t.Errorf("%q produced %q %+v, %v", tc.line, action, args, err)
 		}
 	}
 	// A place the parser doesn't know may be a business on the street, so the
 	// game decides (step 5 of docs/plans/procedural-towns.md).
-	if action, args, err := parseBakeryAction(strings.Fields("go into the crate")); err != nil || action != simulation.ActionGoInto || args.Target != "bakery/crate" {
+	if action, args, err := parseTownAction(strings.Fields("go into the crate")); err != nil || action != simulation.ActionGoInto || args.Target != "town/crate" {
 		t.Errorf("go into the crate produced %q %+v, %v", action, args, err)
 	}
 	for _, line := range []string{"rest baker", "wait twice", "open the", "pick", "pick up", "discreetly", "quietly take the", "quietly open crate", "go northeast", "east twice", "put spoon", "put the in crate", "put spoon in", "enter the crate", "dance"} {
-		if _, _, err := parseBakeryAction(strings.Fields(line)); err == nil {
+		if _, _, err := parseTownAction(strings.Fields(line)); err == nil {
 			t.Errorf("accepted malformed command %q", line)
 		}
 	}
 }
 
-func TestBakeryPlaySession(t *testing.T) {
+func TestTownPlaySession(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "town.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	play := func(batch, input string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		code := runBakery([]string{"-play", "-minute-clock=false", "-seed", "42", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag)
+		code := runTown([]string{"-play", "-minute-clock=false", "-seed", "42", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag)
 		if code != 0 || diag.Len() != 0 {
 			t.Fatalf("session exited %d: %s", code, diag.String())
 		}
@@ -93,7 +93,7 @@ func TestBakeryPlaySession(t *testing.T) {
 		t.Fatalf("unexpected final scene: %s", out)
 	}
 	head, err := storage.Replay(path, scope, cp.Sequence)
-	const want = "26ad2e2bb43103fa6a4a4c71259e23c466a85e126fefbe4f075b39e12f6ea8de"
+	const want = "87cf201d3f91c73c573282db9b568af96edb221be8d9dabed45263f460e1faf4"
 	if err != nil || head.Hash != want || head.Tick != 10 || head.Sequence != 20 {
 		t.Fatalf("parsed walkthrough diverged from Phase 2: %+v, %v", head, err)
 	}
@@ -104,17 +104,17 @@ func TestBakerTerminalSession(t *testing.T) {
 	run := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("bakery %v exited %d: %s", args, code, diag.String())
 		}
 		return out.String()
 	}
 	start := run("look\nactions\neast\n", "-resident", "-play")
 	var profile, diag bytes.Buffer
-	if code := runActorInspection("profile", []string{"-db", path, "-actor", "bakery/baker"}, &profile, &diag); code != 0 || !strings.Contains(profile.String(), "40% chance of resting in place") {
+	if code := runActorInspection("profile", []string{"-db", path, "-actor", "town/baker"}, &profile, &diag); code != 0 || !strings.Contains(profile.String(), "40% chance of resting in place") {
 		t.Fatalf("inspect profile: exit %d, %s, %s", code, profile.String(), diag.String())
 	}
-	s := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	s := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	cp, err := storage.SaveCheckpoint(path, s)
 	if err != nil || cp.Tick != 0 || strings.Contains(start, "the baker ") || !strings.Contains(start, "  wait\n") {
 		t.Fatalf("starting street: %s, checkpoint %+v, %v", start, cp, err)
@@ -145,7 +145,7 @@ func TestBakerTerminalSession(t *testing.T) {
 	}
 }
 
-func TestBakeryActionDiscovery(t *testing.T) {
+func TestTownActionDiscovery(t *testing.T) {
 	const allMoves = "go north|go east|go south|go west"
 	steps := []struct {
 		input string
@@ -174,7 +174,7 @@ func TestBakeryActionDiscovery(t *testing.T) {
 			run := func(lines string) string {
 				t.Helper()
 				var out, diag bytes.Buffer
-				if code := runBakery(args, strings.NewReader(lines), &out, &diag); code != 0 {
+				if code := runTown(args, strings.NewReader(lines), &out, &diag); code != 0 {
 					t.Fatalf("session exited %d: %s", code, diag.String())
 				}
 				return out.String()

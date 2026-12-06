@@ -12,7 +12,7 @@ const visitVersion = 80
 
 // letIn lets a knocker into a home whose door they knocked on, if someone
 // who knows them is in.
-func (b *Bakery) letIn(knocker, door string, effect *spatialEffect) {
+func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 	if b.ContentVersion < visitVersion {
 		return
 	}

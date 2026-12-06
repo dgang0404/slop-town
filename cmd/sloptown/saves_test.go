@@ -15,7 +15,7 @@ import (
 func playSave(t *testing.T, path, input string, args ...string) string {
 	t.Helper()
 	var out, diag bytes.Buffer
-	if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+	if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exit %d: %s", code, &diag)
 	}
 	return out.String()
@@ -24,7 +24,7 @@ func playSave(t *testing.T, path, input string, args ...string) string {
 // On medium a copy of the save is a slot to go back to. Each keeps its own
 // clock and journal.
 func TestSaveSlotsOnMedium(t *testing.T) {
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	dir := t.TempDir()
 	town := filepath.Join(dir, "town.sqlite")
 	out := playSave(t, town, "difficulty\nwait\nsave as before-walk\nsave as before-walk\nsaves\neast\neast\njournal\n", "-practice", "-seed", "42")
@@ -91,7 +91,7 @@ func TestNoTakeBacksOnHard(t *testing.T) {
 
 func TestSavingNeedsASaveFile(t *testing.T) {
 	var out, diag bytes.Buffer
-	if code := runBakery([]string{"-play", "-practice", "-seed", "42"}, strings.NewReader("save as x\n"), &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-practice", "-seed", "42"}, strings.NewReader("save as x\n"), &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
 	if !strings.Contains(out.String(), "This visit isn't being saved. Start with -db PATH to keep a save you can copy.") {
@@ -99,7 +99,7 @@ func TestSavingNeedsASaveFile(t *testing.T) {
 	}
 	out.Reset()
 	diag.Reset()
-	if code := runBakery([]string{"-practice", "-seed", "42", "-difficulty", "nightmare", "wait"}, strings.NewReader(""), &out, &diag); code == 0 || !strings.Contains(diag.String(), `unknown difficulty "nightmare"`) {
+	if code := runTown([]string{"-practice", "-seed", "42", "-difficulty", "nightmare", "wait"}, strings.NewReader(""), &out, &diag); code == 0 || !strings.Contains(diag.String(), `unknown difficulty "nightmare"`) {
 		t.Fatal(code, &diag)
 	}
 }

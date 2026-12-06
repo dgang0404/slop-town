@@ -15,13 +15,13 @@ func TestTheBookOfAMystery(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
 		if !b.Entities[m.Culprit].aware() {
 			continue
 		}
 		ask(t, c, m.Culprit, "alibi", LastNightLine)
-		c.Submit(player, spatialProposal(c, "accuse", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: c.bakery.Entities[m.Weapon].Name}))
+		c.Submit(player, spatialProposal(c, "accuse", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: c.town.Entities[m.Weapon].Name}))
 		book, err := c.BookOf(player)
 		if err != nil {
 			t.Fatal(err)

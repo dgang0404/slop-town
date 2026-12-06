@@ -10,7 +10,7 @@ import (
 // Weights come from nature and values: company for the outgoing, time alone
 // for introverts, family only for those with family, work only with a job.
 func TestNeedWeights(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		withTraits(b, id, func(e *SpatialEntity) { e.Goal = "" }) // Goals lean on needs too (goals.go).
@@ -36,7 +36,7 @@ func TestNeedWeights(t *testing.T) {
 // the street, company beside someone from outside the family.
 func TestMeetingNeeds(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	someone := ""
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		if id := b.TownsfolkID(n); len(b.homeOf(id).household()) == 1 {
@@ -71,7 +71,7 @@ func TestMeetingNeeds(t *testing.T) {
 // mood in the evening; the player feels a strong need after eight hours.
 func TestFocusMoodAndFeeling(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	now := int64(3 * minutesPerDay)
 	all := map[string]int64{}
 	for _, need := range needOrder {
@@ -106,13 +106,13 @@ func TestFocusMoodAndFeeling(t *testing.T) {
 // Townsfolk choose their outing by need: someone short of company goes to the
 // bakery; an introvert who's had their fill of the bakery but no fresh air walks.
 func TestChoosingTheDay(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	tick := int64(2*60 + 60) // 10:00 on day one: the bakery is open.
 	var outgoing, introvert string
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		switch o := b.Entities[id].Outgoing; {
-		case o >= outgoingLevel && outgoing == "" && b.workplaceOf(id) == nil:
+		case o >= outgoingLevel && outgoing == "" && b.workplaceOf(id) == nil && !b.grieving(id) && b.Entities[id].Partner == "":
 			outgoing = id
 		case o <= introvertedLevel && introvert == "" && b.workplaceOf(id) == nil && b.Entities[id].Partner == "":
 			introvert = id
@@ -121,6 +121,9 @@ func TestChoosingTheDay(t *testing.T) {
 	if outgoing == "" || introvert == "" {
 		t.Fatal("this check needs an outgoing person and an introvert")
 	}
+	withTraits(b, outgoing, func(e *SpatialEntity) {
+		e.Met = map[string]int64{needSolitude: tick, needFamily: tick, needAir: tick, needEasy: tick}
+	})
 	if got := b.chooseOuting(outgoing, tick); got != b.InteriorID && b.businessOn(got) == nil {
 		t.Fatal("someone outgoing chose", got)
 	}
@@ -140,13 +143,13 @@ func TestBrokenNeedsAreRejected(t *testing.T) {
 		"outing, no day":   func(e *SpatialEntity) { e.Outing = outingWalk },
 		"negative meeting": func(e *SpatialEntity) { e.Met = map[string]int64{needAir: -1} },
 	} {
-		b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+		b := townWith(t, 1, TownTown, 0, -1, nil).town
 		withTraits(b, b.TownsfolkID(1), breakIt)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	old := feelingsTown(t, 42).bakery
+	old := feelingsTown(t, 42).town
 	withTraits(old, guest, func(e *SpatialEntity) { e.Met = map[string]int64{needAir: 1} })
 	if old.Validate() == nil {
 		t.Fatal("needs in an older town were accepted")

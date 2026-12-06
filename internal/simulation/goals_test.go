@@ -12,7 +12,7 @@ func TestGoalsAreDrawn(t *testing.T) {
 	seen := map[string]bool{}
 	for seed := range int64(10) {
 		c := townWith(t, seed, TownTown, 0, -1, nil)
-		b := c.bakery
+		b := c.town
 		for _, id := range b.sortedActors() {
 			e := b.Entities[id]
 			switch {
@@ -39,7 +39,7 @@ func TestGoalsAreDrawn(t *testing.T) {
 // A goal leans on a need, and is told as a hope.
 func TestGoalsColourNeedsAndTalk(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = goalLove })
 	if w := b.needWeights(player); w[needCompany] != 10 {
 		t.Fatal("hoping for love, company weighs", w[needCompany])
@@ -63,7 +63,7 @@ func TestGoalsColourNeedsAndTalk(t *testing.T) {
 // A goal that comes true is an event, a joy and a kept memory, once.
 func TestAGoalComesTrue(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	a, _ := unrelated(t, b)
 	withTraits(b, a, func(e *SpatialEntity) {
 		e.Goal, e.Kept, e.Intellect, e.Pleased, e.Mood, e.MoodFade = goalLearned, nil, learnedLevel, 0, 0, 0
@@ -101,7 +101,7 @@ func TestAGoalComesTrue(t *testing.T) {
 // goal's story on some days, until it comes true; days already told stay as
 // they were.
 func TestThePlayerFeelsThePull(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = goalLove })
 	pulls, shaped := 0, 0
 	before := map[int64]string{}
@@ -153,7 +153,7 @@ func TestPacksAndBrokenGoals(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := townWith(t, 3, TownTown, 0, -1, lists).bakery
+	b := townWith(t, 3, TownTown, 0, -1, lists).town
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "own-shop" })
 	if b.reached(player, "own-shop") || b.Validate() != nil {
 		t.Fatal("a pack's goal came true, or was rejected")
@@ -174,13 +174,13 @@ func TestPacksAndBrokenGoals(t *testing.T) {
 		"negative meet":  func(e *SpatialEntity) { e.GoalMet = -1 },
 		"not an actor's": func(e *SpatialEntity) { e.Kind = Item },
 	} {
-		b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+		b := townWith(t, 1, TownTown, 0, -1, nil).town
 		withTraits(b, b.TownsfolkID(1), breakIt)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	old := feelingsTown(t, 42).bakery
+	old := feelingsTown(t, 42).town
 	withTraits(old, guest, func(e *SpatialEntity) { e.Goal = goalLove })
 	if old.Validate() == nil {
 		t.Fatal("a goal in an older town was accepted")

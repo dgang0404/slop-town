@@ -22,7 +22,7 @@ func visitOf(events []Event) func(func(Event) error) error {
 // Each kind of beat comes from what the character knew, once for each first,
 // in order, and keeps the events it stands for.
 func TestBeatsFromWhatTheyKnew(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, o := unrelated(t, b)
 	victim := b.TownsfolkID(3)
 	bz := b.Businesses[0]
@@ -106,7 +106,7 @@ func TestBeatsInAPlayedMystery(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
 		if w := b.alibiWitness(player); w == "" || !b.Entities[m.Culprit].aware() {
 			continue
@@ -114,8 +114,8 @@ func TestBeatsInAPlayedMystery(t *testing.T) {
 		moveTo(b, player, Placement{Cell: b.Entities[m.Culprit].Placement.Cell})
 		c.Submit(player, spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: m.Culprit}))
 		ask(t, c, m.Culprit, "alibi", LastNightLine)
-		moveTo(c.bakery, player, Placement{Cell: c.bakery.Entities[m.Culprit].Placement.Cell}) // Feared, they may set off to tell someone (confide.go).
-		c.Submit(player, spatialProposal(c, "accuse", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: c.bakery.Entities[m.Weapon].Name}))
+		moveTo(c.town, player, Placement{Cell: c.town.Entities[m.Culprit].Placement.Cell}) // Feared, they may set off to tell someone (confide.go).
+		c.Submit(player, spatialProposal(c, "accuse", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: c.town.Entities[m.Weapon].Name}))
 		beats, err := c.StoryBeats(player)
 		if err != nil {
 			t.Fatal(err)
@@ -129,7 +129,7 @@ func TestBeatsInAPlayedMystery(t *testing.T) {
 			kinds[beat.Kind] = true
 			for _, seq := range beat.Events {
 				e, ok := history[seq]
-				if !ok || !c.bakery.knew(player, e) {
+				if !ok || !c.town.knew(player, e) {
 					t.Fatal(seed, "a beat from an event the player didn't know", beat, e)
 				}
 			}

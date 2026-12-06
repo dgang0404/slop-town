@@ -9,13 +9,13 @@ import (
 )
 
 func TestEyewitnessReportAndRetelling(t *testing.T) {
-	const player, baker, porter, miller = "bakery/player", "bakery/baker", "bakery/porter", "bakery/miller"
-	const crate = "bakery/crate"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, baker, porter, miller = "town/player", "town/baker", "town/porter", "town/miller"
+	const crate = "town/crate"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	// A closed bakery door separates the miller and porter from the player and baker.
 	inside, outside := b.Entities[crate].Placement, b.Entities[player].Placement
 	b.Entities[miller] = SpatialEntity{Name: "miller", Kind: Actor, Placement: inside}
@@ -41,7 +41,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	b = c.bakery
+	b = c.town
 	sight, ok := b.firsthandAt(porter, 2)
 	if !ok || sight.Subject != miller || sight.Action != ActionOpen || sight.Target != crate || b.Entities[crate].Open {
 		t.Fatal(sight)
@@ -73,7 +73,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 		t.Fatal("witness question appeared before the account reached the player")
 	}
 	say(porter, baker, sight.speechLine("share", "plain"))
-	b = c.bakery
+	b = c.town
 	if effect := b.residentReport(c.scope, porter, baker); effect.payload.Dialogue.SpeakerSource == sight.SourceSequence {
 		t.Fatal("repeated an observation already shared with this coworker")
 	}
@@ -95,7 +95,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	if !strings.Contains(r.Message, attributed) || strings.Contains(r.Message, "spoon") {
 		t.Fatal(r.Message)
 	}
-	b = c.bakery
+	b = c.town
 	i := slices.IndexFunc(b.Notebooks[player], func(e NotebookEntry) bool { return e.Reported == line.Source && e.Subject == baker })
 	if i < 0 {
 		t.Fatal("player did not retain the baker's account", b.Notebooks[player])
@@ -132,7 +132,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	// even if the new witness question now occupies one of those eleven slots.
 	for i := range 12 {
 		name := fmt.Sprintf("parcel %02d", i)
-		b.Entities["bakery/"+name] = SpatialEntity{Name: name, Kind: Item, Portable: true, Placement: b.Entities[player].Placement}
+		b.Entities["town/"+name] = SpatialEntity{Name: name, Kind: Item, Portable: true, Placement: b.Entities[player].Placement}
 	}
 	view, err := c.Observe(player)
 	if err != nil {
@@ -163,11 +163,11 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 }
 
 func TestReportSourcesAcrossSave(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
 	steps := []struct {
 		action ActionKind
 		args   ActionArgs
@@ -181,14 +181,14 @@ func TestReportSourcesAcrossSave(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	b := c.bakery
+	b := c.town
 	restore := func() error {
 		t.Helper()
 		raw, err := b.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = RestoreBakery(raw, c.scope.WorldID, c.clock)
+		_, err = RestoreTown(raw, c.scope.WorldID, c.clock)
 		return err
 	}
 	if effect := b.residentReport(c.scope, porter, baker); effect.kind != "" {

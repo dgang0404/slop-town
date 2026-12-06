@@ -17,7 +17,7 @@ func TestGriefDiffersByPerson(t *testing.T) {
 	introverts, others := lean{}, lean{}
 	for seed := range int64(10) {
 		c := mysteryTown(t, seed)
-		b := c.bakery
+		b := c.town
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			id := b.TownsfolkID(n)
 			way := b.griefWay(id)
@@ -70,7 +70,7 @@ func TestTownsfolkCallOnTheBereaved(t *testing.T) {
 				t.Fatal(seed, minute, r)
 			}
 		}
-		b := c.bakery
+		b := c.town
 		by := map[string]int{}
 		for _, e := range c.events[mark:] {
 			if e.Kind != "actors_conversed" || e.Payload.Dialogue.Statement.Intent != condoleIntent {

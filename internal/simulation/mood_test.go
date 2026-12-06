@@ -7,7 +7,7 @@ import (
 )
 
 // cloneBakery copies the parts of a town mood reads.
-func cloneBakery(b *Bakery) *Bakery {
+func cloneTown(b *Town) *Town {
 	c := *b
 	c.Entities = map[string]SpatialEntity{}
 	for id, e := range b.Entities {
@@ -19,16 +19,16 @@ func cloneBakery(b *Bakery) *Bakery {
 // Feelings move the mood: pleased lifts it, embarrassed, irritated or worn
 // out lowers it, and with nothing new it drifts back a step every half day.
 func TestFeelingsMoveTheMood(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := feelingsTown(t, 42)
-	b := c.bakery
-	before := cloneBakery(b)
+	b := c.town
+	before := cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, 60 })
 	b.advanceMood(before)
 	if p := b.Entities[player]; p.Mood != 1 || p.MoodFade != 12*60 {
 		t.Fatal(p.Mood, p.MoodFade)
 	}
-	before = cloneBakery(b)
+	before = cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Pleased = 2 })
 	b.advanceMood(before)
 	if b.Entities[player].Mood != 2 {
@@ -39,19 +39,21 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 		t.Fatal(scene.Text)
 	}
 	for range 12 * 60 {
-		b.advanceMood(cloneBakery(b))
+		b.advanceMood(cloneTown(b))
 	}
 	if b.Entities[player].Mood != 1 {
 		t.Fatal("the mood didn't drift back after half a day", b.Entities[player].Mood)
 	}
-	before = cloneBakery(b)
+	before = cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 60 })
 	b.advanceMood(before)
 	if b.Entities[player].Mood != 0 || b.Entities[player].MoodFade != 0 {
 		t.Fatal("irritation didn't lower the mood", b.Entities[player].Mood)
 	}
-	before = cloneBakery(b)
-	withTraits(b, player, func(e *SpatialEntity) { e.SocialWear, e.SocialWearFade, e.SocialWornOut = e.EmotionalEndurance, 30, true })
+	before = cloneTown(b)
+	withTraits(b, player, func(e *SpatialEntity) {
+		e.SocialWear, e.SocialWearFade, e.SocialWornOut = e.EmotionalEndurance, 30, true
+	})
 	b.advanceMood(before)
 	if b.Entities[player].Mood != -1 {
 		t.Fatal("being worn out didn't lower the mood", b.Entities[player].Mood)
@@ -64,8 +66,8 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 // Good spirits make someone a step readier to speak and a low mood a step
 // less ready; a low mood also makes slights last half again as long.
 func TestMoodMovesReadinessAndSlights(t *testing.T) {
-	const guest = "bakery/guest"
-	b := feelingsTown(t, 42).bakery
+	const guest = "town/guest"
+	b := feelingsTown(t, 42).town
 	circle := b.tableCircle()
 	even := b.readinessIn(guest, circle)
 	withTraits(b, guest, func(e *SpatialEntity) { e.Nerves, e.Mood, e.MoodFade = 5, 2, 60 })
@@ -88,7 +90,7 @@ func TestMoodMovesReadinessAndSlights(t *testing.T) {
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	old := cloneBakery(b)
+	old := cloneTown(b)
 	old.ContentVersion = traitEffectsVersion
 	if old.moodShift(old.Entities[guest]) != 0 {
 		t.Fatal("mood counted before its version")
@@ -100,10 +102,10 @@ func TestSavedMoodIsChecked(t *testing.T) {
 	for name, damage := range map[string]func(*SpatialEntity){
 		"too high": func(e *SpatialEntity) { e.Mood, e.MoodFade = 4, 60 },
 		"no timer": func(e *SpatialEntity) { e.Mood = 1 },
-		"too long": func(e *SpatialEntity) { e.Mood, e.MoodFade = 1, 12*60 + 1 },
+		"too long": func(e *SpatialEntity) { e.Mood, e.MoodFade = 1, 12*60+1 },
 	} {
-		b := feelingsTown(t, 42).bakery
-		withTraits(b, "bakery/guest", damage)
+		b := feelingsTown(t, 42).town
+		withTraits(b, "town/guest", damage)
 		if b.Validate() == nil {
 			t.Fatal("accepted", name)
 		}

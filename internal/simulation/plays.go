@@ -120,7 +120,7 @@ var plays = []Play{
 	}},
 }
 
-func (b *Bakery) playList() []Play {
+func (b *Town) playList() []Play {
 	if b.Content != nil && len(b.Content.Plays) > 0 {
 		return b.Content.Plays
 	}
@@ -206,7 +206,7 @@ func progressIn(play Play, beats []Beat) PlayProgress {
 
 // playOf is the play a character's story resembles most, if any: the one
 // gone furthest into; then their goal's; then the list's order.
-func (b *Bakery) playOf(actor string, beats []Beat) (PlayProgress, bool) {
+func (b *Town) playOf(actor string, beats []Beat) (PlayProgress, bool) {
 	goal, _ := b.goalOf(actor)
 	var best PlayProgress
 	found := false
@@ -242,7 +242,7 @@ func (p PlayProgress) stageOn(day int64) int {
 
 // playOpening is the day's line from the character's play, on the days the
 // play gives it, or "".
-func (b *Bakery) playOpening(p PlayProgress, tick int64) string {
+func (b *Town) playOpening(p PlayProgress, tick int64) string {
 	day := townDay(tick)
 	stage := p.stageOn(day)
 	if stage < 0 || seededSample(b.Seed, "play/line", uint64(day))%playShapeEvery != 0 {
@@ -258,7 +258,7 @@ func (b *Bakery) playOpening(p PlayProgress, tick int64) string {
 
 // PlayLine describes a character's play for developer tools: “Hamlet, 3 of 4
 // stages: A death; Questions; The conscience caught”.
-func (b *Bakery) PlayLine(actor string, visit func(func(Event) error) error) (string, error) {
+func (b *Town) PlayLine(actor string, visit func(func(Event) error) error) (string, error) {
 	beats, err := b.Beats(actor, visit)
 	if err != nil {
 		return "", err

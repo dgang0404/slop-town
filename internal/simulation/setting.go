@@ -47,7 +47,7 @@ var settingLines = []SettingLine{
 	{"everyday-weekdays", settingWorld, "Present day. A working {place}, busy on weekdays and slow on Sundays."},
 }
 
-func (b *Bakery) settingList() []SettingLine {
+func (b *Town) settingList() []SettingLine {
 	if b.Content != nil && len(b.Content.Settings) > 0 {
 		return b.Content.Settings
 	}
@@ -55,7 +55,7 @@ func (b *Bakery) settingList() []SettingLine {
 }
 
 // settingLine is the seed's pick of one kind of setting line, filled in, or "".
-func (b *Bakery) settingLine(kind string) string {
+func (b *Town) settingLine(kind string) string {
 	var lines []SettingLine
 	for _, l := range b.settingList() {
 		if l.Kind == kind {
@@ -74,12 +74,12 @@ func (b *Bakery) settingLine(kind string) string {
 }
 
 // townAges tells how long the bakery and the town's shops have stood.
-func (b *Bakery) townAges() string {
-	bakery := 40 + 10*int(seededSample(b.Seed, "setting/bakery-age", 0)%9)
-	line := fmt.Sprintf("The bakery has stood here for %s years", numberWords(bakery))
+func (b *Town) townAges() string {
+	town := 40 + 10*int(seededSample(b.Seed, "setting/bakery-age", 0)%9)
+	line := fmt.Sprintf("The bakery has stood here for %s years", numberWords(town))
 	var shops []string
 	for i := range b.Businesses {
-		years := 2 + int(seededSample(b.Seed, "setting/shop-age/"+b.Businesses[i].FloorID, 0)%uint64(bakery-2))
+		years := 2 + int(seededSample(b.Seed, "setting/shop-age/"+b.Businesses[i].FloorID, 0)%uint64(town-2))
 		if len(shops) == 0 {
 			shops = append(shops, fmt.Sprintf("the %s opened %s years ago", b.shopName(&b.Businesses[i]), numberWords(years)))
 		} else {
@@ -126,7 +126,7 @@ func joinAnd(items []string) string {
 
 // lastingTie is one thing from the town's past that still holds: a quarrel
 // still felt on either side, or else a marriage. “” if there's neither.
-func (b *Bakery) lastingTie() string {
+func (b *Town) lastingTie() string {
 	ago := func(season int) string {
 		years := (season-1)/seasonsPerYear + 1
 		if years == 1 {
@@ -154,7 +154,7 @@ func validSettingLine(l SettingLine) bool {
 
 // couple names two people together: “Oskar and Marcus Santos” when they
 // share a family name.
-func (b *Bakery) couple(a, c string) string {
+func (b *Town) couple(a, c string) string {
 	x, y := capitalize(b.called(a)), b.called(c)
 	xFirst, xFamily, okX := strings.Cut(x, " ")
 	_, yFamily, okY := strings.Cut(y, " ")

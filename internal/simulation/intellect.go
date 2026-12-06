@@ -49,7 +49,7 @@ func startingIntellect(difficulty string) int {
 
 // giveIntellect sets everyone's starting intellect and puts a book in the
 // crate, in a new town.
-func (b *Bakery) giveIntellect() {
+func (b *Town) giveIntellect() {
 	if b.ContentVersion < intellectVersion {
 		return
 	}
@@ -74,18 +74,18 @@ func (b *Bakery) giveIntellect() {
 	}
 }
 
-func (b *Bakery) thoughtful(id string) bool {
+func (b *Town) thoughtful(id string) bool {
 	return b.ContentVersion >= intellectVersion && b.Entities[id].Intellect >= thoughtfulLevel
 }
 
-func (b *Bakery) quickLearner(e SpatialEntity) bool {
+func (b *Town) quickLearner(e SpatialEntity) bool {
 	return b.ContentVersion >= intellectVersion && e.Intellect >= quickLearnerLevel
 }
 
 // mindReply is how someone answers being asked what's on their mind: what
 // they feel most just now, in their own words, or else their strongest kept
 // memory, with that memory's event, or else what they hope for in life.
-func (b *Bakery) mindReply(id string) (string, uint64, int64) {
+func (b *Town) mindReply(id string) (string, uint64, int64) {
 	e := b.Entities[id]
 	switch {
 	case e.Embarrassed > 0:
@@ -114,7 +114,7 @@ func (b *Bakery) mindReply(id string) (string, uint64, int64) {
 
 // read reads something the actor carries. Reading is study, at most one
 // session an hour on town time.
-func (b *Bakery) read(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
+func (b *Town) read(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < intellectVersion {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to read here."}
 	}
@@ -135,9 +135,9 @@ func (b *Bakery) read(actorID string, actor SpatialEntity, itemID string) (spati
 }
 
 // IntellectOf is a character's intellect, for developer tools.
-func (b *Bakery) IntellectOf(id string) int { return b.Entities[id].Intellect }
+func (b *Town) IntellectOf(id string) int { return b.Entities[id].Intellect }
 
-func (b *Bakery) validIntellect(id string, e SpatialEntity) error {
+func (b *Town) validIntellect(id string, e SpatialEntity) error {
 	if e.ReadingLevel != 0 && (e.Kind != Item || e.ReadingLevel < 1 || e.ReadingLevel > maxIntellect) {
 		return fmt.Errorf("invalid reading level for %q", id)
 	}

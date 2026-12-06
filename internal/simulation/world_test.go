@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-func makeBakery(t *testing.T, world string, timeline *Timeline) *Bakery {
+func makeTown(t *testing.T, world string, timeline *Timeline) *Town {
 	t.Helper()
-	b, err := GenerateBakery(world, timeline)
+	b, err := GenerateTown(world, timeline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,14 +19,14 @@ func makeBakery(t *testing.T, world string, timeline *Timeline) *Bakery {
 	return b
 }
 
-func TestBakeryReferenceLayouts(t *testing.T) {
+func TestTownReferenceLayouts(t *testing.T) {
 	for _, tc := range []struct {
 		seed int64
 		row  int
 	}{{42, 1}, {43, 2}} {
 		first, second := NewTimeline(tc.seed), NewTimeline(tc.seed)
-		b := makeBakery(t, "town", first)
-		repeated := makeBakery(t, "town", second)
+		b := makeTown(t, "town", first)
+		repeated := makeTown(t, "town", second)
 		if !reflect.DeepEqual(b, repeated) || !bytes.Equal(snapshot(t, first), snapshot(t, second)) {
 			t.Fatalf("seed %d did not reproduce the same state", tc.seed)
 		}
@@ -71,21 +71,21 @@ func TestBakeryReferenceLayouts(t *testing.T) {
 	}
 }
 
-func TestBakeryStreamIsolation(t *testing.T) {
+func TestTownStreamIsolation(t *testing.T) {
 	clean, busy := NewTimeline(42), NewTimeline(42)
 	draw(t, busy, "weather")
-	a, b := makeBakery(t, "one/two", clean), makeBakery(t, "one/two", busy)
+	a, b := makeTown(t, "one/two", clean), makeTown(t, "one/two", busy)
 	if !reflect.DeepEqual(a, b) || busy.draws["weather"] != 1 || busy.draws["geography"] != 1 {
 		t.Fatal("geography and weather interfered")
 	}
-	other := makeBakery(t, "one%2Ftwo", NewTimeline(42))
+	other := makeTown(t, "one%2Ftwo", NewTimeline(42))
 	for id := range a.Entities {
 		if _, found := other.Entities[id]; found {
 			t.Fatalf("ID shared by distinct worlds: %s", id)
 		}
 	}
 	before := snapshot(t, busy)
-	if _, err := GenerateBakery("one/two", busy); err == nil || !bytes.Equal(before, snapshot(t, busy)) {
+	if _, err := GenerateTown("one/two", busy); err == nil || !bytes.Equal(before, snapshot(t, busy)) {
 		t.Fatal("regeneration should fail without consuming a draw")
 	}
 	late := NewTimeline(42)
@@ -93,13 +93,13 @@ func TestBakeryStreamIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	before = snapshot(t, late)
-	if _, err := GenerateBakery("town", late); err == nil || !bytes.Equal(before, snapshot(t, late)) {
+	if _, err := GenerateTown("town", late); err == nil || !bytes.Equal(before, snapshot(t, late)) {
 		t.Fatal("late generation changed state or succeeded")
 	}
 }
 
-func TestBakeryEffectivePosition(t *testing.T) {
-	b := makeBakery(t, "town", NewTimeline(42))
+func TestTownEffectivePosition(t *testing.T) {
+	b := makeTown(t, "town", NewTimeline(42))
 	spoon := b.Entities["town/spoon"]
 	spoon.Placement = Placement{HolderID: "town/player"}
 	b.Entities["town/spoon"] = spoon
@@ -112,7 +112,7 @@ func TestBakeryEffectivePosition(t *testing.T) {
 	}
 }
 
-func TestBakeryInvalidPlacements(t *testing.T) {
+func TestTownInvalidPlacements(t *testing.T) {
 	for _, tc := range []struct {
 		name, entity string
 		parent       Placement
@@ -127,7 +127,7 @@ func TestBakeryInvalidPlacements(t *testing.T) {
 		{"wall", "town/player", Placement{Cell: CellPosition{"town/ground", 2, 0}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			b := makeBakery(t, "town", NewTimeline(42))
+			b := makeTown(t, "town", NewTimeline(42))
 			entity := b.Entities[tc.entity]
 			entity.Placement = tc.parent
 			b.Entities[tc.entity] = entity
@@ -138,15 +138,15 @@ func TestBakeryInvalidPlacements(t *testing.T) {
 	}
 }
 
-func TestBakeryInvalidReferences(t *testing.T) {
+func TestTownInvalidReferences(t *testing.T) {
 	for _, id := range []string{"elsewhere/spoon", "town/", "town/ground", "town/street", "town/bakery"} {
-		b := makeBakery(t, "town", NewTimeline(42))
+		b := makeTown(t, "town", NewTimeline(42))
 		b.Entities[id] = b.Entities["town/spoon"]
 		if err := b.Validate(); err == nil {
 			t.Fatalf("accepted invalid entity ID %q", id)
 		}
 	}
-	b := makeBakery(t, "town", NewTimeline(42))
+	b := makeTown(t, "town", NewTimeline(42))
 	b.Cells[0][0].SpaceID = "town/unknown"
 	if err := b.Validate(); err == nil {
 		t.Fatal("accepted a cell in an unknown space")

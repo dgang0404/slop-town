@@ -10,21 +10,21 @@ import (
 
 // The version 1 encoding uses row-major cells and JSON's sorted entity keys.
 // Keep the encoded fields and their order stable within this format version.
-type bakerySnapshot struct {
-	Version int     `json:"version"`
-	Bakery  *Bakery `json:"bakery"`
+type townSnapshot struct {
+	Version int   `json:"version"`
+	Town    *Town `json:"town"`
 }
 
-func (b *Bakery) Snapshot() ([]byte, error) {
-	return json.Marshal(bakerySnapshot{1, b})
+func (b *Town) Snapshot() ([]byte, error) {
+	return json.Marshal(townSnapshot{1, b})
 }
 
-func RestoreBakery(data []byte, world string, clock *Timeline) (*Bakery, error) {
-	var saved bakerySnapshot
+func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
+	var saved townSnapshot
 	if err := json.Unmarshal(data, &saved); err != nil {
 		return nil, err
 	}
-	b := saved.Bakery
+	b := saved.Town
 	if saved.Version != 1 || b == nil || b.GeneratorVersion < 1 || b.GeneratorVersion > 4 || b.ContentVersion < 1 || b.ContentVersion > latestContentVersion ||
 		(b.GeneratorVersion >= 3 && b.ContentVersion >= workroomRoundsVersion && b.GeneratorVersion != 4) {
 		return nil, fmt.Errorf("unsupported bakery snapshot or content version")

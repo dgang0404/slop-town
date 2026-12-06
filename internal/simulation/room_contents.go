@@ -10,7 +10,7 @@ import (
 
 const roomContentVersion = 127
 
-func (b *Bakery) ensurePrepCell() {
+func (b *Town) ensurePrepCell() {
 	if b.PrepCell != (CellPosition{}) {
 		return
 	}
@@ -19,7 +19,7 @@ func (b *Bakery) ensurePrepCell() {
 	b.PrepCell.X++
 }
 
-func (b *Bakery) addBusinessRoomFixtures(setup BakerySetup, clock *Timeline) error {
+func (b *Town) addBusinessRoomFixtures(setup TownSetup, clock *Timeline) error {
 	if b.ContentVersion < roomContentVersion || setup.RoomFixtures == nil || clock == nil {
 		return nil
 	}
@@ -45,7 +45,7 @@ func (b *Bakery) addBusinessRoomFixtures(setup BakerySetup, clock *Timeline) err
 	return nil
 }
 
-func (b *Bakery) placeRoomFixture(id string, fixture catalog.RoomFixture, cell CellPosition) error {
+func (b *Town) placeRoomFixture(id string, fixture catalog.RoomFixture, cell CellPosition) error {
 	kind := EntityKind(fixture.EntityKind)
 	if kind == "" {
 		return fmt.Errorf("unknown fixture entity kind %q", fixture.EntityKind)
@@ -54,7 +54,7 @@ func (b *Bakery) placeRoomFixture(id string, fixture catalog.RoomFixture, cell C
 	return nil
 }
 
-func (b *Bakery) validBenchPlacement(id string, e SpatialEntity) bool {
+func (b *Town) validBenchPlacement(id string, e SpatialEntity) bool {
 	if e.Placement.Cell == b.PrepCell {
 		return id == url.PathEscape(b.WorldID)+"/prep-bench"
 	}

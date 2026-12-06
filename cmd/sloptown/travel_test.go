@@ -15,7 +15,7 @@ func TestPlacesAndFastTravel(t *testing.T) {
 	out := playSave(t, town, "places\ngo into the bakery\ngo home\nplaces\n", "-practice", "-seed", "42", "-difficulty", "easy")
 	for _, want := range []string{
 		"You haven't been into anywhere yet.\nType travel to NAME to fast travel to a place's entrance from anywhere.",
-		"Places you've been\n  the bakery\n  home: your house\n",
+		"Places you've been\n  home: your house\n  the bakery\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatal(want, out)

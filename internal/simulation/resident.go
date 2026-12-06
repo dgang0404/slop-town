@@ -8,7 +8,7 @@ import (
 
 // Workers take at most one spatial action in this fixed order, after the
 // primary actor. A break decision is logged immediately before its effect.
-func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []heardSound, error) {
+func (b *Town) advanceResidents(clock *Timeline, primary Event) ([]Event, []heardSound, error) {
 	if b.ContentVersion < residentContentVersion {
 		return nil, nil, nil
 	}
@@ -108,7 +108,7 @@ func (b *Bakery) advanceResidents(clock *Timeline, primary Event) ([]Event, []he
 
 // Workers know the route between the shopfront and the prep area. Each leg
 // of the routine (four turns, or fifteen minutes on town time) sets the destination. Opening a door costs a turn.
-func (b *Bakery) residentTurn(scope Scope, role string, clock *Timeline) (spatialEffect, *EventPayload, error) {
+func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialEffect, *EventPayload, error) {
 	id := url.PathEscape(scope.WorldID) + "/" + role
 	doorID := url.PathEscape(scope.WorldID) + "/door"
 	door := b.Entities[doorID].Placement.Cell
@@ -135,7 +135,7 @@ func (b *Bakery) residentTurn(scope Scope, role string, clock *Timeline) (spatia
 // After closing, each worker goes to the resting place behind the prep area
 // and sits there until the bakery opens. Getting up in the morning is the
 // first step of the routine.
-func (b *Bakery) afterClosing(scope Scope, id, doorID string, door CellPosition) spatialEffect {
+func (b *Town) afterClosing(scope Scope, id, doorID string, door CellPosition) spatialEffect {
 	actor := b.Entities[id]
 	if actor.Seated {
 		return spatialEffect{}
@@ -150,7 +150,7 @@ func (b *Bakery) afterClosing(scope Scope, id, doorID string, door CellPosition)
 }
 
 // Approach along the main aisle before turning toward the inner door.
-func (b *Bakery) workroomRound(scope Scope, baker, frontDoor string, clock *Timeline) spatialEffect {
+func (b *Town) workroomRound(scope Scope, baker, frontDoor string, clock *Timeline) spatialEffect {
 	prefix := url.PathEscape(scope.WorldID) + "/"
 	inner := prefix + "workroom-door"
 	drawer := prefix + "workbench"
@@ -213,7 +213,7 @@ func workStation(door CellPosition, tick, leg int64) CellPosition {
 	return door
 }
 
-func (b *Bakery) restTurn(scope Scope, id, role string, clock *Timeline, goal CellPosition, step spatialEffect) (spatialEffect, *EventPayload, error) {
+func (b *Town) restTurn(scope Scope, id, role string, clock *Timeline, goal CellPosition, step spatialEffect) (spatialEffect, *EventPayload, error) {
 	actor := b.Entities[id]
 	rest, failure := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionRest})
 	if failure != nil {
@@ -242,7 +242,7 @@ func (b *Bakery) restTurn(scope Scope, id, role string, clock *Timeline, goal Ce
 	return step, choice, nil
 }
 
-func (b *Bakery) stepToward(scope Scope, id string, goal CellPosition, doorID string) spatialEffect {
+func (b *Town) stepToward(scope Scope, id string, goal CellPosition, doorID string) spatialEffect {
 	at := b.Entities[id].Placement.Cell
 	var dir Direction
 	switch {
@@ -270,7 +270,7 @@ func (b *Bakery) stepToward(scope Scope, id string, goal CellPosition, doorID st
 
 // A worker with a free turn at the shopfront can introduce themselves to
 // someone sharing the spot. Work, travel and fatigue keep their priority.
-func (b *Bakery) shopfrontIntroduction(scope Scope, speaker string) spatialEffect {
+func (b *Town) shopfrontIntroduction(scope Scope, speaker string) spatialEffect {
 	at := b.Entities[speaker].Placement
 	var listener string
 	for id, e := range b.Entities {
@@ -290,7 +290,7 @@ func (b *Bakery) shopfrontIntroduction(scope Scope, speaker string) spatialEffec
 
 // Familiar coworkers can talk during a lull. One conversation per pair in
 // each round leaves room for the two legs of their work routine.
-func (b *Bakery) secondCircle(primary Event) spatialEffect {
+func (b *Town) secondCircle(primary Event) spatialEffect {
 	if b.ContentVersion < answerFirstVersion || primary.Kind != "actors_conversed" || primary.Payload.Dialogue.Statement.Intent != "answer_first" {
 		return spatialEffect{}
 	}
@@ -326,7 +326,7 @@ func (b *Bakery) secondCircle(primary Event) spatialEffect {
 		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }
 
-func (b *Bakery) alreadyBridged(owner, to string) bool {
+func (b *Town) alreadyBridged(owner, to string) bool {
 	for _, e := range b.Notebooks[owner] {
 		if e.Bridged && e.Subject == to {
 			return true
@@ -336,7 +336,7 @@ func (b *Bakery) alreadyBridged(owner, to string) bool {
 }
 
 // “At noon” is a light reply for the porter and a heavy one for the baker who hears it.
-func (b *Bakery) weighDeliveryTime(event Event) {
+func (b *Town) weighDeliveryTime(event Event) {
 	if b.ContentVersion < answerFirstVersion || event.Payload.Dialogue.Words != "At noon." {
 		return
 	}
@@ -354,7 +354,7 @@ func (b *Bakery) weighDeliveryTime(event Event) {
 }
 
 // A rested resident who can hear both circles answers each one once.
-func (b *Bakery) residentBothCircles(speaker string) []spatialEffect {
+func (b *Town) residentBothCircles(speaker string) []spatialEffect {
 	var checkIn, heard, missed NotebookEntry
 	var hasCheckIn, hasHeard, hasMissed bool
 	for i := len(b.Notebooks[speaker]) - 1; i >= 0; i-- {
@@ -397,7 +397,7 @@ func (b *Bakery) residentBothCircles(speaker string) []spatialEffect {
 	return effects
 }
 
-func (b *Bakery) apartFrom(primary Event, speaker, listener string) bool {
+func (b *Town) apartFrom(primary Event, speaker, listener string) bool {
 	speakerView, err := b.sightOf(primary.Scope, speaker)
 	if err != nil || !speakerView.hasTarget(listener) || speakerView.hasTarget(primary.ActorID) || speakerView.hasTarget(primary.Payload.Target) {
 		return false
@@ -409,7 +409,7 @@ func (b *Bakery) apartFrom(primary Event, speaker, listener string) bool {
 	return true
 }
 
-func (b *Bakery) residentConversation(primary Event) spatialEffect {
+func (b *Town) residentConversation(primary Event) spatialEffect {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if b.ContentVersion >= residentContactVersion {
 		var available []string
@@ -444,7 +444,7 @@ func (b *Bakery) residentConversation(primary Event) spatialEffect {
 	return b.coworkerConversation(primary, baker, porter)
 }
 
-func (b *Bakery) coworkerConversation(primary Event, speaker, listener string) spatialEffect {
+func (b *Town) coworkerConversation(primary Event, speaker, listener string) spatialEffect {
 	if !b.recognizes(speaker, listener) {
 		speaker, listener = listener, speaker
 		if !b.recognizes(speaker, listener) {
@@ -496,7 +496,7 @@ func (b *Bakery) coworkerConversation(primary Event, speaker, listener string) s
 	return effect
 }
 
-func (b *Bakery) recentConversation(actor, other string, tick int64) bool {
+func (b *Town) recentConversation(actor, other string, tick int64) bool {
 	entries := b.Notebooks[actor]
 	// The workers check in at most once per round: eight turns, or half an hour on town time.
 	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < 2*b.routineLeg(); i-- {

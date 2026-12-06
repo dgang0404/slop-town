@@ -9,8 +9,8 @@ import (
 
 // awayFromIt sends the player home, out of the way.
 func awayFromIt(c *Coordinator) {
-	if h := c.bakery.homeOf("bakery/player"); h != nil {
-		moveTo(c.bakery, "bakery/player", Placement{Cell: h.Entry})
+	if h := c.town.homeOf("town/player"); h != nil {
+		moveTo(c.town, "town/player", Placement{Cell: h.Entry})
 	}
 }
 
@@ -23,24 +23,24 @@ func TestTheCrime(t *testing.T) {
 	for seed := range int64(12) {
 		c := mysteryTown(t, seed)
 		awayFromIt(c)
-		m := *c.bakery.Mystery
+		m := *c.town.Mystery
 		var news string
 		for minute := range 3 * minutesPerDay {
-			r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
+			r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
 			if r.Status != "accepted" {
 				t.Fatal(seed, minute, r)
 			}
 			if strings.Contains(r.Message, "has been found") {
 				news = r.Message
 			}
-			if minute%120 == 0 && !restores(t, c.bakery, c) {
-				t.Fatal(seed, "doesn't restore at minute", minute, c.bakery.Validate())
+			if minute%120 == 0 && !restores(t, c.town, c) {
+				t.Fatal(seed, "doesn't restore at minute", minute, c.town.Validate())
 			}
-			if c.bakery.Mystery.Found {
+			if c.town.Mystery.Found {
 				break
 			}
 		}
-		b := c.bakery
+		b := c.town
 		if !b.Mystery.Done {
 			continue
 		}
@@ -78,25 +78,25 @@ func TestTheCrime(t *testing.T) {
 func TestNotWhileWatched(t *testing.T) {
 	for seed := range int64(12) {
 		c := mysteryTown(t, seed)
-		m := *c.bakery.Mystery
+		m := *c.town.Mystery
 		if m.Place != PlaceStreet {
 			continue
 		}
 		for c.clock.Tick() < m.Evening {
-			c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{}))
+			c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{}))
 		}
-		for minute := 0; c.bakery.ClockMinute(c.clock.Tick()) < crimeGivesUp; minute++ {
-			moveTo(c.bakery, "bakery/player", Placement{Cell: c.bakery.Entities[m.Victim].Placement.Cell})
-			c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("watch-", minute), ActionWait, ActionArgs{}))
-			if c.bakery.Mystery.Done {
+		for minute := 0; c.town.ClockMinute(c.clock.Tick()) < crimeGivesUp; minute++ {
+			moveTo(c.town, "town/player", Placement{Cell: c.town.Entities[m.Victim].Placement.Cell})
+			c.Submit("town/player", spatialProposal(c, fmt.Sprint("watch-", minute), ActionWait, ActionArgs{}))
+			if c.town.Mystery.Done {
 				t.Fatal(seed, "it happened in front of the player")
 			}
 		}
 		for minute := range 120 {
-			c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("night-", minute), ActionWait, ActionArgs{}))
+			c.Submit("town/player", spatialProposal(c, fmt.Sprint("night-", minute), ActionWait, ActionArgs{}))
 		}
-		if c.bakery.Mystery.Evening != m.Evening+minutesPerDay || c.bakery.Entities[m.Weapon].Placement.HolderID == m.Culprit {
-			t.Fatal(seed, "the culprit didn't put it off a day", c.bakery.Mystery)
+		if c.town.Mystery.Evening != m.Evening+minutesPerDay || c.town.Entities[m.Weapon].Placement.HolderID == m.Culprit {
+			t.Fatal(seed, "the culprit didn't put it off a day", c.town.Mystery)
 		}
 		return
 	}
@@ -105,13 +105,13 @@ func TestNotWhileWatched(t *testing.T) {
 
 // A tampered crime is rejected.
 func TestBrokenCrimeIsRejected(t *testing.T) {
-	for name, breakIt := range map[string]func(*Bakery){
-		"dead, not done": func(b *Bakery) { withTraits(b, b.Mystery.Victim, func(e *SpatialEntity) { e.Dead = true }) },
-		"done, not dead": func(b *Bakery) { b.Mystery.Done, b.Mystery.CrimeTick = true, b.Mystery.Evening },
-		"found too soon": func(b *Bakery) { b.Mystery.Found = true },
-		"afternoon":      func(b *Bakery) { b.Mystery.Evening = 15*60 - dayStartMinute },
+	for name, breakIt := range map[string]func(*Town){
+		"dead, not done": func(b *Town) { withTraits(b, b.Mystery.Victim, func(e *SpatialEntity) { e.Dead = true }) },
+		"done, not dead": func(b *Town) { b.Mystery.Done, b.Mystery.CrimeTick = true, b.Mystery.Evening },
+		"found too soon": func(b *Town) { b.Mystery.Found = true },
+		"afternoon":      func(b *Town) { b.Mystery.Evening = 15*60 - dayStartMinute },
 	} {
-		b := mysteryTown(t, 42).bakery
+		b := mysteryTown(t, 42).town
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")

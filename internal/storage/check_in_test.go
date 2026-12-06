@@ -14,9 +14,9 @@ import (
 
 func TestMissedCheckInAcrossRestart(t *testing.T) {
 	scenario(t)
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "meeting.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	checkpoint := func() storage.ReplayReport {
@@ -34,10 +34,10 @@ func TestMissedCheckInAcrossRestart(t *testing.T) {
 	const missed = approach + "south\n"
 	play(path, approach, "")
 	before := checkpoint()
-	ledger, actors := inspectScope(t, path, scope), bakeryBytes(t, path, scope)
+	ledger, actors := inspectScope(t, path, scope), townBytes(t, path, scope)
 	execSQL(t, path, "CREATE TRIGGER fail_meeting BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'missed write'); END")
 	play(path, missed, "missed write")
-	if !reflect.DeepEqual(ledger, inspectScope(t, path, scope)) || !bytes.Equal(actors, bakeryBytes(t, path, scope)) {
+	if !reflect.DeepEqual(ledger, inspectScope(t, path, scope)) || !bytes.Equal(actors, townBytes(t, path, scope)) {
 		t.Fatal("the failed write left a meeting behind")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_meeting")

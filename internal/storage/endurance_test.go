@@ -15,9 +15,9 @@ import (
 
 func TestEnduranceAcrossRestart(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "practice.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	const player = "bakery/player"
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, player, simulation.BakerySetup{Practice: true}); err != nil {
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	const player = "town/player"
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := storage.SaveCheckpoint(path, scope); err != nil {
@@ -39,22 +39,22 @@ func TestEnduranceAcrossRestart(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				before, actors := inspectScope(t, path, scope), bakeryBytes(t, path, scope)
+				before, actors := inspectScope(t, path, scope), townBytes(t, path, scope)
 				execSQL(t, path, `CREATE TRIGGER fail_recovery BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL, 'interrupted endurance recovery'); END`)
-				if _, _, err := storage.SubmitBakery(path, scope, player, p); err == nil || !strings.Contains(err.Error(), failed) {
+				if _, _, err := storage.SubmitTown(path, scope, player, p); err == nil || !strings.Contains(err.Error(), failed) {
 					t.Fatal("expected interrupted receipt", err)
 				}
-				if !bytes.Equal(actors, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(before, inspectScope(t, path, scope)) {
+				if !bytes.Equal(actors, townBytes(t, path, scope)) || !reflect.DeepEqual(before, inspectScope(t, path, scope)) {
 					t.Fatal("failed recovery changed the save")
 				}
 				execSQL(t, path, "DROP TRIGGER fail_recovery")
 			}
-			r, repeated, err := storage.SubmitBakery(path, scope, player, p)
+			r, repeated, err := storage.SubmitTown(path, scope, player, p)
 			if err != nil || repeated || r.Status != "accepted" {
 				t.Fatal(r, repeated, err)
 			}
 			if turn == 14 {
-				retry, repeated, err := storage.SubmitBakery(path, scope, player, p)
+				retry, repeated, err := storage.SubmitTown(path, scope, player, p)
 				if err != nil || !repeated || !reflect.DeepEqual(r, retry) {
 					t.Fatal("lost recovery receipt", retry, err)
 				}

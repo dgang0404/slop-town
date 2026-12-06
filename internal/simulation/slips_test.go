@@ -10,7 +10,7 @@ import (
 // Charm and intellect make a lie slip less often; at twenty between them it
 // never does.
 func TestTellingALieWell(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	liar := b.TownsfolkID(1)
 	count := func(charm, intellect int) int {
 		withTraits(b, liar, func(e *SpatialEntity) { e.Charm, e.Intellect = charm, intellect })
@@ -31,7 +31,7 @@ func TestTellingALieWell(t *testing.T) {
 // A slip is seen by someone sharp-eyed enough, and more easily by someone who
 // knows or likes the liar.
 func TestSpottingASlip(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, liar := unrelated(t, b)
 	withTraits(b, a, func(e *SpatialEntity) { e.Perception, e.Affection, e.AffectionFade, e.KnownBefore = 5, nil, nil, nil })
 	if b.recognizes(a, liar) {
@@ -61,7 +61,7 @@ func TestTheCulpritsFaceSlips(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
 		if !b.Entities[m.Culprit].aware() || b.alibiWitness(player) == "" {
 			continue
@@ -72,7 +72,7 @@ func TestTheCulpritsFaceSlips(t *testing.T) {
 		for i := range 10 {
 			before := b.Entities[player].Trust[m.Culprit]
 			r := ask(t, c, m.Culprit, fmt.Sprint("ask-", i), LastNightLine)
-			b = c.bakery
+			b = c.town
 			if r.Status != "accepted" {
 				t.Fatal(seed, r)
 			}
@@ -113,7 +113,7 @@ func TestTheCulpritsFaceSlips(t *testing.T) {
 
 // A glance away in an older town is rejected.
 func TestOldTownsDontSlip(t *testing.T) {
-	old := feelingsTown(t, 42).bakery
+	old := feelingsTown(t, 42).town
 	if old.Notebooks == nil {
 		old.Notebooks = map[string][]NotebookEntry{}
 	}

@@ -35,10 +35,10 @@ func NextSeed(seed int64) int64 {
 func (c *Coordinator) Preview() []string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.preview()
+	return c.town.preview()
 }
 
-func (b *Bakery) preview() []string {
+func (b *Town) preview() []string {
 	if b.Town == "" {
 		return nil
 	}

@@ -10,10 +10,10 @@ import (
 // Rows run from the main aisle toward the back wall. Mirroring the same
 // footprint fits the workroom on either side of the bakery's work route.
 //
-//go:embed bakery-workroom.layout
+//go:embed workroom.layout
 var workroomPlan string
 
-func (b *Bakery) workroomOrigin(prefix string) (CellPosition, int) {
+func (b *Town) workroomOrigin(prefix string) (CellPosition, int) {
 	at := b.Entities[prefix+"door"].Placement.Cell
 	step := 1
 	if at.Y > 1 {
@@ -24,7 +24,7 @@ func (b *Bakery) workroomOrigin(prefix string) (CellPosition, int) {
 	return at, step
 }
 
-func (b *Bakery) addWorkroom(prefix string) error {
+func (b *Town) addWorkroom(prefix string) error {
 	at, step := b.workroomOrigin(prefix)
 	b.GeneratorVersion = 4
 	if b.ContentVersion < workroomToolUseVersion {
@@ -56,7 +56,7 @@ func (b *Bakery) addWorkroom(prefix string) error {
 	return nil
 }
 
-func (b *Bakery) validWorkroom(prefix string) bool {
+func (b *Town) validWorkroom(prefix string) bool {
 	at, step := b.workroomOrigin(prefix)
 	door := b.Entities[prefix+"workroom-door"]
 	bench := b.Entities[prefix+"workbench"]

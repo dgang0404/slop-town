@@ -50,7 +50,7 @@ type reaction struct {
 }
 
 // reactionsTo is how people react to this event.
-func (b *Bakery) reactionsTo(e Event) []reaction {
+func (b *Town) reactionsTo(e Event) []reaction {
 	var out []reaction
 	if e.Kind == "actors_conversed" {
 		x := e.Payload.Dialogue
@@ -116,7 +116,7 @@ func (b *Bakery) reactionsTo(e Event) []reaction {
 }
 
 // sortedActors lists everyone who can feel, in a fixed order.
-func (b *Bakery) sortedActors() []string {
+func (b *Town) sortedActors() []string {
 	var ids []string
 	for id, e := range b.Entities {
 		if e.Kind == Actor {
@@ -128,7 +128,7 @@ func (b *Bakery) sortedActors() []string {
 }
 
 // react applies one reaction and says how the feeling changed.
-func (b *Bakery) react(r reaction) FeltChange {
+func (b *Town) react(r reaction) FeltChange {
 	p := b.Entities[r.who]
 	if p.Kind != Actor {
 		return ""

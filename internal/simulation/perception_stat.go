@@ -40,7 +40,7 @@ func startingPerception(difficulty string) int {
 }
 
 // givePerception sets everyone's starting perception in a new town.
-func (b *Bakery) givePerception() {
+func (b *Town) givePerception() {
 	if b.ContentVersion < perceptionVersion {
 		return
 	}
@@ -60,7 +60,7 @@ func (b *Bakery) givePerception() {
 
 // noticing is how sharp someone's senses are, out of 20: twice their
 // perception, or their seeded aptitude before perceptionVersion.
-func (b *Bakery) noticing(id string) int {
+func (b *Town) noticing(id string) int {
 	if e := b.Entities[id]; b.ContentVersion >= perceptionVersion && e.Perception > 0 {
 		return 2 * e.Perception
 	}
@@ -69,22 +69,22 @@ func (b *Bakery) noticing(id string) int {
 
 // spotsHidden reports whether an observer at one cell sees past the cover of
 // someone crouching at another.
-func (b *Bakery) spotsHidden(observer string, at, hidden CellPosition) bool {
+func (b *Town) spotsHidden(observer string, at, hidden CellPosition) bool {
 	return b.ContentVersion >= perceptionVersion && b.Entities[observer].Perception >= sharpEyesLevel &&
 		at.FloorID == hidden.FloorID && manhattanDistance(at, hidden) <= sharpEyesReach
 }
 
 // lookClosely counts listening or examining as practice.
-func (b *Bakery) lookClosely(e *SpatialEntity, tick int64) {
+func (b *Town) lookClosely(e *SpatialEntity, tick int64) {
 	if b.ContentVersion >= perceptionVersion {
 		b.practice(&e.Perception, &e.PerceptionPractice, &e.PerceptionTick, maxPerception, tick)
 	}
 }
 
 // PerceptionOf is a character's perception, for developer tools.
-func (b *Bakery) PerceptionOf(id string) int { return b.Entities[id].Perception }
+func (b *Town) PerceptionOf(id string) int { return b.Entities[id].Perception }
 
-func (b *Bakery) validPerception(id string, e SpatialEntity) error {
+func (b *Town) validPerception(id string, e SpatialEntity) error {
 	if e.Perception == 0 && e.PerceptionPractice == 0 && e.PerceptionTick == 0 {
 		return nil
 	}

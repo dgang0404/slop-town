@@ -8,7 +8,7 @@ const weightDuration = 4
 
 // Once per committed turn, age existing feelings and then apply this turn's
 // personal triggers. A worker can recover even while the player is elsewhere.
-func (b *Bakery) advanceRelief(events []Event) {
+func (b *Town) advanceRelief(events []Event) {
 	for id, actor := range b.Entities {
 		if actor.ReliefTurns > 0 {
 			actor.ReliefTurns--
@@ -25,7 +25,7 @@ func (b *Bakery) advanceRelief(events []Event) {
 }
 
 // A heavy answer lingers for a few turns, then fades when nothing reinforces it.
-func (b *Bakery) advanceWeight() {
+func (b *Town) advanceWeight() {
 	if b.ContentVersion < answerFirstVersion {
 		return
 	}

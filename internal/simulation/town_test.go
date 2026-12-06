@@ -19,8 +19,8 @@ func townOf(t *testing.T, seed int64, size string, population int, content *Town
 // townWith is a town with the businesses asked for, or as many as the seed picks for -1.
 func townWith(t *testing.T, seed int64, size string, population, businesses int, content *TownContent) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, Town: size, Population: population,
-		Businesses: businesses, BusinessesChosen: businesses >= 0, Content: content}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	c, err := (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, CastIdentity: lexicon.CastIdentity, Town: size, Population: population,
+		Businesses: businesses, BusinessesChosen: businesses >= 0, Content: content}).NewCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,29 +46,29 @@ func TestParseTown(t *testing.T) {
 func TestTownSizes(t *testing.T) {
 	seen := map[int]bool{}
 	for seed := range int64(40) {
-		v := townOf(t, seed, TownVillage, 0, nil).bakery
+		v := townOf(t, seed, TownVillage, 0, nil).town
 		if v.Population < 7 || v.Population > 12 || len(v.Census()) != v.Population || len(v.Homes) == 0 || len(v.Homes) > v.Population-4 {
 			t.Fatal(seed, v.Population, len(v.Census()))
 		}
 		seen[v.Population] = true
-		if tn := townOf(t, seed, TownTown, 0, nil).bakery; tn.Population < 13 || tn.Population > 24 || len(tn.Census()) != tn.Population {
+		if tn := townOf(t, seed, TownTown, 0, nil).town; tn.Population < 13 || tn.Population > 24 || len(tn.Census()) != tn.Population {
 			t.Fatal(seed, tn.Population)
 		}
 	}
 	if len(seen) < 4 {
 		t.Fatal("the seed hardly varies a village's size", seen)
 	}
-	if b := townOf(t, 42, TownCustom, 9, nil).bakery; b.Population != 9 || len(b.Homes) == 0 || len(b.Homes) > 5 || b.ContentVersion != latestContentVersion {
+	if b := townOf(t, 42, TownCustom, 9, nil).town; b.Population != 9 || len(b.Homes) == 0 || len(b.Homes) > 5 || b.ContentVersion != latestContentVersion {
 		t.Fatal(b.Population, len(b.Homes))
 	}
-	for _, setup := range []BakerySetup{
+	for _, setup := range []TownSetup{
 		{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 6},
 		{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 101},
 		{SecondTable: true, MinuteClock: true, Town: "city"},
 		{Practice: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage},
 		{SecondTable: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage},
 	} {
-		if _, err := setup.NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+		if _, err := setup.NewCoordinator(Scope{"town", "main"}, 42); err == nil {
 			t.Fatal(setup, "was accepted")
 		}
 	}
@@ -77,9 +77,9 @@ func TestTownSizes(t *testing.T) {
 // Every townsperson has a name of their own, a home of their own, and every
 // trait and stat by the same rules as everyone else. The four are unchanged.
 func TestTownsfolk(t *testing.T) {
-	plain := feelingsTown(t, 42).bakery
+	plain := feelingsTown(t, 42).town
 	c := townOf(t, 42, TownTown, 0, nil)
-	b := c.bakery
+	b := c.town
 	for id, e := range plain.Entities {
 		if plain.isStaffMember(id) {
 			person := b.firstWorker(plain.role(id))
@@ -91,7 +91,7 @@ func TestTownsfolk(t *testing.T) {
 		sized := withoutSizedTownExtras(b.Entities[id])
 		sized.Values = nil // From valuesVersion the four hold values, like everyone (values.go).
 		sized.Goal = ""    // And from goalsVersion a life goal (goals.go).
-		if e.Kind == Actor && id != "bakery/player" && !reflect.DeepEqual(e, sized) {
+		if e.Kind == Actor && id != "town/player" && !reflect.DeepEqual(e, sized) {
 			t.Fatal("a bigger town changed", id)
 		}
 	}
@@ -114,11 +114,11 @@ func TestTownsfolk(t *testing.T) {
 		}
 	}
 	// The same seed makes the same town; another seed, another.
-	again := townOf(t, 42, TownTown, 0, nil).bakery
+	again := townOf(t, 42, TownTown, 0, nil).town
 	if !maps.EqualFunc(b.Entities, again.Entities, func(x, y SpatialEntity) bool { return reflect.DeepEqual(x, y) }) {
 		t.Fatal("the same seed made a different town")
 	}
-	other := townOf(t, 43, TownTown, 0, nil).bakery
+	other := townOf(t, 43, TownTown, 0, nil).town
 	if other.Entities[b.TownsfolkID(1)].Name == b.Entities[b.TownsfolkID(1)].Name && other.Entities[b.TownsfolkID(2)].Name == b.Entities[b.TownsfolkID(2)].Name {
 		t.Fatal("another seed made the same people")
 	}
@@ -132,11 +132,11 @@ func TestTownsfolk(t *testing.T) {
 func TestTownsfolkStayHome(t *testing.T) {
 	c := townOf(t, 42, TownVillage, 0, nil)
 	for i := range 30 {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	b := c.bakery
+	b := c.town
 	for n := 1; n <= b.Population-4; n++ {
 		id := b.TownsfolkID(n)
 		if len(b.Notebooks[id]) != 0 || b.Entities[id].Placement.Cell != b.homeOf(id).Entry {
@@ -158,13 +158,13 @@ func TestTownNamesFromPacks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := townOf(t, 42, TownCustom, 9, lists).bakery
+	b := townOf(t, 42, TownCustom, 9, lists).town
 	for n := 1; n <= 5; n++ {
 		if name := b.Entities[b.TownsfolkID(n)].Name; !strings.Contains("Ada Bo Cy", strings.Fields(name)[0]) {
 			t.Fatal(name)
 		}
 	}
-	if _, err := (BakerySetup{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 11, Content: lists}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+	if _, err := (TownSetup{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 11, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
 		t.Fatal("six names made seven people")
 	}
 	bad := Pack{Ref: PackRef{"bad", 1}, GivenNames: &ListEdit[NameEntry]{Entries: []NameEntry{{"two-words", "Mary Ann"}}}}
@@ -175,28 +175,28 @@ func TestTownNamesFromPacks(t *testing.T) {
 
 // A tampered town is rejected.
 func TestBrokenTownIsRejected(t *testing.T) {
-	for name, breakIt := range map[string]func(*Bakery){
-		"population": func(b *Bakery) { b.Population++ },
-		"no size":    func(b *Bakery) { b.Town = "" },
-		"older town": func(b *Bakery) { b.ContentVersion = tuningVersion },
-		"same names": func(b *Bakery) {
+	for name, breakIt := range map[string]func(*Town){
+		"population": func(b *Town) { b.Population++ },
+		"no size":    func(b *Town) { b.Town = "" },
+		"older town": func(b *Town) { b.ContentVersion = tuningVersion },
+		"same names": func(b *Town) {
 			withTraits(b, b.TownsfolkID(2), func(e *SpatialEntity) { e.Name = b.Entities[b.TownsfolkID(1)].Name })
 		},
-		"outgoing": func(b *Bakery) {
+		"outgoing": func(b *Town) {
 			withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Outgoing = e.Outgoing%10 + 1 })
 		},
-		"home's owner":  func(b *Bakery) { b.Homes[0].Owner = "bakery/baker" },
-		"walls":         func(b *Bakery) { b.Homes[0].Cells[0][0].Wall = false },
-		"extra":         func(b *Bakery) { b.Entities["bakery/townsfolk-99"] = b.Entities[b.TownsfolkID(1)] },
-		"dead resident": func(b *Bakery) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Dead = true }) },
+		"home's owner":  func(b *Town) { b.Homes[0].Owner = "town/baker" },
+		"walls":         func(b *Town) { b.Homes[0].Cells[0][0].Wall = false },
+		"extra":         func(b *Town) { b.Entities["town/townsfolk-99"] = b.Entities[b.TownsfolkID(1)] },
+		"dead resident": func(b *Town) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Dead = true }) },
 	} {
-		b := townOf(t, 42, TownVillage, 0, nil).bakery
+		b := townOf(t, 42, TownVillage, 0, nil).town
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	if b := feelingsTown(t, 42).bakery; len(b.Homes) != 0 || b.Population != 0 || b.ContentVersion != latestTableVersion {
+	if b := feelingsTown(t, 42).town; len(b.Homes) != 0 || b.Population != 0 || b.ContentVersion != latestTableVersion {
 		t.Fatal("today's bakery got a town")
 	}
 }

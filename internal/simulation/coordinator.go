@@ -210,7 +210,7 @@ type Coordinator struct {
 	mu       sync.Mutex
 	scope    Scope
 	clock    *Timeline
-	bakery   *Bakery
+	town     *Town
 	events   []Event
 	receipts map[requestKey]*Receipt
 }
@@ -252,12 +252,12 @@ func (c *Coordinator) SubmitTurn(actorID string, p Proposal) Turn {
 	defer c.mu.Unlock()
 
 	key := requestKey{actorID, p.RequestID}
-	result, step := (State{Clock: c.clock, Bakery: c.bakery}).Resolve(c.scope, uint64(len(c.events)), actorID, p, c.receipts[key])
+	result, step := (State{Clock: c.clock, Town: c.town}).Resolve(c.scope, uint64(len(c.events)), actorID, p, c.receipts[key])
 	turn := Turn{Repeated: step == nil && result.Status == "accepted"}
 	if step != nil {
 		turn.Scene = step.Scene
 		c.clock = step.Clock
-		c.bakery = step.Bakery
+		c.town = step.Town
 		c.events = append(c.events, step.Events...)
 		c.receipts[key] = &Receipt{Proposal: p, Result: result}
 	}
@@ -266,7 +266,7 @@ func (c *Coordinator) SubmitTurn(actorID string, p Proposal) Turn {
 	result.Observation.Plants = maps.Clone(result.Observation.Plants)
 	result.Observation.Landmarks = maps.Clone(result.Observation.Landmarks)
 	turn.Result = result
-	if step != nil && step.Bakery != nil {
+	if step != nil && step.Town != nil {
 		turn.Scene.Observation = result.Observation
 	}
 	return turn
@@ -274,8 +274,8 @@ func (c *Coordinator) SubmitTurn(actorID string, p Proposal) Turn {
 
 // State is the authoritative simulation state at one point in a timeline.
 type State struct {
-	Clock  *Timeline
-	Bakery *Bakery
+	Clock *Timeline
+	Town  *Town
 }
 
 // Transition holds the staged state and events for a single commit.
@@ -292,7 +292,7 @@ func Resolve(scope Scope, clock *Timeline, lastSequence uint64, actorID string, 
 }
 
 func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Proposal, saved *Receipt) (Result, *Transition) {
-	clock, bakery := s.Clock, s.Bakery
+	clock, town := s.Clock, s.Town
 	result := Result{Version: contractVersion, RequestID: p.RequestID}
 	reject := func(code, message string) Result {
 		result.Status, result.Code, result.Message = "rejected", code, message
@@ -302,7 +302,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		return reject("unsupported_version", "Unsupported action version."), nil
 	}
 	if !scope.Valid() || p.Scope != scope || !validID(actorID) || !validID(p.RequestID) ||
-		clock == nil || (bakery != nil && bakery.WorldID != scope.WorldID) {
+		clock == nil || (town != nil && town.WorldID != scope.WorldID) {
 		return reject("invalid_request", "Invalid request context."), nil
 	}
 	if p.Observed != (NameBindings{}) && (!p.ByName || p.Observed.Target == "" || p.Args.Target == "" ||
@@ -319,7 +319,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		return saved.Result, nil
 	}
-	if bakery == nil && (p.Action != "fixture_step" || p.ByName || !validID(p.Args.Stream) || p.Args != (ActionArgs{Stream: p.Args.Stream})) {
+	if town == nil && (p.Action != "fixture_step" || p.ByName || !validID(p.Args.Stream) || p.Args != (ActionArgs{Stream: p.Args.Stream})) {
 		return reject("invalid_request", "Expected a fixture step with a named stream."), nil
 	}
 	next := *clock
@@ -327,11 +327,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 	if err := next.Advance(1); err != nil {
 		return reject("resolution_failed", "The fixture could not advance."), nil
 	}
-	var nextBakery *Bakery
+	var nextTown *Town
 	var primary spatialEffect
 	var engine, kind, message string
 	var payload EventPayload
-	if bakery == nil {
+	if town == nil {
 		value, err := next.Draw(p.Args.Stream)
 		if err != nil {
 			return reject("resolution_failed", "The fixture could not draw a value."), nil
@@ -340,17 +340,17 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		payload = EventPayload{Stream: p.Args.Stream, Value: value}
 	} else {
 		var failure *actionFailure
-		resolving := *bakery
+		resolving := *town
 		resolving.now = next.Tick()
 		primary, failure = resolving.resolveSpatial(actorID, p)
 		if failure != nil {
 			return reject(failure.code, failure.message), nil
 		}
-		staged := *bakery
-		staged.Entities = maps.Clone(bakery.Entities)
-		staged.Notebooks = maps.Clone(bakery.Notebooks)
-		staged.Letters = slices.Clone(bakery.Letters)
-		nextBakery = &staged
+		staged := *town
+		staged.Entities = maps.Clone(town.Entities)
+		staged.Notebooks = maps.Clone(town.Notebooks)
+		staged.Letters = slices.Clone(town.Letters)
+		nextTown = &staged
 		engine, kind, payload, message = "spatial", primary.kind, primary.payload, primary.message
 	}
 	advanced := Event{Scope: scope, ID: eventID(scope, lastSequence+1), Sequence: lastSequence + 1,
@@ -359,48 +359,48 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 	events := []Event{advanced, advanced.child(advanced.Sequence+1, actorID, engine, kind, payload)}
 	result.Status = "accepted"
 	var scene Scene
-	if nextBakery == nil {
+	if nextTown == nil {
 		result.Observation = Observation{Scope: scope, Version: contractVersion, ObserverID: actorID, Text: message}
 	} else {
 		action := &events[1]
-		if err := nextBakery.applySpatial(action, primary, &next); err != nil {
+		if err := nextTown.applySpatial(action, primary, &next); err != nil {
 			return reject("resolution_failed", "The action could not be completed."), nil
 		}
-		residents, heard, err := nextBakery.advanceResidents(&next, *action)
+		residents, heard, err := nextTown.advanceResidents(&next, *action)
 		if err != nil {
 			return reject("resolution_failed", "The resident could not finish the turn."), nil
 		}
 		events = append(events, residents...)
-		nextBakery.advanceNeeds(next.Tick())    // needs.go
-		nextBakery.advanceMemories(next.Tick()) // memories.go
-		nextBakery.advanceGoals(next.Tick())    // goals.go
-		nextBakery.workPractice(next.Tick())
-		nextBakery.workOutcomes(next.Tick())
-		nextBakery.townChanges(next.Tick())
-		events = nextBakery.recordChanges(events)
-		nextBakery.notePlace(actorID)
-		if len(nextBakery.Letters) > 0 {
-			events = nextBakery.deliverMail(events)
+		nextTown.advanceNeeds(next.Tick())    // needs.go
+		nextTown.advanceMemories(next.Tick()) // memories.go
+		nextTown.advanceGoals(next.Tick())    // goals.go
+		nextTown.workPractice(next.Tick())
+		nextTown.workOutcomes(next.Tick())
+		nextTown.townChanges(next.Tick())
+		events = nextTown.recordChanges(events)
+		nextTown.notePlace(actorID)
+		if len(nextTown.Letters) > 0 {
+			events = nextTown.deliverMail(events)
 		}
-		if nextBakery.ContentVersion >= plantContentVersion {
-			events = nextBakery.advancePlants(events)
+		if nextTown.ContentVersion >= plantContentVersion {
+			events = nextTown.advancePlants(events)
 		}
-		if nextBakery.ContentVersion >= emotionContentVersion {
-			nextBakery.advanceRelief(events)
+		if nextTown.ContentVersion >= emotionContentVersion {
+			nextTown.advanceRelief(events)
 		}
-		nextBakery.advanceWeight()
-		faces := nextBakery.faces()
-		nextBakery.advanceGroupFeelings(events)
-		nextBakery.advanceEmotionalEndurance(scope, events)
-		nextBakery.advanceMood(bakery)
-		nextBakery.fadeRelationships()
-		nextBakery.advanceAffection(events)
-		nextBakery.advanceTrust(events)
-		events = nextBakery.noticeExpressions(faces, events)
+		nextTown.advanceWeight()
+		faces := nextTown.faces()
+		nextTown.advanceGroupFeelings(events)
+		nextTown.advanceEmotionalEndurance(scope, events)
+		nextTown.advanceMood(town)
+		nextTown.fadeRelationships()
+		nextTown.advanceAffection(events)
+		nextTown.advanceTrust(events)
+		events = nextTown.noticeExpressions(faces, events)
 		var slipped []string
-		events, slipped = nextBakery.noticeSlips(events, actorID) // slips.go
-		nextBakery.advanceGrowth(events)
-		scene, err = (State{Clock: &next, Bakery: nextBakery}).Scene(scope, actorID)
+		events, slipped = nextTown.noticeSlips(events, actorID) // slips.go
+		nextTown.advanceGrowth(events)
+		scene, err = (State{Clock: &next, Town: nextTown}).Scene(scope, actorID)
 		if err != nil {
 			return reject("resolution_failed", "You cannot observe your surroundings."), nil
 		}
@@ -410,10 +410,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				scene.Heard = append(scene.Heard, sound.kind)
 				soundLines = append(soundLines, sound.kind.Description())
 			}
-			if nextBakery.ContentVersion >= soundAccountContentVersion {
+			if nextTown.ContentVersion >= soundAccountContentVersion {
 				memory := sound.cause.child(events[len(events)-1].Sequence+1, sound.listener, "perception", "sound_heard", EventPayload{Sound: sound.kind})
 				events = append(events, memory)
-				nextBakery.appendSighting(sound.listener, NotebookEntry{Tick: memory.Tick, SourceSequence: memory.Sequence, Action: ActionListen, Sound: sound.kind})
+				nextTown.appendSighting(sound.listener, NotebookEntry{Tick: memory.Tick, SourceSequence: memory.Sequence, Action: ActionListen, Sound: sound.kind})
 			}
 		}
 		if len(soundLines) != 0 {
@@ -422,24 +422,24 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			message = strings.Join(soundLines, "\n")
 		}
-		result.Remembered = nextBakery.recallOnMeeting(actorID, scene, next.Tick()) // remember.go
-		nextBakery.noteVoice(actorID, next.Tick())                                  // voice.go
+		result.Remembered = nextTown.recallOnMeeting(actorID, scene, next.Tick()) // remember.go
+		nextTown.noteVoice(actorID, next.Tick())                                  // voice.go
 		for _, liar := range slipped {
-			message += "\n" + nextBakery.slipLine(liar) // A liar's face slipping, seen (slips.go).
+			message += "\n" + nextTown.slipLine(liar) // A liar's face slipping, seen (slips.go).
 		}
 		result.Observation = scene.Observation
 		scene.ActionTarget = primary.payload.Target
 		// The notebook records visibility at the instant of each effect, even
 		// if a later effect moves its subject out of the final scene.
-		for _, entry := range nextBakery.Notebooks[actorID][len(bakery.Notebooks[actorID]):] {
+		for _, entry := range nextTown.Notebooks[actorID][len(town.Notebooks[actorID]):] {
 			if entry.Action != ActionSpeak && entry.Action != ActionListen {
-				scene.Witnessed = append(scene.Witnessed, nextBakery.witnessedAction(entry))
+				scene.Witnessed = append(scene.Witnessed, nextTown.witnessedAction(entry))
 			}
 		}
 		result.Message = message
 		for _, e := range events {
-			if e.Kind == "body_found" && nextBakery.FoundLine() != "" {
-				result.Message += "\n" + nextBakery.FoundLine() // News the whole town hears (crime.go).
+			if e.Kind == "body_found" && nextTown.FoundLine() != "" {
+				result.Message += "\n" + nextTown.FoundLine() // News the whole town hears (crime.go).
 			}
 		}
 		for _, e := range events {
@@ -454,7 +454,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		for _, e := range residents {
 			if e.Kind == "actor_introduced" && e.Payload.Target == actorID {
 				interrupted = true
-				result.Message += "\nThe " + nextBakery.Entities[e.ActorID].Name + " introduces themselves to you."
+				result.Message += "\nThe " + nextTown.Entities[e.ActorID].Name + " introduces themselves to you."
 			}
 		}
 		result.SelectedTarget = p.Observed.Target
@@ -471,16 +471,16 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			case !scene.hasTarget(ref):
 				result.Message += "\nYou lose sight of your destination."
 			default:
-				dest, _ := nextBakery.PositionOf(ref)
-				was, _ := bakery.PositionOf(ref)
+				dest, _ := nextTown.PositionOf(ref)
+				was, _ := town.PositionOf(ref)
 				switch {
-				case inReach(nextBakery.Entities[actorID].Placement.Cell, dest):
-					result.Message += "\n" + walkArrivalMessage(nextBakery.Entities[ref].Name)
-				case dest != was && nextBakery.ContentVersion >= readableVersion && dest.FloorID == was.FloorID &&
-					manhattanDistance(nextBakery.Entities[actorID].Placement.Cell, dest) < manhattanDistance(bakery.Entities[actorID].Placement.Cell, was):
+				case inReach(nextTown.Entities[actorID].Placement.Cell, dest):
+					result.Message += "\n" + walkArrivalMessage(nextTown.Entities[ref].Name)
+				case dest != was && nextTown.ContentVersion >= readableVersion && dest.FloorID == was.FloorID &&
+					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) < manhattanDistance(town.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Following someone on the move, while gaining on them (readable.go).
-				case dest != was && nextBakery.ContentVersion >= everydayVersion && dest.FloorID == was.FloorID &&
-					manhattanDistance(nextBakery.Entities[actorID].Placement.Cell, dest) == manhattanDistance(bakery.Entities[actorID].Placement.Cell, was):
+				case dest != was && nextTown.ContentVersion >= everydayVersion && dest.FloorID == was.FloorID &&
+					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) == manhattanDistance(town.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Keeping pace with them, while they're in sight (everyday.go).
 				case dest != was:
 					result.Message += "\nYour destination moved. You pause."
@@ -490,40 +490,40 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		if p.Action == ActionWait {
-			noticed, why := nextBakery.waitNoticed(bakery, scope, actorID, events, scene)
+			noticed, why := nextTown.waitNoticed(town, scope, actorID, events, scene)
 			noticed = noticed || interrupted
 			var stop string
-			result.ContinueWalk, stop = nextBakery.continueWait(p, next.Tick(), noticed, why)
+			result.ContinueWalk, stop = nextTown.continueWait(p, next.Tick(), noticed, why)
 			if stop != "" && !interrupted {
-				stop += nextBakery.heardWhileWaiting(bakery, actorID) // What voices stopped it (reread.go).
+				stop += nextTown.heardWhileWaiting(town, actorID) // What voices stopped it (reread.go).
 			}
 			result.Message += stop
 		}
 		if p.Action == ActionSleep && primary.kind == "actor_moved" {
 			result.ContinueWalk = !interrupted // On the way to bed: sleep once there (readable.go).
-		} else if nextBakery.MinuteClock && nextBakery.ClockRules >= longActionsOnTownTime {
-			busy, more, stop := nextBakery.trackLongAction(bakery, actorID, p.Action, next.Tick(), interrupted || nextBakery.addressed(actorID, events))
+		} else if nextTown.MinuteClock && nextTown.ClockRules >= longActionsOnTownTime {
+			busy, more, stop := nextTown.trackLongAction(town, actorID, p.Action, next.Tick(), interrupted || nextTown.addressed(actorID, events))
 			result.Busy, result.ContinueWalk = busy, result.ContinueWalk || more
 			result.Message += stop
 		}
 		if p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel {
 			var paused bool
-			result.ContinueWalk, paused = nextBakery.tripGoesOn(p, actorID, interrupted, events)
+			result.ContinueWalk, paused = nextTown.tripGoesOn(p, actorID, interrupted, events)
 			if paused {
 				result.Message += "\nYou pause your walk."
 			}
 		}
 		if p.Action == ActionEnter {
 			result.SelectedTarget = primary.payload.Target
-			door := nextBakery.Entities[nextBakery.streetDoorID()]
+			door := nextTown.Entities[nextTown.streetDoorID()]
 			switch {
 			case interrupted:
 				result.Message += "\nYou pause your walk."
-			case nextBakery.Entities[actorID].Placement.Cell == door.Placement.Cell:
+			case nextTown.Entities[actorID].Placement.Cell == door.Placement.Cell:
 				result.ContinueWalk = true
 			}
 		}
 	}
 
-	return result, &Transition{State: State{Clock: &next, Bakery: nextBakery}, Scene: scene, Events: events}
+	return result, &Transition{State: State{Clock: &next, Town: nextTown}, Scene: scene, Events: events}
 }

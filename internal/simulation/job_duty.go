@@ -40,14 +40,14 @@ func shiftIncludes(j catalog.Job, minute int64) bool {
 	return minute >= j.Start && minute < j.End
 }
 
-func (b *Bakery) startsWithBaking(role string) bool {
+func (b *Town) startsWithBaking(role string) bool {
 	if b.WorkJobs != nil {
 		return b.WorkJobs[role].Skill == "baking"
 	}
 	return role == "baker"
 }
 
-func (b *Bakery) equipmentInReach(equipment string, at CellPosition) bool {
+func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 	var id string
 	var kind EntityKind
 	switch equipment {
@@ -66,12 +66,12 @@ func (b *Bakery) equipmentInReach(equipment string, at CellPosition) bool {
 
 // The normal round alternates stations. When one lacks its equipment,
 // staff can still do the other duty; when neither is usable the shift is idle.
-func (b *Bakery) shiftStation(id string, tick int64) (at CellPosition, station string) {
+func (b *Town) shiftStation(id string, tick int64) (at CellPosition, station string) {
 	door := b.Entities[b.streetDoorID()].Placement.Cell
 	goal := workStation(door, tick, b.routineLeg())
 	prep := goal.X > door.X
 	if b.ContentVersion < jobDutyVersion {
-		if !b.bakeryOpen(tick) {
+		if !b.workplaceOpen(tick) {
 			return
 		}
 		if prep {
@@ -101,7 +101,7 @@ func (b *Bakery) shiftStation(id string, tick int64) (at CellPosition, station s
 	return CellPosition{}, ""
 }
 
-func (b *Bakery) assignedDuty(id, role string, tick int64) catalog.Duty {
+func (b *Town) assignedDuty(id, role string, tick int64) catalog.Duty {
 	station := b.onDutyAt(id, tick)
 	if b.ContentVersion >= jobDutyVersion {
 		switch station {
@@ -162,7 +162,7 @@ func validateStats(stats []string) error {
 	return nil
 }
 
-func (b *Bakery) experiencedAt(id, stat string) bool {
+func (b *Town) experiencedAt(id, stat string) bool {
 	role := b.role(id)
 	if b.WorkJobs != nil {
 		return slices.Contains(b.WorkJobs[role].Experience, stat)

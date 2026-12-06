@@ -12,7 +12,7 @@ type menuChoice struct{ label, value string }
 type menuSource func() ([]menuChoice, *simulation.Scene, error)
 type readMenuLine func(menuSource, bool, <-chan time.Time) (string, *simulation.Scene, error)
 
-func (s bakerySession) menu(cmd bakeryCommand) ([]menuChoice, *simulation.Scene, error) {
+func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, error) {
 	var choices []menuChoice
 	leads := menuChoice{leadsCommand, leadsCommand}
 	if question := cmd.question(); question != nil {

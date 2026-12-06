@@ -44,7 +44,7 @@ func TestKindaKeepsTheQuickCommands(t *testing.T) {
 // Kinda goes only on hard and up, and is saved with the level.
 func TestKindaLevels(t *testing.T) {
 	for _, level := range []string{"kinda-easy", "kinda-medium", "kinda-kinda-hard", "kinda-"} {
-		if _, err := (simulation.BakerySetup{Practice: true, Difficulty: level}).NewCoordinator(simulation.Scope{WorldID: "bakery", TimelineID: "main"}, 1); err == nil {
+		if _, err := (simulation.TownSetup{Practice: true, Difficulty: level}).NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 1); err == nil {
 			t.Fatal(level, "was accepted")
 		}
 	}

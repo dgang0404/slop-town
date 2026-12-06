@@ -7,9 +7,9 @@ func TestPleasureDiffersByPerson(t *testing.T) {
 	var warm, prickly []int
 	paces, joys, warmJoys := map[int]bool{}, map[int]bool{}, map[int]bool{}
 	for seed := range int64(40) {
-		b := &Bakery{Seed: seed, ContentVersion: pleasureVersion, MinuteClock: true, ClockRules: feelingsOnTownTime,
+		b := &Town{Seed: seed, ContentVersion: pleasureVersion, MinuteClock: true, ClockRules: feelingsOnTownTime,
 			Entities: map[string]SpatialEntity{}}
-		for _, id := range []string{player, "bakery/guest"} {
+		for _, id := range []string{player, "town/guest"} {
 			for _, warmth := range []int{2, 5, 8} {
 				b.Entities[id] = SpatialEntity{Kind: Actor, Warm: warmth}
 				pace, joy := b.PleasureOf(id)
@@ -38,8 +38,8 @@ func TestPleasureDiffersByPerson(t *testing.T) {
 
 func TestThanksCanLeaveSomeoneUnmoved(t *testing.T) {
 	c := townWith(t, 1, TownVillage, 0, 0, nil)
-	b := c.bakery
-	for _, id := range []string{player, "bakery/guest"} {
+	b := c.town
+	for _, id := range []string{player, "town/guest"} {
 		withTraits(b, id, func(e *SpatialEntity) { e.Warm = 2 })
 		moved, unmoved := 0, 0
 		for seq := uint64(1); seq <= 40; seq++ {
@@ -77,7 +77,7 @@ func TestThanksCanLeaveSomeoneUnmoved(t *testing.T) {
 
 func TestPleasureFadesAndRestoresAtItsOwnPace(t *testing.T) {
 	c := townWith(t, 1, TownVillage, 0, 0, nil)
-	b := c.bakery
+	b := c.town
 	b.react(reaction{who: player, feeling: feelPleased, steps: 2})
 	pace := b.pleasedStepFor(player)
 	if !restores(t, b, c) {
@@ -103,7 +103,7 @@ func TestPleasureFadesAndRestoresAtItsOwnPace(t *testing.T) {
 
 func TestOlderTownsKeepTheirPleasureRules(t *testing.T) {
 	c := townWith(t, 1, TownVillage, 0, 0, nil)
-	b := c.bakery
+	b := c.town
 	b.ContentVersion = pleasureVersion - 1
 	for _, warmth := range []int{2, 8} {
 		withTraits(b, player, func(e *SpatialEntity) { e.Warm = warmth })

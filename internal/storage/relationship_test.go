@@ -18,11 +18,13 @@ import (
 func usePracticeVersion(t *testing.T, path string, scope simulation.Scope, version int) {
 	t.Helper()
 	// These early fixtures predate clatter, cover and examination marks.
-	var saved struct{ Bakery simulation.Bakery }
-	if err := json.Unmarshal(bakeryBytes(t, path, scope), &saved); err != nil {
+	var saved struct {
+		Town simulation.Town `json:"town"`
+	}
+	if err := json.Unmarshal(townBytes(t, path, scope), &saved); err != nil {
 		t.Fatal(err)
 	}
-	b := &saved.Bakery
+	b := &saved.Town
 	b.ContentVersion = version
 	const bakingVersion = 30
 	if version < bakingVersion {
@@ -43,7 +45,7 @@ func usePracticeVersion(t *testing.T, path string, scope simulation.Scope, versi
 	if err != nil {
 		t.Fatal(err)
 	}
-	execSQL(t, path, `UPDATE timeline_state SET bakery=? WHERE world=? AND timeline=? AND last_sequence=0`, data, scope.WorldID, scope.TimelineID)
+	execSQL(t, path, `UPDATE timeline_state SET town=? WHERE world=? AND timeline=? AND last_sequence=0`, data, scope.WorldID, scope.TimelineID)
 }
 
 func TestIntroductionAcrossRestart(t *testing.T) {
@@ -63,10 +65,10 @@ func TestIntroductionAcrossRestart(t *testing.T) {
 		}
 		return string(out)
 	}
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	run("", "bakery", "-practice", "-difficulty", "hard", "-minute-clock=false", "-seed", "42")
 	usePracticeVersion(t, path, scope, 8)
-	run("", "checkpoint", "-world", "bakery")
+	run("", "checkpoint", "-world", "town")
 	play := func(script string) string { return run(script, "bakery", "-play", "-batch", "visit") }
 	if out := play("south\nactions\n"); !strings.Contains(out, "introduce yourself to the porter") {
 		t.Fatal(out)
@@ -79,14 +81,14 @@ func TestIntroductionAcrossRestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	before, actors := inspectScope(t, path, scope), bakeryBytes(t, path, scope)
+	before, actors := inspectScope(t, path, scope), townBytes(t, path, scope)
 	// The next wait lets the porter meet the baker independently.
 	execSQL(t, path, `CREATE TRIGGER fail_intro BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL, 'interrupted introduction'); END`)
 	wait := simulation.Proposal{Version: 1, Scope: scope, RequestID: "visit/3", Action: simulation.ActionWait}
-	if _, _, err := storage.SubmitBakery(path, scope, "bakery/player", wait); err == nil || !strings.Contains(err.Error(), "interrupted introduction") {
+	if _, _, err := storage.SubmitTown(path, scope, "town/player", wait); err == nil || !strings.Contains(err.Error(), "interrupted introduction") {
 		t.Fatal("expected interrupted receipt", err)
 	}
-	if !reflect.DeepEqual(before, inspectScope(t, path, scope)) || !bytes.Equal(actors, bakeryBytes(t, path, scope)) {
+	if !reflect.DeepEqual(before, inspectScope(t, path, scope)) || !bytes.Equal(actors, townBytes(t, path, scope)) {
 		t.Fatal("failed introduction changed the save")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_intro")
@@ -95,8 +97,8 @@ func TestIntroductionAcrossRestart(t *testing.T) {
 	if out := play(walk); strings.Count(out, "already completed") != 15 {
 		t.Fatal(out)
 	}
-	for owner, line := range map[string]string{"porter": "Tick 2, event 6 — bakery/player introduced themselves to you.", "baker": "Tick 3, event 12 — bakery/porter introduced themselves to you.", "player": ""} {
-		out := run("", "notebook", "-actor", "bakery/"+owner)
+	for owner, line := range map[string]string{"porter": "Tick 2, event 6 — town/player introduced themselves to you.", "baker": "Tick 3, event 12 — town/porter introduced themselves to you.", "player": ""} {
+		out := run("", "notebook", "-actor", "town/"+owner)
 		want := 0
 		if line != "" {
 			want = 1

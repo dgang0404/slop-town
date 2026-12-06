@@ -37,7 +37,7 @@ const (
 )
 
 // townChanges runs each minute: wilting, and each morning's requests.
-func (b *Bakery) townChanges(tick int64) {
+func (b *Town) townChanges(tick int64) {
 	if b.ContentVersion < changeVersion || !b.MinuteClock {
 		return
 	}
@@ -56,7 +56,7 @@ func (b *Bakery) townChanges(tick int64) {
 }
 
 // makeGone takes something out of the world for good.
-func (b *Bakery) makeGone(id string) {
+func (b *Town) makeGone(id string) {
 	e := b.Entities[id]
 	e.Gone, e.Placement, e.Measures = true, Placement{}, 0
 	b.Entities[id] = e
@@ -64,7 +64,7 @@ func (b *Bakery) makeGone(id string) {
 
 // useFlour takes a measure of flour from the oldest sack in the crate for the
 // day's baking. An empty sack is gone.
-func (b *Bakery) useFlour(baker string) {
+func (b *Town) useFlour(baker string) {
 	if b.ContentVersion < changeVersion {
 		return
 	}
@@ -88,7 +88,7 @@ func (b *Bakery) useFlour(baker string) {
 
 // morningErrands drops requests nobody brought in time and gives a few
 // people a new one.
-func (b *Bakery) morningErrands(today int64) {
+func (b *Town) morningErrands(today int64) {
 	quests := slices.Clone(b.Quests)
 	for i := range quests {
 		if q := &quests[i]; q.isErrand() && q.DoneBy == "" && !q.Dropped && (today-q.Day >= errandDays || b.Entities[q.Giver].Dead) {
@@ -127,7 +127,7 @@ func (b *Bakery) morningErrands(today int64) {
 
 // openRequest is the request this person has out, if any: their most recent
 // one that isn't done or dropped.
-func (b *Bakery) openRequest(giver string) (int, bool) {
+func (b *Town) openRequest(giver string) (int, bool) {
 	for i := len(b.Quests) - 1; i >= 0; i-- {
 		if q := b.Quests[i]; q.Giver == giver && q.DoneBy == "" && !q.Dropped {
 			return i, true
@@ -139,7 +139,7 @@ func (b *Bakery) openRequest(giver string) (int, bool) {
 // isErrand reports whether a quest is one of the requests that come and go.
 func (q Quest) isErrand() bool { return strings.HasPrefix(q.ID, errandPrefix) }
 
-func (b *Bakery) validChanges(id string, e SpatialEntity) error {
+func (b *Town) validChanges(id string, e SpatialEntity) error {
 	if !e.Gone && e.PickedTick == 0 && e.Measures == 0 {
 		return nil
 	}
@@ -152,7 +152,7 @@ func (b *Bakery) validChanges(id string, e SpatialEntity) error {
 }
 
 // validErrand checks one of the requests that come and go.
-func (b *Bakery) validErrand(q Quest) error {
+func (b *Town) validErrand(q Quest) error {
 	if b.ContentVersion < changeVersion || q.Reward != "" || q.Day < 1 || !b.Entities[q.Giver].aware() && !b.Entities[q.Giver].Dead {
 		return fmt.Errorf("invalid request %q", q.ID)
 	}

@@ -13,11 +13,11 @@ import (
 )
 
 func TestWalkToCrateAcrossRestart(t *testing.T) {
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	run := func(path, input string, fail bool) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		code := runBakery([]string{"-db", path, "-batch", "visit", "-practice", "-play"}, strings.NewReader(input), &out, &diag)
+		code := runTown([]string{"-db", path, "-batch", "visit", "-practice", "-play"}, strings.NewReader(input), &out, &diag)
 		if (!fail && code != 0) || (fail && (code != 1 || !strings.Contains(diag.String(), "interrupted walk"))) {
 			t.Fatalf("exit %d: %s", code, diag.String())
 		}

@@ -20,7 +20,7 @@ const (
 //     place of asking the whole table when most of them are strangers.
 //   - Outgoing (readiness 7 or more): the whole-table questions, and drawing
 //     the quietest person in by name.
-func (b *Bakery) tableWays(actor string, members []string) []DialogueChoice {
+func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
 	if b.ContentVersion < tableWaysVersion || b.Entities[actor].Outgoing == 0 {
 		return slices.Clone(tableQuestions)
 	}
@@ -59,7 +59,7 @@ func (b *Bakery) tableWays(actor string, members []string) []DialogueChoice {
 	return ways
 }
 
-func (b *Bakery) oneAtTable(id, intent, tone, label string) []DialogueChoice {
+func (b *Town) oneAtTable(id, intent, tone, label string) []DialogueChoice {
 	var lines []DialogueChoice
 	for _, q := range tableQuestions {
 		line := q.Line
@@ -73,7 +73,7 @@ func (b *Bakery) oneAtTable(id, intent, tone, label string) []DialogueChoice {
 // themselves: nobody else at the table answers first, and an introverted
 // person still says when nothing comes to mind, so the asker never meets
 // silence. Someone drawn in by name is pleased to be included.
-func (b *Bakery) askOneAtTable(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
+func (b *Town) askOneAtTable(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
 	var question DialogueChoice
 	for _, q := range tableQuestions {
 		if q.Line.Topic == line.Topic {

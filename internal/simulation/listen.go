@@ -14,7 +14,7 @@ type heardSound struct {
 	cause    Event
 }
 
-func (b *Bakery) soundsDuringAction(heard []heardSound, primary, event Event) []heardSound {
+func (b *Town) soundsDuringAction(heard []heardSound, primary, event Event) []heardSound {
 	var sound PerceptionKind
 	var source CellPosition
 	var reach int
@@ -54,7 +54,7 @@ func (b *Bakery) soundsDuringAction(heard []heardSound, primary, event Event) []
 
 // Sample the room when the effect occurs. Another worker may move or open a
 // door later on the same turn. Only the kind of sound enters the receipt.
-func (b *Bakery) audibleAction(listener string, event Event) PerceptionKind {
+func (b *Town) audibleAction(listener string, event Event) PerceptionKind {
 	if listener == event.ActorID {
 		return ""
 	}
@@ -83,7 +83,7 @@ const (
 	murmurReach       = conversationReach + 6
 )
 
-func (b *Bakery) withinEarshot(listener string, source CellPosition, reach int) bool {
+func (b *Town) withinEarshot(listener string, source CellPosition, reach int) bool {
 	if b.noticing(listener) >= 2*keenEarsLevel {
 		reach++
 	}
@@ -95,7 +95,7 @@ func (b *Bakery) withinEarshot(listener string, source CellPosition, reach int) 
 
 // Sound travels through adjacent floor cells and around corners. A closed
 // door blocks a sound passing through it. Creaks and knocks start on the door.
-func (b *Bakery) soundReaches(source, listener CellPosition, reach int) bool {
+func (b *Town) soundReaches(source, listener CellPosition, reach int) bool {
 	if !b.isFloorCell(source) || !b.isFloorCell(listener) || source.FloorID != listener.FloorID || manhattanDistance(source, listener) > reach {
 		return false
 	}

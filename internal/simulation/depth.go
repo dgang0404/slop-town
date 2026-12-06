@@ -17,7 +17,7 @@ const (
 )
 
 // weaponLook is what examining a mystery weapon shows of its build, or "".
-func (b *Bakery) weaponLook(e SpatialEntity) string {
+func (b *Town) weaponLook(e SpatialEntity) string {
 	if b.ContentVersion < depthVersion || e.Weapon == "" {
 		return ""
 	}

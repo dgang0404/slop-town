@@ -13,16 +13,16 @@ const (
 )
 
 // NewBakeryCoordinator starts the spatial fixture with its own clock and geography draw.
-func NewBakeryCoordinator(scope Scope, seed int64) (*Coordinator, error) {
-	return (BakerySetup{}).NewCoordinator(scope, seed)
+func NewTownCoordinator(scope Scope, seed int64) (*Coordinator, error) {
+	return (TownSetup{}).NewCoordinator(scope, seed)
 }
 
-func (setup BakerySetup) NewCoordinator(scope Scope, seed int64) (*Coordinator, error) {
+func (setup TownSetup) NewCoordinator(scope Scope, seed int64) (*Coordinator, error) {
 	c, err := NewCoordinator(scope, seed)
 	if err != nil {
 		return nil, err
 	}
-	c.bakery, err = setup.Generate(scope.WorldID, c.clock)
+	c.town, err = setup.Generate(scope.WorldID, c.clock)
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +47,7 @@ func targetUnavailable() *actionFailure {
 }
 
 // resolveSpatial plans an action against the actor's view before anyone moves.
-func (b *Bakery) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actionFailure) {
+func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actionFailure) {
 	if b.Entities[actorID].Dead {
 		return spatialEffect{}, &actionFailure{"actor_unavailable", "You can't do anything now."}
 	}
@@ -60,7 +60,7 @@ func (b *Bakery) resolveSpatial(actorID string, p Proposal) (spatialEffect, *act
 
 // planSpatial computes the effect without applying it. Discovery and submission
 // use the same target selection, movement and interaction rules.
-func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *actionFailure) {
+func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *actionFailure) {
 	actor := b.Entities[view.ObserverID]
 	action, args := p.Action, p.Args
 	if effect, ok := b.busyMinute(view.ObserverID, action); ok {
@@ -315,7 +315,7 @@ func (dest CellPosition) neighbor(dir Direction) (CellPosition, bool) {
 	return dest, true
 }
 
-func (b *Bakery) move(actorID string, actor SpatialEntity, dir Direction) (spatialEffect, *actionFailure) {
+func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatialEffect, *actionFailure) {
 	dest, ok := actor.Placement.Cell.neighbor(dir)
 	if !ok {
 		return spatialEffect{}, &actionFailure{"invalid_request", "Choose north, south, east or west."}
@@ -345,7 +345,7 @@ func inReach(a, b CellPosition) bool {
 	return a.FloorID == b.FloorID && manhattanDistance(a, b) <= 1
 }
 
-func (b *Bakery) canHideBehind(actor SpatialEntity, id string) bool {
+func (b *Town) canHideBehind(actor SpatialEntity, id string) bool {
 	cover := b.Entities[id]
 	return b.ContentVersion >= coverContentVersion && cover.ProvidesCover &&
 		inReach(actor.Placement.Cell, cover.Placement.Cell) && actor.Placement.Cell != cover.Placement.Cell
@@ -357,7 +357,7 @@ func manhattanDistance(a, b CellPosition) int {
 	return dx + dy
 }
 
-func (b *Bakery) setOpen(actorID string, actorCell CellPosition, target string, open bool) (spatialEffect, *actionFailure) {
+func (b *Town) setOpen(actorID string, actorCell CellPosition, target string, open bool) (spatialEffect, *actionFailure) {
 	entity := b.Entities[target]
 	if (entity.Kind != Door && entity.Kind != Container) || !inReach(actorCell, entity.Placement.Cell) {
 		return spatialEffect{}, targetUnavailable()

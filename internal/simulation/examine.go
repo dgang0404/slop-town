@@ -8,20 +8,20 @@ import (
 	"strings"
 )
 
-//go:embed bakery-close-details.en.json
-var bakeryCloseDetailsJSON []byte
+//go:embed workplace-close-details.en.json
+var townCloseDetailsJSON []byte
 
-var bakeryCloseDetails map[string]string
+var townCloseDetails map[string]string
 
 func init() {
-	if err := json.Unmarshal(bakeryCloseDetailsJSON, &bakeryCloseDetails); err != nil {
+	if err := json.Unmarshal(townCloseDetailsJSON, &townCloseDetails); err != nil {
 		panic(err)
 	}
 }
 
 // The target has been resolved in the actor's view. Sample its appearance
 // before the workers take their turns and save the finding in the receipt.
-func (b *Bakery) examination(view Observation, ref string) (finding, detail string) {
+func (b *Town) examination(view Observation, ref string) (finding, detail string) {
 	target := b.Entities[ref]
 	observer := b.Entities[view.ObserverID].Placement.Cell
 	at, _ := b.PositionOf(ref) // Observe already resolved the visible target's position.
@@ -64,7 +64,7 @@ func (b *Bakery) examination(view Observation, ref string) (finding, detail stri
 	}
 	finding = "You find the " + target.Name + " " + state
 	if target.Dead && inReach(observer, at) {
-		finding += ". They aren't breathing"
+		finding += ". " + b.notBreathing(ref)
 	}
 	if target.CloseDetail != "" && inReach(observer, at) && !b.dimAt(at) {
 		detail = target.CloseDetail

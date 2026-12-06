@@ -14,12 +14,12 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage"
 )
 
-func TestReadableBakeryTranscript(t *testing.T) {
+func TestReadableTownTranscript(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		if strings.ContainsRune(out.String(), '\x1b') {
@@ -59,9 +59,9 @@ func TestReadableBakeryTranscript(t *testing.T) {
 }
 
 func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
-	spoon := simulation.ObservedTarget{Ref: "bakery/spoon", Name: "wooden spoon"}
-	crate := simulation.ObservedTarget{Ref: "bakery/crate", Name: "crate"}
-	baker := simulation.ObservedTarget{Ref: "bakery/baker", Name: "baker"}
+	spoon := simulation.ObservedTarget{Ref: "town/spoon", Name: "wooden spoon"}
+	crate := simulation.ObservedTarget{Ref: "town/crate", Name: "crate"}
+	baker := simulation.ObservedTarget{Ref: "town/baker", Name: "baker"}
 	inCrate := simulation.Scene{
 		Observation: simulation.Observation{Targets: []simulation.ObservedTarget{spoon}},
 		Details:     map[string]simulation.VisibleDetail{spoon.Ref: {Label: spoon.Name, Holder: crate.Ref, Location: "in the crate"}},
@@ -72,7 +72,7 @@ func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 	var live, book bytes.Buffer
 	var entries []simulation.JournalEntry
 	for _, scene := range []simulation.Scene{held, inCrate} {
-		cmd := bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}
+		cmd := townCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}
 		n.write(&live, cmd, simulation.Turn{Result: simulation.Result{Message: "You wait."}, Scene: scene})
 		entries = append(entries, simulation.JournalEntry{Action: simulation.ActionWait, Witnessed: scene.Witnessed})
 	}
@@ -89,7 +89,7 @@ func TestNarrationNamesOnlyWitnessedActions(t *testing.T) {
 	play := func(input string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-practice", "-minute-clock=false", "-play"}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown([]string{"-practice", "-minute-clock=false", "-play"}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatal(diag.String())
 		}
 		return out.String()
@@ -115,7 +115,7 @@ func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
 		{[]string{"open", "door", "move", "east", "move", "east", "open", "crate", "move", "east"}, ""},
 	} {
 		var out, diag bytes.Buffer
-		if code := runBakery(tc.args, strings.NewReader(tc.input), &out, &diag); code != 0 {
+		if code := runTown(tc.args, strings.NewReader(tc.input), &out, &diag); code != 0 {
 			t.Fatal(code, &diag)
 		}
 		s := out.String()
@@ -131,7 +131,7 @@ func TestOneStepWalkDescribesArrivalOnce(t *testing.T) {
 	const input = "west\nwalk to door\njournal\nopen it\n"
 	for _, style := range []string{"brief", "story"} {
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-play", "-narration", style}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown([]string{"-play", "-narration", style}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatal(code, &diag)
 		}
 		_, walk, ok := strings.Cut(out.String(), "One step west.\n\n")
@@ -143,18 +143,18 @@ func TestOneStepWalkDescribesArrivalOnce(t *testing.T) {
 }
 
 func TestWalkNarrationKeepsWitnessedInterruption(t *testing.T) {
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	const player, crate = "bakery/player", "bakery/crate"
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	const player, crate = "town/player", "town/crate"
 	state := simulation.State{Clock: simulation.NewTimeline(42)}
-	bakery, err := (simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}).Generate(scope.WorldID, state.Clock)
+	town, err := (simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}).Generate(scope.WorldID, state.Clock)
 	if err != nil {
 		t.Fatal(err)
 	}
-	state.Bakery = bakery
+	state.Town = town
 	// The residents meet along the visible route to this street corner.
-	target := bakery.Entities[crate]
+	target := town.Entities[crate]
 	target.Placement.Cell.X, target.Placement.Cell.Y = 0, 0
-	bakery.Entities[crate] = target
+	town.Entities[crate] = target
 	initial, err := state.Scene(scope, player)
 	if err != nil {
 		t.Fatal(err)
@@ -171,7 +171,7 @@ func TestWalkNarrationKeepsWitnessedInterruption(t *testing.T) {
 		if step == nil || r.ContinueWalk != (i == 2) {
 			t.Fatalf("step %d: %+v", i, r)
 		}
-		cmd := bakeryCommand{Proposal: p, continuation: i == 3}
+		cmd := townCommand{Proposal: p, continuation: i == 3}
 		turn := simulation.Turn{Result: r, Scene: step.Scene}
 		plain.write(&transcript, cmd, turn)
 		bold.write(&styled, cmd, turn)
@@ -191,13 +191,13 @@ func TestWalkNarrationKeepsWitnessedInterruption(t *testing.T) {
 }
 
 func TestNarrationChoiceAcrossReplay(t *testing.T) {
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	const route = "open door\ne\ne\nopen crate\ntake spoon\nput it in crate\nwait\nlook\n"
 	play := func(path, input string, flags ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
 		args := append([]string{"-play", "-batch", "visit", "-db", path}, flags...)
-		if code := runBakery(args, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(args, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -239,7 +239,7 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 		}
 		var saved []*simulation.Receipt
 		for i := 1; i <= 7; i++ {
-			r, err := storage.BakeryReceipt(path, scope, "bakery/player", fmt.Sprintf("visit/%d", i))
+			r, err := storage.TownReceipt(path, scope, "town/player", fmt.Sprintf("visit/%d", i))
 			if err != nil || r == nil {
 				t.Fatalf("receipt %d: %v", i, err)
 			}
@@ -257,7 +257,7 @@ func TestInvalidNarrationFlag(t *testing.T) {
 	for _, args := range [][]string{{"-play", "-narration", "typo"}, {"-narration", "story", "wait"}} {
 		path := filepath.Join(t.TempDir(), "town.sqlite")
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-db", path}, args...), strings.NewReader(""), &out, &diag); code != 2 || out.Len() != 0 || diag.Len() == 0 {
+		if code := runTown(append([]string{"-db", path}, args...), strings.NewReader(""), &out, &diag); code != 2 || out.Len() != 0 || diag.Len() == 0 {
 			t.Fatalf("%v: exit %d, %s, %s", args, code, &out, &diag)
 		}
 		if _, err := os.Stat(path); !os.IsNotExist(err) {
@@ -289,7 +289,7 @@ func TestStoryGroupsVisibleContentsOfSelectedCrate(t *testing.T) {
 	n := turnNarrator{style: "story", previous: prior, bold: true}
 	current.ActionTarget = "first"
 	turn := simulation.Turn{Result: simulation.Result{Message: "You open the crate."}, Scene: current}
-	n.write(&out, bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionOpen}}, turn)
+	n.write(&out, townCommand{Proposal: simulation.Proposal{Action: simulation.ActionOpen}}, turn)
 	if !strings.HasPrefix(out.String(), "\nYou open the crate and find \x1b[1man apple\x1b[0m and \x1b[1ma wooden spoon\x1b[0m inside.") ||
 		!strings.Contains(out.String(), "You see \x1b[1mthe cup\x1b[0m in the crate.") {
 		t.Fatal(&out)
@@ -306,7 +306,7 @@ func TestNarrateReplacedSpoonByReference(t *testing.T) {
 	n := turnNarrator{previous: spoon("first", "here"), bold: true}
 	turn := simulation.Turn{Result: simulation.Result{Message: "You wait."}, Scene: spoon("second", "to the north")}
 	var out bytes.Buffer
-	n.write(&out, bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}, turn)
+	n.write(&out, townCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}, turn)
 	const want = "\nYou see \x1b[1mthe wooden spoon\x1b[0m to the north.\n" // A thing gone from sight isn't told.
 	if out.String() != want {
 		t.Fatalf("got %q, want %q", out.String(), want)
@@ -326,7 +326,7 @@ func TestPeopleComeAndGoFromSight(t *testing.T) {
 		}
 		return s
 	}
-	wait := bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}
+	wait := townCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}
 	var out bytes.Buffer
 	n := turnNarrator{previous: scene(1, map[string]string{"a": "Saffron Fischer"})}
 	n.write(&out, wait, simulation.Turn{Result: simulation.Result{Message: "You wait."}, Scene: scene(1, map[string]string{"b": "Bramble Oakhollow"})})
@@ -335,7 +335,7 @@ func TestPeopleComeAndGoFromSight(t *testing.T) {
 	}
 	out.Reset()
 	n = turnNarrator{previous: scene(1, map[string]string{"a": "Saffron Fischer"})}
-	n.write(&out, bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionMove}}, simulation.Turn{Result: simulation.Result{Message: "One step east."}, Scene: scene(2, nil)})
+	n.write(&out, townCommand{Proposal: simulation.Proposal{Action: simulation.ActionMove}}, simulation.Turn{Result: simulation.Result{Message: "One step east."}, Scene: scene(2, nil)})
 	if got := out.String(); strings.Contains(got, "Saffron") {
 		t.Fatal("your own step left someone behind, and it was told:", got)
 	}

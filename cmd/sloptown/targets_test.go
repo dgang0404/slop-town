@@ -18,28 +18,28 @@ type betweenCommands func()
 
 func (f betweenCommands) Read([]byte) (int, error) { f(); return 0, io.EOF }
 
-func TestBakeryClarification(t *testing.T) {
+func TestTownClarification(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "choices.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	const player = "bakery/player"
-	if _, err := storage.OpenBakery(path, scope, 42, player); err != nil {
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	const player = "town/player"
+	if _, err := storage.OpenTown(path, scope, 42, player); err != nil {
 		t.Fatal(err)
 	}
 	// Stock a test scene at tick zero. The original spoon stays behind the closed door.
-	b, err := simulation.GenerateBakery(scope.WorldID, simulation.NewTimeline(42))
+	b, err := simulation.GenerateTown(scope.WorldID, simulation.NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}
 	here := b.Entities[player].Placement
 	north := here
 	north.Cell.Y--
-	for ref, at := range map[string]simulation.Placement{"bakery/first": north, "bakery/second": here} {
+	for ref, at := range map[string]simulation.Placement{"town/first": north, "town/second": here} {
 		b.Entities[ref] = simulation.SpatialEntity{Name: "wooden spoon", Kind: simulation.Item, Portable: true, Placement: at}
 	}
 	for _, name := range []string{"flour box", "tea box"} {
-		b.Entities["bakery/"+name] = simulation.SpatialEntity{Name: name, Kind: simulation.Container, Open: true, Placement: here}
+		b.Entities["town/"+name] = simulation.SpatialEntity{Name: name, Kind: simulation.Container, Open: true, Placement: here}
 	}
-	b.Entities["bakery/baker"] = simulation.SpatialEntity{Name: "baker", Kind: simulation.Actor, Placement: here}
+	b.Entities["town/baker"] = simulation.SpatialEntity{Name: "baker", Kind: simulation.Actor, Placement: here}
 	data, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
@@ -49,7 +49,7 @@ func TestBakeryClarification(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	if _, err = db.Exec("UPDATE timeline_state SET bakery=? WHERE world=? AND timeline=?", data, scope.WorldID, scope.TimelineID); err != nil {
+	if _, err = db.Exec("UPDATE timeline_state SET town=? WHERE world=? AND timeline=?", data, scope.WorldID, scope.TimelineID); err != nil {
 		t.Fatal(err)
 	}
 	initial, err := storage.SaveCheckpoint(path, scope)
@@ -61,7 +61,7 @@ func TestBakeryClarification(t *testing.T) {
 		t.Helper()
 		out.Reset()
 		diag.Reset()
-		if code := runBakery([]string{"-play", "-db", path}, input, &out, &diag); code != 0 {
+		if code := runTown([]string{"-play", "-db", path}, input, &out, &diag); code != 0 {
 			t.Fatalf("session exited %d: %s", code, &diag)
 		}
 		return out.String()
@@ -81,7 +81,7 @@ func TestBakeryClarification(t *testing.T) {
 	s := play(strings.NewReader("actions\ntake it\ntake spoon\n0\njournal\nnarration story\nlook\ncancel\ntake spoon\nquit\n"))
 	if !strings.Contains(s, "I haven't recorded anything yet.") || !strings.Contains(s, "Name the object") || strings.Count(s, choices) != 2 ||
 		strings.Count(s, "  take the wooden spoon\n") != 1 || strings.Contains(s, "3. wooden spoon") ||
-		strings.Contains(s, "bakery/") || !strings.Contains(s, "Narration is story.") || !strings.Contains(s, "Cancelled.") ||
+		strings.Contains(s, "town/") || !strings.Contains(s, "Narration is story.") || !strings.Contains(s, "Cancelled.") ||
 		replay() != initial {
 		t.Fatalf("unexpected clarification or changed save: %s", s)
 	}
@@ -99,7 +99,7 @@ func TestBakeryClarification(t *testing.T) {
 	}
 	bakerActs := func(request string, action simulation.ActionKind, ref string) {
 		t.Helper()
-		r, _, err := storage.SubmitBakery(path, scope, "bakery/baker", simulation.Proposal{
+		r, _, err := storage.SubmitTown(path, scope, "town/baker", simulation.Proposal{
 			Scope: scope, Version: 1, RequestID: request, Action: action, Args: simulation.ActionArgs{Target: ref},
 		})
 		if err != nil || r.Status != "accepted" {
@@ -112,7 +112,7 @@ func TestBakeryClarification(t *testing.T) {
 		if !strings.Contains(out.String(), choices) {
 			t.Fatalf("expected choices before the scene changed: %s", &out)
 		}
-		bakerActs("take-first", simulation.ActionTake, "bakery/first")
+		bakerActs("take-first", simulation.ActionTake, "town/first")
 	}), strings.NewReader("1\ndrop it\n"))
 	s = play(input)
 	if !strings.Contains(s, "You can't reach that target.") || !strings.Contains(s, "Name the object") ||
@@ -120,8 +120,8 @@ func TestBakeryClarification(t *testing.T) {
 		t.Fatalf("stale selection changed state or focus: %s", s)
 	}
 	s = play(io.MultiReader(strings.NewReader("take spoon\ndrop it\n"), betweenCommands(func() {
-		bakerActs("take-second", simulation.ActionTake, "bakery/second")
-		bakerActs("drop-first", simulation.ActionDrop, "bakery/first")
+		bakerActs("take-second", simulation.ActionTake, "town/second")
+		bakerActs("drop-first", simulation.ActionDrop, "town/first")
 	}), strings.NewReader("take it\n")))
 	if !strings.Contains(s, "You can't reach that target.") || replay().Tick != 9 {
 		t.Fatalf("pronoun followed a different spoon: %s", s)

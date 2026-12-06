@@ -15,13 +15,13 @@ import (
 
 func TestPhase5Acceptance(t *testing.T) {
 	scenario(t)
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	dir := t.TempDir()
 	clean, interrupted := filepath.Join(dir, "clean.sqlite"), filepath.Join(dir, "interrupted.sqlite")
 	play := newAcceptancePlayer(t, "visit")
 	for _, path := range []string{clean, interrupted} {
-		if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, player, simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
+		if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 			t.Fatal(err)
 		}
 		usePracticeVersion(t, path, scope, 8)
@@ -43,11 +43,11 @@ func TestPhase5Acceptance(t *testing.T) {
 	if err != nil || mid.Tick != 16 || mid.Sequence != 54 {
 		t.Fatalf("before the second rest: %+v, %v", mid, err)
 	}
-	before, actors := inspectScope(t, interrupted, scope), bakeryBytes(t, interrupted, scope)
+	before, actors := inspectScope(t, interrupted, scope), townBytes(t, interrupted, scope)
 	execSQL(t, interrupted, `CREATE TRIGGER fail_recovery BEFORE INSERT ON request_receipt
 		BEGIN SELECT RAISE(FAIL, 'interrupted second rest'); END`)
 	play(interrupted, recovered, "interrupted second rest")
-	if !reflect.DeepEqual(before, inspectScope(t, interrupted, scope)) || !bytes.Equal(actors, bakeryBytes(t, interrupted, scope)) {
+	if !reflect.DeepEqual(before, inspectScope(t, interrupted, scope)) || !bytes.Equal(actors, townBytes(t, interrupted, scope)) {
 		t.Fatal("failed recovery changed the saved actors, notebooks or ledger")
 	}
 	if head, err := storage.Replay(interrupted, scope, 0); err != nil || head != mid {
@@ -68,7 +68,7 @@ func TestPhase5Acceptance(t *testing.T) {
 	}
 
 	history := inspectScope(t, interrupted, scope)
-	if len(history.events) != 80 || len(history.receipts) != 23 || !reflect.DeepEqual(history, inspectScope(t, clean, scope)) || !bytes.Equal(bakeryBytes(t, interrupted, scope), bakeryBytes(t, clean, scope)) {
+	if len(history.events) != 80 || len(history.receipts) != 23 || !reflect.DeepEqual(history, inspectScope(t, clean, scope)) || !bytes.Equal(townBytes(t, interrupted, scope), townBytes(t, clean, scope)) {
 		t.Fatal("uninterrupted and restarted saves diverged")
 	}
 	var recoveries []uint64
@@ -110,15 +110,15 @@ func TestPhase5Acceptance(t *testing.T) {
 	}{
 		{player, "", 0}, {baker, porter, 12}, {porter, player, 6},
 	} {
-		view, err := storage.OpenBakery(interrupted, scope, 42, tc.actor)
+		view, err := storage.OpenTown(interrupted, scope, 42, tc.actor)
 		if err != nil {
 			t.Fatal(err)
 		}
-		control, err := storage.OpenBakery(clean, scope, 42, tc.actor)
+		control, err := storage.OpenTown(clean, scope, 42, tc.actor)
 		if err != nil || !reflect.DeepEqual(view, control) {
 			t.Fatalf("%s sees a different scene: %v", tc.actor, err)
 		}
-		notes, err := storage.BakeryNotebook(interrupted, scope, tc.actor)
+		notes, err := storage.TownNotebook(interrupted, scope, tc.actor)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -153,7 +153,7 @@ func TestPhase5Acceptance(t *testing.T) {
 		if !slices.Equal(intros, []simulation.NotebookEntry{wantNote}) {
 			t.Fatalf("%s has introductions %+v, want %+v", tc.actor, intros, wantNote)
 		}
-		recognition := "You recognize the " + strings.TrimPrefix(tc.speaker, "bakery/") + " from their introduction."
+		recognition := "You recognize the " + strings.TrimPrefix(tc.speaker, "town/") + " from their introduction."
 		if strings.Count(view.Text, "You recognize") != 1 || !strings.Contains(view.Text, recognition) {
 			t.Fatalf("%s: expected %q in %q", tc.actor, recognition, view.Text)
 		}

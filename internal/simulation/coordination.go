@@ -39,7 +39,7 @@ func startingCoordination(difficulty string) int {
 }
 
 // giveCoordination sets everyone's starting coordination in a new town.
-func (b *Bakery) giveCoordination() {
+func (b *Town) giveCoordination() {
 	if b.ContentVersion < coordinationVersion {
 		return
 	}
@@ -61,7 +61,7 @@ func (b *Bakery) giveCoordination() {
 }
 
 // stealthShift is how much a taker's coordination moves their stealth.
-func (b *Bakery) stealthShift(e SpatialEntity) int {
+func (b *Town) stealthShift(e SpatialEntity) int {
 	if b.ContentVersion < coordinationVersion || e.Coordination == 0 {
 		return 0
 	}
@@ -69,12 +69,12 @@ func (b *Bakery) stealthShift(e SpatialEntity) int {
 }
 
 // setsDownQuietly reports whether someone puts a thing down without its clatter.
-func (b *Bakery) setsDownQuietly(e SpatialEntity, item SpatialEntity) bool {
+func (b *Town) setsDownQuietly(e SpatialEntity, item SpatialEntity) bool {
 	return b.ContentVersion >= coordinationVersion && e.Coordination >= deftLevel && item.DropSound != ""
 }
 
 // fineWork counts a discreet take or a harvest as practice.
-func (b *Bakery) fineWork(actorID string, tick int64) {
+func (b *Town) fineWork(actorID string, tick int64) {
 	if b.ContentVersion < coordinationVersion {
 		return
 	}
@@ -84,9 +84,9 @@ func (b *Bakery) fineWork(actorID string, tick int64) {
 }
 
 // CoordinationOf is a character's coordination, for developer tools.
-func (b *Bakery) CoordinationOf(id string) int { return b.Entities[id].Coordination }
+func (b *Town) CoordinationOf(id string) int { return b.Entities[id].Coordination }
 
-func (b *Bakery) validCoordination(id string, e SpatialEntity) error {
+func (b *Town) validCoordination(id string, e SpatialEntity) error {
 	if e.Coordination == 0 && e.CoordinationPractice == 0 && e.CoordinationTick == 0 {
 		return nil
 	}

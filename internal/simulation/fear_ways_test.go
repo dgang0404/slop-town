@@ -13,8 +13,8 @@ func TestFearWaysDifferByPerson(t *testing.T) {
 	modes, tell, shut := map[string]bool{}, map[bool]bool{}, map[bool]bool{}
 	var calm, nervous []int
 	for seed := range int64(100) {
-		b := &Bakery{WorldID: "bakery", Seed: seed, ContentVersion: fearWaysVersion}
-		for _, id := range []string{player, "bakery/guest", "bakery/clerk"} {
+		b := &Town{WorldID: "town", Seed: seed, ContentVersion: fearWaysVersion}
+		for _, id := range []string{player, "town/guest", "town/clerk"} {
 			w := b.fearWayOf(id)
 			modes[w.disposal], tell[w.confides], shut[w.shutsOut] = true, true, true
 			if w != b.fearWayOf(id) {
@@ -36,11 +36,11 @@ func TestFearWaysDifferByPerson(t *testing.T) {
 }
 
 func TestFearDisposalUsesTheFirstEncounterAndNight(t *testing.T) {
-	const culprit = "bakery/guest"
+	const culprit = "town/guest"
 	first := int64(minutesPerDay + 2*60) // Day two, 9:00.
 	night := first + 13*60
 	for _, mode := range []string{fearAtOnce, fearTonight, fearNextNight} {
-		b := &Bakery{WorldID: "bakery", ContentVersion: fearWaysVersion, MinuteClock: true,
+		b := &Town{WorldID: "town", ContentVersion: fearWaysVersion, MinuteClock: true,
 			Mystery:  &Mystery{Culprit: culprit, Weapon: "weapon", Found: true, Feared: []string{player}, FearTick: first},
 			Entities: map[string]SpatialEntity{"weapon": {Kind: Item, Placement: Placement{HolderID: culprit}}}}
 		for ; b.Seed < 100; b.Seed++ {
@@ -94,12 +94,12 @@ func TestFearOnsetIsSharedAndSurvivesRestart(t *testing.T) {
 	if !found {
 		t.Fatal("no crime")
 	}
-	b := c.bakery
+	b := c.town
 	culprit := b.Mystery.Culprit
 	if r := ask(t, c, culprit, "first-question", LastNightLine); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	first := b.Mystery.FearTick
 	if first != c.clock.Tick() || !slices.Equal(b.Mystery.Feared, []string{player}) {
 		t.Fatal(b.Mystery)
@@ -107,13 +107,13 @@ func TestFearOnsetIsSharedAndSurvivesRestart(t *testing.T) {
 	if r := ask(t, c, culprit, "repeat-question", LastNightLine); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	b = c.bakery
-	const resident = "bakery/guest"
+	b = c.town
+	const resident = "town/guest"
 	moveTo(b, resident, b.Entities[culprit].Placement)
 	if r := c.Submit(resident, spatialProposal(c, "resident-question", ActionSpeak, ActionArgs{Target: culprit, Speech: LastNightLine})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	if b.Mystery.FearTick != first || !slices.Equal(b.Mystery.Feared, []string{player, resident}) {
 		t.Fatal("fear reset or duplicated", b.Mystery)
 	}
@@ -126,13 +126,13 @@ func TestFearOnsetIsSharedAndSurvivesRestart(t *testing.T) {
 		t.Fatal(b.Validate())
 	}
 	data, _ := b.Snapshot()
-	restored, err := RestoreBakery(data, b.WorldID, c.clock)
+	restored, err := RestoreTown(data, b.WorldID, c.clock)
 	if err != nil || restored.Mystery.FearTick != first || !reflect.DeepEqual(way, restored.FearWayOf(culprit)) {
 		t.Fatal("fear changed on reload", err)
 	}
 	withMystery(b, func(m *Mystery) { m.FearTick = c.clock.Tick() + 1 })
 	data, _ = b.Snapshot()
-	if _, err := RestoreBakery(data, b.WorldID, c.clock); err == nil {
+	if _, err := RestoreTown(data, b.WorldID, c.clock); err == nil {
 		t.Fatal("future fear onset restored")
 	}
 	withMystery(b, func(m *Mystery) { m.FearTick = 0 })
@@ -144,11 +144,11 @@ func TestFearOnsetIsSharedAndSurvivesRestart(t *testing.T) {
 func TestFearDoorsQuietAndConfiding(t *testing.T) {
 	seen, tells := map[bool]bool{}, map[bool]bool{}
 	for seed := int64(0); seed < 100 && (len(seen) < 2 || len(tells) < 2); seed++ {
-		c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"bakery", "main"}, seed)
+		c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"town", "main"}, seed)
 		if err != nil {
 			t.Fatal(err)
 		}
-		b := c.bakery
+		b := c.town
 		culprit := b.TownsfolkID(1)
 		way := b.fearWayOf(culprit)
 		if seen[way.shutsOut] && tells[way.confides] {
@@ -176,11 +176,11 @@ func TestFearDoorsQuietAndConfiding(t *testing.T) {
 		if (x.Reply == "I don't feel like talking just now.") == way.shutsOut {
 			t.Fatal("quiet response", way, x)
 		}
-		if b.quietWith("bakery/guest", culprit, helloLine) {
+		if b.quietWith("town/guest", culprit, helloLine) {
 			t.Fatal("quiet with someone not feared")
 		}
 		// Even a willing person still needs someone they trust to be awake.
-		withTraits(b, culprit, func(e *SpatialEntity) { e.Trust = map[string]int{"bakery/guest": 10} })
+		withTraits(b, culprit, func(e *SpatialEntity) { e.Trust = map[string]int{"town/guest": 10} })
 		if b.confiding(5*60) != way.confides {
 			t.Fatal("confiding didn't follow the person", way)
 		}
@@ -195,7 +195,7 @@ func TestFearDoorsQuietAndConfiding(t *testing.T) {
 }
 
 func TestOlderFearRulesStayUnchanged(t *testing.T) {
-	b := &Bakery{WorldID: "bakery", ContentVersion: fearWaysVersion - 1, Entities: map[string]SpatialEntity{player: {Kind: Actor}}}
+	b := &Town{WorldID: "town", ContentVersion: fearWaysVersion - 1, Entities: map[string]SpatialEntity{player: {Kind: Actor}}}
 	if b.fearWayOf(player) != (fearWay{fearTonight, true, true}) || b.FearWayOf(player) != nil {
 		t.Fatal("older fear rules changed")
 	}

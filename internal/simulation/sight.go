@@ -10,14 +10,14 @@ import "errors"
 // past walls and closed doors, cover on either side, and what is visible
 // inside containers.
 type sight struct {
-	b       *Bakery
+	b       *Town
 	actorID string
 	at      CellPosition
 	opaque  cellMask
 }
 
 // sightOf prepares an actor's line of sight. It fails exactly when Observe would.
-func (b *Bakery) sightOf(scope Scope, actorID string) (sight, error) {
+func (b *Town) sightOf(scope Scope, actorID string) (sight, error) {
 	if b == nil || !scope.Valid() || scope.WorldID != b.WorldID {
 		return sight{}, errors.New("there is no spatial scene")
 	}

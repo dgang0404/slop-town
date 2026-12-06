@@ -29,13 +29,13 @@ func TestParseLongWaits(t *testing.T) {
 		{"wait until night", simulation.ActionArgs{Until: "night"}},
 		{"wait until late evening", simulation.ActionArgs{Until: "late evening"}},
 	} {
-		action, args, err := parseBakeryAction(strings.Fields(tc.line))
+		action, args, err := parseTownAction(strings.Fields(tc.line))
 		if err != nil || action != simulation.ActionWait || args != tc.want {
 			t.Fatal(tc.line, action, args, err)
 		}
 	}
 	for _, line := range []string{"wait a", "wait 0", "wait -3", "wait 3 days", "wait until teatime", "wait for", "wait 2 hours please"} {
-		if _, _, err := parseBakeryAction(strings.Fields(line)); err == nil {
+		if _, _, err := parseTownAction(strings.Fields(line)); err == nil {
 			t.Fatal(line)
 		}
 	}
@@ -45,11 +45,11 @@ func TestParseLongWaits(t *testing.T) {
 // batch replays it without spending more time.
 func TestLongWaitAcrossRestart(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -81,18 +81,18 @@ func TestLongWaitAcrossRestart(t *testing.T) {
 
 // With the workers' routine on town time, a few hour-long waits in a practice
 // bakery reach the morning, stopping at each half-hourly check-in.
-func TestHourWaitsInAPracticeBakery(t *testing.T) {
+func TestHourWaitsInAPracticeTown(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	var out, diag bytes.Buffer
 	input := strings.Repeat("wait an hour\n", 5) + "time\njournal\n"
-	if code := runBakery([]string{"-play", "-db", path, "-practice", "-minute-clock"}, strings.NewReader(input), &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-db", path, "-practice", "-minute-clock"}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exit %d: %s", code, &diag)
 	}
 	got := out.String()
 	if !strings.Contains(got, " (morning).\n") || strings.Count(got, "I heard the baker check in on the porter.") < 2 {
 		t.Fatal(got)
 	}
-	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "bakery", TimelineID: "main"})
+	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "town", TimelineID: "main"})
 	if err != nil || cp.Tick < 60 {
 		t.Fatal(cp, err)
 	}
@@ -102,11 +102,11 @@ func TestHourWaitsInAPracticeBakery(t *testing.T) {
 // sitting down, and retrying the batch spends no more time.
 func TestRestingAcrossRestart(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -134,7 +134,7 @@ func TestMintGrowsOverHoursAcrossRestart(t *testing.T) {
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -157,7 +157,7 @@ func TestLettersTakeHoursAcrossRestart(t *testing.T) {
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -173,13 +173,13 @@ func TestLettersTakeHoursAcrossRestart(t *testing.T) {
 	}
 }
 
-func TestTheBakeryClosesOvernightAcrossRestart(t *testing.T) {
+func TestTheTownClosesOvernightAcrossRestart(t *testing.T) {
 	scenario(t)
 	path := filepath.Join(t.TempDir(), "hours.sqlite")
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -209,7 +209,7 @@ func TestReliefLastsAboutAnHourAcrossRestart(t *testing.T) {
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()

@@ -8,8 +8,8 @@ import (
 )
 
 func TestSoundChoicesBelongToTheListener(t *testing.T) {
-	const player, porter = "bakery/player", "bakery/porter"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, porter = "town/player", "town/porter"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func TestSoundChoicesBelongToTheListener(t *testing.T) {
 		if choice.Line.Intent != "share" {
 			continue
 		}
-		entry, ok := c.bakery.firsthandAt(player, choice.Line.Source)
+		entry, ok := c.town.firsthandAt(player, choice.Line.Source)
 		if !ok || entry.Action != ActionListen || choice.Words != "I heard "+entry.Sound.SoundPhrase()+"." ||
 			entry.Subject != "" || entry.Target != "" || entry.Container != "" {
 			t.Fatal(choice, entry)
@@ -49,20 +49,20 @@ func TestSoundChoicesBelongToTheListener(t *testing.T) {
 	}
 	for _, topic := range []string{"sounds", "news"} {
 		p := spatialProposal(c, "ask-"+topic, ActionSpeak, ActionArgs{Target: player, Speech: SpeechLine{Topic: topic, Intent: "ask", Tone: "curious"}})
-		answer, failure := c.bakery.resolveSpatial(porter, p)
+		answer, failure := c.town.resolveSpatial(porter, p)
 		if failure != nil || (answer.payload.Dialogue.Reply == "I heard footsteps.") != (topic == "sounds") ||
 			strings.Contains(answer.payload.Dialogue.Reply, "saw footsteps") {
 			t.Fatal(topic, answer.payload.Dialogue, failure)
 		}
 	}
-	original := c.bakery.Notebooks[player][len(c.bakery.Notebooks[player])-1]
+	original := c.town.Notebooks[player][len(c.town.Notebooks[player])-1]
 	for _, invalid := range []NotebookEntry{
 		{Action: ActionListen, Sound: OnStreet}, {Action: ActionListen, Sound: Footsteps, Subject: porter},
-		{Action: ActionListen, Sound: Footsteps, Target: "bakery/door"}, {Action: ActionRest, Sound: Footsteps, Subject: porter},
+		{Action: ActionListen, Sound: Footsteps, Target: "town/door"}, {Action: ActionRest, Sound: Footsteps, Subject: porter},
 	} {
 		invalid.Tick, invalid.SourceSequence = original.Tick, original.SourceSequence
-		c.bakery.Notebooks[player][len(c.bakery.Notebooks[player])-1] = invalid
-		if err := c.bakery.validateNotebooks(1); err == nil {
+		c.town.Notebooks[player][len(c.town.Notebooks[player])-1] = invalid
+		if err := c.town.validateNotebooks(1); err == nil {
 			t.Fatal("accepted invalid sound memory", invalid)
 		}
 	}

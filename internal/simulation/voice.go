@@ -35,7 +35,7 @@ type DayRecap struct {
 }
 
 // voiceOf is the voice someone's story is told in now.
-func (b *Bakery) voiceOf(id string) string {
+func (b *Town) voiceOf(id string) string {
 	e := b.Entities[id]
 	switch {
 	case b.ContentVersion >= moodVersion && e.Mood <= -moodShown:
@@ -51,7 +51,7 @@ func (b *Bakery) voiceOf(id string) string {
 }
 
 // noteVoice keeps the voice the player's day is in, as the day goes on.
-func (b *Bakery) noteVoice(actor string, tick int64) {
+func (b *Town) noteVoice(actor string, tick int64) {
 	if actor != b.playerID() || !b.recaps() {
 		return
 	}
@@ -75,7 +75,7 @@ func (b *Bakery) noteVoice(actor string, tick int64) {
 	b.Entities[actor] = e
 }
 
-func (b *Bakery) validDayVoices(id string, e SpatialEntity) error {
+func (b *Town) validDayVoices(id string, e SpatialEntity) error {
 	if e.DayVoices == nil {
 		return nil
 	}

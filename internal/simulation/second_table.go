@@ -11,10 +11,10 @@ import (
 const (
 	tableTalkWords   = "Shall we come back after closing?"
 	tableTopic       = "table"
-	maxOutgoing    = 10 // Placeholder scale from master design §13.1.
+	maxOutgoing      = 10 // Placeholder scale from master design §13.1.
 	introvertedLevel = 3  // At or below this, someone is introverted in the moment and lets others answer for the table.
 	outgoingLevel    = 7  // At or above this, someone is outgoing in the moment.
-	middleOutgoing = 5  // Where the player starts, in the middle of the scale.
+	middleOutgoing   = 5  // Where the player starts, in the middle of the scale.
 )
 
 var tableRoles = []string{"guest", "clerk"}
@@ -23,7 +23,7 @@ func seededOutgoing(draw uint64) int { return 1 + int(draw%maxOutgoing) }
 
 // The guest and the clerk sit around the corner from the shop, out of sight of
 // the inside station even with the door open.
-func (b *Bakery) addSecondTable(prefix string) error {
+func (b *Town) addSecondTable(prefix string) error {
 	door := b.Entities[prefix+"door"].Placement
 	inside := door.Cell
 	inside.X++
@@ -33,7 +33,7 @@ func (b *Bakery) addSecondTable(prefix string) error {
 			walls[y][x] = cell.Wall
 		}
 	}
-	for _, y := range []int{bakeryHeight - 1, 0} {
+	for _, y := range []int{roomHeight - 1, 0} {
 		at := door
 		at.Cell.X, at.Cell.Y = 0, y
 		if !b.isFloorCell(at.Cell) || b.Cells[y][0].SpaceID != b.StreetID || walls.canSee(0, y, inside.X, inside.Y) {
@@ -46,7 +46,7 @@ func (b *Bakery) addSecondTable(prefix string) error {
 	return fmt.Errorf("no street corner hides the second table")
 }
 
-func (b *Bakery) validSecondTable(prefix string) bool {
+func (b *Town) validSecondTable(prefix string) bool {
 	guest, clerk := b.Entities[prefix+"guest"], b.Entities[prefix+"clerk"]
 	return guest.Kind == Actor && clerk.Kind == Actor
 }
@@ -55,7 +55,7 @@ func (b *Bakery) validSecondTable(prefix string) bool {
 // unless either of them is busy with this turn's action. At first the guest
 // always opened. From tableOpenerVersion each might, and a seeded roll for the
 // turn weighted by their outgoing level decides who does.
-func (b *Bakery) tableTalk(primary Event) spatialEffect {
+func (b *Town) tableTalk(primary Event) spatialEffect {
 	if b.ContentVersion < secondTableVersion {
 		return spatialEffect{}
 	}
@@ -100,7 +100,7 @@ func (b *Bakery) tableTalk(primary Event) spatialEffect {
 	} else if pass, ok := b.residentPassRumor(speaker, listener, primary.Tick); ok {
 		b.fillPassedRumor(&x, pass, speaker, listener)
 	} else if witness := b.residentRumor(speaker, listener, primary.Tick); witness != "" {
-		x.Words, x.Reply, x.RumorWitness = b.rumorWords(witness), rumorReply, witness
+		x.Words, x.Reply, x.RumorWitness = b.rumorWords(witness), b.rumorReplyFor(witness), witness
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
@@ -118,7 +118,7 @@ func opensTable(seed int64, tick int64, first, second int) bool {
 }
 
 // Someone who sat at the table retells their own exchange in the first person.
-func (b *Bakery) tableWords(fact NotebookEntry, owner, asker string) string {
+func (b *Town) tableWords(fact NotebookEntry, owner, asker string) string {
 	if fact.Complaint {
 		return b.complaintTableWords(fact, owner, asker)
 	}

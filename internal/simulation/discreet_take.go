@@ -36,7 +36,7 @@ func (p *stealthPractice) record(from Placement) string {
 
 // Initial aptitudes are fixed for each character in this seeded town. Only
 // an eligible witness's own perception stream advances when a pickup occurs.
-func (b *Bakery) observeDiscreetTake(event *Event, clock *Timeline) error {
+func (b *Town) observeDiscreetTake(event *Event, clock *Timeline) error {
 	taker := b.Entities[event.ActorID]
 	item := b.Entities[event.Payload.Target]
 	stealth := int(seededSample(b.Seed, "aptitude/stealth/"+event.ActorID, 0) % 21)

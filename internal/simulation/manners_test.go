@@ -25,12 +25,12 @@ func TestOutgoingPeopleOfferNews(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		var who string
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			id := b.TownsfolkID(n)
 			e := b.Entities[id]
-			if _, ok := b.outgoingNews(player, id); ok && e.aware() {
+			if _, ok := b.outgoingNews(player, id); ok && e.aware() && !(b.hasGrief() && b.mourns(id) != "" && b.griefWay(id) == griefQuiet) {
 				who = id
 				break
 			}
@@ -49,13 +49,13 @@ func TestOutgoingPeopleOfferNews(t *testing.T) {
 		if r := sayTo(t, c, who, "hello-2", helloLine); strings.Contains(r.Message, " At ") && news(r.Message) == news(first) {
 			t.Fatal(seed, "the same news twice", r.Message)
 		}
-		if !restores(t, c.bakery, c) {
-			t.Fatal(seed, c.bakery.Validate())
+		if !restores(t, c.town, c) {
+			t.Fatal(seed, c.town.Validate())
 		}
-		e := c.bakery.Entities[who]
+		e := c.town.Entities[who]
 		e.Outgoing = introvertedLevel // Not saved: only to ask what an introvert would do.
-		c.bakery.Entities[who] = e
-		if _, ok := c.bakery.outgoingNews(player, who); ok {
+		c.town.Entities[who] = e
+		if _, ok := c.town.outgoingNews(player, who); ok {
 			t.Fatal(seed, "an introvert offered news unasked")
 		}
 	}
@@ -68,7 +68,7 @@ func TestOutgoingPeopleOfferNews(t *testing.T) {
 // a day; not with someone else in earshot, and not for an outgoing person.
 func TestAQuietWord(t *testing.T) {
 	c := townWith(t, 3, TownVillage, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	var who string
 	for n := 1; n <= b.townsfolkCount() && who == ""; n++ {
 		if id := b.TownsfolkID(n); b.Entities[id].Outgoing <= introvertedLevel && !b.isChild(id) {
@@ -89,39 +89,39 @@ func TestAQuietWord(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "hi", ActionIntroduce, ActionArgs{Target: who})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	before := c.bakery.Entities[who].Trust[player]
+	before := c.town.Entities[who].Trust[player]
 	for i := range 2 {
-		moveTo(c.bakery, who, Placement{Cell: home.Entry})
+		moveTo(c.town, who, Placement{Cell: home.Entry})
 		if r := sayTo(t, c, who, fmt.Sprint("quiet-", i), helloLine); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	if got := c.bakery.Entities[who].Trust[player]; got != before+1 {
+	if got := c.town.Entities[who].Trust[player]; got != before+1 {
 		t.Fatal("a quiet word, said twice in a day, gave trust", before, "->", got)
 	}
 	// Someone else within earshot: not a quiet word.
-	other := c.bakery.TownsfolkID(1)
+	other := c.town.TownsfolkID(1)
 	if other == who || home.livesIn(other) {
-		other = c.bakery.TownsfolkID(c.bakery.townsfolkCount())
+		other = c.town.TownsfolkID(c.town.townsfolkCount())
 	}
-	moveTo(c.bakery, other, Placement{Cell: home.Entry})
-	moveTo(c.bakery, who, Placement{Cell: home.Entry})
-	q := c.bakery.Entities[who]
+	moveTo(c.town, other, Placement{Cell: home.Entry})
+	moveTo(c.town, who, Placement{Cell: home.Entry})
+	q := c.town.Entities[who]
 	q.QuietWord = nil
-	c.bakery.Entities[who] = q
-	if c.bakery.quietWord(c.scope, player, who) {
+	c.town.Entities[who] = q
+	if c.town.quietWord(c.scope, player, who) {
 		t.Fatal("a quiet word with someone else beside them")
 	}
-	moveTo(c.bakery, other, Placement{Cell: home.Outside})
-	if !c.bakery.quietWord(c.scope, player, who) {
+	moveTo(c.town, other, Placement{Cell: home.Outside})
+	if !c.town.quietWord(c.scope, player, who) {
 		t.Fatal("no quiet word alone")
 	}
-	if !restores(t, c.bakery, c) {
-		t.Fatal(c.bakery.Validate())
+	if !restores(t, c.town, c) {
+		t.Fatal(c.town.Validate())
 	}
 	q.Outgoing = outgoingLevel // Not saved: only to ask what an outgoing person would do.
-	c.bakery.Entities[who] = q
-	if c.bakery.quietWord(c.scope, player, who) {
+	c.town.Entities[who] = q
+	if c.town.quietWord(c.scope, player, who) {
 		t.Fatal("an outgoing person counted a quiet word")
 	}
 }
@@ -135,7 +135,7 @@ func TestSympathyForTheGrieving(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		var who string
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			if id := b.TownsfolkID(n); b.mourns(id) != "" && b.Entities[id].aware() {
@@ -160,7 +160,7 @@ func TestSympathyForTheGrieving(t *testing.T) {
 		if r.Status != "accepted" || !strings.Contains(r.Message, b.griefReply(player, who, b.Mystery.Victim)) || strings.Contains(r.Message, "Thank") {
 			t.Fatal(seed, r)
 		}
-		if got := c.bakery.Entities[who].Affection[player]; (got <= warmth) != (b.griefWay(who) == griefRaw) {
+		if got := c.town.Entities[who].Affection[player]; (got <= warmth) != (b.griefWay(who) == griefRaw) {
 			t.Fatal(seed, "no warmth for sympathy", warmth, got)
 		}
 		again, _ := c.DialogueChoices(player, who)
@@ -168,8 +168,8 @@ func TestSympathyForTheGrieving(t *testing.T) {
 			t.Fatal(seed, "sympathy offered twice")
 		}
 		said++
-		if !restores(t, c.bakery, c) {
-			t.Fatal(seed, c.bakery.Validate())
+		if !restores(t, c.town, c) {
+			t.Fatal(seed, c.town.Validate())
 		}
 	}
 	if said < 3 {
@@ -179,12 +179,12 @@ func TestSympathyForTheGrieving(t *testing.T) {
 
 func TestBrokenMannersAreRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(e *SpatialEntity){
-		"a quiet word with a thing": func(e *SpatialEntity) { e.QuietWord = map[string]int{"bakery/door": 1} },
-		"sympathy from themselves":  func(e *SpatialEntity) { e.Condoled = []string{"bakery/townsfolk-1"} },
+		"a quiet word with a thing": func(e *SpatialEntity) { e.QuietWord = map[string]int{"town/door": 1} },
+		"sympathy from themselves":  func(e *SpatialEntity) { e.Condoled = []string{"town/townsfolk-1"} },
 		"sympathy twice":            func(e *SpatialEntity) { e.Condoled = []string{player, player} },
 	} {
 		c := townWith(t, 1, TownVillage, 0, -1, nil)
-		b := c.bakery
+		b := c.town
 		id := b.TownsfolkID(1)
 		e := b.Entities[id]
 		breakIt(&e)

@@ -3,7 +3,7 @@ package simulation
 
 // BakeryDate is the date shared by characters on the same bakery timeline.
 // Day counts from one within each season. Year counts from one at world creation.
-type BakeryDate struct {
+type TownDate struct {
 	Day    int64
 	Season string
 	Year   int64
@@ -11,18 +11,18 @@ type BakeryDate struct {
 
 // bakeryDateAt uses the committed clock or an event's tick. The starting
 // instant is day one and the action that reaches tick 24 lands on day two.
-func bakeryDateAt(tick int64) BakeryDate {
+func townDateAt(tick int64) TownDate {
 	const ticksPerDay = 24
 	return calendarDay(tick / ticksPerDay)
 }
 
 // calendarDay names the zero-based day count.
-func calendarDay(day int64) BakeryDate {
+func calendarDay(day int64) TownDate {
 	const daysPerSeason = 7
 	seasons := [...]string{"spring", "summer", "autumn", "winter"}
 	season := day / daysPerSeason
 	const seasonsPerYear = int64(len(seasons))
-	return BakeryDate{
+	return TownDate{
 		Day:    day%daysPerSeason + 1,
 		Season: seasons[season%seasonsPerYear],
 		Year:   season/seasonsPerYear + 1,
@@ -46,9 +46,9 @@ func minuteClockDay(tick int64) (day, minute int64) {
 }
 
 // dateAt gives the date at a tick on this town's clock.
-func (b *Bakery) dateAt(tick int64) BakeryDate {
+func (b *Town) dateAt(tick int64) TownDate {
 	if b == nil || !b.MinuteClock {
-		return bakeryDateAt(tick)
+		return townDateAt(tick)
 	}
 	day, _ := minuteClockDay(tick)
 	return calendarDay(day)
@@ -56,7 +56,7 @@ func (b *Bakery) dateAt(tick int64) BakeryDate {
 
 // timeOfDay describes the hour as a character would sense it without a
 // clock. It is empty on the 24-turn day, where a turn spans about an hour.
-func (b *Bakery) timeOfDay(tick int64) string {
+func (b *Town) timeOfDay(tick int64) string {
 	if b == nil || !b.MinuteClock {
 		return ""
 	}
@@ -81,7 +81,7 @@ func (b *Bakery) timeOfDay(tick int64) string {
 }
 
 // ClockMinute is the exact minute of the day for developer tools, or -1 on the 24-turn day.
-func (b *Bakery) ClockMinute(tick int64) int64 {
+func (b *Town) ClockMinute(tick int64) int64 {
 	if b == nil || !b.MinuteClock {
 		return -1
 	}

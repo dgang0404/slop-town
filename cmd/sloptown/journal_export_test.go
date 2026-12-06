@@ -19,7 +19,7 @@ func TestChapteredJournalExport(t *testing.T) {
 	// Deliberately give the save the first export's filename.
 	const db = "slop-town-journal.txt"
 	const route = "wait\nwait\nwait\nwait\n"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	args := []string{"-practice", "-difficulty", "hard", "-db", db, "-batch", "visit"}
 	journalVisit(t, "journal\n", args...)
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
@@ -43,7 +43,7 @@ func TestChapteredJournalExport(t *testing.T) {
 		{[]string{"-practice", "-difficulty", "hard", "-narration", "story"}, "slop-town-journal-3.txt"},
 	} {
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play"}, tc.args...), strings.NewReader(route+"export journal\n"), &out, &diag); code != 0 ||
+		if code := runTown(append([]string{"-play"}, tc.args...), strings.NewReader(route+"export journal\n"), &out, &diag); code != 0 ||
 			!strings.Contains(out.String(), "Saved your journal to "+tc.file+".") {
 			t.Fatalf("exit %d: %s, %s", code, &out, &diag)
 		}
@@ -99,7 +99,7 @@ func TestChaptersUseFirsthandMilestones(t *testing.T) {
 	}
 	// When the first recorded turn contains several milestones, it has one opening.
 	c = journalChapters{met: make(map[string]bool)}
-	first := simulation.JournalEntry{Place: simulation.JournalObservation{Kind: simulation.InBakery, Text: "You are in the bakery."}, Witnessed: []simulation.WitnessedAction{heard(one), heard(two)}}
+	first := simulation.JournalEntry{Place: simulation.JournalObservation{Kind: simulation.InWorkplace, Text: "You are in the bakery."}, Witnessed: []simulation.WitnessedAction{heard(one), heard(two)}}
 	if title, covered := c.begin(first); title != "Introductions" || covered || c.number != 1 {
 		t.Fatal(title, c.number)
 	}

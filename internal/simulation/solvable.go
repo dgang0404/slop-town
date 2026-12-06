@@ -42,7 +42,7 @@ func drawStream(name string, draw int) string {
 }
 
 // unsolvable says why the town's mystery couldn't be solved, or "".
-func (b *Bakery) unsolvable() string {
+func (b *Town) unsolvable() string {
 	m := b.Mystery
 	weapon, ok := b.weaponKind(SpatialEntity{Weapon: b.weaponID(m.Weapon)})
 	if !ok {
@@ -60,7 +60,7 @@ func (b *Bakery) unsolvable() string {
 }
 
 // weaponID is the pack's ID for a weapon's entity ID.
-func (b *Bakery) weaponID(entity string) string {
+func (b *Town) weaponID(entity string) string {
 	id, ok := strings.CutPrefix(entity, url.PathEscape(b.WorldID)+"/"+weaponPrefix)
 	if !ok {
 		return ""
@@ -69,7 +69,7 @@ func (b *Bakery) weaponID(entity string) string {
 }
 
 // Unsolvable says why a town's mystery couldn't be solved, or "", for developer tools and tuning.
-func (b *Bakery) Unsolvable() string {
+func (b *Town) Unsolvable() string {
 	if b.Mystery == nil {
 		return ""
 	}

@@ -43,16 +43,16 @@ var (
 	ShortLine    = SpeechLine{Topic: "farewell", Intent: shortIntent, Tone: "plain"}
 )
 
-func (b *Bakery) hasWays() bool { return b.ContentVersion >= waysVersion }
+func (b *Town) hasWays() bool { return b.ContentVersion >= waysVersion }
 
 // canConsole reports whether a warm speaker can see something to console in the listener.
-func (b *Bakery) canConsole(speaker, listener string) bool {
+func (b *Town) canConsole(speaker, listener string) bool {
 	e := b.Entities[listener]
 	return b.hasWays() && speaker != listener && b.warm(speaker) && (e.Embarrassed > 0 || e.Irritated > 0) && b.sceneExpression(listener, e) != ""
 }
 
 // wayLines are the lines this speaker's nature opens with this listener.
-func (b *Bakery) wayLines(speaker, listener string) []DialogueChoice {
+func (b *Town) wayLines(speaker, listener string) []DialogueChoice {
 	if !b.hasWays() {
 		return nil
 	}
@@ -70,7 +70,7 @@ func (b *Bakery) wayLines(speaker, listener string) []DialogueChoice {
 }
 
 // plainly is how a speaker puts their own account: bluntly, if prickly.
-func (b *Bakery) plainly(speaker, words string) string {
+func (b *Town) plainly(speaker, words string) string {
 	if !b.hasWays() || !b.prickly(speaker) || words == "" {
 		return words
 	}
@@ -82,7 +82,7 @@ func (b *Bakery) plainly(speaker, words string) string {
 
 // console eases the listener's strongest showing feeling a step, and they
 // warm to whoever consoled them.
-func (b *Bakery) console(event Event) {
+func (b *Town) console(event Event) {
 	if !event.Payload.Dialogue.Consoled {
 		return
 	}
@@ -103,7 +103,7 @@ func (b *Bakery) console(event Event) {
 }
 
 // plainTrust is a careful listener trusting a prickly person's plain account.
-func (b *Bakery) plainTrust(event Event) {
+func (b *Town) plainTrust(event Event) {
 	x := event.Payload.Dialogue
 	if b.hasWays() && x.Statement.Intent == "share" && b.prickly(event.ActorID) && b.careful(event.Payload.Target) {
 		b.trustMore(event.Payload.Target, event.ActorID)
@@ -112,7 +112,7 @@ func (b *Bakery) plainTrust(event Event) {
 
 // residentConsoles is the table's warm resident consoling the other, if
 // either can. It reports who speaks.
-func (b *Bakery) residentConsoles(first, second string) (speaker, listener string, ok bool) {
+func (b *Town) residentConsoles(first, second string) (speaker, listener string, ok bool) {
 	switch {
 	case b.canConsole(first, second):
 		return first, second, true

@@ -11,9 +11,9 @@ import (
 	"testing"
 )
 
-func bakeryCoordinator(t *testing.T, seed int64) *Coordinator {
+func townCoordinator(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
-	c, err := NewBakeryCoordinator(Scope{"town", "main"}, seed)
+	c, err := NewTownCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,23 +28,23 @@ func spatialProposal(c *Coordinator, id string, action ActionKind, args ActionAr
 func submitUnchanged(t *testing.T, c *Coordinator, actor string, p Proposal) Result {
 	t.Helper()
 	clock, history, receipts := snapshot(t, c.clock), c.History(), maps.Clone(c.receipts)
-	state := *c.bakery
-	state.Entities = maps.Clone(c.bakery.Entities)
+	state := *c.town
+	state.Entities = maps.Clone(c.town.Entities)
 	r := c.Submit(actor, p)
 	if !bytes.Equal(clock, snapshot(t, c.clock)) || !slices.Equal(history, c.History()) ||
-		!reflect.DeepEqual(&state, c.bakery) || !maps.Equal(receipts, c.receipts) {
+		!reflect.DeepEqual(&state, c.town) || !maps.Equal(receipts, c.receipts) {
 		t.Fatalf("%s changed committed state: %+v", p.RequestID, r)
 	}
 	return r
 }
 
-func TestBakeryDoorWalk(t *testing.T) {
+func TestTownDoorWalk(t *testing.T) {
 	for _, tc := range []struct {
 		seed int64
 		row  int
 	}{{42, 1}, {43, 2}} {
 		t.Run(fmt.Sprint(tc.seed), func(t *testing.T) {
-			c := bakeryCoordinator(t, tc.seed)
+			c := townCoordinator(t, tc.seed)
 			const actor = "town/player"
 			door := ActionArgs{Target: "town/door"}
 			east, west := ActionArgs{Direction: East}, ActionArgs{Direction: West}
@@ -70,10 +70,10 @@ func TestBakeryDoorWalk(t *testing.T) {
 			var openResult Result
 			for i, s := range steps {
 				r := c.Submit(actor, s.proposal)
-				pos := CellPosition{c.bakery.FloorID, s.x, tc.row}
+				pos := CellPosition{c.town.FloorID, s.x, tc.row}
 				if r.Status != "accepted" || r.Observation.ObserverID != actor || r.Observation.Text == "" ||
-					c.clock.Tick() != int64(i+1) || c.bakery.Entities[actor].Placement.Cell != pos ||
-					c.bakery.Entities[door.Target].Open != s.open || len(c.receipts) != i+1 {
+					c.clock.Tick() != int64(i+1) || c.town.Entities[actor].Placement.Cell != pos ||
+					c.town.Entities[door.Target].Open != s.open || len(c.receipts) != i+1 {
 					t.Fatalf("step %d: unexpected result or world state: %+v", i+1, r)
 				}
 				history := c.History()
@@ -114,8 +114,8 @@ func TestBakeryDoorWalk(t *testing.T) {
 	}
 }
 
-func TestBakeryMovementLimits(t *testing.T) {
-	c := bakeryCoordinator(t, 42)
+func TestTownMovementLimits(t *testing.T) {
+	c := townCoordinator(t, 42)
 	const actor = "town/player"
 	// From (1,0) the north edge, east wall and diagonally adjacent door are all unreachable.
 	if r := c.Submit(actor, spatialProposal(c, "north", ActionMove, ActionArgs{Direction: North})); r.Status != "accepted" {
@@ -143,7 +143,7 @@ func TestBakeryMovementLimits(t *testing.T) {
 		}
 	}
 	south := spatialProposal(c, "south", ActionMove, ActionArgs{Direction: South})
-	if r := c.Submit(actor, south); r.Status != "accepted" || c.bakery.Entities[actor].Placement.Cell.Y != 1 {
+	if r := c.Submit(actor, south); r.Status != "accepted" || c.town.Entities[actor].Placement.Cell.Y != 1 {
 		t.Fatal(r)
 	}
 	c.clock.tick = math.MaxInt64
@@ -152,10 +152,10 @@ func TestBakeryMovementLimits(t *testing.T) {
 	}
 }
 
-func TestBakeryResidentAtDoor(t *testing.T) {
-	c := bakeryCoordinator(t, 42)
+func TestTownResidentAtDoor(t *testing.T) {
+	c := townCoordinator(t, 42)
 	const resident = "town/baker"
-	c.bakery.Entities[resident] = c.bakery.Entities["town/player"]
+	c.town.Entities[resident] = c.town.Entities["town/player"]
 	door := ActionArgs{Target: "town/door"}
 	closeDoor := spatialProposal(c, "close", ActionClose, door)
 	if r := submitUnchanged(t, c, resident, closeDoor); r.Code != "already_in_state" {

@@ -48,7 +48,7 @@ var epigraphs = []Epigraph{
 	{"wise-man", "The fool doth think he is wise, but the wise man knows himself to be a fool.", "As You Like It, Act 5, Scene 1"},
 }
 
-func (b *Bakery) epigraphList() []Epigraph {
+func (b *Town) epigraphList() []Epigraph {
 	if b.Content != nil && len(b.Content.Epigraphs) > 0 {
 		return b.Content.Epigraphs
 	}
@@ -56,7 +56,7 @@ func (b *Bakery) epigraphList() []Epigraph {
 }
 
 // epigraphFor is the line that opens a town day, from the seed.
-func (b *Bakery) epigraphFor(day int64) Epigraph {
+func (b *Town) epigraphFor(day int64) Epigraph {
 	if e, ok := b.shapedEpigraph(day); ok {
 		return e // The player's hope shapes the telling (goals.go).
 	}
@@ -67,7 +67,7 @@ func (b *Bakery) epigraphFor(day int64) Epigraph {
 // DayOpening is how a day of this town begins in the player's journal: “All
 // the world's a stage…” — As You Like It, Act 2, Scene 7. Empty in a town
 // made before the narrator.
-func (b *Bakery) DayOpening(tick int64) string {
+func (b *Town) DayOpening(tick int64) string {
 	if b.ContentVersion < narratorVersion || !b.MinuteClock {
 		return ""
 	}
@@ -82,14 +82,14 @@ type townNote struct {
 }
 
 // note keeps a change to record, in a town that records them.
-func (b *Bakery) note(actor, kind string, payload EventPayload) {
+func (b *Town) note(actor, kind string, payload EventPayload) {
 	if b.ContentVersion >= narratorVersion {
 		b.notes = append(b.notes, townNote{actor, kind, payload})
 	}
 }
 
 // recordChanges turns this turn's changes into events.
-func (b *Bakery) recordChanges(events []Event) []Event {
+func (b *Town) recordChanges(events []Event) []Event {
 	turn := events[0]
 	for _, n := range b.notes {
 		events = append(events, turn.child(events[len(events)-1].Sequence+1, n.actor, "town", n.kind, n.payload))
@@ -101,7 +101,7 @@ func (b *Bakery) recordChanges(events []Event) []Event {
 // ChronicleDay is one town day as the chronicle tells it.
 type ChronicleDay struct {
 	Heading  string // Set instead of a date for the town's past (history.go).
-	Date     BakeryDate
+	Date     TownDate
 	Epigraph string
 	Lines    []ChronicleLine
 }
@@ -117,7 +117,7 @@ type ChronicleLine struct {
 var batchWords = map[int]string{denseBatch: "dense", plainBatch: "plain", goodBatch: "good", excellentBatch: "excellent"}
 
 // Chronicle tells the town's days from its events, for developer tools.
-func (b *Bakery) Chronicle(visit func(func(Event) error) error) ([]ChronicleDay, error) {
+func (b *Town) Chronicle(visit func(func(Event) error) error) ([]ChronicleDay, error) {
 	var days []ChronicleDay
 	if past := b.Past(); len(past) > 0 {
 		before := ChronicleDay{Heading: "Before the story"}
@@ -145,7 +145,7 @@ func (b *Bakery) Chronicle(visit func(func(Event) error) error) ([]ChronicleDay,
 
 // chronicleLine is the sentence for one event, or "" if it isn't one the
 // chronicle tells.
-func (b *Bakery) chronicleLine(e Event) string {
+func (b *Town) chronicleLine(e Event) string {
 	who := capitalize(b.called(e.ActorID))
 	p := e.Payload
 	switch e.Kind {
@@ -212,7 +212,7 @@ func (b *Bakery) chronicleLine(e Event) string {
 
 // called is how the chronicle names someone: a townsperson by name, a
 // resident by their role, and the player as the player.
-func (b *Bakery) called(id string) string {
+func (b *Town) called(id string) string {
 	switch {
 	case id == b.playerID():
 		return "the player"
@@ -224,7 +224,7 @@ func (b *Bakery) called(id string) string {
 
 // placeLeft is the place someone going out left, for the narrator; towns
 // from before it record no such thing.
-func (b *Bakery) placeLeft(floor string) string {
+func (b *Town) placeLeft(floor string) string {
 	if b.ContentVersion < narratorVersion {
 		return ""
 	}

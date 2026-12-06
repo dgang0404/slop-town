@@ -19,7 +19,7 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 	flags := flag.NewFlagSet("sloptown "+command, flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	path := flags.String("db", "", "existing SQLite save")
-	world := flags.String("world", "bakery", "saved world")
+	world := flags.String("world", "town", "saved world")
 	timeline := flags.String("timeline", "main", "saved timeline")
 	actor := flags.String("actor", "", "full actor ID")
 	if err := flags.Parse(args); err != nil {
@@ -34,9 +34,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		return 2
 	}
 	if command == "profile" {
-		percent, err := storage.BakeryRestPreference(*path, scope, *actor)
-		liking, trust, likingErr := storage.BakeryRelationships(*path, scope, *actor)
-		traits, _ := storage.BakeryTraits(*path, scope, *actor)
+		percent, err := storage.TownRestPreference(*path, scope, *actor)
+		liking, trust, likingErr := storage.TownRelationships(*path, scope, *actor)
+		traits, _ := storage.TownTraits(*path, scope, *actor)
 		if err != nil && len(liking) == 0 && len(trust) == 0 && len(traits) == 0 {
 			fmt.Fprintln(stderr, err)
 			return 1
@@ -46,25 +46,28 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 			return 1
 		}
 		fmt.Fprintf(stdout, "Profile of %s (timeline %s)\n", *actor, *timeline)
-		if name, role, subj, obj, _, err := storage.BakeryPlayerIdentity(*path, scope, *actor); err == nil {
+		if name, role, subj, obj, _, err := storage.TownPlayerIdentity(*path, scope, *actor); err == nil {
 			fmt.Fprintf(stdout, "You are %s, a %s. Pronouns: %s/%s.\n", name, role, subj, obj)
+		}
+		if identity, attraction, err := storage.TownCastIdentity(*path, scope, *actor); err == nil {
+			fmt.Fprintf(stdout, "Identity: %s. Attracted to %s.\n", identity, attraction)
 		}
 		if err == nil {
 			fmt.Fprintf(stdout, "%d%% chance of resting in place when both spots are available.\n", percent)
 		}
-		if strength, err := storage.BakeryStrength(*path, scope, *actor); err == nil && strength > 0 {
+		if strength, err := storage.TownStrength(*path, scope, *actor); err == nil && strength > 0 {
 			fmt.Fprintf(stdout, "Strength: %d of 10.\n", strength)
 		}
-		if intellect, err := storage.BakeryIntellect(*path, scope, *actor); err == nil && intellect > 0 {
+		if intellect, err := storage.TownIntellect(*path, scope, *actor); err == nil && intellect > 0 {
 			fmt.Fprintf(stdout, "Intellect: %d of 10.\n", intellect)
 		}
-		if charm, err := storage.BakeryCharm(*path, scope, *actor); err == nil && charm > 0 {
+		if charm, err := storage.TownCharm(*path, scope, *actor); err == nil && charm > 0 {
 			fmt.Fprintf(stdout, "Charm: %d of 10.\n", charm)
 		}
-		if coordination, err := storage.BakeryCoordination(*path, scope, *actor); err == nil && coordination > 0 {
+		if coordination, err := storage.TownCoordination(*path, scope, *actor); err == nil && coordination > 0 {
 			fmt.Fprintf(stdout, "Coordination: %d of 10.\n", coordination)
 		}
-		if perception, err := storage.BakeryPerception(*path, scope, *actor); err == nil && perception > 0 {
+		if perception, err := storage.TownPerception(*path, scope, *actor); err == nil && perception > 0 {
 			fmt.Fprintf(stdout, "Perception: %d of 10.\n", perception)
 		}
 		if len(traits) > 0 {
@@ -74,38 +77,38 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 			}
 			fmt.Fprintf(stdout, "Personality: %s (out of 10).\n", strings.Join(parts, ", "))
 		}
-		if values, err := storage.BakeryValues(*path, scope, *actor); err == nil && len(values) > 0 {
+		if values, err := storage.TownValues(*path, scope, *actor); err == nil && len(values) > 0 {
 			fmt.Fprintf(stdout, "Values: %s (from -3 to +3).\n", strings.Join(values, ", "))
 		}
-		if goal, err := storage.BakeryGoal(*path, scope, *actor); err == nil && goal != "" {
+		if goal, err := storage.TownGoal(*path, scope, *actor); err == nil && goal != "" {
 			fmt.Fprintf(stdout, "Life goal: %s.\n", goal)
 		}
-		if hardened, err := storage.BakeryHardened(*path, scope, *actor); err == nil && hardened > 0 {
+		if hardened, err := storage.TownHardened(*path, scope, *actor); err == nil && hardened > 0 {
 			fmt.Fprintf(stdout, "Hardened by tragedy: %d of 3.\n", hardened)
 		}
-		if low, good, swing, err := storage.BakeryMoodPace(*path, scope, *actor); err == nil && swing > 0 {
+		if low, good, swing, err := storage.TownMoodPace(*path, scope, *actor); err == nil && swing > 0 {
 			fmt.Fprintf(stdout, "Mood pace: low spirits fade a step every %d turns, good spirits every %d; each feeling moves the mood %d step(s).\n", low, good, swing)
 		}
-		if pace, goal, err := storage.BakeryPleasure(*path, scope, *actor); err == nil && pace > 0 {
+		if pace, goal, err := storage.TownPleasure(*path, scope, *actor); err == nil && pace > 0 {
 			fmt.Fprintf(stdout, "Pleasure: fades a step every %d turns; a goal brings %d step(s). Prickly people sometimes shrug off thanks.\n", pace, goal)
 		}
-		if ways, err := storage.BakeryFaceWays(*path, scope, *actor); err == nil && len(ways) > 0 {
+		if ways, err := storage.TownFaceWays(*path, scope, *actor); err == nil && len(ways) > 0 {
 			fmt.Fprintf(stdout, "Expression styles: %s\n", strings.Join(ways, "; "))
 		}
-		if way, err := storage.BakeryFearWay(*path, scope, *actor); err == nil && len(way) > 0 {
+		if way, err := storage.TownFearWay(*path, scope, *actor); err == nil && len(way) > 0 {
 			fmt.Fprintf(stdout, "Fear response: %s.\n", strings.Join(way, "; "))
 		}
-		if way, shows, err := storage.BakeryGriefWay(*path, scope, *actor); err == nil && way != "" {
+		if way, shows, err := storage.TownGriefWay(*path, scope, *actor); err == nil && way != "" {
 			show := "it shows on their face"
 			if !shows {
 				show = "it doesn't show on their face"
 			}
 			fmt.Fprintf(stdout, "Way of grieving: %s; %s.\n", way, show)
 		}
-		if memories, err := storage.BakeryMemories(*path, scope, *actor); err == nil && len(memories) > 0 {
+		if memories, err := storage.TownMemories(*path, scope, *actor); err == nil && len(memories) > 0 {
 			fmt.Fprintf(stdout, "Kept memories: %s (strength out of 10).\n", strings.Join(memories, "; "))
 		}
-		if kindred, atOdds, err := storage.BakeryKin(*path, scope, *actor); err == nil {
+		if kindred, atOdds, err := storage.TownKin(*path, scope, *actor); err == nil {
 			if len(kindred) > 0 {
 				fmt.Fprintf(stdout, "Kindred spirits: %s.\n", strings.Join(kindred, ", "))
 			}
@@ -113,9 +116,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 				fmt.Fprintf(stdout, "At odds with: %s.\n", strings.Join(atOdds, ", "))
 			}
 		}
-		if level, strain, err := storage.BakeryEmotionalStrain(*path, scope, *actor); err == nil && level > 0 {
+		if level, strain, err := storage.TownEmotionalStrain(*path, scope, *actor); err == nil && level > 0 {
 			fmt.Fprintf(stdout, "Emotional endurance: %d of 10, with %d spent.\n", level, strain)
-			if mood, err := storage.BakeryMood(*path, scope, *actor); err == nil {
+			if mood, err := storage.TownMood(*path, scope, *actor); err == nil {
 				fmt.Fprintf(stdout, "Mood: %+d (from -3 to +3).\n", mood)
 			}
 		}
@@ -123,7 +126,7 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		writeLevels(stdout, "Trust", trust)
 		return 0
 	}
-	entries, err := storage.BakeryNotebook(*path, scope, *actor)
+	entries, err := storage.TownNotebook(*path, scope, *actor)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1

@@ -10,11 +10,11 @@ import (
 // which covers four squares, carrying on from step from of the route, and returns the player afterwards.
 func walkBackAndForth(t *testing.T, c *Coordinator, from, steps int) SpatialEntity {
 	t.Helper()
-	const player = "bakery/player"
-	if !c.bakery.Entities["bakery/door"].Open {
-		door := c.bakery.Entities["bakery/door"]
+	const player = "town/player"
+	if !c.town.Entities["town/door"].Open {
+		door := c.town.Entities["town/door"]
 		door.Open = true
-		c.bakery.Entities["bakery/door"] = door
+		c.town.Entities["town/door"] = door
 	}
 	dirs := []Direction{East, East, East, West, West, West}
 	for i := range steps {
@@ -23,19 +23,19 @@ func walkBackAndForth(t *testing.T, c *Coordinator, from, steps int) SpatialEnti
 			t.Fatal(i, r)
 		}
 	}
-	return c.bakery.Entities[player]
+	return c.town.Entities[player]
 }
 
 // On town time twelve steps raise fatigue by one level, so about an hour of
 // walking tires someone out instead of five steps.
 func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
-	const player = "bakery/player"
-	c, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player = "town/player"
+	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.ClockRules != latestClockRules || c.bakery.stridesPerLevel() != 12 {
-		t.Fatal(c.bakery.ClockRules)
+	if c.town.ClockRules != latestClockRules || c.town.stridesPerLevel() != 12 {
+		t.Fatal(c.town.ClockRules)
 	}
 	me := walkBackAndForth(t, c, 0, 5)
 	if me.Fatigue != 0 || me.Strides != 5 {
@@ -45,11 +45,11 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 		t.Fatal("tired after five steps")
 	}
 	// The steps toward the next level survive a save.
-	data, err := c.bakery.Snapshot()
+	data, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := RestoreBakery(data, "bakery", c.clock); err != nil {
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
 		t.Fatal(err)
 	}
 	me = walkBackAndForth(t, c, 5, 54)
@@ -63,7 +63,7 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 	}
 	// Resting after the long walk still trains endurance and clears the steps.
 	r := c.Submit(player, spatialProposal(c, "rest", ActionRest, ActionArgs{}))
-	if me := c.bakery.Entities[player]; r.Status != "accepted" || me.EnduranceBouts != 1 || me.Fatigue != 0 || me.Strides != 0 {
+	if me := c.town.Entities[player]; r.Status != "accepted" || me.EnduranceBouts != 1 || me.Fatigue != 0 || me.Strides != 0 {
 		t.Fatal(r, me.EnduranceBouts, me.Fatigue, me.Strides)
 	}
 	// Impossible step counts are rejected.
@@ -73,9 +73,9 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 		func(e *SpatialEntity) { e.Seated, e.Strides = true, 3 },
 		func(e *SpatialEntity) { e.Fatigue, e.Strides = fatigueLimit, 3 },
 	} {
-		dup := *c.bakery
+		dup := *c.town
 		dup.Entities = map[string]SpatialEntity{}
-		for id, e := range c.bakery.Entities {
+		for id, e := range c.town.Entities {
 			dup.Entities[id] = e
 		}
 		e := dup.Entities[player]
@@ -85,17 +85,17 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreBakery(data, "bakery", c.clock); err == nil {
+		if _, err := RestoreTown(data, "town", c.clock); err == nil {
 			t.Fatal("restored impossible strides", e.Strides, e.Fatigue, e.Seated)
 		}
 	}
 
 	// A minute-clock save from before this step tires after five steps.
-	older, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	older.bakery.ClockRules = bakingOnTownTime
+	older.town.ClockRules = bakingOnTownTime
 	if me := walkBackAndForth(t, older, 0, 5); me.Fatigue != fatigueLimit || me.Strides != 0 {
 		t.Fatal(me.Fatigue, me.Strides)
 	}
@@ -104,36 +104,36 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 // The workers take one break during the working day, in the afternoon, and
 // then sit down after closing.
 func TestTheWorkersTireOverTheWorkingDay(t *testing.T) {
-	c, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	waitUntilTick(t, c, 720)
 	rests := map[string][]int64{}
 	for _, e := range c.History() {
-		if e.Kind == "actor_rested" && e.ActorID != "bakery/player" {
+		if e.Kind == "actor_rested" && e.ActorID != "town/player" {
 			rests[e.ActorID] = append(rests[e.ActorID], e.Tick)
 		}
 	}
-	for _, id := range []string{"bakery/baker", "bakery/porter"} {
+	for _, id := range []string{"town/baker", "town/porter"} {
 		ticks := rests[id]
 		if len(ticks) != 2 || ticks[0] < 5*60 || ticks[0] >= 660 || ticks[1] < 660 {
 			t.Fatal(id, ticks)
 		}
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 	// Before this step the workers stopped every few minutes.
-	older, err := (BakerySetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	older.bakery.ClockRules = bakingOnTownTime
+	older.town.ClockRules = bakingOnTownTime
 	waitUntilTick(t, older, 120)
 	var early int
 	for _, e := range older.History() {
-		if e.Kind == "actor_rested" && e.ActorID != "bakery/player" {
+		if e.Kind == "actor_rested" && e.ActorID != "town/player" {
 			early++
 		}
 	}

@@ -26,8 +26,8 @@ func TestPlayInAChosenTown(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	census := stdout.String()
-	if !strings.Contains(census, "a town of your own size, with 9 residents") || !strings.Contains(census, "bakery/person-1: baker, spends the day at the bakery") ||
-		!strings.Contains(census, "bakery/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 5 {
+	if !strings.Contains(census, "a town of your own size, with 9 residents") || !strings.Contains(census, "town/person-1: baker, spends the day at the bakery") ||
+		!strings.Contains(census, "town/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 5 {
 		t.Fatal(census)
 	}
 	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "difficulty\n", "-second-table", "-seed", "42"); strings.Contains(plain, "Your town") {
@@ -35,21 +35,21 @@ func TestPlayInAChosenTown(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := runBakery([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "101"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 100 residents") {
+	if code := runTown([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "101"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 100 residents") {
 		t.Fatal(code, stderr.String())
 	}
 }
 
-// Out and about, a townsperson is written by name: “You notice Kenji
-// Kowalski”, never “the Kenji Kowalski”.
+// Out and about, a townsperson is written by name: “You notice Lina
+// Rossi”, never “the Lina Rossi”.
 func TestTownsfolkAreWrittenByName(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := runBakery([]string{"-play", "-second-table", "-town", "village", "-seed", "42"}, strings.NewReader(strings.Repeat("wait\n", 160)), &stdout, &stderr); code != 0 {
+	if code := runTown([]string{"-play", "-second-table", "-town", "village", "-seed", "42"}, strings.NewReader(strings.Repeat("wait\n", 160)), &stdout, &stderr); code != 0 {
 		t.Fatal(code, stderr.String())
 	}
 	out := stdout.String()
-	if !strings.Contains(out, "You notice Kenji Kowalski to the south.") || !strings.Contains(out, "Kenji Kowalski is inside the bakery.") ||
-		strings.Contains(out, "the Kenji") || strings.Contains(out, "The Kenji") {
+	if !strings.Contains(out, "You notice Lina Rossi to the south.") || !strings.Contains(out, "Lina Rossi is inside the bakery.") ||
+		strings.Contains(out, "the Lina") || strings.Contains(out, "The Lina") {
 		t.Fatal(out)
 	}
 }
@@ -65,7 +65,7 @@ func TestMeasureTowns(t *testing.T) {
 	if len(lines) != 4 || !strings.HasPrefix(lines[1], "residents") || !strings.HasPrefix(strings.TrimSpace(lines[2]), "7 ") || !strings.HasPrefix(strings.TrimSpace(lines[3]), "120 ") {
 		t.Fatal(stdout.String())
 	}
-	if _, err := measureSetup(120).NewCoordinator(simulation.Scope{WorldID: "bakery", TimelineID: "main"}, 42); err == nil {
+	if _, err := measureSetup(120).NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 42); err == nil {
 		t.Fatal("measuring raised the players' limit")
 	}
 	if code := run([]string{"measure", "-sizes", "3"}, &stdout, &stderr); code == 0 {
@@ -80,7 +80,7 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 	input := "difficulty\n" + strings.Repeat("wait\n", 140) + strings.Repeat("go into the bookshop\n", 12) + "look\n"
 	out := playSave(t, save, input, "-second-table", "-seed", "42", "-town", "town", "-businesses", "2")
 	if !strings.Contains(out, "Besides the bakery, the town has a bookshop and a greengrocer's.") || !strings.Contains(out, "You go into the bookshop.") ||
-		!strings.Contains(out, "You see Amara Nguyen here.") {
+		!strings.Contains(out, "You see Nadia Adeyemi here.") {
 		t.Fatal(out)
 	}
 	var stdout, stderr bytes.Buffer
@@ -88,7 +88,7 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 		!strings.Contains(stdout.String(), "works as a greengrocer at the greengrocer's") || !strings.Contains(stdout.String(), "; married to ") {
 		t.Fatal(code, stdout.String(), stderr.String())
 	}
-	if code := runBakery([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||
+	if code := runTown([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||
 		!strings.Contains(stderr.String(), "at most 5 businesses") {
 		t.Fatal(code, stderr.String())
 	}
@@ -107,8 +107,8 @@ func TestTheNarrator(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	chronicle := stdout.String()
-	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Ruth Ali sets off from 2 Honeysuckle Row. [event ") ||
-		!strings.Contains(chronicle, "Kenji Kowalski goes into the bakery.") {
+	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Luis Moreau sets off from 2 Honeysuckle Row. [event ") ||
+		!strings.Contains(chronicle, "Lina Rossi goes into the bakery.") {
 		t.Fatal(chronicle)
 	}
 	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "wait\njournal\n", "-second-table", "-seed", "42"); strings.Contains(plain, "— As You Like It") || strings.Contains(plain, "Act ") {

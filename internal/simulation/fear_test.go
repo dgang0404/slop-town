@@ -31,11 +31,11 @@ func TestTheCulpritFears(t *testing.T) {
 	disposed, shut := 0, 0
 	for seed := range int64(12) {
 		c, found := untilFoundLegacy(t, seed)
-		if !found || !c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
+		if !found || !c.town.Entities[c.town.Mystery.Culprit].aware() {
 			continue
 		}
-		c.bakery.ContentVersion = fearWaysVersion - 1
-		m := *c.bakery.Mystery
+		c.town.ContentVersion = fearWaysVersion - 1
+		m := *c.town.Mystery
 		if len(m.Feared) != 0 {
 			t.Fatal(seed, "feared before anyone asked", m.Feared)
 		}
@@ -43,36 +43,36 @@ func TestTheCulpritFears(t *testing.T) {
 		if r.Status != "accepted" {
 			t.Fatal(seed, r)
 		}
-		if !slices.Equal(c.bakery.Mystery.Feared, []string{player}) {
-			t.Fatal(seed, "the culprit doesn't fear the asker", c.bakery.Mystery.Feared, r.Message)
+		if !slices.Equal(c.town.Mystery.Feared, []string{player}) {
+			t.Fatal(seed, "the culprit doesn't fear the asker", c.town.Mystery.Feared, r.Message)
 		}
-		if !restores(t, c.bakery, c) {
-			t.Fatal(seed, "doesn't restore", c.bakery.Validate())
+		if !restores(t, c.town, c) {
+			t.Fatal(seed, "doesn't restore", c.town.Validate())
 		}
 		awayFromIt(c)
-		if !waitUntil(t, c, "night", func() bool { return c.bakery.Mystery.Disposed }) {
+		if !waitUntil(t, c, "night", func() bool { return c.town.Mystery.Disposed }) {
 			continue
 		}
 		disposed++
-		w := c.bakery.Entities[m.Weapon]
-		kind, _ := c.bakery.weaponKind(w)
-		if w.Placement.HolderID != "" || w.Placement.Cell != c.bakery.streetEnd() || w.CloseDetail != kind.Trace {
+		w := c.town.Entities[m.Weapon]
+		kind, _ := c.town.weaponKind(w)
+		if w.Placement.HolderID != "" || w.Placement.Cell != c.town.streetEnd() || w.CloseDetail != kind.Trace {
 			t.Fatal(seed, "the weapon isn't left at the far end of the street", w)
 		}
-		if c.bakery.disposing(c.clock.Tick()) {
+		if c.town.disposing(c.clock.Tick()) {
 			t.Fatal(seed, "the culprit goes on getting rid of it")
 		}
 		// The door: by day, with the culprit at home.
-		home := c.bakery.homeOf(m.Culprit)
+		home := c.town.homeOf(m.Culprit)
 		if !waitUntil(t, c, "home", func() bool {
-			at := c.bakery.Entities[m.Culprit].Placement.Cell
-			return c.bakery.homeAt(at) == home && c.bakery.ClockMinute(c.clock.Tick()) >= 8*60 && slices.Equal(home.household(), []string{m.Culprit})
+			at := c.town.Entities[m.Culprit].Placement.Cell
+			return c.town.homeAt(at) == home && c.town.ClockMinute(c.clock.Tick()) >= 8*60 && slices.Equal(home.household(), []string{m.Culprit})
 		}) {
 			continue
 		}
-		moveTo(c.bakery, player, Placement{Cell: home.Outside})
+		moveTo(c.town, player, Placement{Cell: home.Outside})
 		r = c.Submit(player, spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: home.Door}))
-		if !strings.Contains(r.Message, "opens the door a crack, sees it's you, and shuts it again.") || c.bakery.homeAt(c.bakery.Entities[player].Placement.Cell) == home {
+		if !strings.Contains(r.Message, "opens the door a crack, sees it's you, and shuts it again.") || c.town.homeAt(c.town.Entities[player].Placement.Cell) == home {
 			t.Fatal(seed, "the culprit let in someone they fear", r.Message)
 		}
 		shut++
@@ -90,12 +90,12 @@ func TestNoFearUnasked(t *testing.T) {
 		t.Skip("no crime in seed 1")
 	}
 	waitUntil(t, c, "night", func() bool { return false })
-	if c.bakery.Mystery.Disposed || c.bakery.disposing(c.clock.Tick()) {
+	if c.town.Mystery.Disposed || c.town.disposing(c.clock.Tick()) {
 		t.Fatal("the weapon was got rid of with nobody asking")
 	}
-	c.bakery.ContentVersion = fearVersion - 1
-	if r := ask(t, c, c.bakery.Mystery.Culprit, "ask-culprit", LastNightLine); r.Status != "accepted" || len(c.bakery.Mystery.Feared) != 0 {
-		t.Fatal("an older town's culprit fears the asker", r, c.bakery.Mystery.Feared)
+	c.town.ContentVersion = fearVersion - 1
+	if r := ask(t, c, c.town.Mystery.Culprit, "ask-culprit", LastNightLine); r.Status != "accepted" || len(c.town.Mystery.Feared) != 0 {
+		t.Fatal("an older town's culprit fears the asker", r, c.town.Mystery.Feared)
 	}
 }
 
@@ -107,15 +107,15 @@ func TestSeeingTheFall(t *testing.T) {
 	for seed := range int64(30) {
 		c := mysteryTown(t, seed)
 		awayFromIt(c)
-		if !waitUntil(t, c, "evening", func() bool { return c.clock.Tick() >= c.bakery.Mystery.Evening }) {
+		if !waitUntil(t, c, "evening", func() bool { return c.clock.Tick() >= c.town.Mystery.Evening }) {
 			continue
 		}
-		waitUntil(t, c, "crime", func() bool { return c.bakery.Mystery.Done })
-		if !c.bakery.Mystery.Done {
+		waitUntil(t, c, "crime", func() bool { return c.town.Mystery.Done })
+		if !c.town.Mystery.Done {
 			continue
 		}
-		m := c.bakery.Mystery
-		for id, notes := range c.bakery.Notebooks {
+		m := c.town.Mystery
+		for id, notes := range c.town.Notebooks {
 			i := slices.IndexFunc(notes, func(n NotebookEntry) bool { return n.Action == SightFall })
 			if i < 0 {
 				continue
@@ -124,23 +124,23 @@ func TestSeeingTheFall(t *testing.T) {
 				t.Fatal(seed, id, notes[i])
 			}
 			saw++
-			beats, err := c.bakery.Beats(id, historyVisit(c))
+			beats, err := c.town.Beats(id, historyVisit(c))
 			if err != nil {
 				t.Fatal(err)
 			}
 			if !slices.ContainsFunc(beats, func(bt Beat) bool { return bt.Kind == BeatSawFall && bt.With == m.Victim }) {
 				t.Fatal(seed, id, "seeing the fall isn't a moment of their story")
 			}
-			want := c.bakery.Entities[m.Victim].Name + " fall"
+			want := c.town.Entities[m.Victim].Name + " fall"
 			if notes[i].Target == m.Culprit {
-				want += ", with " + c.bakery.Entities[m.Culprit].Name + " beside them"
+				want += ", with " + c.town.Entities[m.Culprit].Name + " beside " + c.town.objectFrom(narrationPronounVersion, m.Victim)
 			}
-			if got := c.bakery.observedAct(notes[i], "", ""); got != want {
+			if got := c.town.observedAct(notes[i], "", ""); got != want {
 				t.Fatal(seed, got, want)
 			}
 		}
-		if !restores(t, c.bakery, c) {
-			t.Fatal(seed, "doesn't restore", c.bakery.Validate())
+		if !restores(t, c.town, c) {
+			t.Fatal(seed, "doesn't restore", c.town.Validate())
 		}
 	}
 	if saw == 0 {
@@ -159,13 +159,13 @@ func TestBrokenFearIsRejected(t *testing.T) {
 		"fears a thing":                func(m *Mystery) { m.Feared = []string{m.Weapon} },
 		"disposed fearing nobody":      func(m *Mystery) { m.Disposed = true },
 	} {
-		m := *c.bakery.Mystery
+		m := *c.town.Mystery
 		breakIt(&m)
-		was := c.bakery.Mystery
-		c.bakery.Mystery = &m
-		if c.bakery.Validate() == nil {
+		was := c.town.Mystery
+		c.town.Mystery = &m
+		if c.town.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
-		c.bakery.Mystery = was
+		c.town.Mystery = was
 	}
 }

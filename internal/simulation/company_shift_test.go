@@ -9,9 +9,9 @@ import (
 // Familiar company makes someone readier to speak, and strangers beyond the
 // first make them less ready. The guest and the clerk know each other.
 func TestCompanyShiftFromFamiliarity(t *testing.T) {
-	const player, guest, clerk, porter = "bakery/player", "bakery/guest", "bakery/clerk", "bakery/porter"
+	const player, guest, clerk, porter = "town/player", "town/guest", "town/clerk", "town/porter"
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	if b.ContentVersion != latestTableVersion {
 		t.Fatal(b.ContentVersion)
 	}
@@ -48,7 +48,7 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 		t.Fatal(got)
 	}
 	// Five strangers still only cost two steps.
-	if got := b.companyShift(player, []string{player, guest, clerk, porter, "bakery/baker"}); got != -2 {
+	if got := b.companyShift(player, []string{player, guest, clerk, porter, "town/baker"}); got != -2 {
 		t.Fatal(got)
 	}
 
@@ -98,9 +98,9 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 // An introverted table that knows nothing goes quiet for a stranger. Once the player
 // has introduced themselves to both, the clerk says they don't know instead.
 func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 12)
-	b := c.bakery
+	b := c.town
 	if g, k := b.Entities[guest].Outgoing, b.Entities[clerk].Outgoing; g != 2 || k != 3 {
 		t.Fatal(g, k)
 	}
@@ -124,14 +124,14 @@ func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
 	if r.Status != "accepted" || strings.Contains(r.Message, "Nobody") || !strings.Contains(r.Message, "The clerk replies, “") || strings.Contains(r.Message, "face") {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
-	data, err := c.bakery.Snapshot()
+	data, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := RestoreBakery(data, "bakery", c.clock); err != nil {
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
 		t.Fatal(err)
 	}
 }

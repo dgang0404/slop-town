@@ -12,7 +12,7 @@ import (
 func TestFirstNamesRarelyRepeat(t *testing.T) {
 	for seed := range int64(40) {
 		for _, size := range []string{TownVillage, TownTown} {
-			b := townWith(t, seed, size, 0, -1, nil).bakery
+			b := townWith(t, seed, size, 0, -1, nil).town
 			seen := map[string]string{}
 			for n := 1; n <= b.townsfolkCount(); n++ {
 				name := b.Entities[b.TownsfolkID(n)].Name
@@ -25,7 +25,7 @@ func TestFirstNamesRarelyRepeat(t *testing.T) {
 		}
 	}
 	for seed := range int64(3) {
-		b := townWith(t, seed, TownCustom, MaxPopulation, -1, nil).bakery
+		b := townWith(t, seed, TownCustom, MaxPopulation, -1, nil).town
 		firsts := map[string]int{}
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			first, _, _ := strings.Cut(b.Entities[b.TownsfolkID(n)].Name, " ")

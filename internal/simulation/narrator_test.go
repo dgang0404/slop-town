@@ -25,7 +25,7 @@ func historyVisit(c *Coordinator) func(func(Event) error) error {
 func TestTheChronicle(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	waitMinutes(t, c, 2*minutesPerDay, "days")
-	b := c.bakery
+	b := c.town
 	days, err := b.Chronicle(historyVisit(c))
 	if err != nil {
 		t.Fatal(err)
@@ -81,7 +81,7 @@ func TestTheChronicle(t *testing.T) {
 	if days[0].Epigraph == days[1].Epigraph && b.DayOpening(1) == b.DayOpening(minutesPerDay+1) && b.DayOpening(1) == b.DayOpening(2*minutesPerDay+1) {
 		t.Fatal("every day opens the same way")
 	}
-	if again := townWith(t, 42, TownVillage, 0, -1, nil).bakery; again.DayOpening(1) != b.DayOpening(1) {
+	if again := townWith(t, 42, TownVillage, 0, -1, nil).town; again.DayOpening(1) != b.DayOpening(1) {
 		t.Fatal("the same seed opened the day differently")
 	}
 	if !restores(t, b, c) {
@@ -94,15 +94,15 @@ func TestTheChronicle(t *testing.T) {
 func TestChangesAreRecorded(t *testing.T) {
 	c := changingTown(t)
 	waitMinutes(t, c, 1, "start")
-	c.bakery.Entities["bakery/mint/sprig-1"] = SpatialEntity{Kind: Item, Name: "mint sprig", Portable: true, PickedTick: c.clock.Tick(),
-		Placement: Placement{HolderID: "bakery/player"}}
+	c.town.Entities["town/mint/sprig-1"] = SpatialEntity{Kind: Item, Name: "mint sprig", Portable: true, PickedTick: c.clock.Tick(),
+		Placement: Placement{HolderID: "town/player"}}
 	waitMinutes(t, c, 3*minutesPerDay+12*60, "days")
 	counts := map[string]int{}
 	var lines []string
 	for _, e := range c.History() {
 		if e.Engine == "town" {
 			counts[e.Kind]++
-			lines = append(lines, c.bakery.chronicleLine(e))
+			lines = append(lines, c.town.chronicleLine(e))
 		}
 	}
 	if counts["bread_baked"] != 4 || counts["item_used_up"] != 1 || counts["item_wilted"] != 1 || counts["request_made"] == 0 {
@@ -113,7 +113,7 @@ func TestChangesAreRecorded(t *testing.T) {
 			t.Fatal("no line with", want, lines)
 		}
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("doesn't restore")
 	}
 }
@@ -123,7 +123,7 @@ func TestChangesAreRecorded(t *testing.T) {
 func TestNarratorOnlyInATownThatHasOne(t *testing.T) {
 	plain := crateTown(t, 5)
 	waitMinutes(t, plain, minutesPerDay, "plain")
-	if plain.bakery.DayOpening(1) != "" {
+	if plain.town.DayOpening(1) != "" {
 		t.Fatal("today's bakery has a day's line")
 	}
 	for _, e := range plain.History() {
@@ -136,7 +136,7 @@ func TestNarratorOnlyInATownThatHasOne(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := townWith(t, 42, TownVillage, 0, 0, lists).bakery; b.DayOpening(5) != "“A kind heart is worth more than a full larder.” — A town saying" {
+	if b := townWith(t, 42, TownVillage, 0, 0, lists).town; b.DayOpening(5) != "“A kind heart is worth more than a full larder.” — A town saying" {
 		t.Fatal(b.DayOpening(5))
 	}
 	for _, bad := range []Epigraph{{"empty", "", "Nobody"}, {"braces", "Hello {player}.", "Nobody"}, {"no-source", "Words.", ""}} {

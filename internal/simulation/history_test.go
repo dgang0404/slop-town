@@ -15,7 +15,7 @@ func TestHistoryBeforeDayOne(t *testing.T) {
 	kinds := map[string]bool{}
 	for seed := range int64(10) {
 		c := townWith(t, seed, TownTown, 0, -1, nil)
-		b := c.bakery
+		b := c.town
 		if len(b.History) == 0 {
 			t.Fatal(seed, "no history")
 		}
@@ -29,7 +29,7 @@ func TestHistoryBeforeDayOne(t *testing.T) {
 				t.Fatal(seed, "the player or the four in the history", e)
 			}
 		}
-		again := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		again := townWith(t, seed, TownTown, 0, -1, nil).town
 		if strings.Join(again.Past(), "\n") != strings.Join(b.Past(), "\n") {
 			t.Fatal(seed, "the same seed made another past")
 		}
@@ -51,7 +51,7 @@ func TestHistoryBeforeDayOne(t *testing.T) {
 // have settled; a wedding is remembered and told.
 func TestThePastShapesPeople(t *testing.T) {
 	c := townWith(t, 4, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	warmed, kept, settled := 0, 0, true
 	for _, id := range b.grownTownsfolk() {
 		e := b.Entities[id]
@@ -103,7 +103,7 @@ func TestPastIsTold(t *testing.T) {
 	if pastWhen(1) != "The year before the story, in winter" || pastWhen(4) != "The year before the story, in spring" || pastWhen(5) != "Two years before the story, in winter" {
 		t.Fatal(pastWhen(1), pastWhen(4), pastWhen(5))
 	}
-	b := townWith(t, 4, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 4, TownTown, 0, -1, nil).town
 	past := b.Past()
 	if len(past) != len(b.History) || !strings.Contains(past[0], " years before the story, in ") {
 		t.Fatal(past)
@@ -112,19 +112,19 @@ func TestPastIsTold(t *testing.T) {
 
 // Broken histories, and history in older towns, are rejected.
 func TestBrokenHistoryIsRejected(t *testing.T) {
-	for name, breakIt := range map[string]func(*Bakery){
-		"unknown kind":    func(b *Bakery) { b.History[0].Kind = "duel" },
-		"too long ago":    func(b *Bakery) { b.History[0].Season = mostYears*seasonsPerYear + 1 },
-		"after the start": func(b *Bakery) { b.History[len(b.History)-1].Season = 0 },
-		"out of order":    func(b *Bakery) { b.History[0].Season, b.History[len(b.History)-1].Season = 1, 2 },
-		"the player":      func(b *Bakery) { b.History[0].Actor = player },
-		"empty":           func(b *Bakery) { b.History = []PastEvent{} },
-		"a past memory, no history": func(b *Bakery) {
+	for name, breakIt := range map[string]func(*Town){
+		"unknown kind":    func(b *Town) { b.History[0].Kind = "duel" },
+		"too long ago":    func(b *Town) { b.History[0].Season = mostYears*seasonsPerYear + 1 },
+		"after the start": func(b *Town) { b.History[len(b.History)-1].Season = 0 },
+		"out of order":    func(b *Town) { b.History[0].Season, b.History[len(b.History)-1].Season = 1, 2 },
+		"the player":      func(b *Town) { b.History[0].Actor = player },
+		"empty":           func(b *Town) { b.History = []PastEvent{} },
+		"a past memory, no history": func(b *Town) {
 			b.ContentVersion = goalsVersion
 			b.History = nil
 		},
 	} {
-		b := townWith(t, 4, TownTown, 0, -1, nil).bakery
+		b := townWith(t, 4, TownTown, 0, -1, nil).town
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
@@ -138,7 +138,7 @@ func TestBrokenHistoryIsRejected(t *testing.T) {
 func TestTheFamilyPastFits(t *testing.T) {
 	together, parents := 0, 0
 	for seed := range int64(20) {
-		b := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
 		season := map[string]map[string]int{}
 		for _, e := range b.History {
 			if season[e.Kind] == nil {
@@ -183,7 +183,7 @@ func TestTheFamilyPastFits(t *testing.T) {
 		t.Fatal("no couple to check:", together, parents)
 	}
 	for seed := range int64(20) {
-		b := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
 		for _, e := range b.History {
 			if e.Kind == pastMoved && b.isChild(e.Actor) {
 				t.Fatal(seed, "a household went by a child's name", e)

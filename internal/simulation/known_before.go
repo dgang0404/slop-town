@@ -18,13 +18,13 @@ import (
 // resident whose basement they stay in knows them.
 
 // knewBefore reports whether listener knew speaker before the story began.
-func (b *Bakery) knewBefore(listener, speaker string) bool {
+func (b *Town) knewBefore(listener, speaker string) bool {
 	return slices.Contains(b.Entities[listener].KnownBefore, speaker)
 }
 
 // knownOnStart reports whether, on this town's level, the player starts out
 // knowing this person.
-func (b *Bakery) knownOnStart(id string) bool {
+func (b *Town) knownOnStart(id string) bool {
 	switch LevelName(b.Difficulty) {
 	case Easy:
 		return true
@@ -36,7 +36,7 @@ func (b *Bakery) knownOnStart(id string) bool {
 }
 
 // startKnown gives the player a history with the people in town their level allows.
-func (b *Bakery) startKnown() {
+func (b *Town) startKnown() {
 	if b.ContentVersion < relationshipContentVersion {
 		return
 	}
@@ -61,7 +61,7 @@ func (b *Bakery) startKnown() {
 	b.Entities[player] = p
 }
 
-func (b *Bakery) validKnownBefore(id string, e SpatialEntity) error {
+func (b *Town) validKnownBefore(id string, e SpatialEntity) error {
 	if e.KnownBefore == nil {
 		return nil
 	}
@@ -79,7 +79,7 @@ func (b *Bakery) validKnownBefore(id string, e SpatialEntity) error {
 }
 
 // introducedTo reports whether speaker introduced themselves to listener during the story.
-func (b *Bakery) introducedTo(listener, speaker string) bool {
+func (b *Town) introducedTo(listener, speaker string) bool {
 	return slices.ContainsFunc(b.Notebooks[listener], func(e NotebookEntry) bool {
 		return e.Action == ActionIntroduce && e.Subject == speaker
 	})

@@ -11,17 +11,17 @@ import (
 
 const furnishingCatalogVersion = 119
 
-func (b *Bakery) startingUtensilID() string { return url.PathEscape(b.WorldID) + "/object-2" }
+func (b *Town) startingUtensilID() string { return url.PathEscape(b.WorldID) + "/object-2" }
 
-func (b *Bakery) supplyHolderID() string {
+func (b *Town) supplyHolderID() string {
 	if b.SupplyHolder != "" {
 		return b.SupplyHolder
 	}
 	return url.PathEscape(b.WorldID) + "/crate"
 }
-func (setup BakerySetup) generateStartingRoom(world string, clock *Timeline) (*Bakery, error) {
+func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Town, error) {
 	if setup.Town == "" || setup.beforeFamilies || setup.beforeLocationIDs {
-		return GenerateBakery(world, clock)
+		return GenerateTown(world, clock)
 	}
 	if setup.Workplace == nil || setup.Furnishings == nil || clock == nil {
 		return nil, fmt.Errorf("missing generation context for room furnishings")

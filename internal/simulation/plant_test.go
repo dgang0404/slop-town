@@ -8,11 +8,11 @@ import (
 )
 
 func TestMintGrowsOnTownTime(t *testing.T) {
-	const mint, player, baker = "bakery/mint", "bakery/player", "bakery/baker"
-	scope := Scope{"bakery", "main"}
+	const mint, player, baker = "town/mint", "town/player", "town/baker"
+	scope := Scope{"town", "main"}
 	for _, seed := range []int64{42, 43, 44} {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
-			c, err := (BakerySetup{Practice: true}).NewCoordinator(scope, seed)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(scope, seed)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -20,9 +20,9 @@ func TestMintGrowsOnTownTime(t *testing.T) {
 			if r := submitUnchanged(t, c, baker, water); r.Code != "target_unavailable" {
 				t.Fatal("worker watered the plant from behind the closed door", r)
 			}
-			worker := c.bakery.Entities[baker]
-			worker.Placement = c.bakery.Entities[player].Placement
-			c.bakery.Entities[baker] = worker
+			worker := c.town.Entities[baker]
+			worker.Placement = c.town.Entities[player].Placement
+			c.town.Entities[baker] = worker
 			// A whole dry day passes even though the plant is in sight.
 			wait := func() Result {
 				t.Helper()
@@ -38,14 +38,14 @@ func TestMintGrowsOnTownTime(t *testing.T) {
 				}
 			}
 			// Put the resident back at the planter after their day's work.
-			worker = c.bakery.Entities[baker]
-			worker.Placement = c.bakery.Entities[player].Placement
-			c.bakery.Entities[baker] = worker
+			worker = c.town.Entities[baker]
+			worker.Placement = c.town.Entities[player].Placement
+			c.town.Entities[baker] = worker
 			r := c.Submit(baker, water)
 			if r.Status != "accepted" || r.Observation.Plants[mint] != soilDamp {
 				t.Fatal(r)
 			}
-			g := c.bakery.Entities[mint].Growth
+			g := c.town.Entities[mint].Growth
 			cause := c.History()[g.WateredSequence-1]
 			if cause.Kind != "plant_watered" || cause.ActorID != baker || cause.Tick != g.WateredTick {
 				t.Fatal(cause, g)
@@ -58,7 +58,7 @@ func TestMintGrowsOnTownTime(t *testing.T) {
 			if again := submitUnchanged(t, c, player, spatialProposal(c, "again", ActionWater, water.Args)); again.Code != "already_in_state" {
 				t.Fatal(again)
 			}
-			delay := c.bakery.leafDelay(mint)
+			delay := c.town.leafDelay(mint)
 			for i := int64(1); i < delay; i++ {
 				if got := wait().Observation.Plants[mint]; got != soilDamp {
 					t.Fatal("mint grew early", i, got)
@@ -88,27 +88,27 @@ func TestMintGrowsOnTownTime(t *testing.T) {
 }
 
 func TestRestorePlantGrowth(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const mint = "bakery/mint"
+	const mint = "town/mint"
 	p := spatialProposal(c, "water", ActionWater, ActionArgs{Target: mint})
-	if r := c.Submit("bakery/player", p); r.Status != "accepted" {
+	if r := c.Submit("town/player", p); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	plant := c.bakery.Entities[mint]
+	plant := c.town.Entities[mint]
 	for _, bad := range []plantGrowth{
 		{NewLeaves: true}, {WateredTick: 2, WateredSequence: 2}, {WateredTick: 1},
 		{WateredTick: 1, WateredSequence: 2, NewLeaves: true},
 	} {
 		plant.Growth = bad
-		c.bakery.Entities[mint] = plant
-		data, err := c.bakery.Snapshot()
+		c.town.Entities[mint] = plant
+		data, err := c.town.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err = RestoreBakery(data, "bakery", c.clock); err == nil {
+		if _, err = RestoreTown(data, "town", c.clock); err == nil {
 			t.Fatal("restored impossible plant history", bad)
 		}
 	}

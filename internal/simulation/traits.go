@@ -29,7 +29,7 @@ import (
 const workerOutgoingVersion = 60
 
 // workerOutgoing is where a worker's outgoing level starts.
-func (b *Bakery) workerOutgoing(role string) int {
+func (b *Town) workerOutgoing(role string) int {
 	return seededOutgoing(seededSample(b.Seed, "confidence/"+role, 0))
 }
 
@@ -71,7 +71,7 @@ func (e *SpatialEntity) trait(name string) *int {
 }
 
 // giveTraits seeds every character's personality in a new town.
-func (b *Bakery) giveTraits() {
+func (b *Town) giveTraits() {
 	if b.ContentVersion < traitsVersion {
 		return
 	}
@@ -104,7 +104,7 @@ func (b *Bakery) giveTraits() {
 // startingTrait is the original trait draw, before life in town changes it.
 // The player starts in the middle in these content versions. Stable seeded
 // expression styles use this same source rather than a mutable trait.
-func (b *Bakery) startingTrait(id, name string) int {
+func (b *Town) startingTrait(id, name string) int {
 	if id == url.PathEscape(b.WorldID)+"/player" {
 		return traitMiddle
 	}
@@ -112,14 +112,14 @@ func (b *Bakery) startingTrait(id, name string) int {
 }
 
 // seedTraits gives someone other than the player their traits from the seed.
-func (b *Bakery) seedTraits(id string, e *SpatialEntity) {
+func (b *Town) seedTraits(id string, e *SpatialEntity) {
 	for _, name := range traitNames {
 		*e.trait(name) = b.startingTrait(id, name)
 	}
 }
 
 // Traits lists a character's personality for developer tools.
-func (b *Bakery) Traits(id string) []Trait {
+func (b *Town) Traits(id string) []Trait {
 	e := b.Entities[id]
 	if e.Nerves == 0 {
 		return nil
@@ -136,7 +136,7 @@ func (b *Bakery) Traits(id string) []Trait {
 
 // nervesStep is how long a step of an unsettling feeling lasts for this
 // character: longer for the focused, shorter for the calm.
-func (b *Bakery) nervesStep(e SpatialEntity, step int) int {
+func (b *Town) nervesStep(e SpatialEntity, step int) int {
 	switch {
 	case b.ContentVersion < traitsVersion || e.Nerves == 0:
 		return step
@@ -148,23 +148,23 @@ func (b *Bakery) nervesStep(e SpatialEntity, step int) int {
 	return step
 }
 
-func (b *Bakery) embarrassedStepFor(e SpatialEntity) int {
+func (b *Town) embarrassedStepFor(e SpatialEntity) int {
 	return b.lowStep(e, b.nervesStep(e, b.embarrassedStep()))
 }
 
-func (b *Bakery) irritatedStepFor(e SpatialEntity) int {
+func (b *Town) irritatedStepFor(e SpatialEntity) int {
 	return b.lowStep(e, b.nervesStep(e, b.irritatedStep()))
 }
 
 // longestStep is the longest a step of an unsettling feeling could have been
 // set to for this character: a feeling started in a low mood can outlast it.
-func (b *Bakery) longestStep(e SpatialEntity, step int) int {
+func (b *Town) longestStep(e SpatialEntity, step int) int {
 	low := e
 	low.Mood = -maxMood
 	return b.lowStep(low, b.nervesStep(e, step))
 }
 
-func (b *Bakery) validTraits(id string, e SpatialEntity) error {
+func (b *Town) validTraits(id string, e SpatialEntity) error {
 	set := 0
 	for _, name := range traitNames {
 		if level := *e.trait(name); level != 0 {

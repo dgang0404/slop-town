@@ -14,7 +14,7 @@ import (
 func (c *Coordinator) Observe(actorID string) (Observation, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.Observe(c.scope, actorID)
+	return c.town.Observe(c.scope, actorID)
 }
 
 // Scene carries live presentation details separately from the versioned observation in a receipt.
@@ -24,7 +24,7 @@ type Scene struct {
 	PhoneBook     ContactBook
 	UnreadLetters int
 	ActionTarget  string // Resolved object of the observer's action. Empty on a look.
-	Date          BakeryDate
+	Date          TownDate
 	TimeOfDay     string           // A rough time of day on the minute clock, such as “early morning”.
 	Clock         string           // The time on the minute clock, as “3:40”, or "".
 	Difficulty    string           // The difficulty this timeline was started on.
@@ -79,8 +79,9 @@ func (s Scene) ChoiceLocation(ref string) string {
 
 // WitnessedAction identifies a firsthand sighting at the moment it occurred.
 type WitnessedAction struct {
-	Actor, Target, Container ObservedTarget
-	Action                   ActionKind
+	Actor, Target, Container                         ObservedTarget
+	Action                                           ActionKind
+	PronounSubject, PronounObject, PronounPossessive string `json:",omitempty"` // The actor's saved pronouns, from narrationPronounVersion.
 }
 
 // ObjectPhrase names the visible object and, for a put, its observed destination.
@@ -104,40 +105,40 @@ func (s WitnessedAction) ObjectPhrase() string {
 func (c *Coordinator) Scene(actorID string) (Scene, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return (State{Clock: c.clock, Bakery: c.bakery}).Scene(c.scope, actorID)
+	return (State{Clock: c.clock, Town: c.town}).Scene(c.scope, actorID)
 }
 
 func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	if s.Clock == nil {
 		return Scene{}, errors.New("scene requires a timeline")
 	}
-	scene := Scene{Details: make(map[string]VisibleDetail), Date: s.Bakery.dateAt(s.Clock.Tick()), TimeOfDay: s.Bakery.timeOfDay(s.Clock.Tick()), Difficulty: s.Bakery.difficulty()}
-	if s.Bakery.MinuteClock {
-		m := s.Bakery.ClockMinute(s.Clock.Tick())
+	scene := Scene{Details: make(map[string]VisibleDetail), Date: s.Town.dateAt(s.Clock.Tick()), TimeOfDay: s.Town.timeOfDay(s.Clock.Tick()), Difficulty: s.Town.difficulty()}
+	if s.Town.MinuteClock {
+		m := s.Town.ClockMinute(s.Clock.Tick())
 		scene.Clock = fmt.Sprintf("%d:%02d", m/60, m%60)
 	}
-	view, err := s.Bakery.observe(scope, actorID, &scene)
+	view, err := s.Town.observe(scope, actorID, &scene)
 	scene.Observation = view
-	scene.HomeStory = s.Bakery.HomeStory(actorID)
-	scene.Places, scene.FastTravel = s.Bakery.PlaceNames(actorID), s.Bakery.FastTravel()
-	scene.Tasks = s.Bakery.OpenTasks(actorID)
-	scene.DoneTasks = s.Bakery.DoneTasks(actorID)
-	scene.Mods = s.Bakery.ContentPacks()
-	scene.Town, scene.Population = s.Bakery.TownSize()
-	scene.Street = s.Bakery.StreetName()
-	scene.QuickGreetings = s.Bakery.ContentVersion >= greetingsVersion
-	if s.Bakery.ContentVersion >= actionWordingVersion {
-		scene.WorkBench = s.Bakery.prepBenchName()
+	scene.HomeStory = s.Town.HomeStory(actorID)
+	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
+	scene.Tasks = s.Town.OpenTasks(actorID)
+	scene.DoneTasks = s.Town.DoneTasks(actorID)
+	scene.Mods = s.Town.ContentPacks()
+	scene.Town, scene.Population = s.Town.TownSize()
+	scene.Street = s.Town.StreetName()
+	scene.QuickGreetings = s.Town.ContentVersion >= greetingsVersion
+	if s.Town.ContentVersion >= actionWordingVersion {
+		scene.WorkBench = s.Town.prepBenchName()
 	}
-	scene.WordDraw = seededSample(s.Bakery.Seed, "terminal/words", 0)
-	scene.Townsfolk = s.Bakery.townsfolkNames()
-	scene.Businesses = s.Bakery.BusinessNames()
-	scene.QuickCommands = QuickCommands(s.Bakery.difficulty()) || Kinda(s.Bakery.Difficulty)
+	scene.WordDraw = seededSample(s.Town.Seed, "terminal/words", 0)
+	scene.Townsfolk = s.Town.townsfolkNames()
+	scene.Businesses = s.Town.BusinessNames()
+	scene.QuickCommands = QuickCommands(s.Town.difficulty()) || Kinda(s.Town.Difficulty)
 	if scene.HomeStory != "" {
-		scene.HomeHost = s.Bakery.Home.Host
+		scene.HomeHost = s.Town.Home.Host
 	}
-	for _, id := range s.Bakery.Entities[actorID].KnownBefore {
-		scene.KnownBefore = append(scene.KnownBefore, ObservedTarget{Ref: id, Name: s.Bakery.Entities[id].Name})
+	for _, id := range s.Town.Entities[actorID].KnownBefore {
+		scene.KnownBefore = append(scene.KnownBefore, ObservedTarget{Ref: id, Name: s.Town.Entities[id].Name})
 	}
 	return scene, err
 }
@@ -145,7 +146,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 type cellMask [][]bool
 
 // maskFor is an empty mask the size of a floor plan.
-func (b *Bakery) maskFor(floor string) cellMask {
+func (b *Town) maskFor(floor string) cellMask {
 	g := b.grid(floor)
 	mask := make(cellMask, len(g))
 	for y := range g {
@@ -199,7 +200,7 @@ func (opaque cellMask) canSee(x, y, destX, destY int) bool {
 }
 
 // opaqueCells marks what blocks sight and sound on one floor.
-func (b *Bakery) opaqueCells(floor string) cellMask {
+func (b *Town) opaqueCells(floor string) cellMask {
 	opaque := b.maskFor(floor)
 	g := b.grid(floor)
 	for y, row := range g {
@@ -218,7 +219,7 @@ func (b *Bakery) opaqueCells(floor string) cellMask {
 
 // A standing character can see over the crate. Trace sight at crouching
 // height only when it is the observer or the person observed who uses cover.
-func (b *Bakery) withCover(opaque cellMask, coverID string) cellMask {
+func (b *Town) withCover(opaque cellMask, coverID string) cellMask {
 	if coverID != "" {
 		cell := b.Entities[coverID].Placement.Cell
 		if cell.Y < len(opaque) && cell.X < len(opaque[cell.Y]) {
@@ -229,11 +230,11 @@ func (b *Bakery) withCover(opaque cellMask, coverID string) cellMask {
 	return opaque
 }
 
-func (b *Bakery) Observe(scope Scope, actorID string) (Observation, error) {
+func (b *Town) Observe(scope Scope, actorID string) (Observation, error) {
 	return b.observe(scope, actorID, nil)
 }
 
-func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation, error) {
+func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, error) {
 	if b == nil || !scope.Valid() || scope.WorldID != b.WorldID {
 		return Observation{}, errors.New("there is no spatial scene")
 	}
@@ -331,7 +332,7 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 			}
 		}
 		if b.ContentVersion < landmarkContentVersion && pos == at && e.Kind == Door {
-			self.Place = InBakeryDoorway
+			self.Place = InWorkplaceDoorway
 			lines[0] = self.Place.Description()
 		}
 		view.Targets = append(view.Targets, ObservedTarget{Ref: id, Name: e.Name})
@@ -415,7 +416,7 @@ func (b *Bakery) observe(scope Scope, actorID string, scene *Scene) (Observation
 
 // PositionOf has already validated this chain. Each enclosing lid must be
 // open, and only the observer can inspect their own inventory.
-func (b *Bakery) contentsVisible(id, actorID string) bool {
+func (b *Town) contentsVisible(id, actorID string) bool {
 	for holder := b.Entities[id].Placement.HolderID; holder != ""; holder = b.Entities[holder].Placement.HolderID {
 		if holder == actorID {
 			return true
@@ -474,7 +475,7 @@ func relativeLocation(from, to CellPosition) string {
 
 // Keep all symbols on a shared tile, including a spoon dropped at the observer's feet.
 func renderTiles(tiles [][]string) string {
-	var widths [bakeryWidth]int
+	var widths [roomWidth]int
 	for _, row := range tiles {
 		for x, tile := range row {
 			widths[x] = max(widths[x], len(tile))
@@ -555,7 +556,7 @@ func (v Observation) selectTarget(query string, byName bool, observed string) (s
 
 // knownRole is what someone is in town, as anyone who knows them would know
 // it: their work, or who they're with, or whose child they are.
-func (b *Bakery) knownRole(id string) string {
+func (b *Town) knownRole(id string) string {
 	e := b.Entities[id]
 	if bz := b.workplaceOf(id); bz != nil {
 		return "the " + b.kindOf(bz).Job + " at the " + b.shopName(bz)

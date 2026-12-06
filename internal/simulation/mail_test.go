@@ -9,8 +9,8 @@ import (
 )
 
 func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
-	const player, porter, baker = "bakery/player", "bakery/porter", "bakery/baker"
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, porter, baker = "town/player", "town/porter", "town/baker"
+	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,8 +70,8 @@ func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
 	for range 20 {
 		act(player, ActionWait, ActionArgs{})
 	}
-	if len(c.bakery.Letters) != 1 {
-		t.Fatal("porter replied without a return address", c.bakery.Letters)
+	if len(c.town.Letters) != 1 {
+		t.Fatal("porter replied without a return address", c.town.Letters)
 	}
 	pages, err = c.Journal(porter)
 	if err != nil || !strings.Contains(fmt.Sprint(pages), post.Body) {
@@ -82,36 +82,36 @@ func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
 		t.Fatal("a bystander learned the text", third, err)
 	}
 	// Restore must reconcile the envelope with the delivery schedule and the learned address.
-	original := c.bakery.Letters[0]
+	original := c.town.Letters[0]
 	for _, damage := range []func(*letter){func(l *letter) { l.Delivered = false }, func(l *letter) { l.Address = "Unshared box" }, func(l *letter) { l.ReadTick = l.Tick + 1 }, func(l *letter) { l.ReplyTo = l.Post }} {
-		c.bakery.Letters[0] = original
-		damage(&c.bakery.Letters[0])
-		data, err := c.bakery.Snapshot()
+		c.town.Letters[0] = original
+		damage(&c.town.Letters[0])
+		data, err := c.town.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreBakery(data, "bakery", c.clock); err == nil {
-			t.Fatal("restored impossible letter", c.bakery.Letters[0])
+		if _, err := RestoreTown(data, "town", c.clock); err == nil {
+			t.Fatal("restored impossible letter", c.town.Letters[0])
 		}
 	}
 }
 
 func TestEarlierTownKeepsItsConversationChoices(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	usePracticeVersion(c.bakery, landmarkContentVersion)
+	usePracticeVersion(c.town, landmarkContentVersion)
 	for i := range 4 {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint(i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint(i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	choices, err := c.DialogueChoices("bakery/player", "bakery/porter")
+	choices, err := c.DialogueChoices("town/player", "town/porter")
 	if err != nil || len(choices) == 0 || slices.ContainsFunc(choices, func(c DialogueChoice) bool { return c.Line == askAddress || c.Line == offerAddress }) {
 		t.Fatal(choices, err)
 	}
-	if r := submitUnchanged(t, c, "bakery/player", spatialProposal(c, "old", ActionReadLetter, ActionArgs{})); r.Code != "action_unavailable" {
+	if r := submitUnchanged(t, c, "town/player", spatialProposal(c, "old", ActionReadLetter, ActionArgs{})); r.Code != "action_unavailable" {
 		t.Fatal(r)
 	}
 }

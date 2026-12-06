@@ -8,8 +8,8 @@ import (
 )
 
 func TestHarvestAtThePlanter(t *testing.T) {
-	const planter, player, baker, porter = "bakery/mint", "bakery/player", "bakery/baker", "bakery/porter"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const planter, player, baker, porter = "town/mint", "town/player", "town/baker", "town/porter"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,24 +32,24 @@ func TestHarvestAtThePlanter(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "water", ActionWater, harvest.Args)); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	for i := int64(0); i < c.bakery.leafDelay(planter); i++ {
+	for i := int64(0); i < c.town.leafDelay(planter); i++ {
 		checkUnripe()
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	usePracticeVersion(c.bakery, plantContentVersion)
+	usePracticeVersion(c.town, plantContentVersion)
 	checkMenu(player, false)
 	if r := submitUnchanged(t, c, player, harvest); r.Status != "rejected" {
 		t.Fatal("old town allowed a harvest", r)
 	}
-	c.bakery.ContentVersion = harvestContentVersion
+	c.town.ContentVersion = harvestContentVersion
 	checkMenu(player, true)
 	// The player can see the baker across the open doorway. Only someone
 	// beside the planter can take the cutting. The porter is around the corner.
-	worker := c.bakery.Entities[baker]
-	worker.Placement = c.bakery.Entities["bakery/door"].Placement
-	c.bakery.Entities[baker] = worker
+	worker := c.town.Entities[baker]
+	worker.Placement = c.town.Entities["town/door"].Placement
+	c.town.Entities[baker] = worker
 	scene, err := c.Scene(baker)
 	if err != nil || !scene.hasTarget(planter) {
 		t.Fatal("expected a visible planter from the doorway", scene, err)
@@ -58,11 +58,11 @@ func TestHarvestAtThePlanter(t *testing.T) {
 	if r := submitUnchanged(t, c, baker, harvest); r.Code != "target_unavailable" {
 		t.Fatal(r)
 	}
-	worker.Placement = c.bakery.Entities[player].Placement
-	c.bakery.Entities[baker] = worker
-	other := c.bakery.Entities[porter]
+	worker.Placement = c.town.Entities[player].Placement
+	c.town.Entities[baker] = worker
+	other := c.town.Entities[porter]
 	other.Placement.Cell.X, other.Placement.Cell.Y = 4, 3
-	c.bakery.Entities[porter] = other
+	c.town.Entities[porter] = other
 	scene, err = c.Scene(porter)
 	if err != nil || scene.hasTarget(planter) {
 		t.Fatal("expected planter to be out of sight", scene, err)
@@ -75,17 +75,17 @@ func TestHarvestAtThePlanter(t *testing.T) {
 		t.Fatal(r)
 	}
 	event := c.History()[start+1]
-	if event.Kind != "plant_harvested" || event.Tick != 8 || event.Payload != (EventPayload{Target: planter, ItemID: yield, HolderID: baker}) {
+	if event.Kind != "plant_harvested" || event.Tick != 6 || event.Payload != (EventPayload{Target: planter, ItemID: yield, HolderID: baker}) {
 		t.Fatal(event)
 	}
-	item := c.bakery.Entities[yield]
+	item := c.town.Entities[yield]
 	if item.Kind != Item || !item.Portable || item.Placement != (Placement{HolderID: baker}) {
 		t.Fatal(item)
 	}
-	if e, ok := c.bakery.entryAt(player, event.Sequence); !ok || e.Action != ActionHarvest || e.Subject != baker || e.Target != planter {
+	if e, ok := c.town.entryAt(player, event.Sequence); !ok || e.Action != ActionHarvest || e.Subject != baker || e.Target != planter {
 		t.Fatal("missing visible harvest", e)
 	}
-	if _, ok := c.bakery.entryAt(porter, event.Sequence); ok {
+	if _, ok := c.town.entryAt(porter, event.Sequence); ok {
 		t.Fatal("harvest reported through a wall")
 	}
 	scene, err = c.Scene(player)
@@ -100,15 +100,15 @@ func TestHarvestAtThePlanter(t *testing.T) {
 		t.Fatal("retry lost its original cutting", r)
 	}
 	// A save cannot have the stems without their sprig, or a sprig that the plant never yielded.
-	delete(c.bakery.Entities, yield)
-	if err := c.bakery.Validate(); err == nil {
+	delete(c.town.Entities, yield)
+	if err := c.town.Validate(); err == nil {
 		t.Fatal("accepted a missing sprig")
 	}
-	c.bakery.Entities[yield] = item
-	plant := c.bakery.Entities[planter]
+	c.town.Entities[yield] = item
+	plant := c.town.Entities[planter]
 	plant.Growth.Harvested = false
-	c.bakery.Entities[planter] = plant
-	if err := c.bakery.Validate(); err == nil {
+	c.town.Entities[planter] = plant
+	if err := c.town.Validate(); err == nil {
 		t.Fatal("accepted a sprig from an unharvested planter")
 	}
 }

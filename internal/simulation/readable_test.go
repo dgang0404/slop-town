@@ -10,7 +10,7 @@ import (
 // share it.
 func TestDoorsCarryTheFamilyName(t *testing.T) {
 	for seed := range int64(10) {
-		b := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
 		names := map[string]bool{}
 		for i := range b.Homes {
 			h := &b.Homes[i]
@@ -21,7 +21,7 @@ func TestDoorsCarryTheFamilyName(t *testing.T) {
 			names[name] = true
 		}
 	}
-	if old := feelingsTown(t, 42).bakery; len(old.Homes) > 0 && !strings.HasPrefix(old.Entities[old.Homes[0].Door].Name, "door of number") {
+	if old := feelingsTown(t, 42).town; len(old.Homes) > 0 && !strings.HasPrefix(old.Entities[old.Homes[0].Door].Name, "door of number") {
 		t.Fatal("an older town's doors were renamed")
 	}
 }
@@ -30,7 +30,7 @@ func TestDoorsCarryTheFamilyName(t *testing.T) {
 // for someone appearing far down the street.
 func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	someone := b.TownsfolkID(1)
 	moveTo(b, player, Placement{Cell: b.streetEnd()})
 	at := b.Entities[player].Placement.Cell
@@ -50,7 +50,7 @@ func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 			now.Entities[id] = e
 		}
 		moveTo(&now, someone, after)
-		scene, err := (State{Clock: c.clock, Bakery: &now}).Scene(c.scope, player)
+		scene, err := (State{Clock: c.clock, Town: &now}).Scene(c.scope, player)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -10,7 +10,7 @@ import (
 
 // BakeryJournal reads the receipts, witnessed events and notebook at one
 // committed head, including turns taken by another session on the same save.
-func BakeryJournal(path string, scope simulation.Scope, actor string) ([]simulation.JournalEntry, error) {
+func TownJournal(path string, scope simulation.Scope, actor string) ([]simulation.JournalEntry, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {
 		return nil, err
@@ -46,15 +46,15 @@ func BakeryJournal(path string, scope simulation.Scope, actor string) ([]simulat
 		}
 		return rows.Err()
 	}
-	return state.Bakery.Journal(scope, actor, visit, func(request string) (*simulation.Receipt, error) {
+	return state.Town.Journal(scope, actor, visit, func(request string) (*simulation.Receipt, error) {
 		return loadReceipt(tx, scope, actor, request)
 	})
 }
 
 // BakeryChronicle tells a saved town's days from its events, for developer tools.
-func BakeryChronicle(path string, scope simulation.Scope) ([]simulation.ChronicleDay, error) {
+func TownChronicle(path string, scope simulation.Scope) ([]simulation.ChronicleDay, error) {
 	var days []simulation.ChronicleDay
-	err := withTownEvents(path, scope, func(b *simulation.Bakery, _ int64, visit func(func(simulation.Event) error) error) error {
+	err := withTownEvents(path, scope, func(b *simulation.Town, _ int64, visit func(func(simulation.Event) error) error) error {
 		var err error
 		days, err = b.Chronicle(visit)
 		return err
@@ -65,9 +65,9 @@ func BakeryChronicle(path string, scope simulation.Scope) ([]simulation.Chronicl
 // BakeryBeats lists the moments of a saved character's story, each with when
 // it happened and how much it weighed, and the quiet stretches between, for
 // developer tools (narration engine, steps 1 and 2).
-func BakeryBeats(path string, scope simulation.Scope, actor string) ([]string, error) {
+func TownBeats(path string, scope simulation.Scope, actor string) ([]string, error) {
 	var lines []string
-	err := withTownEvents(path, scope, func(b *simulation.Bakery, _ int64, visit func(func(simulation.Event) error) error) error {
+	err := withTownEvents(path, scope, func(b *simulation.Town, _ int64, visit func(func(simulation.Event) error) error) error {
 		if b.Entities[actor].Kind != simulation.Actor {
 			return fmt.Errorf("no saved actor %q", actor)
 		}
@@ -88,9 +88,9 @@ func BakeryBeats(path string, scope simulation.Scope, actor string) ([]string, e
 }
 
 // BakeryRecap tells a saved character's day so far, short (narration engine, step 3).
-func BakeryRecap(path string, scope simulation.Scope, actor string) (simulation.DayRecap, error) {
+func TownRecap(path string, scope simulation.Scope, actor string) (simulation.DayRecap, error) {
 	var lines simulation.DayRecap
-	err := withTownEvents(path, scope, func(b *simulation.Bakery, tick int64, visit func(func(simulation.Event) error) error) error {
+	err := withTownEvents(path, scope, func(b *simulation.Town, tick int64, visit func(func(simulation.Event) error) error) error {
 		var err error
 		lines, err = b.Recap(actor, tick, visit)
 		return err
@@ -99,9 +99,9 @@ func BakeryRecap(path string, scope simulation.Scope, actor string) (simulation.
 }
 
 // BakeryBook builds a saved character's story as a book (narration engine, step 7).
-func BakeryBook(path string, scope simulation.Scope, actor string) (simulation.Book, error) {
+func TownBook(path string, scope simulation.Scope, actor string) (simulation.Book, error) {
 	var book simulation.Book
-	err := withTownEvents(path, scope, func(b *simulation.Bakery, tick int64, visit func(func(simulation.Event) error) error) error {
+	err := withTownEvents(path, scope, func(b *simulation.Town, tick int64, visit func(func(simulation.Event) error) error) error {
 		if b.Entities[actor].Kind != simulation.Actor {
 			return fmt.Errorf("no saved actor %q", actor)
 		}
@@ -113,7 +113,7 @@ func BakeryBook(path string, scope simulation.Scope, actor string) (simulation.B
 }
 
 // withTownEvents opens a saved town and visits its events in order.
-func withTownEvents(path string, scope simulation.Scope, use func(*simulation.Bakery, int64, func(func(simulation.Event) error) error) error) error {
+func withTownEvents(path string, scope simulation.Scope, use func(*simulation.Town, int64, func(func(simulation.Event) error) error) error) error {
 	db, err := openTimelineDB(path, true)
 	if err != nil {
 		return err
@@ -128,10 +128,10 @@ func withTownEvents(path string, scope simulation.Scope, use func(*simulation.Ba
 	if err != nil {
 		return err
 	}
-	if state.Bakery == nil {
+	if state.Town == nil {
 		return fmt.Errorf("no saved town")
 	}
-	return use(state.Bakery, state.Clock.Tick(), func(record func(simulation.Event) error) error {
+	return use(state.Town, state.Clock.Tick(), func(record func(simulation.Event) error) error {
 		rows, err := tx.Query("SELECT event FROM timeline_event WHERE world=? AND timeline=? ORDER BY seq", scope.WorldID, scope.TimelineID)
 		if err != nil {
 			return err

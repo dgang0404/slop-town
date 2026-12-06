@@ -12,18 +12,18 @@ import (
 // break sites available. No choice stream should be used on the approach.
 func workersAtBreak(t *testing.T) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Resident: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for tick := 1; tick <= 9; tick++ {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	door := c.bakery.Entities["bakery/door"]
+	door := c.town.Entities["town/door"]
 	for _, role := range []string{"baker", "porter"} {
-		worker := c.bakery.Entities["bakery/"+role]
+		worker := c.town.Entities["town/"+role]
 		if !door.Open || worker.Placement != door.Placement || worker.Fatigue != fatigueLimit || worker.Seated || worker.SeekingRestSpot || c.clock.draws["rest-place/"+role] != 0 {
 			t.Fatalf("unexpected %s before break: %+v", role, worker)
 		}
@@ -34,24 +34,24 @@ func workersAtBreak(t *testing.T) *Coordinator {
 func TestPersonalityChangesTheChoice(t *testing.T) {
 	for _, swap := range []bool{false, true} {
 		c := workersAtBreak(t)
-		baker, porter := c.bakery.Entities["bakery/baker"], c.bakery.Entities["bakery/porter"]
+		baker, porter := c.town.Entities["town/baker"], c.town.Entities["town/porter"]
 		if baker.RestInPlacePercent != 40 || porter.RestInPlacePercent != 87 {
 			t.Fatalf("seed 42 profiles: %+v, %+v", baker, porter)
 		}
 		if swap {
 			baker.RestInPlacePercent, porter.RestInPlacePercent = porter.RestInPlacePercent, baker.RestInPlacePercent
-			c.bakery.Entities["bakery/baker"], c.bakery.Entities["bakery/porter"] = baker, porter
+			c.town.Entities["town/baker"], c.town.Entities["town/porter"] = baker, porter
 		}
 		first := len(c.events)
 		wait := spatialProposal(c, "break", ActionWait, ActionArgs{})
-		r := c.Submit("bakery/player", wait)
+		r := c.Submit("town/player", wait)
 		if r.Status != "accepted" || len(c.events) != first+6 {
 			t.Fatal(r, c.events[first:])
 		}
 		for i, role := range []string{"baker", "porter"} {
 			choice, action := c.events[first+2+2*i], c.events[first+3+2*i]
-			id, stream := "bakery/"+role, "rest-place/"+role
-			worker := c.bakery.Entities[id]
+			id, stream := "town/"+role, "rest-place/"+role
+			worker := c.town.Entities[id]
 			sit := (role == "porter") != swap
 			at := worker.Placement.Cell
 			if choice.ActorID != id || choice.Kind != "rest_place_chosen" || choice.Engine != "personality" || choice.Tick != 10 ||
@@ -67,11 +67,11 @@ func TestPersonalityChangesTheChoice(t *testing.T) {
 				t.Fatalf("%s should walk to the back: %+v, %+v", id, worker, choice)
 			}
 		}
-		if got := submitUnchanged(t, c, "bakery/player", wait); !reflect.DeepEqual(got, r) {
+		if got := submitUnchanged(t, c, "town/player", wait); !reflect.DeepEqual(got, r) {
 			t.Fatal("retry changed the outcome")
 		}
 		for tick := 11; tick <= 12; tick++ {
-			if got := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})); got.Status != "accepted" {
+			if got := c.Submit("town/player", spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})); got.Status != "accepted" {
 				t.Fatal(got)
 			}
 		}
@@ -79,7 +79,7 @@ func TestPersonalityChangesTheChoice(t *testing.T) {
 		if swap {
 			traveller = "porter"
 		}
-		worker := c.bakery.Entities["bakery/"+traveller]
+		worker := c.town.Entities["town/"+traveller]
 		if !worker.Seated || worker.SeekingRestSpot || worker.Placement.Cell.X != 4 || c.clock.draws["rest-place/"+traveller] != 1 {
 			t.Fatalf("did not finish the chosen break: %+v", worker)
 		}
@@ -89,7 +89,7 @@ func TestPersonalityChangesTheChoice(t *testing.T) {
 func TestPersonalityDrawFailureIsAtomic(t *testing.T) {
 	c := workersAtBreak(t)
 	c.clock.draws["rest-place/porter"] = math.MaxUint64
-	r := submitUnchanged(t, c, "bakery/player", spatialProposal(c, "break", ActionWait, ActionArgs{}))
+	r := submitUnchanged(t, c, "town/player", spatialProposal(c, "break", ActionWait, ActionArgs{}))
 	if r.Code != "resolution_failed" || c.clock.draws["rest-place/baker"] != 0 {
 		t.Fatal(r)
 	}
@@ -98,12 +98,12 @@ func TestPersonalityDrawFailureIsAtomic(t *testing.T) {
 func TestRestPreferenceNeedsTwoAvailablePlaces(t *testing.T) {
 	for _, atBack := range []bool{false, true} {
 		c := workersAtBreak(t)
-		b := c.bakery
-		actor := b.Entities["bakery/baker"]
+		b := c.town
+		actor := b.Entities["town/baker"]
 		at := actor.Placement.Cell
 		if atBack {
 			actor.Placement.Cell.X = 4
-			b.Entities["bakery/baker"] = actor
+			b.Entities["town/baker"] = actor
 		} else {
 			b.Cells[at.Y][at.X+1].Wall = true
 		}
@@ -117,14 +117,14 @@ func TestRestPreferenceNeedsTwoAvailablePlaces(t *testing.T) {
 func TestRestoreInvalidRestPreference(t *testing.T) {
 	c := workersAtBreak(t)
 	for _, n := range []int{0, 100} {
-		worker := c.bakery.Entities["bakery/porter"]
+		worker := c.town.Entities["town/porter"]
 		worker.RestInPlacePercent = n
-		c.bakery.Entities["bakery/porter"] = worker
-		data, err := c.bakery.Snapshot()
+		c.town.Entities["town/porter"] = worker
+		data, err := c.town.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreBakery(data, c.scope.WorldID, c.clock); err == nil {
+		if _, err := RestoreTown(data, c.scope.WorldID, c.clock); err == nil {
 			t.Fatalf("accepted invalid preference %d", n)
 		}
 	}

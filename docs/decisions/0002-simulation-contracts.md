@@ -31,7 +31,7 @@ In a fresh seed-42 practice save, two waits, an introduction and asking the port
 
 For example, generation can select a dough scraper from the bundled supply list and copy its name and distinguishing mark into the new town. Later, the storage adapter loads that instance and the simulation decides what a character close enough to examine it can learn. The journal can then read the actual examination from that character’s receipt. The English template used to tell the story comes from the executable. [Supply definitions](../../internal/simulation/bakery-supplies.en.json) · [Journal projection](../../internal/simulation/journal.go) · [English templates](../../cmd/sloptown/journal.en.json)
 
-Current callers use the local Go methods `SubmitTurn`, `Scene`, `AvailableActions`, `DialogueChoices` and `Journal`. The terminal can use either an in-memory coordinator or its SQLite-backed equivalents. A shared catalog lookup for generators and future engines, the engine registry and the external adapter API remain open work. [Terminal wiring](../../cmd/sloptown/bakery.go)
+Current callers use the local Go methods `SubmitTurn`, `Scene`, `AvailableActions`, `DialogueChoices` and `Journal`. The terminal can use either an in-memory coordinator or its SQLite-backed equivalents. A shared catalog lookup for generators and future engines, the engine registry and the external adapter API remain open work. [Terminal wiring](../../cmd/sloptown/town.go)
 
 ## Version 1 message shapes
 

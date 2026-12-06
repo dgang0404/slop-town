@@ -9,9 +9,9 @@ import (
 )
 
 func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
-	const player, porter, baker = "bakery/player", "bakery/porter", "bakery/baker"
-	const street, shop = "bakery/street-phone", "bakery/bakery-phone"
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, porter, baker = "town/player", "town/porter", "town/baker"
+	const street, shop = "town/street-phone", "town/bakery-phone"
+	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,9 +45,9 @@ func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 		t.Fatal(pages, err)
 	}
 	setCell := func(id string, x, y int) {
-		e := c.bakery.Entities[id]
+		e := c.town.Entities[id]
 		e.Placement.Cell.X, e.Placement.Cell.Y = x, y
-		c.bakery.Entities[id] = e
+		c.town.Entities[id] = e
 	}
 	setCell(porter, 1, 3)
 	if r := submitUnchanged(t, c, porter, p); r.Code != "same_phone" {
@@ -59,9 +59,9 @@ func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 	}
 	setCell(porter, 4, 1)
 	switchLine := func(ref string, off bool) {
-		e := c.bakery.Entities[ref]
+		e := c.town.Entities[ref]
 		e.Disconnected = off
-		c.bakery.Entities[ref] = e
+		c.town.Entities[ref] = e
 	}
 	switchLine(shop, true)
 	if r := submitUnchanged(t, c, porter, p); r.Code != "phone_unavailable" {
@@ -75,20 +75,20 @@ func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 	}
 	// The caller gets the same ring-out for an unavailable person and an unavailable receiving line.
 	switchLine(street, true)
-	miss, failure := c.bakery.resolveSpatial(porter, p)
+	miss, failure := c.town.resolveSpatial(porter, p)
 	if failure != nil || miss.kind != "call_missed" {
 		t.Fatal(miss, failure)
 	}
 	switchLine(street, false)
-	recipient := c.bakery.Entities[player]
+	recipient := c.town.Entities[player]
 	recipient.Seated = true
-	c.bakery.Entities[player] = recipient
-	busy, failure := c.bakery.resolveSpatial(porter, p)
+	c.town.Entities[player] = recipient
+	busy, failure := c.town.resolveSpatial(porter, p)
 	if failure != nil || busy.kind != "call_missed" || busy.message != miss.message || busy.payload.Dialogue != (Exchange{}) {
 		t.Fatal(busy, failure)
 	}
 	recipient.Seated = false
-	c.bakery.Entities[player] = recipient
+	c.town.Entities[player] = recipient
 	p.Observed.Target = baker
 	if r := submitUnchanged(t, c, porter, p); r.Code != "number_unknown" {
 		t.Fatal("stale contact binding", r)
@@ -109,12 +109,12 @@ func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 		}
 	}
 	// A forged number cannot be restored as somebody else's extension.
-	c.bakery.Contacts[0].Number = "201"
-	data, err := c.bakery.Snapshot()
+	c.town.Contacts[0].Number = "201"
+	data, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := RestoreBakery(data, "bakery", c.clock); err == nil {
+	if _, err := RestoreTown(data, "town", c.clock); err == nil {
 		t.Fatal("restored another person's number")
 	}
 }

@@ -7,15 +7,15 @@ import "testing"
 // smiles, even from someone it leaves unmoved; and someone at the bottom of
 // their spirits stays in.
 func TestATownThatHangsTogether(t *testing.T) {
-	if b := townWith(t, 1, TownTown, 0, -1, nil).bakery; b.routineLeg() != livedInLeg {
+	if b := townWith(t, 1, TownTown, 0, -1, nil).town; b.routineLeg() != livedInLeg {
 		t.Fatal("a new town's leg:", b.routineLeg())
 	}
-	if b := feelingsTown(t, 42).bakery; b.MinuteClock && b.routineLeg() == livedInLeg {
+	if b := feelingsTown(t, 42).town; b.MinuteClock && b.routineLeg() == livedInLeg {
 		t.Fatal("an older town's routine changed")
 	}
 
 	c := mysteryTown(t, 1)
-	b := c.bakery
+	b := c.town
 	a, o := unrelated(t, b)
 	natures(b, a, 5, 5, 5, 2) // Calm: unmoved by the death of a stranger.
 	withTraits(b, a, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 2, b.pleasedStep() })
@@ -24,7 +24,7 @@ func TestATownThatHangsTogether(t *testing.T) {
 		t.Fatal("still smiling at the news:", e.Pleased)
 	}
 
-	town := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	town := townWith(t, 1, TownTown, 0, -1, nil).town
 	someone := town.TownsfolkID(1)
 	withTraits(town, someone, func(e *SpatialEntity) { e.Mood, e.MoodFade = -maxMood, town.moodStep() })
 	if got := town.chooseOuting(someone, 3*60); got != outingHome {

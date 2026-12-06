@@ -47,7 +47,7 @@ func startingEmotionalEndurance(difficulty string) int {
 	return 6
 }
 
-func (b *Bakery) socialStep() int {
+func (b *Town) socialStep() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return socialStepMinutes
 	}
@@ -55,7 +55,7 @@ func (b *Bakery) socialStep() int {
 }
 
 // giveEmotionalEndurance sets everyone's starting level in a new town.
-func (b *Bakery) giveEmotionalEndurance() {
+func (b *Town) giveEmotionalEndurance() {
 	if b.ContentVersion < emotionalEnduranceVersion {
 		return
 	}
@@ -72,12 +72,12 @@ func (b *Bakery) giveEmotionalEndurance() {
 }
 
 // wornOut reports whether people have worn this character out for now.
-func (b *Bakery) wornOut(e SpatialEntity) bool {
+func (b *Town) wornOut(e SpatialEntity) bool {
 	return b.ContentVersion >= emotionalEnduranceVersion && e.EmotionalEndurance > 0 && e.SocialWear >= e.EmotionalEndurance
 }
 
 // strain spends some of a character's emotional endurance.
-func (b *Bakery) strain(id string, points int) {
+func (b *Town) strain(id string, points int) {
 	e := b.Entities[id]
 	if e.Kind != Actor || e.EmotionalEndurance == 0 || points <= 0 {
 		return
@@ -122,7 +122,7 @@ func (e *SpatialEntity) restSocially() {
 
 // advanceEmotionalEndurance lets everyone recover a turn, then spends what
 // this turn's exchanges cost.
-func (b *Bakery) advanceEmotionalEndurance(scope Scope, events []Event) {
+func (b *Town) advanceEmotionalEndurance(scope Scope, events []Event) {
 	if b.ContentVersion < emotionalEnduranceVersion {
 		return
 	}
@@ -191,13 +191,13 @@ func recoveryRate(e SpatialEntity, company bool) int {
 
 // EmotionalStrain is a character's emotional endurance and the strain they
 // carry now, for developer tools.
-func (b *Bakery) EmotionalStrain(id string) (level, strain int) {
+func (b *Town) EmotionalStrain(id string) (level, strain int) {
 	e := b.Entities[id]
 	return e.EmotionalEndurance, e.SocialWear
 }
 
 // conflict costs a point more, unless the person is easygoing and shrugs it off.
-func (b *Bakery) conflict(id string) {
+func (b *Town) conflict(id string) {
 	if !b.easygoing(id) {
 		b.strain(id, 1)
 	}
@@ -212,7 +212,7 @@ func contains(ids []string, id string) bool {
 	return false
 }
 
-func (b *Bakery) validEmotionalEndurance(id string, e SpatialEntity) error {
+func (b *Town) validEmotionalEndurance(id string, e SpatialEntity) error {
 	if e.EmotionalEndurance == 0 {
 		if e.SocialWear != 0 || e.SocialWearFade != 0 || e.SocialWornOut {
 			return fmt.Errorf("unexpected strain for %q", id)

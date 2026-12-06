@@ -11,7 +11,7 @@ import (
 // and whether it's the first of its kind; a kept feeling is told with the
 // beat it was about, not again.
 func TestWeighingBeats(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, o := unrelated(t, b)
 	victim := b.TownsfolkID(3)
 	withTraits(b, player, func(e *SpatialEntity) {
@@ -59,7 +59,7 @@ func TestWeighingBeats(t *testing.T) {
 // Three hours or more without a beat fold into one quiet moment: which part
 // of the day, and where the character spent most of it.
 func TestQuietStretches(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, _ := unrelated(t, b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
 	inside := b.Entities[b.firstBakingWorker()].Placement.Cell

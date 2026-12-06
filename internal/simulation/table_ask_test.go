@@ -8,7 +8,7 @@ import (
 )
 
 func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
-	const player, clerk = "bakery/player", "bakery/clerk"
+	const player, clerk = "town/player", "town/clerk"
 	c := secondTableTown(t, true)
 	ask := func(id string, line SpeechLine) Result {
 		return c.Submit(player, spatialProposal(c, id, ActionAskTable, ActionArgs{Speech: line}))
@@ -36,7 +36,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 		t.Fatal(choices, err)
 	}
 	// Seed 42 makes the clerk a little more outgoing than the guest.
-	if g, k := c.bakery.Entities["bakery/guest"].Outgoing, c.bakery.Entities[clerk].Outgoing; g != 6 || k != 7 {
+	if g, k := c.town.Entities["town/guest"].Outgoing, c.town.Entities[clerk].Outgoing; g != 6 || k != 7 {
 		t.Fatal(g, k)
 	}
 	// Both remember the table talk. The more outgoing one answers.
@@ -45,7 +45,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 		t.Fatal(r)
 	}
 	// Nobody has been told anything yet, so the more outgoing one says so.
-	if r := ask("nobody-knows", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The clerk replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
+	if r := ask("nobody-knows", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The clerk replies, “"+c.town.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	// Tell the clerk something firsthand. Now only the clerk knows.
@@ -78,10 +78,10 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	}
 	// An introverted clerk who alone knows lets the guest answer for the table, but
 	// still tells the story when asked by name.
-	introvert := c.bakery.Entities[clerk]
+	introvert := c.town.Entities[clerk]
 	introvert.Outgoing = introvertedLevel
-	c.bakery.Entities[clerk] = introvert
-	if r := ask("introvert-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
+	c.town.Entities[clerk] = introvert
+	if r := ask("introvert-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.town.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: hearsay})); r.Status != "accepted" ||
@@ -93,7 +93,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 		t.Fatal(r)
 	}
 	introvert.Outgoing = 7
-	c.bakery.Entities[clerk] = introvert
+	c.town.Entities[clerk] = introvert
 	pages, err := c.Journal(player)
 	if err != nil {
 		t.Fatal(err)
@@ -106,13 +106,13 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "greeting", ActionAskTable, ActionArgs{Speech: SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}})); r.Status != "rejected" {
 		t.Fatal(r)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 	// A version 34 town keeps its fixed order: the guest is asked first. Who
 	// opened the table's talk depends on the town's own version, so either
 	// retelling can follow.
-	c.bakery.ContentVersion = secondTableVersion
+	c.town.ContentVersion = secondTableVersion
 	if r := ask("before-outgoing", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “") {
 		t.Fatal(r)
 	}
@@ -120,7 +120,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 
 func TestNoTableInAnOrdinaryTown(t *testing.T) {
 	c := secondTableTown(t, false)
-	if choices, err := c.TableChoices("bakery/player"); err != nil || choices != nil {
+	if choices, err := c.TableChoices("town/player"); err != nil || choices != nil {
 		t.Fatal(choices, err)
 	}
 }

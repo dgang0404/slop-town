@@ -8,7 +8,7 @@ import (
 
 func townOn(t *testing.T, level string, secondTable bool) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Practice: true, SecondTable: secondTable, MinuteClock: secondTable, Difficulty: level}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true, SecondTable: secondTable, MinuteClock: secondTable, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,9 +18,9 @@ func townOn(t *testing.T, level string, secondTable bool) *Coordinator {
 // On easy the player has a history in town: everyone knows them, and they
 // know everyone, without any introductions.
 func TestOnEasyEveryoneKnowsThePlayer(t *testing.T) {
-	const player, baker, guest = "bakery/player", "bakery/baker", "bakery/guest"
+	const player, baker, guest = "town/player", "town/baker", "town/guest"
 	c := townOn(t, Easy, true)
-	b := c.bakery
+	b := c.town
 	var everyone []string
 	for id, e := range b.Entities {
 		if e.Kind == Actor && id != player {
@@ -39,12 +39,12 @@ func TestOnEasyEveryoneKnowsThePlayer(t *testing.T) {
 		t.Fatal(scene.KnownBefore, err)
 	}
 	// Someone who knows you greets you as an old acquaintance.
-	view, _ := b.Observe(Scope{"bakery", "main"}, baker)
+	view, _ := b.Observe(Scope{"town", "main"}, baker)
 	if x := b.answer(player, view, DialogueChoice{Line: SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, Words: "Hello."}); x.Reply != "Good to see you again." {
 		t.Fatal(x.Reply)
 	}
 	// The table counts the player as familiar company.
-	if b.companyShift(guest, []string{guest, "bakery/clerk", player}) < 1 {
+	if b.companyShift(guest, []string{guest, "town/clerk", player}) < 1 {
 		t.Fatal("the player is a stranger at the table on easy")
 	}
 	if !restores(t, b, c) {
@@ -55,9 +55,9 @@ func TestOnEasyEveryoneKnowsThePlayer(t *testing.T) {
 // On medium the workers know the player and the player knows them; the
 // guest and the clerk are strangers.
 func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
-	const player = "bakery/player"
-	b := townOn(t, Medium, true).bakery
-	workers := []string{"bakery/baker", "bakery/porter"}
+	const player = "town/player"
+	b := townOn(t, Medium, true).town
+	workers := []string{"town/baker", "town/porter"}
 	if !slices.Equal(b.Entities[player].KnownBefore, workers) {
 		t.Fatal(b.Entities[player].KnownBefore)
 	}
@@ -67,7 +67,7 @@ func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
 		}
 	}
 	for _, id := range tableRoles {
-		if b.recognizes("bakery/"+id, player) || b.recognizes(player, "bakery/"+id) || b.Entities["bakery/"+id].KnownBefore != nil {
+		if b.recognizes("town/"+id, player) || b.recognizes(player, "town/"+id) || b.Entities["town/"+id].KnownBefore != nil {
 			t.Fatal("the", id, "knows the player on medium")
 		}
 	}
@@ -77,16 +77,16 @@ func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
 // resident whose basement they stay in.
 func TestFromHardThePlayerIsAStranger(t *testing.T) {
 	for _, level := range []string{Hard, SuperHard, SuperDuperDuperDuperHard} {
-		b := townOn(t, level, true).bakery
+		b := townOn(t, level, true).town
 		host := ""
 		if b.Home != nil {
 			host = b.Home.Host
 		}
 		for id, e := range b.Entities {
-			if id == host || id == "bakery/player" {
+			if id == host || id == "town/player" {
 				continue
 			}
-			if e.KnownBefore != nil || (e.Kind == Actor && b.recognizes(id, "bakery/player")) {
+			if e.KnownBefore != nil || (e.Kind == Actor && b.recognizes(id, "town/player")) {
 				t.Fatal(level, id, e.KnownBefore)
 			}
 		}
@@ -98,24 +98,24 @@ func TestFromHardThePlayerIsAStranger(t *testing.T) {
 
 // A history is only valid with the people the level allows, and only with actors.
 func TestHistoryIsValidated(t *testing.T) {
-	b := townOn(t, Hard, false).bakery
-	p := b.Entities["bakery/player"]
-	p.KnownBefore = []string{"bakery/baker"}
-	b.Entities["bakery/player"] = p
+	b := townOn(t, Hard, false).town
+	p := b.Entities["town/player"]
+	p.KnownBefore = []string{"town/baker"}
+	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted a history on hard")
 	}
-	b = townOn(t, Medium, true).bakery
-	p = b.Entities["bakery/player"]
-	p.KnownBefore = []string{"bakery/baker", "bakery/guest", "bakery/porter"}
-	b.Entities["bakery/player"] = p
+	b = townOn(t, Medium, true).town
+	p = b.Entities["town/player"]
+	p.KnownBefore = []string{"town/baker", "town/guest", "town/porter"}
+	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted the guest in a medium history")
 	}
-	b = townOn(t, Easy, false).bakery
-	p = b.Entities["bakery/player"]
-	p.KnownBefore = []string{"bakery/spoon"}
-	b.Entities["bakery/player"] = p
+	b = townOn(t, Easy, false).town
+	p = b.Entities["town/player"]
+	p.KnownBefore = []string{"town/spoon"}
+	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted a history with a spoon")
 	}

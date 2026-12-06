@@ -8,7 +8,7 @@ type Location struct {
 }
 
 // Locations enumerates the places actually present in this town.
-func (b *Bakery) Locations() []Location {
+func (b *Town) Locations() []Location {
 	places := []Location{{b.StreetID, "street"}}
 	if b.InteriorID != "" {
 		places = append(places, Location{b.InteriorID, b.workplaceKind()})
@@ -27,7 +27,7 @@ func (b *Bakery) Locations() []Location {
 
 // LocationAt maps a valid floor cell to its containing location. The
 // workroom shares the bakery's ground floor and location.
-func (b *Bakery) LocationAt(cell CellPosition) string {
+func (b *Town) LocationAt(cell CellPosition) string {
 	if cell.FloorID != b.FloorID {
 		return cell.FloorID
 	}

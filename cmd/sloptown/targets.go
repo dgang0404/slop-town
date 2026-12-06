@@ -23,18 +23,18 @@ type promptChoice struct {
 
 // Both nouns come from the same actor view. An answer selects the reference
 // that was displayed even if another session has since moved an object.
-type bakeryCommand struct {
+type townCommand struct {
 	simulation.Proposal
 	target, container, speech promptChoice
 	receipt                   *simulation.Receipt
 	continuation              bool
 }
 
-func (s bakerySession) command(action simulation.ActionKind, args simulation.ActionArgs, last string) (bakeryCommand, string, error) {
+func (s townSession) command(action simulation.ActionKind, args simulation.ActionArgs, last string) (townCommand, string, error) {
 	if s.recall != nil {
 		receipt, err := s.recall()
 		if err != nil {
-			return bakeryCommand{}, "", err
+			return townCommand{}, "", err
 		}
 		if cmd, ok := recordedCommand(receipt, action, args, last); ok {
 			return cmd, "", nil
@@ -45,7 +45,7 @@ func (s bakerySession) command(action simulation.ActionKind, args simulation.Act
 		var err error
 		scene, err = s.observe()
 		if err != nil {
-			return bakeryCommand{}, "", err
+			return townCommand{}, "", err
 		}
 	}
 	cmd, rejection := prepareCommand(action, args, scene, last)
@@ -54,22 +54,22 @@ func (s bakerySession) command(action simulation.ActionKind, args simulation.Act
 
 // A replayed transcript uses the original answer numbers. The prompt never
 // needs names or positions from the historical scene.
-func recordedCommand(r *simulation.Receipt, action simulation.ActionKind, args simulation.ActionArgs, last string) (bakeryCommand, bool) {
+func recordedCommand(r *simulation.Receipt, action simulation.ActionKind, args simulation.ActionArgs, last string) (townCommand, bool) {
 	if r == nil || r.Proposal.Action != action || r.Proposal.Args.Body != args.Body {
-		return bakeryCommand{}, false
+		return townCommand{}, false
 	}
 	p := r.Proposal
-	cmd := bakeryCommand{Proposal: p, receipt: r}
+	cmd := townCommand{Proposal: p, receipt: r}
 	if input := r.Input; input != nil {
 		if action == simulation.ActionSpeak && input.LineChoice == 0 && p.Args.Speech != args.Speech {
-			return bakeryCommand{}, false
+			return townCommand{}, false
 		}
 		if args.Speech != (simulation.SpeechLine{}) && input.LineChoice != 0 {
-			return bakeryCommand{}, false
+			return townCommand{}, false
 		}
 		if input.Target != args.Target || input.Container != args.Container ||
 			(args.Target == "it" && last != p.Args.Target) || (args.Container == "it" && last != p.Args.Container) {
-			return bakeryCommand{}, false
+			return townCommand{}, false
 		}
 		cmd.target = promptChoice{phrase: args.Target, ref: p.Args.Target, repeatNumber: input.TargetChoice}
 		cmd.container = promptChoice{phrase: args.Container, ref: p.Args.Container, repeatNumber: input.ContainerChoice}
@@ -81,7 +81,7 @@ func recordedCommand(r *simulation.Receipt, action simulation.ActionKind, args s
 	return cmd, (p.ByName || args.Target == "") && p.Args == args
 }
 
-func (cmd *bakeryCommand) input() *simulation.CommandInput {
+func (cmd *townCommand) input() *simulation.CommandInput {
 	if cmd.ByName || cmd.target.phrase == "" {
 		return nil
 	}
@@ -89,16 +89,16 @@ func (cmd *bakeryCommand) input() *simulation.CommandInput {
 		TargetChoice: cmd.target.number, ContainerChoice: cmd.container.number, LineChoice: cmd.speech.number}
 }
 
-func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, scene simulation.Scene, last string) (bakeryCommand, string) {
+func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, scene simulation.Scene, last string) (townCommand, string) {
 	if action == simulation.ActionGoInto || action == simulation.ActionTravel {
 		// A place to go into is named, not picked from what is in view.
-		return bakeryCommand{Proposal: simulation.Proposal{Action: action, Args: args}, target: promptChoice{ref: args.Target}}, ""
+		return townCommand{Proposal: simulation.Proposal{Action: action, Args: args}, target: promptChoice{ref: args.Target}}, ""
 	}
 	if action == simulation.ActionAskTable {
 		// The table is not one target. The phrase keeps the line choice in the receipt.
-		return bakeryCommand{Proposal: simulation.Proposal{Action: action}, target: promptChoice{phrase: args.Target}}, ""
+		return townCommand{Proposal: simulation.Proposal{Action: action}, target: promptChoice{phrase: args.Target}}, ""
 	}
-	cmd := bakeryCommand{Proposal: simulation.Proposal{Action: action, Args: args, ByName: args.Target != "" && action != simulation.ActionSpeak}}
+	cmd := townCommand{Proposal: simulation.Proposal{Action: action, Args: args, ByName: args.Target != "" && action != simulation.ActionSpeak}}
 	match := func(phrase string) promptChoice {
 		n := promptChoice{phrase: phrase}
 		if phrase == "it" {
@@ -131,7 +131,7 @@ func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, sc
 	for _, n := range []promptChoice{cmd.target, cmd.container} {
 		if n.phrase == "it" {
 			if n.ref == "" {
-				return bakeryCommand{}, "Name the object you mean by “it”."
+				return townCommand{}, "Name the object you mean by “it”."
 			}
 			cmd.ByName = false
 		}
@@ -142,14 +142,14 @@ func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, sc
 	if !cmd.ByName {
 		for _, n := range []promptChoice{cmd.target, cmd.container} {
 			if n.phrase != "" && n.ref == "" && len(n.options) == 0 {
-				return bakeryCommand{}, "You can't reach that target."
+				return townCommand{}, "You can't reach that target."
 			}
 		}
 	}
 	return cmd, ""
 }
 
-func (cmd *bakeryCommand) question() *promptChoice {
+func (cmd *townCommand) question() *promptChoice {
 	for _, n := range []*promptChoice{&cmd.target, &cmd.container, &cmd.speech} {
 		if n.number == 0 && (len(n.options) > 1 || n.repeatNumber > 0) {
 			return n
@@ -158,7 +158,7 @@ func (cmd *bakeryCommand) question() *promptChoice {
 	return nil
 }
 
-func (cmd *bakeryCommand) prompt(out io.Writer, n *promptChoice) {
+func (cmd *townCommand) prompt(out io.Writer, n *promptChoice) {
 	if n.repeatNumber > 0 {
 		fmt.Fprintf(out, "Repeat your original choice number for %s, or type cancel.\n", n.phrase)
 		return
@@ -180,7 +180,7 @@ func (cmd *bakeryCommand) prompt(out io.Writer, n *promptChoice) {
 	}
 }
 
-func (cmd *bakeryCommand) proposal() simulation.Proposal {
+func (cmd *townCommand) proposal() simulation.Proposal {
 	p := cmd.Proposal
 	if !p.ByName {
 		p.Args.Target, p.Args.Container = cmd.target.ref, cmd.container.ref
@@ -196,7 +196,7 @@ const maxFollowSteps = 30
 
 // A walk commits one step per request. Each receipt records whether this
 // command should take another step, including when replaying a batch prefix.
-func (s bakerySession) execute(cmd bakeryCommand) (simulation.Result, error) {
+func (s townSession) execute(cmd townCommand) (simulation.Result, error) {
 	steps := 0
 	for {
 		r, err := s.act(cmd)
@@ -219,7 +219,7 @@ func (s bakerySession) execute(cmd bakeryCommand) (simulation.Result, error) {
 	}
 }
 
-func (s bakerySession) loadLines(cmd *bakeryCommand) error {
+func (s townSession) loadLines(cmd *townCommand) error {
 	choices, err := s.dialogue(cmd.target.ref)
 	if err != nil {
 		return err
@@ -231,7 +231,7 @@ func (s bakerySession) loadLines(cmd *bakeryCommand) error {
 	return nil
 }
 
-func (s bakerySession) loadTableLines(cmd *bakeryCommand) error {
+func (s townSession) loadTableLines(cmd *townCommand) error {
 	choices, err := s.table()
 	if err != nil {
 		return err
@@ -245,28 +245,28 @@ func (s bakerySession) loadTableLines(cmd *bakeryCommand) error {
 
 // Continue with the same person, even when a namesake has moved closer.
 // A batch retry asks for the recorded number without redisplaying an old scene.
-func (s bakerySession) nextExchange(last bakeryCommand) (bakeryCommand, error) {
+func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 	args := simulation.ActionArgs{Target: last.target.phrase}
 	if s.recall != nil {
 		r, err := s.recall()
 		if err != nil {
-			return bakeryCommand{}, err
+			return townCommand{}, err
 		}
 		if r != nil {
 			if next, ok := recordedCommand(r, simulation.ActionSpeak, args, last.target.ref); ok && next.target.ref == last.target.ref {
 				next.target.repeatNumber = 0
 				return next, nil
 			}
-			return bakeryCommand{}, nil
+			return townCommand{}, nil
 		}
 	}
-	next := bakeryCommand{Proposal: simulation.Proposal{Action: simulation.ActionSpeak, Args: args},
+	next := townCommand{Proposal: simulation.Proposal{Action: simulation.ActionSpeak, Args: args},
 		target: promptChoice{phrase: last.target.phrase, ref: last.target.ref}}
 	if err := s.loadLines(&next); err != nil {
-		return bakeryCommand{}, err
+		return townCommand{}, err
 	}
 	if len(next.speech.options) == 0 {
-		return bakeryCommand{}, nil
+		return townCommand{}, nil
 	}
 	return next, nil
 }

@@ -80,12 +80,12 @@ func TestATownMadeWithPacks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := (BakerySetup{Difficulty: SuperHard, Practice: true, SecondTable: true, MinuteClock: true, Content: lists}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Difficulty: SuperHard, Practice: true, SecondTable: true, MinuteClock: true, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
-	if story := b.HomeStory("bakery/player"); !strings.HasPrefix(story, "You lost a bet, and the ") {
+	b := c.town
+	if story := b.HomeStory("town/player"); !strings.HasPrefix(story, "You lost a bet, and the ") {
 		t.Fatal(story)
 	}
 	q := b.Quests[0]
@@ -116,13 +116,13 @@ func TestATownMadeWithPacks(t *testing.T) {
 // Packs never change a town made without them, and a want the town can't
 // supply is never asked for.
 func TestWantsMustBeSuppliable(t *testing.T) {
-	plain := feelingsTown(t, 42).bakery
+	plain := feelingsTown(t, 42).town
 	base, _ := ComposeContent(nil)
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Content: base}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Content: base}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := c.bakery.Quests[0], plain.Quests[0]; got.Giver != want.Giver || got.Want != want.Want || got.Reward != want.Reward || len(c.bakery.Entities) != len(plain.Entities) {
+	if got, want := c.town.Quests[0], plain.Quests[0]; got.Giver != want.Giver || got.Want != want.Want || got.Reward != want.Reward || len(c.town.Entities) != len(plain.Entities) {
 		t.Fatal("the base lists through a pack changed the town")
 	}
 	golden := Pack{Ref: PackRef{"golden", 1}, QuestWants: &ListEdit[QuestWant]{Mode: ListReplace, Entries: []QuestWant{{"egg", "golden egg"}}}}
@@ -130,8 +130,8 @@ func TestWantsMustBeSuppliable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err = (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Content: lists}).NewCoordinator(Scope{"bakery", "main"}, 42)
-	if err != nil || len(c.bakery.Quests) != 0 {
+	c, err = (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42)
+	if err != nil || len(c.town.Quests) != 0 {
 		t.Fatal("asked for something the town can't supply", err)
 	}
 }

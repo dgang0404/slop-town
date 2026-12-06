@@ -14,19 +14,19 @@ import (
 
 func TestLettersSurviveInterruptedDeliveryAndRestart(t *testing.T) {
 	scenario(t)
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "post.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "mail")
 	start := checkpointAtHead(t, path, scope)
 	interrupt := func(script string) {
 		t.Helper()
-		before, records := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+		before, records := townBytes(t, path, scope), inspectScope(t, path, scope)
 		execSQL(t, path, "CREATE TRIGGER interrupt_mail BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted post'); END")
 		play(path, script, "interrupted post")
-		if !bytes.Equal(before, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(records, inspectScope(t, path, scope)) {
+		if !bytes.Equal(before, townBytes(t, path, scope)) || !reflect.DeepEqual(records, inspectScope(t, path, scope)) {
 			t.Fatal("interrupted mail changed town or history")
 		}
 		execSQL(t, path, "DROP TRIGGER interrupt_mail")

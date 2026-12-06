@@ -8,13 +8,13 @@ import (
 )
 
 func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
-	const player, baker, outside = "bakery/player", "bakery/baker", "bakery/miller"
-	const crate, spoon, other = "bakery/crate", "bakery/spoon", "bakery/other-spoon"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, baker, outside = "town/player", "town/baker", "town/miller"
+	const crate, spoon, other = "town/crate", "town/spoon", "town/other-spoon"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	at := b.Entities[crate].Placement
 	for _, id := range []string{player, baker} {
 		actor := b.Entities[id]
@@ -59,19 +59,19 @@ func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 	if !slices.Equal(seen, want) {
 		t.Fatal(seen)
 	}
-	for _, sight := range c.bakery.Notebooks[outside] {
+	for _, sight := range c.town.Notebooks[outside] {
 		if sight.Target == spoon {
 			t.Fatal("a witness behind the wall saw the spoon", sight)
 		}
 	}
 
 	// Restore validates the remembered destination even after the item moved.
-	b = c.bakery
+	b = c.town
 	raw, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := RestoreBakery(raw, c.scope.WorldID, c.clock); err != nil {
+	if _, err := RestoreTown(raw, c.scope.WorldID, c.clock); err != nil {
 		t.Fatal(err)
 	}
 	i := slices.IndexFunc(b.Notebooks[player], func(e NotebookEntry) bool { return e.Action == ActionPut })
@@ -82,16 +82,16 @@ func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 }
 
 func TestPutNeedsAVisibleActorAndDestination(t *testing.T) {
-	const player, baker, crate, spoon = "bakery/player", "bakery/baker", "bakery/crate", "bakery/spoon"
+	const player, baker, crate, spoon = "town/player", "town/baker", "town/crate", "town/spoon"
 	for _, atDoor := range []bool{true, false} {
-		c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
-		b := c.bakery
-		door := b.Entities["bakery/door"]
+		b := c.town
+		door := b.Entities["town/door"]
 		door.Open = true
-		b.Entities["bakery/door"] = door
+		b.Entities["town/door"] = door
 		observer, actor, box, item := b.Entities[player], b.Entities[baker], b.Entities[crate], b.Entities[spoon]
 		observer.Placement.Cell.X, observer.Placement.Cell.Y = 0, 3
 		actor.Placement, box.Placement = door.Placement, door.Placement
@@ -111,7 +111,7 @@ func TestPutNeedsAVisibleActorAndDestination(t *testing.T) {
 		if r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		for _, e := range c.bakery.Notebooks[player] {
+		for _, e := range c.town.Notebooks[player] {
 			if e.Action == ActionPut {
 				t.Fatal("inferred who put the spoon away from a partial view", e)
 			}

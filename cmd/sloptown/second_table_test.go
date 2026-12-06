@@ -12,7 +12,7 @@ import (
 
 // Two visits to the same seed-42 town keep different accounts of the second table.
 func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	const checkIn = "I heard the baker check in on the porter. They said they felt fine."
 	// Either person at the table may open its talk, so count both.
 	const table, clerkTable = "I heard the guest speak from the other table.", "I heard the clerk speak from the other table."
@@ -70,7 +70,7 @@ func TestAskTheGuestAboutTheTableAcrossRestart(t *testing.T) {
 }
 
 func TestAskTheTableAcrossRestart(t *testing.T) {
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	db := filepath.Join(t.TempDir(), "tables.sqlite")
 	const asked = "I asked the table, “Have you had a chance to talk with anyone lately?” The clerk replied, “The guest asked me whether we should come back after closing.”"
 	journalVisit(t, "journal\n", "-second-table", "-seed", "42", "-db", db)
@@ -148,7 +148,7 @@ func TestEitherPersonOpensTheTableAcrossRestart(t *testing.T) {
 // Telling the clerk something earns thanks, which pleases them.
 func TestTableFeelingsAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "introverted.sqlite")
-	asked := journalVisit(t, "south\nsouth\ntalk to the table\n4\njournal\n", "-second-table", "-minute-clock", "-seed", "1", "-db", db)
+	asked := journalVisit(t, "south\nsouth\ntalk to the table\n4\njournal\n", "-second-table", "-minute-clock", "-seed", "18", "-db", db)
 	const silence = "I asked the table, “What sounds have you heard lately?” Nobody answered. My face felt warm."
 	if !strings.Contains(asked, silence) {
 		t.Fatal(asked)
@@ -162,11 +162,11 @@ func TestTableFeelingsAcrossRestart(t *testing.T) {
 	}
 }
 
-// On seed 12 the table is introverted. It goes quiet for a stranger, but after the
+// On seed 145 the table is introverted. It goes quiet for a stranger, but after the
 // player introduces themselves to both, the clerk answers.
 func TestIntroductionsDrawOutAShyTableAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "company.sqlite")
-	journalVisit(t, "north\nnorth\ntalk to the table\n4\nintroduce yourself to guest\nintroduce yourself to clerk\njournal\n", "-second-table", "-minute-clock", "-seed", "12", "-db", db)
+	journalVisit(t, "north\nnorth\ntalk to the table\n4\nintroduce yourself to guest\nintroduce yourself to clerk\njournal\n", "-second-table", "-minute-clock", "-seed", "145", "-db", db)
 	book := journalVisit(t, "wait 30\nwait 30\ntalk to the table\n4\njournal\n", "-db", db)
 	for _, want := range []string{
 		"I asked the table, “What sounds have you heard lately?” Nobody answered. My face felt warm.",
@@ -183,7 +183,7 @@ func TestIntroductionsDrawOutAShyTableAcrossRestart(t *testing.T) {
 // the moment: the table offers quiet questions to one person instead.
 func TestQuietQuestionAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "quiet.sqlite")
-	journalVisit(t, "south\nsouth\ntalk to the table\n4\njournal\n", "-second-table", "-minute-clock", "-seed", "1", "-db", db)
+	journalVisit(t, "south\nsouth\ntalk to the table\n4\njournal\n", "-second-table", "-minute-clock", "-seed", "18", "-db", db)
 	book := journalVisit(t, "talk to the table\n8\njournal\n", "-db", db)
 	if !strings.Contains(book, "I quietly asked the clerk, “What sounds have you heard lately?” The clerk answered quietly, “Nothing comes to mind.”") {
 		t.Fatal(book)
@@ -204,11 +204,10 @@ func TestCuttingInAcrossRestart(t *testing.T) {
 	}
 }
 
-// On seed 1 the introverted table usually goes quiet, but at 7:06 the readiest
-// of them speaks up to say nothing comes to mind.
+// On seed 70 the introverted table speaks up after a few minutes to say nothing comes to mind.
 func TestBreakingASilenceAcrossRestart(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "silence.sqlite")
-	journalVisit(t, "south\nsouth\nwait\nwait\nwait\njournal\n", "-second-table", "-minute-clock", "-seed", "1", "-db", db)
+	journalVisit(t, "south\nsouth\nwait\nwait\nwait\njournal\n", "-second-table", "-minute-clock", "-seed", "70", "-db", db)
 	book := journalVisit(t, "talk to the table\n4\njournal\n", "-db", db)
 	if !strings.Contains(book, "I asked the table, “What sounds have you heard lately?”") || !strings.Contains(book, "replied, “Nothing comes to mind.”") ||
 		strings.Contains(book, "My face felt warm.") {

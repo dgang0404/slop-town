@@ -17,7 +17,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage"
 )
 
-func bakeryBytes(t *testing.T, path string, scope simulation.Scope) []byte {
+func townBytes(t *testing.T, path string, scope simulation.Scope) []byte {
 	t.Helper()
 	db, err := sql.Open("sqlite", path)
 	if err != nil {
@@ -25,7 +25,7 @@ func bakeryBytes(t *testing.T, path string, scope simulation.Scope) []byte {
 	}
 	defer db.Close()
 	var data []byte
-	if err := db.QueryRow("SELECT bakery FROM timeline_state WHERE world=? AND timeline=?", scope.WorldID, scope.TimelineID).Scan(&data); err != nil {
+	if err := db.QueryRow("SELECT town FROM timeline_state WHERE world=? AND timeline=?", scope.WorldID, scope.TimelineID).Scan(&data); err != nil {
 		t.Fatal(err)
 	}
 	return data
@@ -47,16 +47,16 @@ func TestPhase2Acceptance(t *testing.T) {
 		}
 		return string(out)
 	}
-	s := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	const actor = "bakery/player"
+	s := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	const actor = "town/player"
 	live := simulation.State{Clock: simulation.NewTimeline(42)}
 	var err error
-	live.Bakery, err = simulation.GenerateBakery(s.WorldID, live.Clock)
+	live.Town, err = simulation.GenerateTown(s.WorldID, live.Clock)
 	if err != nil {
 		t.Fatal(err)
 	}
 	run(0, "bakery", "-minute-clock=false", "-seed", "42")
-	run(0, "checkpoint", "-world", "bakery")
+	run(0, "checkpoint", "-world", "town")
 	var events []simulation.Event
 	var receipts []simulation.Receipt
 	check := func() {
@@ -66,17 +66,17 @@ func TestPhase2Acceptance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		wantBakery, err := live.Bakery.Snapshot()
+		wantTown, err := live.Town.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !bytes.Equal(bakeryBytes(t, path, s), wantBakery) || disk.clock != string(wantClock) || disk.seq != int64(len(events)) ||
+		if !bytes.Equal(townBytes(t, path, s), wantTown) || disk.clock != string(wantClock) || disk.seq != int64(len(events)) ||
 			!slices.Equal(disk.events, events) || !reflect.DeepEqual(disk.receipts, receipts) {
 			t.Fatalf("reopened state at tick %d differs from uninterrupted execution", live.Clock.Tick())
 		}
 	}
-	const mid = "9d268b42d462e2802a48e2941978c41b6ecaae3d28e2a408f494503b39755d8b"
-	const final = "26ad2e2bb43103fa6a4a4c71259e23c466a85e126fefbe4f075b39e12f6ea8de"
+	const mid = "b9909fc58ea8fcf3be919f3d02d470a7cae0c63f5078e1932aa65362ab5ba762"
+	const final = "87cf201d3f91c73c573282db9b568af96edb221be8d9dabed45263f460e1faf4"
 	report := func(tick int64, hash string, args ...string) {
 		t.Helper()
 		out := run(0, args...)
@@ -138,19 +138,19 @@ func TestPhase2Acceptance(t *testing.T) {
 		if tick == 5 {
 			run(0, args...)
 			check()
-			report(5, mid, "checkpoint", "-world", "bakery")
+			report(5, mid, "checkpoint", "-world", "town")
 		}
 	}
-	report(10, final, "replay", "-world", "bakery", "-from", "10")
-	report(10, final, "replay", "-world", "bakery", "-from", "0")
-	wantStreet := simulation.Placement{Cell: simulation.CellPosition{FloorID: "bakery/ground", X: 1, Y: 1}}
-	if live.Bakery.Entities["bakery/spoon"].Placement != wantStreet || live.Bakery.Entities["bakery/crate"].Open || live.Bakery.Entities["bakery/door"].Open {
+	report(10, final, "replay", "-world", "town", "-from", "10")
+	report(10, final, "replay", "-world", "town", "-from", "0")
+	wantStreet := simulation.Placement{Cell: simulation.CellPosition{FloorID: "town/ground", X: 1, Y: 1}}
+	if live.Town.Entities["town/spoon"].Placement != wantStreet || live.Town.Entities["town/crate"].Open || live.Town.Entities["town/door"].Open {
 		t.Fatal("unexpected final placement or open state")
 	}
 	// A late retry while the crate is hidden returns the original receipt to
 	// the caller. The terminal must continue to show the current street view.
 	old := receipts[3]
-	got, repeated, err := storage.SubmitBakery(path, s, actor, old.Proposal)
+	got, repeated, err := storage.SubmitTown(path, s, actor, old.Proposal)
 	if err != nil || !repeated || !reflect.DeepEqual(got, old.Result) {
 		t.Fatalf("late retry: %+v, %v", got, err)
 	}
@@ -164,16 +164,16 @@ func TestPhase2Acceptance(t *testing.T) {
 	run(0, "bakery", "-minute-clock=false", "-timeline", "side", "-seed", "42")
 	other := simulation.Scope{WorldID: s.WorldID, TimelineID: "side"}
 	clock := simulation.NewTimeline(42)
-	initial, err := simulation.GenerateBakery(s.WorldID, clock)
+	initial, err := simulation.GenerateTown(s.WorldID, clock)
 	if err != nil {
 		t.Fatal(err)
 	}
 	data, err := initial.Snapshot()
-	if err != nil || !bytes.Equal(bakeryBytes(t, path, other), data) {
+	if err != nil || !bytes.Equal(townBytes(t, path, other), data) {
 		t.Fatal("side timeline did not start with the original layout")
 	}
 	run(0, "bakery", "-timeline", "side", "-batch", "step-01", "move", "west")
-	if inspectScope(t, path, other).seq != 2 || bytes.Equal(bakeryBytes(t, path, other), data) {
+	if inspectScope(t, path, other).seq != 2 || bytes.Equal(townBytes(t, path, other), data) {
 		t.Fatal("side timeline did not diverge")
 	}
 	check()

@@ -15,7 +15,7 @@ func notebookCoordinator(t *testing.T, seed int64) *Coordinator {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c.bakery, err = generateNotebookBakery(c.scope.WorldID, c.clock)
+	c.town, err = generateNotebookTown(c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func TestBakerWorkRoutine(t *testing.T) {
 				{2, "actor_moved"}, {3, "actor_moved"}, {4, "actor_moved"}, {4, "actor_rested"},
 				{3, "actor_moved"}, {3, ""}, {3, ""}, {3, ""}, {2, "actor_moved"}, {1, "actor_moved"},
 			}
-			door := c.bakery.Entities["town/door"].Placement.Cell
+			door := c.town.Entities["town/door"].Placement.Cell
 			var first Result
 			for i, step := range steps {
 				tick := int64(i + 1)
@@ -56,12 +56,12 @@ func TestBakerWorkRoutine(t *testing.T) {
 				if r.Status != "accepted" || r.Message != "You wait." || !r.Observation.hasTarget(baker) || c.clock.Tick() != tick {
 					t.Fatalf("tick %d: %+v", tick, r)
 				}
-				at := c.bakery.Entities[baker].Placement.Cell
+				at := c.town.Entities[baker].Placement.Cell
 				if sitting := strings.Contains(r.Observation.Text, "You see the baker sitting to the east."); sitting != (tick == 12) {
 					t.Fatalf("tick %d: unexpected posture: %s", tick, r.Observation.Text)
 				}
-				if at != (CellPosition{door.FloorID, step.x, door.Y}) || !c.bakery.Entities["town/door"].Open {
-					t.Fatalf("tick %d: got baker at %+v, door open %v", tick, at, c.bakery.Entities["town/door"].Open)
+				if at != (CellPosition{door.FloorID, step.x, door.Y}) || !c.town.Entities["town/door"].Open {
+					t.Fatalf("tick %d: got baker at %+v, door open %v", tick, at, c.town.Entities["town/door"].Open)
 				}
 				events := c.events[before:]
 				if len(events) < 2 || events[0].Kind != "tick_advanced" || events[1].Kind != "actor_waited" || events[1].ActorID != player {
@@ -94,7 +94,7 @@ func TestBakerWorkRoutine(t *testing.T) {
 }
 
 func TestBakerUsesSharedDoor(t *testing.T) {
-	c, err := (BakerySetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +103,7 @@ func TestBakerUsesSharedDoor(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, door)); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	if c.bakery.Entities[baker].Placement != c.bakery.Entities[door.Target].Placement {
+	if c.town.Entities[baker].Placement != c.town.Entities[door.Target].Placement {
 		t.Fatal("the baker should step through the door the player opened")
 	}
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "close", ActionClose, door)); r.Code != "doorway_occupied" {
@@ -111,7 +111,7 @@ func TestBakerUsesSharedDoor(t *testing.T) {
 	}
 	before := len(c.events)
 	if r := c.Submit(baker, spatialProposal(c, "baker-wait", ActionWait, ActionArgs{})); r.Status != "accepted" ||
-		len(c.events) != before+3 || c.events[before+2].ActorID != "town/porter" || c.bakery.Entities[baker].Placement != c.bakery.Entities[door.Target].Placement {
+		len(c.events) != before+3 || c.events[before+2].ActorID != "town/porter" || c.town.Entities[baker].Placement != c.town.Entities[door.Target].Placement {
 		t.Fatal("an explicitly acting resident should only take one turn", r)
 	}
 }
@@ -137,14 +137,14 @@ func TestBakerWorksOutOfSight(t *testing.T) {
 		}
 	}
 	last := c.events[len(c.events)-1]
-	if last.ActorID != "town/baker" || last.Kind != "actor_rested" || !c.bakery.Entities[last.ActorID].Seated ||
+	if last.ActorID != "town/baker" || last.Kind != "actor_rested" || !c.town.Entities[last.ActorID].Seated ||
 		r.Observation.hasTarget(last.ActorID) || strings.Contains(r.Observation.Text, "sitting") {
 		t.Fatalf("expected the baker to rest out of sight: %+v, %+v", last, r.Observation)
 	}
 }
 
 func TestRestChangesTheBakersNextChoice(t *testing.T) {
-	c, err := (BakerySetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,15 +166,15 @@ func TestRestChangesTheBakersNextChoice(t *testing.T) {
 		if r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		self := c.bakery.Entities[actor]
+		self := c.town.Entities[actor]
 		if p.Action == ActionRest && (self.Fatigue != 0 || !self.Seated || !strings.Contains(r.Observation.Text, "You are sitting down.")) {
 			t.Fatalf("rest did not recover %s: %+v, %+v", actor, self, r)
 		}
-		if tick == 7 && c.bakery.Entities[baker].Fatigue != 4 {
+		if tick == 7 && c.town.Entities[baker].Fatigue != 4 {
 			t.Fatal("the player's rest affected the baker's fatigue")
 		}
 	}
-	b := c.bakery.Entities[baker]
+	b := c.town.Entities[baker]
 	if b.Seated || b.Fatigue != 2 || b.Placement.Cell.X != 1 {
 		t.Fatalf("expected the rested baker at the shopfront: %+v", b)
 	}

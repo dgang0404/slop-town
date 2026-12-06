@@ -13,11 +13,11 @@ import (
 
 func TestPeopleBookAcrossIntroductionsAndRestarts(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "people.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	play := func(batch, input string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-practice", "-difficulty", "hard", "-minute-clock=false", "-play", "-db", path, "-seed", "42", "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown([]string{"-practice", "-difficulty", "hard", "-minute-clock=false", "-play", "-db", path, "-seed", "42", "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatal(diag.String())
 		}
 		return out.String()

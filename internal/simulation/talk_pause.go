@@ -19,7 +19,7 @@ const (
 )
 
 // stopToTalk keeps a townsperson spoken to or greeted this turn where they are.
-func (b *Bakery) stopToTalk(primary Event, tick int64) {
+func (b *Town) stopToTalk(primary Event, tick int64) {
 	if b.ContentVersion < talkPauseVersion {
 		return
 	}

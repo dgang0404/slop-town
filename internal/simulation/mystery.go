@@ -144,7 +144,7 @@ type Mystery struct {
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.
-func (b *Bakery) addMystery() error {
+func (b *Town) addMystery() error {
 	if b.Content == nil || !slices.Contains(b.Content.Themes, ThemeMystery) {
 		return nil
 	}
@@ -213,7 +213,7 @@ func (b *Bakery) addMystery() error {
 }
 
 // weaponKind is the pack's entry for a weapon item.
-func (b *Bakery) weaponKind(e SpatialEntity) (Weapon, bool) {
+func (b *Town) weaponKind(e SpatialEntity) (Weapon, bool) {
 	if b.Content == nil {
 		return Weapon{}, false
 	}
@@ -224,7 +224,7 @@ func (b *Bakery) weaponKind(e SpatialEntity) (Weapon, bool) {
 	return b.Content.Weapons[i], true
 }
 
-func (b *Bakery) validMysterySetup() error {
+func (b *Town) validMysterySetup() error {
 	for id, e := range b.Entities {
 		if e.Weapon == "" {
 			continue

@@ -64,7 +64,7 @@ func migrate(tx *sql.Tx) error {
 		}
 		fallthrough
 	case 3:
-		_, err := tx.Exec(`ALTER TABLE timeline_state ADD COLUMN bakery BLOB;
+		_, err := tx.Exec(`ALTER TABLE timeline_state ADD COLUMN town BLOB;
 			PRAGMA user_version = 4;`)
 		if err != nil {
 			return err

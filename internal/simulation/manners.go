@@ -41,7 +41,7 @@ const (
 )
 
 // condoleReply is the grieving person's answer to sympathy.
-func (b *Bakery) condoleReply(listener, dead string) string {
+func (b *Town) condoleReply(listener, dead string) string {
 	switch {
 	case slices.Contains(b.Entities[listener].Parents, dead):
 		return condoleParent
@@ -51,10 +51,10 @@ func (b *Bakery) condoleReply(listener, dead string) string {
 	return condolePartner
 }
 
-func (b *Bakery) hasManners() bool { return b.ContentVersion >= mannersVersion }
+func (b *Town) hasManners() bool { return b.ContentVersion >= mannersVersion }
 
 // mourns is whose death this person grieves, or "".
-func (b *Bakery) mourns(id string) string {
+func (b *Town) mourns(id string) string {
 	m := b.Mystery
 	if !b.hasManners() || m == nil || !m.Done || id == m.Victim {
 		return ""
@@ -69,7 +69,7 @@ func (b *Bakery) mourns(id string) string {
 }
 
 // condoleLine is the word of sympathy for a grieving listener, if not yet said.
-func (b *Bakery) condoleLine(speaker, listener string) (SpeechLine, string) {
+func (b *Town) condoleLine(speaker, listener string) (SpeechLine, string) {
 	dead := b.mourns(listener)
 	if dead == "" || slices.Contains(b.Entities[listener].Condoled, speaker) {
 		return SpeechLine{}, ""
@@ -84,7 +84,7 @@ func (b *Bakery) condoleLine(speaker, listener string) (SpeechLine, string) {
 // outgoingNews is what an outgoing listener tells a greeter unasked: the
 // latest thing they saw in the last day that the greeter hasn't had from
 // them and that isn't about the greeter.
-func (b *Bakery) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
+func (b *Town) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
 	if !b.hasManners() || b.Entities[listener].Outgoing < outgoingLevel || b.keepsToThemselves(listener, speaker) {
 		return NotebookEntry{}, false
 	}
@@ -109,7 +109,7 @@ func (b *Bakery) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
 }
 
 // greetWithNews adds an outgoing listener's news to their greeting.
-func (b *Bakery) greetWithNews(x *Exchange, speaker, listener string) {
+func (b *Town) greetWithNews(x *Exchange, speaker, listener string) {
 	fact, ok := b.outgoingNews(speaker, listener)
 	if !ok || b.hasGrief() && b.mourns(listener) != "" && b.griefWay(listener) == griefQuiet {
 		return
@@ -125,7 +125,7 @@ func (b *Bakery) greetWithNews(x *Exchange, speaker, listener string) {
 
 // quietWord reports whether the listener, an introvert, is talking with
 // the speaker with nobody else they can see within earshot.
-func (b *Bakery) quietWord(scope Scope, speaker, listener string) bool {
+func (b *Town) quietWord(scope Scope, speaker, listener string) bool {
 	if b.Entities[listener].Outgoing > introvertedLevel || !b.recognizes(listener, speaker) {
 		return false
 	}
@@ -146,7 +146,7 @@ func (b *Bakery) quietWord(scope Scope, speaker, listener string) bool {
 }
 
 // noteManners applies what a conversation does by the listener's nature.
-func (b *Bakery) noteManners(event Event) {
+func (b *Town) noteManners(event Event) {
 	if !b.hasManners() {
 		return
 	}
@@ -175,7 +175,7 @@ func (b *Bakery) noteManners(event Event) {
 	}
 }
 
-func (b *Bakery) validManners(id string, e SpatialEntity) error {
+func (b *Town) validManners(id string, e SpatialEntity) error {
 	if len(e.QuietWord) == 0 && len(e.Condoled) == 0 {
 		return nil
 	}

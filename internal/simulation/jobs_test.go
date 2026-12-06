@@ -14,11 +14,11 @@ func workDays(t *testing.T, c *Coordinator, days int) []map[string]SpatialEntity
 	var ends []map[string]SpatialEntity
 	for d := range days {
 		for m := range minutesPerDay {
-			if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("day-", d, "-", m), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("day-", d, "-", m), ActionWait, ActionArgs{})); r.Status != "accepted" {
 				t.Fatal(r)
 			}
 		}
-		ends = append(ends, map[string]SpatialEntity{"baker": c.bakery.Entities["bakery/baker"], "porter": c.bakery.Entities["bakery/porter"]})
+		ends = append(ends, map[string]SpatialEntity{"baker": c.town.Entities["town/baker"], "porter": c.town.Entities["town/porter"]})
 	}
 	return ends
 }
@@ -28,7 +28,7 @@ func workDays(t *testing.T, c *Coordinator, days int) []map[string]SpatialEntity
 func TestJobsTrainTheWorkers(t *testing.T) {
 	scenario(t)
 	c := feelingsTown(t, 42)
-	start := map[string]SpatialEntity{"baker": c.bakery.Entities["bakery/baker"], "porter": c.bakery.Entities["bakery/porter"]}
+	start := map[string]SpatialEntity{"baker": c.town.Entities["town/baker"], "porter": c.town.Entities["town/porter"]}
 	const days = 4
 	ends := workDays(t, c, days)
 	// A day's round includes the day's baking. Each wait runs from 7:00 to
@@ -49,7 +49,7 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 				// One session a day; a level takes as many sessions as the level.
 				wantLevel, wantSessions := *level0, 0
 				for range days {
-					if wantSessions++; wantSessions >= c.bakery.sessionsFor(wantLevel) {
+					if wantSessions++; wantSessions >= c.town.sessionsFor(wantLevel) {
 						wantLevel, wantSessions = wantLevel+1, 0
 					}
 				}
@@ -61,7 +61,7 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 			}
 		}
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("job practice doesn't restore")
 	}
 }
@@ -72,11 +72,11 @@ func TestJobsDontChangeTheRound(t *testing.T) {
 	scenario(t)
 	round := func(version int) []CellPosition {
 		c := feelingsTown(t, 42)
-		c.bakery.ContentVersion = version
+		c.town.ContentVersion = version
 		var cells []CellPosition
 		for m := range 600 {
-			c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", m), ActionWait, ActionArgs{}))
-			cells = append(cells, c.bakery.Entities["bakery/baker"].Placement.Cell, c.bakery.Entities["bakery/porter"].Placement.Cell)
+			c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", m), ActionWait, ActionArgs{}))
+			cells = append(cells, c.town.Entities["town/baker"].Placement.Cell, c.town.Entities["town/porter"].Placement.Cell)
 		}
 		return cells
 	}
@@ -84,11 +84,11 @@ func TestJobsDontChangeTheRound(t *testing.T) {
 		t.Fatal("job practice changed the workers' round")
 	}
 	c := secondTableTown(t, true)
-	before := c.bakery.Entities["bakery/baker"]
+	before := c.town.Entities["town/baker"]
 	for m := range 48 {
-		c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("turn-", m), ActionWait, ActionArgs{}))
+		c.Submit("town/player", spatialProposal(c, fmt.Sprint("turn-", m), ActionWait, ActionArgs{}))
 	}
-	if after := c.bakery.Entities["bakery/baker"]; after.StrengthPractice != before.StrengthPractice || after.CharmPractice != before.CharmPractice {
+	if after := c.town.Entities["town/baker"]; after.StrengthPractice != before.StrengthPractice || after.CharmPractice != before.CharmPractice {
 		t.Fatal("the 24-turn day counted job practice")
 	}
 }
@@ -97,10 +97,10 @@ func TestJobsDontChangeTheRound(t *testing.T) {
 // and not hiding.
 func TestOnDuty(t *testing.T) {
 	c := feelingsTown(t, 42)
-	b := c.bakery
-	door := b.Entities["bakery/door"].Placement.Cell
+	b := c.town
+	door := b.Entities["town/door"].Placement.Cell
 	tick := int64(1)
-	for !b.bakeryOpen(tick) {
+	for !b.workplaceOpen(tick) {
 		tick++
 	}
 	goal := workStation(door, tick, b.routineLeg())
@@ -108,20 +108,20 @@ func TestOnDuty(t *testing.T) {
 	if goal.X > door.X {
 		want = "prep"
 	}
-	moveTo(b, "bakery/baker", Placement{Cell: goal})
-	withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })
-	if got := b.onDutyAt("bakery/baker", tick); got != want {
+	moveTo(b, "town/baker", Placement{Cell: goal})
+	withTraits(b, "town/baker", func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })
+	if got := b.onDutyAt("town/baker", tick); got != want {
 		t.Fatal(got, want)
 	}
-	withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.Seated = true })
-	if b.onDutyAt("bakery/baker", tick) != "" {
+	withTraits(b, "town/baker", func(e *SpatialEntity) { e.Seated = true })
+	if b.onDutyAt("town/baker", tick) != "" {
 		t.Fatal("on duty sitting down")
 	}
-	withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.Seated = false })
+	withTraits(b, "town/baker", func(e *SpatialEntity) { e.Seated = false })
 	away := goal
-	away.Y = (goal.Y + 1) % bakeryHeight
-	moveTo(b, "bakery/baker", Placement{Cell: away})
-	if b.onDutyAt("bakery/baker", tick) != "" {
+	away.Y = (goal.Y + 1) % roomHeight
+	moveTo(b, "town/baker", Placement{Cell: away})
+	if b.onDutyAt("town/baker", tick) != "" {
 		t.Fatal("on duty away from the station")
 	}
 }

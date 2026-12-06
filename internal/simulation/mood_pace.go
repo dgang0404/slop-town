@@ -19,11 +19,11 @@ package simulation
 // fading keeps the pace it was given.
 const moodPaceVersion = 110
 
-func (b *Bakery) hasMoodPace() bool { return b.ContentVersion >= moodPaceVersion }
+func (b *Town) hasMoodPace() bool { return b.ContentVersion >= moodPaceVersion }
 
 // moodStepFor is how long someone's mood takes to drift a step back toward
 // even, from the mood it's at now.
-func (b *Bakery) moodStepFor(id string, mood int) int {
+func (b *Town) moodStepFor(id string, mood int) int {
 	step := b.moodStep()
 	if !b.hasMoodPace() || mood == 0 {
 		return step
@@ -45,7 +45,7 @@ func (b *Bakery) moodStepFor(id string, mood int) int {
 }
 
 // mostMoodStep is the longest a mood step can last, for validation.
-func (b *Bakery) mostMoodStep() int {
+func (b *Town) mostMoodStep() int {
 	if !b.hasMoodPace() {
 		return b.moodStep()
 	}
@@ -53,7 +53,7 @@ func (b *Bakery) mostMoodStep() int {
 }
 
 // moodSwing is how many steps one feeling moves someone's mood.
-func (b *Bakery) moodSwing(id string) int {
+func (b *Town) moodSwing(id string) int {
 	if !b.hasMoodPace() {
 		return 1
 	}
@@ -74,7 +74,7 @@ func (b *Bakery) moodSwing(id string) int {
 // MoodPaceOf is how long someone's low spirits and good spirits take to drift
 // a step, in turns, and how many steps one feeling moves them, for developer
 // tools: all zero before moodPaceVersion, when everyone's moods moved alike.
-func (b *Bakery) MoodPaceOf(id string) (low, good, swing int) {
+func (b *Town) MoodPaceOf(id string) (low, good, swing int) {
 	if !b.hasMoodPace() {
 		return 0, 0, 0
 	}

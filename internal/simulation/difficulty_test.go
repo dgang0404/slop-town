@@ -9,34 +9,34 @@ func TestTheSaveKeepsItsDifficulty(t *testing.T) {
 	for _, tc := range []struct{ level, saved, shown string }{
 		{"", "", Medium}, {Medium, "", Medium}, {Easy, Easy, Easy}, {Hard, Hard, Hard}, {SuperHard, SuperHard, SuperHard},
 	} {
-		c, err := (BakerySetup{Practice: true, Difficulty: tc.level}).NewCoordinator(Scope{"bakery", "main"}, 42)
+		c, err := (TownSetup{Practice: true, Difficulty: tc.level}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(tc.level, err)
 		}
-		if c.bakery.Difficulty != tc.saved {
-			t.Fatal(tc.level, c.bakery.Difficulty)
+		if c.town.Difficulty != tc.saved {
+			t.Fatal(tc.level, c.town.Difficulty)
 		}
-		scene, err := c.Scene("bakery/player")
+		scene, err := c.Scene("town/player")
 		if err != nil || scene.Difficulty != tc.shown {
 			t.Fatal(tc.level, scene.Difficulty, err)
 		}
-		if !restores(t, c.bakery, c) {
+		if !restores(t, c.town, c) {
 			t.Fatal("rejected", tc.level)
 		}
 		if NoTakeBacks(tc.shown) != (tc.shown == Hard || tc.shown == SuperHard) {
 			t.Fatal(tc.shown)
 		}
 	}
-	if _, err := (BakerySetup{Practice: true, Difficulty: "nightmare"}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+	if _, err := (TownSetup{Practice: true, Difficulty: "nightmare"}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
 		t.Fatal("accepted an unknown difficulty")
 	}
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, bad := range []string{Medium, "nightmare"} {
-		c.bakery.Difficulty = bad
-		if restores(t, c.bakery, c) {
+		c.town.Difficulty = bad
+		if restores(t, c.town, c) {
 			t.Fatal("restored difficulty", bad)
 		}
 	}
@@ -47,15 +47,15 @@ func TestTheSaveKeepsItsDifficulty(t *testing.T) {
 // saves the new one.
 func TestFormerLevelNamesStillWork(t *testing.T) {
 	for old, current := range map[string]string{"super-hard-50": SuperDuperHard, "super-hard-40": SuperDuperDuperHard, "super-hard-30": SuperDuperDuperDuperHard} {
-		c, err := (BakerySetup{Practice: true, Difficulty: old}).NewCoordinator(Scope{"bakery", "main"}, 42)
-		if err != nil || c.bakery.Difficulty != current {
+		c, err := (TownSetup{Practice: true, Difficulty: old}).NewCoordinator(Scope{"town", "main"}, 42)
+		if err != nil || c.town.Difficulty != current {
 			t.Fatal(old, c, err)
 		}
-		c.bakery.Difficulty = old // As an older save recorded it.
-		if err := c.bakery.Validate(); err != nil || c.bakery.difficulty() != current || c.bakery.Home == nil {
+		c.town.Difficulty = old // As an older save recorded it.
+		if err := c.town.Validate(); err != nil || c.town.difficulty() != current || c.town.Home == nil {
 			t.Fatal(old, err)
 		}
-		if !restores(t, c.bakery, c) {
+		if !restores(t, c.town, c) {
 			t.Fatal("rejected a save under", old)
 		}
 	}

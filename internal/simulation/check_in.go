@@ -26,7 +26,7 @@ var checkInAnswers = map[workCondition]struct{ reply, remembered string }{
 // conditionOf is how someone would say they're holding up: their work
 // condition, or, from talkPauseVersion, shaken when their spirits are low,
 // as after a death in town.
-func (b *Bakery) conditionOf(id string) workCondition {
+func (b *Town) conditionOf(id string) workCondition {
 	e := b.Entities[id]
 	c := e.workCondition()
 	if c == doingFine && b.ContentVersion >= talkPauseVersion && e.Mood <= -moodShown {
@@ -50,7 +50,7 @@ func (actor SpatialEntity) workCondition() workCondition {
 
 // The menu and the resident routine use the same reach, intent and reply rules.
 // An unobserved meeting needs only its participants, question and answer.
-func (b *Bakery) checkIn(view Observation, listener string) (spatialEffect, *actionFailure) {
+func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actionFailure) {
 	if !b.canTalk(view, listener) {
 		return spatialEffect{}, targetUnavailable()
 	}
@@ -67,7 +67,7 @@ func (b *Bakery) checkIn(view Observation, listener string) (spatialEffect, *act
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
-func (b *Bakery) holdsCheckIn(view Observation, listener string) bool {
+func (b *Town) holdsCheckIn(view Observation, listener string) bool {
 	if b.ContentVersion < answerFirstVersion || !b.Entities[listener].Seated {
 		return false
 	}
@@ -102,7 +102,9 @@ func (x Exchange) message(listenerName string) string {
 
 // The participant can report what was said even if the coworker's condition
 // has changed since. A later listener can confirm who spoke to whom.
-func (e NotebookEntry) checkInAccount(name string, aboutHearer, confirm bool) string {
+func (b *Town) checkInAccount(e NotebookEntry, hearer string, confirm bool) string {
+	name := b.Entities[e.Subject].Name
+	aboutHearer := e.Subject == hearer
 	who := "the " + name
 	if aboutHearer {
 		who = "you"
@@ -121,19 +123,18 @@ func (e NotebookEntry) checkInAccount(name string, aboutHearer, confirm bool) st
 	}
 	state := checkInAnswers[e.Condition].remembered
 	if e.Asked {
-		attribution := "They said they "
 		if aboutHearer {
-			attribution = "You said you "
+			return "I checked in on " + who + ". You said you " + state + "."
 		}
-		return "I checked in on " + who + ". " + attribution + state + "."
+		return "I checked in on " + who + ". " + b.saidFrom(narrationPronounVersion, e.Subject, state) + "."
 	}
 	if aboutHearer {
 		return "You checked in on me. I told you I " + state + "."
 	}
-	return "The " + name + " checked in on me. I told them I " + state + "."
+	return "The " + name + " checked in on me. I told " + b.objectFrom(narrationPronounVersion, e.Subject) + " I " + state + "."
 }
 
-func (b *Bakery) earlyAnswerWords(fact NotebookEntry, owner, speaker string) (string, bool) {
+func (b *Town) earlyAnswerWords(fact NotebookEntry, owner, speaker string) (string, bool) {
 	if b.ContentVersion < answerFirstVersion || fact.Action != ActionSpeak || fact.Reported == 0 {
 		return "", false
 	}
@@ -161,7 +162,7 @@ func (b *Bakery) earlyAnswerWords(fact NotebookEntry, owner, speaker string) (st
 	return who + " said " + about + " " + verb + " taking a breather.", true
 }
 
-func (b *Bakery) ownAnswerJournal(owner string, fact NotebookEntry) string {
+func (b *Town) ownAnswerJournal(owner string, fact NotebookEntry) string {
 	if !b.keptOwnAnswer(owner, fact) {
 		return ""
 	}
@@ -173,7 +174,7 @@ func (b *Bakery) ownAnswerJournal(owner string, fact NotebookEntry) string {
 	return ""
 }
 
-func (b *Bakery) keptOwnAnswer(owner string, fact NotebookEntry) bool {
+func (b *Town) keptOwnAnswer(owner string, fact NotebookEntry) bool {
 	if b.ContentVersion < answerFirstVersion || !fact.Overheard || fact.Condition == "" {
 		return false
 	}
@@ -185,7 +186,7 @@ func (b *Bakery) keptOwnAnswer(owner string, fact NotebookEntry) bool {
 	return false
 }
 
-func (b *Bakery) answeredWords(fact NotebookEntry, speaker string) string {
+func (b *Town) answeredWords(fact NotebookEntry, speaker string) string {
 	about, verb := "the "+b.Entities[fact.Subject].Name, "was"
 	if fact.Subject == speaker {
 		about, verb = "you", "were"
@@ -193,7 +194,7 @@ func (b *Bakery) answeredWords(fact NotebookEntry, speaker string) string {
 	return "I said " + about + " " + verb + " taking a breather."
 }
 
-func (b *Bakery) closedCheckIn(owner string, fact NotebookEntry) bool {
+func (b *Town) closedCheckIn(owner string, fact NotebookEntry) bool {
 	for _, e := range b.Notebooks[owner] {
 		if e.SourceSequence <= fact.SourceSequence {
 			continue
@@ -205,7 +206,7 @@ func (b *Bakery) closedCheckIn(owner string, fact NotebookEntry) bool {
 	return false
 }
 
-func (b *Bakery) unansweredWords(fact NotebookEntry, speaker string) string {
+func (b *Town) unansweredWords(fact NotebookEntry, speaker string) string {
 	who := "The " + b.Entities[fact.Subject].Name
 	if fact.Subject == speaker {
 		who = "You"
@@ -214,7 +215,7 @@ func (b *Bakery) unansweredWords(fact NotebookEntry, speaker string) string {
 }
 
 // A rested listener who heard both circles can answer the one they were asked about.
-func (b *Bakery) holdsBothCircles(owner string) bool {
+func (b *Town) holdsBothCircles(owner string) bool {
 	who := b.Entities[owner]
 	if who.Kind != Actor || who.Seated || who.Fatigue != 0 {
 		return false
@@ -232,7 +233,7 @@ func (b *Bakery) holdsBothCircles(owner string) bool {
 }
 
 // The other circle started together, so this rested listener still owes them a repeat.
-func (b *Bakery) missedTheOtherCircle(owner string) bool {
+func (b *Town) missedTheOtherCircle(owner string) bool {
 	who := b.Entities[owner]
 	if who.Kind != Actor || who.Seated || who.Fatigue != 0 {
 		return false
@@ -252,12 +253,12 @@ func (b *Bakery) missedTheOtherCircle(owner string) bool {
 	return checkIn && missed && !heard
 }
 
-func (b *Bakery) repeatWords() string {
+func (b *Town) repeatWords() string {
 	return "Could you say that again? I missed what you said."
 }
 
 // A check-in with this person stays their account after another circle was heard.
-func (b *Bakery) checkInWith(owner, asker string) bool {
+func (b *Town) checkInWith(owner, asker string) bool {
 	for _, e := range b.Notebooks[owner] {
 		if e.Condition != "" && !e.Heard && !e.Answered && !e.Asked && e.Subject == asker {
 			return true
@@ -267,7 +268,7 @@ func (b *Bakery) checkInWith(owner, asker string) bool {
 }
 
 // A later check-in does not replace the line this person was already missed on.
-func (b *Bakery) missedAsideWith(owner, asker string) bool {
+func (b *Town) missedAsideWith(owner, asker string) bool {
 	for _, e := range b.Notebooks[owner] {
 		if e.Aside && e.Missed && (e.Subject == asker || e.Target == asker) {
 			return true
@@ -277,7 +278,7 @@ func (b *Bakery) missedAsideWith(owner, asker string) bool {
 }
 
 // The heavy answer lands on the person who asked, not on everyone who is later told.
-func (b *Bakery) carriesTheNews(listener, about string) bool {
+func (b *Town) carriesTheNews(listener, about string) bool {
 	if about == "" {
 		return false
 	}
@@ -289,12 +290,12 @@ func (b *Bakery) carriesTheNews(listener, about string) bool {
 	return false
 }
 
-func (b *Bakery) fragmentWords() string {
+func (b *Town) fragmentWords() string {
 	return "I heard “after closing.” I don't know who spoke."
 }
 
 // The listener already shared a conversation they understood with this person.
-func (b *Bakery) sharesAClearerExchange(owner, with string) bool {
+func (b *Town) sharesAClearerExchange(owner, with string) bool {
 	for _, e := range b.Notebooks[owner] {
 		if e.Fragment || e.Murmur || e.Missed || (e.Subject != with && e.Target != with) {
 			continue
@@ -306,11 +307,11 @@ func (b *Bakery) sharesAClearerExchange(owner, with string) bool {
 	return false
 }
 
-func (b *Bakery) murmurWords() string {
+func (b *Town) murmurWords() string {
 	return "I heard a murmur."
 }
 
-func (b *Bakery) asideWords(fact NotebookEntry) string {
+func (b *Town) asideWords(fact NotebookEntry) string {
 	if fact.Elsewhere {
 		return "I was following another conversation. I missed what they said."
 	}
@@ -322,7 +323,11 @@ func (b *Bakery) asideWords(fact NotebookEntry) string {
 		heard = complaintAside(b.Entities[fact.Subject].Name)
 	}
 	if fact.Witness != "" {
-		heard = "I heard the " + b.Entities[fact.Subject].Name + " tell the " + b.Entities[fact.Target].Name + " that the " + b.Entities[fact.Witness].Name + " saw them sit down."
+		sat := fact.Target
+		if fact.About != "" {
+			sat = fact.About
+		}
+		heard = "I heard the " + b.Entities[fact.Subject].Name + " tell the " + b.Entities[fact.Target].Name + " that the " + b.Entities[fact.Witness].Name + " saw " + b.pronounObject(sat) + " sit down."
 		if fact.From != "" || fact.About != fact.Target {
 			heard = "I heard the " + b.Entities[fact.Subject].Name + " tell the " + b.Entities[fact.Target].Name + " that " + b.passedClaim(fact, "")
 		}
@@ -330,10 +335,10 @@ func (b *Bakery) asideWords(fact NotebookEntry) string {
 	if !fact.Yielded {
 		return heard
 	}
-	return heard + " The " + b.Entities[fact.Target].Name + " let them go first."
+	return heard + " The " + b.Entities[fact.Target].Name + " let " + b.objectFrom(narrationPronounVersion, fact.Subject) + " go first."
 }
 
-func (b *Bakery) stoodWords(fact NotebookEntry, speaker string) string {
+func (b *Town) stoodWords(fact NotebookEntry, speaker string) string {
 	who := "The " + b.Entities[fact.Subject].Name
 	if fact.Subject == speaker {
 		who = "You"
@@ -341,15 +346,20 @@ func (b *Bakery) stoodWords(fact NotebookEntry, speaker string) string {
 	return who + " said I was taking a breather."
 }
 
-func (e NotebookEntry) overheardCheckIn(asker, listener string) string {
+func (b *Town) overheardCheckIn(e NotebookEntry) string {
 	if e.Open {
-		return "I heard the " + asker + " ask the " + listener + " how they were holding up."
+		sub := b.subjectFrom(narrationPronounVersion, e.Target)
+		verb := "were"
+		if sub != "they" {
+			verb = "was"
+		}
+		return "I heard the " + b.Entities[e.Subject].Name + " ask the " + b.Entities[e.Target].Name + " how " + sub + " " + verb + " holding up."
 	}
-	return e.overheardAccount(asker, listener, false, false, false)
+	return b.overheardAccount(e, false, false, false)
 }
 
-func (e NotebookEntry) overheardAccount(asker, listener string, aboutAsker, aboutListener, confirm bool) string {
-	whoAsked, whoAnswered := "the "+asker, "the "+listener
+func (b *Town) overheardAccount(e NotebookEntry, aboutAsker, aboutListener, confirm bool) string {
+	whoAsked, whoAnswered := "the "+b.Entities[e.Subject].Name, "the "+b.Entities[e.Target].Name
 	state := checkInAnswers[e.Condition].remembered
 	if confirm {
 		if aboutAsker {
@@ -366,5 +376,5 @@ func (e NotebookEntry) overheardAccount(asker, listener string, aboutAsker, abou
 	if aboutListener {
 		whoAnswered = "you"
 	}
-	return "I heard " + whoAsked + " check in on " + whoAnswered + ". They said they " + state + "."
+	return "I heard " + whoAsked + " check in on " + whoAnswered + ". " + b.saidFrom(narrationPronounVersion, e.Target, state) + "."
 }

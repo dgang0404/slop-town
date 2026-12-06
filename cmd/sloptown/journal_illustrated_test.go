@@ -18,7 +18,7 @@ func TestIllustratedJournalFollowsTheSpoon(t *testing.T) {
 	t.Chdir(t.TempDir())
 	// Reserving the default book name for a save exercises collision handling.
 	const db = "slop-town-journal.html"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	export := func(timeline string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
@@ -62,7 +62,7 @@ func TestIllustratedJournalFollowsTheSpoon(t *testing.T) {
 		{nil, arrive + discover, "slop-town-journal-3.html"},
 	} {
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play"}, tc.args...), strings.NewReader(tc.route+"export illustrated journal\n"), &out, &diag); code != 0 ||
+		if code := runTown(append([]string{"-play"}, tc.args...), strings.NewReader(tc.route+"export illustrated journal\n"), &out, &diag); code != 0 ||
 			!strings.Contains(out.String(), "Saved your journal to "+tc.name+".") {
 			t.Fatalf("play exit %d: %s, %s", code, &out, &diag)
 		}
@@ -84,8 +84,8 @@ func TestIllustratedJournalKeepsQuotedWordsAsText(t *testing.T) {
 	entries := []simulation.JournalEntry{{
 		Conversation: simulation.JournalSpeech{With: "baker", Words: "I heard about a wooden spoon.", Reply: "Ask Kit & <Jo>."},
 		FirstSeen: []simulation.Discovery{
-			{Target: simulation.ObservedTarget{Ref: "bakery/other", Name: "wooden spoon"}, Label: "wooden spoon", Location: simulation.LocationHere},
-			{Target: simulation.ObservedTarget{Ref: "bakery/spoon", Name: "wooden spoon rack"}, Label: "wooden spoon rack", Location: simulation.LocationHere},
+			{Target: simulation.ObservedTarget{Ref: "town/other", Name: "wooden spoon"}, Label: "wooden spoon", Location: simulation.LocationHere},
+			{Target: simulation.ObservedTarget{Ref: "town/spoon", Name: "wooden spoon rack"}, Label: "wooden spoon rack", Location: simulation.LocationHere},
 		},
 	}}
 	var out bytes.Buffer
@@ -112,7 +112,7 @@ func TestJournalHearsAboutSpoonBeforeSeeingIt(t *testing.T) {
 		Action:        simulation.ActionWait,
 		DiscoveryGrid: "@ c*",
 		FirstSeen: []simulation.Discovery{{
-			Target: simulation.ObservedTarget{Ref: "bakery/spoon", Name: "wooden spoon"},
+			Target: simulation.ObservedTarget{Ref: "town/spoon", Name: "wooden spoon"},
 			Label:  "wooden spoon", Location: simulation.LocationContainer, Container: "blue crate",
 		}},
 	}}
@@ -135,7 +135,7 @@ func TestJournalHearsAboutSpoonBeforeSeeingIt(t *testing.T) {
 
 func TestGeneratedFurnishingsAcrossRestart(t *testing.T) {
 	t.Chdir(t.TempDir())
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	const db = "generated.sqlite"
 	visit := func(input string, flags ...string) string {
 		t.Helper()
@@ -166,7 +166,7 @@ func TestGeneratedFurnishingsAcrossRestart(t *testing.T) {
 	if again, err := storage.Replay(db, scope, corner.Sequence); err != nil || again != head {
 		t.Fatal(again, err)
 	}
-	entries, err := storage.BakeryJournal(db, scope, "bakery/player")
+	entries, err := storage.TownJournal(db, scope, "town/player")
 	if err != nil {
 		t.Fatal(err)
 	}

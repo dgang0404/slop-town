@@ -14,10 +14,10 @@ import (
 
 func TestEyewitnessReportAcrossRestart(t *testing.T) {
 	scenario(t)
-	const player = "bakery/player"
+	const player = "town/player"
 	path := filepath.Join(t.TempDir(), "news.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, player, simulation.BakerySetup{Practice: true}); err != nil {
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	initial := checkpointAtHead(t, path, scope)
@@ -48,10 +48,10 @@ func TestEyewitnessReportAcrossRestart(t *testing.T) {
 		t.Helper()
 		play(path, prefix, "")
 		checkpoint := checkpointAtHead(t, path, scope)
-		state, actors := inspectScope(t, path, scope), bakeryBytes(t, path, scope)
+		state, actors := inspectScope(t, path, scope), townBytes(t, path, scope)
 		execSQL(t, path, "CREATE TRIGGER fail_report BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted report'); END")
 		play(path, command, "interrupted report")
-		if !reflect.DeepEqual(inspectScope(t, path, scope), state) || !bytes.Equal(actors, bakeryBytes(t, path, scope)) {
+		if !reflect.DeepEqual(inspectScope(t, path, scope), state) || !bytes.Equal(actors, townBytes(t, path, scope)) {
 			t.Fatal("failed report write changed the town")
 		}
 		execSQL(t, path, "DROP TRIGGER fail_report")
@@ -73,15 +73,15 @@ func TestEyewitnessReportAcrossRestart(t *testing.T) {
 		t.Fatalf("only %d events in the visit", len(events))
 	}
 	offscreen := events[14]
-	if offscreen.Tick != 4 || offscreen.ActorID != "bakery/porter" || offscreen.Payload.Target != "bakery/baker" ||
+	if offscreen.Tick != 4 || offscreen.ActorID != "town/porter" || offscreen.Payload.Target != "town/baker" ||
 		offscreen.Payload.Dialogue != (simulation.Exchange{SpeakerSource: 2, Statement: simulation.SpeechLine{Topic: player, Intent: "share", Tone: "plain", Source: 2}}) {
 		t.Fatal(offscreen)
 	}
-	for _, actor := range []string{"bakery/baker", "bakery/porter"} {
-		pages, err := storage.BakeryJournal(path, scope, actor)
+	for _, actor := range []string{"town/baker", "town/porter"} {
+		pages, err := storage.TownJournal(path, scope, actor)
 		found := false
 		for _, page := range pages {
-			if page.Conversation.Words == "I saw the player sit down." && page.Conversation.Reply == "Thanks for telling me." && page.Conversation.IStarted == (actor == "bakery/porter") {
+			if page.Conversation.Words == "I saw the player sit down." && page.Conversation.Reply == "Thanks for telling me." && page.Conversation.IStarted == (actor == "town/porter") {
 				found = true
 			}
 		}
@@ -134,10 +134,10 @@ func TestEyewitnessReportAcrossRestart(t *testing.T) {
 
 func TestWorkersPassOnAWitnessedItemTransfer(t *testing.T) {
 	scenario(t)
-	const player = "bakery/player"
+	const player = "town/player"
 	path := filepath.Join(t.TempDir(), "spoon.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, player, simulation.BakerySetup{Practice: true}); err != nil {
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	start := checkpointAtHead(t, path, scope)
@@ -146,10 +146,10 @@ func TestWorkersPassOnAWitnessedItemTransfer(t *testing.T) {
 	const put = carry + "put it in crate\n"
 	play(path, carry, "")
 	before := checkpointAtHead(t, path, scope)
-	town := bakeryBytes(t, path, scope)
+	town := townBytes(t, path, scope)
 	execSQL(t, path, "CREATE TRIGGER fail_put BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted put'); END")
 	play(path, put, "interrupted put")
-	if replay, err := storage.Replay(path, scope, before.Sequence); err != nil || replay != before || !bytes.Equal(town, bakeryBytes(t, path, scope)) {
+	if replay, err := storage.Replay(path, scope, before.Sequence); err != nil || replay != before || !bytes.Equal(town, townBytes(t, path, scope)) {
 		t.Fatal("failed put changed the item or a witness's notebook", replay, err)
 	}
 	execSQL(t, path, "DROP TRIGGER fail_put")

@@ -8,15 +8,15 @@ import (
 )
 
 func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, porter = "bakery/player", "bakery/porter"
+	const player, porter = "town/player", "town/porter"
 	examine := spatialProposal(c, "from-street", ActionExamine, ActionArgs{Target: porter})
 	first := c.Submit(player, examine)
 	if first.Status != "accepted" || first.Message != "You find the porter standing." ||
-		!inReach(c.bakery.Entities[player].Placement.Cell, c.bakery.Entities[porter].Placement.Cell) {
+		!inReach(c.town.Entities[player].Placement.Cell, c.town.Entities[porter].Placement.Cell) {
 		t.Fatal(first)
 	}
 	second := c.Submit(player, spatialProposal(c, "up-close", ActionExamine, examine.Args))
@@ -29,7 +29,7 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 }
 
 func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
-	const baker, crate, door = "bakery/baker", "bakery/crate", "bakery/door"
+	const baker, crate, door = "town/baker", "town/crate", "town/door"
 	for _, tc := range []struct {
 		name           string
 		daylight, open bool
@@ -40,18 +40,18 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 		{"open in dim light", false, true, "open with the flour tin and the wooden spoon inside"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
-			b := c.bakery
+			b := c.town
 			box, entrance := b.Entities[crate], b.Entities[door]
 			box.Open, entrance.Open = tc.open, tc.daylight
 			b.Entities[crate], b.Entities[door] = box, entrance
-			b.Entities["bakery/flour-tin"] = SpatialEntity{Kind: Container, Name: "flour tin", Placement: Placement{HolderID: crate}}
-			b.Entities["bakery/key"] = SpatialEntity{Kind: Item, Name: "brass key", Placement: Placement{HolderID: "bakery/flour-tin"}}
-			b.Entities["bakery/pencil"] = SpatialEntity{Kind: Item, Name: "red pencil", Placement: Placement{HolderID: "bakery/player"}}
-			for _, ref := range []string{"bakery/key", "bakery/pencil"} {
+			b.Entities["town/flour-tin"] = SpatialEntity{Kind: Container, Name: "flour tin", Placement: Placement{HolderID: crate}}
+			b.Entities["town/key"] = SpatialEntity{Kind: Item, Name: "brass key", Placement: Placement{HolderID: "town/flour-tin"}}
+			b.Entities["town/pencil"] = SpatialEntity{Kind: Item, Name: "red pencil", Placement: Placement{HolderID: "town/player"}}
+			for _, ref := range []string{"town/key", "town/pencil"} {
 				if r := submitUnchanged(t, c, baker, spatialProposal(c, ref, ActionExamine, ActionArgs{Target: ref})); r.Code != "target_unavailable" {
 					t.Fatal(r)
 				}
@@ -74,30 +74,30 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 }
 
 func TestEarlierPracticeSaveKeepsItsActionMenu(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 43)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
 	}
-	usePracticeVersion(c.bakery, knockContentVersion)
-	const player = "bakery/player"
+	usePracticeVersion(c.town, knockContentVersion)
+	const player = "town/player"
 	options, err := c.AvailableActions(player)
 	if err != nil || slices.ContainsFunc(options, func(o ActionOption) bool { return o.Action == ActionExamine }) {
 		t.Fatal(options, err)
 	}
-	p := spatialProposal(c, "try-examine", ActionExamine, ActionArgs{Target: "bakery/door"})
+	p := spatialProposal(c, "try-examine", ActionExamine, ActionArgs{Target: "town/door"})
 	if r := submitUnchanged(t, c, player, p); r.Code != "action_unavailable" {
 		t.Fatal(r)
 	}
 }
 
 func TestExamineKeepsTheChosenSpoon(t *testing.T) {
-	const player, baker = "bakery/player", "bakery/baker"
-	const first, second = "bakery/spoon", "bakery/other-spoon"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 43)
+	const player, baker = "town/player", "town/baker"
+	const first, second = "town/spoon", "town/other-spoon"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	item, worker := b.Entities[first], b.Entities[baker]
 	worker.Placement = b.Entities[player].Placement
 	item.Placement = worker.Placement

@@ -16,10 +16,10 @@ func untilFound(t *testing.T, seed int64) (*Coordinator, bool) {
 	c := mysteryTown(t, seed)
 	awayFromIt(c)
 	for minute := range 3 * minutesPerDay {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(seed, minute, r)
 		}
-		if c.bakery.Mystery.Found && c.bakery.ClockMinute(c.clock.Tick()) >= 9*60 {
+		if c.town.Mystery.Found && c.town.ClockMinute(c.clock.Tick()) >= 9*60 {
 			return c, true
 		}
 	}
@@ -32,7 +32,7 @@ func untilFoundLegacy(t *testing.T, seed int64) (*Coordinator, bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownTown, Content: lists, beforeLocationIDs: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	c, err := (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownTown, Content: lists, beforeLocationIDs: true}).NewCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,12 +42,12 @@ func untilFoundLegacy(t *testing.T, seed int64) (*Coordinator, bool) {
 // ask has the player, beside them, ask someone a line, and returns the reply.
 func ask(t *testing.T, c *Coordinator, id, request string, line SpeechLine) Result {
 	t.Helper()
-	moveTo(c.bakery, "bakery/player", Placement{Cell: c.bakery.Entities[id].Placement.Cell})
-	return c.Submit("bakery/player", spatialProposal(c, request, ActionSpeak, ActionArgs{Target: id, Speech: line}))
+	moveTo(c.town, "town/player", Placement{Cell: c.town.Entities[id].Placement.Cell})
+	return c.Submit("town/player", spatialProposal(c, request, ActionSpeak, ActionArgs{Target: id, Speech: line}))
 }
 
 // nightSightings are someone's own sightings and sounds from the night.
-func nightSightings(b *Bakery, id string) []NotebookEntry {
+func nightSightings(b *Town, id string) []NotebookEntry {
 	var out []NotebookEntry
 	for _, e := range b.Notebooks[id] {
 		if e.Tick >= b.nightStart() && e.Reported == 0 && e.isObservation() {
@@ -67,7 +67,7 @@ func TestEveningSightings(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
 		for id, notes := range b.Notebooks {
 			for _, e := range notes {
@@ -99,10 +99,10 @@ func TestEveningSightings(t *testing.T) {
 // player keeps each as an account. Before the body is found, nobody is asked.
 func TestAskingAboutLastNight(t *testing.T) {
 	early := mysteryTown(t, 0)
-	m := early.bakery.Mystery
+	m := early.town.Mystery
 	var someone string
-	for n := 1; n <= early.bakery.townsfolkCount(); n++ {
-		if id := early.bakery.TownsfolkID(n); id != m.Victim && id != m.Culprit {
+	for n := 1; n <= early.town.townsfolkCount(); n++ {
+		if id := early.town.TownsfolkID(n); id != m.Victim && id != m.Culprit {
 			someone = id
 			break
 		}
@@ -115,7 +115,7 @@ func TestAskingAboutLastNight(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			w := b.TownsfolkID(n)
@@ -126,7 +126,7 @@ func TestAskingAboutLastNight(t *testing.T) {
 			for i, fact := range saw {
 				r := ask(t, c, w, fmt.Sprint("ask-", i), LastNightLine)
 				minute := b.ClockMinute(fact.Tick)
-				want := fmt.Sprintf("At %d:%02d, I %s.", minute/60, minute%60, b.perceivedAct(fact, "", "bakery/player"))
+				want := fmt.Sprintf("At %d:%02d, I %s.", minute/60, minute%60, b.perceivedAct(fact, "", "town/player"))
 				if r.Status != "accepted" || !strings.Contains(r.Message, want) {
 					t.Fatal(seed, w, i, r, want)
 				}
@@ -134,12 +134,12 @@ func TestAskingAboutLastNight(t *testing.T) {
 			if r := ask(t, c, w, "ask-again", LastNightLine); !strings.Contains(r.Message, "That's all I noticed last night.") {
 				t.Fatal(seed, "they went on", r)
 			}
-			accounts, _ := c.Accounts("bakery/player")
+			accounts, _ := c.Accounts("town/player")
 			if !slices.ContainsFunc(accounts, func(a HeardAccount) bool { return a.Witness == b.Entities[w].Name }) {
 				t.Fatal(seed, "no account kept", accounts)
 			}
-			if !restores(t, c.bakery, c) {
-				t.Fatal(seed, c.bakery.Validate())
+			if !restores(t, c.town, c) {
+				t.Fatal(seed, c.town.Validate())
 			}
 			return
 		}
@@ -153,12 +153,12 @@ func TestAskingAboutLastNight(t *testing.T) {
 func TestTheCulpritLies(t *testing.T) {
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
-		if !found || !c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
+		if !found || !c.town.Entities[c.town.Mystery.Culprit].aware() {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
-		w := b.alibiWitness("bakery/player")
+		w := b.alibiWitness("town/player")
 		if w == "" || !b.Entities[w].aware() {
 			continue
 		}
@@ -167,15 +167,15 @@ func TestTheCulpritLies(t *testing.T) {
 		if r.Status != "accepted" || !strings.Contains(r.Message, want) {
 			t.Fatal(seed, r, want)
 		}
-		accounts, _ := c.Accounts("bakery/player")
+		accounts, _ := c.Accounts("town/player")
 		if !slices.ContainsFunc(accounts, func(a HeardAccount) bool {
-			return a.Witness == b.Entities[w].Name && a.Act == c.bakery.Entities[m.Culprit].Name+alibiAct && a.AwaitingWitness()
+			return a.Witness == b.Entities[w].Name && a.Act == c.town.Entities[m.Culprit].Name+alibiAct && a.AwaitingWitness()
 		}) {
 			t.Fatal(seed, "the lie wasn't kept as an account to check", accounts)
 		}
-		playerTrust, witnessTrust := c.bakery.Entities["bakery/player"].Trust[m.Culprit], c.bakery.Entities[w].Trust[m.Culprit]
-		moveTo(c.bakery, "bakery/player", Placement{Cell: c.bakery.Entities[w].Placement.Cell})
-		choices, _ := c.bakery.DialogueChoices(c.scope, "bakery/player", w)
+		playerTrust, witnessTrust := c.town.Entities["town/player"].Trust[m.Culprit], c.town.Entities[w].Trust[m.Culprit]
+		moveTo(c.town, "town/player", Placement{Cell: c.town.Entities[w].Placement.Cell})
+		choices, _ := c.town.DialogueChoices(c.scope, "town/player", w)
 		question := "Said you saw them" + alibiAct + ". Is that right?" // An alibi is about its teller.
 		i := slices.IndexFunc(choices, func(d DialogueChoice) bool { return strings.HasSuffix(d.Words, question[len("Said"):]) })
 		if i < 0 {
@@ -185,9 +185,9 @@ func TestTheCulpritLies(t *testing.T) {
 		if !strings.Contains(r.Message, deniedReply) {
 			t.Fatal(seed, "the witness vouched for them", r)
 		}
-		after := c.bakery
-		if after.Entities["bakery/player"].Trust[m.Culprit] != playerTrust-lieCost || after.Entities[w].Trust[m.Culprit] >= witnessTrust {
-			t.Fatal(seed, "the lie cost nothing", after.Entities["bakery/player"].Trust, after.Entities[w].Trust)
+		after := c.town
+		if after.Entities["town/player"].Trust[m.Culprit] != playerTrust-lieCost || after.Entities[w].Trust[m.Culprit] >= witnessTrust {
+			t.Fatal(seed, "the lie cost nothing", after.Entities["town/player"].Trust, after.Entities[w].Trust)
 		}
 		if !restores(t, after, c) {
 			t.Fatal(seed, after.Validate())
@@ -201,14 +201,14 @@ func TestTheCulpritLies(t *testing.T) {
 // and an evening sighting in a town without a mystery.
 func TestBrokenCluesAreRejected(t *testing.T) {
 	c, _ := untilFound(t, 1)
-	b := c.bakery
+	b := c.town
 	m := b.Mystery
-	b.Notebooks["bakery/player"] = append(b.Notebooks["bakery/player"], NotebookEntry{Tick: c.clock.Tick(), SourceSequence: 1 << 40,
+	b.Notebooks["town/player"] = append(b.Notebooks["town/player"], NotebookEntry{Tick: c.clock.Tick(), SourceSequence: 1 << 40,
 		Subject: m.Victim, Action: ActionSpeak, Witness: m.Culprit, About: m.Victim, Alibi: true})
 	if b.validateNotebooks(c.clock.Tick()) == nil {
 		t.Fatal("an alibi from the victim was accepted")
 	}
-	plain := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	plain := townWith(t, 1, TownTown, 0, -1, nil).town
 	someone := plain.TownsfolkID(1)
 	plain.Notebooks = map[string][]NotebookEntry{}
 	plain.Notebooks[someone] = append(plain.Notebooks[someone], NotebookEntry{Tick: 1, SourceSequence: 1 << 40, Subject: plain.TownsfolkID(2), Action: ActionGoOut})

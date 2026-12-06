@@ -17,7 +17,7 @@ func (c sharedContact) value(action ActionKind) string {
 	return c.Address
 }
 
-func (b *Bakery) contact(owner, person string, action ActionKind) sharedContact {
+func (b *Town) contact(owner, person string, action ActionKind) sharedContact {
 	for _, c := range b.Contacts {
 		if c.Owner == owner && c.Person == person && c.value(action) != "" {
 			return c
@@ -32,7 +32,7 @@ type ContactBook struct {
 	Details map[string]string
 }
 
-func (b *Bakery) contactBook(owner string, action ActionKind) ContactBook {
+func (b *Town) contactBook(owner string, action ActionKind) ContactBook {
 	var book ContactBook
 	for _, c := range b.Contacts {
 		if c.Owner != owner || c.value(action) == "" {
@@ -66,7 +66,7 @@ func (book ContactBook) MatchingTargets(query string, action ActionKind) []Obser
 var askAddress = SpeechLine{Topic: "mail", Intent: "ask_address", Tone: "curious"}
 var offerAddress = SpeechLine{Topic: "mail", Intent: "offer_address", Tone: "warm"}
 
-func (b *Bakery) contactChoices(actor, listener string) []DialogueChoice {
+func (b *Town) contactChoices(actor, listener string) []DialogueChoice {
 	if b.ContentVersion < mailContentVersion || !(b.recognizes(actor, listener) || b.recognizes(listener, actor)) {
 		return nil
 	}

@@ -32,7 +32,7 @@ func writeSightingIndex(dst io.Writer, entries []simulation.JournalEntry, name s
 		index, phrases = journalPhrases.LastSeenIndex, journalPhrases.LastSeen
 	}
 	fmt.Fprintln(out, index.Title)
-	var date simulation.BakeryDate
+	var date simulation.TownDate
 	var place simulation.JournalObservation
 	printed := false
 	for _, entry := range entries {
@@ -46,7 +46,7 @@ func writeSightingIndex(dst io.Writer, entries []simulation.JournalEntry, name s
 			}
 			if !printed || entry.Date != date {
 				fmt.Fprintln(out)
-				fmt.Fprintln(out, formatBakeryDate(entry.Date))
+				fmt.Fprintln(out, formatTownDate(entry.Date))
 				date, place = entry.Date, simulation.JournalObservation{}
 			}
 			if entry.Place.Text != "" && !entry.Place.SameAs(place) {
@@ -70,7 +70,7 @@ func writeLeads(dst io.Writer, accounts []simulation.HeardAccount) error {
 	out := bufio.NewWriter(dst)
 	phrases := journalPhrases.Leads
 	fmt.Fprintln(out, phrases.Title)
-	var date simulation.BakeryDate
+	var date simulation.TownDate
 	printed := false
 	for _, account := range accounts {
 		if !account.AwaitingWitness() {
@@ -79,7 +79,7 @@ func writeLeads(dst io.Writer, accounts []simulation.HeardAccount) error {
 		first := account.Tellings[0]
 		if !printed || date != first.Date {
 			fmt.Fprintln(out)
-			fmt.Fprintln(out, formatBakeryDate(first.Date))
+			fmt.Fprintln(out, formatTownDate(first.Date))
 			date = first.Date
 		}
 		sense := "see"
@@ -109,7 +109,7 @@ func writeAccounts(dst io.Writer, accounts []simulation.HeardAccount) error {
 			verb = "heard"
 		}
 		for _, note := range account.Tellings {
-			fmt.Fprintf(out, "%s — The %s ", formatBakeryDate(note.Date), note.Teller)
+			fmt.Fprintf(out, "%s — The %s ", formatTownDate(note.Date), note.Teller)
 			switch {
 			case note.FromWitness:
 				fmt.Fprintf(out, "told me they %s %s.\n", verb, account.Act)
@@ -228,7 +228,7 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 			} else if speech.Complained && speech.IStarted {
 				lines = append(lines, "I complained to the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
 			} else if speech.HeardOut && speech.IStarted {
-				lines = append(lines, "I heard the "+speech.With+" out. “"+speech.Words+"”", "They told me about it and said, “"+speech.Reply+"”")
+				lines = append(lines, "I heard the "+speech.With+" out. “"+speech.Words+"”", capitalizeFirst(phraseSubject(speech.Subject))+" told me about it and said, “"+speech.Reply+"”")
 			} else if speech.Quietly && speech.IStarted {
 				lines = append(lines, "I quietly asked the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" answered quietly, “"+speech.Reply+"”")
 			} else if speech.DrewIn && speech.IStarted {
@@ -238,7 +238,7 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 			} else if speech.ToTable {
 				lines = append(lines, "I asked the table, “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
 			} else if speech.IStarted && speech.Reply == "" {
-				lines = append(lines, "I asked the "+speech.With+", “"+speech.Words+"”", "They didn't answer straight away.") // A held check-in (check_in.go).
+				lines = append(lines, "I asked the "+speech.With+", “"+speech.Words+"”", capitalizeFirst(phraseSubject(speech.Subject))+" didn't answer straight away.") // A held check-in (check_in.go).
 			} else if speech.IStarted && speech.Asked {
 				lines = append(lines, "I asked the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
 			} else if speech.IStarted {
@@ -256,14 +256,14 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 			case simulation.SightHandMovement:
 				lines = append(lines, "I saw "+sight.HandMovementPhrase()+".")
 			case simulation.ActionIntroduce:
-				lines = append(lines, "The "+sight.Actor.Name+" introduced themselves to me.")
+				lines = append(lines, "The "+sight.Actor.Name+" introduced "+phraseReflexive(sight.PronounSubject)+" to me.")
 			case simulation.ActionRest:
 				lines = append(lines, "I saw "+who+" sit down.")
 			case simulation.SightFall:
 				if sight.Target.Name == "" {
 					lines = append(lines, "I saw "+sight.Actor.Name+" fall.")
 				} else {
-					lines = append(lines, "I saw "+sight.Actor.Name+" fall, with "+sight.Target.Name+" beside them.")
+					lines = append(lines, "I saw "+sight.Actor.Name+" fall, with "+sight.Target.Name+" beside "+phraseObject(sight.PronounObject)+".")
 				}
 			case simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDrop, simulation.ActionPut, simulation.ActionHide:
 				lines = append(lines, "I saw "+who+" "+string(sight.Action)+" "+sight.ObjectPhrase()+".")
@@ -301,10 +301,10 @@ type journalChapters struct {
 	number int
 	inside bool
 	met    map[string]bool
-	date   simulation.BakeryDate
+	date   simulation.TownDate
 }
 
-func formatBakeryDate(date simulation.BakeryDate) string {
+func formatTownDate(date simulation.TownDate) string {
 	return fmt.Sprintf("Day %d of %s, year %d", date.Day, date.Season, date.Year)
 }
 
@@ -313,7 +313,7 @@ func (c *journalChapters) begin(entry simulation.JournalEntry) (title string, na
 	if c.number == 0 {
 		title = "The visit begins"
 	}
-	if !c.inside && entry.Place.Kind == simulation.InBakery {
+	if !c.inside && entry.Place.Kind == simulation.InWorkplace {
 		c.inside = true
 		title = "Inside the bakery"
 		namesPlace = true
@@ -348,9 +348,9 @@ func (c *journalChapters) begin(entry simulation.JournalEntry) (title string, na
 	if entry.Date != c.date {
 		c.date = entry.Date
 		if title == "" {
-			title = formatBakeryDate(entry.Date)
+			title = formatTownDate(entry.Date)
 		} else {
-			title = formatBakeryDate(entry.Date) + " · " + title
+			title = formatTownDate(entry.Date) + " · " + title
 		}
 	}
 	if title != "" {

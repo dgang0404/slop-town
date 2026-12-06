@@ -17,17 +17,17 @@ package simulation
 // The same rules hold for the player, who starts in the middle of each.
 const traitEffectsVersion = 61
 
-func (b *Bakery) traitHigh(level int) bool {
+func (b *Town) traitHigh(level int) bool {
 	return b.ContentVersion >= traitEffectsVersion && level >= focusedLevel
 }
 
-func (b *Bakery) traitLow(level int) bool {
+func (b *Town) traitLow(level int) bool {
 	return b.ContentVersion >= traitEffectsVersion && level != 0 && level <= calmLevel
 }
 
-func (b *Bakery) warm(id string) bool      { return b.traitHigh(b.Entities[id].Warm) }
-func (b *Bakery) prickly(id string) bool   { return b.traitLow(b.Entities[id].Warm) }
-func (b *Bakery) careful(id string) bool   { return b.traitHigh(b.Entities[id].Careful) }
-func (b *Bakery) easygoing(id string) bool { return b.traitLow(b.Entities[id].Careful) }
-func (b *Bakery) curious(id string) bool   { return b.traitHigh(b.Entities[id].Curious) }
-func (b *Bakery) setInWays(id string) bool { return b.traitLow(b.Entities[id].Curious) }
+func (b *Town) warm(id string) bool      { return b.traitHigh(b.Entities[id].Warm) }
+func (b *Town) prickly(id string) bool   { return b.traitLow(b.Entities[id].Warm) }
+func (b *Town) careful(id string) bool   { return b.traitHigh(b.Entities[id].Careful) }
+func (b *Town) easygoing(id string) bool { return b.traitLow(b.Entities[id].Careful) }
+func (b *Town) curious(id string) bool   { return b.traitHigh(b.Entities[id].Curious) }
+func (b *Town) setInWays(id string) bool { return b.traitLow(b.Entities[id].Curious) }

@@ -6,7 +6,7 @@ import "net/url"
 const residentContactVersion = 124
 
 // residentIDs follows the saved roster order, including residents who have died.
-func (b *Bakery) residentIDs() []string {
+func (b *Town) residentIDs() []string {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	var ids []string
 	for _, post := range b.staffPosts() {
@@ -27,7 +27,7 @@ func (b *Bakery) residentIDs() []string {
 	return ids
 }
 
-func (b *Bakery) supplyContact(id string) bool {
+func (b *Town) supplyContact(id string) bool {
 	if b.ContentVersion >= residentContactVersion {
 		return b.isStaffMember(id) && b.isBaker(id)
 	}
@@ -36,7 +36,7 @@ func (b *Bakery) supplyContact(id string) bool {
 
 // A new keepsake weighs one. A resident already committed to fetching an
 // object also needs enough room to carry that object on their round.
-func (b *Bakery) canKeepReward(id string) bool {
+func (b *Town) canKeepReward(id string) bool {
 	if b.ContentVersion < residentContactVersion {
 		return true
 	}

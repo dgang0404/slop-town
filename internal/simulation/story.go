@@ -62,7 +62,7 @@ type StoryMoment struct {
 }
 
 // Story weighs a character's beats and folds the quiet stretches between them.
-func (b *Bakery) Story(actor string, visit func(func(Event) error) error) ([]StoryMoment, error) {
+func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]StoryMoment, error) {
 	beats, err := b.Beats(actor, visit)
 	if err != nil {
 		return nil, err
@@ -181,7 +181,7 @@ func (b *Bakery) Story(actor string, visit func(func(Event) error) error) ([]Sto
 }
 
 // cellPlace is the place a cell is in: a home, a business, the bakery, or the street.
-func (b *Bakery) cellPlace(c CellPosition) string {
+func (b *Town) cellPlace(c CellPosition) string {
 	switch {
 	case c.FloorID == "":
 		return ""
@@ -197,7 +197,7 @@ func (b *Bakery) cellPlace(c CellPosition) string {
 
 // dayPart is which part of the day a stretch filled: a morning, afternoon,
 // evening or night if it stays within one, otherwise a day, or days.
-func (b *Bakery) dayPart(from, to int64) string {
+func (b *Town) dayPart(from, to int64) string {
 	switch {
 	case to-from >= 2*minutesPerDay:
 		return QuietDays
@@ -222,7 +222,7 @@ func (b *Bakery) dayPart(from, to int64) string {
 }
 
 // StoryLine describes a moment plainly, for developer tools.
-func (b *Bakery) StoryLine(m StoryMoment) string {
+func (b *Town) StoryLine(m StoryMoment) string {
 	if !m.Quiet {
 		mark := ""
 		if m.Mattered {
@@ -247,7 +247,7 @@ func (b *Bakery) StoryLine(m StoryMoment) string {
 func (c *Coordinator) StoryOf(actor string) ([]StoryMoment, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.Story(actor, func(record func(Event) error) error {
+	return c.town.Story(actor, func(record func(Event) error) error {
 		for _, e := range c.events {
 			if err := record(e); err != nil {
 				return err

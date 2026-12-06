@@ -17,7 +17,7 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown census", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	path := flags.String("db", "", "existing SQLite save")
-	world := flags.String("world", "bakery", "saved world")
+	world := flags.String("world", "town", "saved world")
 	timeline := flags.String("timeline", "main", "saved timeline")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -30,7 +30,7 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 		flags.Usage()
 		return 2
 	}
-	size, population, people, err := storage.BakeryCensus(*path, scope)
+	size, population, people, err := storage.TownCensus(*path, scope)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -66,7 +66,7 @@ func runChronicle(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown chronicle", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	path := flags.String("db", "", "existing SQLite save")
-	world := flags.String("world", "bakery", "saved world")
+	world := flags.String("world", "town", "saved world")
 	timeline := flags.String("timeline", "main", "saved timeline")
 	sources := flags.Bool("sources", false, "end each line with the event it stands for")
 	if err := flags.Parse(args); err != nil {
@@ -80,7 +80,7 @@ func runChronicle(args []string, stdout, stderr io.Writer) int {
 		flags.Usage()
 		return 2
 	}
-	days, err := storage.BakeryChronicle(*path, scope)
+	days, err := storage.TownChronicle(*path, scope)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -99,7 +99,7 @@ func runChronicle(args []string, stdout, stderr io.Writer) int {
 			}
 			continue
 		}
-		fmt.Fprintln(stdout, formatBakeryDate(day.Date))
+		fmt.Fprintln(stdout, formatTownDate(day.Date))
 		if day.Epigraph != "" {
 			fmt.Fprintln(stdout, day.Epigraph)
 		}
@@ -120,9 +120,9 @@ func runBeats(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown beats", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	path := flags.String("db", "", "existing SQLite save")
-	world := flags.String("world", "bakery", "saved world")
+	world := flags.String("world", "town", "saved world")
 	timeline := flags.String("timeline", "main", "saved timeline")
-	actor := flags.String("actor", "bakery/player", "whose story")
+	actor := flags.String("actor", "town/player", "whose story")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -134,7 +134,7 @@ func runBeats(args []string, stdout, stderr io.Writer) int {
 		flags.Usage()
 		return 2
 	}
-	lines, err := storage.BakeryBeats(*path, scope, *actor)
+	lines, err := storage.TownBeats(*path, scope, *actor)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -154,9 +154,9 @@ func runBook(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown book", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	path := flags.String("db", "", "existing SQLite save")
-	world := flags.String("world", "bakery", "saved world")
+	world := flags.String("world", "town", "saved world")
 	timeline := flags.String("timeline", "main", "saved timeline")
-	actor := flags.String("actor", "bakery/player", "whose story")
+	actor := flags.String("actor", "town/player", "whose story")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -168,7 +168,7 @@ func runBook(args []string, stdout, stderr io.Writer) int {
 		flags.Usage()
 		return 2
 	}
-	book, err := storage.BakeryBook(*path, scope, *actor)
+	book, err := storage.TownBook(*path, scope, *actor)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1

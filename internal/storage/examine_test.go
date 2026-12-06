@@ -12,11 +12,11 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage"
 )
 
-func TestBakeryExaminationAcrossRestart(t *testing.T) {
+func TestTownExaminationAcrossRestart(t *testing.T) {
 	scenario(t)
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "examine.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "examine")
@@ -35,10 +35,10 @@ func TestBakeryExaminationAcrossRestart(t *testing.T) {
 	const opened = atCrate + "open it\n"
 	play(path, opened, "")
 	before := checkpointAtHead(t, path, scope)
-	town, history := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+	town, history := townBytes(t, path, scope), inspectScope(t, path, scope)
 	execSQL(t, path, "CREATE TRIGGER fail_examine BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted examination'); END")
 	play(path, opened+"examine it\n", "interrupted examination")
-	if !bytes.Equal(town, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
+	if !bytes.Equal(town, townBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
 		t.Fatal("interruption changed the town, clock or saved observations")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_examine")

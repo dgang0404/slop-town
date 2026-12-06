@@ -15,23 +15,23 @@ func TestTheCulpritConfides(t *testing.T) {
 	told := 0
 	for seed := range int64(16) {
 		c, found := untilFoundLegacy(t, seed)
-		if !found || !c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
+		if !found || !c.town.Entities[c.town.Mystery.Culprit].aware() {
 			continue
 		}
-		c.bakery.ContentVersion = fearWaysVersion - 1
-		m := *c.bakery.Mystery
-		confidant := c.bakery.confidant()
+		c.town.ContentVersion = fearWaysVersion - 1
+		m := *c.town.Mystery
+		confidant := c.town.confidant()
 		if r := ask(t, c, m.Culprit, "ask-culprit", LastNightLine); r.Status != "accepted" {
 			t.Fatal(seed, r)
 		}
 		awayFromIt(c)
-		if !waitUntil(t, c, "day", func() bool { return c.bakery.Mystery.Confided != "" }) {
-			if confidant != "" && c.bakery.Entities[confidant].aware() {
+		if !waitUntil(t, c, "day", func() bool { return c.town.Mystery.Confided != "" }) {
+			if confidant != "" && c.town.Entities[confidant].aware() {
 				t.Log(seed, "had someone to tell, and didn't")
 			}
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		if b.Mystery.Confided != confidant || confidant == "" {
 			t.Fatal(seed, "told", b.Mystery.Confided, "not", confidant)
 		}
@@ -64,7 +64,7 @@ func TestTheCulpritConfides(t *testing.T) {
 		}
 		if data, err := b.Snapshot(); err != nil {
 			t.Fatal(err)
-		} else if _, err := RestoreBakery(data, "bakery", c.clock); err != nil {
+		} else if _, err := RestoreTown(data, "town", c.clock); err != nil {
 			t.Fatal(seed, "doesn't restore:", err)
 		}
 	}
@@ -81,7 +81,7 @@ func TestOverhearingAConfidence(t *testing.T) {
 	if !found {
 		t.Skip()
 	}
-	b := c.bakery
+	b := c.town
 	m := b.Mystery
 	confidant := b.confidant()
 	if confidant == "" {
@@ -110,7 +110,7 @@ func TestOverhearingAConfidence(t *testing.T) {
 // And a confidence heard counts in Hamlet's questions and conscience.
 func TestListeningAtTheDoor(t *testing.T) {
 	c := mysteryTown(t, 0)
-	b := c.bakery
+	b := c.town
 	h := b.Homes[0]
 	if !b.atDoorOf(h.Outside, h.Entry) {
 		t.Fatal("nothing heard through the door")

@@ -20,20 +20,22 @@ const recapBeats = 6 // The most beats a day's recap tells: enough for a busy da
 
 // RecapLine is one line of a day's recap, for the terminal to word.
 type RecapLine struct {
-	Kind    string // A beat's kind (beats.go), or "quiet".
-	Who     string // Who it was with or about, as the character would name them.
-	Where   string // For a first visit: the place. For a quiet stretch: where they spent it, “at the bakery”, “on the street”, “at home”.
-	Feeling string // The feeling kept about it, if any.
-	Part    string // For a quiet stretch: the part of the day.
+	Kind       string // A beat's kind (beats.go), or "quiet".
+	Who        string // Who it was with or about, as the character would name them.
+	Subject    string // That person's subject pronoun. Empty keeps they.
+	Possessive string // That person's possessive. Empty keeps their.
+	Where      string // For a first visit: the place. For a quiet stretch: where they spent it, “at the bakery”, “on the street”, “at home”.
+	Feeling    string // The feeling kept about it, if any.
+	Part       string // For a quiet stretch: the part of the day.
 }
 
 // RecapQuiet is the kind of a quiet stretch's line.
 const RecapQuiet = "quiet"
 
-func (b *Bakery) recaps() bool { return b.ContentVersion >= narratorVersion && b.MinuteClock }
+func (b *Town) recaps() bool { return b.ContentVersion >= narratorVersion && b.MinuteClock }
 
 // dayRecap is the recap of one town day from a character's story.
-func (b *Bakery) dayRecap(actor string, story []StoryMoment, day int64) []RecapLine {
+func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLine {
 	var today []StoryMoment
 	for _, m := range story {
 		tick := m.Beat.Tick
@@ -82,6 +84,10 @@ func (b *Bakery) dayRecap(actor string, story []StoryMoment, day int64) []RecapL
 			line := RecapLine{Kind: m.Beat.Kind, Feeling: m.Beat.Feeling}
 			if m.Beat.With != "" {
 				line.Who = b.called(m.Beat.With)
+				if b.ContentVersion >= narrationPronounVersion {
+					line.Subject = b.pronounSubject(m.Beat.With)
+					line.Possessive = b.possessiveFrom(narrationPronounVersion, m.Beat.With)
+				}
 			}
 			if m.Beat.Place != "" {
 				line.Where = b.beatPlaceName(m.Beat.Place)
@@ -94,7 +100,7 @@ func (b *Bakery) dayRecap(actor string, story []StoryMoment, day int64) []RecapL
 
 // whereWords says where someone spent a stretch: “at home”, “on the street”,
 // “at the bakery”.
-func (b *Bakery) whereWords(actor, place string) string {
+func (b *Town) whereWords(actor, place string) string {
 	switch {
 	case place == "":
 		return ""
@@ -108,7 +114,7 @@ func (b *Bakery) whereWords(actor, place string) string {
 
 // Recap is the recap of the town day a tick falls in, from a character's
 // story, in the voice they're in now (voice.go).
-func (b *Bakery) Recap(actor string, tick int64, visit func(func(Event) error) error) (DayRecap, error) {
+func (b *Town) Recap(actor string, tick int64, visit func(func(Event) error) error) (DayRecap, error) {
 	if !b.recaps() {
 		return DayRecap{}, nil
 	}
@@ -123,7 +129,7 @@ func (b *Bakery) Recap(actor string, tick int64, visit func(func(Event) error) e
 func (c *Coordinator) Recap(actor string) (DayRecap, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.Recap(actor, c.clock.Tick(), func(record func(Event) error) error {
+	return c.town.Recap(actor, c.clock.Tick(), func(record func(Event) error) error {
 		for _, e := range c.events {
 			if err := record(e); err != nil {
 				return err

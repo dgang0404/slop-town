@@ -39,7 +39,7 @@ const confideVersion = 106
 const confideIntent = "confide"
 
 // confidant is who the culprit would tell, or "".
-func (b *Bakery) confidant() string {
+func (b *Town) confidant() string {
 	m := b.Mystery
 	culprit := b.Entities[m.Culprit]
 	best, level := "", trustedLevel-1
@@ -60,7 +60,7 @@ func (b *Bakery) confidant() string {
 }
 
 // confiding reports whether the culprit is out to tell their confidant now.
-func (b *Bakery) confiding(tick int64) bool {
+func (b *Town) confiding(tick int64) bool {
 	m := b.Mystery
 	if b.ContentVersion < confideVersion || m == nil || !m.Found || len(m.Feared) == 0 || m.Confided != "" || m.Solved != "" || m.Escaped {
 		return false
@@ -80,7 +80,7 @@ func (b *Bakery) confiding(tick int64) bool {
 }
 
 // private reports whether the culprit sees nobody but the confidant within earshot.
-func (b *Bakery) private(scope Scope, culprit, confidant string) bool {
+func (b *Town) private(scope Scope, culprit, confidant string) bool {
 	view, err := b.sightOf(scope, culprit)
 	if err != nil {
 		return false
@@ -98,7 +98,7 @@ func (b *Bakery) private(scope Scope, culprit, confidant string) bool {
 }
 
 // confideTurn is the culprit's move while going to tell their confidant.
-func (b *Bakery) confideTurn(scope Scope, id string, act func(Proposal) spatialEffect) spatialEffect {
+func (b *Town) confideTurn(scope Scope, id string, act func(Proposal) spatialEffect) spatialEffect {
 	m := b.Mystery
 	c := b.confidant()
 	e := b.Entities[id]
@@ -157,7 +157,7 @@ func confessionWords(victim string) string {
 // noteConfidence marks the confidence told and records who heard it: the
 // confidant; anyone who sees them both within earshot, with who spoke; and
 // anyone round a corner within a voice's carry, the words alone.
-func (b *Bakery) noteConfidence(event Event) {
+func (b *Town) noteConfidence(event Event) {
 	m := b.Mystery
 	if b.ContentVersion < confideVersion || m == nil || event.Payload.Dialogue.Statement.Intent != confideIntent {
 		return
@@ -194,7 +194,7 @@ func (b *Bakery) noteConfidence(event Event) {
 // atDoorOf reports whether someone at cell stands on the street just outside
 // the door of the home or shop where the speaker is, close enough inside to
 // be heard through it.
-func (b *Bakery) atDoorOf(cell, speaker CellPosition) bool {
+func (b *Town) atDoorOf(cell, speaker CellPosition) bool {
 	if h := b.homeAt(speaker); h != nil {
 		return cell == h.Outside && manhattanDistance(speaker, h.Entry) <= conversationReach
 	}
@@ -207,7 +207,7 @@ func (b *Bakery) atDoorOf(cell, speaker CellPosition) bool {
 // throughDoor begins the telling of a confession caught: through the door
 // of the place where it was said, when the listener stands outside it, or
 // nearby. Two doors may face the same square.
-func (b *Bakery) throughDoor(listener string) string {
+func (b *Town) throughDoor(listener string) string {
 	at := b.Entities[listener].Placement.Cell
 	if m := b.Mystery; m != nil {
 		speaker := b.Entities[m.Culprit].Placement.Cell // Said this minute (confide.go).
@@ -223,7 +223,7 @@ func (b *Bakery) throughDoor(listener string) string {
 
 // confessionHeard is a memory of the confidence in words: who told whom, or
 // only the words.
-func (b *Bakery) confessionHeard(n NotebookEntry) string {
+func (b *Town) confessionHeard(n NotebookEntry) string {
 	words := confessionWords(b.Entities[n.Confessed].Name)
 	if n.Fragment {
 		return "“" + words + "” I couldn't tell who said it."
@@ -231,7 +231,7 @@ func (b *Bakery) confessionHeard(n NotebookEntry) string {
 	return capitalize(b.theName(n.Subject)) + " told " + b.theName(n.Target) + ", “" + words + "”"
 }
 
-func (b *Bakery) validConfession(owner string, n NotebookEntry) bool {
+func (b *Town) validConfession(owner string, n NotebookEntry) bool {
 	m := b.Mystery
 	return n.Confessed == "" || b.ContentVersion >= confideVersion && m != nil && n.Confessed == m.Victim && n.Action == ActionSpeak &&
 		owner != m.Culprit && !n.Murmur && !n.Missed && (n.Fragment || n.Subject == m.Culprit)

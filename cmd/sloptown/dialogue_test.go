@@ -13,12 +13,12 @@ import (
 )
 
 func TestDialogueAcrossVisits(t *testing.T) {
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "conversation.sqlite")
 	play := func(input, batch string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-practice", "-difficulty", "hard", "-play", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown([]string{"-practice", "-difficulty", "hard", "-play", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -51,7 +51,7 @@ func TestDialogueAcrossVisits(t *testing.T) {
 		t.Fatal(err)
 	}
 	var diag bytes.Buffer
-	if code := runBakery([]string{"-play", "-db", path, "-batch", "converse"}, strings.NewReader(opening+"3\n"), &bytes.Buffer{}, &diag); code == 0 || !strings.Contains(diag.String(), "interrupted conversation") {
+	if code := runTown([]string{"-play", "-db", path, "-batch", "converse"}, strings.NewReader(opening+"3\n"), &bytes.Buffer{}, &diag); code == 0 || !strings.Contains(diag.String(), "interrupted conversation") {
 		t.Fatal(code, &diag)
 	}
 	if _, err := db.Exec("DROP TRIGGER fail_speech"); err != nil {

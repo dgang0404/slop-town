@@ -24,22 +24,22 @@ func Submit(path string, scope simulation.Scope, seed int64, actor string, p sim
 
 // SubmitBakery requires an initialized bakery. The boolean identifies an old
 // receipt, so a client need not display its historical scene as a new action.
-func SubmitBakery(path string, scope simulation.Scope, actor string, p simulation.Proposal) (simulation.Result, bool, error) {
-	return SubmitBakeryInput(path, scope, actor, p, nil)
+func SubmitTown(path string, scope simulation.Scope, actor string, p simulation.Proposal) (simulation.Result, bool, error) {
+	return SubmitTownInput(path, scope, actor, p, nil)
 }
 
 // SubmitBakeryInput commits the accepted terminal input with its authoritative receipt.
-func SubmitBakeryInput(path string, scope simulation.Scope, actor string, p simulation.Proposal, input *simulation.CommandInput) (simulation.Result, bool, error) {
-	turn, err := SubmitBakeryTurn(path, scope, actor, p, input)
+func SubmitTownInput(path string, scope simulation.Scope, actor string, p simulation.Proposal, input *simulation.CommandInput) (simulation.Result, bool, error) {
+	turn, err := SubmitTownTurn(path, scope, actor, p, input)
 	return turn.Result, turn.Repeated, err
 }
 
 // SubmitBakeryTurn also returns the actor's presentation details from the committed step.
-func SubmitBakeryTurn(path string, scope simulation.Scope, actor string, p simulation.Proposal, input *simulation.CommandInput) (simulation.Turn, error) {
+func SubmitTownTurn(path string, scope simulation.Scope, actor string, p simulation.Proposal, input *simulation.CommandInput) (simulation.Turn, error) {
 	return submit(path, scope, 0, actor, p, true, input)
 }
 
-func submit(path string, scope simulation.Scope, seed int64, actor string, p simulation.Proposal, requireBakery bool, input *simulation.CommandInput) (simulation.Turn, error) {
+func submit(path string, scope simulation.Scope, seed int64, actor string, p simulation.Proposal, requireTown bool, input *simulation.CommandInput) (simulation.Turn, error) {
 	var empty simulation.Turn
 	db, err := openTimelineDB(path, false)
 	if err != nil {
@@ -55,14 +55,14 @@ func submit(path string, scope simulation.Scope, seed int64, actor string, p sim
 		return empty, fmt.Errorf("migrate save: %w", err)
 	}
 	state, err := committedState(tx, scope, 4)
-	if !requireBakery && errors.Is(err, sql.ErrNoRows) {
+	if !requireTown && errors.Is(err, sql.ErrNoRows) {
 		state.Clock = simulation.NewTimeline(seed)
 		err = nil
 	}
 	if err != nil {
 		return empty, err
 	}
-	if requireBakery && state.Bakery == nil {
+	if requireTown && state.Town == nil {
 		return empty, fmt.Errorf("timeline contains a different fixture")
 	}
 	prior, err := loadReceipt(tx, scope, actor, p.RequestID)
@@ -89,36 +89,36 @@ type timelineState struct {
 
 func committedState(tx *sql.Tx, scope simulation.Scope, schema int) (timelineState, error) {
 	var state timelineState
-	var clock, bakery []byte
-	query := "SELECT clock,last_sequence,bakery FROM timeline_state WHERE world=? AND timeline=?"
+	var clock, town []byte
+	query := "SELECT clock,last_sequence,town FROM timeline_state WHERE world=? AND timeline=?"
 	if schema == 3 {
 		// Read historical Phase 1 saves without migrating them during replay.
 		query = "SELECT clock,last_sequence,NULL FROM timeline_state WHERE world=? AND timeline=?"
 	}
-	err := tx.QueryRow(query, scope.WorldID, scope.TimelineID).Scan(&clock, &state.sequence, &bakery)
+	err := tx.QueryRow(query, scope.WorldID, scope.TimelineID).Scan(&clock, &state.sequence, &town)
 	if err != nil {
 		return state, fmt.Errorf("read committed timeline: %w", err)
 	}
 	state.Clock, err = simulation.RestoreTimeline(clock)
-	if err == nil && bakery != nil {
-		state.Bakery, err = simulation.RestoreBakery(bakery, scope.WorldID, state.Clock)
+	if err == nil && town != nil {
+		state.Town, err = simulation.RestoreTown(town, scope.WorldID, state.Clock)
 	}
 	return state, err
 }
 
 // OpenBakery initializes a fresh timeline once. Each later open restores its
 // saved layout and geography stream before projecting the current actor view.
-func OpenBakery(path string, scope simulation.Scope, seed int64, actor string) (simulation.Observation, error) {
-	scene, err := OpenBakeryScene(path, scope, seed, actor)
+func OpenTown(path string, scope simulation.Scope, seed int64, actor string) (simulation.Observation, error) {
+	scene, err := OpenTownScene(path, scope, seed, actor)
 	return scene.Observation, err
 }
 
-func OpenBakeryScene(path string, scope simulation.Scope, seed int64, actor string) (simulation.Scene, error) {
-	return OpenBakerySceneWithSetup(path, scope, seed, actor, simulation.BakerySetup{})
+func OpenTownScene(path string, scope simulation.Scope, seed int64, actor string) (simulation.Scene, error) {
+	return OpenTownSceneWithSetup(path, scope, seed, actor, simulation.TownSetup{})
 }
 
 // OpenBakerySceneWithSetup applies the selected content only to a new timeline.
-func OpenBakerySceneWithSetup(path string, scope simulation.Scope, seed int64, actor string, setup simulation.BakerySetup) (simulation.Scene, error) {
+func OpenTownSceneWithSetup(path string, scope simulation.Scope, seed int64, actor string, setup simulation.TownSetup) (simulation.Scene, error) {
 	var empty simulation.Scene
 	if !scope.Valid() {
 		return empty, fmt.Errorf("invalid world or timeline ID")
@@ -160,7 +160,10 @@ func OpenBakerySceneWithSetup(path string, scope simulation.Scope, seed int64, a
 		if setup.Pronouns == nil {
 			setup.Pronouns = lexicon.Pronouns
 		}
-		state.Bakery, err = setup.Generate(scope.WorldID, state.Clock)
+		if setup.CastIdentity == nil {
+			setup.CastIdentity = lexicon.CastIdentity
+		}
+		state.Town, err = setup.Generate(scope.WorldID, state.Clock)
 		if err == nil {
 			err = writeState(tx, scope, state)
 		}
@@ -168,7 +171,7 @@ func OpenBakerySceneWithSetup(path string, scope simulation.Scope, seed int64, a
 	if err != nil {
 		return empty, err
 	}
-	if state.Bakery == nil {
+	if state.Town == nil {
 		return empty, fmt.Errorf("timeline contains a different fixture")
 	}
 	view, err := state.Scene(scope, actor)
@@ -182,42 +185,42 @@ func OpenBakerySceneWithSetup(path string, scope simulation.Scope, seed int64, a
 }
 
 // BakeryActions reads the current committed scene, including actions by other sessions.
-func BakeryActions(path string, scope simulation.Scope, actor string) ([]simulation.ActionOption, error) {
-	bakery, err := readBakery(path, scope)
+func TownActions(path string, scope simulation.Scope, actor string) ([]simulation.ActionOption, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	return bakery.AvailableActions(scope, actor)
+	return town.AvailableActions(scope, actor)
 }
 
 // BakeryNotebook is a developer read of the selected actor's saved sightings.
-func BakeryNotebook(path string, scope simulation.Scope, actor string) ([]simulation.NotebookEntry, error) {
-	bakery, err := readBakery(path, scope)
+func TownNotebook(path string, scope simulation.Scope, actor string) ([]simulation.NotebookEntry, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	return bakery.Notebook(actor)
+	return town.Notebook(actor)
 }
 
 // BakeryAccounts reads the named character's sources from one committed snapshot.
-func BakeryAccounts(path string, scope simulation.Scope, actor string) ([]simulation.HeardAccount, error) {
-	bakery, err := readBakery(path, scope)
+func TownAccounts(path string, scope simulation.Scope, actor string) ([]simulation.HeardAccount, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	return bakery.Accounts(actor)
+	return town.Accounts(actor)
 }
 
 // BakeryDialogueChoices projects one speaker's lines at the committed head.
-func BakeryDialogueChoices(path string, scope simulation.Scope, actor, listener string) ([]simulation.DialogueChoice, error) {
-	bakery, err := readBakery(path, scope)
+func TownDialogueChoices(path string, scope simulation.Scope, actor, listener string) ([]simulation.DialogueChoice, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	return bakery.DialogueChoices(scope, actor, listener)
+	return town.DialogueChoices(scope, actor, listener)
 }
 
-func BakeryTableChoices(path string, scope simulation.Scope, actor string) ([]simulation.DialogueChoice, error) {
+func TownTableChoices(path string, scope simulation.Scope, actor string) ([]simulation.DialogueChoice, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {
 		return nil, err
@@ -236,284 +239,300 @@ func BakeryTableChoices(path string, scope simulation.Scope, actor string) ([]si
 }
 
 // BakeryRestPreference exposes one saved tendency to the developer inspector.
-func BakeryRestPreference(path string, scope simulation.Scope, actor string) (int, error) {
-	bakery, err := readBakery(path, scope)
+func TownRestPreference(path string, scope simulation.Scope, actor string) (int, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].RestInPlacePercent == 0 {
+	if town == nil || town.Entities[actor].RestInPlacePercent == 0 {
 		return 0, fmt.Errorf("no saved personality profile for %q", actor)
 	}
-	return bakery.Entities[actor].RestInPlacePercent, nil
+	return town.Entities[actor].RestInPlacePercent, nil
 }
 
 // BakeryRelationships exposes how much one actor likes and trusts each other
 // actor to the developer inspector. Both are hidden from players.
-func BakeryRelationships(path string, scope simulation.Scope, actor string) (affection, trust map[string]int, err error) {
-	bakery, err := readBakery(path, scope)
+func TownRelationships(path string, scope simulation.Scope, actor string) (affection, trust map[string]int, err error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, nil, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return nil, nil, fmt.Errorf("no saved actor %q", actor)
 	}
-	e := bakery.Entities[actor]
+	e := town.Entities[actor]
 	return maps.Clone(e.Affection), maps.Clone(e.Trust), nil
 }
 
 // BakeryTraits returns a saved character's personality traits for developer tools.
-func BakeryTraits(path string, scope simulation.Scope, actor string) ([]simulation.Trait, error) {
-	bakery, err := readBakery(path, scope)
+func TownTraits(path string, scope simulation.Scope, actor string) ([]simulation.Trait, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return nil, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.Traits(actor), nil
+	return town.Traits(actor), nil
 }
 
 // BakeryValues returns a saved character's values, for developer tools.
-func BakeryValues(path string, scope simulation.Scope, actor string) ([]string, error) {
-	bakery, err := readBakery(path, scope)
+func TownValues(path string, scope simulation.Scope, actor string) ([]string, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return nil, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.ValuesOf(actor), nil
+	return town.ValuesOf(actor), nil
 }
 
 // BakeryMemories returns a saved character's kept memories, for developer tools.
-func BakeryMemories(path string, scope simulation.Scope, actor string) ([]string, error) {
-	bakery, err := readBakery(path, scope)
+func TownMemories(path string, scope simulation.Scope, actor string) ([]string, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return nil, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.MemoriesOf(actor), nil
+	return town.MemoriesOf(actor), nil
 }
 
 // BakeryPlayerIdentity returns the player's seeded name, role and pronouns, for developer tools.
-func BakeryPlayerIdentity(path string, scope simulation.Scope, actor string) (name, role, subject, object, possessive string, err error) {
-	bakery, err := readBakery(path, scope)
+func TownPlayerIdentity(path string, scope simulation.Scope, actor string) (name, role, subject, object, possessive string, err error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return "", "", "", "", "", err
 	}
-	if bakery == nil {
+	if town == nil {
 		return "", "", "", "", "", fmt.Errorf("no saved town")
 	}
-	n, r, subj, obj, poss, ok := bakery.PlayerIdentityOf(actor)
+	n, r, subj, obj, poss, ok := town.PlayerIdentityOf(actor)
 	if !ok {
 		return "", "", "", "", "", fmt.Errorf("no saved player identity for %q", actor)
 	}
 	return n, r, subj, obj, poss, nil
 }
 
+// TownCastIdentity returns a saved person's identity and attraction, for developer tools.
+func TownCastIdentity(path string, scope simulation.Scope, actor string) (identity, attraction string, err error) {
+	town, err := readTown(path, scope)
+	if err != nil {
+		return "", "", err
+	}
+	if town == nil {
+		return "", "", fmt.Errorf("no saved town")
+	}
+	identity, attraction, ok := town.CastIdentityOf(actor)
+	if !ok {
+		return "", "", fmt.Errorf("no saved identity for %q", actor)
+	}
+	return identity, attraction, nil
+}
+
 // BakeryGoal returns a saved character's life goal, for developer tools.
-func BakeryGoal(path string, scope simulation.Scope, actor string) (string, error) {
-	bakery, err := readBakery(path, scope)
+func TownGoal(path string, scope simulation.Scope, actor string) (string, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return "", err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return "", fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.GoalOf(actor), nil
+	return town.GoalOf(actor), nil
 }
 
 // BakeryHardened returns how many deaths have hardened a saved character, for developer tools.
-func BakeryHardened(path string, scope simulation.Scope, actor string) (int, error) {
-	bakery, err := readBakery(path, scope)
+func TownHardened(path string, scope simulation.Scope, actor string) (int, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.HardenedOf(actor), nil
+	return town.HardenedOf(actor), nil
 }
 
 // BakeryGriefWay returns how a saved character grieves, and whether it shows, for developer tools.
-func BakeryGriefWay(path string, scope simulation.Scope, actor string) (string, bool, error) {
-	bakery, err := readBakery(path, scope)
+func TownGriefWay(path string, scope simulation.Scope, actor string) (string, bool, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return "", false, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return "", false, fmt.Errorf("no saved actor %q", actor)
 	}
-	way, shows := bakery.GriefWayOf(actor)
+	way, shows := town.GriefWayOf(actor)
 	return way, shows, nil
 }
 
 // BakeryMoodPace returns how long a saved character's low and good spirits take
 // to drift a step, in turns, and how many steps one feeling moves them, for developer tools.
-func BakeryMoodPace(path string, scope simulation.Scope, actor string) (low, good, swing int, err error) {
-	bakery, err := readBakery(path, scope)
+func TownMoodPace(path string, scope simulation.Scope, actor string) (low, good, swing int, err error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, 0, 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, 0, 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	low, good, swing = bakery.MoodPaceOf(actor)
+	low, good, swing = town.MoodPaceOf(actor)
 	return low, good, swing, nil
 }
 
 // BakeryPleasure returns a saved character's pleasure pace and goal joy, for developer tools.
-func BakeryPleasure(path string, scope simulation.Scope, actor string) (pace, goal int, err error) {
-	bakery, err := readBakery(path, scope)
+func TownPleasure(path string, scope simulation.Scope, actor string) (pace, goal int, err error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	pace, goal = bakery.PleasureOf(actor)
+	pace, goal = town.PleasureOf(actor)
 	return pace, goal, nil
 }
 
 // BakeryFaceWays returns a saved character's expression styles, for developer tools.
-func BakeryFaceWays(path string, scope simulation.Scope, actor string) ([]string, error) {
-	bakery, err := readBakery(path, scope)
+func TownFaceWays(path string, scope simulation.Scope, actor string) ([]string, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return nil, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.FaceWaysOf(actor), nil
+	return town.FaceWaysOf(actor), nil
 }
 
 // BakeryFearWay returns a saved character's fear response, for developer tools.
-func BakeryFearWay(path string, scope simulation.Scope, actor string) ([]string, error) {
-	bakery, err := readBakery(path, scope)
+func TownFearWay(path string, scope simulation.Scope, actor string) ([]string, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return nil, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.FearWayOf(actor), nil
+	return town.FearWayOf(actor), nil
 }
 
 // BakeryKin returns who a saved character is kindred with and at odds with, for developer tools.
-func BakeryKin(path string, scope simulation.Scope, actor string) (kindred, atOdds []string, err error) {
-	bakery, err := readBakery(path, scope)
+func TownKin(path string, scope simulation.Scope, actor string) (kindred, atOdds []string, err error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return nil, nil, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return nil, nil, fmt.Errorf("no saved actor %q", actor)
 	}
-	kindred, atOdds = bakery.Kin(actor)
+	kindred, atOdds = town.Kin(actor)
 	return kindred, atOdds, nil
 }
 
 // BakeryEmotionalStrain returns a saved character's emotional endurance and current strain.
-func BakeryEmotionalStrain(path string, scope simulation.Scope, actor string) (level, strain int, err error) {
-	bakery, err := readBakery(path, scope)
+func TownEmotionalStrain(path string, scope simulation.Scope, actor string) (level, strain int, err error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	level, strain = bakery.EmotionalStrain(actor)
+	level, strain = town.EmotionalStrain(actor)
 	return level, strain, nil
 }
 
 // BakeryMood returns a saved character's mood for developer tools.
-func BakeryMood(path string, scope simulation.Scope, actor string) (int, error) {
-	bakery, err := readBakery(path, scope)
+func TownMood(path string, scope simulation.Scope, actor string) (int, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.MoodOf(actor), nil
+	return town.MoodOf(actor), nil
 }
 
 // BakeryCensus returns everyone who lives in a saved town, and the size of
 // town the player chose, for developer tools.
-func BakeryCensus(path string, scope simulation.Scope) (string, int, []simulation.Resident, error) {
-	bakery, err := readBakery(path, scope)
+func TownCensus(path string, scope simulation.Scope) (string, int, []simulation.Resident, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return "", 0, nil, err
 	}
-	if bakery == nil {
+	if town == nil {
 		return "", 0, nil, fmt.Errorf("no saved town")
 	}
-	size, population := bakery.TownSize()
-	return size, population, bakery.Census(), nil
+	size, population := town.TownSize()
+	return size, population, town.Census(), nil
 }
 
 // BakeryStrength returns a saved character's strength for developer tools.
-func BakeryStrength(path string, scope simulation.Scope, actor string) (int, error) {
-	bakery, err := readBakery(path, scope)
+func TownStrength(path string, scope simulation.Scope, actor string) (int, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.StrengthOf(actor), nil
+	return town.StrengthOf(actor), nil
 }
 
 // BakeryIntellect returns a saved character's intellect for developer tools.
-func BakeryIntellect(path string, scope simulation.Scope, actor string) (int, error) {
-	bakery, err := readBakery(path, scope)
+func TownIntellect(path string, scope simulation.Scope, actor string) (int, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.IntellectOf(actor), nil
+	return town.IntellectOf(actor), nil
 }
 
 // BakeryCharm returns a saved character's charm for developer tools.
-func BakeryCharm(path string, scope simulation.Scope, actor string) (int, error) {
-	bakery, err := readBakery(path, scope)
+func TownCharm(path string, scope simulation.Scope, actor string) (int, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.CharmOf(actor), nil
+	return town.CharmOf(actor), nil
 }
 
 // BakeryCoordination returns a saved character's coordination for developer tools.
-func BakeryCoordination(path string, scope simulation.Scope, actor string) (int, error) {
-	bakery, err := readBakery(path, scope)
+func TownCoordination(path string, scope simulation.Scope, actor string) (int, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.CoordinationOf(actor), nil
+	return town.CoordinationOf(actor), nil
 }
 
 // BakeryPerception returns a saved character's perception for developer tools.
-func BakeryPerception(path string, scope simulation.Scope, actor string) (int, error) {
-	bakery, err := readBakery(path, scope)
+func TownPerception(path string, scope simulation.Scope, actor string) (int, error) {
+	town, err := readTown(path, scope)
 	if err != nil {
 		return 0, err
 	}
-	if bakery == nil || bakery.Entities[actor].Kind != simulation.Actor {
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
 		return 0, fmt.Errorf("no saved actor %q", actor)
 	}
-	return bakery.PerceptionOf(actor), nil
+	return town.PerceptionOf(actor), nil
 }
 
-func readBakery(path string, scope simulation.Scope) (*simulation.Bakery, error) {
+func readTown(path string, scope simulation.Scope) (*simulation.Town, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {
 		return nil, err
@@ -528,11 +547,11 @@ func readBakery(path string, scope simulation.Scope) (*simulation.Bakery, error)
 	if err != nil {
 		return nil, err
 	}
-	return state.Bakery, nil
+	return state.Town, nil
 }
 
 // BakeryReceipt looks up one committed request when resuming an explicit batch.
-func BakeryReceipt(path string, scope simulation.Scope, actor, request string) (*simulation.Receipt, error) {
+func TownReceipt(path string, scope simulation.Scope, actor, request string) (*simulation.Receipt, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {
 		return nil, err
@@ -590,20 +609,20 @@ func writeState(tx *sql.Tx, scope simulation.Scope, state timelineState) error {
 	if err != nil {
 		return err
 	}
-	var bakery []byte
-	if state.Bakery != nil {
-		bakery, err = state.Bakery.Snapshot()
+	var town []byte
+	if state.Town != nil {
+		town, err = state.Town.Snapshot()
 		if err != nil {
 			return err
 		}
 	}
-	_, err = tx.Exec(`INSERT INTO timeline_state(world,timeline,clock,last_sequence,bakery) VALUES (?,?,?,?,?)
-		ON CONFLICT(world,timeline) DO UPDATE SET clock=excluded.clock, last_sequence=excluded.last_sequence, bakery=excluded.bakery`,
-		scope.WorldID, scope.TimelineID, clock, state.sequence, bakery)
+	_, err = tx.Exec(`INSERT INTO timeline_state(world,timeline,clock,last_sequence,town) VALUES (?,?,?,?,?)
+		ON CONFLICT(world,timeline) DO UPDATE SET clock=excluded.clock, last_sequence=excluded.last_sequence, town=excluded.town`,
+		scope.WorldID, scope.TimelineID, clock, state.sequence, town)
 	if err != nil {
 		return err
 	}
-	return saveTownRows(tx, scope.WorldID, scope.TimelineID, state.Bakery)
+	return saveTownRows(tx, scope.WorldID, scope.TimelineID, state.Town)
 }
 
 func openTimelineDB(path string, readOnly bool) (*sql.DB, error) {

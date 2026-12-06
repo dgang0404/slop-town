@@ -7,16 +7,16 @@ import (
 )
 
 func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
-	c := bakeryCoordinator(t, 42)
+	c := townCoordinator(t, 42)
 	const streetID = "town/street-spoon"
-	spoon := c.bakery.Entities[spoonID]
-	spoon.Placement = c.bakery.Entities[playerID].Placement
-	c.bakery.Entities[streetID] = spoon
-	commitBakeryAction(t, c, playerID, ActionWait, ActionArgs{})
-	enterBakery(t, c, playerID)
-	commitBakeryAction(t, c, playerID, ActionOpen, ActionArgs{Target: crateID})
-	commitBakeryAction(t, c, playerID, ActionTake, ActionArgs{Target: spoonID})
-	commitBakeryAction(t, c, playerID, ActionDrop, ActionArgs{Target: spoonID})
+	spoon := c.town.Entities[spoonID]
+	spoon.Placement = c.town.Entities[playerID].Placement
+	c.town.Entities[streetID] = spoon
+	commitTownAction(t, c, playerID, ActionWait, ActionArgs{})
+	enterWorkplace(t, c, playerID)
+	commitTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: crateID})
+	commitTownAction(t, c, playerID, ActionTake, ActionArgs{Target: spoonID})
+	commitTownAction(t, c, playerID, ActionDrop, ActionArgs{Target: spoonID})
 	book, err := c.Journal(playerID)
 	if err != nil {
 		t.Fatal(err)
@@ -51,18 +51,18 @@ func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
 }
 
 func TestLastSeenSpoonFollowsTheObserver(t *testing.T) {
-	c := bakeryCoordinator(t, 42)
+	c := townCoordinator(t, 42)
 	const baker = "town/baker"
-	c.bakery.Entities[baker] = SpatialEntity{Name: "baker", Kind: Actor, Placement: c.bakery.Entities[crateID].Placement}
-	enterBakery(t, c, playerID)
+	c.town.Entities[baker] = SpatialEntity{Name: "baker", Kind: Actor, Placement: c.town.Entities[crateID].Placement}
+	enterWorkplace(t, c, playerID)
 	crate, spoon := ActionArgs{Target: crateID}, ActionArgs{Target: spoonID}
-	commitBakeryAction(t, c, playerID, ActionOpen, crate)
-	commitBakeryAction(t, c, playerID, ActionClose, crate)
-	commitBakeryAction(t, c, playerID, ActionMove, ActionArgs{Direction: West})
-	commitBakeryAction(t, c, playerID, ActionMove, ActionArgs{Direction: West})
-	commitBakeryAction(t, c, playerID, ActionClose, ActionArgs{Target: doorID})
-	commitBakeryAction(t, c, baker, ActionOpen, crate)
-	commitBakeryAction(t, c, baker, ActionTake, spoon)
+	commitTownAction(t, c, playerID, ActionOpen, crate)
+	commitTownAction(t, c, playerID, ActionClose, crate)
+	commitTownAction(t, c, playerID, ActionMove, ActionArgs{Direction: West})
+	commitTownAction(t, c, playerID, ActionMove, ActionArgs{Direction: West})
+	commitTownAction(t, c, playerID, ActionClose, ActionArgs{Target: doorID})
+	commitTownAction(t, c, baker, ActionOpen, crate)
+	commitTownAction(t, c, baker, ActionTake, spoon)
 
 	check := func(actor string, want DiscoveryLocation) {
 		t.Helper()
@@ -84,10 +84,10 @@ func TestLastSeenSpoonFollowsTheObserver(t *testing.T) {
 	}
 	check(playerID, LocationContainer)
 	check(baker, LocationInventory)
-	enterBakery(t, c, playerID)
+	enterWorkplace(t, c, playerID)
 	check(playerID, LocationContainer)
-	commitBakeryAction(t, c, baker, ActionDrop, spoon)
-	commitBakeryAction(t, c, playerID, ActionWait, ActionArgs{})
+	commitTownAction(t, c, baker, ActionDrop, spoon)
+	commitTownAction(t, c, playerID, ActionWait, ActionArgs{})
 	check(playerID, LocationBearing)
 }
 

@@ -9,8 +9,8 @@ import (
 )
 
 func TestDialogueKnowledgeAndAttribution(t *testing.T) {
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,14 +91,14 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 	}
 
 	// A changed save cannot point a report back to the exchange that created it.
-	for i, entry := range c.bakery.Notebooks[player] {
+	for i, entry := range c.town.Notebooks[player] {
 		if entry.Action == ActionSpeak {
-			c.bakery.Notebooks[player][i].Reported = entry.SourceSequence
-			raw, err := c.bakery.Snapshot()
+			c.town.Notebooks[player][i].Reported = entry.SourceSequence
+			raw, err := c.town.Snapshot()
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := RestoreBakery(raw, c.scope.WorldID, c.clock); err == nil {
+			if _, err := RestoreTown(raw, c.scope.WorldID, c.clock); err == nil {
 				t.Fatal("restored circular report")
 			}
 			return
@@ -108,8 +108,8 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 }
 
 func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
-	const player, porter = "bakery/player", "bakery/porter"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, porter = "town/player", "town/porter"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,8 +118,8 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 		t.Fatal(r)
 	}
 	for i := range 14 {
-		e := SpatialEntity{Name: fmt.Sprintf("parcel %02d", i), Kind: Item, Placement: c.bakery.Entities[player].Placement, Portable: true}
-		c.bakery.Entities["bakery/"+e.Name] = e
+		e := SpatialEntity{Name: fmt.Sprintf("parcel %02d", i), Kind: Item, Placement: c.town.Entities[player].Placement, Portable: true}
+		c.town.Entities["town/"+e.Name] = e
 	}
 	choices, err := c.DialogueChoices(player, porter)
 	if err != nil || len(choices) != 11 {
@@ -138,15 +138,15 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 	}
 	choice := choices[10]
 	p := spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: porter, Speech: choice.Line})
-	hidden := c.bakery.Entities[choice.Line.Topic]
-	hidden.Placement = Placement{HolderID: "bakery/crate"}
-	c.bakery.Entities[choice.Line.Topic] = hidden
+	hidden := c.town.Entities[choice.Line.Topic]
+	hidden.Placement = Placement{HolderID: "town/crate"}
+	c.town.Entities[choice.Line.Topic] = hidden
 	if r := submitUnchanged(t, c, player, p); r.Code != "line_unavailable" {
 		t.Fatal(r)
 	}
-	worker := c.bakery.Entities[porter]
+	worker := c.town.Entities[porter]
 	worker.Placement.Cell.X, worker.Placement.Cell.Y = 0, 3
-	c.bakery.Entities[porter] = worker
+	c.town.Entities[porter] = worker
 	p.Args.Speech = choices[0].Line
 	if r := submitUnchanged(t, c, player, p); r.Code != "target_unavailable" {
 		t.Fatal(r)
@@ -154,12 +154,12 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 }
 
 func TestDialogueAnswersFromListenersOwnView(t *testing.T) {
-	const player, porter, spoon = "bakery/player", "bakery/porter", "bakery/spoon"
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, porter, spoon = "town/player", "town/porter", "town/spoon"
+	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	worker := b.Entities[porter]
 	worker.Placement = b.Entities[player].Placement
 	worker.SeekingRestSpot = true

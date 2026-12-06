@@ -13,14 +13,14 @@ const workplaceStaffVersion = 121
 
 var fixtureStaff = []catalog.StaffPost{{Role: "baker", Station: "inside"}, {Role: "porter", Station: "street"}}
 
-func (b *Bakery) staffPosts() []catalog.StaffPost {
+func (b *Town) staffPosts() []catalog.StaffPost {
 	if b.Staff != nil {
 		return b.Staff
 	}
 	return fixtureStaff
 }
 
-func (b *Bakery) staffRole(localID string) bool {
+func (b *Town) staffRole(localID string) bool {
 	for _, post := range b.staffPosts() {
 		if post.LocalID() == localID {
 			return true
@@ -29,7 +29,7 @@ func (b *Bakery) staffRole(localID string) bool {
 	return false
 }
 
-func (b *Bakery) validateStaff() error {
+func (b *Town) validateStaff() error {
 	if b.ContentVersion < workplaceStaffVersion {
 		if b.Staff != nil {
 			return fmt.Errorf("unexpected workplace staff")
@@ -65,12 +65,12 @@ func (b *Bakery) validateStaff() error {
 	return nil
 }
 
-func (b *Bakery) addWorkplaceStaff() error {
+func (b *Town) addWorkplaceStaff() error {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	inside := b.Entities[b.streetDoorID()].Placement
 	inside.Cell.X++
 	street := b.Entities[b.playerID()].Placement
-	street.Cell.Y = bakeryHeight - 1
+	street.Cell.Y = roomHeight - 1
 	for _, post := range b.staffPosts() {
 		var at Placement
 		switch post.Station {

@@ -69,7 +69,75 @@ func recapSentence(voice string, l simulation.RecapLine) string {
 	if phrase == "" {
 		return ""
 	}
-	return strings.NewReplacer("{Who}", capitalizeFirst(l.Who), "{who}", l.Who, "{where}", l.Where).Replace(phrase)
+	subject := phraseSubject(l.Subject)
+	return strings.NewReplacer(
+		"{Who}", capitalizeFirst(l.Who),
+		"{who}", l.Who,
+		"{where}", l.Where,
+		"{subject}", subject,
+		"{possessive}", phrasePossessive(l.Possessive),
+		"{were}", phraseWere(subject),
+		"{werent}", phraseWerent(subject),
+		"{theyd}", phraseTheyd(subject),
+	).Replace(phrase)
+}
+
+// An empty pronoun stays they, them or their. she and he take the matching verb.
+func phraseSubject(s string) string {
+	if s == "" {
+		return "they"
+	}
+	return s
+}
+
+func phraseObject(s string) string {
+	if s == "" {
+		return "them"
+	}
+	return s
+}
+
+func phrasePossessive(s string) string {
+	if s == "" {
+		return "their"
+	}
+	return s
+}
+
+func phraseReflexive(subject string) string {
+	switch phraseSubject(subject) {
+	case "she":
+		return "herself"
+	case "he":
+		return "himself"
+	default:
+		return "themselves"
+	}
+}
+
+func phraseWere(subject string) string {
+	if phraseSubject(subject) == "they" {
+		return "were"
+	}
+	return "was"
+}
+
+func phraseWerent(subject string) string {
+	if phraseSubject(subject) == "they" {
+		return "weren't"
+	}
+	return "wasn't"
+}
+
+func phraseTheyd(subject string) string {
+	switch phraseSubject(subject) {
+	case "she":
+		return "she'd"
+	case "he":
+		return "he'd"
+	default:
+		return "they'd"
+	}
 }
 
 // metTogether folds meetings told one after another into one line, so the

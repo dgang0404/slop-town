@@ -26,7 +26,7 @@ const (
 // heardRumorsNaming are the rumors this witness overheard being told to this
 // listener that name the witness, that the witness didn't see, and that they
 // haven't corrected yet. Most recent first.
-func (b *Bakery) heardRumorsNaming(witness, listener string) []NotebookEntry {
+func (b *Town) heardRumorsNaming(witness, listener string) []NotebookEntry {
 	if b.ContentVersion < correctionVersion || witness == listener {
 		return nil
 	}
@@ -56,7 +56,7 @@ func (b *Bakery) heardRumorsNaming(witness, listener string) []NotebookEntry {
 }
 
 // correctionWords is how the witness sets the record straight with the listener.
-func (b *Bakery) correctionWords(rumor NotebookEntry, listener string) string {
+func (b *Town) correctionWords(rumor NotebookEntry, listener string) string {
 	who := "the " + b.Entities[rumor.About].Name
 	if rumor.About == listener {
 		who = "you"
@@ -68,7 +68,7 @@ func (b *Bakery) correctionWords(rumor NotebookEntry, listener string) string {
 	return claim + " I never saw that."
 }
 
-func (b *Bakery) correctionLines(speaker, listener string) []DialogueChoice {
+func (b *Town) correctionLines(speaker, listener string) []DialogueChoice {
 	var lines []DialogueChoice
 	for _, e := range b.heardRumorsNaming(speaker, listener) {
 		line := SpeechLine{Topic: e.Subject, Intent: correctIntent, Tone: "careful", Source: e.SourceSequence}
@@ -79,7 +79,7 @@ func (b *Bakery) correctionLines(speaker, listener string) []DialogueChoice {
 
 // heldRumor is the listener's own memory of the rumor told at this sequence,
 // if they haven't checked it yet.
-func (b *Bakery) heldRumor(listener string, sequence uint64) (NotebookEntry, bool) {
+func (b *Town) heldRumor(listener string, sequence uint64) (NotebookEntry, bool) {
 	for _, e := range b.openRumors(listener) {
 		if e.SourceSequence == sequence {
 			return e, true
@@ -89,7 +89,7 @@ func (b *Bakery) heldRumor(listener string, sequence uint64) (NotebookEntry, boo
 }
 
 // correctionExchange is the witness telling the listener the rumor at this sequence wasn't true.
-func (b *Bakery) correctionExchange(speaker, listener string, sequence uint64) (Exchange, bool) {
+func (b *Town) correctionExchange(speaker, listener string, sequence uint64) (Exchange, bool) {
 	i := slices.IndexFunc(b.heardRumorsNaming(speaker, listener), func(e NotebookEntry) bool { return e.SourceSequence == sequence })
 	if i < 0 {
 		return Exchange{}, false
@@ -103,7 +103,7 @@ func (b *Bakery) correctionExchange(speaker, listener string, sequence uint64) (
 	return x, true
 }
 
-func (b *Bakery) correctRumor(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+func (b *Town) correctRumor(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	x, ok := b.correctionExchange(view.ObserverID, listener, line.Source)
 	if !ok {
 		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
@@ -113,7 +113,7 @@ func (b *Bakery) correctRumor(view Observation, listener string, line SpeechLine
 }
 
 // residentCorrection is a resident setting the record straight with the listener, if they have one to correct.
-func (b *Bakery) residentCorrection(speaker, listener string) spatialEffect {
+func (b *Town) residentCorrection(speaker, listener string) spatialEffect {
 	rumors := b.heardRumorsNaming(speaker, listener)
 	if len(rumors) == 0 {
 		return spatialEffect{}
@@ -126,7 +126,7 @@ func (b *Bakery) residentCorrection(speaker, listener string) spatialEffect {
 // recordCorrection keeps the correction in both notebooks. The witness
 // remembers having corrected it. The listener, if they still held the rumor,
 // keeps the witness's denial as if they had asked.
-func (b *Bakery) recordCorrection(event Event) {
+func (b *Town) recordCorrection(event Event) {
 	x := event.Payload.Dialogue
 	speaker, listener, rumor := event.ActorID, event.Payload.Target, x.Statement.Source
 	if held, open := b.heldRumor(listener, rumor); open {
@@ -139,7 +139,7 @@ func (b *Bakery) recordCorrection(event Event) {
 
 // correctionTrust lowers the listener's trust in whoever told them the rumor,
 // if this correction settled it.
-func (b *Bakery) correctionTrust(event Event) {
+func (b *Town) correctionTrust(event Event) {
 	settled, ok := b.entryAt(event.Payload.Target, event.Sequence)
 	if !ok || settled.Checked == 0 {
 		return

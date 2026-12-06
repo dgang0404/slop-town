@@ -13,7 +13,7 @@ import (
 // turn is about an hour. On town time it takes the same three hours.
 const mailTurns = 3
 
-func (b *Bakery) mailDelay() int64 {
+func (b *Town) mailDelay() int64 {
 	if b.MinuteClock && b.ClockRules >= mailOnTownTime {
 		return mailTurns * 60
 	}
@@ -30,7 +30,7 @@ type letter struct {
 	ReplyTo                 uint64 `json:",omitempty"`
 }
 
-func (b *Bakery) addressOf(person string) string {
+func (b *Town) addressOf(person string) string {
 	role, ok := strings.CutPrefix(person, url.PathEscape(b.WorldID)+"/")
 	if !ok || b.ContentVersion < mailContentVersion || b.Entities[person].Kind != Actor {
 		return ""
@@ -54,7 +54,7 @@ func validLetterBody(body string) bool {
 		!strings.ContainsFunc(body, func(r rune) bool { return !unicode.IsPrint(r) })
 }
 
-func (b *Bakery) postLetter(actor string, p Proposal) (spatialEffect, *actionFailure) {
+func (b *Town) postLetter(actor string, p Proposal) (spatialEffect, *actionFailure) {
 	args := p.Args
 	if args != (ActionArgs{Target: args.Target, Body: args.Body}) || !validID(args.Target) || !validLetterBody(args.Body) {
 		return spatialEffect{}, &actionFailure{"invalid_request", "Write one line of up to 500 printable characters."}
@@ -73,7 +73,7 @@ func (b *Bakery) postLetter(actor string, p Proposal) (spatialEffect, *actionFai
 		message: "You post a letter to the " + b.Entities[ref].Name + " at " + c.Address + "."}, nil
 }
 
-func (b *Bakery) readLetter(actor string) (spatialEffect, *actionFailure) {
+func (b *Town) readLetter(actor string) (spatialEffect, *actionFailure) {
 	for _, l := range b.Letters {
 		if l.To == actor && l.Delivered && l.ReadTick == 0 {
 			return spatialEffect{kind: "letter_read", entityID: actor, entity: b.Entities[actor], payload: EventPayload{LetterSequence: l.Post, Target: l.From, Body: l.Body},
@@ -84,7 +84,7 @@ func (b *Bakery) readLetter(actor string) (spatialEffect, *actionFailure) {
 }
 
 // Workers can open their post or answer it during a free turn. A reply never asks for another acknowledgment.
-func (b *Bakery) residentMail(actor string) spatialEffect {
+func (b *Town) residentMail(actor string) spatialEffect {
 	if effect, failure := b.readLetter(actor); failure == nil {
 		return effect
 	}
@@ -107,7 +107,7 @@ func (b *Bakery) residentMail(actor string) spatialEffect {
 	return spatialEffect{}
 }
 
-func (b *Bakery) deliverMail(events []Event) []Event {
+func (b *Town) deliverMail(events []Event) []Event {
 	turn := events[0]
 	for i, l := range b.Letters {
 		if l.Delivered || turn.Tick-l.Tick < b.mailDelay() {
@@ -121,7 +121,7 @@ func (b *Bakery) deliverMail(events []Event) []Event {
 	return events
 }
 
-func (b *Bakery) validateCorrespondence(tick int64) error {
+func (b *Town) validateCorrespondence(tick int64) error {
 	seen := make(map[[2]string]sharedContact)
 	seenNumbers := make(map[[2]string]bool)
 	var lastShare uint64

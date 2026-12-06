@@ -48,7 +48,7 @@ func startingCharm(difficulty string) int {
 }
 
 // giveCharm sets everyone's starting charm in a new town.
-func (b *Bakery) giveCharm() {
+func (b *Town) giveCharm() {
 	if b.ContentVersion < charmVersion {
 		return
 	}
@@ -69,13 +69,13 @@ func (b *Bakery) giveCharm() {
 	}
 }
 
-func (b *Bakery) charmAtLeast(id string, level int) bool {
+func (b *Town) charmAtLeast(id string, level int) bool {
 	return b.ContentVersion >= charmVersion && b.Entities[id].Charm >= level
 }
 
 // canApologize reports whether the speaker can smooth things over with the
 // listener: charming enough, and the listener's irritation shows.
-func (b *Bakery) canApologize(view Observation, listener string) bool {
+func (b *Town) canApologize(view Observation, listener string) bool {
 	if b.ContentVersion >= facesVersion {
 		kind := b.expressionKindFor(listener, setJaw)
 		return b.charmAtLeast(view.ObserverID, smoothingLevel) && b.Entities[listener].Irritated > 0 &&
@@ -85,7 +85,7 @@ func (b *Bakery) canApologize(view Observation, listener string) bool {
 }
 
 // smoothOver eases the listener's irritation a step after an apology.
-func (b *Bakery) smoothOver(event Event) {
+func (b *Town) smoothOver(event Event) {
 	if !event.Payload.Dialogue.Smoothed {
 		return
 	}
@@ -100,23 +100,23 @@ func (b *Bakery) smoothOver(event Event) {
 }
 
 // firstImpression lets a charming person be liked a step from their introduction.
-func (b *Bakery) firstImpression(event Event, firstMeeting bool) {
+func (b *Town) firstImpression(event Event, firstMeeting bool) {
 	if firstMeeting && b.charmAtLeast(event.ActorID, firstImpressionLvl) {
 		b.warmTo(event.Payload.Target, event.ActorID)
 	}
 }
 
 // practiseCharm counts a friendly line as practice.
-func (b *Bakery) practiseCharm(e *SpatialEntity, line SpeechLine) {
+func (b *Town) practiseCharm(e *SpatialEntity, line SpeechLine) {
 	if b.ContentVersion >= charmVersion && friendlyIntents[line.Intent] {
 		b.practice(&e.Charm, &e.CharmPractice, &e.CharmTick, maxCharm, b.now)
 	}
 }
 
 // CharmOf is a character's charm, for developer tools.
-func (b *Bakery) CharmOf(id string) int { return b.Entities[id].Charm }
+func (b *Town) CharmOf(id string) int { return b.Entities[id].Charm }
 
-func (b *Bakery) validCharm(id string, e SpatialEntity) error {
+func (b *Town) validCharm(id string, e SpatialEntity) error {
 	if e.Charm == 0 && e.CharmPractice == 0 && e.CharmTick == 0 {
 		return nil
 	}

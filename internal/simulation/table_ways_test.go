@@ -17,9 +17,9 @@ func intents(choices []DialogueChoice) map[string]int {
 // The player starts in the middle of the scale, where the table offers its
 // ordinary questions. Older towns keep a player without a level.
 func TestThePlayerStartsMidScale(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	if b.ContentVersion != latestTableVersion || b.Entities[player].Outgoing != middleOutgoing {
 		t.Fatal(b.ContentVersion, b.Entities[player].Outgoing)
 	}
@@ -28,7 +28,7 @@ func TestThePlayerStartsMidScale(t *testing.T) {
 	if err != nil || len(choices) != len(tableQuestions) || intents(choices)["ask"] != 4 {
 		t.Fatal(choices, err)
 	}
-	b = c.bakery // Each turn commits a new state.
+	b = c.town // Each turn commits a new state.
 	// Among the two strangers at the table, the player is at 4: the middle.
 	if got := b.readinessIn(player, append(b.tableMembers(mustObserve(t, b, player)), player)); got != middleOutgoing-1 {
 		t.Fatal(got)
@@ -40,14 +40,14 @@ func TestThePlayerStartsMidScale(t *testing.T) {
 		t.Fatal("restored a player who did not start mid-scale")
 	}
 	plain := secondTableTown(t, false)
-	if plain.bakery.Entities[player].Outgoing != 0 {
+	if plain.town.Entities[player].Outgoing != 0 {
 		t.Fatal("an ordinary town gave the player a level")
 	}
 }
 
-func mustObserve(t *testing.T, b *Bakery, id string) Observation {
+func mustObserve(t *testing.T, b *Town, id string) Observation {
 	t.Helper()
-	view, err := b.Observe(Scope{"bakery", "main"}, id)
+	view, err := b.Observe(Scope{"town", "main"}, id)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,8 +58,8 @@ func mustObserve(t *testing.T, b *Bakery, id string) Observation {
 // with one person, who answers just the player. Nobody else answers first and
 // there is no silence to be embarrassed by.
 func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
-	c := feelingsTown(t, 1)
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	c := feelingsTown(t, 18)
 	walkTo(t, c, South, South)
 	sounds := tableQuestions[3].Line
 	if r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: sounds})); !strings.Contains(r.Message, "Nobody at the table answers.") {
@@ -80,7 +80,7 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 	if r.Status != "accepted" || r.Message != "You quietly ask the clerk, “What sounds have you heard lately?”\nThe clerk answers quietly, “Nothing comes to mind.”" {
 		t.Fatal(r)
 	}
-	if me := c.bakery.Entities[player]; me.Embarrassed != 1 {
+	if me := c.town.Entities[player]; me.Embarrassed != 1 {
 		t.Fatal("a quiet answer changed the embarrassment", me.Embarrassed)
 	}
 	pages, err := c.Journal(player)
@@ -90,15 +90,15 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 	if last := pages[len(pages)-1].Conversation; !last.Quietly || last.With != "clerk" || last.Reply != "Nothing comes to mind." {
 		t.Fatal(last)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
 	// A line for someone not at the table, or an outgoing line, is refused.
 	stray := quiet.Line
-	stray.To = "bakery/baker"
+	stray.To = "town/baker"
 	draw := quiet.Line
 	draw.Intent = drawInIntent
 	for _, line := range []SpeechLine{stray, draw} {
@@ -108,12 +108,12 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 	}
 	// Introverted among people they know, the player keeps the whole-table questions too.
 	for _, who := range []string{guest, clerk} {
-		c.bakery.Notebooks[player] = append(c.bakery.Notebooks[player], NotebookEntry{Action: ActionIntroduce, Subject: who, Target: player})
+		c.town.Notebooks[player] = append(c.town.Notebooks[player], NotebookEntry{Action: ActionIntroduce, Subject: who, Target: player})
 	}
-	me := c.bakery.Entities[player]
+	me := c.town.Entities[player]
 	me.Embarrassed, me.EmbarrassedFade = 3, 30
-	c.bakery.Entities[player] = me
-	if got := intents(c.bakery.tableWays(player, c.bakery.tableMembers(mustObserve(t, c.bakery, player)))); got["ask"] != 4 || got[askQuietlyIntent] != 8 {
+	c.town.Entities[player] = me
+	if got := intents(c.town.tableWays(player, c.town.tableMembers(mustObserve(t, c.town, player)))); got["ask"] != 4 || got[askQuietlyIntent] != 8 {
 		t.Fatal(got)
 	}
 }
@@ -122,12 +122,12 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 // quietest person in by name. They answer for themselves and are pleased to
 // be included.
 func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
-	me := c.bakery.Entities[player]
+	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60
-	c.bakery.Entities[player] = me
+	c.town.Entities[player] = me
 	choices, err := c.TableChoices(player)
 	if err != nil {
 		t.Fatal(err)
@@ -144,7 +144,7 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	if r.Status != "accepted" || !strings.HasPrefix(r.Message, "You turn to the guest. “Guest, what have you seen around here?”\nThe guest replies, “") {
 		t.Fatal(r)
 	}
-	if g := c.bakery.Entities[guest]; g.Pleased != 1 || g.PleasedFade != 60 {
+	if g := c.town.Entities[guest]; g.Pleased != 1 || g.PleasedFade != 60 {
 		t.Fatal(g.Pleased, g.PleasedFade)
 	}
 	pages, err := c.Journal(player)
@@ -154,12 +154,12 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	if last := pages[len(pages)-1].Conversation; !last.DrewIn || last.With != "guest" {
 		t.Fatal(last)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
 	// A version 41 town offers only the ordinary questions.
-	c.bakery.ContentVersion = companyShiftVersion
-	if got := intents(c.bakery.tableWays(player, c.bakery.tableMembers(mustObserve(t, c.bakery, player)))); got["ask"] != 4 || len(got) != 1 {
+	c.town.ContentVersion = companyShiftVersion
+	if got := intents(c.town.tableWays(player, c.town.tableMembers(mustObserve(t, c.town, player)))); got["ask"] != 4 || len(got) != 1 {
 		t.Fatal(got)
 	}
 }

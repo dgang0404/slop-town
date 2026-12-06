@@ -16,7 +16,7 @@ const cutInIntent = "cut_in"
 
 // Irritation lingers: on town time a step lasts six hours, most of a day; on
 // the 24-turn day, six turns.
-func (b *Bakery) irritatedStep() int {
+func (b *Town) irritatedStep() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return 6 * 60
 	}
@@ -25,7 +25,7 @@ func (b *Bakery) irritatedStep() int {
 
 // tableSpeaker is the person at the table the actor heard speaking on the
 // last turn, if any.
-func (b *Bakery) tableSpeaker(actor string, members []string) string {
+func (b *Town) tableSpeaker(actor string, members []string) string {
 	if b.ContentVersion < cutInVersion || b.now <= 1 {
 		return ""
 	}
@@ -39,7 +39,7 @@ func (b *Bakery) tableSpeaker(actor string, members []string) string {
 	return ""
 }
 
-func (b *Bakery) cutInLines(speaker string) []DialogueChoice {
+func (b *Town) cutInLines(speaker string) []DialogueChoice {
 	var lines []DialogueChoice
 	for _, q := range tableQuestions {
 		line := q.Line
@@ -50,7 +50,7 @@ func (b *Bakery) cutInLines(speaker string) []DialogueChoice {
 }
 
 // cutInLands rolls who keeps the floor. An irritated speaker is a step harder to cut in on.
-func (b *Bakery) cutInLands(actor, speaker string, circle []string) bool {
+func (b *Town) cutInLands(actor, speaker string, circle []string) bool {
 	mine, theirs := b.readinessIn(actor, circle), b.readinessIn(speaker, circle)
 	if b.Entities[speaker].Irritated > 0 {
 		theirs++
@@ -58,7 +58,7 @@ func (b *Bakery) cutInLands(actor, speaker string, circle []string) bool {
 	return int(seededSample(b.Seed, "cut-in", uint64(b.now))%uint64(mine+theirs)) < mine
 }
 
-func (b *Bakery) cutIn(view Observation, line SpeechLine, members []string) (spatialEffect, *actionFailure) {
+func (b *Town) cutIn(view Observation, line SpeechLine, members []string) (spatialEffect, *actionFailure) {
 	var question DialogueChoice
 	for _, q := range tableQuestions {
 		if q.Line.Topic == line.Topic {
@@ -89,7 +89,7 @@ func (b *Bakery) cutIn(view Observation, line SpeechLine, members []string) (spa
 // talksOverAtTable reports whether an irritated person at the table talks
 // over the other one as they start the table's talk. Residents talk over each
 // other only when irritated (owner decision, 29 November 2026).
-func (b *Bakery) talksOverAtTable(interrupter, speaker string, tick int64) bool {
+func (b *Town) talksOverAtTable(interrupter, speaker string, tick int64) bool {
 	if b.ContentVersion < tableTalkOverVersion || b.Entities[interrupter].Irritated == 0 {
 		return false
 	}
@@ -103,7 +103,7 @@ func (b *Bakery) talksOverAtTable(interrupter, speaker string, tick int64) bool 
 
 // letOffSteam eases an irritated interrupter's irritation by a step, so
 // irritation passed around a table fades instead of building up.
-func (b *Bakery) letOffSteam(id string) {
+func (b *Town) letOffSteam(id string) {
 	e := b.Entities[id]
 	if b.ContentVersion < tableTalkOverVersion || e.Irritated == 0 {
 		return
@@ -118,7 +118,7 @@ func (b *Bakery) letOffSteam(id string) {
 }
 
 // irritatedFrom is the readiness at which being talked over by someone irritates.
-func (b *Bakery) irritatedFrom(id, by string) int {
+func (b *Town) irritatedFrom(id, by string) int {
 	if b.ContentVersion >= calmerTalkOverVersion && by != "" && b.familiar(id, by) {
 		return talkOverLevel
 	}
@@ -127,7 +127,7 @@ func (b *Bakery) irritatedFrom(id, by string) int {
 
 // talkedOver gives the person who yielded their feeling about it, and lets
 // off the interrupter's steam.
-func (b *Bakery) talkedOver(e Event) {
+func (b *Town) talkedOver(e Event) {
 	x := e.Payload.Dialogue
 	if e.Kind != "actors_conversed" {
 		return
@@ -151,7 +151,7 @@ func (b *Bakery) talkedOver(e Event) {
 // feelTalkedOver gives someone who was talked over their feeling about it
 // (§4): embarrassed if introverted in the moment, irritated at 6 or more, and
 // nothing in between. From someone they know, it takes 8 or more to irritate.
-func (b *Bakery) feelTalkedOver(id, by string, circle []string) FeltChange {
+func (b *Town) feelTalkedOver(id, by string, circle []string) FeltChange {
 	person := b.Entities[id]
 	if person.Kind != Actor {
 		return ""
@@ -181,7 +181,7 @@ const (
 	talkOverStart = 3 // One question in three, they start at the same moment. A placeholder to tune.
 )
 
-func (b *Bakery) talkedOverAtTable(view Observation, question DialogueChoice, members []string) (spatialEffect, bool) {
+func (b *Town) talkedOverAtTable(view Observation, question DialogueChoice, members []string) (spatialEffect, bool) {
 	if b.ContentVersion < talkOverVersion {
 		return spatialEffect{}, false
 	}

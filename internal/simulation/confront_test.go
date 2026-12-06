@@ -12,19 +12,19 @@ import (
 func foundAlibiLie(t *testing.T, seed int64) (*Coordinator, bool) {
 	t.Helper()
 	c, found := untilFound(t, seed)
-	if !found || !c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
+	if !found || !c.town.Entities[c.town.Mystery.Culprit].aware() {
 		return nil, false
 	}
-	m := c.bakery.Mystery
-	w := c.bakery.alibiWitness(player)
-	if w == "" || !c.bakery.Entities[w].aware() {
+	m := c.town.Mystery
+	w := c.town.alibiWitness(player)
+	if w == "" || !c.town.Entities[w].aware() {
 		return nil, false
 	}
 	if r := ask(t, c, m.Culprit, "ask-culprit", LastNightLine); r.Status != "accepted" {
 		t.Fatal(seed, r)
 	}
-	moveTo(c.bakery, player, Placement{Cell: c.bakery.Entities[w].Placement.Cell})
-	choices, _ := c.bakery.DialogueChoices(c.scope, player, w)
+	moveTo(c.town, player, Placement{Cell: c.town.Entities[w].Placement.Cell})
+	choices, _ := c.town.DialogueChoices(c.scope, player, w)
 	i := slices.IndexFunc(choices, func(d DialogueChoice) bool { return d.Line.Intent == "ask_witness" })
 	if i < 0 {
 		return nil, false
@@ -32,13 +32,13 @@ func foundAlibiLie(t *testing.T, seed int64) (*Coordinator, bool) {
 	if r := ask(t, c, w, "check", choices[i].Line); !strings.Contains(r.Message, deniedReply) {
 		return nil, false
 	}
-	moveTo(c.bakery, player, Placement{Cell: c.bakery.Entities[m.Culprit].Placement.Cell})
+	moveTo(c.town, player, Placement{Cell: c.town.Entities[m.Culprit].Placement.Cell})
 	return c, true
 }
 
 func confrontChoice(t *testing.T, c *Coordinator, who string) (DialogueChoice, bool) {
 	t.Helper()
-	choices, err := c.bakery.DialogueChoices(c.scope, player, who)
+	choices, err := c.town.DialogueChoices(c.scope, player, who)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestConfrontingALie(t *testing.T) {
 		if !ok {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
 		choice, ok := confrontChoice(t, c, m.Culprit)
 		w := b.alibiWitness(player)
@@ -73,7 +73,7 @@ func TestConfrontingALie(t *testing.T) {
 			t.Fatal(seed, r, want)
 		}
 		seen[want] = true
-		after := c.bakery
+		after := c.town
 		if _, again := confrontChoice(t, c, m.Culprit); again {
 			t.Fatal(seed, "the same lie could be confronted twice")
 		}
@@ -109,7 +109,7 @@ func TestANervousCulpritConfesses(t *testing.T) {
 		if !ok {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		culprit := b.Mystery.Culprit
 		e := b.Entities[culprit]
 		e.Nerves = focusedLevel + 1
@@ -143,7 +143,7 @@ func TestEveryoneConfrontsAlike(t *testing.T) {
 	if !ok {
 		t.Fatal("no culprit could be confronted")
 	}
-	b := c.bakery
+	b := c.town
 	culprit := b.Mystery.Culprit
 	if fx := b.residentConfront(player, culprit); fx.kind != "actors_conversed" || fx.payload.Dialogue.Statement.Intent != confrontIntent {
 		t.Fatal("the shared rule offered no confrontation", fx)
@@ -180,19 +180,19 @@ func TestBrokenConfrontationsAreRejected(t *testing.T) {
 	if !ok {
 		t.Fatal("no culprit could be confronted")
 	}
-	culprit := c.bakery.Mystery.Culprit
+	culprit := c.town.Mystery.Culprit
 	choice, _ := confrontChoice(t, c, culprit)
 	ask(t, c, culprit, "confront", choice.Line)
 	for _, tamper := range []func(*NotebookEntry){
 		func(n *NotebookEntry) { n.Response = "shrugged" },
 		func(n *NotebookEntry) { n.Confronted = 1 },
 	} {
-		b := *c.bakery
+		b := *c.town
 		notes := slices.Clone(b.Notebooks[player])
 		i := slices.IndexFunc(notes, func(n NotebookEntry) bool { return n.Confronted != 0 })
 		tamper(&notes[i])
 		b.Notebooks = map[string][]NotebookEntry{}
-		for id, n := range c.bakery.Notebooks {
+		for id, n := range c.town.Notebooks {
 			b.Notebooks[id] = n
 		}
 		b.Notebooks[player] = notes

@@ -65,7 +65,7 @@ type Beat struct {
 
 // Beats finds the moments of one character's story, in order, from the
 // events they knew of.
-func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Beat, error) {
+func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat, error) {
 	var beats []Beat
 	met, places, felt := map[string]bool{}, map[string]bool{}, map[uint64]bool{}
 	knewDead := map[string]bool{} // Whose death they already knew of.
@@ -234,7 +234,7 @@ func (b *Bakery) Beats(actor string, visit func(func(Event) error) error) ([]Bea
 
 // beatPlace is where one of a character's own events took them, if it's
 // somewhere to go into: the bakery, a business or a home. The street isn't.
-func (b *Bakery) beatPlace(e Event) string {
+func (b *Town) beatPlace(e Event) string {
 	d := e.Payload.Destination
 	switch e.Kind {
 	case "actor_went_in":
@@ -253,7 +253,7 @@ func (b *Bakery) beatPlace(e Event) string {
 
 // hostOf is who lives in the home on this floor, for a let-in beat: its first
 // resident other than the visitor.
-func (b *Bakery) hostOf(floor, visitor string) string {
+func (b *Town) hostOf(floor, visitor string) string {
 	if h := b.homeOn(floor); h != nil {
 		for _, id := range h.household() {
 			if id != visitor && !(b.Entities[id].Dead && b.hasManners()) { // Not the dead (manners.go).
@@ -266,7 +266,7 @@ func (b *Bakery) hostOf(floor, visitor string) string {
 
 // knew reports whether a character knew of an event: they took part in it,
 // it's in their notebook or memories, or it was news to the whole town.
-func (b *Bakery) knew(actor string, e Event) bool {
+func (b *Town) knew(actor string, e Event) bool {
 	if e.ActorID == actor || e.Payload.Target == actor || e.Kind == "body_found" {
 		return true
 	}
@@ -280,7 +280,7 @@ func (b *Bakery) knew(actor string, e Event) bool {
 func (c *Coordinator) StoryBeats(actor string) ([]Beat, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.Beats(actor, func(record func(Event) error) error {
+	return c.town.Beats(actor, func(record func(Event) error) error {
 		for _, e := range c.events {
 			if err := record(e); err != nil {
 				return err
@@ -293,7 +293,7 @@ func (c *Coordinator) StoryBeats(actor string) ([]Beat, error) {
 // BeatLine describes a beat plainly, with when it happened and the events it
 // stands for, for developer tools: “Day 2 of spring, 19:05  slip: Tansy
 // Mossgrove [events 412]”. A felt beat shows its hidden strength.
-func (b *Bakery) BeatLine(beat Beat) string {
+func (b *Town) BeatLine(beat Beat) string {
 	d := b.dateAt(beat.Tick)
 	minute := b.ClockMinute(beat.Tick)
 	line := fmt.Sprintf("Day %d of %s, %d:%02d  %s", d.Day, d.Season, minute/60, minute%60, beat.Kind)
@@ -313,7 +313,7 @@ func (b *Bakery) BeatLine(beat Beat) string {
 }
 
 // beatPlaceName names a place for developer tools: as a trip names it, or a home by its address.
-func (b *Bakery) beatPlaceName(place string) string {
+func (b *Town) beatPlaceName(place string) string {
 	if name := b.placeName(place); name != "" {
 		return name
 	}

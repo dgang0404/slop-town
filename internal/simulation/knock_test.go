@@ -7,8 +7,8 @@ import (
 )
 
 func TestResidentKnocksOnEitherDoor(t *testing.T) {
-	const player, baker = "bakery/player", "bakery/baker"
-	const front, office = "bakery/door", "bakery/office-door"
+	const player, baker = "town/player", "town/baker"
+	const front, office = "town/door", "town/office-door"
 	for _, tc := range []struct {
 		name, target           string
 		frontOpen, hears, sees bool
@@ -18,11 +18,11 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 		{"open front door between listener and office", office, true, true, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 43)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 			if err != nil {
 				t.Fatal(err)
 			}
-			b := c.bakery
+			b := c.town
 			door := b.Entities[front]
 			door.Open = tc.frontOpen
 			b.Entities[front] = door
@@ -32,7 +32,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 			p := spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: tc.target})
 			result := c.Submit(baker, p)
 			if result.Status != "accepted" || result.Message != "You knock on the "+b.Entities[tc.target].Name+"." ||
-				c.clock.Tick() != 1 || c.bakery.Entities[front].Open != tc.frontOpen || c.bakery.Entities[office].Open {
+				c.clock.Tick() != 1 || c.town.Entities[front].Open != tc.frontOpen || c.town.Entities[office].Open {
 				t.Fatal(result)
 			}
 			submitUnchanged(t, c, baker, p)
@@ -40,7 +40,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 			if impact.Kind != "door_knocked" || impact.ActorID != baker || impact.Payload != (EventPayload{Target: tc.target}) {
 				t.Fatal(impact)
 			}
-			sight, saw := c.bakery.firsthandAt(player, impact.Sequence)
+			sight, saw := c.town.firsthandAt(player, impact.Sequence)
 			if saw != tc.sees || (saw && (sight.Action != ActionKnock || sight.Subject != baker || sight.Target != tc.target)) {
 				t.Fatal("street sighting", sight, saw)
 			}
@@ -53,7 +53,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 					t.Fatal("one knock produced two sound memories", e)
 				}
 				heard = true
-				memory, ok := c.bakery.firsthandAt(player, e.Sequence)
+				memory, ok := c.town.firsthandAt(player, e.Sequence)
 				if e.ParentID != impact.ID || !ok || memory != (NotebookEntry{Tick: 1, SourceSequence: e.Sequence, Action: ActionListen, Sound: Knock}) {
 					t.Fatal("sound identified an unseen cause or lost its source", e, memory)
 				}
@@ -92,12 +92,12 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 }
 
 func TestKnockRequiresAReachableDoorAndCurrentRules(t *testing.T) {
-	const player, door = "bakery/player", "bakery/door"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 43)
+	const player, door = "town/player", "town/door"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	p := spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: door})
 	hasKnock := func() bool {
 		t.Helper()
@@ -118,7 +118,7 @@ func TestKnockRequiresAReachableDoorAndCurrentRules(t *testing.T) {
 		t.Fatal("could knock from out of reach")
 	}
 	b.Entities[player] = old
-	if !hasKnock() || submitUnchanged(t, c, player, spatialProposal(c, "porter", ActionKnock, ActionArgs{Target: "bakery/porter"})).Code != "target_unavailable" {
+	if !hasKnock() || submitUnchanged(t, c, player, spatialProposal(c, "porter", ActionKnock, ActionArgs{Target: "town/porter"})).Code != "target_unavailable" {
 		t.Fatal("expected only a nearby door to be eligible")
 	}
 	usePracticeVersion(b, coverContentVersion)

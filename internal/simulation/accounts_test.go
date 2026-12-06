@@ -7,12 +7,12 @@ import (
 )
 
 func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
-	const player, baker, porter, other = "bakery/player", "bakery/baker", "bakery/porter", "bakery/other"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, baker, porter, other = "town/player", "town/baker", "town/porter", "town/other"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	b.Entities[other] = b.Entities[porter] // Two witnesses with the same visible name.
 	rest := NotebookEntry{Tick: 1, SourceSequence: 2, Action: ActionRest, Subject: player}
 	again := rest
@@ -33,8 +33,8 @@ func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
 	if err := b.validateNotebooks(27); err != nil {
 		t.Fatal(err)
 	}
-	first := AccountTelling{Teller: "porter", FromWitness: true, Date: bakeryDateAt(6)}
-	later := AccountTelling{Teller: "baker", Date: bakeryDateAt(24)}
+	first := AccountTelling{Teller: "porter", FromWitness: true, Date: townDateAt(6)}
+	later := AccountTelling{Teller: "baker", Date: townDateAt(24)}
 	want := []HeardAccount{
 		{Witness: "porter", Act: "me sit down", Tellings: []AccountTelling{first, later}},
 		{Witness: "porter", Act: "me sit down", Tellings: []AccountTelling{later}},

@@ -9,13 +9,13 @@ import (
 
 // An outgoing person at the table answers when the person asked has nothing to say.
 func TestOutgoingNeighborAnswersFirst(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != latestTableVersion {
-		t.Fatal(c.bakery.ContentVersion)
+	if c.town.ContentVersion != latestTableVersion {
+		t.Fatal(c.town.ContentVersion)
 	}
 	// This test covers the threshold rule of version 36.
-	c.bakery.ContentVersion = chimeInVersion
+	c.town.ContentVersion = chimeInVersion
 	for i, d := range []Direction{South, South} {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
 			t.Fatal(r)
@@ -73,25 +73,25 @@ func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 	if !found {
 		t.Fatal("the journal lost who answered first")
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 	// A clerk below the chime-in level lets the guest answer for themselves.
-	modest := c.bakery.Entities[clerk]
+	modest := c.town.Entities[clerk]
 	modest.Outgoing = chimeInLevel - 1
-	c.bakery.Entities[clerk] = modest
-	if r := askGuest("modest-clerk"); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.bakery.noMemoryReply("hearsay")+"”") {
+	c.town.Entities[clerk] = modest
+	if r := askGuest("modest-clerk"); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.town.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	// Asking the clerk directly is unchanged.
 	modest.Outgoing = chimeInLevel
-	c.bakery.Entities[clerk] = modest
+	c.town.Entities[clerk] = modest
 	if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: hearsay})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "The clerk replies, “You told me "+told) || strings.Contains(r.Message, "answers first") {
 		t.Fatal(r)
 	}
 	// A version 35 town keeps people answering for themselves.
-	c.bakery.ContentVersion = outgoingVersion
+	c.town.ContentVersion = outgoingVersion
 	if r := askGuest("before-chime-in"); r.Status != "accepted" || strings.Contains(r.Message, "answers first") {
 		t.Fatal(r)
 	}

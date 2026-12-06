@@ -8,13 +8,13 @@ import (
 )
 
 func TestCrateScreensAResidentFromOneSide(t *testing.T) {
-	const player, baker, customer = "bakery/player", "bakery/baker", "bakery/customer"
-	const crate, door, spoon = "bakery/crate", "bakery/door", "bakery/spoon"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 2)
+	const player, baker, customer = "town/player", "town/baker", "town/customer"
+	const crate, door, spoon = "town/crate", "town/door", "town/spoon"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	box, entrance := b.Entities[crate], b.Entities[door]
 	entrance.Open = true
 	b.Entities[door] = entrance
@@ -45,7 +45,7 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 		if id == customer && scene.Details[baker].State != "crouching" {
 			t.Fatal(scene.Details[baker])
 		}
-		entry, ok := c.bakery.firsthandAt(id, 2)
+		entry, ok := c.town.firsthandAt(id, 2)
 		if !ok || entry.Action != ActionHide || entry.Subject != baker || entry.Target != crate {
 			t.Fatal("lost the sighting before the baker ducked", id, entry)
 		}
@@ -66,7 +66,7 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 		t.Fatal(drop)
 	}
 	for _, id := range []string{player, customer} {
-		notes, err := c.bakery.Notebook(id)
+		notes, err := c.town.Notebook(id)
 		saw := slices.ContainsFunc(notes, func(n NotebookEntry) bool { return n.Action == ActionDrop && n.Subject == baker && n.Target == spoon })
 		heard := slices.ContainsFunc(notes, func(n NotebookEntry) bool { return n.Sound == Clatter })
 		if err != nil || saw != (id == customer) || !heard {
@@ -84,12 +84,12 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 }
 
 func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
-	const player, crate = "bakery/player", "bakery/crate"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 2)
+	const player, crate = "town/player", "town/crate"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	actor, box := b.Entities[player], b.Entities[crate]
 	actor.Placement = box.Placement
 	b.Entities[player] = actor
@@ -100,8 +100,8 @@ func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
 	actor.Placement.Cell.X++
 	b.Entities[player] = actor
 	box.ProvidesCover = false
-	b.Entities["bakery/small-box"] = box
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "small", ActionHide, ActionArgs{Target: "bakery/small-box"})); r.Status != "rejected" {
+	b.Entities["town/small-box"] = box
+	if r := submitUnchanged(t, c, player, spatialProposal(c, "small", ActionHide, ActionArgs{Target: "town/small-box"})); r.Status != "rejected" {
 		t.Fatal("same name supplied the missing cover", r)
 	}
 	for _, next := range []ActionKind{ActionRest, ActionMove} {
@@ -112,19 +112,19 @@ func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
 		if next == ActionMove {
 			args.Direction = South
 		}
-		if r := c.Submit(player, spatialProposal(c, string(next), next, args)); r.Status != "accepted" || strings.Contains(r.Observation.Text, crouchingBehind) || c.bakery.Entities[player].HiddenBehind != "" {
+		if r := c.Submit(player, spatialProposal(c, string(next), next, args)); r.Status != "accepted" || strings.Contains(r.Observation.Text, crouchingBehind) || c.town.Entities[player].HiddenBehind != "" {
 			t.Fatal(r)
 		}
 	}
 }
 
 func TestRestoreChecksCover(t *testing.T) {
-	const player, crate, spoon = "bakery/player", "bakery/crate", "bakery/spoon"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 2)
+	const player, crate, spoon = "town/player", "town/crate", "town/spoon"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	actor := b.Entities[player]
 	actor.Placement = b.Entities[crate].Placement
 	actor.Placement.Cell.X++
@@ -136,7 +136,7 @@ func TestRestoreChecksCover(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = RestoreBakery(raw, "bakery", c.clock)
+		_, err = RestoreTown(raw, "town", c.clock)
 		return err
 	}
 	if err := restore(); err != nil {

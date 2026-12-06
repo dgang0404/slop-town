@@ -10,11 +10,11 @@ const ActionGreet ActionKind = "greet"
 
 var greetingLine = SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}
 
-func (b *Bakery) familiarGreeting(speaker, listener string) bool {
+func (b *Town) familiarGreeting(speaker, listener string) bool {
 	return b.familiar(speaker, listener) || b.familiar(listener, speaker)
 }
 
-func (b *Bakery) greet(view Observation, listener string) (spatialEffect, *actionFailure) {
+func (b *Town) greet(view Observation, listener string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < greetingsVersion {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "Quick greetings are unavailable here."}
 	}

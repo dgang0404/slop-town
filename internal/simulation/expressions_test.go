@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func expressionsSeen(b *Bakery, owner string) []NotebookEntry {
+func expressionsSeen(b *Town, owner string) []NotebookEntry {
 	var seen []NotebookEntry
 	for _, e := range b.Notebooks[owner] {
 		if e.Action == SightExpression {
@@ -22,7 +22,7 @@ func expressionsSeen(b *Bakery, owner string) []NotebookEntry {
 // Everyone who can see the guest notices their jaw tighten, and the player
 // keeps seeing it set while the irritation lasts.
 func TestTheGuestsJawSets(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
 	waitUntilTick(t, c, 4)
@@ -35,16 +35,16 @@ func TestTheGuestsJawSets(t *testing.T) {
 		t.Fatal(choices)
 	}
 	r := c.Submit(player, spatialProposal(c, "cut", ActionAskTable, ActionArgs{Speech: choices[i].Line}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, "stops to let you speak") || c.bakery.Entities[guest].Irritated != 1 {
-		t.Fatal(r, c.bakery.Entities[guest].Irritated)
+	if r.Status != "accepted" || !strings.Contains(r.Message, "stops to let you speak") || c.town.Entities[guest].Irritated != 1 {
+		t.Fatal(r, c.town.Entities[guest].Irritated)
 	}
 	if !strings.Contains(r.Observation.Text, "The guest's jaw is set.") {
 		t.Fatal(r.Observation.Text)
 	}
 	// Who saw it depends on who could see the guest.
-	b := c.bakery
+	b := c.town
 	var noticed, missed int
-	for _, id := range []string{player, "bakery/clerk", "bakery/baker", "bakery/porter"} {
+	for _, id := range []string{player, "town/clerk", "town/baker", "town/porter"} {
 		seen := expressionsSeen(b, id)
 		view := mustObserve(t, b, id)
 		switch {
@@ -71,19 +71,19 @@ func TestTheGuestsJawSets(t *testing.T) {
 	}
 	// The face stays set while the irritation lasts, without a new memory.
 	c.Submit(player, spatialProposal(c, "after", ActionWait, ActionArgs{}))
-	if scene, err := c.Scene(player); err != nil || scene.Details[guest].Expression != "The guest's jaw is set." || len(expressionsSeen(c.bakery, player)) != 1 {
+	if scene, err := c.Scene(player); err != nil || scene.Details[guest].Expression != "The guest's jaw is set." || len(expressionsSeen(c.town, player)) != 1 {
 		t.Fatal(scene.Details[guest], err)
 	}
 }
 
 // Drawn in by name, the guest is pleased and smiles.
 func TestTheGuestSmilesWhenDrawnIn(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
-	me := c.bakery.Entities[player]
+	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60
-	c.bakery.Entities[player] = me
+	c.town.Entities[player] = me
 	choices, err := c.TableChoices(player)
 	if err != nil {
 		t.Fatal(err)
@@ -105,8 +105,8 @@ func TestTheGuestSmilesWhenDrawnIn(t *testing.T) {
 // Faces show each feeling in turn, and older towns show none.
 func TestHowFacesLook(t *testing.T) {
 	c := feelingsTown(t, 42)
-	b := c.bakery
-	clerk := b.Entities["bakery/clerk"]
+	b := c.town
+	clerk := b.Entities["town/clerk"]
 	for _, tc := range []struct {
 		set  func(*SpatialEntity)
 		want string
@@ -120,23 +120,23 @@ func TestHowFacesLook(t *testing.T) {
 	} {
 		e := clerk
 		tc.set(&e)
-		if got := b.sceneExpression("bakery/clerk", e); got != tc.want {
+		if got := b.sceneExpression("town/clerk", e); got != tc.want {
 			t.Fatal(got, tc.want)
 		}
 	}
 	b.ContentVersion = growthVersion
 	e := clerk
 	e.Pleased = 1
-	if got := b.sceneExpression("bakery/clerk", e); got != "" || b.faces() != nil {
+	if got := b.sceneExpression("town/clerk", e); got != "" || b.faces() != nil {
 		t.Fatal(got)
 	}
 	// A remembered expression needs a version 45 town and a known kind.
 	b.ContentVersion = latestTableVersion
-	b.Notebooks = map[string][]NotebookEntry{"bakery/player": {{Tick: 1, SourceSequence: 1, Subject: "bakery/clerk", Action: SightExpression, Expression: "winking"}}}
+	b.Notebooks = map[string][]NotebookEntry{"town/player": {{Tick: 1, SourceSequence: 1, Subject: "town/clerk", Action: SightExpression, Expression: "winking"}}}
 	if b.validateNotebooks(1) == nil {
 		t.Fatal("accepted an unknown expression")
 	}
-	b.Notebooks["bakery/player"][0].Expression = smiling
+	b.Notebooks["town/player"][0].Expression = smiling
 	if err := b.validateNotebooks(1); err != nil {
 		t.Fatal(err)
 	}
@@ -148,12 +148,12 @@ func TestHowFacesLook(t *testing.T) {
 
 // Someone who can't see the person misses the change, and it stays missed.
 func TestAMissedExpressionStaysMissed(t *testing.T) {
-	const player, guest, baker = "bakery/player", "bakery/guest", "bakery/baker"
+	const player, guest, baker = "town/player", "town/guest", "town/baker"
 	c := feelingsTown(t, 42)
 	c.Submit(player, spatialProposal(c, "wait", ActionWait, ActionArgs{}))
-	b := c.bakery
+	b := c.town
 	// The baker goes to the inside station, where the table is out of sight.
-	inside := b.Entities["bakery/door"].Placement.Cell
+	inside := b.Entities["town/door"].Placement.Cell
 	inside.X++
 	e := b.Entities[baker]
 	e.Placement = Placement{Cell: inside}
@@ -184,19 +184,19 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 // Asked what they've seen, someone who noticed a face change tells it in
 // words: “I saw the guest's jaw tighten.”, not a broken sentence.
 func TestNoticedFacesAreToldInWords(t *testing.T) {
-	b := feelingsTown(t, 42).bakery
+	b := feelingsTown(t, 42).town
 	for kind, want := range map[string]string{
 		setJaw:  "I saw the guest's jaw tighten.",
 		flushed: "I saw the guest's face redden.",
 		smiling: "I saw the guest smile.",
 	} {
-		fact := NotebookEntry{Subject: "bakery/guest", Action: SightExpression, Expression: kind}
-		if got := b.sightingWords(fact, "bakery/player", false); got != want {
+		fact := NotebookEntry{Subject: "town/guest", Action: SightExpression, Expression: kind}
+		if got := b.sightingWords(fact, "town/player", false); got != want {
 			t.Fatal(got, want)
 		}
 	}
-	fact := NotebookEntry{Subject: "bakery/player", Action: SightExpression, Expression: flushed}
-	if got := b.sightingWords(fact, "bakery/player", false); got != "I saw your face redden." {
+	fact := NotebookEntry{Subject: "town/player", Action: SightExpression, Expression: flushed}
+	if got := b.sightingWords(fact, "town/player", false); got != "I saw your face redden." {
 		t.Fatal(got)
 	}
 }

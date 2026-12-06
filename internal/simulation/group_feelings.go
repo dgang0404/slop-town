@@ -11,14 +11,14 @@ const maxFeeling = 3
 
 // How long each step lasts: under an hour for embarrassment and about an hour
 // for being pleased on town time, and one turn on the 24-turn day.
-func (b *Bakery) embarrassedStep() int {
+func (b *Town) embarrassedStep() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return 30
 	}
 	return 1
 }
 
-func (b *Bakery) pleasedStep() int {
+func (b *Town) pleasedStep() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return 60
 	}
@@ -61,7 +61,7 @@ func (f FeltChange) Remembered() string { return feltLines[f][1] }
 // tableStaysQuiet reports whether nobody at the table answers. When nobody
 // knows, the readiest person usually says so; if even they are introverted, the
 // asker hears silence.
-func (b *Bakery) tableStaysQuiet(answerer string, circle []string, x Exchange, blank string) bool {
+func (b *Town) tableStaysQuiet(answerer string, circle []string, x Exchange, blank string) bool {
 	return b.ContentVersion >= groupFeelingsVersion && x.Reply == blank && b.readinessIn(answerer, circle) <= introvertedLevel
 }
 
@@ -84,7 +84,7 @@ func groupFeelingTrigger(e Event) (embarrassed, pleased bool) {
 
 // advanceGroupFeelings ages everyone's feelings by one turn, then applies this
 // turn's triggers to their speakers and records how each one changed.
-func (b *Bakery) advanceGroupFeelings(events []Event) {
+func (b *Town) advanceGroupFeelings(events []Event) {
 	if b.ContentVersion < groupFeelingsVersion {
 		return
 	}
@@ -154,7 +154,7 @@ func feel(intensity, left, opposite, oppositeLeft *int, step int, started, grew,
 	return change
 }
 
-func (b *Bakery) validateGroupFeelings(id string, e SpatialEntity) bool {
+func (b *Town) validateGroupFeelings(id string, e SpatialEntity) bool {
 	if e.Irritated != 0 || e.IrritatedFade != 0 {
 		if e.Kind != Actor || b.ContentVersion < cutInVersion || e.Irritated < 0 || e.Irritated > maxFeeling || (e.Irritated == 0) != (e.IrritatedFade == 0) ||
 			e.IrritatedFade < 0 || e.IrritatedFade > b.longestStep(e, b.irritatedStep()) {

@@ -30,6 +30,8 @@ type wordIndex struct {
 	hints            map[string]string
 	playerRoles      []string
 	pronounSets      []catalog.PlayerProfile
+	identities       []catalog.CastIdentity
+	attractions      []string
 }
 
 type roomFixtureRow struct {
@@ -162,6 +164,36 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := pronouns.Err(); err != nil {
 		return nil, err
 	}
+	identities, err := conn.QueryContext(ctx, "SELECT label, phrase FROM person_identity ORDER BY id")
+	if err != nil {
+		return nil, err
+	}
+	defer identities.Close()
+	for identities.Next() {
+		var row catalog.CastIdentity
+		if err := identities.Scan(&row.Label, &row.Phrase); err != nil {
+			return nil, err
+		}
+		c.identities = append(c.identities, row)
+	}
+	if err := identities.Err(); err != nil {
+		return nil, err
+	}
+	attractions, err := conn.QueryContext(ctx, "SELECT phrase FROM person_attraction ORDER BY id")
+	if err != nil {
+		return nil, err
+	}
+	defer attractions.Close()
+	for attractions.Next() {
+		var phrase string
+		if err := attractions.Scan(&phrase); err != nil {
+			return nil, err
+		}
+		c.attractions = append(c.attractions, phrase)
+	}
+	if err := attractions.Err(); err != nil {
+		return nil, err
+	}
 	for kind := range c.staff {
 		if len(c.staff[kind]) > 0 && c.jobs[kind] != nil {
 			c.workplaceKinds = append(c.workplaceKinds, kind)
@@ -223,6 +255,21 @@ func PlayerProfile(draw func(string) uint64) (catalog.PlayerProfile, error) {
 	profile := c.pronounSets[draw("pronouns")%uint64(len(c.pronounSets))]
 	profile.Role = c.playerRoles[draw("role")%uint64(len(c.playerRoles))]
 	return profile, nil
+}
+
+// CastIdentity picks a seeded identity and a seeded attraction. The draw
+// names "identity" and "attraction" separately, so neither follows the other.
+func CastIdentity(draw func(string) uint64) (catalog.CastIdentity, error) {
+	c, err := load()
+	if err != nil {
+		return catalog.CastIdentity{}, err
+	}
+	if len(c.identities) == 0 || len(c.attractions) == 0 {
+		return catalog.CastIdentity{}, fmt.Errorf("incomplete cast identity catalog")
+	}
+	identity := c.identities[draw("identity")%uint64(len(c.identities))]
+	identity.Attraction = c.attractions[draw("attraction")%uint64(len(c.attractions))]
+	return identity, nil
 }
 
 // Pattern returns one saved phrase body.

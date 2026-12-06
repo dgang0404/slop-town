@@ -51,7 +51,7 @@ const (
 	verdictEscaped = "escaped" // Wrong, and the accuser's last guess.
 )
 
-func (b *Bakery) accuse(view Observation, actor SpatialEntity, args ActionArgs) (spatialEffect, *actionFailure) {
+func (b *Town) accuse(view Observation, actor SpatialEntity, args ActionArgs) (spatialEffect, *actionFailure) {
 	m := b.Mystery
 	switch {
 	case b.ContentVersion < accuseVersion || m == nil || !m.Found:
@@ -97,7 +97,7 @@ func (b *Bakery) accuse(view Observation, actor SpatialEntity, args ActionArgs) 
 }
 
 // recordAccusation applies an accusation's outcome.
-func (b *Bakery) recordAccusation(event Event) {
+func (b *Town) recordAccusation(event Event) {
 	m := *b.Mystery
 	accuser, accused := event.ActorID, event.Payload.Target
 	switch event.Payload.Verdict {
@@ -128,7 +128,7 @@ func (b *Bakery) recordAccusation(event Event) {
 }
 
 // accusationLine tells an accusation in the chronicle.
-func (b *Bakery) accusationLine(e Event) string {
+func (b *Town) accusationLine(e Event) string {
 	p := e.Payload
 	where := "on the street"
 	if p.Body == PlaceHome {
@@ -144,7 +144,7 @@ func (b *Bakery) accusationLine(e Event) string {
 	return line + " It's wrong."
 }
 
-func (b *Bakery) validAccusations() error {
+func (b *Town) validAccusations() error {
 	m := b.Mystery
 	if m == nil || (m.Solved == "" && !m.Escaped && len(m.Wrong) == 0) {
 		return nil
@@ -168,7 +168,7 @@ func (b *Bakery) validAccusations() error {
 // motiveText is why the culprit did it, in the pack's words with the victim
 // named: “owed Alder Teacombe more money than they could ever pay back”. It
 // is told only when the mystery ends, in the solved and escaped lines.
-func (b *Bakery) motiveText() string {
+func (b *Town) motiveText() string {
 	m := b.Mystery
 	for _, x := range b.Content.Motives {
 		if x.ID == m.Motive {

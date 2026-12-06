@@ -12,7 +12,7 @@ import (
 // An extra post in a workplace definition counts toward the same town size,
 // takes ordinary shifts and survives a restart.
 func TestWorkplaceStaffFromDefinition(t *testing.T) {
-	setup := townCatalog(BakerySetup{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true,
+	setup := townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			work, err := lexicon.Workplace(draw)
@@ -24,7 +24,7 @@ func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	id := "town/" + b.Staff[2].PersonID
 	first := "town/" + b.Staff[1].PersonID
 	player := b.playerID()
@@ -43,7 +43,7 @@ func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "meet-one-porter", ActionIntroduce, ActionArgs{Target: id})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	for range 3 {
 		b.warmTo(player, id)
 		b.warmTo(id, player)
@@ -60,7 +60,7 @@ func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	reopened, err := RestoreBakery(data, scope.WorldID, c.clock)
+	reopened, err := RestoreTown(data, scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}

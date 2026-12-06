@@ -10,7 +10,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
-const bakeryWidth, bakeryHeight = 5, 4
+const roomWidth, roomHeight = 5, 4
 
 // CellPosition addresses one cell on a world-scoped floor.
 type CellPosition struct {
@@ -18,21 +18,21 @@ type CellPosition struct {
 	X, Y    int
 }
 
-type BakeryCell struct {
+type TownCell struct {
 	SpaceID string
 	Wall    bool
 }
 
-func (b *Bakery) isFloorCell(cell CellPosition) bool {
+func (b *Town) isFloorCell(cell CellPosition) bool {
 	g := b.grid(cell.FloorID)
 	return cell.Y >= 0 && cell.Y < len(g) && cell.X >= 0 && cell.X < len(g[cell.Y]) && !g[cell.Y][cell.X].Wall
 }
 
 // newCells makes an empty floor plan, bakeryWidth squares wide.
-func newCells(height int) [][]BakeryCell {
-	cells := make([][]BakeryCell, height)
+func newCells(height int) [][]TownCell {
+	cells := make([][]TownCell, height)
 	for y := range cells {
-		cells[y] = make([]BakeryCell, bakeryWidth)
+		cells[y] = make([]TownCell, roomWidth)
 	}
 	return cells
 }
@@ -64,6 +64,9 @@ type SpatialEntity struct {
 	PronounSubject       string `json:",omitempty"`
 	PronounObject        string `json:",omitempty"`
 	PronounPossessive    string `json:",omitempty"`
+	Identity             string `json:",omitempty"` // Grown person's saved identity, such as "trans woman". Not derived from name, personality or pronouns.
+	IdentityPhrase       string `json:",omitempty"` // How a sentence says it: "a trans woman".
+	Attraction           string `json:",omitempty"` // Who they are drawn to, drawn separately from identity.
 	Kind                 EntityKind
 	Placement            Placement
 	Open                 bool
@@ -168,9 +171,11 @@ type SpatialEntity struct {
 	Weapon               string           `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
 }
 
-// Bakery is authoritative fixture state. Cells are in row-major order and
-// entity IDs are independent of position, inventory and timeline.
-type Bakery struct {
+// Town is the authoritative world. Cells are in row-major order and entity
+// IDs are independent of position, inventory and timeline. The save snapshot
+// key and the SQLite column are both town. A workplace called a bakery is
+// catalog data, not this type.
+type Town struct {
 	SupplyHolder     string `json:",omitempty"`
 	WorldID          string
 	FloorID          string
@@ -183,19 +188,19 @@ type Bakery struct {
 	Seed             int64
 	GeneratorVersion int
 	ContentVersion   int
-	Cells            [][]BakeryCell // Rows north to south; bakeryHeight rows, and more for a town's street.
-	Home             *Home          `json:",omitempty"` // The player's place to live, on a floor of its own.
-	Quests           []Quest        `json:",omitempty"` // Residents' requests and what they give back.
-	Content          *TownContent   `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
-	Town             string         `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
-	Population       int            `json:",omitempty"` // How many residents live in town, the four included.
-	Homes            []Home         `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
-	Street           string         `json:",omitempty"` // The ID of the street's name, from the street names list.
-	Businesses       []Business     `json:",omitempty"` // The town's businesses besides the bakery.
-	ErrandsDay       int64          `json:",omitempty"` // The last town day requests came and went (changes.go).
-	Mystery          *Mystery       `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
-	PrepCell         CellPosition       `json:",omitempty"`
-	Phrases          map[string]string  `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
+	Cells            [][]TownCell      // Rows north to south; bakeryHeight rows, and more for a town's street.
+	Home             *Home             `json:",omitempty"` // The player's place to live, on a floor of its own.
+	Quests           []Quest           `json:",omitempty"` // Residents' requests and what they give back.
+	Content          *TownContent      `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Town             string            `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
+	Population       int               `json:",omitempty"` // How many residents live in town, the four included.
+	Homes            []Home            `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
+	Street           string            `json:",omitempty"` // The ID of the street's name, from the street names list.
+	Businesses       []Business        `json:",omitempty"` // The town's businesses besides the bakery.
+	ErrandsDay       int64             `json:",omitempty"` // The last town day requests came and went (changes.go).
+	Mystery          *Mystery          `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
+	PrepCell         CellPosition      `json:",omitempty"`
+	Phrases          map[string]string `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities         map[string]SpatialEntity
 	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
 	Letters          []letter                   `json:",omitempty"`
@@ -211,20 +216,21 @@ type Bakery struct {
 	notes []townNote // This turn's changes to the town, to record as events (narrator.go).
 }
 
-// BakerySetup selects the content of a new timeline. The save supplies the
+// TownSetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
-type BakerySetup struct {
-	Workplace   func(func(string) uint64) (catalog.Workplace, error)              `json:"-"`
+type TownSetup struct {
+	Workplace     func(func(string) uint64) (catalog.Workplace, error)              `json:"-"`
 	Furnishings   func(func(string) uint64) (string, string, string, string, error) `json:"-"`
 	FoodCatalog   func(func(string) uint64) (string, string, string, error)         `json:"-"`
-	RoomFixtures   func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
-	Phrases        func(string) (string, error)                                       `json:"-"`
-	Pronouns       func(func(string) uint64) (string, string, string, error)          `json:"-"`
-	PlayerProfile  func(func(string) uint64) (catalog.PlayerProfile, error)           `json:"-"`
-	Resident    bool
-	Practice    bool // Includes both workers in a bakery with use-based endurance.
-	Workroom    bool // Add a linked workroom to a generated bakery.
-	Generated   bool // Furnish a new practice bakery from its seed.
+	RoomFixtures  func(string, func(string) uint64) ([]catalog.RoomFixture, error)  `json:"-"`
+	Phrases       func(string) (string, error)                                      `json:"-"`
+	Pronouns      func(func(string) uint64) (string, string, string, error)         `json:"-"`
+	PlayerProfile func(func(string) uint64) (catalog.PlayerProfile, error)          `json:"-"`
+	CastIdentity  func(func(string) uint64) (catalog.CastIdentity, error)           `json:"-"`
+	Resident      bool
+	Practice      bool // Includes both workers in a bakery with use-based endurance.
+	Workroom      bool // Add a linked workroom to a generated bakery.
+	Generated     bool // Furnish a new practice bakery from its seed.
 	// SecondTable seats a guest and a clerk around the corner in a practice bakery.
 	SecondTable bool
 	// MinuteClock makes each turn one minute of town time, starting at 7:00.
@@ -362,6 +368,9 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// castIdentityVersion (136, in cast_identity.go): a grown person has a saved identity and attraction, drawn apart from name, personality and pronouns.
+	// narrationPronounVersion (135, in speech_pronouns.go): check-ins, introductions and narration use the person's saved pronouns.
+	// speechPronounVersion (134, in speech_pronouns.go): rumors and reported sightings use the person's saved pronouns.
 	// castPronounVersion (133, in cast_pronouns.go): every grown actor gets seeded pronouns in sized towns.
 	// dialogueWordingVersion (133, in action_wording.go): preview, introductions and give dialogue come from the catalog.
 	// playerIdentityVersion (131, in player_identity.go): the player has a seeded name, role and pronouns.
@@ -382,11 +391,11 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = dialogueWordingVersion
+	latestContentVersion = castIdentityVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
-func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, error) {
+func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) {
 	difficulty, ok := savedDifficulty(setup.Difficulty)
 	if !ok {
 		return nil, fmt.Errorf("unknown difficulty %q", setup.Difficulty)
@@ -425,7 +434,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = dialogueWordingVersion
+		b.ContentVersion = castIdentityVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -454,8 +463,11 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		if err := setup.seedCastPronouns(b); err != nil {
 			return nil, err
 		}
-		b.addValues()    // After the families, whose households pass values on.
-		b.addHistory()   // After the values, which the past's lies weigh; before the goals, which the past may have met.
+		if err := setup.seedCastIdentity(b); err != nil {
+			return nil, err
+		}
+		b.addValues()  // After the families, whose households pass values on.
+		b.addHistory() // After the values, which the past's lies weigh; before the goals, which the past may have met.
 		if afterThePast {
 			if err := b.addMystery(); err != nil {
 				return nil, err
@@ -488,7 +500,7 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 	return b, err
 }
 
-func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, error) {
+func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) {
 	setup.Generated = setup.Generated || setup.Workroom
 	if setup.SecondTable && setup.Generated {
 		return nil, fmt.Errorf("the second table needs a plain practice bakery")
@@ -524,7 +536,7 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 		// other practice rules stay active because each check is >= its own version.
 		b.ContentVersion = groupConversationVersion
 		prefix := url.PathEscape(worldID) + "/"
-		for localID, detail := range bakeryCloseDetails {
+		for localID, detail := range townCloseDetails {
 			id := prefix + localID
 			entity, ok := b.Entities[id]
 			if !ok {
@@ -597,8 +609,8 @@ func (setup BakerySetup) generate(worldID string, clock *Timeline) (*Bakery, err
 	return b, nil
 }
 
-func generateNotebookBakery(worldID string, clock *Timeline) (*Bakery, error) {
-	b, err := GenerateBakery(worldID, clock)
+func generateNotebookTown(worldID string, clock *Timeline) (*Town, error) {
+	b, err := GenerateTown(worldID, clock)
 	if err != nil {
 		return nil, err
 	}
@@ -607,25 +619,25 @@ func generateNotebookBakery(worldID string, clock *Timeline) (*Bakery, error) {
 
 // GenerateBakery initializes a world at tick zero using the first geography
 // draw. Rejecting a late or repeated initialization consumes no randomness.
-func GenerateBakery(worldID string, timeline *Timeline) (*Bakery, error) {
+func GenerateTown(worldID string, timeline *Timeline) (*Town, error) {
 	b, streetEntry, err := generateStreet(worldID, timeline)
 	if err != nil {
 		return nil, err
 	}
-	b.addBakeryInterior(streetEntry)
+	b.addWorkplaceInterior(streetEntry)
 	return b, nil
 }
 
-func (b *Bakery) addInteriorWalls(row int, spaceID, doorName string) {
+func (b *Town) addInteriorWalls(row int, spaceID, doorName string) {
 	b.InteriorID = spaceID
 	for y, cells := range b.Cells {
 		for x := 2; x < len(cells); x++ {
-			cells[x] = BakeryCell{SpaceID: b.InteriorID, Wall: x == 2 && y != row}
+			cells[x] = TownCell{SpaceID: b.InteriorID, Wall: x == 2 && y != row}
 		}
 	}
 	b.Entities[b.streetDoorID()] = SpatialEntity{Name: doorName, Kind: Door, Placement: Placement{Cell: CellPosition{b.FloorID, 2, row}}}
 }
-func (b *Bakery) addBakeryInterior(row int) {
+func (b *Town) addWorkplaceInterior(row int) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	b.addInteriorWalls(row, prefix+"bakery", "bakery door")
 	onFloor := func(x, y int) Placement {
@@ -641,7 +653,7 @@ func (b *Bakery) addBakeryInterior(row int) {
 
 // PositionOf follows the placement chain to its floor cell, checking each
 // reference. The holder's position determines the position of its contents.
-func (b *Bakery) PositionOf(id string) (CellPosition, error) {
+func (b *Town) PositionOf(id string) (CellPosition, error) {
 	seen := make(map[string]bool)
 	for {
 		entity, ok := b.Entities[id]
@@ -672,7 +684,7 @@ func (b *Bakery) PositionOf(id string) (CellPosition, error) {
 }
 
 // Validate checks space references and every entity's chain of parents.
-func (b *Bakery) Validate() error {
+func (b *Town) Validate() error {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if err := b.validateGround(); err != nil {
 		return err
@@ -746,6 +758,9 @@ func (b *Bakery) Validate() error {
 		return err
 	}
 	if err := b.validateCastPronouns(); err != nil {
+		return err
+	}
+	if err := b.validateCastIdentity(); err != nil {
 		return err
 	}
 	if b.ContentVersion >= bakingContentVersion {

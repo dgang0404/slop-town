@@ -13,11 +13,11 @@ import (
 
 func TestCalendarAcrossRestart(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	play := func(batch, input string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery([]string{"-play", "-minute-clock=false", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown([]string{"-play", "-minute-clock=false", "-db", path, "-batch", batch}, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()
@@ -84,7 +84,7 @@ func TestMinuteClockAcrossRestart(t *testing.T) {
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		return out.String()

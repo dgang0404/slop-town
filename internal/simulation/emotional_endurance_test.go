@@ -8,7 +8,7 @@ import (
 
 func tableTown(t *testing.T, level string) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: level}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,17 +19,17 @@ func tableTown(t *testing.T, level string) *Coordinator {
 // the seed, from 3 to 8. Towns of other kinds have none.
 func TestEmotionalEnduranceStartsByLevel(t *testing.T) {
 	for level, want := range map[string]int{Easy: 8, Medium: 6, Hard: 5, SuperHard: 4, SuperDuperHard: 3, SuperDuperDuperDuperHard: 3} {
-		b := tableTown(t, level).bakery
-		if got := b.Entities["bakery/player"].EmotionalEndurance; got != want {
+		b := tableTown(t, level).town
+		if got := b.Entities["town/player"].EmotionalEndurance; got != want {
 			t.Fatal(level, got, want)
 		}
-		for _, id := range []string{"bakery/guest", "bakery/clerk", "bakery/baker", "bakery/porter"} {
+		for _, id := range []string{"town/guest", "town/clerk", "town/baker", "town/porter"} {
 			if got := b.Entities[id].EmotionalEndurance; got < 3 || got > 8 {
 				t.Fatal(level, id, got)
 			}
 		}
 	}
-	if b := townOn(t, Medium, false).bakery; b.Entities["bakery/player"].EmotionalEndurance != 0 {
+	if b := townOn(t, Medium, false).town; b.Entities["town/player"].EmotionalEndurance != 0 {
 		t.Fatal("a practice town has emotional endurance")
 	}
 }
@@ -38,9 +38,9 @@ func TestEmotionalEnduranceStartsByLevel(t *testing.T) {
 // point more. At the level, the character is worn out: they warm to nobody,
 // are a step less ready to speak, and the player is told.
 func TestPeopleWearYouOut(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := tableTown(t, Medium)
-	b := c.bakery
+	b := c.town
 	spoken := Event{Kind: "actors_conversed", ActorID: guest, Payload: EventPayload{Target: player}}
 	b.advanceEmotionalEndurance(c.scope, []Event{spoken})
 	if p := b.Entities[player]; p.SocialWear != 1 || p.SocialWearFade != socialStepMinutes {
@@ -133,14 +133,14 @@ func TestRecoveringFromPeople(t *testing.T) {
 // In play, an introvert sitting with company stays strained, while one on
 // their own recovers.
 func TestIntrovertsRecoverAlone(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := tableTown(t, Medium)
-	b := c.bakery
+	b := c.town
 	p := b.Entities[player]
 	p.Outgoing, p.SocialWear, p.SocialWearFade = 2, 1, socialStepMinutes
 	b.Entities[player] = p
 	view, _ := b.sightOf(c.scope, player)
-	if !view.hasTarget("bakery/porter") {
+	if !view.hasTarget("town/porter") {
 		t.Fatal("the player starts alone; this check needs company")
 	}
 	for range 2 * socialStepMinutes {
@@ -150,7 +150,7 @@ func TestIntrovertsRecoverAlone(t *testing.T) {
 		t.Fatal("an introvert recovered in company")
 	}
 	goHome(t, c, ActionGoHome) // Home is private.
-	b = c.bakery
+	b = c.town
 	for range 2 * socialStepMinutes {
 		b.advanceEmotionalEndurance(c.scope, nil)
 	}
@@ -167,10 +167,10 @@ func TestSavedEmotionalEnduranceIsChecked(t *testing.T) {
 		"level too high":     func(e *SpatialEntity) { e.EmotionalEndurance = 11 },
 		"worn out with none": func(e *SpatialEntity) { e.SocialWornOut = true },
 	} {
-		b := tableTown(t, Medium).bakery
-		e := b.Entities["bakery/guest"]
+		b := tableTown(t, Medium).town
+		e := b.Entities["town/guest"]
 		damage(&e)
-		b.Entities["bakery/guest"] = e
+		b.Entities["town/guest"] = e
 		if b.Validate() == nil {
 			t.Fatal("accepted", name)
 		}

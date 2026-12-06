@@ -14,7 +14,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const bakeryHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM to use something you carry, such as a compass, or look in a mirror. Use read NAME to read something you carry, such as a book. In a mystery, once the body is found, accuse NAME on the street or at home with WEAPON, face to face. Short names work. Use it for the last object you acted on. On easy and medium, n, s, e and w walk and l looks; from hard up, type every command in full unless you started on a kinda level, such as kinda-hard. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories, story for your day so far in a few lines, book for your whole story as a book, export book to save a copy, key to explain the map's symbols, or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
+const townHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM to use something you carry, such as a compass, or look in a mirror. Use read NAME to read something you carry, such as a book. In a mystery, once the body is found, accuse NAME on the street or at home with WEAPON, face to face. Short names work. Use it for the last object you acted on. On easy and medium, n, s, e and w walk and l looks; from hard up, type every command in full unless you started on a kinda level, such as kinda-hard. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories, story for your day so far in a few lines, book for your whole story as a book, export book to save a copy, key to explain the map's symbols, or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -39,7 +39,7 @@ func sightingQuery(line string) (command, name string) {
 	return "", ""
 }
 
-type bakerySession struct {
+type townSession struct {
 	narrator  *turnNarrator
 	dialogue  func(string) ([]simulation.DialogueChoice, error)
 	table     func() ([]simulation.DialogueChoice, error)
@@ -60,15 +60,15 @@ type bakerySession struct {
 	// one-letter shortcuts and no arrow-key menu.
 	typeInFull bool
 	clear      func()
-	act        func(bakeryCommand) (simulation.Result, error)
+	act        func(townCommand) (simulation.Result, error)
 }
 
-func (s bakerySession) play(in io.Reader, out io.Writer) error {
+func (s townSession) play(in io.Reader, out io.Writer) error {
 	if scene, err := s.observe(); err == nil && scene.HomeStory != "" {
 		fmt.Fprintln(out, scene.HomeStory) // Where the story finds you, on the hardest levels.
 	}
 	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.")
-	var cmd bakeryCommand
+	var cmd townCommand
 	var last string
 	var readKeys readMenuLine
 	var closeKeys func()
@@ -126,7 +126,7 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 		if timedOut {
 			// Out of time: whatever was half-typed or half-chosen is dropped and the character waits.
 			s.timeUp(out)
-			cmd, input, selectedScene = bakeryCommand{}, "wait", nil
+			cmd, input, selectedScene = townCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(input)), " "), ".")
 		// Everyday words for some commands, such as “chill” or “hi NAME” (words.go).
@@ -204,13 +204,13 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			continue
 		case "cancel":
 			// A retried batch may already have reached the end of this prompt.
-			cmd = bakeryCommand{}
+			cmd = townCommand{}
 			fmt.Fprintln(out, "Cancelled.")
 			continue
 		case "quit", "exit":
 			return nil
 		case "help", "?":
-			fmt.Fprintln(out, bakeryHelp)
+			fmt.Fprintln(out, townHelp)
 			if s.words != (gameWords{}) {
 				fmt.Fprintln(out, s.words.help()) // This game's everyday words (words.go).
 			}
@@ -299,7 +299,7 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if line == "calendar" || line == "time" {
-				when := formatBakeryDate(scene.Date)
+				when := formatTownDate(scene.Date)
 				switch {
 				case scene.Clock != "" && scene.TimeOfDay != "":
 					when += ", " + scene.Clock + " (" + scene.TimeOfDay + ")" // The clock, so “night” isn't a puzzle.
@@ -315,7 +315,7 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 		if n := cmd.question(); n == &cmd.speech && n.repeatNumber == 0 && cmd.speech.number == 0 {
 			if _, err := strconv.Atoi(line); err != nil {
 				// Typing something else ends the conversation and does it instead.
-				cmd = bakeryCommand{}
+				cmd = townCommand{}
 			}
 		}
 		if n := cmd.question(); n != nil {
@@ -327,7 +327,7 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 				}
 				if i != n.repeatNumber {
 					fmt.Fprintln(out, "That request ID was already used for a different action.")
-					cmd = bakeryCommand{}
+					cmd = townCommand{}
 					continue
 				}
 			} else if err != nil || i < 1 || i > len(n.options) {
@@ -372,7 +372,7 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			}
 			if len(cmd.speech.options) == 0 {
 				fmt.Fprintln(out, "Nobody's sitting at a table near you.")
-				cmd = bakeryCommand{}
+				cmd = townCommand{}
 				continue
 			}
 		}
@@ -383,12 +383,12 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 			if len(cmd.speech.options) == 0 && cmd.target.ref != "" {
 				// They're in sight, just not close enough.
 				fmt.Fprintln(out, "They're too far away to talk to. Walk over to them first.")
-				cmd = bakeryCommand{}
+				cmd = townCommand{}
 				continue
 			}
 			if len(cmd.speech.options) == 0 {
 				fmt.Fprintln(out, "There is nobody you can talk to by that name here.")
-				cmd = bakeryCommand{}
+				cmd = townCommand{}
 				continue
 			}
 		}
@@ -431,12 +431,12 @@ func (s bakerySession) play(in io.Reader, out io.Writer) error {
 				fmt.Fprintln(out, "The conversation ends.")
 			}
 		} else {
-			cmd = bakeryCommand{}
+			cmd = townCommand{}
 		}
 	}
 }
 
-func (s bakerySession) showScene(out io.Writer, scene simulation.Scene) {
+func (s townSession) showScene(out io.Writer, scene simulation.Scene) {
 	if s.narrator != nil {
 		s.narrator.rememberFaces(scene) // Named here, not again as they come and go.
 	}
@@ -554,7 +554,7 @@ func parsePlayAction(input, line string) (simulation.ActionKind, simulation.Acti
 		}
 		return simulation.ActionPost, simulation.ActionArgs{Target: noun(words[2:]), Body: body}, nil
 	}
-	return parseBakeryAction(strings.Fields(line))
+	return parseTownAction(strings.Fields(line))
 }
 
 // parseAccusation reads “accuse NAME in PLACE with WEAPON”, where PLACE is
@@ -582,7 +582,7 @@ func parseAccusation(rest []string) (simulation.ActionKind, simulation.ActionArg
 }
 
 // Parse syntax before resolving noun phrases against the actor's view.
-func parseBakeryAction(words []string) (simulation.ActionKind, simulation.ActionArgs, error) {
+func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionArgs, error) {
 	var args simulation.ActionArgs
 	if len(words) == 0 {
 		return "", args, errors.New("Enter a command or type help.")
@@ -653,7 +653,7 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 			if place == "shop" {
 				place = "bakery"
 			}
-			return simulation.ActionTravel, simulation.ActionArgs{Target: "bakery/" + place}, nil
+			return simulation.ActionTravel, simulation.ActionArgs{Target: "town/" + place}, nil
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
 	case "go", "walk", "move":
@@ -674,11 +674,11 @@ func parseBakeryAction(words []string) (simulation.ActionKind, simulation.Action
 				if place == "shop" {
 					place = "bakery"
 				}
-				return simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/" + place}, nil
+				return simulation.ActionGoInto, simulation.ActionArgs{Target: "town/" + place}, nil
 			}
 			if id := strings.NewReplacer(" ", "-", "'", "", "’", "").Replace(place); place != "" && !strings.Contains(id, "/") {
 				// A business on the street, such as the bookshop or the tea room.
-				return simulation.ActionGoInto, simulation.ActionArgs{Target: "bakery/" + id}, nil
+				return simulation.ActionGoInto, simulation.ActionArgs{Target: "town/" + id}, nil
 			}
 			return "", args, errors.New("You can go into the bakery or the workroom, out to the street, or home.")
 		}

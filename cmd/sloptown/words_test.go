@@ -63,11 +63,11 @@ func TestEachGameDrawsItsWords(t *testing.T) {
 
 // In play, help names this game's words, and they work.
 func TestTheGamesWordsInPlay(t *testing.T) {
-	c, err := simulation.BakerySetup{SecondTable: true, MinuteClock: true}.NewCoordinator(simulation.Scope{WorldID: "bakery", TimelineID: "main"}, 42)
+	c, err := simulation.TownSetup{SecondTable: true, MinuteClock: true}.NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	scene, err := c.Scene("bakery/player")
+	scene, err := c.Scene("town/player")
 	if err != nil {
 		t.Fatal(err)
 	}

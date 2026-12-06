@@ -11,26 +11,26 @@ import (
 // their old seeded aptitude, halved, so they notice what they did.
 func TestPerceptionStarts(t *testing.T) {
 	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
-		b := tableTown(t, level).bakery
-		if got := b.Entities["bakery/player"].Perception; got != want {
+		b := tableTown(t, level).town
+		if got := b.Entities["town/player"].Perception; got != want {
 			t.Fatal(level, got)
 		}
-		for _, id := range []string{"bakery/baker", "bakery/porter", "bakery/guest", "bakery/clerk"} {
+		for _, id := range []string{"town/baker", "town/porter", "town/guest", "town/clerk"} {
 			if got, from := b.Entities[id].Perception, max(perceptionAptitude(b.Seed, id)/2, 1); got != from || b.noticing(id) != 2*got {
 				t.Fatal(level, id, got, from)
 			}
 		}
 	}
-	b := secondTableTown(t, false).bakery
-	if b.Entities["bakery/player"].Perception != 0 || b.noticing("bakery/porter") != perceptionAptitude(b.Seed, "bakery/porter") {
+	b := secondTableTown(t, false).town
+	if b.Entities["town/player"].Perception != 0 || b.noticing("town/porter") != perceptionAptitude(b.Seed, "town/porter") {
 		t.Fatal("a practice town uses perception")
 	}
 }
 
 // From perception 7 sounds carry a square farther.
 func TestKeenEarsHearFarther(t *testing.T) {
-	b := feelingsTown(t, 42).bakery
-	const listener = "bakery/player"
+	b := feelingsTown(t, 42).town
+	const listener = "town/player"
 	at := b.Entities[listener].Placement.Cell
 	far := at
 	for _, step := range []int{1, 2, 3, 4} {
@@ -58,12 +58,12 @@ func TestKeenEarsHearFarther(t *testing.T) {
 // From perception 8 someone hiding close by, the cover between, is seen;
 // farther off, or with duller eyes, they stay hidden.
 func TestSharpEyesSpotTheHidden(t *testing.T) {
-	const player, porter = "bakery/player", "bakery/porter"
+	const player, porter = "town/player", "town/porter"
 	c := crateTown(t, 5)
-	b := c.bakery
+	b := c.town
 	// The crate in the middle of the shop floor, the porter crouched east of
 	// it and the player west of it, both two squares apart.
-	floor := b.Entities["bakery/crate"].Placement.Cell
+	floor := b.Entities["town/crate"].Placement.Cell
 	crate, hide, stand := floor, floor, floor
 	crate.X, crate.Y = 3, 1
 	hide.X, hide.Y = 4, 1
@@ -71,11 +71,11 @@ func TestSharpEyesSpotTheHidden(t *testing.T) {
 	for _, cell := range []CellPosition{crate, hide, stand} {
 		b.Cells[cell.Y][cell.X].Wall = false
 	}
-	moveTo(b, "bakery/crate", Placement{Cell: crate})
+	moveTo(b, "town/crate", Placement{Cell: crate})
 	moveTo(b, porter, Placement{Cell: hide})
-	withTraits(b, porter, func(e *SpatialEntity) { e.HiddenBehind = "bakery/crate" })
+	withTraits(b, porter, func(e *SpatialEntity) { e.HiddenBehind = "town/crate" })
 	moveTo(b, player, Placement{Cell: stand})
-	moveTo(b, "bakery/baker", Placement{Cell: CellPosition{FloorID: floor.FloorID, X: 4, Y: 3}})
+	moveTo(b, "town/baker", Placement{Cell: CellPosition{FloorID: floor.FloorID, X: 4, Y: 3}})
 	seen := func() bool {
 		t.Helper()
 		view, err := b.sightOf(c.scope, player)
@@ -105,20 +105,20 @@ func TestSharpEyesSpotTheHidden(t *testing.T) {
 
 // Listening and examining are practice, at most one session an hour.
 func TestLookingCloselyTrainsPerception(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := crateTown(t, 5)
-	withTraits(c.bakery, player, func(e *SpatialEntity) { e.Perception = 5 })
-	for i := range c.bakery.sessionsFor(5) {
+	withTraits(c.town, player, func(e *SpatialEntity) { e.Perception = 5 })
+	for i := range c.town.sessionsFor(5) {
 		action, args := ActionListen, ActionArgs{}
 		if i%2 == 1 {
-			action, args = ActionExamine, ActionArgs{Target: "bakery/crate"}
+			action, args = ActionExamine, ActionArgs{Target: "town/crate"}
 		}
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("look-", i), action, args)); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 		if i == 0 {
 			c.Submit(player, spatialProposal(c, "listen-again", ActionListen, ActionArgs{}))
-			if got := c.bakery.Entities[player].PerceptionPractice; got != 1 {
+			if got := c.town.Entities[player].PerceptionPractice; got != 1 {
 				t.Fatal("an hour's looking counted twice", got)
 			}
 		}
@@ -126,27 +126,29 @@ func TestLookingCloselyTrainsPerception(t *testing.T) {
 			c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", i, "-", m), ActionWait, ActionArgs{}))
 		}
 	}
-	if p := c.bakery.Entities[player]; p.Perception != 6 || p.PerceptionPractice != 0 {
+	if p := c.town.Entities[player]; p.Perception != 6 || p.PerceptionPractice != 0 {
 		t.Fatal(p.Perception, p.PerceptionPractice)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("perception practice doesn't restore")
 	}
 }
 
 // The keepsake shows perception after coordination, and a broken one is rejected.
 func TestBrokenPerceptionIsRejected(t *testing.T) {
-	b := feelingsTown(t, 42).bakery
-	if reading := strings.Join(b.mirrorReading("bakery/player").Lines(), "\n"); !strings.Contains(reading, "Coordination: 4 of 10.\nPerception: 4 of 10.\n") {
+	b := feelingsTown(t, 42).town
+	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, "Coordination: 4 of 10.\nPerception: 4 of 10.\n") {
 		t.Fatal(reading)
 	}
-	for name, breakIt := range map[string]func(*Bakery){
-		"too sharp":     func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.Perception = 11 }) },
-		"seeing spoon":  func(b *Bakery) { withTraits(b, "bakery/spoon", func(e *SpatialEntity) { e.Perception = 3 }) },
-		"practice full": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.PerceptionPractice = b.sessionsFor(e.Perception) }) },
-		"negative tick": func(b *Bakery) { withTraits(b, "bakery/player", func(e *SpatialEntity) { e.PerceptionTick = -1 }) },
+	for name, breakIt := range map[string]func(*Town){
+		"too sharp":    func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Perception = 11 }) },
+		"seeing spoon": func(b *Town) { withTraits(b, "town/spoon", func(e *SpatialEntity) { e.Perception = 3 }) },
+		"practice full": func(b *Town) {
+			withTraits(b, "town/player", func(e *SpatialEntity) { e.PerceptionPractice = b.sessionsFor(e.Perception) })
+		},
+		"negative tick": func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.PerceptionTick = -1 }) },
 	} {
-		b := feelingsTown(t, 42).bakery
+		b := feelingsTown(t, 42).town
 		breakIt(b)
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")

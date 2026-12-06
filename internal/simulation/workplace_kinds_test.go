@@ -11,7 +11,7 @@ import (
 func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
 	kinds := map[string]bool{}
 	for seed := range int64(24) {
-		b := townWith(t, seed, TownVillage, 0, -1, nil).bakery
+		b := townWith(t, seed, TownVillage, 0, -1, nil).town
 		if b.InteriorKind == "" || b.InteriorID != url.PathEscape(b.WorldID)+"/workplace-1" {
 			t.Fatal(seed, b.InteriorKind, b.InteriorID)
 		}
@@ -31,7 +31,7 @@ func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
 	if len(kinds) < 2 {
 		t.Fatal("expected multiple workplace kinds across seeds", kinds)
 	}
-	if b := townWith(t, 42, TownVillage, 0, -1, nil).bakery; b.InteriorKind != "bakery" {
+	if b := townWith(t, 42, TownVillage, 0, -1, nil).town; b.InteriorKind != "bakery" {
 		t.Fatal("seed 42 should keep the bakery for the base-game transcript", b.InteriorKind)
 	}
 	work, err := lexicon.Workplace(func(role string) uint64 { return 0 })
@@ -41,10 +41,10 @@ func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
 }
 
 func TestEveryStartStillHasReachableFood(t *testing.T) {
-	prefix := "bakery/"
+	prefix := "town/"
 	for seed := range int64(24) {
 		for _, size := range []string{TownVillage, TownTown} {
-			b := townWith(t, seed, size, 0, -1, nil).bakery
+			b := townWith(t, seed, size, 0, -1, nil).town
 			stand := b.Entities[prefix+"food-stand"]
 			food := b.Entities[prefix+"stand-food"]
 			player := b.Entities[b.playerID()].Placement.Cell

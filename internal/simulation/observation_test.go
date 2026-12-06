@@ -38,7 +38,7 @@ func TestJournalReadsPersonalPerceptionsFromVersionOne(t *testing.T) {
 		{Text: "You hear rain."},
 	}
 	wantDiscovery := Discovery{Target: spoon, Label: spoon.Name, Location: LocationHere, Text: "You see the wooden spoon here."}
-	if place.Kind != InBakeryDoorway || !slices.Equal(changes, want) || !slices.Equal(seen, []Discovery{wantDiscovery}) {
+	if place.Kind != InWorkplaceDoorway || !slices.Equal(changes, want) || !slices.Equal(seen, []Discovery{wantDiscovery}) {
 		t.Fatal(place, changes, seen)
 	}
 	if _, changes, seen = memory.observe(view, 1); len(changes) != 0 || len(seen) != 0 {
@@ -65,12 +65,12 @@ func TestMatchingTargets(t *testing.T) {
 }
 
 func TestNamedActionKeepsObservedReference(t *testing.T) {
-	c := bakeryCoordinator(t, 42)
+	c := townCoordinator(t, 42)
 	const other = "town/other-spoon"
-	spoon := c.bakery.Entities[spoonID]
+	spoon := c.town.Entities[spoonID]
 	spoon.Name = "metal spoon"
-	spoon.Placement = c.bakery.Entities[playerID].Placement
-	c.bakery.Entities[other] = spoon
+	spoon.Placement = c.town.Entities[playerID].Placement
+	c.town.Entities[other] = spoon
 	p := spatialProposal(c, "pickup", ActionTake, ActionArgs{Target: "spoon"})
 	p.ByName = true
 	// The originally observed spoon is now inside a closed crate. Only the
@@ -88,8 +88,8 @@ func TestNamedActionKeepsObservedReference(t *testing.T) {
 	if retry := submitUnchanged(t, c, playerID, p); !reflect.DeepEqual(retry, r) {
 		t.Fatalf("retry lost the original selection: %+v", retry)
 	}
-	enterBakery(t, c, playerID)
-	commitBakeryAction(t, c, playerID, ActionOpen, ActionArgs{Target: crateID})
+	enterWorkplace(t, c, playerID)
+	commitTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: crateID})
 	put := spatialProposal(c, "put", ActionPut, ActionArgs{Target: "metal spoon", Container: "crate"})
 	put.ByName = true
 	put.Observed = NameBindings{Target: other, Container: "town/old-crate"}
@@ -98,13 +98,13 @@ func TestNamedActionKeepsObservedReference(t *testing.T) {
 	}
 }
 
-func TestBakeryObservationWalkthrough(t *testing.T) {
+func TestTownObservationWalkthrough(t *testing.T) {
 	for _, tc := range []struct {
 		seed int64
 		row  int
 	}{{42, 1}, {43, 2}} {
 		t.Run(fmt.Sprint(tc.seed), func(t *testing.T) {
-			c := bakeryCoordinator(t, tc.seed)
+			c := townCoordinator(t, tc.seed)
 			door, crate, spoon := ActionArgs{Target: doorID}, ActionArgs{Target: crateID}, ActionArgs{Target: spoonID}
 			view := currentView(t, c, playerID)
 			tile := func(x, y int) string {
@@ -117,7 +117,7 @@ func TestBakeryObservationWalkthrough(t *testing.T) {
 			}
 			step := func(action ActionKind, args ActionArgs) {
 				t.Helper()
-				_, r := commitBakeryAction(t, c, playerID, action, args)
+				_, r := commitTownAction(t, c, playerID, action, args)
 				view = r.Observation
 				if fresh := currentView(t, c, playerID); !reflect.DeepEqual(view, fresh) {
 					t.Fatalf("action and observation disagree: %+v, %+v", view, fresh)
@@ -150,8 +150,8 @@ func TestBakeryObservationWalkthrough(t *testing.T) {
 				strings.Contains(view.Grid, "*") {
 				t.Fatalf("unexpected return to the street %+v", view)
 			}
-			hidden := rejectBakeryAction(t, c, playerID, ActionOpen, crate, "target_unavailable")
-			missing := rejectBakeryAction(t, c, playerID, ActionOpen, ActionArgs{Target: "town/absent"}, "target_unavailable")
+			hidden := rejectTownAction(t, c, playerID, ActionOpen, crate, "target_unavailable")
+			missing := rejectTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: "town/absent"}, "target_unavailable")
 			if !reflect.DeepEqual(hidden, missing) {
 				t.Fatal("stale visible reference disclosed a hidden crate")
 			}
@@ -163,22 +163,22 @@ func TestBakeryObservationWalkthrough(t *testing.T) {
 	}
 }
 
-func TestBakeryObservationIsActorScoped(t *testing.T) {
-	c := bakeryCoordinator(t, 42)
+func TestTownObservationIsActorScoped(t *testing.T) {
+	c := townCoordinator(t, 42)
 	const bakerID = "town/baker"
-	c.bakery.Entities[bakerID] = SpatialEntity{Name: "baker", Kind: Actor, Placement: Placement{Cell: CellPosition{c.bakery.FloorID, 3, 1}}}
-	_, opened := commitBakeryAction(t, c, bakerID, ActionOpen, ActionArgs{Target: crateID})
+	c.town.Entities[bakerID] = SpatialEntity{Name: "baker", Kind: Actor, Placement: Placement{Cell: CellPosition{c.town.FloorID, 3, 1}}}
+	_, opened := commitTownAction(t, c, bakerID, ActionOpen, ActionArgs{Target: crateID})
 	outside := currentView(t, c, playerID)
 	if !opened.Observation.hasTarget(spoonID) || outside.hasTarget(spoonID) || outside.hasTarget(bakerID) {
 		t.Fatal("actors on opposite sides of the closed door shared a view")
 	}
 	// The returned slice must not give a caller a way to rewrite the saved receipt.
-	p, taken := commitBakeryAction(t, c, bakerID, ActionTake, ActionArgs{Target: spoonID})
+	p, taken := commitTownAction(t, c, bakerID, ActionTake, ActionArgs{Target: spoonID})
 	taken.Observation.Targets[0].Ref = "corrupt"
 	if retry := c.Submit(bakerID, p); retry.Observation.hasTarget("corrupt") {
 		t.Fatal("caller changed the original receipt")
 	}
-	enterBakery(t, c, playerID)
+	enterWorkplace(t, c, playerID)
 	inside := currentView(t, c, playerID)
 	if !inside.hasTarget(bakerID) || inside.hasTarget(spoonID) || strings.Contains(inside.Text, "spoon") {
 		t.Fatalf("another actor's inventory leaked %+v", inside)
@@ -188,12 +188,12 @@ func TestBakeryObservationIsActorScoped(t *testing.T) {
 	}
 }
 
-func TestBakeryActionsAreActorScoped(t *testing.T) {
-	c := bakeryCoordinator(t, 42)
+func TestTownActionsAreActorScoped(t *testing.T) {
+	c := townCoordinator(t, 42)
 	const baker = "town/baker"
-	b := c.bakery
+	b := c.town
 	b.Entities[baker] = SpatialEntity{Name: "baker", Kind: Actor, Placement: b.Entities[crateID].Placement}
-	commitBakeryAction(t, c, baker, ActionOpen, ActionArgs{Target: crateID})
+	commitTownAction(t, c, baker, ActionOpen, ActionArgs{Target: crateID})
 	actions := func(actor string) []ActionOption {
 		t.Helper()
 		got, err := c.AvailableActions(actor)
@@ -206,11 +206,11 @@ func TestBakeryActionsAreActorScoped(t *testing.T) {
 	if !slices.Contains(actions(baker), take) || slices.Contains(actions(playerID), take) {
 		t.Fatal("the baker alone can reach the spoon from inside the closed bakery")
 	}
-	enterBakery(t, c, playerID)
+	enterWorkplace(t, c, playerID)
 	if !slices.Contains(actions(playerID), take) {
 		t.Fatal("the player beside the open crate should be able to take the spoon")
 	}
-	commitBakeryAction(t, c, baker, ActionTake, ActionArgs{Target: spoonID})
+	commitTownAction(t, c, baker, ActionTake, ActionArgs{Target: spoonID})
 	drop := ActionOption{ActionDrop, take.Args}
 	if !slices.Contains(actions(baker), drop) {
 		t.Fatal("the baker cannot drop the carried spoon")
@@ -228,10 +228,10 @@ func TestBakeryActionsAreActorScoped(t *testing.T) {
 	}
 }
 
-func TestBakeryObservationSightLines(t *testing.T) {
-	opaque := make(cellMask, bakeryHeight)
+func TestTownObservationSightLines(t *testing.T) {
+	opaque := make(cellMask, roomHeight)
 	for y := range opaque {
-		opaque[y] = make([]bool, bakeryWidth)
+		opaque[y] = make([]bool, roomWidth)
 	}
 	opaque[0][1], opaque[1][0] = true, true
 	if opaque.canSee(0, 0, 1, 1) || opaque.canSee(1, 1, 0, 0) || opaque.canSee(0, 0, 2, 2) {

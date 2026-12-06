@@ -26,14 +26,14 @@ const (
 )
 
 // slips reports whether a liar's face slips as they tell the lie at this event.
-func (b *Bakery) slips(liar string, sequence uint64) bool {
+func (b *Town) slips(liar string, sequence uint64) bool {
 	e := b.Entities[liar]
 	skill := e.Charm + e.Intellect
 	return int(seededSample(b.Seed, "slip/"+liar, sequence)%slipScale) >= skill
 }
 
 // spots reports whether a listener would see a liar's face slip.
-func (b *Bakery) spots(listener, liar string) bool {
+func (b *Town) spots(listener, liar string) bool {
 	sight := b.Entities[listener].Perception
 	switch {
 	case b.isFamily(listener, liar) || b.likes(listener, liar):
@@ -45,7 +45,7 @@ func (b *Bakery) spots(listener, liar string) bool {
 }
 
 // lieTold is who lied to whom in this conversation, if anyone did.
-func (b *Bakery) lieTold(e Event) (liar, listener string, ok bool) {
+func (b *Town) lieTold(e Event) (liar, listener string, ok bool) {
 	if e.Kind != "actors_conversed" {
 		return "", "", false
 	}
@@ -61,7 +61,7 @@ func (b *Bakery) lieTold(e Event) (liar, listener string, ok bool) {
 
 // noticeSlips lets each listener to a lie this turn see the liar's face slip,
 // by the rules above. It returns the events, and who the player saw slip.
-func (b *Bakery) noticeSlips(events []Event, player string) ([]Event, []string) {
+func (b *Town) noticeSlips(events []Event, player string) ([]Event, []string) {
 	if b.ContentVersion < slipsVersion || len(events) < 2 {
 		return events, nil
 	}
@@ -83,6 +83,6 @@ func (b *Bakery) noticeSlips(events []Event, player string) ([]Event, []string) 
 }
 
 // SlipLine is what the player sees when a liar's face slips.
-func (b *Bakery) slipLine(liar string) string {
+func (b *Town) slipLine(liar string) string {
 	return fmt.Sprintf("As %s says it, their eyes flick away from yours.", b.theName(liar))
 }

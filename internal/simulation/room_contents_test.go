@@ -9,7 +9,7 @@ import (
 
 func TestCatalogPrepBenchSeed42(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	bench := c.bakery.Entities["bakery/prep-bench"]
+	bench := c.town.Entities["town/prep-bench"]
 	if bench.Kind != Bench || bench.Name != "prep bench" {
 		t.Fatal("unexpected prep bench", bench)
 	}
@@ -17,18 +17,18 @@ func TestCatalogPrepBenchSeed42(t *testing.T) {
 
 func TestCatalogShopFixture(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 8, 2, nil)
-	if len(c.bakery.Businesses) < 1 {
+	if len(c.town.Businesses) < 1 {
 		t.Fatal("expected businesses")
 	}
-	bz := &c.bakery.Businesses[0]
+	bz := &c.town.Businesses[0]
 	fixtures, err := lexicon.RoomFixtures("*shop", func(role string) uint64 {
-		return seededSample(c.bakery.Seed, "room/shop/"+bz.Kind+"/"+role, 0)
+		return seededSample(c.town.Seed, "room/shop/"+bz.Kind+"/"+role, 0)
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	id := bz.FloorID + "/" + fixtures[0].ID
-	entity := c.bakery.Entities[id]
+	entity := c.town.Entities[id]
 	if entity.Kind != Bench || entity.Name != fixtures[0].Name || entity.Placement.Cell.FloorID != bz.FloorID {
 		t.Fatal("missing shop fixture", entity, id)
 	}

@@ -11,8 +11,8 @@ func TestFacesDifferByPersonAndStartingNature(t *testing.T) {
 	seen := map[string]map[string]bool{flushed: {}, setJaw: {}, smiling: {}}
 	careful, other, carefulHidden, otherHidden := 0, 0, 0, 0
 	for seed := range int64(100) {
-		b := &Bakery{WorldID: "bakery", Seed: seed, ContentVersion: facesVersion}
-		for _, id := range []string{player, "bakery/guest", "bakery/clerk"} {
+		b := &Town{WorldID: "town", Seed: seed, ContentVersion: facesVersion}
+		for _, id := range []string{player, "town/guest", "town/clerk"} {
 			for _, feeling := range []string{flushed, setJaw, smiling} {
 				kind := b.expressionKindFor(id, feeling)
 				seen[feeling][kind] = true
@@ -44,14 +44,14 @@ func TestFacesDifferByPersonAndStartingNature(t *testing.T) {
 }
 
 func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
-	const guest = "bakery/guest"
+	const guest = "town/guest"
 	for _, feeling := range []string{flushed, setJaw, smiling} {
 		for _, hidden := range []bool{false, true} {
 			var c *Coordinator
 			var kind string
 			for seed := int64(0); seed < 100; seed++ {
 				c = townWith(t, seed, TownVillage, 0, 0, nil)
-				kind = c.bakery.expressionKindFor(guest, feeling)
+				kind = c.town.expressionKindFor(guest, feeling)
 				if (kind == "") == hidden && kind != feeling {
 					break
 				}
@@ -60,10 +60,10 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 			if c == nil {
 				t.Fatal("no test subject", feeling, hidden)
 			}
-			b := c.bakery
+			b := c.town
 			baker := b.firstBakingWorker()
 			moveTo(b, guest, b.Entities[player].Placement)
-			inside := b.Entities["bakery/door"].Placement.Cell
+			inside := b.Entities["town/door"].Placement.Cell
 			inside.X++
 			moveTo(b, baker, Placement{Cell: inside})
 			if !mustObserve(t, b, player).hasTarget(guest) || mustObserve(t, b, baker).hasTarget(guest) {
@@ -118,8 +118,8 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 
 func TestFaceWaysSurviveDriftAndRestore(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
-	b := c.bakery
-	for _, id := range []string{player, "bakery/guest"} {
+	b := c.town
+	for _, id := range []string{player, "town/guest"} {
 		before := b.FaceWaysOf(id)
 		withTraits(b, id, func(e *SpatialEntity) { e.Warm, e.Nerves, e.Careful = 10, 10, 10 })
 		if !reflect.DeepEqual(before, b.FaceWaysOf(id)) {
@@ -129,7 +129,7 @@ func TestFaceWaysSurviveDriftAndRestore(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		restored, err := RestoreBakery(data, b.WorldID, c.clock)
+		restored, err := RestoreTown(data, b.WorldID, c.clock)
 		if err != nil || !reflect.DeepEqual(before, restored.FaceWaysOf(id)) {
 			t.Fatal("a face changed on restore", err)
 		}
@@ -138,19 +138,19 @@ func TestFaceWaysSurviveDriftAndRestore(t *testing.T) {
 	if b.FaceWaysOf(player) != nil {
 		t.Fatal("new styles in an old town")
 	}
-	e := b.Entities["bakery/guest"]
+	e := b.Entities["town/guest"]
 	e.Pleased = 1
-	if b.sceneExpression("bakery/guest", e) != "The guest is smiling." {
+	if b.sceneExpression("town/guest", e) != "The guest is smiling." {
 		t.Fatal("old expressions changed")
 	}
-	b.Notebooks = map[string][]NotebookEntry{player: {{Tick: 1, SourceSequence: 1, Subject: "bakery/guest", Action: SightExpression, Expression: "bright_eyes"}}}
+	b.Notebooks = map[string][]NotebookEntry{player: {{Tick: 1, SourceSequence: 1, Subject: "town/guest", Action: SightExpression, Expression: "bright_eyes"}}}
 	if b.validateNotebooks(1) == nil {
 		t.Fatal("an old town accepted a new expression")
 	}
 }
 
 func TestPersonalExpressionReportsHaveCompleteWords(t *testing.T) {
-	b := townWith(t, 42, TownVillage, 0, 0, nil).bakery
+	b := townWith(t, 42, TownVillage, 0, 0, nil).town
 	for _, forms := range personalExpressions {
 		for _, form := range forms {
 			if !validExpression(form.kind) {
@@ -167,10 +167,10 @@ func TestPersonalExpressionReportsHaveCompleteWords(t *testing.T) {
 
 // Another visible feeling must not give away concealed irritation.
 func TestApologyDoesNotRevealIrritationBehindAnotherFace(t *testing.T) {
-	const guest = "bakery/guest"
+	const guest = "town/guest"
 	for seed := int64(0); seed < 100; seed++ {
 		c := townWith(t, seed, TownVillage, 0, 0, nil)
-		b := c.bakery
+		b := c.town
 		if b.expressionKindFor(guest, setJaw) != "" || b.expressionKindFor(guest, flushed) == "" {
 			continue
 		}
@@ -194,17 +194,17 @@ func TestApologyDoesNotRevealIrritationBehindAnotherFace(t *testing.T) {
 func TestPersonalFacesAreForOtherObservers(t *testing.T) {
 	for seed := int64(0); seed < 100; seed++ {
 		c := townWith(t, seed, TownVillage, 0, 0, nil)
-		b := c.bakery
+		b := c.town
 		if b.expressionKindFor(player, smiling) == "" {
 			continue
 		}
 		withTraits(b, player, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, b.pleasedStepFor(player) })
-		moveTo(b, "bakery/guest", b.Entities[player].Placement)
+		moveTo(b, "town/guest", b.Entities[player].Placement)
 		own, err := c.Scene(player)
 		if err != nil || own.Details[player].Expression != "" {
 			t.Fatal("the player saw their own face", err)
 		}
-		other, err := c.Scene("bakery/guest")
+		other, err := c.Scene("town/guest")
 		if err != nil || other.Details[player].Expression == "" {
 			t.Fatal("the resident couldn't see the player's face", err)
 		}

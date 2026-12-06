@@ -60,7 +60,7 @@ type PastEvent struct {
 func pastTick(season int) int64 { return -int64(season) * seasonMinutes }
 
 // grownTownsfolk lists the living grown-up townsfolk, in order.
-func (b *Bakery) grownTownsfolk() []string {
+func (b *Town) grownTownsfolk() []string {
 	var out []string
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		if id := b.TownsfolkID(n); !b.isChild(id) && !b.Entities[id].Dead {
@@ -71,7 +71,7 @@ func (b *Bakery) grownTownsfolk() []string {
 }
 
 // addHistory runs a new town forward through the years before the story.
-func (b *Bakery) addHistory() {
+func (b *Town) addHistory() {
 	if b.ContentVersion < historyVersion {
 		return
 	}
@@ -158,7 +158,7 @@ func (b *Bakery) addHistory() {
 
 // pastMemory keeps how someone felt about something before the story, by
 // the rules of kept memories.
-func (b *Bakery) pastMemory(season int, who, about, kind, feeling string, steps int) {
+func (b *Town) pastMemory(season int, who, about, kind, feeling string, steps int) {
 	b.remember(Event{Tick: pastTick(season)}, reaction{who: who, feeling: feeling, steps: steps, about: about, kind: kind})
 }
 
@@ -183,7 +183,7 @@ func numberWord(n int) string {
 }
 
 // Past tells the town's history before the story, oldest first, for the chronicle.
-func (b *Bakery) Past() []string {
+func (b *Town) Past() []string {
 	var out []string
 	for _, e := range b.History {
 		who, other := capitalize(b.called(e.Actor)), b.called(e.Other)
@@ -207,7 +207,7 @@ func (b *Bakery) Past() []string {
 	return out
 }
 
-func (b *Bakery) validHistory() error {
+func (b *Town) validHistory() error {
 	if b.History == nil {
 		return nil
 	}
@@ -234,7 +234,7 @@ func (b *Bakery) validHistory() error {
 const familyPastVersion = 94
 
 // familyPast is how a couple came together, as the town's past tells it.
-func (b *Bakery) familyPast(id, p string, seasons int, arrived map[string]int) []PastEvent {
+func (b *Town) familyPast(id, p string, seasons int, arrived map[string]int) []PastEvent {
 	home := b.homeOf(id)
 	together := home != nil && home == b.homeOf(p)
 	for n := 1; n <= b.townsfolkCount(); n++ {

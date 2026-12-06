@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-func TestGeneratedBakeryAccessAndVariety(t *testing.T) {
-	setup := BakerySetup{Generated: true}
+func TestGeneratedTownAccessAndVariety(t *testing.T) {
+	setup := TownSetup{Generated: true}
 	locations := make(map[[4]CellPosition]bool)
 	supplies := make(map[string]bool)
 	const prefix = "test%2Ftown/"
@@ -70,7 +70,7 @@ func TestGeneratedBakeryAccessAndVariety(t *testing.T) {
 }
 
 func TestFurnishingRejectsBlockedAccessAndPreservesClockOnFailure(t *testing.T) {
-	setup := BakerySetup{Generated: true}
+	setup := TownSetup{Generated: true}
 	clock := NewTimeline(42)
 	draw(t, clock, "furnishing")
 	before := snapshot(t, clock)

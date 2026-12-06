@@ -23,10 +23,10 @@ package simulation
 // seeing it; it's only how they look.
 const deathHitsVersion = 109
 
-func (b *Bakery) hasDeathHits() bool { return b.ContentVersion >= deathHitsVersion }
+func (b *Town) hasDeathHits() bool { return b.ContentVersion >= deathHitsVersion }
 
 // deathSteps is how many steps the news of a death lowers someone's mood.
-func (b *Bakery) deathSteps(id, victim string, atHome bool) int {
+func (b *Town) deathSteps(id, victim string, atHome bool) int {
 	e := b.Entities[id]
 	nerves := 0
 	switch {
@@ -66,7 +66,7 @@ var griefFaces = map[string]string{
 }
 
 // griefFace is how someone's grief shows to others now, or "".
-func (b *Bakery) griefFace(id string) string {
+func (b *Town) griefFace(id string) string {
 	e := b.Entities[id]
 	if !b.hasDeathHits() || e.Kind != Actor || e.Dead || e.Mood > -moodShown || b.mourns(id) == "" {
 		return ""
@@ -79,7 +79,7 @@ func (b *Bakery) griefFace(id string) string {
 
 // hidesGrief reports whether someone's grief never shows on their face: one
 // in five, and one in two of the careful.
-func (b *Bakery) hidesGrief(id string) bool {
+func (b *Town) hidesGrief(id string) bool {
 	hides := uint64(20) // In a hundred.
 	if b.careful(id) {
 		hides = 50
@@ -89,7 +89,7 @@ func (b *Bakery) hidesGrief(id string) bool {
 
 // GriefWayOf is how someone grieves, and whether it shows on their face,
 // for developer tools: "" before griefVersion.
-func (b *Bakery) GriefWayOf(id string) (way string, shows bool) {
+func (b *Town) GriefWayOf(id string) (way string, shows bool) {
 	if !b.hasGrief() || b.Entities[id].Kind != Actor {
 		return "", false
 	}

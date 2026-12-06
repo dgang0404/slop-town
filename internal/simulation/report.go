@@ -16,7 +16,7 @@ func (e NotebookEntry) isObservation() bool {
 	return false
 }
 
-func (b *Bakery) observedAct(fact NotebookEntry, me, you string) string {
+func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 	if fact.Action == ActionListen {
 		return fact.Sound.SoundPhrase()
 	}
@@ -55,7 +55,7 @@ func (b *Bakery) observedAct(fact NotebookEntry, me, you string) string {
 		case you:
 			by = "you"
 		}
-		return who + " fall, with " + by + " beside them"
+		return who + " fall, with " + by + " beside " + b.objectFrom(narrationPronounVersion, fact.Subject)
 	}
 	if fact.Action == SightExpression {
 		// “the guest's jaw tighten”, “your face redden”, “me smile”.
@@ -74,7 +74,7 @@ func (b *Bakery) observedAct(fact NotebookEntry, me, you string) string {
 	return who + " " + string(fact.Action) + " " + sight.ObjectPhrase()
 }
 
-func (b *Bakery) perceivedAct(fact NotebookEntry, me, you string) string {
+func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
 	if fact.Action == ActionListen {
 		return "heard " + fact.Sound.SoundPhrase()
 	}
@@ -94,7 +94,7 @@ func (e NotebookEntry) speechLine(intent, tone string) SpeechLine {
 
 // A memory offers either the owner's account or a follow-up to the person
 // who told it. A relay keeps its original observer even when the teller changes.
-func (b *Bakery) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine, string) {
+func (b *Town) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine, string) {
 	if e.rumorNote() || e.Checked != 0 {
 		return SpeechLine{}, "" // Rumors aren't passed on, and checking one isn't news.
 	}
@@ -125,7 +125,7 @@ func (b *Bakery) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLi
 
 // Only a report heard directly from the person who perceived it can be passed
 // on. Other people's memories of the same incident have their own sources.
-func (b *Bakery) reportedObservation(report NotebookEntry) (NotebookEntry, bool) {
+func (b *Town) reportedObservation(report NotebookEntry) (NotebookEntry, bool) {
 	if b.ContentVersion < reportContentVersion || report.Action != ActionSpeak || report.Reported == 0 {
 		return NotebookEntry{}, false
 	}
@@ -133,23 +133,23 @@ func (b *Bakery) reportedObservation(report NotebookEntry) (NotebookEntry, bool)
 	return fact, found && fact.isObservation()
 }
 
-func (b *Bakery) relayWords(report, fact NotebookEntry, teller, hearer string, confirm bool) string {
+func (b *Town) relayWords(report, fact NotebookEntry, teller, hearer string, confirm bool) string {
 	witness := b.Entities[report.Subject].Name
 	if confirm {
 		act := b.perceivedAct(fact, hearer, teller)
 		if report.Subject == hearer {
 			return "Did I tell you I " + act + "?"
 		}
-		return "Did the " + witness + " tell you they " + act + "?"
+		return "Did the " + witness + " tell you " + b.pronounSubject(report.Subject) + " " + act + "?"
 	}
 	act := b.perceivedAct(fact, teller, hearer)
 	if report.Subject == hearer {
 		return "You told me you " + act + "."
 	}
-	return "The " + witness + " told me they " + act + "."
+	return "The " + witness + " told me " + b.pronounSubject(report.Subject) + " " + act + "."
 }
 
-func (b *Bakery) overheardReport(report NotebookEntry) (NotebookEntry, bool) {
+func (b *Town) overheardReport(report NotebookEntry) (NotebookEntry, bool) {
 	if b.ContentVersion < groupConversationVersion || report.Action != ActionSpeak || report.Reported == 0 {
 		return NotebookEntry{}, false
 	}
@@ -157,7 +157,7 @@ func (b *Bakery) overheardReport(report NotebookEntry) (NotebookEntry, bool) {
 	return fact, found && fact.Overheard && !fact.Open && fact.Condition != ""
 }
 
-func (b *Bakery) passedOverheard(report NotebookEntry) (source, fact NotebookEntry, ok bool) {
+func (b *Town) passedOverheard(report NotebookEntry) (source, fact NotebookEntry, ok bool) {
 	if b.ContentVersion < groupConversationVersion || report.Action != ActionSpeak || report.Reported == 0 {
 		return NotebookEntry{}, NotebookEntry{}, false
 	}
@@ -169,7 +169,7 @@ func (b *Bakery) passedOverheard(report NotebookEntry) (source, fact NotebookEnt
 	return source, fact, ok
 }
 
-func (b *Bakery) passedOverheardWords(report, source, fact NotebookEntry, teller, hearer string) string {
+func (b *Town) passedOverheardWords(report, source, fact NotebookEntry, teller, hearer string) string {
 	lead := "The " + b.Entities[report.Subject].Name + " told me "
 	if report.Subject == hearer {
 		lead = "You told me "
@@ -182,26 +182,26 @@ func (b *Bakery) passedOverheardWords(report, source, fact NotebookEntry, teller
 		heard = "you heard "
 	}
 	whoAsked, whoAnswered := b.namedParty(fact.Subject, teller, hearer), b.namedParty(fact.Target, teller, hearer)
-	return lead + heard + whoAsked + " check in on " + whoAnswered + ". They said they " + checkInAnswers[fact.Condition].remembered + "."
+	return lead + heard + whoAsked + " check in on " + whoAnswered + ". " + b.saidOfThemselves(fact.Target, checkInAnswers[fact.Condition].remembered) + "."
 }
 
-func (b *Bakery) overheardRelay(report, fact NotebookEntry, teller, hearer string, confirm bool) string {
+func (b *Town) overheardRelay(report, fact NotebookEntry, teller, hearer string, confirm bool) string {
 	witness := b.Entities[report.Subject].Name
 	whoAsked, whoAnswered := b.namedParty(fact.Subject, teller, hearer), b.namedParty(fact.Target, teller, hearer)
 	if confirm {
 		if report.Subject == hearer {
 			return "Did I tell you I heard " + whoAsked + " check in on " + whoAnswered + "?"
 		}
-		return "Did the " + witness + " tell you they heard " + whoAsked + " check in on " + whoAnswered + "?"
+		return "Did the " + witness + " tell you " + b.pronounSubject(report.Subject) + " heard " + whoAsked + " check in on " + whoAnswered + "?"
 	}
-	lead := "The " + witness + " told me they heard "
+	lead := "The " + witness + " told me " + b.pronounSubject(report.Subject) + " heard "
 	if report.Subject == hearer {
 		lead = "You told me you heard "
 	}
-	return lead + whoAsked + " check in on " + whoAnswered + ". They said they " + checkInAnswers[fact.Condition].remembered + "."
+	return lead + whoAsked + " check in on " + whoAnswered + ". " + b.saidOfThemselves(fact.Target, checkInAnswers[fact.Condition].remembered) + "."
 }
 
-func (b *Bakery) namedParty(id, teller, hearer string) string {
+func (b *Town) namedParty(id, teller, hearer string) string {
 	switch id {
 	case teller:
 		return "me"
@@ -214,7 +214,7 @@ func (b *Bakery) namedParty(id, teller, hearer string) string {
 
 // Both a chosen line and an autonomous exchange must cite a memory belonging
 // to the speaker. Background events retain the reference without a transcript.
-func (b *Bakery) transferReport(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+func (b *Town) transferReport(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	if !b.canTalk(view, listener) {
 		return spatialEffect{}, targetUnavailable()
 	}
@@ -238,7 +238,7 @@ func (b *Bakery) transferReport(view Observation, listener string, line SpeechLi
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
-func (b *Bakery) exchangeLines(e Event) (string, string, error) {
+func (b *Town) exchangeLines(e Event) (string, string, error) {
 	x := e.Payload.Dialogue
 	if x.Statement.Intent == "share" && x.Words == "" {
 		fact, ok := b.firsthandAt(e.ActorID, x.SpeakerSource)
@@ -253,7 +253,7 @@ func (b *Bakery) exchangeLines(e Event) (string, string, error) {
 
 // The worker offers their latest firsthand sight or sound they have not
 // already described to this coworker.
-func (b *Bakery) residentReport(scope Scope, speaker, listener string) spatialEffect {
+func (b *Town) residentReport(scope Scope, speaker, listener string) spatialEffect {
 	told := make(map[uint64]bool)
 	for _, e := range b.Notebooks[listener] {
 		if e.Subject == speaker && e.Reported != 0 {
@@ -278,7 +278,7 @@ func (b *Bakery) residentReport(scope Scope, speaker, listener string) spatialEf
 
 // Follow the particular account the asker heard through its teller to the
 // named witness. Another observer of the same event cannot answer for them.
-func (b *Bakery) originalWitness(account NotebookEntry, witness string) (NotebookEntry, bool) {
+func (b *Town) originalWitness(account NotebookEntry, witness string) (NotebookEntry, bool) {
 	if account.Reported == 0 || account.Subject == witness {
 		return NotebookEntry{}, false
 	}
@@ -289,7 +289,7 @@ func (b *Bakery) originalWitness(account NotebookEntry, witness string) (Noteboo
 	return b.reportedObservation(telling)
 }
 
-func (b *Bakery) witnessQuestions(speaker, listener string, limit int) []DialogueChoice {
+func (b *Town) witnessQuestions(speaker, listener string, limit int) []DialogueChoice {
 	var choices []DialogueChoice
 	seen := make(map[string]bool)
 	entries := b.Notebooks[speaker]

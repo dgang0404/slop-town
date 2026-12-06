@@ -7,15 +7,15 @@ import (
 )
 
 func TestKneadAtThePrepBench(t *testing.T) {
-	const player, baker = "bakery/player", "bakery/baker"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, baker = "town/player", "town/baker"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.bakery.ContentVersion < bakingContentVersion {
-		t.Fatalf("content version %d", c.bakery.ContentVersion)
+	if c.town.ContentVersion < bakingContentVersion {
+		t.Fatalf("content version %d", c.town.ContentVersion)
 	}
-	if c.bakery.Entities[baker].BakingBouts != 1 {
+	if c.town.Entities[baker].BakingBouts != 1 {
 		t.Fatal("baker should start with baking experience")
 	}
 	knead := spatialProposal(c, "knead", ActionKnead, ActionArgs{})
@@ -44,12 +44,12 @@ func TestKneadAtThePrepBench(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: "bakery/door"})); r.Status != "accepted" {
+	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: "town/door"})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	walk(player, "east", East)
 	walk(player, "east-2", East)
-	if c.bakery.Entities[player].Placement.Cell != c.bakery.PrepCell {
+	if c.town.Entities[player].Placement.Cell != c.town.PrepCell {
 		t.Fatal("player not at prep")
 	}
 	if !offersKnead() {
@@ -61,7 +61,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "knead-2", ActionKnead, ActionArgs{})); r.Status != "accepted" || !strings.Contains(r.Message, "dense") {
 		t.Fatal("second knead", r)
 	}
-	if c.bakery.Entities[player].BakingBouts != 1 {
+	if c.town.Entities[player].BakingBouts != 1 {
 		t.Fatal("missing baking improvement")
 	}
 	var practice []Event
@@ -76,22 +76,22 @@ func TestKneadAtThePrepBench(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "knead-3", ActionKnead, ActionArgs{})); r.Status != "accepted" || !strings.Contains(r.Message, "springy") {
 		t.Fatal("trained knead", r)
 	}
-	worker := c.bakery.Entities[baker]
-	worker.Placement = Placement{Cell: c.bakery.PrepCell}
-	c.bakery.Entities[baker] = worker
+	worker := c.town.Entities[baker]
+	worker.Placement = Placement{Cell: c.town.PrepCell}
+	c.town.Entities[baker] = worker
 	if r := c.Submit(baker, spatialProposal(c, "baker-knead", ActionKnead, ActionArgs{})); r.Status != "accepted" || !strings.Contains(r.Message, "springy") {
 		t.Fatal("baker knead", r)
 	}
 }
 
 func TestOlderPracticeDisallowsKneading(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	usePracticeVersion(c.bakery, regrowthContentVersion)
-	player := "bakery/player"
-	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: "bakery/door"})); r.Status != "accepted" {
+	usePracticeVersion(c.town, regrowthContentVersion)
+	player := "town/player"
+	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: "town/door"})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	for _, label := range []string{"east", "east-2"} {
@@ -99,7 +99,7 @@ func TestOlderPracticeDisallowsKneading(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	if r := submitUnchanged(t, c, "bakery/player", spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "rejected" {
+	if r := submitUnchanged(t, c, "town/player", spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "rejected" {
 		t.Fatal("old town allowed kneading", r)
 	}
 }

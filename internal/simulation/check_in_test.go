@@ -9,8 +9,8 @@ import (
 )
 
 func TestResidentCheckInDuringWork(t *testing.T) {
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func TestResidentCheckInDuringWork(t *testing.T) {
 	}
 
 	for _, id := range []string{player, baker, porter} {
-		note, found := c.bakery.firsthandAt(id, meet.Sequence)
+		note, found := c.town.firsthandAt(id, meet.Sequence)
 		book, err := c.Journal(id)
 		if err != nil {
 			t.Fatal(err)
@@ -59,35 +59,35 @@ func TestResidentCheckInDuringWork(t *testing.T) {
 		}
 	}
 	// A notebook may not turn the other person's answer into a different one.
-	notes := c.bakery.Notebooks[porter]
+	notes := c.town.Notebooks[porter]
 	for i, e := range notes {
 		if e.SourceSequence == meet.Sequence {
 			notes[i].Condition = needsSeat
 		}
 	}
-	raw, err := c.bakery.Snapshot()
+	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := RestoreBakery(raw, c.scope.WorldID, c.clock); err == nil {
+	if _, err := RestoreTown(raw, c.scope.WorldID, c.clock); err == nil {
 		t.Fatal("restored conflicting accounts of one check-in")
 	}
 }
 
 func TestResidentCheckInRequiresBothWorkers(t *testing.T) {
-	const baker, porter = "bakery/baker", "bakery/porter"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const baker, porter = "town/baker", "town/porter"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
-	front := b.Entities["bakery/player"].Placement
+	b := c.town
+	front := b.Entities["town/player"].Placement
 	for _, id := range []string{baker, porter} {
 		e := b.Entities[id]
 		e.Placement = front
 		b.Entities[id] = e
 	}
-	turn := Event{Scope: c.scope, Tick: 4, ActorID: "bakery/player", Kind: "actor_waited"}
+	turn := Event{Scope: c.scope, Tick: 4, ActorID: "town/player", Kind: "actor_waited"}
 	if got := b.residentConversation(turn); got.kind != "" {
 		t.Fatal("strangers began a familiar check-in", got)
 	}

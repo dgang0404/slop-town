@@ -15,28 +15,28 @@ import (
 
 func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 	scenario(t)
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	dir := t.TempDir()
 	path, clean := filepath.Join(dir, "retry.sqlite"), filepath.Join(dir, "clean.sqlite")
 	play := newAcceptancePlayer(t, "discreet")
 	const prelude = "wait\ne\ne\nopen crate\nwait\n"
 	const pickup = prelude + "discreetly take spoon\n"
 	for _, db := range []string{path, clean} {
-		if _, err := storage.OpenBakerySceneWithSetup(db, scope, 4, player, simulation.BakerySetup{Practice: true}); err != nil {
+		if _, err := storage.OpenTownSceneWithSetup(db, scope, 4, player, simulation.TownSetup{Practice: true}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	start := checkpointAtHead(t, path, scope)
 	play(path, prelude, "")
 	before := checkpointAtHead(t, path, scope)
-	town, history := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+	town, history := townBytes(t, path, scope), inspectScope(t, path, scope)
 	if out := play(path, "look\nactions\njournal\n", ""); !strings.Contains(out, "discreetly take the wooden spoon") {
 		t.Fatal(out)
 	}
 	execSQL(t, path, "CREATE TRIGGER fail_pickup BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted discreet pickup'); END")
 	play(path, pickup, "interrupted discreet pickup")
-	if !bytes.Equal(town, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
+	if !bytes.Equal(town, townBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
 		t.Fatal("read or failed pickup changed the clock, item, notebooks or receipts")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_pickup")
@@ -45,15 +45,15 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 	if retry := play(path, prelude+"quietly take the spoon\n", ""); strings.Count(retry, "already completed") != 6 {
 		t.Fatal(retry)
 	}
-	if !bytes.Equal(bakeryBytes(t, clean, scope), bakeryBytes(t, path, scope)) || !reflect.DeepEqual(inspectScope(t, clean, scope), inspectScope(t, path, scope)) {
+	if !bytes.Equal(townBytes(t, clean, scope), townBytes(t, path, scope)) || !reflect.DeepEqual(inspectScope(t, clean, scope), inspectScope(t, path, scope)) {
 		t.Fatal("retry differs from the uninterrupted visit")
 	}
 	takeSequence := before.Sequence + 2
 	for owner, want := range map[string]simulation.NotebookEntry{
-		baker:  {Tick: 6, SourceSequence: takeSequence, Action: simulation.SightHandMovement, Container: "bakery/crate"},
-		porter: {Tick: 6, SourceSequence: takeSequence, Action: simulation.ActionTake, Subject: player, Target: "bakery/spoon"},
+		baker:  {Tick: 6, SourceSequence: takeSequence, Action: simulation.SightHandMovement, Container: "town/crate"},
+		porter: {Tick: 6, SourceSequence: takeSequence, Action: simulation.ActionTake, Subject: player, Target: "town/spoon"},
 	} {
-		entries, err := storage.BakeryNotebook(path, scope, owner)
+		entries, err := storage.TownNotebook(path, scope, owner)
 		if err != nil || !slices.Contains(entries, want) {
 			t.Fatal(owner, entries, err)
 		}
@@ -87,7 +87,7 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 func TestDoorLightChangesThePortersAccountAcrossRestart(t *testing.T) {
 	scenario(t)
 	play := newAcceptancePlayer(t, "daylight")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	const prelude = "wait\ne\ne\nopen crate\nwait\nwait\n"
 	for _, tc := range []struct {
 		name, seventhTurn, reply, account string
@@ -97,7 +97,7 @@ func TestDoorLightChangesThePortersAccountAcrossRestart(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "bakery.sqlite")
-			if _, err := storage.OpenBakerySceneWithSetup(path, scope, 2, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+			if _, err := storage.OpenTownSceneWithSetup(path, scope, 2, "town/player", simulation.TownSetup{Practice: true}); err != nil {
 				t.Fatal(err)
 			}
 			start := checkpointAtHead(t, path, scope)
@@ -110,10 +110,10 @@ func TestDoorLightChangesThePortersAccountAcrossRestart(t *testing.T) {
 			before := checkpointAtHead(t, path, scope)
 			take := beforeTake + "discreetly take spoon\n"
 			if dim {
-				state, history := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+				state, history := townBytes(t, path, scope), inspectScope(t, path, scope)
 				execSQL(t, path, "CREATE TRIGGER fail_pickup BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted pickup in dim light'); END")
 				play(path, take, "interrupted pickup in dim light")
-				if !bytes.Equal(state, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
+				if !bytes.Equal(state, townBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
 					t.Fatal("interrupted pickup changed the door, inventory, perception draw or history")
 				}
 				execSQL(t, path, "DROP TRIGGER fail_pickup")

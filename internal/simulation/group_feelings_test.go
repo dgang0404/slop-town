@@ -11,7 +11,7 @@ import (
 // to everyone, as on hard, so the seeded days these tests follow stay the same.
 func feelingsTown(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"bakery", "main"}, seed)
+	c, err := (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,33 +21,33 @@ func feelingsTown(t *testing.T, seed int64) *Coordinator {
 func walkTo(t *testing.T, c *Coordinator, dirs ...Direction) {
 	t.Helper()
 	for i, d := range dirs {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
 }
 
-func restores(t *testing.T, b *Bakery, c *Coordinator) bool {
+func restores(t *testing.T, b *Town, c *Coordinator) bool {
 	t.Helper()
 	data, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = RestoreBakery(data, "bakery", c.clock)
+	_, err = RestoreTown(data, "town", c.clock)
 	return err == nil
 }
 
 // Being thanked for what you said pleases you. The feeling announces itself,
 // fades a step at a time, grows when it happens again, and goes in the journal.
 func TestBeingThankedPleases(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	// The README walkthrough on the 24-turn day: tell the clerk the porter sat down.
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != latestTableVersion {
-		t.Fatal(c.bakery.ContentVersion)
+	if c.town.ContentVersion != latestTableVersion {
+		t.Fatal(c.town.ContentVersion)
 	}
 	tellClerk(t, c)
-	me := c.bakery.Entities[player]
+	me := c.town.Entities[player]
 	if me.Pleased != 1 || me.PleasedFade != 1 {
 		t.Fatal(me.Pleased, me.PleasedFade)
 	}
@@ -59,20 +59,20 @@ func TestBeingThankedPleases(t *testing.T) {
 	if last.Conversation.Reply != reportThanks || last.Felt != "I felt a small glow of pleasure." {
 		t.Fatal(last)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected a pleased player")
 	}
 	// The next turn says nothing more, and on this day the step lasts one turn.
 	if r := c.Submit(player, spatialProposal(c, "after", ActionWait, ActionArgs{})); strings.Contains(r.Message, "pleasure") {
 		t.Fatal(r.Message)
 	}
-	if me := c.bakery.Entities[player]; me.Pleased != 0 {
+	if me := c.town.Entities[player]; me.Pleased != 0 {
 		t.Fatal(me.Pleased)
 	}
 
 	// On town time each step lasts an hour, and being thanked again adds one.
 	town := feelingsTown(t, 42)
-	b := town.bakery
+	b := town.town
 	thanked := func() FeltChange {
 		events := []Event{{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Dialogue: Exchange{Reply: reportThanks}}}}
 		b.advanceGroupFeelings(events)
@@ -105,9 +105,9 @@ func TestBeingThankedPleases(t *testing.T) {
 // Asking a whole table of introverted people something none of them knows gets
 // silence, and silence embarrasses the asker. Being thanked later eases it.
 func TestASilentTableEmbarrasses(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
-	c := feelingsTown(t, 1)
-	if g, k := c.bakery.Entities[guest].Outgoing, c.bakery.Entities[clerk].Outgoing; g > introvertedLevel || k > introvertedLevel {
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	c := feelingsTown(t, 18)
+	if g, k := c.town.Entities[guest].Outgoing, c.town.Entities[clerk].Outgoing; g > introvertedLevel || k > introvertedLevel {
 		t.Fatal(g, k)
 	}
 	walkTo(t, c, South, South)
@@ -116,11 +116,11 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 	if r.Status != "accepted" || !strings.Contains(r.Message, "Nobody at the table answers.") || !strings.HasSuffix(r.Message, "Your face feels warm.") {
 		t.Fatal(r)
 	}
-	me := c.bakery.Entities[player]
+	me := c.town.Entities[player]
 	if me.Embarrassed != 1 || me.EmbarrassedFade != 30 {
 		t.Fatal(me.Embarrassed, me.EmbarrassedFade)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 	pages, err := c.Journal(player)
@@ -136,18 +136,18 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "again", ActionAskTable, ActionArgs{Speech: sounds})); r.Code != "line_unavailable" {
 		t.Fatal(r)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected an embarrassed player")
 	}
 	// A second silence makes it burn.
 	events := []Event{{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Dialogue: Exchange{Statement: SpeechLine{Intent: askTableIntent}}}}}
-	c.bakery.advanceGroupFeelings(events)
-	if me := c.bakery.Entities[player]; events[0].Payload.Felt != FeltMoreEmbarrassed || me.Embarrassed != 2 || events[0].Payload.Felt.Line() != "Your face burns." {
+	c.town.advanceGroupFeelings(events)
+	if me := c.town.Entities[player]; events[0].Payload.Felt != FeltMoreEmbarrassed || me.Embarrassed != 2 || events[0].Payload.Felt.Line() != "Your face burns." {
 		t.Fatal(events[0].Payload.Felt, me.Embarrassed)
 	}
 	// Each step fades after half an hour.
 	waitUntilTick(t, c, c.clock.Tick()+30)
-	if me := c.bakery.Entities[player]; me.Embarrassed != 1 {
+	if me := c.town.Entities[player]; me.Embarrassed != 1 {
 		t.Fatal(me.Embarrassed)
 	}
 
@@ -161,9 +161,9 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 
 // The two feelings cancel step for step, and both move readiness.
 func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
-	const clerk = "bakery/clerk"
+	const clerk = "town/clerk"
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	e := b.Entities[clerk]
 	if got := feel(&e.Embarrassed, &e.EmbarrassedFade, &e.Pleased, &e.PleasedFade, 30, FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed); got != FeltEmbarrassed {
 		t.Fatal(got)
@@ -215,11 +215,11 @@ func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
 // A version 39 town has no feelings from being thanked.
 func TestOlderTownsFeelNothingFromThanks(t *testing.T) {
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	b.ContentVersion = readinessVersion
-	events := []Event{{Kind: "actors_conversed", ActorID: "bakery/player", Payload: EventPayload{Dialogue: Exchange{Reply: reportThanks}}}}
+	events := []Event{{Kind: "actors_conversed", ActorID: "town/player", Payload: EventPayload{Dialogue: Exchange{Reply: reportThanks}}}}
 	b.advanceGroupFeelings(events)
-	if events[0].Payload.Felt != "" || b.Entities["bakery/player"].Pleased != 0 {
+	if events[0].Payload.Felt != "" || b.Entities["town/player"].Pleased != 0 {
 		t.Fatal(events[0].Payload.Felt)
 	}
 }

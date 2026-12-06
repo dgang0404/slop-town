@@ -78,7 +78,7 @@ func savedDifficulty(level string) (string, bool) {
 	return "", false
 }
 
-func (b *Bakery) difficulty() string {
+func (b *Town) difficulty() string {
 	if b == nil || b.Difficulty == "" {
 		return Medium
 	}

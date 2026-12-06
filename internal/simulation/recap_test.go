@@ -9,7 +9,7 @@ import (
 // six weightiest if there were more, in order, naming who and where as the
 // character would; other days and lighter beats stay out.
 func TestADaysRecap(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, o := unrelated(t, b)
 	beat := func(tick int64, kind, with string, weight int) StoryMoment {
 		return StoryMoment{Beat: Beat{Tick: tick, Kind: kind, With: with}, Weight: weight, Mattered: weight >= matteredWeight}

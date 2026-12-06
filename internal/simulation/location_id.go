@@ -8,7 +8,7 @@ import (
 
 const locationIDVersion = 115
 
-func (b *Bakery) shopFloorID(index int, kind string) string {
+func (b *Town) shopFloorID(index int, kind string) string {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if b.ContentVersion < locationIDVersion {
 		return prefix + kind
@@ -16,7 +16,7 @@ func (b *Bakery) shopFloorID(index int, kind string) string {
 	return fmt.Sprintf("%slocation/shop-%d", prefix, index+1)
 }
 
-func (b *Bakery) shopName(shop *Business) string {
+func (b *Town) shopName(shop *Business) string {
 	name := b.kindOf(shop).Name
 	if b.ContentVersion >= locationIDVersion {
 		for _, other := range b.Businesses {

@@ -34,7 +34,7 @@ const (
 )
 
 // familyName is a household's family name: its first member's last name.
-func (b *Bakery) familyName(h *Home) string {
+func (b *Town) familyName(h *Home) string {
 	members := h.household()
 	if len(members) == 0 {
 		return ""
@@ -47,7 +47,7 @@ func (b *Bakery) familyName(h *Home) string {
 }
 
 // doorName is what a home's front door is called.
-func (b *Bakery) doorName(h *Home) string {
+func (b *Town) doorName(h *Home) string {
 	family := b.familyName(h)
 	if b.ContentVersion < readableVersion || family == "" {
 		return "door of number " + strconv.Itoa(h.Number)
@@ -65,7 +65,7 @@ func (b *Bakery) doorName(h *Home) string {
 }
 
 // nameDoors names every front door for its household, in a new town.
-func (b *Bakery) nameDoors() {
+func (b *Town) nameDoors() {
 	for i := range b.Homes {
 		h := &b.Homes[i]
 		if d, ok := b.Entities[h.Door]; ok {

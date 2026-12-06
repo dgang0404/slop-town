@@ -75,8 +75,8 @@ type measurement struct {
 	turn, slowest, megabytes, savedTurn, kbPerHour float64
 }
 
-func measureSetup(n int) simulation.BakerySetup {
-	return simulation.BakerySetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, Practice: true, SecondTable: true, MinuteClock: true, Town: simulation.TownCustom, Population: n}
+func measureSetup(n int) simulation.TownSetup {
+	return simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, CastIdentity: lexicon.CastIdentity, Practice: true, SecondTable: true, MinuteClock: true, Town: simulation.TownCustom, Population: n}
 }
 
 func waitProposal(scope simulation.Scope, i int) simulation.Proposal {
@@ -85,8 +85,8 @@ func waitProposal(scope simulation.Scope, i int) simulation.Proposal {
 
 func measureTown(n int, seed int64, minutes, savedMinutes int, path string) (measurement, error) {
 	var m measurement
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	const player = "bakery/player"
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	const player = "town/player"
 	var before, after runtime.MemStats
 	runtime.GC()
 	runtime.ReadMemStats(&before)
@@ -110,7 +110,7 @@ func measureTown(n int, seed int64, minutes, savedMinutes int, path string) (mea
 	if savedMinutes == 0 {
 		return m, nil
 	}
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, seed, player, measureSetup(n)); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, seed, player, measureSetup(n)); err != nil {
 		return m, err
 	}
 	info, err := os.Stat(path)
@@ -120,7 +120,7 @@ func measureTown(n int, seed int64, minutes, savedMinutes int, path string) (mea
 	size := info.Size()
 	start = time.Now()
 	for i := range savedMinutes {
-		turn, err := storage.SubmitBakeryTurn(path, scope, player, waitProposal(scope, i), nil)
+		turn, err := storage.SubmitTownTurn(path, scope, player, waitProposal(scope, i), nil)
 		if err != nil {
 			return m, err
 		}

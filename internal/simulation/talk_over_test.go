@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func talkOvers(t *testing.T, b *Bakery, player string, ticks int64) (n int) {
+func talkOvers(t *testing.T, b *Town, player string, ticks int64) (n int) {
 	t.Helper()
 	view := mustObserve(t, b, player)
 	members := b.tableMembers(view)
@@ -25,9 +25,9 @@ func talkOvers(t *testing.T, b *Bakery, player string, ticks int64) (n int) {
 // A calm table never talks over the player. Once the guest is irritated, or
 // someone there is at 8 or more, it can.
 func TestWhoTalksOverThePlayer(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	me := b.Entities[player]
 	me.Placement = b.Entities[guest].Placement
 	b.Entities[player] = me
@@ -59,7 +59,7 @@ func TestWhoTalksOverThePlayer(t *testing.T) {
 // On seed 42 the player cuts in on the guest at 7:05, which irritates them.
 // Asking the table afterwards, the guest soon talks over the player.
 func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
 	waitUntilTick(t, c, 4)
@@ -68,12 +68,12 @@ func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 		t.Fatal(err)
 	}
 	i := slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent && x.Line.To == guest })
-	if r := c.Submit(player, spatialProposal(c, "cut", ActionAskTable, ActionArgs{Speech: choices[i].Line})); c.bakery.Entities[guest].Irritated == 0 {
+	if r := c.Submit(player, spatialProposal(c, "cut", ActionAskTable, ActionArgs{Speech: choices[i].Line})); c.town.Entities[guest].Irritated == 0 {
 		t.Fatal(r)
 	}
 	question := tableQuestions[1]
 	for c.clock.Tick() < 60 {
-		next := *c.bakery
+		next := *c.town
 		next.now = c.clock.Tick() + 1
 		_, over := next.talkedOverAtTable(mustObserve(t, &next, player), question, next.tableMembers(mustObserve(t, &next, player)))
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("ask-", c.clock.Tick()), ActionAskTable, ActionArgs{Speech: question.Line}))
@@ -90,7 +90,7 @@ func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 			t.Fatal(r.Message)
 		}
 		// At 4 the player is in the middle, so being talked over leaves no feeling.
-		if me := c.bakery.Entities[player]; me.Irritated != 0 || strings.Contains(r.Message, "cut in") {
+		if me := c.town.Entities[player]; me.Irritated != 0 || strings.Contains(r.Message, "cut in") {
 			t.Fatal(me.Irritated, r.Message)
 		}
 		pages, err := c.Journal(player)
@@ -100,10 +100,10 @@ func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 		if speech := pages[len(pages)-1].Conversation; speech.TalkedOverBy != "guest" || speech.Reply != "" {
 			t.Fatal(speech)
 		}
-		if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+		if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 			t.Fatal(err)
 		}
-		if !restores(t, c.bakery, c) {
+		if !restores(t, c.town, c) {
 			t.Fatal("rejected the save")
 		}
 		return
@@ -114,10 +114,10 @@ func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 // A player at 6 or more who is talked over is irritated, which they feel and
 // the table can see.
 func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
-	b := c.bakery
+	b := c.town
 	g := b.Entities[guest]
 	g.Irritated, g.IrritatedFade = 2, 6*60
 	b.Entities[guest] = g
@@ -126,7 +126,7 @@ func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
 	b.Entities[player] = me
 	question := tableQuestions[1]
 	for c.clock.Tick() < 200 {
-		next := *c.bakery
+		next := *c.town
 		next.now = c.clock.Tick() + 1
 		_, over := next.talkedOverAtTable(mustObserve(t, &next, player), question, next.tableMembers(mustObserve(t, &next, player)))
 		if !over {
@@ -134,12 +134,12 @@ func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
 			continue
 		}
 		r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: question.Line}))
-		if !strings.HasSuffix(r.Message, "You want to cut in.") || c.bakery.Entities[player].Irritated != 1 {
-			t.Fatal(r.Message, c.bakery.Entities[player].Irritated)
+		if !strings.HasSuffix(r.Message, "You want to cut in.") || c.town.Entities[player].Irritated != 1 {
+			t.Fatal(r.Message, c.town.Entities[player].Irritated)
 		}
 		var seen int
-		for _, id := range []string{guest, "bakery/clerk"} {
-			for _, e := range expressionsSeen(c.bakery, id) {
+		for _, id := range []string{guest, "town/clerk"} {
+			for _, e := range expressionsSeen(c.town, id) {
 				if e.Subject == player && e.Expression == setJaw {
 					seen++
 				}
@@ -148,7 +148,7 @@ func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
 		if seen != 2 {
 			t.Fatal(seen)
 		}
-		if !restores(t, c.bakery, c) {
+		if !restores(t, c.town, c) {
 			t.Fatal("rejected the save")
 		}
 		return

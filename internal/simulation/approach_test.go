@@ -24,15 +24,15 @@ func TestWalkArrivalUsesTheSelectedVisibleDestination(t *testing.T) {
 }
 
 func TestWalkInterruptedAtShopfront(t *testing.T) {
-	c, err := (BakerySetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, target = "bakery/player", "bakery/crate"
+	const player, target = "town/player", "town/crate"
 	// Put the destination across the street, beyond the workers' meeting.
-	crate := c.bakery.Entities[target]
+	crate := c.town.Entities[target]
 	crate.Placement.Cell.X, crate.Placement.Cell.Y = 0, 0
-	c.bakery.Entities[target] = crate
+	c.town.Entities[target] = crate
 	for i := range 2 {
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), ActionMove, ActionArgs{Direction: South}))
 		if r.Status != "accepted" {
@@ -46,21 +46,21 @@ func TestWalkInterruptedAtShopfront(t *testing.T) {
 		t.Fatal(r)
 	}
 	r := walk("meeting")
-	at := c.bakery.Entities[player].Placement.Cell
+	at := c.town.Entities[player].Placement.Cell
 	if r.Status != "accepted" || r.ContinueWalk || !strings.Contains(r.Message, "introduces themselves to you") || !strings.Contains(r.Message, "pause your walk") || inReach(at, crate.Placement.Cell) || c.clock.Tick() != 4 {
 		t.Fatalf("missed encounter: %+v, at %+v", r, at)
 	}
-	if r = walk("continue"); r.Status != "accepted" || !inReach(c.bakery.Entities[player].Placement.Cell, crate.Placement.Cell) || c.clock.Tick() != 5 {
+	if r = walk("continue"); r.Status != "accepted" || !inReach(c.town.Entities[player].Placement.Cell, crate.Placement.Cell) || c.clock.Tick() != 5 {
 		t.Fatal(r)
 	}
 }
 
 func TestWalkStopsOnLosingSight(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player = "bakery/player"
+	const player = "town/player"
 	for i, dir := range []Direction{"", "", "", West, North} {
 		p := spatialProposal(c, fmt.Sprint(i), ActionMove, ActionArgs{Direction: dir})
 		if dir == "" {
@@ -70,8 +70,8 @@ func TestWalkStopsOnLosingSight(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	r := c.Submit(player, spatialProposal(c, "walk", ActionApproach, ActionArgs{Target: "bakery/baker"}))
-	if r.Status != "accepted" || r.ContinueWalk || r.Observation.hasTarget("bakery/baker") || !strings.Contains(r.Message, "lose sight") || c.clock.Tick() != 6 {
+	r := c.Submit(player, spatialProposal(c, "walk", ActionApproach, ActionArgs{Target: "town/baker"}))
+	if r.Status != "accepted" || r.ContinueWalk || r.Observation.hasTarget("town/baker") || !strings.Contains(r.Message, "lose sight") || c.clock.Tick() != 6 {
 		t.Fatal(r)
 	}
 }

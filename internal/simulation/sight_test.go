@@ -11,20 +11,20 @@ import (
 // people walk, hide, open doors, sit at tables and go home.
 func TestSightMatchesTheScene(t *testing.T) {
 	checks := 0
-	for _, setup := range []BakerySetup{
+	for _, setup := range []TownSetup{
 		{Practice: true},
 		{Practice: true, SecondTable: true, MinuteClock: true},
 		{Workroom: true},
 		{Practice: true, Difficulty: SuperHard},
 	} {
 		for seed := int64(1); seed <= 4; seed++ {
-			c, err := setup.NewCoordinator(Scope{"bakery", "main"}, seed)
+			c, err := setup.NewCoordinator(Scope{"town", "main"}, seed)
 			if err != nil {
 				t.Fatal(err)
 			}
 			moves := []ActionKind{ActionGoInto, ActionGoHome, ActionWait, ActionGoOut, ActionGoInto}
 			for turn := 0; turn < 60; turn++ {
-				b := c.bakery
+				b := c.town
 				for observer, o := range b.Entities {
 					if o.Kind != Actor {
 						continue
@@ -52,7 +52,7 @@ func TestSightMatchesTheScene(t *testing.T) {
 						args.Target = b.StreetID
 					}
 				}
-				c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("t", turn), action, args))
+				c.Submit("town/player", spatialProposal(c, fmt.Sprint("t", turn), action, args))
 			}
 		}
 	}

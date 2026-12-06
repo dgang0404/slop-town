@@ -57,7 +57,7 @@ type foundLie struct{ claim, check NotebookEntry }
 
 // liesToConfront are the lies the speaker found out that the listener told
 // them firsthand and that the speaker hasn't confronted them with. Oldest first.
-func (b *Bakery) liesToConfront(speaker, listener string) []foundLie {
+func (b *Town) liesToConfront(speaker, listener string) []foundLie {
 	if b.ContentVersion < confrontVersion || speaker == listener {
 		return nil
 	}
@@ -84,7 +84,7 @@ func (b *Bakery) liesToConfront(speaker, listener string) []foundLie {
 }
 
 // confrontWords is what the speaker says.
-func (b *Bakery) confrontWords(lie foundLie, listener string) string {
+func (b *Town) confrontWords(lie foundLie, listener string) string {
 	who := "you"
 	if lie.claim.About != listener {
 		who = b.theName(lie.claim.About)
@@ -93,7 +93,7 @@ func (b *Bakery) confrontWords(lie foundLie, listener string) string {
 }
 
 // confrontResponse is what the listener does when confronted with this lie.
-func (b *Bakery) confrontResponse(lie foundLie, speaker, listener string) string {
+func (b *Town) confrontResponse(lie foundLie, speaker, listener string) string {
 	nervous := b.Entities[listener].Nerves >= focusedLevel
 	if lie.claim.Alibi {
 		switch {
@@ -112,7 +112,7 @@ func (b *Bakery) confrontResponse(lie foundLie, speaker, listener string) string
 
 // hasMoreOn is whether the speaker has seen something else against the
 // listener: their face slip as they spoke, or them out on the crime's evening.
-func (b *Bakery) hasMoreOn(speaker, listener string) bool {
+func (b *Town) hasMoreOn(speaker, listener string) bool {
 	m := b.Mystery
 	return slices.ContainsFunc(b.Notebooks[speaker], func(n NotebookEntry) bool {
 		if n.Subject != listener {
@@ -124,7 +124,7 @@ func (b *Bakery) hasMoreOn(speaker, listener string) bool {
 	})
 }
 
-func (b *Bakery) confrontLines(speaker, listener string) []DialogueChoice {
+func (b *Town) confrontLines(speaker, listener string) []DialogueChoice {
 	var lines []DialogueChoice
 	for _, lie := range b.liesToConfront(speaker, listener) {
 		line := SpeechLine{Topic: lie.claim.Witness, Intent: confrontIntent, Tone: "firm", Source: lie.claim.SourceSequence}
@@ -134,7 +134,7 @@ func (b *Bakery) confrontLines(speaker, listener string) []DialogueChoice {
 }
 
 // confrontExchange is the speaker confronting the listener with the lie told at this sequence.
-func (b *Bakery) confrontExchange(speaker, listener string, sequence uint64) (Exchange, bool) {
+func (b *Town) confrontExchange(speaker, listener string, sequence uint64) (Exchange, bool) {
 	lies := b.liesToConfront(speaker, listener)
 	i := slices.IndexFunc(lies, func(l foundLie) bool { return l.claim.SourceSequence == sequence })
 	if i < 0 {
@@ -145,7 +145,7 @@ func (b *Bakery) confrontExchange(speaker, listener string, sequence uint64) (Ex
 		Statement: SpeechLine{Topic: lies[i].claim.Witness, Intent: confrontIntent, Tone: "firm", Source: sequence}}, true
 }
 
-func (b *Bakery) confront(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+func (b *Town) confront(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	x, ok := b.confrontExchange(view.ObserverID, listener, line.Source)
 	if !ok {
 		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
@@ -155,7 +155,7 @@ func (b *Bakery) confront(view Observation, listener string, line SpeechLine) (s
 }
 
 // residentConfront is a resident confronting the listener with a lie they found out, if they have one.
-func (b *Bakery) residentConfront(speaker, listener string) spatialEffect {
+func (b *Town) residentConfront(speaker, listener string) spatialEffect {
 	lies := b.liesToConfront(speaker, listener)
 	if len(lies) == 0 {
 		return spatialEffect{}
@@ -167,7 +167,7 @@ func (b *Bakery) residentConfront(speaker, listener string) spatialEffect {
 
 // recordConfront keeps the confrontation in both notebooks: the speaker
 // remembers what the listener did, and the listener being confronted.
-func (b *Bakery) recordConfront(event Event) {
+func (b *Town) recordConfront(event Event) {
 	x := event.Payload.Dialogue
 	speaker, listener := event.ActorID, event.Payload.Target
 	b.appendSighting(speaker, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: listener,
@@ -177,7 +177,7 @@ func (b *Bakery) recordConfront(event Event) {
 }
 
 // confrontTrust: owning up wins back a step of trust, and insisting on a lie costs one more.
-func (b *Bakery) confrontTrust(event Event) {
+func (b *Town) confrontTrust(event Event) {
 	switch event.Payload.Dialogue.Response {
 	case admitted:
 		b.trustMore(event.ActorID, event.Payload.Target)
@@ -186,7 +186,7 @@ func (b *Bakery) confrontTrust(event Event) {
 	}
 }
 
-func (b *Bakery) validConfrontNote(owner string, e NotebookEntry) error {
+func (b *Town) validConfrontNote(owner string, e NotebookEntry) error {
 	if e.Confronted == 0 && !e.ConfrontedBy && e.Response == "" {
 		return nil
 	}

@@ -15,12 +15,12 @@ type ActionOption struct {
 func (c *Coordinator) AvailableActions(actorID string) ([]ActionOption, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.AvailableActions(c.scope, actorID)
+	return c.town.AvailableActions(c.scope, actorID)
 }
 
 // AvailableActions lists executable commands in stable order. The caller must
 // submit its choice against the scene that exists when the actor acts.
-func (b *Bakery) AvailableActions(scope Scope, actorID string) ([]ActionOption, error) {
+func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, error) {
 	view, err := b.Observe(scope, actorID)
 	if err != nil {
 		return nil, err

@@ -6,10 +6,10 @@ import "net/url"
 const (
 	workplaceLocationVersion = 120
 	workplaceKindsVersion    = 125 // Multiple catalog baking-workplace kinds in new towns.
-	BakeryFreePlayVersion      = 126 // Legacy “bakery” commands reach the saved starting workplace.
+	TownFreePlayVersion      = 126 // Legacy “bakery” commands reach the saved starting workplace.
 )
 
-func (b *Bakery) workplaceKind() string {
+func (b *Town) workplaceKind() string {
 	if b.InteriorKind != "" {
 		return b.InteriorKind
 	}
@@ -18,7 +18,7 @@ func (b *Bakery) workplaceKind() string {
 
 // The terminal submits a place name. Movement, events and remembered places
 // use the location instance, just as they do for other businesses.
-func (b *Bakery) resolveWorkplace(target string) string {
+func (b *Town) resolveWorkplace(target string) string {
 	if b.ContentVersion < workplaceLocationVersion || b.InteriorID == "" {
 		return target
 	}

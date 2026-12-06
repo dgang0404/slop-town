@@ -44,7 +44,7 @@ func startingStrength(difficulty string) int {
 
 // giveStrength sets everyone's starting strength and stocks the crate with
 // something heavy, in a new town.
-func (b *Bakery) giveStrength() {
+func (b *Town) giveStrength() {
 	if b.ContentVersion < strengthVersion {
 		return
 	}
@@ -70,7 +70,7 @@ func (b *Bakery) giveStrength() {
 }
 
 // weightOf is how heavy an item is, once weight counts.
-func (b *Bakery) weightOf(e SpatialEntity) int {
+func (b *Town) weightOf(e SpatialEntity) int {
 	if b.ContentVersion < strengthVersion || e.Kind != Item {
 		return 0
 	}
@@ -78,7 +78,7 @@ func (b *Bakery) weightOf(e SpatialEntity) int {
 }
 
 // load is the weight of everything someone carries.
-func (b *Bakery) load(id string) int {
+func (b *Town) load(id string) int {
 	total := 0
 	for _, e := range b.Entities {
 		if e.Placement.HolderID == id {
@@ -90,7 +90,7 @@ func (b *Bakery) load(id string) int {
 
 // canCarry reports why someone can't take on an item, if they can't. Who
 // doesn't yet have a strength carries anything, as before.
-func (b *Bakery) canCarry(id string, item SpatialEntity, you bool) *actionFailure {
+func (b *Town) canCarry(id string, item SpatialEntity, you bool) *actionFailure {
 	person := b.Entities[id]
 	if b.ContentVersion < strengthVersion || person.Strength == 0 {
 		return nil
@@ -114,7 +114,7 @@ func (b *Bakery) canCarry(id string, item SpatialEntity, you bool) *actionFailur
 
 // practiseStrength counts a session of practice and reports whether it raised
 // the level. On town time, sessions less than an hour apart count once.
-func (b *Bakery) practiseStrength(e *SpatialEntity, tick int64) bool {
+func (b *Town) practiseStrength(e *SpatialEntity, tick int64) bool {
 	if b.ContentVersion < strengthVersion {
 		return false
 	}
@@ -128,7 +128,7 @@ func (b *Bakery) practiseStrength(e *SpatialEntity, tick int64) bool {
 const tuningVersion = 72
 
 // sessionsFor is how many sessions of practice raise a stat from this level.
-func (b *Bakery) sessionsFor(level int) int {
+func (b *Town) sessionsFor(level int) int {
 	if b.ContentVersion < tuningVersion {
 		return strengthSessions
 	}
@@ -138,7 +138,7 @@ func (b *Bakery) sessionsFor(level int) int {
 // practice counts a session toward a stat's next level and reports whether it
 // rose. Every stat grows this way. On town time, sessions less than an hour
 // apart count once. Someone without the stat doesn't practise it.
-func (b *Bakery) practice(level, sessions *int, last *int64, top int, tick int64) bool {
+func (b *Town) practice(level, sessions *int, last *int64, top int, tick int64) bool {
 	if *level == 0 || *level >= top {
 		return false
 	}
@@ -157,7 +157,7 @@ func (b *Bakery) practice(level, sessions *int, last *int64, top int, tick int64
 }
 
 // haul lets lifting something heavy for you count as practice.
-func (b *Bakery) haul(actorID, itemID string, tick int64) {
+func (b *Town) haul(actorID, itemID string, tick int64) {
 	actor := b.Entities[actorID]
 	weight := b.weightOf(b.Entities[itemID])
 	if weight < lightestTrainingLift || weight < actor.Strength-heavyForYouWithin {
@@ -168,9 +168,9 @@ func (b *Bakery) haul(actorID, itemID string, tick int64) {
 }
 
 // StrengthOf is a character's strength, for developer tools.
-func (b *Bakery) StrengthOf(id string) int { return b.Entities[id].Strength }
+func (b *Town) StrengthOf(id string) int { return b.Entities[id].Strength }
 
-func (b *Bakery) validStrength(id string, e SpatialEntity) error {
+func (b *Town) validStrength(id string, e SpatialEntity) error {
 	if e.Weight != 0 && (e.Kind != Item || e.Weight < 1 || e.Weight > maxStrength) {
 		return fmt.Errorf("invalid weight for %q", id)
 	}

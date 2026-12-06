@@ -8,18 +8,18 @@ import (
 
 func TestSeededPlayerIdentitySeed42(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	player := c.bakery.Entities[c.bakery.playerID()]
+	player := c.town.Entities[c.town.playerID()]
 	if player.IdentityName == "" || player.PlayerRole == "" || player.PronounSubject == "" {
 		t.Fatal(player)
 	}
-	if intro := c.bakery.playerIntroLine(); !strings.Contains(intro, player.IdentityName) || !strings.Contains(intro, player.PlayerRole) {
+	if intro := c.town.playerIntroLine(); !strings.Contains(intro, player.IdentityName) || !strings.Contains(intro, player.PlayerRole) {
 		t.Fatal(intro)
 	}
 }
 
 func TestQuestTaskWordingSeed42(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 8, 1, nil)
-	b := c.bakery
+	b := c.town
 	if len(b.Quests) == 0 {
 		t.Fatal("no quests")
 	}

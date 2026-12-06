@@ -7,18 +7,18 @@ import (
 )
 
 func TestResidentDropsSpoonAroundCorner(t *testing.T) {
-	const baker, porter, player, far = "bakery/baker", "bakery/porter", "bakery/player", "bakery/customer"
-	const doorID, spoon = "bakery/door", "bakery/spoon"
+	const baker, porter, player, far = "town/baker", "town/porter", "town/player", "town/customer"
+	const doorID, spoon = "town/door", "town/spoon"
 	for _, tc := range []struct {
 		name string
 		open bool
 	}{{"open doorway", true}, {"door opens after drop", false}} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
-			b := c.bakery
+			b := c.town
 			door := b.Entities[doorID]
 			door.Open = tc.open
 			b.Entities[doorID] = door
@@ -36,7 +36,7 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 			}
 			p := spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: spoon})
 			r := c.Submit(baker, p)
-			if r.Status != "accepted" || !slices.Equal(r.Observation.Heard, []PerceptionKind{Clatter}) || !c.bakery.Entities[doorID].Open {
+			if r.Status != "accepted" || !slices.Equal(r.Observation.Heard, []PerceptionKind{Clatter}) || !c.town.Entities[doorID].Open {
 				t.Fatal(r)
 			}
 			drop := c.History()[1]
@@ -48,7 +48,7 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 				if e.ParentID != drop.ID || e.Payload != (EventPayload{Sound: Clatter}) {
 					t.Fatal(e)
 				}
-				entry, ok := c.bakery.firsthandAt(e.ActorID, e.Sequence)
+				entry, ok := c.town.firsthandAt(e.ActorID, e.Sequence)
 				if !ok || entry != (NotebookEntry{Tick: 1, SourceSequence: e.Sequence, Action: ActionListen, Sound: Clatter}) {
 					t.Fatal(e.ActorID, entry)
 				}
@@ -91,16 +91,16 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 }
 
 func TestImpactBelongsToTheDroppedItem(t *testing.T) {
-	const player, spoon, other = "bakery/player", "bakery/spoon", "bakery/other"
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	const player, spoon, other = "town/player", "town/spoon", "town/other"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	item := c.bakery.Entities[spoon]
+	item := c.town.Entities[spoon]
 	item.Placement = Placement{HolderID: player}
-	c.bakery.Entities[spoon] = item
+	c.town.Entities[spoon] = item
 	item.DropSound = ""
-	c.bakery.Entities[other] = item // Same visible name; only the original spoon clatters.
+	c.town.Entities[other] = item // Same visible name; only the original spoon clatters.
 	for _, id := range []string{other, spoon} {
 		r := c.Submit(player, spatialProposal(c, id, ActionDrop, ActionArgs{Target: id}))
 		if r.Status != "accepted" || slices.Contains(r.Observation.Heard, Clatter) != (id == spoon) {

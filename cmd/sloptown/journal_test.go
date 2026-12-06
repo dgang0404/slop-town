@@ -15,7 +15,7 @@ import (
 func journalVisit(t *testing.T, input string, args ...string) string {
 	t.Helper()
 	var out, diag bytes.Buffer
-	if code := runBakery(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+	if code := runTown(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("bakery exited %d: %s", code, &diag)
 	}
 	_, book, found := strings.Cut(out.String(), "My journal\n")
@@ -29,11 +29,11 @@ func TestJournalRecognizesPlaceAndPostureAcrossWordings(t *testing.T) {
 	entries := []simulation.JournalEntry{
 		{
 			Action: simulation.ActionMove,
-			Place:  simulation.JournalObservation{Kind: simulation.InBakery, Text: "You step into the shop."},
+			Place:  simulation.JournalObservation{Kind: simulation.InWorkplace, Text: "You step into the shop."},
 		},
 		{
 			Action: simulation.ActionRest, Outcome: "You rest for a turn.",
-			Place: simulation.JournalObservation{Kind: simulation.InBakery, Text: "You are inside the shop."},
+			Place: simulation.JournalObservation{Kind: simulation.InWorkplace, Text: "You are inside the shop."},
 			Observations: []simulation.JournalObservation{
 				{Kind: simulation.SittingDown, Text: "You take a seat."},
 				{Kind: simulation.FeelingRelieved, Text: "A weight lifts."},
@@ -54,7 +54,7 @@ func TestJournalAcrossVisits(t *testing.T) {
 	const empty = "I haven't recorded anything yet.\n"
 	const route = "open door\ne\ne\nopen crate\ntake spoon\nput it in crate\nwait\n"
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	args := []string{"-db", path, "-batch", "visit"}
 	if got := journalVisit(t, "look\nactions\nopen cupboard\njournal\nquit\n", args...); got != empty {
 		t.Fatal(got)
@@ -64,7 +64,7 @@ func TestJournalAcrossVisits(t *testing.T) {
 	}
 	want := journalVisit(t, route+"journal\n")
 	if !strings.Contains(want, "I opened the crate. I saw the wooden spoon in the crate.\nI took the wooden spoon.\nI put the wooden spoon in the crate.") ||
-		strings.Contains(want, "bakery/") || strings.Contains(want, "@") {
+		strings.Contains(want, "town/") || strings.Contains(want, "@") {
 		t.Fatal(want)
 	}
 	if got := journalVisit(t, route+"journal\n", append(args, "-narration", "story")...); got != want {
@@ -105,7 +105,7 @@ func TestJournalAcrossVisits(t *testing.T) {
 		t.Fatal(err)
 	}
 	closeCrate := simulation.Proposal{Scope: scope, Version: 1, RequestID: "close", ByName: true, Action: simulation.ActionClose, Args: simulation.ActionArgs{Target: "crate"}}
-	if _, _, err := storage.SubmitBakery(path, scope, "bakery/player", closeCrate); err == nil || !strings.Contains(err.Error(), "interrupted save") {
+	if _, _, err := storage.SubmitTown(path, scope, "town/player", closeCrate); err == nil || !strings.Contains(err.Error(), "interrupted save") {
 		t.Fatal(err)
 	}
 	if got := journalVisit(t, "journal\n", args...); got != want || head() != before {
@@ -132,12 +132,12 @@ func TestJournalHearsAnotherActorsTurn(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "town.sqlite")
 	args := []string{"-practice", "-db", path}
 	journalVisit(t, "south\njournal\n", args...)
-	p := simulation.Proposal{Scope: simulation.Scope{WorldID: "bakery", TimelineID: "main"}, Version: 1,
-		Action: simulation.ActionIntroduce, Args: simulation.ActionArgs{Target: "bakery/player"}}
+	p := simulation.Proposal{Scope: simulation.Scope{WorldID: "town", TimelineID: "main"}, Version: 1,
+		Action: simulation.ActionIntroduce, Args: simulation.ActionArgs{Target: "town/player"}}
 	// Two addressed introductions are audible even though familiarity is only learned once.
 	for _, id := range []string{"first", "again"} {
 		p.RequestID = id
-		r, _, err := storage.SubmitBakery(path, p.Scope, "bakery/porter", p)
+		r, _, err := storage.SubmitTown(path, p.Scope, "town/porter", p)
 		if err != nil || r.Status != "accepted" {
 			t.Fatal(r, err)
 		}
@@ -161,8 +161,8 @@ func TestJournalRecallsAWalk(t *testing.T) {
 }
 
 func TestJournalLeadsDateTheFirstTelling(t *testing.T) {
-	dayOne := simulation.BakeryDate{Day: 1, Season: "spring", Year: 1}
-	dayTwo := simulation.BakeryDate{Day: 2, Season: "spring", Year: 1}
+	dayOne := simulation.TownDate{Day: 1, Season: "spring", Year: 1}
+	dayTwo := simulation.TownDate{Day: 2, Season: "spring", Year: 1}
 	heardBaker := simulation.AccountTelling{Teller: "baker", Date: dayOne}
 	heardMiller := simulation.AccountTelling{Teller: "miller", Date: dayTwo}
 	accounts := []simulation.HeardAccount{

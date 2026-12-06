@@ -9,11 +9,11 @@ import (
 
 func TestReliefDuringResidentsBreaks(t *testing.T) {
 	for _, leave := range []bool{false, true} {
-		c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
-		const player, porter, baker = "bakery/player", "bakery/porter", "bakery/baker"
+		const player, porter, baker = "town/player", "town/porter", "town/baker"
 		for tick := 1; tick <= 15; tick++ {
 			p := spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})
 			if leave && tick <= 2 {
@@ -31,7 +31,7 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 				if tick >= worker.restTick {
 					want = max(0, reliefDuration-(tick-worker.restTick))
 				}
-				e := c.bakery.Entities[worker.id]
+				e := c.town.Entities[worker.id]
 				if e.ReliefTurns != want || e.RestInPlacePercent != worker.preference {
 					t.Fatalf("tick %d: %s: %+v", tick, worker.id, e)
 				}
@@ -43,7 +43,7 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 			if tick == 12 && strings.Contains(r.Observation.Text, "The baker's shoulders look relaxed.") == leave {
 				t.Fatalf("player view on the baker's break, left=%t: %s", leave, r.Observation.Text)
 			}
-			if c.bakery.Entities[player].ReliefTurns != 0 {
+			if c.town.Entities[player].ReliefTurns != 0 {
 				t.Fatal("witness acquired another actor's emotion")
 			}
 		}
@@ -51,11 +51,11 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 }
 
 func TestReliefFromPlayersOwnRest(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player = "bakery/player"
+	const player = "town/player"
 	// Back-and-forth pacing produces fatigue without qualifying for endurance.
 	for i, dir := range []Direction{West, East, West, East, West} {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), ActionMove, ActionArgs{Direction: dir})); r.Status != "accepted" {
@@ -64,24 +64,24 @@ func TestReliefFromPlayersOwnRest(t *testing.T) {
 	}
 	p := spatialProposal(c, "recover", ActionRest, ActionArgs{})
 	r := c.Submit(player, p)
-	if r.Status != "accepted" || !strings.Contains(r.Observation.Text, "You feel relieved.") || c.bakery.Entities[player].EnduranceBouts != 0 {
+	if r.Status != "accepted" || !strings.Contains(r.Observation.Text, "You feel relieved.") || c.town.Entities[player].EnduranceBouts != 0 {
 		t.Fatal(r)
 	}
 	submitUnchanged(t, c, player, p)
-	bad := spatialProposal(c, "bad", ActionWait, ActionArgs{Target: "bakery/door"})
+	bad := spatialProposal(c, "bad", ActionWait, ActionArgs{Target: "town/door"})
 	if r := submitUnchanged(t, c, player, bad); r.Status != "rejected" {
 		t.Fatal(r)
 	}
 	for i := 1; i <= reliefDuration; i++ {
 		p.RequestID = fmt.Sprintf("sit-%d", i)
-		if r := c.Submit(player, p); r.Status != "accepted" || c.bakery.Entities[player].ReliefTurns != reliefDuration-i {
+		if r := c.Submit(player, p); r.Status != "accepted" || c.town.Entities[player].ReliefTurns != reliefDuration-i {
 			t.Fatal("resting again renewed relief", r)
 		}
 	}
 }
 
 func TestRestoreInvalidRelief(t *testing.T) {
-	c, err := (BakerySetup{Practice: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,9 +89,9 @@ func TestRestoreInvalidRelief(t *testing.T) {
 		id             string
 		version, turns int
 	}{
-		{"bakery/porter", practiceContentVersion, 1}, {"bakery/crate", emotionContentVersion, 1}, {"bakery/player", emotionContentVersion, -1}, {"bakery/baker", emotionContentVersion, reliefDuration + 1},
+		{"town/porter", practiceContentVersion, 1}, {"town/crate", emotionContentVersion, 1}, {"town/player", emotionContentVersion, -1}, {"town/baker", emotionContentVersion, reliefDuration + 1},
 	} {
-		b := c.bakery
+		b := c.town
 		usePracticeVersion(b, tc.version)
 		e := b.Entities[tc.id]
 		original := e
@@ -101,7 +101,7 @@ func TestRestoreInvalidRelief(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreBakery(raw, b.WorldID, c.clock); err == nil {
+		if _, err := RestoreTown(raw, b.WorldID, c.clock); err == nil {
 			t.Fatalf("accepted invalid relief %+v", tc)
 		}
 		b.Entities[tc.id] = original

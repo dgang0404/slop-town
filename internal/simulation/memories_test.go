@@ -7,7 +7,7 @@ import (
 )
 
 // strangers finds two grown townsfolk who aren't family and don't like each other.
-func unrelated(t *testing.T, b *Bakery) (string, string) {
+func unrelated(t *testing.T, b *Town) (string, string) {
 	t.Helper()
 	for i := 1; i <= b.townsfolkCount(); i++ {
 		for j := 1; j <= b.townsfolkCount(); j++ {
@@ -25,7 +25,7 @@ func unrelated(t *testing.T, b *Bakery) (string, string) {
 // faint one isn't; something stronger pushes out the faintest of eight.
 func TestFeelingsAreKept(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	a, o := unrelated(t, b)
 	withTraits(b, a, func(e *SpatialEntity) { e.Kept = nil }) // Leave aside what they keep from before the story (history.go).
 	if b.Notebooks == nil {
@@ -78,7 +78,7 @@ func TestFeelingsAreKept(t *testing.T) {
 // strongest memory, and its feeling comes back a step.
 func TestTalkingBringsItBack(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	a, o := unrelated(t, b)
 	withTraits(b, a, func(e *SpatialEntity) {
 		e.Mood, e.MoodFade = 0, 0
@@ -106,7 +106,7 @@ func TestTalkingBringsItBack(t *testing.T) {
 // A memory kept for a week nudges who someone is, once.
 func TestMemoriesShapePeople(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	a, o := unrelated(t, b)
 	natures(b, a, 5, 5, 5, 5)
 	withTraits(b, a, func(e *SpatialEntity) {
@@ -139,18 +139,18 @@ func TestMemoriesShapePeople(t *testing.T) {
 
 // Broken memories are rejected.
 func TestBrokenMemoriesAreRejected(t *testing.T) {
-	good := func(b *Bakery) KeptMemory {
+	good := func(b *Town) KeptMemory {
 		return KeptMemory{Sequence: 5, Tick: 5, Kind: memoryHelp, About: b.TownsfolkID(2), Feeling: feelPleased, Strength: 2}
 	}
-	for name, breakIt := range map[string]func(*Bakery, *KeptMemory){
-		"unknown kind":    func(_ *Bakery, k *KeptMemory) { k.Kind = "cake" },
-		"unknown feeling": func(_ *Bakery, k *KeptMemory) { k.Feeling = "smug" },
-		"too faint":       func(_ *Bakery, k *KeptMemory) { k.Strength = 1 },
-		"too strong":      func(_ *Bakery, k *KeptMemory) { k.Strength = 11 },
-		"about nobody":    func(_ *Bakery, k *KeptMemory) { k.About = "nobody" },
-		"no event":        func(_ *Bakery, k *KeptMemory) { k.Sequence = 0 },
+	for name, breakIt := range map[string]func(*Town, *KeptMemory){
+		"unknown kind":    func(_ *Town, k *KeptMemory) { k.Kind = "cake" },
+		"unknown feeling": func(_ *Town, k *KeptMemory) { k.Feeling = "smug" },
+		"too faint":       func(_ *Town, k *KeptMemory) { k.Strength = 1 },
+		"too strong":      func(_ *Town, k *KeptMemory) { k.Strength = 11 },
+		"about nobody":    func(_ *Town, k *KeptMemory) { k.About = "nobody" },
+		"no event":        func(_ *Town, k *KeptMemory) { k.Sequence = 0 },
 	} {
-		b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+		b := townWith(t, 1, TownTown, 0, -1, nil).town
 		k := good(b)
 		breakIt(b, &k)
 		withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Kept = []KeptMemory{k} })
@@ -158,7 +158,7 @@ func TestBrokenMemoriesAreRejected(t *testing.T) {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) {
 		for range maxKept + 1 {
 			e.Kept = append(e.Kept, good(b))
@@ -167,7 +167,7 @@ func TestBrokenMemoriesAreRejected(t *testing.T) {
 	if b.Validate() == nil {
 		t.Fatal("nine memories were accepted")
 	}
-	old := feelingsTown(t, 42).bakery
+	old := feelingsTown(t, 42).town
 	withTraits(old, guest, func(e *SpatialEntity) {
 		e.Kept = []KeptMemory{{Sequence: 1, Kind: memoryHelp, About: player, Feeling: feelPleased, Strength: 2}}
 	})

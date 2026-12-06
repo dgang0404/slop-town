@@ -31,13 +31,13 @@ type BookChapter struct {
 
 // BookDay is one day of the book, told in a few lines.
 type BookDay struct {
-	Date  BakeryDate
+	Date  TownDate
 	Recap DayRecap
 	SoFar bool // The day isn't over yet.
 }
 
 // Book builds a character's story as a book, from the events they knew of.
-func (b *Bakery) Book(actor string, now int64, visit func(func(Event) error) error) (Book, error) {
+func (b *Town) Book(actor string, now int64, visit func(func(Event) error) error) (Book, error) {
 	if !b.recaps() {
 		return Book{}, nil
 	}
@@ -102,10 +102,10 @@ func (b *Bakery) Book(actor string, now int64, visit func(func(Event) error) err
 }
 
 // calendarDayOf names a town day, counted from 1.
-func calendarDayOf(day int64) BakeryDate { return calendarDay(day - 1) }
+func calendarDayOf(day int64) TownDate { return calendarDay(day - 1) }
 
 // townTitle names the town for a book's title page.
-func (b *Bakery) townTitle() string {
+func (b *Town) townTitle() string {
 	size := map[string]string{TownVillage: "village", TownTown: "town"}[b.Town]
 	if size == "" {
 		size = "town"
@@ -121,7 +121,7 @@ func (b *Bakery) townTitle() string {
 func (c *Coordinator) BookOf(actor string) (Book, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.Book(actor, c.clock.Tick(), func(record func(Event) error) error {
+	return c.town.Book(actor, c.clock.Tick(), func(record func(Event) error) error {
 		for _, e := range c.events {
 			if err := record(e); err != nil {
 				return err

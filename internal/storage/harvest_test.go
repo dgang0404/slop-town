@@ -14,9 +14,9 @@ import (
 
 func TestHarvestSurvivesRestartAndRetry(t *testing.T) {
 	scenario(t)
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "harvest.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "mint")
@@ -27,10 +27,10 @@ func TestHarvestSurvivesRestartAndRetry(t *testing.T) {
 		t.Fatal(out)
 	}
 	leafy := checkpointAtHead(t, path, scope)
-	before, records := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+	before, records := townBytes(t, path, scope), inspectScope(t, path, scope)
 	execSQL(t, path, "CREATE TRIGGER fail_harvest BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted harvest'); END")
 	play(path, pick, "interrupted harvest")
-	if !bytes.Equal(before, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(records, inspectScope(t, path, scope)) {
+	if !bytes.Equal(before, townBytes(t, path, scope)) || !reflect.DeepEqual(records, inspectScope(t, path, scope)) {
 		t.Fatal("failed receipt changed the plant, inventory, workers, clock or history")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_harvest")

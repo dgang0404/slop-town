@@ -3,13 +3,13 @@ package simulation
 
 import "net/url"
 
-func (b *Bakery) workbenchStation(prefix string) CellPosition {
+func (b *Town) workbenchStation(prefix string) CellPosition {
 	at, step := b.workroomOrigin(prefix)
 	entry := CellPosition{FloorID: b.FloorID, X: at.X + 1, Y: at.Y}
 	return CellPosition{FloorID: b.FloorID, X: entry.X, Y: entry.Y + step}
 }
 
-func (b *Bakery) bakerUsedToolThisShift(baker string, tick int64) bool {
+func (b *Town) bakerUsedToolThisShift(baker string, tick int64) bool {
 	actor := b.Entities[baker]
 	if actor.WorkroomToolUseTick <= 0 {
 		return false
@@ -17,7 +17,7 @@ func (b *Bakery) bakerUsedToolThisShift(baker string, tick int64) bool {
 	return b.workShiftIndex(actor.WorkroomToolUseTick) == b.workShiftIndex(tick)
 }
 
-func (b *Bakery) actorInWorkroom(actor, prefix string) bool {
+func (b *Town) actorInWorkroom(actor, prefix string) bool {
 	cell, err := b.PositionOf(actor)
 	if err != nil {
 		return false
@@ -25,7 +25,7 @@ func (b *Bakery) actorInWorkroom(actor, prefix string) bool {
 	return b.cellAt(cell).SpaceID == prefix+"workroom"
 }
 
-func (b *Bakery) useWorkroomTool(scope Scope, baker, tool string, tick int64) spatialEffect {
+func (b *Town) useWorkroomTool(scope Scope, baker, tool string, tick int64) spatialEffect {
 	item := b.Entities[tool]
 	actor := b.Entities[baker]
 	actor.WorkroomToolUseTick = tick
@@ -39,7 +39,7 @@ func (b *Bakery) useWorkroomTool(scope Scope, baker, tool string, tick int64) sp
 	}
 }
 
-func (b *Bakery) workroomWithTool(scope Scope, baker, frontDoor, inner, drawer, tool string, tick int64) spatialEffect {
+func (b *Town) workroomWithTool(scope Scope, baker, frontDoor, inner, drawer, tool string, tick int64) spatialEffect {
 	prefix := url.PathEscape(scope.WorldID) + "/"
 	station := b.workbenchStation(prefix)
 	at := b.Entities[baker].Placement.Cell

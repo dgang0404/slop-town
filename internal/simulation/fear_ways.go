@@ -19,7 +19,7 @@ type fearWay struct {
 	shutsOut bool
 }
 
-func (b *Bakery) fearWayOf(id string) fearWay {
+func (b *Town) fearWayOf(id string) fearWay {
 	if b.ContentVersion < fearWaysVersion {
 		return fearWay{fearTonight, true, true}
 	}
@@ -50,7 +50,7 @@ func (b *Bakery) fearWayOf(id string) fearWay {
 
 // disposalReady uses the first feared encounter, not the latest question.
 // Before dawn, the current night began on the previous calendar day.
-func (b *Bakery) disposalReady(tick int64) bool {
+func (b *Town) disposalReady(tick int64) bool {
 	m := b.Mystery
 	way := b.fearWayOf(m.Culprit)
 	if way.disposal == fearAtOnce {
@@ -72,7 +72,7 @@ func (b *Bakery) disposalReady(tick int64) bool {
 	return tick >= m.FearTick && night >= firstNight
 }
 
-func (b *Bakery) quietWith(speaker, listener string, line SpeechLine) bool {
+func (b *Town) quietWith(speaker, listener string, line SpeechLine) bool {
 	if b.ContentVersion < fearWaysVersion || !b.fears(listener, speaker) || b.fearWayOf(listener).shutsOut {
 		return false
 	}
@@ -83,7 +83,7 @@ func (b *Bakery) quietWith(speaker, listener string, line SpeechLine) bool {
 }
 
 // FearWayOf describes a person's response for developer tools only.
-func (b *Bakery) FearWayOf(id string) []string {
+func (b *Town) FearWayOf(id string) []string {
 	if b.ContentVersion < fearWaysVersion || b.Entities[id].Kind != Actor {
 		return nil
 	}

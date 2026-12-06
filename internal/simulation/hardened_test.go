@@ -7,7 +7,7 @@ import "testing"
 // last, from each person's own first fall (death_hits.go), three times at most; a town without death never hardens anyone.
 func TestHardenedByTragedy(t *testing.T) {
 	c := mysteryTown(t, 1)
-	b := c.bakery
+	b := c.town
 	a, o := unrelated(t, b)
 	natures(b, a, 5, 5, 5, 5)
 	withTraits(b, a, func(e *SpatialEntity) {
@@ -33,7 +33,7 @@ func TestHardenedByTragedy(t *testing.T) {
 		t.Fatal("hardened past the limit was accepted")
 	}
 
-	plain := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	plain := townWith(t, 1, TownTown, 0, -1, nil).town
 	p, q := unrelated(t, plain)
 	for range 2 {
 		withTraits(plain, p, func(e *SpatialEntity) { e.Mood, e.MoodFade, e.Nerves = maxMood, 0, 5 })

@@ -18,48 +18,48 @@ import (
 func legacyResidentSave(t *testing.T, path string, s simulation.Scope, version int) simulation.State {
 	t.Helper()
 	clock := simulation.NewTimeline(42)
-	b, err := simulation.GenerateBakery(s.WorldID, clock)
+	b, err := simulation.GenerateTown(s.WorldID, clock)
 	if err != nil {
 		t.Fatal(err)
 	}
-	station := b.Entities["bakery/door"].Placement
+	station := b.Entities["town/door"].Placement
 	station.Cell.X++
-	b.Entities["bakery/baker"] = simulation.SpatialEntity{Name: "baker", Kind: simulation.Actor, Placement: station}
+	b.Entities["town/baker"] = simulation.SpatialEntity{Name: "baker", Kind: simulation.Actor, Placement: station}
 	if version == 4 {
-		street := b.Entities["bakery/player"].Placement
+		street := b.Entities["town/player"].Placement
 		street.Cell.Y = len(b.Cells) - 1
-		b.Entities["bakery/porter"] = simulation.SpatialEntity{Name: "porter", Kind: simulation.Actor, Placement: street}
+		b.Entities["town/porter"] = simulation.SpatialEntity{Name: "porter", Kind: simulation.Actor, Placement: street}
 	}
 	b.ContentVersion = version
 	data, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := storage.OpenBakery(path, s, 42, "bakery/player"); err != nil {
+	if _, err := storage.OpenTown(path, s, 42, "town/player"); err != nil {
 		t.Fatal(err)
 	}
-	execSQL(t, path, "UPDATE timeline_state SET bakery=? WHERE world=? AND timeline=?", data, s.WorldID, s.TimelineID)
-	return simulation.State{Clock: clock, Bakery: b}
+	execSQL(t, path, "UPDATE timeline_state SET town=? WHERE world=? AND timeline=?", data, s.WorldID, s.TimelineID)
+	return simulation.State{Clock: clock, Town: b}
 }
 
 func TestBakerRollbackAndReplay(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "resident.sqlite")
-	s := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	const player = "bakery/player"
+	s := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	const player = "town/player"
 	legacyResidentSave(t, path, s, 2)
 	initial, err := storage.SaveCheckpoint(path, s)
 	if err != nil {
 		t.Fatal(err)
 	}
-	before, entities := inspectScope(t, path, s), bakeryBytes(t, path, s)
+	before, entities := inspectScope(t, path, s), townBytes(t, path, s)
 	wait := simulation.Proposal{Version: 1, Scope: s, RequestID: "1", Action: simulation.ActionWait}
 	execSQL(t, path, `CREATE TRIGGER fail_baker BEFORE INSERT ON timeline_event WHEN NEW.seq=3 BEGIN
 		SELECT RAISE(FAIL, 'injected at baker action'); END`)
-	r, _, err := storage.SubmitBakery(path, s, player, wait)
+	r, _, err := storage.SubmitTown(path, s, player, wait)
 	if err == nil || !strings.Contains(err.Error(), "injected at baker action") || r.Status == "accepted" {
 		t.Fatalf("expected unpublished baker action, got %+v, %v", r, err)
 	}
-	if !reflect.DeepEqual(before, inspectScope(t, path, s)) || !bytes.Equal(entities, bakeryBytes(t, path, s)) {
+	if !reflect.DeepEqual(before, inspectScope(t, path, s)) || !bytes.Equal(entities, townBytes(t, path, s)) {
 		t.Fatal("part of the player or baker turn survived rollback")
 	}
 	if head, err := storage.Replay(path, s, 0); err != nil || head != initial {
@@ -69,7 +69,7 @@ func TestBakerRollbackAndReplay(t *testing.T) {
 	var first simulation.Result
 	for tick := 1; tick <= 10; tick++ {
 		wait.RequestID = fmt.Sprint(tick)
-		r, repeated, err := storage.SubmitBakery(path, s, player, wait)
+		r, repeated, err := storage.SubmitTown(path, s, player, wait)
 		if err != nil || repeated || r.Status != "accepted" {
 			t.Fatalf("wait %d: %+v, repeated %v, %v", tick, r, repeated, err)
 		}
@@ -83,7 +83,7 @@ func TestBakerRollbackAndReplay(t *testing.T) {
 	}
 	for _, from := range []uint64{0, 3} {
 		head, err := storage.Replay(path, s, from)
-		const want = "6f0ad92c7686b96a36bbfde2a9dce5eaeaa421650504a962f468c8c00e5a81fe"
+		const want = "af0a57aa7a199714d14825add9223ae5d61d1d956c249a867877670880c1cb9a"
 		if err != nil || head.Tick != 10 || head.Sequence != 27 || head.Hash != want {
 			t.Fatalf("replay from %d: %+v, %v", from, head, err)
 		}
@@ -91,15 +91,15 @@ func TestBakerRollbackAndReplay(t *testing.T) {
 	}
 	final := inspectScope(t, path, s)
 	wait.RequestID = "1"
-	r, repeated, err := storage.SubmitBakery(path, s, player, wait)
+	r, repeated, err := storage.SubmitTown(path, s, player, wait)
 	if err != nil || !repeated || !reflect.DeepEqual(first, r) || !reflect.DeepEqual(final, inspectScope(t, path, s)) {
 		t.Fatalf("late retry lost its receipt or advanced the baker: %+v, %v", r, err)
 	}
 }
 
 func TestBakerRestAcrossRestart(t *testing.T) {
-	s := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
-	const player = "bakery/player"
+	s := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	const player = "town/player"
 	path := filepath.Join(t.TempDir(), "rest.sqlite")
 	live := legacyResidentSave(t, path, s, 3)
 	var history []simulation.Event
@@ -110,15 +110,15 @@ func TestBakerRestAcrossRestart(t *testing.T) {
 	for tick := 1; tick <= 13; tick++ {
 		p := simulation.Proposal{Scope: s, Version: 1, RequestID: fmt.Sprint(tick), Action: simulation.ActionWait}
 		if tick == 12 {
-			before, entities := inspectScope(t, path, s), bakeryBytes(t, path, s)
+			before, entities := inspectScope(t, path, s), townBytes(t, path, s)
 			execSQL(t, path, `CREATE TRIGGER fail_rest BEFORE INSERT ON timeline_event
 				WHEN json_extract(CAST(NEW.event AS TEXT), '$.Kind')='actor_rested'
 				BEGIN SELECT RAISE(FAIL, 'injected during rest'); END`)
-			failed, _, err := storage.SubmitBakery(path, s, player, p)
+			failed, _, err := storage.SubmitTown(path, s, player, p)
 			if err == nil || !strings.Contains(err.Error(), "injected during rest") || failed.Status == "accepted" {
 				t.Fatalf("expected interrupted rest: %+v, %v", failed, err)
 			}
-			if !reflect.DeepEqual(before, inspectScope(t, path, s)) || !bytes.Equal(entities, bakeryBytes(t, path, s)) {
+			if !reflect.DeepEqual(before, inspectScope(t, path, s)) || !bytes.Equal(entities, townBytes(t, path, s)) {
 				t.Fatal("failed rest changed the saved actors, clock, receipt or events")
 			}
 			execSQL(t, path, "DROP TRIGGER fail_rest")
@@ -129,7 +129,7 @@ func TestBakerRestAcrossRestart(t *testing.T) {
 		}
 		live = step.State
 		history = append(history, step.Events...)
-		got, repeated, err := storage.SubmitBakery(path, s, player, p)
+		got, repeated, err := storage.SubmitTown(path, s, player, p)
 		if err != nil || repeated || want.Status != "accepted" || !reflect.DeepEqual(got, want) {
 			t.Fatalf("tick %d: reopened result %+v, uninterrupted %+v, %v", tick, got, want, err)
 		}
@@ -140,11 +140,11 @@ func TestBakerRestAcrossRestart(t *testing.T) {
 			}
 		}
 		if tick == 12 {
-			view, err := storage.OpenBakery(path, s, 99, player)
+			view, err := storage.OpenTown(path, s, 99, player)
 			if err != nil || !reflect.DeepEqual(view, want.Observation) || !strings.Contains(view.Text, "the baker sitting") {
 				t.Fatalf("reopened during rest: %+v, %v", view, err)
 			}
-			if got, repeated, err := storage.SubmitBakery(path, s, player, p); err != nil || !repeated || !reflect.DeepEqual(got, want) {
+			if got, repeated, err := storage.SubmitTown(path, s, player, p); err != nil || !repeated || !reflect.DeepEqual(got, want) {
 				t.Fatalf("retry after rest: %+v, %v", got, err)
 			}
 		}
@@ -152,7 +152,7 @@ func TestBakerRestAcrossRestart(t *testing.T) {
 	if !reflect.DeepEqual(inspectScope(t, path, s).events, history) {
 		t.Fatal("reopened history differs from uninterrupted work, break and return")
 	}
-	const want = "7a42f8c56ffd1fa728a48017793a18bfb65fab66c12ca5b19a6fc5ed3398ea03"
+	const want = "1950bf7467088bb96aadfb4673178454ca41dc7ee0898ed31d09a0361249a510"
 	for _, from := range []uint64{0, mid.Sequence} {
 		head, err := storage.Replay(path, s, from)
 		if err != nil || head.Tick != 13 || head.Sequence != 36 || head.Hash != want {

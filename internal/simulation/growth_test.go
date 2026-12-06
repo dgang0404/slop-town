@@ -9,9 +9,9 @@ import (
 // Experience moves the level a step at a time, each step further from the
 // middle costing more, and stops at either end of the scale.
 func TestGrowthMovesAlongTheScale(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	if b.ContentVersion != latestTableVersion || stepCost(5, 1) != 12 || stepCost(6, 1) != 18 || stepCost(5, -1) != 12 || stepCost(4, -1) != 18 {
 		t.Fatal(b.ContentVersion, stepCost(5, 1), stepCost(6, 1))
 	}
@@ -77,8 +77,8 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 		t.Fatal("an older town kept growth")
 	}
 	// Since workerOutgoingVersion the workers have a level, and it moves like anyone's.
-	b.lean("bakery/baker", 50)
-	if e := b.Entities["bakery/baker"]; e.Outgoing == 0 || (e.Leaning == 0 && e.Grown == 0) {
+	b.lean("town/baker", 50)
+	if e := b.Entities["town/baker"]; e.Outgoing == 0 || (e.Leaning == 0 && e.Grown == 0) {
 		t.Fatal(e.Leaning, e.Outgoing, e.Grown)
 	}
 	// Before it, a worker had no level, so nothing moved.
@@ -88,11 +88,11 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 	for id, x := range b.Entities {
 		before.Entities[id] = x
 	}
-	baker := before.Entities["bakery/baker"]
+	baker := before.Entities["town/baker"]
 	baker.Outgoing, baker.Leaning, baker.Grown = 0, 0, 0
-	before.Entities["bakery/baker"] = baker
-	before.lean("bakery/baker", 50)
-	if e := before.Entities["bakery/baker"]; e.Leaning != 0 || e.Outgoing != 0 {
+	before.Entities["town/baker"] = baker
+	before.lean("town/baker", 50)
+	if e := before.Entities["town/baker"]; e.Leaning != 0 || e.Outgoing != 0 {
 		t.Fatal(e.Leaning, e.Outgoing)
 	}
 }
@@ -100,9 +100,9 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 // At a quiet table of introverts, the readiest of them sometimes speaks up to
 // say nothing comes to mind, which counts toward outgoing.
 func TestBreakingASilence(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 1)
-	b := c.bakery
+	b := c.town
 	me := b.Entities[player]
 	me.Placement = b.Entities[guest].Placement
 	b.Entities[player] = me
@@ -146,10 +146,10 @@ func TestBreakingASilence(t *testing.T) {
 	if r.Status != "accepted" || !strings.Contains(r.Message, "replies, “Nothing comes to mind.”") || strings.Contains(r.Message, "face") {
 		t.Fatal(r)
 	}
-	if g, k := c.bakery.Entities[guest], c.bakery.Entities[clerk]; g.Leaning+k.Leaning != admittedUp {
+	if g, k := c.town.Entities[guest], c.town.Entities[clerk]; g.Leaning+k.Leaning != admittedUp {
 		t.Fatal(g.Leaning, k.Leaning)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
 }
@@ -157,12 +157,12 @@ func TestBreakingASilence(t *testing.T) {
 // Drawn in by name, an introverted person speaks up in front of the table,
 // which counts toward outgoing. A quiet word doesn't.
 func TestBeingDrawnInCountsAsSpeakingUp(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 1)
 	walkTo(t, c, South, South)
-	me := c.bakery.Entities[player]
+	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60
-	c.bakery.Entities[player] = me
+	c.town.Entities[player] = me
 	choices, err := c.TableChoices(player)
 	if err != nil {
 		t.Fatal(err)
@@ -179,13 +179,13 @@ func TestBeingDrawnInCountsAsSpeakingUp(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "draw", ActionAskTable, ActionArgs{Speech: draw.Line})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	if g := c.bakery.Entities[guest]; g.Leaning != admittedUp {
+	if g := c.town.Entities[guest]; g.Leaning != admittedUp {
 		t.Fatal(g.Leaning)
 	}
 	// A quiet question to the same guest earns nothing.
 	quiet := draw.Line
 	quiet.Intent, quiet.Tone = askQuietlyIntent, "quiet"
-	b := c.bakery
+	b := c.town
 	b.now = c.clock.Tick() + 1
 	effect, failure := b.askOneAtTable(mustObserve(t, b, player), quiet)
 	b.now = 0
@@ -196,10 +196,10 @@ func TestBeingDrawnInCountsAsSpeakingUp(t *testing.T) {
 
 // Gardening with nobody else in view counts toward introverted.
 func TestGardeningAloneCountsTowardIntroverted(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := feelingsTown(t, 42)
-	b := c.bakery
-	water := []Event{{Scope: c.scope, Kind: "plant_watered", ActorID: player, Payload: EventPayload{Target: "bakery/mint"}}}
+	b := c.town
+	water := []Event{{Scope: c.scope, Kind: "plant_watered", ActorID: player, Payload: EventPayload{Target: "town/mint"}}}
 	// At the start the workers and the table are in view.
 	if b.aloneAt(c.scope, player) {
 		t.Fatal("alone with people in view")
@@ -209,9 +209,9 @@ func TestGardeningAloneCountsTowardIntroverted(t *testing.T) {
 		t.Fatal(b.Entities[player].Leaning)
 	}
 	// Send everyone else out of sight, far inside behind the closed door.
-	inside := b.Entities["bakery/door"].Placement.Cell
+	inside := b.Entities["town/door"].Placement.Cell
 	inside.X += 3
-	for _, id := range []string{"bakery/baker", "bakery/porter", "bakery/guest", "bakery/clerk"} {
+	for _, id := range []string{"town/baker", "town/porter", "town/guest", "town/clerk"} {
 		e := b.Entities[id]
 		e.Placement = Placement{Cell: inside}
 		b.Entities[id] = e

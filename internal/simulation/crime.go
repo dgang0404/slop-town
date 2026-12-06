@@ -36,7 +36,7 @@ const (
 
 // mysteryTurn is the victim's or the culprit's move this minute while the
 // mystery is under way. handled reports whether it replaces their routine.
-func (b *Bakery) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEffect, handled bool) {
+func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEffect, handled bool) {
 	m := b.Mystery
 	if m == nil || (id != m.Victim && id != m.Culprit) || tick < m.Evening {
 		return spatialEffect{}, false
@@ -144,13 +144,13 @@ func (b *Bakery) mysteryTurn(scope Scope, id string, tick int64) (effect spatial
 }
 
 // streetEnd is the far end of the street, where an evening stroll ends.
-func (b *Bakery) streetEnd() CellPosition {
+func (b *Town) streetEnd() CellPosition {
 	return CellPosition{FloorID: b.FloorID, X: streetWalk, Y: len(b.Cells) - 1}
 }
 
 // watched reports whether anyone but the two of them, close enough to see
 // clearly in the evening, can see the culprit.
-func (b *Bakery) watched(scope Scope, culprit, victim string) bool {
+func (b *Town) watched(scope Scope, culprit, victim string) bool {
 	at := b.Entities[culprit].Placement.Cell
 	for id, e := range b.Entities {
 		if id == culprit || id == victim || !e.aware() || e.Placement.Cell.FloorID != at.FloorID || manhattanDistance(e.Placement.Cell, at) > closeWatch {
@@ -164,14 +164,14 @@ func (b *Bakery) watched(scope Scope, culprit, victim string) bool {
 }
 
 // strike is the blow.
-func (b *Bakery) strike(culprit, victim string) spatialEffect {
+func (b *Town) strike(culprit, victim string) spatialEffect {
 	return spatialEffect{kind: "crime_committed", payload: EventPayload{Target: victim, ItemID: b.Mystery.Weapon},
 		entityID: culprit, entity: b.Entities[culprit]}
 }
 
 // commitCrime records the blow's effects: the victim dies, and the harm and
 // the trace are there to find.
-func (b *Bakery) commitCrime(event Event) {
+func (b *Town) commitCrime(event Event) {
 	m := *b.Mystery
 	weapon := b.Entities[m.Weapon]
 	kind, _ := b.weaponKind(weapon)
@@ -186,7 +186,7 @@ func (b *Bakery) commitCrime(event Event) {
 }
 
 // findBody makes the morning's discovery, once.
-func (b *Bakery) findBody(tick int64) {
+func (b *Town) findBody(tick int64) {
 	m := b.Mystery
 	if m == nil || !m.Done || m.Found || townDay(tick) <= townDay(m.CrimeTick) || b.ClockMinute(tick) < foundMinute {
 		return
@@ -198,7 +198,7 @@ func (b *Bakery) findBody(tick int64) {
 }
 
 // FoundLine is the mod's line for the discovery, filled in.
-func (b *Bakery) FoundLine() string {
+func (b *Town) FoundLine() string {
 	m := b.Mystery
 	if m == nil || !m.Found {
 		return ""
@@ -208,9 +208,9 @@ func (b *Bakery) FoundLine() string {
 
 // crimePlace is where the body lies, as the town would say it: in the
 // victim's home, or by the nearest door on the street.
-func (b *Bakery) crimePlace() string {
+func (b *Town) crimePlace() string {
 	if b.Mystery.Place == PlaceHome {
-		return "their home at " + b.Address(b.Mystery.Victim)
+		return b.possessiveFrom(narrationPronounVersion, b.Mystery.Victim) + " home at " + b.Address(b.Mystery.Victim)
 	}
 	at := b.Entities[b.Mystery.Victim].Placement.Cell
 	if at == b.streetEnd() && b.ContentVersion >= rereadVersion {
@@ -233,7 +233,7 @@ func (b *Bakery) crimePlace() string {
 }
 
 // narration fills in one of the mod's narrator lines.
-func (b *Bakery) narration(moment string, fill map[string]string) string {
+func (b *Town) narration(moment string, fill map[string]string) string {
 	for _, n := range b.Content.MysteryNarration {
 		if n.ID == moment {
 			text := n.Text
@@ -246,7 +246,7 @@ func (b *Bakery) narration(moment string, fill map[string]string) string {
 	return ""
 }
 
-func (b *Bakery) validCrime() error {
+func (b *Town) validCrime() error {
 	m := b.Mystery
 	if m == nil {
 		return nil

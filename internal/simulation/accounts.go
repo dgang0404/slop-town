@@ -19,7 +19,7 @@ type HeardAccount struct {
 type AccountTelling struct {
 	Teller      string
 	FromWitness bool
-	Date        BakeryDate // When the reader first heard it from this person.
+	Date        TownDate // When the reader first heard it from this person.
 }
 
 // AwaitingWitness reports whether this reader has only heard the sighting
@@ -33,10 +33,10 @@ func (a HeardAccount) AwaitingWitness() bool {
 func (c *Coordinator) Accounts(actor string) ([]HeardAccount, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.bakery.Accounts(actor)
+	return c.town.Accounts(actor)
 }
 
-func (b *Bakery) Accounts(actor string) ([]HeardAccount, error) {
+func (b *Town) Accounts(actor string) ([]HeardAccount, error) {
 	if b == nil || b.Entities[actor].Kind != Actor {
 		return nil, fmt.Errorf("no accounts for this character")
 	}

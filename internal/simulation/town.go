@@ -100,14 +100,14 @@ func populationRange(size string) (least, most int) {
 	return 0, 0
 }
 
-func (b *Bakery) givenNameList() []NameEntry {
+func (b *Town) givenNameList() []NameEntry {
 	if b.Content != nil && len(b.Content.GivenNames) > 0 {
 		return b.Content.GivenNames
 	}
 	return givenNames
 }
 
-func (b *Bakery) familyNameList() []NameEntry {
+func (b *Town) familyNameList() []NameEntry {
 	if b.Content != nil && len(b.Content.FamilyNames) > 0 {
 		return b.Content.FamilyNames
 	}
@@ -115,7 +115,7 @@ func (b *Bakery) familyNameList() []NameEntry {
 }
 
 // townsfolkCount is how many residents the seed makes beyond the four.
-func (b *Bakery) townsfolkCount() int {
+func (b *Town) townsfolkCount() int {
 	if b.Population == 0 {
 		return 0
 	}
@@ -123,13 +123,13 @@ func (b *Bakery) townsfolkCount() int {
 }
 
 // TownsfolkID is the ID of the nth of the seed's residents, counting from 1.
-func (b *Bakery) TownsfolkID(n int) string {
+func (b *Town) TownsfolkID(n int) string {
 	return url.PathEscape(b.WorldID) + "/" + townsfolkPrefix + strconv.Itoa(n)
 }
 
 // addTownsfolk makes the town the player chose: its population, and a home
 // and a person for each resident beyond the four.
-func (b *Bakery) addTownsfolk(size string, population int) error {
+func (b *Town) addTownsfolk(size string, population int) error {
 	least, most := populationRange(size)
 	switch {
 	case least == 0:
@@ -168,10 +168,10 @@ func (b *Bakery) addTownsfolk(size string, population int) error {
 		used[name] = true
 		first, _, _ := strings.Cut(name, " ")
 		usedFirst[first] = true
-		home := Home{Kind: apartmentHome, Owner: id, FloorID: id + "-home", Outside: street, Cells: newCells(bakeryHeight)}
+		home := Home{Kind: apartmentHome, Owner: id, FloorID: id + "-home", Outside: street, Cells: newCells(roomHeight)}
 		for y, line := range homeStyles[apartmentHome].plan {
 			for x, tile := range line {
-				home.Cells[y][x] = BakeryCell{SpaceID: home.FloorID, Wall: tile == '#'}
+				home.Cells[y][x] = TownCell{SpaceID: home.FloorID, Wall: tile == '#'}
 				if tile == 'e' {
 					home.Entry = CellPosition{FloorID: home.FloorID, X: x, Y: y}
 				}
@@ -187,7 +187,7 @@ func (b *Bakery) addTownsfolk(size string, population int) error {
 }
 
 // isTownsfolk reports whether an ID is one of the seed's residents.
-func (b *Bakery) isTownsfolk(id string) bool {
+func (b *Town) isTownsfolk(id string) bool {
 	local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/"+townsfolkPrefix)
 	n, err := strconv.Atoi(local)
 	return ok && err == nil && n >= 1 && n <= b.townsfolkCount() && id == b.TownsfolkID(n)
@@ -202,7 +202,7 @@ type Resident struct {
 }
 
 // Census lists everyone who lives in town, the four first, for developer tools.
-func (b *Bakery) Census() []Resident {
+func (b *Town) Census() []Resident {
 	var people []Resident
 	for _, id := range b.residentIDs() {
 		if !b.isTownsfolk(id) {
@@ -224,9 +224,9 @@ func (b *Bakery) Census() []Resident {
 
 // TownSize is the size of town the player chose and how many live there, or
 // "" for today's bakery.
-func (b *Bakery) TownSize() (string, int) { return b.Town, b.Population }
+func (b *Town) TownSize() (string, int) { return b.Town, b.Population }
 
-func (b *Bakery) validTown() error {
+func (b *Town) validTown() error {
 	if b.Town == "" {
 		if b.Population != 0 || len(b.Homes) != 0 {
 			return fmt.Errorf("townsfolk without a town")
@@ -275,7 +275,7 @@ func (b *Bakery) validTown() error {
 		for _, m := range h.household() {
 			lives[m]++
 		}
-		if h.Kind != kind || !b.isTownsfolk(id) || h.FloorID != id+"-home" || h.Host != "" || h.Reason != "" || len(h.Cells) != bakeryHeight {
+		if h.Kind != kind || !b.isTownsfolk(id) || h.FloorID != id+"-home" || h.Host != "" || h.Reason != "" || len(h.Cells) != roomHeight {
 			return fmt.Errorf("invalid home for %q", id)
 		}
 		for y, line := range homeStyles[kind].plan {
@@ -283,7 +283,7 @@ func (b *Bakery) validTown() error {
 				return fmt.Errorf("invalid home for %q", id)
 			}
 			for x, tile := range line {
-				if h.Cells[y][x] != (BakeryCell{SpaceID: h.FloorID, Wall: tile == '#'}) {
+				if h.Cells[y][x] != (TownCell{SpaceID: h.FloorID, Wall: tile == '#'}) {
 					return fmt.Errorf("invalid home for %q", id)
 				}
 			}

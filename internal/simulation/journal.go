@@ -27,12 +27,13 @@ type JournalSpeech struct {
 	Complained   bool   // The reader complained to someone at a table.
 	HeardOut     bool   // The reader heard out someone at a table who had complained.
 	Words, Reply string
+	Subject      string // The other person's subject pronoun, from narrationPronounVersion. Empty keeps they.
 }
 
 // JournalEntry holds an actor's own action, audible dialogue, firsthand sightings
 // and discoveries in the action's saved observation. Entries are in turn order.
 type JournalEntry struct {
-	Date           BakeryDate
+	Date           TownDate
 	Opening        string             // The line the day opens with, in a town with a narrator (narrator.go).
 	Pull           string             // A pull the player feels toward their life goal that morning (goals.go).
 	Recap          DayRecap           // On a day's first entry: the day before, looked back on, in the voice it ended in (recap.go).
@@ -59,7 +60,7 @@ type JournalEntry struct {
 
 // Journal reads existing history on demand. Both backends visit committed events
 // in sequence and retrieve receipts only for the observer's own accepted turns.
-func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error) error, receipt func(string) (*Receipt, error)) ([]JournalEntry, error) {
+func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) error, receipt func(string) (*Receipt, error)) ([]JournalEntry, error) {
 	if b == nil || b.WorldID != scope.WorldID || b.Entities[actor].Kind != Actor {
 		return nil, fmt.Errorf("no journal for this character")
 	}
@@ -172,6 +173,9 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 				Asked: strings.HasSuffix(words, "?"), Quietly: e.Payload.Dialogue.Statement.Intent == askQuietlyIntent,
 				DrewIn: e.Payload.Dialogue.Statement.Intent == drawInIntent, Lost: e.Payload.Dialogue.Lost,
 				Complained: e.Payload.Dialogue.Statement.Intent == complainIntent, HeardOut: e.Payload.Dialogue.Statement.Intent == hearOutIntent}
+			if b.ContentVersion >= narrationPronounVersion {
+				page.Conversation.Subject = b.pronounSubject(other)
+			}
 			if by := e.Payload.Dialogue.TalkedOverBy; by != "" {
 				page.Conversation.TalkedOverBy = b.Entities[by].Name
 			}
@@ -233,7 +237,7 @@ func (b *Bakery) Journal(scope Scope, actor string, visit func(func(Event) error
 				page.Observations = append(page.Observations, JournalObservation{Text: b.asideWords(s)})
 			} else if s.Overheard {
 				page := entryAt(e.Tick)
-				text := s.overheardCheckIn(b.Entities[s.Subject].Name, b.Entities[s.Target].Name)
+				text := b.overheardCheckIn(s)
 				if own := b.ownAnswerJournal(actor, s); own != "" {
 					text = own
 				}
@@ -352,13 +356,18 @@ func (m *journalMemory) observe(v Observation, page int) (place JournalObservati
 	return place, observations, firstSeen
 }
 
-func (b *Bakery) witnessedAction(s NotebookEntry) WitnessedAction {
+func (b *Town) witnessedAction(s NotebookEntry) WitnessedAction {
 	w := WitnessedAction{Action: s.Action, Actor: ObservedTarget{Ref: s.Subject, Name: b.Entities[s.Subject].Name}}
 	if s.Target != "" {
 		w.Target = ObservedTarget{Ref: s.Target, Name: b.Entities[s.Target].Name}
 	}
 	if s.Container != "" {
 		w.Container = ObservedTarget{Ref: s.Container, Name: b.Entities[s.Container].Name}
+	}
+	if b.ContentVersion >= narrationPronounVersion {
+		w.PronounSubject = b.pronounSubject(s.Subject)
+		w.PronounObject = b.pronounObject(s.Subject)
+		w.PronounPossessive = b.possessiveFrom(narrationPronounVersion, s.Subject)
 	}
 	return w
 }
@@ -374,7 +383,7 @@ func (c *Coordinator) Journal(actor string) ([]JournalEntry, error) {
 		}
 		return nil
 	}
-	return c.bakery.Journal(c.scope, actor, visit, func(request string) (*Receipt, error) {
+	return c.town.Journal(c.scope, actor, visit, func(request string) (*Receipt, error) {
 		return c.receipts[requestKey{actor, request}], nil
 	})
 }

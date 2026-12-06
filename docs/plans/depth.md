@@ -23,9 +23,9 @@ For routine transcript checks, use the seed-42 base game. Add a scenario when it
 4. **Done in version 125.** Seed the starting workplace from multiple eligible building kinds, with matching jobs, rooms, entrances and equipment. Every seed must still provide a reachable source of food.
 5. **Done in version 126.** Verify a bakery-free town through ordinary play. Find food, take it, meet a resident, save, reopen and continue. Check other seeds and an older save too.
 6. **Done in version 127.** Extend seeded locations, layouts and room contents across town. The catalog supplies workplace prep fixtures and a shop-floor fixture per business, with seeded names and close details. Seed 42 still names the prep bench “prep bench”.
-7. **Partly complete through version 133.** Easy-mode hints, knead and long-action lines, errand task wording, give and help dialogue, preview arrival lines and introduction refusal or success copy come from SQLite on new towns. **Next** narration and the rest of dialogue.
-8. **Partly complete through version 133.** New towns save the player's name, role and pronouns; the preview and developer profile show them; every grown actor in a sized town gets seeded pronouns. **Next** pronouns in in-world speech and narration, cast identities beyond pronouns (item 9), and role-linked abilities.
-9. Generate identities and pronouns for the whole cast, including queer and trans people. Carry them through conversation, narration and saves.
+7. **Partly complete through version 135.** Easy-mode hints, knead and long-action lines, errand task wording, give and help dialogue, preview arrival lines and introduction refusal or success copy come from SQLite on new towns. Rumors, reported sightings, check-ins, introductions and the day's recap use the person's saved pronouns. **Next** any dialogue still worded outside those sentences.
+8. **Partly complete through version 136.** New towns save the player's name, role and pronouns; the preview and developer profile show them; every grown actor in a sized town gets seeded pronouns. Speech and narration about that person say she, he or they from that save. A grown person also has a saved identity and attraction. **Next** role-linked abilities.
+9. **Partly complete through version 136.** Every grown person in a new sized town saves an identity and an attraction, including women, men, nonbinary people and trans people. The draws ignore name, personality and pronouns. The player's own opening line says their identity. The developer profile lists identity and attraction. Other people's identities stay out of the public preview. **Next** carrying someone else's identity through conversation and family descriptions when a sentence is about them.
 10. Give each character personal thresholds for low and good spirits. Continue the feelings audit from there.
 
 The older feature list below retains the later plans for memories, searching, listening, everyday activities and the sci-fi pack.
@@ -498,6 +498,24 @@ Legacy commands such as `go into the bakery` and `travel to the bakery` now reso
 ## Starting workplace kinds (version 125, 6 December 2026)
 
 The offline catalog now lists five staffed workplace kinds, including bakery, bakeshop, confectionery, cookhouse and restaurant. A new town draws one kind from the seed, along with its staff posts, shift jobs, entrance wording and work equipment. Each kind uses the same bench, supply and entrance tasks with job titles that fit the place. Five kinds keep seed 42 on the bakery so the base-game transcript is unchanged. Across 24 village and town seeds the player can still reach the street food stand south of the starting position. A version-124 save continued with its original bakery kind and matching output under both builds. The seed-42 base-game transcript was replayed and still completed the mint errand. The full Go suite and Phase 0 passed, including the 300-seed mystery check. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Identities and attraction (version 136, 6 December 2026)
+
+A grown person in a new sized town saves an identity and an attraction of their own. The catalog is women, men, nonbinary people, trans women and trans men, and a separate draw for who they are drawn to: women, men, nonbinary people, people of any gender, or no one. Neither draw uses the person's name, personality or pronouns, so they/them is not treated as an identity and a trans woman is not forced to she/her. The player's opening line says their own identity (“You are a trans woman.”). The developer profile lists identity and attraction. The public preview does not announce anyone else's. Children are not given an adult identity or an attraction. A town from before version 136 keeps neither. Conversation and family descriptions still do not mention someone else's identity. Seed 42's printed transcripts stay historical and were not replayed.
+
+`go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed. The fixture smoke hash was not rechecked; this slice does not change the fixture world.
+
+## Pronouns in check-ins, introductions and narration (version 135, 6 December 2026)
+
+A check-in, an introduction and a day's recap use the pronouns saved for that person. “She said she felt fine”, “I told her”, “how he was holding up”, “introduced herself” and “let me into her home” follow the save. she and he take the matching verb: “wasn't breathing”, “was holding up”. they stays with “weren't” and “were”. Anyone without saved pronouns, and every town from before version 135, keeps they, them and their in these sentences. Rumors stay on the version 134 rule. A generic they is still not an identity. The easy-mode line about already knowing someone (“I've known them”) still says they. Seed 42's printed transcripts stay historical and were not replayed. Identities beyond pronouns, and personal mood thresholds, remain the following items.
+
+`go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed. The fixture smoke hash was not rechecked; this slice does not change the fixture world.
+
+## Pronouns in rumors and reported sightings (version 134, 6 December 2026)
+
+A sentence about a particular person uses the pronouns saved for them. “The baker told me she saw you sit down” and “Oh? Did she?” follow the baker’s saved set. The same applies to a reported sighting (“told me he saw…”) and to “She said she felt fine.” Anyone without saved pronouns, and every town from before version 134, still says they, them and their. Names and personality still do not choose the pronouns. A practice town still has no saved pronouns, so its speech stays they. A sized town already saved them, and new sized towns are version 134, so those lines follow the save. Seed 42’s printed transcripts stay historical and were not replayed. Narration and the rest of dialogue still use generic they until the next slice. Cast identities beyond pronouns, and personal mood thresholds, remain the following items.
+
+`go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed. The fixture smoke hash was not rechecked; this slice does not change the fixture world.
 
 ## Hosts, coworkers and errand contacts (version 124, 6 December 2026)
 

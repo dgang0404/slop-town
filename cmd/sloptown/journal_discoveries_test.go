@@ -13,11 +13,11 @@ import (
 
 func TestDiscoveryLookupAcrossVisits(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "bakery.sqlite")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	play := func(commands string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runBakery(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(commands), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(commands), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		_, sightings, ok := strings.Cut(out.String(), "My first sightings\n")

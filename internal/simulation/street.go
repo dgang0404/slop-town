@@ -36,7 +36,7 @@ var streetNames = []NameEntry{
 	{"marmalade-row", "Marmalade Row"}, {"willowbank-street", "Willowbank Street"},
 }
 
-func (b *Bakery) streetNameList() []NameEntry {
+func (b *Town) streetNameList() []NameEntry {
 	if b.Content != nil && len(b.Content.StreetNames) > 0 {
 		return b.Content.StreetNames
 	}
@@ -44,7 +44,7 @@ func (b *Bakery) streetNameList() []NameEntry {
 }
 
 // StreetName is the name of the town's street, or "".
-func (b *Bakery) StreetName() string {
+func (b *Town) StreetName() string {
 	for _, s := range b.streetNameList() {
 		if s.ID == b.Street {
 			return s.Name
@@ -54,7 +54,7 @@ func (b *Bakery) StreetName() string {
 }
 
 // streetRows is how many rows the street adds south of the corner.
-func (b *Bakery) streetRows() int {
+func (b *Town) streetRows() int {
 	if b.ContentVersion < streetVersion || b.Town == "" {
 		return 0
 	}
@@ -68,10 +68,10 @@ type plot struct {
 }
 
 // plots are the places homes can stand, in house-number order.
-func (b *Bakery) plots() []plot {
+func (b *Town) plots() []plot {
 	var plots []plot
 	for r := range b.streetRows() {
-		y := bakeryHeight + r
+		y := roomHeight + r
 		plots = append(plots,
 			plot{CellPosition{FloorID: b.FloorID, X: westPlots, Y: y}, 2*r + 1},
 			plot{CellPosition{FloorID: b.FloorID, X: eastPlots, Y: y}, 2*r + 2})
@@ -80,16 +80,16 @@ func (b *Bakery) plots() []plot {
 }
 
 // streetRow is one row of the street: walls either side of the walk.
-func (b *Bakery) streetRow() []BakeryCell {
-	row := make([]BakeryCell, bakeryWidth)
+func (b *Town) streetRow() []TownCell {
+	row := make([]TownCell, roomWidth)
 	for x := range row {
-		row[x] = BakeryCell{SpaceID: b.StreetID, Wall: x != streetWalk}
+		row[x] = TownCell{SpaceID: b.StreetID, Wall: x != streetWalk}
 	}
 	return row
 }
 
 // addStreet lays the street out, and gives each townsperson's home a door on it.
-func (b *Bakery) addStreet() {
+func (b *Town) addStreet() {
 	b.ContentVersion = max(b.ContentVersion, streetVersion)
 	names := b.streetNameList()
 	b.Street = names[seededSample(b.Seed, "street/name", 0)%uint64(len(names))].ID
@@ -122,10 +122,10 @@ func (b *Bakery) addStreet() {
 }
 
 // businessDoorName is how a business's front door reads: “door of the bookshop”.
-func (b *Bakery) businessDoorName(bz *Business) string { return "door of the " + b.shopName(bz) }
+func (b *Town) businessDoorName(bz *Business) string { return "door of the " + b.shopName(bz) }
 
 // homeBehind is the home whose front door this is, if it is one.
-func (b *Bakery) homeBehind(door string) (*Home, bool) {
+func (b *Town) homeBehind(door string) (*Home, bool) {
 	for i := range b.Homes {
 		if b.Homes[i].Door != "" && b.Homes[i].Door == door {
 			return &b.Homes[i], true
@@ -135,7 +135,7 @@ func (b *Bakery) homeBehind(door string) (*Home, bool) {
 }
 
 // isFrontDoor reports whether a door is a home's or a business's on the street.
-func (b *Bakery) isFrontDoor(door string) bool {
+func (b *Town) isFrontDoor(door string) bool {
 	if _, ok := b.homeBehind(door); ok {
 		return true
 	}
@@ -144,7 +144,7 @@ func (b *Bakery) isFrontDoor(door string) bool {
 
 // lockedTo reports whether a door is locked to this person: someone else's
 // front door, or a business's out of hours to all but who works there.
-func (b *Bakery) lockedTo(door, actorID string) bool {
+func (b *Town) lockedTo(door, actorID string) bool {
 	if home, ok := b.homeBehind(door); ok {
 		return !home.livesIn(actorID)
 	}
@@ -157,19 +157,19 @@ func (b *Bakery) lockedTo(door, actorID string) bool {
 }
 
 // Address is where a townsperson lives, such as “3 Puddle Lane”, or "".
-func (b *Bakery) Address(id string) string {
+func (b *Town) Address(id string) string {
 	if h := b.homeOf(id); h != nil && h.Number != 0 {
 		return strconv.Itoa(h.Number) + " " + b.StreetName()
 	}
 	return ""
 }
 
-func (b *Bakery) validStreet() error {
-	if len(b.Cells) != bakeryHeight+b.streetRows() {
+func (b *Town) validStreet() error {
+	if len(b.Cells) != roomHeight+b.streetRows() {
 		return fmt.Errorf("invalid floor plan size")
 	}
 	for _, row := range b.Cells {
-		if len(row) != bakeryWidth {
+		if len(row) != roomWidth {
 			return fmt.Errorf("invalid floor plan size")
 		}
 	}
@@ -212,7 +212,7 @@ func (b *Bakery) validStreet() error {
 		}
 		numbers[bz.Number], doors[plots[i].door] = true, true
 	}
-	for y := bakeryHeight; y < len(b.Cells); y++ {
+	for y := roomHeight; y < len(b.Cells); y++ {
 		for x, cell := range b.Cells[y] {
 			at := CellPosition{FloorID: b.FloorID, X: x, Y: y}
 			if cell.SpaceID != b.StreetID || cell.Wall != (x != streetWalk && !doors[at]) {

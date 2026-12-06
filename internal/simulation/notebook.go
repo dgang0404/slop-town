@@ -63,7 +63,7 @@ type NotebookEntry struct {
 // Observe a take before the item enters a private inventory. A drop or put
 // becomes visible on placement, before anyone else can act on the same tick.
 // A qualifying discreet take records the actor's practice on its event.
-func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timeline) error {
+func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline) error {
 	firstMeeting := event.Kind == "actor_introduced" && !b.recognizes(event.Payload.Target, event.ActorID)
 	placesItem := event.Kind == "item_put" || event.Kind == "item_dropped"
 	if event.Kind == "item_taken_discreetly" {
@@ -181,7 +181,7 @@ func (b *Bakery) applySpatial(event *Event, effect spatialEffect, clock *Timelin
 	return nil
 }
 
-func (b *Bakery) recordOpenCheckIn(event Event) {
+func (b *Town) recordOpenCheckIn(event Event) {
 	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak, Open: true, Subject: event.Payload.Target, Asked: true}
 	b.appendSighting(event.ActorID, entry)
 	entry.Subject, entry.Asked = event.ActorID, false
@@ -201,7 +201,7 @@ func (b *Bakery) recordOpenCheckIn(event Event) {
 	}
 }
 
-func (b *Bakery) recordAnswerFirst(event Event) {
+func (b *Town) recordAnswerFirst(event Event) {
 	about := event.Payload.Dialogue.Statement.Topic
 	b.appendSighting(event.ActorID, NotebookEntry{
 		Tick: event.Tick, SourceSequence: event.Sequence, Subject: about, Action: ActionSpeak, Condition: resting, Answered: true,
@@ -217,7 +217,7 @@ func (b *Bakery) recordAnswerFirst(event Event) {
 	}
 }
 
-func (b *Bakery) recordAside(event Event) {
+func (b *Town) recordAside(event Event) {
 	speaker := b.Entities[event.ActorID].Placement.Cell
 	if event.Payload.Dialogue.Statement.Topic == tableTopic {
 		// Both people at the table keep their own side of the exchange.
@@ -283,7 +283,7 @@ func (b *Bakery) recordAside(event Event) {
 	}
 }
 
-func (b *Bakery) recordPickedUp(event Event) {
+func (b *Town) recordPickedUp(event Event) {
 	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak, Condition: event.Payload.Dialogue.Condition, Subject: event.ActorID, Asked: true}
 	b.appendSighting(event.Payload.Target, entry)
 	entry.Subject, entry.Asked = event.Payload.Target, false
@@ -303,7 +303,7 @@ func (b *Bakery) recordPickedUp(event Event) {
 	}
 }
 
-func (b *Bakery) openQuestionTo(owner string, before uint64) (NotebookEntry, bool) {
+func (b *Town) openQuestionTo(owner string, before uint64) (NotebookEntry, bool) {
 	for i := len(b.Notebooks[owner]) - 1; i >= 0; i-- {
 		e := b.Notebooks[owner][i]
 		if e.SourceSequence >= before {
@@ -316,7 +316,7 @@ func (b *Bakery) openQuestionTo(owner string, before uint64) (NotebookEntry, boo
 	return NotebookEntry{}, false
 }
 
-func (b *Bakery) openCheckInAbout(owner, about string, before uint64) (NotebookEntry, bool) {
+func (b *Town) openCheckInAbout(owner, about string, before uint64) (NotebookEntry, bool) {
 	for i := len(b.Notebooks[owner]) - 1; i >= 0; i-- {
 		e := b.Notebooks[owner][i]
 		if e.SourceSequence >= before {
@@ -329,7 +329,7 @@ func (b *Bakery) openCheckInAbout(owner, about string, before uint64) (NotebookE
 	return NotebookEntry{}, false
 }
 
-func (b *Bakery) overhearCheckIn(event Event, heard NotebookEntry) {
+func (b *Town) overhearCheckIn(event Event, heard NotebookEntry) {
 	heard.Overheard = true
 	heard.Asked = false
 	heard.Target = event.Payload.Target
@@ -346,7 +346,7 @@ func (b *Bakery) overhearCheckIn(event Event, heard NotebookEntry) {
 	}
 }
 
-func (b *Bakery) recordWitnesses(event Event) {
+func (b *Town) recordWitnesses(event Event) {
 	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target}
 	switch event.Kind {
 	case "actors_conversed", "call_answered":
@@ -450,7 +450,7 @@ func (b *Bakery) recordWitnesses(event Event) {
 	}
 }
 
-func (b *Bakery) appendSighting(owner string, entry NotebookEntry) {
+func (b *Town) appendSighting(owner string, entry NotebookEntry) {
 	if b.Notebooks == nil {
 		b.Notebooks = make(map[string][]NotebookEntry)
 	}
@@ -461,7 +461,7 @@ func (b *Bakery) appendSighting(owner string, entry NotebookEntry) {
 	b.Notebooks[owner] = append(slices.Clip(b.Notebooks[owner]), entry)
 }
 
-func (b *Bakery) entryAt(owner string, sequence uint64) (NotebookEntry, bool) {
+func (b *Town) entryAt(owner string, sequence uint64) (NotebookEntry, bool) {
 	entries := b.Notebooks[owner]
 	i, found := slices.BinarySearchFunc(entries, sequence, func(entry NotebookEntry, seq uint64) int {
 		return cmp.Compare(entry.SourceSequence, seq)
@@ -473,7 +473,7 @@ func (b *Bakery) entryAt(owner string, sequence uint64) (NotebookEntry, bool) {
 }
 
 // firsthandAt looks up a participant or eyewitness memory by event sequence.
-func (b *Bakery) firsthandAt(owner string, sequence uint64) (NotebookEntry, bool) {
+func (b *Town) firsthandAt(owner string, sequence uint64) (NotebookEntry, bool) {
 	e, found := b.entryAt(owner, sequence)
 	if e.Reported != 0 {
 		return NotebookEntry{}, false
@@ -482,14 +482,14 @@ func (b *Bakery) firsthandAt(owner string, sequence uint64) (NotebookEntry, bool
 }
 
 // The listener's first introduction is the durable source of familiarity.
-func (b *Bakery) recognizes(listener, speaker string) bool {
+func (b *Town) recognizes(listener, speaker string) bool {
 	return b.knewBefore(listener, speaker) || slices.ContainsFunc(b.Notebooks[listener], func(e NotebookEntry) bool {
 		return e.Action == ActionIntroduce && e.Subject == speaker
 	})
 }
 
 // Notebook returns one actor's own observations for read-only inspection.
-func (b *Bakery) Notebook(actor string) ([]NotebookEntry, error) {
+func (b *Town) Notebook(actor string) ([]NotebookEntry, error) {
 	if b == nil || b.ContentVersion < notebookContentVersion {
 		return nil, fmt.Errorf("this timeline has no notebooks")
 	}
@@ -499,7 +499,7 @@ func (b *Bakery) Notebook(actor string) ([]NotebookEntry, error) {
 	return slices.Clone(b.Notebooks[actor]), nil
 }
 
-func (b *Bakery) validateNotebooks(tick int64) error {
+func (b *Town) validateNotebooks(tick int64) error {
 	for owner, entries := range b.Notebooks {
 		if b.ContentVersion < notebookContentVersion || b.Entities[owner].Kind != Actor || len(entries) == 0 {
 			return fmt.Errorf("invalid saved notebook for %q", owner)

@@ -14,7 +14,7 @@ var NewsLine = SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}
 var OfferPhoneNumber = SpeechLine{Topic: "phone", Intent: "offer_number", Tone: "warm"}
 
 // The two workers have individual extensions at the bakery handset.
-func (b *Bakery) phoneLine(person string) (number, handset string) {
+func (b *Town) phoneLine(person string) (number, handset string) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	role, ok := strings.CutPrefix(person, prefix)
 	if !ok || b.ContentVersion < phoneContentVersion || b.Entities[person].Kind != Actor {
@@ -34,18 +34,18 @@ func (b *Bakery) phoneLine(person string) (number, handset string) {
 	return "", ""
 }
 
-func (b *Bakery) shareNumberWords(person string) string {
+func (b *Town) shareNumberWords(person string) string {
 	number, handset := b.phoneLine(person)
 	return "You can reach me on " + number + " at the " + b.Entities[handset].Name + "."
 }
 
-func (b *Bakery) canUsePhone(view Observation, ref string) bool {
+func (b *Town) canUsePhone(view Observation, ref string) bool {
 	phone := b.Entities[ref]
 	return phone.Kind == Telephone && !phone.Disconnected && view.hasTarget(ref) &&
 		inReach(b.Entities[view.ObserverID].Placement.Cell, phone.Placement.Cell)
 }
 
-func (b *Bakery) outgoingPhone(view Observation, destination string) string {
+func (b *Town) outgoingPhone(view Observation, destination string) string {
 	for _, target := range view.Targets {
 		if target.Ref != destination && b.canUsePhone(view, target.Ref) {
 			return target.Ref
@@ -54,7 +54,7 @@ func (b *Bakery) outgoingPhone(view Observation, destination string) string {
 	return ""
 }
 
-func (b *Bakery) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFailure) {
+func (b *Town) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < phoneContentVersion {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no telephone service here."}
 	}

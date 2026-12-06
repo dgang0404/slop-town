@@ -316,14 +316,14 @@ func (c *TownContent) validate() error {
 	})
 }
 
-func (b *Bakery) reasonList() []HardLuck {
+func (b *Town) reasonList() []HardLuck {
 	if b.Content != nil {
 		return b.Content.BasementReasons
 	}
 	return basementReasons
 }
 
-func (b *Bakery) questWantList() []QuestWant {
+func (b *Town) questWantList() []QuestWant {
 	wants := questWants
 	if b.Content != nil {
 		wants = b.Content.QuestWants
@@ -342,7 +342,7 @@ func (b *Bakery) questWantList() []QuestWant {
 	return wants
 }
 
-func (b *Bakery) keepsakeKinds() []Keepsake {
+func (b *Town) keepsakeKinds() []Keepsake {
 	if b.Content != nil {
 		return b.Content.Keepsakes
 	}
@@ -351,7 +351,7 @@ func (b *Bakery) keepsakeKinds() []Keepsake {
 
 // suppliableWants are the wants this town can supply: an item somewhere in
 // town by that name, or a sprig from a planter.
-func (b *Bakery) suppliableWants() []QuestWant {
+func (b *Town) suppliableWants() []QuestWant {
 	var wants []QuestWant
 	for _, w := range b.questWantList() {
 		supplied := false
@@ -369,14 +369,14 @@ func (b *Bakery) suppliableWants() []QuestWant {
 }
 
 // ContentPacks lists the packs a town was made with.
-func (b *Bakery) ContentPacks() []PackRef {
+func (b *Town) ContentPacks() []PackRef {
 	if b.Content == nil {
 		return nil
 	}
 	return b.Content.Packs
 }
 
-func (b *Bakery) validContent() error {
+func (b *Town) validContent() error {
 	if b.Content == nil {
 		return nil
 	}

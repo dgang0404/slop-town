@@ -34,7 +34,7 @@ var HelpLine = SpeechLine{Topic: "help", Intent: helpIntent, Tone: "warm"}
 
 const helpWords = "Is there anything I can help you with?"
 
-func (b *Bakery) helpIntentWords() string {
+func (b *Town) helpIntentWords() string {
 	return b.phrase("help-intent", helpWords)
 }
 
@@ -66,7 +66,7 @@ var keepsakes = []Keepsake{
 
 // keepsakeOf is the kind of keepsake an item is. Towns from before
 // keepsakeVersion always had the pocket mirror.
-func (b *Bakery) keepsakeOf(e SpatialEntity) (Keepsake, bool) {
+func (b *Town) keepsakeOf(e SpatialEntity) (Keepsake, bool) {
 	kinds := b.keepsakeKinds()
 	if e.Keepsake == "" {
 		kinds = keepsakes
@@ -94,7 +94,7 @@ type Quest struct {
 	Dropped bool     `json:",omitempty"` // Nobody brought it in time, so it was dropped.
 }
 
-func (b *Bakery) wantFor(id string) (QuestWant, bool) {
+func (b *Town) wantFor(id string) (QuestWant, bool) {
 	wants := b.questWantList()
 	i := slices.IndexFunc(wants, func(w QuestWant) bool { return w.ID == id })
 	if i < 0 {
@@ -104,7 +104,7 @@ func (b *Bakery) wantFor(id string) (QuestWant, bool) {
 }
 
 // addQuests gives a new town its mirror quest.
-func (b *Bakery) addQuests() {
+func (b *Town) addQuests() {
 	if b.ContentVersion < questVersion {
 		return
 	}
@@ -141,7 +141,7 @@ func (b *Bakery) addQuests() {
 
 // questBy is this person's request: the one they have out, or else their
 // most recent that wasn't dropped.
-func (b *Bakery) questBy(giver string) (int, bool) {
+func (b *Town) questBy(giver string) (int, bool) {
 	if i, ok := b.openRequest(giver); ok {
 		return i, true
 	}
@@ -155,7 +155,7 @@ func (b *Bakery) questBy(giver string) (int, bool) {
 
 // helpReply is how listener answers someone asking if they can help, and the
 // quest it tells them about, if any.
-func (b *Bakery) helpReply(speaker, listener string) (reply, quest string) {
+func (b *Town) helpReply(speaker, listener string) (reply, quest string) {
 	i, ok := b.questBy(listener)
 	if !ok {
 		return "Not right now, thanks.", ""
@@ -183,7 +183,7 @@ func (b *Bakery) helpReply(speaker, listener string) (reply, quest string) {
 }
 
 // noteRequest remembers that the speaker heard the request.
-func (b *Bakery) noteRequest(event Event) {
+func (b *Town) noteRequest(event Event) {
 	x := event.Payload.Dialogue
 	if x.Request == "" {
 		return
@@ -198,7 +198,7 @@ func (b *Bakery) noteRequest(event Event) {
 
 // give hands an item the actor carries to someone within reach. If they asked
 // for it, they give back their reward.
-func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient string) (spatialEffect, *actionFailure) {
+func (b *Town) give(actorID string, actor SpatialEntity, itemID, recipient string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < questVersion {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "Giving things is unavailable here."}
 	}
@@ -237,7 +237,7 @@ func (b *Bakery) give(actorID string, actor SpatialEntity, itemID, recipient str
 }
 
 // completeQuest hands over the reward once the thing asked for is given.
-func (b *Bakery) completeQuest(event Event) {
+func (b *Town) completeQuest(event Event) {
 	reward := event.Payload.Reward
 	if reward == "" && event.Payload.Errand == "" {
 		return
@@ -260,7 +260,7 @@ func (b *Bakery) completeQuest(event Event) {
 	b.warmTo(giver, event.ActorID)
 }
 
-func (b *Bakery) formatOpenTask(q Quest) string {
+func (b *Town) formatOpenTask(q Quest) string {
 	want, _ := b.wantFor(q.Want)
 	vars := map[string]string{"giver": b.theName(q.Giver), "item": want.Item}
 	if q.isErrand() {
@@ -270,7 +270,7 @@ func (b *Bakery) formatOpenTask(q Quest) string {
 	return b.fillPhrase("task-open-keepsake", "Bring {giver} a {item} for their {reward}.", vars)
 }
 
-func (b *Bakery) formatDoneTask(q Quest) string {
+func (b *Town) formatDoneTask(q Quest) string {
 	want, _ := b.wantFor(q.Want)
 	vars := map[string]string{"giver": b.theName(q.Giver), "item": want.Item}
 	if q.isErrand() {
@@ -282,7 +282,7 @@ func (b *Bakery) formatDoneTask(q Quest) string {
 
 // OpenTasks are the requests this character has heard and not yet done, in
 // their own words. It is what they remember, not what the town knows.
-func (b *Bakery) OpenTasks(actor string) []string {
+func (b *Town) OpenTasks(actor string) []string {
 	var tasks []string
 	for _, q := range b.Quests {
 		if q.DoneBy != "" || q.Dropped || !slices.Contains(q.Told, actor) {
@@ -310,7 +310,7 @@ type MirrorReading struct {
 	Mood               int     `json:",omitempty"`
 }
 
-func (b *Bakery) mirrorReading(id string) MirrorReading {
+func (b *Town) mirrorReading(id string) MirrorReading {
 	e := b.Entities[id]
 	return MirrorReading{Strength: e.Strength, Intellect: e.Intellect, Charm: e.Charm, Coordination: e.Coordination, Perception: e.Perception, Traits: b.Traits(id), EmotionalEndurance: e.EmotionalEndurance, Strain: e.SocialWear,
 		Embarrassed: e.Embarrassed, Irritated: e.Irritated, Pleased: e.Pleased, Mood: e.Mood}
@@ -351,7 +351,7 @@ func (r MirrorReading) Lines() []string {
 
 // useItem uses something the actor carries. For now only a mirror has a use:
 // a minute looking yourself over.
-func (b *Bakery) useItem(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
+func (b *Town) useItem(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
 	item := b.Entities[itemID]
 	if item.Placement.HolderID != actorID {
 		return spatialEffect{}, &actionFailure{"target_unavailable", "You aren't carrying that."}
@@ -368,7 +368,7 @@ func (b *Bakery) useItem(actorID string, actor SpatialEntity, itemID string) (sp
 
 // validQuests checks each quest's people and things. Like traits, quests do
 // nothing before questVersion, so a test town moved to an older version keeps them.
-func (b *Bakery) validQuests() error {
+func (b *Town) validQuests() error {
 	seen, open, ids := make(map[string]bool), make(map[string]bool), make(map[string]bool)
 	for _, q := range b.Quests {
 		_, wanted := b.wantFor(q.Want)
@@ -415,7 +415,7 @@ func (b *Bakery) validQuests() error {
 
 // askedFor reports whether someone has an open request, told to this actor,
 // for an item like this one.
-func (b *Bakery) askedFor(giver, actorID, itemID string) bool {
+func (b *Town) askedFor(giver, actorID, itemID string) bool {
 	i, ok := b.questBy(giver)
 	if !ok {
 		return false

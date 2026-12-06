@@ -13,7 +13,7 @@ import (
 )
 
 // stackedTown makes a village from the real packs in content/, named in order.
-func stackedTown(t *testing.T, seed int64, ids ...string) *simulation.Bakery {
+func stackedTown(t *testing.T, seed int64, ids ...string) *simulation.Town {
 	t.Helper()
 	var lists *simulation.TownContent
 	if len(ids) > 0 {
@@ -26,8 +26,8 @@ func stackedTown(t *testing.T, seed int64, ids ...string) *simulation.Bakery {
 			t.Fatal(err)
 		}
 	}
-	b, err := simulation.BakerySetup{Difficulty: simulation.Easy, Practice: true, SecondTable: true, MinuteClock: true,
-		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: simulation.TownVillage, Content: lists}.Generate("bakery", simulation.NewTimeline(seed))
+	b, err := simulation.TownSetup{Difficulty: simulation.Easy, Practice: true, SecondTable: true, MinuteClock: true,
+		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: simulation.TownVillage, Content: lists}.Generate("town", simulation.NewTimeline(seed))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func stackedTown(t *testing.T, seed int64, ids ...string) *simulation.Bakery {
 // follow from what people value, such as trust, are left out, since a pack's
 // values list may tilt them on purpose: the mystery leans its town toward
 // honesty. Mystery weapons are left out with the mystery.
-func townMakeup(t *testing.T, b *simulation.Bakery) map[string]any {
+func townMakeup(t *testing.T, b *simulation.Town) map[string]any {
 	t.Helper()
 	type thing struct {
 		Name, Kind, Goal, Partner string

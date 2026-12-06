@@ -3,7 +3,7 @@ package simulation
 
 import "testing"
 
-func runFade(b *Bakery, turns int) {
+func runFade(b *Town, turns int) {
 	for range turns {
 		b.fadeRelationships()
 	}
@@ -12,9 +12,9 @@ func runFade(b *Bakery, turns int) {
 // Liking someone fades a step every half day on town time unless something
 // renews it. Any change starts the timer again.
 func TestAffectionFades(t *testing.T) {
-	const guest, clerk = "bakery/guest", "bakery/clerk"
+	const guest, clerk = "town/guest", "town/clerk"
 	c := feelingsTown(t, 1)
-	b := c.bakery
+	b := c.town
 	if b.ContentVersion != latestTableVersion || b.affectionStep() != 12*60 {
 		t.Fatal(b.ContentVersion, b.affectionStep())
 	}
@@ -50,9 +50,9 @@ func TestAffectionFades(t *testing.T) {
 // Trust fades a step a day, and distrust fades back toward nothing the same
 // way, so a lie is slowly forgiven.
 func TestTrustAndDistrustFade(t *testing.T) {
-	const guest, clerk, porter = "bakery/guest", "bakery/clerk", "bakery/porter"
+	const guest, clerk, porter = "town/guest", "town/clerk", "town/porter"
 	c := feelingsTown(t, 1)
-	b := c.bakery
+	b := c.town
 	b.trustMore(guest, clerk)
 	b.trustLess(guest, porter, lieCost)
 	if b.Entities[guest].Trust[porter] != -2 || b.Entities[guest].TrustFade[porter] != 24*60 {
@@ -80,9 +80,9 @@ func TestTrustAndDistrustFade(t *testing.T) {
 
 // Before version 57 nothing fades and there are no timers.
 func TestNoFadingBeforeItsVersion(t *testing.T) {
-	const guest, clerk = "bakery/guest", "bakery/clerk"
+	const guest, clerk = "town/guest", "town/clerk"
 	c := feelingsTown(t, 1)
-	b := c.bakery
+	b := c.town
 	b.ContentVersion = witnessReactsVersion
 	b.warmTo(guest, clerk)
 	b.trustLess(guest, clerk, lieCost)
@@ -94,14 +94,16 @@ func TestNoFadingBeforeItsVersion(t *testing.T) {
 
 // A level without a timer, or a timer without a level, is rejected.
 func TestFadingIsValidated(t *testing.T) {
-	const guest, clerk = "bakery/guest", "bakery/clerk"
+	const guest, clerk = "town/guest", "town/clerk"
 	for name, change := range map[string]func(*SpatialEntity){
 		"level without timer": func(e *SpatialEntity) { e.Affection = map[string]int{clerk: 1} },
 		"timer without level": func(e *SpatialEntity) { e.TrustFade = map[string]int{clerk: 5} },
-		"timer too long":      func(e *SpatialEntity) { e.Trust, e.TrustFade = map[string]int{clerk: 1}, map[string]int{clerk: 24*60 + 1} },
+		"timer too long": func(e *SpatialEntity) {
+			e.Trust, e.TrustFade = map[string]int{clerk: 1}, map[string]int{clerk: 24*60 + 1}
+		},
 	} {
 		c := feelingsTown(t, 1)
-		b := c.bakery
+		b := c.town
 		e := b.Entities[guest]
 		change(&e)
 		b.Entities[guest] = e
@@ -110,7 +112,7 @@ func TestFadingIsValidated(t *testing.T) {
 		}
 	}
 	c := feelingsTown(t, 1)
-	b := c.bakery
+	b := c.town
 	b.ContentVersion = witnessReactsVersion
 	e := b.Entities[guest]
 	e.Affection, e.AffectionFade = map[string]int{clerk: 1}, map[string]int{clerk: 5}

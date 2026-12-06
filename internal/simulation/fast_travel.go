@@ -22,10 +22,10 @@ const (
 )
 
 // playerID is the town's player.
-func (b *Bakery) playerID() string { return url.PathEscape(b.WorldID) + "/player" }
+func (b *Town) playerID() string { return url.PathEscape(b.WorldID) + "/player" }
 
 // travelSquares is how many squares a fast-travel turn covers on this level, or 0 for none.
-func (b *Bakery) travelSquares() int {
+func (b *Town) travelSquares() int {
 	switch b.difficulty() {
 	case Easy:
 		return 2
@@ -38,7 +38,7 @@ func (b *Bakery) travelSquares() int {
 // notePlace remembers an entrance the player has just been through.
 // Only towns with homes and fast travel keep them, so older saves replay as
 // they always did.
-func (b *Bakery) notePlace(actorID string) {
+func (b *Town) notePlace(actorID string) {
 	if actorID != b.playerID() || b.Home == nil || !b.FastTravel() {
 		return
 	}
@@ -63,14 +63,14 @@ func (b *Bakery) notePlace(actorID string) {
 
 // placeFront is the square in front of a place's entrance, where fast travel
 // arrives, and how arriving reads.
-func (b *Bakery) placeFront(place string) (CellPosition, string, bool) {
+func (b *Town) placeFront(place string) (CellPosition, string, bool) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	switch place {
 	case homePlace:
 		if b.Home == nil {
 			return CellPosition{}, "", false
 		}
-		if b.homeStyle().underBakery {
+		if b.homeStyle().underWorkplace {
 			return b.Home.Outside, "You arrive at the stairs down to the basement.", true
 		}
 		return b.Home.Outside, "You arrive outside your " + b.Home.Kind + ".", true
@@ -94,7 +94,7 @@ func (b *Bakery) placeFront(place string) (CellPosition, string, bool) {
 }
 
 // PlaceNames are the places the player can fast travel to, as they read.
-func (b *Bakery) PlaceNames(actorID string) []string {
+func (b *Town) PlaceNames(actorID string) []string {
 	var names []string
 	for _, place := range b.Entities[actorID].Places {
 		switch place {
@@ -112,10 +112,10 @@ func (b *Bakery) PlaceNames(actorID string) []string {
 }
 
 // FastTravel reports whether this town's level allows fast travel.
-func (b *Bakery) FastTravel() bool { return b.travelSquares() > 0 }
+func (b *Town) FastTravel() bool { return b.travelSquares() > 0 }
 
 // travel takes one turn of fast travel to a remembered place.
-func (b *Bakery) travel(actorID string, actor SpatialEntity, place string) (spatialEffect, *actionFailure) {
+func (b *Town) travel(actorID string, actor SpatialEntity, place string) (spatialEffect, *actionFailure) {
 	if actorID != b.playerID() {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "Only players fast travel."}
 	}
@@ -179,7 +179,7 @@ func (b *Bakery) travel(actorID string, actor SpatialEntity, place string) (spat
 	return effect, nil
 }
 
-func (b *Bakery) validPlaces(id string, e SpatialEntity) error {
+func (b *Town) validPlaces(id string, e SpatialEntity) error {
 	if e.Places == nil {
 		return nil
 	}

@@ -17,13 +17,13 @@ const (
 )
 
 // hardens reports whether deaths harden people in this town.
-func (b *Bakery) hardens() bool {
+func (b *Town) hardens() bool {
 	return b.ContentVersion >= hardenedVersion && b.allows(ThemeDeath)
 }
 
 // hardenedSteps is how many steps a death lowers someone's mood, given how
 // many they've heard of before.
-func (b *Bakery) hardenedSteps(id string, steps int) int {
+func (b *Town) hardenedSteps(id string, steps int) int {
 	if !b.hardens() {
 		return steps
 	}
@@ -31,9 +31,9 @@ func (b *Bakery) hardenedSteps(id string, steps int) int {
 }
 
 // HardenedOf is how many deaths have hardened someone, for developer tools.
-func (b *Bakery) HardenedOf(id string) int { return b.Entities[id].Hardened }
+func (b *Town) HardenedOf(id string) int { return b.Entities[id].Hardened }
 
-func (b *Bakery) validHardened(id string, e SpatialEntity) error {
+func (b *Town) validHardened(id string, e SpatialEntity) error {
 	if e.Hardened != 0 && (!b.hardens() || e.Kind != Actor || e.Hardened < 0 || e.Hardened > maxHardened) {
 		return fmt.Errorf("invalid hardening for %q", id)
 	}

@@ -19,7 +19,7 @@ import "maps"
 const trustedLevel = 3 // From here, the person counts as trusted in the company shift. A placeholder to tune.
 
 // trustMore makes id trust toward's word a step more.
-func (b *Bakery) trustMore(id, toward string) {
+func (b *Town) trustMore(id, toward string) {
 	e := b.Entities[id]
 	if b.ContentVersion < trustVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Trust[toward] >= maxAffection {
 		return
@@ -36,11 +36,11 @@ func (b *Bakery) trustMore(id, toward string) {
 }
 
 // trusts reports whether id trusts other enough to feel at ease around them.
-func (b *Bakery) trusts(id, other string) bool {
+func (b *Town) trusts(id, other string) bool {
 	return b.ContentVersion >= trustVersion && id != other && b.Entities[id].Trust[other] >= trustedLevel
 }
 
-func (b *Bakery) distrustsSomeoneIn(id string, circle []string) bool {
+func (b *Town) distrustsSomeoneIn(id string, circle []string) bool {
 	for _, other := range circle {
 		if b.distrusts(id, other) {
 			return true
@@ -49,7 +49,7 @@ func (b *Bakery) distrustsSomeoneIn(id string, circle []string) bool {
 	return false
 }
 
-func (b *Bakery) trustsSomeoneIn(id string, circle []string) bool {
+func (b *Town) trustsSomeoneIn(id string, circle []string) bool {
 	for _, other := range circle {
 		if b.trusts(id, other) {
 			return true
@@ -59,7 +59,7 @@ func (b *Bakery) trustsSomeoneIn(id string, circle []string) bool {
 }
 
 // toldFact is the sight or sound a report passes on, if it has one.
-func (b *Bakery) toldFact(teller string, x Exchange) (NotebookEntry, bool) {
+func (b *Town) toldFact(teller string, x Exchange) (NotebookEntry, bool) {
 	told, ok := b.entryAt(teller, x.SpeakerSource)
 	if !ok {
 		return NotebookEntry{}, false
@@ -71,7 +71,7 @@ func (b *Bakery) toldFact(teller string, x Exchange) (NotebookEntry, bool) {
 }
 
 // advanceTrust credits this turn's accounts that checked out.
-func (b *Bakery) advanceTrust(events []Event) {
+func (b *Town) advanceTrust(events []Event) {
 	if b.ContentVersion < trustVersion {
 		return
 	}
@@ -119,7 +119,7 @@ func (b *Bakery) advanceTrust(events []Event) {
 	}
 }
 
-func (b *Bakery) validTrust(id string, e SpatialEntity) bool {
+func (b *Town) validTrust(id string, e SpatialEntity) bool {
 	if b.ContentVersion >= lieVersion {
 		// Distrust is trust below zero.
 		positive := map[string]int{}
@@ -138,7 +138,7 @@ func (b *Bakery) validTrust(id string, e SpatialEntity) bool {
 }
 
 // trustLess lowers id's trust in toward by steps, into distrust if need be.
-func (b *Bakery) trustLess(id, toward string, steps int) {
+func (b *Town) trustLess(id, toward string, steps int) {
 	e := b.Entities[id]
 	if b.ContentVersion < lieVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor {
 		return
@@ -160,6 +160,6 @@ func (b *Bakery) trustLess(id, toward string, steps int) {
 }
 
 // distrusts reports whether id distrusts other enough to be on guard around them.
-func (b *Bakery) distrusts(id, other string) bool {
+func (b *Town) distrusts(id, other string) bool {
 	return b.ContentVersion >= lieVersion && id != other && b.Entities[id].Trust[other] <= -trustedLevel
 }

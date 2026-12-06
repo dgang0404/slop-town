@@ -13,9 +13,9 @@ import (
 // decides who lives where.
 func TestHomesOnTheStreet(t *testing.T) {
 	c := townOf(t, 42, TownTown, 0, nil)
-	b := c.bakery
+	b := c.town
 	homes := len(b.Homes)
-	if b.ContentVersion != latestContentVersion || len(b.Cells) != bakeryHeight+(homes+1)/2 || b.StreetName() == "" {
+	if b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+(homes+1)/2 || b.StreetName() == "" {
 		t.Fatal(b.ContentVersion, len(b.Cells), b.Street)
 	}
 	numbers := map[int]bool{}
@@ -34,10 +34,10 @@ func TestHomesOnTheStreet(t *testing.T) {
 		}
 	}
 	// The same seed lays the same street; others, others.
-	again := townOf(t, 42, TownTown, 0, nil).bakery
+	again := townOf(t, 42, TownTown, 0, nil).town
 	differs := false
 	for seed := int64(43); seed < 48; seed++ {
-		other := townOf(t, seed, TownTown, 0, nil).bakery
+		other := townOf(t, seed, TownTown, 0, nil).town
 		differs = differs || other.Street != b.Street || other.Homes[0].Number != b.Homes[0].Number
 	}
 	if again.Street != b.Street || again.Homes[0].Number != b.Homes[0].Number || !differs {
@@ -51,12 +51,12 @@ func TestHomesOnTheStreet(t *testing.T) {
 // The player walks down the street, sees the front doors, and can knock on
 // one, but someone else's front door is locked.
 func TestWalkingDownTheStreet(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := townOf(t, 42, TownCustom, 9, nil)
-	b := c.bakery
+	b := c.town
 	h := b.Homes[0]
 	moveTo(b, player, Placement{Cell: h.Outside})
-	scene, err := (State{Clock: c.clock, Bakery: b}).Scene(c.scope, player)
+	scene, err := (State{Clock: c.clock, Town: b}).Scene(c.scope, player)
 	if err != nil || !strings.Contains(scene.Text, "closed "+b.Entities[h.Door].Name) {
 		t.Fatal(scene.Text, err)
 	}
@@ -68,17 +68,17 @@ func TestWalkingDownTheStreet(t *testing.T) {
 	}
 	// The street joins the corner: the player walks back up it to the bakery.
 	for i := range 20 {
-		if c.bakery.Entities[player].Placement.Cell.Y < bakeryHeight {
+		if c.town.Entities[player].Placement.Cell.Y < roomHeight {
 			break
 		}
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("north-", i), ActionMove, ActionArgs{Direction: North})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	if c.bakery.Entities[player].Placement.Cell.Y >= bakeryHeight {
+	if c.town.Entities[player].Placement.Cell.Y >= roomHeight {
 		t.Fatal("the street doesn't reach the corner")
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("doesn't restore after a walk")
 	}
 }
@@ -90,44 +90,44 @@ func TestBrokenStreetIsRejected(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := townOf(t, 42, TownVillage, 0, lists).bakery; b.StreetName() != "Gin Lane" {
+	if b := townOf(t, 42, TownVillage, 0, lists).town; b.StreetName() != "Gin Lane" {
 		t.Fatal(b.StreetName())
 	}
-	for name, breakIt := range map[string]func(*Bakery){
-		"no street name": func(b *Bakery) { b.Street = "" },
-		"unknown street": func(b *Bakery) { b.Street = "nowhere-road" },
-		"extra row":      func(b *Bakery) { b.Cells = append(b.Cells, b.streetRow()) },
-		"short row":      func(b *Bakery) { b.Cells[len(b.Cells)-1] = b.Cells[len(b.Cells)-1][:3] },
-		"same number":    func(b *Bakery) { b.Homes[1].Number = b.Homes[0].Number },
-		"hole in a wall": func(b *Bakery) { b.Cells[bakeryHeight][3].Wall = false },
-		"door moved": func(b *Bakery) {
+	for name, breakIt := range map[string]func(*Town){
+		"no street name": func(b *Town) { b.Street = "" },
+		"unknown street": func(b *Town) { b.Street = "nowhere-road" },
+		"extra row":      func(b *Town) { b.Cells = append(b.Cells, b.streetRow()) },
+		"short row":      func(b *Town) { b.Cells[len(b.Cells)-1] = b.Cells[len(b.Cells)-1][:3] },
+		"same number":    func(b *Town) { b.Homes[1].Number = b.Homes[0].Number },
+		"hole in a wall": func(b *Town) { b.Cells[roomHeight][3].Wall = false },
+		"door moved": func(b *Town) {
 			d := b.Entities[b.Homes[0].Door]
 			d.Placement.Cell.X = streetWalk
 			b.Entities[b.Homes[0].Door] = d
 		},
-		"door renamed": func(b *Bakery) {
+		"door renamed": func(b *Town) {
 			d := b.Entities[b.Homes[0].Door]
 			d.Name = "door"
 			b.Entities[b.Homes[0].Door] = d
 		},
 	} {
-		b := townOf(t, 42, TownVillage, 0, nil).bakery
+		b := townOf(t, 42, TownVillage, 0, nil).town
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
 	}
 	// A town from the first step: the townsfolk's homes have no doors yet.
-	c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, BusinessesChosen: true, beforeFamilies: true}).NewCoordinator(Scope{"bakery", "main"}, 42)
+	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, BusinessesChosen: true, beforeFamilies: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
-	b.ContentVersion, b.Street, b.Cells = townVersion, "", b.Cells[:bakeryHeight]
-	delete(b.Entities, "bakery/prep-bench") // Benches came later (everyday.go).
+	b := c.town
+	b.ContentVersion, b.Street, b.Cells = townVersion, "", b.Cells[:roomHeight]
+	delete(b.Entities, "town/prep-bench") // Benches came later (everyday.go).
 	for i := range b.Homes {
 		delete(b.Entities, b.Homes[i].Door)
-		b.Homes[i].Door, b.Homes[i].Number, b.Homes[i].Outside = "", 0, b.Entities["bakery/player"].Placement.Cell
+		b.Homes[i].Door, b.Homes[i].Number, b.Homes[i].Outside = "", 0, b.Entities["town/player"].Placement.Cell
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal("a first-step town was rejected", err)

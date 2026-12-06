@@ -15,7 +15,7 @@ import (
 func TestPhase7Acceptance(t *testing.T) {
 	scenario(t)
 	play := newAcceptancePlayer(t, "visit")
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	const opening = "rest\neast\neast\nsouth\n"
 	const story = "north\ntalk to baker\n5\n4\ncancel\ntalk to porter\n4\ncancel\nopen crate\n"
 	const read = "journal accounts\njournal\nexport journal\nexport illustrated journal\n"
@@ -30,7 +30,7 @@ func TestPhase7Acceptance(t *testing.T) {
 			dir := t.TempDir()
 			t.Chdir(dir)
 			db := filepath.Join(dir, "visit.sqlite")
-			if _, err := storage.OpenBakerySceneWithSetup(db, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+			if _, err := storage.OpenTownSceneWithSetup(db, scope, 42, "town/player", simulation.TownSetup{Practice: true}); err != nil {
 				t.Fatal(err)
 			}
 			start := checkpointAtHead(t, db, scope)

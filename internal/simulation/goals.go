@@ -104,17 +104,17 @@ func validGoalEntry(g Goal) bool {
 	return true
 }
 
-func (b *Bakery) goalList() []Goal {
+func (b *Town) goalList() []Goal {
 	if b.Content != nil && len(b.Content.Goals) > 0 {
 		return b.Content.Goals
 	}
 	return goals
 }
 
-func (b *Bakery) hasGoals() bool { return b.ContentVersion >= goalsVersion }
+func (b *Town) hasGoals() bool { return b.ContentVersion >= goalsVersion }
 
 // goalOf is someone's goal, if they have one.
-func (b *Bakery) goalOf(id string) (Goal, bool) {
+func (b *Town) goalOf(id string) (Goal, bool) {
 	g := b.Entities[id].Goal
 	if g == "" || !b.hasGoals() {
 		return Goal{}, false
@@ -127,14 +127,14 @@ func (b *Bakery) goalOf(id string) (Goal, bool) {
 }
 
 // hoping reports whether someone's goal is still to come true.
-func (b *Bakery) hoping(id string) (Goal, bool) {
+func (b *Town) hoping(id string) (Goal, bool) {
 	g, ok := b.goalOf(id)
 	return g, ok && b.Entities[id].GoalMet == 0
 }
 
 // reached reports whether a goal's rule holds for someone now. A goal the
 // game has no rule for never does.
-func (b *Bakery) reached(id, goal string) bool {
+func (b *Town) reached(id, goal string) bool {
 	e := b.Entities[id]
 	switch goal {
 	case goalLove:
@@ -167,7 +167,7 @@ func (b *Bakery) reached(id, goal string) bool {
 }
 
 // addGoals gives each grown-up, and the player, a goal in a new town.
-func (b *Bakery) addGoals() {
+func (b *Town) addGoals() {
 	if !b.hasGoals() {
 		return
 	}
@@ -191,7 +191,7 @@ func (b *Bakery) addGoals() {
 }
 
 // advanceGoals notices any goal that has come true, as an event.
-func (b *Bakery) advanceGoals(tick int64) {
+func (b *Town) advanceGoals(tick int64) {
 	if !b.hasGoals() {
 		return
 	}
@@ -208,7 +208,7 @@ func (b *Bakery) advanceGoals(tick int64) {
 }
 
 // goalWeight raises the weight of the need an unmet goal leans on.
-func (b *Bakery) goalWeight(id string, w map[string]int) {
+func (b *Town) goalWeight(id string, w map[string]int) {
 	g, ok := b.hoping(id)
 	if !ok || g.Need == "" {
 		return
@@ -224,7 +224,7 @@ func (b *Bakery) goalWeight(id string, w map[string]int) {
 }
 
 // hopedOn reports whether, on this town day, the person was still hoping.
-func (b *Bakery) hopedOn(id string, day int64) (Goal, bool) {
+func (b *Town) hopedOn(id string, day int64) (Goal, bool) {
 	g, ok := b.goalOf(id)
 	if !ok {
 		return Goal{}, false
@@ -235,7 +235,7 @@ func (b *Bakery) hopedOn(id string, day int64) (Goal, bool) {
 
 // DayPull is the pull the player feels toward their goal on this morning,
 // or "". It tells a feeling, never a task.
-func (b *Bakery) DayPull(actor string, tick int64) string {
+func (b *Town) DayPull(actor string, tick int64) string {
 	day := townDay(tick)
 	if actor != b.playerID() || !b.MinuteClock || seededSample(b.Seed, "goal/pull", uint64(day))%pullEvery != 0 {
 		return ""
@@ -248,7 +248,7 @@ func (b *Bakery) DayPull(actor string, tick int64) string {
 
 // shapedEpigraph is the day's line drawn from the player's goal's story, if
 // the narrator follows it today.
-func (b *Bakery) shapedEpigraph(day int64) (Epigraph, bool) {
+func (b *Town) shapedEpigraph(day int64) (Epigraph, bool) {
 	g, ok := b.hopedOn(b.playerID(), day)
 	if !ok || seededSample(b.Seed, "epigraph/shape", uint64(day))%shapeEvery != 0 {
 		return Epigraph{}, false
@@ -266,7 +266,7 @@ func (b *Bakery) shapedEpigraph(day int64) (Epigraph, bool) {
 }
 
 // GoalOf describes someone's goal, for developer tools.
-func (b *Bakery) GoalOf(id string) string {
+func (b *Town) GoalOf(id string) string {
 	g, ok := b.goalOf(id)
 	switch {
 	case !ok:
@@ -277,7 +277,7 @@ func (b *Bakery) GoalOf(id string) string {
 	return g.Name
 }
 
-func (b *Bakery) validGoal(id string, e SpatialEntity) error {
+func (b *Town) validGoal(id string, e SpatialEntity) error {
 	if e.Goal == "" && e.GoalMet == 0 {
 		return nil
 	}

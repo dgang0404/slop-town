@@ -11,7 +11,7 @@ var waitPeriods = []string{"early morning", "morning", "around noon", "afternoon
 
 // planWait checks a plain wait, a wait for a number of turns, or a wait until
 // a time of day on the minute clock. Each request spends one turn.
-func (b *Bakery) planWait(view Observation, p Proposal) (spatialEffect, *actionFailure) {
+func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFailure) {
 	args := p.Args
 	rest := args
 	rest.Minutes, rest.Until = 0, ""
@@ -38,7 +38,7 @@ func (b *Bakery) planWait(view Observation, p Proposal) (spatialEffect, *actionF
 // From foundationVersion it also says who came, as “ Ruth Ali comes up to
 // you.”, and someone the waiter already knows stops it only by coming right
 // up to them (foundation.go).
-func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events []Event, scene Scene) (bool, string) {
+func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []Event, scene Scene) (bool, string) {
 	if b.addressed(actorID, events) {
 		return true, ""
 	}
@@ -68,7 +68,7 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 			if b.ContentVersion >= foundationVersion && b.recognizes(actorID, t.Ref) {
 				close = 1 // Someone known passing by doesn't stop it; coming up to you does (foundation.go).
 			}
-			near := func(at *Bakery) bool {
+			near := func(at *Town) bool {
 				return manhattanDistance(at.Entities[actorID].Placement.Cell, at.Entities[t.Ref].Placement.Cell) <= close
 			}
 			if near(b) && (!earlier.hasTarget(t.Ref) || !near(before)) {
@@ -94,7 +94,7 @@ func (b *Bakery) waitNoticed(before *Bakery, scope Scope, actorID string, events
 }
 
 // stopsWait reports whether a new notebook entry is voices that stop a wait.
-func (b *Bakery) stopsWait(entry NotebookEntry, actorID string) bool {
+func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
 	if entry.Confessed != "" || entry.Sympathy != "" {
 		return true // A confession overheard (confide.go), or sympathy offered nearby (grief.go).
 	}
@@ -106,7 +106,7 @@ func (b *Bakery) stopsWait(entry NotebookEntry, actorID string) bool {
 }
 
 // continueWait decides whether a long wait goes on after this turn.
-func (b *Bakery) continueWait(p Proposal, tick int64, noticed bool, why string) (bool, string) {
+func (b *Town) continueWait(p Proposal, tick int64, noticed bool, why string) (bool, string) {
 	args := p.Args
 	reached := args.Until != "" && b.timeOfDay(tick) == args.Until
 	switch {
@@ -124,7 +124,7 @@ func (b *Bakery) continueWait(p Proposal, tick int64, noticed bool, why string) 
 
 // addressed reports something this turn meant for the actor: being spoken to,
 // introduced to or called, or a letter arriving for them.
-func (b *Bakery) addressed(actorID string, events []Event) bool {
+func (b *Town) addressed(actorID string, events []Event) bool {
 	for _, e := range events {
 		switch {
 		case e.Kind == "letter_delivered" && e.ActorID == actorID:

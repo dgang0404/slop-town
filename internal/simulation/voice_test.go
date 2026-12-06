@@ -9,7 +9,7 @@ import (
 // kept for the player alone, and a day's recap in the journal is told in it.
 func TestTheVoiceOfTheStory(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	set := func(mood, warm int) {
 		withTraits(b, player, func(e *SpatialEntity) {
 			e.Mood, e.Warm, e.MoodFade = mood, warm, 0
@@ -55,8 +55,8 @@ func TestTheVoiceOfTheStory(t *testing.T) {
 	for _, e := range entries {
 		if len(e.Recap.Lines) > 0 {
 			told = true
-			if e.Recap.Voice != c.bakery.Entities[player].DayVoices[1] {
-				t.Fatal("day 1 told in", e.Recap.Voice, "not", c.bakery.Entities[player].DayVoices[1])
+			if e.Recap.Voice != c.town.Entities[player].DayVoices[1] {
+				t.Fatal("day 1 told in", e.Recap.Voice, "not", c.town.Entities[player].DayVoices[1])
 			}
 		}
 	}
@@ -64,14 +64,14 @@ func TestTheVoiceOfTheStory(t *testing.T) {
 		t.Fatal("no recap of day 1")
 	}
 	for name, bad := range map[int64]string{0: VoiceLow, 2: "sing-song"} {
-		withTraits(c.bakery, player, func(e *SpatialEntity) { e.DayVoices = map[int64]string{name: bad} })
-		if c.bakery.Validate() == nil {
+		withTraits(c.town, player, func(e *SpatialEntity) { e.DayVoices = map[int64]string{name: bad} })
+		if c.town.Validate() == nil {
 			t.Fatal(name, bad, "was accepted")
 		}
 	}
-	withTraits(c.bakery, player, func(e *SpatialEntity) { e.DayVoices = nil })
-	withTraits(c.bakery, guest, func(e *SpatialEntity) { e.DayVoices = map[int64]string{1: VoiceLow} })
-	if c.bakery.Validate() == nil {
+	withTraits(c.town, player, func(e *SpatialEntity) { e.DayVoices = nil })
+	withTraits(c.town, guest, func(e *SpatialEntity) { e.DayVoices = map[int64]string{1: VoiceLow} })
+	if c.town.Validate() == nil {
 		t.Fatal("a voice for someone else was accepted")
 	}
 }

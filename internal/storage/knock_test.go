@@ -12,11 +12,11 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage"
 )
 
-func TestBakeryKnockAcrossRestart(t *testing.T) {
+func TestTownKnockAcrossRestart(t *testing.T) {
 	scenario(t)
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "knock.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 43, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 43, "town/player", simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "knock")
@@ -28,10 +28,10 @@ func TestBakeryKnockAcrossRestart(t *testing.T) {
 		t.Fatal("browsing or entering an incomplete command spent a turn")
 	}
 	const knock = "knock on the bakery door\n"
-	town, history := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+	town, history := townBytes(t, path, scope), inspectScope(t, path, scope)
 	execSQL(t, path, "CREATE TRIGGER fail_knock BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted knock'); END")
 	play(path, knock, "interrupted knock")
-	if !bytes.Equal(town, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
+	if !bytes.Equal(town, townBytes(t, path, scope)) || !reflect.DeepEqual(history, inspectScope(t, path, scope)) {
 		t.Fatal("interrupted knock changed the town, memories or history")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_knock")

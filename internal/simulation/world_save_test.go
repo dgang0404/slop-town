@@ -9,7 +9,7 @@ import (
 
 // Use the item properties that shipped with the selected practice rules so a
 // restore test can exercise the particular invalid field it installs.
-func usePracticeVersion(b *Bakery, version int) {
+func usePracticeVersion(b *Town, version int) {
 	b.ContentVersion = version
 	if version < bakingContentVersion {
 		b.PrepCell = CellPosition{}
@@ -35,15 +35,15 @@ func usePracticeVersion(b *Bakery, version int) {
 	}
 }
 
-func TestBakerySnapshotRoundTrip(t *testing.T) {
+func TestTownSnapshotRoundTrip(t *testing.T) {
 	for _, seed := range []int64{42, 43} {
 		clock := NewTimeline(seed)
-		original := makeBakery(t, "town", clock)
+		original := makeTown(t, "town", clock)
 		data, err := original.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		restored, err := RestoreBakery(data, "town", clock)
+		restored, err := RestoreTown(data, "town", clock)
 		if err != nil || !reflect.DeepEqual(restored, original) {
 			t.Fatalf("seed %d: %v", seed, err)
 		}
@@ -56,14 +56,14 @@ func TestBakerySnapshotRoundTrip(t *testing.T) {
 			{`"version":1`, `"version":1,"version":1`},
 		} {
 			damaged := bytes.Replace(data, []byte(tc.old), []byte(tc.new), 1)
-			if _, err := RestoreBakery(damaged, "town", clock); err == nil {
+			if _, err := RestoreTown(damaged, "town", clock); err == nil {
 				t.Fatalf("accepted %s", tc.new)
 			}
 		}
-		if _, err := RestoreBakery(data, "other", clock); err == nil {
+		if _, err := RestoreTown(data, "other", clock); err == nil {
 			t.Fatal("accepted foreign world")
 		}
-		if _, err := RestoreBakery(data, "town", NewTimeline(seed)); err == nil {
+		if _, err := RestoreTown(data, "town", NewTimeline(seed)); err == nil {
 			t.Fatal("accepted unused geography stream")
 		}
 	}
@@ -83,7 +83,7 @@ func TestRestoreInvalidRestState(t *testing.T) {
 		{"town/baker", residentContentVersion, 1, false},
 	} {
 		clock := NewTimeline(42)
-		b, err := generateNotebookBakery("town", clock)
+		b, err := generateNotebookTown("town", clock)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -95,7 +95,7 @@ func TestRestoreInvalidRestState(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreBakery(data, "town", clock); err == nil {
+		if _, err := RestoreTown(data, "town", clock); err == nil {
 			t.Fatalf("accepted invalid saved state: %+v", tc)
 		}
 	}
@@ -103,7 +103,7 @@ func TestRestoreInvalidRestState(t *testing.T) {
 
 func TestFreshPracticeSnapshotRestores(t *testing.T) {
 	clock := NewTimeline(42)
-	b, err := BakerySetup{Practice: true}.Generate("bakery", clock)
+	b, err := TownSetup{Practice: true}.Generate("town", clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +111,7 @@ func TestFreshPracticeSnapshotRestores(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = RestoreBakery(data, "bakery", clock); err != nil {
+	if _, err = RestoreTown(data, "town", clock); err != nil {
 		t.Fatalf("restore: %v; version=%d gen=%d", err, b.ContentVersion, b.GeneratorVersion)
 	}
 }

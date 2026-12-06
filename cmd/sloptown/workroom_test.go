@@ -11,8 +11,8 @@ import (
 
 func TestSavedWorkroom(t *testing.T) {
 	t.Chdir(t.TempDir())
-	const db, player = "visit.sqlite", "bakery/player"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	const db, player = "visit.sqlite", "town/player"
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	visit := func(input string, flags ...string) {
 		t.Helper()
 		journalVisit(t, input+"journal\n", append([]string{"-db", db}, flags...)...)
@@ -26,8 +26,8 @@ func TestSavedWorkroom(t *testing.T) {
 	if err != nil || mid.Tick != 10 {
 		t.Fatal(mid, err)
 	}
-	scene, err := storage.OpenBakeryScene(db, scope, 43, player)
-	if err != nil || scene.Self.Place != simulation.InWorkroom || scene.Details["bakery/workroom-door"].State != "closed" || scene.Details["bakery/workbench"].State != "open" {
+	scene, err := storage.OpenTownScene(db, scope, 43, player)
+	if err != nil || scene.Self.Place != simulation.InWorkroom || scene.Details["town/workroom-door"].State != "closed" || scene.Details["town/workbench"].State != "open" {
 		t.Fatal(scene, err)
 	}
 	visit("open workroom door\nnorth\nnorth\nwest\nwest\nwest\n")
@@ -42,7 +42,7 @@ func TestSavedWorkroom(t *testing.T) {
 func TestWorkroomSupplyOrder(t *testing.T) {
 	t.Chdir(t.TempDir())
 	const db = "order.sqlite"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	visit := func(commands string, flags ...string) string {
 		t.Helper()
 		return journalVisit(t, commands+"journal\n", append([]string{"-db", db}, flags...)...)
@@ -73,7 +73,7 @@ func TestWorkroomSupplyOrder(t *testing.T) {
 func TestBakerCollectsOrderAcrossRestart(t *testing.T) {
 	t.Chdir(t.TempDir())
 	const db = "rounds.sqlite"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	visit := func(commands string, flags ...string) string {
 		t.Helper()
 		return journalVisit(t, commands+"journal\n", append([]string{"-db", db}, flags...)...)
@@ -90,17 +90,17 @@ func TestBakerCollectsOrderAcrossRestart(t *testing.T) {
 	}
 	read := func() simulation.Scene {
 		t.Helper()
-		scene, err := storage.OpenBakeryScene(db, scope, 42, "bakery/baker")
+		scene, err := storage.OpenTownScene(db, scope, 42, "town/baker")
 		if err != nil {
 			t.Fatal(err)
 		}
 		return scene
 	}
-	if holder := read().Details["bakery/scraper"].Holder; holder != "bakery/workbench" {
+	if holder := read().Details["town/scraper"].Holder; holder != "town/workbench" {
 		t.Fatal(holder)
 	}
 	visit("wait\n", "-batch", "pickup")
-	if holder := read().Details["bakery/scraper"].Holder; holder != "bakery/baker" {
+	if holder := read().Details["town/scraper"].Holder; holder != "town/baker" {
 		t.Fatal(holder)
 	}
 	visit("wait\n", "-batch", "pickup")
@@ -117,12 +117,12 @@ func TestBakerCollectsOrderAcrossRestart(t *testing.T) {
 		t.Fatal(book)
 	}
 	for _, actor := range []string{"player", "baker", "porter"} {
-		scene, err := storage.OpenBakeryScene(db, scope, 42, "bakery/"+actor)
+		scene, err := storage.OpenTownScene(db, scope, 42, "town/"+actor)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if actor == "player" {
-			if len(scene.PhoneBook.People) != 1 || scene.PhoneBook.Details["bakery/baker"] != "201" {
+			if len(scene.PhoneBook.People) != 1 || scene.PhoneBook.Details["town/baker"] != "201" {
 				t.Fatal(scene.PhoneBook)
 			}
 		} else if len(scene.PhoneBook.People) != 0 {
@@ -138,7 +138,7 @@ func TestBakerCollectsOrderAcrossRestart(t *testing.T) {
 func TestAskBakerAboutSupplies(t *testing.T) {
 	t.Chdir(t.TempDir())
 	const db = "request.sqlite"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	journalVisit(t, "journal\n", "-db", db, "-workroom")
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
 		t.Fatal(err)

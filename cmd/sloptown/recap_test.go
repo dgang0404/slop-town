@@ -53,6 +53,15 @@ func TestEveryRecapLineHasWords(t *testing.T) {
 	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker"}); s != "The baker let me into their home." {
 		t.Fatal(s)
 	}
+	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker", Subject: "she", Possessive: "her"}); s != "The baker let me into her home." {
+		t.Fatal(s)
+	}
+	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatFoundDead, Who: "the baker", Subject: "he"}); s != "I found the baker lying still, and he wasn't breathing." {
+		t.Fatal(s)
+	}
+	if s := recapSentence(simulation.VoiceBright, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker", Possessive: "his"}); s != "The baker kindly let me into his home." {
+		t.Fatal(s)
+	}
 }
 
 // Each memory a player can recall on meeting someone has words; a hope come

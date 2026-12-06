@@ -61,7 +61,7 @@ func batchQuality(e SpatialEntity) int {
 }
 
 // workOutcomes lets each worker's day of work make something.
-func (b *Bakery) workOutcomes(tick int64) {
+func (b *Town) workOutcomes(tick int64) {
 	if b.ContentVersion < workOutcomesVersion || !b.MinuteClock {
 		return
 	}
@@ -95,7 +95,7 @@ func (b *Bakery) workOutcomes(tick int64) {
 	}
 }
 
-func (b *Bakery) hasStoredFlour() bool {
+func (b *Town) hasStoredFlour() bool {
 	for _, e := range b.Entities {
 		if e.Placement.HolderID == b.supplyHolderID() && e.Name == "sack of flour" {
 			return true
@@ -105,7 +105,7 @@ func (b *Bakery) hasStoredFlour() bool {
 }
 
 // breadReply is how the baker answers being asked about the day's bread.
-func (b *Bakery) breadReply(baker string) string {
+func (b *Town) breadReply(baker string) string {
 	e := b.Entities[baker]
 	if e.BakedDay == 0 || e.BakedDay != townDay(b.now) {
 		return "I haven't baked today's batch yet."
@@ -121,7 +121,7 @@ func (b *Bakery) breadReply(baker string) string {
 	return "A bit dense today, I'm afraid."
 }
 
-func (b *Bakery) isBaker(id string) bool {
+func (b *Town) isBaker(id string) bool {
 	if b.ContentVersion >= jobDutyVersion {
 		j := b.WorkJobs[b.role(id)]
 		return j.Prep.Action == "bake" || j.Front.Action == "bake"
@@ -129,7 +129,7 @@ func (b *Bakery) isBaker(id string) bool {
 	return b.ContentVersion >= workOutcomesVersion && b.role(id) == "baker"
 }
 
-func (b *Bakery) validWorkOutcomes(id string, e SpatialEntity) error {
+func (b *Town) validWorkOutcomes(id string, e SpatialEntity) error {
 	if (e.BakedDay != 0 || e.Batch != 0 || e.RestockedDay != 0) && e.Kind != Actor {
 		return fmt.Errorf("invalid work for %q", id)
 	}

@@ -15,7 +15,7 @@ import "maps"
 // telling, they react again: more people have heard their name used.
 
 // coolTo makes id like toward a step less, never below nothing.
-func (b *Bakery) coolTo(id, toward string) {
+func (b *Town) coolTo(id, toward string) {
 	e := b.Entities[id]
 	if b.ContentVersion < witnessReactsVersion || e.Affection[toward] == 0 {
 		return
@@ -35,7 +35,7 @@ func (b *Bakery) coolTo(id, toward string) {
 
 // witnessFindsOut is the named witness learning, by being asked, that the
 // rumor at this asker's sequence used their name for something they didn't see.
-func (b *Bakery) witnessFindsOut(witness string, rumor NotebookEntry) {
+func (b *Town) witnessFindsOut(witness string, rumor NotebookEntry) {
 	if b.ContentVersion < witnessReactsVersion || rumor.Witness != witness {
 		return
 	}

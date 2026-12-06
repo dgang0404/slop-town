@@ -40,7 +40,7 @@ func writeBook(dst io.Writer, book simulation.Book) error {
 			fmt.Fprintln(out, ch.Line)
 		}
 		for _, day := range ch.Days {
-			heading := formatBakeryDate(day.Date)
+			heading := formatTownDate(day.Date)
 			if day.SoFar {
 				heading += ", so far"
 			}

@@ -33,7 +33,7 @@ func newGame(path string) bool {
 // chooseTown shows the preview and lets the player draw another town until
 // they begin. It returns the seed to make the town with, and what's left of
 // the input, the first command included.
-func chooseTown(setup simulation.BakerySetup, scope simulation.Scope, seed int64, in io.Reader, out io.Writer, echo bool) (int64, io.Reader, error) {
+func chooseTown(setup simulation.TownSetup, scope simulation.Scope, seed int64, in io.Reader, out io.Writer, echo bool) (int64, io.Reader, error) {
 	r := bufio.NewReader(in)
 	regenerate := !simulation.NoTakeBacks(setup.Difficulty)
 	for {

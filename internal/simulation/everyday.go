@@ -23,7 +23,7 @@ const everydayVersion = 104
 const Bench EntityKind = "bench"
 
 // addPrepBench puts the prep bench where the baker works.
-func (b *Bakery) addPrepBench(setup BakerySetup, clock *Timeline) error {
+func (b *Town) addPrepBench(setup TownSetup, clock *Timeline) error {
 	if b.ContentVersion < everydayVersion {
 		return nil
 	}
@@ -53,7 +53,7 @@ func (b *Bakery) addPrepBench(setup BakerySetup, clock *Timeline) error {
 
 // DoneTasks are the requests this character brought what was asked for, in
 // their own words.
-func (b *Bakery) DoneTasks(actor string) []string {
+func (b *Town) DoneTasks(actor string) []string {
 	if b.ContentVersion < everydayVersion {
 		return nil
 	}

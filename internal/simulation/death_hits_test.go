@@ -17,7 +17,7 @@ func TestADeathHitsEachPersonDifferently(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		victim := b.Mystery.Victim
 		home := b.homeOf(victim)
 		bottom := map[bool]bool{}

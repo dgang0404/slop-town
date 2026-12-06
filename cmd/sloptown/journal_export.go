@@ -63,8 +63,8 @@ func runJournal(args []string, stdout, stderr io.Writer) int {
 		flags.Usage()
 		return 2
 	}
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: *timeline}
-	entries, err := storage.BakeryJournal(*path, scope, "bakery/player")
+	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
+	entries, err := storage.TownJournal(*path, scope, "town/player")
 	if err == nil {
 		err = writeJournalEdition(stdout, entries, *illustrated)
 	}

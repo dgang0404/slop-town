@@ -5,11 +5,11 @@ import "net/url"
 
 const enterMessage = "You walk toward the bakery."
 
-func (b *Bakery) streetDoorID() string { return url.PathEscape(b.WorldID) + "/door" }
+func (b *Town) streetDoorID() string { return url.PathEscape(b.WorldID) + "/door" }
 
 // Entering takes the ordinary steps through the open street door, one per
 // turn: from beside the door into the doorway, then into the room.
-func (b *Bakery) enter(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
+func (b *Town) enter(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	doorID := b.streetDoorID()
 	door := b.Entities[doorID]
 	if door.Kind != Door {

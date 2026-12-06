@@ -32,13 +32,13 @@ var knownThemes = []string{ThemeDeath, ThemeMystery}
 func (e SpatialEntity) aware() bool { return e.Kind == Actor && !e.Dead }
 
 // allows reports whether the packs that made this town switched on a theme.
-func (b *Bakery) allows(theme string) bool {
+func (b *Town) allows(theme string) bool {
 	return b.Content != nil && slices.Contains(b.Content.Themes, theme)
 }
 
 // isTownsperson reports whether an ID is the player or one of the four
 // residents, whose routines can't yet carry on without them.
-func (b *Bakery) isTownsperson(id string) bool {
+func (b *Town) isTownsperson(id string) bool {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	switch id {
 	case prefix + "player", prefix + "guest", prefix + "clerk":
@@ -47,7 +47,7 @@ func (b *Bakery) isTownsperson(id string) bool {
 	return b.isStaffMember(id)
 }
 
-func (b *Bakery) validDeath(id string, e SpatialEntity) error {
+func (b *Town) validDeath(id string, e SpatialEntity) error {
 	if e.Dead && (e.Kind != Actor || !b.allows(ThemeDeath) || b.isTownsperson(id) || e.Seated || e.HiddenBehind != "" || e.BusyWith != "") {
 		return fmt.Errorf("invalid death for %q", id)
 	}

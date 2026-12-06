@@ -22,7 +22,7 @@ const (
 	moodShown   = 2 // From here, the mood is good spirits or low.
 )
 
-func (b *Bakery) moodStep() int {
+func (b *Town) moodStep() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return 12 * 60
 	}
@@ -30,7 +30,7 @@ func (b *Bakery) moodStep() int {
 }
 
 // moodShift is how a mood moves readiness to speak.
-func (b *Bakery) moodShift(e SpatialEntity) int {
+func (b *Town) moodShift(e SpatialEntity) int {
 	switch {
 	case b.ContentVersion < moodVersion:
 		return 0
@@ -43,7 +43,7 @@ func (b *Bakery) moodShift(e SpatialEntity) int {
 }
 
 // lowStep lengthens an unsettling feeling's step for someone in a low mood.
-func (b *Bakery) lowStep(e SpatialEntity, step int) int {
+func (b *Town) lowStep(e SpatialEntity, step int) int {
 	if b.ContentVersion >= moodVersion && e.Mood <= -moodShown {
 		return step * 3 / 2
 	}
@@ -51,7 +51,7 @@ func (b *Bakery) lowStep(e SpatialEntity, step int) int {
 }
 
 // advanceMood lets moods drift, then moves them by how this turn's feelings changed.
-func (b *Bakery) advanceMood(before *Bakery) {
+func (b *Town) advanceMood(before *Town) {
 	if b.ContentVersion < moodVersion {
 		return
 	}
@@ -96,9 +96,9 @@ func (b *Bakery) advanceMood(before *Bakery) {
 }
 
 // MoodOf is a character's mood, for developer tools.
-func (b *Bakery) MoodOf(id string) int { return b.Entities[id].Mood }
+func (b *Town) MoodOf(id string) int { return b.Entities[id].Mood }
 
-func (b *Bakery) validMood(id string, e SpatialEntity) error {
+func (b *Town) validMood(id string, e SpatialEntity) error {
 	if e.Mood == 0 && e.MoodFade == 0 {
 		return nil
 	}

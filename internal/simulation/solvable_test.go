@@ -15,7 +15,7 @@ func TestEverySeedIsSolvable(t *testing.T) {
 	redrawn := 0
 	for seed := range int64(300) {
 		c, found := untilFound(t, seed)
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
 		if !found || !m.Done {
 			t.Fatal(seed, "the crime never came to light", m)
@@ -49,8 +49,8 @@ func TestAnUnsolvableDrawIsDrawnAgain(t *testing.T) {
 	drew := false
 	for seed := range int64(12) {
 		c := townWith(t, seed, TownTown, 0, -1, lists)
-		b := c.bakery
-		if b.Mystery.Weapon != "bakery/weapon-trowel" || b.Unsolvable() != "" {
+		b := c.town
+		if b.Mystery.Weapon != "town/weapon-trowel" || b.Unsolvable() != "" {
 			t.Fatal(seed, "an unsolvable mystery was kept", b.Mystery.Weapon, b.Unsolvable())
 		}
 		drew = drew || b.Mystery.Draw > 0
@@ -65,13 +65,13 @@ func TestAnUnsolvableDrawIsDrawnAgain(t *testing.T) {
 	if !drew {
 		t.Fatal("no seed drew again")
 	}
-	if again := townWith(t, 3, TownTown, 0, -1, lists).bakery; again.Mystery.Victim != townWith(t, 3, TownTown, 0, -1, lists).bakery.Mystery.Victim {
+	if again := townWith(t, 3, TownTown, 0, -1, lists).town; again.Mystery.Victim != townWith(t, 3, TownTown, 0, -1, lists).town.Mystery.Victim {
 		t.Fatal("drawing again isn't deterministic")
 	}
 }
 
 // withMystery changes a town's mystery on a copy, as a save would hold it.
-func withMystery(b *Bakery, change func(*Mystery)) {
+func withMystery(b *Town, change func(*Mystery)) {
 	m := *b.Mystery
 	change(&m)
 	b.Mystery = &m

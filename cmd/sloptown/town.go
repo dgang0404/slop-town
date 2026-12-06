@@ -17,13 +17,14 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage"
 )
 
-// runBakery shows the actor view after each committed action.
-func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("sloptown bakery", flag.ContinueOnError)
+// runTown shows the actor view after each committed action.
+// The command is `sloptown town`. `sloptown bakery` is the older name and does the same thing.
+func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sloptown town", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	seed := flags.Int64("seed", 42, "bakery layout seed")
+	seed := flags.Int64("seed", 42, "town layout seed")
 	path := flags.String("db", "", "optional SQLite save file")
-	timeline := flags.String("timeline", "main", "bakery timeline")
+	timeline := flags.String("timeline", "main", "saved timeline")
 	batch := flags.String("batch", "", "repeat the same batch ID to retry its ordered requests")
 	play := flags.Bool("play", false, "read one player command per line")
 	echo := flags.Bool("echo", false, "with -play, print each command as it's read, so the output reads as a transcript of the session")
@@ -38,10 +39,10 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return nil
 	})
 	resident := flags.Bool("resident", false, "include the baker's work routine when creating a new timeline")
-	practice := flags.Bool("practice", false, "create a resident bakery with use-based endurance")
-	workroom := flags.Bool("workroom", false, "generate a bakery with a separate workroom")
-	generated := flags.Bool("generated", false, "create a practice bakery with seeded furnishings and supplies")
-	secondTable := flags.Bool("second-table", false, "create a practice bakery with a second table around the corner")
+	practice := flags.Bool("practice", false, "create a resident town with use-based endurance")
+	workroom := flags.Bool("workroom", false, "generate the starting workplace with a separate workroom")
+	generated := flags.Bool("generated", false, "create a practice town with seeded furnishings and supplies")
+	secondTable := flags.Bool("second-table", false, "create a practice town with a second table around the corner")
 	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-duper-hard, super-duper-duper-hard or super-duper-duper-duper-hard, when creating a new timeline; from hard there are no take-backs and every command is typed in full, unless you put kinda- in front (kinda-hard) to keep the quick commands, and from super-hard each prompt has a real-time limit")
 	var mods []string
 	flags.Func("mod", "a content pack to make a new timeline with: its ID, found in mods/ or content/, or its directory; repeat to stack packs, and the packs they depend on are loaded too", func(dir string) error {
@@ -56,7 +57,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return err
 	})
 	businesses := -1
-	flags.Func("businesses", "how many businesses besides the bakery a new town made with -town has; the seed picks if not given", func(value string) error {
+	flags.Func("businesses", "how many businesses besides the starting workplace a new town made with -town has; the seed picks if not given", func(value string) error {
 		n, err := strconv.Atoi(value)
 		if err != nil || n < 0 {
 			return errors.New("a number of businesses, 0 or more")
@@ -66,7 +67,8 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	})
 	minuteClock := flags.Bool("minute-clock", true, "make each turn one minute of town time, starting at 7:00, when creating a new timeline; -minute-clock=false keeps the older day of 24 turns")
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown bakery [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table [-town village|town|N [-businesses N]]] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table [-town village|town|N [-businesses N]]] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "sloptown bakery is the older name for this command.")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | knead | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
 	if err := flags.Parse(args); err != nil {
@@ -86,8 +88,8 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if style == "" {
 		style = "brief"
 	}
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: *timeline}
-	setup := simulation.BakerySetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
+	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
+	setup := simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, CastIdentity: lexicon.CastIdentity, Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)
@@ -102,8 +104,8 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		setup.Content = lists
 	}
-	const player = "bakery/player"
-	var session bakerySession
+	const player = "town/player"
+	var session townSession
 	session.savePath = *path
 	session.echo = *echo
 	if !*full {
@@ -140,22 +142,22 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 	} else {
 		session.observe = func() (simulation.Scene, error) {
-			return storage.OpenBakerySceneWithSetup(*path, scope, *seed, player, setup)
+			return storage.OpenTownSceneWithSetup(*path, scope, *seed, player, setup)
 		}
 		session.dialogue = func(listener string) ([]simulation.DialogueChoice, error) {
-			return storage.BakeryDialogueChoices(*path, scope, player, listener)
+			return storage.TownDialogueChoices(*path, scope, player, listener)
 		}
-		session.table = func() ([]simulation.DialogueChoice, error) { return storage.BakeryTableChoices(*path, scope, player) }
-		session.journal = func() ([]simulation.JournalEntry, error) { return storage.BakeryJournal(*path, scope, player) }
-		session.story = func() (simulation.DayRecap, error) { return storage.BakeryRecap(*path, scope, player) }
-		session.book = func() (simulation.Book, error) { return storage.BakeryBook(*path, scope, player) }
-		session.accounts = func() ([]simulation.HeardAccount, error) { return storage.BakeryAccounts(*path, scope, player) }
-		session.available = func() ([]simulation.ActionOption, error) { return storage.BakeryActions(*path, scope, player) }
+		session.table = func() ([]simulation.DialogueChoice, error) { return storage.TownTableChoices(*path, scope, player) }
+		session.journal = func() ([]simulation.JournalEntry, error) { return storage.TownJournal(*path, scope, player) }
+		session.story = func() (simulation.DayRecap, error) { return storage.TownRecap(*path, scope, player) }
+		session.book = func() (simulation.Book, error) { return storage.TownBook(*path, scope, player) }
+		session.accounts = func() ([]simulation.HeardAccount, error) { return storage.TownAccounts(*path, scope, player) }
+		session.available = func() ([]simulation.ActionOption, error) { return storage.TownActions(*path, scope, player) }
 		submit = func(p simulation.Proposal, input *simulation.CommandInput) (simulation.Turn, error) {
-			return storage.SubmitBakeryTurn(*path, scope, player, p, input)
+			return storage.SubmitTownTurn(*path, scope, player, p, input)
 		}
 		if *batch != "" && *play {
-			session.recall = func() (*simulation.Receipt, error) { return storage.BakeryReceipt(*path, scope, player, requestID()) }
+			session.recall = func() (*simulation.Receipt, error) { return storage.TownReceipt(*path, scope, player, requestID()) }
 		}
 	}
 	if *batch == "" {
@@ -176,7 +178,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	// Going to sleep looks back on the day being left, as you lie down (recap.go).
 	var leaving simulation.DayRecap
-	session.act = func(cmd bakeryCommand) (simulation.Result, error) {
+	session.act = func(cmd townCommand) (simulation.Result, error) {
 		if cmd.Action == simulation.ActionSleep && cmd.receipt == nil && !cmd.continuation {
 			leaving, _ = session.story()
 		}
@@ -255,7 +257,7 @@ func runBakery(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 				args.Body = words[2]
 			}
 		}
-		result, err := session.execute(bakeryCommand{Proposal: simulation.Proposal{Action: action, Args: args, ByName: args.Target != ""}})
+		result, err := session.execute(townCommand{Proposal: simulation.Proposal{Action: action, Args: args, ByName: args.Target != ""}})
 		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1

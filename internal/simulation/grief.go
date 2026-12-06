@@ -33,7 +33,7 @@ import (
 //     wait stops for it: “You hear Saffron Fischer tell Oskar Santos, …”.
 const griefVersion = 108
 
-func (b *Bakery) hasGrief() bool { return b.ContentVersion >= griefVersion }
+func (b *Town) hasGrief() bool { return b.ContentVersion >= griefVersion }
 
 // The ways of grieving.
 const (
@@ -44,7 +44,7 @@ const (
 )
 
 // griefWay is how this person grieves: drawn once, leaning on their nature.
-func (b *Bakery) griefWay(id string) string {
+func (b *Town) griefWay(id string) string {
 	e := b.Entities[id]
 	weights := []struct {
 		way    string
@@ -103,7 +103,7 @@ var griefReplies = map[string][]string{
 
 // griefReply is this grieving person's answer to sympathy. Open grief may
 // speak of who the dead was to them.
-func (b *Bakery) griefReply(speaker, listener, dead string) string {
+func (b *Town) griefReply(speaker, listener, dead string) string {
 	way := b.griefWay(listener)
 	// Their own seeded order through their answers, one per person who
 	// offers sympathy, so they don't repeat themselves.
@@ -121,7 +121,7 @@ func (b *Bakery) griefReply(speaker, listener, dead string) string {
 }
 
 // condoleWords are the speaker's words of sympathy, by their nature.
-func (b *Bakery) condoleWords(speaker, name string) string {
+func (b *Town) condoleWords(speaker, name string) string {
 	e := b.Entities[speaker]
 	switch {
 	case b.warm(speaker):
@@ -140,7 +140,7 @@ func (b *Bakery) condoleWords(speaker, name string) string {
 
 // shortName is how the bereaved are spoken to about their dead: a
 // townsperson by their first name.
-func (b *Bakery) shortName(dead string) string {
+func (b *Town) shortName(dead string) string {
 	name := b.theName(dead)
 	if first, _, ok := strings.Cut(name, " "); ok && b.isTownsfolk(dead) {
 		return first
@@ -149,13 +149,13 @@ func (b *Bakery) shortName(dead string) string {
 }
 
 // callingDay is the town day the bereaved are called on: the day after the death.
-func (b *Bakery) callingDay() int64 {
+func (b *Town) callingDay() int64 {
 	return townDay(b.Mystery.CrimeTick) + 1
 }
 
 // callingStart is the minute this townsperson means to call on the
 // bereaved, or -1 if they won't.
-func (b *Bakery) callingStart(id string) int64 {
+func (b *Town) callingStart(id string) int64 {
 	m := b.Mystery
 	if !b.hasGrief() || m == nil || !m.Done || !b.isTownsfolk(id) || id == m.Victim || b.mourns(id) != "" || b.Entities[id].Dead {
 		return -1
@@ -176,7 +176,7 @@ func (b *Bakery) callingStart(id string) int64 {
 // callOn is the grieving person this townsperson would offer sympathy to
 // now, or "": the dead's partner first, at their home, not yet offered it
 // by them, and nobody there has had it from them.
-func (b *Bakery) callOn(id string, tick int64) string {
+func (b *Town) callOn(id string, tick int64) string {
 	start := b.callingStart(id)
 	if start < 0 || townDay(tick) != b.callingDay() || b.ClockMinute(tick) < start || b.ClockMinute(tick) >= 18*60 {
 		return ""
@@ -204,7 +204,7 @@ func (b *Bakery) callOn(id string, tick int64) string {
 
 // callingTurn is a townsperson's move while calling on the bereaved:
 // to their door, knocking to be let in, then their word of sympathy.
-func (b *Bakery) callingTurn(scope Scope, id string, tick int64) (spatialEffect, bool) {
+func (b *Town) callingTurn(scope Scope, id string, tick int64) (spatialEffect, bool) {
 	to := b.callOn(id, tick)
 	if to == "" {
 		return spatialEffect{}, false
@@ -260,7 +260,7 @@ func (b *Bakery) callingTurn(scope Scope, id string, tick int64) (spatialEffect,
 
 // overhearSympathy records sympathy offered for whoever else sees both and
 // is within earshot.
-func (b *Bakery) overhearSympathy(event Event) {
+func (b *Town) overhearSympathy(event Event) {
 	if !b.hasGrief() {
 		return
 	}
@@ -281,7 +281,7 @@ func (b *Bakery) overhearSympathy(event Event) {
 }
 
 // sympathyHeard tells overheard sympathy: the words and the answer.
-func (b *Bakery) sympathyHeard(e NotebookEntry) string {
+func (b *Town) sympathyHeard(e NotebookEntry) string {
 	words := b.condoleWords(e.Subject, b.shortName(e.Sympathy))
 	return "You hear " + b.theName(e.Subject) + " tell " + b.theName(e.Target) + ", “" + words + "” " +
 		capitalized(b.theName(e.Target)) + " answers, “" + b.griefReply(e.Subject, e.Target, e.Sympathy) + "”"

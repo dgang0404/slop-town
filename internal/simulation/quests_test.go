@@ -13,7 +13,7 @@ import (
 func TestEveryTownHasTheMirrorQuest(t *testing.T) {
 	givers, wants, kinds := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for seed := range int64(24) {
-		b := feelingsTown(t, seed).bakery
+		b := feelingsTown(t, seed).town
 		if len(b.Quests) != 1 {
 			t.Fatal(seed, b.Quests)
 		}
@@ -24,11 +24,11 @@ func TestEveryTownHasTheMirrorQuest(t *testing.T) {
 		if q.ID != mirrorQuest || q.Reward != keepsakeID || mirror.Name != kind.Name || !mirror.ShowsSelf || mirror.Placement.HolderID != q.Giver || len(q.Told) != 0 || q.DoneBy != "" {
 			t.Fatal(seed, q, mirror)
 		}
-		if b.Entities[q.Giver].Kind != Actor || q.Giver == "bakery/player" {
+		if b.Entities[q.Giver].Kind != Actor || q.Giver == "town/player" {
 			t.Fatal(seed, q.Giver)
 		}
 		givers[q.Giver], wants[q.Want] = true, true
-		if view, _ := b.Observe(Scope{"bakery", "main"}, "bakery/player"); view.hasTarget(q.Reward) {
+		if view, _ := b.Observe(Scope{"town", "main"}, "town/player"); view.hasTarget(q.Reward) {
 			t.Fatal("the mirror is on show")
 		}
 	}
@@ -36,7 +36,7 @@ func TestEveryTownHasTheMirrorQuest(t *testing.T) {
 		t.Fatal("the seed doesn't vary the quest", givers, wants, kinds)
 	}
 	// Older towns, and towns before the second table, have none.
-	if b := secondTableTown(t, false).bakery; len(b.Quests) != 0 || b.Entities[keepsakeID].Kind != "" {
+	if b := secondTableTown(t, false).town; len(b.Quests) != 0 || b.Entities[keepsakeID].Kind != "" {
 		t.Fatal(b.Quests)
 	}
 }
@@ -46,8 +46,8 @@ func TestEveryTownHasTheMirrorQuest(t *testing.T) {
 func questTown(t *testing.T, want string) (*Coordinator, string) {
 	t.Helper()
 	c := feelingsTown(t, 42)
-	b := c.bakery
-	const guest = "bakery/guest"
+	b := c.town
+	const guest = "town/guest"
 	b.Quests[0].Giver, b.Quests[0].Want = guest, want
 	moveTo(b, keepsakeID, Placement{HolderID: guest})
 	withTraits(b, keepsakeID, func(e *SpatialEntity) { e.Name, e.Keepsake = "pocket mirror", "pocket-mirror" }) // Fixed wording for these checks.
@@ -56,25 +56,25 @@ func questTown(t *testing.T, want string) (*Coordinator, string) {
 		next := at
 		next.X, next.Y = at.X+step.X, at.Y+step.Y
 		if b.isFloorCell(next) && !b.Cells[next.Y][next.X].Wall {
-			moveTo(b, "bakery/player", Placement{Cell: next})
+			moveTo(b, "town/player", Placement{Cell: next})
 			break
 		}
 	}
-	item := "bakery/spoon"
+	item := "town/spoon"
 	if want == "mint-sprig" {
-		item = "bakery/mint-sprig-1"
+		item = "town/mint-sprig-1"
 		b.Entities[item] = SpatialEntity{Name: "mint sprig", Kind: Item, Portable: true}
 	}
-	moveTo(b, item, Placement{HolderID: "bakery/player"})
+	moveTo(b, item, Placement{HolderID: "town/player"})
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
 	return c, item
 }
 
-const keepsakeID = "bakery/keepsake"
+const keepsakeID = "town/keepsake"
 
-func moveTo(b *Bakery, id string, at Placement) {
+func moveTo(b *Town, id string, at Placement) {
 	e := b.Entities[id]
 	e.Placement = at
 	b.Entities[id] = e
@@ -92,22 +92,22 @@ func askForHelp(t *testing.T, c *Coordinator, actor, listener, request string) s
 // Asking the resident who keeps the mirror tells you what they want; bringing
 // it and giving it to them earns the mirror, which shows your own numbers.
 func TestTheMirrorQuest(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	for _, want := range []string{"wooden-spoon", "mint-sprig"} {
 		c, item := questTown(t, want)
-		thing, _ := c.bakery.wantFor(want)
+		thing, _ := c.town.wantFor(want)
 		// Giving it before being asked is just a gift.
-		if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: "bakery/clerk", Speech: HelpLine})); r.Status != "accepted" || !strings.Contains(r.Message, "Not right now, thanks.") {
+		if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: "town/clerk", Speech: HelpLine})); r.Status != "accepted" || !strings.Contains(r.Message, "Not right now, thanks.") {
 			t.Fatal(r)
 		}
-		if tasks := c.bakery.OpenTasks(player); len(tasks) != 0 {
+		if tasks := c.town.OpenTasks(player); len(tasks) != 0 {
 			t.Fatal(tasks)
 		}
 		reply := askForHelp(t, c, player, guest, "ask-guest")
 		if !strings.Contains(reply, "If you could bring me a "+thing.Item+", I'd give you my old pocket mirror.") {
 			t.Fatal(reply)
 		}
-		tasks := c.bakery.OpenTasks(player)
+		tasks := c.town.OpenTasks(player)
 		if len(tasks) != 1 || tasks[0] != "Bring the guest a "+thing.Item+" for their pocket mirror." {
 			t.Fatal(tasks)
 		}
@@ -115,12 +115,12 @@ func TestTheMirrorQuest(t *testing.T) {
 		if !slices.Equal(scene.Tasks, tasks) {
 			t.Fatal(scene.Tasks)
 		}
-		affection := c.bakery.Entities[guest].Affection[player]
+		affection := c.town.Entities[guest].Affection[player]
 		r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest}))
 		if r.Status != "accepted" || !strings.Contains(r.Message, "You give the "+thing.Item+" to the guest.\nThe guest smiles and hands you the pocket mirror.") {
 			t.Fatal(r)
 		}
-		b := c.bakery
+		b := c.town
 		if b.Entities[item].Placement.HolderID != guest || b.Entities[keepsakeID].Placement.HolderID != player || b.Quests[0].DoneBy != player {
 			t.Fatal(b.Quests[0])
 		}
@@ -158,7 +158,7 @@ func TestTheMirrorQuest(t *testing.T) {
 // Giving the thing without having been asked is a gift, and the resident keeps
 // their mirror. Only a mirror can be used, and only by whoever carries it.
 func TestQuestNeedsTheRequest(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c, item := questTown(t, "wooden-spoon")
 	if r := c.Submit(player, spatialProposal(c, "use-mirror", ActionUse, ActionArgs{Target: keepsakeID})); r.Status == "accepted" {
 		t.Fatal("used a mirror in someone else's pocket")
@@ -170,7 +170,7 @@ func TestQuestNeedsTheRequest(t *testing.T) {
 	if r.Status != "accepted" || strings.Contains(r.Message, "mirror") {
 		t.Fatal(r)
 	}
-	if b := c.bakery; b.Entities[keepsakeID].Placement.HolderID != guest || b.Quests[0].DoneBy != "" {
+	if b := c.town; b.Entities[keepsakeID].Placement.HolderID != guest || b.Quests[0].DoneBy != "" {
 		t.Fatal(b.Quests[0])
 	}
 	if r := c.Submit(player, spatialProposal(c, "give-again", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status == "accepted" {
@@ -181,38 +181,38 @@ func TestQuestNeedsTheRequest(t *testing.T) {
 // The same rules hold for residents: the clerk can ask, bring the thing and
 // earn the mirror.
 func TestResidentsCanDoTheQuest(t *testing.T) {
-	const clerk, guest = "bakery/clerk", "bakery/guest"
+	const clerk, guest = "town/clerk", "town/guest"
 	c, item := questTown(t, "wooden-spoon")
-	moveTo(c.bakery, item, Placement{HolderID: clerk})
+	moveTo(c.town, item, Placement{HolderID: clerk})
 	if reply := askForHelp(t, c, clerk, guest, "clerk-asks"); !strings.Contains(reply, "wooden spoon") {
 		t.Fatal(reply)
 	}
 	if r := c.Submit(clerk, spatialProposal(c, "clerk-gives", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	b := c.bakery
+	b := c.town
 	if b.Quests[0].DoneBy != clerk || b.Entities[keepsakeID].Placement.HolderID != clerk {
 		t.Fatal(b.Quests[0])
 	}
-	if reply := askForHelp(t, c, "bakery/player", guest, "player-asks"); !strings.Contains(reply, "Someone already brought me the wooden spoon.") {
+	if reply := askForHelp(t, c, "town/player", guest, "player-asks"); !strings.Contains(reply, "Someone already brought me the wooden spoon.") {
 		t.Fatal(reply)
 	}
-	if tasks := b.OpenTasks("bakery/player"); len(tasks) != 0 {
+	if tasks := b.OpenTasks("town/player"); len(tasks) != 0 {
 		t.Fatal(tasks)
 	}
 }
 
 // A save that breaks the quest is rejected.
 func TestBrokenQuestsAreRejected(t *testing.T) {
-	for name, breakIt := range map[string]func(*Bakery){
-		"unknown want":     func(b *Bakery) { b.Quests[0].Want = "golden-egg" },
-		"lost reward":      func(b *Bakery) { moveTo(b, keepsakeID, Placement{HolderID: "bakery/player"}) },
-		"done untold":      func(b *Bakery) { b.Quests[0].DoneBy = "bakery/player" },
-		"giver not actor":  func(b *Bakery) { b.Quests[0].Giver = "bakery/crate" },
-		"told twice":       func(b *Bakery) { b.Quests[0].Told = []string{"bakery/player", "bakery/player"} },
-		"mirror on a door": func(b *Bakery) { withTraits(b, "bakery/door", func(e *SpatialEntity) { e.ShowsSelf = true }) },
+	for name, breakIt := range map[string]func(*Town){
+		"unknown want":     func(b *Town) { b.Quests[0].Want = "golden-egg" },
+		"lost reward":      func(b *Town) { moveTo(b, keepsakeID, Placement{HolderID: "town/player"}) },
+		"done untold":      func(b *Town) { b.Quests[0].DoneBy = "town/player" },
+		"giver not actor":  func(b *Town) { b.Quests[0].Giver = "town/crate" },
+		"told twice":       func(b *Town) { b.Quests[0].Told = []string{"town/player", "town/player"} },
+		"mirror on a door": func(b *Town) { withTraits(b, "town/door", func(e *SpatialEntity) { e.ShowsSelf = true }) },
 	} {
-		b := feelingsTown(t, 42).bakery
+		b := feelingsTown(t, 42).town
 		breakIt(b)
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")
@@ -227,8 +227,8 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 	scenario(t)
 	routine := func(outgoing int, wornOut bool) []string {
 		c := feelingsTown(t, 42)
-		for _, id := range []string{"bakery/baker", "bakery/porter"} {
-			withTraits(c.bakery, id, func(e *SpatialEntity) {
+		for _, id := range []string{"town/baker", "town/porter"} {
+			withTraits(c.town, id, func(e *SpatialEntity) {
 				e.Outgoing = outgoing
 				if wornOut {
 					e.SocialWear, e.SocialWearFade, e.SocialWornOut = e.EmotionalEndurance, 30, true
@@ -237,11 +237,11 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 		}
 		var seen []string
 		for i := range 180 {
-			if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 				t.Fatal(r)
 			}
-			for _, id := range []string{"bakery/baker", "bakery/porter"} {
-				e := c.bakery.Entities[id]
+			for _, id := range []string{"town/baker", "town/porter"} {
+				e := c.town.Entities[id]
 				seen = append(seen, fmt.Sprint(id, e.Placement, e.Seated, e.BakingBouts, e.WorkroomToolUseTick))
 			}
 		}
@@ -252,7 +252,7 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 		t.Fatal("the workers' routine depends on how outgoing they are")
 	}
 	// Both walk their routine between the shopfront and the prep area.
-	for _, id := range []string{"bakery/baker", "bakery/porter"} {
+	for _, id := range []string{"town/baker", "town/porter"} {
 		places := map[string]bool{}
 		for _, s := range introvert {
 			if strings.HasPrefix(s, id) {
@@ -268,10 +268,10 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 // Each keepsake shows its owner themselves in its own way, and a save with an
 // unknown kind is rejected. Towns from before keepsakeVersion keep the mirror.
 func TestKeepsakesVary(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	for _, kind := range keepsakes {
 		c := feelingsTown(t, 42)
-		b := c.bakery
+		b := c.town
 		b.Quests[0].DoneBy, b.Quests[0].Told = player, []string{player}
 		withTraits(b, keepsakeID, func(e *SpatialEntity) {
 			e.Name, e.Keepsake, e.Placement = kind.Name, kind.ID, Placement{HolderID: player}
@@ -281,12 +281,12 @@ func TestKeepsakesVary(t *testing.T) {
 			t.Fatal(kind.ID, r.Message)
 		}
 	}
-	b := feelingsTown(t, 42).bakery
+	b := feelingsTown(t, 42).town
 	withTraits(b, keepsakeID, func(e *SpatialEntity) { e.Keepsake = "crystal-ball" })
 	if b.Validate() == nil {
 		t.Fatal("an unknown keepsake was accepted")
 	}
-	if kind, ok := feelingsTown(t, 42).bakery.keepsakeOf(SpatialEntity{Name: "pocket mirror", Kind: Item, ShowsSelf: true}); !ok || kind.ID != "pocket-mirror" {
+	if kind, ok := feelingsTown(t, 42).town.keepsakeOf(SpatialEntity{Name: "pocket mirror", Kind: Item, ShowsSelf: true}); !ok || kind.ID != "pocket-mirror" {
 		t.Fatal("a version 63 mirror isn't a pocket mirror", kind)
 	}
 }

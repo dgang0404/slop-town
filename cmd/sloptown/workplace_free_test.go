@@ -15,7 +15,7 @@ import (
 
 // Non-bakery catalog towns still support ordinary play: street food, legacy
 // workplace commands, meeting a familiar worker and continuing after restart.
-func TestBakeryFreeTownOrdinaryPlay(t *testing.T) {
+func TestTownFreeTownOrdinaryPlay(t *testing.T) {
 	for _, seed := range []int{1, 3, 5} {
 		t.Run(strconv.Itoa(seed), func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), fmt.Sprintf("seed-%d.sqlite", seed))
@@ -23,10 +23,12 @@ func TestBakeryFreeTownOrdinaryPlay(t *testing.T) {
 			playSave(t, path, "quit\n", args...)
 			db := openBakeDB(t, path)
 			defer db.Close()
-			var save struct{ Bakery simulation.Bakery }
+			var save struct {
+				Town simulation.Town `json:"town"`
+			}
 			loadBakeSave(t, db, &save)
-			if save.Bakery.InteriorKind == "" || save.Bakery.InteriorKind == "bakery" {
-				t.Fatal(save.Bakery.InteriorKind)
+			if save.Town.InteriorKind == "" || save.Town.InteriorKind == "bakery" {
+				t.Fatal(save.Town.InteriorKind)
 			}
 			food, distance := streetFoodRoute(t, db)
 			playSave(t, path, strings.Repeat("south\n", distance)+"take "+food+"\nquit\n", args...)
@@ -35,23 +37,25 @@ func TestBakeryFreeTownOrdinaryPlay(t *testing.T) {
 				t.Fatal("expected a greeting", out)
 			}
 			playSave(t, path, "look\nquit\n", args...)
-			if got := readInt(t, db, "SELECT count(*) FROM item WHERE id='bakery/stand-food' AND holder_id='bakery/player'"); got != 1 {
+			if got := readInt(t, db, "SELECT count(*) FROM item WHERE id='town/stand-food' AND holder_id='town/player'"); got != 1 {
 				t.Fatal("food lost after restart")
 			}
 		})
 	}
 }
 
-func TestBakeryTownSaveStillWelcomesLegacyCommands(t *testing.T) {
+func TestTownTownSaveStillWelcomesLegacyCommands(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery-42.sqlite")
 	args := []string{"-difficulty", "easy", "-second-table", "-town", "village", "-seed", "42"}
 	playSave(t, path, "quit\n", args...)
 	db := openBakeDB(t, path)
 	defer db.Close()
-	var save struct{ Bakery simulation.Bakery }
+	var save struct {
+		Town simulation.Town `json:"town"`
+	}
 	loadBakeSave(t, db, &save)
-	if save.Bakery.InteriorKind != "bakery" {
-		t.Fatal(save.Bakery.InteriorKind)
+	if save.Town.InteriorKind != "bakery" {
+		t.Fatal(save.Town.InteriorKind)
 	}
 	out := playSave(t, path, "go into the bakery\nlook\nquit\n", args...)
 	if !strings.Contains(out, "You are in the bakery.") {
@@ -72,7 +76,7 @@ func openBakeDB(t *testing.T, path string) *sql.DB {
 func loadBakeSave(t *testing.T, db *sql.DB, save any) {
 	t.Helper()
 	var data []byte
-	if err := db.QueryRow("SELECT bakery FROM timeline_state").Scan(&data); err != nil {
+	if err := db.QueryRow("SELECT town FROM timeline_state").Scan(&data); err != nil {
 		t.Fatal(err)
 	}
 	if err := json.Unmarshal(data, save); err != nil {
@@ -82,7 +86,7 @@ func loadBakeSave(t *testing.T, db *sql.DB, save any) {
 
 func streetFoodRoute(t *testing.T, db *sql.DB) (food string, distance int) {
 	t.Helper()
-	if err := db.QueryRow("SELECT i.name, i.y-p.y FROM item i JOIN person p USING(world,timeline) WHERE i.id='bakery/stand-food' AND p.id='bakery/player'").Scan(&food, &distance); err != nil || distance < 0 {
+	if err := db.QueryRow("SELECT i.name, i.y-p.y FROM item i JOIN person p USING(world,timeline) WHERE i.id='town/stand-food' AND p.id='town/player'").Scan(&food, &distance); err != nil || distance < 0 {
 		t.Fatalf("food route: %q %d %v", food, distance, err)
 	}
 	return

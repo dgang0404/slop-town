@@ -7,12 +7,12 @@ import (
 	"fmt"
 )
 
-//go:embed bakery-supplies.en.json
-var bakerySupplies []byte
+//go:embed workplace-supplies.en.json
+var townSupplies []byte
 
 // Furnish only at creation. Both the names and the selected cells go into
 // the snapshot so resuming a town never has to consult this recipe again.
-func (b *Bakery) furnish(clock *Timeline, prefix string) error {
+func (b *Town) furnish(clock *Timeline, prefix string) error {
 	if clock.draws["furnishing"] != 0 {
 		return fmt.Errorf("bakery furnishings require an unused stream")
 	}
@@ -59,7 +59,7 @@ func (b *Bakery) furnish(clock *Timeline, prefix string) error {
 		b.Entities[prefix+slot.id] = entity
 	}
 	var supplies []struct{ ID, Name, Detail string }
-	if err := json.Unmarshal(bakerySupplies, &supplies); err != nil {
+	if err := json.Unmarshal(townSupplies, &supplies); err != nil {
 		return err
 	}
 	if len(supplies) == 0 {
@@ -94,7 +94,7 @@ func (b *Bakery) furnish(clock *Timeline, prefix string) error {
 // At creation require an aisle to every resident and an adjacent place to
 // stand at every fixture, even when all furniture is treated as impassable.
 // The front door opens from the aisle. Its square connects the two spaces.
-func (b *Bakery) checkFurnishingAccess(prefix string) error {
+func (b *Town) checkFurnishingAccess(prefix string) error {
 	occupied, reached := b.maskFor(b.FloorID), b.maskFor(b.FloorID)
 	for _, e := range b.Entities {
 		if e.Kind == Telephone || e.Kind == Planter || e.Kind == Container {

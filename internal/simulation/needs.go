@@ -71,21 +71,21 @@ var needFeelings = map[string]PerceptionKind{
 	needFamily: WantFamily, needEasy: WantEase, needWork: WantWork,
 }
 
-func (b *Bakery) hasNeeds() bool { return b.ContentVersion >= needsVersion }
+func (b *Town) hasNeeds() bool { return b.ContentVersion >= needsVersion }
 
 // hasFamily reports whether someone has a partner or lives with anyone.
-func (b *Bakery) hasFamily(id string) bool {
+func (b *Town) hasFamily(id string) bool {
 	h := b.homeOf(id)
 	return b.Entities[id].Partner != "" || h != nil && len(h.household()) > 1
 }
 
 // hasJob reports whether someone works: at a business, or as one of the bakery's workers.
-func (b *Bakery) hasJob(id string) bool {
+func (b *Town) hasJob(id string) bool {
 	return b.workplaceOf(id) != nil || b.isStaffMember(id)
 }
 
 // role is a resident's role, such as "baker", or "".
-func (b *Bakery) role(id string) string {
+func (b *Town) role(id string) string {
 	local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/")
 	if !ok {
 		return ""
@@ -102,7 +102,7 @@ func (b *Bakery) role(id string) string {
 }
 
 // needWeights is how much someone needs each thing: 0, 1, 2, 5 or 10.
-func (b *Bakery) needWeights(id string) map[string]int {
+func (b *Town) needWeights(id string) map[string]int {
 	e := b.Entities[id]
 	w := map[string]int{}
 	switch o := e.Outgoing; {
@@ -142,17 +142,17 @@ func (b *Bakery) needWeights(id string) map[string]int {
 }
 
 // unmet is how long a need has gone unmet, in minutes.
-func (b *Bakery) unmet(id, need string, now int64) int64 {
+func (b *Town) unmet(id, need string, now int64) int64 {
 	return now - b.Entities[id].Met[need]
 }
 
 // pressing is how much a need presses now: its weight times how long it's gone unmet.
-func (b *Bakery) pressing(id, need string, now int64) int64 {
+func (b *Town) pressing(id, need string, now int64) int64 {
 	return int64(b.needWeights(id)[need]) * b.unmet(id, need, now)
 }
 
 // occupants groups everyone who can be company by floor.
-func (b *Bakery) occupants() map[string][]string {
+func (b *Town) occupants() map[string][]string {
 	occ := map[string][]string{}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		if e := b.Entities[id]; e.aware() {
@@ -163,7 +163,7 @@ func (b *Bakery) occupants() map[string][]string {
 }
 
 // needsMet lists what someone's doing meets now.
-func (b *Bakery) needsMet(id string, occ map[string][]string) []string {
+func (b *Town) needsMet(id string, occ map[string][]string) []string {
 	e := b.Entities[id]
 	at := e.Placement.Cell
 	var met []string
@@ -203,7 +203,7 @@ func (b *Bakery) needsMet(id string, occ map[string][]string) []string {
 // advanceNeeds meets what each person's doing meets, lowers the mood of
 // anyone with a strong need unmet for a day in the evening, and keeps the
 // strongest need each person would notice.
-func (b *Bakery) advanceNeeds(tick int64) {
+func (b *Town) advanceNeeds(tick int64) {
 	if !b.hasNeeds() {
 		return
 	}
@@ -246,7 +246,7 @@ func (b *Bakery) advanceNeeds(tick int64) {
 
 // focus is how well someone's needs are met: +1 focused, −1 distracted, or 0.
 // A need met within half a day counts fully, within a day by half.
-func (b *Bakery) focus(id string, now int64) int {
+func (b *Town) focus(id string, now int64) int {
 	if !b.hasNeeds() {
 		return 0
 	}
@@ -272,9 +272,9 @@ func (b *Bakery) focus(id string, now int64) int {
 }
 
 // FocusOf is someone's focus, for developer tools.
-func (b *Bakery) FocusOf(id string, now int64) int { return b.focus(id, now) }
+func (b *Town) FocusOf(id string, now int64) int { return b.focus(id, now) }
 
-func (b *Bakery) validNeeds(id string, e SpatialEntity) error {
+func (b *Town) validNeeds(id string, e SpatialEntity) error {
 	if e.Met == nil && e.NeedFelt == "" && e.Outing == "" && e.OutingDay == 0 {
 		return nil
 	}

@@ -9,32 +9,32 @@ import (
 // Over a day, every townsperson comes out of their front door, walks up the
 // street into the bakery, stays a while and goes home again, by the player's
 // own commands; when each sets off and how long they stay come from the seed.
-func TestTownsfolkVisitTheBakery(t *testing.T) {
+func TestTownsfolkVisitTheTown(t *testing.T) {
 	c := townOf(t, 42, TownVillage, 0, nil)
-	b := c.bakery
+	b := c.town
 	homes := b.townsfolkCount()
 	inside, out := map[string]bool{}, map[string]bool{}
 	for minute := 0; minute < 11*60+30; minute++ {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
-		if minute%15 == 0 && !restores(t, c.bakery, c) {
+		if minute%15 == 0 && !restores(t, c.town, c) {
 			t.Fatal("the town doesn't restore at minute", minute)
 		}
 		for n := 1; n <= homes; n++ {
 			id := b.TownsfolkID(n)
-			at := c.bakery.Entities[id].Placement.Cell
-			if c.bakery.inPlace(at, b.InteriorID) {
+			at := c.town.Entities[id].Placement.Cell
+			if c.town.inPlace(at, b.InteriorID) {
 				inside[id] = true
 			}
-			if !c.bakery.atHome(at) {
+			if !c.town.atHome(at) {
 				out[id] = true
 			}
 		}
 	}
 	kinds := map[string]int{}
 	for _, e := range c.History() {
-		if c.bakery.isTownsfolk(e.ActorID) {
+		if c.town.isTownsfolk(e.ActorID) {
 			kinds[e.Kind]++
 		}
 	}
@@ -43,7 +43,7 @@ func TestTownsfolkVisitTheBakery(t *testing.T) {
 	chose, outings := 0, 0
 	for n := 1; n <= homes; n++ {
 		id := b.TownsfolkID(n)
-		switch c.bakery.Entities[id].Outing {
+		switch c.town.Entities[id].Outing {
 		case b.InteriorID:
 			chose++
 			if !inside[id] {
@@ -60,18 +60,18 @@ func TestTownsfolkVisitTheBakery(t *testing.T) {
 	noticed := 0
 	for n := 1; n <= homes; n++ {
 		id := b.TownsfolkID(n)
-		e := c.bakery.Entities[id]
-		if e.VisitedDay != 1 || !c.bakery.atHome(e.Placement.Cell) {
+		e := c.town.Entities[id]
+		if e.VisitedDay != 1 || !c.town.atHome(e.Placement.Cell) {
 			t.Fatal(id, "isn't home after their visit", e.Placement.Cell, e.VisitedDay)
 		}
-		if len(c.bakery.Notebooks[id]) > 0 {
+		if len(c.town.Notebooks[id]) > 0 {
 			noticed++
 		}
 	}
 	if noticed == 0 {
 		t.Fatal("nobody out and about noticed anything")
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("a day of outings doesn't restore")
 	}
 	// Each person's plan for the day comes from the seed.
@@ -91,15 +91,15 @@ func TestTownsfolkVisitTheBakery(t *testing.T) {
 
 // Only the townsfolk keep visits, and only from the outings' version.
 func TestBrokenOutingIsRejected(t *testing.T) {
-	for name, breakIt := range map[string]func(*Bakery){
-		"baker visiting": func(b *Bakery) { withTraits(b, "bakery/baker", func(e *SpatialEntity) { e.VisitedDay = 1 }) },
-		"negative":       func(b *Bakery) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitUntil = -1 }) },
-		"older town": func(b *Bakery) {
+	for name, breakIt := range map[string]func(*Town){
+		"baker visiting": func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.VisitedDay = 1 }) },
+		"negative":       func(b *Town) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitUntil = -1 }) },
+		"older town": func(b *Town) {
 			b.ContentVersion = streetVersion
 			withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitedDay = 1 })
 		},
 	} {
-		b := townOf(t, 42, TownVillage, 0, nil).bakery
+		b := townOf(t, 42, TownVillage, 0, nil).town
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
@@ -109,9 +109,9 @@ func TestBrokenOutingIsRejected(t *testing.T) {
 
 // Out on the street, a townsperson can be talked to and introduced to, like anyone.
 func TestMeetingATownsperson(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := townOf(t, 42, TownVillage, 0, nil)
-	b := c.bakery
+	b := c.town
 	id := b.TownsfolkID(1)
 	beside := b.Entities[player].Placement.Cell
 	beside.Y++
@@ -129,11 +129,11 @@ func TestMeetingATownsperson(t *testing.T) {
 func TestATownLoadsAllDay(t *testing.T) {
 	c := townOf(t, 42, TownCustom, 7, nil)
 	for minute := range 600 {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
-		if !restores(t, c.bakery, c) {
-			t.Fatal("the town doesn't load at minute", minute, c.bakery.Validate())
+		if !restores(t, c.town, c) {
+			t.Fatal("the town doesn't load at minute", minute, c.town.Validate())
 		}
 	}
 }
@@ -141,15 +141,15 @@ func TestATownLoadsAllDay(t *testing.T) {
 // The largest town a player can choose plays a day and loads from its save.
 func TestTheLargestTown(t *testing.T) {
 	c := townOf(t, 42, TownCustom, MaxPopulation, nil)
-	if len(c.bakery.Census()) != MaxPopulation {
-		t.Fatal(len(c.bakery.Census()))
+	if len(c.town.Census()) != MaxPopulation {
+		t.Fatal(len(c.town.Census()))
 	}
 	for minute := range 600 {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
-		if minute%10 == 0 && !restores(t, c.bakery, c) {
-			t.Fatal("the town doesn't load at minute", minute, c.bakery.Validate())
+		if minute%10 == 0 && !restores(t, c.town, c) {
+			t.Fatal("the town doesn't load at minute", minute, c.town.Validate())
 		}
 	}
 }

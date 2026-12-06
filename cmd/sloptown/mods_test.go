@@ -28,7 +28,7 @@ func TestPlayWithAContentPack(t *testing.T) {
 	}
 	// A pack that won't load stops the start, saying why.
 	var stdout, stderr bytes.Buffer
-	code := runBakery([]string{"-play", "-db", filepath.Join(t.TempDir(), "bad.sqlite"), "-mod", filepath.Join(t.TempDir(), "missing")}, strings.NewReader(""), &stdout, &stderr)
+	code := runTown([]string{"-play", "-db", filepath.Join(t.TempDir(), "bad.sqlite"), "-mod", filepath.Join(t.TempDir(), "missing")}, strings.NewReader(""), &stdout, &stderr)
 	if code == 0 || !strings.Contains(stderr.String(), "content pack:") {
 		t.Fatal(code, stderr.String())
 	}

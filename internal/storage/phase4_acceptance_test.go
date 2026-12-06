@@ -44,11 +44,11 @@ func TestPhase4Acceptance(t *testing.T) {
 	scenario(t)
 	dir := t.TempDir()
 	play := newAcceptancePlayer(t, "walk")
-	const player, baker, porter = "bakery/player", "bakery/baker", "bakery/porter"
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	const player, baker, porter = "town/player", "town/baker", "town/porter"
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	clean, restarted := filepath.Join(dir, "clean.sqlite"), filepath.Join(dir, "restarted.sqlite")
 	for _, path := range []string{clean, restarted} {
-		if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, player, simulation.BakerySetup{Resident: true}); err != nil {
+		if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Resident: true}); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := storage.SaveCheckpoint(path, scope); err != nil {
@@ -65,11 +65,11 @@ func TestPhase4Acceptance(t *testing.T) {
 	if err != nil || mid.Tick != 11 || mid.Sequence != 39 {
 		t.Fatalf("before the baker rests: %+v, %v", mid, err)
 	}
-	before, bakeryBefore := inspectScope(t, restarted, scope), bakeryBytes(t, restarted, scope)
+	before, townBefore := inspectScope(t, restarted, scope), townBytes(t, restarted, scope)
 	execSQL(t, restarted, `CREATE TRIGGER fail_break BEFORE INSERT ON request_receipt
 		BEGIN SELECT RAISE(FAIL, 'interrupted break receipt'); END`)
 	play(restarted, atBreak, "interrupted break receipt")
-	if !reflect.DeepEqual(before, inspectScope(t, restarted, scope)) || !bytes.Equal(bakeryBefore, bakeryBytes(t, restarted, scope)) {
+	if !reflect.DeepEqual(before, inspectScope(t, restarted, scope)) || !bytes.Equal(townBefore, townBytes(t, restarted, scope)) {
 		t.Fatal("failed turn changed the clock, bakery, events or receipts")
 	}
 	if head, err := storage.Replay(restarted, scope, 0); err != nil || head != mid {
@@ -82,7 +82,7 @@ func TestPhase4Acceptance(t *testing.T) {
 
 	view := func(path, actor string) simulation.Observation {
 		t.Helper()
-		obs, err := storage.OpenBakery(path, scope, 42, actor)
+		obs, err := storage.OpenTown(path, scope, 42, actor)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -110,7 +110,7 @@ func TestPhase4Acceptance(t *testing.T) {
 	}
 	history := inspectScope(t, restarted, scope)
 	if history.seq != 49 || len(history.events) != 49 || len(history.receipts) != 14 || !reflect.DeepEqual(history, inspectScope(t, clean, scope)) ||
-		!bytes.Equal(bakeryBytes(t, restarted, scope), bakeryBytes(t, clean, scope)) {
+		!bytes.Equal(townBytes(t, restarted, scope), townBytes(t, clean, scope)) {
 		t.Fatal("uninterrupted and restarted histories differ after the return")
 	}
 	// Returning to the shopfront lets the player see the baker again. Only
@@ -125,7 +125,7 @@ func TestPhase4Acceptance(t *testing.T) {
 	}
 	for actor, want := range wantNotes {
 		for _, path := range []string{clean, restarted} {
-			if got, err := storage.BakeryNotebook(path, scope, actor); err != nil || !slices.Equal(got, want) {
+			if got, err := storage.TownNotebook(path, scope, actor); err != nil || !slices.Equal(got, want) {
 				t.Fatalf("%s notebook in %s: %v, %v; want %v", actor, path, got, err, want)
 			}
 		}

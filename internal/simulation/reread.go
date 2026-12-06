@@ -26,7 +26,7 @@ import (
 const rereadVersion = 96
 
 // grievances are what happened between a culprit and a victim before the story.
-func (b *Bakery) grievances(culprit, victim string) []string {
+func (b *Town) grievances(culprit, victim string) []string {
 	var out []string
 	for _, e := range b.History {
 		switch {
@@ -41,7 +41,7 @@ func (b *Bakery) grievances(culprit, victim string) []string {
 
 // drawMotive picks why the culprit did it: from the town's past when it gives
 // a reason, otherwise from the motives that need none.
-func (b *Bakery) drawMotive(culprit, victim, stream string) string {
+func (b *Town) drawMotive(culprit, victim, stream string) string {
 	motives := b.Content.Motives
 	if b.ContentVersion >= rereadVersion {
 		past := b.grievances(culprit, victim)
@@ -65,7 +65,7 @@ func (b *Bakery) drawMotive(culprit, victim, stream string) string {
 }
 
 // freshWants are the wants nobody is asking for yet, in the seed's order for the day.
-func (b *Bakery) freshWants(wants []QuestWant, day uint64) []QuestWant {
+func (b *Town) freshWants(wants []QuestWant, day uint64) []QuestWant {
 	var fresh []QuestWant
 	for _, w := range wants {
 		asked := slices.ContainsFunc(b.Quests, func(q Quest) bool { return q.isErrand() && q.DoneBy == "" && !q.Dropped && q.Want == w.ID })
@@ -84,7 +84,7 @@ func validMotivePast(m Motive) bool {
 // heardWhileWaiting says which voices stopped a long wait, if voices did:
 // “ You hear the porter talking with the baker.”, or that only a few words
 // came through. The words themselves go to the journal.
-func (b *Bakery) heardWhileWaiting(before *Bakery, actorID string) string {
+func (b *Town) heardWhileWaiting(before *Town, actorID string) string {
 	if b.ContentVersion < rereadVersion {
 		return ""
 	}

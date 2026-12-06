@@ -18,7 +18,7 @@ const (
 
 // warmTo makes id like toward a step more. The map is replaced, not changed in
 // place, because staged turns share entity values with the committed state.
-func (b *Bakery) warmTo(id, toward string) {
+func (b *Town) warmTo(id, toward string) {
 	e := b.Entities[id]
 	if b.ContentVersion < affectionVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Affection[toward] >= maxAffection || b.wornOut(e) {
 		return
@@ -53,11 +53,11 @@ func stepUp(levels map[string]int, toward string) map[string]int {
 }
 
 // likes reports whether id likes other enough to feel at ease around them.
-func (b *Bakery) likes(id, other string) bool {
+func (b *Town) likes(id, other string) bool {
 	return b.ContentVersion >= affectionVersion && id != other && b.Entities[id].Affection[other] >= likedLevel
 }
 
-func (b *Bakery) likesSomeoneIn(id string, circle []string) bool {
+func (b *Town) likesSomeoneIn(id string, circle []string) bool {
 	for _, other := range circle {
 		if b.likes(id, other) {
 			return true
@@ -69,7 +69,7 @@ func (b *Bakery) likesSomeoneIn(id string, circle []string) bool {
 // advanceAffection applies this turn's pleasing moments. The speaker is
 // pleased by a reply that thanks them, and likes the one who replied a little
 // more. Someone drawn into the talk likes the one who drew them in.
-func (b *Bakery) advanceAffection(events []Event) {
+func (b *Town) advanceAffection(events []Event) {
 	if b.ContentVersion < affectionVersion {
 		return
 	}
@@ -87,13 +87,13 @@ func (b *Bakery) advanceAffection(events []Event) {
 	}
 }
 
-func (b *Bakery) validAffection(id string, e SpatialEntity) bool {
+func (b *Town) validAffection(id string, e SpatialEntity) bool {
 	return b.validLevels(id, e, e.Affection, affectionVersion)
 }
 
 // validLevels checks a one-way relationship stat: only for actors, toward
 // other actors, from 1 to 10, and only from the version that added it.
-func (b *Bakery) validLevels(id string, e SpatialEntity, levels map[string]int, from int) bool {
+func (b *Town) validLevels(id string, e SpatialEntity, levels map[string]int, from int) bool {
 	if levels == nil {
 		return true
 	}

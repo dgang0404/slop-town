@@ -44,7 +44,7 @@ func roadsTown(t *testing.T, seed int64) *Coordinator {
 }
 
 // grownUps are the townsfolk a road could name: grown-ups other than the victim.
-func grownUps(b *Bakery) []string {
+func grownUps(b *Town) []string {
 	var out []string
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
@@ -79,20 +79,20 @@ func playUntil(t *testing.T, c *Coordinator, each func(), done func() bool) bool
 // strikes only unseen by anyone within three squares.
 func roadWatching(t *testing.T, seed int64) (named []string) {
 	c := roadsTown(t, seed)
-	m := func() *Mystery { return c.bakery.Mystery }
+	m := func() *Mystery { return c.town.Mystery }
 	seen := false
 	playUntil(t, c, func() {
-		if seen || !c.bakery.Entities[m().Victim].Dead {
+		if seen || !c.town.Entities[m().Victim].Dead {
 			return
 		}
 		seen = true
-		scene, err := c.bakery.Observe(c.scope, player)
+		scene, err := c.town.Observe(c.scope, player)
 		if err != nil || !scene.hasTarget(m().Victim) {
 			return
 		}
-		at := c.bakery.Entities[m().Victim].Placement.Cell
-		for _, id := range grownUps(c.bakery) {
-			if scene.hasTarget(id) && manhattanDistance(c.bakery.Entities[id].Placement.Cell, at) <= 2 {
+		at := c.town.Entities[m().Victim].Placement.Cell
+		for _, id := range grownUps(c.town) {
+			if scene.hasTarget(id) && manhattanDistance(c.town.Entities[id].Placement.Cell, at) <= 2 {
 				named = append(named, id)
 			}
 		}
@@ -108,29 +108,31 @@ func roadAsking(t *testing.T, seed int64) (named []string) {
 	if !found {
 		return nil
 	}
-	for i, id := range grownUps(c.bakery) {
-		if c.bakery.Entities[id].aware() {
+	for i, id := range grownUps(c.town) {
+		if c.town.Entities[id].aware() {
 			// Introduced first: a private person tells only people they know (values.go).
-			moveTo(c.bakery, player, Placement{Cell: c.bakery.Entities[id].Placement.Cell})
+			moveTo(c.town, player, Placement{Cell: c.town.Entities[id].Placement.Cell})
 			c.Submit(player, spatialProposal(c, fmt.Sprint("hello-", i), ActionIntroduce, ActionArgs{Target: id}))
 			ask(t, c, id, fmt.Sprint("night-", i), LastNightLine)
 		}
 	}
-	for i, n := range c.bakery.Notebooks[player] {
-		if !n.Alibi || !c.bakery.Entities[n.Witness].aware() {
+	for i, n := range c.town.Notebooks[player] {
+		if !n.Alibi || !c.town.Entities[n.Witness].aware() {
 			continue
 		}
-		moveTo(c.bakery, player, Placement{Cell: c.bakery.Entities[n.Witness].Placement.Cell})
-		choices, _ := c.bakery.DialogueChoices(c.scope, player, n.Witness)
-		j := slices.IndexFunc(choices, func(d DialogueChoice) bool { return d.Line.Intent == "ask_witness" && d.Line.Source == n.SourceSequence })
+		moveTo(c.town, player, Placement{Cell: c.town.Entities[n.Witness].Placement.Cell})
+		choices, _ := c.town.DialogueChoices(c.scope, player, n.Witness)
+		j := slices.IndexFunc(choices, func(d DialogueChoice) bool {
+			return d.Line.Intent == "ask_witness" && d.Line.Source == n.SourceSequence
+		})
 		if j < 0 {
 			continue
 		}
 		ask(t, c, n.Witness, fmt.Sprint("check-", i), choices[j].Line)
 	}
-	for _, lie := range c.bakery.Notebooks[player] {
+	for _, lie := range c.town.Notebooks[player] {
 		if lie.Checked != 0 && lie.Denied {
-			if claim, ok := c.bakery.entryAt(player, lie.Checked); ok && claim.Alibi && !slices.Contains(named, claim.Subject) {
+			if claim, ok := c.town.entryAt(player, lie.Checked); ok && claim.Alibi && !slices.Contains(named, claim.Subject) {
 				named = append(named, claim.Subject)
 			}
 		}
@@ -147,7 +149,7 @@ func roadThings(t *testing.T, seed int64) (named []string) {
 	if !found {
 		return nil
 	}
-	b := c.bakery
+	b := c.town
 	wound := b.Entities[b.Mystery.Victim].CloseDetail
 	for id, e := range b.Entities {
 		w, ok := b.weaponKind(e)
@@ -176,7 +178,7 @@ func untilFoundIn(t *testing.T, c *Coordinator) (*Coordinator, bool) {
 	t.Helper()
 	awayFromIt(c)
 	found := playUntil(t, c, nil, func() bool {
-		return c.bakery.Mystery.Found && c.bakery.ClockMinute(c.clock.Tick()) >= 9*60
+		return c.town.Mystery.Found && c.town.ClockMinute(c.clock.Tick()) >= 9*60
 	})
 	return c, found
 }
@@ -198,7 +200,7 @@ func TestEveryRoadSolvesItsShare(t *testing.T) {
 	solved := map[string]int{}
 	any := 0
 	for seed := range int64(seeds) {
-		culprit := roadsTown(t, seed).bakery.Mystery.Culprit
+		culprit := roadsTown(t, seed).town.Mystery.Culprit
 		some := false
 		for _, r := range roads {
 			if named := r.play(t, seed); len(named) == 1 && named[0] == culprit {

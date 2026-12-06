@@ -8,14 +8,14 @@ import (
 
 // natures sets four traits. The outgoing level is the seed's and is left be,
 // so it can add at most one shared end or clash.
-func natures(b *Bakery, id string, curious, careful, warm, nerves int) {
+func natures(b *Town, id string, curious, careful, warm, nerves int) {
 	withTraits(b, id, func(e *SpatialEntity) {
 		e.Curious, e.Careful, e.Warm, e.Nerves = curious, careful, warm, nerves
 	})
 }
 
 // strangers are two grown-up townsfolk from different homes, liking each other not at all.
-func strangers(t *testing.T, b *Bakery) (string, string) {
+func strangers(t *testing.T, b *Town) (string, string) {
 	t.Helper()
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		for m := n + 1; m <= b.townsfolkCount(); m++ {
@@ -34,7 +34,7 @@ func strangers(t *testing.T, b *Bakery) (string, string) {
 // and people of middling nature warm as usual. Trust is untouched.
 func TestClashesAndKinship(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	a, o := strangers(t, b)
 
 	natures(b, a, 2, 2, 2, 2)
@@ -79,8 +79,8 @@ func TestClashesAndKinship(t *testing.T) {
 
 // Towns from before it warm as they did.
 func TestKinshipOnlyInNewTowns(t *testing.T) {
-	b := feelingsTown(t, 42).bakery
-	const guest, clerk = "bakery/guest", "bakery/clerk"
+	b := feelingsTown(t, 42).town
+	const guest, clerk = "town/guest", "town/clerk"
 	natures(b, guest, 2, 2, 5, 2)
 	natures(b, clerk, 8, 8, 5, 8)
 	b.warmTo(clerk, guest)
@@ -96,11 +96,11 @@ func TestKinshipOnlyInNewTowns(t *testing.T) {
 // A half step toward something that isn't a person, or toward oneself, is rejected.
 func TestBrokenHalfStepsAreRejected(t *testing.T) {
 	for name, half := range map[string]func(string) map[string]bool{
-		"a spoon":  func(string) map[string]bool { return map[string]bool{"bakery/spoon": true} },
+		"a spoon":  func(string) map[string]bool { return map[string]bool{"town/spoon": true} },
 		"oneself":  func(id string) map[string]bool { return map[string]bool{id: true} },
-		"not held": func(string) map[string]bool { return map[string]bool{"bakery/player": false} },
+		"not held": func(string) map[string]bool { return map[string]bool{"town/player": false} },
 	} {
-		b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+		b := townWith(t, 1, TownTown, 0, -1, nil).town
 		id := b.TownsfolkID(1)
 		withTraits(b, id, func(e *SpatialEntity) { e.HalfWarm = half(id) })
 		if b.Validate() == nil {

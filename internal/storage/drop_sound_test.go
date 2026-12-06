@@ -14,10 +14,10 @@ import (
 
 func TestDropHeardFromTheStreetAcrossRestart(t *testing.T) {
 	scenario(t)
-	const player, porter = "bakery/player", "bakery/porter"
-	s := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	const player, porter = "town/player", "town/porter"
+	s := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "corner.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, s, 42, player, simulation.BakerySetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, s, 42, player, simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "corner")
@@ -26,10 +26,10 @@ func TestDropHeardFromTheStreetAcrossRestart(t *testing.T) {
 	const drop = carry + "drop it\n"
 	play(path, carry, "")
 	before := checkpointAtHead(t, path, s)
-	town, history := bakeryBytes(t, path, s), inspectScope(t, path, s)
+	town, history := townBytes(t, path, s), inspectScope(t, path, s)
 	execSQL(t, path, "CREATE TRIGGER fail_impact BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted floor impact'); END")
 	play(path, drop, "interrupted floor impact")
-	if !bytes.Equal(town, bakeryBytes(t, path, s)) || !reflect.DeepEqual(history, inspectScope(t, path, s)) {
+	if !bytes.Equal(town, townBytes(t, path, s)) || !reflect.DeepEqual(history, inspectScope(t, path, s)) {
 		t.Fatal("interrupted drop changed the item, memories, clock or history")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_impact")
@@ -43,7 +43,7 @@ func TestDropHeardFromTheStreetAcrossRestart(t *testing.T) {
 		strings.Count(accounts, "The porter told me they heard a clatter.") != 1 || strings.Contains(accounts, "spoon") {
 		t.Fatal(out)
 	}
-	notes, err := storage.BakeryNotebook(path, s, porter)
+	notes, err := storage.TownNotebook(path, s, porter)
 	if err != nil {
 		t.Fatal(err)
 	}

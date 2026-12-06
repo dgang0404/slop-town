@@ -5,7 +5,7 @@ import "fmt"
 
 const castPronounVersion = 133
 
-func (setup BakerySetup) seedCastPronouns(b *Bakery) error {
+func (setup TownSetup) seedCastPronouns(b *Town) error {
 	if b.ContentVersion < castPronounVersion || setup.Pronouns == nil {
 		return nil
 	}
@@ -27,7 +27,7 @@ func (setup BakerySetup) seedCastPronouns(b *Bakery) error {
 	return nil
 }
 
-func (b *Bakery) validateCastPronouns() error {
+func (b *Town) validateCastPronouns() error {
 	if b.ContentVersion < castPronounVersion {
 		return nil
 	}

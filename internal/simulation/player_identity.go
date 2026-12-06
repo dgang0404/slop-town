@@ -8,7 +8,7 @@ import (
 
 const playerIdentityVersion = 131
 
-func (setup BakerySetup) addPlayerIdentity(b *Bakery) error {
+func (setup TownSetup) addPlayerIdentity(b *Town) error {
 	if b.ContentVersion < playerIdentityVersion || b.Town == "" || setup.PlayerProfile == nil {
 		return nil
 	}
@@ -39,7 +39,7 @@ func (setup BakerySetup) addPlayerIdentity(b *Bakery) error {
 	return nil
 }
 
-func (b *Bakery) drawPlayerName() (string, error) {
+func (b *Town) drawPlayerName() (string, error) {
 	given, family := b.givenNameList(), b.familyNameList()
 	used := map[string]bool{}
 	for _, e := range b.Entities {
@@ -60,7 +60,7 @@ func (b *Bakery) drawPlayerName() (string, error) {
 	return "", fmt.Errorf("no unused name for the player in a town of %d", b.Population)
 }
 
-func (b *Bakery) playerIntroLine() string {
+func (b *Town) playerIntroLine() string {
 	if b.ContentVersion < playerIdentityVersion {
 		return ""
 	}
@@ -72,11 +72,14 @@ func (b *Bakery) playerIntroLine() string {
 		"name": player.IdentityName,
 		"role": player.PlayerRole,
 	})
+	if sentence := b.identitySentence(b.playerID()); sentence != "" {
+		text = strings.TrimSpace(text) + " " + sentence
+	}
 	return strings.TrimSpace(text)
 }
 
 // PlayerIdentityOf returns the seeded person the player embodies, when saved.
-func (b *Bakery) PlayerIdentityOf(actor string) (name, role, subject, object, possessive string, ok bool) {
+func (b *Town) PlayerIdentityOf(actor string) (name, role, subject, object, possessive string, ok bool) {
 	if b.ContentVersion < playerIdentityVersion || actor != b.playerID() {
 		return "", "", "", "", "", false
 	}
@@ -87,7 +90,7 @@ func (b *Bakery) PlayerIdentityOf(actor string) (name, role, subject, object, po
 	return player.IdentityName, player.PlayerRole, player.PronounSubject, player.PronounObject, player.PronounPossessive, true
 }
 
-func (b *Bakery) validatePlayerIdentity() error {
+func (b *Town) validatePlayerIdentity() error {
 	if b.ContentVersion < playerIdentityVersion || b.Town == "" {
 		return nil
 	}

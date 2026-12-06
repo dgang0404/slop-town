@@ -44,7 +44,7 @@ func (h Home) household() []string {
 func (h Home) livesIn(id string) bool { return slices.Contains(h.household(), id) }
 
 // addFamilies groups the townsfolk into households, from the seed.
-func (b *Bakery) addFamilies() error {
+func (b *Town) addFamilies() error {
 	people := make([]string, b.townsfolkCount())
 	for i := range people {
 		people[i] = b.TownsfolkID(i + 1)
@@ -95,7 +95,7 @@ func (b *Bakery) addFamilies() error {
 }
 
 // marry makes two people a married couple.
-func (b *Bakery) marry(a, c string) {
+func (b *Town) marry(a, c string) {
 	b.tie(a, c, "married")
 	for _, pair := range [][2]string{{a, c}, {c, a}} {
 		e := b.Entities[pair[0]]
@@ -105,7 +105,7 @@ func (b *Bakery) marry(a, c string) {
 }
 
 // date makes two people a couple who are dating.
-func (b *Bakery) date(a, c string) {
+func (b *Town) date(a, c string) {
 	b.tie(a, c, "dating")
 	for _, pair := range [][2]string{{a, c}, {c, a}} {
 		e := b.Entities[pair[0]]
@@ -115,7 +115,7 @@ func (b *Bakery) date(a, c string) {
 }
 
 // raise makes child the child of two parents.
-func (b *Bakery) raise(mother, father, child string) {
+func (b *Town) raise(mother, father, child string) {
 	b.tie(mother, child, "family")
 	b.tie(father, child, "family")
 	e := b.Entities[child]
@@ -125,7 +125,7 @@ func (b *Bakery) raise(mother, father, child string) {
 }
 
 // tie gives two people the affection and trust a bond starts with, both ways.
-func (b *Bakery) tie(a, c, bond string) {
+func (b *Town) tie(a, c, bond string) {
 	for _, pair := range [][2]string{{a, c}, {c, a}} {
 		e := b.Entities[pair[0]]
 		e.Affection, e.Trust = setLevel(e.Affection, pair[1], startingBond[bond]), setLevel(e.Trust, pair[1], startingBond[bond])
@@ -147,7 +147,7 @@ func setLevel(levels map[string]int, toward string, level int) map[string]int {
 
 // shareHome moves a household into one home: a house for a family, an
 // apartment for a couple. The others' homes are given up.
-func (b *Bakery) shareHome(i int, household []string) {
+func (b *Town) shareHome(i int, household []string) {
 	h := &b.Homes[i]
 	h.Members = slices.Clone(household)
 	slices.SortFunc(h.Members, b.byTownsfolkNumber)
@@ -167,11 +167,11 @@ func (b *Bakery) shareHome(i int, household []string) {
 }
 
 // homePlan lays out a townsperson's home of this kind, with its arrival square.
-func (b *Bakery) homePlan(kind, floor string, entry *CellPosition) [][]BakeryCell {
-	cells := newCells(bakeryHeight)
+func (b *Town) homePlan(kind, floor string, entry *CellPosition) [][]TownCell {
+	cells := newCells(roomHeight)
 	for y, line := range homeStyles[kind].plan {
 		for x, tile := range line {
-			cells[y][x] = BakeryCell{SpaceID: floor, Wall: tile == '#'}
+			cells[y][x] = TownCell{SpaceID: floor, Wall: tile == '#'}
 			if tile == 'e' {
 				*entry = CellPosition{FloorID: floor, X: x, Y: y}
 			}
@@ -180,7 +180,7 @@ func (b *Bakery) homePlan(kind, floor string, entry *CellPosition) [][]BakeryCel
 	return cells
 }
 
-func (b *Bakery) byTownsfolkNumber(x, y string) int {
+func (b *Town) byTownsfolkNumber(x, y string) int {
 	return townsfolkNumber(x) - townsfolkNumber(y)
 }
 
@@ -193,7 +193,7 @@ func townsfolkNumber(id string) int {
 
 // familyNames gives a married couple and their children one family name, the
 // first partner's, keeping every name in town different.
-func (b *Bakery) familyNames() error {
+func (b *Town) familyNames() error {
 	used, firsts := map[string]bool{}, map[string]int{}
 	for _, e := range b.Entities {
 		used[e.Name] = true
@@ -239,7 +239,7 @@ func (b *Bakery) familyNames() error {
 }
 
 // keepFamilyBonds holds a family's affection at fond or above, after fading.
-func (b *Bakery) keepFamilyBonds() {
+func (b *Town) keepFamilyBonds() {
 	if b.ContentVersion < familyVersion {
 		return
 	}
@@ -262,14 +262,14 @@ func (b *Bakery) keepFamilyBonds() {
 }
 
 // related reports whether two people are married, or parent and child.
-func (b *Bakery) related(a, c string) bool {
+func (b *Town) related(a, c string) bool {
 	x, y := b.Entities[a], b.Entities[c]
 	return x.Married && x.Partner == c || slices.Contains(x.Parents, c) || slices.Contains(y.Parents, a)
 }
 
 // Ties describes someone's partner and family, for developer tools: “married
 // to Hazel Puddlefoot; parent of Pip Puddlefoot”.
-func (b *Bakery) Ties(id string) string {
+func (b *Town) Ties(id string) string {
 	e := b.Entities[id]
 	var ties []string
 	switch {
@@ -294,11 +294,11 @@ func (b *Bakery) Ties(id string) string {
 }
 
 // isChild reports whether a townsperson is a child.
-func (b *Bakery) isChild(id string) bool { return len(b.Entities[id].Parents) > 0 }
+func (b *Town) isChild(id string) bool { return len(b.Entities[id].Parents) > 0 }
 
 // validHousehold checks who lives together: one person, or a married couple
 // and their children.
-func (b *Bakery) validHousehold(members []string) error {
+func (b *Town) validHousehold(members []string) error {
 	if len(members) == 1 {
 		return nil
 	}
@@ -320,7 +320,7 @@ func (b *Bakery) validHousehold(members []string) error {
 	return nil
 }
 
-func (b *Bakery) validFamilies() error {
+func (b *Town) validFamilies() error {
 	for id, e := range b.Entities {
 		if e.Partner == "" && !e.Married && len(e.Parents) == 0 {
 			continue

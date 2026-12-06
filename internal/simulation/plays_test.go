@@ -12,7 +12,7 @@ import (
 // furthest wins, and on a tie the one the character's hope names; a stage that
 // asks for the same person waits for them; tragedies need their theme.
 func TestRecognisingAPlay(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, o := unrelated(t, b)
 	beat := func(tick int64, kind, with, feeling string) Beat {
 		return Beat{Tick: tick, Kind: kind, With: with, Feeling: feeling}
@@ -49,7 +49,7 @@ func TestRecognisingAPlay(t *testing.T) {
 	if p := playFor(goalLove, hamlet); p.Play.ID == "hamlet" {
 		t.Fatal("Hamlet in a town without death")
 	}
-	m := mysteryTown(t, 0).bakery
+	m := mysteryTown(t, 0).town
 	if p, _ := m.playOf(player, hamlet); p.Play.ID != "hamlet" || len(p.Reached) != 4 {
 		t.Fatal("no Hamlet in a town with a death:", p.Play.ID, p.Reached)
 	}
@@ -66,25 +66,25 @@ func TestTheMysteryIsHamlet(t *testing.T) {
 		if !found {
 			continue
 		}
-		b := c.bakery
+		b := c.town
 		m := b.Mystery
 		w := b.alibiWitness(player)
 		if w == "" || !b.Entities[m.Culprit].aware() || !b.Entities[w].aware() {
 			continue
 		}
 		ask(t, c, m.Culprit, "alibi", LastNightLine)
-		moveTo(c.bakery, player, Placement{Cell: c.bakery.Entities[w].Placement.Cell})
-		choices, _ := c.bakery.DialogueChoices(c.scope, player, w)
+		moveTo(c.town, player, Placement{Cell: c.town.Entities[w].Placement.Cell})
+		choices, _ := c.town.DialogueChoices(c.scope, player, w)
 		i := slices.IndexFunc(choices, func(d DialogueChoice) bool { return strings.Contains(d.Words, alibiAct) })
 		if i < 0 {
 			t.Fatal(seed, "no way to check the alibi")
 		}
 		ask(t, c, w, "check", choices[i].Line)
 		ask(t, c, m.Culprit, "back", LastNightLine)
-		if r := c.Submit(player, spatialProposal(c, "accuse", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: c.bakery.Entities[m.Weapon].Name})); r.Status != "accepted" {
+		if r := c.Submit(player, spatialProposal(c, "accuse", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: c.town.Entities[m.Weapon].Name})); r.Status != "accepted" {
 			t.Fatal(seed, r)
 		}
-		line, err := c.bakery.PlayLine(player, visitOf(c.History()))
+		line, err := c.town.PlayLine(player, visitOf(c.History()))
 		if err != nil || line != "Hamlet, 4 of 4 stages: A death; Questions; The conscience caught; The truth named" {
 			t.Fatal(seed, line, err)
 		}
@@ -108,30 +108,30 @@ func TestTheMysteryIsHamlet(t *testing.T) {
 func TestThePlayOpensTheDays(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	for i := range 40 {
-		if c.bakery.inPlace(c.bakery.Entities[player].Placement.Cell, c.bakery.InteriorID) {
+		if c.town.inPlace(c.town.Entities[player].Placement.Cell, c.town.InteriorID) {
 			break
 		}
-		c.Submit(player, spatialProposal(c, fmt.Sprint("in-", i), ActionGoInto, ActionArgs{Target: c.bakery.InteriorID}))
+		c.Submit(player, spatialProposal(c, fmt.Sprint("in-", i), ActionGoInto, ActionArgs{Target: c.town.InteriorID}))
 	}
-	waitMinutes(t, c, 4*minutesPerDay, "days")
+	waitMinutes(t, c, 8*minutesPerDay, "days")
 	entries, err := c.Journal(player)
 	if err != nil {
 		t.Fatal(err)
 	}
 	beats, _ := c.StoryBeats(player)
-	play, ok := c.bakery.playOf(player, beats)
+	play, ok := c.town.playOf(player, beats)
 	if !ok || len(play.Reached) == 0 || entries[0].Stage != "" && townDay(play.Reached[0]) != 1 {
 		t.Fatal("no play after a first visit", play)
 	}
 	stageSeen, playDays, history := false, 0, c.History()
 	ticks := map[string]int64{}
 	for _, e := range history {
-		ticks[fmt.Sprint(c.bakery.dateAt(e.Tick))] = e.Tick
+		ticks[fmt.Sprint(c.town.dateAt(e.Tick))] = e.Tick
 	}
 	for _, e := range entries {
 		stageSeen = stageSeen || e.Stage == play.Play.Stages[0].Title
 		tick := ticks[fmt.Sprint(e.Date)]
-		if e.Opening != c.bakery.DayOpening(tick) {
+		if e.Opening != c.town.DayOpening(tick) {
 			playDays++
 			if play.stageOn(townDay(tick)) < 0 || !strings.Contains(e.Opening, play.Play.Name) {
 				t.Fatal("a play's line before its stage, or from elsewhere:", e.Date, e.Opening)
@@ -179,7 +179,7 @@ func TestPacksAndBrokenPlays(t *testing.T) {
 // them and then their death follows the lovers' tragedy; a death of anyone
 // else doesn't part them.
 func TestRomeoAndJuliet(t *testing.T) {
-	b := mysteryTown(t, 0).bakery
+	b := mysteryTown(t, 0).town
 	a, o := unrelated(t, b)
 	romeo := plays[slices.IndexFunc(plays, func(p Play) bool { return p.ID == "romeo-and-juliet" })]
 	lovers := []Beat{{Tick: 1, Kind: BeatMet, With: a}, {Tick: 2, Kind: BeatFelt, With: a, Feeling: feelPleased}, {Tick: 3, Kind: BeatDeath, With: o}}
@@ -193,7 +193,7 @@ func TestRomeoAndJuliet(t *testing.T) {
 	if p, _ := b.playOf(player, lovers); p.Play.ID != "romeo-and-juliet" {
 		t.Fatal("chose", p.Play.ID)
 	}
-	if p, _ := townWith(t, 1, TownTown, 0, -1, nil).bakery.playOf(player, lovers); p.Play.ID == "romeo-and-juliet" {
+	if p, _ := townWith(t, 1, TownTown, 0, -1, nil).town.playOf(player, lovers); p.Play.ID == "romeo-and-juliet" {
 		t.Fatal("Romeo and Juliet in a town without death")
 	}
 	if len(plays) != 7 {

@@ -21,7 +21,7 @@ type checkpoint struct {
 	EngineVersion  int             `json:"engine_version"`
 	ContentVersion int             `json:"content_version"`
 	Clock          json.RawMessage `json:"clock"`
-	Bakery         json.RawMessage `json:"bakery,omitempty"`
+	Town           json.RawMessage `json:"town,omitempty"`
 }
 
 type ReplayReport struct {
@@ -37,10 +37,10 @@ func encodeState(scope simulation.Scope, state timelineState) ([]byte, ReplayRep
 		return nil, ReplayReport{}, err
 	}
 	cp := checkpoint{Version: 1, Scope: scope, Sequence: state.sequence, EngineVersion: 1, ContentVersion: 1, Clock: snapshot}
-	if state.Bakery != nil {
+	if state.Town != nil {
 		cp.Version = 2
-		cp.ContentVersion = state.Bakery.ContentVersion
-		cp.Bakery, err = state.Bakery.Snapshot()
+		cp.ContentVersion = state.Town.ContentVersion
+		cp.Town, err = state.Town.Snapshot()
 		if err != nil {
 			return nil, ReplayReport{}, err
 		}
@@ -110,7 +110,7 @@ func restoreCheckpoint(tx *sql.Tx, scope simulation.Scope, seq uint64) (timeline
 		return state, err
 	}
 	wantFormat := 1
-	if len(cp.Bakery) != 0 {
+	if len(cp.Town) != 0 {
 		wantFormat = 2
 	}
 	if cp.Version != wantFormat || cp.EngineVersion != 1 || (wantFormat == 1 && cp.ContentVersion != 1) {
@@ -122,8 +122,8 @@ func restoreCheckpoint(tx *sql.Tx, scope simulation.Scope, seq uint64) (timeline
 	state.sequence = seq
 	state.Clock, err = simulation.RestoreTimeline(cp.Clock)
 	if err == nil && cp.Version == 2 {
-		state.Bakery, err = simulation.RestoreBakery(cp.Bakery, scope.WorldID, state.Clock)
-		if err == nil && state.Bakery.ContentVersion != cp.ContentVersion {
+		state.Town, err = simulation.RestoreTown(cp.Town, scope.WorldID, state.Clock)
+		if err == nil && state.Town.ContentVersion != cp.ContentVersion {
 			return state, fmt.Errorf("checkpoint sequence %d: bakery content version mismatch", seq)
 		}
 	}

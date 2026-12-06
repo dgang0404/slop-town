@@ -22,7 +22,7 @@ func (c *Coordinator) TableChoices(actor string) ([]DialogueChoice, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	// The choices are for the next turn, as a submitted line is.
-	next := *c.bakery
+	next := *c.town
 	next.now = c.clock.Tick() + 1
 	return next.TableChoices(c.scope, actor)
 }
@@ -30,16 +30,16 @@ func (c *Coordinator) TableChoices(actor string) ([]DialogueChoice, error) {
 // TableChoices lists the lines this actor can say at a nearby table on the
 // turn after this state.
 func (s State) TableChoices(scope Scope, actor string) ([]DialogueChoice, error) {
-	if s.Bakery == nil {
+	if s.Town == nil {
 		return nil, fmt.Errorf("this timeline has no bakery")
 	}
-	next := *s.Bakery
+	next := *s.Town
 	next.now = s.Clock.Tick() + 1
 	return next.TableChoices(scope, actor)
 }
 
 // TableChoices lists the questions this actor can put to a nearby table, or none.
-func (b *Bakery) TableChoices(scope Scope, actor string) ([]DialogueChoice, error) {
+func (b *Town) TableChoices(scope Scope, actor string) ([]DialogueChoice, error) {
 	view, err := b.Observe(scope, actor)
 	if err != nil {
 		return nil, err
@@ -53,7 +53,7 @@ func (b *Bakery) TableChoices(scope Scope, actor string) ([]DialogueChoice, erro
 
 // Everyone else sitting together at the second table, the most recent speaker
 // first. The asker must be within reach of the table and see each of them.
-func (b *Bakery) tableMembers(view Observation) []string {
+func (b *Town) tableMembers(view Observation) []string {
 	if b.ContentVersion < secondTableVersion {
 		return nil
 	}
@@ -82,7 +82,7 @@ func (b *Bakery) tableMembers(view Observation) []string {
 
 // Whoever has a memory that fits the question answers for the table. If
 // nobody does, the last person to speak there says so. The others let it stand.
-func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
+func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
 	var choice DialogueChoice
 	for _, q := range tableQuestions {
 		if q.Line == line {
@@ -117,7 +117,7 @@ func (b *Bakery) askTable(view Observation, line SpeechLine) (spatialEffect, *ac
 }
 
 // askWholeTable puts an ordinary question to everyone at the table.
-func (b *Bakery) askWholeTable(view Observation, line SpeechLine, members []string) (spatialEffect, *actionFailure) {
+func (b *Town) askWholeTable(view Observation, line SpeechLine, members []string) (spatialEffect, *actionFailure) {
 	var choice DialogueChoice
 	for _, q := range tableQuestions {
 		if q.Line == line {
@@ -161,7 +161,7 @@ func (b *Bakery) askWholeTable(view Observation, line SpeechLine, members []stri
 // the most outgoing person who knows answers. An introvert who is the only
 // one who knows lets someone else reply. If nobody knows, the most outgoing
 // person says so. Ties keep the table's order.
-func (b *Bakery) tableAnswerer(circle, members []string, knows func(string) bool) string {
+func (b *Town) tableAnswerer(circle, members []string, knows func(string) bool) string {
 	if len(members) == 0 {
 		return ""
 	}
@@ -209,7 +209,7 @@ const chimeInLevel = 7
 // people never answer for others. The roll is keyed by the turn, so asking
 // again later can turn out differently while a replay of the same history
 // always does the same thing.
-func (b *Bakery) speaksUp(id string, circle []string) bool {
+func (b *Town) speaksUp(id string, circle []string) bool {
 	outgoing := b.readinessIn(id, circle)
 	if b.ContentVersion < speakUpChanceVersion {
 		return outgoing >= chimeInLevel
@@ -226,7 +226,7 @@ func speakUpRoll(seed int64, id string, tick int64) uint64 {
 
 // When the person asked has nothing to say, an outgoing person sitting with
 // them who knows answers first. The reply belongs to whoever gave it.
-func (b *Bakery) chimeIn(view Observation, asked string, choice DialogueChoice, exchange Exchange) (spatialEffect, bool) {
+func (b *Town) chimeIn(view Observation, asked string, choice DialogueChoice, exchange Exchange) (spatialEffect, bool) {
 	line := choice.Line
 	if b.ContentVersion < chimeInVersion || !slices.ContainsFunc(tableQuestions, func(q DialogueChoice) bool { return q.Line == line }) {
 		return spatialEffect{}, false

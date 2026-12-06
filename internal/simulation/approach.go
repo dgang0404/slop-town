@@ -25,7 +25,7 @@ func (r Result) SplitWalkArrival() (string, ObservedTarget) {
 
 // Resolve one ordinary step on a shortest visible route. Each subsequent
 // step must be submitted against the new state after the residents act.
-func (b *Bakery) approach(actorID, target string) (spatialEffect, *actionFailure) {
+func (b *Town) approach(actorID, target string) (spatialEffect, *actionFailure) {
 	actor := b.Entities[actorID]
 	start := actor.Placement.Cell
 	dest, err := b.PositionOf(target)

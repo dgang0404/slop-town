@@ -10,23 +10,23 @@ import (
 // Drawing someone into the talk makes them like you a little more. It is
 // one-way, and once they like you, having you at the table makes them readier.
 func TestDrawingSomeoneInWarmsThem(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 42)
-	if c.bakery.ContentVersion != latestTableVersion {
-		t.Fatal(c.bakery.ContentVersion)
+	if c.town.ContentVersion != latestTableVersion {
+		t.Fatal(c.town.ContentVersion)
 	}
 	walkTo(t, c, South, South)
 	circle := []string{guest, clerk, player}
-	if c.bakery.companyShift(guest, circle) != 0 || c.bakery.companyShift(clerk, circle) != 0 {
+	if c.town.companyShift(guest, circle) != 0 || c.town.companyShift(clerk, circle) != 0 {
 		t.Fatal("before")
 	}
 	drawn := map[string]int{}
-	var first *Bakery
+	var first *Town
 	var liked string
 	for i := 1; liked == "" && i <= 10; i++ {
-		me := c.bakery.Entities[player]
+		me := c.town.Entities[player]
 		me.Pleased, me.PleasedFade = 3, 60
-		c.bakery.Entities[player] = me
+		c.town.Entities[player] = me
 		choices, err := c.TableChoices(player)
 		if err != nil {
 			t.Fatal(err)
@@ -45,13 +45,13 @@ func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 			t.Fatal(r)
 		}
 		drawn[who]++
-		if got := c.bakery.Entities[who].Affection[player]; got != drawn[who] {
+		if got := c.town.Entities[who].Affection[player]; got != drawn[who] {
 			t.Fatal(who, drawn[who], got)
 		}
 		if first == nil {
-			first = c.bakery
+			first = c.town
 		}
-		t.Logf("draw %d: the %s, affection %d", i, c.bakery.Entities[who].Name, drawn[who])
+		t.Logf("draw %d: the %s, affection %d", i, c.town.Entities[who].Name, drawn[who])
 		if drawn[who] == likedLevel {
 			liked = who
 		}
@@ -60,7 +60,7 @@ func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 	if got := first.Entities[guest].Affection[player] + first.Entities[clerk].Affection[player]; got != 1 {
 		t.Fatal("a staged turn changed the committed state", got)
 	}
-	b := c.bakery
+	b := c.town
 	if liked == "" || !b.likes(liked, player) || b.likes(player, liked) || len(b.Entities[player].Affection) != 0 {
 		t.Fatal(liked, b.Entities[liked].Affection, b.Entities[player].Affection)
 	}
@@ -74,8 +74,8 @@ func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 
 // A reply that thanks the speaker makes them like the one who replied.
 func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
-	b := feelingsTown(t, 42).bakery
+	const player, guest = "town/player", "town/guest"
+	b := feelingsTown(t, 42).town
 	thanked := Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: guest, Dialogue: Exchange{Reply: "Thanks for telling me."}}}
 	plain := Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: guest, Dialogue: Exchange{Reply: "Not that I know of."}}}
 	b.advanceAffection([]Event{plain})
@@ -90,12 +90,12 @@ func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 	}
 	// Not toward something that isn't a person, and not before version 49.
 	toCrate := thanked
-	toCrate.Payload.Target = "bakery/crate"
+	toCrate.Payload.Target = "town/crate"
 	b.advanceAffection([]Event{toCrate})
-	if _, ok := b.Entities[player].Affection["bakery/crate"]; ok {
+	if _, ok := b.Entities[player].Affection["town/crate"]; ok {
 		t.Fatal("liked a crate")
 	}
-	old := feelingsTown(t, 42).bakery
+	old := feelingsTown(t, 42).town
 	old.ContentVersion = calmerTalkOverVersion
 	old.advanceAffection([]Event{thanked})
 	if old.Entities[player].Affection != nil || old.likes(player, guest) {
@@ -104,7 +104,7 @@ func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 }
 
 func TestSavedAffectionIsChecked(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	for _, tc := range []struct {
 		name    string
@@ -114,13 +114,13 @@ func TestSavedAffectionIsChecked(t *testing.T) {
 	}{
 		{"liked", map[string]int{guest: 3}, affectionVersion, true},
 		{"self", map[string]int{player: 1}, affectionVersion, false},
-		{"thing", map[string]int{"bakery/crate": 1}, affectionVersion, false},
+		{"thing", map[string]int{"town/crate": 1}, affectionVersion, false},
 		{"zero", map[string]int{guest: 0}, affectionVersion, false},
 		{"too much", map[string]int{guest: maxAffection + 1}, affectionVersion, false},
 		{"old town", map[string]int{guest: 1}, calmerTalkOverVersion, false},
 	} {
-		b := *c.bakery
-		b.Entities = maps.Clone(c.bakery.Entities)
+		b := *c.town
+		b.Entities = maps.Clone(c.town.Entities)
 		b.ContentVersion = tc.version
 		me := b.Entities[player]
 		me.Affection = tc.liking

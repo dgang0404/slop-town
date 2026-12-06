@@ -21,11 +21,11 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore [
 	fmt.Fprintln(out, "People I’ve met")
 	people := make(map[string]*personMemory)
 	var order []string
-	meet := func(person simulation.ObservedTarget, date simulation.BakeryDate, meeting string) {
+	meet := func(person simulation.ObservedTarget, date simulation.TownDate, meeting string) {
 		if person.Ref == "" || people[person.Ref] != nil {
 			return
 		}
-		people[person.Ref] = &personMemory{name: person.Name, meeting: meeting + " on " + strings.ToLower(formatBakeryDate(date)) + "."}
+		people[person.Ref] = &personMemory{name: person.Name, meeting: meeting + " on " + strings.ToLower(formatTownDate(date)) + "."}
 		order = append(order, person.Ref)
 	}
 	// On easy the reader has a history in town before the journal begins.
@@ -43,7 +43,7 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore [
 		meet(page.IntroducedTo, page.Date, "I introduced myself")
 		for _, sight := range page.Witnessed {
 			if sight.Action == simulation.ActionIntroduce {
-				meet(sight.Actor, page.Date, "They introduced themselves to me")
+				meet(sight.Actor, page.Date, capitalizeFirst(phraseSubject(sight.PronounSubject))+" introduced "+phraseReflexive(sight.PronounSubject)+" to me")
 			}
 		}
 	}
@@ -55,10 +55,10 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore [
 		talk := page.Conversation
 		if p := people[talk.WithRef]; p != nil {
 			if talk.Address != "" {
-				p.address = "Mailing address: " + talk.Address + ". Shared on " + strings.ToLower(formatBakeryDate(page.Date)) + "."
+				p.address = "Mailing address: " + talk.Address + ". Shared on " + strings.ToLower(formatTownDate(page.Date)) + "."
 			}
 			if talk.Number != "" {
-				p.phone = "Telephone: " + talk.Number + ". Shared on " + strings.ToLower(formatBakeryDate(page.Date)) + "."
+				p.phone = "Telephone: " + talk.Number + ". Shared on " + strings.ToLower(formatTownDate(page.Date)) + "."
 			}
 			words := talk.Words
 			if talk.IStarted {

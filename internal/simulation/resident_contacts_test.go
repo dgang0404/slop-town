@@ -10,7 +10,7 @@ import (
 )
 
 func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
-	setup := townCatalog(BakerySetup{SecondTable: true, MinuteClock: true, Difficulty: SuperHard, Town: TownCustom, Population: 12,
+	setup := townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Difficulty: SuperHard, Town: TownCustom, Population: 12,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			w, err := lexicon.Workplace(draw)
@@ -27,7 +27,7 @@ func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := c.bakery
+	b := c.town
 	h := b.Home
 	if h == nil || !b.isTownsfolk(h.Host) || b.isChild(h.Host) || b.homeOf(h.Host).Outside != h.Outside || !b.recognizes(b.playerID(), h.Host) {
 		t.Fatal("expected a home with an adult host and a shared street address", h)
@@ -37,14 +37,14 @@ func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
 	}
 	moveTo(b, b.playerID(), Placement{Cell: h.Outside})
 	r := c.Submit(b.playerID(), spatialProposal(c, "home", ActionGoHome, ActionArgs{}))
-	if r.Status != "accepted" || c.bakery.Entities[b.playerID()].Placement.Cell != h.Entry {
+	if r.Status != "accepted" || c.town.Entities[b.playerID()].Placement.Cell != h.Entry {
 		t.Fatal(r)
 	}
-	data, err := c.bakery.Snapshot()
+	data, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err = RestoreBakery(data, scope.WorldID, c.clock)
+	b, err = RestoreTown(data, scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
 
 func TestRequestFromNamedResident(t *testing.T) {
 	for seed := range int64(12) {
-		b := townOf(t, seed, TownCustom, 12, nil).bakery
+		b := townOf(t, seed, TownCustom, 12, nil).town
 		q := &b.Quests[0]
 		if !b.isTownsfolk(q.Giver) {
 			continue
@@ -106,7 +106,7 @@ func TestRequestFromNamedResident(t *testing.T) {
 }
 
 func TestKeepsakeLeavesRoomForAssignedItem(t *testing.T) {
-	b := mysteryTown(t, 129).bakery
+	b := mysteryTown(t, 129).town
 	m := b.Mystery
 	if b.canCarry(m.Culprit, b.Entities[m.Weapon], false) != nil {
 		t.Fatal("the assigned keepsake prevents the resident from fetching their item")

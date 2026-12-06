@@ -7,7 +7,7 @@ import (
 
 // Someone given what they asked for is pleased; a plain gift isn't a reaction.
 func TestBeingHelpedPleases(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	if rs := b.reactionsTo(Event{Kind: "item_given", ActorID: player, Payload: EventPayload{HolderID: guest}}); len(rs) != 0 {
 		t.Fatal("a gift nobody asked for pleased someone", rs)
 	}
@@ -18,15 +18,15 @@ func TestBeingHelpedPleases(t *testing.T) {
 	if felt := b.react(rs[0]); felt != FeltPleased || b.Entities[guest].Pleased != 1 {
 		t.Fatal(felt, b.Entities[guest].Pleased)
 	}
-	if old := feelingsTown(t, 42).bakery; len(old.reactionsTo(Event{Kind: "item_given", Payload: EventPayload{HolderID: guest, Errand: "x"}})) != 0 {
+	if old := feelingsTown(t, 42).town; len(old.reactionsTo(Event{Kind: "item_given", Payload: EventPayload{HolderID: guest, Errand: "x"}})) != 0 {
 		t.Fatal("an older town reacted")
 	}
 }
 
 // Finding out a rumor was made up irritates whoever asked, unless they're easygoing.
 func TestALieFoundOutIrritates(t *testing.T) {
-	b := townWith(t, 1, TownTown, 0, -1, nil).bakery
-	rumor := NotebookEntry{Tick: 1, SourceSequence: 1 << 40, Subject: clerk, Action: ActionSpeak, Witness: guest, About: "bakery/porter"}
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
+	rumor := NotebookEntry{Tick: 1, SourceSequence: 1 << 40, Subject: clerk, Action: ActionSpeak, Witness: guest, About: "town/porter"}
 	b.Notebooks = map[string][]NotebookEntry{player: {rumor}}
 	asked := Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: guest,
 		Dialogue: Exchange{Statement: SpeechLine{Intent: "ask_witness", Source: rumor.SourceSequence}}}}
@@ -55,7 +55,7 @@ func TestALieFoundOutIrritates(t *testing.T) {
 func TestBadNews(t *testing.T) {
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
-		b := c.bakery
+		b := c.town
 		if !found || len(b.homeOf(b.Mystery.Victim).household()) < 2 {
 			continue
 		}

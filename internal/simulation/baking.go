@@ -8,7 +8,7 @@ const trainedKneads = 2
 
 // atPrepBench reports whether the actor stands at the prep bench, the only place
 // kneading works, so the actions list offers it only there.
-func (b *Bakery) atPrepBench(actorID string) bool {
+func (b *Town) atPrepBench(actorID string) bool {
 	cell := b.Entities[actorID].Placement.Cell
 	if !b.isFloorCell(cell) || b.Cells[cell.Y][cell.X].SpaceID != b.InteriorID {
 		return false
@@ -22,7 +22,7 @@ func (b *Bakery) atPrepBench(actorID string) bool {
 	return cell == b.PrepCell
 }
 
-func (b *Bakery) knead(actor SpatialEntity, actorID string) (spatialEffect, *actionFailure) {
+func (b *Town) knead(actor SpatialEntity, actorID string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < bakingContentVersion || actor.Kind != Actor {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.kneadUnavailableHere()}
 	}
@@ -55,7 +55,7 @@ func (b *Bakery) knead(actor SpatialEntity, actorID string) (spatialEffect, *act
 	}, nil
 }
 
-func (b *Bakery) validateBaking(id string, actor SpatialEntity) error {
+func (b *Town) validateBaking(id string, actor SpatialEntity) error {
 	onTownTime := b.MinuteClock && b.ClockRules >= bakingOnTownTime && b.ContentVersion >= bakingContentVersion && actor.Kind == Actor
 	if actor.KneadTick < 0 || (actor.KneadTick != 0 && (!onTownTime || actor.BakingKneads == 0)) ||
 		(onTownTime && actor.BakingKneads != 0 && actor.KneadTick == 0) {

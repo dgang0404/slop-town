@@ -9,14 +9,14 @@ import (
 
 // accuse has the player, beside them, accuse someone.
 func accuse(c *Coordinator, request, id, place, weapon string) Result {
-	moveTo(c.bakery, "bakery/player", Placement{Cell: c.bakery.Entities[id].Placement.Cell})
-	return c.Submit("bakery/player", spatialProposal(c, request, ActionAccuse, ActionArgs{Target: id, Place: place, Weapon: weapon}))
+	moveTo(c.town, "town/player", Placement{Cell: c.town.Entities[id].Placement.Cell})
+	return c.Submit("town/player", spatialProposal(c, request, ActionAccuse, ActionArgs{Target: id, Place: place, Weapon: weapon}))
 }
 
 // chronicleText is the whole chronicle, one line after another.
 func chronicleText(t *testing.T, c *Coordinator) string {
 	t.Helper()
-	days, err := c.bakery.Chronicle(historyVisit(c))
+	days, err := c.town.Chronicle(historyVisit(c))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func chronicleText(t *testing.T, c *Coordinator) string {
 func solvedTown(t *testing.T) *Coordinator {
 	t.Helper()
 	for seed := range int64(12) {
-		if c, found := untilFound(t, seed); found && c.bakery.Entities[c.bakery.Mystery.Culprit].aware() {
+		if c, found := untilFound(t, seed); found && c.town.Entities[c.town.Mystery.Culprit].aware() {
 			return c
 		}
 	}
@@ -45,13 +45,13 @@ func solvedTown(t *testing.T) *Coordinator {
 // chronicle records it, and nobody can accuse anyone after.
 func TestAccusingRightly(t *testing.T) {
 	c := solvedTown(t)
-	m := *c.bakery.Mystery
-	weapon := c.bakery.Entities[m.Weapon].Name
+	m := *c.town.Mystery
+	weapon := c.town.Entities[m.Weapon].Name
 	r := accuse(c, "accuse", m.Culprit, m.Place, "the "+strings.ToUpper(weapon))
-	b := c.bakery
+	b := c.town
 	victim := b.Entities[m.Victim].Name
 	want := fmt.Sprintf("%s did it, in %s, with the %s, to %s, because they owed %s money.", b.Entities[m.Culprit].Name, b.crimePlace(), weapon, victim, victim)
-	if r.Status != "accepted" || !strings.Contains(r.Message, want) || b.Mystery.Solved != "bakery/player" || len(b.Mystery.Wrong) != 0 {
+	if r.Status != "accepted" || !strings.Contains(r.Message, want) || b.Mystery.Solved != "town/player" || len(b.Mystery.Wrong) != 0 {
 		t.Fatal(r, want, b.Mystery)
 	}
 	if !strings.Contains(chronicleText(t, c), "accuses "+b.Entities[m.Culprit].Name) || !strings.Contains(chronicleText(t, c), "It's the truth.") {
@@ -60,8 +60,8 @@ func TestAccusingRightly(t *testing.T) {
 	if r := accuse(c, "again", m.Culprit, m.Place, weapon); r.Status == "accepted" || !strings.Contains(r.Message, "It's over now.") {
 		t.Fatal("accused again", r)
 	}
-	if !restores(t, c.bakery, c) {
-		t.Fatal(c.bakery.Validate())
+	if !restores(t, c.town, c) {
+		t.Fatal(c.town.Validate())
 	}
 }
 
@@ -69,28 +69,28 @@ func TestAccusingRightly(t *testing.T) {
 // lets the culprit get away. Right person in the wrong place is still wrong.
 func TestAccusingWrongly(t *testing.T) {
 	c := solvedTown(t)
-	m := *c.bakery.Mystery
-	weapon := c.bakery.Entities[m.Weapon].Name
+	m := *c.town.Mystery
+	weapon := c.town.Entities[m.Weapon].Name
 	wrongPlace := PlaceHome
 	if m.Place == PlaceHome {
 		wrongPlace = PlaceStreet
 	}
-	before := c.bakery.Entities[m.Culprit].Trust["bakery/player"]
+	before := c.town.Entities[m.Culprit].Trust["town/player"]
 	r := accuse(c, "wrong-place", m.Culprit, wrongPlace, weapon)
-	if r.Status != "accepted" || !strings.Contains(r.Message, c.bakery.Entities[m.Culprit].Name+" is hurt.") || strings.Contains(r.Message, "got away") ||
-		c.bakery.Mystery.Wrong["bakery/player"] != 1 || c.bakery.Entities[m.Culprit].Trust["bakery/player"] != before-wrongCost {
-		t.Fatal(r, c.bakery.Mystery, c.bakery.Entities[m.Culprit].Trust)
+	if r.Status != "accepted" || !strings.Contains(r.Message, c.town.Entities[m.Culprit].Name+" is hurt.") || strings.Contains(r.Message, "got away") ||
+		c.town.Mystery.Wrong["town/player"] != 1 || c.town.Entities[m.Culprit].Trust["town/player"] != before-wrongCost {
+		t.Fatal(r, c.town.Mystery, c.town.Entities[m.Culprit].Trust)
 	}
 	var innocent string
-	for n := 1; n <= c.bakery.townsfolkCount(); n++ {
-		if id := c.bakery.TownsfolkID(n); id != m.Victim && id != m.Culprit && c.bakery.Entities[id].aware() {
+	for n := 1; n <= c.town.townsfolkCount(); n++ {
+		if id := c.town.TownsfolkID(n); id != m.Victim && id != m.Culprit && c.town.Entities[id].aware() {
 			innocent = id
 			break
 		}
 	}
 	r = accuse(c, "wrong-person", innocent, m.Place, weapon)
-	if r.Status != "accepted" || !strings.Contains(r.Message, c.bakery.Entities[m.Culprit].Name+" got away. They owed "+c.bakery.Entities[m.Victim].Name+" money.") || !c.bakery.Mystery.Escaped {
-		t.Fatal("the culprit didn't get away on hard's second wrong guess", r, c.bakery.Mystery)
+	if r.Status != "accepted" || !strings.Contains(r.Message, c.town.Entities[m.Culprit].Name+" got away. They owed "+c.town.Entities[m.Victim].Name+" money.") || !c.town.Mystery.Escaped {
+		t.Fatal("the culprit didn't get away on hard's second wrong guess", r, c.town.Mystery)
 	}
 	if r := accuse(c, "after", m.Culprit, m.Place, weapon); r.Status == "accepted" {
 		t.Fatal("accused after it was over", r)
@@ -98,8 +98,8 @@ func TestAccusingWrongly(t *testing.T) {
 	if !strings.Contains(chronicleText(t, c), "gets away.") {
 		t.Fatal("the chronicle doesn't tell the escape")
 	}
-	if !restores(t, c.bakery, c) {
-		t.Fatal(c.bakery.Validate())
+	if !restores(t, c.town, c) {
+		t.Fatal(c.town.Validate())
 	}
 }
 
@@ -107,25 +107,25 @@ func TestAccusingWrongly(t *testing.T) {
 // with something that isn't in town.
 func TestAccusingNeedsACause(t *testing.T) {
 	early := mysteryTown(t, 0)
-	m := *early.bakery.Mystery
-	weapon := early.bakery.Entities[m.Weapon].Name
+	m := *early.town.Mystery
+	weapon := early.town.Entities[m.Weapon].Name
 	if r := accuse(early, "early", m.Culprit, m.Place, weapon); r.Status == "accepted" {
 		t.Fatal("accused before anything happened", r)
 	}
 	c := solvedTown(t)
-	m = *c.bakery.Mystery
+	m = *c.town.Mystery
 	if r := accuse(c, "spoon", m.Culprit, m.Place, "wooden spoon"); r.Status == "accepted" {
 		t.Fatal("accused with a spoon", r)
 	}
 	if r := accuse(c, "nowhere", m.Culprit, "garden", weapon); r.Status == "accepted" {
 		t.Fatal("accused somewhere unknown", r)
 	}
-	moveTo(c.bakery, "bakery/player", Placement{Cell: c.bakery.streetEnd()})
-	if c.bakery.Entities[m.Culprit].Placement.Cell.FloorID == c.bakery.FloorID && manhattanDistance(c.bakery.Entities[m.Culprit].Placement.Cell, c.bakery.streetEnd()) <= 1 {
+	moveTo(c.town, "town/player", Placement{Cell: c.town.streetEnd()})
+	if c.town.Entities[m.Culprit].Placement.Cell.FloorID == c.town.FloorID && manhattanDistance(c.town.Entities[m.Culprit].Placement.Cell, c.town.streetEnd()) <= 1 {
 		return
 	}
-	r := c.Submit("bakery/player", spatialProposal(c, "far", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: weapon}))
-	if r.Status == "accepted" || c.bakery.Mystery.Solved != "" {
+	r := c.Submit("town/player", spatialProposal(c, "far", ActionAccuse, ActionArgs{Target: m.Culprit, Place: m.Place, Weapon: weapon}))
+	if r.Status == "accepted" || c.town.Mystery.Solved != "" {
 		t.Fatal("accused from afar", r)
 	}
 }
@@ -137,21 +137,21 @@ func TestAccusationRules(t *testing.T) {
 			t.Fatal(level, got, want)
 		}
 	}
-	for name, breakIt := range map[string]func(*Bakery){
-		"solved and escaped": func(b *Bakery) { b.Mystery.Solved, b.Mystery.Escaped = "bakery/player", true },
-		"too many wrong":     func(b *Bakery) { b.Mystery.Wrong = map[string]int{"bakery/player": 3} },
-		"escaped too soon":   func(b *Bakery) { b.Mystery.Wrong, b.Mystery.Escaped = map[string]int{"bakery/player": 1}, true },
-		"a spoon solved it":  func(b *Bakery) { b.Mystery.Solved = "bakery/spoon" },
+	for name, breakIt := range map[string]func(*Town){
+		"solved and escaped": func(b *Town) { b.Mystery.Solved, b.Mystery.Escaped = "town/player", true },
+		"too many wrong":     func(b *Town) { b.Mystery.Wrong = map[string]int{"town/player": 3} },
+		"escaped too soon":   func(b *Town) { b.Mystery.Wrong, b.Mystery.Escaped = map[string]int{"town/player": 1}, true },
+		"a spoon solved it":  func(b *Town) { b.Mystery.Solved = "town/spoon" },
 	} {
 		c := solvedTown(t)
-		breakIt(c.bakery)
-		if c.bakery.Validate() == nil {
+		breakIt(c.town)
+		if c.town.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
 	}
 	early := mysteryTown(t, 0)
-	early.bakery.Mystery.Solved = "bakery/player"
-	if early.bakery.Validate() == nil {
+	early.town.Mystery.Solved = "town/player"
+	if early.town.Validate() == nil {
 		t.Fatal("solved before it was found")
 	}
 }

@@ -31,13 +31,13 @@ func TestNotebookRecordsVisibleChanges(t *testing.T) {
 		baker:  nil,
 		player: {{Tick: 12, SourceSequence: rest.Sequence, Subject: baker, Action: ActionRest}},
 	} {
-		got, err := c.bakery.Notebook(owner)
+		got, err := c.town.Notebook(owner)
 		if err != nil || !slices.Equal(got, want) {
 			t.Fatalf("%s: got %+v, want %+v, %v", owner, got, want, err)
 		}
 		if len(got) > 0 {
 			got[0].Tick = 999
-			again, _ := c.bakery.Notebook(owner)
+			again, _ := c.town.Notebook(owner)
 			if !slices.Equal(again, want) {
 				t.Fatal("reading a notebook exposed the original entries")
 			}
@@ -47,7 +47,7 @@ func TestNotebookRecordsVisibleChanges(t *testing.T) {
 
 func TestNotebookRestoreChecksSightings(t *testing.T) {
 	const player, baker = "town/player", "town/baker"
-	c, err := (BakerySetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,12 +65,12 @@ func TestNotebookRestoreChecksSightings(t *testing.T) {
 		{baker, []NotebookEntry{{Tick: 2, SourceSequence: 2, Subject: player, Action: ActionRest}}},
 		{baker, []NotebookEntry{{Tick: 1, SourceSequence: 2, Subject: player, Action: ActionClose, Target: "town/spoon"}}},
 	} {
-		c.bakery.Notebooks = map[string][]NotebookEntry{tc.owner: tc.entries}
-		data, err := c.bakery.Snapshot()
+		c.town.Notebooks = map[string][]NotebookEntry{tc.owner: tc.entries}
+		data, err := c.town.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreBakery(data, "town", c.clock); err == nil {
+		if _, err := RestoreTown(data, "town", c.clock); err == nil {
 			t.Fatalf("accepted invalid notebook %+v", tc)
 		}
 	}

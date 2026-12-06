@@ -13,18 +13,18 @@ import (
 // player can choose how many instead.
 func TestBusinessesOnTheStreet(t *testing.T) {
 	for seed := range int64(20) {
-		v := townWith(t, seed, TownVillage, 0, -1, nil).bakery
+		v := townWith(t, seed, TownVillage, 0, -1, nil).town
 		if n := len(v.Businesses); n < 1 || n > 2 {
 			t.Fatal(seed, n)
 		}
-		tn := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		tn := townWith(t, seed, TownTown, 0, -1, nil).town
 		if n := len(tn.Businesses); n < 2 || n > max(2, tn.Population/8) {
 			t.Fatal(seed, n, tn.Population)
 		}
 	}
 	c := townWith(t, 42, TownCustom, 30, 4, nil)
-	b := c.bakery
-	if len(b.Businesses) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != bakeryHeight+(len(b.Homes)+4+1)/2 {
+	b := c.town
+	if len(b.Businesses) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+(len(b.Homes)+4+1)/2 {
 		t.Fatal(len(b.Businesses), len(b.Cells))
 	}
 	kinds, workers, numbers := map[string]bool{}, map[string]bool{}, map[int]bool{}
@@ -44,10 +44,10 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("a town with businesses doesn't restore")
 	}
-	if b := townWith(t, 42, TownCustom, 9, 0, nil).bakery; len(b.Businesses) != 0 {
+	if b := townWith(t, 42, TownCustom, 9, 0, nil).town; len(b.Businesses) != 0 {
 		t.Fatal("asked for none, got", len(b.Businesses))
 	}
-	if _, err := (BakerySetup{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 9, Businesses: 6, BusinessesChosen: true}).NewCoordinator(Scope{"bakery", "main"}, 42); err == nil {
+	if _, err := (TownSetup{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 9, Businesses: 6, BusinessesChosen: true}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
 		t.Fatal("six businesses with five townsfolk to work in them")
 	}
 }
@@ -57,14 +57,14 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 // business, as the seed picks.
 func TestADayAtWork(t *testing.T) {
 	c := townWith(t, 42, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	atWork := map[string]int{}
 	visited := map[string]bool{}
 	for minute := range 11*60 + 30 {
-		if r := c.Submit("bakery/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
-		now := c.bakery
+		now := c.town
 		for i := range now.Businesses {
 			bz := &now.Businesses[i]
 			if now.Entities[bz.Worker].Placement.Cell.FloorID == bz.FloorID {
@@ -94,16 +94,16 @@ func TestADayAtWork(t *testing.T) {
 		if k.Opens*60 <= dayStartMinute {
 			hours -= manhattanDistance(b.homeOf(bz.Worker).Outside, bz.Outside) + 2
 		}
-		if atWork[bz.Worker] < hours || !c.bakery.atHome(c.bakery.Entities[bz.Worker].Placement.Cell) {
+		if atWork[bz.Worker] < hours || !c.town.atHome(c.town.Entities[bz.Worker].Placement.Cell) {
 			t.Fatal(bz.Worker, k.ID, atWork[bz.Worker], hours)
 		}
 	}
 	// From needsVersion, each chooses their outing by need (needs.go):
 	// everyone who chose the bakery or a shop went in.
 	chose := 0
-	for n := 1; n <= c.bakery.townsfolkCount(); n++ {
-		id := c.bakery.TownsfolkID(n)
-		if o := c.bakery.Entities[id].Outing; o == b.InteriorID || c.bakery.businessOn(o) != nil {
+	for n := 1; n <= c.town.townsfolkCount(); n++ {
+		id := c.town.TownsfolkID(n)
+		if o := c.town.Entities[id].Outing; o == b.InteriorID || c.town.businessOn(o) != nil {
 			chose++
 			if !visited[id] {
 				t.Fatal(id, "chose", o, "but never went in")
@@ -115,7 +115,7 @@ func TestADayAtWork(t *testing.T) {
 	}
 	inShops := false
 	for seed := range int64(10) {
-		x := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		x := townWith(t, seed, TownTown, 0, -1, nil).town
 		for n := 1; n <= x.townsfolkCount(); n++ {
 			if place, _, _ := x.outingPlan(x.TownsfolkID(n), 1); x.workplaceOf(x.TownsfolkID(n)) == nil && place != x.InteriorID {
 				inShops = true
@@ -130,15 +130,15 @@ func TestADayAtWork(t *testing.T) {
 // The player goes into an open business by the same command as the bakery,
 // meets whoever works there, and goes out again; out of hours it's closed.
 func TestGoingIntoABusiness(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := townWith(t, 42, TownCustom, 9, 1, nil)
-	b := c.bakery
+	b := c.town
 	bz := &b.Businesses[0]
 	name := b.kindOf(bz).Name
 	if r := c.Submit(player, spatialProposal(c, "early", ActionGoInto, ActionArgs{Target: bz.FloorID})); b.kindOf(bz).Opens > 7 && (r.Status == "accepted" || !strings.Contains(r.Message, "is closed")) {
 		t.Fatal(r)
 	}
-	for minute := 0; !c.bakery.openAt(&c.bakery.Businesses[0], c.clock.Tick()+1); minute++ {
+	for minute := 0; !c.town.openAt(&c.town.Businesses[0], c.clock.Tick()+1); minute++ {
 		c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
 	}
 	for i := range 40 {
@@ -150,22 +150,22 @@ func TestGoingIntoABusiness(t *testing.T) {
 			break
 		}
 	}
-	if c.bakery.Entities[player].Placement.Cell.FloorID != bz.FloorID {
+	if c.town.Entities[player].Placement.Cell.FloorID != bz.FloorID {
 		t.Fatal("didn't get in")
 	}
 	for i := range 20 {
-		if c.bakery.Entities[bz.Worker].Placement.Cell.FloorID == bz.FloorID {
+		if c.town.Entities[bz.Worker].Placement.Cell.FloorID == bz.FloorID {
 			break
 		}
 		c.Submit(player, spatialProposal(c, fmt.Sprint("await-", i), ActionWait, ActionArgs{}))
 	}
-	if choices, err := c.bakery.DialogueChoices(c.scope, player, bz.Worker); err != nil || len(choices) == 0 {
+	if choices, err := c.town.DialogueChoices(c.scope, player, bz.Worker); err != nil || len(choices) == 0 {
 		t.Fatal("can't talk to the worker", choices, err)
 	}
-	if r := c.Submit(player, spatialProposal(c, "out", ActionGoOut, ActionArgs{})); r.Status != "accepted" || c.bakery.Entities[player].Placement.Cell != bz.Outside {
+	if r := c.Submit(player, spatialProposal(c, "out", ActionGoOut, ActionArgs{})); r.Status != "accepted" || c.town.Entities[player].Placement.Cell != bz.Outside {
 		t.Fatal(r)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("doesn't restore")
 	}
 }
@@ -176,42 +176,42 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := townWith(t, 42, TownCustom, 9, 1, lists).bakery; b.kindOf(&b.Businesses[0]).Name != "forge" {
+	if b := townWith(t, 42, TownCustom, 9, 1, lists).town; b.kindOf(&b.Businesses[0]).Name != "forge" {
 		t.Fatal(b.Businesses)
 	}
 	c := townWith(t, 42, TownCustom, 30, 2, lists)
-	b := c.bakery
+	b := c.town
 	for i := range b.Businesses {
 		shop := &b.Businesses[i]
-		alias := "bakery/" + strings.ReplaceAll(b.shopName(shop), " ", "-")
+		alias := "town/" + strings.ReplaceAll(b.shopName(shop), " ", "-")
 		if shop.Kind != "forge" || b.businessNamed(alias) != shop || b.businessNamed(shop.FloorID) != shop {
 			t.Fatal(alias, shop)
 		}
 	}
-	if b.businessNamed("bakery/forge") != nil || !restores(t, b, c) {
-		t.Fatalf("duplicate shops: alias %v, validation %v", b.businessNamed("bakery/forge"), b.Validate())
+	if b.businessNamed("town/forge") != nil || !restores(t, b, c) {
+		t.Fatalf("duplicate shops: alias %v, validation %v", b.businessNamed("town/forge"), b.Validate())
 	}
 	for _, bad := range []BusinessKind{{"owl", "owlery", "", 9, 17}, {"night", "night market", "trader", 20, 23}, {"short", "kiosk", "vendor", 9, 10}} {
 		if _, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{bad}}}}); err == nil {
 			t.Fatal(bad, "was accepted")
 		}
 	}
-	for name, breakIt := range map[string]func(*Bakery){
-		"same worker":   func(b *Bakery) { b.Businesses[1].Worker = b.Businesses[0].Worker },
-		"same location": func(b *Bakery) { b.Businesses[1].FloorID = b.Businesses[0].FloorID },
-		"unknown kind":  func(b *Bakery) { b.Businesses[0].Kind = "spaceport" },
-		"worker":        func(b *Bakery) { b.Businesses[0].Worker = "bakery/baker" },
-		"door renamed": func(b *Bakery) {
+	for name, breakIt := range map[string]func(*Town){
+		"same worker":   func(b *Town) { b.Businesses[1].Worker = b.Businesses[0].Worker },
+		"same location": func(b *Town) { b.Businesses[1].FloorID = b.Businesses[0].FloorID },
+		"unknown kind":  func(b *Town) { b.Businesses[0].Kind = "spaceport" },
+		"worker":        func(b *Town) { b.Businesses[0].Worker = "town/baker" },
+		"door renamed": func(b *Town) {
 			d := b.Entities[b.Businesses[0].Door]
 			d.Name = "door"
 			b.Entities[b.Businesses[0].Door] = d
 		},
-		"floor plan":  func(b *Bakery) { b.Businesses[0].Cells[1][1].Wall = true },
-		"older town":  func(b *Bakery) { b.ContentVersion = outingVersion },
-		"no street":   func(b *Bakery) { b.Street = "" },
-		"same number": func(b *Bakery) { b.Businesses[0].Number = b.Homes[0].Number },
+		"floor plan":  func(b *Town) { b.Businesses[0].Cells[1][1].Wall = true },
+		"older town":  func(b *Town) { b.ContentVersion = outingVersion },
+		"no street":   func(b *Town) { b.Street = "" },
+		"same number": func(b *Town) { b.Businesses[0].Number = b.Homes[0].Number },
 	} {
-		b := townWith(t, 42, TownCustom, 12, 2, nil).bakery
+		b := townWith(t, 42, TownCustom, 12, 2, nil).town
 		breakIt(b)
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")

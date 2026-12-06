@@ -6,7 +6,7 @@ import "testing"
 // A weapon's build shows when it's examined, from depthVersion, so it can be
 // matched to a wound. A weapon without a look, or an older town, shows none.
 func TestAWeaponShowsItsBuild(t *testing.T) {
-	b := mysteryTown(t, 42).bakery
+	b := mysteryTown(t, 42).town
 	looked := 0
 	for _, e := range b.Entities {
 		if e.Weapon == "" {

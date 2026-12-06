@@ -19,7 +19,7 @@ const (
 )
 
 // sceneExpression is how a person's face looks to someone else now.
-func (b *Bakery) sceneExpression(id string, e SpatialEntity) string {
+func (b *Town) sceneExpression(id string, e SpatialEntity) string {
 	if b.ContentVersion < expressionsVersion || e.Kind != Actor {
 		return ""
 	}
@@ -53,14 +53,14 @@ func (b *Bakery) sceneExpression(id string, e SpatialEntity) string {
 var expressionMemory = map[string]string{flushed: "'s face redden.", setJaw: "'s jaw tighten.", smiling: " smile.",
 	glancedAway: " glance away."} // A liar's face slipping (slips.go).
 
-func (b *Bakery) expressionWords(s NotebookEntry) string {
+func (b *Town) expressionWords(s NotebookEntry) string {
 	return "I saw " + b.theName(s.Subject) + expressionPhrase(s.Expression)
 }
 
 type face struct{ embarrassed, irritated, pleased int }
 
 // faces records how everyone looks before this turn's feelings are applied.
-func (b *Bakery) faces() map[string]face {
+func (b *Town) faces() map[string]face {
 	if b.ContentVersion < expressionsVersion {
 		return nil
 	}
@@ -75,7 +75,7 @@ func (b *Bakery) faces() map[string]face {
 
 // noticeExpressions gives everyone who can see a person whose feeling started
 // or grew this turn a memory of the change in their face.
-func (b *Bakery) noticeExpressions(before map[string]face, events []Event) []Event {
+func (b *Town) noticeExpressions(before map[string]face, events []Event) []Event {
 	if before == nil || len(events) < 2 {
 		return events
 	}

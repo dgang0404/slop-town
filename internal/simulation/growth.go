@@ -24,7 +24,7 @@ func stepCost(level, dir int) int {
 }
 
 // spokeUp is the experience for replying to a group while introverted.
-func (b *Bakery) spokeUp(id string, circle []string, answered bool) int {
+func (b *Town) spokeUp(id string, circle []string, answered bool) int {
 	if b.ContentVersion < growthVersion || b.Entities[id].Outgoing == 0 || b.readinessIn(id, circle) > introvertedLevel {
 		return 0
 	}
@@ -36,7 +36,7 @@ func (b *Bakery) spokeUp(id string, circle []string, answered bool) int {
 
 // breaksSilence is whether the readiest introvert at a quiet table speaks up
 // anyway to say nothing comes to mind. The chance is their readiness out of ten.
-func (b *Bakery) breaksSilence(id string, circle []string) bool {
+func (b *Town) breaksSilence(id string, circle []string) bool {
 	if b.ContentVersion < growthVersion {
 		return false
 	}
@@ -44,7 +44,7 @@ func (b *Bakery) breaksSilence(id string, circle []string) bool {
 }
 
 // lean adds experience and moves the level when it is enough.
-func (b *Bakery) lean(id string, points int) {
+func (b *Town) lean(id string, points int) {
 	e := b.Entities[id]
 	if b.ContentVersion < growthVersion || e.Kind != Actor || e.Outgoing == 0 || points == 0 {
 		return
@@ -69,7 +69,7 @@ func (b *Bakery) lean(id string, points int) {
 }
 
 // advanceGrowth applies this turn's experience.
-func (b *Bakery) advanceGrowth(events []Event) {
+func (b *Town) advanceGrowth(events []Event) {
 	if b.ContentVersion < growthVersion {
 		return
 	}
@@ -86,7 +86,7 @@ func (b *Bakery) advanceGrowth(events []Event) {
 }
 
 // aloneAt reports whether nobody else is in the actor's view.
-func (b *Bakery) aloneAt(scope Scope, id string) bool {
+func (b *Town) aloneAt(scope Scope, id string) bool {
 	view, err := b.Observe(scope, id)
 	if err != nil {
 		return false
@@ -100,7 +100,7 @@ func (b *Bakery) aloneAt(scope Scope, id string) bool {
 }
 
 // validateGrowth checks the experience against the level and where it started.
-func (b *Bakery) validateGrowth(id string, e SpatialEntity, start int) error {
+func (b *Town) validateGrowth(id string, e SpatialEntity, start int) error {
 	if e.Leaning == 0 && e.Grown == 0 {
 		return nil
 	}

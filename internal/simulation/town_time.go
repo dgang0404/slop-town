@@ -23,7 +23,7 @@ const (
 
 // bakeryOpen reports whether the workers keep their routine at this tick. On
 // the 24-turn day and in older minute-clock saves the bakery never closes.
-func (b *Bakery) bakeryOpen(tick int64) bool {
+func (b *Town) workplaceOpen(tick int64) bool {
 	if !b.MinuteClock || b.ClockRules < openingHours {
 		return true
 	}
@@ -43,7 +43,7 @@ func (b *Bakery) bakeryOpen(tick int64) bool {
 // anything new. On the 24-turn day a turn is about an hour, so every knead counts.
 const riseMinutes = 60
 
-func (b *Bakery) kneadCounts(actor SpatialEntity) bool {
+func (b *Town) kneadCounts(actor SpatialEntity) bool {
 	if !b.MinuteClock || b.ClockRules < bakingOnTownTime || actor.KneadTick == 0 {
 		return true
 	}
@@ -53,7 +53,7 @@ func (b *Bakery) kneadCounts(actor SpatialEntity) bool {
 // routineLeg is how long the workers stay with one station before switching.
 // It was four turns. On town time it is fifteen minutes, so a round between
 // the shopfront and the prep area takes half an hour.
-func (b *Bakery) routineLeg() int64 {
+func (b *Town) routineLeg() int64 {
 	if b.MinuteClock && b.ContentVersion >= livedInVersion {
 		return livedInLeg // An hour at each station (livedin.go).
 	}
@@ -65,9 +65,9 @@ func (b *Bakery) routineLeg() int64 {
 
 // A shift is eight legs: 32 turns, or two hours on town time. The baker's
 // workroom round fills its last two legs.
-func (b *Bakery) workShiftIndex(tick int64) int64 { return (tick - 1) / (8 * b.routineLeg()) }
+func (b *Town) workShiftIndex(tick int64) int64 { return (tick - 1) / (8 * b.routineLeg()) }
 
-func (b *Bakery) inWorkroomRound(tick int64) bool {
+func (b *Town) inWorkroomRound(tick int64) bool {
 	return (tick-1)%(8*b.routineLeg()) >= 6*b.routineLeg()
 }
 
@@ -78,7 +78,7 @@ var (
 )
 
 // longMinutes is how many minutes an action takes, or 0 for a one-turn action.
-func (b *Bakery) longMinutes(action ActionKind) int64 {
+func (b *Town) longMinutes(action ActionKind) int64 {
 	if !b.MinuteClock || b.ClockRules < longActionsOnTownTime {
 		return 0
 	}
@@ -88,7 +88,7 @@ func (b *Bakery) longMinutes(action ActionKind) int64 {
 // busyMinute carries on a long action the actor already started. The action's
 // effect happened on its first minute; the minutes after are spent finishing.
 // Asking for the same action again within its time carries on with it.
-func (b *Bakery) busyMinute(actorID string, action ActionKind) (spatialEffect, bool) {
+func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, bool) {
 	actor := b.Entities[actorID]
 	if b.now <= 0 || b.longMinutes(action) == 0 || actor.BusyWith != action || actor.BusyUntil < b.now {
 		return spatialEffect{}, false
@@ -103,7 +103,7 @@ func (b *Bakery) busyMinute(actorID string, action ActionKind) (spatialEffect, b
 // trackLongAction records the actor's long action after their turn. It reports
 // whether this turn carried one on, and whether the command goes on next turn.
 // Anything meant for the actor stops it; they can choose the action again.
-func (b *Bakery) trackLongAction(before *Bakery, actorID string, action ActionKind, tick int64, addressed bool) (busy, more bool, stop string) {
+func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, tick int64, addressed bool) (busy, more bool, stop string) {
 	was := before.Entities[actorID]
 	actor := b.Entities[actorID]
 	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
@@ -126,12 +126,12 @@ func (b *Bakery) trackLongAction(before *Bakery, actorID string, action ActionKi
 
 // A resident keeps to a long action the same way. They let their turns pass
 // until it is over, and a new long action starts its time.
-func (b *Bakery) residentBusy(id string, tick int64) bool {
+func (b *Town) residentBusy(id string, tick int64) bool {
 	actor := b.Entities[id]
 	return actor.BusyWith != "" && actor.BusyUntil >= tick
 }
 
-func (b *Bakery) trackResidentAction(id string, action ActionKind, tick int64) {
+func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 	if !b.MinuteClock || b.ClockRules < longActionsOnTownTime {
 		return
 	}
@@ -147,7 +147,7 @@ func (b *Bakery) trackResidentAction(id string, action ActionKind, tick int64) {
 var residentLongAction = map[string]ActionKind{"actor_rested": ActionRest, "dough_kneaded": ActionKnead, "plant_watered": ActionWater}
 
 // growthHour is how many turns stand for one hour of plant growth.
-func (b *Bakery) growthHour() int64 {
+func (b *Town) growthHour() int64 {
 	if b.MinuteClock && b.ClockRules >= plantsOnTownTime {
 		return 60
 	}
@@ -157,7 +157,7 @@ func (b *Bakery) growthHour() int64 {
 // stridesPerLevel is how many steps raise fatigue by one level. On the
 // 24-turn day a step stands for a long walk, so each one counts. On town time
 // twelve steps make a level, so walking for about an hour tires someone out.
-func (b *Bakery) stridesPerLevel() int {
+func (b *Town) stridesPerLevel() int {
 	if b.MinuteClock && b.ClockRules >= fatigueOnTownTime {
 		return 12
 	}
@@ -166,7 +166,7 @@ func (b *Bakery) stridesPerLevel() int {
 
 // stepsSinceRest is how many fatigue-building steps the actor has taken
 // since they last sat down, short of being tired.
-func (b *Bakery) stepsSinceRest(actor SpatialEntity) int {
+func (b *Town) stepsSinceRest(actor SpatialEntity) int {
 	return actor.Fatigue*b.stridesPerLevel() + actor.Strides
 }
 
@@ -174,14 +174,14 @@ func (b *Bakery) stepsSinceRest(actor SpatialEntity) int {
 // turns. On town time ReliefTurns and WeightTurns count minutes instead:
 // relief is a quick feeling of about an hour, and a heavy answer is an
 // everyday worry that takes a few hours to fade (group-talk-feelings.md §3).
-func (b *Bakery) reliefLength() int {
+func (b *Town) reliefLength() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return 60
 	}
 	return reliefDuration
 }
 
-func (b *Bakery) weightLength() int {
+func (b *Town) weightLength() int {
 	if b.MinuteClock && b.ClockRules >= feelingsOnTownTime {
 		return 4 * 60
 	}

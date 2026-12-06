@@ -11,16 +11,16 @@ import (
 // seeded roll for the turn, weighted by outgoing level, decides who does, and
 // retellings follow whoever actually spoke.
 func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
-	const player, guest, clerk = "bakery/player", "bakery/guest", "bakery/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
-	if c.bakery.ContentVersion != latestTableVersion {
-		t.Fatal(c.bakery.ContentVersion)
+	if c.town.ContentVersion != latestTableVersion {
+		t.Fatal(c.town.ContentVersion)
 	}
 	// From version 41 the roll uses readiness: the two know each other, so
 	// each is one step readier than their outgoing level.
-	circle := c.bakery.tableCircle()
-	g, k := c.bakery.readinessIn(guest, circle), c.bakery.readinessIn(clerk, circle)
-	if g != c.bakery.Entities[guest].Outgoing+1 || k != c.bakery.Entities[clerk].Outgoing+1 {
+	circle := c.town.tableCircle()
+	g, k := c.town.readinessIn(guest, circle), c.town.readinessIn(clerk, circle)
+	if g != c.town.Entities[guest].Outgoing+1 || k != c.town.Entities[clerk].Outgoing+1 {
 		t.Fatal(g, k)
 	}
 	opened := map[string]int{}
@@ -35,7 +35,7 @@ func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 			continue
 		}
 		want := guest
-		if !opensTable(c.bakery.Seed, e.Tick, g, k) {
+		if !opensTable(c.town.Seed, e.Tick, g, k) {
 			want = clerk
 		}
 		if e.ActorID != want || (e.Payload.Target != guest && e.Payload.Target != clerk) || e.Payload.Target == e.ActorID {
@@ -53,7 +53,7 @@ func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 		}
 		t.Fatal(opened, ticks)
 	}
-	if err := c.bakery.validateNotebooks(c.clock.Tick()); err != nil {
+	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 	// The guest retells the latest talk from their own side of it.
@@ -61,9 +61,9 @@ func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 	if lastOpener == guest {
 		words = "I asked the clerk whether we should come back after closing."
 	}
-	me := c.bakery.Entities[player]
-	me.Placement = c.bakery.Entities[guest].Placement
-	c.bakery.Entities[player] = me
+	me := c.town.Entities[player]
+	me.Placement = c.town.Entities[guest].Placement
+	c.town.Entities[player] = me
 	recent := SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}
 	if r := c.Submit(player, spatialProposal(c, "ask-guest", ActionSpeak, ActionArgs{Target: guest, Speech: recent})); r.Status != "accepted" || !strings.Contains(r.Message, words) {
 		t.Fatal(lastOpener, r)
@@ -88,9 +88,9 @@ func TestOpeningTheTableFollowsOutgoing(t *testing.T) {
 
 // A version 37 town keeps the guest opening every time.
 func TestTheGuestOpensInOlderTowns(t *testing.T) {
-	const player, guest = "bakery/player", "bakery/guest"
+	const player, guest = "town/player", "town/guest"
 	c := secondTableTown(t, true)
-	c.bakery.ContentVersion = speakUpChanceVersion
+	c.town.ContentVersion = speakUpChanceVersion
 	for c.clock.Tick() < 40 {
 		c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{}))
 	}

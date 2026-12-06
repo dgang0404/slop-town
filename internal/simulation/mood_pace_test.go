@@ -11,7 +11,7 @@ func TestMoodsMoveAtEachPersonsPace(t *testing.T) {
 	paces, swings := map[int]bool{}, map[int]int{}
 	var calmLow, nervousLow, warmGood, pricklyGood []int
 	for seed := range int64(6) {
-		b := townWith(t, seed, TownTown, 0, -1, nil).bakery
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
 		for _, id := range b.sortedActors() {
 			e := b.Entities[id]
 			low, good, swing := b.MoodPaceOf(id)
@@ -45,10 +45,10 @@ func TestMoodsMoveAtEachPersonsPace(t *testing.T) {
 
 	// A low mood fades at its owner's pace, and a swing moves it two steps.
 	c := mysteryTown(t, 1)
-	b := c.bakery
+	b := c.town
 	a, _ := unrelated(t, b)
 	withTraits(b, a, func(e *SpatialEntity) { e.Mood, e.MoodFade = -2, b.moodStepFor(a, -2) })
-	before := cloneBakery(b)
+	before := cloneTown(b)
 	b.advanceMood(before)
 	if got := b.Entities[a].MoodFade; got != b.moodStepFor(a, -2)-1 {
 		t.Fatal("the fade isn't the person's own", got)

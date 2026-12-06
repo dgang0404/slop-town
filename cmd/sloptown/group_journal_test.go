@@ -11,7 +11,7 @@ import (
 )
 
 func TestOverheardCheckInsAcrossSQLiteRestart(t *testing.T) {
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	for _, tc := range []struct {
 		name, start string
 		hearings    int

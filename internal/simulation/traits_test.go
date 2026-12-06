@@ -11,7 +11,7 @@ import (
 // other kinds have none.
 func TestEveryoneHasAPersonality(t *testing.T) {
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	differ := false
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
@@ -22,7 +22,7 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 		}
 		for _, name := range traitNames {
 			level := *e.trait(name)
-			if level < 1 || level > 10 || (id == "bakery/player" && level != traitMiddle) {
+			if level < 1 || level > 10 || (id == "town/player" && level != traitMiddle) {
 				t.Fatal(id, name, level)
 			}
 			if level != traitMiddle {
@@ -33,20 +33,20 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 	if !differ {
 		t.Fatal("every trait was in the middle")
 	}
-	if traits := b.Traits("bakery/guest"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.Entities["bakery/guest"].Outgoing}) {
+	if traits := b.Traits("town/guest"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.Entities["town/guest"].Outgoing}) {
 		t.Fatal(traits)
 	}
 	// Since workerOutgoingVersion the workers have all five, the outgoing level from the seed.
-	if traits := b.Traits("bakery/baker"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.workerOutgoing("baker") + b.Entities["bakery/baker"].Grown}) {
+	if traits := b.Traits("town/baker"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.workerOutgoing("baker") + b.Entities["town/baker"].Grown}) {
 		t.Fatal(traits)
 	}
 	// The same seed gives the same people; another seed, other people.
-	if again := feelingsTown(t, 42).bakery.Traits("bakery/clerk"); !slices.Equal(again, b.Traits("bakery/clerk")) {
+	if again := feelingsTown(t, 42).town.Traits("town/clerk"); !slices.Equal(again, b.Traits("town/clerk")) {
 		t.Fatal("the seed didn't decide the clerk's personality")
 	}
-	other := feelingsTown(t, 7).bakery
+	other := feelingsTown(t, 7).town
 	same := true
-	for _, id := range []string{"bakery/guest", "bakery/clerk", "bakery/baker", "bakery/porter"} {
+	for _, id := range []string{"town/guest", "town/clerk", "town/baker", "town/porter"} {
 		for _, name := range traitNames {
 			x, y := b.Entities[id], other.Entities[id]
 			if *x.trait(name) != *y.trait(name) {
@@ -57,7 +57,7 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 	if same {
 		t.Fatal("two seeds gave everyone the same personality")
 	}
-	if b := townOn(t, Medium, false).bakery; b.Entities["bakery/baker"].Nerves != 0 {
+	if b := townOn(t, Medium, false).town; b.Entities["town/baker"].Nerves != 0 {
 		t.Fatal("a practice town has personalities")
 	}
 	if !restores(t, b, c) {
@@ -69,7 +69,7 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 // focused, half as long for the calm, and as before in between and
 // before this version. Being pleased is unaffected.
 func TestNervesSetHowLongFeelingsLast(t *testing.T) {
-	b := feelingsTown(t, 42).bakery
+	b := feelingsTown(t, 42).town
 	for nerves, want := range map[int]int{1: 3 * 60, 3: 3 * 60, 5: 6 * 60, 6: 6 * 60, 7: 9 * 60, 10: 9 * 60} {
 		e := SpatialEntity{Kind: Actor, Nerves: nerves}
 		if got := b.irritatedStepFor(e); got != want {
@@ -90,25 +90,25 @@ func TestNervesSetHowLongFeelingsLast(t *testing.T) {
 // calm one, by the same rule in play.
 func TestAFocusedPersonStaysIrritatedLonger(t *testing.T) {
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	set := func(id string, nerves int) {
 		e := b.Entities[id]
 		e.Nerves = nerves
 		e.Irritated, e.IrritatedFade = 1, b.irritatedStepFor(e)
 		b.Entities[id] = e
 	}
-	set("bakery/guest", 10)
-	set("bakery/clerk", 1)
+	set("town/guest", 10)
+	set("town/clerk", 1)
 	minutes := map[string]int{}
 	for turn := 1; turn <= 10*60 && len(minutes) < 2; turn++ {
 		b.advanceGroupFeelings(nil)
-		for _, id := range []string{"bakery/guest", "bakery/clerk"} {
+		for _, id := range []string{"town/guest", "town/clerk"} {
 			if _, done := minutes[id]; !done && b.Entities[id].Irritated == 0 {
 				minutes[id] = turn
 			}
 		}
 	}
-	if minutes["bakery/clerk"] != 3*60 || minutes["bakery/guest"] != 9*60 {
+	if minutes["town/clerk"] != 3*60 || minutes["town/guest"] != 9*60 {
 		t.Fatal(minutes)
 	}
 }
@@ -119,18 +119,18 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 		"out of range": func(e *SpatialEntity) { e.Warm = 11 },
 		"missing one":  func(e *SpatialEntity) { e.Curious = 0 },
 	} {
-		b := feelingsTown(t, 42).bakery
-		e := b.Entities["bakery/guest"]
+		b := feelingsTown(t, 42).town
+		e := b.Entities["town/guest"]
 		damage(&e)
-		b.Entities["bakery/guest"] = e
+		b.Entities["town/guest"] = e
 		if b.Validate() == nil {
 			t.Fatal("accepted traits", name)
 		}
 	}
-	b := feelingsTown(t, 42).bakery
-	spoon := b.Entities["bakery/spoon"]
+	b := feelingsTown(t, 42).town
+	spoon := b.Entities["town/spoon"]
 	spoon.Curious, spoon.Careful, spoon.Warm, spoon.Nerves = 5, 5, 5, 5
-	b.Entities["bakery/spoon"] = spoon
+	b.Entities["town/spoon"] = spoon
 	if b.Validate() == nil {
 		t.Fatal("accepted a spoon with a personality")
 	}
@@ -140,19 +140,19 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 // it is rejected, as for the table's guests.
 func TestWorkersOutgoingLevelIsChecked(t *testing.T) {
 	c := feelingsTown(t, 42)
-	b := c.bakery
+	b := c.town
 	for _, post := range b.staffPosts() {
 		role := post.Role
-		if got := b.Entities["bakery/"+role].Outgoing; got != b.workerOutgoing(role) || got < 1 || got > maxOutgoing {
+		if got := b.Entities["town/"+role].Outgoing; got != b.workerOutgoing(role) || got < 1 || got > maxOutgoing {
 			t.Fatal(role, got)
 		}
 	}
 	if !restores(t, b, c) {
 		t.Fatal("rejected the save")
 	}
-	baker := b.Entities["bakery/baker"]
+	baker := b.Entities["town/baker"]
 	baker.Outgoing = baker.Outgoing%maxOutgoing + 1
-	b.Entities["bakery/baker"] = baker
+	b.Entities["town/baker"] = baker
 	if restores(t, b, c) {
 		t.Fatal("restored a changed outgoing level")
 	}

@@ -9,36 +9,35 @@ import (
 
 // fondOf gives id a starting affection for toward, as if earned earlier.
 func fondOf(c *Coordinator, id, toward string, level int) {
-	e := c.bakery.Entities[id]
+	e := c.town.Entities[id]
 	e.Affection = map[string]int{toward: level}
-	e.AffectionFade = c.bakery.renewed(nil, e.Affection, toward, c.bakery.affectionStep())
-	c.bakery.Entities[id] = e
+	e.AffectionFade = c.town.renewed(nil, e.Affection, toward, c.town.affectionStep())
+	c.town.Entities[id] = e
 }
 
 // rumorDayFond is rumorDay with one person already fond of another.
 func rumorDayFond(t *testing.T, seed int64, version int, id, toward string, level int) *Coordinator {
 	t.Helper()
 	c := feelingsTown(t, seed)
-	c.bakery.ContentVersion = version
+	c.town.ContentVersion = version
 	fondOf(c, id, toward, level)
-	walkTo(t, c, South, South)
 	waitUntilTick(t, c, 660)
 	return c
 }
 
-// On seed 1 the guest tells the clerk the baker saw them sit down, and the
+// On seed 3 the guest tells the clerk the baker saw them sit down, and the
 // porter asks the baker about it at 9:04. The baker didn't overhear it, but
 // the question tells them their name was used. They now trust the guest two
 // steps less, and a baker who liked the guest likes them a step less.
 func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
-	const guest, baker, porter = "bakery/guest", "bakery/baker", "bakery/porter"
-	c := rumorDayFond(t, 1, latestTableVersion, baker, guest, likedLevel)
+	const guest, baker, porter = "town/guest", "town/baker", "town/porter"
+	c := rumorDayFond(t, 3, latestTableVersion, baker, guest, likedLevel)
 	_, checked := rumorsIn(c)
-	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != porter || checked[0].Payload.Target != baker ||
+	if len(checked) != 1 || checked[0].Tick != 335 || checked[0].ActorID != porter || checked[0].Payload.Target != baker ||
 		checked[0].Payload.Dialogue.Reply != deniedReply {
 		t.Fatal(checked)
 	}
-	b := c.bakery
+	b := c.town
 	if b.Entities[baker].Trust[guest] != -lieCost || b.Entities[baker].Affection[guest] != likedLevel-1 || b.likes(baker, guest) {
 		t.Fatal(b.Entities[baker].Trust, b.Entities[baker].Affection)
 	}
@@ -49,20 +48,24 @@ func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
 		t.Fatal("rejected the save")
 	}
 	// Before version 56 the witness asked about it didn't react.
-	old := rumorDayFond(t, 1, correctionVersion, baker, guest, likedLevel)
-	if e := old.bakery.Entities[baker]; e.Trust[guest] != 0 || e.Affection[guest] != likedLevel {
+	old := rumorDayFond(t, 3, correctionVersion, baker, guest, likedLevel)
+	if e := old.town.Entities[baker]; e.Trust[guest] != 0 || e.Affection[guest] != likedLevel {
 		t.Fatal(e.Trust, e.Affection)
 	}
 }
 
 // A witness who overhears a rumor using their name likes the teller a step
-// less, as well as trusting them less. On seed 7 the player hears the clerk
-// name them at 10:34.
+// less, as well as trusting them less. On seed 7 the guest names the player,
+// and the player cools toward the guest.
 func TestTheWitnessWhoOverhearsCools(t *testing.T) {
-	const player, clerk = "bakery/player", "bakery/clerk"
-	c := rumorDayFond(t, 7, latestTableVersion, player, clerk, 1)
-	b := c.bakery
-	if b.Entities[player].Trust[clerk] != -lieCost || b.Entities[player].Affection != nil {
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	c := feelingsTown(t, 7)
+	c.town.ContentVersion = latestTableVersion
+	fondOf(c, player, clerk, 1)
+	moveTo(c.town, player, c.town.Entities[guest].Placement)
+	waitUntilTick(t, c, 660)
+	b := c.town
+	if b.Entities[player].Trust[guest] != -2*lieCost || b.Entities[player].Affection[clerk] != 1 {
 		t.Fatal(b.Entities[player].Trust, b.Entities[player].Affection)
 	}
 	if !restores(t, b, c) {
@@ -72,10 +75,15 @@ func TestTheWitnessWhoOverhearsCools(t *testing.T) {
 
 // A witness asked about a telling they overheard has reacted to it already.
 func TestTheWitnessReactsOncePerTelling(t *testing.T) {
-	const guest, baker = "bakery/guest", "bakery/baker"
-	c := rumorDay(t, 1, latestTableVersion)
-	b := c.bakery
+	const guest, baker = "town/guest", "town/baker"
+	c := feelingsTown(t, 3)
+	c.town.ContentVersion = latestTableVersion
+	waitUntilTick(t, c, 660)
+	b := c.town
 	_, checked := rumorsIn(c)
+	if len(checked) == 0 {
+		t.Fatal("nobody asked the witness")
+	}
 	asked, _ := b.entryAt(checked[0].ActorID, checked[0].Payload.Dialogue.Statement.Source)
 	// The baker, it turns out, overheard that telling.
 	notes := b.Notebooks[baker]

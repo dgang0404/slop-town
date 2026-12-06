@@ -49,7 +49,7 @@ func (n *turnNarrator) mark(detail string) string {
 	return detail
 }
 
-func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.Turn) {
+func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Turn) {
 	if turn.Repeated {
 		if !cmd.continuation {
 			fmt.Fprintln(out, "This action was already completed.")
@@ -87,9 +87,9 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 	}
 	if place := current.Self.Place; place != "" && place != prior.Self.Place {
 		switch place {
-		case simulation.InBakery:
+		case simulation.InWorkplace:
 			lines = append(lines, "You enter "+n.mark("the bakery")+".")
-		case simulation.InBakeryDoorway:
+		case simulation.InWorkplaceDoorway:
 			// Entering passes the doorway on the way in, so name the arrival only;
 			// reaching someone who stands in it already says where you are.
 			if !(cmd.Action == simulation.ActionEnter && turn.ContinueWalk) && arrival.Ref == "" {
@@ -145,7 +145,7 @@ func (n *turnNarrator) write(out io.Writer, cmd bakeryCommand, turn simulation.T
 	if current.Self.Light != prior.Self.Light {
 		if current.Self.Light != "" {
 			lines = append(lines, n.mark(current.Self.Light.Description()))
-		} else if current.Self.Place == simulation.InBakery {
+		} else if current.Self.Place == simulation.InWorkplace {
 			lines = append(lines, n.mark("Daylight spills through the doorway again."))
 		}
 	}
@@ -396,12 +396,12 @@ func proseList(items []string) string {
 }
 
 // Movement and waiting need a separate acknowledgement only on a quiet turn.
-func (n *turnNarrator) actionOpening(cmd bakeryCommand, target string, scene simulation.Scene, outcome string) string {
+func (n *turnNarrator) actionOpening(cmd townCommand, target string, scene simulation.Scene, outcome string) string {
 	switch cmd.Action {
 	case simulation.ActionMove, simulation.ActionWait:
 		return ""
 	case simulation.ActionEnter:
-		if scene.Self.Place == simulation.InBakery {
+		if scene.Self.Place == simulation.InWorkplace {
 			return "" // The arrival line says it.
 		}
 	case simulation.ActionListen:

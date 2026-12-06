@@ -62,7 +62,7 @@ var businessKinds = []BusinessKind{
 type Business struct {
 	Kind    string // The ID of its kind, from the business list.
 	FloorID string
-	Cells   [][]BakeryCell
+	Cells   [][]TownCell
 	Entry   CellPosition // Where someone arrives inside.
 	Outside CellPosition // The square on the street in front of its door.
 	Door    string
@@ -70,7 +70,7 @@ type Business struct {
 	Worker  string
 }
 
-func (b *Bakery) businessList() []BusinessKind {
+func (b *Town) businessList() []BusinessKind {
 	if b.Content != nil && len(b.Content.Businesses) > 0 {
 		return b.Content.Businesses
 	}
@@ -78,7 +78,7 @@ func (b *Bakery) businessList() []BusinessKind {
 }
 
 // kindOf is a business's kind.
-func (b *Bakery) kindOf(bz *Business) BusinessKind {
+func (b *Town) kindOf(bz *Business) BusinessKind {
 	for _, k := range b.businessList() {
 		if k.ID == bz.Kind {
 			return k
@@ -88,7 +88,7 @@ func (b *Bakery) kindOf(bz *Business) BusinessKind {
 }
 
 // businessAt is the business whose shop floor this square is on, or nil.
-func (b *Bakery) businessAt(cell CellPosition) *Business {
+func (b *Town) businessAt(cell CellPosition) *Business {
 	for i := range b.Businesses {
 		if cell.FloorID == b.Businesses[i].FloorID {
 			return &b.Businesses[i]
@@ -98,13 +98,13 @@ func (b *Bakery) businessAt(cell CellPosition) *Business {
 }
 
 // businessOn is the business with this floor ID, or nil.
-func (b *Bakery) businessOn(floor string) *Business {
+func (b *Town) businessOn(floor string) *Business {
 	return b.businessAt(CellPosition{FloorID: floor})
 }
 
 // businessNamed is the business a place ID names, by its kind's ID or by its
-// name as a player would type it (“bakery/greengrocers” for the greengrocer's).
-func (b *Bakery) businessNamed(space string) *Business {
+// name as a player would type it (“town/greengrocers” for the greengrocer's).
+func (b *Town) businessNamed(space string) *Business {
 	if bz := b.businessOn(space); bz != nil {
 		return bz
 	}
@@ -122,7 +122,7 @@ func (b *Bakery) businessNamed(space string) *Business {
 }
 
 // workplaceOf is where someone works, or nil.
-func (b *Bakery) workplaceOf(id string) *Business {
+func (b *Town) workplaceOf(id string) *Business {
 	for i := range b.Businesses {
 		if b.Businesses[i].Worker == id {
 			return &b.Businesses[i]
@@ -132,7 +132,7 @@ func (b *Bakery) workplaceOf(id string) *Business {
 }
 
 // openAt reports whether a business is open at this tick.
-func (b *Bakery) openAt(bz *Business, tick int64) bool {
+func (b *Town) openAt(bz *Business, tick int64) bool {
 	if b.Entities[bz.Worker].Dead {
 		return false // Nobody to open it (death.go).
 	}
@@ -142,7 +142,7 @@ func (b *Bakery) openAt(bz *Business, tick int64) bool {
 }
 
 // seededBusinesses is how many businesses the seed gives a town of this size.
-func (b *Bakery) seededBusinesses() int {
+func (b *Town) seededBusinesses() int {
 	least, most := 1, 2
 	if b.Town != TownVillage {
 		least, most = 2, max(2, b.Population/8)
@@ -152,7 +152,7 @@ func (b *Bakery) seededBusinesses() int {
 
 // addBusinesses opens the town's businesses: chosen is how many the player
 // asked for, or -1 to let the seed pick.
-func (b *Bakery) addBusinesses(chosen int) error {
+func (b *Town) addBusinesses(chosen int) error {
 	kinds := b.businessList()
 	var workers []int // Grown-ups only (family.go).
 	for i := 1; i <= b.townsfolkCount(); i++ {
@@ -180,10 +180,10 @@ func (b *Bakery) addBusinesses(chosen int) error {
 	for i := range n {
 		k := kinds[order[i%len(order)]]
 		bz := Business{Kind: k.ID, FloorID: b.shopFloorID(i, k.ID), Worker: b.TownsfolkID(workers[i])}
-		bz.Cells = newCells(bakeryHeight)
+		bz.Cells = newCells(roomHeight)
 		for y, line := range splitPlan(shopFloorPlan) {
 			for x, tile := range line {
-				bz.Cells[y][x] = BakeryCell{SpaceID: bz.FloorID, Wall: tile == '#'}
+				bz.Cells[y][x] = TownCell{SpaceID: bz.FloorID, Wall: tile == '#'}
 				if tile == 'e' {
 					bz.Entry = CellPosition{FloorID: bz.FloorID, X: x, Y: y}
 				}
@@ -206,7 +206,7 @@ func splitPlan(plan string) []string { return strings.Split(plan, "/") }
 
 // enterBusiness takes one step of a trip into a business: a walk to its front
 // door, then in.
-func (b *Bakery) enterBusiness(actorID string, actor SpatialEntity, bz *Business) (spatialEffect, *actionFailure) {
+func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) (spatialEffect, *actionFailure) {
 	name := "the " + b.shopName(bz)
 	at := actor.Placement.Cell
 	switch {
@@ -240,7 +240,7 @@ func capitalize(s string) string {
 }
 
 // Career is someone's work, such as “bookseller at the bookshop”, or "".
-func (b *Bakery) Career(id string) string {
+func (b *Town) Career(id string) string {
 	if bz := b.workplaceOf(id); bz != nil {
 		k := b.kindOf(bz)
 		return k.Job + " at the " + k.Name
@@ -249,7 +249,7 @@ func (b *Bakery) Career(id string) string {
 }
 
 // BusinessNames are the businesses in town besides the bakery, for the terminal.
-func (b *Bakery) BusinessNames() []string {
+func (b *Town) BusinessNames() []string {
 	var names []string
 	for i := range b.Businesses {
 		names = append(names, b.shopName(&b.Businesses[i]))
@@ -257,7 +257,7 @@ func (b *Bakery) BusinessNames() []string {
 	return names
 }
 
-func (b *Bakery) validBusinesses() error {
+func (b *Town) validBusinesses() error {
 	if len(b.Businesses) == 0 {
 		return nil
 	}
@@ -281,7 +281,7 @@ func (b *Bakery) validBusinesses() error {
 				return fmt.Errorf("invalid floor plan for %q", bz.Kind)
 			}
 			for x, tile := range line {
-				if bz.Cells[y][x] != (BakeryCell{SpaceID: bz.FloorID, Wall: tile == '#'}) {
+				if bz.Cells[y][x] != (TownCell{SpaceID: bz.FloorID, Wall: tile == '#'}) {
 					return fmt.Errorf("invalid floor plan for %q", bz.Kind)
 				}
 			}

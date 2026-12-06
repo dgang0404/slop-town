@@ -14,19 +14,19 @@ import (
 
 func TestMissedAndAnsweredCallsAcrossRestart(t *testing.T) {
 	scenario(t)
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "phone.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "phone")
 	start := checkpointAtHead(t, path, scope)
 	interrupt := func(script string) {
 		t.Helper()
-		before, town := bakeryBytes(t, path, scope), inspectScope(t, path, scope)
+		before, town := townBytes(t, path, scope), inspectScope(t, path, scope)
 		execSQL(t, path, "CREATE TRIGGER fail_call BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted call'); END")
 		play(path, script, "interrupted call")
-		if !bytes.Equal(before, bakeryBytes(t, path, scope)) || !reflect.DeepEqual(town, inspectScope(t, path, scope)) {
+		if !bytes.Equal(before, townBytes(t, path, scope)) || !reflect.DeepEqual(town, inspectScope(t, path, scope)) {
 			t.Fatal("failed receipt changed town or history")
 		}
 		execSQL(t, path, "DROP TRIGGER fail_call")
@@ -73,12 +73,12 @@ func TestMissedAndAnsweredCallsAcrossRestart(t *testing.T) {
 	for _, e := range town.events {
 		if e.Kind == "call_missed" || e.Kind == "call_answered" {
 			counts[e.Kind]++
-			if e.Payload.Call.Number != "202" || e.Payload.Call.From != "bakery/street-phone" || e.Payload.Call.To != "bakery/bakery-phone" ||
+			if e.Payload.Call.Number != "202" || e.Payload.Call.From != "town/street-phone" || e.Payload.Call.To != "town/bakery-phone" ||
 				(e.Kind == "call_missed" && e.Payload.Dialogue != (simulation.Exchange{})) {
 				t.Fatal(e)
 			}
 		}
-		if e.Tick == head.Tick && e.ActorID == "bakery/porter" {
+		if e.Tick == head.Tick && e.ActorID == "town/porter" {
 			t.Fatal("recipient took another action while answering", e)
 		}
 	}
@@ -95,9 +95,9 @@ func TestMissedAndAnsweredCallsAcrossRestart(t *testing.T) {
 
 func TestDirectNumberOfferKeepsItsIdentityOnRetry(t *testing.T) {
 	scenario(t)
-	scope := simulation.Scope{WorldID: "bakery", TimelineID: "main"}
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "contacts.sqlite")
-	if _, err := storage.OpenBakerySceneWithSetup(path, scope, 42, "bakery/player", simulation.BakerySetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "give")

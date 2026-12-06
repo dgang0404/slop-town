@@ -34,7 +34,7 @@ func scanLines(lines *bufio.Scanner) <-chan string {
 	return typed
 }
 
-func (s bakerySession) timeUp(out io.Writer) {
+func (s townSession) timeUp(out io.Writer) {
 	if s.clear != nil {
 		s.clear()
 	}

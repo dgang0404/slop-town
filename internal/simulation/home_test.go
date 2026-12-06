@@ -10,7 +10,7 @@ import (
 func goHome(t *testing.T, c *Coordinator, action ActionKind) Result {
 	t.Helper()
 	homeRequests++
-	return c.Submit("bakery/player", spatialProposal(c, fmt.Sprint(action, homeRequests), action, ActionArgs{}))
+	return c.Submit("town/player", spatialProposal(c, fmt.Sprint(action, homeRequests), action, ActionArgs{}))
 }
 
 var homeRequests int
@@ -19,9 +19,9 @@ var homeRequests int
 // street and out again. Inside, they see their own room and nothing outside,
 // and nobody outside sees them.
 func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
-	const player, porter = "bakery/player", "bakery/porter"
+	const player, porter = "town/player", "town/porter"
 	c := townOn(t, Medium, true)
-	b := c.bakery
+	b := c.town
 	if b.Home == nil || b.Home.Kind != apartmentHome || b.Home.Owner != player {
 		t.Fatal(b.Home)
 	}
@@ -29,13 +29,13 @@ func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
 	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != goHomeMessage {
 		t.Fatal(r)
 	}
-	b = c.bakery
+	b = c.town
 	scene, err := c.Scene(player)
 	if err != nil || scene.Self.Place != InApartment || !strings.HasPrefix(scene.Text, "You are in your apartment.\nYou see the bed to the east.\nYou see the closed cupboard") ||
 		strings.Contains(scene.Text, "porter") || strings.Contains(scene.Text, "baker") {
 		t.Fatal(scene.Text, err)
 	}
-	outside, _ := b.Observe(Scope{"bakery", "main"}, porter)
+	outside, _ := b.Observe(Scope{"town", "main"}, porter)
 	if outside.hasTarget(player) {
 		t.Fatal("the porter can see into the apartment")
 	}
@@ -46,16 +46,16 @@ func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
 	if r := goHome(t, c, ActionGoHome); r.Status == "accepted" {
 		t.Fatal("went home twice", r)
 	}
-	if err := c.bakery.Validate(); err != nil {
+	if err := c.town.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
 	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != goOutMessage {
 		t.Fatal(r)
 	}
-	if at := c.bakery.Entities[player].Placement.Cell; at != start {
+	if at := c.town.Entities[player].Placement.Cell; at != start {
 		t.Fatal("came out somewhere else", at, start)
 	}
 	if r := goHome(t, c, ActionGoOut); r.Status == "accepted" {
@@ -67,17 +67,17 @@ func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
 // home through the door.
 func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 	c := townOn(t, Medium, false)
-	b := c.bakery
-	view, _ := b.Observe(Scope{"bakery", "main"}, "bakery/porter")
+	b := c.town
+	view, _ := b.Observe(Scope{"town", "main"}, "town/porter")
 	if _, failure := b.planSpatial(view, Proposal{Action: ActionGoHome}); failure == nil || failure.message != "You have no home to go to here." {
 		t.Fatal("the porter went to the player's home", failure)
 	}
 	// From inside the bakery, going home starts toward the street: a step, or
 	// opening the shut door first.
-	p := b.Entities["bakery/player"]
-	p.Placement.Cell = b.Entities["bakery/baker"].Placement.Cell
-	b.Entities["bakery/player"] = p
-	view, _ = b.Observe(Scope{"bakery", "main"}, "bakery/player")
+	p := b.Entities["town/player"]
+	p.Placement.Cell = b.Entities["town/baker"].Placement.Cell
+	b.Entities["town/player"] = p
+	view, _ = b.Observe(Scope{"town", "main"}, "town/player")
 	if effect, failure := b.planSpatial(view, Proposal{Action: ActionGoHome}); failure != nil || (effect.message != "You head home." && effect.message != "You open the door.") || effect.kind == "actor_went_home" {
 		t.Fatal("didn't walk home from inside the bakery", failure)
 	}
@@ -88,22 +88,22 @@ func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 // place is rejected.
 func TestEachLevelHasItsOwnHome(t *testing.T) {
 	for level, kind := range map[string]string{Easy: houseHome, Medium: apartmentHome, Hard: vanHome, SuperHard: basementHome, SuperDuperDuperDuperHard: basementHome} {
-		b := townOn(t, level, true).bakery
-		if b.Home == nil || b.Home.Kind != kind || b.Home.FloorID != "bakery/"+kind {
+		b := townOn(t, level, true).town
+		if b.Home == nil || b.Home.Kind != kind || b.Home.FloorID != "town/"+kind {
 			t.Fatal(level, b.Home)
 		}
 	}
-	b := townOn(t, Medium, true).bakery
+	b := townOn(t, Medium, true).town
 	b.Difficulty = Hard
 	if b.Validate() == nil {
 		t.Fatal("accepted an apartment on hard")
 	}
-	b = townOn(t, Hard, true).bakery
+	b = townOn(t, Hard, true).town
 	b.Difficulty = ""
 	if b.Validate() == nil {
 		t.Fatal("accepted a van on medium")
 	}
-	b = townOn(t, Medium, true).bakery
+	b = townOn(t, Medium, true).town
 	b.Home.Entry.X = 0
 	if b.Validate() == nil {
 		t.Fatal("accepted an entry in the wall")
@@ -113,9 +113,9 @@ func TestEachLevelHasItsOwnHome(t *testing.T) {
 // On hard the player lives in a van: two squares with a storage box at the
 // back, as private as the apartment.
 func TestThePlayerLivesInAVanOnHard(t *testing.T) {
-	const player, porter = "bakery/player", "bakery/porter"
+	const player, porter = "town/player", "town/porter"
 	c := townOn(t, Hard, true)
-	start := c.bakery.Entities[player].Placement.Cell
+	start := c.town.Entities[player].Placement.Cell
 	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You climb into your van." {
 		t.Fatal(r)
 	}
@@ -123,13 +123,13 @@ func TestThePlayerLivesInAVanOnHard(t *testing.T) {
 	if err != nil || scene.Self.Place != InVan || !strings.HasPrefix(scene.Text, "You are in your van.\nYou see the mattress here.\nYou see the closed storage box to the east.") {
 		t.Fatal(scene.Text, err)
 	}
-	if view, _ := c.bakery.Observe(Scope{"bakery", "main"}, porter); view.hasTarget(player) {
+	if view, _ := c.town.Observe(Scope{"town", "main"}, porter); view.hasTarget(player) {
 		t.Fatal("the porter can see into the van")
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
-	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb out onto the street." || c.bakery.Entities[player].Placement.Cell != start {
+	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb out onto the street." || c.town.Entities[player].Placement.Cell != start {
 		t.Fatal(r)
 	}
 }
@@ -138,9 +138,9 @@ func TestThePlayerLivesInAVanOnHard(t *testing.T) {
 // from inside the bakery, so the door has to be open first, and it is dim.
 // Going out comes up the stairs just inside the door.
 func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
-	const player, baker = "bakery/player", "bakery/baker"
+	const player, baker = "town/player", "town/baker"
 	c := townOn(t, SuperHard, true)
-	if h := c.bakery.Home; h.Host != baker {
+	if h := c.town.Home; h.Host != baker {
 		t.Fatal(h)
 	}
 	// Going home from the street walks there: the bakery door opens on the way.
@@ -149,7 +149,7 @@ func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
 	for r = goHome(t, c, ActionGoHome); r.ContinueWalk; r = goHome(t, c, ActionGoHome) {
 		steps++
 	}
-	if r.Status != "accepted" || r.Message != "You go down to the basement." || steps < 3 || !c.bakery.Entities["bakery/door"].Open {
+	if r.Status != "accepted" || r.Message != "You go down to the basement." || steps < 3 || !c.town.Entities["town/door"].Open {
 		t.Fatal(steps, r)
 	}
 	scene, err := c.Scene(player)
@@ -157,20 +157,20 @@ func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
 		scene.Text != "You are in the basement under the bakery.\nThe light is dim here.\nYou see the cot to the east.\nYou see the closed old trunk to the southeast." {
 		t.Fatal(scene.Text, err)
 	}
-	if view, _ := c.bakery.Observe(Scope{"bakery", "main"}, baker); view.hasTarget(player) {
+	if view, _ := c.town.Observe(Scope{"town", "main"}, baker); view.hasTarget(player) {
 		t.Fatal("the baker can see into the basement")
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
 	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb the stairs into the bakery." {
 		t.Fatal(r)
 	}
-	if scene, _ := c.Scene(player); scene.Self.Place != InBakery {
+	if scene, _ := c.Scene(player); scene.Self.Place != InWorkplace {
 		t.Fatal(scene.Text)
 	}
 	// A basement with no host, or opening onto the street, is rejected.
-	b := c.bakery
+	b := c.town
 	b.Home.Host = ""
 	if b.Validate() == nil {
 		t.Fatal("accepted a basement with no host")
@@ -188,9 +188,9 @@ func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
 // things seen through the gap are named by their room, and the wall hides one
 // room from the other.
 func TestThePlayerHasAHouseOnEasy(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	c := townOn(t, Easy, true)
-	start := c.bakery.Entities[player].Placement.Cell
+	start := c.town.Entities[player].Placement.Cell
 	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You head home to your house." {
 		t.Fatal(r)
 	}
@@ -209,10 +209,10 @@ func TestThePlayerHasAHouseOnEasy(t *testing.T) {
 		strings.Contains(scene.Text, "pantry") || !strings.Contains(scene.Text, "You see the closed wardrobe to the northeast.") {
 		t.Fatal(scene.Text)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
-	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != goOutMessage || c.bakery.Entities[player].Placement.Cell != start {
+	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != goOutMessage || c.town.Entities[player].Placement.Cell != start {
 		t.Fatal(r)
 	}
 }
@@ -220,10 +220,10 @@ func TestThePlayerHasAHouseOnEasy(t *testing.T) {
 // Each home has a bed. Its owner sleeps beside it for eight hours as one long
 // action, recovering as from a rest, and wakes when the time is up.
 func TestSleepingInYourOwnBed(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	for level, name := range map[string]string{Easy: "bed", Medium: "bed", Hard: "mattress", SuperHard: "cot"} {
-		b := townOn(t, level, true).bakery
-		if bed := b.Entities["bakery/bed"]; bed.Kind != Bed || bed.Name != name || !b.atHome(bed.Placement.Cell) {
+		b := townOn(t, level, true).town
+		if bed := b.Entities["town/bed"]; bed.Kind != Bed || bed.Name != name || !b.atHome(bed.Placement.Cell) {
 			t.Fatal(level, bed)
 		}
 	}
@@ -241,12 +241,12 @@ func TestSleepingInYourOwnBed(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "east", ActionMove, ActionArgs{Direction: East})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	p := c.bakery.Entities[player]
+	p := c.town.Entities[player]
 	p.Fatigue = fatigueLimit
-	c.bakery.Entities[player] = p
+	c.town.Entities[player] = p
 	start := c.clock.Tick()
 	r := sleep("sleep0")
-	if r.Status != "accepted" || r.Message != sleepMessage || !r.ContinueWalk || c.bakery.Entities[player].Fatigue != 0 {
+	if r.Status != "accepted" || r.Message != sleepMessage || !r.ContinueWalk || c.town.Entities[player].Fatigue != 0 {
 		t.Fatal(r)
 	}
 	for i := 1; r.ContinueWalk; i++ {
@@ -255,12 +255,12 @@ func TestSleepingInYourOwnBed(t *testing.T) {
 	if r.Message != wakeMessage || c.clock.Tick()-start != 8*60 {
 		t.Fatal(r.Message, c.clock.Tick()-start)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
 	// The porter has no bed and no home.
-	view, _ := c.bakery.Observe(Scope{"bakery", "main"}, "bakery/porter")
-	if _, failure := c.bakery.planSpatial(view, Proposal{Action: ActionSleep}); failure == nil {
+	view, _ := c.town.Observe(Scope{"town", "main"}, "town/porter")
+	if _, failure := c.town.planSpatial(view, Proposal{Action: ActionSleep}); failure == nil {
 		t.Fatal("the porter slept")
 	}
 }
@@ -269,14 +269,14 @@ func TestSleepingInYourOwnBed(t *testing.T) {
 // The host knows the player, and the player knows them. The baker's basement
 // is under the bakery; the porter's is reached from the street.
 func TestTheBasementHasAHostAndAReason(t *testing.T) {
-	const player = "bakery/player"
+	const player = "town/player"
 	hosts := map[string]int64{}
 	for seed := int64(1); seed <= 12 && len(hosts) < 2; seed++ {
-		c, err := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"bakery", "main"}, seed)
+		c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"town", "main"}, seed)
 		if err != nil {
 			t.Fatal(err)
 		}
-		b := c.bakery
+		b := c.town
 		h := b.Home
 		story := b.HomeStory(player)
 		if story == "" || !strings.Contains(story, "the "+b.Entities[h.Host].Name) || !b.recognizes(h.Host, player) || !b.recognizes(player, h.Host) {
@@ -293,30 +293,29 @@ func TestTheBasementHasAHostAndAReason(t *testing.T) {
 		t.Fatal("only one host in twelve seeds", hosts)
 	}
 	// The porter's basement is reached from the street.
-	c, _ := (BakerySetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"bakery", "main"}, hosts["bakery/porter"])
-	start := c.bakery.Entities[player].Placement.Cell
+	c, _ := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"town", "main"}, hosts["town/porter"])
+	start := c.town.Entities[player].Placement.Cell
 	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You go down to the porter's basement." {
 		t.Fatal(r)
 	}
 	if scene, _ := c.Scene(player); scene.Self.Place != InPortersBasement || scene.Self.Light != DimLight {
 		t.Fatal(scene.Text)
 	}
-	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb up to the street." || c.bakery.Entities[player].Placement.Cell != start {
+	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb up to the street." || c.town.Entities[player].Placement.Cell != start {
 		t.Fatal(r)
 	}
-	if !restores(t, c.bakery, c) {
+	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
 	// A reason the game doesn't know, or a host who isn't one, is rejected.
-	b := c.bakery
+	b := c.town
 	b.Home.Reason = "lottery"
 	if b.Validate() == nil {
 		t.Fatal("accepted an unknown reason")
 	}
 	b.Home.Reason = basementReasons[0].ID
-	b.Home.Host = "bakery/guest"
+	b.Home.Host = "town/guest"
 	if b.Validate() == nil {
 		t.Fatal("accepted the guest as a host")
 	}
 }
-

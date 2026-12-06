@@ -13,7 +13,7 @@ import (
 // fixed next seed.
 func TestThePreview(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	lines := c.Preview()
 	if !strings.HasPrefix(lines[0], "Present day. ") || !strings.Contains(lines[0], "village") || strings.Contains(lines[0], "{") {
 		t.Fatal("the world doesn't come first:", lines[0])
@@ -66,7 +66,7 @@ func TestASettingFromAPack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := townWith(t, 42, TownVillage, 0, -1, content).bakery
+	b := townWith(t, 42, TownVillage, 0, -1, content).town
 	lines := b.preview()
 	if lines[0] != "Present day, with a little folk magic. A village of charms." || lines[2] != b.StreetName()+" grew up around a wishing well." {
 		t.Fatal(lines)
@@ -76,7 +76,7 @@ func TestASettingFromAPack(t *testing.T) {
 	}
 	ties := 0
 	for seed := range int64(30) {
-		b := townWith(t, seed, TownVillage, 0, -1, nil).bakery
+		b := townWith(t, seed, TownVillage, 0, -1, nil).town
 		tie := b.lastingTie()
 		if tie == "" {
 			continue

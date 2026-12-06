@@ -10,7 +10,7 @@ import (
 // the story, people out of view and older towns bring nothing.
 func TestMemoryInTheTelling(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	b := c.bakery
+	b := c.town
 	a, o := unrelated(t, b)
 	withTraits(b, player, func(e *SpatialEntity) {
 		e.Kept = []KeptMemory{
@@ -48,7 +48,7 @@ func TestMemoryInTheTelling(t *testing.T) {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	old := feelingsTown(t, 42).bakery
+	old := feelingsTown(t, 42).town
 	withTraits(old, player, func(e *SpatialEntity) { e.Kept = nil })
 	if lines := old.recallOnMeeting(player, scene, 600); lines != nil {
 		t.Fatal("an older town recalled", lines)
@@ -58,10 +58,10 @@ func TestMemoryInTheTelling(t *testing.T) {
 // A turn tells the memory once, when the person it's about is in view.
 func TestATurnRemembers(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	view, _ := c.bakery.Observe(c.scope, player)
+	view, _ := c.town.Observe(c.scope, player)
 	var someone string
 	for _, ref := range view.Targets {
-		if c.bakery.Entities[ref.Ref].Kind == Actor {
+		if c.town.Entities[ref.Ref].Kind == Actor {
 			someone = ref.Ref
 			break
 		}
@@ -69,12 +69,12 @@ func TestATurnRemembers(t *testing.T) {
 	if someone == "" {
 		t.Skip("nobody in view at the start")
 	}
-	withTraits(c.bakery, player, func(e *SpatialEntity) {
+	withTraits(c.town, player, func(e *SpatialEntity) {
 		e.Kept = []KeptMemory{{Sequence: 1, Tick: 0, Kind: memoryHelp, About: someone, Feeling: feelPleased, Strength: 3}}
 	})
 	first := c.Submit(player, spatialProposal(c, "wait-1", ActionWait, ActionArgs{}))
 	second := c.Submit(player, spatialProposal(c, "wait-2", ActionWait, ActionArgs{}))
-	if len(first.Remembered) != 1 || first.Remembered[0].Who != c.bakery.called(someone) || len(second.Remembered) != 0 {
+	if len(first.Remembered) != 1 || first.Remembered[0].Who != c.town.called(someone) || len(second.Remembered) != 0 {
 		t.Fatal(first.Remembered, second.Remembered)
 	}
 }

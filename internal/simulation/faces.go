@@ -40,7 +40,7 @@ func personalExpression(kind string) (expressionForm, bool) {
 	return expressionForm{}, false
 }
 
-func (b *Bakery) expressionKindFor(id, feeling string) string {
+func (b *Town) expressionKindFor(id, feeling string) string {
 	if b.ContentVersion < facesVersion {
 		return feeling
 	}
@@ -83,7 +83,7 @@ func (b *Bakery) expressionKindFor(id, feeling string) string {
 	return forms[which].kind
 }
 
-func (b *Bakery) visibleFaceKind(id string, e SpatialEntity) string {
+func (b *Town) visibleFaceKind(id string, e SpatialEntity) string {
 	switch {
 	case e.Embarrassed > 0:
 		return b.expressionKindFor(id, flushed)
@@ -105,7 +105,7 @@ func expressionPhrase(kind string) string {
 
 // FaceWaysOf lists a person's stable expression styles for developer tools.
 // It discloses the styles even when the character has no feeling to show.
-func (b *Bakery) FaceWaysOf(id string) []string {
+func (b *Town) FaceWaysOf(id string) []string {
 	if b.ContentVersion < facesVersion || b.Entities[id].Kind != Actor {
 		return nil
 	}

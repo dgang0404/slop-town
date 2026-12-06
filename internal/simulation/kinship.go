@@ -20,7 +20,7 @@ import (
 const kinshipVersion = 83
 
 // fit is how two people's natures meet: shared ends minus clashes.
-func (b *Bakery) fit(a, c string) int {
+func (b *Town) fit(a, c string) int {
 	x, y := b.Entities[a], b.Entities[c]
 	if x.Nerves == 0 || y.Nerves == 0 {
 		return 0 // Without traits, nobody clashes.
@@ -48,7 +48,7 @@ func (b *Bakery) fit(a, c string) int {
 }
 
 // Suits describes how two people's natures meet, for developer tools.
-func (b *Bakery) Suits(a, c string) string {
+func (b *Town) Suits(a, c string) string {
 	switch fit := b.fit(a, c); {
 	case b.ContentVersion < kinshipVersion:
 		return ""
@@ -61,7 +61,7 @@ func (b *Bakery) Suits(a, c string) string {
 }
 
 // Kin lists, by ID, the people someone is kindred with and at odds with.
-func (b *Bakery) Kin(id string) (kindred, atOdds []string) {
+func (b *Town) Kin(id string) (kindred, atOdds []string) {
 	for _, other := range slices.Sorted(maps.Keys(b.Entities)) {
 		if other == id || b.Entities[other].Kind != Actor {
 			continue
@@ -78,7 +78,7 @@ func (b *Bakery) Kin(id string) (kindred, atOdds []string) {
 
 // warmingPace is how id's warming to toward goes: 0 for a held half step,
 // 1 as usual, 2 for kindred spirits. It updates the half step it keeps.
-func (b *Bakery) warmingPace(e *SpatialEntity, id, toward string) int {
+func (b *Town) warmingPace(e *SpatialEntity, id, toward string) int {
 	if b.ContentVersion < kinshipVersion {
 		return 1
 	}
@@ -107,7 +107,7 @@ func (b *Bakery) warmingPace(e *SpatialEntity, id, toward string) int {
 	return 1
 }
 
-func (b *Bakery) validHalfWarm(id string, e SpatialEntity) error {
+func (b *Town) validHalfWarm(id string, e SpatialEntity) error {
 	for _, other := range slices.Sorted(maps.Keys(e.HalfWarm)) {
 		if b.ContentVersion < kinshipVersion || e.Kind != Actor || other == id || b.Entities[other].Kind != Actor || !e.HalfWarm[other] {
 			return fmt.Errorf("invalid half step of warming for %q", id)

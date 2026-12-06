@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-func (b *Bakery) openContainerInReach(actorCell CellPosition, id string) bool {
+func (b *Town) openContainerInReach(actorCell CellPosition, id string) bool {
 	container := b.Entities[id]
 	return container.Kind == Container && container.Open && inReach(actorCell, container.Placement.Cell)
 }
 
-func (b *Bakery) transferItem(actorID string, actorCell CellPosition, action ActionKind, args ActionArgs) (spatialEffect, *actionFailure) {
+func (b *Town) transferItem(actorID string, actorCell CellPosition, action ActionKind, args ActionArgs) (spatialEffect, *actionFailure) {
 	item := b.Entities[args.Target]
 	taking := action == ActionTake || action == ActionDiscreetTake
 	if !taking && (item.Placement.HolderID != actorID || item.Kind != Item || !item.Portable) {
