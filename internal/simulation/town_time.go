@@ -75,7 +75,6 @@ func (b *Bakery) inWorkroomRound(tick int64) bool {
 var (
 	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionKnead: 5, ActionWater: 5, ActionSleep: 8 * 60}
 	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionKnead: "kneading", ActionWater: "watering", ActionSleep: "sleeping"}
-	longActionFinish  = map[ActionKind]string{ActionSleep: wakeMessage}
 )
 
 // longMinutes is how many minutes an action takes, or 0 for a one-turn action.
@@ -94,12 +93,9 @@ func (b *Bakery) busyMinute(actorID string, action ActionKind) (spatialEffect, b
 	if b.now <= 0 || b.longMinutes(action) == 0 || actor.BusyWith != action || actor.BusyUntil < b.now {
 		return spatialEffect{}, false
 	}
-	message := "You keep " + longActionVerb[action] + "."
+	message := b.longKeepMessage(action)
 	if actor.BusyUntil == b.now {
-		message = "You finish " + longActionVerb[action] + "."
-		if finish := longActionFinish[action]; finish != "" {
-			message = finish
-		}
+		message = b.longFinishMessage(action)
 	}
 	return spatialEffect{kind: "actor_waited", message: message, entityID: actorID, entity: actor}, true
 }
@@ -123,7 +119,7 @@ func (b *Bakery) trackLongAction(before *Bakery, actorID string, action ActionKi
 		return busy, false, ""
 	}
 	if addressed {
-		return busy, false, "\nYou stop " + longActionVerb[action] + "."
+		return busy, false, b.longStopMessage(action)
 	}
 	return busy, true, ""
 }

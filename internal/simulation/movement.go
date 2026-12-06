@@ -113,10 +113,7 @@ func (b *Bakery) planSpatial(view Observation, p Proposal) (spatialEffect, *acti
 		}
 		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, true, false
 		actor.HiddenBehind = ""
-		message := "You rest for a turn."
-		if b.longMinutes(ActionRest) > 0 {
-			message = "You sit down to rest."
-		}
+		message := b.restMessage()
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
 	case ActionKnead:
 		if p.ByName || args != (ActionArgs{}) {

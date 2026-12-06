@@ -7,16 +7,30 @@ import (
 	"strings"
 )
 
-const actionWordingVersion = 128
+const (
+	actionWordingVersion     = 128
+	longActionWordingVersion = 129
+)
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
+
+var longActionPhraseIDs = []string{
+	"long-keep-resting", "long-finish-resting", "long-stop-resting",
+	"long-keep-kneading", "long-finish-kneading", "long-stop-kneading",
+	"long-keep-watering", "long-finish-watering", "long-stop-watering",
+	"rest-turn", "rest-begin", "water-plant", "wake-up",
+}
 
 func (setup BakerySetup) addActionPhrases(b *Bakery) error {
 	if b.ContentVersion < actionWordingVersion || setup.Phrases == nil {
 		return nil
 	}
+	ids := append([]string{}, kneadPhraseIDs...)
+	if b.ContentVersion >= longActionWordingVersion {
+		ids = append(ids, longActionPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
-	for _, id := range kneadPhraseIDs {
+	for _, id := range ids {
 		body, err := setup.Phrases(id)
 		if err != nil {
 			return err
@@ -60,11 +74,49 @@ func (b *Bakery) kneadNeedBench() string {
 	return strings.NewReplacer("{bench}", b.prepBenchName()).Replace(text)
 }
 
+func (b *Bakery) longKeepMessage(action ActionKind) string {
+	verb := longActionVerb[action]
+	return b.phrase("long-keep-"+verb, "You keep "+verb+".")
+}
+
+func (b *Bakery) longFinishMessage(action ActionKind) string {
+	if action == ActionSleep {
+		return b.phrase("wake-up", wakeMessage)
+	}
+	verb := longActionVerb[action]
+	return b.phrase("long-finish-"+verb, "You finish "+verb+".")
+}
+
+func (b *Bakery) longStopMessage(action ActionKind) string {
+	verb := longActionVerb[action]
+	return "\n" + b.phrase("long-stop-"+verb, "You stop "+verb+".")
+}
+
+func (b *Bakery) restMessage() string {
+	if b.longMinutes(ActionRest) > 0 {
+		return b.phrase("rest-begin", "You sit down to rest.")
+	}
+	return b.phrase("rest-turn", "You rest for a turn.")
+}
+
+func (b *Bakery) waterPlantMessage(name string) string {
+	text := b.phrase("water-plant", "You water the {plant} using its spout.")
+	return strings.NewReplacer("{plant}", name).Replace(text)
+}
+
 func (b *Bakery) validatePhrases() error {
 	if b.ContentVersion < actionWordingVersion {
 		return nil
 	}
 	for _, id := range kneadPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < longActionWordingVersion {
+		return nil
+	}
+	for _, id := range longActionPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

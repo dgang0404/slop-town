@@ -62,7 +62,7 @@ func (b *Bakery) water(actor SpatialEntity, ref string) (spatialEffect, *actionF
 		return spatialEffect{}, &actionFailure{"already_in_state", "The soil is already damp."}
 	}
 	return spatialEffect{kind: "plant_watered", payload: EventPayload{Target: ref}, entityID: ref, entity: plant,
-		message: "You water the " + plant.Name + " using its spout."}, nil
+		message: b.waterPlantMessage(plant.Name)}, nil
 }
 
 // Each cutting keeps its own ID through inventory and storage.

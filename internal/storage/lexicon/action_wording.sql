@@ -3,7 +3,20 @@ INSERT INTO pattern VALUES
  ('knead-dense','You knead the dough into a dense loaf.'),
  ('knead-springy','You knead the dough until it feels light and springy.'),
  ('knead-unavailable','You can''t knead dough here.'),
- ('knead-need-bench','You need to stand at the {bench} to knead dough.');
+ ('knead-need-bench','You need to stand at the {bench} to knead dough.'),
+ ('long-keep-resting','You keep resting.'),
+ ('long-finish-resting','You finish resting.'),
+ ('long-stop-resting','You stop resting.'),
+ ('long-keep-kneading','You keep kneading.'),
+ ('long-finish-kneading','You finish kneading.'),
+ ('long-stop-kneading','You stop kneading.'),
+ ('long-keep-watering','You keep watering.'),
+ ('long-finish-watering','You finish watering.'),
+ ('long-stop-watering','You stop watering.'),
+ ('rest-turn','You rest for a turn.'),
+ ('rest-begin','You sit down to rest.'),
+ ('water-plant','You water the {plant} using its spout.'),
+ ('wake-up','You wake up.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

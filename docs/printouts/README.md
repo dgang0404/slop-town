@@ -1,8 +1,12 @@
 # Printouts
 
+## Long-action wording (version 129, 6 December 2026)
+
+Rest, knead and water keep/finish/stop lines and the first rest and water messages are catalog phrases on new towns.
+
 ## Action wording from the catalog (version 128, 6 December 2026)
 
-Easy command notes and knead outcome lines are loaded from SQLite. New towns save those knead phrases on the timeline. Seed 42 knead text is unchanged.
+Easy command notes, knead outcomes and long-action rest/knead/water lines are loaded from SQLite and saved on new towns. Seed 42 knead and long-action text is unchanged.
 
 ## Room fixtures from the catalog (version 127, 6 December 2026)
 
