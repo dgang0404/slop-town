@@ -493,7 +493,7 @@ In a test catalog a cook and a steward filled the two posts. The cook started wi
 
 ## Bakery-free ordinary play (version 126, 6 December 2026)
 
-Legacy commands such as `go into the bakery` and `travel to the bakery` now reach the saved starting workplace even when its kind is confectionery, bakeshop or another catalog name. Seeds 1, 3 and 5 each completed an ordinary play script: take street food, greet the guest, enter the workplace with the legacy command, save and continue after restart with the food still carried. Seed 42 still uses the bakery and reopened normally. The seed-42 base-game transcript was not rerun for this checkpoint because movement routing did not change for that seed. The full Go suite and Phase 0 remain the owner's gate before commit.
+Legacy commands such as `go into the bakery` and `travel to the bakery` now resolve to the saved starting workplace instance, whether its kind is bakery, bakeshop, confectionery or another catalog choice. Seeds 1, 3 and 5 each completed an ordinary play script: take street food, greet the guest, enter with the legacy command, save and continue after restart with the food still carried. Seed 42 still uses the bakery and reopened normally. The seed-42 base-game smoke hash remained `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 ## Starting workplace kinds (version 125, 6 December 2026)
 

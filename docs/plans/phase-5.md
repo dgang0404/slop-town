@@ -185,7 +185,7 @@ In a test catalog a cook and a steward filled the two posts. The cook started wi
 
 ## Bakery-free ordinary play (version 126, 6 December 2026)
 
-Legacy `go into the bakery` commands reach the catalog starting workplace. Seeds 1, 3 and 5 took street food, greeted the guest, entered with the legacy command and continued after restart. Seed 42 still behaves as a bakery town.
+Legacy `go into the bakery` commands reach the catalog starting workplace for any kind. Seeds 1, 3 and 5 took street food, greeted the guest, entered with the legacy command and continued after restart. Seed 42 still behaves as a bakery town. The seed-42 smoke hash was unchanged.
 
 ## Starting workplace kinds (version 125, 6 December 2026)
 

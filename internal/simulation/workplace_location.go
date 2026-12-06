@@ -6,7 +6,7 @@ import "net/url"
 const (
 	workplaceLocationVersion = 120
 	workplaceKindsVersion    = 125 // Multiple catalog baking-workplace kinds in new towns.
-	bakeryFreePlayVersion      = 126 // Legacy “bakery” commands reach the saved starting workplace.
+	BakeryFreePlayVersion      = 126 // Legacy “bakery” commands reach the saved starting workplace.
 )
 
 func (b *Bakery) workplaceKind() string {
