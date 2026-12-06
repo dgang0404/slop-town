@@ -1,5 +1,9 @@
 # Printouts
 
+## Room fixtures from the catalog (version 127, 6 December 2026)
+
+New towns read workplace prep surfaces and one shop fixture per street business from SQLite. Each fixture gets a seeded display name and close detail; validation allows shop counters on business floors. Seed 42 still names the workplace bench “prep bench”. The Phase 0 fixture hash is unchanged (`60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`). Routine seed-42 base-game replay is still the owner’s checkpoint before push.
+
 ## Bakery-free ordinary play (version 126, 6 December 2026)
 
 Ordinary play tests cover seeds 1, 3 and 5 with non-bakery workplaces. Each run takes street food, greets the guest, enters with `go into the bakery`, and keeps the food after save and restart. Seed 42 remains the routine bakery transcript check.

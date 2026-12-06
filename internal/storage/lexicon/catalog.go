@@ -25,6 +25,11 @@ type wordIndex struct {
 	staff            map[string][]catalog.StaffPost
 	jobs             map[string]map[string]catalog.Job
 	workplaceKinds   []string
+	fixtures         map[string][]roomFixtureRow
+}
+
+type roomFixtureRow struct {
+	id, entityKind, nounRole, detailPattern, namePattern, placement string
 }
 
 var load = sync.OnceValues(func() (*wordIndex, error) {
@@ -42,7 +47,7 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := conn.Raw(func(driver any) error { return driver.(interface{ Deserialize([]byte) error }).Deserialize(database) }); err != nil {
 		return nil, err
 	}
-	c := &wordIndex{words: map[string][]string{}, patterns: map[string]string{}, staff: map[string][]catalog.StaffPost{}}
+	c := &wordIndex{words: map[string][]string{}, patterns: map[string]string{}, staff: map[string][]catalog.StaffPost{}, fixtures: map[string][]roomFixtureRow{}}
 	rows, err := conn.QueryContext(ctx, "SELECT role, lemma FROM choice JOIN word USING(pos,lemma) ORDER BY role,lemma")
 	if err != nil {
 		return nil, err
@@ -92,6 +97,22 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err = c.readJobs(ctx, conn); err != nil {
 		return nil, err
 	}
+	fixtures, err := conn.QueryContext(ctx, "SELECT location,fixture_id,entity_kind,noun_role,detail_pattern,name_pattern,placement FROM room_fixture ORDER BY location,fixture_order")
+	if err != nil {
+		return nil, err
+	}
+	defer fixtures.Close()
+	for fixtures.Next() {
+		var loc string
+		var row roomFixtureRow
+		if err := fixtures.Scan(&loc, &row.id, &row.entityKind, &row.nounRole, &row.detailPattern, &row.namePattern, &row.placement); err != nil {
+			return nil, err
+		}
+		c.fixtures[loc] = append(c.fixtures[loc], row)
+	}
+	if err := fixtures.Err(); err != nil {
+		return nil, err
+	}
 	for kind := range c.staff {
 		if len(c.staff[kind]) > 0 && c.jobs[kind] != nil {
 			c.workplaceKinds = append(c.workplaceKinds, kind)
@@ -126,6 +147,39 @@ func Food(draw func(string) uint64) (source, food, detail string, err error) {
 		return "", "", "", fmt.Errorf("missing food generation pattern")
 	}
 	return fill.Replace(c.patterns["source"]), food, fill.Replace(c.patterns["detail"]), nil
+}
+
+// RoomFixtures returns catalog furnishings for a location key such as *workplace or *shop.
+func RoomFixtures(location string, draw func(string) uint64) ([]catalog.RoomFixture, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	rows := c.fixtures[location]
+	if len(rows) == 0 {
+		return nil, fmt.Errorf("missing room fixtures for %q", location)
+	}
+	out := make([]catalog.RoomFixture, len(rows))
+	for i, row := range rows {
+		words := c.words[row.nounRole]
+		if len(words) == 0 {
+			return nil, fmt.Errorf("missing noun role %q", row.nounRole)
+		}
+		noun := words[draw("room/"+row.id+"/"+row.nounRole)%uint64(len(words))]
+		namePat := c.patterns[row.namePattern]
+		if namePat == "" {
+			return nil, fmt.Errorf("missing fixture name pattern %q", row.namePattern)
+		}
+		detail := c.patterns[row.detailPattern]
+		if detail == "" {
+			return nil, fmt.Errorf("missing fixture detail pattern %q", row.detailPattern)
+		}
+		out[i] = catalog.RoomFixture{
+			ID: row.id, EntityKind: row.entityKind, Placement: row.placement,
+			Name: strings.NewReplacer("{noun}", noun).Replace(namePat), CloseDetail: detail,
+		}
+	}
+	return out, nil
 }
 
 func Furnishings(draw func(string) uint64) (container, utensil, containerDetail, utensilDetail string, err error) {

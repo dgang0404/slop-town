@@ -209,8 +209,9 @@ type Bakery struct {
 // content version when resuming an existing timeline.
 type BakerySetup struct {
 	Workplace   func(func(string) uint64) (catalog.Workplace, error)              `json:"-"`
-	Furnishings func(func(string) uint64) (string, string, string, string, error) `json:"-"`
-	FoodCatalog func(func(string) uint64) (string, string, string, error)         `json:"-"`
+	Furnishings   func(func(string) uint64) (string, string, string, string, error) `json:"-"`
+	FoodCatalog   func(func(string) uint64) (string, string, string, error)         `json:"-"`
+	RoomFixtures  func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
 	Resident    bool
 	Practice    bool // Includes both workers in a bakery with use-based endurance.
 	Workroom    bool // Add a linked workroom to a generated bakery.
@@ -351,6 +352,7 @@ const (
 	// pleasureVersion (111, in pleasure.go): pleasure lasts by warmth and the seed, thanks can leave prickly people unmoved, and goals lift each person differently.
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
+	// roomContentVersion (127, in room_contents.go): workplace and shop fixtures come from the catalog.
 	// residentContactVersion (124, in resident_contacts.go): hosts and contacts come from the residents.
 	// jobDutyVersion (123, in job_duty.go): workplace shifts, experience and duties come from catalog jobs.
 	// workerIdentityVersion (122, in worker_identity.go): staff posts refer to separate people.
@@ -365,7 +367,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = residentContactVersion
+	latestContentVersion = roomContentVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -408,9 +410,12 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = residentContactVersion
+		b.ContentVersion = roomContentVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
+		}
+		if err := b.addBusinessRoomFixtures(setup, clock); err != nil {
+			return nil, err
 		}
 		b.nameDoors()                                     // For their households (readable.go).
 		afterThePast := b.ContentVersion >= rereadVersion // The mystery draws on the town's past (reread.go).
@@ -422,7 +427,9 @@ func (setup BakerySetup) Generate(worldID string, clock *Timeline) (*Bakery, err
 		if setup.beforeFamilies {
 			b.ContentVersion = businessVersion
 		}
-		b.addPrepBench() // After any step back to an older version, which has none (everyday.go).
+		if err := b.addPrepBench(setup, clock); err != nil { // After any step back to an older version, which has none (everyday.go).
+			return nil, err
+		}
 		b.addValues()    // After the families, whose households pass values on.
 		b.addHistory()   // After the values, which the past's lies weigh; before the goals, which the past may have met.
 		if afterThePast {
@@ -757,7 +764,7 @@ func (b *Bakery) Validate() error {
 		if _, err := b.PositionOf(id); err != nil && !e.Gone {
 			return err
 		}
-		if e.Kind == Bench && (b.ContentVersion < everydayVersion || e.Portable || e.Placement.HolderID != "" || e.Placement.Cell != b.PrepCell) {
+		if e.Kind == Bench && (b.ContentVersion < everydayVersion || e.Portable || e.Placement.HolderID != "" || !b.validBenchPlacement(id, e)) {
 			return fmt.Errorf("invalid bench %q", id)
 		}
 		if e.Kind == Telephone && (b.ContentVersion < phoneContentVersion || e.Portable || e.Placement.HolderID != "") {

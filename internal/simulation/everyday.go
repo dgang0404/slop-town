@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "net/url"
+import (
+	"fmt"
+	"net/url"
+)
 
 // Everyday play (docs/printouts/README.md, 2 December 2026): the four things
 // left open after playing the base game alone. From everydayVersion:
@@ -20,12 +23,32 @@ const everydayVersion = 104
 const Bench EntityKind = "bench"
 
 // addPrepBench puts the prep bench where the baker works.
-func (b *Bakery) addPrepBench() {
+func (b *Bakery) addPrepBench(setup BakerySetup, clock *Timeline) error {
 	if b.ContentVersion < everydayVersion {
-		return
+		return nil
 	}
-	b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"] = SpatialEntity{Name: "prep bench", Kind: Bench,
+	b.ensurePrepCell()
+	id := url.PathEscape(b.WorldID) + "/prep-bench"
+	if b.ContentVersion >= roomContentVersion && setup.RoomFixtures != nil && clock != nil {
+		fixtures, err := setup.RoomFixtures("*workplace", func(role string) uint64 {
+			return seededSample(clock.seed, role, 0)
+		})
+		if err != nil {
+			return err
+		}
+		for _, fixture := range fixtures {
+			if fixture.Placement != "prep" {
+				return fmt.Errorf("unknown workplace fixture placement %q", fixture.Placement)
+			}
+			if err := b.placeRoomFixture(id, fixture, b.PrepCell); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	b.Entities[id] = SpatialEntity{Name: "prep bench", Kind: Bench,
 		Placement: Placement{Cell: b.PrepCell}, CloseDetail: "floury boards, worn smooth where the dough is kneaded"}
+	return nil
 }
 
 // DoneTasks are the requests this character brought what was asked for, in

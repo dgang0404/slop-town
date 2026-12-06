@@ -148,6 +148,9 @@ func OpenBakerySceneWithSetup(path string, scope simulation.Scope, seed int64, a
 		if setup.FoodCatalog == nil {
 			setup.FoodCatalog = lexicon.Food
 		}
+		if setup.RoomFixtures == nil {
+			setup.RoomFixtures = lexicon.RoomFixtures
+		}
 		state.Bakery, err = setup.Generate(scope.WorldID, state.Clock)
 		if err == nil {
 			err = writeState(tx, scope, state)
