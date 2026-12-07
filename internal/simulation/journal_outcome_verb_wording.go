@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "strings"
+
+const journalOutcomeVerbWordingVersion = 158
+
+type journalOutcomeVerb struct {
+	present string
+	past    string
+}
+
+var journalOutcomeVerbList = []journalOutcomeVerb{
+	{"introduce yourself", "introduced myself"},
+	{"discreetly take", "discreetly took"},
+	{"walk", "walked"},
+	{"move", "moved"},
+	{"open", "opened"},
+	{"close", "closed"},
+	{"take", "took"},
+	{"put", "put"},
+	{"drop", "dropped"},
+	{"crouch", "crouched"},
+	{"go", "went"},
+	{"head", "headed"},
+	{"step", "stepped"},
+	{"make", "made"},
+	{"arrive", "arrived"},
+	{"stand", "stood"},
+	{"knock", "knocked"},
+	{"find", "found"},
+	{"water", "watered"},
+	{"harvest", "harvested"},
+	{"knead", "kneaded"},
+	{"get no answer", "got no answer"},
+	{"post", "posted"},
+	{"read", "read"},
+	{"feel", "felt"},
+	{"wait", "waited"},
+	{"are", "was"},
+	{"see", "saw"},
+	{"carry", "carried"},
+}
+
+var journalOutcomeVerbPhraseIDs []string
+
+func init() {
+	for _, verb := range journalOutcomeVerbList {
+		journalOutcomeVerbPhraseIDs = append(journalOutcomeVerbPhraseIDs, journalOutcomeVerbPhraseID(verb.present))
+	}
+}
+
+func journalOutcomeVerbPhraseID(present string) string {
+	return "journal-outcome-verb-" + strings.ReplaceAll(present, " ", "-")
+}
+
+func journalRememberedVerb(b *Town, sentence string) (string, bool) {
+	for _, verb := range journalOutcomeVerbList {
+		prefix := "You " + verb.present
+		tail, ok := strings.CutPrefix(sentence, prefix)
+		if !ok || tail != "." && !strings.HasPrefix(tail, " ") {
+			continue
+		}
+		replaced := journalOwnHome.Replace(tail)
+		fallback := "I " + verb.past + replaced
+		if b.ContentVersion >= journalOutcomeVerbWordingVersion {
+			return b.fillPhrase(journalOutcomeVerbPhraseID(verb.present), fallback, map[string]string{"tail": replaced}), true
+		}
+		return fallback, true
+	}
+	return "", false
+}

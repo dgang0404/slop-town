@@ -61,6 +61,18 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if JournalRemembered(c.town, "You rest for a turn.") != "I rested." {
 		t.Fatal("journal outcome phrase")
 	}
+	if c.town.ContentVersion < journalOutcomeVerbWordingVersion || c.town.Phrases["journal-outcome-verb-walk"] == "" {
+		t.Fatal("missing journal outcome verb phrases")
+	}
+	if JournalRemembered(c.town, "You are in your apartment.") != "I was in my apartment." {
+		t.Fatal("journal outcome verb phrase")
+	}
+	if c.town.ContentVersion < epigraphWordingVersion || c.town.Phrases["epigraph-worlds-a-stage-text"] == "" {
+		t.Fatal("missing epigraph phrases")
+	}
+	if c.town.DayOpening(60*24) == "" {
+		t.Fatal("expected day opening")
+	}
 	if c.town.ContentVersion < journalIndexWordingVersion || c.town.Phrases["journal-leads-title"] == "" {
 		t.Fatal("missing journal index phrases")
 	}
@@ -76,7 +88,7 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < journalRecapVoiceWordingVersion || c.town.Phrases["recap-voice-low-quiet-morning"] == "" {
 		t.Fatal("missing voiced recap phrases")
 	}
-	if c.town.RecapVoiceQuiet(simulation.VoiceLow, simulation.QuietMorning) != "The morning dragged by {where}." {
+	if c.town.RecapVoiceQuiet(VoiceLow, QuietMorning) != "The morning dragged by {where}." {
 		t.Fatal("voiced quiet phrase")
 	}
 	if c.town.ContentVersion < scenePresenceWordingVersion || c.town.Phrases["clue-ask-last-night"] == "" ||

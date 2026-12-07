@@ -61,7 +61,7 @@ func (b *Town) epigraphFor(day int64) Epigraph {
 		return e // The player's hope shapes the telling (goals.go).
 	}
 	list := b.epigraphList()
-	return list[seededSample(b.Seed, "epigraph", uint64(day))%uint64(len(list))]
+	return b.catalogEpigraph(list[seededSample(b.Seed, "epigraph", uint64(day))%uint64(len(list))])
 }
 
 // DayOpening is how a day of this town begins in the player's journal: “All

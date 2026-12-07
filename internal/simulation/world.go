@@ -373,6 +373,8 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// epigraphWordingVersion (158, in epigraph_wording.go): base-game day-opening lines and sources come from the catalog.
+	// journalOutcomeVerbWordingVersion (158, in journal_outcome_verb_wording.go): dynamic journal mirrors of “You {verb} …” outcomes come from the catalog.
 	// journalRecapVoiceWordingVersion (157, in journal_recap_voice_wording.go): low, bright, blunt and warm recap overrides come from the catalog.
 	// journalRecapWordingVersion (156, in journal_recap_wording.go): plain recap and remember lines, journal people copy and walk arrival narration come from the catalog.
 	// journalIndexWordingVersion (155, in journal_index_wording.go): journal indexes, leads, accounts, sighting templates and sensations come from the catalog.
@@ -417,7 +419,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = journalRecapVoiceWordingVersion
+	latestContentVersion = epigraphWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -460,7 +462,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = journalRecapVoiceWordingVersion
+		b.ContentVersion = epigraphWordingVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}

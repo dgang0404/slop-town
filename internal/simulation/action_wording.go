@@ -236,6 +236,12 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= journalRecapVoiceWordingVersion {
 		ids = append(ids, journalRecapVoicePhraseIDs...)
 	}
+	if b.ContentVersion >= journalOutcomeVerbWordingVersion {
+		ids = append(ids, journalOutcomeVerbPhraseIDs...)
+	}
+	if b.ContentVersion >= epigraphWordingVersion {
+		ids = append(ids, epigraphPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -321,7 +327,13 @@ func (b *Town) phrase(id, fallback string) string {
 			if slices.Contains(journalRecapPhraseIDs, id) && b.ContentVersion < journalRecapWordingVersion {
 				return fallback
 			}
+			if strings.HasPrefix(id, "journal-outcome-verb-") && b.ContentVersion < journalOutcomeVerbWordingVersion {
+				return fallback
+			}
 			if strings.HasPrefix(id, "journal-outcome-") && b.ContentVersion < journalOutcomeWordingVersion {
+				return fallback
+			}
+			if strings.HasPrefix(id, "epigraph-") && b.ContentVersion < epigraphWordingVersion {
 				return fallback
 			}
 			if strings.HasPrefix(id, "journal-") && !strings.HasPrefix(id, "journal-saw-") && !strings.HasPrefix(id, "journal-outcome-") &&

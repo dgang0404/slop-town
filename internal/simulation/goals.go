@@ -272,7 +272,7 @@ func (b *Town) shapedEpigraph(day int64) (Epigraph, bool) {
 	if len(suit) == 0 {
 		return Epigraph{}, false
 	}
-	return suit[seededSample(b.Seed, "epigraph/shaped", uint64(day))%uint64(len(suit))], true
+	return b.catalogEpigraph(suit[seededSample(b.Seed, "epigraph/shaped", uint64(day))%uint64(len(suit))]), true
 }
 
 // GoalOf describes someone's goal, for developer tools.
