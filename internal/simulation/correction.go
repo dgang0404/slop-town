@@ -61,11 +61,16 @@ func (b *Town) correctionWords(rumor NotebookEntry, listener string) string {
 	if rumor.About == listener {
 		who = "you"
 	}
-	claim := "The " + b.Entities[rumor.Subject].Name + " told you I saw " + who + rumoredAct + "."
+	teller := b.Entities[rumor.Subject].Name
 	if rumor.From != "" {
-		claim = "The " + b.Entities[rumor.Subject].Name + " told you the " + b.Entities[rumor.From].Name + " said I saw " + who + rumoredAct + "."
+		source := b.Entities[rumor.From].Name
+		fallback := "The " + teller + " told you the " + source + " said I saw " + who + rumoredAct + ". I never saw that."
+		return b.fillPhrase("correction-full-passed", fallback,
+			map[string]string{"teller": teller, "source": source, "who": who, "act": rumoredAct})
 	}
-	return claim + " I never saw that."
+	fallback := "The " + teller + " told you I saw " + who + rumoredAct + ". I never saw that."
+	return b.fillPhrase("correction-full-direct", fallback,
+		map[string]string{"teller": teller, "who": who, "act": rumoredAct})
 }
 
 func (b *Town) correctionLines(speaker, listener string) []DialogueChoice {

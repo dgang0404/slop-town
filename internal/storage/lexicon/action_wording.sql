@@ -179,7 +179,22 @@ INSERT INTO pattern VALUES
  ('observed-expression-possessive','{who}''s{rest}'),
  ('observed-expression-plain','{who}{phrase}'),
  ('scene-in-shop','You are in the {shop}.'),
- ('scene-in-home','You are in {who}''s home, at {address}.');
+ ('scene-in-home','You are in {who}''s home, at {address}.'),
+ ('sound-footsteps','footsteps'),
+ ('sound-door-creak','a door creak'),
+ ('sound-clatter','a clatter'),
+ ('sound-knock','a knock'),
+ ('sound-thud','a heavy thud'),
+ ('object-the','the {name}'),
+ ('object-harvest','a sprig from the {name}'),
+ ('object-knock','on the {name}'),
+ ('object-hide','behind the {name}'),
+ ('object-put','the {name} in the {container}'),
+ ('scene-see-entity','You see the {label} {location}.'),
+ ('scene-holder-in','in the {holder}'),
+ ('account-expression-saw','I saw {who}{detail}'),
+ ('correction-full-direct','The {teller} told you I saw {who}{act}. I never saw that.'),
+ ('correction-full-passed','The {teller} told you the {source} said I saw {who}{act}. I never saw that.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

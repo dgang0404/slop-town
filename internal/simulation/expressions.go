@@ -54,7 +54,10 @@ var expressionMemory = map[string]string{flushed: "'s face redden.", setJaw: "'s
 	glancedAway: " glance away."} // A liar's face slipping (slips.go).
 
 func (b *Town) expressionWords(s NotebookEntry) string {
-	return "I saw " + b.theName(s.Subject) + expressionPhrase(s.Expression)
+	who := b.theName(s.Subject)
+	detail := expressionPhrase(s.Expression)
+	fallback := "I saw " + who + detail
+	return b.fillPhrase("account-expression-saw", fallback, map[string]string{"who": who, "detail": detail})
 }
 
 type face struct{ embarrassed, irritated, pleased int }

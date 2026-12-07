@@ -158,8 +158,7 @@ func (b *Town) crouchingBehindPrefix() string {
 	return b.phrase("scene-crouching-behind", crouchingBehind)
 }
 
-// SoundPhrase describes what can be reported from the listener's position.
-func (k PerceptionKind) SoundPhrase() string {
+func soundPhraseDefault(k PerceptionKind) string {
 	switch k {
 	case Footsteps:
 		return "footsteps"
@@ -174,6 +173,25 @@ func (k PerceptionKind) SoundPhrase() string {
 	default:
 		return ""
 	}
+}
+
+// SoundPhrase describes what can be reported from the listener's position.
+func (k PerceptionKind) SoundPhrase() string {
+	return soundPhraseDefault(k)
+}
+
+func (b *Town) soundPhrase(k PerceptionKind) string {
+	ids := map[PerceptionKind]string{
+		Footsteps:  "sound-footsteps",
+		DoorCreak:  "sound-door-creak",
+		Clatter:    "sound-clatter",
+		Knock:      "sound-knock",
+		Thud:       "sound-thud",
+	}
+	if id := ids[k]; id != "" {
+		return b.phrase(id, soundPhraseDefault(k))
+	}
+	return soundPhraseDefault(k)
 }
 
 // JournalObservation preserves the observer's location or personal sensations,

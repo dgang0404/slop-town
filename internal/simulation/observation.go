@@ -84,8 +84,7 @@ type WitnessedAction struct {
 	PronounSubject, PronounObject, PronounPossessive string `json:",omitempty"` // The actor's saved pronouns, from narrationPronounVersion.
 }
 
-// ObjectPhrase names the visible object and, for a put, its observed destination.
-func (s WitnessedAction) ObjectPhrase() string {
+func objectPhraseDefault(s WitnessedAction) string {
 	objects := "the " + s.Target.Name
 	if s.Action == ActionHarvest {
 		return "a sprig from " + objects
@@ -100,6 +99,40 @@ func (s WitnessedAction) ObjectPhrase() string {
 		objects += " in the " + s.Container.Name
 	}
 	return objects
+}
+
+// ObjectPhrase names the visible object and, for a put, its observed destination.
+func (s WitnessedAction) ObjectPhrase() string {
+	return objectPhraseDefault(s)
+}
+
+func (b *Town) objectPhrase(s WitnessedAction) string {
+	name := s.Target.Name
+	the := "the " + name
+	switch s.Action {
+	case ActionHarvest:
+		return b.fillPhrase("object-harvest", "a sprig from "+the, map[string]string{"name": name})
+	case ActionKnock:
+		return b.fillPhrase("object-knock", "on "+the, map[string]string{"name": name})
+	case ActionHide:
+		return b.fillPhrase("object-hide", "behind "+the, map[string]string{"name": name})
+	case ActionPut:
+		container := s.Container.Name
+		fallback := the + " in the " + container
+		return b.fillPhrase("object-put", fallback, map[string]string{"name": name, "container": container})
+	default:
+		return b.fillPhrase("object-the", the, map[string]string{"name": name})
+	}
+}
+
+func (b *Town) sceneSeeEntityLine(label, location string) string {
+	fallback := "You see the " + label + " " + location + "."
+	return b.fillPhrase("scene-see-entity", fallback, map[string]string{"label": label, "location": location})
+}
+
+func (b *Town) sceneHolderIn(holder string) string {
+	fallback := "in the " + holder
+	return b.fillPhrase("scene-holder-in", fallback, map[string]string{"holder": holder})
 }
 
 func (c *Coordinator) Scene(actorID string) (Scene, error) {
@@ -355,7 +388,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 		label, glyph, state := appearance(e, b.ContentVersion >= regrowthContentVersion)
 		location := relativeLocation(at, pos)
 		if holder := e.Placement.HolderID; holder != "" {
-			location = "in the " + b.Entities[holder].Name
+			location = b.sceneHolderIn(b.Entities[holder].Name)
 		}
 		if b.ContentVersion >= landmarkContentVersion && e.Kind != Door {
 			place := b.visiblePlace(pos, doorway)
@@ -371,7 +404,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 				}
 			}
 		}
-		lines = append(lines, "You see the "+label+" "+location+".")
+		lines = append(lines, b.sceneSeeEntityLine(label, location))
 		detail := VisibleDetail{Label: label, State: state, Location: location, Holder: e.Placement.HolderID, Cell: pos}
 		if b.ContentVersion >= relationshipContentVersion && e.Kind == Actor && b.recognizes(actorID, id) {
 			detail.Recognition = "You recognize the " + e.Name + " from their introduction."

@@ -16,7 +16,7 @@ func (e NotebookEntry) isObservation() bool {
 
 func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 	if fact.Action == ActionListen {
-		return fact.Sound.SoundPhrase()
+		return b.soundPhrase(fact.Sound)
 	}
 	sight := b.witnessedAction(fact)
 	if fact.Action == SightHandMovement {
@@ -60,7 +60,7 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 	if fact.Action == SightExpression {
 		return b.observedExpressionPhrase(who, fact.Expression)
 	}
-	action, object := string(fact.Action), sight.ObjectPhrase()
+	action, object := string(fact.Action), b.objectPhrase(sight)
 	fallback := who + " " + action + " " + object
 	return b.fillPhrase("observed-generic", fallback, map[string]string{"who": who, "action": action, "object": object})
 }
@@ -103,7 +103,7 @@ func (b *Town) observedExpressionPhrase(who, kind string) string {
 
 func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
 	if fact.Action == ActionListen {
-		return b.phrase("perceived-heard-prefix", "heard ") + fact.Sound.SoundPhrase()
+		return b.phrase("perceived-heard-prefix", "heard ") + b.soundPhrase(fact.Sound)
 	}
 	return b.phrase("perceived-saw-prefix", "saw ") + b.observedAct(fact, me, you)
 }

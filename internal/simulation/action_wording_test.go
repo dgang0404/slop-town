@@ -43,6 +43,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < sightingClauseWordingVersion || c.town.Phrases["sighting-report"] == "" {
 		t.Fatal("missing sighting clause phrases", c.town.ContentVersion)
 	}
+	if c.town.ContentVersion < witnessDetailWordingVersion || c.town.Phrases["sound-footsteps"] == "" || c.town.soundPhrase(Footsteps) != "footsteps" {
+		t.Fatal("missing witness detail phrases", c.town.soundPhrase(Footsteps))
+	}
 	if got := c.town.kneadNeedBench(); !strings.Contains(got, "prep bench") {
 		t.Fatal(got)
 	}
