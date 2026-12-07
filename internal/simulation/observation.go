@@ -279,11 +279,14 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 	}
 	lines := []string{b.perceptionDescription(self.Place)}
 	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {
-		lines[0] = "You are in the " + b.shopName(bz) + "." // A shop's name is its own.
+		shop := b.shopName(bz)
+		lines[0] = b.fillPhrase("scene-in-shop", "You are in the "+shop+".", map[string]string{"shop": shop})
 	}
 	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) && b.ContentVersion >= talkPauseVersion {
 		if members := home.household(); len(members) > 0 {
-			lines[0] = "You are in " + b.theName(members[0]) + "'s home, at " + b.Address(members[0]) + "." // Not “your apartment”.
+			who, address := b.theName(members[0]), b.Address(members[0])
+			fallback := "You are in " + who + "'s home, at " + address + "."
+			lines[0] = b.fillPhrase("scene-in-home", fallback, map[string]string{"who": who, "address": address})
 		}
 	}
 	if actor.HiddenBehind != "" {

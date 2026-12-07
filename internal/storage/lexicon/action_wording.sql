@@ -164,7 +164,22 @@ INSERT INTO pattern VALUES
  ('overheard-passed','{lead}{heard}{asked} check in on {answered}. {said}'),
  ('overheard-checkin-open','I heard the {asker} ask the {target} how {subject} {verb} holding up.'),
  ('overheard-account-confirm','So you heard {asked} check in on {answered}?'),
- ('overheard-account-report','I heard {asked} check in on {answered}. {said}');
+ ('overheard-account-report','I heard {asked} check in on {answered}. {said}'),
+ ('sighting-confirm','You {act}?'),
+ ('sighting-report','I {act}.'),
+ ('witness-said-you','The {witness} said you {act}. Is that right?'),
+ ('observed-evening-go-out','{who} go out'),
+ ('observed-evening-go-home','{who} come home'),
+ ('observed-evening-move','{who} walk along the street'),
+ ('observed-generic','{who} {action} {object}'),
+ ('observed-hand-move','a hand move'),
+ ('observed-hand-near','a hand move near the {container}'),
+ ('observed-expression-my','my{rest}'),
+ ('observed-expression-your','your{rest}'),
+ ('observed-expression-possessive','{who}''s{rest}'),
+ ('observed-expression-plain','{who}{phrase}'),
+ ('scene-in-shop','You are in the {shop}.'),
+ ('scene-in-home','You are in {who}''s home, at {address}.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

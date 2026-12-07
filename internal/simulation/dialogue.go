@@ -214,9 +214,11 @@ func (b *Town) sightingWords(fact NotebookEntry, hearer string, confirm bool) st
 			map[string]string{"name": name, "self": self})
 	}
 	if confirm {
-		return "You " + b.perceivedAct(fact, hearer, "") + "?"
+		act := b.perceivedAct(fact, hearer, "")
+		return b.fillPhrase("sighting-confirm", "You "+act+"?", map[string]string{"act": act})
 	}
-	return "I " + b.perceivedAct(fact, "", hearer) + "."
+	act := b.perceivedAct(fact, "", hearer)
+	return b.fillPhrase("sighting-report", "I "+act+".", map[string]string{"act": act})
 }
 
 func (b *Town) answerFirstLine(view Observation, listener string) (SpeechLine, string) {

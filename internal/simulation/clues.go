@@ -90,11 +90,6 @@ func (b *Town) eveningSighting(event Event) {
 	}
 }
 
-// eveningAct phrases an evening sighting: “Percy Buttonsworth go out”.
-func eveningAct(fact NotebookEntry, who string) string {
-	return who + map[ActionKind]string{ActionGoOut: " go out", ActionGoHome: " come home", ActionMove: " walk along the street"}[fact.Action]
-}
-
 func eveningAction(a ActionKind) bool {
 	return a == ActionGoOut || a == ActionGoHome || a == ActionMove
 }

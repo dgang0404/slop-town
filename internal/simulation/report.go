@@ -20,7 +20,7 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 	}
 	sight := b.witnessedAction(fact)
 	if fact.Action == SightHandMovement {
-		return sight.HandMovementPhrase()
+		return b.handMovementPhrase(sight)
 	}
 	who := "the " + sight.Actor.Name
 	if b.isTownsfolk(fact.Subject) {
@@ -33,7 +33,7 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 		who = "you"
 	}
 	if eveningAction(fact.Action) {
-		return eveningAct(fact, who)
+		return b.eveningActPhrase(fact, who)
 	}
 	if fact.Action == ActionRest {
 		return b.fillPhrase("observed-rest", who+" sit down", map[string]string{"who": who})
@@ -58,20 +58,47 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 		return b.fillPhrase("observed-fall-with", fallback, map[string]string{"who": who, "by": by, "object": object})
 	}
 	if fact.Action == SightExpression {
-		// “the guest's jaw tighten”, “your face redden”, “me smile”.
-		phrase := strings.TrimSuffix(expressionPhrase(fact.Expression), ".")
-		if rest, possessive := strings.CutPrefix(phrase, "'s"); possessive {
-			switch who {
-			case "me":
-				return "my" + rest
-			case "you":
-				return "your" + rest
-			}
-			return who + "'s" + rest
-		}
-		return who + phrase
+		return b.observedExpressionPhrase(who, fact.Expression)
 	}
-	return who + " " + string(fact.Action) + " " + sight.ObjectPhrase()
+	action, object := string(fact.Action), sight.ObjectPhrase()
+	fallback := who + " " + action + " " + object
+	return b.fillPhrase("observed-generic", fallback, map[string]string{"who": who, "action": action, "object": object})
+}
+
+func (b *Town) eveningActPhrase(fact NotebookEntry, who string) string {
+	id := map[ActionKind]string{
+		ActionGoOut:  "observed-evening-go-out",
+		ActionGoHome: "observed-evening-go-home",
+		ActionMove:   "observed-evening-move",
+	}[fact.Action]
+	fallback := map[ActionKind]string{
+		ActionGoOut:  who + " go out",
+		ActionGoHome: who + " come home",
+		ActionMove:   who + " walk along the street",
+	}[fact.Action]
+	return b.fillPhrase(id, fallback, map[string]string{"who": who})
+}
+
+func (b *Town) handMovementPhrase(s WitnessedAction) string {
+	if s.Container.Ref != "" {
+		name := s.Container.Name
+		return b.fillPhrase("observed-hand-near", "a hand move near the "+name, map[string]string{"container": name})
+	}
+	return b.phrase("observed-hand-move", "a hand move")
+}
+
+func (b *Town) observedExpressionPhrase(who, kind string) string {
+	phrase := strings.TrimSuffix(expressionPhrase(kind), ".")
+	if rest, possessive := strings.CutPrefix(phrase, "'s"); possessive {
+		switch who {
+		case "me":
+			return b.fillPhrase("observed-expression-my", "my"+rest, map[string]string{"rest": rest})
+		case "you":
+			return b.fillPhrase("observed-expression-your", "your"+rest, map[string]string{"rest": rest})
+		}
+		return b.fillPhrase("observed-expression-possessive", who+"'s"+rest, map[string]string{"who": who, "rest": rest})
+	}
+	return b.fillPhrase("observed-expression-plain", who+phrase, map[string]string{"who": who, "phrase": phrase})
 }
 
 func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
@@ -331,7 +358,10 @@ func (b *Town) witnessQuestions(speaker, listener string, limit int) []DialogueC
 		if direct := lastDirect[fact.SourceSequence]; direct != 0 && (b.ContentVersion >= itemWitnessContentVersion || direct > e.SourceSequence) {
 			continue
 		}
-		words := "The " + b.Entities[e.Subject].Name + " said you " + b.perceivedAct(fact, speaker, listener) + ". Is that right?"
+		witness := b.Entities[e.Subject].Name
+		act := b.perceivedAct(fact, speaker, listener)
+		words := b.fillPhrase("witness-said-you", "The "+witness+" said you "+act+". Is that right?",
+			map[string]string{"witness": witness, "act": act})
 		if !seen[words] {
 			choices = append(choices, DialogueChoice{Line: e.speechLine("ask_witness", "careful"), Words: words})
 			seen[words] = true

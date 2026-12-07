@@ -40,6 +40,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < dialogueRelayWordingVersion || c.town.Phrases["relay-report-self"] == "" {
 		t.Fatal("missing relay dialogue phrases", c.town.ContentVersion)
 	}
+	if c.town.ContentVersion < sightingClauseWordingVersion || c.town.Phrases["sighting-report"] == "" {
+		t.Fatal("missing sighting clause phrases", c.town.ContentVersion)
+	}
 	if got := c.town.kneadNeedBench(); !strings.Contains(got, "prep bench") {
 		t.Fatal(got)
 	}
