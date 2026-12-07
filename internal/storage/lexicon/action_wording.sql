@@ -247,7 +247,25 @@ INSERT INTO pattern VALUES
  ('journal-saw-rest','I saw {who} sit down.'),
  ('journal-saw-fall','I saw {who} fall.'),
  ('journal-saw-fall-with','I saw {who} fall, with {by} beside {object}.'),
- ('journal-saw-action','I saw {who} {action} {object}.');
+ ('journal-saw-action','I saw {who} {action} {object}.'),
+ ('narr-enter-place','You enter {place}.'),
+ ('narr-reach-place','You reach {place}.'),
+ ('narr-step-onto','You step onto {place}.'),
+ ('narr-carry','You carry {name}.'),
+ ('narr-person-return','{person} {verb}, {location}.'),
+ ('narr-notice-person','You notice {person} {location}.'),
+ ('narr-see-thing','You see {label} {location}.'),
+ ('narr-subject-is','The {name} is {detail}.'),
+ ('narr-subject-now','The {name} is now {detail}.'),
+ ('narr-closer','The {name} {verb}.'),
+ ('narr-closer-bearing','To the {direction}, the {name} {verb}.'),
+ ('narr-farther','The {name} {verb}.'),
+ ('narr-step','The {name} {verb}.'),
+ ('narr-beside-you','The {label} is {detail}.'),
+ ('narr-out-of-sight','{person} {verb}.'),
+ ('narr-no-longer-see','From here you can no longer see {list}.'),
+ ('narr-pick-up-saw','You {verb} the {label} you saw {location}.'),
+ ('narr-one-step','One step {direction}.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

@@ -4,6 +4,7 @@ package simulation
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -23,6 +24,7 @@ const (
 	witnessDetailWordingVersion    = 149
 	scenePresenceWordingVersion    = 150
 	narrationWordingVersion        = 151
+	narrationDiscoveryWordingVersion = 152
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -119,6 +121,15 @@ var narrationPhraseIDs = []string{
 	"journal-saw-hand", "journal-saw-intro", "journal-saw-rest", "journal-saw-fall", "journal-saw-fall-with", "journal-saw-action",
 }
 
+var narrationDiscoveryPhraseIDs = []string{
+	"narr-enter-place", "narr-reach-place", "narr-step-onto",
+	"narr-carry", "narr-person-return", "narr-notice-person", "narr-see-thing",
+	"narr-subject-is", "narr-subject-now", "narr-closer", "narr-closer-bearing",
+	"narr-farther", "narr-step", "narr-beside-you",
+	"narr-out-of-sight", "narr-no-longer-see",
+	"narr-pick-up-saw", "narr-one-step",
+}
+
 var dialogueMemoryPhraseIDs = []string{
 	"reply-mind-embarrassed", "reply-mind-irritated", "reply-mind-worn-out", "reply-mind-pleased",
 	"reply-mind-going-well", "reply-mind-feeling-low", "reply-mind-empty",
@@ -182,6 +193,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	}
 	if b.ContentVersion >= narrationWordingVersion {
 		ids = append(ids, narrationPhraseIDs...)
+	}
+	if b.ContentVersion >= narrationDiscoveryWordingVersion {
+		ids = append(ids, narrationDiscoveryPhraseIDs...)
 	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -255,9 +269,17 @@ func (b *Town) phrase(id, fallback string) string {
 				strings.HasPrefix(id, "clue-") || strings.HasPrefix(id, "goal-")) && b.ContentVersion < scenePresenceWordingVersion {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "condole-") || strings.HasPrefix(id, "narr-") || strings.HasPrefix(id, "journal-saw-")) &&
+			if (strings.HasPrefix(id, "condole-") || strings.HasPrefix(id, "journal-saw-")) &&
 				b.ContentVersion < narrationWordingVersion {
 				return fallback
+			}
+			if strings.HasPrefix(id, "narr-") {
+				if slices.Contains(narrationDiscoveryPhraseIDs, id) && b.ContentVersion < narrationDiscoveryWordingVersion {
+					return fallback
+				}
+				if !slices.Contains(narrationDiscoveryPhraseIDs, id) && b.ContentVersion < narrationWordingVersion {
+					return fallback
+				}
 			}
 			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
 				b.ContentVersion < dialogueReplyWordingVersion {
@@ -441,6 +463,14 @@ func (b *Town) validatePhrases() error {
 		return nil
 	}
 	for _, id := range narrationPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < narrationDiscoveryWordingVersion {
+		return nil
+	}
+	for _, id := range narrationDiscoveryPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

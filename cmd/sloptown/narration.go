@@ -103,16 +103,19 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	if place := current.Self.Place; place != "" && place != prior.Self.Place {
 		switch place {
 		case simulation.InWorkplace:
-			lines = append(lines, "You enter "+n.mark("the bakery")+".")
+			lines = append(lines, n.narrLine("narr-enter-place", "You enter {place}.",
+				map[string]string{"place": n.mark("the bakery")}))
 		case simulation.InWorkplaceDoorway:
 			// Entering passes the doorway on the way in, so name the arrival only;
 			// reaching someone who stands in it already says where you are.
 			if !(cmd.Action == simulation.ActionEnter && turn.ContinueWalk) && arrival.Ref == "" {
-				lines = append(lines, "You reach "+n.mark("the bakery doorway")+".")
+				lines = append(lines, n.narrLine("narr-reach-place", "You reach {place}.",
+					map[string]string{"place": n.mark("the bakery doorway")}))
 			}
 		case simulation.OnStreet:
 			if !strings.Contains(message, "onto the street") { // “You go out onto the street.” says it already.
-				lines = append(lines, "You step onto "+n.mark("the street")+".")
+				lines = append(lines, n.narrLine("narr-step-onto", "You step onto {place}.",
+					map[string]string{"place": n.mark("the street")}))
 			}
 		case simulation.InBusiness:
 			if message != "" && !slices.Contains(lines, message) && !slices.Contains(lines, n.mark(message)) {
@@ -246,7 +249,8 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	}
 	if len(lines) == 0 && !continuing {
 		if cmd.Action == simulation.ActionMove {
-			lines = append(lines, "One step "+n.mark(string(cmd.Args.Direction))+".")
+			lines = append(lines, n.narrLine("narr-one-step", "One step {direction}.",
+				map[string]string{"direction": n.mark(string(cmd.Args.Direction))}))
 		} else {
 			lines = append(lines, message)
 		}
@@ -324,12 +328,12 @@ func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string
 func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simulation.Scene, explained simulation.WitnessedAction, reached bool) string {
 	now := scene.Details[obj.Ref]
 	was, seen := n.previous.Details[obj.Ref]
-	subject := "The " + obj.Name
 	switch {
 	case !seen && explained.Action == simulation.ActionPut && explained.Container.Ref != "" && now.Holder == explained.Container.Ref:
 		return "" // The witnessed placement already names the item and its container.
 	case !seen && now.Holder == scene.ObserverID:
-		return "You carry " + n.mark("the "+obj.Name) + "."
+		return n.narrLine("narr-carry", "You carry {name}.",
+			map[string]string{"name": n.mark("the " + obj.Name)})
 	case !seen && reached && isPerson(now.State):
 		return "" // “They come up to you” already says they're here.
 	case !seen && isPerson(now.State) && n.previous.Self.Cell.FloorID == scene.Self.Cell.FloorID && len(n.previous.Details) > 0 &&
@@ -340,24 +344,35 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		// view because you moved, or the bakery's own people pottering about,
 		// they're only placed, below.
 		if n.seen[obj.Ref] {
-			return capitalizeFirst(personName(obj.Name)) + " " + n.mark("comes back into view") + ", " + now.Location + "."
+			return n.narrLine("narr-person-return", "{person} {verb}, {location}.", map[string]string{
+				"person": capitalizeFirst(personName(obj.Name)), "verb": n.mark("comes back into view"), "location": now.Location,
+			})
 		}
-		return "You notice " + n.mark(personName(obj.Name)) + " " + now.Location + "."
+		return n.narrLine("narr-notice-person", "You notice {person} {location}.", map[string]string{
+			"person": n.mark(personName(obj.Name)), "location": now.Location,
+		})
 	case !seen:
-		return "You see " + n.mark("the "+now.Label) + " " + now.Location + "."
+		return n.narrLine("narr-see-thing", "You see {label} {location}.", map[string]string{
+			"label": n.mark("the " + now.Label), "location": now.Location,
+		})
 	case scene.Landmarks[obj.Ref] != "" && scene.Landmarks[obj.Ref] != n.previous.Landmarks[obj.Ref]:
-		return subject + " is " + n.mark(now.Location) + "."
+		return n.narrLine("narr-subject-is", "The {name} is {detail}.",
+			map[string]string{"name": obj.Name, "detail": n.mark(now.Location)})
 	case explained.Action == "" && was.Holder != now.Holder:
-		return subject + " is now " + n.mark(now.Location) + "."
+		return n.narrLine("narr-subject-now", "The {name} is now {detail}.",
+			map[string]string{"name": obj.Name, "detail": n.mark(now.Location)})
 	case explained.Action == "" && was.State != now.State && now.State != "":
-		return subject + " is now " + n.mark(now.State) + "."
+		return n.narrLine("narr-subject-now", "The {name} is now {detail}.",
+			map[string]string{"name": obj.Name, "detail": n.mark(now.State)})
 	case now.Holder == "" && was.Holder == "" && now.Cell != was.Cell:
 		if now.Location != was.Location {
-			return subject + " is now " + n.mark(now.Location) + "."
+			return n.narrLine("narr-subject-now", "The {name} is now {detail}.",
+				map[string]string{"name": obj.Name, "detail": n.mark(now.Location)})
 		}
 		// A resident can move closer while staying in the same compass direction.
+		bearing := ""
 		if direction, ok := strings.CutPrefix(now.Location, "to the "); n.style == "story" && ok {
-			subject = "To the " + direction + ", the " + obj.Name
+			bearing = direction
 		}
 		before := squaredDistance(n.previous.Self.Cell, was.Cell)
 		after := squaredDistance(scene.Self.Cell, now.Cell)
@@ -365,16 +380,24 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		case after < before && reached:
 			return "" // “You reach them”, or “they come up to you”, already says so.
 		case after < before:
-			return subject + " " + n.mark("draws closer") + "."
+			if bearing != "" {
+				return n.narrLine("narr-closer-bearing", "To the {direction}, the {name} {verb}.",
+					map[string]string{"direction": bearing, "name": obj.Name, "verb": n.mark("draws closer")})
+			}
+			return n.narrLine("narr-closer", "The {name} {verb}.",
+				map[string]string{"name": obj.Name, "verb": n.mark("draws closer")})
 		case after > before:
-			return subject + " " + n.mark("moves farther away") + "."
+			return n.narrLine("narr-farther", "The {name} {verb}.",
+				map[string]string{"name": obj.Name, "verb": n.mark("moves farther away")})
 		default:
-			return subject + " " + n.mark("takes a step") + "."
+			return n.narrLine("narr-step", "The {name} {verb}.",
+				map[string]string{"name": obj.Name, "verb": n.mark("takes a step")})
 		}
 	case !reached && n.style == "story" && now.Holder == "" && was.Holder == "" &&
 		squaredDistance(n.previous.Self.Cell, was.Cell) > 1 && squaredDistance(scene.Self.Cell, now.Cell) == 1:
 		// The observer has stepped alongside something they could already see.
-		return "The " + now.Label + " is " + n.mark("beside you now") + "."
+		return n.narrLine("narr-beside-you", "The {label} is {detail}.",
+			map[string]string{"label": now.Label, "detail": n.mark("beside you now")})
 	}
 	return ""
 }
@@ -400,11 +423,14 @@ func (n *turnNarrator) lostFromView(scene simulation.Scene, explained map[string
 		// nothing about what your own steps left behind, and of what leaves
 		// your sight while you stay, only people.
 		if !moved && isPerson(n.previous.Details[obj.Ref].State) && townsperson(obj.Name) {
-			lines = append(lines, capitalizeFirst(personName(obj.Name))+" "+n.mark("goes out of sight")+".")
+			lines = append(lines, n.narrLine("narr-out-of-sight", "{person} {verb}.", map[string]string{
+				"person": capitalizeFirst(personName(obj.Name)), "verb": n.mark("goes out of sight"),
+			}))
 		}
 	}
 	if len(names) > 0 {
-		return []string{"From here you can no longer see " + proseList(names) + "."}
+		return []string{n.narrLine("narr-no-longer-see", "From here you can no longer see {list}.",
+			map[string]string{"list": proseList(names)})}
 	}
 	return lines
 }
@@ -451,7 +477,9 @@ func (n *turnNarrator) actionOpening(cmd townCommand, target string, scene simul
 		was := n.previous.Details[target]
 		now := scene.Details[target]
 		if n.style == "story" && now.Holder == scene.ObserverID && was.Holder != "" && was.Holder != scene.ObserverID {
-			return "You " + n.mark("pick up") + " the " + now.Label + " you saw " + was.Location + "."
+			return n.narrLine("narr-pick-up-saw", "You {verb} the {label} you saw {location}.", map[string]string{
+				"verb": n.mark("pick up"), "label": now.Label, "location": was.Location,
+			})
 		}
 	}
 	return outcome
