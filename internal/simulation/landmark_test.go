@@ -34,7 +34,7 @@ func TestDoorwaySightingsComeFromTheObserversView(t *testing.T) {
 	entities["town/office-door"] = SpatialEntity{Kind: Door, Name: "office door", Open: true, Placement: entities[player].Placement}
 	inside, err := c.Scene(player)
 	if err != nil || inside.Self.Place != InWorkplace || inside.Landmarks[porter] != OnStreet || !strings.Contains(inside.Text, "You see the porter outside on the street.") ||
-		inside.Landmarks[crate] != "" || inside.ChoiceLocation(porter) != "outside on the street, to the west" {
+		inside.Landmarks[crate] != "" || inside.ChoiceLocation(c.town, porter) != "outside on the street, to the west" {
 		t.Fatal(inside, err)
 	}
 	// Move the crate into the open doorway’s sightline. Its contents still require an open lid.

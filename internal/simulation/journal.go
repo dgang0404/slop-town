@@ -113,7 +113,7 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 				// has its own event and is included below in the order it was heard.
 				page.WalkEnd = rest[strings.LastIndexByte(rest, '\n')+1:]
 			}
-			page.Place, page.Observations, page.FirstSeen = memory.observe(r.Result.Observation, len(entries)-1)
+			page.Place, page.Observations, page.FirstSeen = memory.observe(b, r.Result.Observation, len(entries)-1)
 			if len(page.FirstSeen) > 0 {
 				page.DiscoveryGrid = r.Result.Observation.Grid
 			}
@@ -268,7 +268,7 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 	for _, ref := range slices.Sorted(maps.Keys(memory.latest)) {
 		last := memory.latest[ref]
 		page := &entries[last.page]
-		page.LastSeen = append(page.LastSeen, locatedDiscovery(last.target, last.description, last.place))
+		page.LastSeen = append(page.LastSeen, b.locatedDiscovery(last.target, last.description, last.place))
 	}
 	if b.recaps() && len(entries) > 0 {
 		// Each day that has ended is looked back on as the next one begins (recap.go).
@@ -321,7 +321,7 @@ type journalMemory struct {
 
 // A version-one receipt pairs its ordered selectable targets with one visible
 // description each. Preserve the wording and location the observer saw then.
-func (m *journalMemory) observe(v Observation, page int) (place JournalObservation, observations []JournalObservation, firstSeen []Discovery) {
+func (m *journalMemory) observe(b *Town, v Observation, page int) (place JournalObservation, observations []JournalObservation, firstSeen []Discovery) {
 	location, details, _ := strings.Cut(v.Text, "\n")
 	place = personalObservation(location)
 	var self, descriptions []string
@@ -345,7 +345,7 @@ func (m *journalMemory) observe(v Observation, page int) (place JournalObservati
 		previous, seen := m.latest[target.Ref]
 		condition := v.Plants[target.Ref]
 		if !seen {
-			firstSeen = append(firstSeen, locatedDiscovery(target, description, v.Landmarks[target.Ref]))
+			firstSeen = append(firstSeen, b.locatedDiscovery(target, description, v.Landmarks[target.Ref]))
 		} else if condition == newLeaves && previous.plant != newLeaves {
 			observations = append(observations, JournalObservation{Text: "You see new leaves on the " + target.Name + "."})
 		} else if condition == clippedStems && previous.plant != clippedStems {

@@ -611,9 +611,8 @@ func (b *Town) validateNotebooks(tick int64) error {
 					break
 				}
 				if e.Answered {
-					_, valid := checkInRemembered[e.Condition]
 					_, heard := b.openCheckInAbout(owner, e.Subject, e.SourceSequence)
-					if b.ContentVersion < answerFirstVersion || !valid || e.Condition != resting || e.Asked || e.Overheard || e.Reported != 0 || e.Target != "" || !heard {
+					if b.ContentVersion < answerFirstVersion || !b.validCheckInCondition(e.Condition) || e.Condition != resting || e.Asked || e.Overheard || e.Reported != 0 || e.Target != "" || !heard {
 						return fmt.Errorf("invalid early answer for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break
@@ -630,8 +629,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if e.Overheard {
 					asker, heardAsker := b.firsthandAt(e.Subject, e.SourceSequence)
 					listener, heardListener := b.firsthandAt(e.Target, e.SourceSequence)
-					_, valid := checkInRemembered[e.Condition]
-					if b.ContentVersion < groupConversationVersion || !valid || e.Asked || e.Reported != 0 || e.Target == "" ||
+					if b.ContentVersion < groupConversationVersion || !b.validCheckInCondition(e.Condition) || e.Asked || e.Reported != 0 || e.Target == "" ||
 						!heardAsker || !heardListener || !asker.Asked || asker.Subject != e.Target || listener.Asked || listener.Subject != e.Subject ||
 						asker.Condition != e.Condition || listener.Condition != e.Condition {
 						return fmt.Errorf("invalid overheard check-in for %q at sequence %d", owner, e.SourceSequence)
@@ -640,8 +638,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 				if e.Condition != "" {
 					other, found := b.firsthandAt(e.Subject, e.SourceSequence)
-					_, valid := checkInRemembered[e.Condition]
-					if b.ContentVersion < conversationContentVersion || !valid || e.Reported != 0 || e.Target != "" ||
+					if b.ContentVersion < conversationContentVersion || !b.validCheckInCondition(e.Condition) || e.Reported != 0 || e.Target != "" ||
 						!found || other.Subject != owner || other.Tick != e.Tick || other.Condition != e.Condition || other.Asked == e.Asked {
 						return fmt.Errorf("invalid check-in for %q at sequence %d", owner, e.SourceSequence)
 					}

@@ -362,7 +362,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			var rejection string
 			if selectedScene != nil {
-				cmd, rejection = prepareCommand(action, args, *selectedScene, last)
+				cmd, rejection = prepareCommand(action, args, *selectedScene, s.liveTown(), last)
 			} else {
 				cmd, rejection, err = s.command(action, args, last)
 			}

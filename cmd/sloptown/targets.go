@@ -48,7 +48,7 @@ func (s townSession) command(action simulation.ActionKind, args simulation.Actio
 			return townCommand{}, "", err
 		}
 	}
-	cmd, rejection := prepareCommand(action, args, scene, last)
+	cmd, rejection := prepareCommand(action, args, scene, s.liveTown(), last)
 	return cmd, rejection, nil
 }
 
@@ -89,7 +89,7 @@ func (cmd *townCommand) input() *simulation.CommandInput {
 		TargetChoice: cmd.target.number, ContainerChoice: cmd.container.number, LineChoice: cmd.speech.number}
 }
 
-func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, scene simulation.Scene, last string) (townCommand, string) {
+func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, scene simulation.Scene, town *simulation.Town, last string) (townCommand, string) {
 	if action == simulation.ActionGoInto || action == simulation.ActionTravel {
 		// A place to go into is named, not picked from what is in view.
 		return townCommand{Proposal: simulation.Proposal{Action: action, Args: args}, target: promptChoice{ref: args.Target}}, ""
@@ -112,7 +112,7 @@ func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, sc
 				matches = scene.PhoneBook.MatchingTargets(phrase, action)
 			}
 			for _, t := range matches {
-				location := scene.ChoiceLocation(t.Ref)
+				location := scene.ChoiceLocation(town, t.Ref)
 				if action == simulation.ActionPost {
 					location = "at " + scene.MailBook.Details[t.Ref]
 				}

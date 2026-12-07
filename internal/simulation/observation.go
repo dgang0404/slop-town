@@ -69,10 +69,14 @@ type VisibleDetail struct {
 }
 
 // ChoiceLocation keeps a bearing when disambiguating several visible namesakes.
-func (s Scene) ChoiceLocation(ref string) string {
+func (s Scene) ChoiceLocation(b *Town, ref string) string {
 	detail := s.Details[ref]
 	if s.Landmarks[ref] != "" {
-		return detail.Location + ", " + relativeLocation(s.Self.Cell, detail.Cell)
+		bearing := relativeLocation(s.Self.Cell, detail.Cell)
+		if b != nil {
+			bearing = b.relativeLocationPhrase(s.Self.Cell, detail.Cell)
+		}
+		return detail.Location + ", " + bearing
 	}
 	return detail.Location
 }

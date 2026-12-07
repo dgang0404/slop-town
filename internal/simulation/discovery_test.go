@@ -119,7 +119,8 @@ func TestUnpairedDescriptionsLeaveLocationsUnspecified(t *testing.T) {
 		Targets: []ObservedTarget{{Ref: "town/one", Name: "spoon"}, {Ref: "town/two", Name: "spoon"}},
 		Text:    "You are on the street.\nYou see the spoon in the box.",
 	}
-	_, _, discoveries := memory.observe(view, 0)
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	_, _, discoveries := memory.observe(b, view, 0)
 	if len(discoveries) != len(view.Targets) {
 		t.Fatal(discoveries)
 	}
