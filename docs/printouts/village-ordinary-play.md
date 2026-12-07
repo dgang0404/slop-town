@@ -21,7 +21,7 @@ Simulation `TestEveryStartStillHasReachableFood` still covers village and town s
 
 ## What remains (top-priority bug)
 
-`GenerateTown` in `internal/simulation/world.go` still builds the historic practice-room layout (`town/bakery`, crate, spoon) for plain practice towns. New sized village and town games use `generateStartingRoom` and the SQLite workplace catalog instead. Retiring the bakery-only generator and every hardcoded noun in normal play is still the owner’s top-priority bug in the depth plan.
+`GenerateTown` still builds the historic layout (`town/bakery`, `town/crate`, `town/spoon`) for plain `-practice` and the default `sloptown -seed 42` timeline. Sized `-town` games and **second-table practice** (`-practice -second-table` with catalog lexicon) use `generateStartingRoom` (`town/workplace-1`, catalog supply IDs). Retiring the legacy generator for every practice path is still the top-priority bug.
 
 ## Verification
 

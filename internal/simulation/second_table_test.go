@@ -5,13 +5,15 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 const tableHeard = "I heard the guest speak from the other table."
 
 func secondTableTown(t *testing.T, table bool) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{Practice: true, SecondTable: table}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, SecondTable: table, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,6 +45,9 @@ func TestSecondTableIsGeneratedAroundTheCorner(t *testing.T) {
 	}
 	if plain := secondTableTown(t, false); plain.town.ContentVersion != groupConversationVersion || plain.town.Entities["town/guest"].Kind != "" {
 		t.Fatal("an ordinary practice town changed")
+	}
+	if b.InteriorID != "town/workplace-1" || b.InteriorKind == "" || b.SupplyHolder != "town/object-1" {
+		t.Fatal("second-table practice should use the catalog starting room", b.InteriorID, b.InteriorKind, b.SupplyHolder)
 	}
 }
 

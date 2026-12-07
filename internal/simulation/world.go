@@ -674,8 +674,9 @@ func generateNotebookTown(worldID string, clock *Timeline) (*Town, error) {
 	return b, b.addWorkplaceStaff()
 }
 
-// GenerateBakery initializes a world at tick zero using the first geography
-// draw. Rejecting a late or repeated initialization consumes no randomness.
+// GenerateTown builds the historical content-version-1 practice room (town/bakery,
+// town/crate, town/spoon). Storage acceptance and NewTownCoordinator still call it.
+// Practice and sized play with Workplace and Furnishings use generateStartingRoom instead.
 func GenerateTown(worldID string, timeline *Timeline) (*Town, error) {
 	b, streetEntry, err := generateStreet(worldID, timeline)
 	if err != nil {
@@ -747,13 +748,17 @@ func (b *Town) Validate() error {
 		return err
 	}
 	expectedInterior := prefix + "bakery"
-	if b.ContentVersion >= workplaceLocationVersion {
+	switch b.InteriorID {
+	case prefix + "workplace-1":
+		expectedInterior = prefix + "workplace-1"
 		if b.InteriorKind == "" {
 			return fmt.Errorf("missing workplace kind")
 		}
-		expectedInterior = prefix + "workplace-1"
+	case prefix + "bakery":
+	default:
+		return fmt.Errorf("invalid bakery space identities")
 	}
-	if b.InteriorID != expectedInterior {
+	if b.ContentVersion >= workplaceLocationVersion && expectedInterior == prefix+"bakery" {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {
