@@ -72,7 +72,7 @@ func TestIllustratedJournalFollowsTheSpoon(t *testing.T) {
 	}
 	journalVisit(t, "journal\n", "-db", db, "-timeline", "unvisited")
 	empty := export("unvisited")
-	if !strings.Contains(html.UnescapeString(empty), emptyJournal) || strings.Contains(empty, "<figure>") {
+	if !strings.Contains(html.UnescapeString(empty), simulation.JournalEmptyLine(nil)) || strings.Contains(empty, "<figure>") {
 		t.Fatal("expected an empty book on another timeline")
 	}
 	if after, err := storage.Replay(db, scope, 0); err != nil || after != head {

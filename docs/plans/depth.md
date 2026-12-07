@@ -523,6 +523,10 @@ Who someone is to you in the scene, how their face or grief looks, the last-nigh
 
 How someone offers sympathy, how the journal recounts witnessed actions, and a first slice of live turn narration (social recovery, sitting, witnessed acts and similar) use SQLite on a new sized town when the in-memory coordinator is available. Saved-game play and older towns keep fallback strings; much of movement, discovery and conversation journal prose still lives in the terminal. Seed 42's printed transcripts stay historical and were not replayed. Short tests for simulation, storage and sloptown passed; fixture smoke and seed-42 replay were not rerun.
 
+## Journal prose and container reveals (version 153, 6 December 2026)
+
+Journal conversation templates, chapter titles, quiet waits, the empty-journal line and opening a container in the live narrator use SQLite on a new sized town when phrases are loaded. Saved-game play without an in-memory town keeps fallback strings. English recap and discovery JSON, pack-defined goals and epigraphs still live outside the catalog. Seed 42's printed transcripts stay historical and were not replayed. Short tests for simulation, storage and sloptown passed; fixture smoke and seed-42 replay were not rerun.
+
 ## Discovery and movement narration (version 152, 6 December 2026)
 
 Entering a place, noticing people and things, relative movement, picking something up you saw earlier, stepping one square and losing sight of someone use SQLite templates in the live narrator on a new sized town when the in-memory coordinator is available. Journal conversation lines, chapter titles, opening a container and saved-game narration still use fallback strings. Seed 42's printed transcripts stay historical and were not replayed. Short tests for simulation, storage and sloptown passed; fixture smoke and seed-42 replay were not rerun.

@@ -85,25 +85,26 @@ func TestChaptersUseFirsthandMilestones(t *testing.T) {
 	one := simulation.ObservedTarget{Ref: "first", Name: "porter"}
 	two := simulation.ObservedTarget{Ref: "second", Name: "porter"}
 	c := journalChapters{met: make(map[string]bool)}
+	town := &simulation.Town{}
 	heard := func(person simulation.ObservedTarget) simulation.WitnessedAction {
 		return simulation.WitnessedAction{Actor: person, Action: simulation.ActionIntroduce}
 	}
-	if title, _ := c.begin(simulation.JournalEntry{IntroducedTo: one}); title != "Meeting the porter" || c.number != 1 {
+	if title, _ := c.begin(simulation.JournalEntry{IntroducedTo: one}, town); title != "Meeting the porter" || c.number != 1 {
 		t.Fatal(title, c.number)
 	}
-	if title, _ := c.begin(simulation.JournalEntry{Witnessed: []simulation.WitnessedAction{heard(one)}}); title != "" || c.number != 1 {
+	if title, _ := c.begin(simulation.JournalEntry{Witnessed: []simulation.WitnessedAction{heard(one)}}, town); title != "" || c.number != 1 {
 		t.Fatal(title, c.number)
 	}
-	if title, _ := c.begin(simulation.JournalEntry{Witnessed: []simulation.WitnessedAction{heard(two)}}); title != "Meeting the porter" || c.number != 2 {
+	if title, _ := c.begin(simulation.JournalEntry{Witnessed: []simulation.WitnessedAction{heard(two)}}, town); title != "Meeting the porter" || c.number != 2 {
 		t.Fatal(title, c.number)
 	}
 	// When the first recorded turn contains several milestones, it has one opening.
 	c = journalChapters{met: make(map[string]bool)}
 	first := simulation.JournalEntry{Place: simulation.JournalObservation{Kind: simulation.InWorkplace, Text: "You are in the bakery."}, Witnessed: []simulation.WitnessedAction{heard(one), heard(two)}}
-	if title, covered := c.begin(first); title != "Introductions" || covered || c.number != 1 {
+	if title, covered := c.begin(first, town); title != "Introductions" || covered || c.number != 1 {
 		t.Fatal(title, c.number)
 	}
-	if title, _ := c.begin(first); title != "" || c.number != 1 {
+	if title, _ := c.begin(first, town); title != "" || c.number != 1 {
 		t.Fatal(title, c.number)
 	}
 }

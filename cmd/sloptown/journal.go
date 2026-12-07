@@ -22,8 +22,6 @@ type journalPassage struct {
 	Grid string
 }
 
-const emptyJournal = "I haven't recorded anything yet."
-
 // Both indexes use the date and setting of the character's own saved view.
 func writeSightingIndex(dst io.Writer, entries []simulation.JournalEntry, name string, latest bool) error {
 	out := bufio.NewWriter(dst)
@@ -130,7 +128,7 @@ func writeJournal(dst io.Writer, entries []simulation.JournalEntry, town *simula
 	out := bufio.NewWriter(dst)
 	fmt.Fprintln(out, "My journal")
 	if len(entries) == 0 {
-		fmt.Fprintln(out, emptyJournal)
+		fmt.Fprintln(out, simulation.JournalEmptyLine(town))
 	}
 	for _, chapter := range composeJournal(entries, town) {
 		fmt.Fprintf(out, "\nChapter %d — %s\n\n", chapter.Number, chapter.Title)
@@ -150,16 +148,16 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		chapter.Passages = append(chapter.Passages, journalPassage{words, grid})
 	}
 	chapters := journalChapters{met: make(map[string]bool)}
+	journalTown := town
+	if journalTown == nil {
+		journalTown = &simulation.Town{}
+	}
 	var continuingTo string
 	var place, describedPlace simulation.JournalObservation
 	quietWaits := 0
 	flushWaits := func() {
-		switch quietWaits {
-		case 0:
-		case 1:
-			addPassage("I waited.", "")
-		default:
-			addPassage("I waited a while.", "")
+		if quietWaits != 0 {
+			addPassage(journalTown.JournalWaitLine(quietWaits), "")
 		}
 		quietWaits = 0
 	}
@@ -175,7 +173,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 				addPassage(text, "")
 			}
 		}
-		title, namesPlace := chapters.begin(entry)
+		title, namesPlace := chapters.begin(entry, journalTown)
 		if title != "" {
 			flushWaits()
 			book = append(book, journalChapter{Number: chapters.number, Title: title})
@@ -209,43 +207,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 			lines = append(lines, strings.Replace(remembered(entry.Outcome), "I walked toward ", "I continued toward ", 1))
 		}
 		if speech := entry.Conversation; speech.With != "" {
-			if speech.ByPhone {
-				if speech.IStarted {
-					lines = append(lines, "I called the "+speech.With+" and asked, “"+speech.Words+"” They replied, “"+speech.Reply+"”")
-				} else {
-					lines = append(lines, "The "+speech.With+" called and asked, “"+speech.Words+"” I replied, “"+speech.Reply+"”")
-				}
-			} else if speech.AskedFor != "" {
-				lines = append(lines, "I asked the "+speech.AskedFor+", “"+speech.Words+"”", "The "+speech.With+" answered first, “"+speech.Reply+"”")
-			} else if speech.TalkedOverBy != "" && speech.IStarted {
-				lines = append(lines, "I asked the table, “"+speech.Words+"”", "The "+speech.TalkedOverBy+" talked over me.")
-			} else if speech.CutInOn != "" && speech.IStarted && speech.Lost {
-				lines = append(lines, "I tried to cut in, “"+speech.Words+"”", "The "+speech.CutInOn+" talked over me.")
-			} else if speech.CutInOn != "" && speech.IStarted && speech.Reply == "" {
-				lines = append(lines, "I cut in on the "+speech.CutInOn+", “"+speech.Words+"”", "Nobody answered.")
-			} else if speech.CutInOn != "" && speech.IStarted {
-				lines = append(lines, "I cut in on the "+speech.CutInOn+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
-			} else if speech.Complained && speech.IStarted {
-				lines = append(lines, "I complained to the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
-			} else if speech.HeardOut && speech.IStarted {
-				lines = append(lines, "I heard the "+speech.With+" out. “"+speech.Words+"”", capitalizeFirst(phraseSubject(speech.Subject))+" told me about it and said, “"+speech.Reply+"”")
-			} else if speech.Quietly && speech.IStarted {
-				lines = append(lines, "I quietly asked the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" answered quietly, “"+speech.Reply+"”")
-			} else if speech.DrewIn && speech.IStarted {
-				lines = append(lines, "I drew the "+speech.With+" into the talk and asked, “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
-			} else if speech.ToTable && speech.Reply == "" {
-				lines = append(lines, "I asked the table, “"+speech.Words+"”", "Nobody answered.")
-			} else if speech.ToTable {
-				lines = append(lines, "I asked the table, “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
-			} else if speech.IStarted && speech.Reply == "" {
-				lines = append(lines, "I asked the "+speech.With+", “"+speech.Words+"”", capitalizeFirst(phraseSubject(speech.Subject))+" didn't answer straight away.") // A held check-in (check_in.go).
-			} else if speech.IStarted && speech.Asked {
-				lines = append(lines, "I asked the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
-			} else if speech.IStarted {
-				lines = append(lines, "I said to the "+speech.With+", “"+speech.Words+"”", "The "+speech.With+" replied, “"+speech.Reply+"”")
-			} else {
-				lines = append(lines, "The "+speech.With+" said to me, “"+speech.Words+"”", "I replied, “"+speech.Reply+"”")
-			}
+			lines = append(lines, simulation.JournalSpeechLines(town, speech)...)
 			if entry.Felt != "" {
 				lines = append(lines, entry.Felt)
 			}
@@ -295,13 +257,13 @@ func formatTownDate(date simulation.TownDate) string {
 }
 
 // A new date and a milestone on the same recorded turn share one heading.
-func (c *journalChapters) begin(entry simulation.JournalEntry) (title string, namesPlace bool) {
+func (c *journalChapters) begin(entry simulation.JournalEntry, town *simulation.Town) (title string, namesPlace bool) {
 	if c.number == 0 {
-		title = "The visit begins"
+		title = town.FillPhrase("journal-chapter-begin", "The visit begins", nil)
 	}
 	if !c.inside && entry.Place.Kind == simulation.InWorkplace {
 		c.inside = true
-		title = "Inside the bakery"
+		title = town.FillPhrase("journal-chapter-bakery", "Inside the bakery", nil)
 		namesPlace = true
 	}
 	var names []string
@@ -321,10 +283,11 @@ func (c *journalChapters) begin(entry simulation.JournalEntry) (title string, na
 		}
 	}
 	if sameName {
-		title = "Introductions"
+		title = town.FillPhrase("journal-chapter-introductions", "Introductions", nil)
 		namesPlace = false
 	} else if len(names) > 0 {
-		title = "Meeting " + proseList(names)
+		list := proseList(names)
+		title = town.FillPhrase("journal-chapter-meeting", "Meeting "+list, map[string]string{"list": list})
 		namesPlace = false // The meeting heading leaves the arrival to the prose.
 	}
 	if entry.Stage != "" {

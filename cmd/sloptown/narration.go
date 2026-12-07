@@ -235,12 +235,17 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	}
 	if len(revealed) > 0 {
 		// Opening a container is a single action. Keep the discovery beside its cause.
+		list := proseList(revealed)
 		if n.style == "story" {
-			lines[0] = strings.TrimSuffix(message, ".") + " and find " + proseList(revealed) + " inside."
+			open := strings.TrimSuffix(message, ".")
+			lines[0] = n.narrLine("narr-open-find", open+" and find "+list+" inside.",
+				map[string]string{"open": open, "list": list})
 		} else if len(revealed) == 1 {
-			lines = append(lines, "Inside lies "+revealed[0]+".")
+			lines = append(lines, n.narrLine("narr-inside-lies", "Inside lies "+revealed[0]+".",
+				map[string]string{"item": revealed[0]}))
 		} else {
-			lines = append(lines, "Inside lie "+proseList(revealed)+".") // One sentence, not one each.
+			lines = append(lines, n.narrLine("narr-inside-lie", "Inside lie "+list+".",
+				map[string]string{"list": list})) // One sentence, not one each.
 		}
 	}
 	if current.Self.Cell.FloorID == prior.Self.Cell.FloorID {

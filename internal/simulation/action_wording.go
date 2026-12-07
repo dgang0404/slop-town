@@ -25,6 +25,7 @@ const (
 	scenePresenceWordingVersion    = 150
 	narrationWordingVersion        = 151
 	narrationDiscoveryWordingVersion = 152
+	journalProseWordingVersion       = 153
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -130,6 +131,26 @@ var narrationDiscoveryPhraseIDs = []string{
 	"narr-pick-up-saw", "narr-one-step",
 }
 
+var containerRevealPhraseIDs = []string{
+	"narr-open-find", "narr-inside-lies", "narr-inside-lie",
+}
+
+var journalProsePhraseIDs = []string{
+	"journal-empty",
+	"journal-wait", "journal-wait-while",
+	"journal-chapter-begin", "journal-chapter-bakery", "journal-chapter-introductions", "journal-chapter-meeting",
+	"journal-call-out", "journal-call-in",
+	"journal-ask-other-open", "journal-answer-first",
+	"journal-table-ask", "journal-talked-over",
+	"journal-cutin-try", "journal-cutin-on", "journal-table-none",
+	"journal-complain",
+	"journal-heard-out", "journal-heard-out-reply",
+	"journal-quiet-ask", "journal-quiet-reply",
+	"journal-drew-in",
+	"journal-ask-with", "journal-reply-with", "journal-held-reply",
+	"journal-said-to", "journal-said-to-me", "journal-i-replied",
+}
+
 var dialogueMemoryPhraseIDs = []string{
 	"reply-mind-embarrassed", "reply-mind-irritated", "reply-mind-worn-out", "reply-mind-pleased",
 	"reply-mind-going-well", "reply-mind-feeling-low", "reply-mind-empty",
@@ -196,6 +217,10 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	}
 	if b.ContentVersion >= narrationDiscoveryWordingVersion {
 		ids = append(ids, narrationDiscoveryPhraseIDs...)
+	}
+	if b.ContentVersion >= journalProseWordingVersion {
+		ids = append(ids, journalProsePhraseIDs...)
+		ids = append(ids, containerRevealPhraseIDs...)
 	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -273,11 +298,19 @@ func (b *Town) phrase(id, fallback string) string {
 				b.ContentVersion < narrationWordingVersion {
 				return fallback
 			}
+			if strings.HasPrefix(id, "journal-") && !strings.HasPrefix(id, "journal-saw-") &&
+				b.ContentVersion < journalProseWordingVersion {
+				return fallback
+			}
+			if slices.Contains(containerRevealPhraseIDs, id) && b.ContentVersion < journalProseWordingVersion {
+				return fallback
+			}
 			if strings.HasPrefix(id, "narr-") {
 				if slices.Contains(narrationDiscoveryPhraseIDs, id) && b.ContentVersion < narrationDiscoveryWordingVersion {
 					return fallback
 				}
-				if !slices.Contains(narrationDiscoveryPhraseIDs, id) && b.ContentVersion < narrationWordingVersion {
+				if !slices.Contains(narrationDiscoveryPhraseIDs, id) && !slices.Contains(containerRevealPhraseIDs, id) &&
+					b.ContentVersion < narrationWordingVersion {
 					return fallback
 				}
 			}
@@ -471,6 +504,19 @@ func (b *Town) validatePhrases() error {
 		return nil
 	}
 	for _, id := range narrationDiscoveryPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < journalProseWordingVersion {
+		return nil
+	}
+	for _, id := range journalProsePhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	for _, id := range containerRevealPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
