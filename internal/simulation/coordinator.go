@@ -475,7 +475,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				was, _ := town.PositionOf(ref)
 				switch {
 				case inReach(nextTown.Entities[actorID].Placement.Cell, dest):
-					result.Message += "\n" + walkArrivalMessage(nextTown.Entities[ref].Name)
+					result.Message += "\n" + nextTown.walkWithinReachMessage(nextTown.Entities[ref].Name)
 				case dest != was && nextTown.ContentVersion >= readableVersion && dest.FloorID == was.FloorID &&
 					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) < manhattanDistance(town.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Following someone on the move, while gaining on them (readable.go).

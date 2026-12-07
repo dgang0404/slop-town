@@ -16,6 +16,7 @@ const (
 	dialogueReplyWordingVersion    = 142
 	dialogueComposedWordingVersion = 143
 	dialogueAnswerWordingVersion   = 144
+	dialogueMemoryWordingVersion   = 145
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -58,6 +59,16 @@ var dialogueAnswerPhraseIDs = []string{
 	"check-in-breather-offer", "check-in-breather-yes",
 }
 
+var dialogueMemoryPhraseIDs = []string{
+	"reply-mind-embarrassed", "reply-mind-irritated", "reply-mind-worn-out", "reply-mind-pleased",
+	"reply-mind-going-well", "reply-mind-feeling-low", "reply-mind-empty",
+	"reply-bread-not-yet", "reply-bread-excellent", "reply-bread-good", "reply-bread-plain", "reply-bread-dense",
+	"memory-reply-goal", "memory-reply-goal-done", "memory-reply-death", "memory-reply-lie", "memory-reply-wed",
+	"memory-reply-quarrel", "memory-reply-help", "memory-reply-default",
+	"sighting-intro-self-confirm", "sighting-intro-self", "sighting-intro-other-confirm", "sighting-intro-other",
+	"narr-walk-within-reach",
+}
+
 var longActionPhraseIDs = []string{
 	"long-keep-resting", "long-finish-resting", "long-stop-resting",
 	"long-keep-kneading", "long-finish-kneading", "long-stop-kneading",
@@ -90,6 +101,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	}
 	if b.ContentVersion >= dialogueAnswerWordingVersion {
 		ids = append(ids, dialogueAnswerPhraseIDs...)
+	}
+	if b.ContentVersion >= dialogueMemoryWordingVersion {
+		ids = append(ids, dialogueMemoryPhraseIDs...)
 	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -124,6 +138,11 @@ func (b *Town) phrase(id, fallback string) string {
 			if (strings.HasPrefix(id, "reply-confirm") || strings.HasPrefix(id, "reply-notice") || strings.HasPrefix(id, "reply-contact") ||
 				strings.HasPrefix(id, "reply-supply") || strings.HasPrefix(id, "check-in-breather")) &&
 				b.ContentVersion < dialogueAnswerWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "reply-mind-") || strings.HasPrefix(id, "reply-bread-") || strings.HasPrefix(id, "memory-reply-") ||
+				strings.HasPrefix(id, "sighting-intro-") || strings.HasPrefix(id, "narr-walk-")) &&
+				b.ContentVersion < dialogueMemoryWordingVersion {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
@@ -252,6 +271,14 @@ func (b *Town) validatePhrases() error {
 		return nil
 	}
 	for _, id := range dialogueAnswerPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < dialogueMemoryWordingVersion {
+		return nil
+	}
+	for _, id := range dialogueMemoryPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
@@ -418,6 +445,10 @@ func (b *Town) checkInBreatherOffer(name string) string {
 
 func (b *Town) checkInBreatherYes() string {
 	return b.phrase("check-in-breather-yes", "Yes. I was taking a breather.")
+}
+
+func (b *Town) walkWithinReachMessage(name string) string {
+	return b.fillPhrase("narr-walk-within-reach", "You are within reach of the "+name+".", map[string]string{"name": name})
 }
 
 func (b *Town) dialogueMessage(x Exchange, listenerName string) string {

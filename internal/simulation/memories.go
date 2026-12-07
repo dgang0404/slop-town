@@ -120,21 +120,22 @@ func (b *Town) memoryReply(id string, m KeptMemory) string {
 	switch m.Kind {
 	case memoryGoal:
 		if g, ok := b.goalOf(id); ok {
-			return "I keep thinking about it: " + g.Done
+			return b.fillPhrase("memory-reply-goal", "I keep thinking about it: "+g.Done, map[string]string{"detail": g.Done})
 		}
-		return "I keep thinking about how it all came right."
+		return b.phrase("memory-reply-goal-done", "I keep thinking about how it all came right.")
 	case memoryDeath:
-		return "I keep thinking about " + who + ". I can't believe they're gone."
+		return b.fillPhrase("memory-reply-death", "I keep thinking about "+who+". I can't believe they're gone.", map[string]string{"who": who})
 	case memoryLie:
-		return "I keep thinking about the story " + who + " told me. None of it was true."
+		return b.fillPhrase("memory-reply-lie", "I keep thinking about the story "+who+" told me. None of it was true.", map[string]string{"who": who})
 	case memoryWed:
-		return "I keep thinking of the day I married " + b.namedAs(m.About) + "."
+		partner := b.namedAs(m.About)
+		return b.fillPhrase("memory-reply-wed", "I keep thinking of the day I married "+partner+".", map[string]string{"partner": partner})
 	case memoryQuarel:
-		return "I keep thinking about the falling-out I had with " + who + "."
+		return b.fillPhrase("memory-reply-quarrel", "I keep thinking about the falling-out I had with "+who+".", map[string]string{"who": who})
 	case memoryHelp:
-		return "I keep thinking of the day " + who + " brought me what I'd asked for."
+		return b.fillPhrase("memory-reply-help", "I keep thinking of the day "+who+" brought me what I'd asked for.", map[string]string{"who": who})
 	}
-	return "I keep thinking of the day " + who + " asked what I thought."
+	return b.fillPhrase("memory-reply-default", "I keep thinking of the day "+who+" asked what I thought.", map[string]string{"who": who})
 }
 
 // recalled finds the kept memory of this event, or of this time before the story (history.go).

@@ -31,6 +31,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < dialogueAnswerWordingVersion || c.town.Phrases["reply-notice-no"] == "" || c.town.noticeNoReply() != "I can't see it from here." {
 		t.Fatal("missing dialogue answer phrases", c.town.noticeNoReply())
 	}
+	if c.town.ContentVersion < dialogueMemoryWordingVersion || c.town.Phrases["reply-mind-empty"] == "" || c.town.walkWithinReachMessage("clerk") != "You are within reach of the clerk." {
+		t.Fatal("missing dialogue memory phrases", c.town.walkWithinReachMessage("clerk"))
+	}
 	if got := c.town.kneadNeedBench(); !strings.Contains(got, "prep bench") {
 		t.Fatal(got)
 	}

@@ -87,13 +87,13 @@ func (b *Town) mindReply(id string) (string, uint64, int64) {
 	e := b.Entities[id]
 	switch {
 	case e.Embarrassed > 0:
-		return "I made a fool of myself earlier, and I can't stop thinking about it.", 0, 0
+		return b.phrase("reply-mind-embarrassed", "I made a fool of myself earlier, and I can't stop thinking about it."), 0, 0
 	case e.Irritated > 0:
-		return "Honestly, something's been getting on my nerves.", 0, 0
+		return b.phrase("reply-mind-irritated", "Honestly, something's been getting on my nerves."), 0, 0
 	case b.wornOut(e):
-		return "I've had about enough of people for today, to be honest.", 0, 0
+		return b.phrase("reply-mind-worn-out", "I've had about enough of people for today, to be honest."), 0, 0
 	case e.Pleased > 0:
-		return "Something nice happened earlier, and I'm still smiling about it.", 0, 0
+		return b.phrase("reply-mind-pleased", "Something nice happened earlier, and I'm still smiling about it."), 0, 0
 	}
 	if m, ok := b.strongestMemory(id); ok {
 		return b.memoryReply(id, m), m.Sequence, m.Tick // Nothing pressing: what they keep with them (memories.go).
@@ -103,11 +103,11 @@ func (b *Town) mindReply(id string) (string, uint64, int64) {
 	}
 	switch {
 	case b.feelsGood(e):
-		return "Things have been going well lately.", 0, 0
+		return b.phrase("reply-mind-going-well", "Things have been going well lately."), 0, 0
 	case b.feelsLow(e):
-		return "I've been feeling low lately.", 0, 0
+		return b.phrase("reply-mind-feeling-low", "I've been feeling low lately."), 0, 0
 	}
-	return "Nothing much, really.", 0, 0
+	return b.phrase("reply-mind-empty", "Nothing much, really."), 0, 0
 }
 
 // read reads something the actor carries. Reading is study, at most one

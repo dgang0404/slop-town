@@ -106,17 +106,17 @@ func (b *Town) hasStoredFlour() bool {
 func (b *Town) breadReply(baker string) string {
 	e := b.Entities[baker]
 	if e.BakedDay == 0 || e.BakedDay != townDay(b.now) {
-		return "I haven't baked today's batch yet."
+		return b.phrase("reply-bread-not-yet", "I haven't baked today's batch yet.")
 	}
 	switch e.Batch {
 	case excellentBatch:
-		return "Light and springy today, if I say so myself."
+		return b.phrase("reply-bread-excellent", "Light and springy today, if I say so myself.")
 	case goodBatch:
-		return "Good today. It came out well."
+		return b.phrase("reply-bread-good", "Good today. It came out well.")
 	case plainBatch:
-		return "Plain, honest bread today."
+		return b.phrase("reply-bread-plain", "Plain, honest bread today.")
 	}
-	return "A bit dense today, I'm afraid."
+	return b.phrase("reply-bread-dense", "A bit dense today, I'm afraid.")
 }
 
 func (b *Town) isBaker(id string) bool {
