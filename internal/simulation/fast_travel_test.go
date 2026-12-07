@@ -37,7 +37,7 @@ func walkHome(t *testing.T, c *Coordinator) {
 func TestFastTravelToPlacesYouveBeen(t *testing.T) {
 	turns := map[string]int64{}
 	for _, level := range []string{Easy, Medium} {
-		c, err := (TownSetup{Workroom: true, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := townCatalog(TownSetup{Workroom: true, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -49,7 +49,7 @@ func TestFastTravelToPlacesYouveBeen(t *testing.T) {
 		trip(t, c, level+"-work", "town/workroom")
 		walkHome(t, c)
 		b = c.town
-		if got := b.Entities["town/player"].Places; !slices.Equal(got, []string{homePlace, "town/bakery", "town/workroom"}) {
+		if got := b.Entities["town/player"].Places; !slices.Equal(got, []string{homePlace, b.InteriorID, "town/workroom"}) {
 			t.Fatal(level, got)
 		}
 		r, n := travelTo(t, c, "town/workroom")

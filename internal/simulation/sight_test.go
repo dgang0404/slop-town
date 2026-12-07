@@ -12,10 +12,10 @@ import (
 func TestSightMatchesTheScene(t *testing.T) {
 	checks := 0
 	for _, setup := range []TownSetup{
-		{Practice: true},
-		{Practice: true, SecondTable: true, MinuteClock: true},
-		{Workroom: true},
-		{Practice: true, Difficulty: SuperHard},
+		townCatalog(TownSetup{Practice: true, LegacyRoom: true}),
+		townCatalog(TownSetup{Practice: true, SecondTable: true, MinuteClock: true}),
+		townCatalog(TownSetup{Workroom: true}),
+		townCatalog(TownSetup{Practice: true, LegacyRoom: true, Difficulty: SuperHard}),
 	} {
 		for seed := int64(1); seed <= 4; seed++ {
 			c, err := setup.NewCoordinator(Scope{"town", "main"}, seed)

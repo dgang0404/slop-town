@@ -10,7 +10,7 @@ import (
 
 func TestResidentCheckInDuringWork(t *testing.T) {
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestResidentCheckInDuringWork(t *testing.T) {
 
 func TestResidentCheckInRequiresBothWorkers(t *testing.T) {
 	const baker, porter = "town/baker", "town/porter"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

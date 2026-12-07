@@ -3,6 +3,12 @@ package simulation
 
 import "github.com/dgang0404/slop-town/internal/storage/lexicon"
 
+func init() {
+	if ApplyBundledLexicon == nil {
+		ApplyBundledLexicon = func(setup *TownSetup) { *setup = townCatalog(*setup) }
+	}
+}
+
 // townCatalog fills catalog callbacks sized towns need from version 127 onward.
 func townCatalog(setup TownSetup) TownSetup {
 	if setup.Workplace == nil {

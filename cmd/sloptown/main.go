@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 
+	_ "github.com/dgang0404/slop-town/internal/bootstrap"
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage"
 )

@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -60,7 +61,13 @@ func TestDeathIsModOnly(t *testing.T) {
 		"no theme":      func(b *Town) { b.Content.Themes = nil },
 		"dead resident": func(b *Town) { withTraits(b, "town/guest", func(e *SpatialEntity) { e.Dead = true }) },
 		"dead player":   func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Dead = true }) },
-		"dead spoon":    func(b *Town) { withTraits(b, "town/spoon", func(e *SpatialEntity) { e.Dead = true }) },
+		"dead spoon": func(b *Town) {
+			id := b.startingUtensilID()
+			if _, ok := b.Entities[id]; !ok {
+				id = url.PathEscape(b.WorldID) + "/spoon"
+			}
+			withTraits(b, id, func(e *SpatialEntity) { e.Dead = true })
+		},
 		"dead, seated":  func(b *Town) { withTraits(b, visitor, func(e *SpatialEntity) { e.Seated = true }) },
 		"unknown theme": func(b *Town) { b.Content.Themes = []string{"death", "dragons"} },
 		"theme twice":   func(b *Town) { b.Content.Themes = []string{"death", "death"} },

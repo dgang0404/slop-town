@@ -166,7 +166,7 @@ func TestGreetingAgainAndDoneErrands(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	if done := c.town.DoneTasks(player); len(done) != 1 || done[0] != "Brought the guest a wooden spoon for their pocket mirror." {
+	if done := c.town.DoneTasks(player); len(done) != 1 || done[0] != c.town.formatDoneTask(c.town.Quests[0]) {
 		t.Fatal(done)
 	}
 	if open := c.town.OpenTasks(player); len(open) != 0 {

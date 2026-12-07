@@ -6,7 +6,7 @@ import "testing"
 func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 	newTown := func() *Coordinator {
 		t.Helper()
-		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -55,7 +55,7 @@ func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 }
 
 func TestEnterNeedsToBeAtTheDoor(t *testing.T) {
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

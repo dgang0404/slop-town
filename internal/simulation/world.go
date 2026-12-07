@@ -257,6 +257,8 @@ type TownSetup struct {
 	// for tests of older saves.
 	beforeFamilies    bool
 	beforeLocationIDs bool // Generate a legacy town for compatibility checks.
+	// LegacyRoom keeps the historical v1 bakery room for tests that pin crate/spoon IDs.
+	LegacyRoom bool
 }
 
 const (
@@ -447,6 +449,9 @@ const (
 )
 
 func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) {
+	if ApplyBundledLexicon != nil && !setup.LegacyRoom && !setup.beforeFamilies && !setup.beforeLocationIDs {
+		ApplyBundledLexicon(&setup)
+	}
 	difficulty, ok := savedDifficulty(setup.Difficulty)
 	if !ok {
 		return nil, fmt.Errorf("unknown difficulty %q", setup.Difficulty)

@@ -76,7 +76,7 @@ func TestMintGrowsOverHours(t *testing.T) {
 func TestMintKeepsTurnsInOlderTowns(t *testing.T) {
 	const player, mint = "town/player", "town/mint"
 	for _, rules := range []int{-1, longActionsOnTownTime} {
-		c, err := (TownSetup{Practice: true, MinuteClock: rules >= 0}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: rules >= 0}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}

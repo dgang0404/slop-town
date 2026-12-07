@@ -9,7 +9,7 @@ import (
 
 func TestFreshTownCheckInIsOverheard(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestFreshTownCheckInIsOverheard(t *testing.T) {
 
 func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
 
 func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,7 +213,7 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 
 func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -373,7 +373,7 @@ func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 
 func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -15014,7 +15014,7 @@ func TestHeavyNewsStaysWithTheAsker(t *testing.T) {
 func residentBetween(t *testing.T, overlap, weighted, spare bool) *Coordinator {
 	t.Helper()
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -15364,7 +15364,7 @@ func TestFragmentSurvivesReopen(t *testing.T) {
 func separateCircleFar(t *testing.T, neighborSeated, between, far, attend, fragment, murmur bool) *Coordinator {
 	t.Helper()
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Practice: true}).NewCoordinator(scope, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

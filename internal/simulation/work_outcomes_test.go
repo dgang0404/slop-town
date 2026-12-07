@@ -123,14 +123,15 @@ func TestThePorterRestocksFlour(t *testing.T) {
 		if b.Entities["town/flour-day-1"].Kind != "" {
 			t.Fatal("restocked while the crate still had flour")
 		}
-		moveTo(b, "town/flour", Placement{Cell: b.Entities["town/crate"].Placement.Cell})
+		holder := b.SupplyHolder
+		moveTo(b, "town/flour", Placement{Cell: b.Entities[holder].Placement.Cell})
 		b.workOutcomes(tick)
 		sack := b.Entities["town/flour-day-1"]
-		if (sack.Kind == Item) != restocks || (restocks && (sack.Placement.HolderID != "town/crate" || sack.Weight != flourSackWeight)) {
+		if (sack.Kind == Item) != restocks || (restocks && (sack.Placement.HolderID != holder || sack.Weight != flourSackWeight)) {
 			t.Fatal(strength, sack)
 		}
 		if restocks {
-			moveTo(b, "town/flour-day-1", Placement{Cell: b.Entities["town/crate"].Placement.Cell})
+			moveTo(b, "town/flour-day-1", Placement{Cell: b.Entities[holder].Placement.Cell})
 			b.workOutcomes(tick + 1)
 			if len(b.Entities) != len(feelingsTown(t, 42).town.Entities)+1 {
 				t.Fatal("restocked twice in a day")
@@ -147,9 +148,11 @@ func TestBrokenWorkIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Town){
 		"batch without a day": func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.Batch = goodBatch }) },
 		"batch too good":      func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.BakedDay, e.Batch = 1, 5 }) },
-		"baking spoon":        func(b *Town) { withTraits(b, "town/spoon", func(e *SpatialEntity) { e.BakedDay, e.Batch = 1, 2 }) },
+		"baking spoon": func(b *Town) {
+			withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.BakedDay, e.Batch = 1, 2 })
+		},
 		"odd sack": func(b *Town) {
-			b.Entities["town/flour-day-x"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight, Placement: Placement{HolderID: "town/crate"}}
+			b.Entities["town/flour-day-x"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight, Placement: Placement{HolderID: b.SupplyHolder}}
 		},
 	} {
 		b := feelingsTown(t, 42).town

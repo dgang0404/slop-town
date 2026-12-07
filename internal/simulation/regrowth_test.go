@@ -8,7 +8,7 @@ import (
 
 func TestSecondMintHarvest(t *testing.T) {
 	const planter, player = "town/mint", "town/player"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +70,7 @@ func TestSecondMintHarvest(t *testing.T) {
 
 func TestOlderPracticeAllowsOneHarvest(t *testing.T) {
 	const planter, player = "town/mint", "town/player"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

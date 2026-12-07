@@ -28,7 +28,7 @@ func workerTalkTicks(c *Coordinator) []int64 {
 // On town time the workers switch stations every fifteen minutes and check in
 // with each other about every half hour, instead of every eight turns.
 func TestTheWorkersRoutineRunsOnTownTime(t *testing.T) {
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestTheWorkersRoutineRunsOnTownTime(t *testing.T) {
 	}
 
 	// A minute-clock save from before this step keeps the four-turn legs.
-	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	older, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestTheWorkersRoutineRunsOnTownTime(t *testing.T) {
 		t.Fatal(got)
 	}
 	// So does a 24-turn town.
-	hours, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	hours, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +103,7 @@ func TestTheWorkroomShiftRunsOnTownTime(t *testing.T) {
 }
 
 func TestTownTimeRulesAreChecked(t *testing.T) {
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

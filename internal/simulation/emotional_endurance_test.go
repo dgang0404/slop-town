@@ -8,7 +8,7 @@ import (
 
 func tableTown(t *testing.T, level string) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true, SecondTable: true, MinuteClock: true, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

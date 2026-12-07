@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Package bootstrap wires bundled catalog lexicon into simulation generation.
+package bootstrap
+
+import (
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+)
+
+func init() {
+	simulation.ApplyBundledLexicon = func(setup *simulation.TownSetup) {
+		if setup.Workplace == nil {
+			setup.Workplace = lexicon.Workplace
+		}
+		if setup.Furnishings == nil {
+			setup.Furnishings = lexicon.Furnishings
+		}
+		if setup.FoodCatalog == nil {
+			setup.FoodCatalog = lexicon.Food
+		}
+		if setup.RoomFixtures == nil {
+			setup.RoomFixtures = lexicon.RoomFixtures
+		}
+		if setup.Phrases == nil {
+			setup.Phrases = lexicon.Pattern
+		}
+		if setup.Pronouns == nil {
+			setup.Pronouns = lexicon.Pronouns
+		}
+		if setup.PlayerProfile == nil {
+			setup.PlayerProfile = lexicon.PlayerProfile
+		}
+		if setup.PlayerRoleAbilities == nil {
+			setup.PlayerRoleAbilities = lexicon.PlayerRoleAbilities
+		}
+		if setup.CastIdentity == nil {
+			setup.CastIdentity = lexicon.CastIdentity
+		}
+	}
+}

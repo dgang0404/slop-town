@@ -9,7 +9,7 @@ import (
 
 func TestHarvestAtThePlanter(t *testing.T) {
 	const planter, player, baker, porter = "town/mint", "town/player", "town/baker", "town/porter"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

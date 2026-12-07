@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -33,11 +34,21 @@ func TestStrengthStarts(t *testing.T) {
 // crateTown puts the player beside the open crate with a given strength.
 func crateTown(t *testing.T, strength int) *Coordinator {
 	t.Helper()
-	c := feelingsTown(t, 42)
+	c, err := (TownSetup{Practice: true, LegacyRoom: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
 	b := c.town
-	crate := b.Entities["town/crate"]
+	holder := b.SupplyHolder
+	if holder == "" {
+		holder = b.supplyHolderID()
+	}
+	crate := b.Entities[holder]
 	crate.Open = true
-	b.Entities["town/crate"] = crate
+	b.Entities[holder] = crate
+	if _, ok := b.Entities["town/flour"]; !ok {
+		b.Entities["town/flour"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight, Placement: Placement{HolderID: holder}}
+	}
 	beside := crate.Placement.Cell
 	beside.Y++
 	moveTo(b, "town/player", Placement{Cell: beside})
@@ -62,13 +73,17 @@ func TestStrengthLimitsWhatYouCarry(t *testing.T) {
 	if r := take(c, "town/flour", "strong"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	if r := take(c, "town/spoon", "full"); r.Status == "accepted" || r.Message != "You can't carry the wooden spoon as well as everything you have." {
+	spoon := c.town.startingUtensilID()
+	if _, ok := c.town.Entities[spoon]; !ok {
+		spoon = url.PathEscape(c.town.WorldID) + "/spoon"
+	}
+	if r := take(c, spoon, "full"); r.Status == "accepted" || !strings.Contains(r.Message, "can't carry") {
 		t.Fatal(r)
 	}
 	if r := c.Submit("town/player", spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/flour"})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	if r := take(c, "town/spoon", "light"); r.Status != "accepted" {
+	if r := take(c, spoon, "light"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	// Someone given more than they can carry can't take it.

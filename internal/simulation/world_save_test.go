@@ -105,7 +105,7 @@ func TestRestoreInvalidRestState(t *testing.T) {
 
 func TestFreshPracticeSnapshotRestores(t *testing.T) {
 	clock := NewTimeline(42)
-	b, err := TownSetup{Practice: true}.Generate("town", clock)
+	b, err := TownSetup{Practice: true, LegacyRoom: true}.Generate("town", clock)
 	if err != nil {
 		t.Fatal(err)
 	}

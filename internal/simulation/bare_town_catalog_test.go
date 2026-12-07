@@ -7,6 +7,16 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
+func TestPracticeTownUsesCatalogByDefault(t *testing.T) {
+	b, err := townCatalog(TownSetup{Practice: true}).Generate("town", NewTimeline(42))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.InteriorID != "town/workplace-1" {
+		t.Fatal(b.InteriorID)
+	}
+}
+
 func TestBareTownUsesCatalogStartingRoom(t *testing.T) {
 	b, err := (TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}).Generate("town", NewTimeline(42))
 	if err != nil {

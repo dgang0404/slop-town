@@ -272,7 +272,7 @@ func TestTheBasementHasAHostAndAReason(t *testing.T) {
 	const player = "town/player"
 	hosts := map[string]int64{}
 	for seed := int64(1); seed <= 12 && len(hosts) < 2; seed++ {
-		c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"town", "main"}, seed)
+		c, err := (TownSetup{Practice: true, LegacyRoom: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"town", "main"}, seed)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -293,7 +293,7 @@ func TestTheBasementHasAHostAndAReason(t *testing.T) {
 		t.Fatal("only one host in twelve seeds", hosts)
 	}
 	// The porter's basement is reached from the street.
-	c, _ := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"town", "main"}, hosts["town/porter"])
+	c, _ := (TownSetup{Practice: true, LegacyRoom: true, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}).NewCoordinator(Scope{"town", "main"}, hosts["town/porter"])
 	start := c.town.Entities[player].Placement.Cell
 	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You go down to the porter's basement." {
 		t.Fatal(r)

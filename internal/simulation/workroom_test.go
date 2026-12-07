@@ -9,7 +9,7 @@ import (
 func TestWorkroomRoundTripAcrossSeeds(t *testing.T) {
 	const player = "town/player"
 	for seed := int64(0); seed < 100; seed++ {
-		c, err := (TownSetup{Workroom: true}).NewCoordinator(Scope{"town", "main"}, seed)
+		c, err := townCatalog(TownSetup{Workroom: true}).NewCoordinator(Scope{"town", "main"}, seed)
 		if err != nil {
 			t.Fatalf("seed %d: %v", seed, err)
 		}
@@ -60,7 +60,7 @@ func TestWorkroomRoundTripAcrossSeeds(t *testing.T) {
 
 func TestWorkroomRoundLeavesOtherItemsInPlace(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Workroom: true}).NewCoordinator(scope, 42)
+	c, err := townCatalog(TownSetup{Workroom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func TestWorkroomRoundLeavesOtherItemsInPlace(t *testing.T) {
 
 func TestBakerUsesSupplyToolAfterCollection(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Workroom: true}).NewCoordinator(scope, 42)
+	c, err := townCatalog(TownSetup{Workroom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +116,7 @@ func TestBakerUsesSupplyToolAfterCollection(t *testing.T) {
 
 func TestBakerAnswersFromOwnKnowledge(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Workroom: true}).NewCoordinator(scope, 42)
+	c, err := townCatalog(TownSetup{Workroom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +168,7 @@ func TestBakerAnswersFromOwnKnowledge(t *testing.T) {
 
 func TestHelperGreetingRequiresRecognitionAndWitnessedDelivery(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := (TownSetup{Workroom: true}).NewCoordinator(scope, 42)
+	c, err := townCatalog(TownSetup{Workroom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

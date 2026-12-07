@@ -48,9 +48,14 @@ func questTown(t *testing.T, want string) (*Coordinator, string) {
 	c := feelingsTown(t, 42)
 	b := c.town
 	const guest = "town/guest"
-	b.Quests[0].Giver, b.Quests[0].Want = guest, want
-	moveTo(b, keepsakeID, Placement{HolderID: guest})
-	withTraits(b, keepsakeID, func(e *SpatialEntity) { e.Name, e.Keepsake = "pocket mirror", "pocket-mirror" }) // Fixed wording for these checks.
+	q := b.Quests[0]
+	if want == "wooden-spoon" && b.SupplyHolder != "" {
+		want = "starting-utensil"
+	}
+	q.Giver, q.Want = guest, want
+	b.Quests[0] = q
+	moveTo(b, q.Reward, Placement{HolderID: guest})
+	withTraits(b, q.Reward, func(e *SpatialEntity) { e.Name, e.Keepsake = "pocket mirror", "pocket-mirror" }) // Fixed wording for these checks.
 	at := b.Entities[guest].Placement.Cell
 	for _, step := range []CellPosition{{X: 1}, {X: -1}, {Y: 1}, {Y: -1}} {
 		next := at
@@ -60,7 +65,7 @@ func questTown(t *testing.T, want string) (*Coordinator, string) {
 			break
 		}
 	}
-	item := "town/spoon"
+	item := b.startingUtensilID()
 	if want == "mint-sprig" {
 		item = "town/mint-sprig-1"
 		b.Entities[item] = SpatialEntity{Name: "mint sprig", Kind: Item, Portable: true}
@@ -163,7 +168,8 @@ func TestQuestNeedsTheRequest(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "use-mirror", ActionUse, ActionArgs{Target: keepsakeID})); r.Status == "accepted" {
 		t.Fatal("used a mirror in someone else's pocket")
 	}
-	if r := c.Submit(player, spatialProposal(c, "use-spoon", ActionUse, ActionArgs{Target: item})); r.Status == "accepted" || r.Message != "There's nothing to do with the wooden spoon." {
+	thing, _ := c.town.Entities[item]
+	if r := c.Submit(player, spatialProposal(c, "use-spoon", ActionUse, ActionArgs{Target: item})); r.Status == "accepted" || r.Message != "There's nothing to do with the "+thing.Name+"." {
 		t.Fatal(r)
 	}
 	r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest}))
@@ -184,7 +190,8 @@ func TestResidentsCanDoTheQuest(t *testing.T) {
 	const clerk, guest = "town/clerk", "town/guest"
 	c, item := questTown(t, "wooden-spoon")
 	moveTo(c.town, item, Placement{HolderID: clerk})
-	if reply := askForHelp(t, c, clerk, guest, "clerk-asks"); !strings.Contains(reply, "wooden spoon") {
+	wantName := c.town.Entities[item].Name
+	if reply := askForHelp(t, c, clerk, guest, "clerk-asks"); !strings.Contains(reply, wantName) {
 		t.Fatal(reply)
 	}
 	if r := c.Submit(clerk, spatialProposal(c, "clerk-gives", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
@@ -194,7 +201,7 @@ func TestResidentsCanDoTheQuest(t *testing.T) {
 	if b.Quests[0].DoneBy != clerk || b.Entities[keepsakeID].Placement.HolderID != clerk {
 		t.Fatal(b.Quests[0])
 	}
-	if reply := askForHelp(t, c, "town/player", guest, "player-asks"); !strings.Contains(reply, "Someone already brought me the wooden spoon.") {
+	if reply := askForHelp(t, c, "town/player", guest, "player-asks"); !strings.Contains(reply, "Someone already brought me the "+wantName+".") {
 		t.Fatal(reply)
 	}
 	if tasks := b.OpenTasks("town/player"); len(tasks) != 0 {

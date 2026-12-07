@@ -100,6 +100,9 @@ type Quest struct {
 
 func (b *Town) wantFor(id string) (QuestWant, bool) {
 	wants := b.questWantList()
+	if id == "wooden-spoon" && b.SupplyHolder != "" {
+		id = "starting-utensil"
+	}
 	i := slices.IndexFunc(wants, func(w QuestWant) bool { return w.ID == id })
 	if i < 0 {
 		return QuestWant{}, false

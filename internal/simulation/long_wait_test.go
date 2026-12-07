@@ -34,7 +34,7 @@ func TestLongWaitsAreChecked(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	hours, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	hours, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

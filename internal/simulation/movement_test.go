@@ -13,7 +13,7 @@ import (
 
 func townCoordinator(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
-	c, err := NewTownCoordinator(Scope{"town", "main"}, seed)
+	c, err := (TownSetup{LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
