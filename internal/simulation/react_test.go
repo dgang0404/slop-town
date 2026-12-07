@@ -26,7 +26,7 @@ func TestBeingHelpedPleases(t *testing.T) {
 // Finding out a rumor was made up irritates whoever asked, unless they're easygoing.
 func TestALieFoundOutIrritates(t *testing.T) {
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
-	withTraits(b, player, func(e *SpatialEntity) { e.Careful = traitMiddle })
+	withTraits(b, player, func(e *SpatialEntity) { e.Careful, e.Warm = traitMiddle, traitMiddle })
 	rumor := NotebookEntry{Tick: 1, SourceSequence: 1 << 40, Subject: clerk, Action: ActionSpeak, Witness: guest, About: "town/porter"}
 	b.Notebooks = map[string][]NotebookEntry{player: {rumor}}
 	asked := Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: guest,
@@ -36,8 +36,8 @@ func TestALieFoundOutIrritates(t *testing.T) {
 		t.Fatal(rs)
 	}
 	b.react(rs[0])
-	if b.Entities[player].Irritated != 1 {
-		t.Fatal("not irritated")
+	if rs[0].steps < 1 || b.Entities[player].Irritated != rs[0].steps {
+		t.Fatal("not irritated", rs[0].steps)
 	}
 	confirmed := asked
 	confirmed.Payload.Dialogue.ReplySource = 7

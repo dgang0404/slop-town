@@ -59,7 +59,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 1. **Seeded player generation.** Draw the player's starting nature and abilities rather than fixing them at the middle. Keep difficulty's existing commitments in view. Make the opening and book framing agree with whether the person is a resident or a visitor.
 2. **Character identities and pronouns.** Seed identities, pronouns and attraction for the whole cast, including queer and trans people, independently of names and personality. Use them consistently in dialogue, family descriptions, notebooks and narration, and retain them in saves.
 3. **Personal mood thresholds.** Let where low and good spirits begin differ per person, updating faces, readiness, check-ins and narration together.
-4. **Embarrassment and irritation.** Vary what triggers them and how strongly they are felt, completing that remaining part of the feelings audit.
+4. **Done in version 196.** Embarrassment and irritation. Vary what triggers them and how strongly they are felt, completing that remaining part of the feelings audit.
 5. **Recalled feelings.** Let retelling a memory bring back a feeling by the person and the memory, rather than always one step.
 6. **Seeded room contents.** Furnish rooms with things that fit the place and setting. Obvious people, doors and ordinary furniture remain visible immediately; subtle details are separate.
 7. **Searching over time.** Add looking around and closer examination that can reveal smaller details through time and perception. Finding a clue is never guaranteed.
@@ -814,3 +814,17 @@ The terminal narrator (`cmd/sloptown/narration.go`) said “takes a step” when
 The seed-42 base-game printout was replayed. Only those five lines changed, and the printout was updated. This also covers the walking note in the later play notes above. The repeated crate contents and unrelated household door on a walk to the clerk remain open.
 
 Checks for versions 195 and the walk change, run together: the full offline Go suite passed (simulation 1044 s). The Phase 0 check passed (simulation 1013 s), including Go vet, binary builds and smoke pack validation. Both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed and updated).
+
+## Embarrassment and irritation differ by person (version 196, 7 December 2026)
+
+This is item 4 of the proposed ten and the last row of the feelings audit. Before, anyone ignored at the table was embarrassed one step, and anyone lied to (unless easygoing) was irritated one step. It was the same for everyone. Now nerves, warmth and a seeded lean drawn once per person decide three things (`unsettling_ways.go`). The same rules apply to the player and residents:
+
+- **Whether it lands.** A calm person shrugs off about half of what would embarrass them. A warm person lets about half of their irritation go. A lie found out still never irritates an easygoing person.
+- **How strongly.** Half of the nervous flush two steps at once, as do a quarter of people in the middle, but never the calm. Half of the prickly bristle two steps at once, as do a quarter of people in the middle, but never the warm. Two steps show on the face as “red in the face and looking down”.
+- **How long.** Each person's steps last 80 to 120 per cent of what their nerves and mood give. Validation allows the longest lean.
+
+The triggers covered are being ignored at the table or on a cut-in, a lie found out, being talked over, and being worn down by complaints. A warm listener who lets complaints go is not marked as worn down. A recalled memory still brings back one step, as before; that is item 5. Older towns keep one step for everyone with unchanged lengths.
+
+`TestUnsettlingFeelingsDifferByPerson` checks the calm shrug, the nervous and prickly double steps, the warm letting go, the spread of leans and an older town. `TestALieFoundOutIrritates` now pins the asker's warmth to the middle, since seed 1's player is warm. The seed-42 base-game printout replayed with all 956 lines identical.
+
+The full offline Go suite passed (simulation 1138 s). The Phase 0 check passed (simulation 1013 s), including Go vet, binary builds and smoke pack validation. Both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed, unchanged).

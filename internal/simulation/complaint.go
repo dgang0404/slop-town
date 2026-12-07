@@ -134,8 +134,8 @@ func (b *Town) advanceComplaints(events []Event) {
 		worn := b.wearsOn(listener, e.Tick)
 		heard := b.Entities[listener]
 		heard.HeardComplaints, heard.HeardComplaintsFade = min(heard.HeardComplaints+1, maxFeeling), b.irritatedStepFor(heard)
-		if worn {
-			heard.Irritated, heard.IrritatedFade = min(heard.Irritated+1, maxFeeling), b.irritatedStepFor(heard)
+		if worn && b.irritate(&heard, listener, b.irritateSteps(listener, e.Sequence)) == "" {
+			worn = false // A warm listener let it go (unsettling_ways.go).
 		}
 		b.Entities[listener] = heard
 		if worn && listener == e.ActorID {

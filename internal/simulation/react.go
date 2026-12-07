@@ -59,7 +59,9 @@ func (b *Town) reactionsTo(e Event) []reaction {
 		}
 		switch embarrassed, pleased := groupFeelingTrigger(e); {
 		case embarrassed:
-			out = append(out, reaction{who: e.ActorID, feeling: feelEmbarrassed, steps: 1, ownLine: true})
+			if steps := b.embarrassSteps(e.ActorID, e.Sequence); steps > 0 { // Each in their own way (unsettling_ways.go).
+				out = append(out, reaction{who: e.ActorID, feeling: feelEmbarrassed, steps: steps, ownLine: true})
+			}
 		case pleased && b.thanksPleases(e):
 			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: 1, ownLine: true})
 		}
@@ -76,7 +78,9 @@ func (b *Town) reactionsTo(e Event) []reaction {
 		x := e.Payload.Dialogue
 		if x.Statement.Intent == "ask_witness" && x.ReplySource == 0 && !b.easygoing(e.ActorID) {
 			if account, ok := b.entryAt(e.ActorID, x.Statement.Source); ok && account.Witness != "" {
-				out = append(out, reaction{who: e.ActorID, feeling: feelIrritated, steps: 1, about: account.Subject, kind: memoryLie})
+				if steps := b.irritateSteps(e.ActorID, e.Sequence); steps > 0 {
+					out = append(out, reaction{who: e.ActorID, feeling: feelIrritated, steps: steps, about: account.Subject, kind: memoryLie})
+				}
 			}
 		}
 		if m, ok := b.recalled(e.Payload.Target, x.Recalled, x.RecalledAt); ok && (x.Recalled != 0 || x.RecalledAt < 0) {
@@ -142,13 +146,9 @@ func (b *Town) react(r reaction) FeltChange {
 		case feelPleased:
 			felt = feel(&p.Pleased, &p.PleasedFade, &p.Embarrassed, &p.EmbarrassedFade, b.pleasedStepFor(r.who), FeltPleased, FeltMorePleased, FeltEased)
 		case feelEmbarrassed:
-			felt = feel(&p.Embarrassed, &p.EmbarrassedFade, &p.Pleased, &p.PleasedFade, b.embarrassedStepFor(p), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
+			felt = b.embarrass(&p, r.who, 1)
 		case feelIrritated:
-			felt = FeltIrritated
-			if p.Irritated > 0 {
-				felt = FeltMoreIrritated
-			}
-			p.Irritated, p.IrritatedFade = min(p.Irritated+1, maxFeeling), b.irritatedStepFor(p)
+			felt = b.irritate(&p, r.who, 1)
 		case feelLow:
 			if b.ContentVersion >= moodVersion && p.Mood > -maxMood {
 				p.Mood--

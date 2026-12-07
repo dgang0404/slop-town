@@ -92,9 +92,9 @@ func (b *Town) advanceGroupFeelings(events []Event) {
 		if actor.Embarrassed == 0 && actor.Pleased == 0 && actor.Irritated == 0 && actor.HeardComplaints == 0 {
 			continue
 		}
-		fade(&actor.Embarrassed, &actor.EmbarrassedFade, b.embarrassedStepFor(actor))
+		fade(&actor.Embarrassed, &actor.EmbarrassedFade, b.embarrassedStepOf(id, actor))
 		fade(&actor.Pleased, &actor.PleasedFade, b.pleasedStepFor(id))
-		fade(&actor.Irritated, &actor.IrritatedFade, b.irritatedStepFor(actor))
+		fade(&actor.Irritated, &actor.IrritatedFade, b.irritatedStepOf(id, actor))
 		fade(&actor.HeardComplaints, &actor.HeardComplaintsFade, b.irritatedStepFor(actor))
 		b.Entities[id] = actor
 	}
@@ -110,7 +110,7 @@ func (b *Town) advanceGroupFeelings(events []Event) {
 		}
 		b.talkedOver(e)
 		if by := e.Payload.Dialogue.TalkedOverBy; by != "" && e.Kind == "actors_conversed" {
-			events[i].Payload.Felt = b.feelTalkedOver(e.ActorID, by, append(b.tableCircle(), e.ActorID))
+			events[i].Payload.Felt = b.feelTalkedOver(e.ActorID, by, append(b.tableCircle(), e.ActorID), e.Sequence)
 			continue
 		}
 		for _, r := range reactions {
@@ -157,7 +157,7 @@ func feel(intensity, left, opposite, oppositeLeft *int, step int, started, grew,
 func (b *Town) validateGroupFeelings(id string, e SpatialEntity) bool {
 	if e.Irritated != 0 || e.IrritatedFade != 0 {
 		if e.Kind != Actor || b.ContentVersion < cutInVersion || e.Irritated < 0 || e.Irritated > maxFeeling || (e.Irritated == 0) != (e.IrritatedFade == 0) ||
-			e.IrritatedFade < 0 || e.IrritatedFade > b.longestStep(e, b.irritatedStep()) {
+			e.IrritatedFade < 0 || e.IrritatedFade > b.mostUnsettledStep(b.longestStep(e, b.irritatedStep())) {
 			return false
 		}
 	}
@@ -173,5 +173,5 @@ func (b *Town) validateGroupFeelings(id string, e SpatialEntity) bool {
 		}
 		return intensity > 0 && intensity <= maxFeeling && left > 0 && left <= step
 	}
-	return ok(e.Embarrassed, e.EmbarrassedFade, b.longestStep(e, b.embarrassedStep())) && ok(e.Pleased, e.PleasedFade, b.mostPleasedStep())
+	return ok(e.Embarrassed, e.EmbarrassedFade, b.mostUnsettledStep(b.longestStep(e, b.embarrassedStep()))) && ok(e.Pleased, e.PleasedFade, b.mostPleasedStep())
 }

@@ -212,3 +212,7 @@ A shaken check-in now reads “she was having a hard time” in reports, overhea
 ## Book framing follows the opening (version 195, 7 December 2026)
 
 A player who starts known in town reads “A neighbour's days” and a first chapter called “A familiar town”. A newcomer keeps the stranger wording. Older saves are unchanged. [Details](depth.md#the-book-frames-a-resident-as-a-neighbour-version-195-7-december-2026)
+
+## Embarrassment and irritation by person (version 196, 7 December 2026)
+
+Whether embarrassment or irritation lands, how many steps it brings and how long each lasts now come from each person's nerves, warmth and the seed, for the player and residents alike. Older saves are unchanged. [Details](depth.md#embarrassment-and-irritation-differ-by-person-version-196-7-december-2026)

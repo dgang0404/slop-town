@@ -145,13 +145,13 @@ func (b *Town) talkedOver(e Event) {
 	if speaker.Kind != Actor {
 		return
 	}
-	b.feelTalkedOver(x.CutIn, e.ActorID, append(b.tableCircle(), e.ActorID))
+	b.feelTalkedOver(x.CutIn, e.ActorID, append(b.tableCircle(), e.ActorID), e.Sequence)
 }
 
 // feelTalkedOver gives someone who was talked over their feeling about it
 // (§4): embarrassed if introverted in the moment, irritated at 6 or more, and
 // nothing in between. From someone they know, it takes 8 or more to irritate.
-func (b *Town) feelTalkedOver(id, by string, circle []string) FeltChange {
+func (b *Town) feelTalkedOver(id, by string, circle []string, seq uint64) FeltChange {
 	person := b.Entities[id]
 	if person.Kind != Actor {
 		return ""
@@ -160,13 +160,9 @@ func (b *Town) feelTalkedOver(id, by string, circle []string) FeltChange {
 	var felt FeltChange
 	switch {
 	case readiness <= introvertedLevel:
-		felt = feel(&person.Embarrassed, &person.EmbarrassedFade, &person.Pleased, &person.PleasedFade, b.embarrassedStepFor(person), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
+		felt = b.embarrass(&person, id, b.embarrassSteps(id, seq)) // Each in their own way (unsettling_ways.go).
 	case readiness >= b.irritatedFrom(id, by):
-		felt = FeltIrritated
-		if person.Irritated > 0 {
-			felt = FeltMoreIrritated
-		}
-		person.Irritated, person.IrritatedFade = min(person.Irritated+1, maxFeeling), b.irritatedStepFor(person)
+		felt = b.irritate(&person, id, b.irritateSteps(id, seq))
 	}
 	b.Entities[id] = person
 	return felt
