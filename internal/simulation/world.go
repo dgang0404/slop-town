@@ -373,6 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// perceptionReceiptWordingVersion (191, in perception_receipt_wording.go): receipt sensation kinds audit against scene-* catalog phrases.
 	// homeStyleWordingVersion (190, in home_style_wording.go): home enter and exit lines resolve through spatial-home phrases only.
 	// griefReplyWordingVersion (189, in grief_reply_wording.go): sympathy answers by grief way and family tie come from the catalog.
 	// journalPerceptionWordingVersion (188, in journal_perception_wording.go): journal personal sensations and wait reread shells come from the catalog.
@@ -440,7 +441,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = homeStyleWordingVersion
+	latestContentVersion = perceptionReceiptWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

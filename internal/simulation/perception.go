@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import (
-	"net/url"
-	"strings"
-)
+import "net/url"
 
 // PerceptionKind identifies a place or sensation the character can perceive.
 type PerceptionKind string
@@ -43,42 +40,6 @@ const (
 )
 
 const crouchingBehind = "You are crouching behind the "
-
-// Version 1 receipts save these exact sentences. Live scenes use the kinds
-// directly, and old journals recover them from the observer's own receipt.
-var receiptDescriptions = map[PerceptionKind]string{
-	InWorkroom:         "You are in the bakery workroom.",
-	InApartment:        "You are in your apartment.",
-	InVan:              "You are in your van.",
-	InBasement:         "You are in the basement under the bakery.",
-	InHostedBasement:   "You are in the basement.",
-	InPortersBasement:  "You are in the porter's basement.",
-	InHouse:            "You are in your house.",
-	InLivingRoom:       "You are in your living room.",
-	InBedroom:          "You are in your bedroom.",
-	OnStreet:           "You are on the street.",
-	InWorkplaceDoorway: "You are in the bakery doorway.",
-	InWorkplace:        "You are in the bakery.",
-	SittingDown:        "You are sitting down.",
-	TiredLegs:          "Your legs feel tired.",
-	FeelingRelieved:    "You feel relieved.",
-	LingeringRelief:    "A little of that relief lingers.",
-	Footsteps:          "You hear footsteps.",
-	DoorCreak:          "You hear a door creak.",
-	Clatter:            "You hear a clatter.",
-	Knock:              "You hear a knock.",
-	Thud:               "You hear a heavy thud.",
-	DimLight:           "The light is dim here.",
-	GoodSpirits:        "You're in good spirits.",
-	FeelingLow:         "You feel low.",
-	HadEnoughOfPeople:  "You've had enough of people for now.",
-	WantCompany:        "You'd like some company.",
-	WantSolitude:       "You'd like some time to yourself.",
-	WantAir:            "You feel cooped up.",
-	WantFamily:         "You miss your family.",
-	WantEase:           "You could do with a sit-down.",
-	WantWork:           "You feel at a loose end.",
-}
 
 // Daylight enters this bakery through its street door. There is enough
 // ambient light to see ordinary objects even with the door shut.
@@ -119,14 +80,6 @@ func (b *Town) visiblePlace(cell, doorway CellPosition) PerceptionKind {
 }
 
 func (k PerceptionKind) Description() string { return receiptDescriptions[k] }
-
-func (b *Town) perceptionDescription(k PerceptionKind) string {
-	if k == "" {
-		return ""
-	}
-	id := "scene-" + strings.ReplaceAll(string(k), "_", "-")
-	return b.phrase(id, receiptDescriptions[k])
-}
 
 func (b *Town) crouchingBehindPrefix() string {
 	return b.phrase("scene-crouching-behind", crouchingBehind)

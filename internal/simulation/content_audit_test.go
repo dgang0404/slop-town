@@ -10,7 +10,8 @@ func TestSizedTownLoadsLatestContentPhrases(t *testing.T) {
 		t.Fatal("content version", b.ContentVersion, latestContentVersion)
 	}
 	for _, id := range []string{
-		"spatial-home-enter-apartment", "grief-reply-open-0", "sympathy-heard", "reread-voices-nearby",
+		"scene-on-street", "play-stage-hamlet-0-title", "spatial-home-enter-apartment",
+		"grief-reply-open-0", "sympathy-heard", "reread-voices-nearby",
 		"journal-plant-new-leaves", "visible-location-to", "check-in-repeat",
 	} {
 		if b.Phrases[id] == "" {
