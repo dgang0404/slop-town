@@ -28,22 +28,23 @@ func offered(c *Coordinator, to, words string) bool {
 // showing, the line isn't there.
 func TestConsoling(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	withTraits(c.town, player, func(e *SpatialEntity) { e.Warm = traitMiddle })
-	withTraits(c.town, guest, func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 2, 30 })
-	if offered(c, guest, consoleWords) {
+	b := c.town
+	withTraits(b, player, func(e *SpatialEntity) { e.Warm = traitMiddle })
+	withTraits(b, guest, func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 2, 30 })
+	if offered(c, guest, b.consoleWords()) {
 		t.Fatal("someone of middling warmth was offered it")
 	}
-	withTraits(c.town, player, func(e *SpatialEntity) { e.Warm = 8 })
-	if !offered(c, guest, consoleWords) {
+	withTraits(b, player, func(e *SpatialEntity) { e.Warm = 8 })
+	if !offered(c, guest, b.consoleWords()) {
 		t.Fatal("a warm player wasn't offered it")
 	}
 	r := say(t, c, "console", guest, ConsoleLine)
 	g := c.town.Entities[guest]
-	if r.Status != "accepted" || !strings.Contains(r.Message, consoleReply) || g.Embarrassed != 1 || g.Affection[player] < 1 {
+	if r.Status != "accepted" || !strings.Contains(r.Message, b.consoleReply()) || g.Embarrassed != 1 || g.Affection[player] < 1 {
 		t.Fatal(r, g.Embarrassed, g.Affection)
 	}
 	withTraits(c.town, guest, func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 0, 0 })
-	if offered(c, guest, consoleWords) {
+	if offered(c, guest, b.consoleWords()) {
 		t.Fatal("offered with nothing to console")
 	}
 	if !restores(t, c.town, c) {
@@ -58,7 +59,7 @@ func TestATableConsoles(t *testing.T) {
 	withTraits(b, guest, func(e *SpatialEntity) { e.Warm, e.Embarrassed, e.EmbarrassedFade, e.Irritated = 5, 2, 30, 0 })
 	moveTo(b, clerk, Placement{Cell: b.Entities[guest].Placement.Cell})
 	effect := b.tableTalk(Event{ActorID: player, Tick: 100})
-	if effect.entityID != clerk || effect.payload.Target != guest || !effect.payload.Dialogue.Consoled || effect.payload.Dialogue.Words != consoleWords {
+	if effect.entityID != clerk || effect.payload.Target != guest || !effect.payload.Dialogue.Consoled || effect.payload.Dialogue.Words != b.consoleWords() {
 		t.Fatal("the warm clerk didn't console the guest", effect)
 	}
 }
@@ -68,11 +69,11 @@ func TestATableConsoles(t *testing.T) {
 func TestDrawingSomeoneOut(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
-	if offered(c, guest, moreNewsWords) {
+	if offered(c, guest, b.moreNewsWords()) {
 		t.Fatal("a player of middling curiosity was offered it")
 	}
 	withTraits(b, player, func(e *SpatialEntity) { e.Curious = 8 })
-	if !offered(c, guest, moreNewsWords) {
+	if !offered(c, guest, b.moreNewsWords()) {
 		t.Fatal("a curious player wasn't offered it")
 	}
 	if r := say(t, c, "nothing", guest, MoreNewsLine); !strings.Contains(r.Message, "Nothing else comes to mind.") && !strings.Contains(r.Message, "I saw") {
@@ -94,8 +95,8 @@ func TestDrawingSomeoneOut(t *testing.T) {
 	}
 	// Asked, and then drawn out, the guest tells the first thing and then the next.
 	view, _ := c.town.Observe(c.scope, guest)
-	first := c.town.answer(player, view, DialogueChoice{SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?"}).ReplySource
-	more := c.town.answer(player, view, DialogueChoice{MoreNewsLine, moreNewsWords}).ReplySource
+	first := c.town.answer(player, view, DialogueChoice{SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, b.newsQuestionWords()}).ReplySource
+	more := c.town.answer(player, view, DialogueChoice{MoreNewsLine, b.moreNewsWords()}).ReplySource
 	if first == 0 || more == 0 || first == more {
 		t.Fatal("drawn out, the guest told the same thing", first, more)
 	}
@@ -127,15 +128,16 @@ func TestSpeakingPlainly(t *testing.T) {
 // An introvert can keep it short, and it costs the listener nothing.
 func TestKeepingItShort(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
-	if offered(c, guest, shortWords) {
+	b := c.town
+	if offered(c, guest, b.shortWords()) {
 		t.Fatal("a player of middling outgoingness was offered it")
 	}
-	withTraits(c.town, player, func(e *SpatialEntity) { e.Outgoing = 2 })
-	if !offered(c, guest, shortWords) {
+	withTraits(b, player, func(e *SpatialEntity) { e.Outgoing = 2 })
+	if !offered(c, guest, b.shortWords()) {
 		t.Fatal("an introverted player wasn't offered it")
 	}
-	before := c.town.Entities[guest].SocialWear
-	if r := say(t, c, "short", guest, ShortLine); r.Status != "accepted" || !strings.Contains(r.Message, shortReply) {
+	before := b.Entities[guest].SocialWear
+	if r := say(t, c, "short", guest, ShortLine); r.Status != "accepted" || !strings.Contains(r.Message, b.shortReply()) {
 		t.Fatal(r)
 	}
 	if c.town.Entities[guest].SocialWear > before {
@@ -152,7 +154,7 @@ func TestWaysOnlyInNewTowns(t *testing.T) {
 	c := feelingsTown(t, 42)
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Warm, e.Curious, e.Outgoing = 8, 8, 2 })
 	withTraits(c.town, guest, func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 2, 3 })
-	for _, words := range []string{consoleWords, moreNewsWords, shortWords} {
+	for _, words := range []string{c.town.consoleWords(), c.town.moreNewsWords(), c.town.shortWords()} {
 		if offered(c, guest, words) {
 			t.Fatal("an older town offered", words)
 		}

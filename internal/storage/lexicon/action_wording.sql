@@ -33,7 +33,18 @@ INSERT INTO pattern VALUES
  ('preview-arrived-unknown','You''ve just arrived in town, and nobody here knows you yet.'),
  ('preview-arrived-known','You''ve lived here a while, and know most faces.'),
  ('intro-already-knows','{name} already knows you.'),
- ('intro-self-to','You introduce yourself to {target}.');
+ ('intro-self-to','You introduce yourself to {target}.'),
+ ('talk-greet','Hello.'),
+ ('talk-check-in','How are you holding up?'),
+ ('talk-mind','What''s been on your mind lately?'),
+ ('talk-apology','I''m sorry if I upset you.'),
+ ('talk-bread','How''s the bread today?'),
+ ('talk-news','What have you seen around here?'),
+ ('talk-console','Don''t be hard on yourself. It happens to everyone.'),
+ ('talk-console-reply','Thank you. That helps.'),
+ ('talk-more-news','What else have you noticed?'),
+ ('talk-short','I won''t keep you. Take care.'),
+ ('talk-short-reply','You too.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

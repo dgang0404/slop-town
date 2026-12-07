@@ -19,6 +19,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if got := c.town.kneadMessage(false); got != "You knead the dough into a dense loaf." {
 		t.Fatal(got)
 	}
+	if c.town.ContentVersion < talkMenuWordingVersion || c.town.Phrases["talk-check-in"] == "" || c.town.checkInWords() != "How are you holding up?" {
+		t.Fatal("missing talk menu phrases", c.town.ContentVersion, c.town.Phrases["talk-check-in"], c.town.checkInWords())
+	}
 	if got := c.town.kneadNeedBench(); !strings.Contains(got, "prep bench") {
 		t.Fatal(got)
 	}

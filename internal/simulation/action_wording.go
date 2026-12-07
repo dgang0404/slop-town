@@ -12,6 +12,7 @@ const (
 	longActionWordingVersion = 129
 	questWordingVersion      = 130
 	dialogueWordingVersion   = 133
+	talkMenuWordingVersion   = 141
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -24,6 +25,11 @@ var questPhraseIDs = []string{
 var dialoguePhraseIDs = []string{
 	"help-intent", "give-base", "give-errand-thanks", "give-reward-thanks",
 	"preview-arrived-unknown", "preview-arrived-known", "intro-already-knows", "intro-self-to",
+}
+
+var talkMenuPhraseIDs = []string{
+	"talk-greet", "talk-check-in", "talk-mind", "talk-apology", "talk-bread", "talk-news",
+	"talk-console", "talk-console-reply", "talk-more-news", "talk-short", "talk-short-reply",
 }
 
 var longActionPhraseIDs = []string{
@@ -46,6 +52,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	}
 	if b.ContentVersion >= dialogueWordingVersion {
 		ids = append(ids, dialoguePhraseIDs...)
+	}
+	if b.ContentVersion >= talkMenuWordingVersion {
+		ids = append(ids, talkMenuPhraseIDs...)
 	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -164,5 +173,57 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
+	if b.ContentVersion < talkMenuWordingVersion {
+		return nil
+	}
+	for _, id := range talkMenuPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
 	return nil
+}
+
+func (b *Town) greetWords() string {
+	return b.phrase("talk-greet", "Hello.")
+}
+
+func (b *Town) checkInWords() string {
+	return b.phrase("talk-check-in", "How are you holding up?")
+}
+
+func (b *Town) mindWords() string {
+	return b.phrase("talk-mind", "What's been on your mind lately?")
+}
+
+func (b *Town) apologyWords() string {
+	return b.phrase("talk-apology", "I'm sorry if I upset you.")
+}
+
+func (b *Town) breadWords() string {
+	return b.phrase("talk-bread", "How's the bread today?")
+}
+
+func (b *Town) newsQuestionWords() string {
+	return b.phrase("talk-news", "What have you seen around here?")
+}
+
+func (b *Town) consoleWords() string {
+	return b.phrase("talk-console", "Don't be hard on yourself. It happens to everyone.")
+}
+
+func (b *Town) consoleReply() string {
+	return b.phrase("talk-console-reply", "Thank you. That helps.")
+}
+
+func (b *Town) moreNewsWords() string {
+	return b.phrase("talk-more-news", "What else have you noticed?")
+}
+
+func (b *Town) shortWords() string {
+	return b.phrase("talk-short", "I won't keep you. Take care.")
+}
+
+func (b *Town) shortReply() string {
+	return b.phrase("talk-short-reply", "You too.")
 }

@@ -52,7 +52,7 @@ func TestResidentCheckInDuringWork(t *testing.T) {
 			t.Fatal(err)
 		}
 		hasSpeech := slices.ContainsFunc(book, func(page JournalEntry) bool {
-			return page.Conversation.Words == checkInWords && page.Conversation.Reply == "Doing all right, thank you." && page.Conversation.IStarted == (id == baker)
+			return page.Conversation.Words == c.town.checkInWords() && page.Conversation.Reply == "Doing all right, thank you." && page.Conversation.IStarted == (id == baker)
 		})
 		if found != (id != player) || hasSpeech != found || (found && (note.Condition != doingFine || note.Asked != (id == baker))) {
 			t.Fatal(id, note, book)

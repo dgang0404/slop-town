@@ -32,8 +32,6 @@ const (
 // MindLine asks someone what's been on their mind.
 var MindLine = SpeechLine{Topic: "mind", Intent: mindIntent, Tone: "curious"}
 
-const mindWords = "What's been on your mind lately?"
-
 // startingIntellect is where the player starts on each level.
 func startingIntellect(difficulty string) int {
 	switch LevelName(difficulty) {

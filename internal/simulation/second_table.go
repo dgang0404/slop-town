@@ -81,7 +81,7 @@ func (b *Town) tableTalk(primary Event) spatialEffect {
 	} else if s, l, ok := b.residentConsoles(speaker, listener); ok {
 		// A warm resident consoles the other, whose feeling shows (ways.go).
 		speaker, listener = s, l
-		x.Words, x.Reply, x.Consoled = consoleWords, consoleReply, true
+		x.Words, x.Reply, x.Consoled = b.consoleWords(), b.consoleReply(), true
 	} else if check := b.followUpRumor(primary.Scope, speaker, listener); check.kind != "" {
 		// A rumor naming the other person as its witness gets checked first.
 		return check

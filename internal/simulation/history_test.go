@@ -87,7 +87,7 @@ func TestThePastShapesPeople(t *testing.T) {
 	})
 	moveTo(b, player, Placement{Cell: b.Entities[wed].Placement.Cell})
 	view, _ := b.Observe(c.scope, wed)
-	x := b.answer(player, view, DialogueChoice{MindLine, mindWords})
+	x := b.answer(player, view, DialogueChoice{MindLine, b.mindWords()})
 	if m.Kind == memoryWed && x.Reply != "I keep thinking of the day I married "+b.namedAs(b.Entities[wed].Partner)+"." || x.RecalledAt != m.Tick {
 		t.Fatal(x.Reply, x.RecalledAt, m)
 	}

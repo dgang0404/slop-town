@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const checkInWords = "How are you holding up?"
-
 var checkInQuestion = SpeechLine{Topic: "condition", Intent: "ask", Tone: "gentle"}
 
 type workCondition string
@@ -61,7 +59,7 @@ func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actio
 		x = Exchange{Words: words, Reply: reply}
 	} else if b.holdsCheckIn(view, listener) {
 		// Sitting is visible. Someone who can see both people may answer before the person asked.
-		x.Condition, x.Open, x.Words = "", true, checkInWords
+		x.Condition, x.Open, x.Words = "", true, b.checkInWords()
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
@@ -88,7 +86,7 @@ func (x Exchange) lines() (string, string) {
 	if x.Words != "" || x.Condition == "" {
 		return x.Words, x.Reply
 	}
-	return checkInWords, checkInAnswers[x.Condition].reply
+	return "How are you holding up?", checkInAnswers[x.Condition].reply
 }
 
 func (x Exchange) message(listenerName string) string {

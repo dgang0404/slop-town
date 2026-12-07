@@ -28,12 +28,7 @@ const (
 	shortIntent   = "keep_short"
 	moreNewsTopic = "news_more"
 
-	consoleWords  = "Don't be hard on yourself. It happens to everyone."
-	consoleReply  = "Thank you. That helps."
-	moreNewsWords = "What else have you noticed?"
-	shortWords    = "I won't keep you. Take care."
-	shortReply    = "You too."
-	plainPrefix   = "To be plain with you, "
+	plainPrefix = "To be plain with you, "
 )
 
 // The lines.
@@ -58,13 +53,13 @@ func (b *Town) wayLines(speaker, listener string) []DialogueChoice {
 	}
 	var lines []DialogueChoice
 	if b.canConsole(speaker, listener) {
-		lines = append(lines, DialogueChoice{ConsoleLine, consoleWords})
+		lines = append(lines, DialogueChoice{ConsoleLine, b.consoleWords()})
 	}
 	if b.curious(speaker) {
-		lines = append(lines, DialogueChoice{MoreNewsLine, moreNewsWords})
+		lines = append(lines, DialogueChoice{MoreNewsLine, b.moreNewsWords()})
 	}
 	if o := b.Entities[speaker].Outgoing; o > 0 && o <= introvertedLevel {
-		lines = append(lines, DialogueChoice{ShortLine, shortWords})
+		lines = append(lines, DialogueChoice{ShortLine, b.shortWords()})
 	}
 	return lines
 }

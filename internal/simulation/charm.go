@@ -29,8 +29,6 @@ const (
 // ApologyLine smooths things over with someone who's irritated.
 var ApologyLine = SpeechLine{Topic: "apology", Intent: apologyIntent, Tone: "warm"}
 
-const apologyWords = "I'm sorry if I upset you."
-
 // friendlyIntents are the lines that count as practice at charm.
 var friendlyIntents = map[string]bool{"greet": true, helpIntent: true, mindIntent: true, apologyIntent: true, consoleIntent: true}
 

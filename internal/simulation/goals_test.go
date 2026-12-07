@@ -55,7 +55,7 @@ func TestGoalsColourNeedsAndTalk(t *testing.T) {
 	})
 	moveTo(b, player, Placement{Cell: b.Entities[a].Placement.Cell})
 	view, _ := b.Observe(c.scope, a)
-	if x := b.answer(player, view, DialogueChoice{MindLine, mindWords}); x.Reply != "I'd like to be someone the whole street can trust." {
+	if x := b.answer(player, view, DialogueChoice{MindLine, b.mindWords()}); x.Reply != "I'd like to be someone the whole street can trust." {
 		t.Fatal(x.Reply)
 	}
 }
@@ -89,7 +89,7 @@ func TestAGoalComesTrue(t *testing.T) {
 	withTraits(b, a, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 0, 0 })
 	moveTo(b, player, Placement{Cell: b.Entities[a].Placement.Cell})
 	view, _ := b.Observe(c.scope, a)
-	if x := b.answer(player, view, DialogueChoice{MindLine, mindWords}); x.Reply != "I keep thinking about it: I've learned so much." {
+	if x := b.answer(player, view, DialogueChoice{MindLine, b.mindWords()}); x.Reply != "I keep thinking about it: I've learned so much." {
 		t.Fatal(x.Reply)
 	}
 	if !restores(t, b, c) {

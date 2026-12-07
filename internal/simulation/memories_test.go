@@ -89,7 +89,7 @@ func TestTalkingBringsItBack(t *testing.T) {
 	})
 	moveTo(b, player, Placement{Cell: b.Entities[a].Placement.Cell})
 	view, _ := b.Observe(c.scope, a)
-	x := b.answer(player, view, DialogueChoice{MindLine, mindWords})
+	x := b.answer(player, view, DialogueChoice{MindLine, b.mindWords()})
 	if x.Reply != "I keep thinking about "+b.Entities[o].Name+". I can't believe they're gone." || x.Recalled != 6 {
 		t.Fatal(x.Reply, x.Recalled)
 	}
@@ -98,7 +98,7 @@ func TestTalkingBringsItBack(t *testing.T) {
 		t.Fatal("telling it didn't bring the feeling back, or kept the telling", e.Mood, e.Kept)
 	}
 	withTraits(b, a, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 5 })
-	if x := b.answer(player, view, DialogueChoice{MindLine, mindWords}); x.Recalled != 0 {
+	if x := b.answer(player, view, DialogueChoice{MindLine, b.mindWords()}); x.Recalled != 0 {
 		t.Fatal("something pressing gave way to an old memory", x.Reply)
 	}
 }

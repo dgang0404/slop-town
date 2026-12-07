@@ -38,8 +38,6 @@ const (
 // BreadLine asks the baker about the day's bread.
 var BreadLine = SpeechLine{Topic: "bread", Intent: breadIntent, Tone: "curious"}
 
-const breadWords = "How's the bread today?"
-
 // townDay numbers the town days on the minute clock, from 1.
 func townDay(tick int64) int64 {
 	day, _ := minuteClockDay(tick)

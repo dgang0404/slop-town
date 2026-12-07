@@ -86,8 +86,8 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		}
 	}
 	add(b.condoleLine(view.ObserverID, listener)) // A word of sympathy first (manners.go).
-	add(SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, "Hello.")
-	add(checkInQuestion, checkInWords)
+	add(SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, b.greetWords())
+	add(checkInQuestion, b.checkInWords())
 	add(b.answerFirstLine(view, listener))
 	add(b.pickUpLine(view.ObserverID, listener))
 	add(b.respondLine(view.ObserverID, listener))
@@ -101,7 +101,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	for _, choice := range b.confrontLines(view.ObserverID, listener) {
 		add(choice.Line, choice.Words) // Telling someone their story didn't hold up (confront.go).
 	}
-	add(SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?")
+	add(SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, b.newsQuestionWords())
 	add(b.lastNightLine())
 	for _, choice := range b.wayLines(view.ObserverID, listener) {
 		add(choice.Line, choice.Words) // Ways of talking that come from the speaker's nature (ways.go).
@@ -110,14 +110,14 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		add(HelpLine, b.helpIntentWords())
 	}
 	if b.thoughtful(view.ObserverID) {
-		add(MindLine, mindWords)
+		add(MindLine, b.mindWords())
 	}
 	if b.canApologize(view, listener) {
-		add(ApologyLine, apologyWords)
+		add(ApologyLine, b.apologyWords())
 	}
 	grieving := b.mourns(listener) != "" // No small talk about the bakery with the grieving (manners.go).
 	if b.isBaker(listener) && !grieving {
-		add(BreadLine, breadWords)
+		add(BreadLine, b.breadWords())
 	}
 
 	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && b.supplyContact(listener) && !grieving {
@@ -462,9 +462,9 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			x.Reply = b.griefReply(speaker, listener, line.Topic) // In their own way (grief.go).
 		}
 	case consoleIntent:
-		x.Reply, x.Consoled, x.Statement = consoleReply, true, line
+		x.Reply, x.Consoled, x.Statement = b.consoleReply(), true, line
 	case shortIntent:
-		x.Reply, x.Statement = shortReply, line
+		x.Reply, x.Statement = b.shortReply(), line
 	case "ask_supplies":
 		prefix := url.PathEscape(b.WorldID) + "/"
 		toolID := b.Entities[prefix+"order"].RequestedItem
