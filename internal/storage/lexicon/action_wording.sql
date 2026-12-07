@@ -609,7 +609,19 @@ INSERT INTO pattern VALUES
  ('chronicle-accuse','{who} accuses {target}, {where}, with the {weapon}.'),
  ('chronicle-accuse-truth',' It''s the truth.'),
  ('chronicle-accuse-wrong',' It''s wrong.'),
- ('chronicle-accuse-escaped',' It''s wrong, and {culprit} gets away.');
+ ('chronicle-accuse-escaped',' It''s wrong, and {culprit} gets away.'),
+ ('chronicle-batch-dense','dense'),
+ ('chronicle-batch-plain','plain'),
+ ('chronicle-batch-good','good'),
+ ('chronicle-batch-excellent','excellent'),
+ ('observed-verb-open','open'),
+ ('observed-verb-close','close'),
+ ('observed-verb-knock','knock'),
+ ('observed-verb-harvest','harvest'),
+ ('observed-verb-take','take'),
+ ('observed-verb-put','put'),
+ ('observed-verb-drop','drop'),
+ ('observed-verb-hide','hide');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

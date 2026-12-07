@@ -254,6 +254,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= chronicleWordingVersion {
 		ids = append(ids, chroniclePhraseIDs...)
 	}
+	if b.ContentVersion >= witnessWordingVersion {
+		ids = append(ids, witnessPhraseIDs...)
+	}
 	optional := b.optionalContentPhraseIDs()
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -350,6 +353,12 @@ func (b *Town) phrase(id, fallback string) string {
 				return fallback
 			}
 			if strings.HasPrefix(id, "epigraph-") && b.ContentVersion < epigraphWordingVersion {
+				return fallback
+			}
+			if strings.HasPrefix(id, "observed-verb-") && b.ContentVersion < witnessWordingVersion {
+				return fallback
+			}
+			if strings.HasPrefix(id, "chronicle-batch-") && b.ContentVersion < witnessWordingVersion {
 				return fallback
 			}
 			if strings.HasPrefix(id, "chronicle-") && b.ContentVersion < chronicleWordingVersion {

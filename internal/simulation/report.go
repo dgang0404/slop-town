@@ -60,7 +60,7 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 	if fact.Action == SightExpression {
 		return b.observedExpressionPhrase(who, fact.Expression)
 	}
-	action, object := string(fact.Action), b.objectPhrase(sight)
+	action, object := b.observedActionVerb(fact.Action), b.objectPhrase(sight)
 	fallback := who + " " + action + " " + object
 	return b.fillPhrase("observed-generic", fallback, map[string]string{"who": who, "action": action, "object": object})
 }

@@ -82,6 +82,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < chronicleWordingVersion || c.town.Phrases["chronicle-go-out"] == "" {
 		t.Fatal("missing chronicle phrases")
 	}
+	if c.town.ContentVersion < witnessWordingVersion || c.town.Phrases["observed-verb-open"] == "" {
+		t.Fatal("missing witness wording phrases")
+	}
 	if c.town.DayOpening(60*24) == "" {
 		t.Fatal("expected day opening")
 	}
