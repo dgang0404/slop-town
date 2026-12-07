@@ -25,6 +25,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < dialogueReplyWordingVersion || c.town.Phrases["reply-private"] == "" || c.town.privateReply() != "I'd rather keep that to myself." {
 		t.Fatal("missing dialogue reply phrases", c.town.ContentVersion, c.town.Phrases["reply-private"], c.town.privateReply())
 	}
+	if c.town.ContentVersion < dialogueComposedWordingVersion || c.town.Phrases["reply-no-news"] == "" || c.town.noMemoryReply("news") != "Nothing comes to mind." {
+		t.Fatal("missing composed dialogue phrases", c.town.ContentVersion, c.town.noMemoryReply("news"))
+	}
 	if got := c.town.kneadNeedBench(); !strings.Contains(got, "prep bench") {
 		t.Fatal(got)
 	}

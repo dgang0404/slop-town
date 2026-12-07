@@ -171,9 +171,11 @@ func (b *Town) rumorQuestions(speaker, listener string) []DialogueChoice {
 		if e.About == e.Subject && b.ContentVersion >= talkPauseVersion {
 			who = b.objectFrom(narrationPronounVersion, e.About) // “Tansy Mossgrove said you saw her at home last evening.”
 		}
-		words := capitalize(b.theName(e.Subject)) + " said you saw " + who + claimedAct(e) + ". Is that right?"
+		act := claimedAct(e)
+		words := b.rumorWitnessAsk(capitalize(b.theName(e.Subject)), who, act)
 		if e.From != "" {
-			words = "The " + b.Entities[e.Subject].Name + " said the " + b.Entities[e.From].Name + " told " + b.objectFrom(narrationPronounVersion, e.Subject) + " you saw " + b.rumoredWho(e.About, speaker) + rumoredAct + ". Is that right?"
+			words = b.rumorWitnessAskFrom(b.Entities[e.Subject].Name, b.Entities[e.From].Name,
+				b.objectFrom(narrationPronounVersion, e.Subject), b.rumoredWho(e.About, speaker), act)
 		}
 		if !seen[words] {
 			choices = append(choices, DialogueChoice{Line: e.speechLine("ask_witness", "careful"), Words: words})
@@ -270,14 +272,37 @@ func (b *Town) recordRumor(event Event) bool {
 	return false
 }
 
+func (b *Town) rumorParty(id, asker string) string {
+	if id == asker {
+		return "you"
+	}
+	return "the " + b.Entities[id].Name
+}
+
+func (b *Town) rumorAboutPass(about, speaker, listener string) string {
+	switch about {
+	case listener:
+		return "you"
+	case speaker:
+		return "me"
+	default:
+		return "the " + b.Entities[about].Name
+	}
+}
+
+func (b *Town) rumorWitnessAsk(subject, about, act string) string {
+	fallback := subject + " said you saw " + about + act + ". Is that right?"
+	return b.fillPhrase("rumor-retell-witness-ask", fallback, map[string]string{"subject": subject, "about": about, "act": act})
+}
+
+func (b *Town) rumorWitnessAskFrom(subject, from, object, about, act string) string {
+	fallback := "The " + subject + " said the " + from + " told " + object + " you saw " + about + act + ". Is that right?"
+	return b.fillPhrase("rumor-retell-witness-ask-from", fallback,
+		map[string]string{"subject": subject, "from": from, "object": object, "about": about, "act": act})
+}
+
 // rumorTableWords retells a rumor told at the table in the first person.
 func (b *Town) rumorTableWords(fact NotebookEntry, owner, asker string) string {
-	n := func(id string) string {
-		if id == asker {
-			return "you"
-		}
-		return "the " + b.Entities[id].Name
-	}
 	them := "them"
 	if fact.About != "" && fact.About != asker {
 		them = b.pronounObject(fact.About)
@@ -285,16 +310,27 @@ func (b *Town) rumorTableWords(fact NotebookEntry, owner, asker string) string {
 	if fact.About == asker {
 		them = "you"
 	}
+	act := rumoredAct
 	if fact.From != "" {
 		return b.passedTableWords(fact, owner, asker)
 	}
+	about := b.rumorParty(fact.About, asker)
+	witness := b.rumorParty(fact.Witness, asker)
 	switch {
 	case ownTelling(owner, fact):
-		return "I told " + n(fact.About) + " that " + n(fact.Witness) + " saw " + them + rumoredAct + "."
+		fallback := "I told " + about + " that " + witness + " saw " + them + act + "."
+		return b.fillPhrase("rumor-retell-table-own", fallback,
+			map[string]string{"about": about, "witness": witness, "them": them, "act": act})
 	case fact.Subject == fact.Target:
-		return capitalized(n(fact.Subject)) + " told me that " + n(fact.Witness) + " saw me" + rumoredAct + "."
+		subject := capitalized(b.rumorParty(fact.Subject, asker))
+		fallback := subject + " told me that " + witness + " saw me" + act + "."
+		return b.fillPhrase("rumor-retell-table-to-me", fallback,
+			map[string]string{"subject": subject, "witness": witness, "act": act})
 	}
-	return "At the table, " + n(fact.Subject) + " told " + n(fact.About) + " that " + n(fact.Witness) + " saw " + them + rumoredAct + "."
+	subject := b.rumorParty(fact.Subject, asker)
+	fallback := "At the table, " + subject + " told " + about + " that " + witness + " saw " + them + act + "."
+	return b.fillPhrase("rumor-retell-table-at", fallback,
+		map[string]string{"subject": subject, "about": about, "witness": witness, "them": them, "act": act})
 }
 
 // rumorAccounts lists the rumors this owner hasn't checked yet as accounts
@@ -377,19 +413,21 @@ func (b *Town) passedClaim(fact NotebookEntry, hearer string) string {
 	if fact.About == hearer {
 		who = "you"
 	}
-	return "the " + b.Entities[source].Name + " said the " + b.Entities[fact.Witness].Name + " saw " + who + rumoredAct + "."
+	witness := b.Entities[fact.Witness].Name
+	sourceName := b.Entities[source].Name
+	fallback := "the " + sourceName + " said the " + witness + " saw " + who + rumoredAct + "."
+	return b.fillPhrase("rumor-retell-passed-claim", fallback,
+		map[string]string{"source": sourceName, "witness": witness, "about": who, "act": rumoredAct})
 }
 
 // passWords is how the speaker passes on a rumor they heard to this listener.
 func (b *Town) passWords(rumor NotebookEntry, speaker, listener string) string {
-	who := "the " + b.Entities[rumor.About].Name
-	switch rumor.About {
-	case listener:
-		who = "you"
-	case speaker:
-		who = "me"
-	}
-	return "The " + b.Entities[rumor.Subject].Name + " told me the " + b.Entities[rumor.Witness].Name + " saw " + who + rumoredAct + "."
+	about := b.rumorAboutPass(rumor.About, speaker, listener)
+	teller := b.Entities[rumor.Subject].Name
+	witness := b.Entities[rumor.Witness].Name
+	fallback := "The " + teller + " told me the " + witness + " saw " + about + rumoredAct + "."
+	return b.fillPhrase("rumor-retell-pass-on", fallback,
+		map[string]string{"teller": teller, "witness": witness, "about": about, "act": rumoredAct})
 }
 
 // passable are the open rumors this speaker could pass on to this listener:
@@ -465,17 +503,19 @@ func (b *Town) residentPassRumor(speaker, listener string, tick int64) (Notebook
 
 // passedTableWords retells a passed-on rumor told at the table.
 func (b *Town) passedTableWords(fact NotebookEntry, owner, asker string) string {
-	n := func(id string) string {
-		if id == asker {
-			return "you"
-		}
-		return "the " + b.Entities[id].Name
-	}
+	claim := b.passedClaim(fact, asker)
 	switch {
 	case ownTelling(owner, fact):
-		return "I told " + n(fact.Subject) + " that " + b.passedClaim(fact, asker)
+		target := b.rumorParty(fact.Subject, asker)
+		fallback := "I told " + target + " that " + claim
+		return b.fillPhrase("rumor-retell-table-pass-own", fallback, map[string]string{"target": target, "claim": claim})
 	case fact.Subject == fact.Target:
-		return capitalized(n(fact.Subject)) + " told me that " + b.passedClaim(fact, owner)
+		subject := capitalized(b.rumorParty(fact.Subject, asker))
+		fallback := subject + " told me that " + b.passedClaim(fact, owner)
+		return b.fillPhrase("rumor-retell-table-pass-to-me", fallback, map[string]string{"subject": subject, "claim": b.passedClaim(fact, owner)})
 	}
-	return "At the table, " + n(fact.Subject) + " told " + n(fact.Target) + " that " + b.passedClaim(fact, asker)
+	subject := b.rumorParty(fact.Subject, asker)
+	target := b.rumorParty(fact.Target, asker)
+	fallback := "At the table, " + subject + " told " + target + " that " + claim
+	return b.fillPhrase("rumor-retell-table-pass-at", fallback, map[string]string{"subject": subject, "target": target, "claim": claim})
 }

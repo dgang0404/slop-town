@@ -8,12 +8,13 @@ import (
 )
 
 const (
-	actionWordingVersion        = 128
-	longActionWordingVersion    = 129
-	questWordingVersion         = 130
-	dialogueWordingVersion      = 133
-	talkMenuWordingVersion      = 141
-	dialogueReplyWordingVersion = 142
+	actionWordingVersion           = 128
+	longActionWordingVersion       = 129
+	questWordingVersion            = 130
+	dialogueWordingVersion         = 133
+	talkMenuWordingVersion         = 141
+	dialogueReplyWordingVersion    = 142
+	dialogueComposedWordingVersion = 143
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -38,6 +39,14 @@ var dialogueReplyPhraseIDs = []string{
 	"reply-all-right", "reply-witness-denied",
 	"check-in-fine", "check-in-needs-seat", "check-in-resting", "check-in-relieved", "check-in-shaken",
 	"rumor-made-up", "rumor-reply", "rumor-sit-down",
+}
+
+var dialogueComposedPhraseIDs = []string{
+	"reply-no-hearsay", "reply-no-hearsay-firsthand", "reply-no-news", "reply-no-more-news", "reply-no-conversation", "reply-no-intro",
+	"rumor-retell-pass-on", "rumor-retell-passed-claim",
+	"rumor-retell-witness-ask", "rumor-retell-witness-ask-from",
+	"rumor-retell-table-own", "rumor-retell-table-to-me", "rumor-retell-table-at",
+	"rumor-retell-table-pass-own", "rumor-retell-table-pass-to-me", "rumor-retell-table-pass-at",
 }
 
 var longActionPhraseIDs = []string{
@@ -67,6 +76,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= dialogueReplyWordingVersion {
 		ids = append(ids, dialogueReplyPhraseIDs...)
 	}
+	if b.ContentVersion >= dialogueComposedWordingVersion {
+		ids = append(ids, dialogueComposedPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -91,6 +103,10 @@ func (b *Town) phrase(id, fallback string) string {
 	if b.ContentVersion >= actionWordingVersion && b.Phrases != nil {
 		if body := b.Phrases[id]; body != "" {
 			if strings.HasPrefix(id, "talk-") && b.ContentVersion < talkMenuWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "reply-no-") || strings.HasPrefix(id, "rumor-retell-")) &&
+				b.ContentVersion < dialogueComposedWordingVersion {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
@@ -203,6 +219,14 @@ func (b *Town) validatePhrases() error {
 		return nil
 	}
 	for _, id := range dialogueReplyPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < dialogueComposedWordingVersion {
+		return nil
+	}
+	for _, id := range dialogueComposedPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

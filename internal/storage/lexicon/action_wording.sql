@@ -60,7 +60,23 @@ INSERT INTO pattern VALUES
  ('check-in-shaken','Not so good, to be honest. It''s been a hard day.'),
  ('rumor-made-up','The {name} told me {subject} saw you sit down.'),
  ('rumor-reply','Oh? Did {subject}?'),
- ('rumor-sit-down',' sit down');
+ ('rumor-sit-down',' sit down'),
+ ('reply-no-hearsay','No one''s told me what they saw.'),
+ ('reply-no-hearsay-firsthand','I haven''t heard a firsthand account I can pass on.'),
+ ('reply-no-news','Nothing comes to mind.'),
+ ('reply-no-more-news','Nothing else comes to mind.'),
+ ('reply-no-conversation','I don''t remember anyone checking in lately.'),
+ ('reply-no-intro','I don''t remember an introduction.'),
+ ('rumor-retell-pass-on','The {teller} told me the {witness} saw {about}{act}.'),
+ ('rumor-retell-passed-claim','the {source} said the {witness} saw {about}{act}.'),
+ ('rumor-retell-witness-ask','{subject} said you saw {about}{act}. Is that right?'),
+ ('rumor-retell-witness-ask-from','The {subject} said the {from} told {object} you saw {about}{act}. Is that right?'),
+ ('rumor-retell-table-own','I told {about} that {witness} saw {them}{act}.'),
+ ('rumor-retell-table-to-me','{subject} told me that {witness} saw me{act}.'),
+ ('rumor-retell-table-at','At the table, {subject} told {about} that {witness} saw {them}{act}.'),
+ ('rumor-retell-table-pass-own','I told {target} that {claim}'),
+ ('rumor-retell-table-pass-to-me','{subject} told me that {claim}'),
+ ('rumor-retell-table-pass-at','At the table, {subject} told {target} that {claim}');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

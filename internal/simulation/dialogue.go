@@ -672,15 +672,15 @@ func (b *Town) noMemoryReply(topic string) string {
 	switch topic {
 	case "hearsay":
 		if b.ContentVersion >= soundAccountContentVersion {
-			return "I haven't heard a firsthand account I can pass on."
+			return b.phrase("reply-no-hearsay-firsthand", "I haven't heard a firsthand account I can pass on.")
 		}
-		return "No one's told me what they saw."
+		return b.phrase("reply-no-hearsay", "No one's told me what they saw.")
 	case "news", "sounds":
-		return "Nothing comes to mind."
+		return b.phrase("reply-no-news", "Nothing comes to mind.")
 	case moreNewsTopic:
-		return "Nothing else comes to mind."
+		return b.phrase("reply-no-more-news", "Nothing else comes to mind.")
 	case "conversation":
-		return "I don't remember anyone checking in lately."
+		return b.phrase("reply-no-conversation", "I don't remember anyone checking in lately.")
 	}
-	return "I don't remember an introduction."
+	return b.phrase("reply-no-intro", "I don't remember an introduction.")
 }
