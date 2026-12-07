@@ -15,8 +15,11 @@ import (
 
 // Non-bakery catalog towns still support ordinary play: street food, legacy
 // workplace commands, meeting a familiar worker and continuing after restart.
+// ordinaryPlaySeeds are village starts that must complete bakery-free ordinary play.
+var ordinaryPlaySeeds = []int{1, 2, 3, 4, 5, 11, 13}
+
 func TestTownFreeTownOrdinaryPlay(t *testing.T) {
-	for _, seed := range []int{1, 3, 5} {
+	for _, seed := range ordinaryPlaySeeds {
 		t.Run(strconv.Itoa(seed), func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), fmt.Sprintf("seed-%d.sqlite", seed))
 			args := []string{"-difficulty", "easy", "-second-table", "-town", "village", "-seed", strconv.Itoa(seed)}
@@ -27,6 +30,9 @@ func TestTownFreeTownOrdinaryPlay(t *testing.T) {
 				Town simulation.Town `json:"town"`
 			}
 			loadBakeSave(t, db, &save)
+			if save.Town.ContentVersion != simulation.LatestContentVersion() {
+				t.Fatal("content version", save.Town.ContentVersion)
+			}
 			if save.Town.InteriorKind == "" || save.Town.InteriorKind == "bakery" {
 				t.Fatal(save.Town.InteriorKind)
 			}
