@@ -37,26 +37,26 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			}
 			switch len(contents) {
 			case 0:
-				state += " with nothing visible inside"
+				state += b.examineContainerEmptySuffix()
 			case 1:
-				state += " with " + contents[0] + " inside"
+				state += b.examineContainerOneSuffix(contents[0])
 			default:
 				last := len(contents) - 1
-				state += " with " + strings.Join(contents[:last], ", ") + " and " + contents[last] + " inside"
+				state += b.examineContainerManySuffix(strings.Join(contents[:last], ", "), contents[last])
 			}
 		}
 	case Item:
 		if target.RequestedItem != "" {
-			state = "pinned to the workbench"
+			state = b.examineItemPinnedState()
 			break
 		}
 		switch holder := target.Placement.HolderID; holder {
 		case view.ObserverID:
-			state = "in hand"
+			state = b.examineItemInHandState()
 		case "":
-			state = "on the ground " + relativeLocation(observer, at)
+			state = b.examineItemOnGroundState(observer, at)
 		default:
-			state = "in the " + b.Entities[holder].Name
+			state = b.examineItemInHolderState(b.Entities[holder].Name)
 		}
 	}
 	if landmark := view.Landmarks[ref].landmark(); landmark != "" {

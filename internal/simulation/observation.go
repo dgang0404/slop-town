@@ -385,13 +385,13 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 		}
 		if e.Placement.HolderID == actorID {
 			if scene != nil {
-				scene.Details[id] = VisibleDetail{Label: e.Name, Location: "in your inventory", Holder: actorID}
+				scene.Details[id] = VisibleDetail{Label: e.Name, Location: b.sceneInventoryLocation(), Holder: actorID}
 			}
-			lines = append(lines, "You carry the "+e.Name+".")
+			lines = append(lines, b.sceneCarryLine(e.Name))
 			continue
 		}
 		label, glyph, state := b.spatialEntityAppearance(e, b.ContentVersion >= regrowthContentVersion)
-		location := relativeLocation(at, pos)
+		location := b.relativeLocationPhrase(at, pos)
 		if holder := e.Placement.HolderID; holder != "" {
 			location = b.sceneHolderIn(b.Entities[holder].Name)
 		}
@@ -510,15 +510,6 @@ func appearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
 	default:
 		return e.Name, "*", ""
 	}
-}
-
-func relativeLocation(from, to CellPosition) string {
-	if from == to {
-		return "here"
-	}
-	ns := [...]string{"north", "", "south"}
-	ew := [...]string{"west", "", "east"}
-	return "to the " + ns[sign(to.Y-from.Y)+1] + ew[sign(to.X-from.X)+1]
 }
 
 // Keep all symbols on a shared tile, including a spoon dropped at the observer's feet.

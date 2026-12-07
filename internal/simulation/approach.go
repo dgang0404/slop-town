@@ -3,10 +3,6 @@ package simulation
 
 import "strings"
 
-func walkArrivalMessage(name string) string {
-	return "You are within reach of the " + name + "."
-}
-
 // SplitWalkArrival separates the destination reached from the other news in
 // a version-one walk receipt. Use the selected reference and the name visible
 // on that turn, including when two destinations share a name.
@@ -16,7 +12,7 @@ func (r Result) SplitWalkArrival() (string, ObservedTarget) {
 		return r.Message, ObservedTarget{}
 	}
 	for _, target := range r.Observation.Targets {
-		if target.Ref == r.SelectedTarget && r.Message[i+1:] == walkArrivalMessage(target.Name) {
+		if target.Ref == r.SelectedTarget && matchesWalkWithinReach(r.Message[i+1:], target.Name) {
 			return r.Message[:i], target
 		}
 	}

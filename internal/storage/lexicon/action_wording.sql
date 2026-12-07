@@ -1012,7 +1012,18 @@ INSERT INTO pattern VALUES
  ('visible-state-lying-still','lying still'),
  ('visible-state-standing','standing'),
  ('visible-state-telephone-disconnected','disconnected'),
- ('visible-state-telephone-working','in working order'));
+ ('visible-state-telephone-working','in working order'),
+ ('scene-carry-line','You carry the {name}.'),
+ ('scene-inventory-location','in your inventory'),
+ ('visible-location-here','here'),
+ ('visible-location-to','to the {bearing}'),
+ ('examine-container-empty',' with nothing visible inside'),
+ ('examine-container-one',' with {item} inside'),
+ ('examine-container-many',' with {items} and {last} inside'),
+ ('examine-item-pinned','pinned to the workbench'),
+ ('examine-item-in-hand','in hand'),
+ ('examine-item-on-ground','on the ground {location}'),
+ ('examine-item-in-holder','in the {holder}'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
