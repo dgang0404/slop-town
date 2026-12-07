@@ -408,7 +408,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		for _, sound := range heard {
 			if sound.listener == actorID {
 				scene.Heard = append(scene.Heard, sound.kind)
-				soundLines = append(soundLines, sound.kind.Description())
+				soundLines = append(soundLines, nextTown.perceptionDescription(sound.kind))
 			}
 			if nextTown.ContentVersion >= soundAccountContentVersion {
 				memory := sound.cause.child(events[len(events)-1].Sequence+1, sound.listener, "perception", "sound_heard", EventPayload{Sound: sound.kind})

@@ -146,6 +146,18 @@ func (k PerceptionKind) landmark() string {
 
 func (k PerceptionKind) Description() string { return receiptDescriptions[k] }
 
+func (b *Town) perceptionDescription(k PerceptionKind) string {
+	if k == "" {
+		return ""
+	}
+	id := "scene-" + strings.ReplaceAll(string(k), "_", "-")
+	return b.phrase(id, receiptDescriptions[k])
+}
+
+func (b *Town) crouchingBehindPrefix() string {
+	return b.phrase("scene-crouching-behind", crouchingBehind)
+}
+
 // SoundPhrase describes what can be reported from the listener's position.
 func (k PerceptionKind) SoundPhrase() string {
 	switch k {

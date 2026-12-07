@@ -122,7 +122,7 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 				if b.ContentVersion < dropSoundContentVersion {
 					// Earlier timelines kept journal sounds in the listening receipt.
 					for _, sound := range r.Result.Observation.Heard {
-						page.Observations = append(page.Observations, JournalObservation{Kind: sound, Text: sound.Description()})
+						page.Observations = append(page.Observations, JournalObservation{Kind: sound, Text: b.perceptionDescription(sound)})
 					}
 				}
 			}
@@ -218,7 +218,7 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 				if b.ContentVersion >= dropSoundContentVersion && !seenKnocks[e.ParentID] {
 					// An impact may be heard during another character's turn.
 					page := entryAt(e.Tick)
-					page.Observations = append(page.Observations, JournalObservation{Kind: s.Sound, Text: s.Sound.Description()})
+					page.Observations = append(page.Observations, JournalObservation{Kind: s.Sound, Text: b.perceptionDescription(s.Sound)})
 				}
 			} else if s.Murmur {
 				page := entryAt(e.Tick)

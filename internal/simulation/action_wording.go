@@ -17,6 +17,7 @@ const (
 	dialogueComposedWordingVersion = 143
 	dialogueAnswerWordingVersion   = 144
 	dialogueMemoryWordingVersion   = 145
+	sceneNarrationWordingVersion   = 146
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -57,6 +58,16 @@ var dialogueAnswerPhraseIDs = []string{
 	"reply-contact-keep-number", "reply-contact-address", "reply-contact-keep-address",
 	"reply-supply-need", "reply-supply-have", "reply-supply-asked", "reply-supply-saw-drawer",
 	"check-in-breather-offer", "check-in-breather-yes",
+}
+
+var sceneNarrationPhraseIDs = []string{
+	"scene-in-workroom", "scene-in-apartment", "scene-in-van", "scene-in-basement", "scene-in-hosted-basement",
+	"scene-in-porters-basement", "scene-in-house", "scene-in-living-room", "scene-in-bedroom", "scene-on-street",
+	"scene-in-bakery-doorway", "scene-in-bakery", "scene-sitting-down", "scene-tired-legs", "scene-feeling-relieved",
+	"scene-lingering-relief", "scene-footsteps", "scene-door-creak", "scene-clatter", "scene-knock", "scene-thud",
+	"scene-dim-light", "scene-good-spirits", "scene-feeling-low", "scene-had-enough-of-people", "scene-want-company",
+	"scene-want-solitude", "scene-want-air", "scene-want-family", "scene-want-ease", "scene-want-work", "scene-crouching-behind",
+	"perceived-saw-prefix", "perceived-heard-prefix", "observed-rest", "observed-fall", "observed-fall-with",
 }
 
 var dialogueMemoryPhraseIDs = []string{
@@ -105,6 +116,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= dialogueMemoryWordingVersion {
 		ids = append(ids, dialogueMemoryPhraseIDs...)
 	}
+	if b.ContentVersion >= sceneNarrationWordingVersion {
+		ids = append(ids, sceneNarrationPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -143,6 +157,10 @@ func (b *Town) phrase(id, fallback string) string {
 			if (strings.HasPrefix(id, "reply-mind-") || strings.HasPrefix(id, "reply-bread-") || strings.HasPrefix(id, "memory-reply-") ||
 				strings.HasPrefix(id, "sighting-intro-") || strings.HasPrefix(id, "narr-walk-")) &&
 				b.ContentVersion < dialogueMemoryWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "scene-") || strings.HasPrefix(id, "perceived-") || strings.HasPrefix(id, "observed-")) &&
+				b.ContentVersion < sceneNarrationWordingVersion {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
@@ -279,6 +297,14 @@ func (b *Town) validatePhrases() error {
 		return nil
 	}
 	for _, id := range dialogueMemoryPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < sceneNarrationWordingVersion {
+		return nil
+	}
+	for _, id := range sceneNarrationPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

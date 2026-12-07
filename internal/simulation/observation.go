@@ -277,7 +277,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 	case actor.ReliefTurns > 0:
 		self.Feeling = LingeringRelief
 	}
-	lines := []string{self.Place.Description()}
+	lines := []string{b.perceptionDescription(self.Place)}
 	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {
 		lines[0] = "You are in the " + b.shopName(bz) + "." // A shop's name is its own.
 	}
@@ -288,21 +288,21 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 	}
 	if actor.HiddenBehind != "" {
 		self.Cover = actor.HiddenBehind
-		lines = append(lines, crouchingBehind+b.Entities[self.Cover].Name+".")
+		lines = append(lines, b.crouchingBehindPrefix()+b.Entities[self.Cover].Name+".")
 	}
 	if b.dimAt(at) {
 		self.Light = DimLight
-		lines = append(lines, self.Light.Description())
+		lines = append(lines, b.perceptionDescription(self.Light))
 	}
 	if self.Condition != "" {
-		lines = append(lines, self.Condition.Description())
+		lines = append(lines, b.perceptionDescription(self.Condition))
 	}
 	if self.Feeling != "" {
-		lines = append(lines, self.Feeling.Description())
+		lines = append(lines, b.perceptionDescription(self.Feeling))
 	}
 	if b.wornOut(actor) {
 		self.Social = HadEnoughOfPeople
-		lines = append(lines, self.Social.Description())
+		lines = append(lines, b.perceptionDescription(self.Social))
 	}
 	switch b.moodShift(actor) {
 	case 1:
@@ -311,10 +311,10 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 		self.Mood = FeelingLow
 	}
 	if self.Mood != "" {
-		lines = append(lines, self.Mood.Description())
+		lines = append(lines, b.perceptionDescription(self.Mood))
 	}
 	if self.Need = actor.NeedFelt; self.Need != "" {
-		lines = append(lines, self.Need.Description())
+		lines = append(lines, b.perceptionDescription(self.Need))
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		if id == actorID {
@@ -333,7 +333,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 		}
 		if b.ContentVersion < landmarkContentVersion && pos == at && e.Kind == Door {
 			self.Place = InWorkplaceDoorway
-			lines[0] = self.Place.Description()
+			lines[0] = b.perceptionDescription(self.Place)
 		}
 		view.Targets = append(view.Targets, ObservedTarget{Ref: id, Name: e.Name})
 		if e.Kind == Planter {

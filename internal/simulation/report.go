@@ -36,12 +36,12 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 		return eveningAct(fact, who)
 	}
 	if fact.Action == ActionRest {
-		return who + " sit down"
+		return b.fillPhrase("observed-rest", who+" sit down", map[string]string{"who": who})
 	}
 	if fact.Action == SightFall {
 		// “Alma Delacroix fall, with Wei Vasquez beside them” (fear.go).
 		if fact.Target == "" {
-			return who + " fall"
+			return b.fillPhrase("observed-fall", who+" fall", map[string]string{"who": who})
 		}
 		by := "the " + b.Entities[fact.Target].Name
 		if b.isTownsfolk(fact.Target) {
@@ -53,7 +53,9 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 		case you:
 			by = "you"
 		}
-		return who + " fall, with " + by + " beside " + b.objectFrom(narrationPronounVersion, fact.Subject)
+		object := b.objectFrom(narrationPronounVersion, fact.Subject)
+		fallback := who + " fall, with " + by + " beside " + object
+		return b.fillPhrase("observed-fall-with", fallback, map[string]string{"who": who, "by": by, "object": object})
 	}
 	if fact.Action == SightExpression {
 		// “the guest's jaw tighten”, “your face redden”, “me smile”.
@@ -74,9 +76,9 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 
 func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
 	if fact.Action == ActionListen {
-		return "heard " + fact.Sound.SoundPhrase()
+		return b.phrase("perceived-heard-prefix", "heard ") + fact.Sound.SoundPhrase()
 	}
-	return "saw " + b.observedAct(fact, me, you)
+	return b.phrase("perceived-saw-prefix", "saw ") + b.observedAct(fact, me, you)
 }
 
 func (e NotebookEntry) speechLine(intent, tone string) SpeechLine {
