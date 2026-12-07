@@ -15,6 +15,7 @@ const (
 	talkMenuWordingVersion         = 141
 	dialogueReplyWordingVersion    = 142
 	dialogueComposedWordingVersion = 143
+	dialogueAnswerWordingVersion   = 144
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -49,6 +50,14 @@ var dialogueComposedPhraseIDs = []string{
 	"rumor-retell-table-pass-own", "rumor-retell-table-pass-to-me", "rumor-retell-table-pass-at",
 }
 
+var dialogueAnswerPhraseIDs = []string{
+	"reply-confirm-source", "reply-confirm-said", "reply-confirm-yes",
+	"reply-notice-no", "reply-notice-yes",
+	"reply-contact-keep-number", "reply-contact-address", "reply-contact-keep-address",
+	"reply-supply-need", "reply-supply-have", "reply-supply-asked", "reply-supply-saw-drawer",
+	"check-in-breather-offer", "check-in-breather-yes",
+}
+
 var longActionPhraseIDs = []string{
 	"long-keep-resting", "long-finish-resting", "long-stop-resting",
 	"long-keep-kneading", "long-finish-kneading", "long-stop-kneading",
@@ -79,6 +88,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= dialogueComposedWordingVersion {
 		ids = append(ids, dialogueComposedPhraseIDs...)
 	}
+	if b.ContentVersion >= dialogueAnswerWordingVersion {
+		ids = append(ids, dialogueAnswerPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -107,6 +119,11 @@ func (b *Town) phrase(id, fallback string) string {
 			}
 			if (strings.HasPrefix(id, "reply-no-") || strings.HasPrefix(id, "rumor-retell-")) &&
 				b.ContentVersion < dialogueComposedWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "reply-confirm") || strings.HasPrefix(id, "reply-notice") || strings.HasPrefix(id, "reply-contact") ||
+				strings.HasPrefix(id, "reply-supply") || strings.HasPrefix(id, "check-in-breather")) &&
+				b.ContentVersion < dialogueAnswerWordingVersion {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
@@ -231,6 +248,14 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
+	if b.ContentVersion < dialogueAnswerWordingVersion {
+		return nil
+	}
+	for _, id := range dialogueAnswerPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
 	return nil
 }
 
@@ -336,6 +361,63 @@ func (b *Town) spokenLines(x Exchange) (string, string) {
 		return x.Words, x.Reply
 	}
 	return b.checkInWords(), b.checkInReply(x.Condition)
+}
+
+func (b *Town) confirmSourceReply() string {
+	return b.phrase("reply-confirm-source", "Yes. That's who told me.")
+}
+
+func (b *Town) confirmSaidReply() string {
+	return b.phrase("reply-confirm-said", "Yes. That's what I said.")
+}
+
+func (b *Town) confirmYesPrefix() string {
+	return b.phrase("reply-confirm-yes", "Yes. ")
+}
+
+func (b *Town) noticeNoReply() string {
+	return b.phrase("reply-notice-no", "I can't see it from here.")
+}
+
+func (b *Town) noticeYesReply() string {
+	return b.phrase("reply-notice-yes", "Yes, I can see it from here.")
+}
+
+func (b *Town) contactKeepNumberReply() string {
+	return b.phrase("reply-contact-keep-number", "Thank you. I’ll keep your number.")
+}
+
+func (b *Town) contactAddressReply(address string) string {
+	text := b.phrase("reply-contact-address", "You can write to me at {address}.")
+	return strings.NewReplacer("{address}", address).Replace(text)
+}
+
+func (b *Town) contactKeepAddressReply() string {
+	return b.phrase("reply-contact-keep-address", "Thank you. I’ll keep your address.")
+}
+
+func (b *Town) supplyNeedReply(tool string) string {
+	return b.fillPhrase("reply-supply-need", "I could use the "+tool+". Please leave it in the workbench drawer.", map[string]string{"tool": tool})
+}
+
+func (b *Town) supplyHaveReply(tool string) string {
+	return b.fillPhrase("reply-supply-have", "I have the "+tool+" I need for the workroom.", map[string]string{"tool": tool})
+}
+
+func (b *Town) supplyAskedReply(tool string) string {
+	return b.fillPhrase("reply-supply-asked", "I asked for the "+tool+".", map[string]string{"tool": tool})
+}
+
+func (b *Town) supplySawDrawerThanks() string {
+	return b.phrase("reply-supply-saw-drawer", " I saw you put it in the drawer. Thank you.")
+}
+
+func (b *Town) checkInBreatherOffer(name string) string {
+	return b.fillPhrase("check-in-breather-offer", "The "+name+" is taking a breather.", map[string]string{"name": name})
+}
+
+func (b *Town) checkInBreatherYes() string {
+	return b.phrase("check-in-breather-yes", "Yes. I was taking a breather.")
 }
 
 func (b *Town) dialogueMessage(x Exchange, listenerName string) string {

@@ -76,7 +76,21 @@ INSERT INTO pattern VALUES
  ('rumor-retell-table-at','At the table, {subject} told {about} that {witness} saw {them}{act}.'),
  ('rumor-retell-table-pass-own','I told {target} that {claim}'),
  ('rumor-retell-table-pass-to-me','{subject} told me that {claim}'),
- ('rumor-retell-table-pass-at','At the table, {subject} told {target} that {claim}');
+ ('rumor-retell-table-pass-at','At the table, {subject} told {target} that {claim}'),
+ ('reply-confirm-source','Yes. That''s who told me.'),
+ ('reply-confirm-said','Yes. That''s what I said.'),
+ ('reply-confirm-yes','Yes. '),
+ ('reply-notice-no','I can''t see it from here.'),
+ ('reply-notice-yes','Yes, I can see it from here.'),
+ ('reply-contact-keep-number','Thank you. I''ll keep your number.'),
+ ('reply-contact-address','You can write to me at {address}.'),
+ ('reply-contact-keep-address','Thank you. I''ll keep your address.'),
+ ('reply-supply-need','I could use the {tool}. Please leave it in the workbench drawer.'),
+ ('reply-supply-have','I have the {tool} I need for the workroom.'),
+ ('reply-supply-asked','I asked for the {tool}.'),
+ ('reply-supply-saw-drawer',' I saw you put it in the drawer. Thank you.'),
+ ('check-in-breather-offer','The {name} is taking a breather.'),
+ ('check-in-breather-yes','Yes. I was taking a breather.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

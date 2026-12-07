@@ -28,6 +28,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < dialogueComposedWordingVersion || c.town.Phrases["reply-no-news"] == "" || c.town.noMemoryReply("news") != "Nothing comes to mind." {
 		t.Fatal("missing composed dialogue phrases", c.town.ContentVersion, c.town.noMemoryReply("news"))
 	}
+	if c.town.ContentVersion < dialogueAnswerWordingVersion || c.town.Phrases["reply-notice-no"] == "" || c.town.noticeNoReply() != "I can't see it from here." {
+		t.Fatal("missing dialogue answer phrases", c.town.noticeNoReply())
+	}
 	if got := c.town.kneadNeedBench(); !strings.Contains(got, "prep bench") {
 		t.Fatal(got)
 	}

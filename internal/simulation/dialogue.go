@@ -231,7 +231,7 @@ func (b *Town) answerFirstLine(view Observation, listener string) (SpeechLine, s
 			continue
 		}
 		return SpeechLine{Topic: e.Target, Intent: "answer_first", Tone: "plain", Source: e.SourceSequence},
-			"The " + b.Entities[e.Target].Name + " is taking a breather."
+			b.checkInBreatherOffer(b.Entities[e.Target].Name)
 	}
 	return SpeechLine{}, ""
 }
@@ -255,7 +255,7 @@ func (b *Town) pickUpLine(speaker, listener string) (SpeechLine, string) {
 		if !e.Open || e.Overheard || e.Asked || e.Subject != listener || !b.earlyAnswerAbout(speaker, e.SourceSequence) || b.pickedUpCheckIn(speaker, listener, e.SourceSequence) {
 			continue
 		}
-		return SpeechLine{Topic: "condition", Intent: "pick_up", Tone: "plain", Source: e.SourceSequence}, "Yes. I was taking a breather."
+		return SpeechLine{Topic: "condition", Intent: "pick_up", Tone: "plain", Source: e.SourceSequence}, b.checkInBreatherYes()
 	}
 	return SpeechLine{}, ""
 }
@@ -469,15 +469,15 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		prefix := url.PathEscape(b.WorldID) + "/"
 		toolID := b.Entities[prefix+"order"].RequestedItem
 		tool := b.Entities[toolID]
-		x.Reply = "I could use the " + tool.Name + ". Please leave it in the workbench drawer."
+		x.Reply = b.supplyNeedReply(tool.Name)
 		if tool.Placement.HolderID == listener {
-			x.Reply = "I have the " + tool.Name + " I need for the workroom."
+			x.Reply = b.supplyHaveReply(tool.Name)
 		}
 		if b.sawSupplyDelivery(listener, speaker, toolID, prefix+"workbench") {
 			if tool.Placement.HolderID != listener {
-				x.Reply = "I asked for the " + tool.Name + "."
+				x.Reply = b.supplyAskedReply(tool.Name)
 			}
-			x.Reply += " I saw you put it in the drawer. Thank you."
+			x.Reply += b.supplySawDrawerThanks()
 		}
 	case "ask_number":
 		x.ContactGiver = listener
@@ -486,13 +486,13 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	case "offer_number":
 		x.ContactGiver = speaker
 		x.Number, _ = b.phoneLine(speaker)
-		x.Reply = "Thank you. I’ll keep your number."
+		x.Reply = b.contactKeepNumberReply()
 	case "ask_address":
 		x.ContactGiver, x.Address = listener, b.addressOf(listener)
-		x.Reply = "You can write to me at " + x.Address + "."
+		x.Reply = b.contactAddressReply(x.Address)
 	case "offer_address":
 		x.ContactGiver, x.Address = speaker, b.addressOf(speaker)
-		x.Reply = "Thank you. I’ll keep your address."
+		x.Reply = b.contactKeepAddressReply()
 	case "ask_witness":
 		if b.ContentVersion >= trustVersion {
 			x.Statement = line // The account asked about, so a confirmation can be credited to its teller.
@@ -510,16 +510,16 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply = b.sightingWords(fact, speaker, false)
 		x.ReplySource = fact.SourceSequence
 	case "confirm_source":
-		x.Reply = "Yes. That's who told me."
+		x.Reply = b.confirmSourceReply()
 		if source, ok := b.entryAt(listener, line.Source); ok {
 			if fact, ok := b.overheardReport(source); ok {
-				x.Reply = "Yes. " + b.overheardRelay(source, fact, listener, speaker, false)
+				x.Reply = b.confirmYesPrefix() + b.overheardRelay(source, fact, listener, speaker, false)
 			}
 		}
 	case "confirm":
-		x.Reply = "Yes. That's what I said."
+		x.Reply = b.confirmSaidReply()
 		if fact, ok := b.entryAt(listener, line.Source); ok && fact.Overheard {
-			x.Reply = "Yes. " + b.overheardAccount(fact, fact.Subject == speaker, fact.Target == speaker, false)
+			x.Reply = b.confirmYesPrefix() + b.overheardAccount(fact, fact.Subject == speaker, fact.Target == speaker, false)
 		}
 	case "greet":
 		x.Reply = b.greetReply()
@@ -531,9 +531,9 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 		b.greetWithNews(&x, speaker, listener) // An outgoing person's news, unasked (manners.go).
 	case "notice":
-		x.Reply = "I can't see it from here."
+		x.Reply = b.noticeNoReply()
 		if view.hasTarget(line.Topic) {
-			x.Reply = "Yes, I can see it from here."
+			x.Reply = b.noticeYesReply()
 		}
 	case "ask":
 		x.Reply = b.noMemoryReply(line.Topic)
