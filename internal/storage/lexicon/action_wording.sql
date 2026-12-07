@@ -971,7 +971,18 @@ INSERT INTO pattern VALUES
  ('confront-reply-insisted','Then theyve forgotten. I know what I was told.'),
  ('confront-reply-insisted-alibi','Then theyve forgotten. I know where I was.'),
  ('confront-reply-admitted','Youre right. I made it up. Im sorry.'),
- ('mail-address-box','Box {box}, Town Post'));
+ ('mail-address-box','Box {box}, Town Post'),
+ ('confront-prompt','{witness} doesnt remember seeing {who}{act}.'),
+ ('check-in-aside-witness-sit','I heard the {subject} tell the {target} that the {witness} saw {object} sit down.'),
+ ('check-in-aside-witness-claim','I heard the {subject} tell the {target} that {claim}'),
+ ('plant-label-dry','dry {name}'),
+ ('plant-label-damp','damp {name}'),
+ ('plant-label-new-leaves','{name} with new leaves'),
+ ('plant-label-clipped','{name} with clipped stems'),
+ ('plant-state-dry','dry'),
+ ('plant-state-damp','damp'),
+ ('plant-state-new-leaves','putting out new leaves'),
+ ('plant-state-clipped','cut back to short stems'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

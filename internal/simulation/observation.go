@@ -390,7 +390,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 			lines = append(lines, "You carry the "+e.Name+".")
 			continue
 		}
-		label, glyph, state := appearance(e, b.ContentVersion >= regrowthContentVersion)
+		label, glyph, state := b.spatialEntityAppearance(e, b.ContentVersion >= regrowthContentVersion)
 		location := relativeLocation(at, pos)
 		if holder := e.Placement.HolderID; holder != "" {
 			location = b.sceneHolderIn(b.Entities[holder].Name)

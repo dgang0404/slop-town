@@ -62,11 +62,10 @@ func TestConfrontingALie(t *testing.T) {
 		b := c.town
 		m := b.Mystery
 		choice, ok := confrontChoice(t, c, m.Culprit)
-		w := b.alibiWitness(player)
-		if !ok || choice.Words != b.Entities[w].Name+" doesn't remember seeing you at home last evening." {
+		lie := b.liesToConfront(player, m.Culprit)[0]
+		if !ok || choice.Words != b.confrontWords(lie, m.Culprit) {
 			t.Fatal(seed, "no way to confront the culprit", choice)
 		}
-		lie := b.liesToConfront(player, m.Culprit)[0]
 		want := b.confrontResponse(lie, player, m.Culprit)
 		r := ask(t, c, m.Culprit, "confront", choice.Line)
 		if r.Status != "accepted" || !strings.Contains(r.Message, c.town.confrontReplyText(want, true)) {

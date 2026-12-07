@@ -189,3 +189,30 @@ func (condition PlantCondition) appearance(name string) (label, glyph, state str
 		return "dry " + name, "y", "dry"
 	}
 }
+
+func (b *Town) plantConditionAppearance(condition PlantCondition, name string) (label, glyph, state string) {
+	if b.ContentVersion < coordinatorWordingVersion {
+		return condition.appearance(name)
+	}
+	switch condition {
+	case clippedStems:
+		label = b.fillPhrase("plant-label-clipped", name+clippedStemsLabel, map[string]string{"name": name})
+		return label, "y", b.phrase("plant-state-clipped", "cut back to short stems")
+	case newLeaves:
+		label = b.fillPhrase("plant-label-new-leaves", name+newLeavesLabel, map[string]string{"name": name})
+		return label, "Y", b.phrase("plant-state-new-leaves", "putting out new leaves")
+	case soilDamp:
+		label = b.fillPhrase("plant-label-damp", "damp "+name, map[string]string{"name": name})
+		return label, "y", b.phrase("plant-state-damp", "damp")
+	default:
+		label = b.fillPhrase("plant-label-dry", "dry "+name, map[string]string{"name": name})
+		return label, "y", b.phrase("plant-state-dry", "dry")
+	}
+}
+
+func (b *Town) spatialEntityAppearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
+	if e.Kind == Planter {
+		return b.plantConditionAppearance(e.Growth.condition(regrowth), e.Name)
+	}
+	return appearance(e, regrowth)
+}

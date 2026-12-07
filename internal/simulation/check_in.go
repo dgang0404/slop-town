@@ -322,13 +322,22 @@ func (b *Town) asideWords(fact NotebookEntry) string {
 		heard = b.complaintAsideLine(b.Entities[fact.Subject].Name)
 	}
 	if fact.Witness != "" {
+		subject, target := b.Entities[fact.Subject].Name, b.Entities[fact.Target].Name
 		sat := fact.Target
 		if fact.About != "" {
 			sat = fact.About
 		}
-		heard = "I heard the " + b.Entities[fact.Subject].Name + " tell the " + b.Entities[fact.Target].Name + " that the " + b.Entities[fact.Witness].Name + " saw " + b.pronounObject(sat) + " sit down."
+		object := b.pronounObject(sat)
+		fallback := "I heard the " + subject + " tell the " + target + " that the " + b.Entities[fact.Witness].Name + " saw " + object + " sit down."
+		heard = b.fillPhrase("check-in-aside-witness-sit", fallback, map[string]string{
+			"subject": subject, "target": target, "witness": b.Entities[fact.Witness].Name, "object": object,
+		})
 		if fact.From != "" || fact.About != fact.Target {
-			heard = "I heard the " + b.Entities[fact.Subject].Name + " tell the " + b.Entities[fact.Target].Name + " that " + b.passedClaim(fact, "")
+			claim := b.passedClaim(fact, "")
+			fallback = "I heard the " + subject + " tell the " + target + " that " + claim
+			heard = b.fillPhrase("check-in-aside-witness-claim", fallback, map[string]string{
+				"subject": subject, "target": target, "claim": claim,
+			})
 		}
 	}
 	if !fact.Yielded {
