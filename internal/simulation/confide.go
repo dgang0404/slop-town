@@ -212,13 +212,13 @@ func (b *Town) throughDoor(listener string) string {
 	if m := b.Mystery; m != nil {
 		speaker := b.Entities[m.Culprit].Placement.Cell // Said this minute (confide.go).
 		if h := b.homeAt(speaker); h != nil && h.Outside == at && h.Door != "" {
-			return "Through the " + b.Entities[h.Door].Name + ", you catch words: "
+			return b.overhearThroughDoor(b.Entities[h.Door].Name)
 		}
 		if bz := b.businessAt(speaker); bz != nil && bz.Outside == at {
-			return "Through the " + b.Entities[bz.Door].Name + ", you catch words: "
+			return b.overhearThroughDoor(b.Entities[bz.Door].Name)
 		}
 	}
-	return "You catch words nearby: "
+	return b.overhearNearby()
 }
 
 // confessionHeard is a memory of the confidence in words: who told whom, or

@@ -79,6 +79,9 @@ func (b *Town) saidFrom(version int, id, rest string) string {
 
 // notBreathing is “She isn't breathing” or “They aren't breathing”.
 func (b *Town) notBreathing(id string) string {
+	if b.ContentVersion >= identityPronounWordingVersion {
+		return b.notBreathingLine(id)
+	}
 	sub := b.subjectFrom(narrationPronounVersion, id)
 	if sub == "they" {
 		return "They aren't breathing"

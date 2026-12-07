@@ -72,6 +72,9 @@ func (b *Town) identitySentence(id string) string {
 	if phrase == "" {
 		return ""
 	}
+	if b.ContentVersion >= identityPronounWordingVersion {
+		return b.castIdentitySentence(phrase)
+	}
 	return "You are " + phrase + "."
 }
 

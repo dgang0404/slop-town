@@ -1037,7 +1037,12 @@ INSERT INTO pattern VALUES
  ('scene-landmark-in-bedroom','in your bedroom'),
  ('scene-landmark-on-street','outside on the street'),
  ('scene-landmark-in-bakery','inside the bakery'),
- ('scene-landmark-in-bakery-doorway','in the bakery doorway'));
+ ('scene-landmark-in-bakery-doorway','in the bakery doorway'),
+ ('examine-not-breathing-they','They aren't breathing'),
+ ('examine-not-breathing-subject','{subject} isn't breathing'),
+ ('cast-identity-sentence','You are {identity}.'),
+ ('overhear-through-door','Through the {door}, you catch words: '),
+ ('overhear-nearby','You catch words nearby: '));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
