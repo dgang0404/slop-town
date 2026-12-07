@@ -95,7 +95,7 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 					t.Fatal("the gesture wasn't seen", feeling, kind, seen)
 				}
 				words := b.sightingWords(seen[0], player, false)
-				if !strings.Contains(words, expressionPhrase(kind)) {
+				if !strings.Contains(words, b.expressionMemoryPhrase(kind)) {
 					t.Fatal(words)
 				}
 			}

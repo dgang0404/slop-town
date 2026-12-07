@@ -93,7 +93,7 @@ func (b *Town) handMovementPhrase(s WitnessedAction) string {
 }
 
 func (b *Town) observedExpressionPhrase(who, kind string) string {
-	phrase := strings.TrimSuffix(expressionPhrase(kind), ".")
+	phrase := strings.TrimSuffix(b.expressionMemoryPhrase(kind), ".")
 	if rest, possessive := strings.CutPrefix(phrase, "'s"); possessive {
 		switch who {
 		case "me":
@@ -108,9 +108,9 @@ func (b *Town) observedExpressionPhrase(who, kind string) string {
 
 func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
 	if fact.Action == ActionListen {
-		return b.phrase("perceived-heard-prefix", "heard ") + b.soundPhrase(fact.Sound)
+		return b.witnessedPerceivedClause("perceived-heard-prefix", "heard ", b.soundPhrase(fact.Sound))
 	}
-	return b.phrase("perceived-saw-prefix", "saw ") + b.observedAct(fact, me, you)
+	return b.witnessedPerceivedClause("perceived-saw-prefix", "saw ", b.observedAct(fact, me, you))
 }
 
 func (e NotebookEntry) speechLine(intent, tone string) SpeechLine {

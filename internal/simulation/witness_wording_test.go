@@ -11,4 +11,10 @@ func TestWitnessPhrasesLoadFromCatalog(t *testing.T) {
 	if b.observedActionVerb(ActionOpen) != "open" || b.batchQualityWord(denseBatch) != "dense" {
 		t.Fatal("witness wording")
 	}
+	if b.Phrases["witness-perceived-clause"] == "" || b.Phrases["expression-memory-flushed"] == "" {
+		t.Fatal("missing expression and perceived-clause phrases")
+	}
+	if b.expressionMemoryPhrase(flushed) != "'s face redden." {
+		t.Fatal("expression memory wording")
+	}
 }

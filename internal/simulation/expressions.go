@@ -57,7 +57,7 @@ var expressionMemory = map[string]string{flushed: "'s face redden.", setJaw: "'s
 
 func (b *Town) expressionWords(s NotebookEntry) string {
 	who := b.theName(s.Subject)
-	detail := expressionPhrase(s.Expression)
+	detail := b.expressionMemoryPhrase(s.Expression)
 	fallback := "I saw " + who + detail
 	return b.fillPhrase("account-expression-saw", fallback, map[string]string{"who": who, "detail": detail})
 }

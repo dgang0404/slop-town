@@ -361,6 +361,9 @@ func (b *Town) phrase(id, fallback string) string {
 			if strings.HasPrefix(id, "chronicle-batch-") && b.ContentVersion < witnessWordingVersion {
 				return fallback
 			}
+			if (strings.HasPrefix(id, "expression-memory-") || id == "witness-perceived-clause") && b.ContentVersion < witnessWordingVersion {
+				return fallback
+			}
 			if strings.HasPrefix(id, "chronicle-") && b.ContentVersion < chronicleWordingVersion {
 				return fallback
 			}

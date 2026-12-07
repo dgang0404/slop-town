@@ -623,6 +623,19 @@ INSERT INTO pattern VALUES
  ('observed-verb-drop','drop'),
  ('observed-verb-hide','hide');
 
+INSERT INTO pattern VALUES
+ ('witness-perceived-clause','{prefix}{clause}'),
+ ('expression-memory-flushed','''s face redden.'),
+ ('expression-memory-lowered-eyes','''s eyes lower and lips press together.'),
+ ('expression-memory-uneven-smile',' give a brief, uneven smile.'),
+ ('expression-memory-set-jaw','''s jaw tighten.'),
+ ('expression-memory-tight-lips','''s lips press thin.'),
+ ('expression-memory-drawn-brows','''s brows draw together.'),
+ ('expression-memory-smiling',' smile.'),
+ ('expression-memory-bright-eyes','''s eyes brighten.'),
+ ('expression-memory-small-smile',' give a small smile.'),
+ ('expression-memory-glanced-away',' glance away.');
+
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
  hint TEXT NOT NULL
