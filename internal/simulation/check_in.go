@@ -111,11 +111,13 @@ func (b *Town) checkInAccount(e NotebookEntry, hearer string, confirm bool) stri
 		}
 		return b.fillPhrase("check-in-confirm-on-you", "So "+who+" checked in on you?", map[string]string{"who": who})
 	}
-	state := b.checkInStatePhrase(e.Condition)
+	state := b.checkInStateOf(e.Condition, "I")
 	if e.Asked {
 		if aboutHearer {
+			state = b.checkInStateOf(e.Condition, "you")
 			return b.fillPhrase("check-in-report-i-on-you", "I checked in on "+who+". You said you "+state+".", map[string]string{"who": who, "state": state})
 		}
+		state = b.checkInStateOf(e.Condition, b.subjectFrom(narrationPronounVersion, e.Subject))
 		said := b.saidFrom(narrationPronounVersion, e.Subject, state) + "."
 		return b.fillPhrase("check-in-report-i-on-other", "I checked in on "+who+". "+said, map[string]string{"who": who, "said": said})
 	}
@@ -373,7 +375,7 @@ func (b *Town) overheardCheckIn(e NotebookEntry) string {
 
 func (b *Town) overheardAccount(e NotebookEntry, aboutAsker, aboutListener, confirm bool) string {
 	whoAsked, whoAnswered := "the "+b.Entities[e.Subject].Name, "the "+b.Entities[e.Target].Name
-	state := b.checkInStatePhrase(e.Condition)
+	state := b.checkInStateOf(e.Condition, b.subjectFrom(narrationPronounVersion, e.Target))
 	if confirm {
 		if aboutAsker {
 			whoAsked = "me"

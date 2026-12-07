@@ -204,3 +204,7 @@ The historical Phase 5 walk, introduction and missed-check-in scenarios passed t
 ## Practice workplace staffing (7 December 2026)
 
 A new practice game takes its workers and their starting skills from the chosen workplace. On seed 1, both the chef and clerk returned after reopening the SQLite save. The chef started with baking experience. A second-table shift test also verified that two people sharing a job keep distinct IDs. [Staffing and replay checks](depth.md#catalog-staffing-in-unsized-practice-games-7-december-2026)
+
+## Check-in wording agreement (version 194, 7 December 2026)
+
+A shaken check-in now reads “she was having a hard time” in reports, overheard accounts and relays. “They were” and “you were” are unchanged. Older saves keep their original wording. The seed-42 base-game script was updated for the current cast, then replayed and reprinted. [Details and open notes](depth.md#check-in-states-agree-with-the-speaker-version-194-7-december-2026)

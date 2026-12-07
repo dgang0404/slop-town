@@ -2,9 +2,11 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The base game, with no mod. This is the same town as the two mystery printouts (same seed, people, names and past), with only the foundation: the town's routines, errands, talk, and the narrator telling the player's story after a Shakespeare play. Nobody dies.
+The base game, with no mod. It uses the same seed as the two mystery printouts, with only the foundation: the town's routines, errands, talk, and the narrator telling the player's story after a Shakespeare play. Nobody dies.
 
-On the first morning the player greets the porter and waters the dry mint planter. At the table, the clerk offers an old pocket mirror for a mint sprig. While the leaves grow, the player talks with the guest, Kenji Kowalski (“I'd like people round here to think well of me.”), Ruth Ali in the greengrocer's, and Alma Delacroix. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home early, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after Twelfth Night.**
+On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after As You Like It.**
+
+Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. Still open: the opening says the player has lived here a while, but the book calls them a stranger.
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -17,11 +19,12 @@ A look at your town (seed 42)
   Present day. A working village, busy on weekdays and slow on Sundays.
   A village of 10 people on Honeysuckle Row, with the bakery, a bookshop and a greengrocer's.
   Honeysuckle Row grew up around a chapel that became a library, then a chapel again.
-  The bakery has stood here for seventy years; the bookshop opened five years ago and the greengrocer's thirty-six.
-  Esther Lindqvist: walking out with Nora Wong, lives at 5 Honeysuckle Row.
-  Ruth Ali: the greengrocer at the greengrocer's, lives at 2 Honeysuckle Row.
-  Nora Wong: the bookseller at the bookshop, walking out with Esther Lindqvist, lives at 8 Honeysuckle Row.
-  You've lived here a while, and know most faces. You find yourself wondering who, in this town, you might come to love.
+  The bakery has stood here for seventy years; the bookshop opened twenty-four years ago and the greengrocer's twelve.
+  Kenji Moreau: walking out with Julia Achterberg, a man, lives at 5 Honeysuckle Row.
+  Luis Moreau: the greengrocer at the greengrocer's, lives at 2 Honeysuckle Row.
+  Julia Achterberg: the bookseller at the bookshop, walking out with Kenji Moreau, a man, lives at 8 Honeysuckle Row.
+  You are Oskar Novak, a drifter. You are a trans man.
+  You've lived here a while, and know most faces. You find yourself wondering what the people on the street make of you.
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
@@ -78,14 +81,14 @@ Available actions
 You reach the porter. The painted door is now open.
   • Inside the bakery: the closed cupboard.
   • Beside you: the porter.
-  • You notice Ruth Ali to the south, a familiar face (the greengrocer at the greengrocer's).
+  • You notice Luis Moreau to the south, a familiar face (the greengrocer at the greengrocer's).
 
 > hi porter
 
 You say, “Hello.” The porter replies, “Good to see you again.”
   • You notice the baker in the bakery doorway, a familiar face.
   • To the north: the porter.
-  • Ruth Ali goes out of sight.
+  • Luis Moreau goes out of sight.
 
 > what's up, porter?
 
@@ -96,13 +99,13 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. Have you had a chance to talk with anyone lately?
-  7. What have you heard from other people?
-  8. What sounds have you heard lately?
-  9. Where can I write to you?
+  5. Have you had a chance to talk with anyone lately?
+  6. What have you heard from other people?
+  7. What sounds have you heard lately?
+  8. Where can I write to you?
+  9. You can write to me at Box 1, Town Post.
   10. What number can I reach you on?
-  11. You can write to me at Box 1, Town Post.
+  11. You can reach me on 101 at the street phone.
 Enter a number, or type cancel or another command to move on.
 
 > 4
@@ -113,13 +116,13 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. Have you had a chance to talk with anyone lately?
-  7. What have you heard from other people?
-  8. What sounds have you heard lately?
-  9. Where can I write to you?
+  5. Have you had a chance to talk with anyone lately?
+  6. What have you heard from other people?
+  7. What sounds have you heard lately?
+  8. Where can I write to you?
+  9. You can write to me at Box 1, Town Post.
   10. What number can I reach you on?
-  11. You can write to me at Box 1, Town Post.
+  11. You can reach me on 101 at the street phone.
 Enter a number, or type cancel or another command to move on.
 
 > 2
@@ -130,13 +133,13 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I checked in on you. You said you felt fine.
-  7. Have you had a chance to talk with anyone lately?
-  8. What have you heard from other people?
-  9. What sounds have you heard lately?
-  10. Where can I write to you?
-  11. What number can I reach you on?
+  5. I checked in on you. You said you felt fine.
+  6. Have you had a chance to talk with anyone lately?
+  7. What have you heard from other people?
+  8. What sounds have you heard lately?
+  9. Where can I write to you?
+  10. What number can I reach you on?
+  11. You can write to me at Box 1, Town Post.
 Enter a number, or type cancel or another command to move on.
 
 > go into the bakery
@@ -224,7 +227,7 @@ You walk toward the clerk.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Inside the bakery: the open cupboard.
 You reach the clerk.
-  • To the southeast: the closed Ali door.
+  • To the southeast: the closed Moreau door at number 2.
 
 > talk to the table
 What do you say?
@@ -232,11 +235,15 @@ What do you say?
   2. What have you seen around here?
   3. What have you heard from other people?
   4. What sounds have you heard lately?
+  5. Draw in the guest: “Have you had a chance to talk with anyone lately?”
+  6. Draw in the guest: “What have you seen around here?”
+  7. Draw in the guest: “What have you heard from other people?”
+  8. Draw in the guest: “What sounds have you heard lately?”
 Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You ask the table, “What have you seen around here?” The clerk replies, “I heard the baker check in on the porter. They said they felt fine.”
+You ask the table, “What have you seen around here?” The clerk replies, “I heard the baker check in on the porter. She said she was having a hard time.”
 
 > hi clerk
 
@@ -248,8 +255,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. So you heard the baker check in on the porter?
+  5. So you heard the baker check in on the porter?
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -265,8 +272,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. So you heard the baker check in on the porter?
+  5. So you heard the baker check in on the porter?
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -284,8 +291,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. The clerk told me they heard the baker check in on the porter. They said they felt fine.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -301,8 +308,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. The clerk told me they heard the baker check in on the porter. They said they felt fine.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -318,8 +325,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. The clerk told me they heard the baker check in on the porter. They said they felt fine.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -330,22 +337,22 @@ Enter a number, or type cancel or another command to move on.
 > wait until noon
 
 You wait.
-You notice Kenji Kowalski to the south, a familiar face.
-You stop waiting. Kenji Kowalski comes up to you.
+You notice Lina Rossi to the south, a familiar face.
+You stop waiting. Lina Rossi comes up to you.
 
 > look
 You are on the street.
   • To the west: the clerk (sitting) and the guest (sitting).
-  • To the south: the open painted food basket and Kenji Kowalski.
+  • To the south: the open painted food basket and Lina Rossi.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the damp mint planter.
-  • To the north: the baker, the porter, and the street phone.
   • In the painted food basket: the carrot.
-  • To the southeast: the closed Ali door.
-  • Familiar faces: the clerk, the guest, the baker, the porter, and Kenji Kowalski.
+  • To the north: the street phone.
+  • To the southeast: the closed Moreau door at number 2.
+  • Familiar faces: the clerk, the guest, and Lina Rossi.
 
 .  .  # ? ?
-y  aa ? ? ?
+y  .  ? ? ?
 .  T  # ? ?
 aa @  # ? ?
 +  a  + ? ?
@@ -353,18 +360,18 @@ aa @  # ? ?
 ?  .  ? ? ?
 ?  c* ? ? ?
 
-> hi kenji kowalski
+> hi lina rossi
 
-You say, “Hello.” Kenji Kowalski replies, “Good to see you again.”
+You say, “Hello.” Lina Rossi replies, “Good to see you again.”
 
-> talk to kenji kowalski
+> talk to lina rossi
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. The clerk told me they heard the baker check in on the porter. They said they felt fine.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -374,14 +381,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “What's been on your mind lately?” Kenji Kowalski replies, “I'd like people round here to think well of me.”
+You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Lina Rossi replies, “Thanks for telling me.” You feel a small glow of pleasure. You're in good spirits.
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. The clerk told me they heard the baker check in on the porter. They said they felt fine.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -391,14 +398,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You say, “Is there anything I can help you with?” Kenji Kowalski replies, “Not right now, thanks.”
+You say, “Is there anything I can help you with?” Lina Rossi replies, “Not right now, thanks.”
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. The clerk told me they heard the baker check in on the porter. They said they felt fine.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -412,17 +419,22 @@ Cancelled.
 > wait until noon
 
 You wait.
-Kenji Kowalski goes out of sight.
-You notice Nora Wong to the south, a familiar face (the bookseller at the bookshop).
-  • Kenji Kowalski comes back into view, to the north.
-You stop waiting. Kenji Kowalski comes up to you. Nora Wong draws closer.
+You notice Kenji Moreau to the south, a familiar face (walking out with Julia Achterberg, a man).
+Kenji Moreau goes out of sight.
+Lina Rossi goes out of sight.
+You notice Julia Achterberg to the south, a familiar face (the bookseller at the bookshop).
+Julia Achterberg goes out of sight.
+Lina Rossi comes back into view, to the north.
+You stop waiting. Lina Rossi comes up to you.
+  • Kenji Moreau comes back into view, to the south.
 
 > wait until noon
 
 You wait.
-Nora Wong goes out of sight.
-Kenji Kowalski goes out of sight.
+Kenji Moreau goes out of sight.
+Lina Rossi goes out of sight.
   • To the north: the baker and the porter.
+  • The baker is smiling.
 It is around noon now.
 
 > walk to the mint planter
@@ -445,34 +457,37 @@ You find the mint planter damp, a brass watering spout over the soil.
 You walk toward the greengrocer's.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Inside the bakery: the open cupboard.
-  • To the southeast: the closed Ali door.
+  • To the southeast: the closed Moreau door at number 2.
   • To the southwest: the closed door of the bookshop.
-  • To the southeast: the closed Vasquez door.
+  • To the southeast: the closed Osei door.
 You go into the greengrocer's.
-  • Beside you: Ruth Ali.
+  • To the east: the shelf.
+  • Beside you: Luis Moreau.
 
 > look
 You are in the greengrocer's.
-  • Beside you: Ruth Ali.
-  • Familiar face: Ruth Ali (the greengrocer at the greengrocer's).
+You're in good spirits.
+  • To the east: the shelf.
+  • Beside you: Luis Moreau.
+  • Familiar face: Luis Moreau (the greengrocer at the greengrocer's).
 
 ? #  # ? ?
-# @a . . #
+# @a * . #
 # .  . . #
 ? #  # # ?
 
-> hi ruth ali
+> hi luis moreau
 
-You say, “Hello.” Ruth Ali replies, “Good to see you again.”
+You say, “Hello.” Luis Moreau replies, “Good to see you again.”
 
-> talk to ruth ali
+> talk to luis moreau
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. The clerk told me they heard the baker check in on the porter. They said they felt fine.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -482,14 +497,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “What's been on your mind lately?” Ruth Ali replies, “I keep thinking of the day Alma Delacroix brought me what I'd asked for.” Ruth Ali has a small smile at the corners of their mouth.
+You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Luis Moreau replies, “Thanks for telling me.” You feel a small glow of pleasure.
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw you give a small smile.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -499,14 +514,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You say, “Is there anything I can help you with?” Ruth Ali replies, “Not right now, thanks.”
+You say, “Is there anything I can help you with?” Luis Moreau replies, “Not right now, thanks.”
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw you give a small smile.
+  5. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
+  6. I checked in on the porter. She said she felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -516,14 +531,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You say, “How are you holding up?” Ruth Ali replies, “Doing all right, thank you.”
+You say, “How are you holding up?” Luis Moreau replies, “Doing all right, thank you.”
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I checked in on you. You said you felt fine.
+  5. I checked in on you. You said you felt fine.
+  6. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -537,46 +552,51 @@ Cancelled.
 > go out to the street
 
 You go out onto the street.
-  • To the northwest: the clerk (sitting), the guest (sitting), and the damp mint planter.
+  • To the northwest: the clerk (sitting), the guest (sitting), and the mint planter with new leaves.
   • To the south: the open painted food basket.
   • To the southwest: the closed door of the bookshop.
   • To the west: the closed door of the greengrocer's.
   • To the north: the baker, the porter, and the street phone.
   • In the painted food basket: the carrot.
-  • To the east: the closed Ali door.
-  • To the southeast: the closed Vasquez door.
+  • To the east: the closed Moreau door at number 2.
+  • To the southeast: the closed Osei door.
 
 > wait until afternoon
 
 You wait.
-It is afternoon now.
+You stop waiting. Caspian Osei comes up to you.
+  • Familiar face: Caspian Osei.
 
 > time
-Day 1 of spring, year 1, 13:00 (afternoon).
+Day 1 of spring, year 1, 12:35 (around noon).
 
 > walk to the mint planter
 
-You walk toward the mint planter.
+You walk toward the mint planter. Caspian Osei takes a step.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the northeast: the open painted door.
   • Inside the bakery: the open cupboard.
-  • To the north: the baker and the porter.
+  • Caspian Osei takes a step.
 You reach the mint planter.
-  • Inside the bakery: the bakery phone and the prep bench.
-
-> examine the mint planter
-
-You find the mint planter damp, a brass watering spout over the soil.
-
-> wait an hour
-
-You wait.
-The mint planter is now putting out new leaves.
-  • Inside the bakery: the baker and the porter.
+  • Inside the bakery: the bakery phone, the baker, the porter, and the prep bench.
+  • Caspian Osei takes a step.
 
 > examine the mint planter
 
 You find the mint planter putting out new leaves, a brass watering spout over the soil.
+  • Beside you: Caspian Osei.
+
+> wait an hour
+
+You wait.
+You stop waiting. Caspian Osei comes up to you.
+  • Beside you: the baker and the porter.
+  • In the bakery doorway: Caspian Osei.
+
+> examine the mint planter
+
+You find the mint planter putting out new leaves, a brass watering spout over the soil.
+  • Beside you: Caspian Osei.
 
 > what can I do here?
 Available actions
@@ -603,15 +623,22 @@ Available actions
   examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
   harvest the mint planter // pick what has grown
-  walk to the baker // walk over there
   examine the baker // take a closer look
-  walk to the porter // walk over there
+  greet the baker // say hello
+  talk to the baker // choose something to say
+  give my number to the baker // let them phone you
   examine the porter // take a closer look
+  greet the porter // say hello
+  talk to the porter // choose something to say
+  give my number to the porter // let them phone you
   walk to the prep bench // walk over there
   examine the prep bench // take a closer look
   walk to the carrot // walk over there
   examine the carrot // take a closer look
   examine the street phone // take a closer look
+  examine Caspian Osei // take a closer look
+  greet Caspian Osei // say hello
+  talk to Caspian Osei // choose something to say
   wait // let a little time pass
   rest // sit down and get your breath back
   listen // spend a moment just listening
@@ -619,18 +646,21 @@ Available actions
 > harvest the mint planter
 
 You harvest a mint sprig from the mint planter. The mint planter is now cut back to short stems.
+  • To the south: Caspian Osei.
 
 > walk to the clerk
 
 You walk toward the clerk.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Inside the bakery: the open cupboard.
+  • Caspian Osei takes a step.
 You reach the clerk.
-  • To the southeast: the closed Ali door.
+  • To the southeast: the closed Moreau door at number 2.
+  • Caspian Osei takes a step.
 
 > give the mint sprig to the clerk
 
-You give the mint sprig to the clerk. The clerk smiles and hands you the pocket mirror. The clerk has a small smile at the corners of their mouth. You carry the pocket mirror.
+You give the mint sprig to the clerk. The clerk smiles and hands you the pocket mirror. You carry the pocket mirror. Caspian Osei moves farther away.
 
 > tasks
 Nobody is waiting on you for anything now.
@@ -639,23 +669,25 @@ What you've done for people
 
 > look in the mirror
 
-You spend a minute looking yourself over in the pocket mirror. Strength: 6 of 10. Intellect: 6 of 10. Charm: 6 of 10. Coordination: 6 of 10. Perception: 6 of 10. Personality: outgoing 5, curious 5, careful 5, warm 5, nerves 5 (out of 10). Emotional endurance: 8 of 10, with 0 spent. Feelings: embarrassed 0, irritated 0, pleased 0 (out of 3). Mood: +0 (from -3 to +3).
+You spend a minute looking yourself over in the pocket mirror. Strength: 2 of 10. Intellect: 4 of 10. Charm: 8 of 10. Coordination: 6 of 10. Perception: 4 of 10. Personality: outgoing 9, curious 6, careful 5, warm 6, nerves 2 (out of 10). Emotional endurance: 3 of 10, with 0 spent. Feelings: embarrassed 0, irritated 0, pleased 0 (out of 3). Mood: +2 (from -3 to +3).
+  • Caspian Osei goes out of sight.
 
 > look
 You are on the street.
+You're in good spirits.
   • To the west: the clerk (sitting) and the guest (sitting).
-  • The clerk has a small smile at the corners of their mouth.
+  • The clerk is smiling.
   • To the south: the open painted food basket.
   • You carry the pocket mirror.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the mint planter with clipped stems.
+  • To the north: the baker, the porter, and the street phone.
   • In the painted food basket: the carrot.
-  • To the north: the street phone.
-  • To the southeast: the closed Ali door.
-  • Familiar faces: the clerk and the guest.
+  • To the southeast: the closed Moreau door at number 2.
+  • Familiar faces: the clerk, the guest, the baker, and the porter.
 
 .  .  # ? ?
-y  .  ? ? ?
+y  aa ? ? ?
 .  T  # ? ?
 aa @  # ? ?
 +  .  + ? ?
@@ -669,8 +701,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw you give a small smile.
+  5. I saw you smile.
+  6. I checked in on Luis Moreau. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -686,8 +718,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw you give a small smile.
+  5. I saw you smile.
+  6. I checked in on Luis Moreau. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -700,23 +732,21 @@ Cancelled.
 
 > wait until evening
 
-You wait.
-  • To the north: the baker and the porter.
-You notice Alma Delacroix to the south, a familiar face.
-You stop waiting. Alma Delacroix comes up to you.
+You notice Imani Kowalski to the south, a familiar face.
+You stop waiting. Imani Kowalski comes up to you.
 
-> hi alma delacroix
+> hi imani kowalski
 
-You say, “Hello.” Alma Delacroix replies, “Good to see you again.”
+You say, “Hello.” Imani Kowalski replies, “Good to see you again.”
 
-> talk to alma delacroix
+> talk to imani kowalski
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw the clerk give a small smile.
+  5. I saw the clerk smile.
+  6. I checked in on Luis Moreau. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -726,14 +756,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “What's been on your mind lately?” Alma Delacroix replies, “I'd like to know a great deal more than I do.”
+You say, “I saw the clerk smile.” Imani Kowalski replies, “Thanks for telling me.” You feel a small glow of pleasure.
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw the clerk give a small smile.
+  5. I saw the clerk smile.
+  6. I checked in on Luis Moreau. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -743,14 +773,14 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You say, “Is there anything I can help you with?” Alma Delacroix replies, “Not right now, thanks.”
+You say, “Is there anything I can help you with?” Imani Kowalski replies, “Not right now, thanks.”
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw the clerk give a small smile.
+  5. I saw the clerk smile.
+  6. I checked in on Luis Moreau. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -764,42 +794,38 @@ Cancelled.
 > wait until evening
 
 You wait.
-You notice Esther Lindqvist to the south, a familiar face (walking out with Nora Wong).
-Esther Lindqvist goes out of sight.
-Alma Delacroix goes out of sight.
-You stop waiting. Ruth Ali comes up to you.
-
-> wait until evening
-
-Ruth Ali goes out of sight.
-Alma Delacroix comes back into view, to the north.
-You stop waiting. Alma Delacroix comes up to you.
+Imani Kowalski goes out of sight.
+Imani Kowalski comes back into view, to the north.
+You stop waiting. Imani Kowalski comes up to you.
 
 > wait until evening
 
 You wait.
-Alma Delacroix goes out of sight.
-You notice Wei Vasquez to the south, a familiar face.
-You stop waiting. Wei Vasquez comes up to you.
+Imani Kowalski goes out of sight.
+  • To the north: the baker and the porter.
+You stop waiting. Luis Moreau comes up to you.
+
+> wait until evening
+
+Luis Moreau goes out of sight.
+It is evening now.
+  • Julia Achterberg comes back into view, to the south.
 
 > time
-Day 1 of spring, year 1, 16:29 (afternoon).
+Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: The morning passed quietly on the street. The day passed quietly on the street. I brought the clerk what they'd asked for.
+The day so far: The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
 
 > wait until late evening
 
 You wait.
-Wei Vasquez goes out of sight.
-Nora Wong comes back into view, to the south.
   • To the north: the baker and the porter.
-  • Wei Vasquez comes back into view, to the north.
-You stop waiting. Wei Vasquez comes up to you.
-  • Nora Wong goes out of sight.
+Julia Achterberg goes out of sight.
+It is late evening now. The mint planter is now putting out new leaves.
 
 > time
-Day 1 of spring, year 1, 17:03 (evening).
+Day 1 of spring, year 1, 20:00 (late evening).
 
 > go home
 
@@ -807,16 +833,14 @@ You head home.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the northeast: the open painted door.
   • Inside the bakery: the open cupboard.
-  • To the south: Wei Vasquez.
-  • Inside the bakery: the bakery phone and the prep bench.
-  • Wei Vasquez moves farther away.
+  • Inside the bakery: the bakery phone, the baker (sitting), the porter (sitting), and the prep bench.
 You head home to your house. You are in your living room.
   • To the south: the closed pantry.
   • You see the closed wardrobe in your bedroom.
 
 > look
 You are in your living room.
-You carry the pocket mirror.
+You're in good spirits. You carry the pocket mirror.
   • To the south: the closed pantry.
   • You see the closed wardrobe in your bedroom.
 
@@ -831,11 +855,11 @@ You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: The morning passed quietly on the street. The day passed quietly on the street. I brought the clerk what they'd asked for.
+Looking back on the day: The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The day passed pleasantly on the street.
 You wake up.
 
 > time
-Day 2 of spring, year 1, 1:11 (night).
+Day 2 of spring, year 1, 4:08 (night).
 
 > wait until morning
 
@@ -854,10 +878,12 @@ You go out onto the street.
   • To the south: the open painted food basket and the street phone.
   • To the west: the mint planter with new leaves.
   • In the bakery doorway: the baker and the porter.
+  • The baker is smiling.
   • In the painted food basket: the carrot.
 
 > look
 You are on the street.
+You're in good spirits.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
   • To the east: the open painted door.
@@ -865,6 +891,7 @@ You are on the street.
   • You carry the pocket mirror.
   • To the west: the mint planter with new leaves.
   • In the bakery doorway: the baker and the porter.
+  • The baker is smiling.
   • In the painted food basket: the carrot.
   • Familiar faces: the clerk, the guest, the baker, and the porter.
 
@@ -883,7 +910,7 @@ You walk toward the clerk.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Inside the bakery: the open cupboard.
 You reach the clerk.
-  • To the southeast: the closed Ali door.
+  • To the southeast: the closed Moreau door at number 2.
 
 > talk to the table
 What do you say?
@@ -891,11 +918,15 @@ What do you say?
   2. What have you seen around here?
   3. What have you heard from other people?
   4. What sounds have you heard lately?
+  5. Draw in the guest: “Have you had a chance to talk with anyone lately?”
+  6. Draw in the guest: “What have you seen around here?”
+  7. Draw in the guest: “What have you heard from other people?”
+  8. Draw in the guest: “What sounds have you heard lately?”
 Enter a number, or type cancel or another command to move on.
 
 > 3
 
-You ask the table, “What have you heard from other people?” The clerk replies, “I haven't heard a firsthand account I can pass on.”
+You ask the table, “What have you heard from other people?” The clerk talks over you, and nobody hears your question. You want to cut in.
 
 > talk to the clerk
 What do you say?
@@ -903,8 +934,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw you give a small smile.
+  5. I saw you smile.
+  6. I checked in on Luis Moreau. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -920,8 +951,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. What's been on your mind lately?
-  6. I saw you give a small smile.
+  5. I saw you smile.
+  6. I checked in on Luis Moreau. They said they felt fine.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -937,11 +968,11 @@ Nothing much has happened today.
 
 > book
 The Book of a Life
-A stranger's days in a village of 10 on Honeysuckle Row, after Twelfth Night.
+A stranger's days in a village of 10 on Honeysuckle Row, after As You Like It.
 
 Chapter 1 — A stranger in town
-“If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
+“All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
-The morning passed quietly on the street. The day passed quietly on the street. I brought the clerk what they'd asked for. The day passed quietly at home.
+The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The day passed pleasantly at home.
 ```

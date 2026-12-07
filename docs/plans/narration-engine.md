@@ -362,3 +362,68 @@ The owner asked whether the narration could sound like Shakespeare, as an option
 - **Unchanged underneath.** Only the wording changes. Commands, the facts told and the plays' shapes stay as they are.
 
 It's an option, never the default, since plain English is easier to read. It would be built after the depth work ([depth](depth.md)), unless the owner wants it sooner.
+
+### Proposed: everyday exchanges that read naturally (owner note, 7 December 2026, low priority)
+
+The owner read the opening of the seed-42 base-game printout (version 194) and found an ordinary exchange close to real but clumsy to read. What happened was simple: the player sees the porter, walks over and says hello. The player asks what's new, and the porter says not much. The player asks how things are going, and the porter says all right. Then the player goes into the bakery and the porter goes about their work. The terminal tells it like this:
+
+```
+> walk to the porter
+
+You reach the porter. The painted door is now open.
+  • Inside the bakery: the closed cupboard.
+  • Beside you: the porter.
+  • You notice Luis Moreau to the south, a familiar face (the greengrocer at the greengrocer's).
+
+> hi porter
+
+You say, “Hello.” The porter replies, “Good to see you again.”
+  • You notice the baker in the bakery doorway, a familiar face.
+  • To the north: the porter.
+  • Luis Moreau goes out of sight.
+
+> what's up, porter?
+
+You say, “What have you seen around here?” The porter replies, “Nothing comes to mind.”
+  • To the north: the baker.
+What do you say?
+  1. Hello.
+  …
+  11. You can reach me on 101 at the street phone.
+
+> 4
+
+You say, “Is there anything I can help you with?” The porter replies, “Not right now, thanks.”
+What do you say?
+  … (the same eleven choices again)
+
+> 2
+
+You say, “How are you holding up?” The porter replies, “Doing all right, thank you.”
+What do you say?
+  … (eleven choices, reordered)
+
+> go into the bakery
+
+You walk toward the bakery.
+  • Inside the bakery: the bakery phone and the prep bench.
+You reach the bakery doorway.
+  • Outside on the street: the clerk, the guest, the mint planter, the baker, the porter, and the street phone.
+  • Inside the bakery: the closed cupboard.
+You enter the bakery.
+```
+
+What makes it read awkwardly:
+- **The words don't follow what the player typed.** “what's up, porter?” becomes the formal “What have you seen around here?”. The replies are stock lines (“Nothing comes to mind.”, “Doing all right, thank you.”) that would fit any speaker in any mood.
+- **Scene changes interrupt the talk.** Bullets about who came into view or left sit between the lines of one short conversation. Some state the obvious, such as “To the north: the porter.” right after greeting the porter.
+- **The full menu comes back after every line**, eleven choices each time and reordered. A quick hello becomes a form to fill in.
+- **The beats don't connect.** The narration never says that the porter saw the player coming, or that they go back to work when the player leaves. Walking in lists the whole street again, and the porter is part of that list.
+
+Direction, to plan with the owner before building:
+- Word the player's line in the register they typed, and let the reply depend on the speaker's nature, mood and how well they know the player. The facts exchanged stay the same.
+- Hold minor scene changes until the exchange pauses, and drop lines that repeat what the player already knows.
+- After a short exchange, offer a short menu or a hint rather than every choice.
+- Tell a short everyday exchange in one or two connected sentences, with the people's own small actions, such as a nod or going back to work.
+- **Packs and mods can change how the game reads.** The voice of conversation and narration, including greeting style, reply wording and how much scene detail interrupts, should come from catalog rows a pack can replace or extend. A mystery pack can then read tense, a magic pack folksy, and a future Shakespearean voice could use the same mechanism. The simulation decides what happened, and the pack decides how it is told.
+
+Check this with the opening of the seed-42 base-game printout: the same commands should read like one ordinary moment.

@@ -283,6 +283,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= checkInAccountWordingVersion {
 		ids = append(ids, checkInAccountPhraseIDs...)
 	}
+	if b.ContentVersion >= verbAgreementVersion {
+		ids = append(ids, verbAgreementPhraseIDs...)
+	}
 	if b.ContentVersion >= coordinatorWordingVersion {
 		ids = append(ids, coordinatorPhraseIDs...)
 	}

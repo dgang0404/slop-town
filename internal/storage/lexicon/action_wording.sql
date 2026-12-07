@@ -947,6 +947,7 @@ INSERT INTO pattern VALUES
  ('check-in-state-resting','had stopped for a breather'),
  ('check-in-state-relieved','felt better after a rest'),
  ('check-in-state-shaken','were having a hard time'),
+ ('check-in-state-shaken-singular','was having a hard time'),
  ('check-in-confirm-you','So you checked in on {who}?'),
  ('check-in-confirm-me-on-you','So I checked in on you?'),
  ('check-in-confirm-on-you','So {who} checked in on you?'),

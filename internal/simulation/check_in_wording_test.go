@@ -15,3 +15,39 @@ func TestCheckInAccountPhrasesLoadFromCatalog(t *testing.T) {
 		t.Fatal("check-in state wording")
 	}
 }
+
+func TestShakenCheckInAgreesWithSpeaker(t *testing.T) {
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	if b.ContentVersion < verbAgreementVersion || b.Phrases["check-in-state-shaken-singular"] == "" {
+		t.Fatal("missing singular shaken phrase", b.ContentVersion)
+	}
+	for subject, want := range map[string]string{
+		"she": "was having a hard time", "he": "was having a hard time", "I": "was having a hard time",
+		"they": "were having a hard time", "you": "were having a hard time",
+	} {
+		if got := b.checkInStateOf(shaken, subject); got != want {
+			t.Fatal(subject, got)
+		}
+	}
+	if got := b.checkInStateOf(doingFine, "she"); got != "felt fine" {
+		t.Fatal("fine", got)
+	}
+	var id string
+	for eid, e := range b.Entities {
+		if e.Kind == Actor && e.PronounSubject == "she" {
+			id = eid
+			break
+		}
+	}
+	if id == "" {
+		t.Skip("seed 42 has no one saved as she")
+	}
+	fact := NotebookEntry{Target: id, Condition: shaken}
+	if got := b.saidOfThemselves(fact.Target, b.checkInStateOf(fact.Condition, b.pronounSubject(fact.Target))); got != "She said she was having a hard time" {
+		t.Fatal(got)
+	}
+	b.ContentVersion = streetBusinessCatalogVersion
+	if got := b.checkInStateOf(shaken, "she"); got != "were having a hard time" {
+		t.Fatal("older town changed", got)
+	}
+}

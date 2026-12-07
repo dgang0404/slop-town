@@ -24,8 +24,8 @@ talk to the guest
 4
 wait until noon
 look
-hi kenji kowalski
-talk to kenji kowalski
+hi lina rossi
+talk to lina rossi
 5
 4
 cancel
@@ -35,8 +35,8 @@ walk to the mint planter
 examine the mint planter
 go into the greengrocer's
 look
-hi ruth ali
-talk to ruth ali
+hi luis moreau
+talk to luis moreau
 5
 4
 2
@@ -59,8 +59,8 @@ talk to the clerk
 2
 cancel
 wait until evening
-hi alma delacroix
-talk to alma delacroix
+hi imani kowalski
+talk to imani kowalski
 5
 4
 cancel
