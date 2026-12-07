@@ -191,10 +191,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			if command == peopleCommand {
 				var scene simulation.Scene
 				if scene, err = s.observe(); err == nil {
-					err = writePeople(out, entries, scene.KnownBefore, scene.HomeHost, name)
+					err = writePeople(out, entries, scene.KnownBefore, scene.HomeHost, name, sessionTown(s))
 				}
 			} else {
-				err = writeSightingIndex(out, entries, name, command == lastSightingsCommand)
+				err = writeSightingIndex(out, entries, name, command == lastSightingsCommand, sessionTown(s))
 			}
 			if err != nil {
 				return err
@@ -291,7 +291,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if line != "journal" {
-				path, err := exportJournal(entries, line == "export illustrated journal")
+				path, err := exportJournal(entries, line == "export illustrated journal", sessionTown(s))
 				if err != nil {
 					fmt.Fprintln(out, "Could not export your journal.", err)
 				} else {

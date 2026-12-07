@@ -89,7 +89,7 @@ func TestIllustratedJournalKeepsQuotedWordsAsText(t *testing.T) {
 		},
 	}}
 	var out bytes.Buffer
-	if err := writeIllustratedJournal(&out, entries); err != nil {
+	if err := writeIllustratedJournal(&out, entries, nil); err != nil {
 		t.Fatal(err)
 	}
 	book := out.String()
@@ -100,7 +100,7 @@ func TestIllustratedJournalKeepsQuotedWordsAsText(t *testing.T) {
 	r, w := io.Pipe()
 	r.Close()
 	defer w.Close()
-	if err := writeIllustratedJournal(w, entries); !errors.Is(err, io.ErrClosedPipe) {
+	if err := writeIllustratedJournal(w, entries, nil); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatal(err)
 	}
 }
@@ -117,14 +117,14 @@ func TestJournalHearsAboutSpoonBeforeSeeingIt(t *testing.T) {
 		}},
 	}}
 	var book bytes.Buffer
-	if err := writeIllustratedJournal(&book, entries[:1]); err != nil {
+	if err := writeIllustratedJournal(&book, entries[:1], nil); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(book.String(), "I heard about a wooden spoon.") || strings.Contains(book.String(), "<figure>") || strings.Contains(book.String(), "I saw the wooden spoon") {
 		t.Fatal("the account should contain only the words heard")
 	}
 	book.Reset()
-	if err := writeIllustratedJournal(&book, entries); err != nil {
+	if err := writeIllustratedJournal(&book, entries, nil); err != nil {
 		t.Fatal(err)
 	}
 	_, after, ok := strings.Cut(book.String(), "<p>I saw the wooden spoon in the blue crate.</p>")
@@ -171,7 +171,7 @@ func TestGeneratedFurnishingsAcrossRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	var htmlBook bytes.Buffer
-	if err := writeIllustratedJournal(&htmlBook, entries); err != nil {
+	if err := writeIllustratedJournal(&htmlBook, entries, nil); err != nil {
 		t.Fatal(err)
 	}
 	_, after, ok := strings.Cut(htmlBook.String(), "I saw the dough scraper in the crate. I saw the wooden spoon in the crate.")

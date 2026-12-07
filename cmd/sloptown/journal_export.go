@@ -14,7 +14,7 @@ import (
 
 // The in-game control also works for an in-memory visit. Reserve a new name
 // on every export so two sessions can write in the same directory.
-func exportJournal(entries []simulation.JournalEntry, illustrated bool) (string, error) {
+func exportJournal(entries []simulation.JournalEntry, illustrated bool, town *simulation.Town) (string, error) {
 	ext := ".txt"
 	if illustrated {
 		ext = ".html"
@@ -31,7 +31,7 @@ func exportJournal(entries []simulation.JournalEntry, illustrated bool) (string,
 		if err != nil {
 			return "", err
 		}
-		writeErr := writeJournalEdition(file, entries, illustrated)
+		writeErr := writeJournalEdition(file, entries, illustrated, town)
 		if err := errors.Join(writeErr, file.Close()); err != nil {
 			return "", errors.Join(err, os.Remove(name))
 		}
@@ -39,11 +39,11 @@ func exportJournal(entries []simulation.JournalEntry, illustrated bool) (string,
 	}
 }
 
-func writeJournalEdition(out io.Writer, entries []simulation.JournalEntry, illustrated bool) error {
+func writeJournalEdition(out io.Writer, entries []simulation.JournalEntry, illustrated bool, town *simulation.Town) error {
 	if illustrated {
-		return writeIllustratedJournal(out, entries)
+		return writeIllustratedJournal(out, entries, town)
 	}
-	return writeJournal(out, entries, nil)
+	return writeJournal(out, entries, town)
 }
 
 // Print only the player's journal, so a saved visit can be exported from a shell.
@@ -65,8 +65,12 @@ func runJournal(args []string, stdout, stderr io.Writer) int {
 	}
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
 	entries, err := storage.TownJournal(*path, scope, "town/player")
+	var town *simulation.Town
 	if err == nil {
-		err = writeJournalEdition(stdout, entries, *illustrated)
+		town, err = storage.ReadTown(*path, scope)
+	}
+	if err == nil {
+		err = writeJournalEdition(stdout, entries, *illustrated, town)
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)

@@ -44,7 +44,7 @@ func TestHavingEnoughOfPeopleIsTold(t *testing.T) {
 	if got := n.describeSelf(simulation.ObserverDetail{Social: simulation.HadEnoughOfPeople}, simulation.ObserverDetail{}); len(got) != 1 || got[0] != "You feel ready for company again." {
 		t.Fatal(got)
 	}
-	if got := remembered("You've had enough of people for now."); got != "I'd had enough of people for now." {
+	if got := simulation.JournalRemembered(nil, "You've had enough of people for now."); got != "I'd had enough of people for now." {
 		t.Fatal(got)
 	}
 }
@@ -66,7 +66,7 @@ func TestMoodIsTold(t *testing.T) {
 			t.Fatal(tc, got)
 		}
 	}
-	if remembered("You feel low.") != "I felt low." || remembered("You're in good spirits.") != "I was in good spirits." {
+	if simulation.JournalRemembered(nil, "You feel low.") != "I felt low." || simulation.JournalRemembered(nil, "You're in good spirits.") != "I was in good spirits." {
 		t.Fatal("the journal didn't remember the mood")
 	}
 }

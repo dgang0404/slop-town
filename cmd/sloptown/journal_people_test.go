@@ -73,7 +73,7 @@ func TestPeopleBookKeepsNamesakesAndQuotesSeparate(t *testing.T) {
 		{IntroducedTo: a},
 	}
 	var buf bytes.Buffer
-	if err := writePeople(&buf, entries, nil, "", "porter"); err != nil {
+	if err := writePeople(&buf, entries, nil, "", "porter", nil); err != nil {
 		t.Fatal(err)
 	}
 	rows := strings.Split(buf.String(), "The porter\n")

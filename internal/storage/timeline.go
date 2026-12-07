@@ -548,6 +548,11 @@ func TownPerception(path string, scope simulation.Scope, actor string) (int, err
 	return town.PerceptionOf(actor), nil
 }
 
+// ReadTown returns the committed town state for catalogued journal and narration.
+func ReadTown(path string, scope simulation.Scope) (*simulation.Town, error) {
+	return readTown(path, scope)
+}
+
 func readTown(path string, scope simulation.Scope) (*simulation.Town, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {

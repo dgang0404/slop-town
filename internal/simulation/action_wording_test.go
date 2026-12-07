@@ -55,6 +55,12 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < journalProseWordingVersion || c.town.Phrases["journal-wait"] == "" {
 		t.Fatal("missing journal prose phrases")
 	}
+	if c.town.ContentVersion < journalOutcomeWordingVersion || c.town.Phrases["journal-outcome-rest-turn"] == "" {
+		t.Fatal("missing journal outcome phrases")
+	}
+	if JournalRemembered(c.town, "You rest for a turn.") != "I rested." {
+		t.Fatal("journal outcome phrase")
+	}
 	if c.town.ContentVersion < scenePresenceWordingVersion || c.town.Phrases["clue-ask-last-night"] == "" ||
 		c.town.Phrases["goal-find-love-hope"] == "" || c.town.catalogGoal(Goal{ID: goalLove, Hope: "x"}).Hope != "I'd like to find someone to love, one day." {
 		t.Fatal("missing scene presence phrases", c.town.Phrases["clue-ask-last-night"])

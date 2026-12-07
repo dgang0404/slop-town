@@ -16,7 +16,7 @@ type personMemory struct {
 
 // Build the book from the reader's introductions, examinations, conversations
 // and saved sightings. Two people with the same name keep separate entries.
-func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore []simulation.ObservedTarget, host, query string) error {
+func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore []simulation.ObservedTarget, host, query string, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
 	fmt.Fprintln(out, "People I’ve met")
 	people := make(map[string]*personMemory)
@@ -70,9 +70,9 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore [
 		}
 		for _, sight := range page.LastSeen {
 			if p := people[sight.Target.Ref]; p != nil {
-				p.lastSeen = rememberedSighting(sight, journalPhrases.LastSeen)
+				p.lastSeen = rememberedSighting(sight, journalPhrases.LastSeen, town)
 				if sight.Landmark == "" && page.Place.Text != "" {
-					p.lastSeen = rememberedObservation(page.Place) + " " + p.lastSeen
+					p.lastSeen = rememberedObservation(page.Place, town) + " " + p.lastSeen
 				}
 			}
 		}

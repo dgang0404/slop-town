@@ -145,6 +145,16 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			return c.SubmitTurn(player, p), nil
 		}
 	} else {
+		session.liveTown = func() *simulation.Town {
+			b, err := storage.ReadTown(*path, scope)
+			if err != nil {
+				return nil
+			}
+			return b
+		}
+		if session.narrator != nil {
+			session.narrator.town = session.liveTown()
+		}
 		session.observe = func() (simulation.Scene, error) {
 			return storage.OpenTownSceneWithSetup(*path, scope, *seed, player, setup)
 		}
@@ -196,6 +206,9 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			turn, err = submit(p, cmd.input())
 			if err != nil || turn.Status != "accepted" {
 				return turn.Result, err
+			}
+			if session.narrator != nil && session.liveTown != nil {
+				session.narrator.town = session.liveTown()
 			}
 		}
 		// A rejected action has no receipt. Its correction takes the same slot

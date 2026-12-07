@@ -23,7 +23,7 @@ type journalPassage struct {
 }
 
 // Both indexes use the date and setting of the character's own saved view.
-func writeSightingIndex(dst io.Writer, entries []simulation.JournalEntry, name string, latest bool) error {
+func writeSightingIndex(dst io.Writer, entries []simulation.JournalEntry, name string, latest bool, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
 	index, phrases := journalPhrases.DiscoveryIndex, journalPhrases.Discoveries
 	if latest {
@@ -48,9 +48,9 @@ func writeSightingIndex(dst io.Writer, entries []simulation.JournalEntry, name s
 				date, place = entry.Date, simulation.JournalObservation{}
 			}
 			if entry.Place.Text != "" && !entry.Place.SameAs(place) {
-				fmt.Fprint(out, rememberedObservation(entry.Place), " ")
+				fmt.Fprint(out, rememberedObservation(entry.Place, town), " ")
 			}
-			fmt.Fprintln(out, rememberedSighting(sight, phrases))
+			fmt.Fprintln(out, rememberedSighting(sight, phrases, town))
 			printed, place = true, entry.Place
 		}
 	}
@@ -202,9 +202,9 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		if entry.WalkArrival.Ref != "" {
 			lines = append(lines, strings.ReplaceAll(journalPhrases.WalkArrival.Journal, "{object}", entry.WalkArrival.Name))
 		} else if entry.Outcome != "" && !continuation && entry.Action != simulation.ActionMove && entry.Action != simulation.ActionWait {
-			lines = append(lines, remembered(entry.Outcome))
+			lines = append(lines, simulation.JournalRemembered(journalTown, entry.Outcome))
 		} else if continuation && newDay {
-			lines = append(lines, strings.Replace(remembered(entry.Outcome), "I walked toward ", "I continued toward ", 1))
+			lines = append(lines, strings.Replace(simulation.JournalRemembered(journalTown, entry.Outcome), "I walked toward ", "I continued toward ", 1))
 		}
 		if speech := entry.Conversation; speech.With != "" {
 			lines = append(lines, simulation.JournalSpeechLines(town, speech)...)
@@ -218,24 +218,24 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 			}
 		}
 		if entry.WalkEnd != "" {
-			lines = append(lines, remembered(entry.WalkEnd))
+			lines = append(lines, simulation.JournalRemembered(journalTown, entry.WalkEnd))
 		}
 		for _, sight := range entry.Observations {
 			if (entry.Action == simulation.ActionRest && sight.Kind == simulation.SittingDown) ||
 				(entry.Action == simulation.ActionHide && sight.Kind == simulation.Crouching) {
 				continue
 			}
-			lines = append(lines, rememberedObservation(sight))
+			lines = append(lines, rememberedObservation(sight, journalTown))
 		}
 		for _, discovery := range entry.FirstSeen {
 			if entry.OutcomeTarget != discovery.Target.Ref {
-				lines = append(lines, rememberedSighting(discovery, journalPhrases.Discoveries))
+				lines = append(lines, rememberedSighting(discovery, journalPhrases.Discoveries, journalTown))
 			}
 		}
 		if len(lines) != 0 {
 			// Place the next incident, skipping uneventful steps between settings.
 			if place.Text != "" && !place.SameAs(describedPlace) {
-				lines = append([]string{rememberedObservation(place)}, lines...)
+				lines = append([]string{rememberedObservation(place, journalTown)}, lines...)
 				describedPlace = place
 			}
 			addPassage(strings.Join(lines, " "), entry.DiscoveryGrid)
@@ -308,76 +308,3 @@ func (c *journalChapters) begin(entry simulation.JournalEntry, town *simulation.
 	return title, namesPlace
 }
 
-// These are the sentences in a saved action outcome or observation. Change
-// their perspective while keeping the original visible names and locations.
-// ownHome turns the places in the reader's own home into the first person.
-var ownHome = strings.NewReplacer(" in your living room", " in my living room", " in your bedroom", " in my bedroom",
-	" in your house", " in my house", " in your apartment", " in my apartment", " in your van", " in my van")
-
-func remembered(sentence string) string {
-	switch sentence {
-	case "You pause your walk.":
-		return "I paused my walk."
-	case "Your destination moved. You pause.":
-		return "My destination moved, so I paused."
-	case "You lose sight of your destination.":
-		return "I lost sight of my destination."
-	case "You rest for a turn.":
-		return "I rested."
-	case "You sit down to rest.":
-		return "I sat down to rest."
-	case "You head home to your apartment.":
-		return "I headed home to my apartment."
-	case "You go out onto the street.":
-		return "I went out onto the street."
-	case "You are in your apartment.":
-		return "I was in my apartment."
-	case "You climb into your van.":
-		return "I climbed into my van."
-	case "You climb out onto the street.":
-		return "I climbed out onto the street."
-	case "You are in your van.":
-		return "I was in my van."
-	case "You're in good spirits.":
-		return "I was in good spirits."
-	case "You feel low.":
-		return "I felt low."
-	case "You've had enough of people for now.":
-		return "I'd had enough of people for now."
-	case "You lie down and go to sleep.":
-		return "I lay down and went to sleep."
-	case "You head home to your house.":
-		return "I headed home to my house."
-	case "You are in your house.":
-		return "I was in my house."
-	case "You are in your living room.":
-		return "I was in my living room."
-	case "You are in your bedroom.":
-		return "I was in my bedroom."
-	case "You go down to the basement.":
-		return "I went down to the basement."
-	case "You climb the stairs into the bakery.":
-		return "I climbed the stairs into the bakery."
-	case "You are in the basement.":
-		return "I was in the basement."
-	case "You are in the basement under the bakery.":
-		return "I was in the basement under the bakery."
-	case "You go down to the porter's basement.":
-		return "I went down to the porter's basement."
-	case "You climb up to the street.":
-		return "I climbed up to the street."
-	case "You are in the porter's basement.":
-		return "I was in the porter's basement."
-	}
-	for _, verb := range []struct{ present, past string }{
-		{"introduce yourself", "introduced myself"}, {"discreetly take", "discreetly took"}, {"walk", "walked"}, {"move", "moved"},
-		{"open", "opened"}, {"close", "closed"}, {"take", "took"}, {"put", "put"}, {"drop", "dropped"},
-		{"crouch", "crouched"}, {"go", "went"}, {"head", "headed"}, {"step", "stepped"}, {"make", "made"}, {"arrive", "arrived"}, {"stand", "stood"}, {"knock", "knocked"}, {"find", "found"}, {"water", "watered"}, {"harvest", "harvested"}, {"knead", "kneaded"},
-		{"get no answer", "got no answer"}, {"post", "posted"}, {"read", "read"}, {"feel", "felt"}, {"wait", "waited"}, {"are", "was"}, {"see", "saw"}, {"carry", "carried"},
-	} {
-		if tail, ok := strings.CutPrefix(sentence, "You "+verb.present); ok && (tail == "." || strings.HasPrefix(tail, " ")) {
-			return "I " + verb.past + ownHome.Replace(tail)
-		}
-	}
-	return sentence
-}

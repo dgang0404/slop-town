@@ -15,11 +15,11 @@ var journalTemplate string
 
 var illustratedJournal = template.Must(template.New("journal").Parse(journalTemplate))
 
-func writeIllustratedJournal(out io.Writer, entries []simulation.JournalEntry) error {
+func writeIllustratedJournal(out io.Writer, entries []simulation.JournalEntry, town *simulation.Town) error {
 	hasMaps := slices.ContainsFunc(entries, func(e simulation.JournalEntry) bool { return e.DiscoveryGrid != "" })
 	return illustratedJournal.Execute(out, struct {
 		Chapters []journalChapter
 		Empty    string
 		HasMaps  bool
-	}{composeJournal(entries, nil), simulation.JournalEmptyLine(nil), hasMaps})
+	}{composeJournal(entries, town), simulation.JournalEmptyLine(town), hasMaps})
 }

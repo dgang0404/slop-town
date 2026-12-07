@@ -38,17 +38,20 @@ func init() {
 	}
 }
 
-func rememberedObservation(sight simulation.JournalObservation) string {
+var ownHome = strings.NewReplacer(" in your living room", " in my living room", " in your bedroom", " in my bedroom",
+	" in your house", " in my house", " in your apartment", " in my apartment", " in your van", " in my van")
+
+func rememberedObservation(sight simulation.JournalObservation, town *simulation.Town) string {
 	if phrase := journalPhrases.Perceptions[sight.Kind]; phrase != "" {
 		return phrase
 	}
-	return remembered(sight.Text)
+	return simulation.JournalRemembered(town, sight.Text)
 }
 
-func rememberedSighting(sight simulation.Discovery, phrases map[simulation.DiscoveryLocation]string) string {
+func rememberedSighting(sight simulation.Discovery, phrases map[simulation.DiscoveryLocation]string, town *simulation.Town) string {
 	phrase := phrases[sight.Location]
 	if phrase == "" || (sight.Location == simulation.LocationUnspecified && sight.Text != "") {
-		return remembered(sight.Text)
+		return simulation.JournalRemembered(town, sight.Text)
 	}
 	if sight.Location == simulation.LocationContainer && sight.Landmark != "" {
 		phrase = strings.TrimSuffix(phrase, ".") + " {landmark}."
