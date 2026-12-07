@@ -34,49 +34,41 @@ func recapText(frame string, recap simulation.DayRecap, town *simulation.Town) s
 }
 
 func voicedBeat(town *simulation.Town, voice, kind string) string {
-	if w, ok := journalPhrases.Recap.Voices[voice]; ok {
-		if s := w.Beats[kind]; s != "" {
-			return s
-		}
-	}
 	if town == nil {
 		town = &simulation.Town{}
+	}
+	if s := town.RecapVoiceBeat(voice, kind); s != "" {
+		return s
 	}
 	return town.RecapPlainBeat(kind)
 }
 
 func voicedFelt(town *simulation.Town, voice, feeling string) string {
-	if w, ok := journalPhrases.Recap.Voices[voice]; ok {
-		if s := w.Felt[feeling]; s != "" {
-			return s
-		}
-	}
 	if town == nil {
 		town = &simulation.Town{}
+	}
+	if s := town.RecapVoiceFelt(voice, feeling); s != "" {
+		return s
 	}
 	return town.RecapPlainFelt(feeling)
 }
 
 func voicedFeltAfter(town *simulation.Town, voice, feeling string) string {
-	if w, ok := journalPhrases.Recap.Voices[voice]; ok {
-		if s := w.FeltAfter[feeling]; s != "" {
-			return s
-		}
-	}
 	if town == nil {
 		town = &simulation.Town{}
+	}
+	if s := town.RecapVoiceFeltAfter(voice, feeling); s != "" {
+		return s
 	}
 	return town.RecapPlainFeltAfter(feeling)
 }
 
 func voicedQuiet(town *simulation.Town, voice, part string) string {
-	if w, ok := journalPhrases.Recap.Voices[voice]; ok {
-		if s := w.Quiet[part]; s != "" {
-			return s
-		}
-	}
 	if town == nil {
 		town = &simulation.Town{}
+	}
+	if s := town.RecapVoiceQuiet(voice, part); s != "" {
+		return s
 	}
 	return town.RecapPlainQuiet(part)
 }

@@ -73,6 +73,12 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if RecapEmpty(c.town) != "Nothing much has happened today." {
 		t.Fatal("recap empty phrase")
 	}
+	if c.town.ContentVersion < journalRecapVoiceWordingVersion || c.town.Phrases["recap-voice-low-quiet-morning"] == "" {
+		t.Fatal("missing voiced recap phrases")
+	}
+	if c.town.RecapVoiceQuiet(simulation.VoiceLow, simulation.QuietMorning) != "The morning dragged by {where}." {
+		t.Fatal("voiced quiet phrase")
+	}
 	if c.town.ContentVersion < scenePresenceWordingVersion || c.town.Phrases["clue-ask-last-night"] == "" ||
 		c.town.Phrases["goal-find-love-hope"] == "" || c.town.catalogGoal(Goal{ID: goalLove, Hope: "x"}).Hope != "I'd like to find someone to love, one day." {
 		t.Fatal("missing scene presence phrases", c.town.Phrases["clue-ask-last-night"])
