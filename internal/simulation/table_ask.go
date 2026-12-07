@@ -147,12 +147,12 @@ func (b *Town) askWholeTable(view Observation, line SpeechLine, members []string
 	if b.tableStaysQuiet(answerer, circle, exchange, blank) && !b.breaksSilence(answerer, circle) {
 		exchange.Reply = ""
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
-			message:  "You ask the table, “" + exchange.Words + "”\nNobody at the table answers.",
+			message:  b.tableAskSilentMessage(exchange.Words),
 			entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 	}
 	exchange.SpokeUp = b.spokeUp(answerer, circle, exchange.Reply != blank)
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: answerer, Dialogue: exchange},
-		message:  "You ask the table, “" + exchange.Words + "”\nThe " + name + " replies, “" + exchange.Reply + "”",
+		message:  b.tableAskReplyMessage(name, exchange.Words, exchange.Reply),
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
@@ -255,7 +255,6 @@ func (b *Town) chimeIn(view Observation, asked string, choice DialogueChoice, ex
 	}
 	bestExchange.AskedFor = asked
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: best, Dialogue: bestExchange},
-		message: "You ask the " + b.Entities[asked].Name + ", “" + bestExchange.Words + "”\nThe " + b.Entities[best].Name +
-			" answers first, “" + bestExchange.Reply + "”",
+		message: b.askChimeMessage(b.Entities[asked].Name, b.Entities[best].Name, bestExchange.Words, bestExchange.Reply),
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, true
 }

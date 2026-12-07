@@ -74,10 +74,10 @@ func (b *Town) complaintLines(actor string, members []string) []DialogueChoice {
 func (b *Town) speakComplaint(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
 	name := b.Entities[line.To].Name
 	x := Exchange{Words: complaintWords, Reply: complaintReply, Statement: SpeechLine{Topic: tableTopic, Intent: line.Intent}, Complaint: true}
-	message := "You tell the " + name + ", “" + complaintWords + "”\nThe " + name + " replies, “" + complaintReply + "”"
+	message := b.tellReplyMessage(name, complaintWords, complaintReply)
 	if line.Intent == hearOutIntent {
 		x = Exchange{Words: hearOutWords, Reply: hearOutReply, Statement: SpeechLine{Topic: tableTopic, Intent: hearOutIntent}}
-		message = "You turn to the " + name + ". “" + hearOutWords + "”\nThe " + name + " tells you about it, then says, “" + hearOutReply + "”"
+		message = b.hearOutMessage(name, hearOutWords, hearOutReply)
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: line.To, Dialogue: x},
 		message: message, entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil

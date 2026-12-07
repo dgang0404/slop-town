@@ -92,9 +92,9 @@ func (b *Town) askOneAtTable(view Observation, line SpeechLine) (spatialEffect, 
 		x.SpokeUp = b.spokeUp(line.To, append(members, view.ObserverID), x.Reply != b.noMemoryReply(question.Line.Topic))
 	}
 	name := b.Entities[line.To].Name
-	message := "You quietly ask the " + name + ", “" + x.Words + "”\nThe " + name + " answers quietly, “" + x.Reply + "”"
+	message := b.quietAskMessage(name, x.Words, x.Reply)
 	if line.Intent == drawInIntent {
-		message = "You turn to the " + name + ". “" + capitalized(name) + ", " + lowerFirst(x.Words) + "”\nThe " + name + " replies, “" + x.Reply + "”"
+		message = b.drawInMessage(name, capitalized(name)+", "+lowerFirst(x.Words), x.Reply)
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: line.To, Dialogue: x},
 		message: message, entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil

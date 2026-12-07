@@ -86,7 +86,7 @@ func (b *Town) tellRumor(view Observation, listener string, line SpeechLine) (sp
 	reply := b.rumorReplyFor(w)
 	x := Exchange{Words: words, Reply: reply, Statement: line, RumorWitness: w}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message:  "You tell the " + name + ", “" + words + "”\nThe " + name + " replies, “" + reply + "”",
+		message:  b.tellReplyMessage(name, words, reply),
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
@@ -483,7 +483,7 @@ func (b *Town) passRumor(view Observation, listener string, line SpeechLine) (sp
 	b.fillPassedRumor(&x, rumor, view.ObserverID, listener)
 	name := b.Entities[listener].Name
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message:  "You tell the " + name + ", “" + x.Words + "”\nThe " + name + " replies, “" + x.Reply + "”",
+		message:  b.tellReplyMessage(name, x.Words, x.Reply),
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 

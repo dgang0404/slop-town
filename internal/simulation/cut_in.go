@@ -71,7 +71,7 @@ func (b *Town) cutIn(view Observation, line SpeechLine, members []string) (spati
 	if !b.cutInLands(view.ObserverID, speaker, circle) {
 		x := Exchange{Words: question.Words, Statement: SpeechLine{Topic: tableTopic, Intent: cutInIntent}, CutIn: speaker, Lost: true}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: speaker, Dialogue: x},
-			message:  "You try to cut in, “" + question.Words + "”\nThe " + name + " talks over you, and nobody hears it.",
+			message:  b.cutInLostMessage(name, question.Words),
 			entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 	}
 	plain := question.Line
@@ -215,6 +215,6 @@ func (b *Town) talkedOverAtTable(view Observation, question DialogueChoice, memb
 	}
 	x := Exchange{Words: question.Words, Statement: SpeechLine{Topic: tableTopic, Intent: askTableIntent}, Lost: true, TalkedOverBy: over}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: over, Dialogue: x},
-		message:  "You ask the table, “" + question.Words + "”\nThe " + b.Entities[over].Name + " talks over you, and nobody hears your question.",
+		message:  b.tableTalkedOverMessage(b.Entities[over].Name, question.Words),
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, true
 }

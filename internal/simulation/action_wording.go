@@ -260,6 +260,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= spatialWordingVersion {
 		ids = append(ids, spatialPhraseIDs...)
 	}
+	if b.ContentVersion >= dialogueShellWordingVersion {
+		ids = append(ids, dialogueShellPhraseIDs...)
+	}
 	optional := b.optionalContentPhraseIDs()
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -368,6 +371,9 @@ func (b *Town) phrase(id, fallback string) string {
 				return fallback
 			}
 			if strings.HasPrefix(id, "spatial-") && b.ContentVersion < spatialWordingVersion {
+				return fallback
+			}
+			if slices.Contains(dialogueShellPhraseIDs, id) && b.ContentVersion < dialogueShellWordingVersion {
 				return fallback
 			}
 			if strings.HasPrefix(id, "chronicle-") && b.ContentVersion < chronicleWordingVersion {
@@ -808,9 +814,8 @@ func (b *Town) walkWithinReachMessage(name string) string {
 
 func (b *Town) dialogueMessage(x Exchange, listenerName string) string {
 	words, reply := b.spokenLines(x)
-	said := "You say, “" + words + "”"
 	if reply == "" {
-		return said
+		return b.sayLineMessage(words)
 	}
-	return said + "\nThe " + listenerName + " replies, “" + reply + "”"
+	return b.sayReplyMessage(listenerName, words, reply)
 }

@@ -679,7 +679,18 @@ INSERT INTO pattern VALUES
  ('spatial-read-letter','You read a letter from the {name}. “{body}”'),
  ('spatial-call-no-answer','You get no answer on the {name}’s line.'),
  ('spatial-call-answered','The {name} answers your call. You ask, “{question}” The {name} replies, “{reply}”'),
- ('spatial-harvest-mint','You harvest a mint sprig from the {name}.');
+ ('spatial-harvest-mint','You harvest a mint sprig from the {name}.'),
+ ('dialogue-say','You say, “{words}”'),
+ ('dialogue-say-reply','You say, “{words}”\nThe {name} replies, “{reply}”'),
+ ('dialogue-tell-reply','You tell the {name}, “{words}”\nThe {name} replies, “{reply}”'),
+ ('dialogue-table-ask-silent','You ask the table, “{words}”\nNobody at the table answers.'),
+ ('dialogue-table-ask-reply','You ask the table, “{words}”\nThe {name} replies, “{reply}”'),
+ ('dialogue-ask-chime','You ask the {asked}, “{words}”\nThe {name} answers first, “{reply}”'),
+ ('dialogue-quiet-ask','You quietly ask the {name}, “{words}”\nThe {name} answers quietly, “{reply}”'),
+ ('dialogue-draw-in','You turn to the {name}. “{address}”\nThe {name} replies, “{reply}”'),
+ ('dialogue-hear-out','You turn to the {name}. “{words}”\nThe {name} tells you about it, then says, “{reply}”'),
+ ('dialogue-cut-in-lost','You try to cut in, “{words}”\nThe {name} talks over you, and nobody hears it.'),
+ ('dialogue-table-talked-over','You ask the table, “{words}”\nThe {name} talks over you, and nobody hears your question.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
