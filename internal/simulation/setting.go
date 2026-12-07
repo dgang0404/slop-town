@@ -72,15 +72,11 @@ func (b *Town) settingLine(kind string) string {
 // townAges tells how long the bakery and the town's shops have stood.
 func (b *Town) townAges() string {
 	town := 40 + 10*int(seededSample(b.Seed, "setting/bakery-age", 0)%9)
-	line := fmt.Sprintf("The bakery has stood here for %s years", numberWords(town))
+	line := b.workplaceAgeLine(numberWords(town))
 	var shops []string
 	for i := range b.Businesses {
 		years := 2 + int(seededSample(b.Seed, "setting/shop-age/"+b.Businesses[i].FloorID, 0)%uint64(town-2))
-		if len(shops) == 0 {
-			shops = append(shops, fmt.Sprintf("the %s opened %s years ago", b.shopName(&b.Businesses[i]), numberWords(years)))
-		} else {
-			shops = append(shops, fmt.Sprintf("the %s %s", b.shopName(&b.Businesses[i]), numberWords(years)))
-		}
+		shops = append(shops, b.shopAgeLine(b.shopName(&b.Businesses[i]), numberWords(years), len(shops) == 0))
 	}
 	if len(shops) == 0 {
 		return line + "."

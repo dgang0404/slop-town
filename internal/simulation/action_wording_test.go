@@ -76,6 +76,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < settingWordingVersion || c.town.Phrases["setting-everyday-hours"] == "" {
 		t.Fatal("missing setting phrases")
 	}
+	if c.town.ContentVersion < openingDetailWordingVersion || c.town.Phrases["setting-town-workplace-age"] == "" {
+		t.Fatal("missing opening detail phrases")
+	}
 	if c.town.DayOpening(60*24) == "" {
 		t.Fatal("expected day opening")
 	}

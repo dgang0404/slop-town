@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 )
@@ -49,10 +48,10 @@ func TestAccusingRightly(t *testing.T) {
 	weapon := c.town.Entities[m.Weapon].Name
 	r := accuse(c, "accuse", m.Culprit, m.Place, "the "+strings.ToUpper(weapon))
 	b := c.town
-	victim := b.Entities[m.Victim].Name
-	want := fmt.Sprintf("%s did it, in %s, with the %s, to %s, because they owed %s money.", b.Entities[m.Culprit].Name, b.crimePlace(), weapon, victim, victim)
-	if r.Status != "accepted" || !strings.Contains(r.Message, want) || b.Mystery.Solved != "town/player" || len(b.Mystery.Wrong) != 0 {
-		t.Fatal(r, want, b.Mystery)
+	solved := b.narration("solved", map[string]string{"{culprit}": b.Entities[m.Culprit].Name, "{victim}": b.Entities[m.Victim].Name,
+		"{place}": b.crimePlace(), "{weapon}": weapon, "{motive}": b.motiveText()})
+	if r.Status != "accepted" || solved == "" || !strings.Contains(r.Message, solved) || b.Mystery.Solved != "town/player" || len(b.Mystery.Wrong) != 0 {
+		t.Fatal(r, solved, b.Mystery)
 	}
 	if !strings.Contains(chronicleText(t, c), "accuses "+b.Entities[m.Culprit].Name) || !strings.Contains(chronicleText(t, c), "It's the truth.") {
 		t.Fatal("the chronicle doesn't tell it")
@@ -77,7 +76,8 @@ func TestAccusingWrongly(t *testing.T) {
 	}
 	before := c.town.Entities[m.Culprit].Trust["town/player"]
 	r := accuse(c, "wrong-place", m.Culprit, wrongPlace, weapon)
-	if r.Status != "accepted" || !strings.Contains(r.Message, c.town.Entities[m.Culprit].Name+" is hurt.") || strings.Contains(r.Message, "got away") ||
+	wrong := c.town.narration("wrong", map[string]string{"{accused}": capitalize(c.town.theName(m.Culprit))})
+	if r.Status != "accepted" || wrong == "" || !strings.Contains(r.Message, wrong) || strings.Contains(r.Message, "got away") ||
 		c.town.Mystery.Wrong["town/player"] != 1 || c.town.Entities[m.Culprit].Trust["town/player"] != before-wrongCost {
 		t.Fatal(r, c.town.Mystery, c.town.Entities[m.Culprit].Trust)
 	}
@@ -89,7 +89,8 @@ func TestAccusingWrongly(t *testing.T) {
 		}
 	}
 	r = accuse(c, "wrong-person", innocent, m.Place, weapon)
-	if r.Status != "accepted" || !strings.Contains(r.Message, c.town.Entities[m.Culprit].Name+" got away. They owed "+c.town.Entities[m.Victim].Name+" money.") || !c.town.Mystery.Escaped {
+	escaped := c.town.narration("escaped", map[string]string{"{culprit}": c.town.Entities[m.Culprit].Name, "{motive}": c.town.motiveText()})
+	if r.Status != "accepted" || escaped == "" || !strings.Contains(r.Message, escaped) || !c.town.Mystery.Escaped {
 		t.Fatal("the culprit didn't get away on hard's second wrong guess", r, c.town.Mystery)
 	}
 	if r := accuse(c, "after", m.Culprit, m.Place, weapon); r.Status == "accepted" {

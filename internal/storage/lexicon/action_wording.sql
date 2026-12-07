@@ -580,7 +580,14 @@ INSERT INTO pattern VALUES
  ('setting-folk-charms','Present day, with a little folk magic. A {place} where hedge witches sell charms, and nobody thinks it strange.'),
  ('setting-folk-brews','Present day, with a little folk magic. A {place} where a brew for a cough is as ordinary as bread.'),
  ('setting-wishing-well','{street} grew up around a well said to grant small wishes, if asked politely.'),
- ('setting-moon-market','{street} began as a moonlit market for herbs, and the herb sellers never quite left.');
+ ('setting-moon-market','{street} began as a moonlit market for herbs, and the herb sellers never quite left.'),
+ ('setting-town-workplace-age','The {workplace} has stood here for {years} years'),
+ ('setting-town-shop-opened','the {shop} opened {years} years ago'),
+ ('setting-town-shop-age','the {shop} {years}'),
+ ('mystery-narration-found','Word spreads along the street like a chill: {victim} has been found in {place}, lying still.'),
+ ('mystery-narration-wrong','{accused} stares at you, hurt and astonished. Whoever did this is still out there.'),
+ ('mystery-narration-solved','It all fits at last. {culprit} did it, in {place}, with the {weapon}, because they {motive}. The town breathes out, and remembers {victim} kindly.'),
+ ('mystery-narration-escaped','Days pass, and the trail goes cold. {culprit} {motive}, and will never answer for it.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

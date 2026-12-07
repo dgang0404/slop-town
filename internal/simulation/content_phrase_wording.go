@@ -20,6 +20,9 @@ func (b *Town) contentPackPhraseIDs() []string {
 	for _, id := range settingPhraseIDs {
 		seen[id] = true
 	}
+	for _, id := range openingDetailPhraseIDs {
+		seen[id] = true
+	}
 	var extra []string
 	for _, g := range b.goalList() {
 		for _, suffix := range []string{"-hope", "-pull", "-done"} {
@@ -48,6 +51,16 @@ func (b *Town) contentPackPhraseIDs() []string {
 		}
 		extra = append(extra, id)
 		seen[id] = true
+	}
+	if b.Content != nil {
+		for _, n := range b.Content.MysteryNarration {
+			id := "mystery-narration-" + n.ID
+			if seen[id] {
+				continue
+			}
+			extra = append(extra, id)
+			seen[id] = true
+		}
 	}
 	return extra
 }

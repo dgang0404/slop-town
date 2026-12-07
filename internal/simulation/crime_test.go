@@ -52,9 +52,8 @@ func TestTheCrime(t *testing.T) {
 			b.homeAt(pos) != b.homeOf(m.Culprit) || b.ClockMinute(b.Mystery.CrimeTick) < crimeEarliest {
 			t.Fatal(seed, victim, weapon, pos, b.Mystery)
 		}
-		want := "{victim} has been found in {place}."
-		want = strings.ReplaceAll(strings.ReplaceAll(want, "{victim}", victim.Name), "{place}", b.crimePlace())
-		if !strings.Contains(news, want) {
+		want := b.narration("found", map[string]string{"{victim}": victim.Name, "{place}": b.crimePlace()})
+		if want == "" || !strings.Contains(news, want) {
 			t.Fatal(seed, "the town didn't hear the news:", news, want)
 		}
 		days, _ := b.Chronicle(historyVisit(c))

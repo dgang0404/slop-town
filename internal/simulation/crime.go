@@ -4,7 +4,6 @@ package simulation
 import (
 	"fmt"
 	"strconv"
-	"strings"
 )
 
 // The crime (docs/plans/murder-mystery.md, step 4). On the evening the seed
@@ -234,14 +233,8 @@ func (b *Town) crimePlace() string {
 
 // narration fills in one of the mod's narrator lines.
 func (b *Town) narration(moment string, fill map[string]string) string {
-	for _, n := range b.Content.MysteryNarration {
-		if n.ID == moment {
-			text := n.Text
-			for k, v := range fill {
-				text = strings.ReplaceAll(text, k, v)
-			}
-			return text
-		}
+	if text := b.mysteryNarrationText(moment, fill); text != "" {
+		return text
 	}
 	return ""
 }
