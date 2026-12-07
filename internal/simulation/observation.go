@@ -575,33 +575,6 @@ func (v Observation) MatchingTargets(query string) []ObservedTarget {
 	return short
 }
 
-// selectTarget accepts one visible reference, or one unambiguous visible name.
-func (v Observation) selectTarget(query string, byName bool, observed string) (string, *actionFailure) {
-	if !byName {
-		if v.hasTarget(query) {
-			return query, nil
-		}
-		return "", targetUnavailable()
-	}
-	matches := v.MatchingTargets(query)
-	if observed != "" {
-		for _, t := range matches {
-			if t.Ref == observed {
-				return observed, nil
-			}
-		}
-		return "", targetUnavailable()
-	}
-	switch len(matches) {
-	case 0:
-		return "", targetUnavailable()
-	case 1:
-		return matches[0].Ref, nil
-	default:
-		return "", &actionFailure{"ambiguous_target", "That name matches more than one visible target."}
-	}
-}
-
 // knownRole is what someone is in town, as anyone who knows them would know
 // it: their work, or who they're with, or whose child they are.
 func (b *Town) knownRole(id string) string {

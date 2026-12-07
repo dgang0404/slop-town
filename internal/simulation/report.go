@@ -264,7 +264,7 @@ func (b *Town) namedParty(id, teller, hearer string) string {
 // to the speaker. Background events retain the reference without a transcript.
 func (b *Town) transferReport(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	if !b.canTalk(view, listener) {
-		return spatialEffect{}, targetUnavailable()
+		return spatialEffect{}, b.targetUnavailable()
 	}
 	e, found := b.entryAt(view.ObserverID, line.Source)
 	intent := "share"

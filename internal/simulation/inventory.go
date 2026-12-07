@@ -10,7 +10,7 @@ func (b *Town) transferItem(actorID string, actorCell CellPosition, action Actio
 	item := b.Entities[args.Target]
 	taking := action == ActionTake || action == ActionDiscreetTake
 	if !taking && (item.Placement.HolderID != actorID || item.Kind != Item || !item.Portable) {
-		return spatialEffect{}, targetUnavailable()
+		return spatialEffect{}, b.targetUnavailable()
 	}
 
 	var kind, message string
@@ -23,10 +23,10 @@ func (b *Town) transferItem(actorID string, actorCell CellPosition, action Actio
 			reachable = b.openContainerInReach(actorCell, from.HolderID)
 		}
 		if !reachable {
-			return spatialEffect{}, targetUnavailable()
+			return spatialEffect{}, b.targetUnavailable()
 		}
 		if item.Kind != Item || !item.Portable {
-			return spatialEffect{}, &actionFailure{"not_portable", "You can't pick that up."}
+			return spatialEffect{}, b.actionFail("not_portable", "fail-not-portable", "You can't pick that up.")
 		}
 		if failure := b.canCarry(actorID, item, true); failure != nil {
 			return spatialEffect{}, failure
@@ -40,7 +40,7 @@ func (b *Town) transferItem(actorID string, actorCell CellPosition, action Actio
 		}
 	case ActionPut:
 		if !b.openContainerInReach(actorCell, args.Container) {
-			return spatialEffect{}, targetUnavailable()
+			return spatialEffect{}, b.targetUnavailable()
 		}
 		item.Placement = Placement{HolderID: args.Container}
 		kind = "item_put"

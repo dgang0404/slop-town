@@ -211,17 +211,17 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 	at := actor.Placement.Cell
 	switch {
 	case at.FloorID == bz.FloorID:
-		return spatialEffect{}, &actionFailure{"already_in_state", "You are already in " + name + "."}
+		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
 	case at.FloorID != b.FloorID:
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Go out first."}
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
 	case !b.openAt(bz, b.now) && bz.Worker != actorID:
-		return spatialEffect{}, &actionFailure{"locked", capitalize(name) + " is closed."}
+		return spatialEffect{}, b.namedActionFail("locked", "fail-shop-closed", capitalize(name)+" is closed.", map[string]string{"name": capitalize(name)})
 	}
 	if at != bz.Outside {
 		arrived := func(c CellPosition) bool { return c == bz.Outside }
 		next, dir, ok := b.routeStep(at, arrived)
 		if !ok {
-			return spatialEffect{}, &actionFailure{"route_blocked", "You can't see a way into " + name + "."}
+			return spatialEffect{}, b.namedActionFail("route_blocked", "fail-route-into-place", "You can't see a way into "+name+".", map[string]string{"place": name})
 		}
 		toward := b.walkTowardMessage(name)
 		effect, failure := b.walkTowards(actorID, actor, next, dir, toward, toward, false)

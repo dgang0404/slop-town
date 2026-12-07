@@ -337,17 +337,17 @@ func (b *Town) addHome() {
 func (b *Town) goHome(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	home := b.homeOf(actorID)
 	if home == nil {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "You have no home to go to here."}
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-no-home-here", "You have no home to go to here.")
 	}
 	at := actor.Placement.Cell
 	if b.atHome(at) {
-		return spatialEffect{}, &actionFailure{"already_in_state", "You are already home."}
+		return spatialEffect{}, b.actionFail("already_in_state", "fail-already-home", "You are already home.")
 	}
 	if at != home.Outside {
 		arrived := func(c CellPosition) bool { return c == home.Outside }
 		next, dir, ok := b.routeStep(at, arrived)
 		if !ok {
-			return spatialEffect{}, &actionFailure{"route_blocked", "You can't find your way home from here."}
+			return spatialEffect{}, b.actionFail("route_blocked", "fail-route-home", "You can't find your way home from here.")
 		}
 		homeWalk := b.headHomeWalkingMessage()
 		return b.walkTowards(actorID, actor, next, dir, homeWalk, homeWalk, false)
@@ -366,7 +366,7 @@ func (b *Town) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actio
 			message: b.homeExitStreetMessage(), entityID: actorID, entity: actor}, nil
 	}
 	if home == nil {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "You aren't inside anywhere you can go out from."}
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-cant-go-out-from-here", "You aren't inside anywhere you can go out from.")
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = home.Outside, "", false
 	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: home.Outside, Target: b.placeLeft(home.FloorID)},
@@ -428,7 +428,7 @@ const (
 
 func (b *Town) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	if b.Home == nil || b.Home.Owner != actorID || !b.atHome(actor.Placement.Cell) {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "You can only sleep in your own bed, at home."}
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-sleep-only-home", "You can only sleep in your own bed, at home.")
 	}
 	bed := b.Entities[url.PathEscape(b.WorldID)+"/bed"]
 	if !inReach(actor.Placement.Cell, bed.Placement.Cell) && b.ContentVersion >= readableVersion {
@@ -440,7 +440,7 @@ func (b *Town) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actio
 		}
 	}
 	if !inReach(actor.Placement.Cell, bed.Placement.Cell) {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Walk to the " + bed.Name + " first."}
+		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-walk-to-bed", "Walk to the "+bed.Name+" first.", map[string]string{"name": bed.Name})
 	}
 	recovery := EventPayload{
 		ReliefStarted:     b.ContentVersion >= emotionContentVersion && actor.Fatigue == fatigueLimit,

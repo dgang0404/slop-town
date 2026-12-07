@@ -118,7 +118,7 @@ func (b *Town) read(actorID string, actor SpatialEntity, itemID string) (spatial
 	}
 	item := b.Entities[itemID]
 	if item.Placement.HolderID != actorID {
-		return spatialEffect{}, &actionFailure{"target_unavailable", "You need to be holding it to read it."}
+		return spatialEffect{}, b.actionFail("target_unavailable", "fail-hold-to-read", "You need to be holding it to read it.")
 	}
 	if item.ReadingLevel == 0 {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing written on the " + item.Name + "."}

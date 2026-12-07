@@ -56,27 +56,28 @@ func (b *Town) outgoingPhone(view Observation, destination string) string {
 
 func (b *Town) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < phoneContentVersion {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no telephone service here."}
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-no-phone-service", "There is no telephone service here.")
 	}
 	if !validID(p.Args.Target) || p.Args != (ActionArgs{Target: p.Args.Target}) {
 		return spatialEffect{}, &actionFailure{"invalid_request", "Choose one person or telephone number to call."}
 	}
 	caller := view.ObserverID
 	book := b.contactBook(caller, ActionCall)
-	ref, failure := book.targets(p.Args.Target, ActionCall).selectTarget(p.Args.Target, p.ByName, p.Observed.Target)
+	targets := book.targets(p.Args.Target, ActionCall)
+	ref, failure := b.selectTarget(targets, p.Args.Target, p.ByName, p.Observed.Target)
 	if failure != nil {
 		if failure.code == "ambiguous_target" {
-			return spatialEffect{}, &actionFailure{failure.code, "That name matches several people in your phone book."}
+			return spatialEffect{}, b.actionFail(failure.code, "fail-phone-ambiguous", "That name matches several people in your phone book.")
 		}
-		return spatialEffect{}, &actionFailure{"number_unknown", "You need a telephone number they shared with you."}
+		return spatialEffect{}, b.actionFail("number_unknown", "fail-number-unknown", "You need a telephone number they shared with you.")
 	}
 	number, destination := b.phoneLine(ref)
 	from := b.outgoingPhone(view, destination)
 	if from == "" {
 		if b.canUsePhone(view, destination) {
-			return spatialEffect{}, &actionFailure{"same_phone", "That number rings here. Use another phone to call it."}
+			return spatialEffect{}, b.actionFail("same_phone", "fail-same-phone", "That number rings here. Use another phone to call it.")
 		}
-		return spatialEffect{}, &actionFailure{"phone_unavailable", "You need a working phone within reach."}
+		return spatialEffect{}, b.actionFail("phone_unavailable", "fail-phone-unreachable", "You need a working phone within reach.")
 	}
 	name := b.Entities[ref].Name
 	payload := EventPayload{Target: ref, Call: DialedLine{From: from, To: destination, Number: number}}

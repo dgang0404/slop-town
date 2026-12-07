@@ -82,7 +82,7 @@ func (b *Town) askOneAtTable(view Observation, line SpeechLine) (spatialEffect, 
 	}
 	listening, err := b.Observe(view.Scope, line.To)
 	if err != nil {
-		return spatialEffect{}, targetUnavailable()
+		return spatialEffect{}, b.targetUnavailable()
 	}
 	x := b.answer(view.ObserverID, listening, question)
 	x.Statement = SpeechLine{Topic: tableTopic, Intent: line.Intent}

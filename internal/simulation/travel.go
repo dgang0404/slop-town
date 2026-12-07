@@ -110,15 +110,15 @@ func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatia
 		return b.goOut(actorID, actor) // “Go out to the street” from a shop or home goes out.
 	}
 	if b.atHome(at) {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Go out first."}
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
 	}
 	if b.inPlace(at, space) {
-		return spatialEffect{}, &actionFailure{"already_in_state", "You are already in " + name + "."}
+		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
 	}
 	arrived := func(c CellPosition) bool { return b.inPlace(c, space) }
 	next, dir, ok := b.routeStep(at, arrived)
 	if !ok {
-		return spatialEffect{}, &actionFailure{"route_blocked", "You can't see a way into " + name + "."}
+		return spatialEffect{}, b.namedActionFail("route_blocked", "fail-route-into-place", "You can't see a way into "+name+".", map[string]string{"place": name})
 	}
 	walking, arriving := b.walkTowardMessage(name), b.goIntoPlaceMessage(name)
 	if space == b.StreetID {

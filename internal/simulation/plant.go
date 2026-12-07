@@ -56,7 +56,7 @@ func (g plantGrowth) valid(tick, leafDelay, regrowthDelay int64, regrowth bool) 
 func (b *Town) water(actor SpatialEntity, ref string) (spatialEffect, *actionFailure) {
 	plant := b.Entities[ref]
 	if b.ContentVersion < plantContentVersion || plant.Kind != Planter || !inReach(actor.Placement.Cell, plant.Placement.Cell) {
-		return spatialEffect{}, targetUnavailable()
+		return spatialEffect{}, b.targetUnavailable()
 	}
 	if plant.Growth.WateredTick != 0 {
 		return spatialEffect{}, &actionFailure{"already_in_state", "The soil is already damp."}
@@ -76,7 +76,7 @@ func sprigID(planter string, harvest int) string {
 func (b *Town) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 	plant := b.Entities[ref]
 	if b.ContentVersion < harvestContentVersion || plant.Kind != Planter || !inReach(b.Entities[actorID].Placement.Cell, plant.Placement.Cell) {
-		return spatialEffect{}, targetUnavailable()
+		return spatialEffect{}, b.targetUnavailable()
 	}
 	switch plant.Growth.condition(b.ContentVersion >= regrowthContentVersion) {
 	case clippedStems:

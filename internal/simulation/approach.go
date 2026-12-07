@@ -30,7 +30,7 @@ func (b *Town) approach(actorID, target string) (spatialEffect, *actionFailure) 
 	start := actor.Placement.Cell
 	dest, err := b.PositionOf(target)
 	if err != nil {
-		return spatialEffect{}, targetUnavailable()
+		return spatialEffect{}, b.targetUnavailable()
 	}
 	if inReach(start, dest) {
 		return spatialEffect{}, &actionFailure{"within_reach", "You are already within reach of the " + b.Entities[target].Name + "."}

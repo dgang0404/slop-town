@@ -60,12 +60,12 @@ func (b *Town) postLetter(actor string, p Proposal) (spatialEffect, *actionFailu
 		return spatialEffect{}, &actionFailure{"invalid_request", "Write one line of up to 500 printable characters."}
 	}
 	targets := Observation{Targets: b.contactBook(actor, ActionPost).People}
-	ref, failure := targets.selectTarget(args.Target, p.ByName, p.Observed.Target)
-	if failure != nil {
+	ref, failure := b.selectTarget(targets, args.Target, p.ByName, p.Observed.Target)
+		if failure != nil {
 		if failure.code == "ambiguous_target" {
-			return spatialEffect{}, &actionFailure{failure.code, "That name matches several people in your address book."}
+			return spatialEffect{}, b.actionFail(failure.code, "fail-address-ambiguous", "That name matches several people in your address book.")
 		}
-		return spatialEffect{}, &actionFailure{"address_unknown", "You need a mailing address they shared with you."}
+		return spatialEffect{}, b.actionFail("address_unknown", "fail-address-unknown", "You need a mailing address they shared with you.")
 	}
 	c := b.contact(actor, ref, ActionPost)
 	return spatialEffect{kind: "letter_posted", entityID: actor, entity: b.Entities[actor],
@@ -80,7 +80,7 @@ func (b *Town) readLetter(actor string) (spatialEffect, *actionFailure) {
 				message: b.readLetterMessage(b.Entities[l.From].Name, l.Body)}, nil
 		}
 	}
-	return spatialEffect{}, &actionFailure{"no_letter", "You have no unread letters."}
+	return spatialEffect{}, b.actionFail("no_letter", "fail-no-unread-letters", "You have no unread letters.")
 }
 
 // Workers can open their post or answer it during a free turn. A reply never asks for another acknowledgment.

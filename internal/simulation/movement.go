@@ -42,10 +42,6 @@ type actionFailure struct {
 	message string
 }
 
-func targetUnavailable() *actionFailure {
-	return &actionFailure{"target_unavailable", "You can't reach that target."}
-}
-
 // resolveSpatial plans an action against the actor's view before anyone moves.
 func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actionFailure) {
 	if b.Entities[actorID].Dead {
@@ -192,15 +188,15 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return spatialEffect{}, &actionFailure{"invalid_request", "Unknown spatial action."}
 	}
 	var failure *actionFailure
-	args.Target, failure = view.selectTarget(args.Target, p.ByName, p.Observed.Target)
+	args.Target, failure = b.selectTarget(view, args.Target, p.ByName, p.Observed.Target)
 	if failure != nil {
 		if action == ActionExamine && failure.code == "target_unavailable" {
-			return spatialEffect{}, &actionFailure{failure.code, "You can't see that here."}
+			return spatialEffect{}, b.actionFail(failure.code, "fail-examine-not-here", "You can't see that here.")
 		}
 		return spatialEffect{}, failure
 	}
 	if action == ActionPut || action == ActionGive {
-		args.Container, failure = view.selectTarget(args.Container, p.ByName, p.Observed.Container)
+		args.Container, failure = b.selectTarget(view, args.Container, p.ByName, p.Observed.Container)
 		if failure != nil {
 			return spatialEffect{}, failure
 		}
@@ -249,7 +245,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		door := b.Entities[args.Target]
 		if door.Kind != Door || !inReach(actor.Placement.Cell, door.Placement.Cell) {
-			return spatialEffect{}, &actionFailure{"target_unavailable", "You need a door within reach to knock on."}
+			return spatialEffect{}, b.actionFail("target_unavailable", "fail-need-door-knock", "You need a door within reach to knock on.")
 		}
 		effect := spatialEffect{kind: "door_knocked", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
 			message: b.knockOnMessage(door.Name)}
@@ -276,7 +272,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		listener := b.Entities[args.Target]
 		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
-			return spatialEffect{}, targetUnavailable()
+			return spatialEffect{}, b.targetUnavailable()
 		}
 		if b.ContentVersion >= greetingsVersion && b.familiar(args.Target, view.ObserverID) ||
 			b.ContentVersion >= everydayVersion && b.introducedTo(args.Target, view.ObserverID) {
@@ -320,7 +316,7 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	if !ok {
 		return spatialEffect{}, &actionFailure{"invalid_request", "Choose north, south, east or west."}
 	}
-	blocked := &actionFailure{"movement_blocked", "You can't move there."}
+	blocked := b.actionFail("movement_blocked", "fail-movement-blocked", "You can't move there.")
 	if !b.isFloorCell(dest) {
 		return spatialEffect{}, blocked
 	}
@@ -360,22 +356,22 @@ func manhattanDistance(a, b CellPosition) int {
 func (b *Town) setOpen(actorID string, actorCell CellPosition, target string, open bool) (spatialEffect, *actionFailure) {
 	entity := b.Entities[target]
 	if (entity.Kind != Door && entity.Kind != Container) || !inReach(actorCell, entity.Placement.Cell) {
-		return spatialEffect{}, targetUnavailable()
+		return spatialEffect{}, b.targetUnavailable()
 	}
 	name := entity.Name
 	if entity.Kind == Door && b.GeneratorVersion < 3 && !b.isFrontDoor(target) {
 		name = "door"
 	}
 	if b.lockedTo(target, actorID) {
-		return spatialEffect{}, &actionFailure{"locked", "The " + name + " is locked."}
+		return spatialEffect{}, b.namedActionFail("locked", "fail-locked", "The "+name+" is locked.", map[string]string{"name": name})
 	}
 	if entity.Open == open {
-		return spatialEffect{}, &actionFailure{"already_in_state", "The " + name + " is already in that position."}
+		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-open-state", "The "+name+" is already in that position.", map[string]string{"name": name})
 	}
 	if entity.Kind == Door && !open {
 		for id, occupant := range b.Entities {
 			if id != target && occupant.Placement.Cell == entity.Placement.Cell {
-				return spatialEffect{}, &actionFailure{"doorway_occupied", "The doorway is occupied."}
+				return spatialEffect{}, b.actionFail("doorway_occupied", "fail-doorway-occupied", "The doorway is occupied.")
 			}
 		}
 	}
