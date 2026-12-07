@@ -36,7 +36,10 @@ func (b *Town) phoneLine(person string) (number, handset string) {
 
 func (b *Town) shareNumberWords(person string) string {
 	number, handset := b.phoneLine(person)
-	return "You can reach me on " + number + " at the " + b.Entities[handset].Name + "."
+	name := b.Entities[handset].Name
+	return b.fillPhrase("phone-share-number", "You can reach me on "+number+" at the "+name+".", map[string]string{
+		"number": number, "handset": name,
+	})
 }
 
 func (b *Town) canUsePhone(view Observation, ref string) bool {

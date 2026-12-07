@@ -77,12 +77,12 @@ func (b *Town) Book(actor string, now int64, visit func(func(Event) error) error
 			chapter := BookChapter{}
 			var titles []string
 			for i := max(current+1, 0); i <= stage; i++ {
-				titles = append(titles, play.Play.Stages[i].Title)
+				titles = append(titles, b.playStageTitle(play.Play, i))
 			}
 			if stage >= 0 {
 				chapter.Title = strings.Join(titles, " · ")
 				if lines := play.Play.Stages[stage].Lines; len(lines) > 0 {
-					chapter.Line = "“" + lines[0].Text + "” — " + lines[0].Source
+					chapter.Line = b.playStageLineQuoted(lines[0])
 				}
 			}
 			current = stage

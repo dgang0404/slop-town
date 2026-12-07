@@ -162,7 +162,7 @@ func (b *Town) questBy(giver string) (int, bool) {
 func (b *Town) helpReply(speaker, listener string) (reply, quest string) {
 	i, ok := b.questBy(listener)
 	if !ok {
-		return "Not right now, thanks.", ""
+		return b.phrase("help-no", "Not right now, thanks."), ""
 	}
 	q := b.Quests[i]
 	want, _ := b.wantFor(q.Want)

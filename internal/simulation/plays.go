@@ -253,7 +253,7 @@ func (b *Town) playOpening(p PlayProgress, tick int64) string {
 		return ""
 	}
 	e := lines[seededSample(b.Seed, "play/line/pick", uint64(day))%uint64(len(lines))]
-	return "“" + e.Text + "” — " + e.Source
+	return b.playStageLineQuoted(e)
 }
 
 // PlayLine describes a character's play for developer tools: “Hamlet, 3 of 4
@@ -269,7 +269,7 @@ func (b *Town) PlayLine(actor string, visit func(func(Event) error) error) (stri
 	}
 	var titles []string
 	for i := range p.Reached {
-		titles = append(titles, p.Play.Stages[i].Title)
+		titles = append(titles, b.playStageTitle(p.Play, i))
 	}
 	return fmt.Sprintf("%s, %d of %d stages: %s", p.Play.Name, len(p.Reached), len(p.Play.Stages), strings.Join(titles, "; ")), nil
 }

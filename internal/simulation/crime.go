@@ -208,27 +208,28 @@ func (b *Town) FoundLine() string {
 // crimePlace is where the body lies, as the town would say it: in the
 // victim's home, or by the nearest door on the street.
 func (b *Town) crimePlace() string {
+	street := b.StreetName()
 	if b.Mystery.Place == PlaceHome {
-		return b.possessiveFrom(narrationPronounVersion, b.Mystery.Victim) + " home at " + b.Address(b.Mystery.Victim)
+		return b.crimePlaceAtHome(b.possessiveFrom(narrationPronounVersion, b.Mystery.Victim), b.Address(b.Mystery.Victim))
 	}
 	at := b.Entities[b.Mystery.Victim].Placement.Cell
 	if at == b.streetEnd() && b.ContentVersion >= rereadVersion {
-		return "the street at the far end of " + b.StreetName() // Not by the door of whoever lives there (reread.go).
+		return b.crimePlaceStreetFarEnd(street) // Not by the door of whoever lives there (reread.go).
 	}
 	for _, h := range b.Homes {
 		if h.Outside == at {
-			return "the street outside " + strconv.Itoa(h.Number) + " " + b.StreetName()
+			return b.crimePlaceOutsideHome(strconv.Itoa(h.Number), street)
 		}
 	}
 	for _, bz := range b.Businesses {
 		if bz.Outside == at {
-			return "the street outside the " + b.shopName(&bz)
+			return b.crimePlaceOutsideShop(b.shopName(&bz))
 		}
 	}
 	if at == b.streetEnd() {
-		return "the far end of " + b.StreetName()
+		return b.crimePlaceFarEnd(street)
 	}
-	return b.StreetName()
+	return b.crimePlaceOnStreet(street)
 }
 
 // narration fills in one of the mod's narrator lines.

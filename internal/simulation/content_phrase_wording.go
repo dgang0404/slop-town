@@ -88,6 +88,34 @@ func (b *Town) contentPackPhraseIDs() []string {
 		extra = append(extra, id)
 		seen[id] = true
 	}
+	basePlay := map[string]bool{}
+	for _, p := range plays {
+		basePlay[p.ID] = true
+	}
+	for _, p := range b.playList() {
+		if basePlay[p.ID] {
+			continue
+		}
+		for i := range p.Stages {
+			id := playStageTitleID(p.ID, i)
+			if seen[id] {
+				continue
+			}
+			extra = append(extra, id)
+			seen[id] = true
+		}
+		for _, s := range p.Stages {
+			for _, l := range s.Lines {
+				for _, id := range []string{playLineTextID(l.ID), playLineSourceID(l.ID)} {
+					if seen[id] {
+						continue
+					}
+					extra = append(extra, id)
+					seen[id] = true
+				}
+			}
+		}
+	}
 	if b.Content != nil {
 		for _, w := range b.Content.Weapons {
 			for _, id := range []string{"weapon-harm-" + w.ID, "weapon-trace-" + w.ID} {

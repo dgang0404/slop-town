@@ -290,7 +290,7 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 		if play, ok := b.playOf(actor, beats); ok {
 			for stage, tick := range play.Reached {
 				if i := slices.IndexFunc(ticks, func(t int64) bool { return t >= tick }); i >= 0 {
-					entries[i].Stage = play.Play.Stages[stage].Title
+					entries[i].Stage = b.playStageTitle(play.Play, stage)
 				}
 			}
 			for i := range entries {
