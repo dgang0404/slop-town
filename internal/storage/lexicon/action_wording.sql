@@ -587,7 +587,9 @@ INSERT INTO pattern VALUES
  ('mystery-narration-found','Word spreads along the street like a chill: {victim} has been found in {place}, lying still.'),
  ('mystery-narration-wrong','{accused} stares at you, hurt and astonished. Whoever did this is still out there.'),
  ('mystery-narration-solved','It all fits at last. {culprit} did it, in {place}, with the {weapon}, because they {motive}. The town breathes out, and remembers {victim} kindly.'),
- ('mystery-narration-escaped','Days pass, and the trail goes cold. {culprit} {motive}, and will never answer for it.');
+ ('mystery-narration-escaped','Days pass, and the trail goes cold. {culprit} {motive}, and will never answer for it.'),
+ ('setting-lasting-quarrel','{one} and {other} haven''t got on since they quarrelled, {when}.'),
+ ('setting-lasting-married','{couple} married {when}.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

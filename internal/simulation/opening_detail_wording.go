@@ -3,12 +3,14 @@ package simulation
 
 import "strings"
 
-const openingDetailWordingVersion = 162
+const openingDetailWordingVersion = 163
 
 var openingDetailPhraseIDs = []string{
 	"setting-town-workplace-age",
 	"setting-town-shop-opened",
 	"setting-town-shop-age",
+	"setting-lasting-quarrel",
+	"setting-lasting-married",
 	"mystery-narration-found",
 	"mystery-narration-wrong",
 	"mystery-narration-solved",
@@ -43,6 +45,26 @@ func (b *Town) shopAgeLine(shop, years string, first bool) string {
 		return b.fillPhrase("setting-town-shop-age", fallback, map[string]string{
 			"shop":  shop,
 			"years": years,
+		})
+	}
+	return fallback
+}
+
+func (b *Town) lastingQuarrelLine(one, other, when string) string {
+	fallback := one + " and " + other + " haven't got on since they quarrelled, " + when + "."
+	if b.ContentVersion >= openingDetailWordingVersion {
+		return b.fillPhrase("setting-lasting-quarrel", "{one} and {other} haven't got on since they quarrelled, {when}.", map[string]string{
+			"one": one, "other": other, "when": when,
+		})
+	}
+	return fallback
+}
+
+func (b *Town) lastingMarriageLine(couple, when string) string {
+	fallback := couple + " married " + when + "."
+	if b.ContentVersion >= openingDetailWordingVersion {
+		return b.fillPhrase("setting-lasting-married", "{couple} married {when}.", map[string]string{
+			"couple": couple, "when": when,
 		})
 	}
 	return fallback

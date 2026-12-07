@@ -17,6 +17,19 @@ func TestTownAgesUseCatalog(t *testing.T) {
 	}
 }
 
+func TestLastingTiePhrasesLoadFromCatalog(t *testing.T) {
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	if b.Phrases["setting-lasting-quarrel"] == "" || b.Phrases["setting-lasting-married"] == "" {
+		t.Fatal("missing lasting tie phrases")
+	}
+	for seed := range int64(30) {
+		b := townWith(t, seed, TownVillage, 0, -1, nil).town
+		if tie := b.lastingTie(); tie != "" && strings.Contains(tie, "{") {
+			t.Fatal(seed, tie)
+		}
+	}
+}
+
 func TestMysteryNarrationFromCatalog(t *testing.T) {
 	lists, err := ComposeContent([]Pack{mysteryPack()})
 	if err != nil {

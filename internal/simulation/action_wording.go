@@ -352,7 +352,7 @@ func (b *Town) phrase(id, fallback string) string {
 			if strings.HasPrefix(id, "mystery-narration-") && b.ContentVersion < openingDetailWordingVersion {
 				return fallback
 			}
-			if id == "setting-town-workplace-age" || id == "setting-town-shop-opened" || id == "setting-town-shop-age" {
+			if strings.HasPrefix(id, "setting-lasting-") || id == "setting-town-workplace-age" || id == "setting-town-shop-opened" || id == "setting-town-shop-age" {
 				if b.ContentVersion < openingDetailWordingVersion {
 					return fallback
 				}

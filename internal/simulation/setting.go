@@ -129,12 +129,12 @@ func (b *Town) lastingTie() string {
 	for i := len(b.History) - 1; i >= 0; i-- {
 		e := b.History[i]
 		if e.Kind == pastQuarrel && (b.Entities[e.Actor].Affection[e.Other] < 0 || b.Entities[e.Other].Affection[e.Actor] < 0) {
-			return capitalize(b.called(e.Actor)) + " and " + b.called(e.Other) + " haven't got on since they quarrelled, " + ago(e.Season) + "."
+			return b.lastingQuarrelLine(capitalize(b.called(e.Actor)), b.called(e.Other), ago(e.Season))
 		}
 	}
 	for i := len(b.History) - 1; i >= 0; i-- {
 		if e := b.History[i]; e.Kind == pastMarried {
-			return b.couple(e.Actor, e.Other) + " married " + ago(e.Season) + "."
+			return b.lastingMarriageLine(b.couple(e.Actor, e.Other), ago(e.Season))
 		}
 	}
 	return ""

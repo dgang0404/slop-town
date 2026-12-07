@@ -373,7 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
-	// openingDetailWordingVersion (162, in opening_detail_wording.go): shop-age blurbs and mystery narrator lines come from the catalog.
+	// openingDetailWordingVersion (163, in opening_detail_wording.go): shop-age blurbs, lasting ties and mystery narrator lines come from the catalog.
 	// settingWordingVersion (161, in setting_wording.go): world and origin opening lines come from the catalog.
 	// contentPhraseWordingVersion (159, in content_phrase_wording.go): pack goal and epigraph lines load from the catalog when present.
 	// epigraphWordingVersion (158, in epigraph_wording.go): base-game day-opening lines and sources come from the catalog.
