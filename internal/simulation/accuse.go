@@ -177,7 +177,7 @@ func (b *Town) motiveText() string {
 	m := b.Mystery
 	for _, x := range b.Content.Motives {
 		if x.ID == m.Motive {
-			return strings.ReplaceAll(x.Text, "{victim}", b.Entities[m.Victim].Name)
+			return b.catalogMotiveText(x.ID, x.Text, b.Entities[m.Victim].Name)
 		}
 	}
 	return ""

@@ -88,6 +88,32 @@ func (b *Town) contentPackPhraseIDs() []string {
 		extra = append(extra, id)
 		seen[id] = true
 	}
+	if b.Content != nil {
+		for _, w := range b.Content.Weapons {
+			for _, id := range []string{"weapon-harm-" + w.ID, "weapon-trace-" + w.ID} {
+				if seen[id] {
+					continue
+				}
+				extra = append(extra, id)
+				seen[id] = true
+			}
+			if w.Look != "" {
+				id := "weapon-look-" + w.ID
+				if !seen[id] {
+					extra = append(extra, id)
+					seen[id] = true
+				}
+			}
+		}
+		for _, m := range b.Content.Motives {
+			id := "motive-" + m.ID
+			if seen[id] {
+				continue
+			}
+			extra = append(extra, id)
+			seen[id] = true
+		}
+	}
 	return extra
 }
 

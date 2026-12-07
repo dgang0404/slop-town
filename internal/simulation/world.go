@@ -373,7 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
-	// actionFailureWordingVersion (175, in action_failure_wording.go): pack list stories, intro refusals and related refusal lines come from the catalog.
+	// mysteryPackWordingVersion (176, in mystery_pack_wording.go): shipped mystery weapon and motive blurbs come from the catalog.
 	// playerMomentWordingVersion (171, in player_moment_wording.go): sleep and examination finding shells come from the catalog.
 	// dialogueShellWordingVersion (170, in dialogue_shell_wording.go): composed say, tell, table and cut-in dialogue shells come from the catalog.
 	// spatialWordingVersion (169, in spatial_wording.go): read, mail, phone, harvest and other live action lines come from the catalog.
@@ -428,7 +428,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = actionFailureWordingVersion
+	latestContentVersion = mysteryPackWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -471,7 +471,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = actionFailureWordingVersion
+		b.ContentVersion = latestContentVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}

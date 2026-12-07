@@ -22,8 +22,8 @@ func (b *Town) weaponLook(e SpatialEntity) string {
 		return ""
 	}
 	w, ok := b.weaponKind(e)
-	if !ok || w.Look == "" {
+	if !ok {
 		return ""
 	}
-	return "It's " + w.Look
+	return b.weaponLookLine(w)
 }

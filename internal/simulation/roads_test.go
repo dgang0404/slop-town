@@ -153,7 +153,7 @@ func roadThings(t *testing.T, seed int64) (named []string) {
 	wound := b.Entities[b.Mystery.Victim].CloseDetail
 	for id, e := range b.Entities {
 		w, ok := b.weaponKind(e)
-		if !ok || e.CloseDetail == "" || w.Harm != wound {
+		if !ok || e.CloseDetail == "" || b.weaponHarmText(w) != wound {
 			continue
 		}
 		if holder := e.Placement.HolderID; holder != "" && b.Entities[holder].Kind == Actor {

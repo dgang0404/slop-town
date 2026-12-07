@@ -176,9 +176,9 @@ func (b *Town) commitCrime(event Event) {
 	kind, _ := b.weaponKind(weapon)
 	v := b.Entities[m.Victim]
 	v.Dead, v.Seated, v.HiddenBehind, v.BusyWith, v.BusyUntil = true, false, "", "", 0
-	v.CloseDetail = kind.Harm
+	v.CloseDetail = b.weaponHarmText(kind)
 	b.Entities[m.Victim] = v
-	weapon.CloseDetail = kind.Trace
+	weapon.CloseDetail = b.weaponTraceText(kind)
 	b.Entities[m.Weapon] = weapon
 	m.Done, m.CrimeTick = true, event.Tick
 	b.Mystery = &m

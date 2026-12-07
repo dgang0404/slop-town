@@ -48,7 +48,7 @@ func TestTheCrime(t *testing.T) {
 		victim, weapon := b.Entities[m.Victim], b.Entities[m.Weapon]
 		kind, _ := b.weaponKind(weapon)
 		pos, _ := b.PositionOf(m.Weapon)
-		if !victim.Dead || victim.CloseDetail != kind.Harm || weapon.CloseDetail != kind.Trace || !b.Mystery.Found ||
+		if !victim.Dead || victim.CloseDetail != b.weaponHarmText(kind) || weapon.CloseDetail != b.weaponTraceText(kind) || !b.Mystery.Found ||
 			b.homeAt(pos) != b.homeOf(m.Culprit) || b.ClockMinute(b.Mystery.CrimeTick) < crimeEarliest {
 			t.Fatal(seed, victim, weapon, pos, b.Mystery)
 		}

@@ -56,7 +56,7 @@ func TestTheCulpritFears(t *testing.T) {
 		disposed++
 		w := c.town.Entities[m.Weapon]
 		kind, _ := c.town.weaponKind(w)
-		if w.Placement.HolderID != "" || w.Placement.Cell != c.town.streetEnd() || w.CloseDetail != kind.Trace {
+		if w.Placement.HolderID != "" || w.Placement.Cell != c.town.streetEnd() || w.CloseDetail != c.town.weaponTraceText(kind) {
 			t.Fatal(seed, "the weapon isn't left at the far end of the street", w)
 		}
 		if c.town.disposing(c.clock.Tick()) {

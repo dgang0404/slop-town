@@ -17,7 +17,7 @@ func TestAWeaponShowsItsBuild(t *testing.T) {
 		switch {
 		case w.Look == "" && look != "":
 			t.Fatal(w.ID, "showed a look it hasn't got:", look)
-		case w.Look != "" && look != "It's "+w.Look:
+		case w.Look != "" && look != b.weaponLookLine(w):
 			t.Fatal(w.ID, look)
 		case w.Look != "":
 			looked++
