@@ -5,9 +5,9 @@ import "strings"
 
 const contentPhraseWordingVersion = 159
 
-// contentGoalEpigraphPhraseIDs lists catalog phrase IDs for goals and epigraphs
-// on this town's merged content that are not already loaded from the base lists.
-func (b *Town) contentGoalEpigraphPhraseIDs() []string {
+// contentPackPhraseIDs lists catalog phrase IDs for pack goals, epigraphs and
+// settings on this town's merged content that are not already loaded from the base lists.
+func (b *Town) contentPackPhraseIDs() []string {
 	seen := map[string]bool{}
 	for _, id := range scenePresencePhraseIDs {
 		if strings.HasPrefix(id, "goal-") {
@@ -15,6 +15,9 @@ func (b *Town) contentGoalEpigraphPhraseIDs() []string {
 		}
 	}
 	for _, id := range epigraphPhraseIDs {
+		seen[id] = true
+	}
+	for _, id := range settingPhraseIDs {
 		seen[id] = true
 	}
 	var extra []string
@@ -38,6 +41,14 @@ func (b *Town) contentGoalEpigraphPhraseIDs() []string {
 			seen[id] = true
 		}
 	}
+	for _, s := range b.settingList() {
+		id := "setting-" + s.ID
+		if seen[id] {
+			continue
+		}
+		extra = append(extra, id)
+		seen[id] = true
+	}
 	return extra
 }
 
@@ -46,7 +57,7 @@ func (b *Town) optionalContentPhraseIDs() map[string]bool {
 		return nil
 	}
 	optional := map[string]bool{}
-	for _, id := range b.contentGoalEpigraphPhraseIDs() {
+	for _, id := range b.contentPackPhraseIDs() {
 		optional[id] = true
 	}
 	return optional

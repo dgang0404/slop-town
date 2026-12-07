@@ -563,7 +563,24 @@ INSERT INTO pattern VALUES
  ('epigraph-ill-met-source','A Midsummer Night''s Dream, Act 2, Scene 1'),
  ('goal-old-charms-hope','I''d like to learn the old charms my grandmother knew.'),
  ('goal-old-charms-pull','You find yourself wondering what charms this town keeps, and who would teach you.'),
- ('goal-old-charms-done','I learned the old charms at last.');
+ ('goal-old-charms-done','I learned the old charms at last.'),
+ ('setting-everyday-hours','Present day. An ordinary {place}, where everyone knows the baker''s hours.'),
+ ('setting-everyday-doorsteps','Present day. A quiet {place} of small shops, where news travels from doorstep to doorstep.'),
+ ('setting-everyday-off-the-road','Present day. A {place} a little off the main road, where most faces are known by sight.'),
+ ('setting-old-mill','{street} grew up around an old mill, long since turned into flats.'),
+ ('setting-drovers-road','{street} follows an old drovers'' road, and still bends where the cattle once did.'),
+ ('setting-railway','{street} grew when the railway came, and stayed when it went.'),
+ ('setting-market-lane','{street} was a market lane once, and the bakery''s ovens are the oldest thing on it.'),
+ ('setting-canal','{street} runs beside a canal nobody uses any more, and the old towpath is everyone''s shortcut.'),
+ ('setting-chapel','{street} grew up around a chapel that became a library, then a chapel again.'),
+ ('setting-quarry','{street} was built for the quarry workers, and the stone in its walls came from up the hill.'),
+ ('setting-orchard','{street} was laid over an old orchard, and a few of the apple trees still stand in back gardens.'),
+ ('setting-everyday-new-faces','Present day. A {place} where families stay for generations, and newcomers are a talking point.'),
+ ('setting-everyday-weekdays','Present day. A working {place}, busy on weekdays and slow on Sundays.'),
+ ('setting-folk-charms','Present day, with a little folk magic. A {place} where hedge witches sell charms, and nobody thinks it strange.'),
+ ('setting-folk-brews','Present day, with a little folk magic. A {place} where a brew for a cough is as ordinary as bread.'),
+ ('setting-wishing-well','{street} grew up around a well said to grant small wishes, if asked politely.'),
+ ('setting-moon-market','{street} began as a moonlit market for herbs, and the herb sellers never quite left.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

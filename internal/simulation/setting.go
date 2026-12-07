@@ -65,12 +65,8 @@ func (b *Town) settingLine(kind string) string {
 	if len(lines) == 0 {
 		return ""
 	}
-	place := "town"
-	if b.Town == TownVillage {
-		place = "village"
-	}
-	text := lines[seededSample(b.Seed, "setting/"+kind, 0)%uint64(len(lines))].Text
-	return strings.NewReplacer("{place}", place, "{street}", b.StreetName()).Replace(text)
+	line := lines[seededSample(b.Seed, "setting/"+kind, 0)%uint64(len(lines))]
+	return b.settingText(line)
 }
 
 // townAges tells how long the bakery and the town's shops have stood.
