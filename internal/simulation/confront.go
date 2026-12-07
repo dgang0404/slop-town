@@ -43,12 +43,16 @@ var confrontReplies = map[string]string{
 	admitted:  "You're right. I made it up. I'm sorry.",
 }
 
-// confrontReply is what the response says: insisting on an alibi is about where they were.
-func confrontReply(response string, alibi bool) string {
+// confrontReplyText is what the response says: insisting on an alibi is about where they were.
+func (b *Town) confrontReplyText(response string, alibi bool) string {
 	if response == insisted && alibi {
-		return "Then they've forgotten. I know where I was."
+		return b.phrase("confront-reply-insisted-alibi", "Then they've forgotten. I know where I was.")
 	}
-	return confrontReplies[response]
+	id := map[string]string{
+		confessed: "confront-reply-confessed", silent: "confront-reply-silent",
+		insisted: "confront-reply-insisted", admitted: "confront-reply-admitted",
+	}[response]
+	return b.phrase(id, confrontReplies[response])
 }
 
 // foundLie is a claim someone told the owner firsthand, and the check that
@@ -141,7 +145,7 @@ func (b *Town) confrontExchange(speaker, listener string, sequence uint64) (Exch
 		return Exchange{}, false
 	}
 	response := b.confrontResponse(lies[i], speaker, listener)
-	return Exchange{Words: b.confrontWords(lies[i], listener), Reply: confrontReply(response, lies[i].claim.Alibi), Response: response,
+	return Exchange{Words: b.confrontWords(lies[i], listener), Reply: b.confrontReplyText(response, lies[i].claim.Alibi), Response: response,
 		Statement: SpeechLine{Topic: lies[i].claim.Witness, Intent: confrontIntent, Tone: "firm", Source: sequence}}, true
 }
 

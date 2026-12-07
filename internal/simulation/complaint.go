@@ -150,8 +150,8 @@ func (b *Town) complaintTableWords(fact NotebookEntry, owner, asker string) stri
 	return capitalized(name(fact.Subject)) + " complained to me" + about
 }
 
-func complaintAside(speaker string) string {
-	return "I heard the " + speaker + " complaining at the other table."
+func (b *Town) complaintAsideLine(speaker string) string {
+	return b.fillPhrase("check-in-aside-complaint", "I heard the "+speaker+" complaining at the other table.", map[string]string{"name": speaker})
 }
 
 func (b *Town) validHeardComplaints(e SpatialEntity) bool {

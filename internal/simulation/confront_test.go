@@ -69,7 +69,7 @@ func TestConfrontingALie(t *testing.T) {
 		lie := b.liesToConfront(player, m.Culprit)[0]
 		want := b.confrontResponse(lie, player, m.Culprit)
 		r := ask(t, c, m.Culprit, "confront", choice.Line)
-		if r.Status != "accepted" || !strings.Contains(r.Message, confrontReply(want, true)) {
+		if r.Status != "accepted" || !strings.Contains(r.Message, c.town.confrontReplyText(want, true)) {
 			t.Fatal(seed, r, want)
 		}
 		seen[want] = true

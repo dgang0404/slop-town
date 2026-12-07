@@ -36,15 +36,16 @@ func (b *Town) addressOf(person string) string {
 		return ""
 	}
 	if n := workerNumber(role); n > 0 && b.staffRole(role) {
-		return fmt.Sprintf("Box %d, Town Post", 1+n)
+		box := fmt.Sprint(1 + n)
+		return b.fillPhrase("mail-address-box", "Box "+box+", Town Post", map[string]string{"box": box})
 	}
 	switch role {
 	case "player":
-		return "Box 1, Town Post"
+		return b.fillPhrase("mail-address-box", "Box 1, Town Post", map[string]string{"box": "1"})
 	case "baker":
-		return "Box 2, Town Post"
+		return b.fillPhrase("mail-address-box", "Box 2, Town Post", map[string]string{"box": "2"})
 	case "porter":
-		return "Box 3, Town Post"
+		return b.fillPhrase("mail-address-box", "Box 3, Town Post", map[string]string{"box": "3"})
 	}
 	return ""
 }
