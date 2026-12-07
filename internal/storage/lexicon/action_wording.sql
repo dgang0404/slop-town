@@ -672,7 +672,14 @@ INSERT INTO pattern VALUES
  ('spatial-home-exit-bakery-stairs','You climb the stairs into the bakery.'),
  ('spatial-home-enter-porter-basement','You go down to the porter''s basement.'),
  ('spatial-home-exit-up-street','You climb up to the street.'),
- ('spatial-home-exit-street','You go out onto the street.');
+ ('spatial-home-exit-street','You go out onto the street.'),
+ ('spatial-read-failed','You try to read the {name}, but the words won''t come together.'),
+ ('spatial-read-pages','You read a few pages of the {name}.'),
+ ('spatial-post-letter','You post a letter to the {name} at {address}.'),
+ ('spatial-read-letter','You read a letter from the {name}. “{body}”'),
+ ('spatial-call-no-answer','You get no answer on the {name}’s line.'),
+ ('spatial-call-answered','The {name} answers your call. You ask, “{question}” The {name} replies, “{reply}”'),
+ ('spatial-harvest-mint','You harvest a mint sprig from the {name}.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

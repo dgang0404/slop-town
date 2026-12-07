@@ -14,4 +14,7 @@ func TestSpatialPhrasesLoadFromCatalog(t *testing.T) {
 	if b.takeItemMessage("spoon", false) != "You take the spoon." || b.goIntoPlaceMessage("bakery") != "You go into bakery." {
 		t.Fatal("spatial transfer and travel wording")
 	}
+	if b.readPagesMessage("book") != "You read a few pages of the book." || b.harvestMintSprigMessage("mint") != "You harvest a mint sprig from the mint." {
+		t.Fatal("spatial read and harvest wording")
+	}
 }

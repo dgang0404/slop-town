@@ -97,7 +97,7 @@ func (b *Town) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 			plant.Growth.Harvested = true
 		}
 		return spatialEffect{kind: "plant_harvested", payload: EventPayload{Target: ref, ItemID: sprigID(ref, count), HolderID: actorID},
-			entityID: ref, entity: plant, message: "You harvest a mint sprig from the " + plant.Name + "."}, nil
+			entityID: ref, entity: plant, message: b.harvestMintSprigMessage(plant.Name)}, nil
 	default:
 		return spatialEffect{}, &actionFailure{"action_unavailable", "There are no new leaves to harvest yet."}
 	}

@@ -81,7 +81,7 @@ func (b *Town) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFa
 	name := b.Entities[ref].Name
 	payload := EventPayload{Target: ref, Call: DialedLine{From: from, To: destination, Number: number}}
 	effect := spatialEffect{kind: "call_missed", entityID: caller, entity: b.Entities[caller], payload: payload,
-		message: "You get no answer on the " + name + "’s line."}
+		message: b.callNoAnswerMessage(name)}
 	listening, err := b.Observe(view.Scope, ref)
 	receiver := b.Entities[ref]
 	if err != nil || !b.canUsePhone(listening, destination) || receiver.Seated || receiver.HiddenBehind != "" || receiver.Fatigue == fatigueLimit {
@@ -94,7 +94,7 @@ func (b *Town) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFa
 	question, reply := b.spokenLines(x)
 	x.Words, x.Reply = "It’s the "+b.Entities[caller].Name+". "+question, reply
 	effect.payload.Dialogue = x
-	effect.message = "The " + name + " answers your call. You ask, “" + x.Words + "” The " + name + " replies, “" + reply + "”"
+	effect.message = b.callAnsweredMessage(name, x.Words, reply)
 	return effect, nil
 }
 

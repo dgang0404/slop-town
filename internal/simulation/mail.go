@@ -70,14 +70,14 @@ func (b *Town) postLetter(actor string, p Proposal) (spatialEffect, *actionFailu
 	c := b.contact(actor, ref, ActionPost)
 	return spatialEffect{kind: "letter_posted", entityID: actor, entity: b.Entities[actor],
 		payload: EventPayload{Target: ref, Address: c.Address, Body: args.Body},
-		message: "You post a letter to the " + b.Entities[ref].Name + " at " + c.Address + "."}, nil
+		message: b.postLetterMessage(b.Entities[ref].Name, c.Address)}, nil
 }
 
 func (b *Town) readLetter(actor string) (spatialEffect, *actionFailure) {
 	for _, l := range b.Letters {
 		if l.To == actor && l.Delivered && l.ReadTick == 0 {
 			return spatialEffect{kind: "letter_read", entityID: actor, entity: b.Entities[actor], payload: EventPayload{LetterSequence: l.Post, Target: l.From, Body: l.Body},
-				message: "You read a letter from the " + b.Entities[l.From].Name + ". “" + l.Body + "”"}, nil
+				message: b.readLetterMessage(b.Entities[l.From].Name, l.Body)}, nil
 		}
 	}
 	return spatialEffect{}, &actionFailure{"no_letter", "You have no unread letters."}

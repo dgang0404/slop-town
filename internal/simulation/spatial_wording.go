@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const spatialWordingVersion = 168
+const spatialWordingVersion = 169
 
 var spatialPhraseIDs = []string{
 	"spatial-knock-on", "spatial-knock-unanswered", "spatial-hide-behind",
@@ -15,6 +15,8 @@ var spatialPhraseIDs = []string{
 	"spatial-home-enter-house", "spatial-home-enter-apartment", "spatial-home-enter-van",
 	"spatial-home-exit-van", "spatial-home-enter-basement", "spatial-home-exit-bakery-stairs",
 	"spatial-home-enter-porter-basement", "spatial-home-exit-up-street", "spatial-home-exit-street",
+	"spatial-read-failed", "spatial-read-pages", "spatial-post-letter", "spatial-read-letter",
+	"spatial-call-no-answer", "spatial-call-answered", "spatial-harvest-mint",
 }
 
 func (b *Town) knockOnMessage(name string) string {
@@ -178,4 +180,36 @@ func homeExitPhraseID(b *Town, home *Home, style homeStyle) string {
 		return "spatial-home-exit-bakery-stairs"
 	}
 	return ""
+}
+
+func (b *Town) readFailedMessage(name string) string {
+	return b.fillPhrase("spatial-read-failed", "You try to read the "+name+", but the words won't come together.", map[string]string{"name": name})
+}
+
+func (b *Town) readPagesMessage(name string) string {
+	return b.fillPhrase("spatial-read-pages", "You read a few pages of the "+name+".", map[string]string{"name": name})
+}
+
+func (b *Town) postLetterMessage(name, address string) string {
+	fallback := "You post a letter to the " + name + " at " + address + "."
+	return b.fillPhrase("spatial-post-letter", fallback, map[string]string{"name": name, "address": address})
+}
+
+func (b *Town) readLetterMessage(name, body string) string {
+	fallback := "You read a letter from the " + name + ". “" + body + "”"
+	return b.fillPhrase("spatial-read-letter", fallback, map[string]string{"name": name, "body": body})
+}
+
+func (b *Town) callNoAnswerMessage(name string) string {
+	fallback := "You get no answer on the " + name + "’s line."
+	return b.fillPhrase("spatial-call-no-answer", fallback, map[string]string{"name": name})
+}
+
+func (b *Town) callAnsweredMessage(name, question, reply string) string {
+	fallback := "The " + name + " answers your call. You ask, “" + question + "” The " + name + " replies, “" + reply + "”"
+	return b.fillPhrase("spatial-call-answered", fallback, map[string]string{"name": name, "question": question, "reply": reply})
+}
+
+func (b *Town) harvestMintSprigMessage(name string) string {
+	return b.fillPhrase("spatial-harvest-mint", "You harvest a mint sprig from the "+name+".", map[string]string{"name": name})
 }
