@@ -6,7 +6,7 @@ Written after automated checks, not a hand-played terminal transcript. Spoilers 
 
 Depth roadmap item 4 and depth item 4 in the [depth plan](../plans/depth.md) are covered by `TestTownFreeTownOrdinaryPlay` in `cmd/sloptown/workplace_free_test.go`. Each listed village seed must:
 
-- Save at the latest content version (194, check-in states agree with their speaker; 193 added street jobs from catalog places).
+- Save at the latest content version (195, the book frames a resident as a neighbour; 194 made check-in states agree with their speaker; 193 added street jobs from catalog places).
 - Start with a catalog workplace whose `InteriorKind` is not `bakery`.
 - Reach street food on foot, take it, and still hold `town/stand-food` after quit and reopen.
 - Greet the table guest with ordinary conversation (`Hello.` or `You say …`).

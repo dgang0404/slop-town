@@ -44,17 +44,20 @@ type Play struct {
 
 // Stage is one stretch of a play's story.
 type Stage struct {
-	Title string     // The chapter's plain title: “A stranger in town”.
-	Beats []string   // The beats that reach it: a kind, or "felt:FEELING".
-	Same  bool       `json:",omitempty"` // It must be with the same person as the stage before.
-	Lines []Epigraph `json:",omitempty"` // Lines from the play for the days in this stage.
+	Title string // The chapter's plain title: “A stranger in town”.
+	// ResidentTitle replaces Title when the player starts known in town
+	// (residentFramingVersion): “A familiar town”.
+	ResidentTitle string     `json:",omitempty"`
+	Beats         []string   // The beats that reach it: a kind, or "felt:FEELING".
+	Same          bool       `json:",omitempty"` // It must be with the same person as the stage before.
+	Lines         []Epigraph `json:",omitempty"` // Lines from the play for the days in this stage.
 }
 
 // plays are the base game's: comedies and romances the town's own life can
 // follow, and three tragedies for towns with death.
 var plays = []Play{
 	{ID: "twelfth-night", Name: "Twelfth Night", Stages: []Stage{
-		{Title: "A stranger in town", Beats: []string{BeatPlace}, Lines: []Epigraph{
+		{Title: "A stranger in town", ResidentTitle: "A familiar town", Beats: []string{BeatPlace}, Lines: []Epigraph{
 			{"food-of-love", "If music be the food of love, play on.", "Twelfth Night, Act 1, Scene 1"}}},
 		{Title: "A new face", Beats: []string{BeatMet}, Lines: []Epigraph{
 			{"greatness", "Some are born great, some achieve greatness, and some have greatness thrust upon 'em.", "Twelfth Night, Act 2, Scene 5"}}},
@@ -64,7 +67,7 @@ var plays = []Play{
 			{"journeys-end", "Journeys end in lovers meeting.", "Twelfth Night, Act 2, Scene 3"}}},
 	}},
 	{ID: "as-you-like-it", Name: "As You Like It", Stages: []Stage{
-		{Title: "A stranger in town", Beats: []string{BeatPlace}, Lines: []Epigraph{
+		{Title: "A stranger in town", ResidentTitle: "A familiar town", Beats: []string{BeatPlace}, Lines: []Epigraph{
 			{"worlds-a-stage", "All the world's a stage, and all the men and women merely players.", "As You Like It, Act 2, Scene 7"}}},
 		{Title: "New faces", Beats: []string{BeatMet}, Lines: []Epigraph{
 			{"uses-of-adversity", "Sweet are the uses of adversity.", "As You Like It, Act 2, Scene 1"}}},

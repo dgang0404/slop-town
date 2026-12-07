@@ -109,7 +109,7 @@ func (b *Town) preview() []string {
 		lines = append(lines, intro)
 	}
 	you := b.phrase("preview-arrived-unknown", "You've just arrived in town, and nobody here knows you yet.")
-	if b.knownOnStart(b.TownsfolkID(1)) {
+	if b.startsAsResident() {
 		you = b.phrase("preview-arrived-known", "You've lived here a while, and know most faces.") // On easy, everyone is known from the start (known_before.go).
 	}
 	if g, ok := b.hoping(b.playerID()); ok {

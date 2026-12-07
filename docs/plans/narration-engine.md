@@ -427,3 +427,7 @@ Direction, to plan with the owner before building:
 - **Packs and mods can change how the game reads.** The voice of conversation and narration, including greeting style, reply wording and how much scene detail interrupts, should come from catalog rows a pack can replace or extend. A mystery pack can then read tense, a magic pack folksy, and a future Shakespearean voice could use the same mechanism. The simulation decides what happened, and the pack decides how it is told.
 
 Check this with the opening of the seed-42 base-game printout: the same commands should read like one ordinary moment.
+
+### Walks without “takes a step” (7 December 2026)
+
+Someone who keeps pace with the walking player is no longer told as “takes a step” on each leg. [Details](depth.md#walks-without-takes-a-step-7-december-2026)

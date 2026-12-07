@@ -6,7 +6,7 @@ The base game, with no mod. It uses the same seed as the two mystery printouts, 
 
 On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after As You Like It.**
 
-Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. Still open: the opening says the player has lived here a while, but the book calls them a stranger.
+Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -572,14 +572,12 @@ Day 1 of spring, year 1, 12:35 (around noon).
 
 > walk to the mint planter
 
-You walk toward the mint planter. Caspian Osei takes a step.
+You walk toward the mint planter.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • To the northeast: the open painted door.
   • Inside the bakery: the open cupboard.
-  • Caspian Osei takes a step.
 You reach the mint planter.
   • Inside the bakery: the bakery phone, the baker, the porter, and the prep bench.
-  • Caspian Osei takes a step.
 
 > examine the mint planter
 
@@ -653,10 +651,8 @@ You harvest a mint sprig from the mint planter. The mint planter is now cut back
 You walk toward the clerk.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
   • Inside the bakery: the open cupboard.
-  • Caspian Osei takes a step.
 You reach the clerk.
   • To the southeast: the closed Moreau door at number 2.
-  • Caspian Osei takes a step.
 
 > give the mint sprig to the clerk
 
@@ -968,9 +964,9 @@ Nothing much has happened today.
 
 > book
 The Book of a Life
-A stranger's days in a village of 10 on Honeysuckle Row, after As You Like It.
+A neighbour's days in a village of 10 on Honeysuckle Row, after As You Like It.
 
-Chapter 1 — A stranger in town
+Chapter 1 — A familiar town
 “All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1

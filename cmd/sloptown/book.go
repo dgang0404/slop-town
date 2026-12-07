@@ -21,7 +21,11 @@ import (
 func writeBook(dst io.Writer, book simulation.Book, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
 	fmt.Fprintln(out, "The Book of a Life")
-	subtitle := "A stranger's days in " + book.Town
+	lead := book.Lead
+	if lead == "" {
+		lead = "A stranger's days"
+	}
+	subtitle := lead + " in " + book.Town
 	if book.Play != "" {
 		subtitle += ", after " + book.Play
 	}

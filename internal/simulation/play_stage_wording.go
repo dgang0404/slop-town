@@ -33,6 +33,9 @@ func (b *Town) playStagePhraseIDs() []string {
 }
 
 func (b *Town) playStageTitle(p Play, index int) string {
+	if s := p.Stages[index]; s.ResidentTitle != "" && b.residentFraming() {
+		return b.phrase(playStageResidentTitleID(p.ID, index), s.ResidentTitle)
+	}
 	return b.phrase(playStageTitleID(p.ID, index), p.Stages[index].Title)
 }
 

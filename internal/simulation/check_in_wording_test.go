@@ -51,3 +51,27 @@ func TestShakenCheckInAgreesWithSpeaker(t *testing.T) {
 		t.Fatal("older town changed", got)
 	}
 }
+
+func TestBookFramesAResidentAsANeighbour(t *testing.T) {
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	twelfth := b.playList()[0]
+	if twelfth.ID != "twelfth-night" {
+		t.Fatal("first play", twelfth.ID)
+	}
+	b.Difficulty = Easy
+	if !b.startsAsResident() || b.bookLead() != "A neighbour's days" || b.playStageTitle(twelfth, 0) != "A familiar town" {
+		t.Fatal("resident framing", b.bookLead(), b.playStageTitle(twelfth, 0))
+	}
+	if b.Phrases["book-lead-resident"] == "" || b.Phrases["play-stage-twelfth-night-0-title-resident"] == "" {
+		t.Fatal("resident framing phrases not loaded from the catalog")
+	}
+	b.Difficulty = Hard
+	if b.startsAsResident() || b.bookLead() != "A stranger's days" || b.playStageTitle(twelfth, 0) != "A stranger in town" {
+		t.Fatal("newcomer framing", b.bookLead(), b.playStageTitle(twelfth, 0))
+	}
+	b.Difficulty = Easy
+	b.ContentVersion = verbAgreementVersion
+	if b.bookLead() != "A stranger's days" || b.playStageTitle(twelfth, 0) != "A stranger in town" {
+		t.Fatal("older town changed", b.bookLead())
+	}
+}

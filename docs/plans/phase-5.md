@@ -208,3 +208,7 @@ A new practice game takes its workers and their starting skills from the chosen 
 ## Check-in wording agreement (version 194, 7 December 2026)
 
 A shaken check-in now reads “she was having a hard time” in reports, overheard accounts and relays. “They were” and “you were” are unchanged. Older saves keep their original wording. The seed-42 base-game script was updated for the current cast, then replayed and reprinted. [Details and open notes](depth.md#check-in-states-agree-with-the-speaker-version-194-7-december-2026)
+
+## Book framing follows the opening (version 195, 7 December 2026)
+
+A player who starts known in town reads “A neighbour's days” and a first chapter called “A familiar town”. A newcomer keeps the stranger wording. Older saves are unchanged. [Details](depth.md#the-book-frames-a-resident-as-a-neighbour-version-195-7-december-2026)

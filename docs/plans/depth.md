@@ -797,6 +797,20 @@ The routine seed-42 replay printed “She said she were having a hard time.” F
 
 The seed-42 cast changed in earlier versions. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist, so three greetings in the [base-game script](../printouts/scripts/town-42-base-game.txt) reached nobody. The script now speaks to Lina Rossi at noon, Luis Moreau in the greengrocer's and Imani Kowalski in the evening. The [base-game printout](../printouts/town-42-base-game.md) was replayed, read and reprinted (960 lines). The mint errand still completes, and the book is told after *As You Like It*. The mystery, magic and stacked seed-42 printouts still show the earlier cast and were not replayed.
 
-Still open from that reading: the opening says “You've lived here a while, and know most faces,” but the book is titled “A stranger's days” and its first chapter “A stranger in town”. This is part of item 1 of the proposed ten (opening and book framing agree with resident or visitor). Walking narration still repeats “Caspian Osei takes a step” on each leg of a walk.
+Still open from that reading: the book's framing (fixed in version 195, below). Walking narration repeated “Caspian Osei takes a step” on each leg of a walk; fixed below.
 
 The full offline Go suite passed with the 45-minute timeout (simulation 1031 s). The Phase 0 check passed, including Go vet, all packages, binary builds and smoke pack validation. Both seed-42 SQLite smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed, read and reprinted).
+
+## The book frames a resident as a neighbour (version 195, 7 December 2026)
+
+This completes the framing part of item 1 of the proposed ten. The opening says “You've lived here a while, and know most faces” when the player starts known in town (on easy), and “You've just arrived in town” otherwise. The book now follows the same rule (`startsAsResident`, in the simulation). A resident's book is “A neighbour's days in …” and the first chapter of *Twelfth Night* and *As You Like It* is “A familiar town”. A newcomer keeps “A stranger's days” and “A stranger in town”. The wording comes from catalog rows `book-lead-*` and `play-stage-*-0-title-resident`, so a pack can replace it. The terminal only prints the book's `Lead`. Older towns keep the stranger wording. `TestBookFramesAResidentAsANeighbour` covers easy, hard and an older town.
+
+The seed-42 base-game printout was replayed. Only its book's subtitle and first chapter title changed, and the printout was updated. A hard seed-42 start still opens “You've just arrived in town” and its book reads “A stranger's days”.
+
+## Walks without “takes a step” (7 December 2026)
+
+The terminal narrator (`cmd/sloptown/narration.go`) said “takes a step” whenever someone moved but stayed the same distance from the player. When the player walks and someone keeps pace beside them, that happened on every leg. In the seed-42 base game, Caspian Osei came up to the player and walked along, and the line appeared five times on two walks. Keeping pace with a walking observer is now not told. Someone who shifts beside a player who is standing still still “takes a step”, and drawing closer or moving away is told as before. This changes only terminal wording, not the simulation or saves, so there is no new content version.
+
+The seed-42 base-game printout was replayed. Only those five lines changed, and the printout was updated. This also covers the walking note in the later play notes above. The repeated crate contents and unrelated household door on a walk to the clerk remain open.
+
+Checks for versions 195 and the walk change, run together: the full offline Go suite passed (simulation 1044 s). The Phase 0 check passed (simulation 1013 s), including Go vet, binary builds and smoke pack validation. Both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed and updated).

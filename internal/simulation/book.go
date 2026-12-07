@@ -16,6 +16,7 @@ import (
 
 // Book is a character's story as a book.
 type Book struct {
+	Lead     string // Who the days belong to: “A stranger's days” or “A neighbour's days”.
 	Town     string // The town, as the title page names it: “a village of 10 on Honeysuckle Row”.
 	Play     string // The play the story resembles, if any.
 	Chapters []BookChapter
@@ -49,7 +50,7 @@ func (b *Town) Book(actor string, now int64, visit func(func(Event) error) error
 	if err != nil {
 		return Book{}, err
 	}
-	book := Book{Town: b.townTitle()}
+	book := Book{Lead: b.bookLead(), Town: b.townTitle()}
 	play, hasPlay := b.playOf(actor, beats)
 	if hasPlay {
 		book.Play = play.Play.Name

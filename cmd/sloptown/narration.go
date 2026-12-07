@@ -395,6 +395,10 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		case after > before:
 			return n.narrLine("narr-farther", "The {name} {verb}.",
 				map[string]string{"name": obj.Name, "verb": n.mark("moves farther away")})
+		case scene.Self.Cell != n.previous.Self.Cell:
+			// Keeping pace with a walking observer isn't news (owner, 7
+			// December 2026): nothing is told on each leg of the walk.
+			return ""
 		default:
 			return n.narrLine("narr-step", "The {name} {verb}.",
 				map[string]string{"name": obj.Name, "verb": n.mark("takes a step")})

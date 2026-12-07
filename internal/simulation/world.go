@@ -380,6 +380,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// residentFramingVersion (195, in resident_framing.go): the book calls a player known in town a neighbour, not a stranger.
 	// verbAgreementVersion (194, in verb_agreement.go): “she was having a hard time” agrees with its speaker.
 	// streetBusinessCatalogVersion (193, in street_business.go): street jobs come from catalog places.
 	// perceptionReceiptWordingVersion (191, in perception_receipt_wording.go): receipt sensation kinds audit against scene-* catalog phrases.
@@ -450,7 +451,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = verbAgreementVersion
+	latestContentVersion = residentFramingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
