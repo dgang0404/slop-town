@@ -20,16 +20,11 @@ func (b *Town) phoneLine(person string) (number, handset string) {
 	if !ok || b.ContentVersion < phoneContentVersion || b.Entities[person].Kind != Actor {
 		return "", ""
 	}
-	if n := workerNumber(role); n > 0 && b.staffRole(role) {
-		return strconv.Itoa(200 + n), prefix + "bakery-phone"
-	}
-	switch role {
-	case "player":
+	if role == "player" {
 		return "101", prefix + "street-phone"
-	case "baker":
-		return "201", prefix + "bakery-phone"
-	case "porter":
-		return "202", prefix + "bakery-phone"
+	}
+	if n := b.staffSlot(role); n > 0 {
+		return strconv.Itoa(200 + n), prefix + "bakery-phone"
 	}
 	return "", ""
 }

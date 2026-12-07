@@ -21,12 +21,17 @@ func (b *Town) staffPosts() []catalog.StaffPost {
 }
 
 func (b *Town) staffRole(localID string) bool {
-	for _, post := range b.staffPosts() {
+	return b.staffSlot(localID) > 0
+}
+
+// staffSlot is 1 for the first saved workplace post, 2 for the next, or 0.
+func (b *Town) staffSlot(localID string) int {
+	for i, post := range b.staffPosts() {
 		if post.LocalID() == localID {
-			return true
+			return i + 1
 		}
 	}
-	return false
+	return 0
 }
 
 func (b *Town) validateStaff() error {

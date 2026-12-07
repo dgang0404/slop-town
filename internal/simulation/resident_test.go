@@ -24,6 +24,12 @@ func notebookCoordinator(t *testing.T, seed int64) *Coordinator {
 	return c
 }
 
+func TestNotebookTownNeedsCatalog(t *testing.T) {
+	if _, err := generateNotebookTown(TownSetup{}, "town", NewTimeline(42)); err == nil {
+		t.Fatal("notebook town used the v1 bakery without catalog")
+	}
+}
+
 func TestBakerWorkRoutine(t *testing.T) {
 	const player, baker = "town/player", "town/baker"
 	for _, seed := range []int64{42, 43} {

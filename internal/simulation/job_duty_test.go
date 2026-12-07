@@ -82,6 +82,15 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 	if _, s := b.shiftStation(other, tick); s != "prep" {
 		t.Fatal("supply duty lost with unrelated equipment", s)
 	}
+	if !b.startsWithBaking("cook") || b.startsWithBaking("steward") || b.firstBakingWorker() != id {
+		t.Fatal("baking still keyed to baker", b.firstBakingWorker())
+	}
+	if b.addressOf(id) != "Box 2, Town Post" || b.addressOf(other) != "Box 3, Town Post" {
+		t.Fatal(b.addressOf(id), b.addressOf(other))
+	}
+	if n, handset := b.phoneLine(id); n != "201" || handset != "town/bakery-phone" {
+		t.Fatal(n, handset)
+	}
 }
 
 func TestBusinessPracticeNeedsStaffedEntrance(t *testing.T) {

@@ -120,7 +120,7 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 	if b.ContentVersion < restContentVersion || actor.Fatigue < fatigueLimit {
 		// The baker checks the workbench during the last quarter of each shift.
 		// The visit happens even if nobody filled the order.
-		if b.role(id) == "baker" && b.GeneratorVersion >= 4 && b.ContentVersion >= workroomRoundsVersion && b.inWorkroomRound(clock.Tick()) {
+		if b.startsWithBaking(b.role(id)) && b.GeneratorVersion >= 4 && b.ContentVersion >= workroomRoundsVersion && b.inWorkroomRound(clock.Tick()) {
 			return b.workroomRound(scope, id, doorID, clock), nil, nil
 		}
 		if b.ContentVersion >= relationshipContentVersion && actor.Placement.Cell == goal && goal.X == door.X-1 && !actor.Seated {

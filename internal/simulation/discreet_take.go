@@ -80,7 +80,7 @@ func (b *Town) observeDiscreetTake(event *Event, clock *Timeline) error {
 		base := int(roll%100) + perception - stealth - lightPenalty
 		score := base - 8*distance
 		street := b.firstStreetWorker()
-		workplace := id == street || b.role(id) == "baker"
+		workplace := b.isStaffMember(id)
 		entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence}
 		switch {
 		case score >= 55 && seesItem && !practicedBoth && lightPenalty == 0:

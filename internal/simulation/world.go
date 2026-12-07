@@ -679,13 +679,6 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 
 // generateNotebookTown builds a starting room with workplace staff for notebook tests.
 func generateNotebookTown(setup TownSetup, worldID string, clock *Timeline) (*Town, error) {
-	if setup.Workplace == nil || setup.Furnishings == nil {
-		b, err := GenerateTown(worldID, clock)
-		if err != nil {
-			return nil, err
-		}
-		return b, b.addWorkplaceStaff()
-	}
 	b, err := setup.generateStartingRoom(worldID, clock)
 	if err != nil {
 		return nil, err
@@ -694,8 +687,8 @@ func generateNotebookTown(setup TownSetup, worldID string, clock *Timeline) (*To
 }
 
 // GenerateTown builds the historical content-version-1 room (town/bakery, town/crate,
-// town/spoon). Callers without catalog lexicon and legacy layout tests still use it.
-// The terminal and any TownSetup with Workplace and Furnishings use generateStartingRoom.
+// town/spoon). Only TownSetup.LegacyRoom, older-save generators, and tests that pin
+// those IDs still call it.
 func GenerateTown(worldID string, timeline *Timeline) (*Town, error) {
 	b, streetEntry, err := generateStreet(worldID, timeline)
 	if err != nil {

@@ -21,7 +21,7 @@ Simulation `TestEveryStartStillHasReachableFood` still covers village and town s
 
 ## What remains (top-priority bug)
 
-New `sloptown town` / `bakery` timelines load catalog lexicon and use `generateStartingRoom` (`town/workplace-1`, catalog supply IDs), including bare `-seed 42` and sized `-town` games. Version 193 assigns street jobs from catalog places (`street_business`). The fixture smoke timeline is separate; `GenerateTown` remains only for legacy layout tests and direct callers without lexicon.
+New `sloptown town` / `bakery` timelines load catalog lexicon and use `generateStartingRoom` (`town/workplace-1`, catalog supply IDs), including bare `-seed 42` and sized `-town` games. Version 193 assigns street jobs from catalog places (`street_business`). Mail, phone, workroom rounds and discreet-take notice follow the saved roster, not the baker/porter names. The fixture smoke timeline is separate; `GenerateTown` remains only for `LegacyRoom`, older-save generators, and tests that pin crate/spoon IDs.
 
 ## Verification
 

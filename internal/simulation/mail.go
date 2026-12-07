@@ -35,17 +35,12 @@ func (b *Town) addressOf(person string) string {
 	if !ok || b.ContentVersion < mailContentVersion || b.Entities[person].Kind != Actor {
 		return ""
 	}
-	if n := workerNumber(role); n > 0 && b.staffRole(role) {
+	if role == "player" {
+		return b.fillPhrase("mail-address-box", "Box 1, Town Post", map[string]string{"box": "1"})
+	}
+	if n := b.staffSlot(role); n > 0 {
 		box := fmt.Sprint(1 + n)
 		return b.fillPhrase("mail-address-box", "Box "+box+", Town Post", map[string]string{"box": box})
-	}
-	switch role {
-	case "player":
-		return b.fillPhrase("mail-address-box", "Box 1, Town Post", map[string]string{"box": "1"})
-	case "baker":
-		return b.fillPhrase("mail-address-box", "Box 2, Town Post", map[string]string{"box": "2"})
-	case "porter":
-		return b.fillPhrase("mail-address-box", "Box 3, Town Post", map[string]string{"box": "3"})
 	}
 	return ""
 }
@@ -62,7 +57,7 @@ func (b *Town) postLetter(actor string, p Proposal) (spatialEffect, *actionFailu
 	}
 	targets := Observation{Targets: b.contactBook(actor, ActionPost).People}
 	ref, failure := b.selectTarget(targets, args.Target, p.ByName, p.Observed.Target)
-		if failure != nil {
+	if failure != nil {
 		if failure.code == "ambiguous_target" {
 			return spatialEffect{}, b.actionFail(failure.code, "fail-address-ambiguous", "That name matches several people in your address book.")
 		}
