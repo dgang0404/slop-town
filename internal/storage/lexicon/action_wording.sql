@@ -636,6 +636,18 @@ INSERT INTO pattern VALUES
  ('expression-memory-small-smile',' give a small smile.'),
  ('expression-memory-glanced-away',' glance away.');
 
+INSERT INTO pattern VALUES
+ ('spatial-knock-on','You knock on the {name}.'),
+ ('spatial-knock-unanswered','Nobody answers.'),
+ ('spatial-hide-behind','You crouch behind the {name}.'),
+ ('spatial-emerge-beside','You stand up beside the {name}.'),
+ ('spatial-listen','You listen for a moment.'),
+ ('spatial-move','You move {direction}.'),
+ ('spatial-set-state','You {verb} the {name}.'),
+ ('spatial-pause-walk','You pause your walk.'),
+ ('spatial-lose-destination','You lose sight of your destination.'),
+ ('spatial-destination-moved','Your destination moved. You pause.');
+
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
  hint TEXT NOT NULL

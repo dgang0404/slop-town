@@ -474,9 +474,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			// An addressed introduction leaves the next decision to the walker.
 			switch {
 			case interrupted:
-				result.Message += "\nYou pause your walk."
+				result.Message += "\n" + nextTown.walkPausedMessage()
 			case !scene.hasTarget(ref):
-				result.Message += "\nYou lose sight of your destination."
+				result.Message += "\n" + nextTown.walkLostDestinationMessage()
 			default:
 				dest, _ := nextTown.PositionOf(ref)
 				was, _ := town.PositionOf(ref)
@@ -490,7 +490,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) == manhattanDistance(town.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Keeping pace with them, while they're in sight (everyday.go).
 				case dest != was:
-					result.Message += "\nYour destination moved. You pause."
+					result.Message += "\n" + nextTown.walkDestinationMovedMessage()
 				default:
 					result.ContinueWalk = true
 				}
@@ -517,7 +517,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			var paused bool
 			result.ContinueWalk, paused = nextTown.tripGoesOn(p, actorID, interrupted, events)
 			if paused {
-				result.Message += "\nYou pause your walk."
+				result.Message += "\n" + nextTown.walkPausedMessage()
 			}
 		}
 		if p.Action == ActionEnter {
@@ -525,7 +525,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			door := nextTown.Entities[nextTown.streetDoorID()]
 			switch {
 			case interrupted:
-				result.Message += "\nYou pause your walk."
+				result.Message += "\n" + nextTown.walkPausedMessage()
 			case nextTown.Entities[actorID].Placement.Cell == door.Placement.Cell:
 				result.ContinueWalk = true
 			}

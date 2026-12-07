@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "testing"
+
+func TestSpatialPhrasesLoadFromCatalog(t *testing.T) {
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	if b.ContentVersion < spatialWordingVersion || b.Phrases["spatial-knock-on"] == "" || b.Phrases["spatial-pause-walk"] == "" {
+		t.Fatal("missing spatial wording phrases", b.ContentVersion)
+	}
+	if b.knockOnMessage("door") != "You knock on the door." || b.walkPausedMessage() != "You pause your walk." {
+		t.Fatal("spatial wording")
+	}
+}

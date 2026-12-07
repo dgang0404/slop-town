@@ -89,7 +89,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		cover := b.Entities[actor.HiddenBehind]
 		actor.HiddenBehind = ""
-		return spatialEffect{kind: "actor_emerged", message: "You stand up beside the " + cover.Name + ".", entityID: view.ObserverID, entity: actor}, nil
+		return spatialEffect{kind: "actor_emerged", message: b.emergeBesideMessage(cover.Name), entityID: view.ObserverID, entity: actor}, nil
 	case ActionListen:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, &actionFailure{"invalid_request", "Listen takes no arguments."}
@@ -97,7 +97,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if b.ContentVersion < listenContentVersion {
 			return spatialEffect{}, &actionFailure{"action_unavailable", "Listening is unavailable here."}
 		}
-		return spatialEffect{kind: "actor_listened", message: "You listen for a moment.", entityID: view.ObserverID, entity: actor}, nil
+		return spatialEffect{kind: "actor_listened", message: b.listenMomentMessage(), entityID: view.ObserverID, entity: actor}, nil
 	case ActionWait:
 		return b.planWait(view, p)
 	case ActionRest:
@@ -252,10 +252,10 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, &actionFailure{"target_unavailable", "You need a door within reach to knock on."}
 		}
 		effect := spatialEffect{kind: "door_knocked", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
-			message: "You knock on the " + door.Name + "."}
+			message: b.knockOnMessage(door.Name)}
 		b.letIn(view.ObserverID, args.Target, &effect) // Someone home may open up (visit.go).
 		if b.ContentVersion >= readableVersion && !strings.Contains(effect.message, "\n") {
-			effect.message += "\nNobody answers." // Said, so a knock isn't left hanging (readable.go).
+			effect.message += "\n" + b.knockUnansweredLine() // Said, so a knock isn't left hanging (readable.go).
 		}
 		return effect, nil
 	}
@@ -268,7 +268,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		actor.HiddenBehind, actor.Seated = args.Target, false
 		return spatialEffect{kind: "actor_hid", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
-			message: "You crouch behind the " + b.Entities[args.Target].Name + "."}, nil
+			message: b.hideBehindMessage(b.Entities[args.Target].Name)}, nil
 	}
 	if action == ActionIntroduce {
 		if b.ContentVersion < relationshipContentVersion {
@@ -338,7 +338,7 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 		actor.Seated = false
 	}
 	return spatialEffect{kind: "actor_moved", payload: EventPayload{Destination: dest},
-		message: "You move " + string(dir) + ".", entityID: actorID, entity: actor}, nil
+		message: b.stepMoveMessage(dir), entityID: actorID, entity: actor}, nil
 }
 
 func inReach(a, b CellPosition) bool {
@@ -385,5 +385,5 @@ func (b *Town) setOpen(actorID string, actorCell CellPosition, target string, op
 		verb, kind = "open", string(entity.Kind)+"_opened"
 	}
 	return spatialEffect{kind: kind, payload: EventPayload{Target: target},
-		message: "You " + verb + " the " + name + ".", entityID: target, entity: entity}, nil
+		message: b.setEntityOpenMessage(verb, name), entityID: target, entity: entity}, nil
 }
