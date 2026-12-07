@@ -47,7 +47,7 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 		t.Fatal(told)
 	}
 	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != porter || checked[0].Payload.Target != baker ||
-		checked[0].Payload.Dialogue.Reply != deniedReply || checked[0].Payload.Dialogue.Words != "The guest said you saw the clerk sit down. Is that right?" {
+		checked[0].Payload.Dialogue.Reply != c.town.witnessDeniedReply() || checked[0].Payload.Dialogue.Words != "The guest said you saw the clerk sit down. Is that right?" {
 		t.Fatal(checked)
 	}
 	b := c.town
@@ -146,7 +146,7 @@ func TestThePlayerLies(t *testing.T) {
 		waitUntilTick(t, c, c.clock.Tick()+1)
 	}
 	_, checked := rumorsIn(c)
-	if len(checked) != 1 || checked[0].ActorID != guest || checked[0].Payload.Target != clerk || checked[0].Payload.Dialogue.Reply != deniedReply {
+	if len(checked) != 1 || checked[0].ActorID != guest || checked[0].Payload.Target != clerk || checked[0].Payload.Dialogue.Reply != c.town.witnessDeniedReply() {
 		t.Fatal(checked)
 	}
 	t.Logf("checked at tick %d", checked[0].Tick)
@@ -194,7 +194,7 @@ func TestThePlayerChecksARumor(t *testing.T) {
 		}
 		view := Observation{ObserverID: baker, Scope: Scope{"town", "main"}}
 		x := b.answer(player, view, questions[0])
-		want, trust := deniedReply, -lieCost
+		want, trust := b.witnessDeniedReply(), -lieCost
 		if saw {
 			want, trust = "I saw the clerk sit down.", 1
 		}

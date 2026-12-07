@@ -34,7 +34,7 @@ func TestSpeechUsesSavedPronouns(t *testing.T) {
 	}
 	// A town from before this version keeps the generic words.
 	b.ContentVersion = castPronounVersion
-	if got := b.rumorWords(baker); got != "The baker told me they saw you sit down." || b.rumorReplyFor(baker) != rumorReply {
+	if got := b.rumorWords(baker); got != "The baker told me they saw you sit down." || b.rumorReplyFor(baker) != "Oh? Did they?" {
 		t.Fatal(b.rumorWords(baker), b.rumorReplyFor(baker))
 	}
 	b.ContentVersion = speechPronounVersion

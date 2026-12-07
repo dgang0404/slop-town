@@ -21,11 +21,9 @@ import (
 // when they meet.
 const (
 	rumorIntent = "rumor"
-	rumorReply  = "Oh? Did they?"
-	deniedReply = "I don't remember seeing that."
-	lieCost     = 2  // A lie found out costs more trust than a true account earns.
-	rumorChance = 12 // A resident makes up a rumor at one table talk in 12, or two in 12 to someone they distrust. A placeholder to tune.
-	rumoredAct  = " sit down"
+	lieCost     = 2           // A lie found out costs more trust than a true account earns.
+	rumorChance = 12          // A resident makes up a rumor at one table talk in 12, or two in 12 to someone they distrust. A placeholder to tune.
+	rumoredAct  = " sit down" // Passed rumors and table retellings; matches catalog rumor-sit-down on new towns.
 )
 
 func (e NotebookEntry) rumorNote() bool { return e.Witness != "" || e.Denied }
@@ -53,7 +51,10 @@ func ownTelling(owner string, e NotebookEntry) bool {
 }
 
 func (b *Town) rumorWords(witness string) string {
-	return "The " + b.Entities[witness].Name + " told me " + b.pronounSubject(witness) + " saw you" + rumoredAct + "."
+	name := b.Entities[witness].Name
+	subject := b.pronounSubject(witness)
+	line := "The " + name + " told me " + subject + " saw you sit down"
+	return b.fillPhrase("rumor-made-up", line+".", map[string]string{"name": name, "subject": subject})
 }
 
 // rumorLines are the made-up accounts a speaker can pass on to this listener,
@@ -193,7 +194,7 @@ func (b *Town) sawSitDown(witness, about string) (NotebookEntry, bool) {
 
 // answerRumor is the witness's honest answer about a rumor that names them.
 func (b *Town) answerRumor(x *Exchange, rumor NotebookEntry, speaker, listener string) {
-	x.Reply = deniedReply
+	x.Reply = b.witnessDeniedReply()
 	if rumor.Witness != listener || rumor.Alibi {
 		return // Nobody saw the culprit at home: they weren't there.
 	}
@@ -215,7 +216,7 @@ func (b *Town) followUpRumor(scope Scope, speaker, listener string) spatialEffec
 	}
 	x := b.answer(speaker, view, questions[0])
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }
 
 // namedWitnessHears lets someone who hears a rumor that names them check it

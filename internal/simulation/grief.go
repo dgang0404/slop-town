@@ -231,7 +231,7 @@ func (b *Town) callingTurn(scope Scope, id string, tick int64) (spatialEffect, b
 		}
 		x := Exchange{Words: words, Statement: line, Reply: b.griefReply(id, to, line.Topic)}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: to, Dialogue: x},
-			message: x.message(b.Entities[to].Name), entityID: id, entity: e}, true
+			message: b.dialogueMessage(x, b.Entities[to].Name), entityID: id, entity: e}, true
 	case here == there:
 		next, dir, ok := b.routeStep(at, func(cell CellPosition) bool { return inReach(cell, theirs) })
 		if !ok {

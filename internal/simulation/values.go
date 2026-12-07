@@ -35,8 +35,6 @@ const (
 	valueHonesty = "honesty"
 	valueFamily  = "family"
 	valuePrivacy = "privacy"
-
-	privateReply = "I'd rather keep that to myself."
 )
 
 // Value is one thing people may care about, and where the town leans on it.

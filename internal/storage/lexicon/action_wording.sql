@@ -44,7 +44,23 @@ INSERT INTO pattern VALUES
  ('talk-console-reply','Thank you. That helps.'),
  ('talk-more-news','What else have you noticed?'),
  ('talk-short','I won''t keep you. Take care.'),
- ('talk-short-reply','You too.');
+ ('talk-short-reply','You too.'),
+ ('reply-private','I''d rather keep that to myself.'),
+ ('reply-report-thanks','Thanks for telling me.'),
+ ('reply-apology','No harm done.'),
+ ('reply-quiet','I don''t feel like talking just now.'),
+ ('reply-greet','Hello.'),
+ ('reply-greet-known','Good to see you again.'),
+ ('reply-all-right','All right.'),
+ ('reply-witness-denied','I don''t remember seeing that.'),
+ ('check-in-fine','Doing all right, thank you.'),
+ ('check-in-needs-seat','I could use a place to sit.'),
+ ('check-in-resting','I''m taking a breather.'),
+ ('check-in-relieved','Better. I needed that rest.'),
+ ('check-in-shaken','Not so good, to be honest. It''s been a hard day.'),
+ ('rumor-made-up','The {name} told me {subject} saw you sit down.'),
+ ('rumor-reply','Oh? Did {subject}?'),
+ ('rumor-sit-down',' sit down');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

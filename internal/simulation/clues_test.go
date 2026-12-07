@@ -182,7 +182,7 @@ func TestTheCulpritLies(t *testing.T) {
 			t.Fatal(seed, "no way to check it", choices)
 		}
 		r = ask(t, c, w, "check", choices[i].Line)
-		if !strings.Contains(r.Message, deniedReply) {
+		if !strings.Contains(r.Message, c.town.witnessDeniedReply()) {
 			t.Fatal(seed, "the witness vouched for them", r)
 		}
 		after := c.town

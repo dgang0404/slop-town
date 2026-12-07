@@ -124,7 +124,7 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 	}
 	x := b.answer(porter, Observation{ObserverID: baker, Scope: Scope{"town", "main"}}, q[0])
 	asked := Event{Kind: "actors_conversed", Tick: 7, Sequence: 70, ActorID: porter, Payload: EventPayload{Target: baker, Dialogue: x}}
-	if x.Reply != deniedReply || !b.recordRumor(asked) {
+	if x.Reply != b.witnessDeniedReply() || !b.recordRumor(asked) {
 		t.Fatal(x)
 	}
 	b.advanceTrust([]Event{asked})

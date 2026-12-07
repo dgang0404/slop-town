@@ -13,12 +13,12 @@ const (
 	shaken    workCondition = "shaken" // Low in spirits, from talkPauseVersion (talk_pause.go).
 )
 
-var checkInAnswers = map[workCondition]struct{ reply, remembered string }{
-	doingFine: {"Doing all right, thank you.", "felt fine"},
-	needsSeat: {"I could use a place to sit.", "needed a seat"},
-	resting:   {"I'm taking a breather.", "had stopped for a breather"},
-	relieved:  {"Better. I needed that rest.", "felt better after a rest"},
-	shaken:    {"Not so good, to be honest. It's been a hard day.", "were having a hard time"},
+var checkInRemembered = map[workCondition]string{
+	doingFine: "felt fine",
+	needsSeat: "needed a seat",
+	resting:   "had stopped for a breather",
+	relieved:  "felt better after a rest",
+	shaken:    "were having a hard time",
 }
 
 // conditionOf is how someone would say they're holding up: their work
@@ -55,7 +55,7 @@ func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actio
 	x := Exchange{Question: checkInQuestion, Condition: b.conditionOf(listener)}
 	if b.ContentVersion < conversationContentVersion {
 		// Existing explicit check-ins predate structured conversation memories.
-		words, reply := x.lines()
+		words, reply := b.spokenLines(x)
 		x = Exchange{Words: words, Reply: reply}
 	} else if b.holdsCheckIn(view, listener) {
 		// Sitting is visible. Someone who can see both people may answer before the person asked.
@@ -82,22 +82,6 @@ func (b *Town) holdsCheckIn(view Observation, listener string) bool {
 	return false
 }
 
-func (x Exchange) lines() (string, string) {
-	if x.Words != "" || x.Condition == "" {
-		return x.Words, x.Reply
-	}
-	return "How are you holding up?", checkInAnswers[x.Condition].reply
-}
-
-func (x Exchange) message(listenerName string) string {
-	words, reply := x.lines()
-	said := "You say, “" + words + "”"
-	if reply == "" {
-		return said
-	}
-	return said + "\nThe " + listenerName + " replies, “" + reply + "”"
-}
-
 // The participant can report what was said even if the coworker's condition
 // has changed since. A later listener can confirm who spoke to whom.
 func (b *Town) checkInAccount(e NotebookEntry, hearer string, confirm bool) string {
@@ -119,7 +103,7 @@ func (b *Town) checkInAccount(e NotebookEntry, hearer string, confirm bool) stri
 		}
 		return "So " + who + " checked in on you?"
 	}
-	state := checkInAnswers[e.Condition].remembered
+	state := checkInRemembered[e.Condition]
 	if e.Asked {
 		if aboutHearer {
 			return "I checked in on " + who + ". You said you " + state + "."
@@ -358,7 +342,7 @@ func (b *Town) overheardCheckIn(e NotebookEntry) string {
 
 func (b *Town) overheardAccount(e NotebookEntry, aboutAsker, aboutListener, confirm bool) string {
 	whoAsked, whoAnswered := "the "+b.Entities[e.Subject].Name, "the "+b.Entities[e.Target].Name
-	state := checkInAnswers[e.Condition].remembered
+	state := checkInRemembered[e.Condition]
 	if confirm {
 		if aboutAsker {
 			whoAsked = "me"

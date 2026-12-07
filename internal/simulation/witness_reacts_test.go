@@ -34,7 +34,7 @@ func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
 	c := rumorDayFond(t, 3, latestTableVersion, baker, guest, likedLevel)
 	_, checked := rumorsIn(c)
 	if len(checked) != 1 || checked[0].Tick != 335 || checked[0].ActorID != porter || checked[0].Payload.Target != baker ||
-		checked[0].Payload.Dialogue.Reply != deniedReply {
+		checked[0].Payload.Dialogue.Reply != c.town.witnessDeniedReply() {
 		t.Fatal(checked)
 	}
 	b := c.town

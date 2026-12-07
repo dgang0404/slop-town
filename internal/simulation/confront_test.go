@@ -29,7 +29,7 @@ func foundAlibiLie(t *testing.T, seed int64) (*Coordinator, bool) {
 	if i < 0 {
 		return nil, false
 	}
-	if r := ask(t, c, w, "check", choices[i].Line); !strings.Contains(r.Message, deniedReply) {
+	if r := ask(t, c, w, "check", choices[i].Line); !strings.Contains(r.Message, c.town.witnessDeniedReply()) {
 		return nil, false
 	}
 	moveTo(c.town, player, Placement{Cell: c.town.Entities[m.Culprit].Placement.Cell})

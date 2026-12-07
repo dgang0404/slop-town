@@ -301,7 +301,7 @@ func (b *Town) respondLine(speaker, listener string) (SpeechLine, string) {
 		if !e.Open || e.Overheard || e.Asked || e.Subject != listener || b.heardAnswer(speaker, e.SourceSequence) || b.pickedUpCheckIn(speaker, listener, e.SourceSequence) {
 			continue
 		}
-		return SpeechLine{Topic: "condition", Intent: "respond", Tone: "plain", Source: e.SourceSequence}, checkInAnswers[b.conditionOf(speaker)].reply
+		return SpeechLine{Topic: "condition", Intent: "respond", Tone: "plain", Source: e.SourceSequence}, b.checkInReply(b.conditionOf(speaker))
 	}
 	return SpeechLine{}, ""
 }
@@ -312,12 +312,12 @@ func (b *Town) respondCheckIn(view Observation, listener string, choice Dialogue
 	entry, ok := b.entryAt(speaker, choice.Line.Source)
 	cond := b.conditionOf(speaker)
 	if !b.canTalk(view, listener) || !ok || !entry.Open || entry.Overheard || entry.Asked || entry.Subject != listener ||
-		b.heardAnswer(speaker, entry.SourceSequence) || b.pickedUpCheckIn(speaker, listener, entry.SourceSequence) || choice.Words != checkInAnswers[cond].reply {
+		b.heardAnswer(speaker, entry.SourceSequence) || b.pickedUpCheckIn(speaker, listener, entry.SourceSequence) || choice.Words != b.checkInReply(cond) {
 		return spatialEffect{}, reject
 	}
-	x := Exchange{Words: choice.Words, Reply: "All right.", Condition: cond, Statement: SpeechLine{Intent: "respond", Source: choice.Line.Source}}
+	x := Exchange{Words: choice.Words, Reply: b.allRightReply(), Condition: cond, Statement: SpeechLine{Intent: "respond", Source: choice.Line.Source}}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}, nil
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}, nil
 }
 
 func (b *Town) pickUpCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
@@ -328,9 +328,9 @@ func (b *Town) pickUpCheckIn(view Observation, listener string, choice DialogueC
 		!b.earlyAnswerAbout(speaker, entry.SourceSequence) || b.pickedUpCheckIn(speaker, listener, entry.SourceSequence) {
 		return spatialEffect{}, reject
 	}
-	x := Exchange{Words: choice.Words, Reply: "All right.", Condition: resting, Statement: SpeechLine{Intent: "pick_up", Source: choice.Line.Source}}
+	x := Exchange{Words: choice.Words, Reply: b.allRightReply(), Condition: resting, Statement: SpeechLine{Intent: "pick_up", Source: choice.Line.Source}}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}, nil
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}, nil
 }
 
 func (b *Town) answerCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
@@ -344,9 +344,9 @@ func (b *Town) answerCheckIn(view Observation, listener string, choice DialogueC
 	if !ok || !entry.Overheard || !entry.Open || entry.Subject != listener || entry.Target != line.Topic || b.answeredCheckIn(view.ObserverID, line.Topic, line.Source) {
 		return unavailable, reject
 	}
-	x := Exchange{Words: choice.Words, Reply: "All right.", Statement: SpeechLine{Topic: line.Topic, Intent: "answer_first", Source: line.Source}}
+	x := Exchange{Words: choice.Words, Reply: b.allRightReply(), Statement: SpeechLine{Topic: line.Topic, Intent: "answer_first", Source: line.Source}}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
 func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
@@ -354,8 +354,8 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 		effect, failure := b.checkIn(view, listener)
 		if failure == nil {
 			x := &effect.payload.Dialogue
-			x.Words, x.Reply = x.lines()
-			effect.message = x.message(b.Entities[listener].Name)
+			x.Words, x.Reply = b.spokenLines(*x)
+			effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
 			if x.Open && x.Reply == "" && b.ContentVersion >= foundationVersion {
 				effect.message += "\nThe " + b.Entities[listener].Name + " doesn't answer straight away." // A held check-in (foundation.go).
 			}
@@ -406,8 +406,8 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 			effect, failure := b.transferReport(view, listener, line)
 			if failure == nil {
 				x := &effect.payload.Dialogue
-				x.Words, x.Reply = choice.Words, reportThanks
-				effect.message = x.message(b.Entities[listener].Name)
+				x.Words, x.Reply = choice.Words, b.reportThanks()
+				effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
 			}
 			return effect, failure
 		}
@@ -422,7 +422,7 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 		speaker := b.Entities[view.ObserverID]
 		b.practiseCharm(&speaker, line)
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: exchange},
-			message:  exchange.message(b.Entities[listener].Name),
+			message:  b.dialogueMessage(exchange, b.Entities[listener].Name),
 			entityID: view.ObserverID, entity: speaker}, nil
 	}
 	return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
@@ -433,14 +433,14 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	line := choice.Line
 	x := Exchange{Words: choice.Words}
 	if b.quietWith(speaker, listener, line) {
-		x.Reply = "I don't feel like talking just now."
+		x.Reply = b.quietTalkReply()
 		if line == LastNightLine {
 			x.Statement = LastNightLine
 		}
 		return x
 	}
 	if b.keepsToThemselves(listener, speaker) && (line == LastNightLine || line.Intent == "ask" && slices.Contains([]string{"news", moreNewsTopic, "sounds", "hearsay"}, line.Topic)) {
-		x.Reply = privateReply // A private person tells only people they know (values.go).
+		x.Reply = b.privateReply() // A private person tells only people they know (values.go).
 		return x
 	}
 	if line == LastNightLine && b.Mystery != nil {
@@ -455,7 +455,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	case breadIntent:
 		x.Reply = b.breadReply(listener)
 	case apologyIntent:
-		x.Reply, x.Smoothed = "No harm done.", true
+		x.Reply, x.Smoothed = b.apologyAcceptance(), true
 	case condoleIntent:
 		x.Reply, x.Statement = b.condoleReply(listener, line.Topic), line // manners.go
 		if b.hasGrief() {
@@ -504,7 +504,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 		fact, ok := b.originalWitness(account, listener)
 		if !ok {
-			x.Reply = "I don't remember seeing that."
+			x.Reply = b.witnessDeniedReply()
 			break
 		}
 		x.Reply = b.sightingWords(fact, speaker, false)
@@ -522,9 +522,9 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			x.Reply = "Yes. " + b.overheardAccount(fact, fact.Subject == speaker, fact.Target == speaker, false)
 		}
 	case "greet":
-		x.Reply = "Hello."
+		x.Reply = b.greetReply()
 		if b.recognizes(listener, speaker) {
-			x.Reply = "Good to see you again."
+			x.Reply = b.greetKnownReply()
 			if b.GeneratorVersion >= 4 && b.ContentVersion >= helperGreetingVersion {
 				b.offerHelperNumber(&x, listener, speaker)
 			}

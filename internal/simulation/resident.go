@@ -323,7 +323,7 @@ func (b *Town) secondCircle(primary Event) spatialEffect {
 	}
 	x := Exchange{Words: "Hello from the other table.", Reply: reply, Statement: SpeechLine{Intent: "aside"}}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }
 
 func (b *Town) alreadyBridged(owner, to string) bool {
@@ -385,7 +385,7 @@ func (b *Town) residentBothCircles(speaker string) []spatialEffect {
 		}
 		x := Exchange{Words: words, Statement: SpeechLine{Intent: "both"}}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: to, Dialogue: x},
-			message: x.message(b.Entities[to].Name), entityID: speaker, entity: b.Entities[speaker]}
+			message: b.dialogueMessage(x, b.Entities[to].Name), entityID: speaker, entity: b.Entities[speaker]}
 	}
 	var effects []spatialEffect
 	if effect := say(checkIn.Subject, "Two trays."); effect.kind != "" {
@@ -474,10 +474,10 @@ func (b *Town) coworkerConversation(primary Event, speaker, listener string) spa
 	}
 	for _, pair := range [][2]string{{speaker, listener}, {listener, speaker}} {
 		if pass, ok := b.residentPassRumor(pair[0], pair[1], primary.Tick); ok {
-			x := Exchange{Statement: SpeechLine{Topic: pass.Witness, Intent: passRumorIntent, Tone: "plain", Source: pass.SourceSequence}, Reply: rumorReply}
+			x := Exchange{Statement: SpeechLine{Topic: pass.Witness, Intent: passRumorIntent, Tone: "plain", Source: pass.SourceSequence}, Reply: b.rumorReplyFor(pass.Witness)}
 			b.fillPassedRumor(&x, pass, pair[0], pair[1])
 			return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: pair[1], Dialogue: x},
-				message: x.message(b.Entities[pair[1]].Name), entityID: pair[0], entity: b.Entities[pair[0]]}
+				message: b.dialogueMessage(x, b.Entities[pair[1]].Name), entityID: pair[0], entity: b.Entities[pair[0]]}
 		}
 	}
 	if b.ContentVersion >= reportContentVersion {

@@ -114,7 +114,7 @@ func (b *Town) confideTurn(scope Scope, id string, act func(Proposal) spatialEff
 		x := Exchange{Words: confessionWords(victim), Reply: "…",
 			Statement: SpeechLine{Topic: m.Victim, Intent: confideIntent, Tone: "low"}}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: c, Dialogue: x},
-			message: x.message(b.Entities[c].Name), entityID: id, entity: e}
+			message: b.dialogueMessage(x, b.Entities[c].Name), entityID: id, entity: e}
 	case here != nil && here != there || shop != nil && shop != theirShop:
 		return act(Proposal{Action: ActionGoOut})
 	case theirShop != nil && shop == nil:

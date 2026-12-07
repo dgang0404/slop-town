@@ -6,8 +6,6 @@ import (
 	"strings"
 )
 
-const reportThanks = "Thanks for telling me."
-
 func (e NotebookEntry) isObservation() bool {
 	switch e.Action {
 	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall:
@@ -182,7 +180,7 @@ func (b *Town) passedOverheardWords(report, source, fact NotebookEntry, teller, 
 		heard = "you heard "
 	}
 	whoAsked, whoAnswered := b.namedParty(fact.Subject, teller, hearer), b.namedParty(fact.Target, teller, hearer)
-	return lead + heard + whoAsked + " check in on " + whoAnswered + ". " + b.saidOfThemselves(fact.Target, checkInAnswers[fact.Condition].remembered) + "."
+	return lead + heard + whoAsked + " check in on " + whoAnswered + ". " + b.saidOfThemselves(fact.Target, checkInRemembered[fact.Condition]) + "."
 }
 
 func (b *Town) overheardRelay(report, fact NotebookEntry, teller, hearer string, confirm bool) string {
@@ -198,7 +196,7 @@ func (b *Town) overheardRelay(report, fact NotebookEntry, teller, hearer string,
 	if report.Subject == hearer {
 		lead = "You told me you heard "
 	}
-	return lead + whoAsked + " check in on " + whoAnswered + ". " + b.saidOfThemselves(fact.Target, checkInAnswers[fact.Condition].remembered) + "."
+	return lead + whoAsked + " check in on " + whoAnswered + ". " + b.saidOfThemselves(fact.Target, checkInRemembered[fact.Condition]) + "."
 }
 
 func (b *Town) namedParty(id, teller, hearer string) string {
@@ -245,9 +243,9 @@ func (b *Town) exchangeLines(e Event) (string, string, error) {
 		if !ok || !fact.isObservation() || x.Statement != fact.speechLine("share", "plain") {
 			return "", "", fmt.Errorf("missing firsthand account at sequence %d", e.Sequence)
 		}
-		return b.plainly(e.ActorID, b.sightingWords(fact, e.Payload.Target, false)), reportThanks, nil
+		return b.plainly(e.ActorID, b.sightingWords(fact, e.Payload.Target, false)), b.reportThanks(), nil
 	}
-	words, reply := x.lines()
+	words, reply := b.spokenLines(x)
 	return words, reply, nil
 }
 

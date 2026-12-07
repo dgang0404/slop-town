@@ -26,7 +26,8 @@ func (b *Town) savedPronoun(id string, pick func(SpatialEntity) string, fallback
 
 // rumorReplyFor is the listener's “Oh? Did she?” about this witness.
 func (b *Town) rumorReplyFor(witness string) string {
-	return "Oh? Did " + b.pronounSubject(witness) + "?"
+	subject := b.pronounSubject(witness)
+	return b.fillPhrase("rumor-reply", "Oh? Did "+subject+"?", map[string]string{"subject": subject})
 }
 
 // saidOfThemselves is “She said she felt fine”, about this person.

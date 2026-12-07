@@ -151,7 +151,7 @@ func (b *Town) confront(view Observation, listener string, line SpeechLine) (spa
 		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
 // residentConfront is a resident confronting the listener with a lie they found out, if they have one.
@@ -162,7 +162,7 @@ func (b *Town) residentConfront(speaker, listener string) spatialEffect {
 	}
 	x, _ := b.confrontExchange(speaker, listener, lies[0].claim.SourceSequence)
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }
 
 // recordConfront keeps the confrontation in both notebooks: the speaker

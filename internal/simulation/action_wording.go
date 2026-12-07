@@ -8,11 +8,12 @@ import (
 )
 
 const (
-	actionWordingVersion     = 128
-	longActionWordingVersion = 129
-	questWordingVersion      = 130
-	dialogueWordingVersion   = 133
-	talkMenuWordingVersion   = 141
+	actionWordingVersion        = 128
+	longActionWordingVersion    = 129
+	questWordingVersion         = 130
+	dialogueWordingVersion      = 133
+	talkMenuWordingVersion      = 141
+	dialogueReplyWordingVersion = 142
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -30,6 +31,13 @@ var dialoguePhraseIDs = []string{
 var talkMenuPhraseIDs = []string{
 	"talk-greet", "talk-check-in", "talk-mind", "talk-apology", "talk-bread", "talk-news",
 	"talk-console", "talk-console-reply", "talk-more-news", "talk-short", "talk-short-reply",
+}
+
+var dialogueReplyPhraseIDs = []string{
+	"reply-private", "reply-report-thanks", "reply-apology", "reply-quiet", "reply-greet", "reply-greet-known",
+	"reply-all-right", "reply-witness-denied",
+	"check-in-fine", "check-in-needs-seat", "check-in-resting", "check-in-relieved", "check-in-shaken",
+	"rumor-made-up", "rumor-reply", "rumor-sit-down",
 }
 
 var longActionPhraseIDs = []string{
@@ -56,6 +64,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= talkMenuWordingVersion {
 		ids = append(ids, talkMenuPhraseIDs...)
 	}
+	if b.ContentVersion >= dialogueReplyWordingVersion {
+		ids = append(ids, dialogueReplyPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -79,6 +90,13 @@ func (b *Town) fillPhrase(id, fallback string, vars map[string]string) string {
 func (b *Town) phrase(id, fallback string) string {
 	if b.ContentVersion >= actionWordingVersion && b.Phrases != nil {
 		if body := b.Phrases[id]; body != "" {
+			if strings.HasPrefix(id, "talk-") && b.ContentVersion < talkMenuWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
+				b.ContentVersion < dialogueReplyWordingVersion {
+				return fallback
+			}
 			return body
 		}
 	}
@@ -181,6 +199,14 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
+	if b.ContentVersion < dialogueReplyWordingVersion {
+		return nil
+	}
+	for _, id := range dialogueReplyPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
 	return nil
 }
 
@@ -226,4 +252,73 @@ func (b *Town) shortWords() string {
 
 func (b *Town) shortReply() string {
 	return b.phrase("talk-short-reply", "You too.")
+}
+
+func (b *Town) privateReply() string {
+	return b.phrase("reply-private", "I'd rather keep that to myself.")
+}
+
+func (b *Town) reportThanks() string {
+	return b.phrase("reply-report-thanks", "Thanks for telling me.")
+}
+
+func (b *Town) apologyAcceptance() string {
+	return b.phrase("reply-apology", "No harm done.")
+}
+
+func (b *Town) quietTalkReply() string {
+	return b.phrase("reply-quiet", "I don't feel like talking just now.")
+}
+
+func (b *Town) greetReply() string {
+	return b.phrase("reply-greet", "Hello.")
+}
+
+func (b *Town) greetKnownReply() string {
+	return b.phrase("reply-greet-known", "Good to see you again.")
+}
+
+func (b *Town) allRightReply() string {
+	return b.phrase("reply-all-right", "All right.")
+}
+
+func (b *Town) witnessDeniedReply() string {
+	return b.phrase("reply-witness-denied", "I don't remember seeing that.")
+}
+
+func (b *Town) checkInReply(c workCondition) string {
+	switch c {
+	case doingFine:
+		return b.phrase("check-in-fine", "Doing all right, thank you.")
+	case needsSeat:
+		return b.phrase("check-in-needs-seat", "I could use a place to sit.")
+	case resting:
+		return b.phrase("check-in-resting", "I'm taking a breather.")
+	case relieved:
+		return b.phrase("check-in-relieved", "Better. I needed that rest.")
+	case shaken:
+		return b.phrase("check-in-shaken", "Not so good, to be honest. It's been a hard day.")
+	default:
+		return ""
+	}
+}
+
+func (b *Town) rumorSitDownAct() string {
+	return b.phrase("rumor-sit-down", " sit down")
+}
+
+func (b *Town) spokenLines(x Exchange) (string, string) {
+	if x.Words != "" || x.Condition == "" {
+		return x.Words, x.Reply
+	}
+	return b.checkInWords(), b.checkInReply(x.Condition)
+}
+
+func (b *Town) dialogueMessage(x Exchange, listenerName string) string {
+	words, reply := b.spokenLines(x)
+	said := "You say, “" + words + "”"
+	if reply == "" {
+		return said
+	}
+	return said + "\nThe " + listenerName + " replies, “" + reply + "”"
 }

@@ -128,11 +128,11 @@ func TestValuesGuideWhatPeopleDo(t *testing.T) {
 	news := SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}
 	moveTo(b, player, Placement{Cell: b.Entities[w].Placement.Cell})
 	view, _ := b.Observe(c.scope, w)
-	if x := b.answer(player, view, DialogueChoice{news, "What have you seen around here?"}); x.Reply != privateReply {
+	if x := b.answer(player, view, DialogueChoice{news, "What have you seen around here?"}); x.Reply != b.privateReply() {
 		t.Fatal("told a stranger:", x.Reply)
 	}
 	withTraits(b, w, func(e *SpatialEntity) { e.KnownBefore = []string{player} })
-	if x := b.answer(player, view, DialogueChoice{news, "What have you seen around here?"}); x.Reply == privateReply {
+	if x := b.answer(player, view, DialogueChoice{news, "What have you seen around here?"}); x.Reply == b.privateReply() {
 		t.Fatal("didn't tell someone they know")
 	}
 	withTraits(b, w, func(e *SpatialEntity) { e.Trust = map[string]int{player: -trustedLevel} })

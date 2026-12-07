@@ -109,7 +109,7 @@ func (b *Town) correctRumor(view Observation, listener string, line SpeechLine) 
 		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
 // residentCorrection is a resident setting the record straight with the listener, if they have one to correct.
@@ -120,7 +120,7 @@ func (b *Town) residentCorrection(speaker, listener string) spatialEffect {
 	}
 	x, _ := b.correctionExchange(speaker, listener, rumors[0].SourceSequence)
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }
 
 // recordCorrection keeps the correction in both notebooks. The witness

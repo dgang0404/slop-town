@@ -103,7 +103,7 @@ func (b *Town) tableTalk(primary Event) spatialEffect {
 		x.Words, x.Reply, x.RumorWitness = b.rumorWords(witness), b.rumorReplyFor(witness), witness
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
-		message: x.message(b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }
 
 // opensTable reports whether the first person (outgoing first) speaks before

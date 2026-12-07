@@ -43,7 +43,7 @@ func (b *Town) noteFear(event Event) {
 		return
 	}
 	x := event.Payload.Dialogue
-	asked := x.Statement == LastNightLine || x.Reply == privateReply && x.Words == lastNightWords // Even unanswered, the question shows what they're after.
+	asked := x.Statement == LastNightLine || x.Reply == b.privateReply() && x.Words == lastNightWords // Even unanswered, the question shows what they're after.
 	if !asked && x.Statement.Intent != confrontIntent {
 		return
 	}
