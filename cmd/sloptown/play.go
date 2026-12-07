@@ -39,8 +39,16 @@ func sightingQuery(line string) (command, name string) {
 	return "", ""
 }
 
+func sessionTown(s townSession) *simulation.Town {
+	if s.liveTown == nil {
+		return nil
+	}
+	return s.liveTown()
+}
+
 type townSession struct {
 	narrator  *turnNarrator
+	liveTown  func() *simulation.Town // In-memory coordinator town, for catalogued journal and narration.
 	dialogue  func(string) ([]simulation.DialogueChoice, error)
 	table     func() ([]simulation.DialogueChoice, error)
 	journal   func() ([]simulation.JournalEntry, error)
@@ -289,7 +297,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				} else {
 					fmt.Fprintf(out, "Saved your journal to %s.\n", path)
 				}
-			} else if err := writeJournal(out, entries); err != nil {
+			} else if err := writeJournal(out, entries, sessionTown(s)); err != nil {
 				return err
 			}
 			continue

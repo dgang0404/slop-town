@@ -16,6 +16,7 @@ import (
 
 type turnNarrator struct {
 	previous simulation.Scene
+	town     *simulation.Town // Live town for catalogued narration on new saves, if available.
 	style    string
 	bold     bool
 	walking  bool            // A live step of this command has already been narrated.
@@ -23,6 +24,20 @@ type turnNarrator struct {
 	seen     map[string]bool // Everyone seen this session, for telling who's new.
 	pretty   bool            // The tidy layout (pretty.go).
 	keyShown bool            // The map's key has been shown this session.
+}
+
+func (n *turnNarrator) narrLine(id, fallback string, vars map[string]string) string {
+	if n.town == nil {
+		if vars == nil {
+			return fallback
+		}
+		parts := make([]string, 0, len(vars)*2)
+		for key, val := range vars {
+			parts = append(parts, "{"+key+"}", val)
+		}
+		return strings.NewReplacer(parts...).Replace(fallback)
+	}
+	return n.town.FillPhrase(id, fallback, vars)
 }
 
 func validNarration(style string) bool {
@@ -122,23 +137,43 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		explained[target] = simulation.WitnessedAction{Action: cmd.Action}
 	}
 	for _, event := range current.Witnessed {
-		actor := "The " + event.Actor.Name
 		switch event.Action {
 		case simulation.SightHandMovement:
-			lines = append(lines, "You see "+n.mark(event.HandMovementPhrase())+".")
+			phrase := event.HandMovementPhrase()
+			if n.town != nil {
+				phrase = n.town.HandMovementPhrase(event)
+			}
+			lines = append(lines, n.narrLine("narr-see-hand", "You see {phrase}.", map[string]string{"phrase": phrase}))
 		case simulation.ActionIntroduce:
 			// The addressed greeting is already in the action's outcome.
 			introduced[event.Actor.Ref] = true
 		case simulation.ActionRest:
-			lines = append(lines, actor+" "+n.mark("sits down")+".")
+			lines = append(lines, n.narrLine("narr-actor-sits", "The {name} {verb}.",
+				map[string]string{"name": event.Actor.Name, "verb": n.mark("sits down")}))
 			explained[event.Actor.Ref] = event
 		case simulation.ActionHide:
-			lines = append(lines, actor+" "+n.mark("hides "+event.ObjectPhrase())+".")
+			object := event.ObjectPhrase()
+			if n.town != nil {
+				object = n.town.ObjectPhrase(event)
+			}
+			lines = append(lines, n.narrLine("narr-actor-hides", "The {name} hides {object}.",
+				map[string]string{"name": event.Actor.Name, "object": n.mark(object)}))
 			explained[event.Actor.Ref] = event
 		case simulation.ActionKnock:
-			lines = append(lines, actor+" "+n.mark("knocks "+event.ObjectPhrase())+".")
+			object := event.ObjectPhrase()
+			if n.town != nil {
+				object = n.town.ObjectPhrase(event)
+			}
+			lines = append(lines, n.narrLine("narr-actor-knocks", "The {name} knocks {object}.",
+				map[string]string{"name": event.Actor.Name, "object": n.mark(object)}))
 		case simulation.ActionOpen, simulation.ActionClose, simulation.ActionTake, simulation.ActionDrop, simulation.ActionPut, simulation.ActionHarvest:
-			lines = append(lines, actor+" "+n.mark(string(event.Action)+"s "+event.ObjectPhrase())+".")
+			object := event.ObjectPhrase()
+			if n.town != nil {
+				object = n.town.ObjectPhrase(event)
+			}
+			act := n.mark(string(event.Action) + "s " + object)
+			lines = append(lines, n.narrLine("narr-actor-does", "The {name} {action}.",
+				map[string]string{"name": event.Actor.Name, "action": act}))
 			explained[event.Target.Ref] = event
 		}
 	}
@@ -146,11 +181,11 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		if current.Self.Light != "" {
 			lines = append(lines, n.mark(current.Self.Light.Description()))
 		} else if current.Self.Place == simulation.InWorkplace {
-			lines = append(lines, n.mark("Daylight spills through the doorway again."))
+			lines = append(lines, n.mark(n.narrLine("narr-daylight-doorway", "Daylight spills through the doorway again.", nil)))
 		}
 	}
 	if prior.Self.Cover != "" && current.Self.Cover == "" && cmd.Action != simulation.ActionEmerge {
-		lines = append(lines, n.mark("You leave your cover."))
+		lines = append(lines, n.mark(n.narrLine("narr-leave-cover", "You leave your cover.", nil)))
 	}
 	opened := ""
 	if cmd.Action == simulation.ActionOpen {
@@ -252,10 +287,10 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string {
 	var lines []string
 	if was.Condition == simulation.SittingDown && now.Condition != simulation.SittingDown && now.Cover == "" {
-		lines = append(lines, n.mark("You get back on your feet."))
+		lines = append(lines, n.mark(n.narrLine("narr-get-up", "You get back on your feet.", nil)))
 	}
 	if now.Condition == simulation.SittingDown && was.Condition != simulation.SittingDown {
-		lines = append(lines, n.mark("You sit down."))
+		lines = append(lines, n.mark(n.narrLine("narr-sit-down", "You sit down.", nil)))
 	} else if now.Condition != "" && now.Condition != was.Condition {
 		lines = append(lines, n.mark(now.Condition.Description()))
 	}
@@ -264,22 +299,22 @@ func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string
 		case now.Mood != "":
 			lines = append(lines, n.mark(now.Mood.Description()))
 		case was.Mood == simulation.GoodSpirits:
-			lines = append(lines, n.mark("Your good spirits settle."))
+			lines = append(lines, n.mark(n.narrLine("narr-good-spirits-settle", "Your good spirits settle.", nil)))
 		default:
-			lines = append(lines, n.mark("You don't feel so low any more."))
+			lines = append(lines, n.mark(n.narrLine("narr-not-low", "You don't feel so low any more.", nil)))
 		}
 	}
 	if now.Social != was.Social {
 		if now.Social != "" {
 			lines = append(lines, n.mark(now.Social.Description()))
 		} else {
-			lines = append(lines, n.mark("You feel ready for company again."))
+			lines = append(lines, n.mark(n.narrLine("narr-social-ready", "You feel ready for company again.", nil)))
 		}
 	}
 	if now.Feeling != was.Feeling {
 		feeling := now.Feeling.Description()
 		if feeling == "" {
-			feeling = "The feeling of relief passes."
+			feeling = n.narrLine("narr-relief-passes", "The feeling of relief passes.", nil)
 		}
 		lines = append(lines, n.mark(feeling))
 	}

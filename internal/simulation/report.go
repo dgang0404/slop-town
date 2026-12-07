@@ -79,6 +79,11 @@ func (b *Town) eveningActPhrase(fact NotebookEntry, who string) string {
 	return b.fillPhrase(id, fallback, map[string]string{"who": who})
 }
 
+// HandMovementPhrase names a discreet reach for live narration and journals.
+func (b *Town) HandMovementPhrase(s WitnessedAction) string {
+	return b.handMovementPhrase(s)
+}
+
 func (b *Town) handMovementPhrase(s WitnessedAction) string {
 	if s.Container.Ref != "" {
 		name := s.Container.Name

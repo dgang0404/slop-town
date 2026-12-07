@@ -106,6 +106,11 @@ func (s WitnessedAction) ObjectPhrase() string {
 	return objectPhraseDefault(s)
 }
 
+// ObjectPhrase names the visible object for live narration and journals.
+func (b *Town) ObjectPhrase(s WitnessedAction) string {
+	return b.objectPhrase(s)
+}
+
 func (b *Town) objectPhrase(s WitnessedAction) string {
 	name := s.Target.Name
 	the := "the " + name

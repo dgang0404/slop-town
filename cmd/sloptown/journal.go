@@ -126,13 +126,13 @@ func writeAccounts(dst io.Writer, accounts []simulation.HeardAccount) error {
 	return out.Flush()
 }
 
-func writeJournal(dst io.Writer, entries []simulation.JournalEntry) error {
+func writeJournal(dst io.Writer, entries []simulation.JournalEntry, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
 	fmt.Fprintln(out, "My journal")
 	if len(entries) == 0 {
 		fmt.Fprintln(out, emptyJournal)
 	}
-	for _, chapter := range composeJournal(entries) {
+	for _, chapter := range composeJournal(entries, town) {
 		fmt.Fprintf(out, "\nChapter %d — %s\n\n", chapter.Number, chapter.Title)
 		for _, passage := range chapter.Passages {
 			fmt.Fprintln(out, passage.Text)
@@ -143,7 +143,7 @@ func writeJournal(dst io.Writer, entries []simulation.JournalEntry) error {
 
 // Both editions tell the same story. The HTML edition includes the saved
 // view alongside the passage where the character first saw something.
-func composeJournal(entries []simulation.JournalEntry) []journalChapter {
+func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []journalChapter {
 	var book []journalChapter
 	addPassage := func(words, grid string) {
 		chapter := &book[len(book)-1]
@@ -251,22 +251,8 @@ func composeJournal(entries []simulation.JournalEntry) []journalChapter {
 			}
 		}
 		for _, sight := range entry.Witnessed {
-			who := "the " + sight.Actor.Name
-			switch sight.Action {
-			case simulation.SightHandMovement:
-				lines = append(lines, "I saw "+sight.HandMovementPhrase()+".")
-			case simulation.ActionIntroduce:
-				lines = append(lines, "The "+sight.Actor.Name+" introduced "+phraseReflexive(sight.PronounSubject)+" to me.")
-			case simulation.ActionRest:
-				lines = append(lines, "I saw "+who+" sit down.")
-			case simulation.SightFall:
-				if sight.Target.Name == "" {
-					lines = append(lines, "I saw "+sight.Actor.Name+" fall.")
-				} else {
-					lines = append(lines, "I saw "+sight.Actor.Name+" fall, with "+sight.Target.Name+" beside "+phraseObject(sight.PronounObject)+".")
-				}
-			case simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDrop, simulation.ActionPut, simulation.ActionHide:
-				lines = append(lines, "I saw "+who+" "+string(sight.Action)+" "+sight.ObjectPhrase()+".")
+			if line := simulation.JournalWitnessLine(town, sight); line != "" {
+				lines = append(lines, line)
 			}
 		}
 		if entry.WalkEnd != "" {

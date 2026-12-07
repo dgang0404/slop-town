@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+// JournalWitnessLine is how a saved journal tells a witnessed action.
+func JournalWitnessLine(b *Town, s WitnessedAction) string {
+	if b == nil {
+		b = &Town{}
+	}
+	return b.journalWitnessLine(s)
+}
+
+func (b *Town) journalWitnessLine(s WitnessedAction) string {
+	who := "the " + s.Actor.Name
+	switch s.Action {
+	case SightHandMovement:
+		phrase := b.handMovementPhrase(s)
+		return b.fillPhrase("journal-saw-hand", "I saw "+phrase+".", map[string]string{"phrase": phrase})
+	case ActionIntroduce:
+		self := b.reflexiveFrom(narrationPronounVersion, s.Actor.Ref)
+		return b.fillPhrase("journal-saw-intro", "The "+s.Actor.Name+" introduced "+self+" to me.",
+			map[string]string{"name": s.Actor.Name, "self": self})
+	case ActionRest:
+		return b.fillPhrase("journal-saw-rest", "I saw "+who+" sit down.", map[string]string{"who": who})
+	case SightFall:
+		if s.Target.Name == "" {
+			return b.fillPhrase("journal-saw-fall", "I saw "+s.Actor.Name+" fall.",
+				map[string]string{"who": s.Actor.Name})
+		}
+		object := b.objectFrom(narrationPronounVersion, s.Actor.Ref)
+		fallback := "I saw " + s.Actor.Name + " fall, with " + s.Target.Name + " beside " + object + "."
+		return b.fillPhrase("journal-saw-fall-with", fallback, map[string]string{
+			"who": s.Actor.Name, "by": s.Target.Name, "object": object,
+		})
+	case ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionDrop, ActionPut, ActionHide:
+		object := b.objectPhrase(s)
+		action := string(s.Action)
+		fallback := "I saw " + who + " " + action + " " + object + "."
+		return b.fillPhrase("journal-saw-action", fallback,
+			map[string]string{"who": who, "action": action, "object": object})
+	}
+	return ""
+}

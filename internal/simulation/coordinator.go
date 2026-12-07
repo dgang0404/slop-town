@@ -226,6 +226,13 @@ func NewCoordinator(scope Scope, seed int64) (*Coordinator, error) {
 	return &Coordinator{scope: scope, clock: NewTimeline(seed), receipts: make(map[requestKey]*Receipt)}, nil
 }
 
+// Town returns the live town for terminal wording. The caller must not mutate it.
+func (c *Coordinator) Town() *Town {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.town
+}
+
 // History returns a detached copy for diagnostics.
 func (c *Coordinator) History() []Event {
 	c.mu.Lock()

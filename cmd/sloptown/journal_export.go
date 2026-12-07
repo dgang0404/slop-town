@@ -43,7 +43,7 @@ func writeJournalEdition(out io.Writer, entries []simulation.JournalEntry, illus
 	if illustrated {
 		return writeIllustratedJournal(out, entries)
 	}
-	return writeJournal(out, entries)
+	return writeJournal(out, entries, nil)
 }
 
 // Print only the player's journal, so a saved visit can be exported from a shell.

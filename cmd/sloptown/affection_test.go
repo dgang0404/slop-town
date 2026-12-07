@@ -29,7 +29,7 @@ func TestJournalRemembersComplaining(t *testing.T) {
 			Felt: "The complaining started to wear on me."},
 	}
 	var out bytes.Buffer
-	if err := writeJournal(&out, entries); err != nil {
+	if err := writeJournal(&out, entries, nil); err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{

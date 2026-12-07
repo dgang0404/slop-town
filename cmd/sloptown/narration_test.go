@@ -79,7 +79,7 @@ func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 	if got := strings.TrimSpace(live.String()); got != "The baker takes the wooden spoon.\n\nThe baker puts the wooden spoon in the crate." {
 		t.Fatal(got)
 	}
-	if err := writeJournal(&book, entries); err != nil || !strings.HasSuffix(book.String(),
+	if err := writeJournal(&book, entries, nil); err != nil || !strings.HasSuffix(book.String(),
 		"I saw the baker take the wooden spoon.\nI saw the baker put the wooden spoon in the crate.\n") {
 		t.Fatal(&book, err)
 	}

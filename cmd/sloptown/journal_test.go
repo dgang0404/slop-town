@@ -41,7 +41,7 @@ func TestJournalRecognizesPlaceAndPostureAcrossWordings(t *testing.T) {
 		},
 	}
 	var out bytes.Buffer
-	if err := writeJournal(&out, entries); err != nil {
+	if err := writeJournal(&out, entries, nil); err != nil {
 		t.Fatal(err)
 	}
 	const want = "My journal\n\nChapter 1 — Inside the bakery\n\nI rested. I felt relieved.\n"

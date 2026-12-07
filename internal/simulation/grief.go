@@ -123,19 +123,20 @@ func (b *Town) griefReply(speaker, listener, dead string) string {
 // condoleWords are the speaker's words of sympathy, by their nature.
 func (b *Town) condoleWords(speaker, name string) string {
 	e := b.Entities[speaker]
+	vars := map[string]string{"name": name}
 	switch {
 	case b.warm(speaker):
-		return "I'm so sorry about " + name + "."
+		return b.fillPhrase("condole-warm", "I'm so sorry about "+name+".", vars)
 	case e.Outgoing >= outgoingLevel:
-		return "I was so sorry to hear about " + name + "."
+		return b.fillPhrase("condole-outgoing", "I was so sorry to hear about "+name+".", vars)
 	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel:
-		return "I heard about " + name + ". I'm sorry."
+		return b.fillPhrase("condole-introverted", "I heard about "+name+". I'm sorry.", vars)
 	case b.prickly(speaker):
-		return "Hard news about " + name + "."
+		return b.fillPhrase("condole-prickly", "Hard news about "+name+".", vars)
 	case b.careful(speaker):
-		return "I'm sorry for your loss."
+		return b.fillPhrase("condole-careful", "I'm sorry for your loss.", vars)
 	}
-	return "I'm so sorry about " + name + "."
+	return b.fillPhrase("condole-warm", "I'm so sorry about "+name+".", vars)
 }
 
 // shortName is how the bereaved are spoken to about their dead: a

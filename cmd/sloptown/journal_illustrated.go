@@ -21,5 +21,5 @@ func writeIllustratedJournal(out io.Writer, entries []simulation.JournalEntry) e
 		Chapters []journalChapter
 		Empty    string
 		HasMaps  bool
-	}{composeJournal(entries), emptyJournal, hasMaps})
+	}{composeJournal(entries, nil), emptyJournal, hasMaps})
 }

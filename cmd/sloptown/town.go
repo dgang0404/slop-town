@@ -135,6 +135,10 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		session.journal = func() ([]simulation.JournalEntry, error) { return c.Journal(player) }
 		session.story = func() (simulation.DayRecap, error) { return c.Recap(player) }
 		session.book = func() (simulation.Book, error) { return c.BookOf(player) }
+		session.liveTown = c.Town
+		if session.narrator != nil {
+			session.narrator.town = c.Town()
+		}
 		session.accounts = func() ([]simulation.HeardAccount, error) { return c.Accounts(player) }
 		session.available = func() ([]simulation.ActionOption, error) { return c.AvailableActions(player) }
 		submit = func(p simulation.Proposal, _ *simulation.CommandInput) (simulation.Turn, error) {

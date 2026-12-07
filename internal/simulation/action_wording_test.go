@@ -46,6 +46,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < witnessDetailWordingVersion || c.town.Phrases["sound-footsteps"] == "" || c.town.soundPhrase(Footsteps) != "footsteps" {
 		t.Fatal("missing witness detail phrases", c.town.soundPhrase(Footsteps))
 	}
+	if c.town.ContentVersion < narrationWordingVersion || c.town.Phrases["journal-saw-rest"] == "" {
+		t.Fatal("missing narration phrases")
+	}
 	if c.town.ContentVersion < scenePresenceWordingVersion || c.town.Phrases["clue-ask-last-night"] == "" ||
 		c.town.Phrases["goal-find-love-hope"] == "" || c.town.catalogGoal(Goal{ID: goalLove, Hope: "x"}).Hope != "I'd like to find someone to love, one day." {
 		t.Fatal("missing scene presence phrases", c.town.Phrases["clue-ask-last-night"])
