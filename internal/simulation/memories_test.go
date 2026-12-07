@@ -94,7 +94,8 @@ func TestTalkingBringsItBack(t *testing.T) {
 		t.Fatal(x.Reply, x.Recalled)
 	}
 	b.advanceGroupFeelings([]Event{{Sequence: 40, Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: a, Dialogue: x}}})
-	if e := b.Entities[a]; e.Mood != -1 || len(e.Kept) != 2 {
+	grief, _ := b.strongestMemory(a)
+	if e := b.Entities[a]; e.Mood != -b.recallSteps(a, grief) || len(e.Kept) != 2 {
 		t.Fatal("telling it didn't bring the feeling back, or kept the telling", e.Mood, e.Kept)
 	}
 	withTraits(b, a, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 5 })

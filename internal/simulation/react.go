@@ -84,7 +84,9 @@ func (b *Town) reactionsTo(e Event) []reaction {
 			}
 		}
 		if m, ok := b.recalled(e.Payload.Target, x.Recalled, x.RecalledAt); ok && (x.Recalled != 0 || x.RecalledAt < 0) {
-			out = append(out, reaction{who: e.Payload.Target, feeling: m.Feeling, steps: 1, recall: true})
+			if steps := b.recallSteps(e.Payload.Target, m); steps > 0 { // By person and memory (recalled_feelings.go).
+				out = append(out, reaction{who: e.Payload.Target, feeling: m.Feeling, steps: steps, recall: true})
+			}
 		}
 	case goalReached:
 		if b.hasGoals() {

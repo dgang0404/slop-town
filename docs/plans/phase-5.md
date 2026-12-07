@@ -216,3 +216,7 @@ A player who starts known in town reads “A neighbour's days” and a first cha
 ## Embarrassment and irritation by person (version 196, 7 December 2026)
 
 Whether embarrassment or irritation lands, how many steps it brings and how long each lasts now come from each person's nerves, warmth and the seed, for the player and residents alike. Older saves are unchanged. [Details](depth.md#embarrassment-and-irritation-differ-by-person-version-196-7-december-2026)
+
+## Recalled feelings by person (version 197, 7 December 2026)
+
+A retold memory now brings back none to two steps of its feeling, by the memory's strength, whether it has settled, the teller's nature and the seed. Older saves are unchanged. [Details](depth.md#recalled-feelings-by-person-and-memory-version-197-7-december-2026)

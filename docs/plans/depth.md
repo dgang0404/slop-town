@@ -60,7 +60,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 2. **Character identities and pronouns.** Seed identities, pronouns and attraction for the whole cast, including queer and trans people, independently of names and personality. Use them consistently in dialogue, family descriptions, notebooks and narration, and retain them in saves.
 3. **Personal mood thresholds.** Let where low and good spirits begin differ per person, updating faces, readiness, check-ins and narration together.
 4. **Done in version 196.** Embarrassment and irritation. Vary what triggers them and how strongly they are felt, completing that remaining part of the feelings audit.
-5. **Recalled feelings.** Let retelling a memory bring back a feeling by the person and the memory, rather than always one step.
+5. **Done in version 197.** Recalled feelings. Let retelling a memory bring back a feeling by the person and the memory, rather than always one step.
 6. **Seeded room contents.** Furnish rooms with things that fit the place and setting. Obvious people, doors and ordinary furniture remain visible immediately; subtle details are separate.
 7. **Searching over time.** Add looking around and closer examination that can reveal smaller details through time and perception. Finding a clue is never guaranteed.
 8. **Listening over time.** Give careful listening quieter sounds to notice, with the same opportunities and limits for residents and players. Continue meaningful practice without public statistics.
@@ -828,3 +828,17 @@ The triggers covered are being ignored at the table or on a cut-in, a lie found 
 `TestUnsettlingFeelingsDifferByPerson` checks the calm shrug, the nervous and prickly double steps, the warm letting go, the spread of leans and an older town. `TestALieFoundOutIrritates` now pins the asker's warmth to the middle, since seed 1's player is warm. The seed-42 base-game printout replayed with all 956 lines identical.
 
 The full offline Go suite passed (simulation 1138 s). The Phase 0 check passed (simulation 1013 s), including Go vet, binary builds and smoke pack validation. Both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed, unchanged).
+
+## Recalled feelings by person and memory (version 197, 7 December 2026)
+
+This is item 5 of the proposed ten and the “memory's feeling recalled” row of the feelings audit. Before, asking someone what was on their mind brought back one step of their strongest kept memory's feeling, for everyone. Now how much comes back depends on the person and the memory (`recalled_feelings.go`), for the player and residents alike:
+
+- **The memory.** A strong one (strength 4 or more) brings back a step more. One that has settled, after being kept a week, brings back a step less.
+- **The person.** Grief and embarrassment come back harder for the nervous and softer for the calm. Pleasure comes back more for the warm and less for the prickly. Irritation from a lie or a quarrel comes back more for the prickly and less for the warm.
+- **A seeded lean** for that person and that memory, so two people of the same nature still differ.
+
+It brings back none to two steps. At none, the person tells the memory without being stirred by it. The words of the telling are unchanged. Older towns bring back one step for everyone.
+
+`TestRecalledFeelingsDifferByPersonAndMemory` checks nervous against calm grief, prickly against warm irritation, strong against faint and settled memories, the spread of outcomes and an older town. `TestTalkingBringsItBack` and `TestThePastShapesPeople` now expect the steps `recallSteps` gives rather than one. The seed-42 base-game printout replayed with all 956 lines identical; nobody in it is asked what is on their mind.
+
+The full offline Go suite passed (simulation 1061 s). The Phase 0 check passed (simulation 1052 s), including Go vet, binary builds and smoke pack validation. Both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed, unchanged).

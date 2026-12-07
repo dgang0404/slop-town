@@ -93,7 +93,7 @@ func TestThePastShapesPeople(t *testing.T) {
 	}
 	pleased := b.Entities[wed].Pleased
 	b.advanceGroupFeelings([]Event{{Sequence: 40, Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: wed, Dialogue: x}}})
-	if m.Feeling == feelPleased && b.Entities[wed].Pleased <= pleased {
+	if m.Feeling == feelPleased && b.recallSteps(wed, m) > 0 && b.Entities[wed].Pleased <= pleased {
 		t.Fatal("telling an old memory brought nothing back")
 	}
 }
