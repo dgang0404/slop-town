@@ -1042,7 +1042,11 @@ INSERT INTO pattern VALUES
  ('examine-not-breathing-subject','{subject} isn't breathing'),
  ('cast-identity-sentence','You are {identity}.'),
  ('overhear-through-door','Through the {door}, you catch words: '),
- ('overhear-nearby','You catch words nearby: '));
+ ('overhear-nearby','You catch words nearby: '),
+ ('sympathy-heard','You hear {speaker} tell {target}, “{words}” {answerer} answers, “{answer}”'),
+ ('confession-words','I have to tell someone. It was me. {victim}. I never meant it to go so far.'),
+ ('confession-heard-fragment','“{words}” I couldn't tell who said it.'),
+ ('confession-heard-full','{subject} told {target}, “{words}”'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

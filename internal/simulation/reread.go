@@ -94,9 +94,17 @@ func (b *Town) heardWhileWaiting(before *Town, actorID string) string {
 		case b.ContentVersion >= foundationVersion && !b.stopsWait(e, actorID):
 			// Talk that didn't stop the wait isn't what stopped it (foundation.go).
 		case e.Confessed != "" && e.Fragment:
-			return " " + b.throughDoor(actorID) + "“" + confessionWords(b.Entities[e.Confessed].Name) + "” You can't tell who said it." // confide.go
+			words := confessionWords(b.Entities[e.Confessed].Name)
+			if b.ContentVersion >= griefConfessionWordingVersion {
+				words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
+			}
+			return " " + b.throughDoor(actorID) + "“" + words + "” You can't tell who said it." // confide.go
 		case e.Confessed != "":
-			return " You hear " + b.theName(e.Subject) + " tell " + b.theName(e.Target) + ", “" + confessionWords(b.Entities[e.Confessed].Name) + "”"
+			words := confessionWords(b.Entities[e.Confessed].Name)
+			if b.ContentVersion >= griefConfessionWordingVersion {
+				words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
+			}
+			return " You hear " + b.theName(e.Subject) + " tell " + b.theName(e.Target) + ", “" + words + "”"
 		case e.Sympathy != "":
 			return " " + b.sympathyHeard(e) // grief.go
 		case e.Fragment:

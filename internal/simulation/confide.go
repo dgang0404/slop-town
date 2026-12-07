@@ -111,7 +111,7 @@ func (b *Town) confideTurn(scope Scope, id string, act func(Proposal) spatialEff
 			return spatialEffect{} // Not with others about: wait for a quiet moment.
 		}
 		victim := b.Entities[m.Victim].Name
-		x := Exchange{Words: confessionWords(victim), Reply: "…",
+		x := Exchange{Words: b.confessionWordsLine(victim), Reply: "…",
 			Statement: SpeechLine{Topic: m.Victim, Intent: confideIntent, Tone: "low"}}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: c, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[c].Name), entityID: id, entity: e}
@@ -224,6 +224,9 @@ func (b *Town) throughDoor(listener string) string {
 // confessionHeard is a memory of the confidence in words: who told whom, or
 // only the words.
 func (b *Town) confessionHeard(n NotebookEntry) string {
+	if b.ContentVersion >= griefConfessionWordingVersion {
+		return b.confessionHeardLine(n)
+	}
 	words := confessionWords(b.Entities[n.Confessed].Name)
 	if n.Fragment {
 		return "“" + words + "” I couldn't tell who said it."

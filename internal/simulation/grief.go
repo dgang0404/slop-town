@@ -283,6 +283,9 @@ func (b *Town) overhearSympathy(event Event) {
 
 // sympathyHeard tells overheard sympathy: the words and the answer.
 func (b *Town) sympathyHeard(e NotebookEntry) string {
+	if b.ContentVersion >= griefConfessionWordingVersion {
+		return b.sympathyHeardLine(e)
+	}
 	words := b.condoleWords(e.Subject, b.shortName(e.Sympathy))
 	return "You hear " + b.theName(e.Subject) + " tell " + b.theName(e.Target) + ", “" + words + "” " +
 		capitalized(b.theName(e.Target)) + " answers, “" + b.griefReply(e.Subject, e.Target, e.Sympathy) + "”"
