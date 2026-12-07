@@ -12,16 +12,15 @@ import (
 func TestPlacesAndFastTravel(t *testing.T) {
 	dir := t.TempDir()
 	town := filepath.Join(dir, "easy.sqlite")
-	out := playSave(t, town, "places\ngo into the bakery\ngo home\nplaces\n", "-practice", "-seed", "42", "-difficulty", "easy")
-	for _, want := range []string{
-		"You haven't been into anywhere yet.\nType travel to NAME to fast travel to a place's entrance from anywhere.",
-		"Places you've been\n  home: your house\n  the bakery\n",
-	} {
-		if !strings.Contains(out, want) {
-			t.Fatal(want, out)
-		}
+	enter := "open the painted door\nenter the bakery\nlook\n"
+	out := playSave(t, town, "places\n"+enter+"go home\nplaces\n", "-practice", "-second-table", "-seed", "42", "-difficulty", "easy")
+	if !strings.Contains(out, "You haven't been into anywhere yet.\nType travel to NAME to fast travel to a place's entrance from anywhere.") {
+		t.Fatal("opening places", out)
 	}
-	out = playSave(t, town, "fast travel to the bakery\njournal\n")
+	if !strings.Contains(out, "Places you've been\n  home: your house\n  the bakery\n") {
+		t.Fatal("remembered places", out)
+	}
+	out = playSave(t, town, "fast travel to the bakery\njournal\n", "-practice", "-second-table", "-seed", "42", "-difficulty", "easy")
 	if !strings.Contains(out, "You arrive outside the bakery.") || !strings.Contains(out, "I arrived outside the bakery.") {
 		t.Fatal(out)
 	}

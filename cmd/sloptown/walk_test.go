@@ -24,7 +24,7 @@ func TestWalkToCrateAcrossRestart(t *testing.T) {
 		return out.String()
 	}
 	const prefix = "wait\neast\neast\neast\nsouth\nsouth\n"
-	const named = prefix + "walk to the crate\nopen it\n"
+	const named = prefix + "walk to the cupboard\nopen it\n"
 	clean, manual, interrupted := filepath.Join(t.TempDir(), "clean.sqlite"), filepath.Join(t.TempDir(), "manual.sqlite"), filepath.Join(t.TempDir(), "interrupted.sqlite")
 	for _, path := range []string{clean, manual, interrupted} {
 		run(path, "", false)
@@ -33,10 +33,10 @@ func TestWalkToCrateAcrossRestart(t *testing.T) {
 		}
 	}
 	out := run(clean, named, false)
-	if strings.Count(out, "You walk toward the crate.") != 1 || !strings.Contains(out, "You open the crate.") {
+	if strings.Count(out, "You walk toward the cupboard.") != 1 || !strings.Contains(out, "You open the cupboard.") {
 		t.Fatal(out)
 	}
-	run(manual, prefix+"north\nnorth\nnorth\nopen crate\n", false)
+	run(manual, prefix+"north\nnorth\nnorth\nopen cupboard\n", false)
 	head := func(path string) storage.ReplayReport {
 		t.Helper()
 		r, err := storage.Replay(path, scope, 0)
@@ -64,10 +64,10 @@ func TestWalkToCrateAcrossRestart(t *testing.T) {
 	if _, err = db.Exec("DROP TRIGGER fail_walk"); err != nil {
 		t.Fatal(err)
 	}
-	if out := run(interrupted, named, false); strings.Count(out, "You walk toward the crate.") != 1 || head(interrupted) != want {
+	if out := run(interrupted, named, false); strings.Count(out, "You walk toward the cupboard.") != 1 || head(interrupted) != want {
 		t.Fatal("resumed walk diverged", out)
 	}
-	if out := run(interrupted, named+"walk to crate\n", false); strings.Count(out, "already completed") != 8 || !strings.Contains(out, "already within reach") || head(interrupted) != want {
+	if out := run(interrupted, named+"walk to cupboard\n", false); strings.Count(out, "already completed") != 8 || !strings.Contains(out, "already within reach") || head(interrupted) != want {
 		t.Fatal(out)
 	}
 	t.Logf("both paths reached tick %d, sequence %d, sha256 %s", want.Tick, want.Sequence, want.Hash)

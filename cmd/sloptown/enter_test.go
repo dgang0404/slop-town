@@ -32,7 +32,7 @@ func TestEnterTheTownFromTheStreet(t *testing.T) {
 		}
 		return r
 	}
-	const enter = "open the bakery door\nenter the bakery\n"
+	const enter = "open the painted door\nenter the bakery\n"
 	entered, walked, interrupted := filepath.Join(t.TempDir(), "entered.sqlite"), filepath.Join(t.TempDir(), "walked.sqlite"), filepath.Join(t.TempDir(), "interrupted.sqlite")
 	for _, path := range []string{entered, walked, interrupted} {
 		run(path, "", false)
@@ -45,7 +45,7 @@ func TestEnterTheTownFromTheStreet(t *testing.T) {
 		strings.Count(out, "You walk toward the bakery.") != 1 || !strings.Contains(out, "You are in the bakery.") {
 		t.Fatal(out)
 	}
-	run(walked, "open the bakery door\neast\neast\n", false)
+	run(walked, "open the painted door\neast\neast\n", false)
 	if a, b := head(entered), head(walked); a.Tick != 3 || b.Tick != a.Tick {
 		t.Fatalf("entering took %d turns, walking %d", a.Tick, b.Tick)
 	}

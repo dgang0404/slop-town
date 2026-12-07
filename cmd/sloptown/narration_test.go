@@ -96,7 +96,7 @@ func TestNarrationNamesOnlyWitnessedActions(t *testing.T) {
 	}
 	shopfront := play(strings.Repeat("wait\n", 12))
 	downStreet := play("south\nsouth\n" + strings.Repeat("wait\n", 10))
-	if !strings.Contains(shopfront, "The bakery door is now open.") || strings.Contains(shopfront, "opens the bakery door") {
+	if !strings.Contains(shopfront, "The painted door is now open.") || strings.Contains(shopfront, "opens the painted door") {
 		t.Fatal("the closed door hid who opened it", shopfront)
 	}
 	if strings.Count(shopfront, "The baker sits down.") != 1 || strings.Count(shopfront, "The baker's shoulders look relaxed.") != 1 ||

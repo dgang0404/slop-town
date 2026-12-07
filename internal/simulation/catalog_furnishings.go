@@ -23,7 +23,7 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	if setup.beforeFamilies || setup.beforeLocationIDs {
 		return GenerateTown(world, clock)
 	}
-	useCatalog := setup.Town != "" || (setup.Practice && setup.SecondTable)
+	useCatalog := setup.Town != "" || setup.Practice
 	if !useCatalog || setup.Workplace == nil || setup.Furnishings == nil {
 		if setup.Town == "" {
 			return GenerateTown(world, clock)

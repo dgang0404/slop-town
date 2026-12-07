@@ -121,6 +121,7 @@ func (b *Town) travel(actorID string, actor SpatialEntity, place string) (spatia
 		level := strings.ReplaceAll(b.difficulty(), "-", " ")
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-fast-travel-level", "There is no fast travel on "+level+".", map[string]string{"level": level})
 	}
+	place = b.resolveWorkplace(place)
 	if !slices.Contains(actor.Places, place) {
 		return spatialEffect{}, b.actionUnavailable("fail-fast-travel-unknown", "You haven't been there yet. Type places to see where you can fast travel.")
 	}

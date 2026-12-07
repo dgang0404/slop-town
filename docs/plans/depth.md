@@ -551,7 +551,7 @@ Depth item 4: seven bakery-free village seeds complete the ordinary-play script 
 
 Depth items 2–4 for coordinator wording are complete through version 192. `TestPackOnlyPlayStageUsesJSONFallback` documents intentional pack JSON fallbacks. `TestFixtureV1` still reports seed-42 fixture SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
-**Push checkpoint:** Second-table practice towns (`-practice -second-table` with catalog lexicon) now use `generateStartingRoom` (`town/workplace-1`, catalog supply IDs) instead of `GenerateTown`; plain `-practice` and `sloptown -seed 42` keep the legacy room until the top-priority bug is retired. `go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed. Seed-42 smoke hash unchanged: `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+**Push checkpoint:** All `-practice` timelines use the catalog starting room (`TestPracticeCatalogUsesStartingRoom`); `sloptown -seed 42` smoke and `GenerateTown` keep the legacy layout. Fast travel resolves `town/bakery` to `InteriorID` for catalog practice saves. `go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed. Seed-42 smoke hash unchanged: `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 ## Identity, breathing and overhear leads (version 186, 6 December 2026)
 

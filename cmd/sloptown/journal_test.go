@@ -149,9 +149,9 @@ func TestJournalHearsAnotherActorsTurn(t *testing.T) {
 }
 
 func TestJournalRecallsAWalk(t *testing.T) {
-	book := journalVisit(t, "wait\neast\neast\neast\nsouth\nsouth\nwalk to crate\nopen it\njournal\n", "-practice")
-	if strings.Count(book, "I walked toward the crate.") != 1 || strings.Count(book, "I reached the crate.") != 1 ||
-		!strings.Contains(book, "My legs felt tired.") || !strings.Contains(book, "I opened the crate.") {
+	book := journalVisit(t, "wait\neast\neast\neast\nsouth\nsouth\nwalk to cupboard\nopen it\njournal\n", "-practice")
+	if strings.Count(book, "I walked toward the cupboard.") != 1 || strings.Count(book, "I reached the cupboard.") != 1 ||
+		!strings.Contains(book, "My legs felt tired.") || !strings.Contains(book, "I opened the cupboard.") {
 		t.Fatal(book)
 	}
 	lost := journalVisit(t, "wait\nwait\nwait\nwest\nnorth\nwalk to baker\njournal\n", "-practice")

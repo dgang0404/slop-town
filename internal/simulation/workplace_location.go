@@ -19,11 +19,12 @@ func (b *Town) workplaceKind() string {
 // The terminal submits a place name. Movement, events and remembered places
 // use the location instance, just as they do for other businesses.
 func (b *Town) resolveWorkplace(target string) string {
-	if b.ContentVersion < workplaceLocationVersion || b.InteriorID == "" {
+	if b.InteriorID == "" {
 		return target
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if target == prefix+"bakery" || target == prefix+"shop" {
+	switch target {
+	case prefix + "bakery", prefix + "shop":
 		return b.InteriorID
 	}
 	if b.InteriorKind != "" && target == prefix+b.InteriorKind {
