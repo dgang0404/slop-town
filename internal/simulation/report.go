@@ -217,7 +217,7 @@ func (b *Town) passedOverheardWords(report, source, fact NotebookEntry, teller, 
 		heard = "you heard "
 	}
 	whoAsked, whoAnswered := b.namedParty(fact.Subject, teller, hearer), b.namedParty(fact.Target, teller, hearer)
-	said := b.saidOfThemselves(fact.Target, checkInRemembered[fact.Condition]) + "."
+	said := b.saidOfThemselves(fact.Target, b.checkInStatePhrase(fact.Condition)) + "."
 	fallback := lead + heard + whoAsked + " check in on " + whoAnswered + ". " + said
 	return b.fillPhrase("overheard-passed", fallback, map[string]string{
 		"lead": lead, "heard": heard, "asked": whoAsked, "answered": whoAnswered, "said": said,
@@ -238,7 +238,7 @@ func (b *Town) overheardRelay(report, fact NotebookEntry, teller, hearer string,
 			"Did the "+witness+" tell you "+subject+" heard "+whoAsked+" check in on "+whoAnswered+"?",
 			map[string]string{"witness": witness, "subject": subject, "asked": whoAsked, "answered": whoAnswered})
 	}
-	said := b.saidOfThemselves(fact.Target, checkInRemembered[fact.Condition]) + "."
+	said := b.saidOfThemselves(fact.Target, b.checkInStatePhrase(fact.Condition)) + "."
 	if report.Subject == hearer {
 		return b.fillPhrase("overheard-relay-report-self",
 			"You told me you heard "+whoAsked+" check in on "+whoAnswered+". "+said,

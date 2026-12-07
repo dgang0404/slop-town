@@ -982,7 +982,23 @@ INSERT INTO pattern VALUES
  ('plant-state-dry','dry'),
  ('plant-state-damp','damp'),
  ('plant-state-new-leaves','putting out new leaves'),
- ('plant-state-clipped','cut back to short stems'));
+ ('plant-state-clipped','cut back to short stems'),
+ ('complaint-body','Someone talked right over me earlier. Its still bothering me.'),
+ ('complaint-reply','That sounds hard.'),
+ ('complaint-prompt','Complain to the {name}: “{body}”'),
+ ('complaint-about',' about being talked over.'),
+ ('complaint-table-at','At the table, {subject} complained to {target}{about}'),
+ ('complaint-table-i-to','I complained to {target}{about}'),
+ ('complaint-table-to-me','{subject} complained to me{about}'),
+ ('correction-reply-thanks','Oh. Thank you for telling me.'),
+ ('correction-reply-already','I know. Id heard.'),
+ ('correction-prompt','Set the record straight: “{words}”'),
+ ('table-talk-question','Shall we come back after closing?'),
+ ('table-retell-question',' whether we should come back after closing.'),
+ ('table-retell-at','At the table, {speaker} asked {addressed}{question}'),
+ ('table-retell-i-asked','I asked {other}{question}'),
+ ('table-retell-you-asked-me','You asked me{question}'),
+ ('table-retell-they-asked-me','The {name} asked me{question}'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

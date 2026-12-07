@@ -286,6 +286,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= coordinatorWordingVersion {
 		ids = append(ids, coordinatorPhraseIDs...)
 	}
+	if b.ContentVersion >= tableSocialWordingVersion {
+		ids = append(ids, tableSocialPhraseIDs...)
+	}
 	optional := b.optionalContentPhraseIDs()
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -426,6 +429,11 @@ func (b *Town) phrase(id, fallback string) string {
 			if (id == "confront-prompt" || strings.HasPrefix(id, "check-in-aside-witness") ||
 				strings.HasPrefix(id, "plant-label-") || strings.HasPrefix(id, "plant-state-")) &&
 				b.ContentVersion < coordinatorWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "complaint-") || strings.HasPrefix(id, "correction-reply") || id == "correction-prompt" ||
+				id == "table-talk-question" || strings.HasPrefix(id, "table-retell-")) &&
+				b.ContentVersion < tableSocialWordingVersion {
 				return fallback
 			}
 			if strings.HasPrefix(id, "chronicle-") && b.ContentVersion < chronicleWordingVersion {

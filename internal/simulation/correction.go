@@ -77,7 +77,9 @@ func (b *Town) correctionLines(speaker, listener string) []DialogueChoice {
 	var lines []DialogueChoice
 	for _, e := range b.heardRumorsNaming(speaker, listener) {
 		line := SpeechLine{Topic: e.Subject, Intent: correctIntent, Tone: "careful", Source: e.SourceSequence}
-		lines = append(lines, DialogueChoice{Line: line, Words: "Set the record straight: “" + b.correctionWords(e, listener) + "”"})
+		words := b.correctionWords(e, listener)
+		fallback := "Set the record straight: “" + words + "”"
+		lines = append(lines, DialogueChoice{Line: line, Words: b.fillPhrase("correction-prompt", fallback, map[string]string{"words": words})})
 	}
 	return lines
 }
@@ -100,10 +102,10 @@ func (b *Town) correctionExchange(speaker, listener string, sequence uint64) (Ex
 		return Exchange{}, false
 	}
 	rumor := b.heardRumorsNaming(speaker, listener)[i]
-	x := Exchange{Words: b.correctionWords(rumor, listener), Reply: alreadyHeardReply,
+	x := Exchange{Words: b.correctionWords(rumor, listener), Reply: b.phrase("correction-reply-already", alreadyHeardReply),
 		Statement: SpeechLine{Topic: rumor.Subject, Intent: correctIntent, Tone: "careful", Source: sequence}}
 	if _, open := b.heldRumor(listener, sequence); open {
-		x.Reply = correctedReply
+		x.Reply = b.phrase("correction-reply-thanks", correctedReply)
 	}
 	return x, true
 }

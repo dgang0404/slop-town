@@ -52,6 +52,14 @@ func (b *Town) tableComplainer(actor string, members []string) string {
 }
 
 // complaintLines are the player's own ways to complain or to listen.
+func (b *Town) complaintBody() string {
+	return b.phrase("complaint-body", complaintWords)
+}
+
+func (b *Town) complaintHearReply() string {
+	return b.phrase("complaint-reply", complaintReply)
+}
+
 func (b *Town) complaintLines(actor string, members []string) []DialogueChoice {
 	if b.ContentVersion < complainVersion {
 		return nil
@@ -64,7 +72,10 @@ func (b *Town) complaintLines(actor string, members []string) []DialogueChoice {
 	if b.complains(actor) {
 		for _, id := range members {
 			line := SpeechLine{Topic: complaintTopic, Intent: complainIntent, Tone: "sore", To: id}
-			lines = append(lines, DialogueChoice{Line: line, Words: "Complain to the " + b.Entities[id].Name + ": “" + complaintWords + "”"})
+			body := b.complaintBody()
+			fallback := "Complain to the " + b.Entities[id].Name + ": “" + body + "”"
+			lines = append(lines, DialogueChoice{Line: line, Words: b.fillPhrase("complaint-prompt", fallback,
+				map[string]string{"name": b.Entities[id].Name, "body": body})})
 		}
 	}
 	return lines
@@ -73,8 +84,9 @@ func (b *Town) complaintLines(actor string, members []string) []DialogueChoice {
 // speakComplaint resolves the player's complaint or hearing someone out.
 func (b *Town) speakComplaint(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
 	name := b.Entities[line.To].Name
-	x := Exchange{Words: complaintWords, Reply: complaintReply, Statement: SpeechLine{Topic: tableTopic, Intent: line.Intent}, Complaint: true}
-	message := b.tellReplyMessage(name, complaintWords, complaintReply)
+	body, reply := b.complaintBody(), b.complaintHearReply()
+	x := Exchange{Words: body, Reply: reply, Statement: SpeechLine{Topic: tableTopic, Intent: line.Intent}, Complaint: true}
+	message := b.tellReplyMessage(name, body, reply)
 	if line.Intent == hearOutIntent {
 		x = Exchange{Words: hearOutWords, Reply: hearOutReply, Statement: SpeechLine{Topic: tableTopic, Intent: hearOutIntent}}
 		message = b.hearOutMessage(name, hearOutWords, hearOutReply)
@@ -134,7 +146,7 @@ func (b *Town) advanceComplaints(events []Event) {
 
 // complaintTableWords retells a complaint at the table in the first person.
 func (b *Town) complaintTableWords(fact NotebookEntry, owner, asker string) string {
-	const about = " about being talked over."
+	about := b.phrase("complaint-about", " about being talked over.")
 	name := func(id string) string {
 		if id == asker {
 			return "you"
@@ -143,11 +155,17 @@ func (b *Town) complaintTableWords(fact NotebookEntry, owner, asker string) stri
 	}
 	switch {
 	case fact.Target != owner && fact.Target != fact.Subject:
-		return "At the table, " + name(fact.Subject) + " complained to " + name(fact.Target) + about
+		subject, target := name(fact.Subject), name(fact.Target)
+		fallback := "At the table, " + subject + " complained to " + target + about
+		return b.fillPhrase("complaint-table-at", fallback, map[string]string{"subject": subject, "target": target, "about": about})
 	case fact.Target == owner && fact.Subject != owner:
-		return "I complained to " + name(fact.Subject) + about
+		target := name(fact.Subject)
+		fallback := "I complained to " + target + about
+		return b.fillPhrase("complaint-table-i-to", fallback, map[string]string{"target": target, "about": about})
 	}
-	return capitalized(name(fact.Subject)) + " complained to me" + about
+	subject := capitalized(name(fact.Subject))
+	fallback := subject + " complained to me" + about
+	return b.fillPhrase("complaint-table-to-me", fallback, map[string]string{"subject": subject, "about": about})
 }
 
 func (b *Town) complaintAsideLine(speaker string) string {

@@ -9,7 +9,7 @@ import (
 // The other table talks while the workers check in with each other, so a
 // listener in the right spot can hear both circles. Nobody is told to listen.
 const (
-	tableTalkWords   = "Shall we come back after closing?"
+	tableTalkWords = "Shall we come back after closing?" // fallback when catalog unavailable
 	tableTopic       = "table"
 	maxOutgoing      = 10 // Placeholder scale from master design §13.1.
 	introvertedLevel = 3  // At or below this, someone is introverted in the moment and lets others answer for the table.
@@ -70,14 +70,14 @@ func (b *Town) tableTalk(primary Event) spatialEffect {
 	if b.ContentVersion >= tableOpenerVersion && !opensTable(b.Seed, primary.Tick, b.readinessIn(guest, b.tableCircle()), b.readinessIn(clerk, b.tableCircle())) {
 		speaker, listener = clerk, guest
 	}
-	x := Exchange{Words: tableTalkWords, Statement: SpeechLine{Topic: tableTopic, Intent: "aside"}}
+	x := Exchange{Words: b.tableTalkQuestion(), Statement: SpeechLine{Topic: tableTopic, Intent: "aside"}}
 	if b.talksOverAtTable(listener, speaker, primary.Tick) {
 		// The irritated listener talks over the one who started, and asks it themselves.
 		x.CutIn = speaker
 		speaker, listener = listener, speaker
 	} else if b.complains(speaker) {
 		// Someone irritated complains instead of the usual question.
-		x.Words, x.Reply, x.Complaint = complaintWords, complaintReply, true
+		x.Words, x.Reply, x.Complaint = b.complaintBody(), b.complaintHearReply(), true
 	} else if s, l, ok := b.residentConsoles(speaker, listener); ok {
 		// A warm resident consoles the other, whose feeling shows (ways.go).
 		speaker, listener = s, l
@@ -129,7 +129,7 @@ func (b *Town) tableWords(fact NotebookEntry, owner, asker string) string {
 	if asker == fact.Subject {
 		other = "you"
 	}
-	const question = " whether we should come back after closing."
+	question := b.phrase("table-retell-question", " whether we should come back after closing.")
 	if fact.Target != owner && fact.Target != fact.Subject {
 		// This owner sat with them while one asked the other.
 		speaker, addressed := "the "+b.Entities[fact.Subject].Name, "the "+b.Entities[fact.Target].Name
@@ -139,13 +139,21 @@ func (b *Town) tableWords(fact NotebookEntry, owner, asker string) string {
 		if asker == fact.Target {
 			addressed = "you"
 		}
-		return "At the table, " + speaker + " asked " + addressed + question
+		fallback := "At the table, " + speaker + " asked " + addressed + question
+		return b.fillPhrase("table-retell-at", fallback, map[string]string{"speaker": speaker, "addressed": addressed, "question": question})
 	}
 	if fact.Target == owner {
-		return "I asked " + other + question
+		fallback := "I asked " + other + question
+		return b.fillPhrase("table-retell-i-asked", fallback, map[string]string{"other": other, "question": question})
 	}
 	if other == "you" {
-		return "You asked me" + question
+		return b.fillPhrase("table-retell-you-asked-me", "You asked me"+question, map[string]string{"question": question})
 	}
-	return "The " + b.Entities[fact.Subject].Name + " asked me" + question
+	name := b.Entities[fact.Subject].Name
+	fallback := "The " + name + " asked me" + question
+	return b.fillPhrase("table-retell-they-asked-me", fallback, map[string]string{"name": name, "question": question})
+}
+
+func (b *Town) tableTalkQuestion() string {
+	return b.phrase("table-talk-question", tableTalkWords)
 }
