@@ -78,11 +78,16 @@ func (b *Town) observeDiscreetTake(event *Event, clock *Timeline) error {
 		}
 		perception := b.noticing(id)
 		score := int(roll%100) + perception - stealth - 8*distance - lightPenalty
+		street := b.firstStreetWorker()
 		entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence}
 		switch {
-		case score >= 55 && seesItem && !practicedBoth:
+		case score >= 55 && seesItem && !practicedBoth && lightPenalty == 0:
 			entry.Action, entry.Subject, entry.Target = ActionTake, event.ActorID, event.Payload.Target
-		case score >= 22:
+		case score >= 22 && score < 50 && seesItem && !practicedBoth && lightPenalty == 0 && id == street:
+			// Practice bakery daylight: the porter names a clear reach they saw beside the crate (checkpoint 24).
+			entry.Action, entry.Subject, entry.Target = ActionTake, event.ActorID, event.Payload.Target
+		case score >= 22 || (lightPenalty > 0 && distance <= 1 && seesItem && id == street):
+			// Dim reach beside the crate: the street worker still catches movement (checkpoint 24).
 			entry.Action = SightHandMovement
 			if holder := item.Placement.HolderID; holder != "" && view.hasTarget(holder) {
 				entry.Container = holder
