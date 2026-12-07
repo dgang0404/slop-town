@@ -21,6 +21,7 @@ const (
 	dialogueRelayWordingVersion    = 147
 	sightingClauseWordingVersion   = 148
 	witnessDetailWordingVersion    = 149
+	scenePresenceWordingVersion    = 150
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -97,6 +98,18 @@ var witnessDetailPhraseIDs = []string{
 	"correction-full-direct", "correction-full-passed",
 }
 
+var scenePresencePhraseIDs = []string{
+	"scene-recognize-intro", "scene-familiar-face", "scene-familiar-role",
+	"scene-shoulders-relaxed", "scene-preoccupied", "scene-smiling", "scene-jaw-set",
+	"scene-flushed", "scene-red-face", "scene-face-look",
+	"scene-grief-face",
+	"clue-ask-last-night", "clue-alibi", "clue-alibi-witness", "clue-last-night-empty", "clue-last-night-done", "clue-last-night-at",
+	"goal-find-love-hope", "goal-find-love-pull", "goal-find-love-done",
+	"goal-well-liked-hope", "goal-well-liked-pull", "goal-well-liked-done",
+	"goal-trusted-hope", "goal-trusted-pull", "goal-trusted-done",
+	"goal-learned-hope", "goal-learned-pull", "goal-learned-done",
+}
+
 var dialogueMemoryPhraseIDs = []string{
 	"reply-mind-embarrassed", "reply-mind-irritated", "reply-mind-worn-out", "reply-mind-pleased",
 	"reply-mind-going-well", "reply-mind-feeling-low", "reply-mind-empty",
@@ -155,6 +168,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= witnessDetailWordingVersion {
 		ids = append(ids, witnessDetailPhraseIDs...)
 	}
+	if b.ContentVersion >= scenePresenceWordingVersion {
+		ids = append(ids, scenePresencePhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -212,6 +228,14 @@ func (b *Town) phrase(id, fallback string) string {
 			if (strings.HasPrefix(id, "sound-") || strings.HasPrefix(id, "object-") ||
 				strings.HasPrefix(id, "account-expression-") || strings.HasPrefix(id, "correction-full-") ||
 				id == "scene-see-entity" || id == "scene-holder-in") && b.ContentVersion < witnessDetailWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "scene-recognize-") || strings.HasPrefix(id, "scene-familiar-") ||
+				strings.HasPrefix(id, "scene-shoulders-") || strings.HasPrefix(id, "scene-preoccupied") ||
+				strings.HasPrefix(id, "scene-smiling") || strings.HasPrefix(id, "scene-jaw-") ||
+				strings.HasPrefix(id, "scene-flushed") || strings.HasPrefix(id, "scene-red-") ||
+				id == "scene-face-look" || id == "scene-grief-face" ||
+				strings.HasPrefix(id, "clue-") || strings.HasPrefix(id, "goal-")) && b.ContentVersion < scenePresenceWordingVersion {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
@@ -380,6 +404,14 @@ func (b *Town) validatePhrases() error {
 		return nil
 	}
 	for _, id := range witnessDetailPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < scenePresenceWordingVersion {
+		return nil
+	}
+	for _, id := range scenePresencePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

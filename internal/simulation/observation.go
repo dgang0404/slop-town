@@ -407,19 +407,26 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 		lines = append(lines, b.sceneSeeEntityLine(label, location))
 		detail := VisibleDetail{Label: label, State: state, Location: location, Holder: e.Placement.HolderID, Cell: pos}
 		if b.ContentVersion >= relationshipContentVersion && e.Kind == Actor && b.recognizes(actorID, id) {
-			detail.Recognition = "You recognize the " + e.Name + " from their introduction."
+			name := e.Name
+			detail.Recognition = b.fillPhrase("scene-recognize-intro", "You recognize the "+name+" from their introduction.",
+				map[string]string{"name": name})
 			if b.knewBefore(actorID, id) && !b.introducedTo(actorID, id) {
 				// What they are to you, as anyone in town would know it (owner
 				// request, 2 December 2026): never a feeling or a level.
-				detail.Recognition = "The " + e.Name + " is a familiar face."
+				detail.Recognition = b.fillPhrase("scene-familiar-face", "The "+name+" is a familiar face.",
+					map[string]string{"name": name})
 				if role := b.knownRole(id); role != "" {
-					detail.Recognition = "The " + e.Name + " is a familiar face: " + role + "."
+					fallback := "The " + name + " is a familiar face: " + role + "."
+					detail.Recognition = b.fillPhrase("scene-familiar-role", fallback,
+						map[string]string{"name": name, "role": role})
 				}
 			}
 			lines = append(lines, detail.Recognition)
 		}
 		if e.ReliefTurns == b.reliefLength() {
-			detail.Expression = "The " + e.Name + "'s shoulders look relaxed."
+			name := e.Name
+			detail.Expression = b.fillPhrase("scene-shoulders-relaxed", "The "+name+"'s shoulders look relaxed.",
+				map[string]string{"name": name})
 		} else if id != actorID && !e.Dead {
 			detail.Expression = b.sceneExpression(id, e)
 			if detail.Expression == "" {

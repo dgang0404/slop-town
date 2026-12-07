@@ -74,7 +74,10 @@ func (b *Town) griefFace(id string) string {
 	if b.hidesGrief(id) {
 		return ""
 	}
-	return "The " + e.Name + griefFaces[b.griefWay(id)]
+	name := e.Name
+	grief := griefFaces[b.griefWay(id)]
+	fallback := "The " + name + grief
+	return b.fillPhrase("scene-grief-face", fallback, map[string]string{"name": name, "grief": grief})
 }
 
 // hidesGrief reports whether someone's grief never shows on their face: one

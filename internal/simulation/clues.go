@@ -26,7 +26,7 @@ import (
 const (
 	clueVersion    = 81
 	lastNightTopic = "last_night"
-	lastNightWords = "What did you see last night?"
+	lastNightWords = "What did you see last night?" // Default; new towns use clue-ask-last-night from the catalog.
 	alibiAct       = " at home last evening"
 )
 
@@ -99,7 +99,11 @@ func (b *Town) lastNightLine() (SpeechLine, string) {
 	if b.ContentVersion < clueVersion || b.Mystery == nil || !b.Mystery.Found {
 		return SpeechLine{}, ""
 	}
-	return LastNightLine, lastNightWords
+	return LastNightLine, b.lastNightQuestion()
+}
+
+func (b *Town) lastNightQuestion() string {
+	return b.phrase("clue-ask-last-night", lastNightWords)
 }
 
 // nightStart is the evening of the crime, from 19:00.
@@ -114,10 +118,12 @@ func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 	m := b.Mystery
 	if listener == m.Culprit {
 		x.Statement = LastNightLine
-		x.Reply = "I was at home all evening."
+		x.Reply = b.phrase("clue-alibi", "I was at home all evening.")
 		if w := b.alibiWitness(speaker); w != "" {
 			x.RumorWitness = w
-			x.Reply += " Ask " + b.called(w) + ". They saw me there."
+			witness := b.called(w)
+			x.Reply += b.fillPhrase("clue-alibi-witness", " Ask "+witness+". They saw me there.",
+				map[string]string{"witness": witness})
 		}
 		return
 	}
@@ -137,13 +143,17 @@ func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 			continue
 		}
 		minute := b.ClockMinute(fact.Tick)
-		x.Reply = fmt.Sprintf("At %d:%02d, I %s.", minute/60, minute%60, b.perceivedAct(fact, "", speaker))
+		hour, min := minute/60, minute%60
+		act := b.perceivedAct(fact, "", speaker)
+		x.Reply = b.fillPhrase("clue-last-night-at",
+			fmt.Sprintf("At %d:%02d, I %s.", hour, min, act),
+			map[string]string{"hour": fmt.Sprint(hour), "minute": fmt.Sprintf("%02d", min), "act": act})
 		x.ReplySource = fact.SourceSequence
 		return
 	}
-	x.Reply = "I didn't see or hear anything out of the way last night."
+	x.Reply = b.phrase("clue-last-night-empty", "I didn't see or hear anything out of the way last night.")
 	if saw {
-		x.Reply = "That's all I noticed last night."
+		x.Reply = b.phrase("clue-last-night-done", "That's all I noticed last night.")
 	}
 }
 

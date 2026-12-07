@@ -123,7 +123,17 @@ func (b *Town) goalOf(id string) (Goal, bool) {
 	if i < 0 {
 		return Goal{}, false
 	}
-	return b.goalList()[i], true
+	return b.catalogGoal(b.goalList()[i]), true
+}
+
+func (b *Town) catalogGoal(g Goal) Goal {
+	if b.ContentVersion < scenePresenceWordingVersion || b.Phrases == nil {
+		return g
+	}
+	g.Hope = b.phrase("goal-"+g.ID+"-hope", g.Hope)
+	g.Pull = b.phrase("goal-"+g.ID+"-pull", g.Pull)
+	g.Done = b.phrase("goal-"+g.ID+"-done", g.Done)
+	return g
 }
 
 // hoping reports whether someone's goal is still to come true.

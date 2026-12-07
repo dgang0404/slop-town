@@ -23,7 +23,8 @@ func (b *Town) sceneExpression(id string, e SpatialEntity) string {
 	if b.ContentVersion < expressionsVersion || e.Kind != Actor {
 		return ""
 	}
-	the := "The " + e.Name
+	name := e.Name
+	the := "The " + name
 	if b.ContentVersion >= facesVersion && (e.Embarrassed > 0 || e.Irritated > 0 || e.Pleased > 0) {
 		kind := b.visibleFaceKind(id, e)
 		if kind == "" {
@@ -31,21 +32,22 @@ func (b *Town) sceneExpression(id string, e SpatialEntity) string {
 		}
 		form, _ := personalExpression(kind)
 		if kind == flushed && e.Embarrassed >= 2 {
-			return the + " is red in the face and looking down."
+			return b.fillPhrase("scene-red-face", the+" is red in the face and looking down.", map[string]string{"name": name})
 		}
-		return the + form.look
+		fallback := the + form.look
+		return b.fillPhrase("scene-face-look", fallback, map[string]string{"name": name, "look": form.look})
 	}
 	switch {
 	case e.Embarrassed >= 2:
-		return the + " is red in the face and looking down."
+		return b.fillPhrase("scene-red-face", the+" is red in the face and looking down.", map[string]string{"name": name})
 	case e.Embarrassed == 1:
-		return the + "'s face is flushed."
+		return b.fillPhrase("scene-flushed", the+"'s face is flushed.", map[string]string{"name": name})
 	case e.Irritated > 0:
-		return the + "'s jaw is set."
+		return b.fillPhrase("scene-jaw-set", the+"'s jaw is set.", map[string]string{"name": name})
 	case e.Pleased > 0:
-		return the + " is smiling."
+		return b.fillPhrase("scene-smiling", the+" is smiling.", map[string]string{"name": name})
 	case e.Occupied:
-		return the + " looks preoccupied."
+		return b.fillPhrase("scene-preoccupied", the+" looks preoccupied.", map[string]string{"name": name})
 	}
 	return ""
 }

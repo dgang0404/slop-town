@@ -373,6 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// scenePresenceWordingVersion (150, in action_wording.go): recognition, faces, grief, mystery questions and base goal hopes come from the catalog.
 	// witnessDetailWordingVersion (149, in action_wording.go): sound and object sighting fragments, scene visibility and rumor corrections come from the catalog.
 	// sightingClauseWordingVersion (148, in action_wording.go): sighting reports and observed-action clauses come from the catalog.
 	// dialogueRelayWordingVersion (147, in action_wording.go): relay and overheard report templates come from the catalog.
@@ -409,7 +410,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = witnessDetailWordingVersion
+	latestContentVersion = scenePresenceWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -452,7 +453,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = witnessDetailWordingVersion
+		b.ContentVersion = scenePresenceWordingVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
