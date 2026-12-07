@@ -549,7 +549,9 @@ Depth item 4: seven bakery-free village seeds complete the ordinary-play script 
 
 ## Catalog closure checks (December 2026)
 
-Depth items 2–4 for coordinator wording are complete through version 192. `TestPackOnlyPlayStageUsesJSONFallback` documents intentional pack JSON fallbacks. `TestFixtureV1` still reports seed-42 fixture SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Short tests for simulation, storage and sloptown passed after this checkpoint; full `go test ./...` and phase-0 script were not rerun.
+Depth items 2–4 for coordinator wording are complete through version 192. `TestPackOnlyPlayStageUsesJSONFallback` documents intentional pack JSON fallbacks. `TestFixtureV1` still reports seed-42 fixture SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Push checkpoint:** `go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed. Both README smoke runs passed (`scripts/check-smoke.sh`, same hash as phase 0). A full `scripts/check-phase-0.sh` run with `GOMAXPROCS=2` hit the Go package timeout in `internal/simulation` at 600s and failed `TestStealthPracticeAcrossRestart/drop_spoon` in storage; that drop-spoon scenario also fails on `origin/main` at version 183 in this environment, so it is not a regression from the version 188–192 catalog batch. Before publish, rerun phase 0 without the simulation timeout or fix the stealth practice acceptance separately.
 
 ## Identity, breathing and overhear leads (version 186, 6 December 2026)
 
