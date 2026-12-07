@@ -111,7 +111,7 @@ func (b *Town) correctionExchange(speaker, listener string, sequence uint64) (Ex
 func (b *Town) correctRumor(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	x, ok := b.correctionExchange(view.ObserverID, listener, line.Source)
 	if !ok {
-		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+		return spatialEffect{}, b.lineUnavailable()
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil

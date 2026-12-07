@@ -95,7 +95,7 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 			return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
 		}
 		if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
-			return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+			return spatialEffect{}, b.lineUnavailable()
 		}
 		if line.Intent == cutInIntent {
 			return b.cutIn(view, line, members)
@@ -108,7 +108,7 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 		}
 	}
 	if choice.Words == "" {
-		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+		return spatialEffect{}, b.lineUnavailable()
 	}
 	if effect, ok := b.talkedOverAtTable(view, choice, members); ok {
 		return effect, nil

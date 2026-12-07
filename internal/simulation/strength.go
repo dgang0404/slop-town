@@ -102,12 +102,12 @@ func (b *Town) canCarry(id string, item SpatialEntity, you bool) *actionFailure 
 	}
 	if weight > person.Strength {
 		if you {
-			return &actionFailure{"too_heavy", "The " + item.Name + " is too heavy for you to lift."}
+			return b.namedActionFail("too_heavy", "fail-too-heavy-you", "The "+item.Name+" is too heavy for you to lift.", map[string]string{"name": item.Name})
 		}
-		return &actionFailure{"too_heavy", "The " + item.Name + " is too heavy for the " + person.Name + " to take."}
+		return b.namedActionFail("too_heavy", "fail-too-heavy-other", "The "+item.Name+" is too heavy for the "+person.Name+" to take.", map[string]string{"name": item.Name, "person": person.Name})
 	}
 	if b.load(id)+weight > person.Strength {
-		return &actionFailure{"hands_full", subject + " can't carry the " + item.Name + " as well as everything " + has + " have."}
+		return b.namedActionFail("hands_full", "fail-hands-full", subject+" can't carry the "+item.Name+" as well as everything "+has+" have.", map[string]string{"subject": subject, "name": item.Name, "pronoun": has})
 	}
 	return nil
 }

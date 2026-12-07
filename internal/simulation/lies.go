@@ -80,7 +80,7 @@ func (b *Town) rumorLines(speaker, listener string) []DialogueChoice {
 func (b *Town) tellRumor(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	w := line.Topic
 	if b.Entities[w].Kind != Actor || w == listener || w == view.ObserverID {
-		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+		return spatialEffect{}, b.lineUnavailable()
 	}
 	words, name := b.rumorWords(w), b.Entities[listener].Name
 	reply := b.rumorReplyFor(w)
@@ -476,7 +476,7 @@ func (b *Town) fillPassedRumor(x *Exchange, rumor NotebookEntry, speaker, listen
 func (b *Town) passRumor(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	i := slices.IndexFunc(b.passable(view.ObserverID, listener), func(e NotebookEntry) bool { return e.SourceSequence == line.Source })
 	if i < 0 {
-		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+		return spatialEffect{}, b.lineUnavailable()
 	}
 	rumor := b.passable(view.ObserverID, listener)[i]
 	x := Exchange{Statement: line}

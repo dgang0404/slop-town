@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const actionFailureWordingVersion = 173
+const actionFailureWordingVersion = 174
 
 var actionFailurePhraseIDs = []string{
 	"fail-target-unavailable", "fail-ambiguous-target", "fail-examine-not-here",
@@ -30,6 +30,13 @@ var actionFailurePhraseIDs = []string{
 	"fail-fast-travel-players", "fail-fast-travel-level", "fail-fast-travel-unknown",
 	"fail-fast-travel-from-here", "fail-already-there", "fail-mail-body",
 	"fail-call-args",
+	"fail-line-unavailable",
+	"fail-accuse-nothing", "fail-accuse-ended", "fail-accuse-place", "fail-accuse-face", "fail-accuse-weapon",
+	"fail-give-unavailable", "fail-not-carrying", "fail-give-reach", "fail-use-nothing",
+	"fail-knead-unavailable", "fail-knead-need-bench",
+	"fail-too-heavy-you", "fail-too-heavy-other", "fail-hands-full",
+	"fail-within-reach", "fail-route-blocked", "fail-route-blocked-travel",
+	"fail-soil-damp", "fail-stems-only", "fail-no-leaves-harvest", "fail-wait-already",
 }
 
 func (b *Town) invalidRequest(id, fallback string) *actionFailure {
@@ -49,6 +56,10 @@ func (b *Town) actionFail(code, id, fallback string) *actionFailure {
 
 func (b *Town) targetUnavailable() *actionFailure {
 	return b.actionFail("target_unavailable", "fail-target-unavailable", "You can't reach that target.")
+}
+
+func (b *Town) lineUnavailable() *actionFailure {
+	return b.actionFail("line_unavailable", "fail-line-unavailable", "That line is no longer available.")
 }
 
 func (b *Town) namedActionFail(code, id, fallback string, vars map[string]string) *actionFailure {

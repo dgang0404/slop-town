@@ -55,15 +55,15 @@ func (b *Town) accuse(view Observation, actor SpatialEntity, args ActionArgs) (s
 	m := b.Mystery
 	switch {
 	case b.ContentVersion < accuseVersion || m == nil || !m.Found:
-		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to accuse anyone of."}
+		return spatialEffect{}, b.actionUnavailable("fail-accuse-nothing", "There's nothing to accuse anyone of.")
 	case m.Solved != "" || m.Escaped:
-		return spatialEffect{}, &actionFailure{"action_unavailable", "It's over now."}
+		return spatialEffect{}, b.actionUnavailable("fail-accuse-ended", "It's over now.")
 	case args.Place != PlaceStreet && args.Place != PlaceHome:
-		return spatialEffect{}, &actionFailure{"invalid_request", "Say where it happened: on the street, or at home."}
+		return spatialEffect{}, b.invalidRequest("fail-accuse-place", "Say where it happened: on the street, or at home.")
 	}
 	accused := b.Entities[args.Target]
 	if accused.Kind != Actor || !accused.aware() || !inReach(actor.Placement.Cell, accused.Placement.Cell) {
-		return spatialEffect{}, &actionFailure{"target_unavailable", "Accuse someone to their face, within reach."}
+		return spatialEffect{}, b.actionFail("target_unavailable", "fail-accuse-face", "Accuse someone to their face, within reach.")
 	}
 	weapon := ""
 	for id, e := range b.Entities {
@@ -72,7 +72,7 @@ func (b *Town) accuse(view Observation, actor SpatialEntity, args ActionArgs) (s
 		}
 	}
 	if weapon == "" {
-		return spatialEffect{}, &actionFailure{"invalid_request", "Name the weapon: something in town."}
+		return spatialEffect{}, b.invalidRequest("fail-accuse-weapon", "Name the weapon: something in town.")
 	}
 	where := "on the street"
 	if args.Place == PlaceHome {

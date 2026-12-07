@@ -149,7 +149,7 @@ func (b *Town) travel(actorID string, actor SpatialEntity, place string) (spatia
 		next, dir, ok := b.routeStep(actor.Placement.Cell, func(c CellPosition) bool { return c == front })
 		if !ok {
 			if effect.kind == "" {
-				return spatialEffect{}, &actionFailure{"route_blocked", "You can't find a way there from here."}
+				return spatialEffect{}, b.actionFail("route_blocked", "fail-route-blocked-travel", "You can't find a way there from here.")
 			}
 			break
 		}

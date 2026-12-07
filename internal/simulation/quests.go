@@ -200,14 +200,14 @@ func (b *Town) noteRequest(event Event) {
 // for it, they give back their reward.
 func (b *Town) give(actorID string, actor SpatialEntity, itemID, recipient string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < questVersion {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Giving things is unavailable here."}
+		return spatialEffect{}, b.actionUnavailable("fail-give-unavailable", "Giving things is unavailable here.")
 	}
 	item, to := b.Entities[itemID], b.Entities[recipient]
 	if item.Kind != Item || !item.Portable || item.Placement.HolderID != actorID {
-		return spatialEffect{}, &actionFailure{"target_unavailable", "You aren't carrying that."}
+		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-carrying", "You aren't carrying that.")
 	}
 	if !to.aware() || recipient == actorID || !inReach(actor.Placement.Cell, to.Placement.Cell) {
-		return spatialEffect{}, &actionFailure{"target_unavailable", "You need someone within reach to give it to."}
+		return spatialEffect{}, b.actionFail("target_unavailable", "fail-give-reach", "You need someone within reach to give it to.")
 	}
 	if failure := b.canCarry(recipient, item, false); failure != nil {
 		return spatialEffect{}, failure
@@ -354,10 +354,10 @@ func (r MirrorReading) Lines() []string {
 func (b *Town) useItem(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
 	item := b.Entities[itemID]
 	if item.Placement.HolderID != actorID {
-		return spatialEffect{}, &actionFailure{"target_unavailable", "You aren't carrying that."}
+		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-carrying", "You aren't carrying that.")
 	}
 	if !item.ShowsSelf {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to do with the " + item.Name + "."}
+		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-use-nothing", "There's nothing to do with the "+item.Name+".", map[string]string{"name": item.Name})
 	}
 	reading := b.mirrorReading(actorID)
 	kind, _ := b.keepsakeOf(item)

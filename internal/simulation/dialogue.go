@@ -311,7 +311,7 @@ func (b *Town) respondLine(speaker, listener string) (SpeechLine, string) {
 }
 
 func (b *Town) respondCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
-	reject := &actionFailure{"line_unavailable", "That line is no longer available."}
+	reject := b.lineUnavailable()
 	speaker := view.ObserverID
 	entry, ok := b.entryAt(speaker, choice.Line.Source)
 	cond := b.conditionOf(speaker)
@@ -325,7 +325,7 @@ func (b *Town) respondCheckIn(view Observation, listener string, choice Dialogue
 }
 
 func (b *Town) pickUpCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
-	reject := &actionFailure{"line_unavailable", "That line is no longer available."}
+	reject := b.lineUnavailable()
 	speaker := view.ObserverID
 	entry, ok := b.entryAt(speaker, choice.Line.Source)
 	if !b.canTalk(view, listener) || !ok || !entry.Open || entry.Overheard || entry.Asked || entry.Subject != listener ||
@@ -340,7 +340,7 @@ func (b *Town) pickUpCheckIn(view Observation, listener string, choice DialogueC
 func (b *Town) answerCheckIn(view Observation, listener string, choice DialogueChoice) (spatialEffect, *actionFailure) {
 	line := choice.Line
 	unavailable := spatialEffect{}
-	reject := &actionFailure{"line_unavailable", "That line is no longer available."}
+	reject := b.lineUnavailable()
 	if !b.canTalk(view, listener) {
 		return unavailable, reject
 	}
@@ -429,7 +429,7 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 			message:  b.dialogueMessage(exchange, b.Entities[listener].Name),
 			entityID: view.ObserverID, entity: speaker}, nil
 	}
-	return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+	return spatialEffect{}, b.lineUnavailable()
 }
 
 func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) Exchange {

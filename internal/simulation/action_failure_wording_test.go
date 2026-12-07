@@ -14,4 +14,7 @@ func TestActionFailurePhrasesLoadFromCatalog(t *testing.T) {
 	if b.invalidRequest("fail-listen-args", "Listen takes no arguments.").message != "Listen takes no arguments." {
 		t.Fatal("invalid request wording")
 	}
+	if b.lineUnavailable().message != "That line is no longer available." {
+		t.Fatal("line unavailable wording", b.lineUnavailable().message)
+	}
 }

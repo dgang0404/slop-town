@@ -24,10 +24,10 @@ func (b *Town) atPrepBench(actorID string) bool {
 
 func (b *Town) knead(actor SpatialEntity, actorID string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < bakingContentVersion || actor.Kind != Actor {
-		return spatialEffect{}, &actionFailure{"action_unavailable", b.kneadUnavailableHere()}
+		return spatialEffect{}, b.actionUnavailable("fail-knead-unavailable", "You can't knead dough here.")
 	}
 	if !b.atPrepBench(actorID) {
-		return spatialEffect{}, &actionFailure{"action_unavailable", b.kneadNeedBench()}
+		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-knead-need-bench", "You need to stand at the prep bench to knead dough.", map[string]string{"bench": b.prepBenchName()})
 	}
 	light := actor.BakingBouts >= 1
 	message := b.kneadMessage(light)

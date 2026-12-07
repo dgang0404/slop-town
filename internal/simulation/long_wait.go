@@ -25,7 +25,7 @@ func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFai
 	case args.Until != "" && !b.MinuteClock:
 		return spatialEffect{}, b.actionUnavailable("fail-wait-needs-clock", "Without the minute clock, you can only wait a number of turns.")
 	case args.Until != "" && b.now > 0 && b.timeOfDay(b.now-1) == args.Until:
-		return spatialEffect{}, &actionFailure{"already_in_state", "It is already " + args.Until + "."}
+		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-wait-already", "It is already "+args.Until+".", map[string]string{"until": args.Until})
 	}
 	actor := b.Entities[view.ObserverID]
 	return spatialEffect{kind: "actor_waited", message: b.waitMessage(), entityID: view.ObserverID, entity: actor}, nil

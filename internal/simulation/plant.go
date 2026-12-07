@@ -59,7 +59,7 @@ func (b *Town) water(actor SpatialEntity, ref string) (spatialEffect, *actionFai
 		return spatialEffect{}, b.targetUnavailable()
 	}
 	if plant.Growth.WateredTick != 0 {
-		return spatialEffect{}, &actionFailure{"already_in_state", "The soil is already damp."}
+		return spatialEffect{}, b.actionFail("already_in_state", "fail-soil-damp", "The soil is already damp.")
 	}
 	return spatialEffect{kind: "plant_watered", payload: EventPayload{Target: ref}, entityID: ref, entity: plant,
 		message: b.waterPlantMessage(plant.Name)}, nil
@@ -80,7 +80,7 @@ func (b *Town) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 	}
 	switch plant.Growth.condition(b.ContentVersion >= regrowthContentVersion) {
 	case clippedStems:
-		return spatialEffect{}, &actionFailure{"already_in_state", "Only clipped stems remain."}
+		return spatialEffect{}, b.actionFail("already_in_state", "fail-stems-only", "Only clipped stems remain.")
 	case newLeaves:
 		if failure := b.canCarry(actorID, SpatialEntity{Kind: Item, Name: "mint sprig"}, true); failure != nil {
 			return spatialEffect{}, failure
@@ -88,7 +88,7 @@ func (b *Town) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 		count := plant.Growth.HarvestCount + 1
 		if b.ContentVersion >= regrowthContentVersion {
 			if count > 2 {
-				return spatialEffect{}, &actionFailure{"already_in_state", "Only clipped stems remain."}
+				return spatialEffect{}, b.actionFail("already_in_state", "fail-stems-only", "Only clipped stems remain.")
 			}
 			plant.Growth.HarvestCount = count
 			plant.Growth.Harvested = true
@@ -99,7 +99,7 @@ func (b *Town) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 		return spatialEffect{kind: "plant_harvested", payload: EventPayload{Target: ref, ItemID: sprigID(ref, count), HolderID: actorID},
 			entityID: ref, entity: plant, message: b.harvestMintSprigMessage(plant.Name)}, nil
 	default:
-		return spatialEffect{}, &actionFailure{"action_unavailable", "There are no new leaves to harvest yet."}
+		return spatialEffect{}, b.actionUnavailable("fail-no-leaves-harvest", "There are no new leaves to harvest yet.")
 	}
 }
 

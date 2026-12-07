@@ -148,7 +148,7 @@ func (b *Town) confrontExchange(speaker, listener string, sequence uint64) (Exch
 func (b *Town) confront(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	x, ok := b.confrontExchange(view.ObserverID, listener, line.Source)
 	if !ok {
-		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+		return spatialEffect{}, b.lineUnavailable()
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil

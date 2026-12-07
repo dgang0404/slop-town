@@ -33,7 +33,8 @@ func (b *Town) approach(actorID, target string) (spatialEffect, *actionFailure) 
 		return spatialEffect{}, b.targetUnavailable()
 	}
 	if inReach(start, dest) {
-		return spatialEffect{}, &actionFailure{"within_reach", "You are already within reach of the " + b.Entities[target].Name + "."}
+		name := b.Entities[target].Name
+		return spatialEffect{}, b.namedActionFail("within_reach", "fail-within-reach", "You are already within reach of the "+name+".", map[string]string{"name": name})
 	}
 	type step struct {
 		at    CellPosition
@@ -65,5 +66,5 @@ func (b *Town) approach(actorID, target string) (spatialEffect, *actionFailure) 
 			queue = append(queue, step{next, first})
 		}
 	}
-	return spatialEffect{}, &actionFailure{"route_blocked", "You can't see a clear route there."}
+	return spatialEffect{}, b.actionFail("route_blocked", "fail-route-blocked", "You can't see a clear route there.")
 }

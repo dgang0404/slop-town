@@ -276,7 +276,7 @@ func (b *Town) transferReport(view Observation, listener string, line SpeechLine
 		}
 	}
 	if !found || line != e.speechLine(intent, "plain") {
-		return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
+		return spatialEffect{}, b.lineUnavailable()
 	}
 	x := Exchange{SpeakerSource: line.Source}
 	if b.ContentVersion >= reportContentVersion {
