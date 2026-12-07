@@ -276,10 +276,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		if b.ContentVersion >= greetingsVersion && b.familiar(args.Target, view.ObserverID) ||
 			b.ContentVersion >= everydayVersion && b.introducedTo(args.Target, view.ObserverID) {
-			msg := b.fillPhrase("intro-already-knows", capitalized(b.theName(args.Target))+" already knows you.", map[string]string{
-				"name": capitalized(b.theName(args.Target)),
-			})
-			return spatialEffect{}, &actionFailure{"already_in_state", msg} // (everyday.go)
+			return spatialEffect{}, b.introAlreadyKnowsFailure(args.Target)
 		}
 		target := listener.Name
 		if !b.isTownsfolk(args.Target) {

@@ -82,6 +82,10 @@ func (b *Town) keepsakeOf(e SpatialEntity) (Keepsake, bool) {
 	return kinds[i], true
 }
 
+func (b *Town) keepsakeUseLine(k Keepsake) string {
+	return b.phrase("keepsake-use-"+k.ID, k.Use)
+}
+
 // Quest is one resident's request and what they give back for it.
 type Quest struct {
 	ID      string
@@ -361,7 +365,7 @@ func (b *Town) useItem(actorID string, actor SpatialEntity, itemID string) (spat
 	}
 	reading := b.mirrorReading(actorID)
 	kind, _ := b.keepsakeOf(item)
-	message := kind.Use + "\n" + strings.Join(reading.Lines(), "\n")
+	message := b.keepsakeUseLine(kind) + "\n" + strings.Join(reading.Lines(), "\n")
 	return spatialEffect{kind: "mirror_used", payload: EventPayload{Target: itemID, Reading: &reading}, message: message,
 		entityID: actorID, entity: actor}, nil
 }

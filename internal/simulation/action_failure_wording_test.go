@@ -17,4 +17,7 @@ func TestActionFailurePhrasesLoadFromCatalog(t *testing.T) {
 	if b.lineUnavailable().message != "That line is no longer available." {
 		t.Fatal("line unavailable wording", b.lineUnavailable().message)
 	}
+	if b.introAlreadyKnowsFailure("town/clerk").message == "" {
+		t.Fatal("intro already knows wording")
+	}
 }

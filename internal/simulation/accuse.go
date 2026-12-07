@@ -78,7 +78,7 @@ func (b *Town) accuse(view Observation, actor SpatialEntity, args ActionArgs) (s
 	if args.Place == PlaceHome {
 		where = "at home"
 	}
-	message := "You tell " + b.theName(args.Target) + ", “It was you, " + where + ", with the " + b.Entities[weapon].Name + ".”"
+	message := b.accuseLineMessage(b.theName(args.Target), where, b.Entities[weapon].Name)
 	verdict := verdictWrong
 	switch {
 	case args.Target == m.Culprit && args.Place == m.Place && weapon == m.Weapon:

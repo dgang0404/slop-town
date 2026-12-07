@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const actionFailureWordingVersion = 174
+const actionFailureWordingVersion = 175
 
 var actionFailurePhraseIDs = []string{
 	"fail-target-unavailable", "fail-ambiguous-target", "fail-examine-not-here",
@@ -37,6 +37,7 @@ var actionFailurePhraseIDs = []string{
 	"fail-too-heavy-you", "fail-too-heavy-other", "fail-hands-full",
 	"fail-within-reach", "fail-route-blocked", "fail-route-blocked-travel",
 	"fail-soil-damp", "fail-stems-only", "fail-no-leaves-harvest", "fail-wait-already",
+	"fail-intro-already-knows",
 }
 
 func (b *Town) invalidRequest(id, fallback string) *actionFailure {
@@ -60,6 +61,11 @@ func (b *Town) targetUnavailable() *actionFailure {
 
 func (b *Town) lineUnavailable() *actionFailure {
 	return b.actionFail("line_unavailable", "fail-line-unavailable", "That line is no longer available.")
+}
+
+func (b *Town) introAlreadyKnowsFailure(target string) *actionFailure {
+	name := capitalized(b.theName(target))
+	return b.namedActionFail("already_in_state", "fail-intro-already-knows", name+" already knows you.", map[string]string{"name": name})
 }
 
 func (b *Town) namedActionFail(code, id, fallback string, vars map[string]string) *actionFailure {

@@ -60,7 +60,7 @@ func (b *Town) approach(actorID, target string) (spatialEffect, *actionFailure) 
 			if inReach(next, dest) {
 				effect, failure := b.move(actorID, actor, first)
 				effect.payload.Target = target
-				effect.message = "You walk toward the " + b.Entities[target].Name + "."
+				effect.message = b.walkTowardMessage("the " + b.Entities[target].Name)
 				return effect, failure
 			}
 			queue = append(queue, step{next, first})

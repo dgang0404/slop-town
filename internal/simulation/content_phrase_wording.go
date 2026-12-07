@@ -5,6 +5,8 @@ import "strings"
 
 const contentPhraseWordingVersion = 159
 
+const packListWordingVersion = 175
+
 // contentPackPhraseIDs lists catalog phrase IDs for pack goals, epigraphs and
 // settings on this town's merged content that are not already loaded from the base lists.
 func (b *Town) contentPackPhraseIDs() []string {
@@ -62,7 +64,42 @@ func (b *Town) contentPackPhraseIDs() []string {
 			seen[id] = true
 		}
 	}
+	baseReason := map[string]bool{}
+	for _, r := range basementReasons {
+		baseReason[r.ID] = true
+	}
+	for _, r := range b.reasonList() {
+		id := "basement-reason-" + r.ID
+		if baseReason[r.ID] || seen[id] {
+			continue
+		}
+		extra = append(extra, id)
+		seen[id] = true
+	}
+	baseKeepsake := map[string]bool{}
+	for _, k := range keepsakes {
+		baseKeepsake[k.ID] = true
+	}
+	for _, k := range b.keepsakeKinds() {
+		id := "keepsake-use-" + k.ID
+		if baseKeepsake[k.ID] || seen[id] {
+			continue
+		}
+		extra = append(extra, id)
+		seen[id] = true
+	}
 	return extra
+}
+
+func (b *Town) packListPhraseIDs() []string {
+	var ids []string
+	for _, r := range b.reasonList() {
+		ids = append(ids, "basement-reason-"+r.ID)
+	}
+	for _, k := range b.keepsakeKinds() {
+		ids = append(ids, "keepsake-use-"+k.ID)
+	}
+	return ids
 }
 
 func (b *Town) optionalContentPhraseIDs() map[string]bool {

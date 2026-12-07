@@ -373,7 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
-	// actionFailureWordingVersion (174, in action_failure_wording.go): dialogue, accuse, quest, strength and related refusal lines come from the catalog.
+	// actionFailureWordingVersion (175, in action_failure_wording.go): pack list stories, intro refusals and related refusal lines come from the catalog.
 	// playerMomentWordingVersion (171, in player_moment_wording.go): sleep and examination finding shells come from the catalog.
 	// dialogueShellWordingVersion (170, in dialogue_shell_wording.go): composed say, tell, table and cut-in dialogue shells come from the catalog.
 	// spatialWordingVersion (169, in spatial_wording.go): read, mail, phone, harvest and other live action lines come from the catalog.

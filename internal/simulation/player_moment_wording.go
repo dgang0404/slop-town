@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const playerMomentWordingVersion = 171
+const playerMomentWordingVersion = 175
 
 var playerMomentPhraseIDs = []string{
 	"moment-sleep-begin",
 	"moment-examine-find", "moment-examine-not-breathing", "moment-examine-detail-there",
 	"moment-examine-detail-comma", "moment-examine-weapon-look",
 	"moment-examine-tool-in-drawer", "moment-examine-tool-missing",
+	"moment-accuse-line",
 }
 
 func (b *Town) sleepBeginMessage() string {
@@ -40,4 +41,11 @@ func (b *Town) examineToolInDrawerSuffix() string {
 
 func (b *Town) examineToolMissingSuffix() string {
 	return b.phrase("moment-examine-tool-missing", ". The requested tool is missing from the open drawer")
+}
+
+func (b *Town) accuseLineMessage(accused, where, weapon string) string {
+	fallback := "You tell " + accused + ", “It was you, " + where + ", with the " + weapon + ".”"
+	return b.fillPhrase("moment-accuse-line", fallback, map[string]string{
+		"accused": accused, "where": where, "weapon": weapon,
+	})
 }

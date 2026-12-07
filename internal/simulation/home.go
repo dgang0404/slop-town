@@ -156,6 +156,18 @@ func (b *Town) hostRole() string {
 	return b.role(b.Home.Host)
 }
 
+func (b *Town) homeStoryText(r HardLuck) string {
+	story := r.Story
+	host := b.Entities[b.Home.Host].Name
+	if b.isTownsfolk(b.Home.Host) {
+		story = strings.NewReplacer("the {host}", "{host}", "The {host}", "{host}").Replace(story)
+	}
+	if b.ContentVersion >= packListWordingVersion {
+		return b.fillPhrase("basement-reason-"+r.ID, story, map[string]string{"host": host})
+	}
+	return strings.ReplaceAll(story, "{host}", host)
+}
+
 // HomeStory is why the player lives where they do, if their home has a story.
 func (b *Town) HomeStory(actor string) string {
 	if b.Home == nil || b.Home.Owner != actor || b.Home.Reason == "" {
@@ -163,11 +175,7 @@ func (b *Town) HomeStory(actor string) string {
 	}
 	for _, r := range b.reasonList() {
 		if r.ID == b.Home.Reason {
-			story := r.Story
-			if b.isTownsfolk(b.Home.Host) {
-				story = strings.NewReplacer("the {host}", "{host}", "The {host}", "{host}").Replace(story)
-			}
-			return strings.ReplaceAll(story, "{host}", b.Entities[b.Home.Host].Name)
+			return b.homeStoryText(r)
 		}
 	}
 	return ""

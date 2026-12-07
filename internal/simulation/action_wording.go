@@ -269,6 +269,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= actionFailureWordingVersion {
 		ids = append(ids, actionFailurePhraseIDs...)
 	}
+	if b.ContentVersion >= packListWordingVersion {
+		ids = append(ids, b.packListPhraseIDs()...)
+	}
 	optional := b.optionalContentPhraseIDs()
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -386,6 +389,9 @@ func (b *Town) phrase(id, fallback string) string {
 				return fallback
 			}
 			if slices.Contains(actionFailurePhraseIDs, id) && b.ContentVersion < actionFailureWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "basement-reason-") || strings.HasPrefix(id, "keepsake-use-")) && b.ContentVersion < packListWordingVersion {
 				return fallback
 			}
 			if strings.HasPrefix(id, "chronicle-") && b.ContentVersion < chronicleWordingVersion {
