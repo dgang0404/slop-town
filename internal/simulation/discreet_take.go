@@ -39,8 +39,9 @@ func (p *stealthPractice) record(from Placement) string {
 func (b *Town) observeDiscreetTake(event *Event, clock *Timeline) error {
 	taker := b.Entities[event.ActorID]
 	item := b.Entities[event.Payload.Target]
+	practicedBoth := taker.StealthPractice.Floor && taker.StealthPractice.Container
 	stealth := int(seededSample(b.Seed, "aptitude/stealth/"+event.ActorID, 0) % 21)
-	if taker.StealthPractice.Floor && taker.StealthPractice.Container {
+	if practicedBoth {
 		stealth += 10
 	}
 	stealth += b.stealthShift(taker) // Deft hands are harder to spot.
@@ -79,7 +80,7 @@ func (b *Town) observeDiscreetTake(event *Event, clock *Timeline) error {
 		score := int(roll%100) + perception - stealth - 8*distance - lightPenalty
 		entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence}
 		switch {
-		case score >= 55 && seesItem:
+		case score >= 55 && seesItem && !practicedBoth:
 			entry.Action, entry.Subject, entry.Target = ActionTake, event.ActorID, event.Payload.Target
 		case score >= 22:
 			entry.Action = SightHandMovement
