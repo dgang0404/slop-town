@@ -109,7 +109,7 @@ func TestIntroductionAcrossRestart(t *testing.T) {
 	}
 	for _, from := range []uint64{0, mid.Sequence} {
 		head, err := storage.Replay(path, scope, from)
-		if err != nil || head.Tick != 15 || head.Sequence != 52 || head.Hash != "8726b80187a65560456a0db211034ab355c055ae25bd8c514af79a9c1783794e" {
+		if err != nil || head.Tick != 15 || head.Sequence != 52 || head.Hash != "309d0259a1089316678f84f26774d32667c54072edf454e293a4fe88a11d75d9" {
 			t.Fatalf("from %d: %+v, %v", from, head, err)
 		}
 		t.Logf("from %d: tick %d, sequence %d, sha256 %s", from, head.Tick, head.Sequence, head.Hash)

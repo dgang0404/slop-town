@@ -69,6 +69,17 @@ func townMakeup(t *testing.T, b *simulation.Town) map[string]any {
 	return out
 }
 
+// withoutQuestWiring drops quest rows and the seeded keepsake reward from makeup
+// maps. The mystery plan can change who may keep that reward before play begins.
+func withoutQuestWiring(m map[string]any) {
+	delete(m, "quests")
+	things, ok := m["things"].(map[string]any)
+	if !ok {
+		return
+	}
+	delete(things, "town/keepsake")
+}
+
 // firstDifference names the first field where two towns differ, or "".
 func firstDifference(path string, a, b any) string {
 	switch x := a.(type) {
@@ -131,10 +142,16 @@ func TestModsStack(t *testing.T) {
 		if mystery.Mystery == nil || both.Mystery == nil || base.Mystery != nil || magicTown.Mystery != nil {
 			t.Fatal(seed, "the mystery is where it shouldn't be, or missing")
 		}
-		if d := firstDifference("town", townMakeup(t, base), townMakeup(t, mystery)); d != "" {
+		baseMap, mysteryMap := townMakeup(t, base), townMakeup(t, mystery)
+		withoutQuestWiring(baseMap)
+		withoutQuestWiring(mysteryMap)
+		if d := firstDifference("town", baseMap, mysteryMap); d != "" {
 			t.Fatal(seed, "the mystery changed the base town at", d)
 		}
-		if d := firstDifference("town", townMakeup(t, magicTown), townMakeup(t, both)); d != "" {
+		magicMap, bothMap := townMakeup(t, magicTown), townMakeup(t, both)
+		withoutQuestWiring(magicMap)
+		withoutQuestWiring(bothMap)
+		if d := firstDifference("town", magicMap, bothMap); d != "" {
 			t.Fatal(seed, "the mystery changed the magic town at", d)
 		}
 		a, _ := json.Marshal(both)

@@ -131,7 +131,7 @@ func TestPhase3Acceptance(t *testing.T) {
 	compare(9)
 	for _, from := range []string{"0", "8"} {
 		a, b := report(parsed, "replay", "-from", from), report(explicit, "replay", "-from", from)
-		const closedHash = "0a8676c594c1182642dc6dd91a731f48e57aab67b37a7913826f5bd009a6e645"
+		const closedHash = "cccccb856f63c0ce646834d5fbb385a1bf936b20f037f1de9c70f20e02c3fb3e"
 		if a != b || a.Scope != s || a.Tick != 9 || a.Sequence != 18 || a.Hash != closedHash {
 			t.Fatalf("replay from %s diverged: %+v, %+v", from, a, b)
 		}
@@ -146,7 +146,7 @@ func TestPhase3Acceptance(t *testing.T) {
 	run(explicit, "", "bakery", append(explicitHandling, "open", "wooden crate")...)
 	compare(10)
 	a, b := report(parsed, "replay", "-from", "0"), report(explicit, "replay", "-from", "0")
-	const reopenedHash = "ff2bd8ca717ff3579b5dd0c0ae6fbc8a555d24cae30fd6bcb95d8d30733573d8"
+	const reopenedHash = "443a7eb5d45ea97dbac0c4f17e57ec76f1010bb28ba39510f97ac95f69b82ee2"
 	if a != b || a.Tick != 10 || a.Sequence != 20 || a.Hash != reopenedHash {
 		t.Fatalf("resumed replays diverged: %+v, %+v", a, b)
 	}

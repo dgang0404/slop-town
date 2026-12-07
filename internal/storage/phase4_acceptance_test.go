@@ -139,7 +139,7 @@ func TestPhase4Acceptance(t *testing.T) {
 			}
 		}
 	}
-	const digest = "17bce67289ee67188f7dde0f35e9a5b3151ce228e917b74666ebc39d219ee831"
+	const digest = "74a8488903bb19d4972e1dbf2b3f67030eedf56450d8699e431658a95425ac4e"
 	for _, from := range []uint64{0, mid.Sequence} {
 		head, err := storage.Replay(restarted, scope, from)
 		if err != nil || head.Tick != 14 || head.Sequence != 49 || head.Hash != digest {

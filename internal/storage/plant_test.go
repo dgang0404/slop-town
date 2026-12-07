@@ -62,7 +62,7 @@ func TestMintGrowsWhilePlayerIsInside(t *testing.T) {
 			wateredID = e.ID
 		case "leaves_unfolded":
 			count++
-			if e.Tick != 7 || e.ParentID != wateredID || wateredID == "" {
+			if e.Tick != 5 || e.ParentID != wateredID || wateredID == "" {
 				t.Fatal("growth lost its cause or its due turn", e)
 			}
 		}

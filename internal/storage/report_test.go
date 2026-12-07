@@ -27,9 +27,9 @@ func TestEyewitnessReportAcrossRestart(t *testing.T) {
 	const ask = after + "north\ntalk to baker\n5\n"
 	const route = ask + "4\ncancel\njournal\n"
 	const account = "The porter told me they saw you sit down."
-	const empty = "I haven't heard any accounts yet.\n"
+	const empty = journalAccountsEmpty
 	const indirect = "\nDay 1 of spring, year 1 — The baker said the porter saw me sit down.\n"
-	const pending = indirect + "I haven't heard it from the porter yet.\n"
+	const pending = indirect + journalAccountsAwaiting
 	const both = indirect + "Day 1 of spring, year 1 — The porter told me they saw me sit down.\n"
 	const noLeads = "I have no accounts to follow up.\n"
 	const openLead = "\nDay 1 of spring, year 1\nDid the porter see me sit down, as the baker said?\n"

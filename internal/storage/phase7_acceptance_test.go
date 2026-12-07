@@ -85,7 +85,7 @@ func TestPhase7Acceptance(t *testing.T) {
 			if strings.Contains(page, "c*") != visit.followed {
 				t.Fatal("spoon illustration did not match discovery")
 			}
-			wantNotes := "I haven't heard any accounts yet.\n"
+			wantNotes := journalAccountsEmpty
 			if visit.followed {
 				wantNotes = "\nDay 1 of spring, year 1 — The baker said the porter saw me sit down.\n" +
 					"Day 1 of spring, year 1 — The porter told me they saw me sit down.\n"

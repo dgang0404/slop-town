@@ -26,7 +26,7 @@ func TestListeningAcrossRollbackAndReplay(t *testing.T) {
 	}
 	play := newAcceptancePlayer(t, "listen")
 	start := checkpointAtHead(t, path, s)
-	const walk = "south\nsouth\nwait\nwait\nwait\n"
+	const walk = "south\nsouth\nwait\nwait\nwait\nwait\nwait\nwait\n"
 	const listen = walk + "listen\n"
 	const visit = listen + "listen\njournal\n"
 	play(clean, visit, "")
@@ -48,7 +48,7 @@ func TestListeningAcrossRollbackAndReplay(t *testing.T) {
 		strings.Count(journal, "I heard footsteps.") != 1 || strings.Contains(journal, "listened for a moment") {
 		t.Fatal(out)
 	}
-	r, err := storage.TownReceipt(path, s, player, "listen/6")
+	r, err := storage.TownReceipt(path, s, player, "listen/9")
 	if err != nil || r == nil || !slices.Equal(r.Result.Observation.Heard, []simulation.PerceptionKind{simulation.Footsteps}) {
 		t.Fatal(r, err)
 	}
@@ -60,12 +60,12 @@ func TestListeningAcrossRollbackAndReplay(t *testing.T) {
 	head := checkpointAtHead(t, path, s)
 	again := play(path, visit, "")
 	_, reopened, _ := strings.Cut(again, "My journal\n")
-	if reopened != journal || strings.Count(again, "already completed") != 7 ||
+	if reopened != journal || strings.Count(again, "already completed") != 10 ||
 		!reflect.DeepEqual(inspectScope(t, clean, s), inspectScope(t, path, s)) || !bytes.Equal(townBytes(t, clean, s), townBytes(t, path, s)) {
 		t.Fatal("uninterrupted and retried visits differ")
 	}
 	for _, from := range []uint64{start.Sequence, before.Sequence} {
-		if replay, err := storage.Replay(path, s, from); err != nil || replay != head || replay.Tick != 7 {
+		if replay, err := storage.Replay(path, s, from); err != nil || replay != head || replay.Tick != 10 {
 			t.Fatal(replay, err)
 		}
 	}

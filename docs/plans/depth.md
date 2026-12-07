@@ -551,7 +551,7 @@ Depth item 4: seven bakery-free village seeds complete the ordinary-play script 
 
 Depth items 2–4 for coordinator wording are complete through version 192. `TestPackOnlyPlayStageUsesJSONFallback` documents intentional pack JSON fallbacks. `TestFixtureV1` still reports seed-42 fixture SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
-**Push checkpoint:** `go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed. Both README smoke runs passed (`scripts/check-smoke.sh`, same hash as phase 0). Practice bakery discreet-take storage tests pass: `TestStealthPracticeAcrossRestart`, `TestDoorLightChangesThePortersAccountAcrossRestart`, and `TestDiscreetTakeSurvivesRollbackAndRetelling` (checkpoints 20–25). A full `scripts/check-phase-0.sh` run with `GOMAXPROCS=2` may still hit the Go package timeout in `internal/simulation` at 600s; rerun without the timeout before publish.
+**Push checkpoint:** `go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed. `go test -count=1 ./internal/content/ ./internal/storage/` passed (storage scenario digests, journal apostrophe constants, listen timing, mint growth tick, `TestModsStack`). `scripts/check-phase-0.sh` now uses `GOMAXPROCS=2` and `-timeout=45m`. Practice bakery discreet-take storage tests pass: `TestStealthPracticeAcrossRestart`, `TestDoorLightChangesThePortersAccountAcrossRestart`, and `TestDiscreetTakeSurvivesRollbackAndRetelling` (checkpoints 20–25). Seed-42 smoke hash unchanged: `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Full Phase 0 was not rerun in this checkpoint.
 
 ## Identity, breathing and overhear leads (version 186, 6 December 2026)
 
