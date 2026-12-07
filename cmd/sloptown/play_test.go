@@ -73,7 +73,7 @@ func TestTownPlaySession(t *testing.T) {
 		return out.String()
 	}
 	// A fresh session can recover from syntax errors and rejected proposals.
-	street := play("errors", "help\nlook\nWhat can I do here?\nactions\nflap\neast\nopen the crate\nopen the cupboard\nquit\nopen the bakery door\n")
+	street := play("errors", "help\nlook\nWhat can I do here?\nactions\nflap\neast\nopen the cupboard\nopen the spatula\nquit\n")
 	if !strings.Contains(street, "I don't understand") || !strings.Contains(street, "You can't move there") ||
 		strings.Count(street, "You can't reach that target.") != 2 || strings.Contains(street, "crate") || strings.Contains(street, "spoon") {
 		t.Fatalf("unexpected response from the street: %s", street)
@@ -82,18 +82,18 @@ func TestTownPlaySession(t *testing.T) {
 	if err != nil || cp.Tick != 0 || cp.Sequence != 0 {
 		t.Fatalf("queries or rejected input advanced the save: %+v, %v", cp, err)
 	}
-	play("pickup", "east\n OPEN   the bakery door.\r\nGO East\ne\nopen the crate\nactions\npick up the wooden spoon\n")
+	play("pickup", "east\n OPEN   the painted door.\r\nGO East\ne\nopen the cupboard\nactions\npick up the spatula\n")
 	// Canonically equivalent phrases use the existing receipts across sessions.
-	retry := play("pickup", "east\nopen bakery door\nwalk east\nmove east\nopen crate\nget wooden spoon\n")
+	retry := play("pickup", "east\nopen painted door\nwalk east\nmove east\nopen cupboard\nget spatula\n")
 	if strings.Count(retry, "already completed") != 5 {
 		t.Fatalf("retry did not reuse all five receipts: %s", retry)
 	}
-	out := play("return", "close the crate\nwest\nw\nclose door\ndrop spoon\nlook\n")
-	if !strings.Contains(out, "You see the wooden spoon here.") {
+	out := play("return", "close the cupboard\nwest\nw\nclose door\ndrop spatula\nlook\n")
+	if !strings.Contains(out, "You see the spatula here.") {
 		t.Fatalf("unexpected final scene: %s", out)
 	}
 	head, err := storage.Replay(path, scope, cp.Sequence)
-	const want = "87cf201d3f91c73c573282db9b568af96edb221be8d9dabed45263f460e1faf4"
+	const want = "5f9fcfc140e598b7d573a17eab3c3986f784680a53d75613e41435533dd19c19"
 	if err != nil || head.Hash != want || head.Tick != 10 || head.Sequence != 20 {
 		t.Fatalf("parsed walkthrough diverged from Phase 2: %+v, %v", head, err)
 	}
@@ -120,7 +120,7 @@ func TestBakerTerminalSession(t *testing.T) {
 		t.Fatalf("starting street: %s, checkpoint %+v, %v", start, cp, err)
 	}
 	first := run("", "-full", "-batch", "visit", "wait")
-	if !strings.Contains(first, "You see the open bakery door") || !strings.Contains(first, "You see the baker to the east.") {
+	if !strings.Contains(first, "You see the open painted door") || !strings.Contains(first, "You see the baker to the east.") {
 		t.Fatal(first)
 	}
 	visit := run("wait\nwait\nwait\nlook\n", "-play", "-batch", "visit")
@@ -140,7 +140,7 @@ func TestBakerTerminalSession(t *testing.T) {
 	}
 	run("", "-timeline", "classic")
 	classic := run("", "-timeline", "classic", "-resident", "wait")
-	if strings.Contains(classic, "the baker ") || strings.Contains(classic, "the open bakery door") {
+	if strings.Contains(classic, "the baker ") || strings.Contains(classic, "the open painted door") {
 		t.Fatal("reopening a classic timeline changed its content:", classic)
 	}
 }
@@ -151,14 +151,14 @@ func TestTownActionDiscovery(t *testing.T) {
 		input string
 		menu  string
 	}{
-		{"", "go north|go south|go west|go into the bakery|open the bakery door"},
-		{"open the bakery door", allMoves + "|enter the bakery|go into the bakery|close the bakery door"},
-		{"go east", "go east|go west|enter the bakery|go into the bakery|go out to the street|walk to the crate"}, // The doorway is occupied. The visible crate is out of reach.
-		{"go east", allMoves + "|go out to the street|open the crate|close the bakery door"},
-		{"open the crate", allMoves + "|go out to the street|close the crate|close the bakery door|take the wooden spoon"},
-		{"take the wooden spoon", allMoves + "|go out to the street|close the crate|close the bakery door|drop the wooden spoon|put the wooden spoon in the crate"},
-		{"put the wooden spoon in the crate", allMoves + "|go out to the street|close the crate|close the bakery door|take the wooden spoon"},
-		{"go west\ngo west", allMoves + "|enter the bakery|go into the bakery|close the bakery door"},
+		{"", "go north|go south|go west|go into the bakery|open the painted door"},
+		{"open the painted door", allMoves + "|enter the bakery|go into the bakery|close the painted door"},
+		{"go east", "go east|go west|enter the bakery|go into the bakery|go out to the street|walk to the cupboard"}, // The doorway is occupied. The visible cupboard is out of reach.
+		{"go east", allMoves + "|go out to the street|close the painted door|open the cupboard"},
+		{"open the cupboard", allMoves + "|go out to the street|close the painted door|close the cupboard|take the spatula"},
+		{"take the spatula", allMoves + "|go out to the street|close the painted door|close the cupboard|drop the spatula|put the spatula in the cupboard"},
+		{"put the spatula in the cupboard", allMoves + "|go out to the street|close the painted door|close the cupboard|take the spatula"},
+		{"go west\ngo west", allMoves + "|enter the bakery|go into the bakery|close the painted door"},
 	}
 	for _, mode := range []string{"memory", "sqlite"} {
 		t.Run(mode, func(t *testing.T) {

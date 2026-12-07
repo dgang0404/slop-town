@@ -27,15 +27,15 @@ func TestReadableTownTranscript(t *testing.T) {
 		}
 		return out.String()
 	}
-	const route = "open door\ne\ne\nopen crate\nwait\nlook\nwait\n"
+	const route = "open door\ne\ne\nopen cupboard\nwait\nlook\nwait\n"
 	saved := play(route, "-db", path, "-batch", "visit")
 	if saved != play(route) || strings.Count(saved, "@") != 2 ||
-		!strings.Contains(saved, "\nYou open the crate. Inside lies a wooden spoon.\n\nYou wait.\nYou are in the bakery.\n") ||
+		!strings.Contains(saved, "\nYou open the cupboard. Inside lies a spatula.\n\nYou wait.\nYou are in the bakery.\n") ||
 		!strings.HasSuffix(saved, "\n\nYou wait.\n") {
 		t.Fatal(saved)
 	}
 	reopened := play("wait\n", "-db", path, "-batch", "later")
-	if strings.Count(reopened, "@") != 1 || strings.Count(reopened, "wooden spoon") != 1 || !strings.HasSuffix(reopened, "\n\nYou wait.\n") {
+	if strings.Count(reopened, "@") != 1 || strings.Count(reopened, "spatula") != 1 || !strings.HasSuffix(reopened, "\n\nYou wait.\n") {
 		t.Fatal(reopened)
 	}
 	retry := play(route, "-db", path, "-batch", "visit")
@@ -110,9 +110,9 @@ func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
 		args  []string
 		input string
 	}{
-		{[]string{"-play"}, "open door\ne\ne\nopen crate\ne\n"},
-		{[]string{"-play", "-narration", "story"}, "open door\ne\ne\nopen crate\ne\n"},
-		{[]string{"open", "door", "move", "east", "move", "east", "open", "crate", "move", "east"}, ""},
+		{[]string{"-play"}, "open door\ne\ne\nopen cupboard\ne\n"},
+		{[]string{"-play", "-narration", "story"}, "open door\ne\ne\nopen cupboard\ne\n"},
+		{[]string{"open", "door", "move", "east", "move", "east", "open", "cupboard", "move", "east"}, ""},
 	} {
 		var out, diag bytes.Buffer
 		if code := runTown(tc.args, strings.NewReader(tc.input), &out, &diag); code != 0 {
@@ -120,8 +120,8 @@ func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
 		}
 		s := out.String()
 		if strings.Count(s, "You enter the bakery.") != 1 || strings.Contains(s, "You move east.") ||
-			strings.Contains(s, "You are in the bakery.") || strings.Contains(s, "crate is now open") ||
-			strings.Count(s, "wooden spoon") != 1 || !strings.HasSuffix(s, "One step east.\n") {
+			strings.Contains(s, "You are in the bakery.") || 			strings.Contains(s, "cupboard is now open") ||
+			strings.Count(s, "spatula") != 1 || !strings.HasSuffix(s, "One step east.\n") {
 			t.Fatal(s)
 		}
 	}
@@ -135,8 +135,8 @@ func TestOneStepWalkDescribesArrivalOnce(t *testing.T) {
 			t.Fatal(code, &diag)
 		}
 		_, walk, ok := strings.Cut(out.String(), "One step west.\n\n")
-		if !ok || !strings.HasPrefix(walk, "You reach the bakery door.\nMy journal\n") ||
-			!strings.HasSuffix(walk, "I saw the closed bakery door to the east.\nI reached the bakery door.\n\nYou open the door.\n") {
+		if !ok || !strings.HasPrefix(walk, "You reach the painted door.\nMy journal\n") ||
+			!strings.HasSuffix(walk, "I saw the closed painted door to the east.\nI reached the painted door.\n\nYou open the door.\n") {
 			t.Fatal(&out)
 		}
 	}
@@ -192,7 +192,7 @@ func TestWalkNarrationKeepsWitnessedInterruption(t *testing.T) {
 
 func TestNarrationChoiceAcrossReplay(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	const route = "open door\ne\ne\nopen crate\ntake spoon\nput it in crate\nwait\nlook\n"
+	const route = "open door\ne\ne\nopen cupboard\ntake spatula\nput it in cupboard\nwait\nlook\n"
 	play := func(path, input string, flags ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
@@ -216,16 +216,16 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 		case "story":
 			flags = []string{"-narration", "story"}
 		case "switch":
-			input = strings.Replace(input, "open crate", "narration story\nnarration typo\nnarration\nopen crate", 1)
+			input = strings.Replace(input, "open cupboard", "narration story\nnarration typo\nnarration\nopen cupboard", 1)
 			input = strings.Replace(input, "put it", "narration brief\nput it", 1)
 		}
 		out := play(path, input, flags...)
 		if strings.Count(out, "@") != 2 || strings.ContainsRune(out, '\x1b') || !strings.Contains(out, "\nYou wait.\n") {
 			t.Fatal(out)
 		}
-		if mode == "brief" && !strings.Contains(out, "Inside lies a wooden spoon.") ||
-			mode != "brief" && !strings.Contains(out, "You open the crate and find a wooden spoon inside.\n\nYou pick up the wooden spoon you saw in the crate.") ||
-			mode == "story" && !strings.Contains(out, "You enter the bakery. The closed crate is beside you now.") ||
+		if mode == "brief" && !strings.Contains(out, "Inside lies a spatula.") ||
+			mode != "brief" && !strings.Contains(out, "You open the cupboard and find a spatula inside.\n\nYou pick up the spatula you saw in the cupboard.") ||
+			mode == "story" && !strings.Contains(out, "You enter the bakery. The closed cupboard is beside you now.") ||
 			mode == "switch" && !strings.Contains(out, "Narration is story. Choose narration brief or narration story.") {
 			t.Fatal(out)
 		}

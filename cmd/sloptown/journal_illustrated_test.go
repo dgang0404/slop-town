@@ -28,7 +28,7 @@ func TestIllustratedJournalFollowsTheSpoon(t *testing.T) {
 		return out.String()
 	}
 	const arrive = "wait\nopen door\ne\ne\n"
-	const discover = "open crate\ntake spoon\nput it in crate\nclose crate\n"
+	const discover = "open cupboard\ntake spatula\nput it in cupboard\nclose cupboard\n"
 	args := []string{"-db", db}
 	journalVisit(t, "journal\n", args...)
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
@@ -36,9 +36,9 @@ func TestIllustratedJournalFollowsTheSpoon(t *testing.T) {
 	}
 	journalVisit(t, arrive+"journal\n", args...)
 	first := export("main")
-	if strings.Count(first, "<figure>") != 2 || strings.Contains(first, "wooden spoon") ||
+	if strings.Count(first, "<figure>") != 2 || strings.Contains(first, "spatula") ||
 		strings.Contains(first, "c*") || !strings.Contains(first, "?") {
-		t.Fatal("expected the views before the crate opened")
+		t.Fatal("expected the views before the cupboard opened")
 	}
 	batch := []string{"-db", db, "-batch", "discover"}
 	journalVisit(t, discover+"journal\n", batch...)
@@ -47,11 +47,11 @@ func TestIllustratedJournalFollowsTheSpoon(t *testing.T) {
 		t.Fatal(head, err)
 	}
 	book := export("main")
-	_, later, seen := strings.Cut(book, "I saw the wooden spoon in the crate.")
-	illustration, _, pickedUp := strings.Cut(later, "I took the wooden spoon.")
+	_, later, seen := strings.Cut(book, "I saw the spatula in the cupboard.")
+	illustration, _, pickedUp := strings.Cut(later, "I took the spatula.")
 	if !seen || !pickedUp || !strings.Contains(illustration, "c*") ||
 		strings.Count(book, "<figure>") != 3 || strings.Contains(book, "data:image/") {
-		t.Fatal("expected the open crate and its visible contents on the discovery map")
+		t.Fatal("expected the open cupboard and its visible contents on the discovery map")
 	}
 	for _, tc := range []struct {
 		args  []string

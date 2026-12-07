@@ -63,7 +63,7 @@ func TestPersonalityChoicesAcrossRestart(t *testing.T) {
 	}
 	for _, from := range []uint64{0, 29, 35} {
 		head, err := storage.Replay(path, s, from)
-		if err != nil || head.Tick != 13 || head.Sequence != 46 || head.Hash != "9262f53cd30f79be16fb6aaf92ba492b23360956ba12b05e789b7146dc6ea3f3" {
+		if err != nil || head.Tick != 13 || head.Sequence != 46 || head.Hash != "e3c4228be44ff89d73b2eac7b7834c068c5347e2d3923fc4152b8831aec5e08b" {
 			t.Fatalf("replay from %d: %+v, %v", from, head, err)
 		}
 	}

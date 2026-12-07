@@ -31,13 +31,13 @@ func TestTownCommand(t *testing.T) {
 	if strings.Contains(initial, "crate") || strings.Contains(initial, "spoon") || !strings.Contains(initial, "@ + ?") {
 		t.Fatalf("unexpected street view: %s", initial)
 	}
-	_, hidden := call(1, "open", "crate")
+	_, hidden := call(1, "open", "cupboard")
 	_, missing := call(1, "open", "missing")
 	if hidden == "" || hidden != missing {
 		t.Fatal("name selection disclosed a hidden object")
 	}
-	out, _ := call(0, "-full", "open", "bakery door", "move", "east", "move", "east", "open", "crate", "take", "wooden spoon", "put", "wooden spoon", "crate")
-	if !strings.Contains(out, "You carry the wooden spoon.") || !strings.Contains(out, "You put the wooden spoon in the crate.") ||
+	out, _ := call(0, "-full", "open", "painted door", "move", "east", "move", "east", "open", "cupboard", "take", "spatula", "put", "spatula", "cupboard")
+	if !strings.Contains(out, "You carry the spatula.") || !strings.Contains(out, "You put the spatula in the cupboard.") ||
 		!strings.Contains(out, "c*") {
 		t.Fatalf("visible targets did not work through the terminal: %s", out)
 	}

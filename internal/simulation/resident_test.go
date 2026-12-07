@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 // Checkpoint 3 timelines have one scheduled worker and a stationary porter.
@@ -15,7 +17,7 @@ func notebookCoordinator(t *testing.T, seed int64) *Coordinator {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c.town, err = generateNotebookTown(c.scope.WorldID, c.clock)
+	c.town, err = generateNotebookTown(TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}, c.scope.WorldID, c.clock)
 	if err != nil {
 		t.Fatal(err)
 	}

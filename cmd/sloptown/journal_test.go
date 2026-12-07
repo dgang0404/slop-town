@@ -52,7 +52,7 @@ func TestJournalRecognizesPlaceAndPostureAcrossWordings(t *testing.T) {
 
 func TestJournalAcrossVisits(t *testing.T) {
 	const empty = "I haven't recorded anything yet.\n"
-	const route = "open door\ne\ne\nopen crate\ntake spoon\nput it in crate\nwait\n"
+	const route = "open door\ne\ne\nopen cupboard\ntake spatula\nput it in cupboard\nwait\n"
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	args := []string{"-db", path, "-batch", "visit"}
@@ -63,7 +63,7 @@ func TestJournalAcrossVisits(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := journalVisit(t, route+"journal\n")
-	if !strings.Contains(want, "I opened the crate. I saw the wooden spoon in the crate.\nI took the wooden spoon.\nI put the wooden spoon in the crate.") ||
+	if !strings.Contains(want, "I opened the cupboard. I saw the spatula in the cupboard.\nI took the spatula.\nI put the spatula in the cupboard.") ||
 		strings.Contains(want, "town/") || strings.Contains(want, "@") {
 		t.Fatal(want)
 	}
@@ -104,7 +104,7 @@ func TestJournalAcrossVisits(t *testing.T) {
 		BEGIN SELECT RAISE(FAIL,'interrupted save'); END`); err != nil {
 		t.Fatal(err)
 	}
-	closeCrate := simulation.Proposal{Scope: scope, Version: 1, RequestID: "close", ByName: true, Action: simulation.ActionClose, Args: simulation.ActionArgs{Target: "crate"}}
+	closeCrate := simulation.Proposal{Scope: scope, Version: 1, RequestID: "close", ByName: true, Action: simulation.ActionClose, Args: simulation.ActionArgs{Target: "cupboard"}}
 	if _, _, err := storage.SubmitTown(path, scope, "town/player", closeCrate); err == nil || !strings.Contains(err.Error(), "interrupted save") {
 		t.Fatal(err)
 	}

@@ -158,7 +158,7 @@ func TestReplayDetectsChangedTownHead(t *testing.T) {
 	}
 	cp := checkpointAtHead(t, path, s)
 	// Change a physically valid lid state without recording an event.
-	execSQL(t, path, `UPDATE timeline_state SET town=json_set(town,'$.town.Entities."town/crate".Open',json('true'))`)
+	execSQL(t, path, `UPDATE timeline_state SET town=json_set(town,'$.town.Entities."town/object-1".Open',json('true'))`)
 	if _, err := storage.Replay(path, s, cp.Sequence); err == nil || !strings.Contains(err.Error(), "replayed state hash differs") {
 		t.Fatalf("changed lid escaped verification: %v", err)
 	}

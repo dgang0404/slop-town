@@ -15,6 +15,7 @@ import (
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 func townBytes(t *testing.T, path string, scope simulation.Scope) []byte {
@@ -51,7 +52,7 @@ func TestPhase2Acceptance(t *testing.T) {
 	const actor = "town/player"
 	live := simulation.State{Clock: simulation.NewTimeline(42)}
 	var err error
-	live.Town, err = simulation.GenerateTown(s.WorldID, live.Clock)
+	live.Town, err = (simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}).Generate(s.WorldID, live.Clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,8 +76,8 @@ func TestPhase2Acceptance(t *testing.T) {
 			t.Fatalf("reopened state at tick %d differs from uninterrupted execution", live.Clock.Tick())
 		}
 	}
-	const mid = "b9909fc58ea8fcf3be919f3d02d470a7cae0c63f5078e1932aa65362ab5ba762"
-	const final = "87cf201d3f91c73c573282db9b568af96edb221be8d9dabed45263f460e1faf4"
+	const mid = "8a54e40ac227a8436b8c344a76d9195d3b92aee20b5544244a090ed97843933f"
+	const final = "5f9fcfc140e598b7d573a17eab3c3986f784680a53d75613e41435533dd19c19"
 	report := func(tick int64, hash string, args ...string) {
 		t.Helper()
 		out := run(0, args...)
@@ -93,8 +94,8 @@ func TestPhase2Acceptance(t *testing.T) {
 		action simulation.ActionKind
 		arg    string
 	}{
-		{simulation.ActionOpen, "bakery door"}, {simulation.ActionMove, "east"}, {simulation.ActionMove, "east"}, {simulation.ActionOpen, "crate"}, {simulation.ActionTake, "wooden spoon"},
-		{simulation.ActionClose, "crate"}, {simulation.ActionMove, "west"}, {simulation.ActionMove, "west"}, {simulation.ActionClose, "bakery door"}, {simulation.ActionDrop, "wooden spoon"},
+		{simulation.ActionOpen, "painted door"}, {simulation.ActionMove, "east"}, {simulation.ActionMove, "east"}, {simulation.ActionOpen, "cupboard"}, {simulation.ActionTake, "spatula"},
+		{simulation.ActionClose, "cupboard"}, {simulation.ActionMove, "west"}, {simulation.ActionMove, "west"}, {simulation.ActionClose, "painted door"}, {simulation.ActionDrop, "spatula"},
 	} {
 		tick := i + 1
 		batch := fmt.Sprintf("step-%02d", tick)
@@ -107,11 +108,11 @@ func TestPhase2Acceptance(t *testing.T) {
 				t.Fatal(out)
 			}
 			check()
-			if view := run(0, "bakery"); !strings.Contains(view, "wooden spoon in the crate") {
+			if view := run(0, "bakery"); !strings.Contains(view, "spatula in the cupboard") {
 				t.Fatal(view)
 			}
 			execSQL(t, path, "DROP TRIGGER fail_pickup")
-			t.Log("pickup failed after the staged placement and events were written; reopen preserved the tick-4 crate and history")
+			t.Log("pickup failed after the staged placement and events were written; reopen preserved the tick-4 cupboard and history")
 		}
 		p := simulation.Proposal{Scope: s, Version: 1, RequestID: batch + "/1", Action: step.action}
 		if step.action == simulation.ActionMove {
@@ -144,7 +145,7 @@ func TestPhase2Acceptance(t *testing.T) {
 	report(10, final, "replay", "-world", "town", "-from", "10")
 	report(10, final, "replay", "-world", "town", "-from", "0")
 	wantStreet := simulation.Placement{Cell: simulation.CellPosition{FloorID: "town/ground", X: 1, Y: 1}}
-	if live.Town.Entities["town/spoon"].Placement != wantStreet || live.Town.Entities["town/crate"].Open || live.Town.Entities["town/door"].Open {
+	if live.Town.Entities["town/object-2"].Placement != wantStreet || live.Town.Entities["town/object-1"].Open || live.Town.Entities["town/door"].Open {
 		t.Fatal("unexpected final placement or open state")
 	}
 	// A late retry while the crate is hidden returns the original receipt to
@@ -154,7 +155,7 @@ func TestPhase2Acceptance(t *testing.T) {
 	if err != nil || !repeated || !reflect.DeepEqual(got, old.Result) {
 		t.Fatalf("late retry: %+v, %v", got, err)
 	}
-	if out := run(0, "bakery", "-batch", "step-04", "open", "crate"); strings.Contains(out, "crate") || !strings.Contains(out, "already completed") {
+	if out := run(0, "bakery", "-batch", "step-04", "open", "cupboard"); strings.Contains(out, "cupboard") || !strings.Contains(out, "already completed") {
 		t.Fatalf("late retry exposed a stale view: %s", out)
 	}
 	run(1, "bakery", "-batch", "step-04", "move", "west")
@@ -164,7 +165,7 @@ func TestPhase2Acceptance(t *testing.T) {
 	run(0, "bakery", "-minute-clock=false", "-timeline", "side", "-seed", "42")
 	other := simulation.Scope{WorldID: s.WorldID, TimelineID: "side"}
 	clock := simulation.NewTimeline(42)
-	initial, err := simulation.GenerateTown(s.WorldID, clock)
+	initial, err := (simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}).Generate(s.WorldID, clock)
 	if err != nil {
 		t.Fatal(err)
 	}

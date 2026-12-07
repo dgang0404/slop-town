@@ -53,8 +53,8 @@ func TestCalendarAcrossRestart(t *testing.T) {
 
 func TestSeasonChapterSharesAnArrival(t *testing.T) {
 	// Cross the threshold into the bakery on the first turn of summer.
-	book := journalVisit(t, strings.Repeat("wait\n", 165)+"open door\ne\ne\nopen crate\njournal\n")
-	want := "Chapter 8 — Day 1 of summer, year 1 · Inside the bakery\n\nI opened the crate. I saw the wooden spoon in the crate."
+	book := journalVisit(t, strings.Repeat("wait\n", 165)+"open door\ne\ne\nopen cupboard\njournal\n")
+	want := "Chapter 8 — Day 1 of summer, year 1 · Inside the bakery\n\nI opened the cupboard. I saw the spatula in the cupboard."
 	if !strings.Contains(book, want) || strings.Count(book, "Chapter ") != 8 {
 		t.Fatal(book)
 	}
@@ -65,13 +65,13 @@ func TestJournalWalkAcrossDays(t *testing.T) {
 		waits  int
 		dayTwo string
 	}{
-		{15, "I reached the crate.\n"},
-		{16, "I continued toward the crate.\nI reached the crate.\n"},
+		{15, "I reached the cupboard.\n"},
+		{16, "I continued toward the cupboard.\nI reached the cupboard.\n"},
 	} {
-		route := "open door\ne\ne\ne\ns\ns\n" + strings.Repeat("wait\n", tc.waits) + "walk to crate\njournal\n"
+		route := "open door\ne\ne\ne\ns\ns\n" + strings.Repeat("wait\n", tc.waits) + "walk to cupboard\njournal\n"
 		book := journalVisit(t, route)
 		oldDay, newDay, ok := strings.Cut(book, "Day 2 of spring, year 1\n\n")
-		if !ok || strings.Count(oldDay, "I walked toward the crate.") != 1 || newDay != tc.dayTwo {
+		if !ok || strings.Count(oldDay, "I walked toward the cupboard.") != 1 || newDay != tc.dayTwo {
 			t.Fatal(book)
 		}
 	}

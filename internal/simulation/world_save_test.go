@@ -5,6 +5,8 @@ import (
 	"bytes"
 	"reflect"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 // Use the item properties that shipped with the selected practice rules so a
@@ -79,11 +81,11 @@ func TestRestoreInvalidRestState(t *testing.T) {
 		{"town/baker", restContentVersion, -1, false},
 		{"town/player", restContentVersion, fatigueLimit + 1, false},
 		{"town/baker", restContentVersion, 1, true},
-		{"town/spoon", restContentVersion, 0, true},
+		{"town/object-2", restContentVersion, 0, true},
 		{"town/baker", residentContentVersion, 1, false},
 	} {
 		clock := NewTimeline(42)
-		b, err := generateNotebookTown("town", clock)
+		b, err := generateNotebookTown(TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}, "town", clock)
 		if err != nil {
 			t.Fatal(err)
 		}

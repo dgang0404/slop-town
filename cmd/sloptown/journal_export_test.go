@@ -69,10 +69,10 @@ func TestChapteredJournalExport(t *testing.T) {
 }
 
 func TestChaptersUseFirsthandMilestones(t *testing.T) {
-	book := journalVisit(t, "open door\ne\ne\nw\nw\ne\ne\nopen crate\ntake spoon\nw\nw\ndrop spoon\njournal\n")
+	book := journalVisit(t, "open door\ne\ne\nw\nw\ne\ne\nopen cupboard\ntake spatula\nw\nw\ndrop spatula\njournal\n")
 	if strings.Count(book, "Chapter ") != 2 ||
-		!strings.HasSuffix(book, "Chapter 2 — Inside the bakery\n\nI opened the crate. I saw the wooden spoon in the crate.\n"+
-			"I took the wooden spoon.\nI was on the street. I dropped the wooden spoon.\n") {
+		!strings.HasSuffix(book, "Chapter 2 — Inside the bakery\n\nI opened the cupboard. I saw the spatula in the cupboard.\n"+
+			"I took the spatula.\nI was on the street. I dropped the spatula.\n") {
 		t.Fatal(book)
 	}
 	outgoing := journalVisit(t, "south\nintroduce yourself to the porter\nintroduce yourself to the porter\njournal\n", "-practice")

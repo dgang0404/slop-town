@@ -31,13 +31,13 @@ func TestDiscoveryLookupAcrossVisits(t *testing.T) {
 	}
 	const empty = "I haven’t recorded any first sightings yet.\n"
 	const missing = "I haven’t recorded a first sighting by that name.\n"
-	const lastSearch = "JOURNAL  LAST  SEEN  the SPOON.\n"
-	const lastFound = "\nDay 2 of spring, year 1\nI was on the street. I last saw the wooden spoon right beside me.\n"
-	const found = "\nDay 2 of spring, year 1\nI was in the bakery. I saw the wooden spoon in the crate.\n"
-	const search = "JOURNAL  DISCOVERIES  the SPOON.\n"
+	const lastSearch = "JOURNAL  LAST  SEEN  the SPATULA.\n"
+	const lastFound = "\nDay 2 of spring, year 1\nI was on the street. I last saw the spatula right beside me.\n"
+	const found = "\nDay 2 of spring, year 1\nI was in the bakery. I saw the spatula in the cupboard.\n"
+	const search = "JOURNAL  DISCOVERIES  the SPATULA.\n"
 	enter := "open door\ne\ne\n" + strings.Repeat("wait\n", 20)
-	const leave = "open crate\ntake spoon\nw\nw\ndrop spoon\n"
-	if got := play(enter+"journal discoveries spoon\n", "-db", db); got != missing {
+	const leave = "open cupboard\ntake spatula\nw\nw\ndrop spatula\n"
+	if got := play(enter+"journal discoveries spatula\n", "-db", db); got != missing {
 		t.Fatal(got)
 	}
 	if got := play(lastSearch, "-db", db); got != "I haven’t recorded a sighting by that name.\n" {
@@ -61,12 +61,12 @@ func TestDiscoveryLookupAcrossVisits(t *testing.T) {
 		t.Fatal(got)
 	}
 	const firstDay = "\nDay 1 of spring, year 1\n"
-	const door = "I was on the street. I saw the open bakery door to the east.\n"
-	const crate = "I was in the bakery doorway. I saw the closed crate to the northeast.\n"
-	if got := play("journal discoveries\n", "-db", db); got != firstDay+door+crate+found {
+	const door = "I was on the street. I saw the open painted door to the east.\n"
+	const cupboard = "I was in the bakery doorway. I saw the closed cupboard to the northeast.\n"
+	if got := play("journal discoveries\n", "-db", db); got != firstDay+door+cupboard+found {
 		t.Fatal(got)
 	}
-	if got := play("journal discoveries crate\n", "-db", db); got != firstDay+crate {
+	if got := play("journal discoveries cupboard\n", "-db", db); got != firstDay+cupboard {
 		t.Fatal(got)
 	}
 	if got := play(enter + leave + search); got != found {
@@ -75,14 +75,14 @@ func TestDiscoveryLookupAcrossVisits(t *testing.T) {
 	if got := play(enter + leave + lastSearch); got != lastFound {
 		t.Fatal(got)
 	}
-	hide := "open door\ne\ne\nopen crate\nclose crate\n" + strings.Repeat("wait\n", 24)
-	if got := play(hide + lastSearch); got != "\nDay 1 of spring, year 1\nI was in the bakery. I last saw the wooden spoon in the crate.\n" {
+	hide := "open door\ne\ne\nopen cupboard\nclose cupboard\n" + strings.Repeat("wait\n", 24)
+	if got := play(hide + lastSearch); got != "\nDay 1 of spring, year 1\nI was in the bakery. I last saw the spatula in the cupboard.\n" {
 		t.Fatal(got)
 	}
 	if got := play("journal last seen\n", "-db", db, "-timeline", "unvisited"); got != "I haven’t recorded any sightings yet.\n" {
 		t.Fatal(got)
 	}
-	if got := play("journal discoveries spo\n", "-db", db); got != missing {
+	if got := play("journal discoveries spat\n", "-db", db); got != missing {
 		t.Fatal(got)
 	}
 	if got := play("journal discoveries\n", "-db", db, "-timeline", "unvisited"); got != empty {

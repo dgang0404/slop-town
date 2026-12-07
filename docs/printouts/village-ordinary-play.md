@@ -21,7 +21,7 @@ Simulation `TestEveryStartStillHasReachableFood` still covers village and town s
 
 ## What remains (top-priority bug)
 
-`-practice`, `-workroom`, and `-generated` timelines (with catalog lexicon from the terminal) and sized `-town` games use `generateStartingRoom` (`town/workplace-1`, catalog supply IDs). The default `sloptown -seed 42` smoke timeline and `GenerateTown` callers still use the historic layout (`town/bakery`, `town/crate`, `town/spoon`). Retiring that legacy generator for bare town starts remains the top-priority bug.
+New `sloptown town` / `bakery` timelines load catalog lexicon and use `generateStartingRoom` (`town/workplace-1`, catalog supply IDs), including bare `-seed 42` and sized `-town` games. The fixture smoke timeline is separate; `GenerateTown` remains only for legacy layout tests and direct callers without lexicon.
 
 ## Verification
 
