@@ -145,70 +145,7 @@ func (b *Town) Chronicle(visit func(func(Event) error) error) ([]ChronicleDay, e
 
 // chronicleLine is the sentence for one event, or "" if it isn't one the
 // chronicle tells.
-func (b *Town) chronicleLine(e Event) string {
-	who := capitalize(b.called(e.ActorID))
-	p := e.Payload
-	switch e.Kind {
-	case "actor_went_out":
-		if bz := b.businessOn(p.Target); bz != nil {
-			return who + " leaves the " + b.shopName(bz) + "."
-		}
-		if address := b.Address(e.ActorID); address != "" && b.homeOf(e.ActorID).FloorID == p.Target {
-			return who + " sets off from " + address + "."
-		}
-		return who + " goes out."
-	case "actor_went_in":
-		if bz := b.businessOn(p.Target); bz != nil {
-			return who + " goes into the " + b.shopName(bz) + "."
-		}
-	case "actor_moved":
-		if p.Target == b.InteriorID && b.inPlace(p.Destination, b.InteriorID) {
-			return who + " goes into the bakery."
-		}
-	case goalReached:
-		if g, ok := b.goalOf(e.ActorID); ok {
-			return who + "'s hope comes true: " + g.Name + "."
-		}
-	case "mystery_accused":
-		return b.accusationLine(e)
-	case "actor_went_home":
-		return who + " goes home."
-	case "item_given":
-		if p.Errand == "" && p.Reward == "" {
-			return ""
-		}
-		line := who + " brings " + b.called(p.HolderID) + " the " + b.Entities[p.Target].Name + ", as they asked"
-		if p.Reward != "" {
-			line += ", and is given the " + b.Entities[p.Reward].Name
-		}
-		return line + "."
-	case "request_made", "request_dropped":
-		want := ""
-		for _, q := range b.Quests {
-			if q.ID == p.Errand {
-				w, _ := b.wantFor(q.Want)
-				want = w.Item
-			}
-		}
-		if e.Kind == "request_made" {
-			return who + " would like a " + want + "."
-		}
-		return who + " gives up on the " + want + "."
-	case "bread_baked":
-		return who + " bakes the day's bread. It turns out " + batchWords[p.Batch] + "."
-	case "flour_restocked":
-		return who + " brings in a new sack of flour."
-	case "item_used_up":
-		return "The last of a sack of flour is used up."
-	case "crime_committed":
-		return who + " strikes " + b.called(p.Target) + " with the " + b.Entities[p.ItemID].Name + ". Nobody sees."
-	case "body_found":
-		return b.FoundLine()
-	case "item_wilted":
-		return "A " + b.Entities[e.ActorID].Name + " wilts away."
-	}
-	return ""
-}
+func (b *Town) chronicleLine(e Event) string { return b.chronicleEventLine(e) }
 
 // called is how the chronicle names someone: a townsperson by name, a
 // resident by their role, and the player as the player.

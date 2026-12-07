@@ -589,7 +589,27 @@ INSERT INTO pattern VALUES
  ('mystery-narration-solved','It all fits at last. {culprit} did it, in {place}, with the {weapon}, because they {motive}. The town breathes out, and remembers {victim} kindly.'),
  ('mystery-narration-escaped','Days pass, and the trail goes cold. {culprit} {motive}, and will never answer for it.'),
  ('setting-lasting-quarrel','{one} and {other} haven''t got on since they quarrelled, {when}.'),
- ('setting-lasting-married','{couple} married {when}.');
+ ('setting-lasting-married','{couple} married {when}.'),
+ ('chronicle-leave-shop','{who} leaves the {shop}.'),
+ ('chronicle-set-off','{who} sets off from {address}.'),
+ ('chronicle-go-out','{who} goes out.'),
+ ('chronicle-go-into-shop','{who} goes into the {shop}.'),
+ ('chronicle-go-into-workplace','{who} goes into the {workplace}.'),
+ ('chronicle-goal-reached','{who}''s hope comes true: {goal}.'),
+ ('chronicle-go-home','{who} goes home.'),
+ ('chronicle-item-given','{who} brings {holder} the {item}, as they asked'),
+ ('chronicle-item-given-reward',', and is given the {reward}'),
+ ('chronicle-request-made','{who} would like a {want}.'),
+ ('chronicle-request-dropped','{who} gives up on the {want}.'),
+ ('chronicle-bread-baked','{who} bakes the day''s bread. It turns out {batch}.'),
+ ('chronicle-flour-restocked','{who} brings in a new sack of flour.'),
+ ('chronicle-flour-used-up','The last of a sack of flour is used up.'),
+ ('chronicle-crime-committed','{who} strikes {target} with the {weapon}. Nobody sees.'),
+ ('chronicle-item-wilted','A {item} wilts away.'),
+ ('chronicle-accuse','{who} accuses {target}, {where}, with the {weapon}.'),
+ ('chronicle-accuse-truth',' It''s the truth.'),
+ ('chronicle-accuse-wrong',' It''s wrong.'),
+ ('chronicle-accuse-escaped',' It''s wrong, and {culprit} gets away.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
