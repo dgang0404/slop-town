@@ -16,7 +16,7 @@ func TestMissedAndAnsweredCallsAcrossRestart(t *testing.T) {
 	scenario(t)
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "phone.sqlite")
-	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "phone")
@@ -97,7 +97,7 @@ func TestDirectNumberOfferKeepsItsIdentityOnRetry(t *testing.T) {
 	scenario(t)
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "contacts.sqlite")
-	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{PreviousPracticeStaff: true, Difficulty: simulation.Hard, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "give")

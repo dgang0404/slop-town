@@ -120,7 +120,10 @@ func (b *Town) breadReply(baker string) string {
 }
 
 func (b *Town) isBaker(id string) bool {
-	if b.ContentVersion >= jobDutyVersion {
+	if b.usesCatalogJobs() && b.ContentVersion >= workOutcomesVersion {
+		if b.hasPracticeRoster() && !b.isStaffMember(id) {
+			return false
+		}
 		j := b.WorkJobs[b.role(id)]
 		return j.Prep.Action == "bake" || j.Front.Action == "bake"
 	}

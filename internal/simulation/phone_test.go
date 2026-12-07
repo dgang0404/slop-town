@@ -11,7 +11,7 @@ import (
 func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 	const player, porter, baker = "town/player", "town/porter", "town/baker"
 	const street, shop = "town/street-phone", "town/bakery-phone"
-	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

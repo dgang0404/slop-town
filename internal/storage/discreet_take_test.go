@@ -21,7 +21,7 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 	path, clean := filepath.Join(dir, "retry.sqlite"), filepath.Join(dir, "clean.sqlite")
 	play := newAcceptancePlayer(t, "discreet")
 	for _, db := range []string{path, clean} {
-		if _, err := storage.OpenTownSceneWithSetup(db, scope, 4, player, simulation.TownSetup{Practice: true}); err != nil {
+		if _, err := storage.OpenTownSceneWithSetup(db, scope, 4, player, simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -92,7 +92,7 @@ func TestDoorLightChangesThePortersAccountAcrossRestart(t *testing.T) {
 	for _, light := range []string{"daylight", "dim"} {
 		t.Run(light, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "bakery.sqlite")
-			if _, err := storage.OpenTownSceneWithSetup(path, scope, 2, "town/player", simulation.TownSetup{Practice: true}); err != nil {
+			if _, err := storage.OpenTownSceneWithSetup(path, scope, 2, "town/player", simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 				t.Fatal(err)
 			}
 			door, holder, utensil := startingNames(t, path, scope)

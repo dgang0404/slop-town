@@ -20,7 +20,7 @@ func TestListeningAcrossRollbackAndReplay(t *testing.T) {
 	dir := t.TempDir()
 	path, clean := filepath.Join(dir, "retry.sqlite"), filepath.Join(dir, "clean.sqlite")
 	for _, db := range []string{path, clean} {
-		if _, err := storage.OpenTownSceneWithSetup(db, s, 4, player, simulation.TownSetup{Practice: true}); err != nil {
+		if _, err := storage.OpenTownSceneWithSetup(db, s, 4, player, simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 			t.Fatal(err)
 		}
 	}

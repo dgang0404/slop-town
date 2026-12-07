@@ -46,7 +46,7 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 		return nil, fmt.Errorf("workplace %q has no staff", work.Kind)
 	}
 	b.InteriorKind = work.Kind
-	if setup.Town != "" {
+	if setup.Town != "" || ((setup.Practice || setup.Generated) && !setup.PreviousPracticeStaff) {
 		b.BusinessDuty = &work.BusinessEntrance
 		if err := validateShopDuty(b.BusinessDuty); err != nil {
 			return nil, err

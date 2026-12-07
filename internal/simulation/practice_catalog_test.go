@@ -4,6 +4,7 @@ package simulation
 import (
 	"testing"
 
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
@@ -20,5 +21,53 @@ func TestPracticeCatalogUsesStartingRoom(t *testing.T) {
 	}
 	if b.Home == nil {
 		t.Fatal("practice needs a home for place memory")
+	}
+}
+
+func TestPracticeStaffWorksSavedShift(t *testing.T) {
+	setup := TownSetup{SecondTable: true, MinuteClock: true, Difficulty: SuperHard}
+	setup.Workplace = func(draw func(string) uint64) (catalog.Workplace, error) {
+		work, err := lexicon.Workplace(draw)
+		if err != nil {
+			return work, err
+		}
+		job := work.Jobs["chef"]
+		job.Start, job.End = 8*60, 9*60
+		work.Jobs["chef"] = job
+		work.Staff = append(work.Staff, work.Staff[0])
+		return work, nil
+	}
+	clock := NewTimeline(1)
+	b, err := setup.Generate("town", clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := b.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err = RestoreTown(data, "town", clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(b.Staff) != 3 || b.Staff[0].Role != "chef" || b.Staff[1].Role != "clerk" || b.Staff[2].Role != "chef" || b.Home == nil || !b.isStaffMember(b.Home.Host) {
+		t.Fatal(b.Staff, b.Home)
+	}
+	for _, id := range []string{"town/person-1", "town/person-3"} {
+		if b.Entities[id].BakingBouts != 1 {
+			t.Fatal("missing starting skill", id)
+		}
+		if _, s := b.shiftStation(id, 59); s != "" {
+			t.Fatal("worked early", id, s)
+		}
+		if _, s := b.shiftStation(id, 60); s == "" {
+			t.Fatal("missed assigned shift", id)
+		}
+		if _, s := b.shiftStation(id, 120); s != "" {
+			t.Fatal("worked late", id, s)
+		}
+	}
+	if b.Entities["town/clerk"].Name != "clerk" || b.Entities["town/person-2"].Name != "clerk" || b.isStaffMember("town/clerk") || b.experiencedAt("town/clerk", "strength") {
+		t.Fatal("table clerk and workplace clerk mixed up")
 	}
 }

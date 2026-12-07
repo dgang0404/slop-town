@@ -261,6 +261,8 @@ type TownSetup struct {
 	beforeLocationIDs bool // Generate a legacy town for compatibility checks.
 	// LegacyRoom keeps the historical v1 bakery room for tests that pin crate/spoon IDs.
 	LegacyRoom bool
+	// PreviousPracticeStaff reconstructs unsized practice scenarios from before saved rosters.
+	PreviousPracticeStaff bool
 }
 
 const (
@@ -604,6 +606,14 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 		// other practice rules stay active because each check is >= its own version.
 		b.ContentVersion = groupConversationVersion
 		prefix := url.PathEscape(worldID) + "/"
+		for _, post := range b.Staff {
+			if detail := townCloseDetails[post.Role]; setup.Town == "" && detail != "" {
+				id := prefix + post.LocalID()
+				person := b.Entities[id]
+				person.CloseDetail = detail
+				b.Entities[id] = person
+			}
+		}
 		for localID, detail := range townCloseDetails {
 			id := prefix + localID
 			entity, ok := b.Entities[id]

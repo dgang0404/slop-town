@@ -21,7 +21,7 @@ func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
 		checkIns, tables   int
 		bothInOneParagraph bool
 	}{
-		{"between the circles", "south\nwait\n", 1, 2, true},
+		{"between the circles", "south\nwait\n", 2, 2, true},
 		{"at the shopfront", "wait\nwait\n", 2, 0, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -37,7 +37,7 @@ func TestSecondTableJournalsAcrossSQLiteRestart(t *testing.T) {
 			}
 			finish := strings.Repeat("wait\n", 8) + "journal\n"
 			book := journalVisit(t, finish, "-db", db, "-batch", "finish")
-			if strings.Count(book, checkIn) != tc.checkIns || strings.Count(book, table)+strings.Count(book, clerkTable) != tc.tables ||
+			if strings.Count(book, "I heard the baker check in on the porter.") != tc.checkIns || strings.Count(book, table)+strings.Count(book, clerkTable) != tc.tables ||
 				(strings.Contains(book, checkIn+" "+table) || strings.Contains(book, checkIn+" "+clerkTable)) != tc.bothInOneParagraph {
 				t.Fatal(book)
 			}

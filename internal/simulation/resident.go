@@ -28,7 +28,7 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event) ([]Event, []hear
 	var spoke string
 	for _, post := range posts {
 		id := url.PathEscape(b.WorldID) + "/" + post.LocalID()
-		if b.ContentVersion < residentContactVersion && id != b.firstWorker("porter") {
+		if b.ContentVersion < residentContactVersion && !b.hasPracticeRoster() && id != b.firstWorker("porter") {
 			continue
 		}
 		if id == primary.ActorID || !(b.holdsBothCircles(id) || b.missedTheOtherCircle(id)) {
@@ -411,7 +411,7 @@ func (b *Town) apartFrom(primary Event, speaker, listener string) bool {
 
 func (b *Town) residentConversation(primary Event) spatialEffect {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if b.ContentVersion >= residentContactVersion {
+	if b.ContentVersion >= residentContactVersion || b.hasPracticeRoster() {
 		var available []string
 		for _, post := range b.staffPosts() {
 			id := prefix + post.LocalID()

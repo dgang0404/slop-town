@@ -8,7 +8,7 @@ import (
 )
 
 func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 		{"open in dim light", false, true, "open with the flour tin and the %s inside"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -98,7 +98,7 @@ func TestEarlierPracticeSaveKeepsItsActionMenu(t *testing.T) {
 func TestExamineKeepsTheChosenSpoon(t *testing.T) {
 	const player, baker = "town/player", "town/baker"
 	const first, second = "town/object-2", "town/other-spoon"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -28,7 +28,7 @@ func (b *Town) workplaceOpen(tick int64) bool {
 		return true
 	}
 	minute := b.ClockMinute(tick)
-	if b.ContentVersion >= jobDutyVersion {
+	if b.usesCatalogJobs() {
 		for _, post := range b.Staff {
 			if shiftIncludes(b.WorkJobs[post.Role], minute) {
 				return true

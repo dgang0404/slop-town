@@ -8,7 +8,7 @@ import (
 
 func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
 	const player, baker, porter, other = "town/player", "town/baker", "town/porter", "town/other"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

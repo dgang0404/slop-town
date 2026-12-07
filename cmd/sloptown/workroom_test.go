@@ -78,6 +78,10 @@ func TestBakerCollectsOrderAcrossRestart(t *testing.T) {
 		t.Helper()
 		return journalVisit(t, commands+"journal\n", append([]string{"-db", db}, flags...)...)
 	}
+	// This replay pins the original worker’s break and pickup turns.
+	if _, err := storage.OpenTownSceneWithSetup(db, scope, 42, "town/player", simulation.TownSetup{Workroom: true, PreviousPracticeStaff: true}); err != nil {
+		t.Fatal(err)
+	}
 	visit("", "-workroom")
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
 		t.Fatal(err)

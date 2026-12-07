@@ -16,7 +16,7 @@ func TestTownCoverAcrossRestart(t *testing.T) {
 	scenario(t)
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "behind-crate.sqlite")
-	if _, err := storage.OpenTownSceneWithSetup(path, scope, 2, "town/player", simulation.TownSetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 2, "town/player", simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "cover")

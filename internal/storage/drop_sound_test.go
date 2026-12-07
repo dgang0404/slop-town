@@ -17,7 +17,7 @@ func TestDropHeardFromTheStreetAcrossRestart(t *testing.T) {
 	const player, porter = "town/player", "town/porter"
 	s := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	path := filepath.Join(t.TempDir(), "corner.sqlite")
-	if _, err := storage.OpenTownSceneWithSetup(path, s, 42, player, simulation.TownSetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, s, 42, player, simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "corner")

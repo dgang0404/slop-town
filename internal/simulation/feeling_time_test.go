@@ -67,7 +67,7 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 // save can hold that much but no more. Heavy answers come with the second table.
 func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 	const baker = "town/baker"
-	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

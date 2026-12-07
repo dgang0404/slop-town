@@ -12,7 +12,7 @@ func TestMintGrowsOnTownTime(t *testing.T) {
 	scope := Scope{"town", "main"}
 	for _, seed := range []int64{42, 43, 44} {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
-			c, err := (TownSetup{Practice: true}).NewCoordinator(scope, seed)
+			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(scope, seed)
 			if err != nil {
 				t.Fatal(err)
 			}

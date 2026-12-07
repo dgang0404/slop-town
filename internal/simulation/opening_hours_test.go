@@ -10,7 +10,7 @@ import (
 // it opens at 7:00, and nobody checks in overnight.
 func TestTheTownKeepsOpeningHours(t *testing.T) {
 	const closing, opening = 660, minutesPerDay // 18:00 on day one, 7:00 on day two.
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 	}
 
 	// A minute-clock save from before this step keeps the routine all night.
-	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	older, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,7 +72,7 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 	if late == 0 {
 		t.Fatal(workerTalkTicks(older))
 	}
-	hours, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	hours, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

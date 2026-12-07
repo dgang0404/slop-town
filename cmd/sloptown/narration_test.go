@@ -146,7 +146,7 @@ func TestWalkNarrationKeepsWitnessedInterruption(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	const player, crate = "town/player", "town/object-1"
 	state := simulation.State{Clock: simulation.NewTimeline(42)}
-	town, err := (simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}).Generate(scope.WorldID, state.Clock)
+	town, err := (simulation.TownSetup{PreviousPracticeStaff: true, Difficulty: simulation.Hard, Practice: true}).Generate(scope.WorldID, state.Clock)
 	if err != nil {
 		t.Fatal(err)
 	}

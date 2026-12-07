@@ -125,6 +125,8 @@ This command-line walkthrough shows the opening scene and then the changes. To i
 
 ### Talk to a worker
 
+In a fresh practice game the seed chooses the workplace and its staff. Seed 42 has a baker and a porter. For a confectionery with a chef and a clerk, run `go run ./cmd/sloptown town -practice -play -seed 1`. The same staffing rule applies to `-generated`, `-workroom` and `-second-table`. A saved game keeps its roster. In the older walkthroughs below, use the names you see in your game.
+
 Start a fresh practice bakery with `go run ./cmd/sloptown bakery -practice -difficulty hard -minute-clock=false -play -seed 42`. (On hard you start as a stranger; on medium the baker and the porter already know you, so nobody introduces themselves.) Enter `wait` three times at the shopfront, then `talk to baker`. Choose **“What have you seen around here?”** with the arrows and Enter, or type its number. The baker can tell you about a meeting you missed. Look for **“So the porter introduced themselves to you?”** in the refreshed choices.
 
 Each exchange takes one turn. The workers keep their routines and can walk out of reach. Browsing the lines and typing `cancel` to leave cost no time. Type `journal` to read who said what.

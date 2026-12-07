@@ -137,7 +137,7 @@ func TestJournalHearsAnotherActorsTurn(t *testing.T) {
 	// Two addressed introductions are audible even though familiarity is only learned once.
 	for _, id := range []string{"first", "again"} {
 		p.RequestID = id
-		r, _, err := storage.SubmitTown(path, p.Scope, "town/porter", p)
+		r, _, err := storage.SubmitTown(path, p.Scope, "town/person-2", p)
 		if err != nil || r.Status != "accepted" {
 			t.Fatal(r, err)
 		}

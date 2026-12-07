@@ -200,3 +200,7 @@ Workers on the same shift can check in when they know each other and meet at a s
 ## Catalog practice room replay (7 December 2026)
 
 The historical Phase 5 walk, introduction and missed-check-in scenarios passed their existing replay hashes with an explicit legacy starting room. A seed-42 practice save created at `e693af0` also continued under both builds. Opening the cupboard, examining the spatula and taking it produced identical terminal output. Both builds replayed from sequence zero to tick 6, sequence 18, SHA-256 `2ebdf1981a2567db5f7e678f2a18a6d4f6a05228f12877e3b1edcf302f2d904a`. The routine printout check is recorded in the [depth plan](depth.md#practice-rooms-and-historical-replay-7-december-2026).
+
+## Practice workplace staffing (7 December 2026)
+
+A new practice game takes its workers and their starting skills from the chosen workplace. On seed 1, both the chef and clerk returned after reopening the SQLite save. The chef started with baking experience. A second-table shift test also verified that two people sharing a job keep distinct IDs. [Staffing and replay checks](depth.md#catalog-staffing-in-unsized-practice-games-7-december-2026)

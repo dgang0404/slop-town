@@ -10,7 +10,7 @@ import (
 func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 	const player, baker, outside = "town/player", "town/baker", "town/miller"
 	const crate, spoon, other = "town/object-1", "town/object-2", "town/other-spoon"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 func TestPutNeedsAVisibleActorAndDestination(t *testing.T) {
 	const player, baker, crate, spoon = "town/player", "town/baker", "town/object-1", "town/object-2"
 	for _, atDoor := range []bool{true, false} {
-		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}

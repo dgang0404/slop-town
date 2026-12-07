@@ -17,7 +17,7 @@ func TestEyewitnessReportAcrossRestart(t *testing.T) {
 	const player = "town/player"
 	path := filepath.Join(t.TempDir(), "news.sqlite")
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	initial := checkpointAtHead(t, path, scope)
@@ -137,7 +137,7 @@ func TestWorkersPassOnAWitnessedItemTransfer(t *testing.T) {
 	const player = "town/player"
 	path := filepath.Join(t.TempDir(), "spoon.sqlite")
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Practice: true}); err != nil {
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 		t.Fatal(err)
 	}
 	start := checkpointAtHead(t, path, scope)

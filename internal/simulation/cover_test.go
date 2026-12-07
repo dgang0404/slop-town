@@ -10,7 +10,7 @@ import (
 func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 	const player, baker, customer = "town/player", "town/baker", "town/customer"
 	const crate, door, spoon = "town/object-1", "town/door", "town/object-2"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}

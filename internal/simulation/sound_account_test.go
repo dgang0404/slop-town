@@ -9,7 +9,7 @@ import (
 
 func TestSoundChoicesBelongToTheListener(t *testing.T) {
 	const player, porter = "town/player", "town/porter"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

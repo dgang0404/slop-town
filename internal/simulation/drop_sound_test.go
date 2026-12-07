@@ -14,7 +14,7 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 		open bool
 	}{{"open doorway", true}, {"door opens after drop", false}} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -142,10 +142,24 @@ func (b *Town) homeStyle() homeStyle {
 			style.place = InHostedBasement
 			return style
 		}
+		if b.hasPracticeRoster() {
+			style.place = InHostedBasement
+			style.underWorkplace = b.staffHostInside(b.Home.Host)
+			return style
+		}
 		host := basementHosts[b.hostRole()]
 		style.place, style.underWorkplace = host.place, host.underWorkplace
 	}
 	return style
+}
+
+func (b *Town) staffHostInside(host string) bool {
+	for _, post := range b.Staff {
+		if url.PathEscape(b.WorldID)+"/"+post.LocalID() == host {
+			return post.Station == "inside"
+		}
+	}
+	return false
 }
 
 func (b *Town) hostRole() string {
@@ -292,7 +306,7 @@ func (b *Town) addHome() {
 		} else {
 			for _, post := range b.staffPosts() {
 				role := post.Role
-				if _, canHost := basementHosts[role]; !canHost {
+				if _, canHost := basementHosts[role]; !canHost && !b.hasPracticeRoster() {
 					continue
 				}
 				if b.Entities[prefix+post.LocalID()].Kind == Actor {
@@ -310,6 +324,9 @@ func (b *Town) addHome() {
 			home.Outside = b.homeOf(home.Host).Outside
 		} else {
 			style.underWorkplace = basementHosts[b.role(home.Host)].underWorkplace
+			if b.hasPracticeRoster() {
+				style.underWorkplace = b.staffHostInside(home.Host)
+			}
 			home.Outside = b.homeOutside(style)
 		}
 	}
@@ -392,6 +409,9 @@ func (b *Town) validHome() error {
 	}
 	if homeStyles[h.Kind].hosted {
 		_, known := basementHosts[b.role(h.Host)]
+		if b.hasPracticeRoster() {
+			known = b.isStaffMember(h.Host)
+		}
 		if b.ContentVersion >= residentContactVersion {
 			hostHome := b.homeOf(h.Host)
 			known = hostHome != nil && hostHome != h && hostHome.Outside == h.Outside && !b.isChild(h.Host) && b.isTownsfolk(h.Host)

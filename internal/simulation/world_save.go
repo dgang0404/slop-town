@@ -108,7 +108,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 			}
 		}
 	}
-	if b.ContentVersion >= notebookContentVersion && b.ContentVersion < jobDutyVersion {
+	if b.ContentVersion >= notebookContentVersion && !b.usesCatalogJobs() {
 		porter := b.Entities[b.firstWorker("porter")]
 		if porter.Kind != Actor || !b.isFloorCell(porter.Placement.Cell) {
 			return nil, fmt.Errorf("invalid saved porter")
@@ -120,7 +120,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	if err := b.validateNotebooks(clock.Tick()); err != nil {
 		return nil, err
 	}
-	if b.ContentVersion >= residentContentVersion && b.ContentVersion < jobDutyVersion {
+	if b.ContentVersion >= residentContentVersion && !b.usesCatalogJobs() {
 		baker := b.Entities[b.firstWorker("baker")]
 		if baker.Kind != Actor || !b.isFloorCell(baker.Placement.Cell) {
 			return nil, fmt.Errorf("invalid saved baker")

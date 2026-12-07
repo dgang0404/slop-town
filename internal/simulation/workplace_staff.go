@@ -34,9 +34,21 @@ func (b *Town) staffSlot(localID string) int {
 	return 0
 }
 
+// Practice modes keep their own content versions. The saved roster distinguishes
+// new practice games from existing saves that use the original two workers.
+func (b *Town) hasPracticeRoster() bool { return b.Town == "" && b.Staff != nil }
+
+func (b *Town) usesCatalogJobs() bool {
+	return b.ContentVersion >= jobDutyVersion || b.hasPracticeRoster()
+}
+
 func (b *Town) validateStaff() error {
-	if b.ContentVersion < workplaceStaffVersion {
-		if b.Staff != nil {
+	practice := b.hasPracticeRoster()
+	if practice && (b.SupplyHolder == "" || b.ContentVersion < groupConversationVersion) {
+		return fmt.Errorf("unexpected practice roster")
+	}
+	if b.ContentVersion < workplaceStaffVersion && !practice {
+		if b.Staff != nil || b.WorkJobs != nil || b.BusinessDuty != nil {
 			return fmt.Errorf("unexpected workplace staff")
 		}
 		return nil
@@ -44,7 +56,7 @@ func (b *Town) validateStaff() error {
 	if len(b.Staff) == 0 {
 		return fmt.Errorf("missing workplace staff")
 	}
-	if b.ContentVersion >= jobDutyVersion {
+	if b.usesCatalogJobs() {
 		if err := validateShopDuty(b.BusinessDuty); err != nil {
 			return err
 		}
@@ -54,11 +66,12 @@ func (b *Town) validateStaff() error {
 	}
 	seen := make(map[string]bool)
 	prefix := url.PathEscape(b.WorldID) + "/"
+	numbered := b.ContentVersion >= workerIdentityVersion || practice
 	for _, post := range b.Staff {
 		if post.Role == "" || strings.Contains(post.Role, "/") || seen[post.LocalID()] || (post.Station != "inside" && post.Station != "street") {
 			return fmt.Errorf("invalid workplace post for %q", post.Role)
 		}
-		if b.ContentVersion >= workerIdentityVersion && workerNumber(post.PersonID) == 0 || b.ContentVersion < workerIdentityVersion && post.PersonID != "" {
+		if (numbered && workerNumber(post.PersonID) == 0) || (!numbered && post.PersonID != "") {
 			return fmt.Errorf("invalid staff person ID %q", post.PersonID)
 		}
 		e := b.Entities[prefix+post.LocalID()]

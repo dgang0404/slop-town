@@ -104,7 +104,7 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 // The workers take one break during the working day, in the afternoon, and
 // then sit down after closing.
 func TestTheWorkersTireOverTheWorkingDay(t *testing.T) {
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +125,7 @@ func TestTheWorkersTireOverTheWorkingDay(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Before this step the workers stopped every few minutes.
-	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	older, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -34,7 +34,7 @@ func TestStrengthStarts(t *testing.T) {
 // crateTown puts the player beside the open crate with a given strength.
 func crateTown(t *testing.T, strength int) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -8,7 +8,7 @@ import (
 
 func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 	const player, baker, porter, doorID = "town/player", "town/baker", "town/porter", "town/door"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +49,7 @@ func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 
 func TestAResidentCanListenAroundACorner(t *testing.T) {
 	const baker, porter, doorID = "town/baker", "town/porter", "town/door"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

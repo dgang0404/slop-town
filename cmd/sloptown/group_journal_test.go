@@ -17,7 +17,7 @@ func TestOverheardCheckInsAcrossSQLiteRestart(t *testing.T) {
 		hearings    int
 	}{
 		{"shopfront", "wait\nwait\n", 2},
-		{"down the street", "south\nsouth\n", 1},
+		{"at home", "go home\n", 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			db := filepath.Join(t.TempDir(), "party.sqlite")
@@ -27,19 +27,19 @@ func TestOverheardCheckInsAcrossSQLiteRestart(t *testing.T) {
 			}
 			journalVisit(t, tc.start+strings.Repeat("wait\n", 6)+"journal\n", "-db", db)
 			mid, err := storage.SaveCheckpoint(db, scope)
-			if err != nil || mid.Tick != 8 {
+			if err != nil || mid.Tick != 6+int64(strings.Count(tc.start, "\n")) {
 				t.Fatal(mid, err)
 			}
 			finish := strings.Repeat("wait\n", 8) + "journal\n"
 			book := journalVisit(t, finish, "-db", db, "-batch", "finish")
-			if n := strings.Count(book, "I heard the baker check in on the porter. They said they felt fine."); n != tc.hearings {
+			if n := strings.Count(book, "I heard the baker check in on the porter. They said they felt"); n != tc.hearings {
 				t.Fatalf("heard %d exchanges: %s", n, book)
 			}
 			if journalVisit(t, "journal\n", "-db", db) != book || journalVisit(t, finish, "-db", db, "-batch", "finish") != book {
 				t.Fatal("reopen or retry changed the journal")
 			}
 			head, err := storage.Replay(db, scope, 0)
-			if err != nil || head.Tick != 16 {
+			if err != nil || head.Tick != mid.Tick+8 {
 				t.Fatal(head, err)
 			}
 			if again, err := storage.Replay(db, scope, mid.Sequence); err != nil || again != head {

@@ -54,6 +54,9 @@ func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 	case "entrance":
 		id, kind = b.streetDoorID(), Door
 	case "bench":
+		if b.Town == "" && b.ContentVersion < roomContentVersion {
+			return inReach(at, b.PrepCell)
+		}
 		id, kind = url.PathEscape(b.WorldID)+"/prep-bench", Bench
 	case "supplies":
 		id, kind = b.supplyHolderID(), Container
@@ -70,7 +73,7 @@ func (b *Town) shiftStation(id string, tick int64) (at CellPosition, station str
 	door := b.Entities[b.streetDoorID()].Placement.Cell
 	goal := workStation(door, tick, b.routineLeg())
 	prep := goal.X > door.X
-	if b.ContentVersion < jobDutyVersion {
+	if !b.usesCatalogJobs() {
 		if !b.workplaceOpen(tick) {
 			return
 		}
@@ -80,7 +83,7 @@ func (b *Town) shiftStation(id string, tick int64) (at CellPosition, station str
 		return goal, "shopfront"
 	}
 	job := b.WorkJobs[b.role(id)]
-	if !shiftIncludes(job, b.ClockMinute(tick)) {
+	if (b.MinuteClock || b.Town != "") && !shiftIncludes(job, b.ClockMinute(tick)) {
 		return
 	}
 	for range 2 {
@@ -103,7 +106,7 @@ func (b *Town) shiftStation(id string, tick int64) (at CellPosition, station str
 
 func (b *Town) assignedDuty(id, role string, tick int64) catalog.Duty {
 	station := b.onDutyAt(id, tick)
-	if b.ContentVersion >= jobDutyVersion {
+	if b.usesCatalogJobs() {
 		switch station {
 		case "prep":
 			return b.WorkJobs[role].Prep
@@ -165,7 +168,7 @@ func validateStats(stats []string) error {
 func (b *Town) experiencedAt(id, stat string) bool {
 	role := b.role(id)
 	if b.WorkJobs != nil {
-		return slices.Contains(b.WorkJobs[role].Experience, stat)
+		return (!b.hasPracticeRoster() || b.isStaffMember(id)) && slices.Contains(b.WorkJobs[role].Experience, stat)
 	}
 	switch stat {
 	case "strength":

@@ -30,7 +30,7 @@ func TestPhase7Acceptance(t *testing.T) {
 			dir := t.TempDir()
 			t.Chdir(dir)
 			db := filepath.Join(dir, "visit.sqlite")
-			if _, err := storage.OpenTownSceneWithSetup(db, scope, 42, "town/player", simulation.TownSetup{Practice: true}); err != nil {
+			if _, err := storage.OpenTownSceneWithSetup(db, scope, 42, "town/player", simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 				t.Fatal(err)
 			}
 			_, holder, utensil := startingNames(t, db, scope)

@@ -24,7 +24,7 @@ func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
 		{"older bakery", stealthPractice{}, stealthPractice{}, "here", ActionDiscreetTake, daylightContentVersion, "", ActionTake},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 5)
+			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 5)
 			if err != nil {
 				t.Fatal(err)
 			}

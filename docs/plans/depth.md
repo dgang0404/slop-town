@@ -50,7 +50,7 @@ The older feature list below retains the later plans for memories, searching, li
 
 **Folder organization.** Keep technical references in the [architecture guide](../architecture/README.md), implementation plans here, and recorded decisions in [decisions](../decisions/). Start with a guide to the simulation files grouped by subject. Moving Go files into subfolders creates separate packages. Extract a package when it owns a distinct job and can be tested independently. Keep each test near the code it exercises.
 
-The documentation checkpoint passed `go test ./...` and Phase 0, including both expected smoke hashes. The bakery-free ordinary-play proof is documented in [village-ordinary-play.md](../printouts/village-ordinary-play.md) and enforced by `TestTownFreeTownOrdinaryPlay`. Normal practice games now use catalog rooms. Unsized practice games still take their staff posts from the fixture roster. Sized towns save the selected workplace’s posts and jobs.
+The documentation checkpoint passed `go test ./...` and Phase 0, including both expected smoke hashes. The bakery-free ordinary-play proof is documented in [village-ordinary-play.md](../printouts/village-ordinary-play.md) and enforced by `TestTownFreeTownOrdinaryPlay`. Normal practice games now use catalog rooms. Unsized practice games and sized towns both save the selected workplace’s posts and jobs.
 
 ## Proposed next ten after familiar greetings (3 December 2026)
 
@@ -780,3 +780,12 @@ Fresh practice and generated rooms retain the supply furniture and utensil descr
 The seed-42 [base-game printout](../printouts/town-42-base-game.md) was replayed and read. The script still reaches the cupboard and trades the mint sprig for the clerk’s pocket mirror. Three names in the historical script no longer reach the intended speakers. The current book ends with *As You Like It*. All 820 output lines matched a build of commit `e693af0`. The printed 931-line account records the earlier cast and ending.
 
 The full offline Go suite passed with the repository’s 45-minute timeout, including the seven bakery-free village starts and the 300-seed mystery check. The short suite, Go vet and smoke pack validation also passed. Both seed-42 SQLite smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+
+## Catalog staffing in unsized practice games (7 December 2026)
+
+New practice, generated, workroom and second-table saves record the selected workplace’s posts and jobs. The simulation assigns each worker a person ID. On the minute clock a worker follows the saved shift hours. The 24-turn practice day keeps its continuous work routine. On seed 1 each mode opened a confectionery with a chef and a clerk, reopened in SQLite and replayed a wait from tick zero. A separate shift test restored two chefs with distinct IDs and the same 08:00–09:00 job. Each started with baking experience and observed both shift boundaries. The workplace clerk and the clerk at the second table retained separate identities.
+
+Existing practice saves still use their original workers. A seed-1 save from the preceding build continued on both executables with identical terminal output and replayed to tick 2, sequence 8, SHA-256 `0601f31e62cb8f129fecb94f64b061c5ed7424901861cba0a9cf51d58c156c5b`. Historical tests with fixed worker IDs or break times can reconstruct that roster. The seed-42 base-game printout was replayed and reviewed. All 820 lines matched the preceding build.
+
+The full offline Phase 0 check passed, including Go vet, all packages, the 300-seed solvability check, binary builds and smoke pack validation. Both seed-42 SQLite smoke runs reproduced SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

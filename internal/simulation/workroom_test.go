@@ -81,7 +81,7 @@ func TestWorkroomRoundLeavesOtherItemsInPlace(t *testing.T) {
 
 func TestBakerUsesSupplyToolAfterCollection(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := townCatalog(TownSetup{Workroom: true}).NewCoordinator(scope, 42)
+	c, err := townCatalog(TownSetup{PreviousPracticeStaff: true, Workroom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +116,7 @@ func TestBakerUsesSupplyToolAfterCollection(t *testing.T) {
 
 func TestBakerAnswersFromOwnKnowledge(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := townCatalog(TownSetup{Workroom: true}).NewCoordinator(scope, 42)
+	c, err := townCatalog(TownSetup{PreviousPracticeStaff: true, Workroom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +168,7 @@ func TestBakerAnswersFromOwnKnowledge(t *testing.T) {
 
 func TestHelperGreetingRequiresRecognitionAndWitnessedDelivery(t *testing.T) {
 	scope := Scope{"town", "main"}
-	c, err := townCatalog(TownSetup{Workroom: true}).NewCoordinator(scope, 42)
+	c, err := townCatalog(TownSetup{PreviousPracticeStaff: true, Workroom: true}).NewCoordinator(scope, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -26,7 +26,7 @@ func TestProfileShowsPersonality(t *testing.T) {
 	if out := profile("town/player"); !strings.Contains(out, "Strength: 5 of 10.\nIntellect: 5 of 10.\nCharm: 5 of 10.\nCoordination: 5 of 10.\nPerception: 5 of 10.\nPersonality: outgoing 5, curious 5, careful 5, warm 5, nerves 5 (out of 10).\nEmotional endurance: 6 of 10, with ") || !strings.Contains(out, "Mood: +0 (from -3 to +3).") {
 		t.Fatal(out)
 	}
-	if out := profile("town/baker"); !strings.Contains(out, "Personality: outgoing ") {
+	if out := profile("town/person-1"); !strings.Contains(out, "Personality: outgoing ") {
 		t.Fatal(out)
 	}
 	if out := profile("town/guest"); !strings.Contains(out, "Personality: outgoing ") {

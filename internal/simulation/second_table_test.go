@@ -13,7 +13,7 @@ const tableHeard = "I heard the guest speak from the other table."
 
 func secondTableTown(t *testing.T, table bool) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{Practice: true, SecondTable: table, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, SecondTable: table, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func TestSecondTableIsGeneratedAroundTheCorner(t *testing.T) {
 	if view, err := b.Observe(c.scope, "town/baker"); err != nil || view.hasTarget("town/guest") || view.hasTarget("town/clerk") {
 		t.Fatal(view.Targets, err)
 	}
-	if _, err := (TownSetup{SecondTable: true, Generated: true}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
+	if _, err := (TownSetup{PreviousPracticeStaff: true, SecondTable: true, Generated: true}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
 		t.Fatal("the second table joined a furnished bakery")
 	}
 	if plain := secondTableTown(t, false); plain.town.ContentVersion != groupConversationVersion || plain.town.Entities["town/guest"].Kind != "" {

@@ -116,9 +116,14 @@ func TestATownMadeWithPacks(t *testing.T) {
 // Packs never change a town made without them, and a want the town can't
 // supply is never asked for.
 func TestWantsMustBeSuppliable(t *testing.T) {
-	plain := feelingsTown(t, 42).town
+	setup := TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}
+	plain, err := setup.Generate("town", NewTimeline(42))
+	if err != nil {
+		t.Fatal(err)
+	}
 	base, _ := ComposeContent(nil)
-	c, err := (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Content: base}).NewCoordinator(Scope{"town", "main"}, 42)
+	setup.Content = base
+	c, err := setup.NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -40,7 +40,7 @@ func deliveredAt(c *Coordinator) int64 {
 // On town time a letter takes three hours to arrive, as three turns did on
 // the 24-turn day. Earlier saves keep three turns.
 func TestLettersTakeThreeHours(t *testing.T) {
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func TestLettersTakeThreeHours(t *testing.T) {
 	}
 
 	for _, rules := range []int{-1, plantsOnTownTime} {
-		older, err := (TownSetup{Practice: true, MinuteClock: rules >= 0}).NewCoordinator(Scope{"town", "main"}, 42)
+		older, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: rules >= 0}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -21,7 +21,7 @@ func TestStealthPracticeAcrossRestart(t *testing.T) {
 	for _, place := range []string{"drop", "put back"} {
 		t.Run(place, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "spoon.sqlite")
-			if _, err := storage.OpenTownSceneWithSetup(path, scope, 51, player, simulation.TownSetup{Practice: true}); err != nil {
+			if _, err := storage.OpenTownSceneWithSetup(path, scope, 51, player, simulation.TownSetup{PreviousPracticeStaff: true, Practice: true}); err != nil {
 				t.Fatal(err)
 			}
 			_, holder, utensil := startingNames(t, path, scope)

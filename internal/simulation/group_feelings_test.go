@@ -11,7 +11,7 @@ import (
 // to everyone, as on hard, so the seeded days these tests follow stay the same.
 func feelingsTown(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
-	c, err := townCatalog(TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, seed)
+	c, err := townCatalog(TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
