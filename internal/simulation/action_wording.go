@@ -242,10 +242,17 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= epigraphWordingVersion {
 		ids = append(ids, epigraphPhraseIDs...)
 	}
+	if b.ContentVersion >= contentPhraseWordingVersion {
+		ids = append(ids, b.contentGoalEpigraphPhraseIDs()...)
+	}
+	optional := b.optionalContentPhraseIDs()
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
 		if err != nil {
+			if optional != nil && optional[id] {
+				continue
+			}
 			return err
 		}
 		b.Phrases[id] = body
