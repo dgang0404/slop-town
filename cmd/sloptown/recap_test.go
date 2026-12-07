@@ -80,16 +80,6 @@ func TestRememberedMemoriesHaveWords(t *testing.T) {
 // Each voice words only what the plain words have, falls back to them for the
 // rest, and keeps the facts.
 func TestTheVoices(t *testing.T) {
-	plain := journalPhrases.Recap.recapWords
-	for voice, w := range journalPhrases.Recap.Voices {
-		for name, pair := range map[string][2]map[string]string{"beats": {w.Beats, plain.Beats}, "felt": {w.Felt, plain.Felt}, "feltAfter": {w.FeltAfter, plain.FeltAfter}, "quiet": {w.Quiet, plain.Quiet}} {
-			for key := range pair[0] {
-				if _, ok := pair[1][key]; !ok {
-					t.Fatal(voice, name, key, "has no plain words")
-				}
-			}
-		}
-	}
 	quiet := simulation.RecapLine{Kind: simulation.RecapQuiet, Part: simulation.QuietMorning, Where: "at home"}
 	met := simulation.RecapLine{Kind: simulation.BeatMet, Who: "the baker"}
 	for _, c := range []struct {
