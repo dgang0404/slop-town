@@ -1023,7 +1023,11 @@ INSERT INTO pattern VALUES
  ('examine-item-pinned','pinned to the workbench'),
  ('examine-item-in-hand','in hand'),
  ('examine-item-on-ground','on the ground {location}'),
- ('examine-item-in-holder','in the {holder}'));
+ ('examine-item-in-holder','in the {holder}'),
+ ('journal-plant-new-leaves','You see new leaves on the {name}.'),
+ ('journal-plant-clipped-stems','You see clipped stems on the {name}.'),
+ ('scene-location-at-landmark','{location} {landmark}'),
+ ('examine-landmark-suffix',' {landmark}'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

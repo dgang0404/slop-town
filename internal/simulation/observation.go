@@ -409,7 +409,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 				if e.Placement.HolderID == "" {
 					location = place.landmark()
 				} else {
-					location += " " + place.landmark()
+					location = b.sceneLocationAtLandmark(location, place.landmark())
 				}
 			}
 		}

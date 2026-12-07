@@ -373,6 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// plantJournalWordingVersion (184, in plant_journal_wording.go): planter change journal lines and landmark location joins come from the catalog.
 	// discoveryWordingVersion (183, in discovery_wording.go): journal discovery labels and location parsing use catalog sight wording.
 	// sceneLocationWordingVersion (182, in scene_location_wording.go): relative bearings, carry lines and examination placement states come from the catalog.
 	// sceneAppearanceWordingVersion (181, in scene_appearance_wording.go): visible entity labels, examination states and play-line quote shells come from the catalog.
@@ -433,7 +434,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = discoveryWordingVersion
+	latestContentVersion = plantJournalWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

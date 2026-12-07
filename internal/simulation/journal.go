@@ -347,9 +347,9 @@ func (m *journalMemory) observe(b *Town, v Observation, page int) (place Journal
 		if !seen {
 			firstSeen = append(firstSeen, b.locatedDiscovery(target, description, v.Landmarks[target.Ref]))
 		} else if condition == newLeaves && previous.plant != newLeaves {
-			observations = append(observations, JournalObservation{Text: "You see new leaves on the " + target.Name + "."})
+			observations = append(observations, JournalObservation{Text: b.journalPlantNewLeaves(target.Name)})
 		} else if condition == clippedStems && previous.plant != clippedStems {
-			observations = append(observations, JournalObservation{Text: "You see clipped stems on the " + target.Name + "."})
+			observations = append(observations, JournalObservation{Text: b.journalPlantClippedStems(target.Name)})
 		}
 		m.latest[target.Ref] = recordedSighting{page: page, target: target, description: description, plant: condition, place: v.Landmarks[target.Ref]}
 	}

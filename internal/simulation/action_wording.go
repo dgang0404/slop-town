@@ -295,6 +295,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= sceneLocationWordingVersion {
 		ids = append(ids, sceneLocationPhraseIDs...)
 	}
+	if b.ContentVersion >= plantJournalWordingVersion {
+		ids = append(ids, plantJournalPhraseIDs...)
+	}
 	optional := b.optionalContentPhraseIDs()
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -449,6 +452,10 @@ func (b *Town) phrase(id, fallback string) string {
 			if (id == "scene-carry-line" || id == "scene-inventory-location" ||
 				strings.HasPrefix(id, "visible-location-") || strings.HasPrefix(id, "examine-container-") ||
 				strings.HasPrefix(id, "examine-item-")) && b.ContentVersion < sceneLocationWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "journal-plant-") || id == "scene-location-at-landmark" || id == "examine-landmark-suffix") &&
+				b.ContentVersion < plantJournalWordingVersion {
 				return fallback
 			}
 			if strings.HasPrefix(id, "chronicle-") && b.ContentVersion < chronicleWordingVersion {
