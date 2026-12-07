@@ -55,6 +55,9 @@ func (b *Town) placeRoomFixture(id string, fixture catalog.RoomFixture, cell Cel
 }
 
 func (b *Town) validBenchPlacement(id string, e SpatialEntity) bool {
+	if b.validHomeFurnishing(id, e) {
+		return true
+	}
 	if e.Placement.Cell == b.PrepCell {
 		return id == url.PathEscape(b.WorldID)+"/prep-bench"
 	}

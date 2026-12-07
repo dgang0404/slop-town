@@ -61,7 +61,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 3. **Personal mood thresholds.** Let where low and good spirits begin differ per person, updating faces, readiness, check-ins and narration together.
 4. **Done in version 196.** Embarrassment and irritation. Vary what triggers them and how strongly they are felt, completing that remaining part of the feelings audit.
 5. **Done in version 197.** Recalled feelings. Let retelling a memory bring back a feeling by the person and the memory, rather than always one step.
-6. **Seeded room contents.** Furnish rooms with things that fit the place and setting. Obvious people, doors and ordinary furniture remain visible immediately; subtle details are separate.
+6. **Done for the player's home in version 198.** Seeded room contents. Furnish rooms with things that fit the place and setting. Obvious people, doors and ordinary furniture remain visible immediately; subtle details are separate.
 7. **Searching over time.** Add looking around and closer examination that can reveal smaller details through time and perception. Finding a clue is never guaranteed.
 8. **Listening over time.** Give careful listening quieter sounds to notice, with the same opportunities and limits for residents and players. Continue meaningful practice without public statistics.
 9. **More everyday things to do.** Expand requests from real needs and goals, let the player work, and develop local reputation from what people witnessed or were told. Split this into small checkpoints and settle the work/payment and reputation details with the owner.
@@ -842,3 +842,24 @@ It brings back none to two steps. At none, the person tells the memory without b
 `TestRecalledFeelingsDifferByPersonAndMemory` checks nervous against calm grief, prickly against warm irritation, strong against faint and settled memories, the spread of outcomes and an older town. `TestTalkingBringsItBack` and `TestThePastShapesPeople` now expect the steps `recallSteps` gives rather than one. The seed-42 base-game printout replayed with all 956 lines identical; nobody in it is asked what is on their mind.
 
 The full offline Go suite passed (simulation 1061 s). The Phase 0 check passed (simulation 1052 s), including Go vet, binary builds and smoke pack validation. Both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed, unchanged).
+
+## Furniture at home (version 198, 7 December 2026)
+
+This is item 6 of the proposed ten, for the player's home. The home was bare apart from the bed and its storage. Now the offline catalog furnishes it with ordinary things that fit the kind of home (`home_furnishings.go`, rows `*home-*` in [room_contents.sql](../../internal/storage/lexicon/room_contents.sql)):
+
+- **A house** has a seat (armchair, sofa or settee) and a picture (picture, painting or photograph) in the living room, and a dresser or lamp in the bedroom.
+- **An apartment** has a seat. **A basement** has a worn seat (stool, chair or footstool). **A van** has no room to spare.
+
+The seed picks the words, and the town saves them. Furniture is plain to see on entering, like people, doors and the bed. Its small detail, such as a picture “hung a little crooked” or “a ring on the top where a cup once stood”, shows only on `examine` within reach. Furniture doesn't block walking, and kneading still needs the workplace bench. Older towns have no furniture at home. Townsfolk homes and noticing over time (item 7) come later.
+
+Two fixes came from playing it:
+- Examining something with nothing to say of its state left a space before the full stop (“You find the armchair .”). That also affected shop counters examined from afar.
+- Close details are fragments that follow a comma, like the prep bench's. The shop counter's detail was a full sentence (“You find the counter, The top is …”). New towns now get “its top scuffed from daily use”.
+
+The picture sits where the bedroom can't see it. Otherwise walking to bed added “The picture is in your living room.”
+
+`TestHomesAreFurnishedFromTheCatalog` checks every kind of home over six seeds: the pieces, their words varying by seed, fragment details, validation, save and restore, the far and near examine, and an older town.
+
+The seed-42 base-game printout was replayed and updated. Only the house scene changed: the armchair and picture are listed in the living room, and the lamp by the bed.
+
+The full offline Go suite passed (simulation 1088 s). The Phase 0 check passed (simulation 1108 s), including Go vet, binary builds and smoke pack validation. Both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed and updated).

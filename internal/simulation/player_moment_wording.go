@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "strings"
+
 const playerMomentWordingVersion = 175
 
 var playerMomentPhraseIDs = []string{
@@ -16,7 +18,8 @@ func (b *Town) sleepBeginMessage() string {
 }
 
 func (b *Town) examineFindPrefix(name, state string) string {
-	return b.fillPhrase("moment-examine-find", "You find the "+name+" "+state, map[string]string{"name": name, "state": state})
+	// With nothing to say of its state, no space is left before what follows.
+	return strings.TrimRight(b.fillPhrase("moment-examine-find", "You find the "+name+" "+state, map[string]string{"name": name, "state": state}), " ")
 }
 
 func (b *Town) examineNotBreathingSuffix(breath string) string {

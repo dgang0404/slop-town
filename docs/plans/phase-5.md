@@ -220,3 +220,7 @@ Whether embarrassment or irritation lands, how many steps it brings and how long
 ## Recalled feelings by person (version 197, 7 December 2026)
 
 A retold memory now brings back none to two steps of its feeling, by the memory's strength, whether it has settled, the teller's nature and the seed. Older saves are unchanged. [Details](depth.md#recalled-feelings-by-person-and-memory-version-197-7-december-2026)
+
+## Furniture at home (version 198, 7 December 2026)
+
+The player's house, apartment or basement is furnished from the catalog with seeded words. Furniture is plain to see, and its small details show only on a closer look. Older saves are unchanged. [Details](depth.md#furniture-at-home-version-198-7-december-2026)

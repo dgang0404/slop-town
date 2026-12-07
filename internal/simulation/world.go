@@ -380,6 +380,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// homeFurnishingVersion (198, in home_furnishings.go): the player's home is furnished from the catalog, details on a closer look.
 	// recalledFeelingsVersion (197, in recalled_feelings.go): a retold memory brings back its feeling by person and memory.
 	// unsettlingWaysVersion (196, in unsettling_ways.go): embarrassment and irritation land, grow and last by person.
 	// residentFramingVersion (195, in resident_framing.go): the book calls a player known in town a neighbour, not a stranger.
@@ -453,7 +454,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = recalledFeelingsVersion
+	latestContentVersion = homeFurnishingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -564,6 +565,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		}
 		if practice {
 			b.addHome() // Before the history: a basement's host knows the player.
+			if err := b.addHomeFurnishings(setup, clock); err != nil {
+				return nil, err
+			}
 		}
 		b.startKnown()
 		b.addQuests()
