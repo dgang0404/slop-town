@@ -38,6 +38,8 @@ type wordIndex struct {
 
 type roomFixtureRow struct {
 	id, entityKind, nounRole, detailPattern, namePattern, placement string
+	subtlePattern                                                   string // Found only by looking closer, if any (version 199).
+	quietPattern                                                    string // Caught only by listening closely, if any (version 200).
 }
 
 var load = sync.OnceValues(func() (*wordIndex, error) {
@@ -105,7 +107,7 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err = c.readJobs(ctx, conn); err != nil {
 		return nil, err
 	}
-	fixtures, err := conn.QueryContext(ctx, "SELECT location,fixture_id,entity_kind,noun_role,detail_pattern,name_pattern,placement FROM room_fixture ORDER BY location,fixture_order")
+	fixtures, err := conn.QueryContext(ctx, "SELECT location,fixture_id,entity_kind,noun_role,detail_pattern,name_pattern,placement,subtle_pattern,quiet_pattern FROM room_fixture ORDER BY location,fixture_order")
 	if err != nil {
 		return nil, err
 	}
@@ -113,7 +115,7 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	for fixtures.Next() {
 		var loc string
 		var row roomFixtureRow
-		if err := fixtures.Scan(&loc, &row.id, &row.entityKind, &row.nounRole, &row.detailPattern, &row.namePattern, &row.placement); err != nil {
+		if err := fixtures.Scan(&loc, &row.id, &row.entityKind, &row.nounRole, &row.detailPattern, &row.namePattern, &row.placement, &row.subtlePattern, &row.quietPattern); err != nil {
 			return nil, err
 		}
 		c.fixtures[loc] = append(c.fixtures[loc], row)
@@ -354,6 +356,18 @@ func RoomFixtures(location string, draw func(string) uint64) ([]catalog.RoomFixt
 		out[i] = catalog.RoomFixture{
 			ID: row.id, EntityKind: row.entityKind, Placement: row.placement,
 			Name: strings.NewReplacer("{noun}", noun).Replace(namePat), CloseDetail: detail,
+		}
+		if row.quietPattern != "" {
+			quiet := c.patterns[row.quietPattern]
+			if quiet == "" {
+				return nil, fmt.Errorf("missing fixture quiet pattern %q", row.quietPattern)
+			}
+			out[i].Quiet = strings.NewReplacer("{noun}", noun).Replace(quiet)
+		}
+		if row.subtlePattern != "" {
+			if out[i].Subtle = c.patterns[row.subtlePattern]; out[i].Subtle == "" {
+				return nil, fmt.Errorf("missing fixture subtle pattern %q", row.subtlePattern)
+			}
 		}
 	}
 	return out, nil

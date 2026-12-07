@@ -50,7 +50,14 @@ func (b *Town) placeRoomFixture(id string, fixture catalog.RoomFixture, cell Cel
 	if kind == "" {
 		return fmt.Errorf("unknown fixture entity kind %q", fixture.EntityKind)
 	}
-	b.Entities[id] = SpatialEntity{Name: fixture.Name, Kind: kind, Placement: Placement{Cell: cell}, CloseDetail: fixture.CloseDetail}
+	e := SpatialEntity{Name: fixture.Name, Kind: kind, Placement: Placement{Cell: cell}, CloseDetail: fixture.CloseDetail}
+	if b.ContentVersion >= closerLookVersion {
+		e.SubtleDetail = fixture.Subtle
+	}
+	if b.ContentVersion >= quietSoundVersion {
+		e.QuietSound = fixture.Quiet
+	}
+	b.Entities[id] = e
 	return nil
 }
 

@@ -96,9 +96,13 @@ type Quest struct {
 	DoneBy  string   `json:",omitempty"` // Who brought the thing and was given the reward.
 	Day     int64    `json:",omitempty"` // The town day a request that comes and goes was made (changes.go).
 	Dropped bool     `json:",omitempty"` // Nobody brought it in time, so it was dropped.
+	Reason  string   `json:",omitempty"` // Why they ask someone else: work or home (needful_requests.go).
 }
 
 func (b *Town) wantFor(id string) (QuestWant, bool) {
+	if id == streetFoodWant {
+		return b.streetFoodWantFor() // Only the morning's requests ask for it (needful_requests.go).
+	}
 	wants := b.questWantList()
 	if id == "wooden-spoon" && b.SupplyHolder != "" {
 		id = "starting-utensil"
@@ -177,7 +181,7 @@ func (b *Town) helpReply(speaker, listener string) (reply, quest string) {
 	case q.DoneBy != "":
 		return b.fillPhrase("help-done-other", "Not any more, thanks. Someone already brought me the {item}.", vars), ""
 	case q.isErrand():
-		return b.fillPhrase("help-ask-errand", "If you could bring me a {item}, I'd be ever so grateful.", vars), q.ID
+		return b.fillPhrase("help-ask-errand", "If you could bring me a {item}, I'd be ever so grateful.", vars) + b.reasonWords(q), q.ID
 	case reward.Placement.HolderID != listener:
 		return b.phrase("help-no", "Not right now, thanks."), ""
 	}

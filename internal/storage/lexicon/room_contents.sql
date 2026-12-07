@@ -19,6 +19,8 @@ CREATE TABLE room_fixture (
  name_pattern TEXT NOT NULL,
  placement TEXT NOT NULL,
  pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
+ subtle_pattern TEXT NOT NULL DEFAULT '', -- Found only by looking closer (version 199).
+ quiet_pattern TEXT NOT NULL DEFAULT '', -- Caught only by listening closely (version 200).
  PRIMARY KEY (location, fixture_order),
  FOREIGN KEY (pos, noun_role) REFERENCES word(pos, lemma)
 ) WITHOUT ROWID;
@@ -44,3 +46,27 @@ INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_
  ('*home-house', 3, 'bedside', 'bench', 'home-bedside', 'home-bedside-detail', 'fixture-name', 'bedside'),
  ('*home-apartment', 1, 'seat', 'bench', 'home-seat', 'home-seat-detail', 'fixture-name', 'seat'),
  ('*home-basement', 1, 'seat', 'bench', 'worn-seat', 'worn-seat-detail', 'fixture-name', 'seat');
+
+-- Smaller details found only by looking closer, by perception (version 199).
+INSERT INTO pattern VALUES
+ ('home-seat-subtle','a hairpin lost down the side of the cushion'),
+ ('home-picture-subtle','a date pencilled faintly in one corner'),
+ ('home-bedside-subtle','a folded note tucked underneath'),
+ ('worn-seat-subtle','initials scratched into the underside');
+UPDATE room_fixture SET subtle_pattern = 'home-seat-subtle' WHERE noun_role = 'home-seat';
+UPDATE room_fixture SET subtle_pattern = 'home-picture-subtle' WHERE noun_role = 'home-picture';
+UPDATE room_fixture SET subtle_pattern = 'home-bedside-subtle' WHERE noun_role = 'home-bedside';
+UPDATE room_fixture SET subtle_pattern = 'worn-seat-subtle' WHERE noun_role = 'worn-seat';
+
+-- Quiet sounds caught only by listening closely, by perception (version 200).
+INSERT INTO pattern VALUES
+ ('home-seat-quiet','a spring settling in the {noun}'),
+ ('home-bedside-quiet','a faint tick from the {noun}'),
+ ('worn-seat-quiet','the {noun} creaking as the cold gets into it'),
+ ('bench-quiet','flour sifting down between the boards'),
+ ('counter-quiet','the {noun} creaking under its load');
+UPDATE room_fixture SET quiet_pattern = 'home-seat-quiet' WHERE noun_role = 'home-seat';
+UPDATE room_fixture SET quiet_pattern = 'home-bedside-quiet' WHERE noun_role = 'home-bedside';
+UPDATE room_fixture SET quiet_pattern = 'worn-seat-quiet' WHERE noun_role = 'worn-seat';
+UPDATE room_fixture SET quiet_pattern = 'bench-quiet' WHERE noun_role = 'work-bench';
+UPDATE room_fixture SET quiet_pattern = 'counter-quiet' WHERE noun_role = 'shop-counter';

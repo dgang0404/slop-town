@@ -109,6 +109,13 @@ func (b *Town) morningErrands(today int64) {
 	}
 	day := uint64(today)
 	shuffle(b.Seed, "errand/askers/"+strconv.FormatUint(day, 10), askers)
+	if b.ContentVersion >= needfulRequestsVersion {
+		if food, ok := b.streetFoodWantFor(); ok {
+			wants = append(slices.Clip(wants), food) // Lunch from the stand.
+		}
+		b.needfulErrands(today, askers, b.freshWants(wants, day)) // From real needs (needful_requests.go).
+		return
+	}
 	n := min(int(seededSample(b.Seed, "errand/count", day)%(maxDailyErrands+1)), len(askers))
 	if b.ContentVersion >= rereadVersion {
 		wants = b.freshWants(wants, day) // Nobody asks for what someone else is asking for (reread.go).
@@ -159,5 +166,5 @@ func (b *Town) validErrand(q Quest) error {
 	if q.Dropped && q.DoneBy != "" {
 		return fmt.Errorf("request %q was both done and dropped", q.ID)
 	}
-	return nil
+	return b.validRequestReason(q)
 }

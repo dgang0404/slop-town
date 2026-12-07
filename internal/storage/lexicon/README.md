@@ -6,7 +6,7 @@ Game-authored rows in [food.sql](food.sql), [furnishings.sql](furnishings.sql) a
 
 The `workplace_staff` table lists each building kind’s jobs in shift order and the starting station for each job. The catalog supplies the roster when a town is generated. Its save keeps the assigned posts across restarts.
 
-The `room_fixture` table furnishes generated places by location key: `*workplace`, `*shop` and, from version 198, the player's home (`*home-house`, `*home-apartment`, `*home-basement`). Each row draws a noun from a `choice` role and a detail pattern for a closer look.
+The `room_fixture` table furnishes generated places by location key: `*workplace`, `*shop` and, from version 198, the player's home (`*home-house`, `*home-apartment`, `*home-basement`). Each row draws a noun from a `choice` role and a detail pattern for a closer look. From version 199, `subtle_pattern` names a smaller detail found only by looking closer, by perception. From version 200, `quiet_pattern` names a quiet sound only a careful listener catches.
 
 The `street_business` table lists the places a sized town may put on its street. Each row is a WordNet place, the job of whoever works there, and its opening hours. New towns assign those careers only for shops they generated.
 

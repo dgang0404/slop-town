@@ -429,6 +429,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			message = strings.Join(soundLines, "\n")
 		}
+		if p.Action == ActionListen {
+			for _, line := range nextTown.quietSounds(actorID, next.Tick()) { // Listening closely (quiet_sounds.go).
+				message += "\n" + line
+			}
+		}
 		result.Remembered = nextTown.recallOnMeeting(actorID, scene, next.Tick()) // remember.go
 		nextTown.noteVoice(actorID, next.Tick())                                  // voice.go
 		for _, liar := range slipped {

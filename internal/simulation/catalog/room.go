@@ -8,4 +8,6 @@ type RoomFixture struct {
 	Placement   string
 	Name        string
 	CloseDetail string
+	Subtle      string // A smaller detail found only by looking closer, if any.
+	Quiet       string // A quiet sound only a careful listener catches, if any.
 }

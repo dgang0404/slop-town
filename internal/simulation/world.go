@@ -128,6 +128,9 @@ type SpatialEntity struct {
 	ProvidesCover        bool             `json:",omitempty"`
 	HiddenBehind         string           `json:",omitempty"` // Reference to the cover beside a crouching actor.
 	CloseDetail          string           `json:",omitempty"` // A visible distinguishing mark within arm's reach.
+	SubtleDetail         string           `json:",omitempty"` // A smaller detail found only by looking closer (closer_look.go).
+	Noticed              []string         `json:",omitempty"` // Things whose smaller detail this person has found.
+	QuietSound           string           `json:",omitempty"` // A sound only a careful listener catches (quiet_sounds.go).
 	Disconnected         bool             `json:",omitempty"` // A fixed telephone whose line is out of service.
 	Growth               plantGrowth      `json:",omitzero"`
 	ShowsSelf            bool             `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
@@ -380,6 +383,9 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// needfulRequestsVersion (201, in needful_requests.go): morning requests come from people's work and home needs, with lunch from the stand.
+	// quietSoundVersion (200, in quiet_sounds.go): careful listening may catch a furnishing's quiet sound, by perception.
+	// closerLookVersion (199, in closer_look.go): looking closer at furniture may find a smaller detail, by perception.
 	// homeFurnishingVersion (198, in home_furnishings.go): the player's home is furnished from the catalog, details on a closer look.
 	// recalledFeelingsVersion (197, in recalled_feelings.go): a retold memory brings back its feeling by person and memory.
 	// unsettlingWaysVersion (196, in unsettling_ways.go): embarrassment and irritation land, grow and last by person.
@@ -454,7 +460,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = homeFurnishingVersion
+	latestContentVersion = needfulRequestsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -894,6 +900,15 @@ func (b *Town) Validate() error {
 		}
 		if err := b.validRecalled(id, e); err != nil {
 			return err
+		}
+		if err := b.validNoticed(id, e); err != nil {
+			return err
+		}
+		if e.SubtleDetail != "" && (b.ContentVersion < closerLookVersion || e.Kind != Bench) {
+			return fmt.Errorf("invalid smaller detail on %q", id)
+		}
+		if e.QuietSound != "" && (b.ContentVersion < quietSoundVersion || e.Kind != Bench) {
+			return fmt.Errorf("invalid quiet sound on %q", id)
 		}
 		if err := b.validDayVoices(id, e); err != nil {
 			return err

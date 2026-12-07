@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 type Direction string
 
@@ -233,6 +236,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.actionUnavailable("fail-examine-unavailable", "Examination is unavailable here.")
 		}
 		finding, detail := b.examination(view, args.Target)
+		if line, found := b.closerLook(view.ObserverID, actor, args.Target); line != "" {
+			finding += " " + line // Looking closer (closer_look.go).
+			if found {
+				actor.Noticed = append(slices.Clone(actor.Noticed), args.Target)
+			}
+		}
 		payload := EventPayload{Target: args.Target}
 		if b.ContentVersion >= landmarkContentVersion && b.Entities[args.Target].Kind == Actor {
 			payload.PersonDetail = detail

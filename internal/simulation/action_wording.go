@@ -286,6 +286,15 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= verbAgreementVersion {
 		ids = append(ids, verbAgreementPhraseIDs...)
 	}
+	if b.ContentVersion >= closerLookVersion {
+		ids = append(ids, closerLookPhraseIDs...)
+	}
+	if b.ContentVersion >= quietSoundVersion {
+		ids = append(ids, quietSoundPhraseIDs...)
+	}
+	if b.ContentVersion >= needfulRequestsVersion {
+		ids = append(ids, needfulRequestPhraseIDs...)
+	}
 	if b.ContentVersion >= residentFramingVersion {
 		ids = append(ids, residentFramingPhraseIDs...)
 		ids = append(ids, b.residentStagePhraseIDs()...)

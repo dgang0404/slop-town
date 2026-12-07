@@ -62,9 +62,9 @@ Requested by the owner after version 113. This is a recommended order through ex
 4. **Done in version 196.** Embarrassment and irritation. Vary what triggers them and how strongly they are felt, completing that remaining part of the feelings audit.
 5. **Done in version 197.** Recalled feelings. Let retelling a memory bring back a feeling by the person and the memory, rather than always one step.
 6. **Done for the player's home in version 198.** Seeded room contents. Furnish rooms with things that fit the place and setting. Obvious people, doors and ordinary furniture remain visible immediately; subtle details are separate.
-7. **Searching over time.** Add looking around and closer examination that can reveal smaller details through time and perception. Finding a clue is never guaranteed.
-8. **Listening over time.** Give careful listening quieter sounds to notice, with the same opportunities and limits for residents and players. Continue meaningful practice without public statistics.
-9. **More everyday things to do.** Expand requests from real needs and goals, let the player work, and develop local reputation from what people witnessed or were told. Split this into small checkpoints and settle the work/payment and reputation details with the owner.
+7. **Closer looks done in version 199; looking around a room remains.** Searching over time. Add looking around and closer examination that can reveal smaller details through time and perception. Finding a clue is never guaranteed.
+8. **Quiet sounds done in version 200.** Listening over time. Give careful listening quieter sounds to notice, with the same opportunities and limits for residents and players. Continue meaningful practice without public statistics.
+9. **First step (requests from needs) done in version 201; owner decisions below.** More everyday things to do. Expand requests from real needs and goals, let the player work, and develop local reputation from what people witnessed or were told. Split this into small checkpoints and settle the work/payment and reputation details with the owner.
 10. **A sci-fi setting pack.** Give another seeded world its era, culture, places and things through the existing pack system, then check it alone and stacked with compatible packs.
 
 ### Later play notes (after the ten items above)
@@ -863,3 +863,51 @@ The picture sits where the bedroom can't see it. Otherwise walking to bed added 
 The seed-42 base-game printout was replayed and updated. Only the house scene changed: the armchair and picture are listed in the living room, and the lamp by the bed.
 
 The full offline Go suite passed (simulation 1088 s). The Phase 0 check passed (simulation 1108 s), including Go vet, binary builds and smoke pack validation. Both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game (replayed and updated).
+
+## A closer look takes time (version 199, 7 December 2026)
+
+This covers the closer-look part of item 7 (searching over time). A catalog furnishing can now hide a smaller detail behind its close one, such as “a hairpin lost down the side of the cushion”, “a date pencilled faintly in one corner”, “a folded note tucked underneath” or “initials scratched into the underside” (`closer_look.go`, column `subtle_pattern` in [room_contents.sql](../../internal/storage/lexicon/room_contents.sql)).
+
+- **By perception, never certain.** Each time someone examines the piece within reach and in good light, a seeded roll gives a chance of their noticing (twice their perception) out of 24. A perception of 10 still misses one look in six, and a dull eye still finds it sometimes. Looking again tries again, and examining is perception practice, so the chance grows with looking.
+- **Kept once found.** The observer keeps what they found (`Noticed`), the save keeps it, and every later look shows “Looking closer, you notice …”. Someone else still has to find it for themselves.
+- **The same rule for everyone.** Anyone who examines things follows it. Residents don't yet search on their own.
+
+On seed 42 the easy player missed the armchair's hairpin on four looks and found the picture's pencilled date on the third. After reopening the save, the first look showed the date again. Shop counters and the prep bench have no smaller detail yet. Older towns have none.
+
+Still open for item 7: `look around` finding things over time, smaller objects on their own, and clues hidden by the same rule.
+
+`TestLookingCloserFindsSmallerDetails` checks that finding follows perception and is never certain over 400 looks, that a found detail is kept and restored, that nothing shows from across the room, that a bad `Noticed` is invalid, and an older town. `TestHomesAreFurnishedFromTheCatalog` now builds a real easy village through a shared `villageAt` helper.
+
+## Listening closely (version 200, 7 December 2026)
+
+This is item 8 of the proposed ten. Listening already caught footsteps, creaks, knocks and talk within earshot. Now a catalog furnishing can also make a quiet sound that only a careful listener catches (`quiet_sounds.go`, column `quiet_pattern` in [room_contents.sql](../../internal/storage/lexicon/room_contents.sql)): “flour sifting down between the boards” at the workplace bench, “the counter creaking under its load” in a shop, “a spring settling in the armchair” or “a faint tick from the lamp” at home.
+
+- **Close, and where sound can travel.** It reaches two squares at most, and a closed door stops it, as for louder sounds.
+- **By perception, never certain.** Each `listen` gives a seeded roll of the listener's noticing (twice their perception) out of 24 for each quiet sound in reach. Listening is perception practice, so a careful listener catches more with time.
+- **Passing.** Quiet sounds aren't kept or retold; the next listen tries again.
+- **The same rule for everyone,** with nothing shown as a number. Residents don't yet stop to listen on their own.
+
+On seed 42 the easy player, whose ears are poor, caught the flour at the bench on the second of four listens and missed the armchair five times. Older towns have no quiet sounds.
+
+`TestListeningCatchesQuietSounds` checks that catching follows perception and is never certain over 400 listens, that nothing carries across the house, the workplace bench's sound, save and restore, and an older town.
+
+## Owner decisions on everyday things to do (7 December 2026)
+
+The owner settled the open questions for item 9:
+- **Order:** more requests from real needs first, then the player working, then local reputation.
+- **Work's reward:** thanks and skill only, with no money yet. The worker is pleased and warms to the player, and the work practises the stats it uses. Money can come later.
+- **Reputation:** witnessed and retold. Each person forms a view from what they saw or were told, passed on by the existing report and rumor rules. It can differ by household and be wrong, and there is no town-wide score.
+
+## Requests from real needs (version 201, 7 December 2026)
+
+The first step of item 9. Each morning a few people already asked for something, drawn at random from the town's wants. Now the requests come from people's situations (`needful_requests.go`):
+
+- **Who asks first.** Someone tied to their work (a job they need, at weight 5 or more) or keeping to home (time to themselves or with family at weight 10) asks before anyone else, since they can't easily fetch things themselves. The seeded shuffle still orders each group, and the day's count is drawn as before.
+- **Lunch from the stand.** Someone at work asks for the street stand's food when the town has one, a lunch they can't go out for. Other requests draw from the usual wants, still never two people asking for the same thing. The first keepsake request is unchanged.
+- **They say why.** “If you could bring me a carrot, I'd be ever so grateful. I can't get away from work.” or “… I'd rather not go out today.” The wording is in the catalog. A request remembers its reason (`Reason`), and the save keeps it.
+
+Bringing it works as before: the giver is pleased and warms to whoever brought it. Older towns ask as before. The seed-42 base-game printout is unchanged, because its only request is the clerk's keepsake.
+
+`TestRequestsComeFromNeeds` runs six mornings in eight villages. It checks that each reason matches the giver's needs, that those with a reason ask first, that work and home reasons and lunches all occur, that the reason and the food are said, save and restore, and an older town.
+
+Versions 199 to 201 were checked together. The full offline Go suite passed (simulation 1112 s). The Phase 0 check passed (simulation 1091 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged by 199 to 201.

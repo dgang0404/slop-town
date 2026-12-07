@@ -14,12 +14,7 @@ func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
 	for _, difficulty := range []string{Easy, Medium, Hard, SuperHard} {
 		names := map[string]bool{}
 		for seed := range int64(6) {
-			c, err := (TownSetup{Difficulty: difficulty, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings,
-				FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
-				PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: TownVillage, BusinessesChosen: false}).NewCoordinator(Scope{"town", "main"}, seed)
-			if err != nil {
-				t.Fatal(difficulty, seed, err)
-			}
+			c := villageAt(t, difficulty, seed)
 			b := c.town
 			if b.ContentVersion < homeFurnishingVersion || b.Home == nil {
 				t.Fatal("no home", difficulty, b.ContentVersion)
@@ -49,14 +44,8 @@ func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
 		}
 	}
 	// Plain from afar, its detail only within reach.
-	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	c := villageAt(t, Easy, 42)
 	b := c.town
-	b.Difficulty = Easy
-	b.Home = nil
-	b.addHome()
-	if err := b.addHomeFurnishings(TownSetup{RoomFixtures: lexicon.RoomFixtures}, c.clock); err != nil {
-		t.Fatal(err)
-	}
 	seat := b.Home.FloorID + "/seat"
 	moveTo(b, player, Placement{Cell: b.Home.Entry})
 	view, _ := b.Observe(c.scope, player)
@@ -74,4 +63,16 @@ func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
 	if err := b.addHomeFurnishings(TownSetup{RoomFixtures: lexicon.RoomFixtures}, c.clock); err != nil || b.validHomeFurnishing(seat, b.Entities[seat]) {
 		t.Fatal("older town furnished", err)
 	}
+}
+
+// villageAt is a catalog village on this difficulty, with the player's home.
+func villageAt(t *testing.T, difficulty string, seed int64) *Coordinator {
+	t.Helper()
+	c, err := (TownSetup{Difficulty: difficulty, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings,
+		FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
+		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: TownVillage}).NewCoordinator(Scope{"town", "main"}, seed)
+	if err != nil {
+		t.Fatal(difficulty, seed, err)
+	}
+	return c
 }

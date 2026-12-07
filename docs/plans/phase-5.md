@@ -224,3 +224,15 @@ A retold memory now brings back none to two steps of its feeling, by the memory'
 ## Furniture at home (version 198, 7 December 2026)
 
 The player's house, apartment or basement is furnished from the catalog with seeded words. Furniture is plain to see, and its small details show only on a closer look. Older saves are unchanged. [Details](depth.md#furniture-at-home-version-198-7-december-2026)
+
+## A closer look takes time (version 199, 7 December 2026)
+
+Examining furniture within reach may find a smaller detail by a seeded roll on perception. It is never certain, and once found it is kept and saved for that observer. Older saves are unchanged. [Details](depth.md#a-closer-look-takes-time-version-199-7-december-2026)
+
+## Listening closely (version 200, 7 December 2026)
+
+Listening may catch a furnishing's quiet sound within two squares, by a seeded roll on perception, never for certain. Quiet sounds pass and aren't kept. Older saves are unchanged. [Details](depth.md#listening-closely-version-200-7-december-2026)
+
+## Requests from real needs (version 201, 7 December 2026)
+
+Morning requests now come first from people tied to their work or keeping to home. Someone at work asks for the street stand's food as lunch, and each says why. The owner chose requests first, thanks and skill as work's reward, and reputation that is witnessed and retold. [Details](depth.md#requests-from-real-needs-version-201-7-december-2026)
