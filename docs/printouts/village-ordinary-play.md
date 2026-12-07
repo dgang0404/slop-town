@@ -1,0 +1,32 @@
+# Village ordinary play without a bakery interior (version 192)
+
+Written after automated checks, not a hand-played terminal transcript. Spoilers and developer knowledge may appear here; the in-game opening stays in-world.
+
+## What this proves
+
+Depth roadmap item 4 and depth item 4 in the [depth plan](../plans/depth.md) are covered by `TestTownFreeTownOrdinaryPlay` in `cmd/sloptown/workplace_free_test.go`. Each listed village seed must:
+
+- Save at the latest content version (192).
+- Start with a catalog workplace whose `InteriorKind` is not `bakery`.
+- Reach street food on foot, take it, and still hold `town/stand-food` after quit and reopen.
+- Greet the table guest with ordinary conversation (`Hello.` or `You say …`).
+- Enter the starting workplace with the legacy command `go into the bakery` (alias for the saved workplace).
+- Continue after restart without losing the food.
+
+Seeds checked: **1, 2, 3, 4, 5, 11, 13**.
+
+Seed **42** remains the routine bakery fixture: `TestTownTownSaveStillWelcomesLegacyCommands` expects `InteriorKind == bakery` and `You are in the bakery.` after `go into the bakery`.
+
+Simulation `TestEveryStartStillHasReachableFood` still covers village and town seeds **0–23** for a reachable stand.
+
+## What remains (top-priority bug)
+
+`GenerateTown` in `internal/simulation/world.go` still builds the historic practice-room layout (`town/bakery`, crate, spoon) for plain practice towns. New sized village and town games use `generateStartingRoom` and the SQLite workplace catalog instead. Retiring the bakery-only generator and every hardcoded noun in normal play is still the owner’s top-priority bug in the depth plan.
+
+## Verification
+
+- `go test -count=1 -run TestTownFreeTownOrdinaryPlay ./cmd/sloptown/`
+- `go test -count=1 -run TestTownTownSaveStillWelcomesLegacyCommands ./cmd/sloptown/`
+- Seed-42 smoke hash unchanged: `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`
+
+Routine transcript replay for seed 42 stays [`town-42-base-game.md`](town-42-base-game.md).

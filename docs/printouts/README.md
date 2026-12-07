@@ -1,5 +1,9 @@
 # Printouts
 
+## Multi-seed village ordinary play (version 192, 7 December 2026)
+
+[`village-ordinary-play.md`](village-ordinary-play.md) records what `TestTownFreeTownOrdinaryPlay` proves on seven village seeds: catalog starting workplace (not `bakery`), street food through restart, legacy workplace entry, and greeting. Seed 42 bakery reopen stays in `TestTownTownSaveStillWelcomesLegacyCommands`. Routine seed-42 transcript replay is unchanged ([`town-42-base-game.md`](town-42-base-game.md)). Phase 0 and the seed-42 smoke hash passed on the prior push checkpoint (`60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`).
+
 ## Give dialogue and profile pronouns (version 132, 6 December 2026)
 
 Help-offer and give-item lines come from the catalog. The developer `profile` command shows the player’s saved name, role and pronouns on new towns.
