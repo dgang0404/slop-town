@@ -22,7 +22,7 @@ func TestWritingABook(t *testing.T) {
 				Recap: simulation.DayRecap{Voice: simulation.VoiceLow, Lines: []simulation.RecapLine{quiet}}}}},
 	}}
 	var out bytes.Buffer
-	if err := writeBook(&out, book); err != nil {
+	if err := writeBook(&out, book, nil); err != nil {
 		t.Fatal(err)
 	}
 	want := `The Book of a Life
@@ -43,7 +43,7 @@ The day dragged by at the bakery.
 		t.Fatalf("got\n%s\nwant\n%s", out.String(), want)
 	}
 	out.Reset()
-	writeBook(&out, simulation.Book{Town: "a village of 7"})
+	writeBook(&out, simulation.Book{Town: "a village of 7"}, nil)
 	if !strings.Contains(out.String(), "Nothing has happened yet.") {
 		t.Fatal(out.String())
 	}

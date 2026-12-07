@@ -18,29 +18,29 @@ type personMemory struct {
 // and saved sightings. Two people with the same name keep separate entries.
 func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore []simulation.ObservedTarget, host, query string, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
-	fmt.Fprintln(out, "People I’ve met")
+	fmt.Fprintln(out, simulation.JournalPeopleTitle(town))
 	people := make(map[string]*personMemory)
 	var order []string
 	meet := func(person simulation.ObservedTarget, date simulation.TownDate, meeting string) {
 		if person.Ref == "" || people[person.Ref] != nil {
 			return
 		}
-		people[person.Ref] = &personMemory{name: person.Name, meeting: meeting + " on " + strings.ToLower(formatTownDate(date)) + "."}
+		people[person.Ref] = &personMemory{name: person.Name, meeting: meeting + strings.ToLower(simulation.JournalPeopleMeetingOn(town, formatTownDate(date)))}
 		order = append(order, person.Ref)
 	}
 	// On easy the reader has a history in town before the journal begins.
 	for _, person := range knownBefore {
 		if person.Ref != "" && people[person.Ref] == nil {
-			meeting := "I’ve known them from around town for a while."
+			meeting := simulation.JournalPeopleKnown(town)
 			if person.Ref == host {
-				meeting = "They’re putting me up in their basement."
+				meeting = simulation.JournalPeopleHost(town)
 			}
 			people[person.Ref] = &personMemory{name: person.Name, meeting: meeting}
 			order = append(order, person.Ref)
 		}
 	}
 	for _, page := range entries {
-		meet(page.IntroducedTo, page.Date, "I introduced myself")
+		meet(page.IntroducedTo, page.Date, simulation.JournalPeopleIntroSelf(town))
 		for _, sight := range page.Witnessed {
 			if sight.Action == simulation.ActionIntroduce {
 				meet(sight.Actor, page.Date, capitalizeFirst(phraseSubject(sight.PronounSubject))+" introduced "+phraseReflexive(sight.PronounSubject)+" to me")
@@ -55,10 +55,10 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore [
 		talk := page.Conversation
 		if p := people[talk.WithRef]; p != nil {
 			if talk.Address != "" {
-				p.address = "Mailing address: " + talk.Address + ". Shared on " + strings.ToLower(formatTownDate(page.Date)) + "."
+				p.address = simulation.JournalPeopleAddress(town, talk.Address, strings.ToLower(formatTownDate(page.Date)))
 			}
 			if talk.Number != "" {
-				p.phone = "Telephone: " + talk.Number + ". Shared on " + strings.ToLower(formatTownDate(page.Date)) + "."
+				p.phone = simulation.JournalPeoplePhone(town, talk.Number, strings.ToLower(formatTownDate(page.Date)))
 			}
 			words := talk.Words
 			if talk.IStarted {
@@ -84,7 +84,7 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore [
 			continue
 		}
 		printed = true
-		fmt.Fprintf(out, "\nThe %s\n%s\n", p.name, p.meeting)
+		fmt.Fprintf(out, "\n%s\n%s\n", simulation.JournalPeopleHeading(town, p.name), p.meeting)
 		if p.address != "" {
 			fmt.Fprintln(out, p.address)
 		}
@@ -92,19 +92,19 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore [
 			fmt.Fprintln(out, p.phone)
 		}
 		if p.detail != "" {
-			fmt.Fprintf(out, "I noticed %s.\n", p.detail)
+			fmt.Fprintln(out, simulation.JournalPeopleNoticed(town, p.detail))
 		}
 		if p.words != "" {
-			fmt.Fprintf(out, "They said, “%s”\n", p.words)
+			fmt.Fprintln(out, simulation.JournalPeopleQuoted(town, p.words))
 		}
 		if p.lastSeen != "" {
 			fmt.Fprintln(out, p.lastSeen)
 		}
 	}
 	if len(order) == 0 {
-		fmt.Fprintln(out, "I haven’t exchanged introductions with anyone yet.")
+		fmt.Fprintln(out, simulation.JournalPeopleNoIntro(town))
 	} else if !printed {
-		fmt.Fprintln(out, "I haven’t met anyone by that name.")
+		fmt.Fprintln(out, simulation.JournalPeopleNoMatch(town))
 	}
 	return out.Flush()
 }

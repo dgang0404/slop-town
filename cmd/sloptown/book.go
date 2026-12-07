@@ -18,7 +18,7 @@ import (
 // developer tool `sloptown book -db PATH` prints a saved game's.
 
 // writeBook writes a book as plain text.
-func writeBook(dst io.Writer, book simulation.Book) error {
+func writeBook(dst io.Writer, book simulation.Book, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
 	fmt.Fprintln(out, "The Book of a Life")
 	subtitle := "A stranger's days in " + book.Town
@@ -44,7 +44,7 @@ func writeBook(dst io.Writer, book simulation.Book) error {
 			if day.SoFar {
 				heading += ", so far"
 			}
-			fmt.Fprintf(out, "\n%s\n%s\n", heading, recapLines(day.Recap))
+			fmt.Fprintf(out, "\n%s\n%s\n", heading, recapLines(day.Recap, town))
 		}
 	}
 	return out.Flush()
@@ -60,10 +60,10 @@ func bookHasDays(book simulation.Book) bool {
 }
 
 // recapLines words a day's lines in its voice, without a frame.
-func recapLines(recap simulation.DayRecap) string {
+func recapLines(recap simulation.DayRecap, town *simulation.Town) string {
 	var said []string
 	for _, l := range metTogether(recap.Lines) {
-		if s := recapSentence(recap.Voice, l); s != "" {
+		if s := recapSentence(recap.Voice, l, town); s != "" {
 			said = append(said, s)
 		}
 	}
@@ -84,7 +84,7 @@ func exportBook(book simulation.Book) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if err := errors.Join(writeBook(file, book), file.Close()); err != nil {
+		if err := errors.Join(writeBook(file, book, nil), file.Close()); err != nil {
 			return "", errors.Join(err, os.Remove(name))
 		}
 		return name, nil

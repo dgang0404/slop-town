@@ -230,6 +230,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= journalIndexWordingVersion {
 		ids = append(ids, journalIndexPhraseIDs...)
 	}
+	if b.ContentVersion >= journalRecapWordingVersion {
+		ids = append(ids, journalRecapPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -309,6 +312,9 @@ func (b *Town) phrase(id, fallback string) string {
 			if slices.Contains(journalIndexPhraseIDs, id) && b.ContentVersion < journalIndexWordingVersion {
 				return fallback
 			}
+			if slices.Contains(journalRecapPhraseIDs, id) && b.ContentVersion < journalRecapWordingVersion {
+				return fallback
+			}
 			if strings.HasPrefix(id, "journal-outcome-") && b.ContentVersion < journalOutcomeWordingVersion {
 				return fallback
 			}
@@ -324,7 +330,7 @@ func (b *Town) phrase(id, fallback string) string {
 					return fallback
 				}
 				if !slices.Contains(narrationDiscoveryPhraseIDs, id) && !slices.Contains(containerRevealPhraseIDs, id) &&
-					b.ContentVersion < narrationWordingVersion {
+					!slices.Contains(journalRecapPhraseIDs, id) && b.ContentVersion < narrationWordingVersion {
 					return fallback
 				}
 			}
@@ -547,6 +553,14 @@ func (b *Town) validatePhrases() error {
 		return nil
 	}
 	for _, id := range journalIndexPhraseIDs {
+		if b.Phrases[id] == "" {
+			return fmt.Errorf("missing phrase %q", id)
+		}
+	}
+	if b.ContentVersion < journalRecapWordingVersion {
+		return nil
+	}
+	for _, id := range journalRecapPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

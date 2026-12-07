@@ -143,7 +143,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		}
 		if newDay && len(book) > 0 {
 			// The day that ended, looked back on (recap.go).
-			if text := recapText(frameJournal, entry.Recap); text != "" {
+			if text := recapText(frameJournal, entry.Recap, town); text != "" {
 				flushWaits()
 				addPassage(text, "")
 			}

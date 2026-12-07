@@ -222,13 +222,13 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stdout, "\n%s\n%s\n%s\n", turn.Message, turn.Observation.Text, turn.Observation.Grid)
 		}
 		if strings.Contains(turn.Message, "You lie down") {
-			if text := recapText(frameSleep, leaving); text != "" {
+			if text := recapText(frameSleep, leaving, sessionTown(session)); text != "" {
 				fmt.Fprintln(stdout, text)
 			}
 			leaving = simulation.DayRecap{}
 		}
 		for _, memory := range turn.Remembered {
-			if text := rememberText(memory); text != "" {
+			if text := rememberText(memory, sessionTown(session)); text != "" {
 				fmt.Fprintln(stdout, text) // Memory in the telling (recap.go).
 			}
 		}

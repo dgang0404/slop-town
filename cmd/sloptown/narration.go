@@ -84,7 +84,8 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	continuing := cmd.continuation && n.walking
 	var lines []string
 	if arrival.Ref != "" {
-		lines = append(lines, strings.ReplaceAll(journalPhrases.WalkArrival.Live, "{object}", n.mark(arrival.Name)))
+		lines = append(lines, n.narrLine("narr-walk-arrival", "You reach the "+n.mark(arrival.Name)+".",
+			map[string]string{"object": n.mark(arrival.Name)}))
 	} else if !continuing {
 		if opening := n.actionOpening(cmd, target, current, message); opening != "" {
 			lines = append(lines, opening)

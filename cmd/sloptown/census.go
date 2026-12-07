@@ -173,7 +173,7 @@ func runBook(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	if err := writeBook(stdout, book); err != nil {
+	if err := writeBook(stdout, book, nil); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}

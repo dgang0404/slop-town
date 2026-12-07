@@ -261,7 +261,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if line == "book" {
-				err = writeBook(out, book)
+				err = writeBook(out, book, sessionTown(s))
 			} else if path, exportErr := exportBook(book); exportErr != nil {
 				fmt.Fprintln(out, "Could not export your book.", exportErr)
 			} else {
@@ -279,10 +279,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			if err != nil {
 				return err
 			}
-			if text := recapText(frameStory, today); text != "" {
+			if text := recapText(frameStory, today, sessionTown(s)); text != "" {
 				fmt.Fprintln(out, text)
 			} else {
-				fmt.Fprintln(out, journalPhrases.Recap.Empty)
+				fmt.Fprintln(out, simulation.RecapEmpty(sessionTown(s)))
 			}
 			continue
 		case "journal", "export journal", "export illustrated journal":

@@ -38,28 +38,28 @@ func TestTheDayInAFewLines(t *testing.T) {
 func TestEveryRecapLineHasWords(t *testing.T) {
 	for _, kind := range []string{simulation.BeatMet, simulation.BeatPlace, simulation.BeatLetIn, simulation.BeatRumor, simulation.BeatLieFound,
 		simulation.BeatSlip, simulation.BeatDeath, simulation.BeatGoal, simulation.BeatAccused, simulation.BeatSolved, simulation.BeatEscaped, simulation.BeatAccusedBy, simulation.BeatHope} {
-		if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: kind, Who: "the baker", Where: "the bakery"}); s == "" || strings.Contains(s, "{") {
+		if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: kind, Who: "the baker", Where: "the bakery"}, nil); s == "" || strings.Contains(s, "{") {
 			t.Fatal(kind, s)
 		}
 	}
 	for _, part := range []string{simulation.QuietMorning, simulation.QuietAfternoon, simulation.QuietEvening, simulation.QuietNight, simulation.QuietDay, simulation.QuietDays} {
-		if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.RecapQuiet, Part: part, Where: "at home"}); !strings.HasSuffix(s, " quietly at home.") {
+		if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.RecapQuiet, Part: part, Where: "at home"}, nil); !strings.HasSuffix(s, " quietly at home.") {
 			t.Fatal(part, s)
 		}
 	}
-	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatDeath, Who: "Alder Teacombe", Feeling: "low"}); s != "Word came that Alder Teacombe had died. It weighed on me." {
+	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatDeath, Who: "Alder Teacombe", Feeling: "low"}, nil); s != "Word came that Alder Teacombe had died. It weighed on me." {
 		t.Fatal(s)
 	}
-	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker"}); s != "The baker let me into their home." {
+	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker"}, nil); s != "The baker let me into their home." {
 		t.Fatal(s)
 	}
-	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker", Subject: "she", Possessive: "her"}); s != "The baker let me into her home." {
+	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker", Subject: "she", Possessive: "her"}, nil); s != "The baker let me into her home." {
 		t.Fatal(s)
 	}
-	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatFoundDead, Who: "the baker", Subject: "he"}); s != "I found the baker lying still, and he wasn't breathing." {
+	if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: simulation.BeatFoundDead, Who: "the baker", Subject: "he"}, nil); s != "I found the baker lying still, and he wasn't breathing." {
 		t.Fatal(s)
 	}
-	if s := recapSentence(simulation.VoiceBright, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker", Possessive: "his"}); s != "The baker kindly let me into his home." {
+	if s := recapSentence(simulation.VoiceBright, simulation.RecapLine{Kind: simulation.BeatLetIn, Who: "the baker", Possessive: "his"}, nil); s != "The baker kindly let me into his home." {
 		t.Fatal(s)
 	}
 }
@@ -68,11 +68,11 @@ func TestEveryRecapLineHasWords(t *testing.T) {
 // true is about themselves and is never recalled that way.
 func TestRememberedMemoriesHaveWords(t *testing.T) {
 	for _, kind := range []string{"help", "drawn-in", "lie", "death", "quarrel", "wedding"} {
-		if s := rememberText(simulation.RecapLine{Kind: kind, Who: "Wren Wickerby"}); !strings.Contains(s, "Wren Wickerby") || strings.Contains(s, "{") {
+		if s := rememberText(simulation.RecapLine{Kind: kind, Who: "Wren Wickerby"}, nil); !strings.Contains(s, "Wren Wickerby") || strings.Contains(s, "{") {
 			t.Fatal(kind, s)
 		}
 	}
-	if s := rememberText(simulation.RecapLine{Kind: "help", Who: "Wren Wickerby"}); s != "You remember the day Wren Wickerby brought you what you'd asked for." {
+	if s := rememberText(simulation.RecapLine{Kind: "help", Who: "Wren Wickerby"}, nil); s != "You remember the day Wren Wickerby brought you what you'd asked for." {
 		t.Fatal(s)
 	}
 }
@@ -105,12 +105,12 @@ func TestTheVoices(t *testing.T) {
 		{simulation.VoiceBlunt, simulation.RecapLine{Kind: simulation.BeatDeath, Who: "Alder Teacombe"}, "Word came that Alder Teacombe had died."}, // Falls back.
 		{"sing-song", met, "I met the baker."},
 	} {
-		if got := recapSentence(c.voice, c.line); got != c.want {
+		if got := recapSentence(c.voice, c.line, nil); got != c.want {
 			t.Fatal(c.voice, got)
 		}
 	}
 	recap := simulation.DayRecap{Voice: simulation.VoiceLow, Lines: []simulation.RecapLine{quiet}}
-	if got := recapText(frameStory, recap); got != "The day so far: The morning dragged by at home." {
+	if got := recapText(frameStory, recap, nil); got != "The day so far: The morning dragged by at home." {
 		t.Fatal(got)
 	}
 }
@@ -122,7 +122,7 @@ func TestMeetingsInARowAreOneLine(t *testing.T) {
 		{Kind: simulation.BeatMet, Who: "Ruth Ali"},
 		{Kind: simulation.BeatMet, Who: "the guest", Feeling: "pleased"},
 	}
-	got := recapText(frameStory, simulation.DayRecap{Lines: lines})
+	got := recapText(frameStory, simulation.DayRecap{Lines: lines}, nil)
 	want := "The day so far: I met the porter, the clerk, and Kenji Kowalski. The morning passed quietly on the street. I met Ruth Ali. I met the guest. It gladdened me."
 	if got != want {
 		t.Fatalf("got %q\nwant %q", got, want)
