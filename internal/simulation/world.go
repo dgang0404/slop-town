@@ -373,7 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
-	// spatialWordingVersion (167, in spatial_wording.go): live spatial action and walk-interruption lines come from the catalog.
+	// spatialWordingVersion (168, in spatial_wording.go): live spatial, travel, home and item-transfer lines come from the catalog.
 	// witnessWordingVersion (166, in witness_wording.go): expression memories, perceived-clause glue, batch adjectives and witnessed-action verbs come from the catalog.
 	// chronicleWordingVersion (164, in chronicle_wording.go): developer chronicle sentences for town events come from the catalog.
 	// openingDetailWordingVersion (163, in opening_detail_wording.go): shop-age blurbs, lasting ties and mystery narrator lines come from the catalog.

@@ -349,11 +349,12 @@ func (b *Town) goHome(actorID string, actor SpatialEntity) (spatialEffect, *acti
 		if !ok {
 			return spatialEffect{}, &actionFailure{"route_blocked", "You can't find your way home from here."}
 		}
-		return b.walkTowards(actorID, actor, next, dir, "You head home.", "You head home.", false)
+		homeWalk := b.headHomeWalkingMessage()
+		return b.walkTowards(actorID, actor, next, dir, homeWalk, homeWalk, false)
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = home.Entry, "", false
 	return spatialEffect{kind: "actor_went_home", payload: EventPayload{Destination: home.Entry},
-		message: b.styleOf(home).goHome, entityID: actorID, entity: actor}, nil
+		message: b.homeEnterMessage(home), entityID: actorID, entity: actor}, nil
 }
 
 // goOut takes the owner from their home back out onto the street.
@@ -362,14 +363,14 @@ func (b *Town) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actio
 	if bz := b.businessAt(actor.Placement.Cell); bz != nil {
 		actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Outside, "", false
 		return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: bz.Outside, Target: b.placeLeft(bz.FloorID)},
-			message: goOutMessage, entityID: actorID, entity: actor}, nil
+			message: b.homeExitStreetMessage(), entityID: actorID, entity: actor}, nil
 	}
 	if home == nil {
 		return spatialEffect{}, &actionFailure{"action_unavailable", "You aren't inside anywhere you can go out from."}
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = home.Outside, "", false
 	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: home.Outside, Target: b.placeLeft(home.FloorID)},
-		message: b.styleOf(home).goOut, entityID: actorID, entity: actor}, nil
+		message: b.homeExitMessage(home), entityID: actorID, entity: actor}, nil
 }
 
 func (b *Town) validHome() error {
@@ -434,7 +435,8 @@ func (b *Town) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actio
 		// At home, going to sleep walks you to your bed first, in whichever room (readable.go).
 		next, dir, ok := b.routeStep(actor.Placement.Cell, func(c CellPosition) bool { return inReach(c, bed.Placement.Cell) })
 		if ok {
-			return b.walkTowards(actorID, actor, next, dir, "You head to bed.", "You head to bed.", false)
+			bedWalk := b.headToBedMessage()
+			return b.walkTowards(actorID, actor, next, dir, bedWalk, bedWalk, false)
 		}
 	}
 	if !inReach(actor.Placement.Cell, bed.Placement.Cell) {

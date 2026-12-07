@@ -28,7 +28,7 @@ func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFai
 		return spatialEffect{}, &actionFailure{"already_in_state", "It is already " + args.Until + "."}
 	}
 	actor := b.Entities[view.ObserverID]
-	return spatialEffect{kind: "actor_waited", message: "You wait.", entityID: view.ObserverID, entity: actor}, nil
+	return spatialEffect{kind: "actor_waited", message: b.waitMessage(), entityID: view.ObserverID, entity: actor}, nil
 }
 
 // waitNoticed reports what would make someone stop a long wait this turn:

@@ -32,23 +32,24 @@ func (b *Town) transferItem(actorID string, actorCell CellPosition, action Actio
 			return spatialEffect{}, failure
 		}
 		item.Placement = Placement{HolderID: actorID}
-		kind, message = "item_taken", "You take the "+item.Name+"."
+		kind = "item_taken"
+		message = b.takeItemMessage(item.Name, false)
 		if action == ActionDiscreetTake {
-			kind, message = "item_taken_discreetly", "You discreetly take the "+item.Name+"."
+			kind = "item_taken_discreetly"
+			message = b.takeItemMessage(item.Name, true)
 		}
 	case ActionPut:
 		if !b.openContainerInReach(actorCell, args.Container) {
 			return spatialEffect{}, targetUnavailable()
 		}
 		item.Placement = Placement{HolderID: args.Container}
-		kind, message = "item_put", "You put the "+item.Name+" in the "+b.Entities[args.Container].Name+"."
+		kind = "item_put"
+		message = b.putItemMessage(item.Name, b.Entities[args.Container].Name)
 	case ActionDrop:
 		quiet = b.setsDownQuietly(b.Entities[actorID], item)
 		item.Placement = Placement{Cell: actorCell}
-		kind, message = "item_dropped", "You drop the "+item.Name+"."
-		if quiet {
-			message = "You set the " + item.Name + " down without a sound."
-		}
+		kind = "item_dropped"
+		message = b.dropItemMessage(item.Name, quiet)
 	default:
 		return spatialEffect{}, &actionFailure{"invalid_request", "Unknown item action."}
 	}

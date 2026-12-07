@@ -223,7 +223,8 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 		if !ok {
 			return spatialEffect{}, &actionFailure{"route_blocked", "You can't see a way into " + name + "."}
 		}
-		effect, failure := b.walkTowards(actorID, actor, next, dir, "You walk toward "+name+".", "You walk toward "+name+".", false)
+		toward := b.walkTowardMessage(name)
+		effect, failure := b.walkTowards(actorID, actor, next, dir, toward, toward, false)
 		if failure == nil {
 			effect.payload.Target = bz.FloorID
 		}
@@ -231,7 +232,7 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Entry, "", false
 	return spatialEffect{kind: "actor_went_in", payload: EventPayload{Destination: bz.Entry, Target: bz.FloorID},
-		message: "You go into " + name + ".", entityID: actorID, entity: actor}, nil
+		message: b.goIntoPlaceMessage(name), entityID: actorID, entity: actor}, nil
 }
 
 func capitalize(s string) string {

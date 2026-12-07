@@ -120,9 +120,9 @@ func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatia
 	if !ok {
 		return spatialEffect{}, &actionFailure{"route_blocked", "You can't see a way into " + name + "."}
 	}
-	walking, arriving := "You walk toward "+name+".", "You go into "+name+"."
+	walking, arriving := b.walkTowardMessage(name), b.goIntoPlaceMessage(name)
 	if space == b.StreetID {
-		walking, arriving = "You head outside.", "You step out onto the street."
+		walking, arriving = b.headOutsideMessage(), b.stepOntoStreetMessage()
 	}
 	effect, failure := b.walkTowards(actorID, actor, next, dir, walking, arriving, arrived(next))
 	if failure == nil {

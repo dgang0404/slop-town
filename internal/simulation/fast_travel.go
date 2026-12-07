@@ -16,10 +16,7 @@ import (
 // it takes one command and needs no line of sight. On easy it takes half the
 // time, two squares a turn; on medium, one. There is no fast travel from hard
 // up, and residents don't fast travel; they walk their own routes.
-const (
-	homePlace     = "home"
-	travelWalking = "You make your way there."
-)
+const homePlace = "home"
 
 // playerID is the town's player.
 func (b *Town) playerID() string { return url.PathEscape(b.WorldID) + "/player" }
@@ -71,13 +68,13 @@ func (b *Town) placeFront(place string) (CellPosition, string, bool) {
 			return CellPosition{}, "", false
 		}
 		if b.homeStyle().underWorkplace {
-			return b.Home.Outside, "You arrive at the stairs down to the basement.", true
+			return b.Home.Outside, b.arriveBasementStairsMessage(), true
 		}
-		return b.Home.Outside, "You arrive outside your " + b.Home.Kind + ".", true
+		return b.Home.Outside, b.arriveOutsideHomeMessage(b.Home.Kind), true
 	case b.InteriorID:
 		front := b.Entities[prefix+"door"].Placement.Cell
 		front.X--
-		return front, "You arrive outside the bakery.", true
+		return front, b.arriveOutsideBakeryMessage(), true
 	case prefix + "workroom":
 		door, ok := b.Entities[prefix+"workroom-door"]
 		if !ok {
@@ -86,7 +83,7 @@ func (b *Town) placeFront(place string) (CellPosition, string, bool) {
 		for _, dir := range []Direction{North, East, South, West} {
 			front, _ := door.Placement.Cell.neighbor(dir)
 			if b.isFloorCell(front) && b.cellAt(front).SpaceID == b.InteriorID {
-				return front, "You arrive outside the workroom.", true
+				return front, b.arriveOutsideWorkroomMessage(), true
 			}
 		}
 	}
@@ -138,7 +135,7 @@ func (b *Town) travel(actorID string, actor SpatialEntity, place string) (spatia
 		// Leaving home is the first step.
 		effect, failure := b.goOut(actorID, actor)
 		if failure == nil {
-			effect.message = travelWalking
+			effect.message = b.travelMakingWayMessage()
 			if effect.entity.Placement.Cell == front {
 				effect.message = arriving
 			}
@@ -169,7 +166,7 @@ func (b *Town) travel(actorID string, actor SpatialEntity, place string) (spatia
 			break
 		}
 		effect, actor = step, step.entity
-		effect.message = travelWalking
+		effect.message = b.travelMakingWayMessage()
 		if actor.Placement.Cell == front {
 			effect.message = arriving
 			break
