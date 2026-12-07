@@ -1046,7 +1046,11 @@ INSERT INTO pattern VALUES
  ('sympathy-heard','You hear {speaker} tell {target}, “{words}” {answerer} answers, “{answer}”'),
  ('confession-words','I have to tell someone. It was me. {victim}. I never meant it to go so far.'),
  ('confession-heard-fragment','“{words}” I couldn't tell who said it.'),
- ('confession-heard-full','{subject} told {target}, “{words}”'));
+ ('confession-heard-full','{subject} told {target}, “{words}”'),
+ ('reread-words-fragment',' You catch a few words nearby, but not who said them.'),
+ ('reread-talking-with',' You hear {one} talking with {other}.'),
+ ('reread-voices-nearby',' You hear voices nearby.'),
+ ('reread-confession-overheard','{lead}“{words}” You can''t tell who said it.'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

@@ -182,14 +182,3 @@ func (o JournalObservation) SameAs(other JournalObservation) bool {
 	return o == other
 }
 
-func personalObservation(text string) JournalObservation {
-	if strings.HasPrefix(text, crouchingBehind) {
-		return JournalObservation{Kind: Crouching, Text: text}
-	}
-	for kind, description := range receiptDescriptions {
-		if text == description {
-			return JournalObservation{Kind: kind, Text: text}
-		}
-	}
-	return JournalObservation{Text: text}
-}

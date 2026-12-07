@@ -10,8 +10,8 @@ func TestSizedTownLoadsLatestContentPhrases(t *testing.T) {
 		t.Fatal("content version", b.ContentVersion, latestContentVersion)
 	}
 	for _, id := range []string{
-		"sympathy-heard", "scene-landmark-on-street", "journal-plant-new-leaves",
-		"visible-location-to", "check-in-repeat",
+		"sympathy-heard", "reread-voices-nearby", "scene-landmark-on-street",
+		"journal-plant-new-leaves", "visible-location-to", "check-in-repeat",
 	} {
 		if b.Phrases[id] == "" {
 			t.Fatal("missing phrase", id)

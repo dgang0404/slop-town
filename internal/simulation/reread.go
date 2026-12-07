@@ -98,7 +98,7 @@ func (b *Town) heardWhileWaiting(before *Town, actorID string) string {
 			if b.ContentVersion >= griefConfessionWordingVersion {
 				words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
 			}
-			return " " + b.throughDoor(actorID) + "“" + words + "” You can't tell who said it." // confide.go
+			return b.rereadConfessionOverheard(b.throughDoor(actorID), words) // confide.go
 		case e.Confessed != "":
 			words := confessionWords(b.Entities[e.Confessed].Name)
 			if b.ContentVersion >= griefConfessionWordingVersion {
@@ -108,11 +108,11 @@ func (b *Town) heardWhileWaiting(before *Town, actorID string) string {
 		case e.Sympathy != "":
 			return " " + b.sympathyHeard(e) // grief.go
 		case e.Fragment:
-			return " You catch a few words nearby, but not who said them."
+			return b.rereadWordsFragment()
 		case (e.Overheard || e.Aside || e.Heard) && e.Subject != "" && e.Target != "" && e.Target != actorID:
-			return " You hear " + b.theName(e.Subject) + " talking with " + b.theName(e.Target) + "."
+			return b.rereadTalkingWith(b.theName(e.Subject), b.theName(e.Target))
 		case e.Overheard || e.Aside || e.Heard:
-			return " You hear voices nearby."
+			return b.rereadVoicesNearby()
 		}
 	}
 	return ""

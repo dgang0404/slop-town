@@ -323,7 +323,7 @@ type journalMemory struct {
 // description each. Preserve the wording and location the observer saw then.
 func (m *journalMemory) observe(b *Town, v Observation, page int) (place JournalObservation, observations []JournalObservation, firstSeen []Discovery) {
 	location, details, _ := strings.Cut(v.Text, "\n")
-	place = personalObservation(location)
+	place = b.personalObservation(location)
 	var self, descriptions []string
 	for line := range strings.SplitSeq(details, "\n") {
 		if strings.HasPrefix(line, "You see the ") || strings.HasPrefix(line, "You carry the ") {
@@ -332,7 +332,7 @@ func (m *journalMemory) observe(b *Town, v Observation, page int) (place Journal
 			// Personal sensations precede the visible targets.
 			self = append(self, line)
 			if !slices.Contains(m.self, line) {
-				observations = append(observations, personalObservation(line))
+				observations = append(observations, b.personalObservation(line))
 			}
 		}
 	}
