@@ -17,14 +17,14 @@ func TestPhase7Acceptance(t *testing.T) {
 	play := newAcceptancePlayer(t, "visit")
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	const opening = "rest\neast\neast\nsouth\n"
-	const story = "north\ntalk to baker\n5\n4\ncancel\ntalk to porter\n4\ncancel\nopen crate\n"
+	const storyPrefix = "north\ntalk to baker\n5\n4\ncancel\ntalk to porter\n4\ncancel\nopen "
 	const read = "journal accounts\njournal\nexport journal\nexport illustrated journal\n"
 	for _, visit := range []struct {
-		name, ending string
-		followed     bool
+		name     string
+		followed bool
 	}{
-		{"asked", story, true},
-		{"missed", strings.Repeat("wait\n", 5), false},
+		{"asked", true},
+		{"missed", false},
 	} {
 		t.Run(visit.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -33,13 +33,18 @@ func TestPhase7Acceptance(t *testing.T) {
 			if _, err := storage.OpenTownSceneWithSetup(db, scope, 42, "town/player", simulation.TownSetup{Practice: true}); err != nil {
 				t.Fatal(err)
 			}
+			_, holder, utensil := startingNames(t, db, scope)
+			ending := strings.Repeat("wait\n", 5)
+			if visit.followed {
+				ending = storyPrefix + holder + "\n"
+			}
 			start := checkpointAtHead(t, db, scope)
 			play(db, opening, "")
 			corner := checkpointAtHead(t, db, scope)
 			if corner.Tick != 4 || corner.Sequence != 15 {
 				t.Fatal(corner)
 			}
-			out := play(db, opening+visit.ending, "")
+			out := play(db, opening+ending, "")
 			if strings.Count(out, "already completed") != 4 {
 				t.Fatal(out)
 			}
@@ -66,7 +71,7 @@ func TestPhase7Acceptance(t *testing.T) {
 				}
 			}
 			for _, edition := range []string{string(book), page} {
-				if !visit.followed && (strings.Contains(edition, "wooden spoon") || strings.Contains(edition, "told me") || strings.Contains(edition, "I saw you sit down")) {
+				if !visit.followed && (strings.Contains(edition, utensil) || strings.Contains(edition, "told me") || strings.Contains(edition, "I saw you sit down")) {
 					t.Fatal("an undiscovered object or unheard claim reached the journal")
 				}
 				if strings.Contains(edition, "I moved east.") || strings.Contains(edition, "I was in the bakery.") {
@@ -75,7 +80,7 @@ func TestPhase7Acceptance(t *testing.T) {
 				for _, line := range []string{
 					"The baker replied, “The porter told me they saw you sit down.”",
 					"The porter replied, “I saw you sit down.”",
-					"I opened the crate. I saw the wooden spoon in the crate.",
+					"I opened the " + holder + ". I saw the " + utensil + " in the " + holder + ".",
 				} {
 					if strings.Contains(edition, line) != visit.followed {
 						t.Fatalf("wrong evidence for %q", line)

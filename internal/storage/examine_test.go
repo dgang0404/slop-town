@@ -20,19 +20,20 @@ func TestTownExaminationAcrossRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "examine")
+	door, holder, utensil := startingNames(t, path, scope)
 	start := checkpointAtHead(t, path, scope)
-	if out := play(path, "look\nactions\nexamine spoon\n", ""); !strings.Contains(out, "  examine the bakery door\n") ||
-		strings.Contains(out, "wooden spoon") || !strings.Contains(out, "You can't see that here.") || checkpointAtHead(t, path, scope) != start {
+	if out := play(path, "look\nactions\nexamine "+utensil+"\n", ""); !strings.Contains(out, "  examine the "+door+"\n") ||
+		strings.Contains(out, utensil) || !strings.Contains(out, "You can't see that here.") || checkpointAtHead(t, path, scope) != start {
 		t.Fatal(out)
 	}
-	const atCrate = "examine door\ne\nwalk to crate\nexamine crate\n"
+	atCrate := "examine door\ne\nwalk to " + holder + "\nexamine " + holder + "\n"
 	out := play(path, atCrate, "")
-	if !strings.Contains(out, "You find the bakery door closed, the brass worn bright around the latch.") ||
-		!strings.Contains(out, "The bakery door is now open.") || !strings.Contains(out, "You find the crate closed, a pale scrape running across its lid.") ||
-		strings.Contains(out, "wooden spoon") {
+	if !strings.Contains(out, "You find the "+door+" closed, the brass worn bright around the latch.") ||
+		!strings.Contains(out, "The "+door+" is now open.") || !strings.Contains(out, "You find the "+holder+" closed, its hinges freshly oiled.") ||
+		strings.Contains(out, utensil) {
 		t.Fatal(out)
 	}
-	const opened = atCrate + "open it\n"
+	opened := atCrate + "open it\n"
 	play(path, opened, "")
 	before := checkpointAtHead(t, path, scope)
 	town, history := townBytes(t, path, scope), inspectScope(t, path, scope)
@@ -42,12 +43,12 @@ func TestTownExaminationAcrossRestart(t *testing.T) {
 		t.Fatal("interruption changed the town, clock or saved observations")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_examine")
-	const visit = opened + "examine it\nexamine spoon\ntake it\nexamine crate\njournal\n"
+	visit := opened + "examine it\nexamine " + utensil + "\ntake it\nexamine " + holder + "\njournal\n"
 	out = play(path, visit, "")
-	const full = "I found the crate open with the wooden spoon inside, a pale scrape running across its lid."
-	const empty = "I found the crate open with nothing visible inside, a pale scrape running across its lid."
+	full := "I found the " + holder + " open with the " + utensil + " inside, its hinges freshly oiled."
+	empty := "I found the " + holder + " open with nothing visible inside, its hinges freshly oiled."
 	if strings.Count(out, full) != 1 || strings.Count(out, empty) != 1 || strings.Index(out, full) > strings.Index(out, empty) ||
-		!strings.Contains(out, "I found the wooden spoon in the crate, a shallow notch cut into its handle.") {
+		!strings.Contains(out, "I found the "+utensil+" in the "+holder+", its handle worn smooth from use.") {
 		t.Fatal(out)
 	}
 	head := checkpointAtHead(t, path, scope)

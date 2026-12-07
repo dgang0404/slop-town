@@ -21,7 +21,7 @@ func TestPhase5Acceptance(t *testing.T) {
 	clean, interrupted := filepath.Join(dir, "clean.sqlite"), filepath.Join(dir, "interrupted.sqlite")
 	play := newAcceptancePlayer(t, "visit")
 	for _, path := range []string{clean, interrupted} {
-		if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}); err != nil {
+		if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Difficulty: simulation.Hard, Practice: true, LegacyRoom: true}); err != nil {
 			t.Fatal(err)
 		}
 		usePracticeVersion(t, path, scope, 8)

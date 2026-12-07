@@ -9,8 +9,8 @@ import (
 
 func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 	const player, baker, outside = "town/player", "town/baker", "town/miller"
-	const crate, spoon, other = "town/crate", "town/spoon", "town/other-spoon"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const crate, spoon, other = "town/object-1", "town/object-2", "town/other-spoon"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,8 @@ func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 			}
 		}
 	}
-	want := []string{"take the wooden spoon", "put the wooden spoon in the crate", "take the wooden spoon", "drop the wooden spoon"}
+	tool, box := utensilName(c.town), holderName(c.town)
+	want := []string{"take the " + tool, "put the " + tool + " in the " + box, "take the " + tool, "drop the " + tool}
 	if !slices.Equal(seen, want) {
 		t.Fatal(seen)
 	}
@@ -82,9 +83,9 @@ func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 }
 
 func TestPutNeedsAVisibleActorAndDestination(t *testing.T) {
-	const player, baker, crate, spoon = "town/player", "town/baker", "town/crate", "town/spoon"
+	const player, baker, crate, spoon = "town/player", "town/baker", "town/object-1", "town/object-2"
 	for _, atDoor := range []bool{true, false} {
-		c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}

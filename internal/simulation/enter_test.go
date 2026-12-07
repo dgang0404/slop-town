@@ -6,7 +6,7 @@ import "testing"
 func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 	newTown := func() *Coordinator {
 		t.Helper()
-		c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -18,7 +18,7 @@ func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 		return c.Submit(player, spatialProposal(c, id, ActionEnter, ActionArgs{}))
 	}
 	// A closed door turns the request away without spending a turn.
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "closed", ActionEnter, ActionArgs{})); r.Status != "rejected" || r.Message != "The bakery door is closed." {
+	if r := submitUnchanged(t, c, player, spatialProposal(c, "closed", ActionEnter, ActionArgs{})); r.Status != "rejected" || r.Message != "The "+doorName(c.town)+" is closed." {
 		t.Fatal(r)
 	}
 	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: door})); r.Status != "accepted" {
@@ -55,7 +55,7 @@ func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 }
 
 func TestEnterNeedsToBeAtTheDoor(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestEnterNeedsToBeAtTheDoor(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "west", ActionMove, ActionArgs{Direction: West})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "far", ActionEnter, ActionArgs{})); r.Message != "You need to be at the bakery door to go in." {
+	if r := submitUnchanged(t, c, player, spatialProposal(c, "far", ActionEnter, ActionArgs{})); r.Message != "You need to be at the "+doorName(c.town)+" to go in." {
 		t.Fatal(r)
 	}
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "named", ActionEnter, ActionArgs{Target: "town/door"})); r.Status != "rejected" {

@@ -21,9 +21,10 @@ func TestDropHeardFromTheStreetAcrossRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "corner")
+	_, holder, utensil := startingNames(t, path, s)
 	start := checkpointAtHead(t, path, s)
-	const carry = "wait\ne\ne\nopen crate\ntake spoon\nw\nw\ns\n"
-	const drop = carry + "drop it\n"
+	carry := "wait\ne\ne\nopen " + holder + "\ntake " + utensil + "\nw\nw\ns\n"
+	drop := carry + "drop it\n"
 	play(path, carry, "")
 	before := checkpointAtHead(t, path, s)
 	town, history := townBytes(t, path, s), inspectScope(t, path, s)
@@ -33,14 +34,14 @@ func TestDropHeardFromTheStreetAcrossRestart(t *testing.T) {
 		t.Fatal("interrupted drop changed the item, memories, clock or history")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_impact")
-	if out := play(path, drop, ""); !strings.Contains(out, "You drop the wooden spoon. You hear a clatter.") {
+	if out := play(path, drop, ""); !strings.Contains(out, "You drop the "+utensil+". You hear a clatter.") {
 		t.Fatal(out)
 	}
-	const visit = drop + "walk to porter\ntalk to porter\n8\ncancel\njournal accounts\n"
+	visit := drop + "walk to porter\ntalk to porter\n8\ncancel\njournal accounts\n"
 	out := play(path, visit, "")
 	_, accounts, ok := strings.Cut(out, "Accounts I've heard\n")
 	if !ok || !strings.Contains(out, "The porter replies, “I heard a clatter.”") ||
-		strings.Count(accounts, "The porter told me they heard a clatter.") != 1 || strings.Contains(accounts, "spoon") {
+		strings.Count(accounts, "The porter told me they heard a clatter.") != 1 || strings.Contains(accounts, utensil) {
 		t.Fatal(out)
 	}
 	notes, err := storage.TownNotebook(path, s, porter)

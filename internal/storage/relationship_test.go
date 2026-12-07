@@ -66,7 +66,9 @@ func TestIntroductionAcrossRestart(t *testing.T) {
 		return string(out)
 	}
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	run("", "bakery", "-practice", "-difficulty", "hard", "-minute-clock=false", "-seed", "42")
+	if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, "town/player", simulation.TownSetup{Practice: true, Difficulty: simulation.Hard, LegacyRoom: true}); err != nil {
+		t.Fatal(err)
+	}
 	usePracticeVersion(t, path, scope, 8)
 	run("", "checkpoint", "-world", "town")
 	play := func(script string) string { return run(script, "bakery", "-play", "-batch", "visit") }

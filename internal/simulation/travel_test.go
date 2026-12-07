@@ -24,7 +24,7 @@ func trip(t *testing.T, c *Coordinator, label string, target string) []Result {
 // From the street, one trip opens the bakery door, crosses the doorway and
 // goes in; another goes back out to the street. Each step is a turn.
 func TestGoIntoTheTownInOneCommand(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestGoIntoTheTownInOneCommand(t *testing.T) {
 		t.Fatal("rejected the save")
 	}
 	// Somewhere that isn't a place to go into is refused.
-	if r := trip(t, c, "crate", "town/crate"); r[0].Status == "accepted" {
+	if r := trip(t, c, "crate", "town/object-1"); r[0].Status == "accepted" {
 		t.Fatal("went into the crate", r)
 	}
 }
@@ -59,7 +59,7 @@ func TestGoIntoTheTownInOneCommand(t *testing.T) {
 // Someone speaking to the traveller pauses the trip; otherwise it goes on
 // until it arrives.
 func TestATripPausesWhenSomeoneSpeaks(t *testing.T) {
-	c, _ := (TownSetup{Practice: true, LegacyRoom: true, Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, _ := (TownSetup{Practice: true, Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	b := c.town
 	p := Proposal{Action: ActionGoInto, Args: ActionArgs{Target: b.InteriorID}}
 	if on, paused := b.tripGoesOn(p, "town/player", false, nil); !on || paused {

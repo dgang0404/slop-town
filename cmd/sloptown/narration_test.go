@@ -59,8 +59,8 @@ func TestReadableTownTranscript(t *testing.T) {
 }
 
 func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
-	spoon := simulation.ObservedTarget{Ref: "town/spoon", Name: "wooden spoon"}
-	crate := simulation.ObservedTarget{Ref: "town/crate", Name: "crate"}
+	spoon := simulation.ObservedTarget{Ref: "town/object-2", Name: "wooden spoon"}
+	crate := simulation.ObservedTarget{Ref: "town/object-1", Name: "crate"}
 	baker := simulation.ObservedTarget{Ref: "town/baker", Name: "baker"}
 	inCrate := simulation.Scene{
 		Observation: simulation.Observation{Targets: []simulation.ObservedTarget{spoon}},
@@ -120,7 +120,7 @@ func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
 		}
 		s := out.String()
 		if strings.Count(s, "You enter the bakery.") != 1 || strings.Contains(s, "You move east.") ||
-			strings.Contains(s, "You are in the bakery.") || 			strings.Contains(s, "cupboard is now open") ||
+			strings.Contains(s, "You are in the bakery.") || strings.Contains(s, "cupboard is now open") ||
 			strings.Count(s, "spatula") != 1 || !strings.HasSuffix(s, "One step east.\n") {
 			t.Fatal(s)
 		}
@@ -144,9 +144,9 @@ func TestOneStepWalkDescribesArrivalOnce(t *testing.T) {
 
 func TestWalkNarrationKeepsWitnessedInterruption(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	const player, crate = "town/player", "town/crate"
+	const player, crate = "town/player", "town/object-1"
 	state := simulation.State{Clock: simulation.NewTimeline(42)}
-	town, err := (simulation.TownSetup{Difficulty: simulation.Hard, Practice: true, LegacyRoom: true}).Generate(scope.WorldID, state.Clock)
+	town, err := (simulation.TownSetup{Difficulty: simulation.Hard, Practice: true}).Generate(scope.WorldID, state.Clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,9 +178,10 @@ func TestWalkNarrationKeepsWitnessedInterruption(t *testing.T) {
 		story.write(&passage, cmd, turn)
 		state, sequence = step.State, sequence+uint64(len(step.Events))
 	}
+	toward := "You walk toward the " + town.Entities[crate].Name + "."
 	for _, out := range []string{transcript.String(), passage.String()} {
-		if strings.Count(out, "You walk toward the crate.") != 1 || !strings.Contains(out, "introduces themselves to you. You pause your walk.") ||
-			strings.Contains(out, "You reach the crate.") || state.Clock.Tick() != 4 {
+		if strings.Count(out, toward) != 1 || !strings.Contains(out, "introduces themselves to you. You pause your walk.") ||
+			strings.Contains(out, "You reach the "+town.Entities[crate].Name+".") || state.Clock.Tick() != 4 {
 			t.Fatal(out)
 		}
 	}

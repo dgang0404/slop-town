@@ -20,18 +20,19 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 	dir := t.TempDir()
 	path, clean := filepath.Join(dir, "retry.sqlite"), filepath.Join(dir, "clean.sqlite")
 	play := newAcceptancePlayer(t, "discreet")
-	const prelude = "wait\ne\ne\nopen crate\nwait\n"
-	const pickup = prelude + "discreetly take spoon\n"
 	for _, db := range []string{path, clean} {
 		if _, err := storage.OpenTownSceneWithSetup(db, scope, 4, player, simulation.TownSetup{Practice: true}); err != nil {
 			t.Fatal(err)
 		}
 	}
+	_, holder, utensil := startingNames(t, path, scope)
+	prelude := "wait\ne\ne\nopen " + holder + "\nwait\n"
+	pickup := prelude + "discreetly take " + utensil + "\n"
 	start := checkpointAtHead(t, path, scope)
 	play(path, prelude, "")
 	before := checkpointAtHead(t, path, scope)
 	town, history := townBytes(t, path, scope), inspectScope(t, path, scope)
-	if out := play(path, "look\nactions\njournal\n", ""); !strings.Contains(out, "discreetly take the wooden spoon") {
+	if out := play(path, "look\nactions\njournal\n", ""); !strings.Contains(out, "discreetly take the "+utensil) {
 		t.Fatal(out)
 	}
 	execSQL(t, path, "CREATE TRIGGER fail_pickup BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted discreet pickup'); END")
@@ -42,7 +43,7 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 	execSQL(t, path, "DROP TRIGGER fail_pickup")
 	play(path, pickup, "")
 	play(clean, pickup, "")
-	if retry := play(path, prelude+"quietly take the spoon\n", ""); strings.Count(retry, "already completed") != 6 {
+	if retry := play(path, prelude+"quietly take the "+utensil+"\n", ""); strings.Count(retry, "already completed") != 6 {
 		t.Fatal(retry)
 	}
 	if !bytes.Equal(townBytes(t, clean, scope), townBytes(t, path, scope)) || !reflect.DeepEqual(inspectScope(t, clean, scope), inspectScope(t, path, scope)) {
@@ -50,8 +51,8 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 	}
 	takeSequence := before.Sequence + 2
 	for owner, want := range map[string]simulation.NotebookEntry{
-		baker:  {Tick: 6, SourceSequence: takeSequence, Action: simulation.SightHandMovement, Container: "town/crate"},
-		porter: {Tick: 6, SourceSequence: takeSequence, Action: simulation.ActionTake, Subject: player, Target: "town/spoon"},
+		baker:  {Tick: 6, SourceSequence: takeSequence, Action: simulation.SightHandMovement, Container: "town/object-1"},
+		porter: {Tick: 6, SourceSequence: takeSequence, Action: simulation.ActionTake, Subject: player, Target: "town/object-2"},
 	} {
 		entries, err := storage.TownNotebook(path, scope, owner)
 		if err != nil || !slices.Contains(entries, want) {
@@ -62,17 +63,17 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 	// tell the porter first, then follow that specific account to its source.
 	direct := play(clean, pickup+"talk to baker\n3\ncancel\ntalk to porter\n3\ncancel\njournal accounts\n", "")
 	_, accounts, _ := strings.Cut(direct, "Accounts I've heard\n")
-	if !strings.Contains(accounts, "The baker told me they saw a hand move near the crate.") ||
-		!strings.Contains(accounts, "The porter told me they saw me take the wooden spoon.") {
+	if !strings.Contains(accounts, "The baker told me they saw a hand move near the "+holder+".") ||
+		!strings.Contains(accounts, "The porter told me they saw me take the "+utensil+".") {
 		t.Fatal(accounts)
 	}
 	visit := pickup + strings.Repeat("wait\n", 9) + "talk to porter\n7\ncancel\njournal leads\ntalk to baker\n4\ncancel\njournal accounts\njournal leads\n"
 	out := play(path, visit, "")
 	_, accounts, _ = strings.Cut(out, "Accounts I've heard\n")
-	if !strings.Contains(out, "Did the baker see a hand move near the crate, as the porter said?") ||
-		!strings.Contains(accounts, "The porter said the baker saw a hand move near the crate.") ||
-		!strings.Contains(accounts, "The baker told me they saw a hand move near the crate.") ||
-		strings.Contains(accounts, "spoon") || !strings.HasSuffix(accounts, "I have no accounts to follow up.\n") {
+	if !strings.Contains(out, "Did the baker see a hand move near the "+holder+", as the porter said?") ||
+		!strings.Contains(accounts, "The porter said the baker saw a hand move near the "+holder+".") ||
+		!strings.Contains(accounts, "The baker told me they saw a hand move near the "+holder+".") ||
+		strings.Contains(accounts, utensil) || !strings.HasSuffix(accounts, "I have no accounts to follow up.\n") {
 		t.Fatal(out)
 	}
 	head := checkpointAtHead(t, path, scope)
@@ -88,27 +89,31 @@ func TestDoorLightChangesThePortersAccountAcrossRestart(t *testing.T) {
 	scenario(t)
 	play := newAcceptancePlayer(t, "daylight")
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	const prelude = "wait\ne\ne\nopen crate\nwait\nwait\n"
-	for _, tc := range []struct {
-		name, seventhTurn, reply, account string
-	}{
-		{"daylight", "wait", "I saw you take the wooden spoon.", "The porter told me they saw me take the wooden spoon."},
-		{"dim", "close door", "I saw a hand move near the crate.", "The porter told me they saw a hand move near the crate."},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, light := range []string{"daylight", "dim"} {
+		t.Run(light, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "bakery.sqlite")
 			if _, err := storage.OpenTownSceneWithSetup(path, scope, 2, "town/player", simulation.TownSetup{Practice: true}); err != nil {
 				t.Fatal(err)
 			}
+			door, holder, utensil := startingNames(t, path, scope)
+			prelude := "wait\ne\ne\nopen " + holder + "\nwait\nwait\n"
 			start := checkpointAtHead(t, path, scope)
-			beforeTake := prelude + tc.seventhTurn + "\n"
+			seventhTurn := "wait"
+			reply := "I saw you take the " + utensil + "."
+			account := "The porter told me they saw me take the " + utensil + "."
+			dim := light == "dim"
+			if dim {
+				seventhTurn = "close " + door
+				reply = "I saw a hand move near the " + holder + "."
+				account = "The porter told me they saw a hand move near the " + holder + "."
+			}
+			beforeTake := prelude + seventhTurn + "\n"
 			opening := play(path, beforeTake, "")
-			dim := tc.name == "dim"
 			if strings.Contains(opening, "The light is dim here.") != dim {
 				t.Fatal(opening)
 			}
 			before := checkpointAtHead(t, path, scope)
-			take := beforeTake + "discreetly take spoon\n"
+			take := beforeTake + "discreetly take " + utensil + "\n"
 			if dim {
 				state, history := townBytes(t, path, scope), inspectScope(t, path, scope)
 				execSQL(t, path, "CREATE TRIGGER fail_pickup BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted pickup in dim light'); END")
@@ -122,12 +127,12 @@ func TestDoorLightChangesThePortersAccountAcrossRestart(t *testing.T) {
 			visit := take + "talk to porter\n3\ncancel\njournal\njournal accounts\n"
 			out := play(path, visit, "")
 			_, accounts, ok := strings.Cut(out, "Accounts I've heard\n")
-			if !ok || !strings.Contains(out, "The porter replies, “"+tc.reply+"”") || !strings.Contains(accounts, tc.account) ||
-				(dim && strings.Contains(accounts, "spoon")) {
+			if !ok || !strings.Contains(out, "The porter replies, “"+reply+"”") || !strings.Contains(accounts, account) ||
+				(dim && strings.Contains(accounts, utensil)) {
 				t.Fatal(out)
 			}
 			if dim && (strings.Count(out, "The light was dim.") != 1 ||
-				!strings.Contains(out, "The baker opens the bakery door. Daylight spills through the doorway again.")) {
+				!strings.Contains(out, "The baker opens the "+door+". Daylight spills through the doorway again.")) {
 				t.Fatal(out)
 			}
 			head := checkpointAtHead(t, path, scope)

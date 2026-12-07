@@ -63,7 +63,7 @@ func TestSharpEyesSpotTheHidden(t *testing.T) {
 	b := c.town
 	// The crate in the middle of the shop floor, the porter crouched east of
 	// it and the player west of it, both two squares apart.
-	floor := b.Entities["town/crate"].Placement.Cell
+	floor := b.Entities["town/object-1"].Placement.Cell
 	crate, hide, stand := floor, floor, floor
 	crate.X, crate.Y = 3, 1
 	hide.X, hide.Y = 4, 1
@@ -71,9 +71,9 @@ func TestSharpEyesSpotTheHidden(t *testing.T) {
 	for _, cell := range []CellPosition{crate, hide, stand} {
 		b.Cells[cell.Y][cell.X].Wall = false
 	}
-	moveTo(b, "town/crate", Placement{Cell: crate})
+	moveTo(b, "town/object-1", Placement{Cell: crate})
 	moveTo(b, porter, Placement{Cell: hide})
-	withTraits(b, porter, func(e *SpatialEntity) { e.HiddenBehind = "town/crate" })
+	withTraits(b, porter, func(e *SpatialEntity) { e.HiddenBehind = "town/object-1" })
 	moveTo(b, player, Placement{Cell: stand})
 	moveTo(b, "town/baker", Placement{Cell: CellPosition{FloorID: floor.FloorID, X: 4, Y: 3}})
 	seen := func() bool {
@@ -111,7 +111,7 @@ func TestLookingCloselyTrainsPerception(t *testing.T) {
 	for i := range c.town.sessionsFor(5) {
 		action, args := ActionListen, ActionArgs{}
 		if i%2 == 1 {
-			action, args = ActionExamine, ActionArgs{Target: "town/crate"}
+			action, args = ActionExamine, ActionArgs{Target: "town/object-1"}
 		}
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("look-", i), action, args)); r.Status != "accepted" {
 			t.Fatal(r)
@@ -142,7 +142,7 @@ func TestBrokenPerceptionIsRejected(t *testing.T) {
 	}
 	for name, breakIt := range map[string]func(*Town){
 		"too sharp":    func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Perception = 11 }) },
-		"seeing spoon": func(b *Town) { withTraits(b, "town/spoon", func(e *SpatialEntity) { e.Perception = 3 }) },
+		"seeing spoon": func(b *Town) { withTraits(b, "town/object-2", func(e *SpatialEntity) { e.Perception = 3 }) },
 		"practice full": func(b *Town) {
 			withTraits(b, "town/player", func(e *SpatialEntity) { e.PerceptionPractice = b.sessionsFor(e.Perception) })
 		},

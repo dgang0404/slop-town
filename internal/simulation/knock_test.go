@@ -18,7 +18,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 		{"open front door between listener and office", office, true, true, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 43)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -93,7 +93,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 
 func TestKnockRequiresAReachableDoorAndCurrentRules(t *testing.T) {
 	const player, door = "town/player", "town/door"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 43)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
 	}

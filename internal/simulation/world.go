@@ -687,8 +687,8 @@ func generateNotebookTown(setup TownSetup, worldID string, clock *Timeline) (*To
 }
 
 // GenerateTown builds the historical content-version-1 room (town/bakery, town/crate,
-// town/spoon). Only TownSetup.LegacyRoom, older-save generators, and tests that pin
-// those IDs still call it.
+// town/spoon) so published old-save hashes and the v1 layout tests can reconstruct
+// those snapshots. New games use generateStartingRoom.
 func GenerateTown(worldID string, timeline *Timeline) (*Town, error) {
 	b, streetEntry, err := generateStreet(worldID, timeline)
 	if err != nil {

@@ -85,7 +85,7 @@ func TestIllustratedJournalKeepsQuotedWordsAsText(t *testing.T) {
 		Conversation: simulation.JournalSpeech{With: "baker", Words: "I heard about a wooden spoon.", Reply: "Ask Kit & <Jo>."},
 		FirstSeen: []simulation.Discovery{
 			{Target: simulation.ObservedTarget{Ref: "town/other", Name: "wooden spoon"}, Label: "wooden spoon", Location: simulation.LocationHere},
-			{Target: simulation.ObservedTarget{Ref: "town/spoon", Name: "wooden spoon rack"}, Label: "wooden spoon rack", Location: simulation.LocationHere},
+			{Target: simulation.ObservedTarget{Ref: "town/object-2", Name: "wooden spoon rack"}, Label: "wooden spoon rack", Location: simulation.LocationHere},
 		},
 	}}
 	var out bytes.Buffer
@@ -112,7 +112,7 @@ func TestJournalHearsAboutSpoonBeforeSeeingIt(t *testing.T) {
 		Action:        simulation.ActionWait,
 		DiscoveryGrid: "@ c*",
 		FirstSeen: []simulation.Discovery{{
-			Target: simulation.ObservedTarget{Ref: "town/spoon", Name: "wooden spoon"},
+			Target: simulation.ObservedTarget{Ref: "town/object-2", Name: "wooden spoon"},
 			Label:  "wooden spoon", Location: simulation.LocationContainer, Container: "blue crate",
 		}},
 	}}

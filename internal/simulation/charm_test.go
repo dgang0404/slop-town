@@ -120,7 +120,7 @@ func TestBrokenCharmIsRejected(t *testing.T) {
 	}
 	for name, breakIt := range map[string]func(*Town){
 		"too charming":   func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Charm = 11 }) },
-		"charming spoon": func(b *Town) { withTraits(b, "town/spoon", func(e *SpatialEntity) { e.Charm = 3 }) },
+		"charming spoon": func(b *Town) { withTraits(b, "town/object-2", func(e *SpatialEntity) { e.Charm = 3 }) },
 		"practice full": func(b *Town) {
 			withTraits(b, "town/player", func(e *SpatialEntity) { e.CharmPractice = b.sessionsFor(e.Charm) })
 		},

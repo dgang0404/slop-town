@@ -64,7 +64,7 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	b.SupplyHolder = prefix + "object-1"
 	supply := SpatialEntity{Name: holder, Kind: Container, Placement: Placement{Cell: CellPosition{b.FloorID, 3, row - 1}}}
 	utensil := SpatialEntity{Name: tool, Kind: Item, Portable: true, Placement: Placement{HolderID: b.SupplyHolder}}
-	if setup.Town != "" {
+	if setup.Town != "" || setup.Practice || setup.Generated {
 		supply.CloseDetail, utensil.CloseDetail = hd, td
 		utensil.DropSound = Clatter
 	}

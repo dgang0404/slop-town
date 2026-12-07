@@ -8,7 +8,7 @@ func TestTownLocatedDiscoveryUsesCatalogLabels(t *testing.T) {
 	if b.ContentVersion < discoveryWordingVersion {
 		t.Fatal("content version", b.ContentVersion)
 	}
-	target := ObservedTarget{Ref: "town/crate", Name: "crate"}
+	target := ObservedTarget{Ref: "town/object-1", Name: "crate"}
 	open := b.locatedDiscovery(target, "You see the open crate to the southeast.", "")
 	if open.Location != LocationBearing || open.Label != "open crate" || open.Bearing != "southeast" {
 		t.Fatal("open crate discovery", open)

@@ -111,9 +111,10 @@ func TestTownObservationWalkthrough(t *testing.T) {
 			tile := func(x, y int) string {
 				return strings.Fields(strings.Split(view.Grid, "\n")[y])[x]
 			}
+			entrance, holder, utensil := doorName(c.town), holderName(c.town), utensilName(c.town)
 			if view.hasTarget(crateID) || view.hasTarget(spoonID) || !view.hasTarget(doorID) ||
-				strings.Contains(view.Text, "crate") || strings.Contains(view.Text, "spoon") ||
-				!strings.Contains(view.Text, "closed bakery door") || tile(2, tc.row) != "+" || tile(3, tc.row-1) != "?" {
+				strings.Contains(view.Text, holder) || strings.Contains(view.Text, utensil) ||
+				!strings.Contains(view.Text, "closed "+entrance) || tile(2, tc.row) != "+" || tile(3, tc.row-1) != "?" {
 				t.Fatalf("unexpected street scene %+v", view)
 			}
 			step := func(action ActionKind, args ActionArgs) {
@@ -134,11 +135,11 @@ func TestTownObservationWalkthrough(t *testing.T) {
 			}
 			step(ActionMove, ActionArgs{Direction: East})
 			if !view.hasTarget(crateID) || view.hasTarget(spoonID) || tile(3, tc.row-1) != "C" ||
-				!strings.Contains(view.Text, "closed crate to the north") || strings.Contains(view.Text, "spoon") {
+				!strings.Contains(view.Text, "closed "+holder+" to the north") || strings.Contains(view.Text, utensil) {
 				t.Fatalf("unexpected view beside the crate %+v", view)
 			}
 			step(ActionOpen, crate)
-			if !view.hasTarget(spoonID) || tile(3, tc.row-1) != "c*" || !strings.Contains(view.Text, "wooden spoon in the crate") {
+			if !view.hasTarget(spoonID) || tile(3, tc.row-1) != "c*" || !strings.Contains(view.Text, utensil+" in the "+holder) {
 				t.Fatalf("opening the lid did not reveal the spoon %+v", view)
 			}
 			step(ActionTake, spoon)
@@ -146,8 +147,8 @@ func TestTownObservationWalkthrough(t *testing.T) {
 			step(ActionMove, ActionArgs{Direction: West})
 			step(ActionMove, ActionArgs{Direction: West})
 			step(ActionClose, door)
-			if !view.hasTarget(spoonID) || !strings.Contains(view.Text, "carry the wooden spoon") ||
-				view.hasTarget(crateID) || strings.Contains(view.Text, "crate") || tile(3, tc.row-1) != "?" ||
+			if !view.hasTarget(spoonID) || !strings.Contains(view.Text, "carry the "+utensil) ||
+				view.hasTarget(crateID) || strings.Contains(view.Text, holder) || tile(3, tc.row-1) != "?" ||
 				strings.Contains(view.Grid, "*") {
 				t.Fatalf("unexpected return to the street %+v", view)
 			}
@@ -157,7 +158,7 @@ func TestTownObservationWalkthrough(t *testing.T) {
 				t.Fatal("stale visible reference disclosed a hidden crate")
 			}
 			step(ActionDrop, spoon)
-			if !view.hasTarget(spoonID) || tile(1, tc.row) != "@*" || !strings.Contains(view.Text, "wooden spoon here") {
+			if !view.hasTarget(spoonID) || tile(1, tc.row) != "@*" || !strings.Contains(view.Text, utensil+" here") {
 				t.Fatalf("unexpected dropped spoon %+v", view)
 			}
 		})
@@ -203,7 +204,7 @@ func TestTownActionsAreActorScoped(t *testing.T) {
 		}
 		return got
 	}
-	take := ActionOption{ActionTake, ActionArgs{Target: "wooden spoon"}}
+	take := ActionOption{ActionTake, ActionArgs{Target: utensilName(b)}}
 	if !slices.Contains(actions(baker), take) || slices.Contains(actions(playerID), take) {
 		t.Fatal("the baker alone can reach the spoon from inside the closed bakery")
 	}

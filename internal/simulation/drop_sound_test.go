@@ -8,13 +8,13 @@ import (
 
 func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 	const baker, porter, player, far = "town/baker", "town/porter", "town/player", "town/customer"
-	const doorID, spoon = "town/door", "town/spoon"
+	const doorID, spoon = "town/door", "town/object-2"
 	for _, tc := range []struct {
 		name string
 		open bool
 	}{{"open doorway", true}, {"door opens after drop", false}} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -91,8 +91,8 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 }
 
 func TestImpactBelongsToTheDroppedItem(t *testing.T) {
-	const player, spoon, other = "town/player", "town/spoon", "town/other"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player, spoon, other = "town/player", "town/object-2", "town/other"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

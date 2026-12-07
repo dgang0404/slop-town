@@ -34,16 +34,17 @@ func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
 			}
 		}
 	}
+	holder := holderName(c.town)
 	want := []Discovery{
-		{Target: ObservedTarget{Ref: streetID, Name: spoon.Name}, Label: spoon.Name, Location: LocationHere, Text: "You see the wooden spoon here."},
-		{Target: ObservedTarget{Ref: spoonID, Name: spoon.Name}, Label: spoon.Name, Location: LocationContainer, Container: "crate", Text: "You see the wooden spoon in the crate."},
+		{Target: ObservedTarget{Ref: streetID, Name: spoon.Name}, Label: spoon.Name, Location: LocationHere, Text: "You see the " + spoon.Name + " here."},
+		{Target: ObservedTarget{Ref: spoonID, Name: spoon.Name}, Label: spoon.Name, Location: LocationContainer, Container: holder, Text: "You see the " + spoon.Name + " in the " + holder + "."},
 	}
 	if !slices.Equal(spoons, want) {
 		t.Fatalf("first sightings %+v, want %+v", spoons, want)
 	}
 	wantLatest := []Discovery{
-		{Target: want[1].Target, Label: spoon.Name, Location: LocationHere, Text: "You see the wooden spoon here."},
-		{Target: want[0].Target, Label: spoon.Name, Location: LocationBearing, Bearing: "west", Text: "You see the wooden spoon to the west."},
+		{Target: want[1].Target, Label: spoon.Name, Location: LocationHere, Text: "You see the " + spoon.Name + " here."},
+		{Target: want[0].Target, Label: spoon.Name, Location: LocationBearing, Bearing: "west", Text: "You see the " + spoon.Name + " to the west."},
 	}
 	if !slices.Equal(latest, wantLatest) {
 		t.Fatalf("latest sightings %+v, want %+v", latest, wantLatest)
@@ -78,7 +79,7 @@ func TestLastSeenSpoonFollowsTheObserver(t *testing.T) {
 				}
 			}
 		}
-		if len(found) != 1 || found[0].Location != want || (want == LocationContainer && found[0].Container != "crate") {
+		if len(found) != 1 || found[0].Location != want || (want == LocationContainer && found[0].Container != holderName(c.town)) {
 			t.Fatalf("%s recalls %+v, want %s", actor, found, want)
 		}
 	}

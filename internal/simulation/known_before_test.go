@@ -8,7 +8,7 @@ import (
 
 func townOn(t *testing.T, level string, secondTable bool) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, SecondTable: secondTable, MinuteClock: secondTable, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, SecondTable: secondTable, MinuteClock: secondTable, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func TestHistoryIsValidated(t *testing.T) {
 	}
 	b = townOn(t, Easy, false).town
 	p = b.Entities["town/player"]
-	p.KnownBefore = []string{"town/spoon"}
+	p.KnownBefore = []string{"town/object-2"}
 	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted a history with a spoon")

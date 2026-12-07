@@ -282,4 +282,3 @@ func (c *journalChapters) begin(entry simulation.JournalEntry, town *simulation.
 	}
 	return title, namesPlace
 }
-

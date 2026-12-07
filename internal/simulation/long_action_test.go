@@ -28,7 +28,7 @@ func runLong(t *testing.T, c *Coordinator, actor string, action ActionKind, args
 
 func TestRestingTakesAQuarterHour(t *testing.T) {
 	const player = "town/player"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func TestBeingAddressedStopsALongAction(t *testing.T) {
 			t.Fatal(tc.e.Kind, tc.e.ActorID)
 		}
 	}
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,7 +146,7 @@ func TestBeingAddressedStopsALongAction(t *testing.T) {
 // The workers rest for a quarter hour too. On town time they first tire in
 // the afternoon, so the wait runs past their break.
 func TestResidentsRestForAQuarterHour(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +175,7 @@ func TestResidentsRestForAQuarterHour(t *testing.T) {
 func TestLongActionsKeepOlderRules(t *testing.T) {
 	const player = "town/player"
 	// A minute-clock save from the routine step rests for one turn.
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

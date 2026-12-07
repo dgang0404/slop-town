@@ -96,7 +96,7 @@ func TestKinshipOnlyInNewTowns(t *testing.T) {
 // A half step toward something that isn't a person, or toward oneself, is rejected.
 func TestBrokenHalfStepsAreRejected(t *testing.T) {
 	for name, half := range map[string]func(string) map[string]bool{
-		"a spoon":  func(string) map[string]bool { return map[string]bool{"town/spoon": true} },
+		"a spoon":  func(string) map[string]bool { return map[string]bool{"town/object-2": true} },
 		"oneself":  func(id string) map[string]bool { return map[string]bool{id: true} },
 		"not held": func(string) map[string]bool { return map[string]bool{"town/player": false} },
 	} {

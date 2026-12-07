@@ -91,7 +91,7 @@ func TestDirectedIntroduction(t *testing.T) {
 }
 
 func TestRestoreInvalidIntroduction(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

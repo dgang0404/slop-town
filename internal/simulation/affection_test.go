@@ -90,9 +90,9 @@ func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 	}
 	// Not toward something that isn't a person, and not before version 49.
 	toCrate := thanked
-	toCrate.Payload.Target = "town/crate"
+	toCrate.Payload.Target = "town/object-1"
 	b.advanceAffection([]Event{toCrate})
-	if _, ok := b.Entities[player].Affection["town/crate"]; ok {
+	if _, ok := b.Entities[player].Affection["town/object-1"]; ok {
 		t.Fatal("liked a crate")
 	}
 	old := feelingsTown(t, 42).town
@@ -114,7 +114,7 @@ func TestSavedAffectionIsChecked(t *testing.T) {
 	}{
 		{"liked", map[string]int{guest: 3}, affectionVersion, true},
 		{"self", map[string]int{player: 1}, affectionVersion, false},
-		{"thing", map[string]int{"town/crate": 1}, affectionVersion, false},
+		{"thing", map[string]int{"town/object-1": 1}, affectionVersion, false},
 		{"zero", map[string]int{guest: 0}, affectionVersion, false},
 		{"too much", map[string]int{guest: maxAffection + 1}, affectionVersion, false},
 		{"old town", map[string]int{guest: 1}, calmerTalkOverVersion, false},

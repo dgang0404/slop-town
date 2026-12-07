@@ -7,11 +7,11 @@ import (
 )
 
 func TestDoorwaySightingsComeFromTheObserversView(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, porter, door, crate, spoon = "town/player", "town/porter", "town/door", "town/crate", "town/spoon"
+	const player, porter, door, crate, spoon = "town/player", "town/porter", "town/door", "town/object-1", "town/object-2"
 	entities := c.town.Entities
 	position := func(ref string, x, y int) {
 		e := entities[ref]
@@ -41,12 +41,13 @@ func TestDoorwaySightingsComeFromTheObserversView(t *testing.T) {
 	position(crate, 3, 1)
 	open(crate, true)
 	outside, err := c.Scene(porter)
+	holder, utensil := holderName(c.town), utensilName(c.town)
 	if err != nil || outside.Landmarks[player] != InWorkplace || outside.Landmarks[crate] != InWorkplace ||
-		outside.Details[spoon].Location != "in the crate inside the bakery" {
+		outside.Details[spoon].Location != "in the "+holder+" inside the bakery" {
 		t.Fatal(outside, err)
 	}
-	sight := locatedDiscovery(ObservedTarget{Ref: spoon, Name: "wooden spoon"}, "You see the wooden spoon in the crate inside the bakery.", outside.Landmarks[spoon])
-	if sight.Location != LocationContainer || sight.Container != "crate" || sight.Landmark != "inside the bakery" {
+	sight := locatedDiscovery(ObservedTarget{Ref: spoon, Name: utensil}, "You see the "+utensil+" in the "+holder+" inside the bakery.", outside.Landmarks[spoon])
+	if sight.Location != LocationContainer || sight.Container != holder || sight.Landmark != "inside the bakery" {
 		t.Fatal(sight)
 	}
 	open(crate, false)

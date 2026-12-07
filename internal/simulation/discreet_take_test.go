@@ -9,10 +9,10 @@ import (
 
 func TestDiscreetTakeWitnesses(t *testing.T) {
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
-	const crate, spoon = "town/crate", "town/spoon"
+	const crate, spoon = "town/object-1", "town/object-2"
 	for _, taker := range []string{player, baker} {
 		t.Run(taker, func(t *testing.T) {
-			c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -86,9 +86,9 @@ func TestDiscreetTakeWitnesses(t *testing.T) {
 }
 
 func TestDiscreetTakeAtTheDoorway(t *testing.T) {
-	const baker, crate, spoon, witness = "town/baker", "town/crate", "town/spoon", "town/cobbler"
+	const baker, crate, spoon, witness = "town/baker", "town/object-1", "town/object-2", "town/cobbler"
 	for _, actorAtDoor := range []bool{true, false} {
-		c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -128,7 +128,7 @@ func TestDiscreetTakeAtTheDoorway(t *testing.T) {
 
 func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
 	const baker, player, porter = "town/baker", "town/player", "town/porter"
-	const doorID, spoon = "town/door", "town/spoon"
+	const doorID, spoon = "town/door", "town/object-2"
 	for _, tc := range []struct {
 		name       string
 		version    int
@@ -143,7 +143,7 @@ func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
 		{"older bakery with its door closed", dropSoundContentVersion, false, ActionDiscreetTake, false, SightHandMovement},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -185,8 +185,8 @@ func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
 }
 
 func TestDiscreetTakeNeedsAnAvailableItemAndNewPracticeTimeline(t *testing.T) {
-	const player, spoon, crate = "town/player", "town/spoon", "town/crate"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 4)
+	const player, spoon, crate = "town/player", "town/object-2", "town/object-1"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 4)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,7 +194,7 @@ func TestDiscreetTakeNeedsAnAvailableItemAndNewPracticeTimeline(t *testing.T) {
 	box := c.town.Entities[crate]
 	actor.Placement = box.Placement
 	c.town.Entities[player] = actor
-	option := ActionOption{Action: ActionDiscreetTake, Args: ActionArgs{Target: "wooden spoon"}}
+	option := ActionOption{Action: ActionDiscreetTake, Args: ActionArgs{Target: utensilName(c.town)}}
 	check := func(available bool) {
 		t.Helper()
 		menu, err := c.AvailableActions(player)

@@ -59,11 +59,11 @@ func TestNotebookRestoreChecksSightings(t *testing.T) {
 		owner   string
 		entries []NotebookEntry
 	}{
-		{"town/spoon", []NotebookEntry{good}},
+		{"town/object-2", []NotebookEntry{good}},
 		{player, []NotebookEntry{good}},
 		{baker, []NotebookEntry{good, good}},
 		{baker, []NotebookEntry{{Tick: 2, SourceSequence: 2, Subject: player, Action: ActionRest}}},
-		{baker, []NotebookEntry{{Tick: 1, SourceSequence: 2, Subject: player, Action: ActionClose, Target: "town/spoon"}}},
+		{baker, []NotebookEntry{{Tick: 1, SourceSequence: 2, Subject: player, Action: ActionClose, Target: "town/object-2"}}},
 	} {
 		c.town.Notebooks = map[string][]NotebookEntry{tc.owner: tc.entries}
 		data, err := c.town.Snapshot()

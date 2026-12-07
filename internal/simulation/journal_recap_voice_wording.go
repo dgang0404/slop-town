@@ -54,52 +54,52 @@ var journalRecapVoicePhraseIDs = []string{
 }
 
 var journalRecapVoiceFallback = map[string]string{
-	"recap-voice-low-beat-met": "I met {who}.",
-	"recap-voice-low-beat-death": "{Who} is dead.",
-	"recap-voice-low-beat-found-dead": "I found {who} dead.",
-	"recap-voice-low-beat-goal": "What I'd hoped for came true.",
-	"recap-voice-low-beat-let-in": "{Who} let me in.",
-	"recap-voice-low-felt-after-low": "It sat heavy on me.",
-	"recap-voice-low-felt-after-pleased": "It helped a little.",
-	"recap-voice-low-quiet-morning": "The morning dragged by {where}.",
-	"recap-voice-low-quiet-afternoon": "The afternoon dragged by {where}.",
-	"recap-voice-low-quiet-evening": "The evening dragged by {where}.",
-	"recap-voice-low-quiet-night": "The night crawled by {where}.",
-	"recap-voice-low-quiet-day": "The day dragged by {where}.",
-	"recap-voice-low-quiet-days": "The days dragged by {where}.",
-	"recap-voice-bright-beat-met": "I got to know {who}.",
-	"recap-voice-bright-beat-let-in": "{Who} kindly let me into {possessive} home.",
-	"recap-voice-bright-beat-goal": "Something I'd long hoped for came true at last!",
-	"recap-voice-bright-felt-after-pleased": "It made my day.",
-	"recap-voice-bright-quiet-morning": "The morning passed pleasantly {where}.",
-	"recap-voice-bright-quiet-afternoon": "The afternoon passed pleasantly {where}.",
-	"recap-voice-bright-quiet-evening": "The evening passed pleasantly {where}.",
-	"recap-voice-bright-quiet-night": "The night passed peacefully {where}.",
-	"recap-voice-bright-quiet-day": "The day passed pleasantly {where}.",
-	"recap-voice-bright-quiet-days": "The days passed pleasantly {where}.",
-	"recap-voice-blunt-beat-met": "Met {who}.",
-	"recap-voice-blunt-beat-lie-found": "{Who} lied to me.",
-	"recap-voice-blunt-beat-slip": "{Who} couldn't look me in the eye.",
-	"recap-voice-blunt-beat-accused-by": "{Who} had the nerve to accuse me.",
-	"recap-voice-blunt-beat-rumor": "{Who} passed on some gossip.",
-	"recap-voice-blunt-beat-solved": "I worked out it was {who}, and said so.",
+	"recap-voice-low-beat-met":               "I met {who}.",
+	"recap-voice-low-beat-death":             "{Who} is dead.",
+	"recap-voice-low-beat-found-dead":        "I found {who} dead.",
+	"recap-voice-low-beat-goal":              "What I'd hoped for came true.",
+	"recap-voice-low-beat-let-in":            "{Who} let me in.",
+	"recap-voice-low-felt-after-low":         "It sat heavy on me.",
+	"recap-voice-low-felt-after-pleased":     "It helped a little.",
+	"recap-voice-low-quiet-morning":          "The morning dragged by {where}.",
+	"recap-voice-low-quiet-afternoon":        "The afternoon dragged by {where}.",
+	"recap-voice-low-quiet-evening":          "The evening dragged by {where}.",
+	"recap-voice-low-quiet-night":            "The night crawled by {where}.",
+	"recap-voice-low-quiet-day":              "The day dragged by {where}.",
+	"recap-voice-low-quiet-days":             "The days dragged by {where}.",
+	"recap-voice-bright-beat-met":            "I got to know {who}.",
+	"recap-voice-bright-beat-let-in":         "{Who} kindly let me into {possessive} home.",
+	"recap-voice-bright-beat-goal":           "Something I'd long hoped for came true at last!",
+	"recap-voice-bright-felt-after-pleased":  "It made my day.",
+	"recap-voice-bright-quiet-morning":       "The morning passed pleasantly {where}.",
+	"recap-voice-bright-quiet-afternoon":     "The afternoon passed pleasantly {where}.",
+	"recap-voice-bright-quiet-evening":       "The evening passed pleasantly {where}.",
+	"recap-voice-bright-quiet-night":         "The night passed peacefully {where}.",
+	"recap-voice-bright-quiet-day":           "The day passed pleasantly {where}.",
+	"recap-voice-bright-quiet-days":          "The days passed pleasantly {where}.",
+	"recap-voice-blunt-beat-met":             "Met {who}.",
+	"recap-voice-blunt-beat-lie-found":       "{Who} lied to me.",
+	"recap-voice-blunt-beat-slip":            "{Who} couldn't look me in the eye.",
+	"recap-voice-blunt-beat-accused-by":      "{Who} had the nerve to accuse me.",
+	"recap-voice-blunt-beat-rumor":           "{Who} passed on some gossip.",
+	"recap-voice-blunt-beat-solved":          "I worked out it was {who}, and said so.",
 	"recap-voice-blunt-felt-after-irritated": "It annoyed me.",
-	"recap-voice-blunt-quiet-morning": "Nothing happened all morning {where}.",
-	"recap-voice-blunt-quiet-afternoon": "Nothing happened all afternoon {where}.",
-	"recap-voice-blunt-quiet-evening": "Nothing happened all evening {where}.",
-	"recap-voice-blunt-quiet-night": "Nothing happened all night {where}.",
-	"recap-voice-blunt-quiet-day": "Nothing happened all day {where}.",
-	"recap-voice-blunt-quiet-days": "Nothing happened for days {where}.",
-	"recap-voice-warm-beat-met": "I was glad to meet {who}.",
-	"recap-voice-warm-beat-let-in": "{Who} welcomed me into {possessive} home.",
-	"recap-voice-warm-beat-lie-found": "I learned that what {who} told me wasn't true, and I was sorry for it.",
-	"recap-voice-warm-felt-after-pleased": "It warmed my heart.",
-	"recap-voice-warm-quiet-morning": "The morning passed gently {where}.",
-	"recap-voice-warm-quiet-afternoon": "The afternoon passed gently {where}.",
-	"recap-voice-warm-quiet-evening": "The evening passed gently {where}.",
-	"recap-voice-warm-quiet-night": "The night passed gently {where}.",
-	"recap-voice-warm-quiet-day": "The day passed gently {where}.",
-	"recap-voice-warm-quiet-days": "The days passed gently {where}.",
+	"recap-voice-blunt-quiet-morning":        "Nothing happened all morning {where}.",
+	"recap-voice-blunt-quiet-afternoon":      "Nothing happened all afternoon {where}.",
+	"recap-voice-blunt-quiet-evening":        "Nothing happened all evening {where}.",
+	"recap-voice-blunt-quiet-night":          "Nothing happened all night {where}.",
+	"recap-voice-blunt-quiet-day":            "Nothing happened all day {where}.",
+	"recap-voice-blunt-quiet-days":           "Nothing happened for days {where}.",
+	"recap-voice-warm-beat-met":              "I was glad to meet {who}.",
+	"recap-voice-warm-beat-let-in":           "{Who} welcomed me into {possessive} home.",
+	"recap-voice-warm-beat-lie-found":        "I learned that what {who} told me wasn't true, and I was sorry for it.",
+	"recap-voice-warm-felt-after-pleased":    "It warmed my heart.",
+	"recap-voice-warm-quiet-morning":         "The morning passed gently {where}.",
+	"recap-voice-warm-quiet-afternoon":       "The afternoon passed gently {where}.",
+	"recap-voice-warm-quiet-evening":         "The evening passed gently {where}.",
+	"recap-voice-warm-quiet-night":           "The night passed gently {where}.",
+	"recap-voice-warm-quiet-day":             "The day passed gently {where}.",
+	"recap-voice-warm-quiet-days":            "The days passed gently {where}.",
 }
 
 func (b *Town) recapVoicePhrase(id string) string {
@@ -114,18 +114,26 @@ func (b *Town) recapVoicePhrase(id string) string {
 }
 
 func (b *Town) RecapVoiceBeat(voice, kind string) string {
-	if voice == "" { return "" }
+	if voice == "" {
+		return ""
+	}
 	return b.recapVoicePhrase("recap-voice-" + voice + "-beat-" + kind)
 }
 func (b *Town) RecapVoiceFelt(voice, feeling string) string {
-	if voice == "" { return "" }
+	if voice == "" {
+		return ""
+	}
 	return b.recapVoicePhrase("recap-voice-" + voice + "-felt-" + feeling)
 }
 func (b *Town) RecapVoiceFeltAfter(voice, feeling string) string {
-	if voice == "" { return "" }
+	if voice == "" {
+		return ""
+	}
 	return b.recapVoicePhrase("recap-voice-" + voice + "-felt-after-" + feeling)
 }
 func (b *Town) RecapVoiceQuiet(voice, part string) string {
-	if voice == "" { return "" }
+	if voice == "" {
+		return ""
+	}
 	return b.recapVoicePhrase("recap-voice-" + voice + "-quiet-" + part)
 }

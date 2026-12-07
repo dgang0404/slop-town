@@ -98,7 +98,7 @@ func TestTheDeadLieStill(t *testing.T) {
 	const player = "town/player"
 	c := deadVisitorTown(t)
 	b := c.town
-	if r := take(c, "town/spoon", "spoon"); r.Status != "accepted" {
+	if r := take(c, "town/object-2", "spoon"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	if r := c.Submit(player, spatialProposal(c, "look", ActionExamine, ActionArgs{Target: visitor})); r.Status != "accepted" ||
@@ -115,14 +115,14 @@ func TestTheDeadLieStill(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: visitor})); r.Code != "target_unavailable" {
 		t.Fatal("introduced to the dead", r)
 	}
-	if r := c.Submit(player, spatialProposal(c, "gift", ActionGive, ActionArgs{Target: "town/spoon", Container: visitor})); r.Message != "You need someone within reach to give it to." {
+	if r := c.Submit(player, spatialProposal(c, "gift", ActionGive, ActionArgs{Target: "town/object-2", Container: visitor})); r.Message != "You need someone within reach to give it to." {
 		t.Fatal("handed something to the dead", r)
 	}
 	if r := c.Submit(visitor, spatialProposal(c, "rise", ActionWait, ActionArgs{})); r.Status != "rejected" || r.Code != "actor_unavailable" {
 		t.Fatal("the dead acted", r)
 	}
 	// A dropped spoon clatters right beside them, and they hear nothing.
-	if r := c.Submit(player, spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/spoon"})); r.Status != "accepted" {
+	if r := c.Submit(player, spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/object-2"})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	for i := range 30 {

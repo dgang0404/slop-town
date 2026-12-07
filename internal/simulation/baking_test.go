@@ -8,7 +8,7 @@ import (
 
 func TestKneadAtThePrepBench(t *testing.T) {
 	const player, baker = "town/player", "town/baker"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 }
 
 func TestOlderPracticeDisallowsKneading(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

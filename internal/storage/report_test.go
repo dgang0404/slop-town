@@ -142,8 +142,9 @@ func TestWorkersPassOnAWitnessedItemTransfer(t *testing.T) {
 	}
 	start := checkpointAtHead(t, path, scope)
 	play := newAcceptancePlayer(t, "spoon")
-	const carry = "wait\ne\ne\nopen crate\ntake spoon\n"
-	const put = carry + "put it in crate\n"
+	_, holder, utensil := startingNames(t, path, scope)
+	carry := "wait\ne\ne\nopen " + holder + "\ntake " + utensil + "\n"
+	put := carry + "put it in " + holder + "\n"
 	play(path, carry, "")
 	before := checkpointAtHead(t, path, scope)
 	town := townBytes(t, path, scope)
@@ -154,13 +155,13 @@ func TestWorkersPassOnAWitnessedItemTransfer(t *testing.T) {
 	}
 	execSQL(t, path, "DROP TRIGGER fail_put")
 	heard := put + strings.Repeat("wait\n", 9) + "talk to porter\n7\ncancel\njournal leads\n"
-	if out := play(path, heard, ""); !strings.Contains(out, "Did the baker see me put the wooden spoon in the crate, as the porter said?") {
+	if out := play(path, heard, ""); !strings.Contains(out, "Did the baker see me put the "+utensil+" in the "+holder+", as the porter said?") {
 		t.Fatal(out)
 	}
 	visit := heard + "talk to baker\n4\ncancel\njournal accounts\njournal leads\n"
-	const direct = "The baker told me they saw me put the wooden spoon in the crate."
+	direct := "The baker told me they saw me put the " + utensil + " in the " + holder + "."
 	out := play(path, visit, "")
-	if !strings.Contains(out, "The porter said the baker saw me put the wooden spoon in the crate.") ||
+	if !strings.Contains(out, "The porter said the baker saw me put the "+utensil+" in the "+holder+".") ||
 		strings.Count(out, direct) != 1 || !strings.HasSuffix(out, "I have no accounts to follow up.\n") {
 		t.Fatal(out)
 	}

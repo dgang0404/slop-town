@@ -4,6 +4,7 @@ package storage_test
 import (
 	"bytes"
 	"errors"
+	"net/url"
 	"os/exec"
 	"path/filepath"
 	"reflect"
@@ -14,6 +15,22 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage"
 )
+
+func startingNames(t *testing.T, path string, scope simulation.Scope) (door, holder, utensil string) {
+	t.Helper()
+	b, err := storage.ReadTown(path, scope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prefix := url.PathEscape(scope.WorldID) + "/"
+	door = b.Entities[prefix+"door"].Name
+	holder = b.Entities[b.SupplyHolder].Name
+	utensil = b.Entities[prefix+"object-2"].Name
+	if door == "" || holder == "" || utensil == "" {
+		t.Fatal("missing catalog starting objects", door, holder, utensil, b.SupplyHolder)
+	}
+	return
+}
 
 func newAcceptancePlayer(t *testing.T, batch string) func(path, transcript, wantFailure string) string {
 	t.Helper()
@@ -48,7 +65,7 @@ func TestPhase4Acceptance(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	clean, restarted := filepath.Join(dir, "clean.sqlite"), filepath.Join(dir, "restarted.sqlite")
 	for _, path := range []string{clean, restarted} {
-		if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Resident: true}); err != nil {
+		if _, err := storage.OpenTownSceneWithSetup(path, scope, 42, player, simulation.TownSetup{Resident: true, LegacyRoom: true}); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := storage.SaveCheckpoint(path, scope); err != nil {

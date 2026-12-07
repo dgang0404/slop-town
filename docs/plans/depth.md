@@ -50,7 +50,7 @@ The older feature list below retains the later plans for memories, searching, li
 
 **Folder organization.** Keep technical references in the [architecture guide](../architecture/README.md), implementation plans here, and recorded decisions in [decisions](../decisions/). Start with a guide to the simulation files grouped by subject. Moving Go files into subfolders creates separate packages. Extract a package when it owns a distinct job and can be tested independently. Keep each test near the code it exercises.
 
-The documentation checkpoint passed `go test ./...` and Phase 0, including both expected smoke hashes. The bakery-free ordinary-play proof is documented in [village-ordinary-play.md](../printouts/village-ordinary-play.md) and enforced by `TestTownFreeTownOrdinaryPlay`. Retiring the practice-only `GenerateTown` bakery layout for all paths remains open under the top-priority bug.
+The documentation checkpoint passed `go test ./...` and Phase 0, including both expected smoke hashes. The bakery-free ordinary-play proof is documented in [village-ordinary-play.md](../printouts/village-ordinary-play.md) and enforced by `TestTownFreeTownOrdinaryPlay`. Normal practice games now use catalog rooms. Unsized practice games still take their staff posts from the fixture roster. Sized towns save the selected workplace’s posts and jobs.
 
 ## Proposed next ten after familiar greetings (3 December 2026)
 
@@ -772,3 +772,11 @@ A new sized town copies its street businesses from `street_business` in the offl
 Notebook towns require the workplace catalog; they no longer fall back to the v1 bakery layout. Mailboxes and phone extensions follow saved staff order, so a cook in the first post still has Box 2 and 201. Workroom rounds follow the catalog baking skill, and discreet-take notice treats any workplace staff the way it treated the baker. Seed 42's printed transcripts stay historical and were not replayed. `GenerateTown` remains for `LegacyRoom`, older-save generators, and tests that pin crate/spoon IDs.
 
 `go test -short ./...` passed. The routine smoke script matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: village ordinary play (remaining-work note). Seed 42 base-game printout was not replayed.
+
+## Practice rooms and historical replay (7 December 2026)
+
+Fresh practice and generated rooms retain the supply furniture and utensil descriptions from the offline catalog. The starting utensil clatters when dropped. Storage walkthroughs read the door, holder and utensil names from the committed town before issuing player commands. The historical Phase 4, Phase 5, introduction and missed-check-in walks start with their original room and retain their pinned replay hashes.
+
+The seed-42 [base-game printout](../printouts/town-42-base-game.md) was replayed and read. The script still reaches the cupboard and trades the mint sprig for the clerk’s pocket mirror. Three names in the historical script no longer reach the intended speakers. The current book ends with *As You Like It*. All 820 output lines matched a build of commit `e693af0`. The printed 931-line account records the earlier cast and ending.
+
+The full offline Go suite passed with the repository’s 45-minute timeout, including the seven bakery-free village starts and the 300-seed mystery check. The short suite, Go vet and smoke pack validation also passed. Both seed-42 SQLite smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

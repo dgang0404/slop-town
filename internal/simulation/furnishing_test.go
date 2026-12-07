@@ -8,7 +8,7 @@ import (
 )
 
 func TestGeneratedTownAccessAndVariety(t *testing.T) {
-	setup := townCatalog(TownSetup{Generated: true, LegacyRoom: true})
+	setup := townCatalog(TownSetup{Generated: true})
 	locations := make(map[[4]CellPosition]bool)
 	supplies := make(map[string]bool)
 	const prefix = "test%2Ftown/"
@@ -24,20 +24,21 @@ func TestGeneratedTownAccessAndVariety(t *testing.T) {
 		if err != nil || !reflect.DeepEqual(b, repeat) || clock.Tick() != 0 || clock.draws["furnishing"] != 5 {
 			t.Fatalf("seed %d changed on repeat or consumed the wrong draws: %v", seed, err)
 		}
+		holder, utensil := b.supplyHolderID(), b.startingUtensilID()
 		var layout [4]CellPosition
-		for i, id := range []string{"bakery-phone", "crate", "street-phone", "mint"} {
+		for i, id := range []string{"bakery-phone", holder[len(prefix):], "street-phone", "mint"} {
 			layout[i] = b.Entities[prefix+id].Placement.Cell
 		}
 		locations[layout] = true
 		prep := b.Entities[prefix+"baker"].Placement.Cell
 		contents := 0
 		for id, e := range b.Entities {
-			if e.Placement.HolderID == prefix+"crate" {
+			if e.Placement.HolderID == holder {
 				contents++
 				if e.Kind != Item || !e.Portable || e.Name == "" || e.CloseDetail == "" {
 					t.Fatalf("seed %d has unusable supply %s", seed, id)
 				}
-				if id != prefix+"spoon" {
+				if id != utensil {
 					supplies[e.Name] = true
 				}
 			}
@@ -60,8 +61,8 @@ func TestGeneratedTownAccessAndVariety(t *testing.T) {
 		for x := b.Entities[player].Placement.Cell.X; x < layout[1].X; x++ {
 			act(ActionMove, ActionArgs{Direction: East})
 		}
-		act(ActionOpen, ActionArgs{Target: prefix + "crate"})
-		act(ActionTake, ActionArgs{Target: prefix + "spoon"})
+		act(ActionOpen, ActionArgs{Target: holder})
+		act(ActionTake, ActionArgs{Target: utensil})
 	}
 	if len(locations) < 2 || len(supplies) != 3 {
 		t.Fatalf("got %d layouts and supplies %v", len(locations), supplies)
@@ -70,7 +71,7 @@ func TestGeneratedTownAccessAndVariety(t *testing.T) {
 }
 
 func TestFurnishingRejectsBlockedAccessAndPreservesClockOnFailure(t *testing.T) {
-	setup := townCatalog(TownSetup{Generated: true, LegacyRoom: true})
+	setup := townCatalog(TownSetup{Generated: true})
 	clock := NewTimeline(42)
 	draw(t, clock, "furnishing")
 	before := snapshot(t, clock)

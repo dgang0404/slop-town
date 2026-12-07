@@ -9,7 +9,7 @@ import (
 
 func TestReliefDuringResidentsBreaks(t *testing.T) {
 	for _, leave := range []bool{false, true} {
-		c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -51,7 +51,7 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 }
 
 func TestReliefFromPlayersOwnRest(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func TestReliefFromPlayersOwnRest(t *testing.T) {
 }
 
 func TestRestoreInvalidRelief(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +89,7 @@ func TestRestoreInvalidRelief(t *testing.T) {
 		id             string
 		version, turns int
 	}{
-		{"town/porter", practiceContentVersion, 1}, {"town/crate", emotionContentVersion, 1}, {"town/player", emotionContentVersion, -1}, {"town/baker", emotionContentVersion, reliefDuration + 1},
+		{"town/porter", practiceContentVersion, 1}, {"town/object-1", emotionContentVersion, 1}, {"town/player", emotionContentVersion, -1}, {"town/baker", emotionContentVersion, reliefDuration + 1},
 	} {
 		b := c.town
 		usePracticeVersion(b, tc.version)

@@ -255,6 +255,6 @@ func (b *Town) chimeIn(view Observation, asked string, choice DialogueChoice, ex
 	}
 	bestExchange.AskedFor = asked
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: best, Dialogue: bestExchange},
-		message: b.askChimeMessage(b.Entities[asked].Name, b.Entities[best].Name, bestExchange.Words, bestExchange.Reply),
+		message:  b.askChimeMessage(b.Entities[asked].Name, b.Entities[best].Name, bestExchange.Words, bestExchange.Reply),
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, true
 }

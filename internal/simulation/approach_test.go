@@ -24,11 +24,11 @@ func TestWalkArrivalUsesTheSelectedVisibleDestination(t *testing.T) {
 }
 
 func TestWalkInterruptedAtShopfront(t *testing.T) {
-	c, err := (TownSetup{Difficulty: Hard, Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, target = "town/player", "town/crate"
+	const player, target = "town/player", "town/object-1"
 	// Put the destination across the street, beyond the workers' meeting.
 	crate := c.town.Entities[target]
 	crate.Placement.Cell.X, crate.Placement.Cell.Y = 0, 0
@@ -56,7 +56,7 @@ func TestWalkInterruptedAtShopfront(t *testing.T) {
 }
 
 func TestWalkStopsOnLosingSight(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

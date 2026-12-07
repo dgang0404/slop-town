@@ -9,8 +9,8 @@ import (
 
 func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 	const player, baker, customer = "town/player", "town/baker", "town/customer"
-	const crate, door, spoon = "town/crate", "town/door", "town/spoon"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 2)
+	const crate, door, spoon = "town/object-1", "town/door", "town/object-2"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,8 +84,8 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 }
 
 func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
-	const player, crate = "town/player", "town/crate"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 2)
+	const player, crate = "town/player", "town/object-1"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,8 +119,8 @@ func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
 }
 
 func TestRestoreChecksCover(t *testing.T) {
-	const player, crate, spoon = "town/player", "town/crate", "town/spoon"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 2)
+	const player, crate, spoon = "town/player", "town/object-1", "town/object-2"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}

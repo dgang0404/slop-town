@@ -4,7 +4,7 @@ package simulation
 import "testing"
 
 func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
-	const baker, player, spoon, door = "town/baker", "town/player", "town/spoon", "town/door"
+	const baker, player, spoon, door = "town/baker", "town/player", "town/object-2", "town/door"
 	container := stealthPractice{Container: true}
 	both := stealthPractice{Floor: true, Container: true}
 	for _, tc := range []struct {
@@ -24,7 +24,7 @@ func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
 		{"older bakery", stealthPractice{}, stealthPractice{}, "here", ActionDiscreetTake, daylightContentVersion, "", ActionTake},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 5)
+			c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 5)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -64,8 +64,8 @@ func TestRestoreRejectsStealthPracticeOnItemsAndOldActors(t *testing.T) {
 	for _, tc := range []struct {
 		id      string
 		version int
-	}{{"town/spoon", stealthPracticeContentVersion}, {"town/player", daylightContentVersion}} {
-		c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 5)
+	}{{"town/object-2", stealthPracticeContentVersion}, {"town/player", daylightContentVersion}} {
+		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 5)
 		if err != nil {
 			t.Fatal(err)
 		}

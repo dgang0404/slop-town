@@ -9,21 +9,21 @@ import (
 )
 
 const (
-	actionWordingVersion           = 128
-	longActionWordingVersion       = 129
-	questWordingVersion            = 130
-	dialogueWordingVersion         = 133
-	talkMenuWordingVersion         = 141
-	dialogueReplyWordingVersion    = 142
-	dialogueComposedWordingVersion = 143
-	dialogueAnswerWordingVersion   = 144
-	dialogueMemoryWordingVersion   = 145
-	sceneNarrationWordingVersion   = 146
-	dialogueRelayWordingVersion    = 147
-	sightingClauseWordingVersion   = 148
-	witnessDetailWordingVersion    = 149
-	scenePresenceWordingVersion    = 150
-	narrationWordingVersion        = 151
+	actionWordingVersion             = 128
+	longActionWordingVersion         = 129
+	questWordingVersion              = 130
+	dialogueWordingVersion           = 133
+	talkMenuWordingVersion           = 141
+	dialogueReplyWordingVersion      = 142
+	dialogueComposedWordingVersion   = 143
+	dialogueAnswerWordingVersion     = 144
+	dialogueMemoryWordingVersion     = 145
+	sceneNarrationWordingVersion     = 146
+	dialogueRelayWordingVersion      = 147
+	sightingClauseWordingVersion     = 148
+	witnessDetailWordingVersion      = 149
+	scenePresenceWordingVersion      = 150
+	narrationWordingVersion          = 151
 	narrationDiscoveryWordingVersion = 152
 	journalProseWordingVersion       = 153
 	journalOutcomeWordingVersion     = 154

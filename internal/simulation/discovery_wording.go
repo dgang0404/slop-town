@@ -31,10 +31,10 @@ func (b *Town) discoveryLabelCandidates(name string) []string {
 }
 
 type discoveryLocationParse struct {
-	here             string
-	bearingPhrases   map[string]string
-	containerPrefix  string
-	legacyBearings   map[string]string
+	here            string
+	bearingPhrases  map[string]string
+	containerPrefix string
+	legacyBearings  map[string]string
 }
 
 func (b *Town) discoveryLocationParse() discoveryLocationParse {

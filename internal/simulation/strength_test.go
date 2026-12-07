@@ -22,7 +22,7 @@ func TestStrengthStarts(t *testing.T) {
 				t.Fatal(level, id, got)
 			}
 		}
-		if flour := b.Entities["town/flour"]; flour.Weight != flourSackWeight || flour.Placement.HolderID != "town/crate" || b.weightOf(b.Entities["town/spoon"]) != 1 {
+		if flour := b.Entities["town/flour"]; flour.Weight != flourSackWeight || flour.Placement.HolderID != "town/object-1" || b.weightOf(b.Entities["town/object-2"]) != 1 {
 			t.Fatal(flour)
 		}
 	}
@@ -34,7 +34,7 @@ func TestStrengthStarts(t *testing.T) {
 // crateTown puts the player beside the open crate with a given strength.
 func crateTown(t *testing.T, strength int) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,8 +91,8 @@ func TestStrengthLimitsWhatYouCarry(t *testing.T) {
 	b.Entities["town/pebble"] = SpatialEntity{Name: "pebble", Kind: Item, Portable: true, Placement: Placement{HolderID: "town/baker"}}
 	withTraits(b, "town/baker", func(e *SpatialEntity) { e.Strength = 1 })
 	moveTo(b, "town/baker", b.Entities["town/player"].Placement)
-	if r := c.Submit("town/player", spatialProposal(c, "give", ActionGive, ActionArgs{Target: "town/spoon", Container: "town/baker"})); r.Status == "accepted" ||
-		r.Message != "The baker can't carry the wooden spoon as well as everything they have." {
+	if r := c.Submit("town/player", spatialProposal(c, "give", ActionGive, ActionArgs{Target: "town/object-2", Container: "town/baker"})); r.Status == "accepted" ||
+		r.Message != "The baker can't carry the "+utensilName(b)+" as well as everything they have." {
 		t.Fatal(r)
 	}
 }
@@ -106,13 +106,13 @@ func TestStrengthGrowsWithWork(t *testing.T) {
 		if r := take(c, "town/flour", fmt.Sprint("lift-", i)); r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("put-", i), ActionPut, ActionArgs{Target: "town/flour", Container: "town/crate"})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("put-", i), ActionPut, ActionArgs{Target: "town/flour", Container: "town/object-1"})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 		if i == 0 {
 			// Lifting it again straight away doesn't count twice.
 			take(c, "town/flour", "again")
-			c.Submit("town/player", spatialProposal(c, "put-again", ActionPut, ActionArgs{Target: "town/flour", Container: "town/crate"}))
+			c.Submit("town/player", spatialProposal(c, "put-again", ActionPut, ActionArgs{Target: "town/flour", Container: "town/object-1"}))
 			if p := c.town.Entities["town/player"]; p.StrengthPractice != 1 {
 				t.Fatal("an hour's practice counted twice", p.StrengthPractice)
 			}
@@ -128,7 +128,7 @@ func TestStrengthGrowsWithWork(t *testing.T) {
 	}
 	// Light things are no practice.
 	before := c.town.Entities["town/player"].StrengthPractice
-	take(c, "town/spoon", "spoon")
+	take(c, "town/object-2", "spoon")
 	if c.town.Entities["town/player"].StrengthPractice != before {
 		t.Fatal("a spoon trained strength")
 	}
@@ -161,7 +161,7 @@ func TestBrokenStrengthIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Town){
 		"too strong":       func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Strength = 11 }) },
 		"weight on person": func(b *Town) { withTraits(b, "town/guest", func(e *SpatialEntity) { e.Weight = 3 }) },
-		"strong spoon":     func(b *Town) { withTraits(b, "town/spoon", func(e *SpatialEntity) { e.Strength = 3 }) },
+		"strong spoon":     func(b *Town) { withTraits(b, "town/object-2", func(e *SpatialEntity) { e.Strength = 3 }) },
 		"overloaded":       func(b *Town) { moveTo(b, "town/flour", Placement{HolderID: "town/player"}) },
 		"practice full": func(b *Town) {
 			withTraits(b, "town/player", func(e *SpatialEntity) { e.StrengthPractice = b.sessionsFor(e.Strength) })

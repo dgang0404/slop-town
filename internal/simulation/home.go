@@ -49,9 +49,9 @@ type homeStyle struct {
 	place            PerceptionKind
 	rooms            [roomHeight]string      // For a home with several rooms: which room each square is in.
 	roomPlaces       map[byte]PerceptionKind // How each room in rooms reads.
-	hosted           bool // It is a resident's place; the player stays there.
-	underWorkplace   bool // Reached from inside the bakery, not the street.
-	dim              bool // Daylight doesn't reach it.
+	hosted           bool                    // It is a resident's place; the player stays there.
+	underWorkplace   bool                    // Reached from inside the bakery, not the street.
+	dim              bool                    // Daylight doesn't reach it.
 }
 
 // homeStyles are the kinds of home, each a small floor plan with walls all

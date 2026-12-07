@@ -5,7 +5,7 @@ import "testing"
 
 func TestPackEpigraphPhrasesLoadFromCatalog(t *testing.T) {
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"murder", 1}, Epigraphs: &ListEdit[Epigraph]{
-		Mode: ListAdd,
+		Mode:    ListAdd,
 		Entries: []Epigraph{{"murder-most-foul", "Murder most foul, as in the best it is.", "Hamlet, Act 1, Scene 5"}},
 	}}})
 	if err != nil {
@@ -34,9 +34,9 @@ func TestPackGoalPhrasesLoadFromCatalog(t *testing.T) {
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"hedge", 1}, Goals: &ListEdit[Goal]{
 		Entries: []Goal{{
 			ID: "old-charms", Name: "learning the old charms",
-			Hope: "I'd like to learn the old charms my grandmother knew.",
-			Pull: "You find yourself wondering what charms this town keeps, and who would teach you.",
-			Done: "I learned the old charms at last.",
+			Hope:  "I'd like to learn the old charms my grandmother knew.",
+			Pull:  "You find yourself wondering what charms this town keeps, and who would teach you.",
+			Done:  "I learned the old charms at last.",
 			Lines: []string{"course-of-true-love"}, Touches: []string{BeatMet}, Play: "twelfth-night",
 		}},
 	}}})

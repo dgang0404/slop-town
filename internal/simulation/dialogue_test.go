@@ -10,7 +10,7 @@ import (
 
 func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +109,7 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 
 func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 	const player, porter = "town/player", "town/porter"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +139,7 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 	choice := choices[10]
 	p := spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: porter, Speech: choice.Line})
 	hidden := c.town.Entities[choice.Line.Topic]
-	hidden.Placement = Placement{HolderID: "town/crate"}
+	hidden.Placement = Placement{HolderID: "town/object-1"}
 	c.town.Entities[choice.Line.Topic] = hidden
 	if r := submitUnchanged(t, c, player, p); r.Code != "line_unavailable" {
 		t.Fatal(r)
@@ -154,7 +154,7 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 }
 
 func TestDialogueAnswersFromListenersOwnView(t *testing.T) {
-	const player, porter, spoon = "town/player", "town/porter", "town/spoon"
+	const player, porter, spoon = "town/player", "town/porter", "town/object-2"
 	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

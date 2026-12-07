@@ -9,7 +9,7 @@ import (
 // The other table talks while the workers check in with each other, so a
 // listener in the right spot can hear both circles. Nobody is told to listen.
 const (
-	tableTalkWords = "Shall we come back after closing?" // fallback when catalog unavailable
+	tableTalkWords   = "Shall we come back after closing?" // fallback when catalog unavailable
 	tableTopic       = "table"
 	maxOutgoing      = 10 // Placeholder scale from master design §13.1.
 	introvertedLevel = 3  // At or below this, someone is introverted in the moment and lets others answer for the table.

@@ -73,69 +73,69 @@ var journalRecapPhraseIDs = []string{
 }
 
 var journalRecapFallback = map[string]string{
-	"recap-frame-journal": "Looking back on the day: {lines}",
-	"recap-frame-sleep": "Looking back on the day: {lines}",
-	"recap-frame-story": "The day so far: {lines}",
-	"recap-empty": "Nothing much has happened today.",
-	"recap-beat-met": "I met {who}.",
-	"recap-beat-place": "I went to {where} for the first time.",
-	"recap-beat-let-in": "{Who} let me into {possessive} home.",
-	"recap-beat-rumor": "{Who} told me something about someone else.",
-	"recap-beat-lie-found": "I found out that what {who} told me wasn't true.",
-	"recap-beat-slip": "{Who}'s eyes slipped away from mine as {subject} told me.",
-	"recap-beat-death": "Word came that {who} had died.",
-	"recap-beat-found-dead": "I found {who} lying still, and {subject} {werent} breathing.",
-	"recap-beat-confronted": "I told {who} {possessive} story didn't hold up.",
-	"recap-beat-confession": "{Who} confessed to me.",
-	"recap-beat-called-out": "{Who} told me my story didn't hold up.",
-	"recap-beat-goal": "Something I'd long hoped for came true.",
-	"recap-beat-accused": "I accused {who}.",
-	"recap-beat-accused-by": "{Who} accused me.",
-	"recap-beat-hope": "I found myself thinking about what I hope for.",
-	"recap-beat-solved": "I named {who} as the one who did it, and it all came out.",
-	"recap-beat-escaped": "The trail went cold. {Who} got away with it.",
-	"recap-beat-helped": "I brought {who} what {theyd} asked for.",
-	"recap-beat-helped-by": "{Who} brought me what I'd asked for.",
-	"recap-beat-saw-fall": "I saw {who} fall.",
-	"recap-beat-weapon": "I found {who}, and it bore the mark of what had been done.",
-	"recap-beat-confided": "{Who} told me {subject} did it.",
-	"recap-beat-overheard": "I overheard {who} say {subject} did it.",
-	"recap-beat-caught": "I caught someone saying they'd done it, but not who.",
-	"recap-beat-condoled": "I told {who} I was sorry for {possessive} loss.",
-	"recap-beat-condoled-by": "{Who} came to say {subject} {were} sorry for my loss.",
-	"recap-felt-pleased": "{Who} made me glad.",
-	"recap-felt-irritated": "{Who} got on my nerves.",
-	"recap-felt-low": "I felt low about {who}.",
-	"recap-felt-embarrassed": "I felt foolish in front of {who}.",
-	"recap-felt-after-pleased": "It gladdened me.",
-	"recap-felt-after-irritated": "It rankled.",
-	"recap-felt-after-low": "It weighed on me.",
+	"recap-frame-journal":          "Looking back on the day: {lines}",
+	"recap-frame-sleep":            "Looking back on the day: {lines}",
+	"recap-frame-story":            "The day so far: {lines}",
+	"recap-empty":                  "Nothing much has happened today.",
+	"recap-beat-met":               "I met {who}.",
+	"recap-beat-place":             "I went to {where} for the first time.",
+	"recap-beat-let-in":            "{Who} let me into {possessive} home.",
+	"recap-beat-rumor":             "{Who} told me something about someone else.",
+	"recap-beat-lie-found":         "I found out that what {who} told me wasn't true.",
+	"recap-beat-slip":              "{Who}'s eyes slipped away from mine as {subject} told me.",
+	"recap-beat-death":             "Word came that {who} had died.",
+	"recap-beat-found-dead":        "I found {who} lying still, and {subject} {werent} breathing.",
+	"recap-beat-confronted":        "I told {who} {possessive} story didn't hold up.",
+	"recap-beat-confession":        "{Who} confessed to me.",
+	"recap-beat-called-out":        "{Who} told me my story didn't hold up.",
+	"recap-beat-goal":              "Something I'd long hoped for came true.",
+	"recap-beat-accused":           "I accused {who}.",
+	"recap-beat-accused-by":        "{Who} accused me.",
+	"recap-beat-hope":              "I found myself thinking about what I hope for.",
+	"recap-beat-solved":            "I named {who} as the one who did it, and it all came out.",
+	"recap-beat-escaped":           "The trail went cold. {Who} got away with it.",
+	"recap-beat-helped":            "I brought {who} what {theyd} asked for.",
+	"recap-beat-helped-by":         "{Who} brought me what I'd asked for.",
+	"recap-beat-saw-fall":          "I saw {who} fall.",
+	"recap-beat-weapon":            "I found {who}, and it bore the mark of what had been done.",
+	"recap-beat-confided":          "{Who} told me {subject} did it.",
+	"recap-beat-overheard":         "I overheard {who} say {subject} did it.",
+	"recap-beat-caught":            "I caught someone saying they'd done it, but not who.",
+	"recap-beat-condoled":          "I told {who} I was sorry for {possessive} loss.",
+	"recap-beat-condoled-by":       "{Who} came to say {subject} {were} sorry for my loss.",
+	"recap-felt-pleased":           "{Who} made me glad.",
+	"recap-felt-irritated":         "{Who} got on my nerves.",
+	"recap-felt-low":               "I felt low about {who}.",
+	"recap-felt-embarrassed":       "I felt foolish in front of {who}.",
+	"recap-felt-after-pleased":     "It gladdened me.",
+	"recap-felt-after-irritated":   "It rankled.",
+	"recap-felt-after-low":         "It weighed on me.",
 	"recap-felt-after-embarrassed": "I felt foolish.",
-	"recap-quiet-morning": "The morning passed quietly {where}.",
-	"recap-quiet-afternoon": "The afternoon passed quietly {where}.",
-	"recap-quiet-evening": "The evening passed quietly {where}.",
-	"recap-quiet-night": "The night passed quietly {where}.",
-	"recap-quiet-day": "The day passed quietly {where}.",
-	"recap-quiet-days": "The days passed quietly {where}.",
-	"remember-help": "You remember the day {who} brought you what you'd asked for.",
-	"remember-drawn-in": "You remember the day {who} drew you into the talk.",
-	"remember-lie": "You remember the story {who} told you that wasn't true.",
-	"remember-death": "You think of {who}, and that they're gone.",
-	"remember-quarrel": "You remember your falling-out with {who}.",
-	"remember-wedding": "You remember the day you married {who}.",
-	"narr-walk-arrival": "You reach the {object}.",
-	"journal-people-title": "People I’ve met",
-	"journal-people-no-intro": "I haven’t exchanged introductions with anyone yet.",
-	"journal-people-no-match": "I haven’t met anyone by that name.",
-	"journal-people-known": "I’ve known them from around town for a while.",
-	"journal-people-host": "They’re putting me up in their basement.",
-	"journal-people-intro-self": "I introduced myself",
-	"journal-people-heading": "The {name}",
-	"journal-people-noticed": "I noticed {detail}.",
-	"journal-people-quoted": "They said, “{words}”",
-	"journal-people-address": "Mailing address: {address}. Shared on {date}.",
-	"journal-people-phone": "Telephone: {number}. Shared on {date}.",
-	"journal-people-meeting-on": " on {date}.",
+	"recap-quiet-morning":          "The morning passed quietly {where}.",
+	"recap-quiet-afternoon":        "The afternoon passed quietly {where}.",
+	"recap-quiet-evening":          "The evening passed quietly {where}.",
+	"recap-quiet-night":            "The night passed quietly {where}.",
+	"recap-quiet-day":              "The day passed quietly {where}.",
+	"recap-quiet-days":             "The days passed quietly {where}.",
+	"remember-help":                "You remember the day {who} brought you what you'd asked for.",
+	"remember-drawn-in":            "You remember the day {who} drew you into the talk.",
+	"remember-lie":                 "You remember the story {who} told you that wasn't true.",
+	"remember-death":               "You think of {who}, and that they're gone.",
+	"remember-quarrel":             "You remember your falling-out with {who}.",
+	"remember-wedding":             "You remember the day you married {who}.",
+	"narr-walk-arrival":            "You reach the {object}.",
+	"journal-people-title":         "People I’ve met",
+	"journal-people-no-intro":      "I haven’t exchanged introductions with anyone yet.",
+	"journal-people-no-match":      "I haven’t met anyone by that name.",
+	"journal-people-known":         "I’ve known them from around town for a while.",
+	"journal-people-host":          "They’re putting me up in their basement.",
+	"journal-people-intro-self":    "I introduced myself",
+	"journal-people-heading":       "The {name}",
+	"journal-people-noticed":       "I noticed {detail}.",
+	"journal-people-quoted":        "They said, “{words}”",
+	"journal-people-address":       "Mailing address: {address}. Shared on {date}.",
+	"journal-people-phone":         "Telephone: {number}. Shared on {date}.",
+	"journal-people-meeting-on":    " on {date}.",
 }
 
 func (b *Town) recapPhrase(id string) string {
@@ -146,65 +146,121 @@ func (b *Town) recapPhrase(id string) string {
 	return b.phrase(id, fallback)
 }
 
-func (b *Town) RecapPlainBeat(kind string) string { return b.recapPhrase("recap-beat-" + kind) }
+func (b *Town) RecapPlainBeat(kind string) string    { return b.recapPhrase("recap-beat-" + kind) }
 func (b *Town) RecapPlainFelt(feeling string) string { return b.recapPhrase("recap-felt-" + feeling) }
-func (b *Town) RecapPlainFeltAfter(feeling string) string { return b.recapPhrase("recap-felt-after-" + feeling) }
+func (b *Town) RecapPlainFeltAfter(feeling string) string {
+	return b.recapPhrase("recap-felt-after-" + feeling)
+}
 func (b *Town) RecapPlainQuiet(part string) string { return b.recapPhrase("recap-quiet-" + part) }
 
 func RecapFrame(b *Town, frame string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	id := map[string]string{"journal": "recap-frame-journal", "sleep": "recap-frame-sleep", "story": "recap-frame-story"}[frame]
-	if id == "" { return "" }
+	if id == "" {
+		return ""
+	}
 	return b.recapPhrase(id)
 }
 
 func RecapEmpty(b *Town) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	return b.recapPhrase("recap-empty")
 }
 
 func RememberOnMeeting(b *Town, kind, who string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	id := "remember-" + kind
 	phrase := b.recapPhrase(id)
-	if phrase == "" { return "" }
+	if phrase == "" {
+		return ""
+	}
 	return strings.ReplaceAll(phrase, "{who}", who)
 }
 
 func NarrWalkArrival(b *Town, object string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	return b.fillPhrase("narr-walk-arrival", "You reach the "+object+".", map[string]string{"object": object})
 }
 
-func JournalPeopleTitle(b *Town) string { if b == nil { b = &Town{} }; return b.recapPhrase("journal-people-title") }
-func JournalPeopleNoIntro(b *Town) string { if b == nil { b = &Town{} }; return b.recapPhrase("journal-people-no-intro") }
-func JournalPeopleNoMatch(b *Town) string { if b == nil { b = &Town{} }; return b.recapPhrase("journal-people-no-match") }
-func JournalPeopleKnown(b *Town) string { if b == nil { b = &Town{} }; return b.recapPhrase("journal-people-known") }
-func JournalPeopleHost(b *Town) string { if b == nil { b = &Town{} }; return b.recapPhrase("journal-people-host") }
-func JournalPeopleIntroSelf(b *Town) string { if b == nil { b = &Town{} }; return b.recapPhrase("journal-people-intro-self") }
+func JournalPeopleTitle(b *Town) string {
+	if b == nil {
+		b = &Town{}
+	}
+	return b.recapPhrase("journal-people-title")
+}
+func JournalPeopleNoIntro(b *Town) string {
+	if b == nil {
+		b = &Town{}
+	}
+	return b.recapPhrase("journal-people-no-intro")
+}
+func JournalPeopleNoMatch(b *Town) string {
+	if b == nil {
+		b = &Town{}
+	}
+	return b.recapPhrase("journal-people-no-match")
+}
+func JournalPeopleKnown(b *Town) string {
+	if b == nil {
+		b = &Town{}
+	}
+	return b.recapPhrase("journal-people-known")
+}
+func JournalPeopleHost(b *Town) string {
+	if b == nil {
+		b = &Town{}
+	}
+	return b.recapPhrase("journal-people-host")
+}
+func JournalPeopleIntroSelf(b *Town) string {
+	if b == nil {
+		b = &Town{}
+	}
+	return b.recapPhrase("journal-people-intro-self")
+}
 func JournalPeopleHeading(b *Town, name string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	return b.fillPhrase("journal-people-heading", "The "+name, map[string]string{"name": name})
 }
 func JournalPeopleNoticed(b *Town, detail string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	return b.fillPhrase("journal-people-noticed", "I noticed "+detail+".", map[string]string{"detail": detail})
 }
 func JournalPeopleQuoted(b *Town, words string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	return b.fillPhrase("journal-people-quoted", `They said, “`+words+`”`, map[string]string{"words": words})
 }
 func JournalPeopleAddress(b *Town, address, date string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	vars := map[string]string{"address": address, "date": date}
 	return b.fillPhrase("journal-people-address", "Mailing address: "+address+". Shared on "+date+".", vars)
 }
 func JournalPeoplePhone(b *Town, number, date string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	vars := map[string]string{"number": number, "date": date}
 	return b.fillPhrase("journal-people-phone", "Telephone: "+number+". Shared on "+date+".", vars)
 }
 func JournalPeopleMeetingOn(b *Town, date string) string {
-	if b == nil { b = &Town{} }
+	if b == nil {
+		b = &Town{}
+	}
 	return b.fillPhrase("journal-people-meeting-on", " on "+date+".", map[string]string{"date": date})
 }

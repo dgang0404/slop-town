@@ -132,7 +132,7 @@ func TestSavedTrustIsChecked(t *testing.T) {
 	}{
 		{"trusted", map[string]int{guest: 3}, trustVersion, true},
 		{"self", map[string]int{player: 1}, trustVersion, false},
-		{"thing", map[string]int{"town/crate": 1}, trustVersion, false},
+		{"thing", map[string]int{"town/object-1": 1}, trustVersion, false},
 		{"zero", map[string]int{guest: 0}, trustVersion, false},
 		{"too much", map[string]int{guest: 11}, trustVersion, false},
 		{"old town", map[string]int{guest: 1}, complainVersion, false},

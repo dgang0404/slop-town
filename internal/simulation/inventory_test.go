@@ -11,9 +11,13 @@ import (
 const (
 	playerID = "town/player"
 	doorID   = "town/door"
-	crateID  = "town/crate"
-	spoonID  = "town/spoon"
+	crateID  = "town/object-1"
+	spoonID  = "town/object-2"
 )
+
+func doorName(b *Town) string    { return b.Entities[b.streetDoorID()].Name }
+func holderName(b *Town) string  { return b.Entities[b.supplyHolderID()].Name }
+func utensilName(b *Town) string { return b.Entities[b.startingUtensilID()].Name }
 
 func commitTownAction(t *testing.T, c *Coordinator, actor string, action ActionKind, args ActionArgs) (Proposal, Result) {
 	t.Helper()

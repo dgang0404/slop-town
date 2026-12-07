@@ -13,7 +13,7 @@ import (
 
 func townCoordinator(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, seed)
+	c, err := (TownSetup{}).NewCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,12 +130,12 @@ func TestTownMovementLimits(t *testing.T) {
 		{actor, ActionMove, ActionArgs{Direction: North}, "movement_blocked"},
 		{actor, ActionMove, ActionArgs{Direction: East}, "movement_blocked"},
 		{actor, ActionMove, ActionArgs{Direction: "southeast"}, "invalid_request"},
-		{actor, ActionMove, ActionArgs{Direction: West, Target: "town/spoon"}, "invalid_request"},
+		{actor, ActionMove, ActionArgs{Direction: West, Target: "town/object-2"}, "invalid_request"},
 		{actor, ActionOpen, ActionArgs{Target: "town/door"}, "target_unavailable"},
 		{actor, ActionOpen, ActionArgs{Target: "town/absent"}, "target_unavailable"},
-		{actor, ActionOpen, ActionArgs{Target: "town/spoon"}, "target_unavailable"},
+		{actor, ActionOpen, ActionArgs{Target: "town/object-2"}, "target_unavailable"},
 		{actor, ActionClose, ActionArgs{Target: "town/door", Direction: West}, "invalid_request"},
-		{"town/crate", ActionMove, ActionArgs{Direction: South}, "invalid_request"},
+		{"town/object-1", ActionMove, ActionArgs{Direction: South}, "invalid_request"},
 	} {
 		r := submitUnchanged(t, c, tc.actor, spatialProposal(c, "rejected", tc.action, tc.args))
 		if r.Status != "rejected" || r.Code != tc.code {

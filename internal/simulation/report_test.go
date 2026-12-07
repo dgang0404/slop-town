@@ -10,8 +10,8 @@ import (
 
 func TestEyewitnessReportAndRetelling(t *testing.T) {
 	const player, baker, porter, miller = "town/player", "town/baker", "town/porter", "town/miller"
-	const crate = "town/crate"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const crate = "town/object-1"
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,8 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	}
 	place(baker, outside)
 	place(porter, outside)
-	const attributed = "The porter told me they saw the miller open the crate."
+	box := holderName(b)
+	attributed := "The porter told me they saw the miller open the " + box + "."
 	find := func(from, to, words string) (SpeechLine, bool) {
 		t.Helper()
 		options, err := c.DialogueChoices(from, to)
@@ -68,7 +69,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	if _, ok := find(baker, player, attributed); ok {
 		t.Fatal("private observation appeared before anyone spoke")
 	}
-	const askWitness = "The baker said you saw the miller open the crate. Is that right?"
+	askWitness := "The baker said you saw the miller open the " + box + ". Is that right?"
 	if _, ok := find(player, porter, askWitness); ok {
 		t.Fatal("witness question appeared before the account reached the player")
 	}
@@ -79,7 +80,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	}
 	news := spatialProposal(c, "own-sightings", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})
 	answer, failure := b.resolveSpatial(player, news)
-	if failure != nil || strings.Contains(answer.payload.Dialogue.Reply, "open the crate") {
+	if failure != nil || strings.Contains(answer.payload.Dialogue.Reply, "open the "+box) {
 		t.Fatal("secondhand news appeared among firsthand sightings", answer, failure)
 	}
 	line, ok := find(baker, player, attributed)
@@ -92,7 +93,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 		t.Fatal(r)
 	}
 	r := say(baker, player, line)
-	if !strings.Contains(r.Message, attributed) || strings.Contains(r.Message, "spoon") {
+	if !strings.Contains(r.Message, attributed) || strings.Contains(r.Message, utensilName(b)) {
 		t.Fatal(r.Message)
 	}
 	b = c.town
@@ -108,7 +109,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	if _, ok := b.firsthandAt(player, report.SourceSequence); ok {
 		t.Fatal("retelling became a firsthand observation")
 	}
-	_, ok = find(player, baker, "Did the porter tell you they saw the miller open the crate?")
+	_, ok = find(player, baker, "Did the porter tell you they saw the miller open the "+box+"?")
 	if !ok {
 		t.Fatal("missing source confirmation")
 	}
@@ -148,8 +149,8 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	}
 
 	answerFromWitness := say(player, porter, query)
-	if !strings.Contains(answerFromWitness.Message, "The porter replies, “I saw the miller open the crate.”") ||
-		strings.Contains(answerFromWitness.Message, "spoon") {
+	if !strings.Contains(answerFromWitness.Message, "The porter replies, “I saw the miller open the "+box+".”") ||
+		strings.Contains(answerFromWitness.Message, utensilName(c.town)) {
 		t.Fatal(answerFromWitness.Message)
 	}
 	if _, ok := find(player, porter, askWitness); ok {
@@ -163,7 +164,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 }
 
 func TestReportSourcesAcrossSave(t *testing.T) {
-	c, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

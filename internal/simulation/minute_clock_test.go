@@ -92,7 +92,7 @@ func TestAMinuteClockTownHoldsADay(t *testing.T) {
 		}
 	}
 	// Without the setting a new town keeps the 24-turn day.
-	plain, err := (TownSetup{Practice: true, LegacyRoom: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	plain, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

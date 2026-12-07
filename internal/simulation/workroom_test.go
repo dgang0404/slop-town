@@ -71,9 +71,9 @@ func TestWorkroomRoundLeavesOtherItemsInPlace(t *testing.T) {
 	drawer := b.Entities["town/workbench"]
 	drawer.Open = true
 	b.Entities["town/workbench"] = drawer
-	spoon := b.Entities["town/spoon"]
+	spoon := b.Entities["town/object-2"]
 	spoon.Placement = Placement{HolderID: "town/workbench"}
-	b.Entities["town/spoon"] = spoon
+	b.Entities["town/object-2"] = spoon
 	if action := b.workroomRound(scope, "town/baker", "town/door", c.clock); action.kind != "" {
 		t.Fatal(action)
 	}

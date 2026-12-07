@@ -9,7 +9,7 @@ import (
 // On town time relief after a tiring walk lasts about an hour, not three minutes.
 func TestReliefLastsAboutAnHour(t *testing.T) {
 	const player = "town/player"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 	}
 
 	// A minute-clock save from before this step keeps three turns of relief.
-	older, err := (TownSetup{Practice: true, LegacyRoom: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +67,7 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 // save can hold that much but no more. Heavy answers come with the second table.
 func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 	const baker = "town/baker"
-	c, err := (TownSetup{Practice: true, LegacyRoom: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -20,9 +20,10 @@ func TestTownCoverAcrossRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	play := newAcceptancePlayer(t, "cover")
+	_, holder, _ := startingNames(t, path, scope)
 	start := checkpointAtHead(t, path, scope)
 	const opening = "wait\ne\ne\ne\nn\nwait\nwait\nwait\n"
-	const hide = opening + "hide behind the crate\n"
+	hide := opening + "hide behind the " + holder + "\n"
 	play(path, opening, "")
 	before := checkpointAtHead(t, path, scope)
 	town, history := townBytes(t, path, scope), inspectScope(t, path, scope)
@@ -32,25 +33,25 @@ func TestTownCoverAcrossRestart(t *testing.T) {
 		t.Fatal("interrupted hide changed the posture, witnesses, workers or clock")
 	}
 	execSQL(t, path, "DROP TRIGGER fail_cover")
-	if out := play(path, hide, ""); !strings.Contains(out, "You crouch behind the crate.") ||
+	if out := play(path, hide, ""); !strings.Contains(out, "You crouch behind the "+holder+".") ||
 		!strings.Contains(out, "From here you can no longer see") {
 		t.Fatal(out)
 	}
 	hidden := checkpointAtHead(t, path, scope)
 	look := play(path, "look\nactions\n", "")
-	if !strings.Contains(look, "You are crouching behind the crate.") || !strings.Contains(look, "  come out\n") ||
-		strings.Contains(look, "the baker ") || strings.Contains(look, "the porter") || strings.Contains(look, "hide behind the crate") {
+	if !strings.Contains(look, "You are crouching behind the "+holder+".") || !strings.Contains(look, "  come out\n") ||
+		strings.Contains(look, "the baker ") || strings.Contains(look, "the porter") || strings.Contains(look, "hide behind the "+holder) {
 		t.Fatal(look)
 	}
 	if checkpointAtHead(t, path, scope) != hidden {
 		t.Fatal("reading the scene or browsing actions changed the hiding turn")
 	}
-	const visit = hide + "listen\ncome out\ntalk to baker\n3\njournal\njournal accounts\n"
+	visit := hide + "listen\ncome out\ntalk to baker\n3\njournal\njournal accounts\n"
 	out := play(path, visit, "")
-	const report = "The baker told me they saw me hide behind the crate."
-	if !strings.Contains(out, "You hear footsteps.") || !strings.Contains(out, "The baker replies, “I saw you hide behind the crate.”") ||
-		strings.Count(out, "I crouched behind the crate.") != 1 || strings.Contains(out, "I was crouching behind the crate.") ||
-		!strings.Contains(out, "I stood up beside the crate.") || !strings.HasSuffix(out, report+"\n") {
+	report := "The baker told me they saw me hide behind the " + holder + "."
+	if !strings.Contains(out, "You hear footsteps.") || !strings.Contains(out, "The baker replies, “I saw you hide behind the "+holder+".”") ||
+		strings.Count(out, "I crouched behind the "+holder+".") != 1 || strings.Contains(out, "I was crouching behind the "+holder+".") ||
+		!strings.Contains(out, "I stood up beside the "+holder+".") || !strings.HasSuffix(out, report+"\n") {
 		t.Fatal(out)
 	}
 	head := checkpointAtHead(t, path, scope)

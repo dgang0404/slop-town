@@ -109,11 +109,11 @@ func (k PerceptionKind) SoundPhrase() string {
 
 func (b *Town) soundPhrase(k PerceptionKind) string {
 	ids := map[PerceptionKind]string{
-		Footsteps:  "sound-footsteps",
-		DoorCreak:  "sound-door-creak",
-		Clatter:    "sound-clatter",
-		Knock:      "sound-knock",
-		Thud:       "sound-thud",
+		Footsteps: "sound-footsteps",
+		DoorCreak: "sound-door-creak",
+		Clatter:   "sound-clatter",
+		Knock:     "sound-knock",
+		Thud:      "sound-thud",
 	}
 	if id := ids[k]; id != "" {
 		return b.phrase(id, soundPhraseDefault(k))
@@ -134,4 +134,3 @@ func (o JournalObservation) SameAs(other JournalObservation) bool {
 	}
 	return o == other
 }
-

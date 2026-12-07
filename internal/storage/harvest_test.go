@@ -41,9 +41,10 @@ func TestHarvestSurvivesRestartAndRetry(t *testing.T) {
 		}
 	}
 	cut := checkpointAtHead(t, path, scope)
-	store := pick + "examine it\ndrop it\ntake sprig\neast\nwalk to crate\nopen crate\nput sprig in crate\n"
+	_, holder, _ := startingNames(t, path, scope)
+	store := pick + "examine it\ndrop it\ntake sprig\neast\nwalk to " + holder + "\nopen " + holder + "\nput sprig in " + holder + "\n"
 	out = play(path, store+"look\njournal\n", "")
-	for _, expected := range []string{"You find the mint sprig in hand.", "You see the mint sprig in the crate.", "I harvested a mint sprig from the mint planter."} {
+	for _, expected := range []string{"You find the mint sprig in hand.", "You see the mint sprig in the " + holder + ".", "I harvested a mint sprig from the mint planter."} {
 		if strings.Count(out, expected) != 1 {
 			t.Fatalf("wanted one %q: %s", expected, out)
 		}
@@ -51,7 +52,7 @@ func TestHarvestSurvivesRestartAndRetry(t *testing.T) {
 	head := checkpointAtHead(t, path, scope)
 	out = play(path, store+"look\n", "")
 	if strings.Count(out, "already completed") != int(head.Tick) || checkpointAtHead(t, path, scope) != head ||
-		!strings.Contains(out, "You see the mint sprig in the crate.") {
+		!strings.Contains(out, "You see the mint sprig in the "+holder+".") {
 		t.Fatal("retry failed to preserve the stowed sprig", out)
 	}
 	count := 0

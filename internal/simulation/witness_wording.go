@@ -15,10 +15,10 @@ var observedVerbPhraseID = map[ActionKind]string{
 }
 
 var batchQualityPhraseID = map[int]string{
-	denseBatch:      "chronicle-batch-dense",
-	plainBatch:      "chronicle-batch-plain",
-	goodBatch:       "chronicle-batch-good",
-	excellentBatch:  "chronicle-batch-excellent",
+	denseBatch:     "chronicle-batch-dense",
+	plainBatch:     "chronicle-batch-plain",
+	goodBatch:      "chronicle-batch-good",
+	excellentBatch: "chronicle-batch-excellent",
 }
 
 const witnessWordingVersion = 166
