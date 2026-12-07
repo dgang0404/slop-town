@@ -28,7 +28,8 @@ type wordIndex struct {
 	workplaceKinds   []string
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
-	playerRoles      []string
+	playerRoles      []catalog.PlayerRole
+	roleAbilities    map[string][]catalog.RoleAbilityDelta
 	pronounSets      []catalog.PlayerProfile
 	identities       []catalog.CastIdentity
 	attractions      []string
@@ -134,19 +135,36 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := hints.Err(); err != nil {
 		return nil, err
 	}
-	roles, err := conn.QueryContext(ctx, "SELECT label FROM player_role ORDER BY id")
+	roles, err := conn.QueryContext(ctx, "SELECT id, label FROM player_role ORDER BY id")
 	if err != nil {
 		return nil, err
 	}
 	defer roles.Close()
 	for roles.Next() {
-		var label string
-		if err := roles.Scan(&label); err != nil {
+		var row catalog.PlayerRole
+		if err := roles.Scan(&row.ID, &row.Label); err != nil {
 			return nil, err
 		}
-		c.playerRoles = append(c.playerRoles, label)
+		c.playerRoles = append(c.playerRoles, row)
 	}
 	if err := roles.Err(); err != nil {
+		return nil, err
+	}
+	abilities, err := conn.QueryContext(ctx, "SELECT role_id, ability, delta FROM player_role_ability ORDER BY role_id, ability")
+	if err != nil {
+		return nil, err
+	}
+	defer abilities.Close()
+	c.roleAbilities = map[string][]catalog.RoleAbilityDelta{}
+	for abilities.Next() {
+		var roleID string
+		var row catalog.RoleAbilityDelta
+		if err := abilities.Scan(&roleID, &row.Name, &row.Delta); err != nil {
+			return nil, err
+		}
+		c.roleAbilities[roleID] = append(c.roleAbilities[roleID], row)
+	}
+	if err := abilities.Err(); err != nil {
 		return nil, err
 	}
 	pronouns, err := conn.QueryContext(ctx, "SELECT subject,object,possessive FROM pronoun_set ORDER BY id")
@@ -253,8 +271,18 @@ func PlayerProfile(draw func(string) uint64) (catalog.PlayerProfile, error) {
 		return catalog.PlayerProfile{}, fmt.Errorf("incomplete player identity catalog")
 	}
 	profile := c.pronounSets[draw("pronouns")%uint64(len(c.pronounSets))]
-	profile.Role = c.playerRoles[draw("role")%uint64(len(c.playerRoles))]
+	role := c.playerRoles[draw("role")%uint64(len(c.playerRoles))]
+	profile.RoleID, profile.Role = role.ID, role.Label
 	return profile, nil
+}
+
+// PlayerRoleAbilities returns starting ability nudges for a seeded role.
+func PlayerRoleAbilities(roleID string) ([]catalog.RoleAbilityDelta, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	return slices.Clone(c.roleAbilities[roleID]), nil
 }
 
 // CastIdentity picks a seeded identity and a seeded attraction. The draw

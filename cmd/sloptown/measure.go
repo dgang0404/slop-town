@@ -76,7 +76,7 @@ type measurement struct {
 }
 
 func measureSetup(n int) simulation.TownSetup {
-	return simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, CastIdentity: lexicon.CastIdentity, Practice: true, SecondTable: true, MinuteClock: true, Town: simulation.TownCustom, Population: n}
+	return simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Practice: true, SecondTable: true, MinuteClock: true, Town: simulation.TownCustom, Population: n}
 }
 
 func waitProposal(scope simulation.Scope, i int) simulation.Proposal {

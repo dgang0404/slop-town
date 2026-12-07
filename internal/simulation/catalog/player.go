@@ -1,9 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package catalog
 
+// PlayerRole is one seeded way the opening describes the player's situation.
+type PlayerRole struct {
+	ID, Label string
+}
+
 // PlayerProfile is a seeded role and pronouns for the person the player embodies.
 type PlayerProfile struct {
-	Role, Subject, Object, Possessive string
+	RoleID, Role, Subject, Object, Possessive string
+}
+
+// RoleAbilityDelta nudges one starting ability for a seeded player role.
+type RoleAbilityDelta struct {
+	Name  string
+	Delta int
 }
 
 // CastIdentity is one person's saved identity and who they are drawn to.

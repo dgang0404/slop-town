@@ -90,7 +90,9 @@ func (b *Town) giveTraits() {
 		if e.Kind != Actor {
 			continue
 		}
-		if id == player {
+		if id == player && b.ContentVersion >= roleLinkedVersion && b.Town != "" {
+			b.seedPlayerNature(&e)
+		} else if id == player {
 			for _, name := range traitNames {
 				*e.trait(name) = b.startingTrait(id, name)
 			}
@@ -105,9 +107,13 @@ func (b *Town) giveTraits() {
 // The player starts in the middle in these content versions. Stable seeded
 // expression styles use this same source rather than a mutable trait.
 func (b *Town) startingTrait(id, name string) int {
-	if id == url.PathEscape(b.WorldID)+"/player" {
+	if id == b.playerID() && (b.ContentVersion < roleLinkedVersion || b.Town == "") {
 		return traitMiddle
 	}
+	return b.seededTrait(id, name)
+}
+
+func (b *Town) seededTrait(id, name string) int {
 	return 1 + int(seededSample(b.Seed, "trait/"+traitSeedName(name)+"/"+id, 0)%10)
 }
 

@@ -49,7 +49,7 @@ func (b *Town) giveCoordination() {
 			continue
 		}
 		switch {
-		case id == b.playerID():
+		case id == b.playerID() && !b.seedsPlayerStats():
 			e.Coordination = startingCoordination(b.Difficulty)
 		case b.experiencedAt(id, "coordination"):
 			e.Coordination = 4 + int(seededSample(b.Seed, "coordination/"+id, 0)%5) // Shaping dough takes deft hands: 4 to 8.

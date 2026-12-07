@@ -54,7 +54,7 @@ func (b *Town) giveStrength() {
 			continue
 		}
 		switch {
-		case id == b.playerID():
+		case id == b.playerID() && !b.seedsPlayerStats():
 			e.Strength = startingStrength(b.Difficulty)
 		case b.experiencedAt(id, "strength"):
 			e.Strength = 5 + int(seededSample(b.Seed, "strength/"+id, 0)%4) // Their work keeps them strong: 5 to 8.

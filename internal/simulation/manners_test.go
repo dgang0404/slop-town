@@ -136,6 +136,10 @@ func TestSympathyForTheGrieving(t *testing.T) {
 			continue
 		}
 		b := c.town
+		withTraits(b, player, func(e *SpatialEntity) {
+			e.Warm, e.Curious, e.Careful, e.Nerves = traitMiddle, traitMiddle, traitMiddle, traitMiddle
+			e.Outgoing, e.OutgoingStart = middleOutgoing, middleOutgoing
+		})
 		var who string
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			if id := b.TownsfolkID(n); b.mourns(id) != "" && b.Entities[id].aware() {

@@ -26,6 +26,9 @@ func townCatalog(setup TownSetup) TownSetup {
 	if setup.PlayerProfile == nil {
 		setup.PlayerProfile = lexicon.PlayerProfile
 	}
+	if setup.PlayerRoleAbilities == nil {
+		setup.PlayerRoleAbilities = lexicon.PlayerRoleAbilities
+	}
 	if setup.CastIdentity == nil {
 		setup.CastIdentity = lexicon.CastIdentity
 	}
@@ -36,6 +39,8 @@ func townCatalog(setup TownSetup) TownSetup {
 func withoutSizedTownExtras(e SpatialEntity) SpatialEntity {
 	e.PronounSubject, e.PronounObject, e.PronounPossessive = "", "", ""
 	e.Identity, e.IdentityPhrase, e.Attraction = "", "", ""
-	e.IdentityName, e.PlayerRole = "", ""
+	e.LowAt, e.GoodAt = 0, 0
+	e.OutgoingStart = 0
+	e.IdentityName, e.PlayerRole, e.PlayerRoleID = "", "", ""
 	return e
 }

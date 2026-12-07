@@ -49,7 +49,7 @@ func (b *Town) givePerception() {
 			continue
 		}
 		e.Perception = min(max(perceptionAptitude(b.Seed, id)/2, 1), maxPerception)
-		if id == b.playerID() {
+		if id == b.playerID() && !b.seedsPlayerStats() {
 			e.Perception = startingPerception(b.Difficulty)
 		} else if b.experiencedAt(id, "perception") {
 			e.Perception = min(maxPerception, e.Perception+1)

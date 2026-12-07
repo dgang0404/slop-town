@@ -64,7 +64,7 @@ func (b *Town) giveEmotionalEndurance() {
 			continue
 		}
 		e.EmotionalEndurance = 3 + int(seededSample(b.Seed, "emotional-endurance/"+id, 0)%6)
-		if id == b.playerID() {
+		if id == b.playerID() && !b.seedsPlayerStats() {
 			e.EmotionalEndurance = startingEmotionalEndurance(b.Difficulty)
 		}
 		b.Entities[id] = e

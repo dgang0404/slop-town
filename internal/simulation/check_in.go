@@ -29,7 +29,7 @@ var checkInAnswers = map[workCondition]struct{ reply, remembered string }{
 func (b *Town) conditionOf(id string) workCondition {
 	e := b.Entities[id]
 	c := e.workCondition()
-	if c == doingFine && b.ContentVersion >= talkPauseVersion && e.Mood <= -moodShown {
+	if c == doingFine && b.ContentVersion >= talkPauseVersion && b.feelsLow(e) {
 		return shaken
 	}
 	return c

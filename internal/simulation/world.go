@@ -61,12 +61,16 @@ type SpatialEntity struct {
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
 	PlayerRole           string `json:",omitempty"` // How the opening describes their situation, from the catalog.
+	PlayerRoleID         string `json:",omitempty"` // Catalog id for the role, for saved ability nudges.
 	PronounSubject       string `json:",omitempty"`
 	PronounObject        string `json:",omitempty"`
 	PronounPossessive    string `json:",omitempty"`
 	Identity             string `json:",omitempty"` // Grown person's saved identity, such as "trans woman". Not derived from name, personality or pronouns.
 	IdentityPhrase       string `json:",omitempty"` // How a sentence says it: "a trans woman".
 	Attraction           string `json:",omitempty"` // Who they are drawn to, drawn separately from identity.
+	LowAt                int    `json:",omitempty"` // Mood at or below -LowAt is low spirits. Empty keeps the shared line of 2.
+	GoodAt               int    `json:",omitempty"` // Mood at or above GoodAt is good spirits. Empty keeps the shared line of 2.
+	OutgoingStart        int    `json:",omitempty"` // Outgoing at creation, for growth checks when the role set it.
 	Kind                 EntityKind
 	Placement            Placement
 	Open                 bool
@@ -219,18 +223,19 @@ type Town struct {
 // TownSetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type TownSetup struct {
-	Workplace     func(func(string) uint64) (catalog.Workplace, error)              `json:"-"`
-	Furnishings   func(func(string) uint64) (string, string, string, string, error) `json:"-"`
-	FoodCatalog   func(func(string) uint64) (string, string, string, error)         `json:"-"`
-	RoomFixtures  func(string, func(string) uint64) ([]catalog.RoomFixture, error)  `json:"-"`
-	Phrases       func(string) (string, error)                                      `json:"-"`
-	Pronouns      func(func(string) uint64) (string, string, string, error)         `json:"-"`
-	PlayerProfile func(func(string) uint64) (catalog.PlayerProfile, error)          `json:"-"`
-	CastIdentity  func(func(string) uint64) (catalog.CastIdentity, error)           `json:"-"`
-	Resident      bool
-	Practice      bool // Includes both workers in a bakery with use-based endurance.
-	Workroom      bool // Add a linked workroom to a generated bakery.
-	Generated     bool // Furnish a new practice bakery from its seed.
+	Workplace           func(func(string) uint64) (catalog.Workplace, error)              `json:"-"`
+	Furnishings         func(func(string) uint64) (string, string, string, string, error) `json:"-"`
+	FoodCatalog         func(func(string) uint64) (string, string, string, error)         `json:"-"`
+	RoomFixtures        func(string, func(string) uint64) ([]catalog.RoomFixture, error)  `json:"-"`
+	Phrases             func(string) (string, error)                                      `json:"-"`
+	Pronouns            func(func(string) uint64) (string, string, string, error)         `json:"-"`
+	PlayerProfile       func(func(string) uint64) (catalog.PlayerProfile, error)          `json:"-"`
+	PlayerRoleAbilities func(string) ([]catalog.RoleAbilityDelta, error)                  `json:"-"`
+	CastIdentity        func(func(string) uint64) (catalog.CastIdentity, error)           `json:"-"`
+	Resident            bool
+	Practice            bool // Includes both workers in a bakery with use-based endurance.
+	Workroom            bool // Add a linked workroom to a generated bakery.
+	Generated           bool // Furnish a new practice bakery from its seed.
 	// SecondTable seats a guest and a clerk around the corner in a practice bakery.
 	SecondTable bool
 	// MinuteClock makes each turn one minute of town time, starting at 7:00.
@@ -368,6 +373,10 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// playerSeededStatsVersion (140, in player_stats.go): a sized town draws the player's starting stats from the seed, as residents do.
+	// roleLinkedVersion (139, in role_abilities.go): the player's seeded role nudges starting abilities and their nature is drawn, not fixed at the middle.
+	// moodThresholdVersion (138, in mood_threshold.go): where low and good spirits begin differs by person.
+	// familyIdentityVersion (137, in cast_identity.go): a sentence about a partner names their saved identity.
 	// castIdentityVersion (136, in cast_identity.go): a grown person has a saved identity and attraction, drawn apart from name, personality and pronouns.
 	// narrationPronounVersion (135, in speech_pronouns.go): check-ins, introductions and narration use the person's saved pronouns.
 	// speechPronounVersion (134, in speech_pronouns.go): rumors and reported sightings use the person's saved pronouns.
@@ -391,7 +400,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = castIdentityVersion
+	latestContentVersion = playerSeededStatsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -434,7 +443,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addStreet()
-		b.ContentVersion = castIdentityVersion
+		b.ContentVersion = playerSeededStatsVersion
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
@@ -491,11 +500,17 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.giveCharm()
 		b.giveCoordination()
 		b.givePerception()
+		if err := setup.applyPlayerRoleAbilities(b); err != nil {
+			return nil, err
+		}
 		if practice {
 			b.addHome() // Before the history: a basement's host knows the player.
 		}
 		b.startKnown()
 		b.addQuests()
+	}
+	if err == nil && b != nil {
+		b.seedMoodThresholds()
 	}
 	return b, err
 }
@@ -761,6 +776,12 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validateCastIdentity(); err != nil {
+		return err
+	}
+	if err := b.validateMoodLines(); err != nil {
+		return err
+	}
+	if err := b.validatePlayerRoleAbilities(); err != nil {
 		return err
 	}
 	if b.ContentVersion >= bakingContentVersion {

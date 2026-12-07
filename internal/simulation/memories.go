@@ -128,7 +128,7 @@ func (b *Town) memoryReply(id string, m KeptMemory) string {
 	case memoryLie:
 		return "I keep thinking about the story " + who + " told me. None of it was true."
 	case memoryWed:
-		return "I keep thinking of the day I married " + who + "."
+		return "I keep thinking of the day I married " + b.namedAs(m.About) + "."
 	case memoryQuarel:
 		return "I keep thinking about the falling-out I had with " + who + "."
 	case memoryHelp:

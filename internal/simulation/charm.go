@@ -58,7 +58,7 @@ func (b *Town) giveCharm() {
 			continue
 		}
 		switch {
-		case id == b.playerID():
+		case id == b.playerID() && !b.seedsPlayerStats():
 			e.Charm = startingCharm(b.Difficulty)
 		case b.experiencedAt(id, "charm"):
 			e.Charm = 4 + int(seededSample(b.Seed, "charm/"+id, 0)%5) // Their rounds are spent with people: 4 to 8.

@@ -68,7 +68,7 @@ var griefFaces = map[string]string{
 // griefFace is how someone's grief shows to others now, or "".
 func (b *Town) griefFace(id string) string {
 	e := b.Entities[id]
-	if !b.hasDeathHits() || e.Kind != Actor || e.Dead || e.Mood > -moodShown || b.mourns(id) == "" {
+	if !b.hasDeathHits() || e.Kind != Actor || e.Dead || !b.feelsLow(e) || b.mourns(id) == "" {
 		return ""
 	}
 	if b.hidesGrief(id) {

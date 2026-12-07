@@ -274,9 +274,9 @@ func (b *Town) Ties(id string) string {
 	var ties []string
 	switch {
 	case e.Married:
-		ties = append(ties, "married to "+b.Entities[e.Partner].Name)
+		ties = append(ties, "married to "+b.namedAs(e.Partner))
 	case e.Partner != "":
-		ties = append(ties, "dating "+b.Entities[e.Partner].Name)
+		ties = append(ties, "dating "+b.namedAs(e.Partner))
 	}
 	if len(e.Parents) > 0 {
 		ties = append(ties, "child of "+b.Entities[e.Parents[0]].Name+" and "+b.Entities[e.Parents[1]].Name)

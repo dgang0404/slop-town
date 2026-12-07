@@ -26,7 +26,7 @@ func TestNeedWeights(t *testing.T) {
 			t.Fatal(id, "work", w)
 		}
 	}
-	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
+	withTraits(b, player, func(e *SpatialEntity) { e.Goal = ""; e.Outgoing = middleOutgoing })
 	if w := b.needWeights(player); w[needFamily] != 0 || w[needWork] != 0 || w[needCompany] != 5 {
 		t.Fatal("the player's needs", w)
 	}

@@ -38,9 +38,9 @@ type DayRecap struct {
 func (b *Town) voiceOf(id string) string {
 	e := b.Entities[id]
 	switch {
-	case b.ContentVersion >= moodVersion && e.Mood <= -moodShown:
+	case b.feelsLow(e):
 		return VoiceLow
-	case b.ContentVersion >= moodVersion && e.Mood >= moodShown:
+	case b.feelsGood(e):
 		return VoiceBright
 	case b.prickly(id):
 		return VoiceBlunt

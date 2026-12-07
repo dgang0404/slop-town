@@ -9,6 +9,24 @@ INSERT INTO player_role(id, label) VALUES
  ('visitor','visitor'),
  ('drifter','drifter');
 
+-- Each role nudges a few starting abilities. The player still gets a full
+-- seeded nature; the role only leans it.
+CREATE TABLE player_role_ability (
+ role_id TEXT NOT NULL,
+ ability TEXT NOT NULL,
+ delta INTEGER NOT NULL,
+ PRIMARY KEY (role_id, ability)
+) WITHOUT ROWID;
+INSERT INTO player_role_ability(role_id, ability, delta) VALUES
+ ('newcomer','curious',1),
+ ('newcomer','perception',1),
+ ('traveler','outgoing',1),
+ ('traveler','endurance',1),
+ ('visitor','charm',1),
+ ('visitor','warm',1),
+ ('drifter','coordination',1),
+ ('drifter','nerves',1);
+
 CREATE TABLE pronoun_set (
  id TEXT NOT NULL PRIMARY KEY,
  subject TEXT NOT NULL,

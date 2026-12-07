@@ -32,11 +32,9 @@ func (b *Town) moodStep() int {
 // moodShift is how a mood moves readiness to speak.
 func (b *Town) moodShift(e SpatialEntity) int {
 	switch {
-	case b.ContentVersion < moodVersion:
-		return 0
-	case e.Mood >= moodShown:
+	case b.feelsGood(e):
 		return 1
-	case e.Mood <= -moodShown:
+	case b.feelsLow(e):
 		return -1
 	}
 	return 0
@@ -44,7 +42,7 @@ func (b *Town) moodShift(e SpatialEntity) int {
 
 // lowStep lengthens an unsettling feeling's step for someone in a low mood.
 func (b *Town) lowStep(e SpatialEntity, step int) int {
-	if b.ContentVersion >= moodVersion && e.Mood <= -moodShown {
+	if b.feelsLow(e) {
 		return step * 3 / 2
 	}
 	return step

@@ -28,6 +28,7 @@ func offered(c *Coordinator, to, words string) bool {
 // showing, the line isn't there.
 func TestConsoling(t *testing.T) {
 	c := townWith(t, 1, TownTown, 0, -1, nil)
+	withTraits(c.town, player, func(e *SpatialEntity) { e.Warm = traitMiddle })
 	withTraits(c.town, guest, func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 2, 30 })
 	if offered(c, guest, consoleWords) {
 		t.Fatal("someone of middling warmth was offered it")

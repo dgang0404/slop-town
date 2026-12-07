@@ -89,6 +89,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if low, good, swing, err := storage.TownMoodPace(*path, scope, *actor); err == nil && swing > 0 {
 			fmt.Fprintf(stdout, "Mood pace: low spirits fade a step every %d turns, good spirits every %d; each feeling moves the mood %d step(s).\n", low, good, swing)
 		}
+		if low, good, err := storage.TownMoodLines(*path, scope, *actor); err == nil && low > 0 && good > 0 {
+			fmt.Fprintf(stdout, "Spirits: low from -%d, good from +%d.\n", low, good)
+		}
 		if pace, goal, err := storage.TownPleasure(*path, scope, *actor); err == nil && pace > 0 {
 			fmt.Fprintf(stdout, "Pleasure: fades a step every %d turns; a goal brings %d step(s). Prickly people sometimes shrug off thanks.\n", pace, goal)
 		}

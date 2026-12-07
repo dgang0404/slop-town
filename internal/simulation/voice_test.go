@@ -21,7 +21,7 @@ func TestTheVoiceOfTheStory(t *testing.T) {
 	for _, c := range []struct {
 		mood, warm int
 		want       string
-	}{{-moodShown, 8, VoiceLow}, {moodShown, 2, VoiceBright}, {0, 2, VoiceBlunt}, {0, 8, VoiceWarm}, {0, 5, VoicePlain}} {
+	}{{-maxMood, 8, VoiceLow}, {maxMood, 2, VoiceBright}, {0, 2, VoiceBlunt}, {0, 8, VoiceWarm}, {0, 5, VoicePlain}} {
 		set(c.mood, c.warm)
 		if got := b.voiceOf(player); got != c.want {
 			t.Fatal(c, got)

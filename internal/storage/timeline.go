@@ -157,6 +157,9 @@ func OpenTownSceneWithSetup(path string, scope simulation.Scope, seed int64, act
 		if setup.PlayerProfile == nil {
 			setup.PlayerProfile = lexicon.PlayerProfile
 		}
+		if setup.PlayerRoleAbilities == nil {
+			setup.PlayerRoleAbilities = lexicon.PlayerRoleAbilities
+		}
 		if setup.Pronouns == nil {
 			setup.Pronouns = lexicon.Pronouns
 		}
@@ -381,6 +384,19 @@ func TownMoodPace(path string, scope simulation.Scope, actor string) (low, good,
 	}
 	low, good, swing = town.MoodPaceOf(actor)
 	return low, good, swing, nil
+}
+
+// TownMoodLines returns where a saved person's low and good spirits begin, for developer tools.
+func TownMoodLines(path string, scope simulation.Scope, actor string) (low, good int, err error) {
+	town, err := readTown(path, scope)
+	if err != nil {
+		return 0, 0, err
+	}
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
+		return 0, 0, fmt.Errorf("no saved actor %q", actor)
+	}
+	low, good = town.MoodLinesOf(actor)
+	return low, good, nil
 }
 
 // BakeryPleasure returns a saved character's pleasure pace and goal joy, for developer tools.

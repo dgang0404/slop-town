@@ -25,6 +25,7 @@ func (setup TownSetup) addPlayerIdentity(b *Town) error {
 		return err
 	}
 	player.IdentityName = name
+	player.PlayerRoleID = profile.RoleID
 	player.PlayerRole = profile.Role
 	player.PronounSubject = profile.Subject
 	player.PronounObject = profile.Object
@@ -97,6 +98,9 @@ func (b *Town) validatePlayerIdentity() error {
 	player := b.Entities[b.playerID()]
 	if player.IdentityName == "" || player.PlayerRole == "" || player.PronounSubject == "" || player.PronounObject == "" || player.PronounPossessive == "" {
 		return fmt.Errorf("missing seeded player identity")
+	}
+	if b.ContentVersion >= roleLinkedVersion && player.PlayerRoleID == "" {
+		return fmt.Errorf("missing seeded player role id")
 	}
 	if b.Phrases["player-intro"] == "" {
 		return fmt.Errorf("missing player intro phrase")

@@ -563,11 +563,11 @@ func (b *Town) knownRole(id string) string {
 	}
 	switch {
 	case e.Married && b.Entities[e.Partner].Dead && b.Mystery != nil && b.Mystery.Found: // Once word has spread.
-		return "married to the late " + b.theName(e.Partner)
+		return "married to the late " + b.namedAs(e.Partner)
 	case e.Married:
-		return "married to " + b.theName(e.Partner)
+		return "married to " + b.namedAs(e.Partner)
 	case e.Partner != "":
-		return "walking out with " + b.theName(e.Partner)
+		return "walking out with " + b.namedAs(e.Partner)
 	case len(e.Parents) > 0:
 		return b.theName(e.Parents[0]) + "'s child"
 	}

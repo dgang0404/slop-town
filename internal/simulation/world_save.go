@@ -64,10 +64,16 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 			}
 			starts[prefix+role] = start
 		}
-		// The player starts in the middle of the scale from tableWaysVersion.
+		// The player starts in the middle of the scale from tableWaysVersion,
+		// unless a sized town drew their outgoing from the seed (roleLinkedVersion).
 		want := 0
 		if b.ContentVersion >= tableWaysVersion {
 			want = middleOutgoing
+			if b.ContentVersion >= roleLinkedVersion && b.Town != "" {
+				if start := b.Entities[prefix+"player"].OutgoingStart; start != 0 {
+					want = start
+				}
+			}
 		}
 		if b.Entities[prefix+"player"].Outgoing != want+b.Entities[prefix+"player"].Grown {
 			return nil, fmt.Errorf("invalid outgoing level for the player")

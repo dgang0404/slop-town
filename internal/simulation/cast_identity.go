@@ -7,6 +7,24 @@ import "fmt"
 // person. The draws do not use their name, personality or pronouns.
 const castIdentityVersion = 136
 
+// familyIdentityVersion names a saved identity in a sentence that is already
+// about that person: a marriage, a courtship, or the day someone married them.
+const familyIdentityVersion = 137
+
+// namedAs is how a sentence names this person. From familyIdentityVersion a
+// saved identity follows the name: “Hazel, a trans woman”.
+func (b *Town) namedAs(id string) string {
+	name := b.theName(id)
+	if b.ContentVersion < familyIdentityVersion {
+		return name
+	}
+	phrase := b.Entities[id].IdentityPhrase
+	if phrase == "" {
+		return name
+	}
+	return name + ", " + phrase
+}
+
 func (setup TownSetup) seedCastIdentity(b *Town) error {
 	if b.ContentVersion < castIdentityVersion || setup.CastIdentity == nil {
 		return nil

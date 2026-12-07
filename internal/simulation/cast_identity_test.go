@@ -12,7 +12,7 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 	var transPronouns, theyNotNonbinary bool
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
-	if b.ContentVersion != castIdentityVersion {
+	if b.ContentVersion != latestContentVersion {
 		t.Fatal(b.ContentVersion)
 	}
 	for seed := int64(1); seed <= 30; seed++ {
@@ -46,7 +46,16 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 			if line == intro {
 				continue
 			}
-			if strings.Contains(line, "trans ") || strings.Contains(line, "nonbinary") || strings.Contains(line, "Attracted") {
+			// A line that already names a partner may follow the name with
+			// their saved identity. The phrase on its own is still out.
+			shown := line
+			for _, person := range town.Entities {
+				if person.IdentityPhrase == "" || person.Name == "" {
+					continue
+				}
+				shown = strings.ReplaceAll(shown, person.Name+", "+person.IdentityPhrase, person.Name)
+			}
+			if strings.Contains(shown, "trans ") || strings.Contains(shown, "nonbinary") || strings.Contains(shown, "Attracted") {
 				t.Fatal("someone else's identity in the preview:", line)
 			}
 		}

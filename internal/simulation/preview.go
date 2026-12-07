@@ -91,9 +91,9 @@ func (b *Town) preview() []string {
 		}
 		switch {
 		case e.Married:
-			about = append(about, "married to "+b.Entities[e.Partner].Name)
+			about = append(about, "married to "+b.namedAs(e.Partner))
 		case e.Partner != "":
-			about = append(about, "walking out with "+b.Entities[e.Partner].Name)
+			about = append(about, "walking out with "+b.namedAs(e.Partner))
 		}
 		if address := b.Address(id); address != "" {
 			about = append(about, "lives at "+address)

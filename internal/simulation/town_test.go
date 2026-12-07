@@ -19,7 +19,7 @@ func townOf(t *testing.T, seed int64, size string, population int, content *Town
 // townWith is a town with the businesses asked for, or as many as the seed picks for -1.
 func townWith(t *testing.T, seed int64, size string, population, businesses int, content *TownContent) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, CastIdentity: lexicon.CastIdentity, Town: size, Population: population,
+	c, err := (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: size, Population: population,
 		Businesses: businesses, BusinessesChosen: businesses >= 0, Content: content}).NewCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {
 		t.Fatal(err)

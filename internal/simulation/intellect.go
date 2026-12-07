@@ -59,7 +59,7 @@ func (b *Town) giveIntellect() {
 			continue
 		}
 		switch {
-		case id == b.playerID():
+		case id == b.playerID() && !b.seedsPlayerStats():
 			e.Intellect = startingIntellect(b.Difficulty)
 		case b.experiencedAt(id, "intellect"):
 			e.Intellect = 4 + int(seededSample(b.Seed, "intellect/"+id, 0)%4) // Baking takes some head for it: 4 to 7.
@@ -104,9 +104,9 @@ func (b *Town) mindReply(id string) (string, uint64, int64) {
 		return g.Hope, 0, 0 // Or what they hope for in life (goals.go).
 	}
 	switch {
-	case e.Mood >= moodShown:
+	case b.feelsGood(e):
 		return "Things have been going well lately.", 0, 0
-	case e.Mood <= -moodShown:
+	case b.feelsLow(e):
 		return "I've been feeling low lately.", 0, 0
 	}
 	return "Nothing much, really.", 0, 0

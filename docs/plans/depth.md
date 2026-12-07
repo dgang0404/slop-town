@@ -24,9 +24,9 @@ For routine transcript checks, use the seed-42 base game. Add a scenario when it
 5. **Done in version 126.** Verify a bakery-free town through ordinary play. Find food, take it, meet a resident, save, reopen and continue. Check other seeds and an older save too.
 6. **Done in version 127.** Extend seeded locations, layouts and room contents across town. The catalog supplies workplace prep fixtures and a shop-floor fixture per business, with seeded names and close details. Seed 42 still names the prep bench “prep bench”.
 7. **Partly complete through version 135.** Easy-mode hints, knead and long-action lines, errand task wording, give and help dialogue, preview arrival lines and introduction refusal or success copy come from SQLite on new towns. Rumors, reported sightings, check-ins, introductions and the day's recap use the person's saved pronouns. **Next** any dialogue still worded outside those sentences.
-8. **Partly complete through version 136.** New towns save the player's name, role and pronouns; the preview and developer profile show them; every grown actor in a sized town gets seeded pronouns. Speech and narration about that person say she, he or they from that save. A grown person also has a saved identity and attraction. **Next** role-linked abilities.
-9. **Partly complete through version 136.** Every grown person in a new sized town saves an identity and an attraction, including women, men, nonbinary people and trans people. The draws ignore name, personality and pronouns. The player's own opening line says their identity. The developer profile lists identity and attraction. Other people's identities stay out of the public preview. **Next** carrying someone else's identity through conversation and family descriptions when a sentence is about them.
-10. Give each character personal thresholds for low and good spirits. Continue the feelings audit from there.
+8. **Done in versions 139–140.** New towns save the player's name, role and pronouns; the preview and developer profile show them; every grown actor in a sized town gets seeded pronouns. Speech and narration about that person say she, he or they from that save. A grown person also has a saved identity and attraction. A sized town draws the player's nature and starting stats from the seed and nudges a few abilities from the saved role. Practice towns still set the player's stats from the difficulty.
+9. **Done in version 137.** Every grown person in a new sized town saves an identity and an attraction, including women, men, nonbinary people and trans people. The draws ignore name, personality and pronouns. The player's own opening line says their identity. A sentence that is already about a partner names that saved identity. The developer profile lists identity and attraction. Attraction does not change who pairs with whom.
+10. **Done in version 138.** Where low spirits and good spirits begin differs by person. Nerves move the low line and warmth moves the good line, with a small seeded lean. Readiness, check-ins, grief, voice and what is on someone's mind use that person's lines. The developer profile shows them.
 
 The older feature list below retains the later plans for memories, searching, listening, everyday activities and the sci-fi pack.
 
@@ -35,7 +35,7 @@ The older feature list below retains the later plans for memories, searching, li
 - **Printout summaries:** label them as written after playing, outside the terminal transcript. They may contain spoilers and developer knowledge. The new-game opening remains in-world: the town's culture, genre and time period, followed by its history.
 - **Familiar greetings, built in version 114:** `hi NAME` should give someone the character knows a plain hello using ordinary conversation, without another introduction or “I met…” story entry. Recognition remains directional; the simulation owns that decision for players and residents.
 - **Seeded characters, approved and still to build:** the player plays a seeded person, including their identity and pronouns, just as the residents are seeded. Queer people belong in this cast, including women, men, nonbinary and trans people. Use each person's pronouns consistently; this replaces the earlier handoff instruction to use they/them for every townsperson and the Phase 6 proposal to let the player choose gender and pronouns. Names and personality do not determine pronouns, attraction or identity. Save and replay must retain generated identities. Existing generic pronouns are not evidence of a character's identity.
-- **Order from the feelings audit:** pleasure (111, done below), faces (112, done below), fear (113, done below). The greeting fix is built in version 114; seeded identities remain approved work for their own checkpoints. Per-person mood thresholds, the sci-fi pack and noticing over time also remain open.
+- **Order from the feelings audit:** pleasure (111, done below), faces (112, done below), fear (113, done below). The greeting fix is built in version 114; seeded identities remain approved work for their own checkpoints. Per-person mood thresholds are saved in version 138. The sci-fi pack and noticing over time remain open.
 
 ## Current roadmap (3 December 2026)
 
@@ -498,6 +498,26 @@ Legacy commands such as `go into the bakery` and `travel to the bakery` now reso
 ## Starting workplace kinds (version 125, 6 December 2026)
 
 The offline catalog now lists five staffed workplace kinds, including bakery, bakeshop, confectionery, cookhouse and restaurant. A new town draws one kind from the seed, along with its staff posts, shift jobs, entrance wording and work equipment. Each kind uses the same bench, supply and entrance tasks with job titles that fit the place. Five kinds keep seed 42 on the bakery so the base-game transcript is unchanged. Across 24 village and town seeds the player can still reach the street food stand south of the starting position. A version-124 save continued with its original bakery kind and matching output under both builds. The seed-42 base-game transcript was replayed and still completed the mint errand. The full Go suite and Phase 0 passed, including the 300-seed mystery check. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Seeded player starting stats (version 140, 6 December 2026)
+
+On a sized town the player's strength, intellect, charm, coordination, perception and emotional endurance are drawn from the seed, by the same rules as other residents, instead of coming only from the difficulty. Role nudges from version 139 still apply afterward. Practice towns and every town from before version 140 keep difficulty-based player stats. Seed 42's printed transcripts stay historical and were not replayed.
+
+## Role-linked starting abilities (version 139, 6 December 2026)
+
+A new sized town draws the player's personality from the seed, the same way residents get theirs, instead of fixing every trait at the middle. The catalog role also nudges two starting abilities: a newcomer leans curious and perceptive, a traveler outgoing and emotionally hardy, a visitor charming and warm, a drifter coordinated and focused. Difficulty still sets the stat baseline; the role moves one or two steps from there. Practice towns and every town from before version 139 keep the old fixed middle. Seed 42's printed transcripts stay historical and were not replayed.
+
+## Personal spirit lines (version 138, 6 December 2026)
+
+Where low spirits and good spirits begin is saved for each person. A nervous person reaches low spirits at a milder mood, and a calm person not until it is stronger. A warm person reaches good spirits sooner, and a prickly person later. A seeded lean can move either line by one step, and the line stays from 1 to 3. Before version 138 both begin at 2 for everyone. Readiness to speak, a low mood making a feeling last longer, a check-in, grief on the face, the voice of a recap, and “I've been feeling low” all use that person's lines. The developer profile says “Spirits: low from -2, good from +1.” Seed 42's printed transcripts stay historical and were not replayed.
+
+`go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed for versions 137 and 138. The fixture smoke hash was not rechecked; these slices do not change the fixture world.
+
+`go test -count=1 -short ./internal/simulation/ ./internal/storage/ ./cmd/sloptown/` passed for versions 137–140. The fixture smoke hash was not rechecked; these slices do not change the fixture world.
+
+## Identity in a sentence about someone (version 137, 6 December 2026)
+
+A sentence that is already about a partner uses the identity saved for them. “Married to Hazel, a trans woman”, “walking out with Luis, a man”, and “I keep thinking of the day I married Hazel, a woman” follow that save. The same words are what a familiar face is known as, what the preview says of a marriage, and what the developer ties list. Anyone without a saved identity, and every town from before version 137, keeps the name alone. The sentence does not announce anyone who is not already being named.
 
 ## Identities and attraction (version 136, 6 December 2026)
 
