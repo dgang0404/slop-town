@@ -37,6 +37,9 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if c.town.ContentVersion < sceneNarrationWordingVersion || c.town.Phrases["scene-on-street"] == "" || c.town.perceptionDescription(OnStreet) != "You are on the street." {
 		t.Fatal("missing scene narration phrases", c.town.perceptionDescription(OnStreet))
 	}
+	if c.town.ContentVersion < dialogueRelayWordingVersion || c.town.Phrases["relay-report-self"] == "" {
+		t.Fatal("missing relay dialogue phrases", c.town.ContentVersion)
+	}
 	if got := c.town.kneadNeedBench(); !strings.Contains(got, "prep bench") {
 		t.Fatal(got)
 	}

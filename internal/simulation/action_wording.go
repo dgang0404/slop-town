@@ -18,6 +18,7 @@ const (
 	dialogueAnswerWordingVersion   = 144
 	dialogueMemoryWordingVersion   = 145
 	sceneNarrationWordingVersion   = 146
+	dialogueRelayWordingVersion    = 147
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -70,6 +71,14 @@ var sceneNarrationPhraseIDs = []string{
 	"perceived-saw-prefix", "perceived-heard-prefix", "observed-rest", "observed-fall", "observed-fall-with",
 }
 
+var dialogueRelayPhraseIDs = []string{
+	"relay-confirm-self", "relay-confirm-other", "relay-report-self", "relay-report-other",
+	"overheard-relay-confirm-self", "overheard-relay-confirm-other",
+	"overheard-relay-report-self", "overheard-relay-report-other",
+	"overheard-passed",
+	"overheard-checkin-open", "overheard-account-confirm", "overheard-account-report",
+}
+
 var dialogueMemoryPhraseIDs = []string{
 	"reply-mind-embarrassed", "reply-mind-irritated", "reply-mind-worn-out", "reply-mind-pleased",
 	"reply-mind-going-well", "reply-mind-feeling-low", "reply-mind-empty",
@@ -119,6 +128,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= sceneNarrationWordingVersion {
 		ids = append(ids, sceneNarrationPhraseIDs...)
 	}
+	if b.ContentVersion >= dialogueRelayWordingVersion {
+		ids = append(ids, dialogueRelayPhraseIDs...)
+	}
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
 		body, err := setup.Phrases(id)
@@ -161,6 +173,10 @@ func (b *Town) phrase(id, fallback string) string {
 			}
 			if (strings.HasPrefix(id, "scene-") || strings.HasPrefix(id, "perceived-") || strings.HasPrefix(id, "observed-")) &&
 				b.ContentVersion < sceneNarrationWordingVersion {
+				return fallback
+			}
+			if (strings.HasPrefix(id, "relay-") || strings.HasPrefix(id, "overheard-")) &&
+				b.ContentVersion < dialogueRelayWordingVersion {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&

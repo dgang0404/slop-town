@@ -135,18 +135,21 @@ func (b *Town) reportedObservation(report NotebookEntry) (NotebookEntry, bool) {
 
 func (b *Town) relayWords(report, fact NotebookEntry, teller, hearer string, confirm bool) string {
 	witness := b.Entities[report.Subject].Name
+	subject := b.pronounSubject(report.Subject)
 	if confirm {
 		act := b.perceivedAct(fact, hearer, teller)
 		if report.Subject == hearer {
-			return "Did I tell you I " + act + "?"
+			return b.fillPhrase("relay-confirm-self", "Did I tell you I "+act+"?", map[string]string{"act": act})
 		}
-		return "Did the " + witness + " tell you " + b.pronounSubject(report.Subject) + " " + act + "?"
+		return b.fillPhrase("relay-confirm-other", "Did the "+witness+" tell you "+subject+" "+act+"?",
+			map[string]string{"witness": witness, "subject": subject, "act": act})
 	}
 	act := b.perceivedAct(fact, teller, hearer)
 	if report.Subject == hearer {
-		return "You told me you " + act + "."
+		return b.fillPhrase("relay-report-self", "You told me you "+act+".", map[string]string{"act": act})
 	}
-	return "The " + witness + " told me " + b.pronounSubject(report.Subject) + " " + act + "."
+	return b.fillPhrase("relay-report-other", "The "+witness+" told me "+subject+" "+act+".",
+		map[string]string{"witness": witness, "subject": subject, "act": act})
 }
 
 func (b *Town) overheardReport(report NotebookEntry) (NotebookEntry, bool) {
@@ -182,23 +185,36 @@ func (b *Town) passedOverheardWords(report, source, fact NotebookEntry, teller, 
 		heard = "you heard "
 	}
 	whoAsked, whoAnswered := b.namedParty(fact.Subject, teller, hearer), b.namedParty(fact.Target, teller, hearer)
-	return lead + heard + whoAsked + " check in on " + whoAnswered + ". " + b.saidOfThemselves(fact.Target, checkInRemembered[fact.Condition]) + "."
+	said := b.saidOfThemselves(fact.Target, checkInRemembered[fact.Condition]) + "."
+	fallback := lead + heard + whoAsked + " check in on " + whoAnswered + ". " + said
+	return b.fillPhrase("overheard-passed", fallback, map[string]string{
+		"lead": lead, "heard": heard, "asked": whoAsked, "answered": whoAnswered, "said": said,
+	})
 }
 
 func (b *Town) overheardRelay(report, fact NotebookEntry, teller, hearer string, confirm bool) string {
 	witness := b.Entities[report.Subject].Name
+	subject := b.pronounSubject(report.Subject)
 	whoAsked, whoAnswered := b.namedParty(fact.Subject, teller, hearer), b.namedParty(fact.Target, teller, hearer)
 	if confirm {
 		if report.Subject == hearer {
-			return "Did I tell you I heard " + whoAsked + " check in on " + whoAnswered + "?"
+			return b.fillPhrase("overheard-relay-confirm-self",
+				"Did I tell you I heard "+whoAsked+" check in on "+whoAnswered+"?",
+				map[string]string{"asked": whoAsked, "answered": whoAnswered})
 		}
-		return "Did the " + witness + " tell you " + b.pronounSubject(report.Subject) + " heard " + whoAsked + " check in on " + whoAnswered + "?"
+		return b.fillPhrase("overheard-relay-confirm-other",
+			"Did the "+witness+" tell you "+subject+" heard "+whoAsked+" check in on "+whoAnswered+"?",
+			map[string]string{"witness": witness, "subject": subject, "asked": whoAsked, "answered": whoAnswered})
 	}
-	lead := "The " + witness + " told me " + b.pronounSubject(report.Subject) + " heard "
+	said := b.saidOfThemselves(fact.Target, checkInRemembered[fact.Condition]) + "."
 	if report.Subject == hearer {
-		lead = "You told me you heard "
+		return b.fillPhrase("overheard-relay-report-self",
+			"You told me you heard "+whoAsked+" check in on "+whoAnswered+". "+said,
+			map[string]string{"asked": whoAsked, "answered": whoAnswered, "said": said})
 	}
-	return lead + whoAsked + " check in on " + whoAnswered + ". " + b.saidOfThemselves(fact.Target, checkInRemembered[fact.Condition]) + "."
+	return b.fillPhrase("overheard-relay-report-other",
+		"The "+witness+" told me "+subject+" heard "+whoAsked+" check in on "+whoAnswered+". "+said,
+		map[string]string{"witness": witness, "subject": subject, "asked": whoAsked, "answered": whoAnswered, "said": said})
 }
 
 func (b *Town) namedParty(id, teller, hearer string) string {

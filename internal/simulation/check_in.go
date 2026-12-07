@@ -335,7 +335,11 @@ func (b *Town) overheardCheckIn(e NotebookEntry) string {
 		if sub != "they" {
 			verb = "was"
 		}
-		return "I heard the " + b.Entities[e.Subject].Name + " ask the " + b.Entities[e.Target].Name + " how " + sub + " " + verb + " holding up."
+		asker, target := b.Entities[e.Subject].Name, b.Entities[e.Target].Name
+		fallback := "I heard the " + asker + " ask the " + target + " how " + sub + " " + verb + " holding up."
+		return b.fillPhrase("overheard-checkin-open", fallback, map[string]string{
+			"asker": asker, "target": target, "subject": sub, "verb": verb,
+		})
 	}
 	return b.overheardAccount(e, false, false, false)
 }
@@ -350,7 +354,9 @@ func (b *Town) overheardAccount(e NotebookEntry, aboutAsker, aboutListener, conf
 		if aboutListener {
 			whoAnswered = "me"
 		}
-		return "So you heard " + whoAsked + " check in on " + whoAnswered + "?"
+		return b.fillPhrase("overheard-account-confirm",
+			"So you heard "+whoAsked+" check in on "+whoAnswered+"?",
+			map[string]string{"asked": whoAsked, "answered": whoAnswered})
 	}
 	if aboutAsker {
 		whoAsked = "you"
@@ -358,5 +364,8 @@ func (b *Town) overheardAccount(e NotebookEntry, aboutAsker, aboutListener, conf
 	if aboutListener {
 		whoAnswered = "you"
 	}
-	return "I heard " + whoAsked + " check in on " + whoAnswered + ". " + b.saidFrom(narrationPronounVersion, e.Target, state) + "."
+	said := b.saidFrom(narrationPronounVersion, e.Target, state) + "."
+	return b.fillPhrase("overheard-account-report",
+		"I heard "+whoAsked+" check in on "+whoAnswered+". "+said,
+		map[string]string{"asked": whoAsked, "answered": whoAnswered, "said": said})
 }

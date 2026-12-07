@@ -152,7 +152,19 @@ INSERT INTO pattern VALUES
  ('perceived-heard-prefix','heard '),
  ('observed-rest','{who} sit down'),
  ('observed-fall','{who} fall'),
- ('observed-fall-with','{who} fall, with {by} beside {object}');
+ ('observed-fall-with','{who} fall, with {by} beside {object}'),
+ ('relay-confirm-self','Did I tell you I {act}?'),
+ ('relay-confirm-other','Did the {witness} tell you {subject} {act}?'),
+ ('relay-report-self','You told me you {act}.'),
+ ('relay-report-other','The {witness} told me {subject} {act}.'),
+ ('overheard-relay-confirm-self','Did I tell you I heard {asked} check in on {answered}?'),
+ ('overheard-relay-confirm-other','Did the {witness} tell you {subject} heard {asked} check in on {answered}?'),
+ ('overheard-relay-report-self','You told me you heard {asked} check in on {answered}. {said}'),
+ ('overheard-relay-report-other','The {witness} told me {subject} heard {asked} check in on {answered}. {said}'),
+ ('overheard-passed','{lead}{heard}{asked} check in on {answered}. {said}'),
+ ('overheard-checkin-open','I heard the {asker} ask the {target} how {subject} {verb} holding up.'),
+ ('overheard-account-confirm','So you heard {asked} check in on {answered}?'),
+ ('overheard-account-report','I heard {asked} check in on {answered}. {said}');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
