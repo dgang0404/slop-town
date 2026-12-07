@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const actionFailureWordingVersion = 172
+const actionFailureWordingVersion = 173
 
 var actionFailurePhraseIDs = []string{
 	"fail-target-unavailable", "fail-ambiguous-target", "fail-examine-not-here",
@@ -16,6 +16,28 @@ var actionFailurePhraseIDs = []string{
 	"fail-no-unread-letters", "fail-address-unknown", "fail-address-ambiguous",
 	"fail-no-phone-service", "fail-phone-ambiguous", "fail-number-unknown",
 	"fail-same-phone", "fail-phone-unreachable",
+	"fail-actor-dead", "fail-invalid-actor", "fail-no-mail", "fail-read-letter-args",
+	"fail-emerge-args", "fail-already-in-open", "fail-listen-args", "fail-listen-unavailable",
+	"fail-rest-args", "fail-rest-unavailable", "fail-knead-args", "fail-ask-table-args",
+	"fail-enter-args", "fail-home-out-args", "fail-travel-args", "fail-go-into-args",
+	"fail-sleep-args", "fail-move-args", "fail-speak-args", "fail-put-args", "fail-give-args",
+	"fail-accuse-args", "fail-use-args", "fail-nothing-to-use", "fail-one-target",
+	"fail-discreet-unavailable", "fail-unknown-action", "fail-unknown-item-action", "fail-examine-unavailable",
+	"fail-knock-unavailable", "fail-hide-cover", "fail-already-crouching", "fail-intro-unavailable",
+	"fail-move-direction", "fail-wait-args", "fail-wait-max-minutes", "fail-wait-until-invalid",
+	"fail-wait-needs-clock", "fail-nothing-to-read", "fail-nothing-written",
+	"fail-greetings-unavailable", "fail-no-table-nearby", "fail-go-into-choices",
+	"fail-fast-travel-players", "fail-fast-travel-level", "fail-fast-travel-unknown",
+	"fail-fast-travel-from-here", "fail-already-there", "fail-mail-body",
+	"fail-call-args",
+}
+
+func (b *Town) invalidRequest(id, fallback string) *actionFailure {
+	return b.actionFail("invalid_request", id, fallback)
+}
+
+func (b *Town) actionUnavailable(id, fallback string) *actionFailure {
+	return b.actionFail("action_unavailable", id, fallback)
 }
 
 func (b *Town) actionFail(code, id, fallback string) *actionFailure {

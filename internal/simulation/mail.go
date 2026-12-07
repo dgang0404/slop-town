@@ -57,7 +57,7 @@ func validLetterBody(body string) bool {
 func (b *Town) postLetter(actor string, p Proposal) (spatialEffect, *actionFailure) {
 	args := p.Args
 	if args != (ActionArgs{Target: args.Target, Body: args.Body}) || !validID(args.Target) || !validLetterBody(args.Body) {
-		return spatialEffect{}, &actionFailure{"invalid_request", "Write one line of up to 500 printable characters."}
+		return spatialEffect{}, b.invalidRequest("fail-mail-body", "Write one line of up to 500 printable characters.")
 	}
 	targets := Observation{Targets: b.contactBook(actor, ActionPost).People}
 	ref, failure := b.selectTarget(targets, args.Target, p.ByName, p.Observed.Target)

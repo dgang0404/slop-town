@@ -11,4 +11,7 @@ func TestActionFailurePhrasesLoadFromCatalog(t *testing.T) {
 	if b.targetUnavailable().message != "You can't reach that target." {
 		t.Fatal("target unavailable wording", b.targetUnavailable().message)
 	}
+	if b.invalidRequest("fail-listen-args", "Listen takes no arguments.").message != "Listen takes no arguments." {
+		t.Fatal("invalid request wording")
+	}
 }

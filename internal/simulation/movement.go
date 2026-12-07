@@ -45,11 +45,11 @@ type actionFailure struct {
 // resolveSpatial plans an action against the actor's view before anyone moves.
 func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actionFailure) {
 	if b.Entities[actorID].Dead {
-		return spatialEffect{}, &actionFailure{"actor_unavailable", "You can't do anything now."}
+		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-actor-dead", "You can't do anything now.")
 	}
 	view, err := b.Observe(p.Scope, actorID)
 	if err != nil {
-		return spatialEffect{}, &actionFailure{"invalid_request", "Invalid acting character."}
+		return spatialEffect{}, b.invalidRequest("fail-invalid-actor", "Invalid acting character.")
 	}
 	return b.planSpatial(view, p)
 }
@@ -67,41 +67,41 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.phoneCall(view, p)
 	case ActionPost, ActionReadLetter:
 		if b.ContentVersion < mailContentVersion {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "There is no mail service here."}
+			return spatialEffect{}, b.actionUnavailable("fail-no-mail", "There is no mail service here.")
 		}
 		if action == ActionPost {
 			return b.postLetter(view.ObserverID, p)
 		}
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Use read letter to open your next envelope."}
+			return spatialEffect{}, b.invalidRequest("fail-read-letter-args", "Use read letter to open your next envelope.")
 		}
 		return b.readLetter(view.ObserverID)
 	case ActionEmerge:
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Come out takes no arguments."}
+			return spatialEffect{}, b.invalidRequest("fail-emerge-args", "Come out takes no arguments.")
 		}
 		if actor.HiddenBehind == "" {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "You are already out in the open."}
+			return spatialEffect{}, b.actionUnavailable("fail-already-in-open", "You are already out in the open.")
 		}
 		cover := b.Entities[actor.HiddenBehind]
 		actor.HiddenBehind = ""
 		return spatialEffect{kind: "actor_emerged", message: b.emergeBesideMessage(cover.Name), entityID: view.ObserverID, entity: actor}, nil
 	case ActionListen:
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Listen takes no arguments."}
+			return spatialEffect{}, b.invalidRequest("fail-listen-args", "Listen takes no arguments.")
 		}
 		if b.ContentVersion < listenContentVersion {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "Listening is unavailable here."}
+			return spatialEffect{}, b.actionUnavailable("fail-listen-unavailable", "Listening is unavailable here.")
 		}
 		return spatialEffect{kind: "actor_listened", message: b.listenMomentMessage(), entityID: view.ObserverID, entity: actor}, nil
 	case ActionWait:
 		return b.planWait(view, p)
 	case ActionRest:
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Rest takes no arguments."}
+			return spatialEffect{}, b.invalidRequest("fail-rest-args", "Rest takes no arguments.")
 		}
 		if b.ContentVersion < restContentVersion {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "You can't rest here."}
+			return spatialEffect{}, b.actionUnavailable("fail-rest-unavailable", "You can't rest here.")
 		}
 		recovery := EventPayload{
 			ReliefStarted:     b.ContentVersion >= emotionContentVersion && actor.Fatigue == fatigueLimit,
@@ -113,22 +113,22 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
 	case ActionKnead:
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Kneading takes no arguments."}
+			return spatialEffect{}, b.invalidRequest("fail-knead-args", "Kneading takes no arguments.")
 		}
 		return b.knead(actor, view.ObserverID)
 	case ActionAskTable:
 		if p.ByName || args != (ActionArgs{Speech: args.Speech}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Choose a line to say to the table."}
+			return spatialEffect{}, b.invalidRequest("fail-ask-table-args", "Choose a line to say to the table.")
 		}
 		return b.askTable(view, args.Speech)
 	case ActionEnter:
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Enter takes no arguments."}
+			return spatialEffect{}, b.invalidRequest("fail-enter-args", "Enter takes no arguments.")
 		}
 		return b.enter(view.ObserverID, actor)
 	case ActionGoHome, ActionGoOut:
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Going home or out takes no arguments."}
+			return spatialEffect{}, b.invalidRequest("fail-home-out-args", "Going home or out takes no arguments.")
 		}
 		if p.Action == ActionGoHome {
 			return b.goHome(view.ObserverID, actor)
@@ -136,56 +136,56 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.goOut(view.ObserverID, actor)
 	case ActionTravel:
 		if p.ByName || args != (ActionArgs{Target: args.Target}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Choose a place to travel to."}
+			return spatialEffect{}, b.invalidRequest("fail-travel-args", "Choose a place to travel to.")
 		}
 		return b.travel(view.ObserverID, actor, b.resolveWorkplace(args.Target))
 	case ActionGoInto:
 		if p.ByName || args != (ActionArgs{Target: args.Target}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Choose a place to go into."}
+			return spatialEffect{}, b.invalidRequest("fail-go-into-args", "Choose a place to go into.")
 		}
 		return b.goInto(view.ObserverID, actor, b.resolveWorkplace(args.Target))
 	case ActionSleep:
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Sleep takes no arguments."}
+			return spatialEffect{}, b.invalidRequest("fail-sleep-args", "Sleep takes no arguments.")
 		}
 		return b.sleep(view.ObserverID, actor)
 	case ActionMove:
 		if p.ByName || args != (ActionArgs{Direction: args.Direction}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Movement takes one direction."}
+			return spatialEffect{}, b.invalidRequest("fail-move-args", "Movement takes one direction.")
 		}
 		return b.move(view.ObserverID, actor, args.Direction)
 	case ActionSpeak:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Speech: args.Speech}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Choose a listener and a line to say."}
+			return spatialEffect{}, b.invalidRequest("fail-speak-args", "Choose a listener and a line to say.")
 		}
 	case ActionPut:
 		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Choose an item and a destination container."}
+			return spatialEffect{}, b.invalidRequest("fail-put-args", "Choose an item and a destination container.")
 		}
 	case ActionGive:
 		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Choose an item and someone to give it to."}
+			return spatialEffect{}, b.invalidRequest("fail-give-args", "Choose an item and someone to give it to.")
 		}
 	case ActionAccuse:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Place: args.Place, Weapon: args.Weapon}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Accuse someone, saying where and with what."}
+			return spatialEffect{}, b.invalidRequest("fail-accuse-args", "Accuse someone, saying where and with what.")
 		}
 	case ActionUse, ActionRead:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Choose one thing to use."}
+			return spatialEffect{}, b.invalidRequest("fail-use-args", "Choose one thing to use.")
 		}
 		if b.ContentVersion < questVersion {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to use here."}
+			return spatialEffect{}, b.actionUnavailable("fail-nothing-to-use", "There's nothing to use here.")
 		}
 	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
-			return spatialEffect{}, &actionFailure{"invalid_request", "Choose one target."}
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		if action == ActionDiscreetTake && b.ContentVersion < discreetTakeContentVersion {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "Discreet pickups are unavailable here."}
+			return spatialEffect{}, b.actionUnavailable("fail-discreet-unavailable", "Discreet pickups are unavailable here.")
 		}
 	default:
-		return spatialEffect{}, &actionFailure{"invalid_request", "Unknown spatial action."}
+		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}
 	var failure *actionFailure
 	args.Target, failure = b.selectTarget(view, args.Target, p.ByName, p.Observed.Target)
@@ -230,7 +230,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionExamine {
 		if b.ContentVersion < examineContentVersion {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "Examination is unavailable here."}
+			return spatialEffect{}, b.actionUnavailable("fail-examine-unavailable", "Examination is unavailable here.")
 		}
 		finding, detail := b.examination(view, args.Target)
 		payload := EventPayload{Target: args.Target}
@@ -241,7 +241,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionKnock {
 		if b.ContentVersion < knockContentVersion {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "Knocking is unavailable here."}
+			return spatialEffect{}, b.actionUnavailable("fail-knock-unavailable", "Knocking is unavailable here.")
 		}
 		door := b.Entities[args.Target]
 		if door.Kind != Door || !inReach(actor.Placement.Cell, door.Placement.Cell) {
@@ -257,10 +257,10 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionHide {
 		if !b.canHideBehind(actor, args.Target) {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "You need to be beside something large enough to hide behind."}
+			return spatialEffect{}, b.actionUnavailable("fail-hide-cover", "You need to be beside something large enough to hide behind.")
 		}
 		if actor.HiddenBehind == args.Target {
-			return spatialEffect{}, &actionFailure{"already_in_state", "You are already crouching there."}
+			return spatialEffect{}, b.actionFail("already_in_state", "fail-already-crouching", "You are already crouching there.")
 		}
 		actor.HiddenBehind, actor.Seated = args.Target, false
 		return spatialEffect{kind: "actor_hid", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
@@ -268,7 +268,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionIntroduce {
 		if b.ContentVersion < relationshipContentVersion {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "Introductions are unavailable here."}
+			return spatialEffect{}, b.actionUnavailable("fail-intro-unavailable", "Introductions are unavailable here.")
 		}
 		listener := b.Entities[args.Target]
 		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
@@ -314,7 +314,7 @@ func (dest CellPosition) neighbor(dir Direction) (CellPosition, bool) {
 func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatialEffect, *actionFailure) {
 	dest, ok := actor.Placement.Cell.neighbor(dir)
 	if !ok {
-		return spatialEffect{}, &actionFailure{"invalid_request", "Choose north, south, east or west."}
+		return spatialEffect{}, b.invalidRequest("fail-move-direction", "Choose north, south, east or west.")
 	}
 	blocked := b.actionFail("movement_blocked", "fail-movement-blocked", "You can't move there.")
 	if !b.isFloorCell(dest) {

@@ -17,13 +17,13 @@ func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFai
 	rest.Minutes, rest.Until = 0, ""
 	switch {
 	case p.ByName || rest != (ActionArgs{}) || (args.Minutes != 0 && args.Until != ""):
-		return spatialEffect{}, &actionFailure{"invalid_request", "Wait takes a number of minutes or a time of day."}
+		return spatialEffect{}, b.invalidRequest("fail-wait-args", "Wait takes a number of minutes or a time of day.")
 	case args.Minutes < 0 || args.Minutes > maxWaitMinutes:
-		return spatialEffect{}, &actionFailure{"invalid_request", "You can wait up to 720 minutes at a time."}
+		return spatialEffect{}, b.invalidRequest("fail-wait-max-minutes", "You can wait up to 720 minutes at a time.")
 	case args.Until != "" && !slices.Contains(waitPeriods, args.Until):
-		return spatialEffect{}, &actionFailure{"invalid_request", "That is not a time of day you can wait for."}
+		return spatialEffect{}, b.invalidRequest("fail-wait-until-invalid", "That is not a time of day you can wait for.")
 	case args.Until != "" && !b.MinuteClock:
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Without the minute clock, you can only wait a number of turns."}
+		return spatialEffect{}, b.actionUnavailable("fail-wait-needs-clock", "Without the minute clock, you can only wait a number of turns.")
 	case args.Until != "" && b.now > 0 && b.timeOfDay(b.now-1) == args.Until:
 		return spatialEffect{}, &actionFailure{"already_in_state", "It is already " + args.Until + "."}
 	}

@@ -51,7 +51,7 @@ func (b *Town) transferItem(actorID string, actorCell CellPosition, action Actio
 		kind = "item_dropped"
 		message = b.dropItemMessage(item.Name, quiet)
 	default:
-		return spatialEffect{}, &actionFailure{"invalid_request", "Unknown item action."}
+		return spatialEffect{}, b.invalidRequest("fail-unknown-item-action", "Unknown item action.")
 	}
 	payload := EventPayload{Target: args.Target, HolderID: item.Placement.HolderID, Destination: item.Placement.Cell, Quiet: quiet}
 	return spatialEffect{kind: kind, payload: payload, message: message, entityID: args.Target, entity: item}, nil

@@ -16,7 +16,7 @@ func (b *Town) familiarGreeting(speaker, listener string) bool {
 
 func (b *Town) greet(view Observation, listener string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < greetingsVersion {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Quick greetings are unavailable here."}
+		return spatialEffect{}, b.actionUnavailable("fail-greetings-unavailable", "Quick greetings are unavailable here.")
 	}
 	if !b.canTalk(view, listener) {
 		return spatialEffect{}, b.targetUnavailable()

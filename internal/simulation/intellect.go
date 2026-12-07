@@ -114,14 +114,14 @@ func (b *Town) mindReply(id string) (string, uint64, int64) {
 // session an hour on town time.
 func (b *Town) read(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
 	if b.ContentVersion < intellectVersion {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing to read here."}
+		return spatialEffect{}, b.actionUnavailable("fail-nothing-to-read", "There's nothing to read here.")
 	}
 	item := b.Entities[itemID]
 	if item.Placement.HolderID != actorID {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-hold-to-read", "You need to be holding it to read it.")
 	}
 	if item.ReadingLevel == 0 {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "There's nothing written on the " + item.Name + "."}
+		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-nothing-written", "There's nothing written on the "+item.Name+".", map[string]string{"name": item.Name})
 	}
 	if actor.Intellect != 0 && actor.Intellect < item.ReadingLevel {
 		return spatialEffect{kind: "reading_lost", payload: EventPayload{Target: itemID}, entityID: actorID, entity: actor,

@@ -92,7 +92,7 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 	members := b.tableMembers(view)
 	if line.To != "" || b.ContentVersion >= tableWaysVersion {
 		if len(members) < 2 {
-			return spatialEffect{}, &actionFailure{"action_unavailable", "Nobody's sitting at a table near you."}
+			return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
 		}
 		if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
 			return spatialEffect{}, &actionFailure{"line_unavailable", "That line is no longer available."}
@@ -125,7 +125,7 @@ func (b *Town) askWholeTable(view Observation, line SpeechLine, members []string
 		}
 	}
 	if len(members) < 2 {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Nobody's sitting at a table near you."}
+		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
 	}
 	blank := b.noMemoryReply(line.Topic)
 	answers := make(map[string]Exchange)
@@ -140,7 +140,7 @@ func (b *Town) askWholeTable(view Observation, line SpeechLine, members []string
 	answerer := b.tableAnswerer(circle, members, func(id string) bool { return answers[id].Reply != blank })
 	exchange := answers[answerer]
 	if exchange.Words == "" {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Nobody's sitting at a table near you."}
+		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
 	}
 	exchange.Statement = SpeechLine{Topic: tableTopic, Intent: askTableIntent}
 	name := b.Entities[answerer].Name

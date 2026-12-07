@@ -114,22 +114,23 @@ func (b *Town) FastTravel() bool { return b.travelSquares() > 0 }
 // travel takes one turn of fast travel to a remembered place.
 func (b *Town) travel(actorID string, actor SpatialEntity, place string) (spatialEffect, *actionFailure) {
 	if actorID != b.playerID() {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "Only players fast travel."}
+		return spatialEffect{}, b.actionUnavailable("fail-fast-travel-players", "Only players fast travel.")
 	}
 	squares := b.travelSquares()
 	if squares == 0 {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "There is no fast travel on " + strings.ReplaceAll(b.difficulty(), "-", " ") + "."}
+		level := strings.ReplaceAll(b.difficulty(), "-", " ")
+		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-fast-travel-level", "There is no fast travel on "+level+".", map[string]string{"level": level})
 	}
 	if !slices.Contains(actor.Places, place) {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "You haven't been there yet. Type places to see where you can fast travel."}
+		return spatialEffect{}, b.actionUnavailable("fail-fast-travel-unknown", "You haven't been there yet. Type places to see where you can fast travel.")
 	}
 	front, arriving, ok := b.placeFront(place)
 	if !ok {
-		return spatialEffect{}, &actionFailure{"action_unavailable", "You can't fast travel there from here."}
+		return spatialEffect{}, b.actionUnavailable("fail-fast-travel-from-here", "You can't fast travel there from here.")
 	}
 	at := actor.Placement.Cell
 	if at == front {
-		return spatialEffect{}, &actionFailure{"already_in_state", "You are already there."}
+		return spatialEffect{}, b.actionFail("already_in_state", "fail-already-there", "You are already there.")
 	}
 	if b.atHome(at) {
 		// Leaving home is the first step.

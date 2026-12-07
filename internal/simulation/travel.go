@@ -103,7 +103,7 @@ func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatia
 	}
 	name := b.placeName(space)
 	if name == "" || !b.hasSpace(space) {
-		return spatialEffect{}, &actionFailure{"invalid_request", "You can go into the bakery or a shop on the street, out to the street, or home."}
+		return spatialEffect{}, b.invalidRequest("fail-go-into-choices", "You can go into the bakery or a shop on the street, out to the street, or home.")
 	}
 	at := actor.Placement.Cell
 	if space == b.StreetID && b.ContentVersion >= talkPauseVersion && (b.atHome(at) || b.businessAt(at) != nil) {

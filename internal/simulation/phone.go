@@ -59,7 +59,7 @@ func (b *Town) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFa
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-no-phone-service", "There is no telephone service here.")
 	}
 	if !validID(p.Args.Target) || p.Args != (ActionArgs{Target: p.Args.Target}) {
-		return spatialEffect{}, &actionFailure{"invalid_request", "Choose one person or telephone number to call."}
+		return spatialEffect{}, b.invalidRequest("fail-call-args", "Choose one person or telephone number to call.")
 	}
 	caller := view.ObserverID
 	book := b.contactBook(caller, ActionCall)
