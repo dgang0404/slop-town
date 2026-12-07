@@ -406,10 +406,11 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 					view.Landmarks = make(map[string]PerceptionKind)
 				}
 				view.Landmarks[id] = place
+				landmark := b.landmarkPhrase(place)
 				if e.Placement.HolderID == "" {
-					location = place.landmark()
+					location = landmark
 				} else {
-					location = b.sceneLocationAtLandmark(location, place.landmark())
+					location = b.sceneLocationAtLandmark(location, landmark)
 				}
 			}
 		}

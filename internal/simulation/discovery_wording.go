@@ -93,14 +93,14 @@ func (b *Town) locatedDiscovery(target ObservedTarget, text string, place Percep
 		return Discovery{Target: target, Label: target.Name, Location: LocationInventory, Text: text}
 	}
 	parse := b.discoveryLocationParse()
-	return locatedDiscoveryFromLabels(target, text, place, labels, parse)
+	return locatedDiscoveryFromLabels(target, text, b.landmarkPhrase(place), labels, parse)
 }
 
 func locatedDiscovery(target ObservedTarget, text string, place PerceptionKind) Discovery {
 	if text == "You carry the "+target.Name+"." {
 		return Discovery{Target: target, Label: target.Name, Location: LocationInventory, Text: text}
 	}
-	return locatedDiscoveryFromLabels(target, text, place, defaultDiscoveryLabels(target.Name), discoveryLocationParse{
+	return locatedDiscoveryFromLabels(target, text, place.landmarkFallback(), defaultDiscoveryLabels(target.Name), discoveryLocationParse{
 		here:            "here",
 		containerPrefix: "in the ",
 		legacyBearings: map[string]string{
@@ -110,7 +110,7 @@ func locatedDiscovery(target ObservedTarget, text string, place PerceptionKind) 
 	})
 }
 
-func locatedDiscoveryFromLabels(target ObservedTarget, text string, place PerceptionKind, labels []string, parse discoveryLocationParse) Discovery {
+func locatedDiscoveryFromLabels(target ObservedTarget, text string, landmarkText string, labels []string, parse discoveryLocationParse) Discovery {
 	d := Discovery{Target: target, Label: target.Name, Location: LocationUnspecified, Text: text}
 	line, ok := strings.CutPrefix(text, "You see the ")
 	if !ok {
@@ -125,13 +125,13 @@ func locatedDiscoveryFromLabels(target ObservedTarget, text string, place Percep
 		if !ok {
 			continue
 		}
-		if landmark := place.landmark(); landmark != "" {
-			if where == landmark {
-				d.Location, d.Label, d.Landmark = LocationLandmark, label, landmark
+		if landmarkText != "" {
+			if where == landmarkText {
+				d.Location, d.Label, d.Landmark = LocationLandmark, label, landmarkText
 				break
 			}
-			if holder, found := strings.CutSuffix(where, " "+landmark); found {
-				where, d.Landmark = holder, landmark
+			if holder, found := strings.CutSuffix(where, " "+landmarkText); found {
+				where, d.Landmark = holder, landmarkText
 			}
 		}
 		location, bearing, container := parse.locate(where)

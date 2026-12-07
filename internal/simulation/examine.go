@@ -59,7 +59,7 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			state = b.examineItemInHolderState(b.Entities[holder].Name)
 		}
 	}
-	if landmark := view.Landmarks[ref].landmark(); landmark != "" {
+	if landmark := b.landmarkPhrase(view.Landmarks[ref]); landmark != "" {
 		state += b.examineLandmarkSuffix(landmark)
 	}
 	finding = b.examineFindPrefix(target.Name, state)

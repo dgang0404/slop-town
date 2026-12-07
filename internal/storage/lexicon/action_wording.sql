@@ -1027,7 +1027,17 @@ INSERT INTO pattern VALUES
  ('journal-plant-new-leaves','You see new leaves on the {name}.'),
  ('journal-plant-clipped-stems','You see clipped stems on the {name}.'),
  ('scene-location-at-landmark','{location} {landmark}'),
- ('examine-landmark-suffix',' {landmark}'));
+ ('examine-landmark-suffix',' {landmark}'),
+ ('scene-landmark-in-workroom','inside the bakery workroom'),
+ ('scene-landmark-in-apartment','in your apartment'),
+ ('scene-landmark-in-van','in your van'),
+ ('scene-landmark-in-basement','in the basement'),
+ ('scene-landmark-in-house','in your house'),
+ ('scene-landmark-in-living-room','in your living room'),
+ ('scene-landmark-in-bedroom','in your bedroom'),
+ ('scene-landmark-on-street','outside on the street'),
+ ('scene-landmark-in-bakery','inside the bakery'),
+ ('scene-landmark-in-bakery-doorway','in the bakery doorway'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

@@ -118,32 +118,6 @@ func (b *Town) visiblePlace(cell, doorway CellPosition) PerceptionKind {
 	return InWorkplace
 }
 
-func (k PerceptionKind) landmark() string {
-	switch k {
-	case InWorkroom:
-		return "inside the bakery workroom"
-	case InApartment:
-		return "in your apartment"
-	case InVan:
-		return "in your van"
-	case InBasement, InPortersBasement, InHostedBasement:
-		return "in the basement"
-	case InHouse:
-		return "in your house"
-	case InLivingRoom:
-		return "in your living room"
-	case InBedroom:
-		return "in your bedroom"
-	case OnStreet:
-		return "outside on the street"
-	case InWorkplace:
-		return "inside the bakery"
-	case InWorkplaceDoorway:
-		return "in the bakery doorway"
-	}
-	return ""
-}
-
 func (k PerceptionKind) Description() string { return receiptDescriptions[k] }
 
 func (b *Town) perceptionDescription(k PerceptionKind) string {
