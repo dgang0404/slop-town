@@ -21,7 +21,7 @@ func TestSavedWorkroom(t *testing.T) {
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
 		t.Fatal(err)
 	}
-	visit("open bakery door\neast\neast\neast\nopen workroom door\nsouth\nsouth\nclose workroom door\nopen drawer\nrest\n")
+	visit("open painted door\neast\neast\neast\nopen workroom door\nsouth\nsouth\nclose workroom door\nopen drawer\nrest\n")
 	mid, err := storage.SaveCheckpoint(db, scope)
 	if err != nil || mid.Tick != 10 {
 		t.Fatal(mid, err)
@@ -51,12 +51,12 @@ func TestWorkroomSupplyOrder(t *testing.T) {
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
 		t.Fatal(err)
 	}
-	const start = "open bakery door\nwalk to workroom door\nopen workroom door\nwalk to drawer\nexamine order\n"
+	const start = "open painted door\nwalk to workroom door\nopen workroom door\nwalk to drawer\nexamine order\n"
 	book := visit(start)
 	if !strings.Contains(book, "leave the dough scraper in the workbench drawer") || strings.Contains(book, "requested tool is") {
 		t.Fatal(book)
 	}
-	book = visit("open drawer\nexamine order\nnorth\nwalk to crate\nopen crate\ntake scraper\n")
+	book = visit("open drawer\nexamine order\nnorth\nwalk to cupboard\nopen cupboard\ntake scraper\n")
 	if !strings.Contains(book, "missing from the open drawer") {
 		t.Fatal(book)
 	}
@@ -82,7 +82,7 @@ func TestBakerCollectsOrderAcrossRestart(t *testing.T) {
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
 		t.Fatal(err)
 	}
-	const delivery = "open bakery door\nwalk to workroom door\nopen workroom door\nwalk to drawer\nexamine order\nopen drawer\nnorth\nwalk to crate\nopen crate\ntake scraper\nput scraper in drawer\nclose drawer\n"
+	const delivery = "open painted door\nwalk to workroom door\nopen workroom door\nwalk to drawer\nexamine order\nopen drawer\nnorth\nwalk to cupboard\nopen cupboard\ntake scraper\nput scraper in drawer\nclose drawer\n"
 	visit(delivery + strings.Repeat("wait\n", 12))
 	mid, err := storage.SaveCheckpoint(db, scope)
 	if err != nil || mid.Tick != 26 {
@@ -143,7 +143,7 @@ func TestAskBakerAboutSupplies(t *testing.T) {
 	if _, err := storage.SaveCheckpoint(db, scope); err != nil {
 		t.Fatal(err)
 	}
-	book := journalVisit(t, "open bakery door\ntalk to baker\n4\ncancel\njournal\n", "-db", db)
+	book := journalVisit(t, "open painted door\ntalk to baker\n4\ncancel\njournal\n", "-db", db)
 	if !strings.Contains(book, "The baker replied, “I could use the dough scraper. Please leave it in the workbench drawer.”") || strings.Contains(book, "I saw the dough scraper") {
 		t.Fatal(book)
 	}
