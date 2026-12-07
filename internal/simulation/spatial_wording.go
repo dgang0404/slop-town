@@ -127,19 +127,11 @@ func (b *Town) waitMessage() string {
 }
 
 func (b *Town) homeEnterMessage(home *Home) string {
-	style := b.styleOf(home)
-	if id := homeEnterPhraseID(b, home, style); id != "" {
-		return b.phrase(id, style.goHome)
-	}
-	return style.goHome
+	return b.homeEnterLine(home)
 }
 
 func (b *Town) homeExitMessage(home *Home) string {
-	style := b.styleOf(home)
-	if id := homeExitPhraseID(b, home, style); id != "" {
-		return b.phrase(id, style.goOut)
-	}
-	return style.goOut
+	return b.homeExitLine(home)
 }
 
 func (b *Town) homeExitStreetMessage() string {
@@ -168,6 +160,8 @@ func homeEnterPhraseID(b *Town, home *Home, style homeStyle) string {
 
 func homeExitPhraseID(b *Town, home *Home, style homeStyle) string {
 	switch home.Kind {
+	case houseHome, apartmentHome:
+		return "spatial-home-exit-street"
 	case vanHome:
 		return "spatial-home-exit-van"
 	case basementHome:

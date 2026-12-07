@@ -49,7 +49,6 @@ type homeStyle struct {
 	place            PerceptionKind
 	rooms            [roomHeight]string      // For a home with several rooms: which room each square is in.
 	roomPlaces       map[byte]PerceptionKind // How each room in rooms reads.
-	goHome, goOut    string
 	hosted           bool // It is a resident's place; the player stays there.
 	underWorkplace   bool // Reached from inside the bakery, not the street.
 	dim              bool // Daylight doesn't reach it.
@@ -64,21 +63,18 @@ var homeStyles = map[string]homeStyle{
 		store: "wardrobe", storeName: "wardrobe", store2: "pantry", name2: "pantry", bedName: "bed", place: InHouse,
 		rooms:      [roomHeight]string{"LLLBB", "LL#BB", "LL#BB", "LL#BB"},
 		roomPlaces: map[byte]PerceptionKind{'L': InLivingRoom, 'B': InBedroom},
-		goHome:     "You head home to your house.", goOut: goOutMessage,
 	},
 	apartmentHome: {
 		plan:  [roomHeight]string{"#####", "#e.b#", "#..c#", "#####"},
-		store: "cupboard", storeName: "cupboard", bedName: "bed", place: InApartment, goHome: goHomeMessage, goOut: goOutMessage,
+		store: "cupboard", storeName: "cupboard", bedName: "bed", place: InApartment,
 	},
 	vanHome: {
 		plan:  [roomHeight]string{"#####", "#####", "#Bc##", "#####"},
 		store: "storage-box", storeName: "storage box", bedName: "mattress", place: InVan,
-		goHome: "You climb into your van.", goOut: "You climb out onto the street.",
 	},
 	basementHome: {
 		plan:  [roomHeight]string{"#####", "#e.b#", "#.c.#", "#####"},
 		store: "trunk", storeName: "old trunk", bedName: "cot", place: InBasement,
-		goHome: "You go down to the basement.", goOut: "You climb the stairs into the bakery.",
 		hosted: true, dim: true,
 	},
 }
@@ -115,8 +111,8 @@ type Home struct {
 
 // Whose basement it is changes how it is reached and described.
 var basementHosts = map[string]homeStyle{
-	"baker":  {place: InBasement, goHome: "You go down to the basement.", goOut: "You climb the stairs into the bakery.", underWorkplace: true},
-	"porter": {place: InPortersBasement, goHome: "You go down to the porter's basement.", goOut: "You climb up to the street."},
+	"baker":  {place: InBasement, underWorkplace: true},
+	"porter": {place: InPortersBasement},
 }
 
 // hardLuck is one reason the player is down on their luck and staying in
@@ -143,11 +139,11 @@ func (b *Town) homeStyle() homeStyle {
 	style := homeStyles[b.Home.Kind]
 	if style.hosted {
 		if b.ContentVersion >= residentContactVersion {
-			style.place, style.goOut = InHostedBasement, "You climb up to the street."
+			style.place = InHostedBasement
 			return style
 		}
 		host := basementHosts[b.hostRole()]
-		style.place, style.goHome, style.goOut, style.underWorkplace = host.place, host.goHome, host.goOut, host.underWorkplace
+		style.place, style.underWorkplace = host.place, host.underWorkplace
 	}
 	return style
 }
