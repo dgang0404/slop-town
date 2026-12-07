@@ -62,30 +62,30 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	if landmark := view.Landmarks[ref].landmark(); landmark != "" {
 		state += " " + landmark
 	}
-	finding = "You find the " + target.Name + " " + state
+	finding = b.examineFindPrefix(target.Name, state)
 	if target.Dead && inReach(observer, at) {
-		finding += ". " + b.notBreathing(ref)
+		finding += b.examineNotBreathingSuffix(b.notBreathing(ref))
 	}
 	if target.CloseDetail != "" && inReach(observer, at) && !b.dimAt(at) {
 		detail = target.CloseDetail
 		if target.Dead {
-			finding += ". There's " + detail // “They aren't breathing. There's a bruise on the brow.”
+			finding += b.examineDetailThereSuffix(detail) // “They aren't breathing. There's a bruise on the brow.”
 		} else {
-			finding += ", " + detail
+			finding += b.examineDetailCommaSuffix(detail)
 		}
 	}
 	if target.RequestedItem != "" && detail != "" {
 		drawer := url.PathEscape(b.WorldID) + "/workbench"
 		if view.hasTarget(drawer) && b.Entities[drawer].Open {
 			if view.hasTarget(target.RequestedItem) && b.Entities[target.RequestedItem].Placement.HolderID == drawer {
-				finding += ". The requested tool is in the drawer"
+				finding += b.examineToolInDrawerSuffix()
 			} else {
-				finding += ". The requested tool is missing from the open drawer"
+				finding += b.examineToolMissingSuffix()
 			}
 		}
 	}
 	if look := b.weaponLook(target); look != "" && inReach(observer, at) {
-		finding += ". " + look // Its build, to match against a wound (depth.go).
+		finding += b.examineWeaponLookSuffix(look) // Its build, to match against a wound (depth.go).
 	}
 	return finding + ".", detail
 }

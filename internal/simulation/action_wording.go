@@ -263,6 +263,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= dialogueShellWordingVersion {
 		ids = append(ids, dialogueShellPhraseIDs...)
 	}
+	if b.ContentVersion >= playerMomentWordingVersion {
+		ids = append(ids, playerMomentPhraseIDs...)
+	}
 	optional := b.optionalContentPhraseIDs()
 	b.Phrases = map[string]string{}
 	for _, id := range ids {
@@ -374,6 +377,9 @@ func (b *Town) phrase(id, fallback string) string {
 				return fallback
 			}
 			if slices.Contains(dialogueShellPhraseIDs, id) && b.ContentVersion < dialogueShellWordingVersion {
+				return fallback
+			}
+			if slices.Contains(playerMomentPhraseIDs, id) && b.ContentVersion < playerMomentWordingVersion {
 				return fallback
 			}
 			if strings.HasPrefix(id, "chronicle-") && b.ContentVersion < chronicleWordingVersion {

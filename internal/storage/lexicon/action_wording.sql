@@ -690,7 +690,15 @@ INSERT INTO pattern VALUES
  ('dialogue-draw-in','You turn to the {name}. “{address}”\nThe {name} replies, “{reply}”'),
  ('dialogue-hear-out','You turn to the {name}. “{words}”\nThe {name} tells you about it, then says, “{reply}”'),
  ('dialogue-cut-in-lost','You try to cut in, “{words}”\nThe {name} talks over you, and nobody hears it.'),
- ('dialogue-table-talked-over','You ask the table, “{words}”\nThe {name} talks over you, and nobody hears your question.');
+ ('dialogue-table-talked-over','You ask the table, “{words}”\nThe {name} talks over you, and nobody hears your question.'),
+ ('moment-sleep-begin','You lie down and go to sleep.'),
+ ('moment-examine-find','You find the {name} {state}'),
+ ('moment-examine-not-breathing','. {breath}'),
+ ('moment-examine-detail-there','. There''s {detail}'),
+ ('moment-examine-detail-comma',', {detail}'),
+ ('moment-examine-weapon-look','. {look}'),
+ ('moment-examine-tool-in-drawer','. The requested tool is in the drawer'),
+ ('moment-examine-tool-missing','. The requested tool is missing from the open drawer');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,
