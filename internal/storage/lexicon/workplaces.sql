@@ -70,3 +70,30 @@ INSERT INTO job_experience VALUES
 -- Street businesses provide a staffed entrance during their listed hours.
 CREATE TABLE business_task (station TEXT PRIMARY KEY, action TEXT NOT NULL REFERENCES work_task(action)) WITHOUT ROWID;
 INSERT INTO business_task VALUES ('entrance','serve');
+
+-- Careers on the street come from these places. kind is the saved ID; place
+-- and job are WordNet nouns. name and job_name are the player-facing words.
+CREATE TABLE street_business (
+    list_order INTEGER PRIMARY KEY CHECK (list_order > 0),
+    kind TEXT NOT NULL UNIQUE,
+    place TEXT NOT NULL,
+    job TEXT NOT NULL,
+    name TEXT NOT NULL,
+    job_name TEXT NOT NULL,
+    opens INTEGER NOT NULL CHECK (opens >= 5),
+    closes INTEGER NOT NULL CHECK (closes <= 22 AND closes >= opens + 2),
+    pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
+    FOREIGN KEY (pos, place) REFERENCES word(pos, lemma),
+    FOREIGN KEY (pos, job) REFERENCES word(pos, lemma)
+) WITHOUT ROWID;
+INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens, closes) VALUES
+ (1, 'tea-room', 'tearoom', 'tea_maker', 'tea room', 'tea maker', 8, 17),
+ (2, 'bookshop', 'bookshop', 'bookseller', 'bookshop', 'bookseller', 9, 17),
+ (3, 'greengrocer', 'greengrocer', 'greengrocer', 'greengrocer''s', 'greengrocer', 7, 16),
+ (4, 'florist', 'florist', 'florist', 'florist''s', 'florist', 9, 16),
+ (5, 'tailor', 'tailor', 'tailor', 'tailor''s', 'tailor', 9, 17),
+ (6, 'hardware-shop', 'hardware_store', 'shopkeeper', 'hardware shop', 'shopkeeper', 8, 17),
+ (7, 'sweet-shop', 'candy_store', 'confectioner', 'sweet shop', 'confectioner', 10, 18),
+ (8, 'cobbler', 'cobbler', 'cobbler', 'cobbler''s', 'cobbler', 8, 16),
+ (9, 'barber', 'barber', 'barber', 'barber''s', 'barber', 9, 17),
+ (10, 'library', 'library', 'librarian', 'library', 'librarian', 9, 17);

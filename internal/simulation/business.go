@@ -74,6 +74,9 @@ func (b *Town) businessList() []BusinessKind {
 	if b.Content != nil && len(b.Content.Businesses) > 0 {
 		return b.Content.Businesses
 	}
+	if len(b.CatalogBusinesses) > 0 {
+		return b.CatalogBusinesses
+	}
 	return businessKinds
 }
 

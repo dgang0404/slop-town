@@ -72,4 +72,6 @@ From version 122, multiple posts may have the same role. For example, two porter
 
 Version 123 adds job definitions to the offline catalog. `workplace_job` identifies a job by workplace kind and role. It supplies shift times (minutes after midnight), a starting skill and a task at each station. `job_experience` lists prior experience by stat. Each `work_task` specifies its equipment, and `task_practice` lists the stats it exercises. `business_task` selects the duty at a street business entrance. The simulation copies the assignments into the new town’s snapshot so later catalog edits apply to future starts. [Catalog schema](../../internal/storage/lexicon/workplaces.sql)
 
+Version 193 reads street businesses from `street_business`. Each row is a place that exists in the WordNet `word` table, the job of whoever works there, and its hours. A new sized town copies those rows and assigns careers only from the places it actually generated. Content packs can still replace the list. [Catalog schema](../../internal/storage/lexicon/workplaces.sql)
+
 Version 125 adds multiple rows to the `baking-workplace` choice role. The seed picks one kind per town, such as `bakery` or `bakeshop`, and loads that kind’s staff and job rows. Each kind keeps its own entrance pattern fill and the same bench, supplies and entrance equipment the baking routine expects.

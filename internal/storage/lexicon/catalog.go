@@ -33,6 +33,7 @@ type wordIndex struct {
 	pronounSets      []catalog.PlayerProfile
 	identities       []catalog.CastIdentity
 	attractions      []string
+	streetBusinesses []catalog.StreetBusiness
 }
 
 type roomFixtureRow struct {
@@ -218,6 +219,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		}
 	}
 	slices.Sort(c.workplaceKinds)
+	if err := c.readStreetBusinesses(ctx, conn); err != nil {
+		return nil, err
+	}
 	return c, nil
 })
 
@@ -484,4 +488,32 @@ func (c *wordIndex) readJobs(ctx context.Context, conn *sql.Conn) error {
 	c.businessEntrance = tasks[action]
 	c.jobs = byKind
 	return nil
+}
+
+func (c *wordIndex) readStreetBusinesses(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT kind,name,job_name,opens,closes FROM street_business ORDER BY list_order")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var row catalog.StreetBusiness
+		if err := rows.Scan(&row.ID, &row.Name, &row.Job, &row.Opens, &row.Closes); err != nil {
+			return err
+		}
+		c.streetBusinesses = append(c.streetBusinesses, row)
+	}
+	return rows.Err()
+}
+
+// StreetBusinesses are the catalog places a sized town may put on its street.
+func StreetBusinesses() ([]catalog.StreetBusiness, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	if len(c.streetBusinesses) == 0 {
+		return nil, fmt.Errorf("missing street businesses")
+	}
+	return slices.Clone(c.streetBusinesses), nil
 }

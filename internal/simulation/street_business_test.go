@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+)
+
+// Street jobs in a new sized town come from catalog places, not the leftover
+// Go list, and a pack can still name a place of its own.
+func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
+	rows, err := lexicon.StreetBusinesses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != len(businessKinds) {
+		t.Fatal(len(rows), len(businessKinds))
+	}
+	for i, k := range businessKinds {
+		if rows[i].ID != k.ID || rows[i].Name != k.Name || rows[i].Job != k.Job || rows[i].Opens != k.Opens || rows[i].Closes != k.Closes {
+			t.Fatal(i, rows[i], k)
+		}
+	}
+	fromCatalog := func(k BusinessKind) bool {
+		return slices.ContainsFunc(rows, func(row catalog.StreetBusiness) bool {
+			return row.ID == k.ID && row.Name == k.Name && row.Job == k.Job
+		})
+	}
+	if c := townWith(t, 42, TownTown, 0, -1, nil); !restores(t, c.town, c) {
+		t.Fatal("catalog street jobs don't restore")
+	}
+	seen := map[string]bool{}
+	for seed := range int64(24) {
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
+		if len(b.CatalogBusinesses) != len(rows) || b.ContentVersion != streetBusinessCatalogVersion {
+			t.Fatal(seed, len(b.CatalogBusinesses), b.ContentVersion)
+		}
+		for i := range b.Businesses {
+			k := b.kindOf(&b.Businesses[i])
+			if !fromCatalog(k) {
+				t.Fatal(seed, k)
+			}
+			if b.Career(b.Businesses[i].Worker) != k.Job+" at the "+k.Name {
+				t.Fatal(seed, b.Career(b.Businesses[i].Worker), k)
+			}
+			seen[k.ID] = true
+		}
+	}
+	if len(seen) < 3 {
+		t.Fatal("the seed doesn't vary street jobs", seen)
+	}
+	lists, err := ComposeContent([]Pack{{Ref: PackRef{"shops", 1}, Businesses: &ListEdit[BusinessKind]{Mode: ListReplace, Entries: []BusinessKind{{"forge", "forge", "smith", 7, 15}}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := townWith(t, 42, TownCustom, 9, 1, lists)
+	b := c.town
+	if b.kindOf(&b.Businesses[0]).Job != "smith" || len(b.CatalogBusinesses) != 0 {
+		t.Fatal(b.Businesses, b.CatalogBusinesses)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("a pack's street job doesn't restore")
+	}
+}

@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+)
+
+const streetBusinessCatalogVersion = 193
+
+func catalogBusinessKinds(rows []catalog.StreetBusiness) []BusinessKind {
+	kinds := make([]BusinessKind, len(rows))
+	for i, row := range rows {
+		kinds[i] = BusinessKind{ID: row.ID, Name: row.Name, Job: row.Job, Opens: row.Opens, Closes: row.Closes}
+	}
+	return kinds
+}
+
+func (setup TownSetup) streetBusinessKinds() ([]BusinessKind, error) {
+	if setup.Content != nil && len(setup.Content.Businesses) > 0 && !slices.Equal(setup.Content.Businesses, businessKinds) {
+		return setup.Content.Businesses, nil
+	}
+	if setup.StreetBusinesses != nil {
+		rows, err := setup.StreetBusinesses()
+		if err != nil {
+			return nil, err
+		}
+		if len(rows) == 0 {
+			return nil, fmt.Errorf("missing street businesses")
+		}
+		kinds := catalogBusinessKinds(rows)
+		for _, k := range kinds {
+			if !validBusinessKind(k) {
+				return nil, fmt.Errorf("invalid catalog business %q", k.ID)
+			}
+		}
+		return kinds, nil
+	}
+	if setup.Content != nil && len(setup.Content.Businesses) > 0 {
+		return setup.Content.Businesses, nil
+	}
+	return slices.Clone(businessKinds), nil
+}
+
+func (b *Town) applyStreetBusinesses(setup TownSetup) error {
+	if setup.Town == "" || setup.beforeFamilies || setup.beforeLocationIDs || setup.LegacyRoom {
+		return nil
+	}
+	kinds, err := setup.streetBusinessKinds()
+	if err != nil {
+		return err
+	}
+	if setup.Content != nil {
+		b.Content.Businesses = kinds
+		return nil
+	}
+	b.CatalogBusinesses = kinds
+	return nil
+}

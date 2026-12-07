@@ -180,39 +180,40 @@ type SpatialEntity struct {
 // key and the SQLite column are both town. A workplace called a bakery is
 // catalog data, not this type.
 type Town struct {
-	SupplyHolder     string `json:",omitempty"`
-	WorldID          string
-	FloorID          string
-	StreetID         string
-	BusinessDuty     *catalog.Duty          `json:",omitempty"`
-	WorkJobs         map[string]catalog.Job `json:",omitempty"`
-	Staff            []catalog.StaffPost    `json:",omitempty"`
-	InteriorID       string
-	InteriorKind     string `json:",omitempty"`
-	Seed             int64
-	GeneratorVersion int
-	ContentVersion   int
-	Cells            [][]TownCell      // Rows north to south; bakeryHeight rows, and more for a town's street.
-	Home             *Home             `json:",omitempty"` // The player's place to live, on a floor of its own.
-	Quests           []Quest           `json:",omitempty"` // Residents' requests and what they give back.
-	Content          *TownContent      `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
-	Town             string            `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
-	Population       int               `json:",omitempty"` // How many residents live in town, the four included.
-	Homes            []Home            `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
-	Street           string            `json:",omitempty"` // The ID of the street's name, from the street names list.
-	Businesses       []Business        `json:",omitempty"` // The town's businesses besides the bakery.
-	ErrandsDay       int64             `json:",omitempty"` // The last town day requests came and went (changes.go).
-	Mystery          *Mystery          `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
-	PrepCell         CellPosition      `json:",omitempty"`
-	Phrases          map[string]string `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
-	Entities         map[string]SpatialEntity
-	Contacts         []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
-	Letters          []letter                   `json:",omitempty"`
-	Notebooks        map[string][]NotebookEntry `json:",omitempty"`
-	History          []PastEvent                `json:",omitempty"` // What happened before the story, oldest first (history.go).
-	MinuteClock      bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
-	ClockRules       int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
-	Difficulty       string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
+	SupplyHolder      string `json:",omitempty"`
+	WorldID           string
+	FloorID           string
+	StreetID          string
+	BusinessDuty      *catalog.Duty          `json:",omitempty"`
+	WorkJobs          map[string]catalog.Job `json:",omitempty"`
+	Staff             []catalog.StaffPost    `json:",omitempty"`
+	CatalogBusinesses []BusinessKind         `json:",omitempty"` // Street places and jobs from the catalog.
+	InteriorID        string
+	InteriorKind      string `json:",omitempty"`
+	Seed              int64
+	GeneratorVersion  int
+	ContentVersion    int
+	Cells             [][]TownCell      // Rows north to south; bakeryHeight rows, and more for a town's street.
+	Home              *Home             `json:",omitempty"` // The player's place to live, on a floor of its own.
+	Quests            []Quest           `json:",omitempty"` // Residents' requests and what they give back.
+	Content           *TownContent      `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Town              string            `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
+	Population        int               `json:",omitempty"` // How many residents live in town, the four included.
+	Homes             []Home            `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
+	Street            string            `json:",omitempty"` // The ID of the street's name, from the street names list.
+	Businesses        []Business        `json:",omitempty"` // The town's businesses besides the bakery.
+	ErrandsDay        int64             `json:",omitempty"` // The last town day requests came and went (changes.go).
+	Mystery           *Mystery          `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
+	PrepCell          CellPosition      `json:",omitempty"`
+	Phrases           map[string]string `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
+	Entities          map[string]SpatialEntity
+	Contacts          []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
+	Letters           []letter                   `json:",omitempty"`
+	Notebooks         map[string][]NotebookEntry `json:",omitempty"`
+	History           []PastEvent                `json:",omitempty"` // What happened before the story, oldest first (history.go).
+	MinuteClock       bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
+	ClockRules        int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
+	Difficulty        string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
 
 	// now is the tick of the action being resolved. It is not saved; the
 	// coordinator sets it before each turn so chance rules replay the same.
@@ -232,6 +233,7 @@ type TownSetup struct {
 	PlayerProfile       func(func(string) uint64) (catalog.PlayerProfile, error)          `json:"-"`
 	PlayerRoleAbilities func(string) ([]catalog.RoleAbilityDelta, error)                  `json:"-"`
 	CastIdentity        func(func(string) uint64) (catalog.CastIdentity, error)           `json:"-"`
+	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                          `json:"-"`
 	Resident            bool
 	Practice            bool // Includes both workers in a bakery with use-based endurance.
 	Workroom            bool // Add a linked workroom to a generated bakery.
@@ -376,6 +378,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// streetBusinessCatalogVersion (193, in street_business.go): street jobs come from catalog places.
 	// perceptionReceiptWordingVersion (191, in perception_receipt_wording.go): receipt sensation kinds audit against scene-* catalog phrases.
 	// homeStyleWordingVersion (190, in home_style_wording.go): home enter and exit lines resolve through spatial-home phrases only.
 	// griefReplyWordingVersion (189, in grief_reply_wording.go): sympathy answers by grief way and family tie come from the catalog.
@@ -444,7 +447,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = ordinaryPlayProofVersion
+	latestContentVersion = streetBusinessCatalogVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -469,6 +472,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.Content = setup.Content // Before the home and the quest, which draw from its lists.
+	}
+	if err == nil && b != nil {
+		err = b.applyStreetBusinesses(setup)
 	}
 	if err == nil && b != nil && setup.Town != "" {
 		if err := b.addTownsfolk(setup.Town, setup.Population); err != nil { // Before the stats, so everyone gets them.

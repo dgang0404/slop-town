@@ -6,7 +6,7 @@ Written after automated checks, not a hand-played terminal transcript. Spoilers 
 
 Depth roadmap item 4 and depth item 4 in the [depth plan](../plans/depth.md) are covered by `TestTownFreeTownOrdinaryPlay` in `cmd/sloptown/workplace_free_test.go`. Each listed village seed must:
 
-- Save at the latest content version (192).
+- Save at the latest content version (193, street jobs from catalog places).
 - Start with a catalog workplace whose `InteriorKind` is not `bakery`.
 - Reach street food on foot, take it, and still hold `town/stand-food` after quit and reopen.
 - Greet the table guest with ordinary conversation (`Hello.` or `You say …`).
@@ -21,7 +21,7 @@ Simulation `TestEveryStartStillHasReachableFood` still covers village and town s
 
 ## What remains (top-priority bug)
 
-New `sloptown town` / `bakery` timelines load catalog lexicon and use `generateStartingRoom` (`town/workplace-1`, catalog supply IDs), including bare `-seed 42` and sized `-town` games. The fixture smoke timeline is separate; `GenerateTown` remains only for legacy layout tests and direct callers without lexicon.
+New `sloptown town` / `bakery` timelines load catalog lexicon and use `generateStartingRoom` (`town/workplace-1`, catalog supply IDs), including bare `-seed 42` and sized `-town` games. Version 193 assigns street jobs from catalog places (`street_business`). The fixture smoke timeline is separate; `GenerateTown` remains only for legacy layout tests and direct callers without lexicon.
 
 ## Verification
 

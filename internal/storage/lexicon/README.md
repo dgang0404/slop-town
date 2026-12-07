@@ -6,6 +6,8 @@ Game-authored rows in [food.sql](food.sql), [furnishings.sql](furnishings.sql) a
 
 The `workplace_staff` table lists each building kind’s jobs in shift order and the starting station for each job. The catalog supplies the roster when a town is generated. Its save keeps the assigned posts across restarts.
 
+The `street_business` table lists the places a sized town may put on its street. Each row is a WordNet place, the job of whoever works there, and its opening hours. New towns assign those careers only for shops they generated.
+
 To reproduce the database, download [Princeton’s WordNet 3.1 dictionary](https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz). Its SHA-256 is `3f7d8be8ef6ecc7167d39b10d66954ec734280b5bdcd57f7d9eafe429d11c22a`. From this directory run the following with a fresh output path.
 
 ```sh

@@ -13,7 +13,7 @@ func TestBundledLexiconWired(t *testing.T) {
 	}
 	setup := simulation.TownSetup{}
 	simulation.ApplyBundledLexicon(&setup)
-	if setup.Workplace == nil || setup.Furnishings == nil {
+	if setup.Workplace == nil || setup.Furnishings == nil || setup.StreetBusinesses == nil {
 		t.Fatal("catalog callbacks missing")
 	}
 	c, err := simulation.NewTownCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 42)
