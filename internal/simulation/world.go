@@ -373,6 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// sceneAppearanceWordingVersion (181, in scene_appearance_wording.go): visible entity labels, examination states and play-line quote shells come from the catalog.
 	// tableSocialWordingVersion (180, in table_social_wording.go): table complaints, correction replies and default table talk come from the catalog.
 	// coordinatorWordingVersion (179, in coordinator_wording.go): confront prompts, table-aside witness lines and plant observation labels come from the catalog.
 	// checkInAccountWordingVersion (178, in check_in_wording.go): check-in accounts, confront replies and mail addresses come from the catalog.
@@ -430,7 +431,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = tableSocialWordingVersion
+	latestContentVersion = sceneAppearanceWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

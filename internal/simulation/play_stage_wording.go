@@ -39,5 +39,6 @@ func (b *Town) playStageTitle(p Play, index int) string {
 func (b *Town) playStageLineQuoted(e Epigraph) string {
 	text := b.phrase(playLineTextID(e.ID), e.Text)
 	source := b.phrase(playLineSourceID(e.ID), e.Source)
-	return "“" + text + "” — " + source
+	fallback := "“" + text + "” — " + source
+	return b.fillPhrase("play-line-quoted", fallback, map[string]string{"text": text, "source": source})
 }

@@ -998,7 +998,21 @@ INSERT INTO pattern VALUES
  ('table-retell-at','At the table, {speaker} asked {addressed}{question}'),
  ('table-retell-i-asked','I asked {other}{question}'),
  ('table-retell-you-asked-me','You asked me{question}'),
- ('table-retell-they-asked-me','The {name} asked me{question}'));
+ ('table-retell-they-asked-me','The {name} asked me{question}'),
+ ('play-line-quoted','“{text}” — {source}'),
+ ('visible-label-open','open {name}'),
+ ('visible-label-closed','closed {name}'),
+ ('visible-state-open','open'),
+ ('visible-state-closed','closed'),
+ ('visible-label-sitting','{name} sitting'),
+ ('visible-label-crouching','{name} crouching'),
+ ('visible-label-lying-still','{name} lying still'),
+ ('visible-state-sitting','sitting'),
+ ('visible-state-crouching','crouching'),
+ ('visible-state-lying-still','lying still'),
+ ('visible-state-standing','standing'),
+ ('visible-state-telephone-disconnected','disconnected'),
+ ('visible-state-telephone-working','in working order'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

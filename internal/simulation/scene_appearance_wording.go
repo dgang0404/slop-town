@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+const sceneAppearanceWordingVersion = 181
+
+var sceneAppearancePhraseIDs = []string{
+	"play-line-quoted",
+	"visible-label-open", "visible-label-closed",
+	"visible-state-open", "visible-state-closed",
+	"visible-label-sitting", "visible-label-crouching", "visible-label-lying-still",
+	"visible-state-sitting", "visible-state-crouching", "visible-state-lying-still", "visible-state-standing",
+	"visible-state-telephone-disconnected", "visible-state-telephone-working",
+}
+
+func (b *Town) catalogEntityAppearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
+	switch e.Kind {
+	case Telephone:
+		if e.Disconnected {
+			return e.Name, "T", b.phrase("visible-state-telephone-disconnected", "disconnected")
+		}
+		return e.Name, "T", b.phrase("visible-state-telephone-working", "in working order")
+	case Planter:
+		return b.plantConditionAppearance(e.Growth.condition(regrowth), e.Name)
+	case Door:
+		name := e.Name
+		if e.Open {
+			label = b.fillPhrase("visible-label-open", "open "+name, map[string]string{"name": name})
+			return label, "/", b.phrase("visible-state-open", "open")
+		}
+		label = b.fillPhrase("visible-label-closed", "closed "+name, map[string]string{"name": name})
+		return label, "+", b.phrase("visible-state-closed", "closed")
+	case Container:
+		name := e.Name
+		if e.Open {
+			label = b.fillPhrase("visible-label-open", "open "+name, map[string]string{"name": name})
+			return label, "c", b.phrase("visible-state-open", "open")
+		}
+		label = b.fillPhrase("visible-label-closed", "closed "+name, map[string]string{"name": name})
+		return label, "C", b.phrase("visible-state-closed", "closed")
+	case Actor:
+		name := e.Name
+		if e.Dead {
+			label = b.fillPhrase("visible-label-lying-still", name+" lying still", map[string]string{"name": name})
+			return label, "a", b.phrase("visible-state-lying-still", "lying still")
+		}
+		if e.HiddenBehind != "" {
+			label = b.fillPhrase("visible-label-crouching", name+" crouching", map[string]string{"name": name})
+			return label, "a", b.phrase("visible-state-crouching", "crouching")
+		}
+		if e.Seated {
+			label = b.fillPhrase("visible-label-sitting", name+" sitting", map[string]string{"name": name})
+			return label, "a", b.phrase("visible-state-sitting", "sitting")
+		}
+		return name, "a", b.phrase("visible-state-standing", "standing")
+	default:
+		return e.Name, "*", ""
+	}
+}
