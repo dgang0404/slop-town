@@ -373,6 +373,7 @@ const (
 	// facesVersion (112, in faces.go): each person shows or conceals feelings in their own seeded way.
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
+	// griefReplyWordingVersion (189, in grief_reply_wording.go): sympathy answers by grief way and family tie come from the catalog.
 	// journalPerceptionWordingVersion (188, in journal_perception_wording.go): journal personal sensations and wait reread shells come from the catalog.
 	// griefConfessionWordingVersion (187, in grief_confession_wording.go): sympathy overheard lines and confession wording come from the catalog.
 	// identityPronounWordingVersion (186, in identity_pronoun_wording.go): not-breathing lines, cast identity and confession overhear leads come from the catalog.
@@ -438,7 +439,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = journalPerceptionWordingVersion
+	latestContentVersion = griefReplyWordingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

@@ -42,13 +42,7 @@ const (
 
 // condoleReply is the grieving person's answer to sympathy.
 func (b *Town) condoleReply(listener, dead string) string {
-	switch {
-	case slices.Contains(b.Entities[listener].Parents, dead):
-		return condoleParent
-	case slices.Contains(b.Entities[dead].Parents, listener):
-		return condoleChild
-	}
-	return condolePartner
+	return b.condoleRelationReply(listener, dead)
 }
 
 func (b *Town) hasManners() bool { return b.ContentVersion >= mannersVersion }

@@ -1050,7 +1050,23 @@ INSERT INTO pattern VALUES
  ('reread-words-fragment',' You catch a few words nearby, but not who said them.'),
  ('reread-talking-with',' You hear {one} talking with {other}.'),
  ('reread-voices-nearby',' You hear voices nearby.'),
- ('reread-confession-overheard','{lead}“{words}” You can''t tell who said it.'));
+ ('reread-confession-overheard','{lead}“{words}” You can''t tell who said it.'),
+ ('condole-reply-partner','That''s kind of you. I keep expecting them to walk in.'),
+ ('condole-reply-parent','It doesn''t feel real yet. They were here at supper.'),
+ ('condole-reply-child','No one should outlive their child. But it''s kind of you.'),
+ ('grief-reply-open-0','They''d have liked that you came by.'),
+ ('grief-reply-open-1','It helps to hear it. I keep telling myself they''ll be home soon.'),
+ ('grief-reply-open-2','It means a lot. I keep setting a place for them.'),
+ ('grief-reply-open-3','Come and sit a minute. I don''t want to be alone with it.'),
+ ('grief-reply-quiet-0','Yes. I''d rather not talk about it just now.'),
+ ('grief-reply-quiet-1','I know. I can''t say much yet.'),
+ ('grief-reply-quiet-2','Mm. I''d rather just sit a while.'),
+ ('grief-reply-brisk-0','There''s a lot to see to. But it''s kind of you.'),
+ ('grief-reply-brisk-1','We''re managing. Someone has to.'),
+ ('grief-reply-brisk-2','I''m keeping busy. It helps.'),
+ ('grief-reply-raw-0','Everyone keeps saying that.'),
+ ('grief-reply-raw-1','Sorry doesn''t bring them back.'),
+ ('grief-reply-raw-2','I don''t want to hear it today.'));
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

@@ -76,31 +76,6 @@ func boolWeight(ok bool) uint64 {
 	return 0
 }
 
-// griefReplies are each way's answers to sympathy.
-var griefReplies = map[string][]string{
-	griefOpen: {
-		"They'd have liked that you came by.",
-		"It helps to hear it. I keep telling myself they'll be home soon.",
-		"It means a lot. I keep setting a place for them.",
-		"Come and sit a minute. I don't want to be alone with it.",
-	},
-	griefQuiet: {
-		"Yes. I'd rather not talk about it just now.",
-		"I know. I can't say much yet.",
-		"Mm. I'd rather just sit a while.",
-	},
-	griefBrisk: {
-		"There's a lot to see to. But it's kind of you.",
-		"We're managing. Someone has to.",
-		"I'm keeping busy. It helps.",
-	},
-	griefRaw: {
-		"Everyone keeps saying that.",
-		"Sorry doesn't bring them back.",
-		"I don't want to hear it today.",
-	},
-}
-
 // griefReply is this grieving person's answer to sympathy. Open grief may
 // speak of who the dead was to them.
 func (b *Town) griefReply(speaker, listener, dead string) string {
@@ -113,9 +88,9 @@ func (b *Town) griefReply(speaker, listener, dead string) string {
 		n = len(condoled)
 	}
 	pick := seededSample(b.Seed, "grief/reply/"+listener, 0) + uint64(n)
-	replies := griefReplies[way]
+	replies := b.griefReplyLines(way)
 	if way == griefOpen {
-		replies = append([]string{b.condoleReply(listener, dead)}, replies...) // By who the dead was to them (manners.go).
+		replies = append([]string{b.condoleRelationReply(listener, dead)}, replies...) // By who the dead was to them (manners.go).
 	}
 	return replies[pick%uint64(len(replies))]
 }

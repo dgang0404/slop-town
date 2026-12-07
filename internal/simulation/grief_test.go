@@ -45,7 +45,7 @@ func TestGriefDiffersByPerson(t *testing.T) {
 	if introverts.of == 0 || introverts.way*others.of <= others.way*introverts.of {
 		t.Fatal("introverts don't lean to quiet grief", introverts, others)
 	}
-	for way, replies := range griefReplies {
+	for way, replies := range griefReplyFallbackByWay {
 		for _, r := range replies {
 			if strings.Contains(r, "Thank") {
 				t.Fatal(way, "thanks for sympathy pleases the giver:", r)
