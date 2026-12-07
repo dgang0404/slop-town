@@ -70,7 +70,7 @@ func writePeople(dst io.Writer, entries []simulation.JournalEntry, knownBefore [
 		}
 		for _, sight := range page.LastSeen {
 			if p := people[sight.Target.Ref]; p != nil {
-				p.lastSeen = rememberedSighting(sight, journalPhrases.LastSeen, town)
+				p.lastSeen = rememberedSighting(sight, true, town)
 				if sight.Landmark == "" && page.Place.Text != "" {
 					p.lastSeen = rememberedObservation(page.Place, town) + " " + p.lastSeen
 				}

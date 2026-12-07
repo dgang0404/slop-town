@@ -247,9 +247,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if line == leadsCommand {
-				err = writeLeads(out, accounts)
+				err = writeLeads(out, accounts, sessionTown(s))
 			} else {
-				err = writeAccounts(out, accounts)
+				err = writeAccounts(out, accounts, sessionTown(s))
 			}
 			if err != nil {
 				return err

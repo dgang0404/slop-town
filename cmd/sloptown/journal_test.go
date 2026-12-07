@@ -171,7 +171,7 @@ func TestJournalLeadsDateTheFirstTelling(t *testing.T) {
 		{Witness: "baker", Act: "me open the crate", Tellings: []simulation.AccountTelling{heardMiller}},
 	}
 	var out bytes.Buffer
-	if err := writeLeads(&out, accounts); err != nil {
+	if err := writeLeads(&out, accounts, nil); err != nil {
 		t.Fatal(err)
 	}
 	const want = "Open leads\n\nDay 1 of spring, year 1\n" +

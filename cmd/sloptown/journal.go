@@ -25,11 +25,7 @@ type journalPassage struct {
 // Both indexes use the date and setting of the character's own saved view.
 func writeSightingIndex(dst io.Writer, entries []simulation.JournalEntry, name string, latest bool, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
-	index, phrases := journalPhrases.DiscoveryIndex, journalPhrases.Discoveries
-	if latest {
-		index, phrases = journalPhrases.LastSeenIndex, journalPhrases.LastSeen
-	}
-	fmt.Fprintln(out, index.Title)
+	fmt.Fprintln(out, simulation.JournalIndexTitle(town, latest))
 	var date simulation.TownDate
 	var place simulation.JournalObservation
 	printed := false
@@ -50,24 +46,19 @@ func writeSightingIndex(dst io.Writer, entries []simulation.JournalEntry, name s
 			if entry.Place.Text != "" && !entry.Place.SameAs(place) {
 				fmt.Fprint(out, rememberedObservation(entry.Place, town), " ")
 			}
-			fmt.Fprintln(out, rememberedSighting(sight, phrases, town))
+			fmt.Fprintln(out, rememberedSighting(sight, latest, town))
 			printed, place = true, entry.Place
 		}
 	}
 	if !printed {
-		message := index.Empty
-		if name != "" {
-			message = index.NoMatch
-		}
-		fmt.Fprintln(out, message)
+		fmt.Fprintln(out, simulation.JournalIndexEmpty(town, latest, name != ""))
 	}
 	return out.Flush()
 }
 
-func writeLeads(dst io.Writer, accounts []simulation.HeardAccount) error {
+func writeLeads(dst io.Writer, accounts []simulation.HeardAccount, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
-	phrases := journalPhrases.Leads
-	fmt.Fprintln(out, phrases.Title)
+	fmt.Fprintln(out, simulation.JournalLeadsTitle(town))
 	var date simulation.TownDate
 	printed := false
 	for _, account := range accounts {
@@ -80,45 +71,29 @@ func writeLeads(dst io.Writer, accounts []simulation.HeardAccount) error {
 			fmt.Fprintln(out, formatTownDate(first.Date))
 			date = first.Date
 		}
-		sense := "see"
-		if account.Sound != "" {
-			sense = "hear"
-		}
-		question := strings.NewReplacer("{witness}", account.Witness, "{sense}", sense, "{act}", account.Act, "{teller}", first.Teller).Replace(phrases.Question)
-		fmt.Fprintln(out, question)
+		fmt.Fprintln(out, simulation.JournalLeadQuestion(town, account.Witness, account.Act, first.Teller, account.Sound != ""))
 		printed = true
 	}
 	if !printed {
-		fmt.Fprintln(out, phrases.Empty)
+		fmt.Fprintln(out, simulation.JournalLeadsEmpty(town))
 	}
 	return out.Flush()
 }
 
-func writeAccounts(dst io.Writer, accounts []simulation.HeardAccount) error {
+func writeAccounts(dst io.Writer, accounts []simulation.HeardAccount, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
-	fmt.Fprintln(out, "Accounts I've heard")
+	fmt.Fprintln(out, simulation.JournalAccountsTitle(town))
 	if len(accounts) == 0 {
-		fmt.Fprintln(out, "I haven't heard any accounts yet.")
+		fmt.Fprintln(out, simulation.JournalAccountsEmpty(town))
 	}
 	for _, account := range accounts {
 		fmt.Fprintln(out)
-		verb := "saw"
-		if account.Sound != "" {
-			verb = "heard"
-		}
 		for _, note := range account.Tellings {
-			fmt.Fprintf(out, "%s — The %s ", formatTownDate(note.Date), note.Teller)
-			switch {
-			case note.FromWitness:
-				fmt.Fprintf(out, "told me they %s %s.\n", verb, account.Act)
-			case account.OwnSighting:
-				fmt.Fprintf(out, "said I'd told them I %s %s.\n", verb, account.Act)
-			default:
-				fmt.Fprintf(out, "said the %s %s %s.\n", account.Witness, verb, account.Act)
-			}
+			dateLine := formatTownDate(note.Date)
+			fmt.Fprintln(out, simulation.JournalAccountTelling(town, dateLine, note.Teller, account.Act, note, account))
 		}
 		if account.AwaitingWitness() {
-			fmt.Fprintf(out, "I haven't heard it from the %s yet.\n", account.Witness)
+			fmt.Fprintln(out, simulation.JournalAccountAwaiting(town, account.Witness))
 		}
 	}
 	return out.Flush()
@@ -126,12 +101,12 @@ func writeAccounts(dst io.Writer, accounts []simulation.HeardAccount) error {
 
 func writeJournal(dst io.Writer, entries []simulation.JournalEntry, town *simulation.Town) error {
 	out := bufio.NewWriter(dst)
-	fmt.Fprintln(out, "My journal")
+	fmt.Fprintln(out, simulation.JournalBookTitle(town))
 	if len(entries) == 0 {
 		fmt.Fprintln(out, simulation.JournalEmptyLine(town))
 	}
 	for _, chapter := range composeJournal(entries, town) {
-		fmt.Fprintf(out, "\nChapter %d — %s\n\n", chapter.Number, chapter.Title)
+		fmt.Fprintf(out, "\n%s\n\n", simulation.JournalChapterHeading(town, chapter.Number, chapter.Title))
 		for _, passage := range chapter.Passages {
 			fmt.Fprintln(out, passage.Text)
 		}
@@ -200,7 +175,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		var lines []string
 		// A routine step or wait can bring news; the news carries the passage.
 		if entry.WalkArrival.Ref != "" {
-			lines = append(lines, strings.ReplaceAll(journalPhrases.WalkArrival.Journal, "{object}", entry.WalkArrival.Name))
+			lines = append(lines, simulation.JournalWalkArrival(journalTown, entry.WalkArrival.Name))
 		} else if entry.Outcome != "" && !continuation && entry.Action != simulation.ActionMove && entry.Action != simulation.ActionWait {
 			lines = append(lines, simulation.JournalRemembered(journalTown, entry.Outcome))
 		} else if continuation && newDay {
@@ -229,7 +204,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		}
 		for _, discovery := range entry.FirstSeen {
 			if entry.OutcomeTarget != discovery.Target.Ref {
-				lines = append(lines, rememberedSighting(discovery, journalPhrases.Discoveries, journalTown))
+				lines = append(lines, rememberedSighting(discovery, false, journalTown))
 			}
 		}
 		if len(lines) != 0 {
