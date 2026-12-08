@@ -284,3 +284,7 @@ After a memory you can also ask what happened: “What did you need the carrot f
 ## More of the thread (version 213, 7 December 2026)
 
 The dead are asked about in the past (“What was … like?”), and a lie found out or a wedding can be asked about too, with answers that claim nothing unkept. [Details](depth.md#more-of-the-thread-version-213-7-december-2026)
+
+## Residents follow the thread too (version 214, 7 December 2026)
+
+A thoughtful coworker may now ask what's on the other's mind instead of checking in, and follow the thread with the same questions and answers the player has. [Details](depth.md#residents-follow-the-thread-too-version-214-7-december-2026)

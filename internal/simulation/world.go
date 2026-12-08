@@ -392,6 +392,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// residentFollowUpVersion (214, in resident_follow_up.go): coworkers may ask what's on each other's mind and follow the thread.
 	// followUpMoreVersion (213, in follow_up_more.go): the dead are asked about in the past; ask about a lie or a wedding.
 	// followUpThingVersion (212, in follow_up_thing.go): after a memory, ask about what happened too.
 	// followUpVersion (211, in follow_up.go): after hearing a memory about someone, ask what they're like.
@@ -481,7 +482,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = followUpMoreVersion
+	latestContentVersion = residentFollowUpVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

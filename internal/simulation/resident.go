@@ -492,6 +492,9 @@ func (b *Town) coworkerConversation(primary Event, speaker, listener string) spa
 	if err != nil {
 		return spatialEffect{}
 	}
+	if effect, ok := b.residentFollowUp(view, listener, primary.Tick); ok {
+		return effect // What's on their mind, and the thread from it (resident_follow_up.go).
+	}
 	effect, _ := b.checkIn(view, listener)
 	return effect
 }
