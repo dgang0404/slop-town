@@ -72,7 +72,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 - **Steps done in versions 211 (what someone is like), 212 (what happened), 213 (the dead, lies and weddings), 214 (coworkers ask too) and 215 (the table too).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
 - **Done in versions 209 (telling it) and 212 (asking what it was for).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
 - **Done in version 210.** Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
-- **Owner note, 7 December 2026 (low priority, later):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
+- **Owner note, 7 December 2026; building since 8 December in four steps (step 1 done in version 216):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
 - Keep walking narration focused on the destination, arrival and meaningful interruptions. Recheck the walk to the clerk that repeats the crate contents and an unrelated household door.
 
 The sources are the [feelings audit](#audit-feelings-that-are-the-same-for-everyone-2-december-2026), [noticing plan](#noticing-takes-time-owner-idea-2-december-2026), [ordinary-life goals](#failing-is-fine-if-theres-always-something-to-do-owner-idea-2-december-2026), [Phase 6](phase-6.md) and the setting-pack decision below. Each implemented checkpoint still needs its tests, replay/smoke checks, coherent printouts and a local commit.
@@ -1135,3 +1135,26 @@ The seed-42 base game is unchanged, since the table talks during the workers' ch
 `TestTheTableFollowsTheThread` gives the clerk and guest a falling-out to remember. Over 40 rounds the table asked what was on each other's mind, followed both threads several times, and still asked its usual question 22 times. It also checks that an older town's table doesn't follow.
 
 The full offline Go suite passed (simulation 1259 s), including the 300-seed mystery check. The Phase 0 check passed (simulation 1298 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged.
+
+## Everyday exchanges, step 1: your words, their voice (version 216, 8 December 2026)
+
+The owner approved four steps toward the target reading of the seed-42 porter exchange (see the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority)). This is the first (`everyday_voice.go`):
+
+- **Your words.** A greeting or a news question typed in the game's everyday words keeps them. “hi porter” says “Hi.”, and “what's up, porter?” asks “What's up?” instead of “What have you seen around here?”. The terminal passes the words as the proposal's `Said`. The simulation takes only a few short everyday words on a greeting or news question, and an older town leaves them unsaid. Words that only describe the act, such as “wave to”, say nothing of their own.
+- **Questions told as asked.** Any question is told as “You ask, “…”” (catalog rows `dialogue-ask` and `dialogue-ask-reply`).
+- **Their voice.** Four small-talk replies come in the listener's voice: a familiar greeting, having no news, not needing help, and doing fine. An irritated listener is curt (“Nothing. I've been working.”). Otherwise a seeded draw, per person and turn, picks between the plain words and each voice that fits them: warm with someone they like (“Not much, I'm afraid.”), chattier when outgoing (“Not much to tell, honestly.”), briefer when introverted (“Not much.”). The facts stay the same. Each voice is a catalog row named `id~voice`, so a pack can replace one or leave it out, and a missing row falls back to the plain words. This is how a mystery pack could read tense or a magic pack folksy.
+
+Only one-on-one talk is voiced. The table's answers keep the plain words, which the table logic compares against.
+
+The base-game printout changed on purpose in 18 lines: “Hi.”, “What's up?”, “You ask” for questions, and the outgoing clerk's “Well, look who it is! Good to see you again.”. Its notes say so.
+
+`TestEverydayWordsAndVoices` covers:
+- own words, including rejected ones;
+- the curt, chatty, brief, plain and warm voices;
+- a pack leaving a voice out;
+- own words only on a greeting or news question;
+- an older town.
+
+`TestSaidInOwnWords` covers the terminal's side. Older tests of the everyday words now expect “Hi.”.
+
+The full offline Go suite passed (simulation 1331 s). The Phase 0 check passed (simulation 1140 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed (18 lines changed on purpose, as described).

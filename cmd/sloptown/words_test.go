@@ -91,7 +91,24 @@ func TestGreetingWordsInNewTowns(t *testing.T) {
 		t.Fatal(action, args, err)
 	}
 	out := playSave(t, t.TempDir()+"/hello.sqlite", "south\nhi porter\nhi porter\nstory\n", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
-	if strings.Count(out, "You say, “Hello.”") != 2 || strings.Contains(out, "You introduce yourself") || strings.Contains(out, "I met the porter") {
+	if strings.Count(out, "You say, “Hi.”") != 2 || strings.Contains(out, "You introduce yourself") || strings.Contains(out, "I met the porter") {
 		t.Fatal(out)
+	}
+}
+
+// A greeting or news question typed in everyday words is said as typed.
+func TestSaidInOwnWords(t *testing.T) {
+	for _, tc := range []struct{ greet, news, line, want string }{
+		{"hi", "what's up", "hi porter", "hi"},
+		{"hi", "what's up", "what's up, porter?", "what's up"},
+		{"hi", "what's up", "whats up porter", "what's up"},
+		{"say hello to", "any news", "say hello to porter", "hello"},
+		{"wave to", "any news", "wave to porter", ""},
+		{"hi", "any news", "look", ""},
+	} {
+		w := gameWords{Greet: tc.greet, News: tc.news}
+		if got := w.saidIn(tc.line); got != tc.want {
+			t.Errorf("saidIn(%q) = %q, want %q", tc.line, got, tc.want)
+		}
 	}
 }

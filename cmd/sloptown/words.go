@@ -104,3 +104,23 @@ func (w gameWords) inOtherWords(line string) (command, hint string) {
 	}
 	return line, ""
 }
+
+// saidWords maps an everyday command to the words the player says with it.
+// Words that only describe the act, such as “wave to”, say nothing of their own.
+var saidWords = map[string]string{"say hi to": "hi", "say hello to": "hello", "greet": "", "wave to": ""}
+
+// saidIn is what the player says, in their own words, with a greeting or a
+// news question typed in this game's everyday words.
+func (w gameWords) saidIn(line string) string {
+	clean := strings.Join(strings.Fields(strings.NewReplacer(",", " ", "?", " ", "!", " ").Replace(line)), " ")
+	for _, phrase := range []string{w.Greet, w.News} {
+		if phrase == "" || !strings.HasPrefix(strings.ReplaceAll(clean, "'", ""), strings.ReplaceAll(phrase, "'", "")) {
+			continue
+		}
+		if said, ok := saidWords[phrase]; ok {
+			return said
+		}
+		return phrase
+	}
+	return ""
+}

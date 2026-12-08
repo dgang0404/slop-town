@@ -319,6 +319,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= followUpMoreVersion {
 		ids = append(ids, followUpMorePhraseIDs...)
 	}
+	if b.ContentVersion >= everydayVoiceVersion {
+		ids = append(ids, everydayVoicePhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
 	}
@@ -973,6 +976,13 @@ func (b *Town) walkWithinReachMessage(name string) string {
 
 func (b *Town) dialogueMessage(x Exchange, listenerName string) string {
 	words, reply := b.spokenLines(x)
+	if b.ContentVersion >= everydayVoiceVersion && strings.HasSuffix(words, "?") {
+		// A question is told as asked (everyday_voice.go).
+		if reply == "" {
+			return b.askLineMessage(words)
+		}
+		return b.askReplyMessage(listenerName, words, reply)
+	}
 	if reply == "" {
 		return b.sayLineMessage(words)
 	}

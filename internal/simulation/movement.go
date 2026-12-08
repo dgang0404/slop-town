@@ -163,7 +163,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		return b.move(view.ObserverID, actor, args.Direction)
 	case ActionSpeak:
-		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Speech: args.Speech}) {
+		args.Said = b.saidAllowed(args) // Own words the town doesn't take are left unsaid (everyday_voice.go).
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Speech: args.Speech, Said: args.Said}) {
 			return spatialEffect{}, b.invalidRequest("fail-speak-args", "Choose a listener and a line to say.")
 		}
 	case ActionPut:
@@ -186,7 +187,10 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.actionUnavailable("fail-nothing-to-use", "There's nothing to use here.")
 		}
 	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide:
-		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
+		if action == ActionGreet {
+			args.Said = b.saidAllowed(args)
+		}
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Said: args.Said}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		if action == ActionDiscreetTake && b.ContentVersion < discreetTakeContentVersion {
@@ -222,10 +226,18 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.read(view.ObserverID, actor, args.Target)
 	}
 	if action == ActionGreet {
-		return b.greet(view, args.Target)
+		effect, failure := b.greet(view, args.Target)
+		if failure == nil {
+			b.sayOwnWords(&effect, greetingLine, args.Said) // everyday_voice.go
+		}
+		return effect, failure
 	}
 	if action == ActionSpeak {
-		return b.speak(view, args.Target, args.Speech)
+		effect, failure := b.speak(view, args.Target, args.Speech)
+		if failure == nil {
+			b.sayOwnWords(&effect, args.Speech, args.Said)
+		}
+		return effect, failure
 	}
 	if action == ActionApproach {
 		return b.approach(view.ObserverID, args.Target)

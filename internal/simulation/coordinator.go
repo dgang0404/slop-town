@@ -68,6 +68,7 @@ type ActionArgs struct {
 	Until     string     `json:"until,omitempty"`   // Time of day a long wait ends at, on the minute clock.
 	Place     string     `json:"place,omitempty"`   // Where an accusation says it happened: PlaceStreet or PlaceHome.
 	Weapon    string     `json:"weapon,omitempty"`  // The weapon an accusation names.
+	Said      string     `json:"said,omitempty"`    // A greeting or news question in the speaker's own words (everyday_voice.go).
 }
 
 type FixtureArgs = ActionArgs

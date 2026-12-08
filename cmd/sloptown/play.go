@@ -138,10 +138,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(input)), " "), ".")
 		// Everyday words for some commands, such as “chill” or “hi NAME” (words.go).
+		said := ""
 		if command, hint := s.words.inOtherWords(line); hint != "" {
 			fmt.Fprintln(out, hint)
 			continue
 		} else if command != line {
+			said = s.words.saidIn(line) // The player's own words, said as typed (words.go).
 			input, line = command, command
 		}
 		if s.typeInFull && shortcut(line) {
@@ -351,6 +353,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			n.number = i
 		} else {
 			action, args, err := parsePlayAction(input, line)
+			if action == simulation.ActionGreet || action == simulation.ActionSpeak && args.Speech == simulation.NewsLine {
+				args.Said = said
+			}
 			if errors.Is(err, errUnknownCommand) && s.responseLimit > 0 {
 				// On a timed level, a command that isn't real costs the turn as a wait.
 				fmt.Fprintln(out, "That isn't something you can do, so you wait.")

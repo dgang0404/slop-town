@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"strings"
+	"unicode"
+)
+
+// Everyday exchanges, step one: your words, their voice (owner decision,
+// 8 December 2026; docs/plans/narration-engine.md). From everydayVoiceVersion:
+//   - A greeting or a “what's new” question keeps the words the speaker used
+//     (Said): “hi porter” says “Hi.”, and “what's up, porter?” asks “What's
+//     up?”. A question is told as asked: You ask, “What's up?”.
+//   - Small-talk replies come in the listener's voice: curt while irritated;
+//     otherwise warm with someone they like, chattier when outgoing, briefer
+//     when introverted, or plain, picked by a seeded draw among those that fit.
+//     The facts stay the same. Every voice is a catalog row (id~voice) a pack
+//     can replace or leave out.
+const everydayVoiceVersion = 216
+
+// The replies that come in a voice, and the voices each may have.
+var (
+	voicedReplies = []string{"reply-greet-known", "reply-no-news", "help-no", "check-in-fine"}
+	replyVoices   = []string{"warm", "chatty", "brief"}
+)
+
+var everydayVoicePhraseIDs = func() []string {
+	ids := []string{"dialogue-ask-reply", "dialogue-ask"}
+	for _, id := range voicedReplies {
+		for _, v := range append([]string{"curt"}, replyVoices...) {
+			ids = append(ids, id+"~"+v)
+		}
+	}
+	return ids
+}()
+
+const maxSaidLen = 32
+
+// ownWords is what someone said in their own words, as a line: capitalized,
+// with a question mark for a question. Only short everyday words are taken.
+func ownWords(said string, question bool) string {
+	said = strings.TrimSpace(said)
+	if said == "" || len(said) > maxSaidLen || len(strings.Fields(said)) > 4 {
+		return ""
+	}
+	for _, r := range said {
+		if !unicode.IsLetter(r) && r != ' ' && r != '\'' && r != '’' {
+			return ""
+		}
+	}
+	r := []rune(said)
+	r[0] = unicode.ToUpper(r[0])
+	if question {
+		return string(r) + "?"
+	}
+	return string(r) + "."
+}
+
+// saidAllowed is the Said a proposal may carry: a greeting's or news
+// question's own words, from everydayVoiceVersion, if they're everyday words.
+// Anything else is left unsaid.
+func (b *Town) saidAllowed(args ActionArgs) string {
+	if b.ContentVersion < everydayVoiceVersion || ownWords(args.Said, false) == "" {
+		return ""
+	}
+	if args.Speech == NewsLine || args.Speech == (SpeechLine{}) {
+		return args.Said
+	}
+	return ""
+}
+
+// sayOwnWords puts the speaker's own words in place of the catalog line, for
+// a greeting or a news question.
+func (b *Town) sayOwnWords(effect *spatialEffect, line SpeechLine, said string) {
+	if b.ContentVersion < everydayVoiceVersion || effect.kind != "actors_conversed" || said == "" {
+		return
+	}
+	x := &effect.payload.Dialogue
+	if x.Words == "" || x.Statement.Intent != "" && x.Statement != line {
+		return
+	}
+	var words string
+	switch {
+	case line == greetingLine:
+		words = ownWords(said, false)
+	case line == NewsLine:
+		words = ownWords(said, true)
+	}
+	if words == "" {
+		return
+	}
+	b.retell(effect, func(x *Exchange) { x.Words = words })
+}
+
+// retell changes what was said in an effect's exchange, and its message to
+// match: the quoted words, and “You ask” for a question.
+func (b *Town) retell(effect *spatialEffect, change func(*Exchange)) {
+	x := &effect.payload.Dialogue
+	old := *x
+	change(x)
+	name := b.Entities[effect.payload.Target].Name
+	if effect.message == b.dialogueMessage(old, name) {
+		effect.message = b.dialogueMessage(*x, name)
+		return
+	}
+	if x.Words != old.Words {
+		effect.message = strings.Replace(effect.message, "“"+old.Words+"”", "“"+x.Words+"”", 1)
+	}
+	if x.Reply != old.Reply && old.Reply != "" {
+		effect.message = strings.Replace(effect.message, "“"+old.Reply+"”", "“"+x.Reply+"”", 1)
+	}
+}
+
+// askLineMessage tells a question as asked.
+func (b *Town) askLineMessage(words string) string {
+	return b.fillPhrase("dialogue-ask", "You ask, “"+words+"”", map[string]string{"words": words})
+}
+
+func (b *Town) askReplyMessage(name, words, reply string) string {
+	fallback := "You ask, “" + words + "”\nThe " + name + " replies, “" + reply + "”"
+	return b.fillPhrase("dialogue-ask-reply", fallback, map[string]string{"name": name, "words": words, "reply": reply})
+}
+
+
+// voiced is a small-talk reply in the speaker's voice towards the asker.
+func (b *Town) voiced(id, plain, speaker, asker string, tick int64) string {
+	if b.ContentVersion < everydayVoiceVersion {
+		return plain
+	}
+	e := b.Entities[speaker]
+	if e.Irritated > 0 {
+		if words := b.phrase(id+"~curt", ""); words != "" {
+			return words
+		}
+		return plain
+	}
+	choices := []string{plain}
+	for _, v := range replyVoices {
+		fits := v == "warm" && b.likes(speaker, asker) ||
+			v == "chatty" && e.Outgoing >= outgoingLevel ||
+			v == "brief" && e.Outgoing > 0 && e.Outgoing <= introvertedLevel
+		if words := b.phrase(id+"~"+v, ""); fits && words != "" {
+			choices = append(choices, words)
+		}
+	}
+	// One voice the speaker leans to, or the plain words, drawn for this turn.
+	return choices[seededSample(b.Seed, "voice/"+speaker+"/"+id, uint64(tick))%uint64(len(choices))]
+}
+
+// voiceReply puts a one-on-one small-talk reply in the listener's voice.
+func (b *Town) voiceReply(x *Exchange, line SpeechLine, speaker, listener string) {
+	if b.ContentVersion < everydayVoiceVersion {
+		return
+	}
+	swap := func(id, plain string) {
+		if strings.HasPrefix(x.Reply, plain) {
+			x.Reply = b.voiced(id, plain, listener, speaker, b.now) + x.Reply[len(plain):]
+		}
+	}
+	switch {
+	case line.Intent == "greet" && b.recognizes(listener, speaker):
+		swap("reply-greet-known", b.greetKnownReply())
+	case line.Intent == "ask" && (line.Topic == "news" || line.Topic == "sounds") && x.Reply == b.noMemoryReply(line.Topic):
+		swap("reply-no-news", x.Reply)
+	case line.Intent == helpIntent && x.Request == "":
+		swap("help-no", b.phrase("help-no", "Not right now, thanks."))
+	case x.Condition == doingFine:
+		swap("check-in-fine", b.checkInReply(doingFine))
+	}
+}

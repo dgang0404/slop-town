@@ -419,7 +419,13 @@ What makes it read awkwardly:
 - **The full menu comes back after every line**, eleven choices each time and reordered. A quick hello becomes a form to fill in.
 - **The beats don't connect.** The narration never says that the porter saw the player coming, or that they go back to work when the player leaves. Walking in lists the whole street again, and the porter is part of that list.
 
-Direction, to plan with the owner before building:
+**Owner decision, 8 December 2026:** build it in four steps, in this order, aiming at the target reading agreed for the seed-42 porter exchange:
+1. Your words, their voice. **Done in version 216.**
+2. Quieter scene notes during talk.
+3. A short menu after small talk.
+4. Connected beats: noticed coming, back to work, no street relisted on the way in.
+
+Direction:
 - Word the player's line in the register they typed, and let the reply depend on the speaker's nature, mood and how well they know the player. The facts exchanged stay the same.
 - Hold minor scene changes until the exchange pauses, and drop lines that repeat what the player already knows.
 - After a short exchange, offer a short menu or a hint rather than every choice.
