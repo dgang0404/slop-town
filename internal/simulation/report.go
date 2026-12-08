@@ -23,8 +23,8 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 		return b.handMovementPhrase(sight)
 	}
 	who := "the " + sight.Actor.Name
-	if b.isTownsfolk(fact.Subject) {
-		who = sight.Actor.Name // Townsfolk go by their names.
+	if b.isTownsfolk(fact.Subject) || b.namesInReports() {
+		who = b.theName(fact.Subject) // Townsfolk go by their names, the player by theirs (report_names.go).
 	}
 	switch fact.Subject {
 	case me:
@@ -47,8 +47,8 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 			return b.fillPhrase("observed-fall", who+" fall", map[string]string{"who": who})
 		}
 		by := "the " + b.Entities[fact.Target].Name
-		if b.isTownsfolk(fact.Target) {
-			by = b.Entities[fact.Target].Name
+		if b.isTownsfolk(fact.Target) || b.namesInReports() {
+			by = b.theName(fact.Target)
 		}
 		switch fact.Target {
 		case me:

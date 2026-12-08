@@ -212,6 +212,9 @@ func (b *Town) sightingWords(fact NotebookEntry, hearer string, confirm bool) st
 			return b.phrase("sighting-intro-self", "You introduced yourself to me.")
 		}
 		self := b.reflexiveFrom(narrationPronounVersion, fact.Subject)
+		if b.namesInReports() {
+			return b.introducedWords(fact.Subject, self, confirm, false) // report_names.go
+		}
 		if confirm {
 			return b.fillPhrase("sighting-intro-other-confirm", "So the "+name+" introduced "+self+" to you?",
 				map[string]string{"name": name, "self": self})

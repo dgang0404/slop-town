@@ -256,3 +256,7 @@ Each townsperson's flat gets a seat and a picture, and each family's house is fu
 ## Up to the task (version 206, 7 December 2026)
 
 Lending a hand now asks for the stats the task uses, from the catalog. Kneading asks for strength and coordination, at least 4 of 10 each. Someone short is turned down kindly in words, and can practise by kneading alone and ask again. [Details](depth.md#up-to-the-task-version-206-7-december-2026)
+
+## Names in reports (version 207, 7 December 2026)
+
+Reports and journal sightings now name townsfolk without “the” and the player by their own name, instead of “the player”. Workers are still named by their job. [Details](depth.md#names-in-reports-version-207-7-december-2026)

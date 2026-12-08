@@ -301,6 +301,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= handTaskVersion {
 		ids = append(ids, handTaskPhraseIDs...)
 	}
+	if b.ContentVersion >= reportNamesVersion {
+		ids = append(ids, reportNamePhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
 	}

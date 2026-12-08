@@ -11,12 +11,18 @@ func JournalWitnessLine(b *Town, s WitnessedAction) string {
 
 func (b *Town) journalWitnessLine(s WitnessedAction) string {
 	who := "the " + s.Actor.Name
+	if b.namesInReports() && s.Actor.Ref != "" {
+		who = b.theName(s.Actor.Ref) // report_names.go
+	}
 	switch s.Action {
 	case SightHandMovement:
 		phrase := b.handMovementPhrase(s)
 		return b.fillPhrase("journal-saw-hand", "I saw "+phrase+".", map[string]string{"phrase": phrase})
 	case ActionIntroduce:
 		self := b.reflexiveFrom(narrationPronounVersion, s.Actor.Ref)
+		if b.namesInReports() && s.Actor.Ref != "" {
+			return b.introducedWords(s.Actor.Ref, self, false, true) // report_names.go
+		}
 		return b.fillPhrase("journal-saw-intro", "The "+s.Actor.Name+" introduced "+self+" to me.",
 			map[string]string{"name": s.Actor.Name, "self": self})
 	case SightKindness:

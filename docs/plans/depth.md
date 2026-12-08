@@ -938,7 +938,7 @@ The third step of item 9: reputation that is witnessed and retold, as the owner 
 - **Seen.** Someone who sees a good turn thinks a little better of the helper. A good turn is bringing someone what they asked for, or lending a hand at their work. The witness must see both people, and it's kept as a sighting (`SightKindness`): “I saw Oskar Novak help the baker.” The person helped warms to their helper already (quests and `lend_a_hand.go`), so they don't count it twice.
 - **Retold.** The sighting is news like any other, so it travels by the existing report rules. Asked what they've seen, the porter can say “I saw Oskar Novak help the baker.” Whoever hears it thinks a little better of the helper, unless they distrust the teller. News still isn't telling someone what they did themselves.
 - **Differing views.** Who thinks well of someone depends on who was there and who talked to whom. Wrong views can only come from tellings that are already wrong. Mistaken good turns (helping that looks like something else) remain future work.
-- **Names.** A good turn names the player by their own name (“Oskar Novak”). Other reports about the player still say “the player”, an older gap left for the conversation-fluency work.
+- **Names.** A good turn names the player by their own name (“Oskar Novak”). Version 207 names the player this way in every report.
 - **The same for everyone.** Residents' good turns would be seen the same way, though residents don't yet choose to help on their own. Nothing is shown as a number.
 
 Older towns record no good turns. The seed-42 base-game printout is unchanged, since nobody does a good turn where a third person sees it.
@@ -1004,3 +1004,18 @@ About 18 in 40 seeded players start able to help, on any difficulty. Seed 42's p
 The earlier lend-a-hand and reputation tests give their helpers enough of both.
 
 Versions 204 to 206 were checked together. The full offline Go suite passed (simulation 1142 s). The Phase 0 check passed (simulation 1175 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and updated for 204 (“search” in the actions list). 205 and 206 left it unchanged.
+
+## Names in reports (version 207, 7 December 2026)
+
+When people told of someone they'd seen, they named them in two wrong ways. They called the player “the player”, and they put “the” before townsfolk in some places: “The Lina Rossi introduced herself to me.”, and in the journal “I saw the Lina Rossi sit down.” Now they name people as they would anyone (`report_names.go`). Townsfolk go by name and the player by their own name: “I saw Oskar Novak take the spatula.”, “Lina Rossi introduced herself to me.” Workers still go by what they do, as in “the porter”.
+
+This covers reported sightings and their confirmations, the introductions people mention, and sightings in the journal. The rumor wording follows too, since it shares `theName`. New phrases are in the catalog. Older towns keep their wording. Neither problem had shown in the printouts, and the seed-42 base game is unchanged.
+
+`TestReportsNamePeopleProperly` covers:
+- the player sitting and taking something;
+- a townsperson's introduction, told and confirmed;
+- a townsperson in the journal, sitting and introducing themselves;
+- a worker still named by their job;
+- an older town's wording.
+
+The full offline Go suite passed (simulation 1229 s). The Phase 0 check passed (simulation 1243 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged.
