@@ -121,7 +121,6 @@ func (b *Town) askReplyMessage(name, words, reply string) string {
 	return b.fillPhrase("dialogue-ask-reply", fallback, map[string]string{"name": name, "words": words, "reply": reply})
 }
 
-
 // voiced is a small-talk reply in the speaker's voice towards the asker.
 func (b *Town) voiced(id, plain, speaker, asker string, tick int64) string {
 	if b.ContentVersion < everydayVoiceVersion {

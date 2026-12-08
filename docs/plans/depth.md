@@ -72,7 +72,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 - **Steps done in versions 211 (what someone is like), 212 (what happened), 213 (the dead, lies and weddings), 214 (coworkers ask too) and 215 (the table too).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
 - **Done in versions 209 (telling it) and 212 (asking what it was for).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
 - **Done in version 210.** Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
-- **Owner note, 7 December 2026; building since 8 December in four steps (step 1 done in version 216):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
+- **Owner note, 7 December 2026; building since 8 December in four steps (steps 1 and 2 done in versions 216 and 217):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
 - Keep walking narration focused on the destination, arrival and meaningful interruptions. Recheck the walk to the clerk that repeats the crate contents and an unrelated household door.
 
 The sources are the [feelings audit](#audit-feelings-that-are-the-same-for-everyone-2-december-2026), [noticing plan](#noticing-takes-time-owner-idea-2-december-2026), [ordinary-life goals](#failing-is-fine-if-theres-always-something-to-do-owner-idea-2-december-2026), [Phase 6](phase-6.md) and the setting-pack decision below. Each implemented checkpoint still needs its tests, replay/smoke checks, coherent printouts and a local commit.
@@ -1158,3 +1158,19 @@ The base-game printout changed on purpose in 18 lines: “Hi.”, “What's up?�
 `TestSaidInOwnWords` covers the terminal's side. Older tests of the everyday words now expect “Hi.”.
 
 The full offline Go suite passed (simulation 1331 s). The Phase 0 check passed (simulation 1140 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed (18 lines changed on purpose, as described).
+
+## Everyday exchanges, step 2: quieter scene notes (version 217, 8 December 2026)
+
+While the player talks (a greeting, or a line said to someone), the terminal now holds back minor scene changes: who comes into view, who goes out of sight, and where people now stand. The narrator keeps the scene as last told, so once the talk pauses the next turn tells what changed since. This is the same way a long wait tells where people ended up. Faces, expressions and what people do are still told as they happen. Lines that only restate where the person you're talking to stands, such as “To the north: the porter.” right after greeting them, are no longer told.
+
+The simulation owns the version (`HoldsSceneDuringTalk` in `quiet_talk.go`), and the terminal asks it, so an older town reads as before.
+
+In the seed-42 base game, four notes no longer interrupt the porter exchange:
+- “You notice the baker in the bakery doorway, a familiar face.”
+- “To the north: the porter.”
+- “Luis Moreau goes out of sight.”
+- “To the north: the baker.”
+
+When the player walks to the bakery, the baker is told as “Beside you: the baker.”.
+
+`TestSceneNotesWaitDuringTalk` plays the porter exchange and checks that none of those notes appear during it, and that the baker is told once the talk pauses. `TestQuietTalkIsVersioned` checks an older town.

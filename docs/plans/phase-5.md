@@ -296,3 +296,7 @@ The two at the second table may ask what's on each other's mind, and follow the 
 ## Everyday exchanges, step 1: your words, their voice (version 216, 8 December 2026)
 
 Greetings and news questions keep the player's own everyday words, questions are told as asked, and small-talk replies come in the listener's voice (curt, warm, chatty, brief or plain) from catalog rows a pack can replace. [Details](depth.md#everyday-exchanges-step-1-your-words-their-voice-version-216-8-december-2026)
+
+## Everyday exchanges, step 2: quieter scene notes (version 217, 8 December 2026)
+
+Who comes and goes, and where people stand, waits while the player talks and is told once the talk pauses. [Details](depth.md#everyday-exchanges-step-2-quieter-scene-notes-version-217-8-december-2026)

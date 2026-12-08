@@ -71,7 +71,9 @@ func TestFollowingTheThreadToWhatHappened(t *testing.T) {
 		e.Kept = []KeptMemory{{Tick: -2, Kind: memoryQuarel, About: lina, Feeling: feelIrritated, Strength: 5}}
 		e.Warm = calmLevel
 	})
-	withTraits(b, player, func(e *SpatialEntity) { e.HeardFrom, e.HeardDay, e.HeardSeq, e.HeardAt, e.HeardAsked = guest, townDay(b.now), 0, -2, false })
+	withTraits(b, player, func(e *SpatialEntity) {
+		e.HeardFrom, e.HeardDay, e.HeardSeq, e.HeardAt, e.HeardAsked = guest, townDay(b.now), 0, -2, false
+	})
 	if _, words := b.thingLine(player, guest); words != "What was the falling-out about?" {
 		t.Fatal(words)
 	}

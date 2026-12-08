@@ -47,8 +47,8 @@ type KeptMemory struct {
 	Kind     string
 	About    string // Who it was about.
 	Feeling  string
-	Strength int  // From 2 to 10.
-	Settled  bool // It has nudged who they are.
+	Strength int    // From 2 to 10.
+	Settled  bool   // It has nudged who they are.
 	Item     string `json:",omitempty"` // A favour: what they were brought (favour_memories.go).
 	Why      string `json:",omitempty"` // And why they'd asked: work or home.
 }

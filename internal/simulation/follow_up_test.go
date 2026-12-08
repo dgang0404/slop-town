@@ -60,7 +60,9 @@ func TestFollowingTheThreadOfAMemory(t *testing.T) {
 	}
 	// Their own view: wary, trusting or unsure.
 	b = c.town
-	withTraits(b, guest, func(e *SpatialEntity) { e.Affection, e.AffectionFade, e.Trust = nil, nil, map[string]int{lina: -trustedLevel} })
+	withTraits(b, guest, func(e *SpatialEntity) {
+		e.Affection, e.AffectionFade, e.Trust = nil, nil, map[string]int{lina: -trustedLevel}
+	})
 	if got := b.likeReply(guest, lina); !strings.Contains(got, "wary") {
 		t.Fatal(got)
 	}

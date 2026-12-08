@@ -199,6 +199,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// A long wait still going tells where people end up, not each step on the
 	// way: their places are held back and told, if changed, when it ends.
 	holding := cmd.Action == simulation.ActionWait && turn.ContinueWalk
+	// Talking holds back who comes and goes and where people stand until the
+	// talk pauses (quiet_talk.go). Faces and expressions are still told.
+	talking := (cmd.Action == simulation.ActionSpeak || cmd.Action == simulation.ActionGreet) && n.town.HoldsSceneDuringTalk()
 	var held []string
 	for _, obj := range current.Targets {
 		if cmd.Action == simulation.ActionHarvest && obj.Ref == turn.SelectedTarget {
@@ -210,6 +213,10 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			revealed = append(revealed, n.mark(indefiniteName(obj.Name)))
 		} else if holding && seen && explained[obj.Ref].Action == "" {
 			held = append(held, obj.Ref)
+		} else if talking && explained[obj.Ref].Action == "" {
+			if !seen {
+				continue // Noticed once the talk pauses.
+			}
 		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref || strings.Contains(turn.Message, obj.Name+" comes up to you") || strings.Contains(turn.Message, obj.Name+" comes in")); detail != "" {
 			if face, ok := familiarFace(now.Recognition); ok && strings.HasPrefix(detail, "You notice ") && !n.known[obj.Ref+now.Recognition] {
 				// Noticed and known in one: “You notice Ravi Silva to the south, a familiar face.”
@@ -249,7 +256,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				map[string]string{"list": list})) // One sentence, not one each.
 		}
 	}
-	if current.Self.Cell.FloorID == prior.Self.Cell.FloorID {
+	if current.Self.Cell.FloorID == prior.Self.Cell.FloorID && !talking {
 		// Going home or out leaves the whole place behind, so there is nothing to lose sight of one by one.
 		lines = append(lines, n.lostFromView(current, explained)...)
 	}
@@ -280,6 +287,16 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	}
 	n.rememberFaces(current)
 	n.previous, n.walking = current, turn.ContinueWalk
+	if talking {
+		// The scene as last told, with faces as they are now: the pause tells the rest.
+		n.previous.Targets, n.previous.Details = prior.Targets, maps.Clone(prior.Details)
+		for ref, was := range n.previous.Details {
+			if now, ok := current.Details[ref]; ok {
+				was.Expression, was.Recognition = now.Expression, now.Recognition
+				n.previous.Details[ref] = was
+			}
+		}
+	}
 	if len(held) > 0 {
 		// Remember each held person as they were last told, so the end of the
 		// wait tells only the change since then.
