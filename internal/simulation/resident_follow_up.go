@@ -44,3 +44,19 @@ func (b *Town) residentFollowUp(view Observation, listener string, tick int64) (
 	effect, fail := b.speak(view, listener, MindLine)
 	return effect, fail == nil
 }
+
+// At the table too (tableFollowUpVersion). The two at the second table follow
+// the same rule when nothing more pressing comes up between them, in place of
+// the usual question.
+const tableFollowUpVersion = 215
+
+func (b *Town) tableFollowUp(primary Event, speaker, listener string) (spatialEffect, bool) {
+	if b.ContentVersion < tableFollowUpVersion {
+		return spatialEffect{}, false
+	}
+	view, err := b.Observe(primary.Scope, speaker)
+	if err != nil {
+		return spatialEffect{}, false
+	}
+	return b.residentFollowUp(view, listener, primary.Tick)
+}

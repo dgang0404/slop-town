@@ -69,7 +69,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 
 ### Later play notes (after the ten items above)
 
-- **Steps done in versions 211 (what someone is like), 212 (what happened), 213 (the dead, lies and weddings) and 214 (residents ask too).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
+- **Steps done in versions 211 (what someone is like), 212 (what happened), 213 (the dead, lies and weddings), 214 (coworkers ask too) and 215 (the table too).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
 - **Done in versions 209 (telling it) and 212 (asking what it was for).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
 - **Done in version 210.** Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
 - **Owner note, 7 December 2026 (low priority, later):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
@@ -1120,8 +1120,18 @@ Versions 211 to 213 gave follow-up questions to anyone who asked, but residents 
 - **When.** When two coworkers talk and nothing more pressing comes first (a rumor to check or pass on, a correction, a confrontation, a report), a thoughtful one may ask what's on the other's mind instead of checking in. It's a seeded one-in-three chance, once a round, and only when the other has a memory to tell.
 - **Following it.** Told a memory about someone, they may ask the next rounds that day what happened and what that person is like. They use the same questions and answers as the player, through the same speech rules (`speak`). A thread followed to its end isn't reopened the same day.
 
-Coworkers in a new village start as strangers, so this begins once they've been introduced. The seed-42 base game is unchanged. Residents at the second table don't ask yet.
+Coworkers in a new village start as strangers, so this begins once they've been introduced. The seed-42 base game is unchanged. Residents at the second table followed in version 215.
 
 `TestResidentsFollowTheThread` introduces two coworkers and stands them side by side. Over 30 rounds they asked what was on each other's mind three times and followed both threads three times, with check-ins between. It also checks that an older town's residents don't ask.
 
 The full offline Go suite passed (simulation 1139 s), including the 300-seed mystery check. The Phase 0 check passed (simulation 1244 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged.
+
+## The table follows the thread too (version 215, 7 December 2026)
+
+The two at the second table now follow the same rule as coworkers. When nothing more pressing comes up between them (being talked over, a complaint, consoling, a rumor to check, correct, confront, pass on or start), a thoughtful one may ask what's on the other's mind instead of the usual question, and follow the thread later that day. Their questions and answers go through the same speech rules as anyone's (`tableFollowUp` in `resident_follow_up.go`, called from `tableTalk`).
+
+The seed-42 base game is unchanged, since the table talks during the workers' check-in and the village's workers start as strangers.
+
+`TestTheTableFollowsTheThread` gives the clerk and guest a falling-out to remember. Over 40 rounds the table asked what was on each other's mind, followed both threads several times, and still asked its usual question 22 times. It also checks that an older town's table doesn't follow.
+
+The full offline Go suite passed (simulation 1259 s), including the 300-seed mystery check. The Phase 0 check passed (simulation 1298 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged.

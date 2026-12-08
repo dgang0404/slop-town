@@ -55,3 +55,39 @@ func TestResidentsFollowTheThread(t *testing.T) {
 		t.Fatal("older town's residents followed the thread")
 	}
 }
+
+// The two at the second table follow the thread too.
+func TestTheTableFollowsTheThread(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	guest, clerk, lina := "town/guest", "town/clerk", b.TownsfolkID(1)
+	for _, id := range []string{guest, clerk} {
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.Intellect = thoughtfulLevel
+			e.Pleased, e.Embarrassed, e.Irritated = 0, 0, 0
+			e.Kept = []KeptMemory{{Tick: -1, Kind: memoryQuarel, About: lina, Feeling: feelIrritated, Strength: 5}}
+		})
+	}
+	intents := map[string]int{}
+	tick := c.clock.Tick() + 1
+	for round := range 40 {
+		at := tick + int64(round)*2*b.routineLeg()
+		effect := b.tableTalk(Event{Tick: at, Scope: c.scope, ActorID: player})
+		if effect.kind != "actors_conversed" {
+			continue
+		}
+		x := effect.payload.Dialogue
+		intents[x.Statement.Intent]++
+		ev := Event{Kind: effect.kind, ActorID: effect.entityID, Tick: at, Sequence: uint64(100 + round), Payload: effect.payload, Scope: c.scope}
+		b.noteMention(ev)
+		b.askedThing(ev)
+	}
+	t.Log(intents)
+	if intents[thingIntent] == 0 || intents[likeIntent] == 0 || intents["aside"] == 0 {
+		t.Fatal("the table never followed the thread, or never asked its usual question", intents)
+	}
+	b.ContentVersion = residentFollowUpVersion
+	if _, ok := b.tableFollowUp(Event{Tick: tick, Scope: c.scope}, guest, clerk); ok {
+		t.Fatal("older town's table followed the thread")
+	}
+}

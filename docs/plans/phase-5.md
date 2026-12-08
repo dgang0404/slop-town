@@ -288,3 +288,7 @@ The dead are asked about in the past (“What was … like?”), and a lie found
 ## Residents follow the thread too (version 214, 7 December 2026)
 
 A thoughtful coworker may now ask what's on the other's mind instead of checking in, and follow the thread with the same questions and answers the player has. [Details](depth.md#residents-follow-the-thread-too-version-214-7-december-2026)
+
+## The table follows the thread too (version 215, 7 December 2026)
+
+The two at the second table may ask what's on each other's mind, and follow the thread, when nothing more pressing comes up, in place of the usual question. [Details](depth.md#the-table-follows-the-thread-too-version-215-7-december-2026)
