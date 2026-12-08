@@ -72,8 +72,12 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 		place string
 	}
 	var stays []stay
+	var talks []int64 // When they spoke with someone, which isn't quiet (talk_breaks.go).
 	first, last := int64(-1), int64(-1)
 	err = visit(func(e Event) error {
+		if b.endsQuiet(actor, e) {
+			talks = append(talks, e.Tick)
+		}
 		if e.ActorID != actor {
 			return nil
 		}
@@ -168,7 +172,7 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 	}
 	var out []StoryMoment
 	at := first
-	for _, m := range append(moments, StoryMoment{Beat: Beat{Tick: last}}) {
+	for _, m := range withTalks(moments, talks, last) {
 		if m.Beat.Tick-at >= quietGap {
 			out = append(out, StoryMoment{Quiet: true, From: at, To: m.Beat.Tick, Part: b.dayPart(at, m.Beat.Tick), Place: placeAt(at, m.Beat.Tick)})
 		}

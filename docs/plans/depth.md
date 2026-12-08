@@ -1353,3 +1353,11 @@ Seven printouts change, all in recap lines: the seed-42 base game, the mystery, 
 Still open: someone coming up to the player, or a check-in, doesn't end a quiet stretch either. Only sympathy does so far.
 
 The full offline Go suite passed (simulation 1491 s). The Phase 0 check passed (simulation 1610 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 232; the seven named above changed.
+
+## A conversation ends a quiet stretch (version 233, 8 December 2026)
+
+The step left open under version 232. Talking with someone wasn't a story beat, so a morning spent at the table with the clerk and the guest was still told as “The morning passed pleasantly on the street.” From version 233 a conversation the character took part in, on either side, ends a quiet stretch. It isn't told as a moment of its own; the hours around it are simply no longer called quiet (`talk_breaks.go`). Someone else's conversation doesn't count. `TestTalkEndsAQuietStretch` checks both and the older version.
+
+The four seed-42 first-day printouts change (the base game, the mystery, hedge magic and both stacked): their recaps now begin “I brought the clerk what he'd asked for.”, without the quiet morning. Seed 15's morning stays quiet: Clara Murphy walked up to the player, but nobody spoke. The other printouts are unchanged.
+
+The full offline Go suite passed (simulation 1451 s). The Phase 0 check passed (simulation 1378 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 233; the four named above changed.

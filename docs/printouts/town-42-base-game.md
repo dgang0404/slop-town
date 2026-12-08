@@ -685,7 +685,7 @@ It is evening now.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
+The day so far: I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
 
 > wait until late evening
 
@@ -726,7 +726,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
-Looking back on the day: The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
+Looking back on the day: I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
 You wake up.
 
 > time
@@ -830,5 +830,5 @@ Chapter 1 — A familiar town
 “All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
-The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The day passed pleasantly at home.
+I brought the clerk what he'd asked for. The day passed pleasantly at home.
 ```
