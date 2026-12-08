@@ -394,6 +394,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// packVoiceVersion (222, in pack_voice.go): packs can tell catalog lines in their own voice.
 	// retoldVersion (221, in retold_questions.go): questions retold in a running conversation.
 	// replyGestureVersion (220, in reply_gestures.go): small gestures with everyday replies.
 	// connectedBeatsVersion (219, in connected_beats.go): noticed coming, back to work, no relisting on the way in.
@@ -491,7 +492,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = retoldVersion
+	latestContentVersion = packVoiceVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -561,6 +562,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		if err := setup.addActionPhrases(b); err != nil {
+			return nil, err
+		}
+		if err := b.applyPackVoice(); err != nil { // How the packs tell it (pack_voice.go).
 			return nil, err
 		}
 		if err := setup.addPlayerIdentity(b); err != nil {

@@ -178,3 +178,31 @@ func TestModsStack(t *testing.T) {
 		}
 	}
 }
+
+// Both packs voice the same lines: the packs are applied by ID, so the
+// mystery's voice wins whichever order they're named in, and the magic's
+// other lines stay.
+func TestPackVoicesStack(t *testing.T) {
+	for _, order := range [][]string{{"hedge-magic", "murder-mystery"}, {"murder-mystery", "hedge-magic"}} {
+		lists, err := Compose([]string{"../../content/" + order[0], "../../content/" + order[1]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := lists.Voice["reply-no-news"]; got != "Nothing. I've kept my head down." {
+			t.Fatal(order, got)
+		}
+		if got := lists.Voice["gesture-help-no~plain"]; got != "waves you off" {
+			t.Fatal(order, got)
+		}
+		if got := lists.Voice["gesture-reply-greet-known~plain"]; got != "looks up sharply" {
+			t.Fatal(order, got)
+		}
+	}
+	lists, err := Compose([]string{"../../content/hedge-magic"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := lists.Voice["reply-greet-known"]; got != "Well met again!" {
+		t.Fatal(got)
+	}
+}

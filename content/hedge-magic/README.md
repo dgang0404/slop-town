@@ -26,6 +26,7 @@ go run ./cmd/sloptown bakery -second-table -town village -mod hedge-magic -mod m
 - **`keepsakes`**, `add`: a scrying glass and a talking locket, which show their owner their own hidden numbers.
 - **`goals`**, `add`: “learning the old charms”. Nothing makes it come true yet, so it is a hope people tell and the narrator weighs.
 - **`epigraphs`**, `add`: lines from The Tempest and A Midsummer Night's Dream.
+- **`voice`**: everyday small talk reads folksy: “Well met again!”, “Not a whisper, I'm afraid.”, “Bless you, no. Not today.”, and someone beams or pats your arm. With the murder mystery too, the mystery's voice wins where both voice the same line.
 - **`plays`**, `add`: A Midsummer Night's Dream as a story shape, “Into the wood”, “Strangers met”, “A favour done” and “All mended”. A day of meeting people and doing someone a favour is told after it.
 
 ## Not yet

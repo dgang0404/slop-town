@@ -59,10 +59,11 @@ type Pack struct {
 	Weapons          *ListEdit[Weapon]      // The mystery's (mystery.go).
 	Motives          *ListEdit[Motive]
 	MysteryNarration *ListEdit[NarrationLine]
-	Values           *ListEdit[Value] // What people care about, and the town's culture (values.go).
-	Goals            *ListEdit[Goal]  // What people hope for in life (goals.go).
-	Plays            *ListEdit[Play]  // Shakespeare's plays as story shapes (plays.go).
-	Themes           []string         // Mod-only themes the pack switches on, such as "death".
+	Values           *ListEdit[Value]  // What people care about, and the town's culture (values.go).
+	Goals            *ListEdit[Goal]   // What people hope for in life (goals.go).
+	Plays            *ListEdit[Play]   // Shakespeare's plays as story shapes (plays.go).
+	Themes           []string          // Mod-only themes the pack switches on, such as "death".
+	Voice            map[string]string // How the pack tells catalog lines, by id (pack_voice.go).
 }
 
 // TownContent is the lists a town was made with, and the packs that made them.
@@ -71,19 +72,20 @@ type TownContent struct {
 	BasementReasons  []HardLuck
 	QuestWants       []QuestWant
 	Keepsakes        []Keepsake
-	GivenNames       []NameEntry     `json:",omitempty"` // Empty in saves made before townVersion.
-	FamilyNames      []NameEntry     `json:",omitempty"`
-	StreetNames      []NameEntry     `json:",omitempty"` // Empty in saves made before streetVersion.
-	Businesses       []BusinessKind  `json:",omitempty"` // Empty in saves made before businessVersion.
-	Epigraphs        []Epigraph      `json:",omitempty"` // Empty in saves made before narratorVersion.
-	Settings         []SettingLine   `json:",omitempty"` // Empty in saves made before settings; the base list then (setting.go).
-	Weapons          []Weapon        `json:",omitempty"` // A mystery's only (mystery.go); the base game has none.
-	Motives          []Motive        `json:",omitempty"`
-	MysteryNarration []NarrationLine `json:",omitempty"`
-	Values           []Value         `json:",omitempty"` // Empty in saves made before valuesVersion.
-	Goals            []Goal          `json:",omitempty"` // Empty in saves made before goalsVersion.
-	Plays            []Play          `json:",omitempty"` // Empty in saves made before plays; the base list then.
-	Themes           []string        `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
+	GivenNames       []NameEntry       `json:",omitempty"` // Empty in saves made before townVersion.
+	FamilyNames      []NameEntry       `json:",omitempty"`
+	StreetNames      []NameEntry       `json:",omitempty"` // Empty in saves made before streetVersion.
+	Businesses       []BusinessKind    `json:",omitempty"` // Empty in saves made before businessVersion.
+	Epigraphs        []Epigraph        `json:",omitempty"` // Empty in saves made before narratorVersion.
+	Settings         []SettingLine     `json:",omitempty"` // Empty in saves made before settings; the base list then (setting.go).
+	Weapons          []Weapon          `json:",omitempty"` // A mystery's only (mystery.go); the base game has none.
+	Motives          []Motive          `json:",omitempty"`
+	MysteryNarration []NarrationLine   `json:",omitempty"`
+	Values           []Value           `json:",omitempty"` // Empty in saves made before valuesVersion.
+	Goals            []Goal            `json:",omitempty"` // Empty in saves made before goalsVersion.
+	Plays            []Play            `json:",omitempty"` // Empty in saves made before plays; the base list then.
+	Themes           []string          `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
+	Voice            map[string]string `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
 }
 
 var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
@@ -165,6 +167,15 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 				c.Themes = append(c.Themes, theme)
 			}
 		}
+		if err := validVoice(p.Voice); err != nil {
+			return nil, fmt.Errorf("pack %s: %w", p.Ref.ID, err)
+		}
+		for id, line := range p.Voice {
+			if c.Voice == nil {
+				c.Voice = map[string]string{}
+			}
+			c.Voice[id] = line
+		}
 	}
 	slices.Sort(c.Themes)
 	if err := c.validate(); err != nil {
@@ -243,6 +254,9 @@ func (c *TownContent) validate() error {
 	}
 	if !slices.IsSorted(c.Themes) || len(slices.Compact(slices.Clone(c.Themes))) != len(c.Themes) {
 		return fmt.Errorf("themes must be sorted and not repeated")
+	}
+	if err := validVoice(c.Voice); err != nil {
+		return err
 	}
 	for _, theme := range c.Themes {
 		if !slices.Contains(knownThemes, theme) {

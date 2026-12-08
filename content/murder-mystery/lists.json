@@ -33,5 +33,15 @@
   ]},
   "values": {"mode": "change", "entries": [
     {"id": "honesty", "name": "honesty", "lean": 1}
-  ]}
+  ]},
+  "voice": {
+      "reply-greet-known": "Oh. It's you. Good.",
+      "reply-no-news": "Nothing. I've kept my head down.",
+      "help-no": "No. Not today.",
+      "check-in-fine": "Holding together. Just about.",
+      "gesture-reply-greet-known~plain": "looks up sharply",
+      "gesture-reply-no-news~plain": "glances over a shoulder",
+      "gesture-help-no~plain": "waves you off",
+      "gesture-check-in-fine~plain": "gives a tight nod"
+  }
 }

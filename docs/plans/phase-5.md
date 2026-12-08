@@ -316,3 +316,7 @@ Small-talk replies can come with a gesture kept in the exchange (a nod, a shrug,
 ## Questions retold in a running conversation (version 221, 8 December 2026)
 
 An everyday question asked while already talking with someone is told briefly (“You ask how she's holding up.”), with the exchange keeping the words said. [Details](depth.md#questions-retold-in-a-running-conversation-version-221-8-december-2026)
+
+## Packs tell the game in their own voice (version 222, 8 December 2026)
+
+A pack's `lists.json` can now carry a `voice`: catalog lines in its own words, checked so the game can still fill them. The murder mystery reads tense and the hedge magic folksy. [Details](depth.md#packs-tell-the-game-in-their-own-voice-version-222-8-december-2026)

@@ -54,5 +54,13 @@
       {"title": "All mended", "beats": ["goal"], "lines": [
         {"id": "shadows-offended", "text": "If we shadows have offended, think but this, and all is mended.", "source": "A Midsummer Night's Dream, Act 5, Scene 1"}]}
     ]}
-  ]}
+  ]},
+  "voice": {
+      "reply-greet-known": "Well met again!",
+      "reply-no-news": "Not a whisper, I'm afraid.",
+      "help-no": "Bless you, no. Not today.",
+      "check-in-fine": "Fair to middling, and glad of it.",
+      "gesture-reply-greet-known~plain": "beams",
+      "gesture-help-no~plain": "pats your arm"
+  }
 }

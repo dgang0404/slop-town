@@ -1253,3 +1253,25 @@ In the seed-42 base game, nine questions are now retold, such as “You ask how 
 - the player's own words left quoted;
 - a paused talk;
 - an older town.
+
+## Packs tell the game in their own voice (version 222, 8 December 2026)
+
+This is the fifth part of the owner's direction for everyday exchanges: “the simulation decides what happened, and the pack decides how it is told”. Versions 216 to 221 put small talk's words in catalog rows and called them rows a pack can replace. Until now a pack had no way to change a catalog line, and from this version it can (`pack_voice.go`).
+
+- **A pack's voice.** `lists.json` can carry `"voice"`: catalog lines by ID, with the pack's own words. Later packs' lines replace earlier ones'. Packs apply in ID order, so stacking is the same whichever order they're named in.
+- **Safe to fill.** A line keeps the placeholders it fills and may drop some, but may not add new ones, so the game can always fill it. An empty line leaves out a voice or a gesture (an ID with `~`), which then falls back to the plain words. Other lines can't be emptied. IDs and text are checked when the pack is composed. An ID the game doesn't tell is an error when a town is made.
+- **Saves.** The voice is kept in the town's content, and the voiced lines in the town's phrases, so a save reads the same later with or without the pack. Older towns ignore voices. A town made without the catalog has no lines to voice.
+- **The two packs.** The murder mystery reads tense: “Oh. It's you. Good.”, “Nothing. I've kept my head down.”, “Holding together. Just about.”, someone glancing over a shoulder or giving a tight nod. Its lines claim nothing, because in a mystery a cagey “nothing” would read as a false clue. The hedge magic reads folksy: “Well met again!”, “Not a whisper, I'm afraid.”, “Bless you, no. Not today.”, someone beaming or patting your arm. Together, the mystery's voice wins where both voice a line.
+
+The base-game printout is unchanged. Playing the seed-42 opening with each pack shows its voice. The mystery and magic printouts were already out of date (made before version 194's cast) and have not been replayed.
+
+`TestPacksTellLinesInTheirVoice` covers:
+- a later pack winning;
+- untouched lines staying;
+- a voice left out;
+- a voiced message pattern;
+- five kinds of bad voice: an empty plain line, a bad ID, a new placeholder, an unknown line and untidy text.
+
+`TestPackVoicesStack` checks the real packs in both orders. [The content pack guide](../content-packs.md) describes the field.
+
+Versions 220 to 222 were checked together. The full offline Go suite passed (simulation 1170 s). The Phase 0 check passed (simulation 1258 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. One data-only change came after that run started: the mystery's gesture for not needing help became “waves you off” (“shakes it off” read as recovering from something), and the content tests were run again on it. Printouts checked: seed-42 base game, replayed (changed on purpose, as described).

@@ -432,6 +432,8 @@ Direction:
 - Tell a short everyday exchange in one or two connected sentences, with the people's own small actions, such as a nod or going back to work.
 - **Packs and mods can change how the game reads.** The voice of conversation and narration, including greeting style, reply wording and how much scene detail interrupts, should come from catalog rows a pack can replace or extend. A mystery pack can then read tense, a magic pack folksy, and a future Shakespearean voice could use the same mechanism. The simulation decides what happened, and the pack decides how it is told.
 
+**Done in version 222:** packs can carry a voice for catalog lines, and the murder mystery and hedge magic packs use one.
+
 Check this with the opening of the seed-42 base-game printout: the same commands should read like one ordinary moment.
 
 ### Walks without “takes a step” (7 December 2026)
