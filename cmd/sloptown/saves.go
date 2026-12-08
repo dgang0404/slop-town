@@ -59,7 +59,7 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 			fmt.Fprintf(out, "Made with content packs: %s.\n", strings.Join(mods, ", "))
 		}
 		if len(scene.Businesses) > 0 {
-			defer fmt.Fprintf(out, "Besides the bakery, the town has %s.\n", listWords(scene.Businesses))
+			defer fmt.Fprintf(out, "Besides the %s, the town has %s.\n", strings.TrimPrefix(workplaceCommand("the bakery", scene.Workplace), "the "), listWords(scene.Businesses))
 		}
 		if scene.Town != "" {
 			if scene.Street != "" {

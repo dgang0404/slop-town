@@ -4,6 +4,8 @@
 
 The investigation, found by the player's own eyes. The player meets the porter and spends a quiet day. Waiting on the street that night, they see Alder Teacombe fall, with Tansy Mossgrove beside them, and go to find the body before the town does. In the morning Tansy Mossgrove says they were at home all evening, as Bramble Oakhollow saw, and their eyes slip away as they say it. Bramble Oakhollow doesn't remember seeing that. The player waits by the Mossgrove door until Tansy comes home, is let in, finds the marble bookend with a fresh chip off one corner, and names Tansy. **Solved.**
 
+**A record of version 98.** This game was played at content version 98, on 2 December 2026. The game has changed a great deal since: the same seed now makes other people, with other names, so the command below no longer plays this game, and its script stops making sense partway through. It's kept as it was played. For how seed 42's mystery plays now, see [the watching way](town-42-watching.md) and [the asking way](town-42-asking.md).
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It is played on easy, so the list of what you can do (“What can I do here?”) shows a note beside each action, and in the tidy layout (`-pretty`), with bullets grouping what you see by place. The player's commands are in [scripts/game-1.txt](scripts/game-1.txt). To play it again:
 
 ```

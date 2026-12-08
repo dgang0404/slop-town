@@ -39,7 +39,7 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 			option.Args.Container != "" && len(scene.MatchingTargets(option.Args.Container)) == 0 {
 			continue
 		}
-		command := actionCommand(option)
+		command := workplaceCommand(actionCommand(option), scene.Workplace)
 		choice := menuChoice{command, command}
 		if option.Action == simulation.ActionMove {
 			directions = append(directions, choice)

@@ -29,7 +29,7 @@ func roadsPack() Pack {
 		{"flat-iron", "flat iron", "a bruise at the back of the head, flat, and pointed at one end", "a fresh scuff on its base", "heavy, with a flat base that narrows to a point"},
 		{"garden-trowel", "garden trowel", "a thin scrape along the arm, as from an edge, and a bruise above the ear", "fresh soil packed under its rim", "a thin metal blade with a hard edge, on a wooden handle"},
 		{"marble-bookend", "marble bookend", "a bruise on the brow, with a small cut where a corner struck", "a chip off one corner, freshly broken", "a heavy block of marble, with sharp corners"},
-		{"copper-kettle", "copper kettle", "round bruises at the shoulder and the jaw", "a new dent in its side, still bright", "round-bellied copper, heavy when full"},
+		{"copper-kettle", "copper kettle", "a round bruise at the shoulder, and another at the jaw", "a new dent in its side, still bright", "round-bellied copper, heavy when full"},
 	}}
 	return p
 }

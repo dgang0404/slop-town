@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// A town whose starting workplace isn't a bakery calls it by its own kind,
+// from the town's opening lines to the phone inside, and takes its name in
+// commands. Seed 28 starts with a confectionery, whose staff are a chef and a
+// salesperson, not a second clerk beside the table's.
+func TestWorkplaceGoesByItsName(t *testing.T) {
+	input := "look\ngo into the confectionery\nlook\nwhat can I do here?\ngo out to the street\nenter the confectionery\ntravel to the confectionery\nquit\n"
+	out := playSave(t, filepath.Join(t.TempDir(), "town.sqlite"), input, "-pretty", "-echo", "-difficulty", "easy", "-second-table", "-town", "village", "-seed", "28")
+	if strings.Contains(strings.ToLower(out), "bakery") {
+		i := strings.Index(strings.ToLower(out), "bakery")
+		t.Fatal("the confectionery was called a bakery:\n", out[max(0, i-300):min(len(out), i+100)])
+	}
+	for _, want := range []string{"with the confectionery,", "You enter the confectionery.", "the confectionery phone", "the chef", "the salesperson"} {
+		if !strings.Contains(out, want) {
+			t.Fatal("missing ", want, "\n", out)
+		}
+	}
+	for line := range strings.SplitSeq(out, "\n") {
+		if strings.Count(line, "the clerk") > 1 {
+			t.Fatal("two clerks:", line)
+		}
+	}
+	for _, refused := range []string{"Use enter the bakery.", "Use travel to PLACE"} {
+		if strings.Contains(out, refused) {
+			t.Fatal("the workplace's own name wasn't taken:", refused, "\n", out)
+		}
+	}
+}

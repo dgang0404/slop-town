@@ -3,45 +3,43 @@ look
 walk to the porter
 hi porter
 what's up, porter?
-2
-4
+1
+1
+cancel
 go into the bakery
-look
 go out to the street
 water the mint planter
-examine the mint planter
 walk to the clerk
 talk to the table
 2
+cancel
 time
 wait until afternoon
-look
 wait until evening
+time
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+time
+walk to the mint planter
+wait until night
 time
 story
-go home
-sleep
-time
-go out
-wait until evening
-time
-wait until late evening
-time
-wait until night
-walk to alma delacroix
-examine alma delacroix
-look
+walk to lina rossi
+examine lina rossi
 go home
 sleep
 time
 wait until morning
 time
 go out
-walk to alma delacroix
-walk to the vasquez door
-knock on the vasquez door
-look
+walk to lina rossi
+walk to the osei door
+knock on the osei door
 examine the marble bookend
-accuse wei vasquez on the street with the marble bookend
+accuse caspian osei on the street with the marble bookend
 story
 book

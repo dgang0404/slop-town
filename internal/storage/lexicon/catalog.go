@@ -306,6 +306,15 @@ func CastIdentity(draw func(string) uint64) (catalog.CastIdentity, error) {
 	return identity, nil
 }
 
+// WorkplaceKinds returns the kinds a starting workplace can be.
+func WorkplaceKinds() ([]string, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	return slices.Clone(c.workplaceKinds), nil
+}
+
 // Pattern returns one saved phrase body.
 func Pattern(id string) (string, error) {
 	c, err := load()

@@ -18,7 +18,7 @@ CREATE TABLE workplace_staff (
 INSERT INTO workplace_staff(workplace, shift_order, role, station) VALUES
  ('bakery', 1, 'baker', 'inside'), ('bakery', 2, 'porter', 'street'),
  ('bakeshop', 1, 'cook', 'inside'), ('bakeshop', 2, 'steward', 'street'),
- ('confectionery', 1, 'chef', 'inside'), ('confectionery', 2, 'clerk', 'street'),
+ ('confectionery', 1, 'chef', 'inside'), ('confectionery', 2, 'salesperson', 'street'),
  ('cookhouse', 1, 'cook', 'inside'), ('cookhouse', 2, 'steward', 'street'),
  ('restaurant', 1, 'chef', 'inside'), ('restaurant', 2, 'server', 'street');
 
@@ -44,7 +44,7 @@ INSERT INTO workplace_job VALUES
  ('bakeshop','cook',420,1080,'baking','bake','serve'),
  ('bakeshop','steward',420,1080,'','restock','watch'),
  ('confectionery','chef',420,1080,'baking','bake','serve'),
- ('confectionery','clerk',420,1080,'','restock','watch'),
+ ('confectionery','salesperson',420,1080,'','restock','watch'),
  ('cookhouse','cook',420,1080,'baking','bake','serve'),
  ('cookhouse','steward',420,1080,'','restock','watch'),
  ('restaurant','chef',420,1080,'baking','bake','serve'),
@@ -61,7 +61,7 @@ INSERT INTO job_experience VALUES
  ('bakeshop','cook','strength'),('bakeshop','cook','coordination'),('bakeshop','cook','intellect'),
  ('bakeshop','steward','strength'),('bakeshop','steward','charm'),
  ('confectionery','chef','strength'),('confectionery','chef','coordination'),('confectionery','chef','intellect'),
- ('confectionery','clerk','strength'),('confectionery','clerk','charm'),
+ ('confectionery','salesperson','strength'),('confectionery','salesperson','charm'),
  ('cookhouse','cook','strength'),('cookhouse','cook','coordination'),('cookhouse','cook','intellect'),
  ('cookhouse','steward','strength'),('cookhouse','steward','charm'),
  ('restaurant','chef','strength'),('restaurant','chef','coordination'),('restaurant','chef','intellect'),

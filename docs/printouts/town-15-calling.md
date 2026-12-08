@@ -2,9 +2,9 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-Grief and sympathy differ by person (content version 108). On the first evening Marcus Santos, the hardware shopkeeper, is killed at the far end of Willowbank Street. In the morning the player knocks at the Santos home, where his husband Oskar is alone, and stays the day with him.
+Grief and sympathy differ by person. On the first evening Arjun Walsh, the hardware shopkeeper, is killed at the far end of Willowbank Street. In the morning the player knocks at the Walsh home, where their husband Ivan is alone, and stays the day with him.
 
-The day after a death, some townsfolk call on the bereaved. Who goes is drawn from the seed: someone who liked the dead more often, someone warm sometimes, others rarely, and some never. Here Saffron and Ruth Fischer, a married couple from number 2, both come, separately. Each offers sympathy in their own words, by their nature: Saffron, warm (and an introvert, but warmth speaks first), “I'm so sorry about Marcus.”; Ruth, outgoing, “I was so sorry to hear about Marcus.” Rosa Yilmaz, prickly and with no particular liking for Marcus, doesn't come. Oskar grieves openly, and steps through his own answers, so he doesn't say the same thing twice: to the player “That's kind of you. I keep expecting them to walk in.”, to Saffron “They'd have liked that you came by.”, to Ruth “It helps to hear it. I keep telling myself they'll be home soon.” The player, beside them, hears each visit, and the wait stops for it. Each caller says their word once and goes on with their day.
+The day after a death, some townsfolk call on the bereaved. Who goes is drawn from the seed: someone who liked the dead more often, someone warm sometimes, others rarely, and some never. Here only Ingrid Castillo, the confectioner, comes: “I'm so sorry about Arjun.” Her spouse Anouk and Clara Murphy don't. Ivan, who looks tired and keeps busy, grieves by seeing to things, and steps through his own answers, so he doesn't say the same thing twice: to the player “I'm keeping busy. It helps.”, to Ingrid “There's a lot to see to. But it's kind of you.” The player, beside them, hears the visit, and the wait stops for it. Ingrid says her word once and goes on with her day.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
@@ -15,24 +15,25 @@ go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table 
 ```
 A look at your town (seed 15)
   Present day. A village a little off the main road, where most faces are known by sight.
-  A village of 9 people on Willowbank Street, with the bakery, a sweet shop and a hardware shop.
+  A village of 9 people on Willowbank Street, with the bakeshop, a sweet shop and a hardware shop.
   Willowbank Street was built for the quarry workers, and the stone in its walls came from up the hill.
-  The bakery has stood here for ninety years; the sweet shop opened forty-three years ago and the hardware shop eighty-six.
-  Oskar and Marcus Santos married three years ago.
-  Marcus Santos: the shopkeeper at the hardware shop, married to Oskar Santos, lives at 5 Willowbank Street.
-  Oskar Santos: married to Marcus Santos, lives at 5 Willowbank Street.
-  Ruth Fischer: the confectioner at the sweet shop, married to Saffron Fischer, lives at 2 Willowbank Street.
-  You've lived here a while, and know most faces. You find yourself thinking how good it would be to have this street's trust.
+  The bakeshop has stood here for ninety years; the sweet shop opened fifty-two years ago and the hardware shop fifteen.
+  Ivan and Arjun Walsh married four years ago.
+  Arjun Walsh: the shopkeeper at the hardware shop, married to Ivan Walsh, a trans man, lives at 5 Willowbank Street.
+  Ivan Walsh: married to Arjun Walsh, a nonbinary person, lives at 5 Willowbank Street.
+  Ingrid Castillo: the confectioner at the sweet shop, married to Anouk Castillo, a woman, lives at 2 Willowbank Street.
+  You are Elena Cohen, a traveler. You are a man.
+  You've lived here a while, and know most faces. You find yourself wondering who, in this town, you might come to love.
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
-  • To the northwest: the clerk (sitting) and the guest (sitting).
-  • To the east: the closed bakery door.
-  • To the south: the open painted food stand, the porter, and the street phone.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the east: the closed painted door.
+  • To the south: the open painted food stand, the steward, and the street phone.
   • To the west: the dry mint planter.
   • In the painted food stand: the pear.
-  • To the southwest: the closed Yilmaz door.
-  • Familiar faces: the clerk, the guest, and the porter.
+  • To the southwest: the closed Murphy door.
+  • Familiar faces: the clerk, the guest, and the steward.
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -46,13 +47,13 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > look
 You are on the street.
-  • To the northwest: the clerk (sitting) and the guest (sitting).
-  • To the east: the closed bakery door.
-  • To the south: the open painted food stand, the porter, and the street phone.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the east: the closed painted door.
+  • To the south: the open painted food stand, the steward, and the street phone.
   • To the west: the dry mint planter.
   • In the painted food stand: the pear.
-  • To the southwest: the closed Yilmaz door.
-  • Familiar faces: the clerk, the guest, and the porter.
+  • To the southwest: the closed Murphy door.
+  • Familiar faces: the clerk, the guest, and the steward.
 
 aa .  ? ? ?
 .  .  # ? ?
@@ -64,21 +65,22 @@ y  @  + ? ?
 
 > wait until evening
 
-You notice the baker inside the bakery, a familiar face.
-  • Inside the bakery: the bakery phone and the prep bench.
-You notice Marcus Santos to the south, a familiar face (the shopkeeper at the hardware shop).
-Marcus Santos goes out of sight.
-The baker has a small smile at the corners of their mouth.
-You notice Ruth Fischer to the south, a familiar face (the confectioner at the sweet shop).
-Ruth Fischer goes out of sight.
-You notice Rosa Yilmaz to the south, a familiar face.
-You stop waiting. Rosa Yilmaz comes up to you. The bakery door is now open.
-  • Inside the bakery: the porter.
+  • Inside the bakeshop: the bakeshop phone and the prep bench.
+  • You notice the cook inside the bakeshop, a familiar face.
+You notice Arjun Walsh to the south, a familiar face (the shopkeeper at the hardware shop).
+Arjun Walsh goes out of sight.
+The cook is smiling.
+You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
+Ingrid Castillo goes out of sight.
+You notice Clara Murphy to the south, a familiar face.
+You stop waiting. Clara Murphy comes up to you. The painted door is now open.
+  • Inside the bakeshop: the steward.
 
 > go home
 
 You head home to your house. You are in your living room.
-  • To the south: the closed pantry.
+  • To the south: the painting and the closed pantry.
+  • To the southeast: the settee.
   • You see the closed wardrobe in your bedroom.
 
 > sleep
@@ -86,17 +88,18 @@ You head home to your house. You are in your living room.
 You head to bed.
 You see the bed in your bedroom.
 You are in your bedroom.
+  • To the southeast: the lamp.
 You lie down and go to sleep.
-Looking back on the day: The morning passed quietly.
+Looking back on the day: Nothing happened all morning.
 You wake up.
 
 > time
-Day 1 of spring, year 1, 18:18 (evening).
+Day 1 of spring, year 1, 18:59 (evening).
 
 > wait until morning
 
 You wait.
-Word spreads along the street like a chill: Marcus Santos has been found in the street at the far end of Willowbank Street, lying still.
+Word spreads along the street like a chill: Arjun Walsh has been found in the street at the far end of Willowbank Street, lying still.
 It is morning now.
 
 > time
@@ -105,74 +108,75 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: the bakery phone and the prep bench.
-  • To the northwest: the clerk (sitting) and the guest (sitting).
-  • To the east: the open bakery door.
-  • To the south: the open painted food stand, the street phone, and Marcus Santos (lying still).
-  • To the west: the dry mint planter.
-  • In the painted food stand: the pear.
-  • To the southwest: the closed Yilmaz door.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • In the bakeshop doorway: the cook and the steward.
+  • To the south: Arjun Walsh (lying still).
 
 > look
 You are on the street.
-  • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: the bakery phone and the prep bench.
-  • To the northwest: the clerk (sitting) and the guest (sitting).
-  • To the east: the open bakery door.
-  • To the south: the open painted food stand, the street phone, and Marcus Santos (lying still).
+  • Inside the bakeshop: the bakeshop phone and the prep bench.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the east: the open painted door.
+  • To the south: the open painted food stand, the street phone, and Arjun Walsh (lying still).
   • To the west: the dry mint planter.
+  • In the bakeshop doorway: the cook and the steward.
   • In the painted food stand: the pear.
-  • To the southwest: the closed Yilmaz door.
-  • Familiar faces: the baker, the clerk, the guest, the porter, and Marcus Santos (the shopkeeper at the hardware shop).
+  • To the southwest: the closed Murphy door.
+  • Familiar faces: the clerk, the guest, the cook, the steward, and Arjun Walsh (the shopkeeper at the hardware shop).
 
 aa .  ?   ? ?
 .  .  #   ? .
-y  @  a/a * T
+y  @  /aa * T
 .  T  #   ? .
 +  c* ?   ? ?
 ?  .  ?   ? ?
 ?  a  ?   ? ?
 
-> walk to marcus santos
+> walk to arjun walsh
 
-You walk toward Marcus Santos.
-  • Inside the bakery: the closed crate.
-  • To the southeast: the closed Fischer door.
+You walk toward Arjun Walsh.
+  • Inside the bakeshop: the closed chest.
+  • To the southeast: the closed Castillo door.
   • To the southeast: the closed door of the sweet shop.
   • To the southwest: the closed door of the hardware shop.
-You reach Marcus Santos.
-  • To the southwest: the closed Santos door.
+You reach Arjun Walsh.
+  • To the southwest: the closed Walsh door.
 
-> walk to the santos door
+> walk to the walsh door
 
-You reach the Santos door.
+You reach the Walsh door.
 
-> knock on the santos door
+> knock on the walsh door
 
-You knock on the Santos door. Oskar Santos opens the door and lets you in. You are in Oskar Santos's home, at 5 Willowbank Street.
-  • Beside you: Oskar Santos.
-  • Familiar face: Oskar Santos (married to the late Marcus Santos).
+You knock on the Walsh door. Ivan Walsh opens the door and lets you in. You are in Ivan Walsh's home, at 5 Willowbank Street.
+  • Beside you: Ivan Walsh.
+  • Ivan Walsh looks tired, and keeps busy.
+  • To the southeast: the photograph.
+  • To the south: the armchair.
+  • Familiar face: Ivan Walsh (married to the late Arjun Walsh, a nonbinary person).
 
 > look
-You are in Oskar Santos's home, at 5 Willowbank Street.
-  • Beside you: Oskar Santos.
-  • Familiar face: Oskar Santos (married to the late Marcus Santos).
+You are in Ivan Walsh's home, at 5 Willowbank Street.
+  • Beside you: Ivan Walsh.
+  • Ivan Walsh looks tired, and keeps busy.
+  • To the southeast: the photograph.
+  • To the south: the armchair.
+  • Familiar face: Ivan Walsh (married to the late Arjun Walsh, a nonbinary person).
 
 ? #  # ? ?
 # @a . . #
-# .  . . #
+# *  * . #
 ? #  # # ?
 
-> talk to oskar santos
+> talk to ivan walsh
 What do you say?
-  1. I'm so sorry about Marcus.
+  1. I heard about Arjun. I'm sorry.
   2. Hello.
   3. How are you holding up?
   4. What have you seen around here?
   5. What did you see last night?
-  6. Is there anything I can help you with?
-  7. What's been on your mind lately?
+  6. I won't keep you. Take care.
+  7. Is there anything I can help you with?
   8. Have you had a chance to talk with anyone lately?
   9. What have you heard from other people?
   10. What sounds have you heard lately?
@@ -181,19 +185,12 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “I'm so sorry about Marcus.” Oskar Santos replies, “That's kind of you. I keep expecting them to walk in.”
+You say, “I heard about Arjun. I'm sorry.” Ivan Walsh replies, “I'm keeping busy. It helps.”
 What do you say?
-  1. Hello.
-  2. How are you holding up?
-  3. What have you seen around here?
-  4. What did you see last night?
-  5. Is there anything I can help you with?
-  6. What's been on your mind lately?
-  7. Have you had a chance to talk with anyone lately?
-  8. What have you heard from other people?
-  9. What sounds have you heard lately?
-  10. You can write to me at Box 1, Town Post.
-  11. You can reach me on 101 at the street phone.
+  1. How are you holding up?
+  2. I won't keep you. Take care.
+  3. Is there anything I can help you with?
+Type “talk to Ivan Walsh” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > cancel
@@ -202,29 +199,18 @@ Cancelled.
 > wait until evening
 
 You wait.
-You stop waiting. Saffron Fischer comes in.
-  • Familiar face: Saffron Fischer (married to Ruth Fischer).
+You stop waiting. Ingrid Castillo comes in.
 
 > wait until evening
 
 You wait.
-You stop waiting. You hear Saffron Fischer tell Oskar Santos, “I'm so sorry about Marcus.” Oskar Santos answers, “They'd have liked that you came by.”
+You stop waiting. You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry about Arjun.” Ivan Walsh answers, “There's a lot to see to. But it's kind of you.”
 
 > wait until evening
 
-Saffron Fischer goes out of sight.
-You stop waiting. Ruth Fischer comes in.
-
-> wait until evening
-
-You wait.
-You stop waiting. You hear Ruth Fischer tell Oskar Santos, “I was so sorry to hear about Marcus.” Oskar Santos answers, “It helps to hear it. I keep telling myself they'll be home soon.”
-
-> wait until evening
-
-Ruth Fischer goes out of sight.
+Ingrid Castillo goes out of sight.
 It is evening now.
 
 > story
-The day so far: Word came that Marcus Santos had died. Oskar Santos let me into their home. I told Oskar Santos I was sorry for their loss. The day passed quietly at 5 Willowbank Street.
+The day so far: Word came that Arjun Walsh had died. Ivan Walsh let me into his home. I told Ivan Walsh I was sorry for his loss. Nothing happened all day at 5 Willowbank Street.
 ```

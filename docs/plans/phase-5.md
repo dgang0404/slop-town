@@ -328,3 +328,7 @@ A save check rejected a legitimate passed-on account of an overheard check-in, s
 ## Last night ends at 6:00; things indoors lie on the floor; an alibi is its own beat (versions 224 to 226, 8 December 2026)
 
 “What did you see last night?” no longer answers with a morning sighting, a thing lying indoors is on the floor, and an alibi is told as an alibi, not gossip. The short menu's hint names the person as they're typed. The mystery and both magic printouts are played again with the seed's current casts. [Details](depth.md#last-night-ends-at-600-things-indoors-lie-on-the-floor-an-alibi-is-its-own-beat-versions-224-to-226-8-december-2026)
+
+## The other printouts played again (versions 227 and 228, 8 December 2026)
+
+Five stale printouts are played again with their seeds' current casts, and the three version-98 games are kept as records. Fixed on the way: nine catalog lines without apostrophes, two people both called “the clerk”, a confectionery still called the bakery (227), a widow answering in a chatty voice (228), and “There's round bruises”. [Details](depth.md#the-other-printouts-played-again-apostrophes-the-workplaces-own-name-griefs-voice-versions-227-and-228-8-december-2026)

@@ -60,11 +60,11 @@ func (b *Town) preview() []string {
 	}
 	switch n := len(shops); n {
 	case 0:
-		town += ", with the bakery at its heart."
+		town += ", with the " + b.Workplace() + " at its heart."
 	case 1:
-		town += ", with the bakery and " + shops[0] + "."
+		town += ", with the " + b.Workplace() + " and " + shops[0] + "."
 	default:
-		town += ", with the bakery, " + strings.Join(shops[:n-1], ", ") + " and " + shops[n-1] + "."
+		town += ", with the " + b.Workplace() + ", " + strings.Join(shops[:n-1], ", ") + " and " + shops[n-1] + "."
 	}
 	lines = append(lines, town)
 

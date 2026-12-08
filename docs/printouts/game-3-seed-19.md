@@ -4,6 +4,8 @@
 
 A quieter life. The player reads, runs an errand for the clerk, and sleeps through the night of the crime. When word comes, they make one wild guess, and it's wrong. On easy there's no limit on guesses, so the case stays open. **Unsolved.**
 
+**A record of version 98.** This game was played at content version 98, on 2 December 2026. The game has changed a great deal since: the same seed now makes other people, with other names, so the command below no longer plays this game, and its script stops making sense partway through. It's kept as it was played.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It is played on easy, so the list of what you can do (“What can I do here?”) shows a note beside each action, and in the tidy layout (`-pretty`), with bullets grouping what you see by place. The player's commands are in [scripts/game-3.txt](scripts/game-3.txt). To play it again:
 
 ```

@@ -203,7 +203,7 @@ The owner asked for a stacking check as the top priority: the base game, the mys
 
 The owner asked to see the same town on the base game alone, with only the Shakespeare narration and no mod, and then with the murder mystery mod on top, to see how a mod stacks. Seed 42, on easy and in the tidy layout:
 - [The base game alone](town-42-base-game.md): a day of meeting people and running an errand for the porter (water the mint, pick a sprig, trade it for the pocket mirror), then a quiet second morning. Nobody dies. The book is told after Twelfth Night.
-- [The same day, with the mod](town-42-with-mod.md): the same commands all through the first day. The town does exactly the same things, and the mod adds only its garden trowel and flat iron. The player sleeps through the crime. In the morning Lina Rossi is dead, and the player works it out on the second day by asking, finding the marble bookend in Caspian Osei's home and checking his alibi with Luis Moreau. The book is told after Hamlet.
+- [The same day, with the mod](town-42-with-mod.md): the same commands all through the first day. The town does exactly the same things, and the mod adds only its garden trowel and flat iron. The player sleeps through the crime. In the morning Lina Rossi is dead, and the player works it out on the second day by asking, finding the marble bookend in Caspian Osei's home and checking their alibi with Luis Moreau. The book is told after Hamlet.
 
 So the mod sits on the base game without changing it. It adds a death, a question, things to find and a different play to tell the story by.
 
@@ -229,8 +229,8 @@ The two printouts below were played again at version 102. Both still end the sam
 ## One town, two ways (2 December 2026, content version 101)
 
 The owner asked to see that a story can be finished more than one way. The same town, seed 42, is played twice, on easy and in the tidy layout. Its people now have the new, varied names. The town, the crime and the culprit are the same both times. Only what the player does differs.
-- [The watching way](town-42-watching.md): the player is on the street when the victim falls, sees who was beside them, and never asks anyone a question. The book is told after Twelfth Night.
-- [The asking way](town-42-asking.md): the player sleeps through the crime, asks around, catches the alibi out, and confronts the culprit, who confesses. The book is told after Hamlet.
+- [The watching way](town-42-watching.md): the player is on the street when Lina Rossi falls, sees Caspian Osei beside her, and never asks anyone a question. The book is told after As You Like It.
+- [The asking way](town-42-asking.md): the player sleeps through the crime, asks around, catches Caspian Osei's alibi out and tells them so. They insist, move the bookend that night, and the player finds it by the body. The book is told after Hamlet.
 
 Both end by finding the weapon whose look fits the wound. The test `TestEveryRoadSolvesItsShare` plays 30 towns with three investigators, each using one road alone. Watching solved 14, asking 29 and finding the weapon 24, and every town could be solved some way.
 
@@ -243,7 +243,7 @@ Both end by finding the weapon whose look fits the wound. The test `TestEveryRoa
 
 ## Earlier: three played games (version 98)
 
-Made 2 December 2026, for the owner, who asked to read whole games as a player sees them before playing: every command typed and everything the terminal showed. Each is a village of 10 made with the murder mystery mod, at content version 98. They are played on easy, so the actions list shows a note beside each action, and in the tidy layout. I played them, reading every response before choosing the next command, as a player would.
+Made 2 December 2026, for the owner, who asked to read whole games as a player sees them before playing: every command typed and everything the terminal showed. Each is a village of 10 made with the murder mystery mod, at content version 98. They are played on easy, so the actions list shows a note beside each action, and in the tidy layout. I played them, reading every response before choosing the next command, as a player would. They're kept as records of version 98: the same seeds now make other people, so their commands no longer play these games.
 - [Game 1, seed 42](game-1-seed-42.md): the investigation, found by the player's own eyes. Solved.
 - [Game 2, seed 7](game-2-seed-7.md): a false lead, then solved after one wrong guess.
 - [Game 3, seed 19](game-3-seed-19.md): a quieter life, one wild guess. Unsolved; on easy the culprit can't get away, as there's no limit on guesses.

@@ -241,7 +241,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			fmt.Fprintln(out, "Available actions")
 			for _, option := range options {
-				fmt.Fprintln(out, "  "+noted(actionCommand(option), scene.Difficulty, scene.WorkBench))
+				fmt.Fprintln(out, "  "+noted(workplaceCommand(actionCommand(option), scene.Workplace), scene.Difficulty, scene.WorkBench))
 			}
 			continue
 		case "journal accounts", leadsCommand:
@@ -644,7 +644,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionKind(verb), args, nil
 	case "enter":
-		if t := noun(rest); t != "" && t != "bakery" {
+		if t := noun(rest); t != "" && !slices.Contains(workplaceKinds, t) {
 			return "", args, errors.New("Use enter the bakery.")
 		}
 		return simulation.ActionEnter, args, nil
@@ -660,13 +660,17 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		if len(words) > 0 && words[0] == "to" {
 			words = words[1:]
 		}
-		switch place := noun(words); place {
+		place := noun(words)
+		switch place {
 		case "home", "my home", "my house", "house", "my apartment", "apartment", "my van", "van", "basement", "the basement":
 			return simulation.ActionTravel, simulation.ActionArgs{Target: "home"}, nil
 		case "bakery", "shop", "workroom":
 			if place == "shop" {
 				place = "bakery"
 			}
+			return simulation.ActionTravel, simulation.ActionArgs{Target: "town/" + place}, nil
+		}
+		if slices.Contains(workplaceKinds, place) { // The starting workplace by its own kind (workplace_name.go).
 			return simulation.ActionTravel, simulation.ActionArgs{Target: "town/" + place}, nil
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
@@ -700,7 +704,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionGoOut, args, nil
 		}
 		if len(rest) > 0 && (rest[0] == "in" || rest[0] == "inside" || rest[0] == "into") {
-			if t := noun(rest[1:]); t != "" && t != "bakery" {
+			if t := noun(rest[1:]); t != "" && !slices.Contains(workplaceKinds, t) {
 				return "", args, errors.New("Use enter the bakery.")
 			}
 			return simulation.ActionEnter, args, nil

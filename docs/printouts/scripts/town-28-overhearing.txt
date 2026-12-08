@@ -10,11 +10,11 @@ look
 wait 60
 time
 go into the bookshop
-talk to priya nakamura
+talk to leila kowalski
 4
 cancel
 go out to the street
-walk to the abebe door
+walk to the fischer door
 look
 wait until evening
 wait until evening
@@ -28,14 +28,14 @@ time
 wait until morning
 time
 go out
-walk to arjun osei
+walk to pablo kim
 look
-examine arjun osei
+examine pablo kim
 examine the copper kettle
 take the copper kettle
 wait 60
 wait 60
 look
-accuse priya nakamura on the street with the copper kettle
+accuse leila kowalski on the street with the copper kettle
 story
 book

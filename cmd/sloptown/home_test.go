@@ -100,13 +100,13 @@ func TestSleepAtHome(t *testing.T) {
 // On super hard the story of why the player is in the porter's basement opens
 // the game and comes back with difficulty, and the people book names the host.
 func TestTheBasementStory(t *testing.T) {
-	const story = "A storm blew the roof off your little house, and the clerk took you in while it's mended."
+	const story = "A storm blew the roof off your little house, and the salesperson took you in while it's mended."
 	out := playSave(t, filepath.Join(t.TempDir(), "super.sqlite"), "difficulty\ngo home\njournal people\n", "-practice", "-seed", "1", "-difficulty", "super-hard")
 	for _, want := range []string{
 		story + "\nEnter one command per line.",
 		"You have 60 seconds to answer each prompt, or you wait.\nType every command in full: there are no one-letter directions and no menu of choices.\n" + story,
 		"You go down to the basement. You are in the basement. The light is dim here.",
-		"The clerk\nThey’re putting me up in their basement.",
+		"The salesperson\nThey’re putting me up in their basement.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatal(want, out)

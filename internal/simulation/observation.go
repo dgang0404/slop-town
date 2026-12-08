@@ -43,6 +43,7 @@ type Scene struct {
 	WordDraw      uint64           // A draw from the seed: which everyday words this game\'s terminal takes (cmd/sloptown/words.go).
 	Townsfolk     []string         // The townsfolk's names, written without “the”.
 	Businesses    []string         // The town's businesses besides the bakery, such as “bookshop”.
+	Workplace     string           // What the starting workplace is called: “bakery”, or its own kind (workplace_name.go).
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
@@ -180,6 +181,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.WordDraw = seededSample(s.Town.Seed, "terminal/words", 0)
 	scene.Townsfolk = s.Town.townsfolkNames()
 	scene.Businesses = s.Town.BusinessNames()
+	scene.Workplace = s.Town.Workplace()
 	scene.QuickCommands = QuickCommands(s.Town.difficulty()) || Kinda(s.Town.Difficulty)
 	if scene.HomeStory != "" {
 		scene.HomeHost = s.Town.Home.Host

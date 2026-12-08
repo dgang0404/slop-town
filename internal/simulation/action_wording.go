@@ -407,6 +407,10 @@ func (b *Town) fillPhrase(id, fallback string, vars map[string]string) string {
 }
 
 func (b *Town) phrase(id, fallback string) string {
+	return b.namedWorkplace(b.phraseBody(id, fallback)) // workplace_name.go
+}
+
+func (b *Town) phraseBody(id, fallback string) string {
 	if b.ContentVersion >= actionWordingVersion && b.Phrases != nil {
 		if body := b.Phrases[id]; body != "" {
 			if strings.HasPrefix(id, "talk-") && b.ContentVersion < talkMenuWordingVersion {

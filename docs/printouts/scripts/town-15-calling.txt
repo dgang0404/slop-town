@@ -7,15 +7,13 @@ wait until morning
 time
 go out
 look
-walk to marcus santos
-walk to the santos door
-knock on the santos door
+walk to arjun walsh
+walk to the walsh door
+knock on the walsh door
 look
-talk to oskar santos
+talk to ivan walsh
 1
 cancel
-wait until evening
-wait until evening
 wait until evening
 wait until evening
 wait until evening

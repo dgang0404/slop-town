@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 // A tidy terminal (an owner request, 2 December 2026: “this is hard for me to
@@ -27,12 +29,36 @@ var ansi = regexp.MustCompile("\x1b\\[[0-9;]*m")
 // theName is “the Tansy Mossgrove”, which names.go writes as a name later.
 var theName = regexp.MustCompile(`\b[Tt]he ([A-Z][a-z]+ [A-Z][a-z]+)`)
 
-// placePhrases are where things can be, longest first, as the narration says them.
-var placePhrases = []string{
-	" outside on the street", " inside the bakery", " in the bakery doorway",
-	" to the northwest", " to the northeast", " to the southwest", " to the southeast",
-	" to the north", " to the south", " to the east", " to the west", " here",
+// workplaceKinds are what a starting workplace can be called, always
+// including the bakery of older towns.
+var workplaceKinds = func() []string {
+	kinds, err := lexicon.WorkplaceKinds()
+	if err != nil || !slices.Contains(kinds, "bakery") {
+		kinds = append(kinds, "bakery")
+	}
+	return kinds
+}()
+
+// workplaceCommand says a command for the starting workplace by its name.
+func workplaceCommand(command, workplace string) string {
+	if workplace == "" || workplace == "bakery" {
+		return command
+	}
+	return strings.Replace(command, "the bakery", "the "+workplace, 1)
 }
+
+// placePhrases are where things can be, longest first, as the narration says them.
+// The starting workplace is inside and in the doorway of its own kind (workplace_name.go).
+var placePhrases = func() []string {
+	kinds := slices.Clone(workplaceKinds)
+	slices.SortFunc(kinds, func(a, b string) int { return len(b) - len(a) })
+	out := []string{" outside on the street"}
+	for _, k := range kinds {
+		out = append(out, " inside the "+k, " in the "+k+" doorway")
+	}
+	return append(out, " to the northwest", " to the northeast", " to the southwest", " to the southeast",
+		" to the north", " to the south", " to the east", " to the west", " here")
+}()
 
 // cutPlace splits “the clerk sitting to the southwest” into the thing,
 // “the clerk (sitting)”, and where it is. At the table, it is “the clerk (at

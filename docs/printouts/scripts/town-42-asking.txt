@@ -5,54 +5,56 @@ time
 sleep
 time
 wait until morning
+time
 go out
-look
 walk to the clerk
 hi clerk
 talk to the clerk
 4
+cancel
 hi guest
 talk to the guest
 4
-walk to alma delacroix
-examine alma delacroix
-look
-walk to wei vasquez
-go into the bakery
-hi wei vasquez
-talk to wei vasquez
+cancel
+walk to lina rossi
+examine lina rossi
+walk to the osei door
+knock on the osei door
+hi caspian osei
+talk to caspian osei
 4
-journal leads
+cancel
+go out
 go into the greengrocer's
-hi ruth ali
-talk to ruth ali
-3
-examine the flat iron
-go out to the street
-look
-walk to wei vasquez
-talk to wei vasquez
+hi luis moreau
+talk to luis moreau
 3
 cancel
-look
+examine the flat iron
+go out to the street
+walk to the osei door
+knock on the osei door
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+talk to caspian osei
+3
+cancel
 go home
 sleep
 time
 wait until morning
 time
 go out
-walk to alma delacroix
+walk to lina rossi
 look
 examine the marble bookend
 take the marble bookend
-wait until evening
-wait until evening
-wait until evening
-wait until evening
-wait until evening
-wait until evening
-wait until evening
-time
-accuse wei vasquez on the street with the marble bookend
+accuse caspian osei on the street with the marble bookend
 story
 book

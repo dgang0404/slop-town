@@ -6,30 +6,30 @@ time
 wait until morning
 time
 go out
-walk to arjun osei
-walk to the osei door
-knock on the osei door
+walk to pablo kim
+walk to the kim door
+knock on the kim door
 look
-talk to lucia osei
+talk to ana kim
 1
-talk to lucia osei
+talk to ana kim
 1
 2
 cancel
-talk to lina osei
+talk to maya kim
 1
 1
 cancel
-talk to tariq osei
+talk to samuel kim
 1
 cancel
 go out
-go into the bakery
+go into the confectionery
 look
-talk to the baker
+talk to the chef
 1
 cancel
-talk to the porter
+talk to the salesperson
 1
 cancel
 story

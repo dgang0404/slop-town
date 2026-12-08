@@ -5,7 +5,7 @@
     {"id": "flat-iron", "name": "flat iron", "harm": "a bruise at the back of the head, flat, and pointed at one end", "trace": "a fresh scuff on its base, and a thread caught on the handle", "look": "heavy, with a flat base that narrows to a point"},
     {"id": "garden-trowel", "name": "garden trowel", "harm": "a thin scrape along the arm, as from an edge, and a bruise above the ear", "trace": "fresh soil packed under its rim", "look": "a thin metal blade with a hard edge, on a wooden handle"},
     {"id": "marble-bookend", "name": "marble bookend", "harm": "a bruise on the brow, with a small cut where a corner struck", "trace": "a chip off one corner, freshly broken", "look": "a heavy block of marble, with sharp corners"},
-    {"id": "copper-kettle", "name": "copper kettle", "harm": "round bruises at the shoulder and the jaw", "trace": "a new dent in its side, still bright", "look": "round-bellied copper, heavy when full"}
+    {"id": "copper-kettle", "name": "copper kettle", "harm": "a round bruise at the shoulder, and another at the jaw", "trace": "a new dent in its side, still bright", "look": "round-bellied copper, heavy when full"}
   ]},
   "motives": {"entries": [
     {"id": "debt", "text": "owed {victim} more money than they could ever pay back"},

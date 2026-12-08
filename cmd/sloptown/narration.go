@@ -109,13 +109,13 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		switch place {
 		case simulation.InWorkplace:
 			lines = append(lines, n.narrLine("narr-enter-place", "You enter {place}.",
-				map[string]string{"place": n.mark("the bakery")}))
+				map[string]string{"place": n.mark("the " + n.town.Workplace())}))
 		case simulation.InWorkplaceDoorway:
 			// Entering passes the doorway on the way in, so name the arrival only;
 			// reaching someone who stands in it already says where you are.
 			if !(cmd.Action == simulation.ActionEnter && turn.ContinueWalk) && arrival.Ref == "" {
 				lines = append(lines, n.narrLine("narr-reach-place", "You reach {place}.",
-					map[string]string{"place": n.mark("the bakery doorway")}))
+					map[string]string{"place": n.mark("the " + n.town.Workplace() + " doorway")}))
 			}
 		case simulation.OnStreet:
 			if !strings.Contains(message, "onto the street") { // “You go out onto the street.” says it already.

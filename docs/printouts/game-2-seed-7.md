@@ -4,6 +4,8 @@
 
 A false lead, then the truth. The body is found in the morning. The player accuses Otto Mossgrove on no evidence and is wrong. Percy Buttonsworth then says they were at home all evening, as Otto Mossgrove saw. Otto Mossgrove, found in the sweet shop, doesn't remember seeing that. Back at Percy's, the rolling pin has a dent in the wood. **Solved after one wrong guess.**
 
+**A record of version 98.** This game was played at content version 98, on 2 December 2026. The game has changed a great deal since: the same seed now makes other people, with other names, so the command below no longer plays this game, and its script stops making sense partway through. It's kept as it was played.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It is played on easy, so the list of what you can do (“What can I do here?”) shows a note beside each action, and in the tidy layout (`-pretty`), with bullets grouping what you see by place. The player's commands are in [scripts/game-2.txt](scripts/game-2.txt). To play it again:
 
 ```

@@ -145,7 +145,7 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 		fits := v == "warm" && b.likes(speaker, asker) ||
 			v == "chatty" && e.Outgoing >= outgoingLevel ||
 			v == "brief" && e.Outgoing > 0 && e.Outgoing <= introvertedLevel
-		if words := b.phrase(id+"~"+v, ""); fits && words != "" {
+		if words := b.phrase(id+"~"+v, ""); fits && words != "" && !b.mutedByGrief(speaker, v) { // grief_voice.go
 			choices = append(choices, said{words, v})
 		}
 	}

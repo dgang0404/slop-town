@@ -50,7 +50,7 @@ func TestPracticeStaffWorksSavedShift(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(b.Staff) != 3 || b.Staff[0].Role != "chef" || b.Staff[1].Role != "clerk" || b.Staff[2].Role != "chef" || b.Home == nil || !b.isStaffMember(b.Home.Host) {
+	if len(b.Staff) != 3 || b.Staff[0].Role != "chef" || b.Staff[1].Role != "salesperson" || b.Staff[2].Role != "chef" || b.Home == nil || !b.isStaffMember(b.Home.Host) {
 		t.Fatal(b.Staff, b.Home)
 	}
 	for _, id := range []string{"town/person-1", "town/person-3"} {
@@ -67,7 +67,7 @@ func TestPracticeStaffWorksSavedShift(t *testing.T) {
 			t.Fatal("worked late", id, s)
 		}
 	}
-	if b.Entities["town/clerk"].Name != "clerk" || b.Entities["town/person-2"].Name != "clerk" || b.isStaffMember("town/clerk") || b.experiencedAt("town/clerk", "strength") {
-		t.Fatal("table clerk and workplace clerk mixed up")
+	if b.Entities["town/clerk"].Name != "clerk" || b.Entities["town/person-2"].Name != "salesperson" || b.isStaffMember("town/clerk") || b.experiencedAt("town/clerk", "strength") {
+		t.Fatal("table clerk and workplace staff mixed up")
 	}
 }

@@ -394,6 +394,8 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// griefVoiceVersion (228, in grief_voice.go): mourners answer small talk without a bright voice or gesture.
+	// workplaceNameVersion (227, in workplace_name.go): the starting workplace goes by its own kind.
 	// alibiBeatVersion (226, in mystery_replay.go): an alibi is a beat of its own, not a rumor.
 	// indoorFloorVersion (225, in mystery_replay.go): something lying indoors is on the floor.
 	// lastNightEndVersion (224, in mystery_replay.go): “last night” ends at 6:00 the next morning.
@@ -496,7 +498,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = alibiBeatVersion
+	latestContentVersion = griefVoiceVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -571,6 +573,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := b.applyPackVoice(); err != nil { // How the packs tell it (pack_voice.go).
 			return nil, err
 		}
+		b.nameWorkplacePhone() // workplace_name.go
 		if err := setup.addPlayerIdentity(b); err != nil {
 			return nil, err
 		}

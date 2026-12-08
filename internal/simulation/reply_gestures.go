@@ -31,7 +31,7 @@ const gestureOdds = 3
 // replyGesture is what someone does as they give this reply in this voice, if
 // they do anything this turn.
 func (b *Town) replyGesture(id, voice, speaker string, tick int64) string {
-	if b.ContentVersion < replyGestureVersion {
+	if b.ContentVersion < replyGestureVersion || b.griefStillsGesture(speaker, voice) { // grief_voice.go
 		return ""
 	}
 	if voice != "curt" && int(seededSample(b.Seed, "gesture/"+speaker+"/"+id, uint64(tick))%10) >= gestureOdds+b.Entities[speaker].Outgoing/2 {
