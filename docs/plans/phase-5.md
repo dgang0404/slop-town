@@ -308,3 +308,7 @@ Once something has been said, the menu offers the three lines that fit best and 
 ## Everyday exchanges, step 4: connected beats (version 219, 8 December 2026)
 
 People look up as the player comes and go back to work as they leave, and going in or out no longer lists again what stayed put. [Details](depth.md#everyday-exchanges-step-4-connected-beats-version-219-8-december-2026)
+
+## Gestures with everyday replies (version 220, 8 December 2026)
+
+Small-talk replies can come with a gesture kept in the exchange (a nod, a shrug, not looking up), as often as the person's nature has it. [Details](depth.md#gestures-with-everyday-replies-version-220-8-december-2026)

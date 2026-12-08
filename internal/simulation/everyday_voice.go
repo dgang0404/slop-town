@@ -123,27 +123,35 @@ func (b *Town) askReplyMessage(name, words, reply string) string {
 
 // voiced is a small-talk reply in the speaker's voice towards the asker.
 func (b *Town) voiced(id, plain, speaker, asker string, tick int64) string {
+	words, _ := b.voicedAs(id, plain, speaker, asker, tick)
+	return words
+}
+
+// voicedAs is the reply and the voice it came in ("plain" for the plain words).
+func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, string) {
 	if b.ContentVersion < everydayVoiceVersion {
-		return plain
+		return plain, "plain"
 	}
 	e := b.Entities[speaker]
 	if e.Irritated > 0 {
 		if words := b.phrase(id+"~curt", ""); words != "" {
-			return words
+			return words, "curt"
 		}
-		return plain
+		return plain, "plain"
 	}
-	choices := []string{plain}
+	type said struct{ words, voice string }
+	choices := []said{{plain, "plain"}}
 	for _, v := range replyVoices {
 		fits := v == "warm" && b.likes(speaker, asker) ||
 			v == "chatty" && e.Outgoing >= outgoingLevel ||
 			v == "brief" && e.Outgoing > 0 && e.Outgoing <= introvertedLevel
 		if words := b.phrase(id+"~"+v, ""); fits && words != "" {
-			choices = append(choices, words)
+			choices = append(choices, said{words, v})
 		}
 	}
 	// One voice the speaker leans to, or the plain words, drawn for this turn.
-	return choices[seededSample(b.Seed, "voice/"+speaker+"/"+id, uint64(tick))%uint64(len(choices))]
+	c := choices[seededSample(b.Seed, "voice/"+speaker+"/"+id, uint64(tick))%uint64(len(choices))]
+	return c.words, c.voice
 }
 
 // voiceReply puts a one-on-one small-talk reply in the listener's voice.
@@ -153,7 +161,9 @@ func (b *Town) voiceReply(x *Exchange, line SpeechLine, speaker, listener string
 	}
 	swap := func(id, plain string) {
 		if strings.HasPrefix(x.Reply, plain) {
-			x.Reply = b.voiced(id, plain, listener, speaker, b.now) + x.Reply[len(plain):]
+			words, voice := b.voicedAs(id, plain, listener, speaker, b.now)
+			x.Reply = words + x.Reply[len(plain):]
+			x.Gesture = b.replyGesture(id, voice, listener, b.now) // reply_gestures.go
 		}
 	}
 	switch {

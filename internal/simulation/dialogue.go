@@ -26,6 +26,7 @@ type DialogueChoice struct {
 type Exchange struct {
 	Words         string        `json:",omitempty"`
 	Reply         string        `json:",omitempty"`
+	Gesture       string        `json:",omitempty"` // What the one replying does as they answer, such as “shrugs” (reply_gestures.go).
 	SpeakerSource uint64        `json:",omitempty"`
 	ReplySource   uint64        `json:",omitempty"`
 	ContactGiver  string        `json:"AddressGiver,omitempty"`

@@ -1217,4 +1217,21 @@ In the seed-42 base game:
 
 Versions 217 to 219 were checked together. The full offline Go suite passed (simulation 1319 s). The Phase 0 check passed (simulation 1274 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed with the renumbered script (changed on purpose, as described).
 
-With this, the seed-42 opening reads as the owner's agreed target, apart from two parts. The replies' small actions (“The porter nods.”) aren't told, since nothing in the simulation acts them out yet. Talk-menu lines are still quoted in full rather than retold (“You ask how they're holding up.”).
+With this, the seed-42 opening reads as the owner's agreed target, apart from two parts. The replies' small actions (“The porter nods.”) followed in version 220. Talk-menu lines are still quoted in full rather than retold (“You ask how they're holding up.”).
+
+## Gestures with everyday replies (version 220, 8 December 2026)
+
+This closes one of the two gaps left against the target reading of the seed-42 porter exchange (`reply_gestures.go`). A small-talk reply in someone's voice can now come with what they do as they say it: “The porter shrugs. “Nothing comes to mind.””. The gesture is kept in the exchange (`Gesture`), so it is something that happened, not decoration added by the terminal.
+
+- **It belongs to the voice.** Plain replies nod or shrug, warm ones smile, chatty ones grin, laugh or wave it off. Someone curt (irritated) glances up or doesn't look up.
+- **How often is the person's own.** It's a seeded draw for the turn, three in ten plus half their outgoing level, so an outgoing person gestures more. An irritated person always shows it.
+- **Packs.** Each gesture is a catalog row (`gesture-id~voice`). A pack can replace one or leave it out, and a reply without one is told as before (“The porter replies, …”).
+
+In the seed-42 base game, 9 of the 14 small-talk replies now come with a gesture, such as “The porter nods.” and “The clerk grins.”.
+
+`TestReplyGestures` covers:
+- gestures following nature, more often when outgoing;
+- an irritated reply always showing;
+- the message form;
+- a pack leaving a row out;
+- an older town.

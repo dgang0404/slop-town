@@ -325,6 +325,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= connectedBeatsVersion {
 		ids = append(ids, connectedBeatsPhraseIDs...)
 	}
+	if b.ContentVersion >= replyGestureVersion {
+		ids = append(ids, replyGesturePhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
 	}
@@ -979,6 +982,9 @@ func (b *Town) walkWithinReachMessage(name string) string {
 
 func (b *Town) dialogueMessage(x Exchange, listenerName string) string {
 	words, reply := b.spokenLines(x)
+	if x.Gesture != "" && reply != "" && b.ContentVersion >= replyGestureVersion {
+		return b.gestureMessage(listenerName, words, x.Gesture, reply) // reply_gestures.go
+	}
 	if b.ContentVersion >= everydayVoiceVersion && strings.HasSuffix(words, "?") {
 		// A question is told as asked (everyday_voice.go).
 		if reply == "" {

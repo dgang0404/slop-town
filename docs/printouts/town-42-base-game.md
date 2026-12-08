@@ -6,7 +6,7 @@ The base game, with no mod. It uses the same seed as the two mystery printouts, 
 
 On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after As You Like It.**
 
-From version 219 the porter looks up as the player comes and goes back to work as they leave, and going in or out no longer lists again what stayed where it was. From version 218, once something has been said, the menu offers the three lines that fit best and says how to see them all, so the script's numbered choices were renumbered to pick the same lines as before; the story is unchanged and the transcript is 108 lines shorter. From version 217 who comes and goes waits while the player talks with the porter, and is told once the talk pauses. From version 216 small talk keeps the player's own words, so “hi porter” says “Hi.” and “what's up, porter?” asks “What's up?”, and a question is told as “You ask”; replies come in the speaker's voice, so the outgoing clerk greets with “Well, look who it is!”. Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
+From version 220 some replies come with a gesture (“The porter nods.”, “The clerk grins.”). From version 219 the porter looks up as the player comes and goes back to work as they leave, and going in or out no longer lists again what stayed where it was. From version 218, once something has been said, the menu offers the three lines that fit best and says how to see them all, so the script's numbered choices were renumbered to pick the same lines as before; the story is unchanged and the transcript is 108 lines shorter. From version 217 who comes and goes waits while the player talks with the porter, and is told once the talk pauses. From version 216 small talk keeps the player's own words, so “hi porter” says “Hi.” and “what's up, porter?” asks “What's up?”, and a question is told as “You ask”; replies come in the speaker's voice, so the outgoing clerk greets with “Well, look who it is!”. Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -110,7 +110,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You ask, “How are you holding up?” The porter replies, “Doing all right, thank you.”
+You ask, “How are you holding up?” The porter nods. “Doing all right, thank you.”
 What do you say?
   1. Have you had a chance to talk with anyone lately?
   2. What have you heard from other people?
@@ -222,7 +222,7 @@ You ask the table, “What have you seen around here?” The clerk replies, “I
 
 > hi clerk
 
-You say, “Hi.” The clerk replies, “Well, look who it is! Good to see you again.”
+You say, “Hi.” The clerk grins. “Well, look who it is! Good to see you again.”
 
 > talk to the clerk
 What do you say?
@@ -251,7 +251,7 @@ Enter a number, or type cancel or another command to move on.
 
 > hi guest
 
-You say, “Hi.” The guest replies, “Good to see you again.”
+You say, “Hi.” The guest nods. “Good to see you again.”
 
 > talk to the guest
 What do you say?
@@ -316,7 +316,7 @@ aa @  # ? ?
 
 > hi lina rossi
 
-You say, “Hi.” Lina Rossi replies, “Good to see you again.”
+You say, “Hi.” Lina Rossi nods. “Good to see you again.”
 
 > talk to lina rossi
 What do you say?
@@ -345,7 +345,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You ask, “Is there anything I can help you with?” Lina Rossi replies, “Not right now, thanks.”
+You ask, “Is there anything I can help you with?” Lina Rossi smiles. “Not right now, thanks.”
 What do you say?
   1. How are you holding up?
   2. What have you seen around here?
@@ -418,7 +418,7 @@ You're in good spirits.
 
 > hi luis moreau
 
-You say, “Hi.” Luis Moreau replies, “Good to see you again.”
+You say, “Hi.” Luis Moreau nods. “Good to see you again.”
 
 > talk to luis moreau
 What do you say?
@@ -447,7 +447,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You ask, “Is there anything I can help you with?” Luis Moreau replies, “Not right now, thanks.”
+You ask, “Is there anything I can help you with?” Luis Moreau smiles. “Not right now, thanks.”
 What do you say?
   1. How are you holding up?
   2. What have you seen around here?
@@ -457,7 +457,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You ask, “How are you holding up?” Luis Moreau replies, “Doing all right, thank you.”
+You ask, “How are you holding up?” Luis Moreau nods. “Doing all right, thank you.”
 What do you say?
   1. What have you seen around here?
   2. Have you had a chance to talk with anyone lately?
@@ -646,7 +646,7 @@ You stop waiting. Imani Kowalski comes up to you.
 
 > hi imani kowalski
 
-You say, “Hi.” Imani Kowalski replies, “Good to see you again.”
+You say, “Hi.” Imani Kowalski nods. “Good to see you again.”
 
 > talk to imani kowalski
 What do you say?
