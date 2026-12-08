@@ -204,6 +204,7 @@ type Town struct {
 	CatalogBusinesses []BusinessKind         `json:",omitempty"` // Street places and jobs from the catalog.
 	InteriorID        string
 	InteriorKind      string `json:",omitempty"`
+	WorkplaceGoods    string `json:",omitempty"` // What the workplace bakes, from workplaceGoodsVersion (workplace_goods.go).
 	Seed              int64
 	GeneratorVersion  int
 	ContentVersion    int
@@ -394,6 +395,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// workplaceGoodsVersion (231, in workplace_goods.go): talk of the batch names what's baked.
 	// familyNamesVersion (230, in family_names.go): close family are told of by first name.
 	// alibiPronounVersion (229, in alibi_pronoun.go): an alibi names its witness's pronoun.
 	// griefVoiceVersion (228, in grief_voice.go): mourners answer small talk without a bright voice or gesture.
@@ -500,7 +502,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = familyNamesVersion
+	latestContentVersion = workplaceGoodsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -576,6 +578,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.nameWorkplacePhone() // workplace_name.go
+		if b.ContentVersion < workplaceGoodsVersion {
+			b.WorkplaceGoods = "" // Older towns save no such thing (workplace_goods.go).
+		}
 		if err := setup.addPlayerIdentity(b); err != nil {
 			return nil, err
 		}

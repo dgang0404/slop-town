@@ -26,6 +26,7 @@ type wordIndex struct {
 	staff            map[string][]catalog.StaffPost
 	jobs             map[string]map[string]catalog.Job
 	workplaceKinds   []string
+	goods            map[string]string // workplace kind → what its bench turns out
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
 	playerRoles      []catalog.PlayerRole
@@ -221,6 +222,22 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		}
 	}
 	slices.Sort(c.workplaceKinds)
+	goods, err := conn.QueryContext(ctx, "SELECT workplace, goods FROM workplace_goods")
+	if err != nil {
+		return nil, err
+	}
+	defer goods.Close()
+	c.goods = map[string]string{}
+	for goods.Next() {
+		var kind, made string
+		if err := goods.Scan(&kind, &made); err != nil {
+			return nil, err
+		}
+		c.goods[kind] = made
+	}
+	if err := goods.Err(); err != nil {
+		return nil, err
+	}
 	if err := c.readStreetBusinesses(ctx, conn); err != nil {
 		return nil, err
 	}
@@ -413,6 +430,7 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 		return work, fmt.Errorf("missing staffed workplace kinds")
 	}
 	work.Kind = c.workplaceKinds[draw("baking-workplace")%uint64(len(c.workplaceKinds))]
+	work.Goods = c.goods[work.Kind]
 	parts := []string{}
 	for _, role := range []string{"material", "entrance"} {
 		words := c.words[role]

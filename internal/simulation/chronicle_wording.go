@@ -101,6 +101,9 @@ func (b *Town) chronicleEventLine(e Event) string {
 		return b.chroniclePhrase("chronicle-request-dropped", "{who} gives up on the {want}.", map[string]string{"who": who, "want": want})
 	case "bread_baked":
 		batch := b.batchQualityWord(p.Batch)
+		if goods := b.goods(); goods != "" {
+			return b.chroniclePhrase("chronicle-goods-baked", "{who} bakes the day's "+goods+". It turns out {batch}.", map[string]string{"who": who, "batch": batch, "goods": goods})
+		}
 		return b.chroniclePhrase("chronicle-bread-baked", "{who} bakes the day's bread. It turns out {batch}.", map[string]string{"who": who, "batch": batch})
 	case "flour_restocked":
 		return b.chroniclePhrase("chronicle-flour-restocked", "{who} brings in a new sack of flour.", map[string]string{"who": who})

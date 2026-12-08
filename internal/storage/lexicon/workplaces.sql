@@ -67,6 +67,11 @@ INSERT INTO job_experience VALUES
  ('restaurant','chef','strength'),('restaurant','chef','coordination'),('restaurant','chef','intellect'),
  ('restaurant','server','strength'),('restaurant','server','charm');
 
+-- What each workplace's bench turns out, for talk of the day's batch.
+CREATE TABLE workplace_goods (workplace TEXT PRIMARY KEY, goods TEXT NOT NULL) WITHOUT ROWID;
+INSERT INTO workplace_goods VALUES
+ ('bakery','bread'),('bakeshop','bread'),('confectionery','cake'),('cookhouse','bread'),('restaurant','bread');
+
 -- Street businesses provide a staffed entrance during their listed hours.
 CREATE TABLE business_task (station TEXT PRIMARY KEY, action TEXT NOT NULL REFERENCES work_task(action)) WITHOUT ROWID;
 INSERT INTO business_task VALUES ('entrance','serve');

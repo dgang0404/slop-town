@@ -114,6 +114,9 @@ func (b *Town) breadReply(baker string) string {
 	case goodBatch:
 		return b.phrase("reply-bread-good", "Good today. It came out well.")
 	case plainBatch:
+		if goods := b.goods(); goods != "" {
+			return b.fillPhrase("reply-goods-plain", "Plain, honest "+goods+" today.", map[string]string{"goods": goods})
+		}
 		return b.phrase("reply-bread-plain", "Plain, honest bread today.")
 	}
 	return b.phrase("reply-bread-dense", "A bit dense today, I'm afraid.")

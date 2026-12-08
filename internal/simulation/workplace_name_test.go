@@ -19,3 +19,20 @@ func TestWorkplaceNameIsVersioned(t *testing.T) {
 		t.Fatal("a town with no kind isn't a bakery", b.Workplace())
 	}
 }
+
+// The day's batch is told by what the workplace bakes from version 231;
+// an older town, or one that bakes bread, says bread.
+func TestWorkplaceGoodsIsVersioned(t *testing.T) {
+	b := &Town{WorkplaceGoods: "cake", ContentVersion: workplaceGoodsVersion - 1}
+	if b.breadWords() != "How's the bread today?" {
+		t.Fatal("an older town changed:", b.breadWords())
+	}
+	b.ContentVersion = workplaceGoodsVersion
+	if b.breadWords() != "How's the cake today?" {
+		t.Fatal(b.breadWords())
+	}
+	b.WorkplaceGoods = "bread"
+	if b.goods() != "" || b.breadWords() != "How's the bread today?" {
+		t.Fatal("bread isn't the default:", b.breadWords())
+	}
+}

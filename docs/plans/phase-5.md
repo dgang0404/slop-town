@@ -340,3 +340,7 @@ Five stale printouts are played again with their seeds' current casts, and the t
 ## Close family by first name (version 230, 8 December 2026)
 
 “At 19:19, I saw Pablo go out.”, from their widow. [Details](depth.md#close-family-by-first-name-version-230-8-december-2026)
+
+## What the workplace bakes (version 231, 8 December 2026)
+
+A confectionery's chef is asked “How's the cake today?” [Details](depth.md#what-the-workplace-bakes-version-231-8-december-2026)

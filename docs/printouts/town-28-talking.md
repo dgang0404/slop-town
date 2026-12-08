@@ -313,7 +313,7 @@ What do you say?
   4. What did you see last night?
   5. Is there anything I can help you with?
   6. What's been on your mind lately?
-  7. How's the bread today?
+  7. How's the cake today?
   8. Have you had a chance to talk with anyone lately?
   9. What have you heard from other people?
   10. What sounds have you heard lately?

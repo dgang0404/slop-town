@@ -340,6 +340,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= alibiPronounVersion {
 		ids = append(ids, alibiPronounPhraseIDs...)
 	}
+	if b.ContentVersion >= workplaceGoodsVersion {
+		ids = append(ids, workplaceGoodsPhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
 	}
@@ -848,6 +851,9 @@ func (b *Town) apologyWords() string {
 }
 
 func (b *Town) breadWords() string {
+	if goods := b.goods(); goods != "" { // workplace_goods.go
+		return b.fillPhrase("talk-goods", "How's the "+goods+" today?", map[string]string{"goods": goods})
+	}
 	return b.phrase("talk-bread", "How's the bread today?")
 }
 

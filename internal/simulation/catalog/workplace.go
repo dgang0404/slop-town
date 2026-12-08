@@ -13,6 +13,7 @@ type Workplace struct {
 	BusinessEntrance Duty
 	Jobs             map[string]Job
 	Kind             string
+	Goods            string // What the bench turns out: “bread”, or “cake” at a confectionery.
 	Entrance         string
 	Staff            []StaffPost
 }

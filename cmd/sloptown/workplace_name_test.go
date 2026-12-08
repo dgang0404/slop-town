@@ -34,3 +34,13 @@ func TestWorkplaceGoesByItsName(t *testing.T) {
 		}
 	}
 }
+
+// From version 231 the confectionery's chef is asked about the day's cake,
+// not its bread (TestWorkplaceGoodsIsVersioned keeps bread the default).
+func TestTalkOfWhatTheWorkplaceBakes(t *testing.T) {
+	input := "go into the confectionery\nwalk to the chef\ntalk to the chef\ncancel\nquit\n"
+	out := playSave(t, filepath.Join(t.TempDir(), "town.sqlite"), input, "-echo", "-difficulty", "easy", "-second-table", "-town", "village", "-seed", "28")
+	if !strings.Contains(out, "How's the cake today?") || strings.Contains(out, "bread today") {
+		t.Fatal("the confectionery's chef wasn't asked about cake:\n", out)
+	}
+}
