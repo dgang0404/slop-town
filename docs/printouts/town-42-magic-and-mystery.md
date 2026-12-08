@@ -724,7 +724,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
-Looking back on the day: The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The day passed pleasantly on the street.
+Looking back on the day: The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
 You wake up.
 
 > time
@@ -1113,7 +1113,7 @@ You tell Yuki Thistlewood, “It was you, on the street, with the marble bookend
   • To the south: Yuki Thistlewood.
 
 > story
-The day so far: Word came that Rowan Popescu had died. Yuki Thistlewood kindly let me into their home. I found the marble bookend, and it bore the mark of what had been done. I found out that what Yuki Thistlewood told me wasn't true. It rankled. The day passed pleasantly on the street. I named Yuki Thistlewood as the one who did it, and it all came out.
+The day so far: Word came that Rowan Popescu had died. Yuki Thistlewood kindly let me into their home. I found the marble bookend, and it bore the mark of what had been done. I found out that what Yuki Thistlewood told me wasn't true. It rankled. The morning passed pleasantly on the street. I named Yuki Thistlewood as the one who did it, and it all came out.
 
 > book
 The Book of a Life
@@ -1128,5 +1128,5 @@ Chapter 2 — A death · Questions · The conscience caught · The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
 Day 2 of spring, year 1, so far
-Word came that Rowan Popescu had died. Yuki Thistlewood kindly let me into their home. I found the marble bookend, and it bore the mark of what had been done. I found out that what Yuki Thistlewood told me wasn't true. It rankled. The day passed pleasantly on the street. I named Yuki Thistlewood as the one who did it, and it all came out.
+Word came that Rowan Popescu had died. Yuki Thistlewood kindly let me into their home. I found the marble bookend, and it bore the mark of what had been done. I found out that what Yuki Thistlewood told me wasn't true. It rankled. The morning passed pleasantly on the street. I named Yuki Thistlewood as the one who did it, and it all came out.
 ```

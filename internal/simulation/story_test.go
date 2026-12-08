@@ -84,8 +84,8 @@ func TestQuietStretches(t *testing.T) {
 	if morning.Part != QuietMorning || morning.Place != b.InteriorID || morning.From != 0 || morning.To != 300 {
 		t.Fatal("the morning:", morning)
 	}
-	if day.Part != QuietDay || day.Place != b.StreetID || day.From != 300 || day.To != 700 {
-		t.Fatal("the afternoon into evening:", day)
+	if day.Part != QuietAfternoon || day.Place != b.StreetID || day.From != 300 || day.To != 700 {
+		t.Fatal("the afternoon into evening, mostly afternoon (heard_sympathy.go):", day)
 	}
 	for _, c := range []struct {
 		from, to int64

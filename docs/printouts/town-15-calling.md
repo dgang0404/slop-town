@@ -4,7 +4,7 @@
 
 Grief and sympathy differ by person. On the first evening Arjun Walsh, the hardware shopkeeper, is killed at the far end of Willowbank Street. In the morning the player knocks at the Walsh home, where their husband Ivan is alone, and stays the day with him.
 
-The day after a death, some townsfolk call on the bereaved. Who goes is drawn from the seed: someone who liked the dead more often, someone warm sometimes, others rarely, and some never. Here only Ingrid Castillo, the confectioner, comes: “I'm so sorry about Arjun.” Her spouse Anouk and Clara Murphy don't. Ivan, who looks tired and keeps busy, grieves by seeing to things, and steps through his own answers, so he doesn't say the same thing twice: to the player “I'm keeping busy. It helps.”, to Ingrid “There's a lot to see to. But it's kind of you.” The player, beside them, hears the visit, and the wait stops for it. Ingrid says her word once and goes on with her day.
+The day after a death, some townsfolk call on the bereaved. Who goes is drawn from the seed: someone who liked the dead more often, someone warm sometimes, others rarely, and some never. Here only Ingrid Castillo, the confectioner, comes: “I'm so sorry about Arjun.” Her spouse Anouk and Clara Murphy don't. Ivan, who looks tired and keeps busy, grieves by seeing to things, and steps through his own answers, so he doesn't say the same thing twice: to the player “I'm keeping busy. It helps.”, to Ingrid “There's a lot to see to. But it's kind of you.” The player, beside them, hears the visit, and the wait stops for it. Ingrid says her word once and goes on with her day. From version 232 the player's story keeps it: “Nothing happened all morning at 5 Willowbank Street. I heard Ingrid Castillo offer sympathy. Nothing happened all afternoon …”, where it had said nothing happened all day.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
@@ -212,5 +212,5 @@ Ingrid Castillo goes out of sight.
 It is evening now.
 
 > story
-The day so far: Word came that Arjun Walsh had died. Ivan Walsh let me into his home. I told Ivan Walsh I was sorry for his loss. Nothing happened all day at 5 Willowbank Street.
+The day so far: Word came that Arjun Walsh had died. Ivan Walsh let me into his home. I told Ivan Walsh I was sorry for his loss. Nothing happened all morning at 5 Willowbank Street. I heard Ingrid Castillo offer sympathy. Nothing happened all afternoon at 5 Willowbank Street.
 ```

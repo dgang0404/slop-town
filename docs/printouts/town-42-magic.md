@@ -724,7 +724,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
-Looking back on the day: The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The day passed pleasantly on the street.
+Looking back on the day: The morning passed pleasantly on the street. I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
 You wake up.
 
 > time

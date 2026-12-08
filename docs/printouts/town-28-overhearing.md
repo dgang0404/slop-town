@@ -258,7 +258,7 @@ y  aa ? ? ?
 ?  a  ? ? ?
 
 > story
-The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all day on the street.
+The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street.
 
 > go home
 
@@ -271,7 +271,7 @@ You head home to your house. You are in your living room.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all day on the street.
+Looking back on the day: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street.
 You wake up.
 
 > time

@@ -110,6 +110,10 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 					add(BeatCondoled, p.Target)
 				case p.Target:
 					add(BeatCondoledBy, e.ActorID)
+				default:
+					if b.ContentVersion >= heardSympathyVersion && b.heardSympathy(actor, e.Sequence) {
+						add(BeatSympathyHeard, e.ActorID) // heard_sympathy.go
+					}
 				}
 			}
 			if p.Dialogue.Statement.Intent == confideIntent && b.ContentVersion >= confideVersion && actor != e.ActorID {

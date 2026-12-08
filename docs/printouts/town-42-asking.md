@@ -95,7 +95,7 @@ Day 1 of spring, year 1, 15:06 (afternoon).
 > sleep
 
 You lie down and go to sleep.
-Looking back on the day: The day passed quietly at home.
+Looking back on the day: The morning passed quietly at home.
 You wake up.
 
 > time
@@ -406,7 +406,7 @@ You head home to your house. You are in your living room.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Lina Rossi had died. Caspian Osei let me into their home. I found out that what Caspian Osei told me wasn't true. It rankled. The day passed quietly on the street. I told Caspian Osei their story didn't hold up.
+Looking back on the day: Word came that Lina Rossi had died. Caspian Osei let me into their home. I found out that what Caspian Osei told me wasn't true. It rankled. The morning passed quietly on the street. I told Caspian Osei their story didn't hold up.
 You wake up.
 
 > time
@@ -487,7 +487,7 @@ Chapter 2 — A death · Questions · The conscience caught
 “The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Lina Rossi had died. Caspian Osei let me into their home. I found out that what Caspian Osei told me wasn't true. It rankled. The day passed quietly on the street. I told Caspian Osei their story didn't hold up. The day passed quietly at home.
+Word came that Lina Rossi had died. Caspian Osei let me into their home. I found out that what Caspian Osei told me wasn't true. It rankled. The morning passed quietly on the street. I told Caspian Osei their story didn't hold up. The day passed quietly at home.
 
 Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2

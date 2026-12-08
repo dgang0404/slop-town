@@ -344,3 +344,7 @@ Five stale printouts are played again with their seeds' current casts, and the t
 ## What the workplace bakes (version 231, 8 December 2026)
 
 A confectionery's chef is asked “How's the cake today?” [Details](depth.md#what-the-workplace-bakes-version-231-8-december-2026)
+
+## Overheard sympathy, and quiet stretches named for what they fill (version 232, 8 December 2026)
+
+“I heard Ingrid Castillo offer sympathy.” ends a quiet stretch, and a few hours from morning into afternoon is a morning, not a day. [Details](depth.md#overheard-sympathy-and-quiet-stretches-named-for-what-they-fill-version-232-8-december-2026)
