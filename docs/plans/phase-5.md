@@ -272,3 +272,7 @@ A remembered favour now keeps what was brought and why it was asked for, and is 
 ## At the table (version 210, 7 December 2026)
 
 People sitting at the second table now show as at the table, as in “the clerk (at the table)”, so a group conversation can be found from the scene. [Details](depth.md#at-the-table-version-210-7-december-2026)
+
+## Following the thread (version 211, 7 December 2026)
+
+After hearing a memory about someone, you can ask that day “What's … like?”, and the teller answers from their own view: fond, trusting, wary or unsure. [Details](depth.md#following-the-thread-version-211-7-december-2026)

@@ -69,7 +69,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 
 ### Later play notes (after the ten items above)
 
-- Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
+- **First step done in version 211 (asking what someone is like).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
 - **Done in version 209 (telling it; following the thread remains).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
 - **Done in version 210.** Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
 - **Owner note, 7 December 2026 (low priority, later):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
@@ -1051,3 +1051,28 @@ Two tests cover it:
 - `TestTidyShowsTheTable`: the tidy layout.
 
 Versions 208 to 210 were checked together. The full offline Go suite passed (simulation 1213 s). The Phase 0 check passed (simulation 1142 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and updated for 210. 208 and 209 left it unchanged.
+
+## Following the thread (version 211, 7 December 2026)
+
+This is the first step of the later play note on follow-up choices. When someone tells you a memory about another person, such as “I keep thinking of the day Oskar Novak brought me the carrot I'd asked for”, you can now ask them that day “What's Oskar Novak like?” (`follow_up.go`). The question comes at the end of the talk menu, past the usual limit, so it renumbers nothing.
+
+They answer from their own view of that person, in words:
+- fond of them (“I'm fond of her. Kind, when it counts.”);
+- trusting them (“Someone I'd trust, I think.”);
+- wary of them (“I'm wary of him, to be honest.”);
+- not knowing them well.
+
+Wariness comes first, then fondness, then trust. It's their view, so two people can answer differently, and nothing is shown as a number. Asking once closes the thread. The mention is kept on the asker (`HeardOf`, `HeardFrom`, `HeardDay`) and checked on restore. The same rules hold for anyone who asks. Asking what's on someone's mind still needs a thoughtful asker, as before.
+
+Still to come: follow-ups about the thing itself (the item, the reason, the place) and pack-defined follow-up options in the catalog. The base-game printout is unchanged.
+
+**Owner decision, 7 December 2026:** more follow-ups come next. They come before the sci-fi pack and the everyday-exchange reading fix, keeping to foundation first.
+
+`TestFollowingTheThreadOfAMemory` covers:
+- telling a memory through the coordinator, then the offered question and the fond answer;
+- the thread closing after the question;
+- save and restore;
+- the wary, trusting and unsure answers;
+- the wrong listener, the next day and an older town.
+
+The full offline Go suite passed (simulation 1261 s). The Phase 0 check passed (simulation 1131 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged.

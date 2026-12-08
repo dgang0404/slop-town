@@ -134,6 +134,9 @@ type SpatialEntity struct {
 	HelpingFor           string           `json:",omitempty"` // The worker this person said they'd help (lend_a_hand.go).
 	HelpingDay           int64            `json:",omitempty"` // The town day they said so.
 	HelpedDay            int64            `json:",omitempty"` // The town day they finished it.
+	HeardOf              string           `json:",omitempty"` // Who someone just told them a memory about (follow_up.go).
+	HeardFrom            string           `json:",omitempty"` // Who told it.
+	HeardDay             int64            `json:",omitempty"` // The town day they told it.
 	Disconnected         bool             `json:",omitempty"` // A fixed telephone whose line is out of service.
 	Growth               plantGrowth      `json:",omitzero"`
 	ShowsSelf            bool             `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
@@ -386,6 +389,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// followUpVersion (211, in follow_up.go): after hearing a memory about someone, ask what they're like.
 	// tableSeatVersion (210, in table_seats.go): people at the second table show as sitting at the table.
 	// favourMemoryVersion (209, in favour_memories.go): a remembered favour keeps what was brought and why, and is told that way.
 	// kneadShapingVersion (208, in coordination.go): kneading practises coordination as well as strength.
@@ -472,7 +476,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = tableSeatVersion
+	latestContentVersion = followUpVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -920,6 +924,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validHelping(id, e); err != nil {
+			return err
+		}
+		if err := b.validHeard(id, e); err != nil {
 			return err
 		}
 		if e.SubtleDetail != "" && (b.ContentVersion < closerLookVersion || e.Kind != Bench) {

@@ -187,6 +187,10 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 			add(SpeechLine{Topic: obj.Ref, Intent: "notice", Tone: "curious"}, "Can you see the "+obj.Name+" from there?")
 		}
 	}
+	if line, words := b.followUpLine(view.ObserverID, listener); words != "" {
+		// Following the thread of what they just said comes last too (follow_up.go).
+		choices = append(choices, DialogueChoice{line, words})
+	}
 	if b.canOfferHand(view.ObserverID, listener) {
 		// Offering to help comes last, past the usual limit, so it never
 		// crowds out or renumbers the other lines (lend_a_hand.go).
@@ -465,6 +469,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply, x.Request = b.helpReply(speaker, listener)
 	case workIntent:
 		x.Reply, x.WorkGiven = b.workReply(speaker, listener)
+	case likeIntent:
+		x.Reply, x.Statement = b.likeReply(listener, line.Topic), line // follow_up.go
 	case mindIntent:
 		x.Reply, x.Recalled, x.RecalledAt = b.mindReply(listener)
 	case breadIntent:
