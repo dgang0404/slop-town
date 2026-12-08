@@ -45,7 +45,9 @@ INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_
  ('*home-house', 2, 'picture', 'bench', 'home-picture', 'home-picture-detail', 'fixture-name', 'living-wall'),
  ('*home-house', 3, 'bedside', 'bench', 'home-bedside', 'home-bedside-detail', 'fixture-name', 'bedside'),
  ('*home-apartment', 1, 'seat', 'bench', 'home-seat', 'home-seat-detail', 'fixture-name', 'seat'),
- ('*home-basement', 1, 'seat', 'bench', 'worn-seat', 'worn-seat-detail', 'fixture-name', 'seat');
+ ('*home-basement', 1, 'seat', 'bench', 'worn-seat', 'worn-seat-detail', 'fixture-name', 'seat'),
+ ('*home-resident', 1, 'seat', 'bench', 'home-seat', 'home-seat-detail', 'fixture-name', 'seat'),
+ ('*home-resident', 2, 'picture', 'bench', 'home-picture', 'home-picture-detail', 'fixture-name', 'wall');
 
 -- Smaller details found only by looking closer, by perception (version 199).
 INSERT INTO pattern VALUES

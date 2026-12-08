@@ -76,3 +76,36 @@ func villageAt(t *testing.T, difficulty string, seed int64) *Coordinator {
 	}
 	return c
 }
+
+// Every townsperson's flat is furnished too, seeded per household.
+func TestTownsfolkHomesAreFurnished(t *testing.T) {
+	seats := map[string]bool{}
+	for seed := range int64(4) {
+		c := villageAt(t, Easy, seed)
+		b := c.town
+		if len(b.Homes) == 0 {
+			t.Fatal("no townsfolk homes", seed)
+		}
+		for _, h := range b.Homes {
+			seat, picture := b.Entities[h.FloorID+"/seat"], b.Entities[h.FloorID+"/picture"]
+			if seat.Kind != Bench || picture.Kind != Bench || seat.CloseDetail == "" || seat.SubtleDetail == "" || seat.QuietSound == "" {
+				t.Fatal("an unfurnished flat", h.FloorID, seat, picture)
+			}
+			if h.Cells[seat.Placement.Cell.Y][seat.Placement.Cell.X].Wall || seat.Placement.Cell == h.Entry {
+				t.Fatal("furniture in the way", h.FloorID)
+			}
+			seats[seat.Name] = true
+		}
+		if !restores(t, b, c) {
+			t.Fatal("furnished flats don't restore")
+		}
+		// An older town's flats stay bare, and furniture there won't validate.
+		b.ContentVersion = lookAroundVersion
+		if b.validHomeFurnishing(b.Homes[0].FloorID+"/seat", b.Entities[b.Homes[0].FloorID+"/seat"]) {
+			t.Fatal("older town accepted a furnished flat")
+		}
+	}
+	if len(seats) < 2 {
+		t.Fatal("every flat has the same seat", seats)
+	}
+}

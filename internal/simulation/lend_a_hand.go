@@ -3,6 +3,8 @@ package simulation
 
 import (
 	"fmt"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // Lending a hand at work (docs/plans/depth.md, item 9, second step; owner
@@ -17,6 +19,18 @@ import (
 //   - Once a day. The task shows in tasks until it's done.
 //
 // The same rules hold for anyone who asks.
+//
+// Up to the task (owner request, 7 December 2026; handTaskVersion). The work
+// asks for the stats its task uses, from the catalog: kneading is the bake
+// task, so strength and coordination. Someone short in either is turned down
+// kindly, in words, “It's heavy work, the kneading.” or “It takes a knack,
+// shaping the dough.”, and can come back once they're up to it. Nothing is
+// shown as a number.
+const handTaskVersion = 206
+
+// handNeed is how much of each stat a task asks of a helper, out of 10.
+const handNeed = 4
+
 const (
 	lendHandVersion = 202
 	workIntent      = "ask_work"
@@ -26,6 +40,45 @@ const (
 var WorkLine = SpeechLine{Topic: "work", Intent: workIntent, Tone: "warm"}
 
 var lendHandPhraseIDs = []string{"work-offer", "work-yes", "work-no", "work-done-today", "work-thanks", "task-open-work", "task-done-work"}
+
+var handTaskPhraseIDs = []string{"work-too-heavy", "work-needs-knack", "work-not-up-to"}
+
+// handTaskStats are the stats the kneading asks for: the catalog's bake task.
+func (b *Town) handTaskStats() []string {
+	for _, j := range b.WorkJobs {
+		for _, d := range []catalog.Duty{j.Prep, j.Front} {
+			if d.Action == "bake" && len(d.Practice) > 0 {
+				return d.Practice
+			}
+		}
+	}
+	return []string{"strength", "coordination"}
+}
+
+// shortFor is the first stat the speaker hasn't enough of for the task, if any.
+func (b *Town) shortFor(speaker string) string {
+	if b.ContentVersion < handTaskVersion {
+		return ""
+	}
+	e := b.Entities[speaker]
+	for _, stat := range b.handTaskStats() {
+		if level, _, _ := e.statPractice(stat); *level < handNeed {
+			return stat
+		}
+	}
+	return ""
+}
+
+// notUpToWords is how a worker turns down a helper who isn't up to the task.
+func (b *Town) notUpToWords(stat string) string {
+	switch stat {
+	case "strength":
+		return b.phrase("work-too-heavy", "It's heavy work, the kneading. Maybe another time.")
+	case "coordination":
+		return b.phrase("work-needs-knack", "It takes a knack, shaping the dough. Maybe another time.")
+	}
+	return b.phrase("work-not-up-to", "Thanks, but it's not work I can hand over just now.")
+}
 
 // canOfferHand reports whether the speaker may ask this listener for work now.
 func (b *Town) canOfferHand(speaker, listener string) bool {
@@ -45,6 +98,9 @@ func (b *Town) workReply(speaker, listener string) (string, bool) {
 	e, today := b.Entities[speaker], townDay(b.now)
 	if e.HelpedDay == today {
 		return b.phrase("work-done-today", "You've done plenty today. Thank you."), false
+	}
+	if stat := b.shortFor(speaker); stat != "" {
+		return b.notUpToWords(stat), false // Up to the task, or not (handTaskVersion).
 	}
 	if b.prickly(listener) && seededSample(b.Seed, "lend-hand/"+listener+"/"+speaker, uint64(today))%2 == 0 {
 		return b.phrase("work-no", "Thanks, but I've got it in hand."), false

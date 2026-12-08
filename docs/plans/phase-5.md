@@ -244,3 +244,15 @@ Anyone can ask a worker on shift to lend a hand, knead at the bench for them and
 ## Good turns seen and retold (version 203, 7 December 2026)
 
 Seeing someone bring what was asked for, or lend a hand at work, is kept as a sighting, and the witness thinks better of the helper. It's told on as news, and hearers warm too unless they distrust the teller. There is no town-wide score. [Details](depth.md#good-turns-seen-and-retold-version-203-7-december-2026)
+
+## Looking around a room (version 204, 7 December 2026)
+
+`search` looks around the room for a moment. Each furnishing in sight may give up its smaller detail, by a seeded roll on perception, never for certain. Found details are kept and saved. [Details](depth.md#looking-around-a-room-version-204-7-december-2026)
+
+## Furniture in the townsfolk's homes (version 205, 7 December 2026)
+
+Each townsperson's flat gets a seat and a picture, and each family's house is furnished like the player's, all seeded per household from the catalog. The player's home is unchanged. [Details](depth.md#furniture-in-the-townsfolks-homes-version-205-7-december-2026)
+
+## Up to the task (version 206, 7 December 2026)
+
+Lending a hand now asks for the stats the task uses, from the catalog. Kneading asks for strength and coordination, at least 4 of 10 each. Someone short is turned down kindly in words, and can practise by kneading alone and ask again. [Details](depth.md#up-to-the-task-version-206-7-december-2026)

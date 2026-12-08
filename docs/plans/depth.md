@@ -61,8 +61,8 @@ Requested by the owner after version 113. This is a recommended order through ex
 3. **Personal mood thresholds.** Let where low and good spirits begin differ per person, updating faces, readiness, check-ins and narration together.
 4. **Done in version 196.** Embarrassment and irritation. Vary what triggers them and how strongly they are felt, completing that remaining part of the feelings audit.
 5. **Done in version 197.** Recalled feelings. Let retelling a memory bring back a feeling by the person and the memory, rather than always one step.
-6. **Done for the player's home in version 198.** Seeded room contents. Furnish rooms with things that fit the place and setting. Obvious people, doors and ordinary furniture remain visible immediately; subtle details are separate.
-7. **Closer looks done in version 199; looking around a room remains.** Searching over time. Add looking around and closer examination that can reveal smaller details through time and perception. Finding a clue is never guaranteed.
+6. **Done for the player's home in version 198 and the townsfolk's homes in 205.** Seeded room contents. Furnish rooms with things that fit the place and setting. Obvious people, doors and ordinary furniture remain visible immediately; subtle details are separate.
+7. **Done: closer looks in version 199, looking around a room in 204.** Searching over time. Add looking around and closer examination that can reveal smaller details through time and perception. Finding a clue is never guaranteed.
 8. **Quiet sounds done in version 200.** Listening over time. Give careful listening quieter sounds to notice, with the same opportunities and limits for residents and players. Continue meaningful practice without public statistics.
 9. **Done in three steps: requests from needs (201), lending a hand at work (202) and witnessed reputation (203); owner decisions below.** More everyday things to do. Expand requests from real needs and goals, let the player work, and develop local reputation from what people witnessed or were told. Split this into small checkpoints and settle the work/payment and reputation details with the owner.
 10. **A sci-fi setting pack.** Give another seeded world its era, culture, places and things through the existing pack system, then check it alone and stacked with compatible packs.
@@ -952,3 +952,55 @@ Older towns record no good turns. The seed-42 base-game printout is unchanged, s
 - an older town.
 
 Versions 202 and 203 were checked together. The full offline Go suite passed (simulation 1095 s). The Phase 0 check passed (simulation 1182 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and updated for 202. 203 left it unchanged.
+
+## Looking around a room (version 204, 7 December 2026)
+
+This finishes item 7. Version 199 let a closer look at one furnishing find its smaller detail. Now `search` looks around the room you're in for a moment (`look_around.go`):
+
+- **What it can find.** Every catalog furnishing in sight, in the same room and in good light, may give up a smaller detail not yet found, such as “By the picture, you notice a date pencilled faintly in one corner.”
+- **The odds.** Each is a seeded roll of the searcher's noticing (twice their perception) out of 32. That's a little less than looking closer at one thing (out of 24), but it covers the whole room. It's never certain, and finding nothing says “Nothing new catches your eye.”
+- **What's kept.** Found details are kept with those from closer looks and saved, and they aren't found twice. Searching is perception practice, like looking closer and listening.
+- **One turn,** like listening. It's offered in the actions list, with an easy-mode note. The same rule holds for everyone, though residents don't yet search on their own.
+
+On seed 42 at home, six searches found the picture's pencilled date on the first and the armchair's hairpin on the fifth. The base-game printout changed only to list “search” among the actions, three times. Older towns can't search.
+
+`TestSearchingARoomFindsSmallerDetails` checks that finding follows perception over 300 searches and is never certain. It also checks that found details are said and never found twice, that search is offered and accepted through the coordinator, save and restore, and an older town.
+
+## Furniture in the townsfolk's homes (version 205, 7 December 2026)
+
+Version 198 furnished the player's home. Now every townsperson's home is furnished too (`addTownsfolkFurnishings` in `home_furnishings.go`), each seeded for its own household:
+
+- **A flat** gets somewhere to sit and a picture on the wall, from the catalog's `*home-resident` rows: an armchair, sofa or settee, and a picture, painting or photograph.
+- **A family's house** is furnished like the player's house would be: a seat and picture in the living room, and a lamp or dresser by the bed.
+- **The same rules as the player's home.** Furniture is plain to see. The close detail shows on examining, the smaller detail on a closer look or a search, and the seat's quiet sound to a careful listener. The pieces don't block walking, sit on free squares away from the entry, and are checked on restore.
+
+The player's own home draws exactly as before, so seed 42's house is unchanged. The base-game printout is unchanged too, since the player never goes inside a neighbour's home. Every flat shares the catalog's detail sentences for now; only the names vary by household. Varied details are catalog work for later. Older towns stay bare.
+
+`TestTownsfolkHomesAreFurnished` covers:
+- every home in four villages, flats and houses, furnished with a detail, a smaller detail and a quiet sound;
+- nothing on a wall or the entry;
+- seat names that differ between homes;
+- save and restore;
+- an older town refusing the furniture.
+
+## Up to the task (version 206, 7 December 2026)
+
+The owner asked that lending a hand depend on the stats the task uses: enough and you can help, too little and you can't. From this version the worker checks the helper against the task's stats in the catalog (`handTaskStats` and `shortFor` in `lend_a_hand.go`):
+
+- **The task decides.** Kneading is the catalog's bake task, which uses strength and coordination (this game's dexterity). A helper needs at least 4 of 10 in each. A later task, such as carrying for a porter, would ask for its own stats from `task_practice`.
+- **Turned down kindly, in words.** “It's heavy work, the kneading. Maybe another time.” for too little strength, or “It takes a knack, shaping the dough. Maybe another time.” for too little coordination. Nothing is shown as a number, and nothing is taken on.
+- **A way in.** Anyone can still knead at the bench alone, which practises strength, so someone turned away can build up and ask again.
+- **The same bar for everyone.** Residents asking for work would be checked the same way.
+
+About 18 in 40 seeded players start able to help, on any difficulty. Seed 42's player (strength 2, coordination 6) is turned away with the heavy-work line. The base-game printout is unchanged, since it never asks.
+
+`TestLendingAHandNeedsTheStatsForTheTask` covers:
+- the bake task's two stats;
+- refusal for low strength and for low coordination;
+- acceptance at the bar;
+- a resident held to the same bar;
+- a version-202 town that asks for no stats.
+
+The earlier lend-a-hand and reputation tests give their helpers enough of both.
+
+Versions 204 to 206 were checked together. The full offline Go suite passed (simulation 1142 s). The Phase 0 check passed (simulation 1175 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and updated for 204 (“search” in the actions list). 205 and 206 left it unchanged.

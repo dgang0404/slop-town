@@ -20,6 +20,7 @@ func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	baker, porter, guest := prefix+b.staffPosts()[0].LocalID(), prefix+b.staffPosts()[1].LocalID(), prefix+"guest"
 	withTraits(b, baker, func(e *SpatialEntity) { e.Warm = traitMiddle })
+	withTraits(b, player, func(e *SpatialEntity) { e.Strength, e.Coordination = handNeed, handNeed })
 	bench := b.Entities[prefix+"prep-bench"].Placement.Cell
 	place := func(id string, dx, dy int) {
 		at := bench

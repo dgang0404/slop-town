@@ -386,6 +386,9 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// handTaskVersion (206, in lend_a_hand.go): lending a hand asks for the stats the task uses; someone short is turned down kindly.
+	// townsfolkFurnishingVersion (205, in home_furnishings.go): each townsperson's flat is furnished from the catalog, seeded per household.
+	// lookAroundVersion (204, in look_around.go): search looks around a room and may find smaller details, by perception.
 	// reputationVersion (203, in reputation.go): good turns are witnessed and retold, and each person thinks better of the helper from what they saw or heard.
 	// lendHandVersion (202, in lend_a_hand.go): anyone can ask a worker on duty for work, knead for them and be thanked.
 	// needfulRequestsVersion (201, in needful_requests.go): morning requests come from people's work and home needs, with lunch from the stand.
@@ -465,7 +468,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = reputationVersion
+	latestContentVersion = handTaskVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -577,6 +580,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if practice {
 			b.addHome() // Before the history: a basement's host knows the player.
 			if err := b.addHomeFurnishings(setup, clock); err != nil {
+				return nil, err
+			}
+			if err := b.addTownsfolkFurnishings(setup, clock); err != nil {
 				return nil, err
 			}
 		}

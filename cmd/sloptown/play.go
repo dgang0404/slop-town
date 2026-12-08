@@ -479,7 +479,7 @@ func actionCommand(option simulation.ActionOption) string {
 		return "hide behind the " + option.Args.Target
 	case simulation.ActionEmerge:
 		return "come out"
-	case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen:
+	case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch:
 		return string(option.Action)
 	case simulation.ActionKnead:
 		return "knead the dough"
@@ -629,7 +629,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Type sleep beside your bed at home.")
 		}
 		return simulation.ActionSleep, args, nil
-	case "rest", "listen", "knead":
+	case "rest", "listen", "knead", "search":
 		if verb == "knead" && (noun(rest) == "dough" || noun(rest) == "the dough") {
 			rest = nil
 		}

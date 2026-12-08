@@ -298,8 +298,14 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= lendHandVersion {
 		ids = append(ids, lendHandPhraseIDs...)
 	}
+	if b.ContentVersion >= handTaskVersion {
+		ids = append(ids, handTaskPhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
+	}
+	if b.ContentVersion >= lookAroundVersion {
+		ids = append(ids, lookAroundPhraseIDs...)
 	}
 	if b.ContentVersion >= residentFramingVersion {
 		ids = append(ids, residentFramingPhraseIDs...)

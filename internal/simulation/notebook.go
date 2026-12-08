@@ -130,7 +130,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		}
 	case "plant_watered":
 		effect.entity.Growth = plantGrowth{WateredTick: event.Tick, WateredSequence: event.Sequence}
-	case "actor_listened", "target_examined":
+	case "actor_listened", "target_examined", "room_searched":
 		b.lookClosely(&effect.entity, event.Tick) // The actor's own effect: looking and listening closely.
 	case "item_taken", "item_taken_discreetly":
 		b.Entities[effect.entityID] = effect.entity

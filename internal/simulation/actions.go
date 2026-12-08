@@ -127,6 +127,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionWait, ActionArgs{})
 	offer(ActionRest, ActionArgs{})
 	offer(ActionListen, ActionArgs{})
+	if b.ContentVersion >= lookAroundVersion {
+		offer(ActionSearch, ActionArgs{}) // look_around.go
+	}
 	if b.ContentVersion >= bakingContentVersion && (b.ContentVersion < everydayVersion || view.hasTarget(url.PathEscape(b.WorldID)+"/prep-bench")) && b.atPrepBench(actorID) {
 		offer(ActionKnead, ActionArgs{})
 	}

@@ -97,6 +97,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.actionUnavailable("fail-listen-unavailable", "Listening is unavailable here.")
 		}
 		return spatialEffect{kind: "actor_listened", message: b.listenMomentMessage(), entityID: view.ObserverID, entity: actor}, nil
+	case ActionSearch:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-search-args", "Search takes no arguments.")
+		}
+		return b.search(view, actor) // look_around.go
 	case ActionWait:
 		return b.planWait(view, p)
 	case ActionRest:
