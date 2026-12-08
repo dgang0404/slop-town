@@ -165,6 +165,11 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
 	scene.Tasks = s.Town.OpenTasks(actorID)
 	scene.DoneTasks = s.Town.DoneTasks(actorID)
+	if s.Town.MinuteClock {
+		today := townDay(s.Clock.Tick())
+		scene.Tasks = append(scene.Tasks, s.Town.openWork(actorID, today)...) // Work taken on today (lend_a_hand.go).
+		scene.DoneTasks = append(scene.DoneTasks, s.Town.doneWork(actorID, today)...)
+	}
 	scene.Mods = s.Town.ContentPacks()
 	scene.Town, scene.Population = s.Town.TownSize()
 	scene.Street = s.Town.StreetName()

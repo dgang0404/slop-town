@@ -19,6 +19,9 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 		self := b.reflexiveFrom(narrationPronounVersion, s.Actor.Ref)
 		return b.fillPhrase("journal-saw-intro", "The "+s.Actor.Name+" introduced "+self+" to me.",
 			map[string]string{"name": s.Actor.Name, "self": self})
+	case SightKindness:
+		who, whom := b.personName(s.Actor.Ref), b.personName(s.Target.Ref) // reputation.go
+		return b.fillPhrase("journal-saw-help", "I saw "+who+" help "+whom+".", map[string]string{"who": who, "whom": whom})
 	case ActionRest:
 		return b.fillPhrase("journal-saw-rest", "I saw "+who+" sit down.", map[string]string{"who": who})
 	case SightFall:

@@ -131,6 +131,9 @@ type SpatialEntity struct {
 	SubtleDetail         string           `json:",omitempty"` // A smaller detail found only by looking closer (closer_look.go).
 	Noticed              []string         `json:",omitempty"` // Things whose smaller detail this person has found.
 	QuietSound           string           `json:",omitempty"` // A sound only a careful listener catches (quiet_sounds.go).
+	HelpingFor           string           `json:",omitempty"` // The worker this person said they'd help (lend_a_hand.go).
+	HelpingDay           int64            `json:",omitempty"` // The town day they said so.
+	HelpedDay            int64            `json:",omitempty"` // The town day they finished it.
 	Disconnected         bool             `json:",omitempty"` // A fixed telephone whose line is out of service.
 	Growth               plantGrowth      `json:",omitzero"`
 	ShowsSelf            bool             `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
@@ -383,6 +386,8 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// reputationVersion (203, in reputation.go): good turns are witnessed and retold, and each person thinks better of the helper from what they saw or heard.
+	// lendHandVersion (202, in lend_a_hand.go): anyone can ask a worker on duty for work, knead for them and be thanked.
 	// needfulRequestsVersion (201, in needful_requests.go): morning requests come from people's work and home needs, with lunch from the stand.
 	// quietSoundVersion (200, in quiet_sounds.go): careful listening may catch a furnishing's quiet sound, by perception.
 	// closerLookVersion (199, in closer_look.go): looking closer at furniture may find a smaller detail, by perception.
@@ -460,7 +465,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = needfulRequestsVersion
+	latestContentVersion = reputationVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -902,6 +907,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validNoticed(id, e); err != nil {
+			return err
+		}
+		if err := b.validHelping(id, e); err != nil {
 			return err
 		}
 		if e.SubtleDetail != "" && (b.ContentVersion < closerLookVersion || e.Kind != Bench) {

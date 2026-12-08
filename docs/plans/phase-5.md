@@ -236,3 +236,11 @@ Listening may catch a furnishing's quiet sound within two squares, by a seeded r
 ## Requests from real needs (version 201, 7 December 2026)
 
 Morning requests now come first from people tied to their work or keeping to home. Someone at work asks for the street stand's food as lunch, and each says why. The owner chose requests first, thanks and skill as work's reward, and reputation that is witnessed and retold. [Details](depth.md#requests-from-real-needs-version-201-7-december-2026)
+
+## Lending a hand at work (version 202, 7 December 2026)
+
+Anyone can ask a worker on shift to lend a hand, knead at the bench for them and be thanked. The worker is pleased and warms to them, the kneading is practice, and there's no pay. A prickly worker sometimes declines, by the seed. It's once a day. [Details](depth.md#lending-a-hand-at-work-version-202-7-december-2026)
+
+## Good turns seen and retold (version 203, 7 December 2026)
+
+Seeing someone bring what was asked for, or lend a hand at work, is kept as a sighting, and the witness thinks better of the helper. It's told on as news, and hearers warm too unless they distrust the teller. There is no town-wide score. [Details](depth.md#good-turns-seen-and-retold-version-203-7-december-2026)

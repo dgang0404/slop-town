@@ -64,7 +64,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 6. **Done for the player's home in version 198.** Seeded room contents. Furnish rooms with things that fit the place and setting. Obvious people, doors and ordinary furniture remain visible immediately; subtle details are separate.
 7. **Closer looks done in version 199; looking around a room remains.** Searching over time. Add looking around and closer examination that can reveal smaller details through time and perception. Finding a clue is never guaranteed.
 8. **Quiet sounds done in version 200.** Listening over time. Give careful listening quieter sounds to notice, with the same opportunities and limits for residents and players. Continue meaningful practice without public statistics.
-9. **First step (requests from needs) done in version 201; owner decisions below.** More everyday things to do. Expand requests from real needs and goals, let the player work, and develop local reputation from what people witnessed or were told. Split this into small checkpoints and settle the work/payment and reputation details with the owner.
+9. **Done in three steps: requests from needs (201), lending a hand at work (202) and witnessed reputation (203); owner decisions below.** More everyday things to do. Expand requests from real needs and goals, let the player work, and develop local reputation from what people witnessed or were told. Split this into small checkpoints and settle the work/payment and reputation details with the owner.
 10. **A sci-fi setting pack.** Give another seeded world its era, culture, places and things through the existing pack system, then check it alone and stacked with compatible packs.
 
 ### Later play notes (after the ten items above)
@@ -911,3 +911,44 @@ Bringing it works as before: the giver is pleased and warms to whoever brought i
 `TestRequestsComeFromNeeds` runs six mornings in eight villages. It checks that each reason matches the giver's needs, that those with a reason ask first, that work and home reasons and lunches all occur, that the reason and the food are said, save and restore, and an older town.
 
 Versions 199 to 201 were checked together. The full offline Go suite passed (simulation 1112 s). The Phase 0 check passed (simulation 1091 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged by 199 to 201.
+
+## Lending a hand at work (version 202, 7 December 2026)
+
+The second step of item 9: the player can work, paid in thanks and skill as the owner decided (`lend_a_hand.go`).
+
+- **Asking.** Talking with a workplace worker whose shift is on offers “Could I lend a hand with the work?” as the last line. It goes past the usual menu limit, so it never renumbers or crowds out the other lines.
+- **The answer.** Most workers say “You could knead the dough at the prep bench for me.” A prickly worker sometimes keeps it in hand (“Thanks, but I've got it in hand.”), by a seeded roll each day. Asking again after helping that day gets “You've done plenty today. Thank you.”
+- **Doing it.** The work shows in `tasks`. Kneading at the bench that day, with the worker in sight, finishes it: “The baker nods. “That's a real help, thank you.”” The worker is pleased and warms to the helper. The kneading is the practice, as before: strength, and the knead learned. There's no money.
+- **Same rules for everyone.** Residents can ask too, under the same rules, though they don't yet choose to on their own. The state is on the helper (`HelpingFor`, `HelpingDay`, `HelpedDay`) and is checked on restore.
+
+In the seed-42 base game, talking with the porter on the first morning now ends with the offer as line 12. Nothing else in the printout changed. A play test of “walk to the baker”, then asking, then “knead the dough” got the thanks, a smile and the task under what you've done. Older towns don't offer it.
+
+`TestLendingAHandAtWork` covers:
+- who may ask whom;
+- the offer, the task, the thanks, the pleasure, the warmth and the task done;
+- once a day;
+- save and restore;
+- a prickly worker's seeded refusals;
+- an older town.
+
+## Good turns seen and retold (version 203, 7 December 2026)
+
+The third step of item 9: reputation that is witnessed and retold, as the owner decided (`reputation.go`). There is no town-wide score. Each person thinks of someone from what they saw or were told.
+
+- **Seen.** Someone who sees a good turn thinks a little better of the helper. A good turn is bringing someone what they asked for, or lending a hand at their work. The witness must see both people, and it's kept as a sighting (`SightKindness`): “I saw Oskar Novak help the baker.” The person helped warms to their helper already (quests and `lend_a_hand.go`), so they don't count it twice.
+- **Retold.** The sighting is news like any other, so it travels by the existing report rules. Asked what they've seen, the porter can say “I saw Oskar Novak help the baker.” Whoever hears it thinks a little better of the helper, unless they distrust the teller. News still isn't telling someone what they did themselves.
+- **Differing views.** Who thinks well of someone depends on who was there and who talked to whom. Wrong views can only come from tellings that are already wrong. Mistaken good turns (helping that looks like something else) remain future work.
+- **Names.** A good turn names the player by their own name (“Oskar Novak”). Other reports about the player still say “the player”, an older gap left for the conversation-fluency work.
+- **The same for everyone.** Residents' good turns would be seen the same way, though residents don't yet choose to help on their own. Nothing is shown as a number.
+
+Older towns record no good turns. The seed-42 base-game printout is unchanged, since nobody does a good turn where a third person sees it.
+
+`TestGoodTurnsAreSeenAndRetold` covers:
+- the porter seeing the player knead for the baker and warming to them;
+- the baker recording no sighting of their own;
+- the guest, who was out on the street, hearing it from the porter and warming;
+- save and restore;
+- a distrusted teller changing nothing;
+- an older town.
+
+Versions 202 and 203 were checked together. The full offline Go suite passed (simulation 1095 s). The Phase 0 check passed (simulation 1182 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and updated for 202. 203 left it unchanged.

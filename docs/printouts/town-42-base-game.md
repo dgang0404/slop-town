@@ -6,7 +6,7 @@ The base game, with no mod. It uses the same seed as the two mystery printouts, 
 
 On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after As You Like It.**
 
-Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
+Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -106,6 +106,7 @@ What do you say?
   9. You can write to me at Box 1, Town Post.
   10. What number can I reach you on?
   11. You can reach me on 101 at the street phone.
+  12. Could I lend a hand with the work?
 Enter a number, or type cancel or another command to move on.
 
 > 4
@@ -123,6 +124,7 @@ What do you say?
   9. You can write to me at Box 1, Town Post.
   10. What number can I reach you on?
   11. You can reach me on 101 at the street phone.
+  12. Could I lend a hand with the work?
 Enter a number, or type cancel or another command to move on.
 
 > 2
@@ -140,6 +142,7 @@ What do you say?
   9. Where can I write to you?
   10. What number can I reach you on?
   11. You can write to me at Box 1, Town Post.
+  12. Could I lend a hand with the work?
 Enter a number, or type cancel or another command to move on.
 
 > go into the bakery

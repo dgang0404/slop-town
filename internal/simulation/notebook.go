@@ -141,8 +141,15 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "item_given":
 		b.Entities[effect.entityID] = effect.entity // The thing changes hands before the reward does.
 		b.completeQuest(*event)
+	case "dough_kneaded":
+		b.thankForWork(*event) // lend_a_hand.go
 	}
 	b.Entities[effect.entityID] = effect.entity
+	if event.Kind == "actors_conversed" {
+		b.takeOnWork(*event)   // After the speaker's own effect (lend_a_hand.go).
+		b.hearGoodTurn(*event) // reputation.go
+	}
+	b.witnessGoodTurn(*event) // reputation.go
 	if event.Kind == "actor_went_home" {
 		b.eveningSighting(*event) // Seen arriving.
 	}
@@ -551,6 +558,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 					(e.Sound == Clatter && b.ContentVersion < dropSoundContentVersion) ||
 					(e.Sound == Knock && b.ContentVersion < knockContentVersion) {
 					return fmt.Errorf("invalid sound memory for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case SightKindness:
+				if err := b.validKindnessSighting(owner, e); err != nil {
+					return err
 				}
 			case SightFall:
 				if b.ContentVersion < fearVersion || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {

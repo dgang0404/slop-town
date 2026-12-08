@@ -46,6 +46,7 @@ type Exchange struct {
 	RumorAbout    string        `json:",omitempty"` // Who the rumor is about, when it isn't the listener.
 	RumorFrom     string        `json:",omitempty"` // Who the speaker says told them, when passing on a rumor they heard.
 	Request       string        `json:",omitempty"` // The quest the listener told the speaker about.
+	WorkGiven     bool          `json:",omitempty"` // The worker gave the speaker something to do (lend_a_hand.go).
 	Smoothed      bool          `json:",omitempty"` // The speaker's apology eased the listener's irritation.
 	Consoled      bool          `json:",omitempty"` // The speaker consoled the listener (ways.go).
 	Response      string        `json:",omitempty"` // What someone confronted with a lie did (confront.go).
@@ -185,6 +186,11 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		} else {
 			add(SpeechLine{Topic: obj.Ref, Intent: "notice", Tone: "curious"}, "Can you see the "+obj.Name+" from there?")
 		}
+	}
+	if b.canOfferHand(view.ObserverID, listener) {
+		// Offering to help comes last, past the usual limit, so it never
+		// crowds out or renumbers the other lines (lend_a_hand.go).
+		choices = append(choices, DialogueChoice{WorkLine, b.phrase("work-offer", "Could I lend a hand with the work?")})
 	}
 	return choices
 }
@@ -454,6 +460,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	switch line.Intent {
 	case helpIntent:
 		x.Reply, x.Request = b.helpReply(speaker, listener)
+	case workIntent:
+		x.Reply, x.WorkGiven = b.workReply(speaker, listener)
 	case mindIntent:
 		x.Reply, x.Recalled, x.RecalledAt = b.mindReply(listener)
 	case breadIntent:

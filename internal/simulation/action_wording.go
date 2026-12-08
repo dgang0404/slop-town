@@ -295,6 +295,12 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= needfulRequestsVersion {
 		ids = append(ids, needfulRequestPhraseIDs...)
 	}
+	if b.ContentVersion >= lendHandVersion {
+		ids = append(ids, lendHandPhraseIDs...)
+	}
+	if b.ContentVersion >= reputationVersion {
+		ids = append(ids, reputationPhraseIDs...)
+	}
 	if b.ContentVersion >= residentFramingVersion {
 		ids = append(ids, residentFramingPhraseIDs...)
 		ids = append(ids, b.residentStagePhraseIDs()...)

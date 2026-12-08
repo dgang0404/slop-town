@@ -118,7 +118,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-knead-args", "Kneading takes no arguments.")
 		}
-		return b.knead(actor, view.ObserverID)
+		return b.knead(actor, view)
 	case ActionAskTable:
 		if p.ByName || args != (ActionArgs{Speech: args.Speech}) {
 			return spatialEffect{}, b.invalidRequest("fail-ask-table-args", "Choose a line to say to the table.")

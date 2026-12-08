@@ -22,7 +22,8 @@ func (b *Town) atPrepBench(actorID string) bool {
 	return cell == b.PrepCell
 }
 
-func (b *Town) knead(actor SpatialEntity, actorID string) (spatialEffect, *actionFailure) {
+func (b *Town) knead(actor SpatialEntity, view Observation) (spatialEffect, *actionFailure) {
+	actorID := view.ObserverID
 	if b.ContentVersion < bakingContentVersion || actor.Kind != Actor {
 		return spatialEffect{}, b.actionUnavailable("fail-knead-unavailable", "You can't knead dough here.")
 	}
@@ -46,9 +47,14 @@ func (b *Town) knead(actor SpatialEntity, actorID string) (spatialEffect, *actio
 		}
 	}
 	b.practiseStrength(&actor, b.now) // Kneading is hard work for the arms.
+	worker := b.helpedWith(view, actor)
+	if worker != "" {
+		actor.HelpedDay = actor.HelpingDay
+		message += "\n" + b.workThanks(worker) // Lending a hand (lend_a_hand.go).
+	}
 	return spatialEffect{
 		kind:     "dough_kneaded",
-		payload:  EventPayload{BakingPractice: practice},
+		payload:  EventPayload{BakingPractice: practice, WorkHelped: worker},
 		entityID: actorID,
 		entity:   actor,
 		message:  message,

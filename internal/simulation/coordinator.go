@@ -171,6 +171,7 @@ type EventPayload struct {
 	Sound             PerceptionKind `json:",omitempty"`
 	StealthPractice   string         `json:",omitempty"` // First qualifying reach from the floor or a container.
 	BakingPractice    bool           `json:",omitempty"`
+	WorkHelped        string         `json:",omitempty"` // The worker a knead helped (lend_a_hand.go).
 	Reward            string         `json:",omitempty"` // What the recipient of a give handed back for it.
 	Errand            string         `json:",omitempty"` // The request a give brought what was asked for (changes.go).
 	Goal              string         `json:",omitempty"` // The life goal that came true (goals.go).
