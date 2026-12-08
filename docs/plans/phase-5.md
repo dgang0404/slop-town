@@ -300,3 +300,7 @@ Greetings and news questions keep the player's own everyday words, questions are
 ## Everyday exchanges, step 2: quieter scene notes (version 217, 8 December 2026)
 
 Who comes and goes, and where people stand, waits while the player talks and is told once the talk pauses. [Details](depth.md#everyday-exchanges-step-2-quieter-scene-notes-version-217-8-december-2026)
+
+## Everyday exchanges, step 3: a short menu after small talk (version 218, 8 December 2026)
+
+Once something has been said, the menu offers the three lines that fit best and says how to see every line. [Details](depth.md#everyday-exchanges-step-3-a-short-menu-after-small-talk-version-218-8-december-2026)

@@ -34,3 +34,17 @@ func between(s, from, to string) string {
 	}
 	return s
 }
+
+// After small talk the menu is short, with a way to see every line.
+func TestShortMenuInPlay(t *testing.T) {
+	input := "walk to the porter\nwhat's up, porter?\ncancel\ntalk to porter\ncancel\n"
+	out := playSave(t, t.TempDir()+"/short.sqlite", input, "-pretty", "-echo", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	short := between(out, "> what's up, porter?", "> cancel")
+	if !strings.Contains(short, "  3. ") || strings.Contains(short, "  4. ") || !strings.Contains(short, "Type “talk to porter” for everything you could say.") {
+		t.Fatal("not a short menu\n", short)
+	}
+	full := between(between(out, "> talk to porter", ""), "", "> cancel")
+	if !strings.Contains(full, "  10. ") || strings.Contains(full, "for everything you could say") {
+		t.Fatal("talking to them again didn't give every line\n", full)
+	}
+}

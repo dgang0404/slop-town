@@ -392,6 +392,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// shortMenuVersion (218, in short_menu.go): a short menu of what to say next after something is said.
 	// quietTalkVersion (217, in quiet_talk.go): scene notes wait while someone talks.
 	// everydayVoiceVersion (216, in everyday_voice.go): own words for greetings and news questions; small-talk replies in the listener's voice.
 	// tableFollowUpVersion (215, in resident_follow_up.go): the two at the second table follow the thread too.
@@ -485,7 +486,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = quietTalkVersion
+	latestContentVersion = shortMenuVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

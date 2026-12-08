@@ -422,7 +422,7 @@ What makes it read awkwardly:
 **Owner decision, 8 December 2026:** build it in four steps, in this order, aiming at the target reading agreed for the seed-42 porter exchange:
 1. Your words, their voice. **Done in version 216.**
 2. Quieter scene notes during talk. **Done in version 217.**
-3. A short menu after small talk.
+3. A short menu after small talk. **Done in version 218.**
 4. Connected beats: noticed coming, back to work, no street relisted on the way in.
 
 Direction:

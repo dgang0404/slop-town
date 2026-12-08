@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"slices"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
@@ -19,6 +20,7 @@ type promptChoice struct {
 	options      []promptOption
 	number       int
 	repeatNumber int
+	more         string // How to see every line, when these are only the few that fit best.
 }
 
 // Both nouns come from the same actor view. An answer selects the reference
@@ -28,6 +30,7 @@ type townCommand struct {
 	target, container, speech promptChoice
 	receipt                   *simulation.Receipt
 	continuation              bool
+	said                      []simulation.SpeechLine // What has been said in this conversation, for the short menu.
 }
 
 func (s townSession) command(action simulation.ActionKind, args simulation.ActionArgs, last string) (townCommand, string, error) {
@@ -173,6 +176,9 @@ func (cmd *townCommand) prompt(out io.Writer, n *promptChoice) {
 	for i, t := range n.options {
 		fmt.Fprintf(out, "  %d. %s\n", i+1, t.label)
 	}
+	if n == &cmd.speech && n.more != "" {
+		fmt.Fprintln(out, n.more)
+	}
 	if n == &cmd.speech {
 		fmt.Fprintln(out, "Enter a number, or type cancel or another command to move on.")
 	} else {
@@ -267,6 +273,21 @@ func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 	}
 	if len(next.speech.options) == 0 {
 		return townCommand{}, nil
+	}
+	// After something is said, the few lines that fit best (short_menu.go).
+	next.said = append(slices.Clone(last.said), last.Args.Speech)
+	if town := sessionTown(s); town != nil {
+		choices := make([]simulation.DialogueChoice, len(next.speech.options))
+		for i, o := range next.speech.options {
+			choices[i] = simulation.DialogueChoice{Line: o.line, Words: o.label}
+		}
+		if short := town.ShortChoices(s.player, last.target.ref, choices, next.said); len(short) < len(choices) {
+			next.speech.options = next.speech.options[:0]
+			for _, c := range short {
+				next.speech.options = append(next.speech.options, promptOption{label: c.Words, line: c.Line})
+			}
+			next.speech.more = "Type “talk to " + last.target.phrase + "” for everything you could say."
+		}
 	}
 	return next, nil
 }

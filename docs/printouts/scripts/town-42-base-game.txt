@@ -2,8 +2,8 @@ what can I do here?
 walk to the porter
 hi porter
 what's up, porter?
-4
 2
+1
 go into the bakery
 look
 what can I do here?
@@ -21,13 +21,13 @@ talk to the clerk
 hi guest
 talk to the guest
 2
-4
+1
 wait until noon
 look
 hi lina rossi
 talk to lina rossi
 5
-4
+2
 cancel
 wait until noon
 wait until noon
@@ -38,8 +38,8 @@ look
 hi luis moreau
 talk to luis moreau
 5
-4
 2
+1
 cancel
 go out to the street
 wait until afternoon
@@ -62,7 +62,7 @@ wait until evening
 hi imani kowalski
 talk to imani kowalski
 5
-4
+2
 cancel
 wait until evening
 wait until evening

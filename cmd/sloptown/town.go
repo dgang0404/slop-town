@@ -106,7 +106,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	const player = "town/player"
 	var session townSession
-	session.savePath = *path
+	session.savePath, session.player = *path, player
 	session.echo = *echo
 	if !*full {
 		file, isFile := terminalFile(stdout)

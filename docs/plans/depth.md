@@ -72,7 +72,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 - **Steps done in versions 211 (what someone is like), 212 (what happened), 213 (the dead, lies and weddings), 214 (coworkers ask too) and 215 (the table too).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
 - **Done in versions 209 (telling it) and 212 (asking what it was for).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
 - **Done in version 210.** Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
-- **Owner note, 7 December 2026; building since 8 December in four steps (steps 1 and 2 done in versions 216 and 217):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
+- **Owner note, 7 December 2026; building since 8 December in four steps (steps 1 to 3 done in versions 216 to 218):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
 - Keep walking narration focused on the destination, arrival and meaningful interruptions. Recheck the walk to the clerk that repeats the crate contents and an unrelated household door.
 
 The sources are the [feelings audit](#audit-feelings-that-are-the-same-for-everyone-2-december-2026), [noticing plan](#noticing-takes-time-owner-idea-2-december-2026), [ordinary-life goals](#failing-is-fine-if-theres-always-something-to-do-owner-idea-2-december-2026), [Phase 6](phase-6.md) and the setting-pack decision below. Each implemented checkpoint still needs its tests, replay/smoke checks, coherent printouts and a local commit.
@@ -1174,3 +1174,26 @@ In the seed-42 base game, four notes no longer interrupt the porter exchange:
 When the player walks to the bakery, the baker is told as “Beside you: the baker.”.
 
 `TestSceneNotesWaitDuringTalk` plays the porter exchange and checks that none of those notes appear during it, and that the baker is told once the talk pauses. `TestQuietTalkIsVersioned` checks an older town.
+
+## Everyday exchanges, step 3: a short menu after small talk (version 218, 8 December 2026)
+
+Once something has been said, the menu of what to say next offers only the three lines that fit best, and says how to see the rest: “Type “talk to porter” for everything you could say.”. Talking to someone afresh still gives every line.
+
+The simulation decides what fits (`ShortChoices` in `short_menu.go`). It ranks lines in this order:
+1. a follow-up to what was just told (what someone is like, what happened);
+2. a line about something particular, such as an account, a loss or an apology;
+3. the offers: help, or a hand at work;
+4. how they are, or what's on their mind;
+5. what they've seen or heard.
+
+A greeting, the address and number lines, and telling someone what passed between the two of you are left for the full list. Nothing already said in the conversation comes back. The three are shown in the full list's order. Saves are unaffected, since a receipt records the line chosen and not just its number.
+
+In the seed-42 base game, the script's numbered choices were renumbered so they pick the same lines as before. The story is unchanged, and the transcript is 108 lines shorter. Saying “What's up?” to the porter now offers “How are you holding up?”, “Is there anything I can help you with?” and “Could I lend a hand with the work?”.
+
+`TestShortMenuAfterSmallTalk` covers:
+- the full list before anything is said;
+- the ranking;
+- said lines, the greeting and the number line left out;
+- an older town.
+
+`TestShortMenuInPlay` checks the short menu and its hint in the terminal, and that talking again gives every line.

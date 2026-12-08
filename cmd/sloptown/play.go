@@ -61,6 +61,7 @@ type townSession struct {
 	available func() ([]simulation.ActionOption, error)
 	recall    func() (*simulation.Receipt, error)
 	savePath  string // The save file, or empty for a visit kept only in memory.
+	player    string // The player's character.
 	// responseLimit is the real time allowed for each prompt on super hard and
 	// above, or 0. clear wipes an interactive terminal when time runs out.
 	responseLimit time.Duration
