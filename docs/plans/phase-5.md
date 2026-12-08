@@ -304,3 +304,7 @@ Who comes and goes, and where people stand, waits while the player talks and is 
 ## Everyday exchanges, step 3: a short menu after small talk (version 218, 8 December 2026)
 
 Once something has been said, the menu offers the three lines that fit best and says how to see every line. [Details](depth.md#everyday-exchanges-step-3-a-short-menu-after-small-talk-version-218-8-december-2026)
+
+## Everyday exchanges, step 4: connected beats (version 219, 8 December 2026)
+
+People look up as the player comes and go back to work as they leave, and going in or out no longer lists again what stayed put. [Details](depth.md#everyday-exchanges-step-4-connected-beats-version-219-8-december-2026)

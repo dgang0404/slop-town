@@ -450,6 +450,14 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				scene.Witnessed = append(scene.Witnessed, nextTown.witnessedAction(entry))
 			}
 		}
+		if beat := nextTown.backToWork(scope, actorID, town, next.Tick()); beat != "" {
+			// Moving on from a talk, told right after what you did (connected_beats.go).
+			first, rest, more := strings.Cut(message, "\n")
+			message = first + "\n" + beat
+			if more {
+				message += "\n" + rest
+			}
+		}
 		result.Message = message
 		for _, e := range events {
 			if e.Kind == "body_found" && nextTown.FoundLine() != "" {
@@ -489,6 +497,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				was, _ := town.PositionOf(ref)
 				switch {
 				case inReach(nextTown.Entities[actorID].Placement.Cell, dest):
+					if looks := nextTown.looksUpMessage(scope, actorID, ref); looks != "" {
+						result.Message += "\n" + looks // They see you coming (connected_beats.go).
+					}
 					result.Message += "\n" + nextTown.walkWithinReachMessage(nextTown.Entities[ref].Name)
 				case dest != was && nextTown.ContentVersion >= readableVersion && dest.FloorID == was.FloorID &&
 					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) < manhattanDistance(town.Entities[actorID].Placement.Cell, was):

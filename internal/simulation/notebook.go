@@ -150,6 +150,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.noteMention(*event)  // follow_up.go
 		b.askedThing(*event)   // follow_up_thing.go
 		b.hearGoodTurn(*event) // reputation.go
+		b.noteTalk(*event)     // connected_beats.go
 	}
 	b.witnessGoodTurn(*event) // reputation.go
 	if event.Kind == "actor_went_home" {

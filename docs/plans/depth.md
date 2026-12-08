@@ -72,7 +72,7 @@ Requested by the owner after version 113. This is a recommended order through ex
 - **Steps done in versions 211 (what someone is like), 212 (what happened), 213 (the dead, lies and weddings), 214 (coworkers ask too) and 215 (the table too).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
 - **Done in versions 209 (telling it) and 212 (asking what it was for).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
 - **Done in version 210.** Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
-- **Owner note, 7 December 2026; building since 8 December in four steps (steps 1 to 3 done in versions 216 to 218):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
+- **Owner note, 7 December 2026; built on 8 December in four steps (versions 216 to 219):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
 - Keep walking narration focused on the destination, arrival and meaningful interruptions. Recheck the walk to the clerk that repeats the crate contents and an unrelated household door.
 
 The sources are the [feelings audit](#audit-feelings-that-are-the-same-for-everyone-2-december-2026), [noticing plan](#noticing-takes-time-owner-idea-2-december-2026), [ordinary-life goals](#failing-is-fine-if-theres-always-something-to-do-owner-idea-2-december-2026), [Phase 6](phase-6.md) and the setting-pack decision below. Each implemented checkpoint still needs its tests, replay/smoke checks, coherent printouts and a local commit.
@@ -1197,3 +1197,24 @@ In the seed-42 base game, the script's numbered choices were renumbered so they 
 - an older town.
 
 `TestShortMenuInPlay` checks the short menu and its hint in the terminal, and that talking again gives every line.
+
+## Everyday exchanges, step 4: connected beats (version 219, 8 December 2026)
+
+The last of the four steps (`connected_beats.go`):
+
+- **Seen coming.** Walking up to someone who can see you arrive, they look up: “The porter looks up as you come.”, or, if they know you, “The porter looks up and sees it's you.”.
+- **Back to work.** The simulation now keeps who each person last said something to, and when (`TalkedTo` and `TalkedAt`, saved and checked on load). When the player moves on, right after talking with someone who is on shift and still in sight, the turn says “The porter goes back to work.”.
+- **No relisting.** Going into or out of a building no longer lists again what stayed where it was in the place left behind, such as the whole street on the way into the bakery.
+
+All three are version-gated. The words are catalog rows (`narr-looks-up`, `narr-looks-up-known` and `narr-back-to-work`).
+
+In the seed-42 base game:
+- the porter and the clerk look up as the player arrives;
+- “The porter goes back to work.” as the player heads for the bakery;
+- the street list on the way in and the bakery list on the way out are gone.
+
+`TestConnectedBeats` plays the porter exchange in the terminal. `TestConnectedBeatsAreVersionedAndValid` covers the saved last talk, no beat without moving on, and an older town.
+
+Versions 217 to 219 were checked together. The full offline Go suite passed (simulation 1319 s). The Phase 0 check passed (simulation 1274 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed with the renumbered script (changed on purpose, as described).
+
+With this, the seed-42 opening reads as the owner's agreed target, apart from two parts. The replies' small actions (“The porter nods.”) aren't told, since nothing in the simulation acts them out yet. Talk-menu lines are still quoted in full rather than retold (“You ask how they're holding up.”).

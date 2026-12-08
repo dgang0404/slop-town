@@ -423,7 +423,7 @@ What makes it read awkwardly:
 1. Your words, their voice. **Done in version 216.**
 2. Quieter scene notes during talk. **Done in version 217.**
 3. A short menu after small talk. **Done in version 218.**
-4. Connected beats: noticed coming, back to work, no street relisted on the way in.
+4. Connected beats: noticed coming, back to work, no street relisted on the way in. **Done in version 219.**
 
 Direction:
 - Word the player's line in the register they typed, and let the reply depend on the speaker's nature, mood and how well they know the player. The facts exchanged stay the same.

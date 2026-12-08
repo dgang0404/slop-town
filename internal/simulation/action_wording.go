@@ -322,6 +322,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= everydayVoiceVersion {
 		ids = append(ids, everydayVoicePhraseIDs...)
 	}
+	if b.ContentVersion >= connectedBeatsVersion {
+		ids = append(ids, connectedBeatsPhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
 	}

@@ -48,3 +48,17 @@ func TestShortMenuInPlay(t *testing.T) {
 		t.Fatal("talking to them again didn't give every line\n", full)
 	}
 }
+
+// An exchange's small beats: they see you coming, go back to work as you
+// leave, and going in doesn't list the street again.
+func TestConnectedBeats(t *testing.T) {
+	input := "walk to the porter\nhi porter\ngo into the bakery\n"
+	out := playSave(t, t.TempDir()+"/beats.sqlite", input, "-pretty", "-echo", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	if walk := between(out, "> walk to the porter", "> hi porter"); !strings.Contains(walk, "The porter looks up and sees it's you.") {
+		t.Fatal("not seen coming\n", walk)
+	}
+	in := between(out, "> go into the bakery", "")
+	if !strings.Contains(in, "The porter goes back to work.") || strings.Contains(in, "Outside on the street:") {
+		t.Fatal("going in\n", in)
+	}
+}

@@ -140,6 +140,8 @@ type SpatialEntity struct {
 	HeardSeq             uint64           `json:",omitempty"` // The memory told: its event (follow_up_thing.go).
 	HeardAt              int64            `json:",omitempty"` // And its tick.
 	HeardAsked           bool             `json:",omitempty"` // They asked what happened.
+	TalkedTo             string           `json:",omitempty"` // Who they last said something to (connected_beats.go).
+	TalkedAt             int64            `json:",omitempty"` // When.
 	Disconnected         bool             `json:",omitempty"` // A fixed telephone whose line is out of service.
 	Growth               plantGrowth      `json:",omitzero"`
 	ShowsSelf            bool             `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
@@ -392,6 +394,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// connectedBeatsVersion (219, in connected_beats.go): noticed coming, back to work, no relisting on the way in.
 	// shortMenuVersion (218, in short_menu.go): a short menu of what to say next after something is said.
 	// quietTalkVersion (217, in quiet_talk.go): scene notes wait while someone talks.
 	// everydayVoiceVersion (216, in everyday_voice.go): own words for greetings and news questions; small-talk replies in the listener's voice.
@@ -486,7 +489,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = shortMenuVersion
+	latestContentVersion = connectedBeatsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -934,6 +937,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validHelping(id, e); err != nil {
+			return err
+		}
+		if err := b.validTalk(id, e); err != nil {
 			return err
 		}
 		if err := b.validHeard(id, e); err != nil {

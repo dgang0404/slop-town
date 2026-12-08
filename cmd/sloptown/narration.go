@@ -74,6 +74,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	}
 	current := turn.Scene
 	target := current.ActionTarget
+	// Talking holds back who comes and goes and where people stand until the
+	// talk pauses (quiet_talk.go). Faces and expressions are still told.
+	talking := (cmd.Action == simulation.ActionSpeak || cmd.Action == simulation.ActionGreet) && n.town.HoldsSceneDuringTalk()
 	prior := n.previous
 	message := turn.Message
 	var arrival simulation.ObservedTarget
@@ -199,9 +202,6 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// A long wait still going tells where people end up, not each step on the
 	// way: their places are held back and told, if changed, when it ends.
 	holding := cmd.Action == simulation.ActionWait && turn.ContinueWalk
-	// Talking holds back who comes and goes and where people stand until the
-	// talk pauses (quiet_talk.go). Faces and expressions are still told.
-	talking := (cmd.Action == simulation.ActionSpeak || cmd.Action == simulation.ActionGreet) && n.town.HoldsSceneDuringTalk()
 	var held []string
 	for _, obj := range current.Targets {
 		if cmd.Action == simulation.ActionHarvest && obj.Ref == turn.SelectedTarget {
@@ -378,7 +378,9 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		return n.narrLine("narr-see-thing", "You see {label} {location}.", map[string]string{
 			"label": n.mark("the " + now.Label), "location": now.Location,
 		})
-	case scene.Landmarks[obj.Ref] != "" && scene.Landmarks[obj.Ref] != n.previous.Landmarks[obj.Ref]:
+	case scene.Landmarks[obj.Ref] != "" && scene.Landmarks[obj.Ref] != n.previous.Landmarks[obj.Ref] &&
+		!(n.town.ConnectsBeats() && scene.Self.Place != n.previous.Self.Place && now.Cell == was.Cell && now.Holder == was.Holder):
+		// Going in or out, what stayed where it was isn't listed again (connected_beats.go).
 		return n.narrLine("narr-subject-is", "The {name} is {detail}.",
 			map[string]string{"name": obj.Name, "detail": n.mark(now.Location)})
 	case explained.Action == "" && was.Holder != now.Holder:

@@ -137,6 +137,9 @@ INSERT INTO pattern VALUES
  ('thing-favour-wanted','I''d been after one for a while.'),
  ('thing-quarrel-prickly','I''d rather not go over it.'),
  ('thing-quarrel','Something and nothing, really. It still stings.'),
+ ('narr-looks-up','{name} looks up as you come.'),
+ ('narr-looks-up-known','{name} looks up and sees it''s you.'),
+ ('narr-back-to-work','{name} goes back to work.'),
  ('dialogue-ask','You ask, “{words}”'),
  ('dialogue-ask-reply','You ask, “{words}”
 The {name} replies, “{reply}”'),
