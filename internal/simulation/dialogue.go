@@ -205,6 +205,11 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 
 // A confirmation gives the same event back to its source in the hearer's voice.
 func (b *Town) sightingWords(fact NotebookEntry, hearer string, confirm bool) string {
+	return b.sightingWordsBy(fact, "", hearer, confirm)
+}
+
+// sightingWordsBy is sightingWords told by teller, the one who saw it.
+func (b *Town) sightingWordsBy(fact NotebookEntry, teller, hearer string, confirm bool) string {
 	name := b.Entities[fact.Subject].Name
 	if fact.Overheard {
 		return b.overheardAccount(fact, fact.Subject == hearer, fact.Target == hearer, confirm)
@@ -234,7 +239,7 @@ func (b *Town) sightingWords(fact NotebookEntry, hearer string, confirm bool) st
 		act := b.perceivedAct(fact, hearer, "")
 		return b.fillPhrase("sighting-confirm", "You "+act+"?", map[string]string{"act": act})
 	}
-	act := b.perceivedAct(fact, "", hearer)
+	act := b.perceivedActTold(fact, teller, hearer)
 	return b.fillPhrase("sighting-report", "I "+act+".", map[string]string{"act": act})
 }
 
@@ -542,7 +547,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			x.Reply = b.witnessDeniedReply()
 			break
 		}
-		x.Reply = b.sightingWords(fact, speaker, false)
+		x.Reply = b.sightingWordsBy(fact, listener, speaker, false)
 		x.ReplySource = fact.SourceSequence
 	case "confirm_source":
 		x.Reply = b.confirmSourceReply()
@@ -665,7 +670,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 					skip--
 					continue
 				}
-				x.Reply = b.sightingWords(fact, speaker, false)
+				x.Reply = b.sightingWordsBy(fact, listener, speaker, false)
 				x.ReplySource = fact.SourceSequence
 				break
 			}

@@ -113,7 +113,7 @@ func (b *Town) greetWithNews(x *Exchange, speaker, listener string) {
 	if b.mourns(listener) != "" {
 		x.Reply, opening = "Hello.", " I keep thinking about last night." // Gently, grieving.
 	}
-	x.Reply += fmt.Sprintf("%s At %d:%02d, I %s.", opening, minute/60, minute%60, b.perceivedAct(fact, "", speaker))
+	x.Reply += fmt.Sprintf("%s At %d:%02d, I %s.", opening, minute/60, minute%60, b.perceivedActTold(fact, listener, speaker))
 	x.ReplySource = fact.SourceSequence
 }
 

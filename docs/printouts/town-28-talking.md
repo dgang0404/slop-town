@@ -4,7 +4,7 @@
 
 Talking differs by who you talk to. The same town as [the overhearing way](town-28-overhearing.md). The player sleeps the first day away, and in the morning word comes that Pablo Kim, the florist, has been found at the far end of the street. They knock at the Kim house, and Noah, one of Pablo's children, lets them in. Inside are Pablo's widow Ana and their other children, Maya and Samuel.
 
-To each of the family the menu offers first a word of sympathy, “Hard news about Pablo.”, and it's gone once said. Each grieves in their own way, drawn from their nature and the seed, and it shows differently: Noah's face is set hard and Samuel has a far-off look, while Ana's and Maya's grief doesn't show on the face. Ana, Pablo's wife: “Sorry doesn't bring them back.” Maya: “It means a lot. I keep setting a place for them.” Samuel: “I know. I can't say much yet.” Ana is outgoing, so a hello brings her news unasked: “Hello. I keep thinking about last night. At 19:19, I saw Pablo Kim go out.” That's the last time the family saw Pablo. Offered help, she says only “No. Not today.”: from version 228 someone in grief doesn't answer small talk in a bright voice or with a wave. The town starts with a confectionery rather than a bakery, and from version 227 it's called that everywhere; its chef, who isn't grieving, grins and offers news of a knock, and the menu still asks “How's the bread today?”. The salesperson just says hello. Nobody else in this small town happens to call on the Kims; [calling on the bereaved](town-15-calling.md) shows a town where someone does.
+To each of the family the menu offers first a word of sympathy, “Hard news about Pablo.”, and it's gone once said. Each grieves in their own way, drawn from their nature and the seed, and it shows differently: Noah's face is set hard and Samuel has a far-off look, while Ana's and Maya's grief doesn't show on the face. Ana, Pablo's wife: “Sorry doesn't bring them back.” Maya: “It means a lot. I keep setting a place for them.” Samuel: “I know. I can't say much yet.” Ana is outgoing, so a hello brings her news unasked: “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.” From version 230 close family are told of by first name. That's the last time the family saw Pablo. Offered help, she says only “No. Not today.”: from version 228 someone in grief doesn't answer small talk in a bright voice or with a wave. The town starts with a confectionery rather than a bakery, and from version 227 it's called that everywhere; its chef, who isn't grieving, grins and offers news of a knock, and the menu still asks “How's the bread today?”. The salesperson just says hello. Nobody else in this small town happens to call on the Kims; [calling on the bereaved](town-15-calling.md) shows a town where someone does.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
@@ -188,7 +188,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” Ana Kim replies, “Hello. I keep thinking about last night. At 19:19, I saw Pablo Kim go out.”
+You say, “Hello.” Ana Kim replies, “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?

@@ -126,7 +126,7 @@ func TestAskingAboutLastNight(t *testing.T) {
 			for i, fact := range saw {
 				r := ask(t, c, w, fmt.Sprint("ask-", i), LastNightLine)
 				minute := b.ClockMinute(fact.Tick)
-				want := fmt.Sprintf("At %d:%02d, I %s.", minute/60, minute%60, b.perceivedAct(fact, "", "town/player"))
+				want := fmt.Sprintf("At %d:%02d, I %s.", minute/60, minute%60, b.perceivedActTold(fact, w, "town/player"))
 				if r.Status != "accepted" || !strings.Contains(r.Message, want) {
 					t.Fatal(seed, w, i, r, want)
 				}
@@ -163,7 +163,7 @@ func TestTheCulpritLies(t *testing.T) {
 			continue
 		}
 		r := ask(t, c, m.Culprit, "ask-culprit", LastNightLine)
-		want := "I was at home all evening. Ask " + b.Entities[w].Name + ". They saw me there."
+		want := "I was at home all evening. Ask " + b.Entities[w].Name + ". " + capitalize(b.pronounSubject(w)) + " saw me there."
 		if r.Status != "accepted" || !strings.Contains(r.Message, want) {
 			t.Fatal(seed, r, want)
 		}

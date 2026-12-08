@@ -168,7 +168,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. They saw me there.” As Leila Kowalski says it, their eyes flick away from yours.
+You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.” As Leila Kowalski says it, their eyes flick away from yours.
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?

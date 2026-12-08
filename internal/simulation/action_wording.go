@@ -337,6 +337,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= alibiBeatVersion {
 		ids = append(ids, alibiBeatPhraseIDs...)
 	}
+	if b.ContentVersion >= alibiPronounVersion {
+		ids = append(ids, alibiPronounPhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
 	}

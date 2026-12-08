@@ -122,8 +122,14 @@ func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 		if w := b.alibiWitness(speaker); w != "" {
 			x.RumorWitness = w
 			witness := b.called(w)
-			x.Reply += b.fillPhrase("clue-alibi-witness", " Ask "+witness+". They saw me there.",
-				map[string]string{"witness": witness})
+			if b.ContentVersion >= alibiPronounVersion { // “Ask Ana Kim. She saw me there.” (alibi_pronoun.go)
+				subject := capitalize(b.pronounSubject(w))
+				x.Reply += b.fillPhrase("clue-alibi-witness-named", " Ask "+witness+". "+subject+" saw me there.",
+					map[string]string{"witness": witness, "subject": subject})
+			} else {
+				x.Reply += b.fillPhrase("clue-alibi-witness", " Ask "+witness+". They saw me there.",
+					map[string]string{"witness": witness})
+			}
 		}
 		return
 	}
@@ -147,7 +153,7 @@ func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 		}
 		minute := b.ClockMinute(fact.Tick)
 		hour, min := minute/60, minute%60
-		act := b.perceivedAct(fact, "", speaker)
+		act := b.perceivedActTold(fact, listener, speaker)
 		x.Reply = b.fillPhrase("clue-last-night-at",
 			fmt.Sprintf("At %d:%02d, I %s.", hour, min, act),
 			map[string]string{"hour": fmt.Sprint(hour), "minute": fmt.Sprintf("%02d", min), "act": act})

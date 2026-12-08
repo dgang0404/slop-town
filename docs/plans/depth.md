@@ -1323,3 +1323,15 @@ The printouts:
 Summaries were checked against each person's saved pronouns. Several earlier drafts had guessed “he” for people the game calls “they”. All the replayed routes' saves reopen.
 
 The full offline Go suite passed (simulation 1808 s). The Phase 0 check passed (simulation 1610 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine current ones replayed against their docs and reopened (seed-42 base game, mystery, hedge magic, both stacked, asking, watching, seed-15 calling, seed-28 talking and overhearing). Only seed 15's changed, “bakery” to “bakeshop”.
+
+## An alibi's witness by their own pronoun (version 229, 8 December 2026)
+
+Reading the replayed seed-28 printout, Leila Kowalski's alibi said “Ask Ana Kim. They saw me there.”, though Ana is “she”. The line always said “they”. From version 229 it uses the witness's saved pronoun (catalog row `clue-alibi-witness-named`, `alibi_pronoun.go`), so it reads “Ask Ana Kim. She saw me there.” The follow-up question (“… said you saw them at home last evening”) already used the culprit's pronouns. `TestAlibiWitnessPronoun` checks both versions, and `TestTheCulpritLies` expects the pronoun. Of the printouts only [the overhearing way](../printouts/town-28-overhearing.md) changes, by that line. Caspian Osei's and Yuki Thistlewood's witnesses are “they” in any case.
+
+Still open from the same reading: a widow tells of her own spouse by full name (“At 19:19, I saw Pablo Kim go out.”). Close family could use first names, but the wording paths for sightings don't know who is telling them. That needs the teller passed through first, so it's left for its own step.
+
+## Close family by first name (version 230, 8 December 2026)
+
+The step left open under version 229. Telling what they saw, someone now speaks of their own spouse, sweetheart, parent or child by first name: Ana Kim's greeting is “At 19:19, I saw Pablo go out.”, not “Pablo Kim”. The sighting wording didn't know who was telling it, so the teller is now passed along where it's known (`sightingWordsBy`, `perceivedActTold`): small-talk news, answers about last night, a witness's account and a grieving greeting. Everyone else keeps their full name, and paths without a teller are unchanged (`family_names.go`). `TestCloseFamilyByFirstName` finds someone who saw their own family in the mystery towns and checks both versions. `TestAskingAboutLastNight` words its expected answer as the witness tells it. Of the printouts only [talking after a death](../printouts/town-28-talking.md) changes, by that line.
+
+For versions 229 and 230: the full offline Go suite passed (simulation 1293 s). The Phase 0 check passed (simulation 1316 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 229 and 230 (seed-42 base game, mystery, hedge magic, both stacked, asking, watching, seed-15 calling, seed-28 talking and overhearing); only the two named above changed.

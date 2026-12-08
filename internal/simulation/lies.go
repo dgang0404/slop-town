@@ -204,7 +204,7 @@ func (b *Town) answerRumor(x *Exchange, rumor NotebookEntry, speaker, listener s
 		return // Nobody saw the culprit at home: they weren't there.
 	}
 	if fact, ok := b.sawSitDown(listener, rumor.About); ok {
-		x.Reply = b.sightingWords(fact, speaker, false)
+		x.Reply = b.sightingWordsBy(fact, listener, speaker, false)
 		x.ReplySource = fact.SourceSequence
 	}
 }

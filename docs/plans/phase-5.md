@@ -332,3 +332,11 @@ A save check rejected a legitimate passed-on account of an overheard check-in, s
 ## The other printouts played again (versions 227 and 228, 8 December 2026)
 
 Five stale printouts are played again with their seeds' current casts, and the three version-98 games are kept as records. Fixed on the way: nine catalog lines without apostrophes, two people both called “the clerk”, a confectionery still called the bakery (227), a widow answering in a chatty voice (228), and “There's round bruises”. [Details](depth.md#the-other-printouts-played-again-apostrophes-the-workplaces-own-name-griefs-voice-versions-227-and-228-8-december-2026)
+
+## An alibi's witness by their own pronoun (version 229, 8 December 2026)
+
+“Ask Ana Kim. She saw me there.”, not always “They”. Open: close family still name each other in full in sightings. [Details](depth.md#an-alibis-witness-by-their-own-pronoun-version-229-8-december-2026)
+
+## Close family by first name (version 230, 8 December 2026)
+
+“At 19:19, I saw Pablo go out.”, from their widow. [Details](depth.md#close-family-by-first-name-version-230-8-december-2026)

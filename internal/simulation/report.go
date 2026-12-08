@@ -15,6 +15,12 @@ func (e NotebookEntry) isObservation() bool {
 }
 
 func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
+	return b.observedActBy(fact, me, you, "")
+}
+
+// observedActBy is observedAct told by teller, who speaks of their own close
+// family by first name (family_names.go).
+func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string {
 	if fact.Action == ActionListen {
 		return b.soundPhrase(fact.Sound)
 	}
@@ -25,6 +31,9 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 	who := "the " + sight.Actor.Name
 	if b.isTownsfolk(fact.Subject) || b.namesInReports() {
 		who = b.theName(fact.Subject) // Townsfolk go by their names, the player by theirs (report_names.go).
+	}
+	if first := b.closeName(teller, fact.Subject); first != "" {
+		who = first
 	}
 	switch fact.Subject {
 	case me:
@@ -49,6 +58,9 @@ func (b *Town) observedAct(fact NotebookEntry, me, you string) string {
 		by := "the " + b.Entities[fact.Target].Name
 		if b.isTownsfolk(fact.Target) || b.namesInReports() {
 			by = b.theName(fact.Target)
+		}
+		if first := b.closeName(teller, fact.Target); first != "" {
+			by = first
 		}
 		switch fact.Target {
 		case me:
@@ -116,6 +128,14 @@ func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
 	return b.witnessedPerceivedClause("perceived-saw-prefix", "saw ", b.observedAct(fact, me, you))
 }
 
+// perceivedActTold is perceivedAct in the words of teller, who saw it.
+func (b *Town) perceivedActTold(fact NotebookEntry, teller, you string) string {
+	if fact.Action == ActionListen {
+		return b.perceivedAct(fact, "", you)
+	}
+	return b.witnessedPerceivedClause("perceived-saw-prefix", "saw ", b.observedActBy(fact, "", you, teller))
+}
+
 func (e NotebookEntry) speechLine(intent, tone string) SpeechLine {
 	topic := e.Subject
 	if e.Action == SightHandMovement {
@@ -137,7 +157,7 @@ func (b *Town) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine
 		if e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Joined || e.Bridged || e.Fragment || e.Murmur {
 			return SpeechLine{}, "" // Asked about conversations, not offered ahead of older memories.
 		}
-		return e.speechLine("share", "plain"), b.plainly(speaker, b.sightingWords(e, listener, false))
+		return e.speechLine("share", "plain"), b.plainly(speaker, b.sightingWordsBy(e, speaker, listener, false))
 	}
 	if e.Subject == listener {
 		source, ok := b.entryAt(listener, e.Reported)
@@ -296,7 +316,7 @@ func (b *Town) exchangeLines(e Event) (string, string, error) {
 		if !ok || !fact.isObservation() || x.Statement != fact.speechLine("share", "plain") {
 			return "", "", fmt.Errorf("missing firsthand account at sequence %d", e.Sequence)
 		}
-		return b.plainly(e.ActorID, b.sightingWords(fact, e.Payload.Target, false)), b.reportThanks(), nil
+		return b.plainly(e.ActorID, b.sightingWordsBy(fact, e.ActorID, e.Payload.Target, false)), b.reportThanks(), nil
 	}
 	words, reply := b.spokenLines(x)
 	return words, reply, nil
