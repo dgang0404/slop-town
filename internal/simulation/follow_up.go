@@ -38,12 +38,23 @@ func (b *Town) noteMention(event Event) {
 		return
 	}
 	e := b.Entities[event.ActorID]
-	if event.Payload.Dialogue.Statement.Intent == likeIntent {
+	x := event.Payload.Dialogue
+	switch {
+	case x.Statement.Intent == likeIntent && b.ContentVersion >= followUpThingVersion:
+		e.HeardOf = "" // Asked about the person; what happened may still be asked (follow_up_thing.go).
+	case x.Statement.Intent == likeIntent:
 		e.HeardOf, e.HeardFrom, e.HeardDay = "", "", 0 // Asked: the thread is followed.
-	} else if about := b.mentionedIn(event); about != "" {
+	case x.Statement.Intent == thingIntent:
+		return // askedThing closes it.
+	default:
+		about := b.mentionedIn(event)
+		if about == "" {
+			return
+		}
 		e.HeardOf, e.HeardFrom, e.HeardDay = about, event.Payload.Target, townDay(event.Tick)
-	} else {
-		return
+		if b.ContentVersion >= followUpThingVersion {
+			e.HeardSeq, e.HeardAt, e.HeardAsked = x.Recalled, x.RecalledAt, false
+		}
 	}
 	b.Entities[event.ActorID] = e
 }
@@ -55,12 +66,14 @@ func (b *Town) followUpLine(speaker, listener string) (SpeechLine, string) {
 		return SpeechLine{}, ""
 	}
 	who := b.theName(e.HeardOf)
-	return SpeechLine{Topic: e.HeardOf, Intent: likeIntent, Tone: "curious"},
-		b.fillPhrase("follow-up-like", "What's "+who+" like?", map[string]string{"who": who})
+	return SpeechLine{Topic: e.HeardOf, Intent: likeIntent, Tone: "curious"}, b.likeQuestion(who, e.HeardOf) // In the past for the dead (follow_up_more.go).
 }
 
 // likeReply is the listener's own view of someone.
 func (b *Town) likeReply(listener, about string) string {
+	if b.pastTense(about) {
+		return b.pastLikeReply(listener, about) // follow_up_more.go
+	}
 	them := b.objectFrom(narrationPronounVersion, about)
 	vars := map[string]string{"them": them}
 	switch {
@@ -78,7 +91,13 @@ func (b *Town) validHeard(id string, e SpatialEntity) error {
 	if e.HeardOf == "" && e.HeardFrom == "" && e.HeardDay == 0 {
 		return nil
 	}
-	if b.ContentVersion < followUpVersion || e.Kind != Actor || b.Entities[e.HeardOf].Kind != Actor || b.Entities[e.HeardFrom].Kind != Actor ||
+	if e.HeardSeq != 0 || e.HeardAt != 0 || e.HeardAsked {
+		if b.ContentVersion < followUpThingVersion { // follow_up_thing.go
+			return fmt.Errorf("invalid follow-up for %q", id)
+		}
+	}
+	personOK := b.Entities[e.HeardOf].Kind == Actor || e.HeardOf == "" && b.ContentVersion >= followUpThingVersion
+	if b.ContentVersion < followUpVersion || e.Kind != Actor || !personOK || b.Entities[e.HeardFrom].Kind != Actor ||
 		e.HeardDay < 1 || e.HeardOf == id || e.HeardFrom == id || e.HeardOf == e.HeardFrom {
 		return fmt.Errorf("invalid follow-up for %q", id)
 	}

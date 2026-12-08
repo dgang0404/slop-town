@@ -313,6 +313,12 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= followUpVersion {
 		ids = append(ids, followUpPhraseIDs...)
 	}
+	if b.ContentVersion >= followUpThingVersion {
+		ids = append(ids, followUpThingPhraseIDs...)
+	}
+	if b.ContentVersion >= followUpMoreVersion {
+		ids = append(ids, followUpMorePhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
 	}

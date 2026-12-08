@@ -148,6 +148,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	if event.Kind == "actors_conversed" {
 		b.takeOnWork(*event)   // After the speaker's own effect (lend_a_hand.go).
 		b.noteMention(*event)  // follow_up.go
+		b.askedThing(*event)   // follow_up_thing.go
 		b.hearGoodTurn(*event) // reputation.go
 	}
 	b.witnessGoodTurn(*event) // reputation.go

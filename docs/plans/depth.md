@@ -69,8 +69,8 @@ Requested by the owner after version 113. This is a recommended order through ex
 
 ### Later play notes (after the ten items above)
 
-- **First step done in version 211 (asking what someone is like).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
-- **Done in version 209 (telling it; following the thread remains).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
+- **Steps done in versions 211 (what someone is like), 212 (what happened) and 213 (the dead, lies and weddings).** Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
+- **Done in versions 209 (telling it) and 212 (asking what it was for).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
 - **Done in version 210.** Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
 - **Owner note, 7 December 2026 (low priority, later):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
 - Keep walking narration focused on the destination, arrival and meaningful interruptions. Recheck the walk to the clerk that repeats the crate contents and an unrelated household door.
@@ -1076,3 +1076,39 @@ Still to come: follow-ups about the thing itself (the item, the reason, the plac
 - the wrong listener, the next day and an older town.
 
 The full offline Go suite passed (simulation 1261 s). The Phase 0 check passed (simulation 1131 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged.
+
+## Following the thread to what happened (version 212, 7 December 2026)
+
+This is the second follow-up step, chosen by the owner ahead of the sci-fi pack. After someone tells a memory, you can ask about what happened as well as about the person (`follow_up_thing.go`):
+
+- **A favour, once it keeps its item (209).** Ask “What did you need the carrot for?”, and the answer is the reason they kept: “I was stuck at work all day and couldn't get away.” or “I wasn't up to going out, that's all.” A keepsake trade had no such reason, so it's “I'd been after one for a while.”
+- **A falling-out.** Ask “What was the falling-out about?” The cause isn't kept, so the answer comes from their nature. Someone prickly says “I'd rather not go over it.”, and anyone else “Something and nothing, really. It still stings.”
+
+Each question is offered that day to the person who told the memory, after the question about the person, and closes once asked. Asking one leaves the other open. The words are catalog rows a pack can replace. The asker keeps which memory was told (`HeardSeq`, `HeardAt`, `HeardAsked`), and it's checked on restore. Other kinds of memory (a death, a lie, a wedding) don't offer this question yet. The base-game printout is unchanged.
+
+`TestFollowingTheThreadToWhatHappened` covers:
+- the favour question and its answer through the coordinator;
+- each question closing on its own;
+- save and restore;
+- the falling-out answered by a prickly teller and by anyone else;
+- a keepsake trade's answer;
+- an older town.
+
+## More of the thread (version 213, 7 December 2026)
+
+This is the third follow-up step (`follow_up_more.go`):
+
+- **The dead in the past.** Someone who has died is asked about as “What was Lina Rossi like?”, not “What's … like?”. The answer is in the past too: “I was fond of her. I miss her.”, “Someone I could trust.”, “I was wary of him, if I'm honest. I'd never have wished it, though.” or “I didn't know them as well as I'd have liked.”
+- **A lie found out.** Ask “What did they tell you?”, and the answer is “Something they said they'd seen. None of it was true.”
+- **A wedding.** Ask “How did you two meet?” How they met isn't kept, so the answer comes from their nature and claims nothing. Someone outgoing says “We got talking one day and never really stopped.”, and anyone else “Quietly. It took us a while to notice.”
+
+All the words are catalog rows. Older towns keep their wording. A death has no question about what happened yet, since in a mystery that question belongs to the investigation. The base-game printout is unchanged.
+
+`TestFollowingTheThreadFurther` covers:
+- the present tense while someone lives and the past once they've died;
+- the past-tense answers, unsure and fond;
+- the lie question and answer;
+- the wedding answered by an outgoing teller and by a quieter one;
+- an older town.
+
+Versions 212 and 213 were checked together. The full offline Go suite passed (simulation 1144 s). The Phase 0 check passed (simulation 1196 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged.

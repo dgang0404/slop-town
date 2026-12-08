@@ -276,3 +276,11 @@ People sitting at the second table now show as at the table, as in “the clerk 
 ## Following the thread (version 211, 7 December 2026)
 
 After hearing a memory about someone, you can ask that day “What's … like?”, and the teller answers from their own view: fond, trusting, wary or unsure. [Details](depth.md#following-the-thread-version-211-7-december-2026)
+
+## Following the thread to what happened (version 212, 7 December 2026)
+
+After a memory you can also ask what happened: “What did you need the carrot for?” gets the kept reason, and “What was the falling-out about?” gets an answer in the teller's nature. [Details](depth.md#following-the-thread-to-what-happened-version-212-7-december-2026)
+
+## More of the thread (version 213, 7 December 2026)
+
+The dead are asked about in the past (“What was … like?”), and a lie found out or a wedding can be asked about too, with answers that claim nothing unkept. [Details](depth.md#more-of-the-thread-version-213-7-december-2026)
