@@ -312,3 +312,7 @@ People look up as the player comes and go back to work as they leave, and going 
 ## Gestures with everyday replies (version 220, 8 December 2026)
 
 Small-talk replies can come with a gesture kept in the exchange (a nod, a shrug, not looking up), as often as the person's nature has it. [Details](depth.md#gestures-with-everyday-replies-version-220-8-december-2026)
+
+## Questions retold in a running conversation (version 221, 8 December 2026)
+
+An everyday question asked while already talking with someone is told briefly (“You ask how she's holding up.”), with the exchange keeping the words said. [Details](depth.md#questions-retold-in-a-running-conversation-version-221-8-december-2026)

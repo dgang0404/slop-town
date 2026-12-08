@@ -137,6 +137,17 @@ INSERT INTO pattern VALUES
  ('thing-favour-wanted','I''d been after one for a while.'),
  ('thing-quarrel-prickly','I''d rather not go over it.'),
  ('thing-quarrel','Something and nothing, really. It still stings.'),
+ ('dialogue-retold-reply','{retold}
+The {name} replies, “{reply}”'),
+ ('dialogue-retold-gesture','{retold}
+The {name} {gesture}. “{reply}”'),
+ ('retold-condition','You ask how {they''re} holding up.'),
+ ('retold-help','You ask if there''s anything you can help with.'),
+ ('retold-work','You offer to lend a hand with the work.'),
+ ('retold-conversation','You ask if {they''ve} talked with anyone lately.'),
+ ('retold-hearsay','You ask what {they''ve} heard from other people.'),
+ ('retold-sounds','You ask what sounds {they''ve} heard lately.'),
+ ('retold-mind','You ask what''s on {their} mind.'),
  ('dialogue-say-gesture','You say, “{words}”
 The {name} {gesture}. “{reply}”'),
  ('dialogue-ask-gesture','You ask, “{words}”

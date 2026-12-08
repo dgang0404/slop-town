@@ -378,6 +378,9 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 			x.Words, x.Reply = b.spokenLines(*x)
 			b.voiceReply(x, line, view.ObserverID, listener) // everyday_voice.go
 			effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
+			if retold := b.retoldMessage(*x, line, view.ObserverID, listener); retold != "" {
+				effect.message = retold // retold_questions.go
+			}
 			if x.Open && x.Reply == "" && b.ContentVersion >= foundationVersion {
 				effect.message += "\nThe " + b.Entities[listener].Name + " doesn't answer straight away." // A held check-in (foundation.go).
 			}
@@ -444,9 +447,12 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 		speaker := b.Entities[view.ObserverID]
 		b.practiseCharm(&speaker, line)
 		b.voiceReply(&exchange, line, view.ObserverID, listener) // In the listener's voice (everyday_voice.go).
+		message := b.dialogueMessage(exchange, b.Entities[listener].Name)
+		if retold := b.retoldMessage(exchange, line, view.ObserverID, listener); retold != "" {
+			message = retold // Already talking: the question told briefly (retold_questions.go).
+		}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: exchange},
-			message:  b.dialogueMessage(exchange, b.Entities[listener].Name),
-			entityID: view.ObserverID, entity: speaker}, nil
+			message: message, entityID: view.ObserverID, entity: speaker}, nil
 	}
 	return spatialEffect{}, b.lineUnavailable()
 }

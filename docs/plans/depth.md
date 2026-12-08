@@ -1217,7 +1217,7 @@ In the seed-42 base game:
 
 Versions 217 to 219 were checked together. The full offline Go suite passed (simulation 1319 s). The Phase 0 check passed (simulation 1274 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed with the renumbered script (changed on purpose, as described).
 
-With this, the seed-42 opening reads as the owner's agreed target, apart from two parts. The replies' small actions (“The porter nods.”) followed in version 220. Talk-menu lines are still quoted in full rather than retold (“You ask how they're holding up.”).
+With this, the seed-42 opening reads as the owner's agreed target, apart from two parts. The replies' small actions (“The porter nods.”) followed in version 220. Retelling talk-menu questions (“You ask how she's holding up.”) followed in version 221.
 
 ## Gestures with everyday replies (version 220, 8 December 2026)
 
@@ -1234,4 +1234,22 @@ In the seed-42 base game, 9 of the 14 small-talk replies now come with a gesture
 - an irritated reply always showing;
 - the message form;
 - a pack leaving a row out;
+- an older town.
+
+## Questions retold in a running conversation (version 221, 8 December 2026)
+
+This closes the other gap against the target reading (`retold_questions.go`). An everyday question asked of someone the speaker was talking with on the turn before is now told briefly, as a sentence, and not quoted again: “You ask if there's anything you can help with. The porter replies, “Not right now, thanks.””. The exchange still keeps the exact words said.
+
+- **When.** Only while already talking: the last-talk state from version 219 says who the speaker spoke to and when. The first question is quoted.
+- **Which questions.** How they are, whether they need help, a hand at work, whether they've talked with anyone, what they've heard, what sounds they've heard, and what's on their mind. A question in the speaker's own words (“What's up?”) and anything about a particular person or account stay quoted.
+- **Pronouns.** The retelling uses the listener's saved pronouns (“how she's holding up”). Anyone without saved pronouns is “they're”.
+- **Packs.** Each retelling is a catalog row (`retold-topic`), and the reply keeps its gesture.
+
+In the seed-42 base game, nine questions are now retold, such as “You ask how she's holding up. The porter nods. “Doing all right, thank you.””.
+
+`TestQuestionsRetoldInARunningConversation` covers:
+- the first question quoted;
+- retelling with saved and unsaved pronouns, with and without a gesture;
+- the player's own words left quoted;
+- a paused talk;
 - an older town.
