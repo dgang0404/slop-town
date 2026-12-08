@@ -62,3 +62,16 @@ func TestConnectedBeats(t *testing.T) {
 		t.Fatal("going in\n", in)
 	}
 }
+
+// Something seen before that comes back into view unchanged isn't told again
+// on a walk: the open cupboard's contents, on the way back down the street.
+func TestWalksDontRetellWhatIsUnchanged(t *testing.T) {
+	input := "go into the bakery\nopen the cupboard\ngo out to the street\nwalk to the clerk\n"
+	out := playSave(t, t.TempDir()+"/walk.sqlite", input, "-pretty", "-echo", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	if !strings.Contains(between(out, "> open the cupboard", "> go out"), "recipe book") {
+		t.Fatal("opening the cupboard didn't show what's inside\n", out)
+	}
+	if walk := between(out, "> walk to the clerk", ""); strings.Contains(walk, "In the cupboard:") || strings.Contains(walk, "the open cupboard") {
+		t.Fatal("the cupboard was told again\n", walk)
+	}
+}

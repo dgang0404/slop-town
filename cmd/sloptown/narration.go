@@ -19,11 +19,12 @@ type turnNarrator struct {
 	town     *simulation.Town // Live town for catalogued narration on new saves, if available.
 	style    string
 	bold     bool
-	walking  bool            // A live step of this command has already been narrated.
-	known    map[string]bool // Who has been told as someone you know, this session.
-	seen     map[string]bool // Everyone seen this session, for telling who's new.
-	pretty   bool            // The tidy layout (pretty.go).
-	keyShown bool            // The map's key has been shown this session.
+	walking  bool                                // A live step of this command has already been narrated.
+	known    map[string]bool                     // Who has been told as someone you know, this session.
+	seen     map[string]bool                     // Everyone seen this session, for telling who's new.
+	pretty   bool                                // The tidy layout (pretty.go).
+	told     map[string]simulation.VisibleDetail // Each thing as last seen, for not retelling it unchanged.
+	keyShown bool                                // The map's key has been shown this session.
 }
 
 func (n *turnNarrator) narrLine(id, fallback string, vars map[string]string) string {
@@ -286,6 +287,12 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		}
 	}
 	n.rememberFaces(current)
+	if n.told == nil {
+		n.told = map[string]simulation.VisibleDetail{}
+	}
+	for ref, d := range current.Details {
+		n.told[ref] = d
+	}
 	n.previous, n.walking = current, turn.ContinueWalk
 	if talking {
 		// The scene as last told, with faces as they are now: the pause tells the rest.
@@ -374,6 +381,8 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		return n.narrLine("narr-notice-person", "You notice {person} {location}.", map[string]string{
 			"person": n.mark(personName(obj.Name)), "location": now.Location,
 		})
+	case !seen && n.town.QuietWalks() && n.toldUnchanged(obj.Ref, now) && !isPerson(now.State):
+		return "" // Back in view as it was when last seen (connected_beats.go).
 	case !seen:
 		return n.narrLine("narr-see-thing", "You see {label} {location}.", map[string]string{
 			"label": n.mark("the " + now.Label), "location": now.Location,
@@ -567,3 +576,10 @@ func (n *turnNarrator) rememberFaces(scene simulation.Scene) {
 // townsperson reports whether someone is named, not known by their role
 // like the bakery's own people, whose comings and goings are background.
 func townsperson(name string) bool { return personName(name) == name }
+
+// toldUnchanged reports whether a thing coming back into view is as it was
+// when last seen: in the same spot, held by the same thing, looking the same.
+func (n *turnNarrator) toldUnchanged(ref string, now simulation.VisibleDetail) bool {
+	was, ok := n.told[ref]
+	return ok && was.Cell == now.Cell && was.Holder == now.Holder && was.Label == now.Label && was.State == now.State
+}

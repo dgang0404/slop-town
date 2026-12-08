@@ -78,3 +78,14 @@ func (b *Town) backToWork(scope Scope, actorID string, before *Town, tick int64)
 	name := b.theName(was.TalkedTo)
 	return capitalized(b.fillPhrase("narr-back-to-work", name+" goes back to work.", map[string]string{"name": name}))
 }
+
+// From quietWalkVersion, a walk doesn't list again what stayed where it was
+// just because the walker moved: the open cupboard's contents, seen before,
+// aren't retold at each step toward the bakery.
+const quietWalkVersion = 223
+
+// QuietWalks reports whether things that didn't move are left untold as the
+// player walks past them.
+func (b *Town) QuietWalks() bool {
+	return b != nil && b.ContentVersion >= quietWalkVersion
+}

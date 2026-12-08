@@ -320,3 +320,7 @@ An everyday question asked while already talking with someone is told briefly (â
 ## Packs tell the game in their own voice (version 222, 8 December 2026)
 
 A pack's `lists.json` can now carry a `voice`: catalog lines in its own words, checked so the game can still fill them. The murder mystery reads tense and the hedge magic folksy. [Details](depth.md#packs-tell-the-game-in-their-own-voice-version-222-8-december-2026)
+
+## Saves reopen after passing on an overheard check-in; walks don't retell what's unchanged (version 223, 8 December 2026)
+
+A save check rejected a legitimate passed-on account of an overheard check-in, so such saves couldn't be reopened (since at least version 198); fixed, with all 12 printout saves reopened. Walks no longer retell things that come back into view unchanged. [Details](depth.md#saves-reopen-after-passing-on-an-overheard-check-in-walks-dont-retell-whats-unchanged-version-223-8-december-2026)

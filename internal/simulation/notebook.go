@@ -672,7 +672,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 				fact, ok := b.entryAt(e.Subject, e.Reported)
 				if ok && fact.Reported != 0 {
-					_, ok = b.reportedObservation(fact)
+					// Passed on again: an account of a sighting, or of a check-in overheard.
+					_, observed := b.reportedObservation(fact)
+					_, overheard := b.overheardReport(fact)
+					ok = observed || overheard
 				}
 				if !ok || fact.Tick > e.Tick || e.Reported >= e.SourceSequence || e.Target != "" || b.ContentVersion < relationshipContentVersion {
 					return fmt.Errorf("invalid reported sighting for %q at sequence %d", owner, e.SourceSequence)

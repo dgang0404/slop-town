@@ -6,7 +6,7 @@ The base game, with no mod. It uses the same seed as the two mystery printouts, 
 
 On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after As You Like It.**
 
-From version 221 a question asked while already talking with someone is told briefly (“You ask if there's anything you can help with.”). From version 220 some replies come with a gesture (“The porter nods.”, “The clerk grins.”). From version 219 the porter looks up as the player comes and goes back to work as they leave, and going in or out no longer lists again what stayed where it was. From version 218, once something has been said, the menu offers the three lines that fit best and says how to see them all, so the script's numbered choices were renumbered to pick the same lines as before; the story is unchanged and the transcript is 108 lines shorter. From version 217 who comes and goes waits while the player talks with the porter, and is told once the talk pauses. From version 216 small talk keeps the player's own words, so “hi porter” says “Hi.” and “what's up, porter?” asks “What's up?”, and a question is told as “You ask”; replies come in the speaker's voice, so the outgoing clerk greets with “Well, look who it is!”. Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
+From version 223 a walk doesn't retell things seen before that come back into view unchanged, such as the open cupboard's contents. From version 221 a question asked while already talking with someone is told briefly (“You ask if there's anything you can help with.”). From version 220 some replies come with a gesture (“The porter nods.”, “The clerk grins.”). From version 219 the porter looks up as the player comes and goes back to work as they leave, and going in or out no longer lists again what stayed where it was. From version 218, once something has been said, the menu offers the three lines that fit best and says how to see them all, so the script's numbered choices were renumbered to pick the same lines as before; the story is unchanged and the transcript is 108 lines shorter. From version 217 who comes and goes waits while the player talks with the porter, and is told once the talk pauses. From version 216 small talk keeps the player's own words, so “hi porter” says “Hi.” and “what's up, porter?” asks “What's up?”, and a question is told as “You ask”; replies come in the speaker's voice, so the outgoing clerk greets with “Well, look who it is!”. Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -124,7 +124,6 @@ You walk toward the bakery. The porter goes back to work.
   • Inside the bakery: the bakery phone and the prep bench.
   • Beside you: the baker.
 You reach the bakery doorway.
-  • Inside the bakery: the closed cupboard.
 You enter the bakery.
 
 > look
@@ -180,10 +179,7 @@ You open the cupboard. Inside lie a recipe book, a sack of flour, and a spatula.
 > go out to the street
 
 You head outside. You reach the bakery doorway.
-  • Outside on the street: the clerk (at the table), the guest (at the table), and the street phone.
-  • To the south: the open painted food basket.
-  • To the southwest: the closed door of the greengrocer's.
-  • In the painted food basket: the carrot.
+  • Outside on the street: the clerk (at the table) and the guest (at the table).
 
 > water the mint planter
 
@@ -199,8 +195,6 @@ Nobody has asked you for anything.
 > walk to the clerk
 
 You walk toward the clerk.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • Inside the bakery: the open cupboard.
 You reach the clerk. The clerk looks up and sees it's you.
   • To the southeast: the closed Moreau door at number 2.
 
@@ -380,12 +374,8 @@ It is around noon now.
 > walk to the mint planter
 
 You walk toward the mint planter.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • To the northeast: the open painted door.
-  • Inside the bakery: the open cupboard.
   • In the bakery doorway: the baker and the porter.
 You reach the mint planter.
-  • Inside the bakery: the bakery phone and the prep bench.
   • Beside you: the baker and the porter.
 
 > examine the mint planter
@@ -395,9 +385,6 @@ You find the mint planter damp, a brass watering spout over the soil.
 > go into the greengrocer's
 
 You walk toward the greengrocer's.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • Inside the bakery: the open cupboard.
-  • To the southeast: the closed Moreau door at number 2.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed Osei door.
 You go into the greengrocer's.
@@ -472,13 +459,7 @@ Cancelled.
 
 You go out onto the street.
   • To the northwest: the clerk (at the table), the guest (at the table), and the mint planter with new leaves.
-  • To the south: the open painted food basket.
-  • To the southwest: the closed door of the bookshop.
-  • To the west: the closed door of the greengrocer's.
-  • To the north: the baker, the porter, and the street phone.
-  • In the painted food basket: the carrot.
-  • To the east: the closed Moreau door at number 2.
-  • To the southeast: the closed Osei door.
+  • To the north: the baker and the porter.
 
 > wait until afternoon
 
@@ -492,11 +473,8 @@ Day 1 of spring, year 1, 12:35 (around noon).
 > walk to the mint planter
 
 You walk toward the mint planter.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • To the northeast: the open painted door.
-  • Inside the bakery: the open cupboard.
 You reach the mint planter.
-  • Inside the bakery: the bakery phone, the baker, the porter, and the prep bench.
+  • Inside the bakery: the baker and the porter.
 
 > examine the mint planter
 
@@ -569,10 +547,7 @@ You harvest a mint sprig from the mint planter. The mint planter is now cut back
 > walk to the clerk
 
 You walk toward the clerk.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • Inside the bakery: the open cupboard.
 You reach the clerk. The clerk looks up and sees it's you.
-  • To the southeast: the closed Moreau door at number 2.
 
 > give the mint sprig to the clerk
 
@@ -725,10 +700,7 @@ Day 1 of spring, year 1, 20:00 (late evening).
 > go home
 
 You head home.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • To the northeast: the open painted door.
-  • Inside the bakery: the open cupboard.
-  • Inside the bakery: the bakery phone, the baker (sitting), the porter (sitting), and the prep bench.
+  • Inside the bakery: the baker (sitting) and the porter (sitting).
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.
   • To the southeast: the armchair.
@@ -771,14 +743,9 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • Inside the bakery: the bakery phone and the prep bench.
-  • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
-  • To the east: the open painted door.
-  • To the south: the open painted food basket and the street phone.
-  • To the west: the mint planter with new leaves.
+  • To the southwest: the clerk (at the table) and the guest (at the table).
   • In the bakery doorway: the baker and the porter.
   • The baker is smiling.
-  • In the painted food basket: the carrot.
 
 > look
 You are on the street.
@@ -806,10 +773,7 @@ aa .  ?   ? ?
 > walk to the clerk
 
 You walk toward the clerk.
-  • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • Inside the bakery: the open cupboard.
 You reach the clerk. The clerk looks up and sees it's you.
-  • To the southeast: the closed Moreau door at number 2.
 
 > talk to the table
 What do you say?

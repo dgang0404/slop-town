@@ -1275,3 +1275,16 @@ The base-game printout is unchanged. Playing the seed-42 opening with each pack 
 `TestPackVoicesStack` checks the real packs in both orders. [The content pack guide](../content-packs.md) describes the field.
 
 Versions 220 to 222 were checked together. The full offline Go suite passed (simulation 1170 s). The Phase 0 check passed (simulation 1258 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. One data-only change came after that run started: the mystery's gesture for not needing help became “waves you off” (“shakes it off” read as recovering from something), and the content tests were run again on it. Printouts checked: seed-42 base game, replayed (changed on purpose, as described).
+
+## Saves reopen after passing on an overheard check-in; walks don't retell what's unchanged (version 223, 8 December 2026)
+
+Replaying the mystery printout, as the owner's printout routine asks, turned up two things.
+
+- **A save that wouldn't reopen.** The player hears the clerk's account of a check-in the clerk overheard, and passes it on to Lina Rossi (“The clerk told me he heard the baker check in on the porter.”). The save then failed its own check on opening (“invalid reported sighting”). The check accepted a passed-on account only when it rested on a first-hand sighting, not on an overheard check-in, though the game makes such accounts on purpose. Play went on, because a running game doesn't re-read its save, but the save couldn't be continued or inspected later. This dates back at least to version 198 and every seed-42 base-game save had it, including the printout's. The check now accepts both (`notebook.go`). This corrects the check only, so it needs no version. A sweep played all 12 printout scripts into saves and reopened each, and all open.
+- **Walks retold what was unchanged.** Walking down the street, things seen before that came back into view were told again as new each time, such as the open cupboard's contents two or three times in one walk into the bakery. From version 223 the terminal remembers each thing as last seen, and doesn't retell something that comes back in the same spot, holder, label and state (`QuietWalks`). People are always told, so the body on the morning after the crime still is. “look” still lists everything.
+
+In the seed-42 base game, the transcript is 36 lines shorter, mostly repeated cupboard, door and basket lines.
+
+`TestSaveReopensAfterPassingOnAnOverheardCheckIn` plays the base script up to telling Lina Rossi and reopens the save. It fails without the fix. `TestWalksDontRetellWhatIsUnchanged` opens the cupboard, goes out and walks to the clerk.
+
+The full offline Go suite passed (simulation 1316 s). The Phase 0 check passed (simulation 1168 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed (changed on purpose, as described); all 12 printout scripts were also played into saves and reopened.
