@@ -47,6 +47,10 @@ func (b *Town) catalogEntityAppearance(e SpatialEntity, regrowth bool) (label, g
 			label = b.fillPhrase("visible-label-crouching", name+" crouching", map[string]string{"name": name})
 			return label, "a", b.phrase("visible-state-crouching", "crouching")
 		}
+		if b.atTheTable(e) {
+			label = b.fillPhrase("visible-label-at-table", name+" sitting at the table", map[string]string{"name": name})
+			return label, "a", b.phrase("visible-state-at-table", "sitting at the table") // table_seats.go
+		}
 		if e.Seated {
 			label = b.fillPhrase("visible-label-sitting", name+" sitting", map[string]string{"name": name})
 			return label, "a", b.phrase("visible-state-sitting", "sitting")

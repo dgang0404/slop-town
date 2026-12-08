@@ -49,6 +49,8 @@ type KeptMemory struct {
 	Feeling  string
 	Strength int  // From 2 to 10.
 	Settled  bool // It has nudged who they are.
+	Item     string `json:",omitempty"` // A favour: what they were brought (favour_memories.go).
+	Why      string `json:",omitempty"` // And why they'd asked: work or home.
 }
 
 func (b *Town) keepsMemories() bool { return b.ContentVersion >= keptVersion }
@@ -82,6 +84,7 @@ func (b *Town) remember(e Event, r reaction) {
 	}
 	p := b.Entities[r.who]
 	m := KeptMemory{Sequence: e.Sequence, Tick: e.Tick, Kind: r.kind, About: r.about, Feeling: r.feeling, Strength: s}
+	b.noteFavour(e, &m)
 	if len(p.Kept) < maxKept {
 		p.Kept = append(slices.Clone(p.Kept), m)
 	} else {
@@ -133,6 +136,9 @@ func (b *Town) memoryReply(id string, m KeptMemory) string {
 	case memoryQuarel:
 		return b.fillPhrase("memory-reply-quarrel", "I keep thinking about the falling-out I had with "+who+".", map[string]string{"who": who})
 	case memoryHelp:
+		if words, ok := b.favourWords(m, who); ok {
+			return words // favour_memories.go
+		}
 		return b.fillPhrase("memory-reply-help", "I keep thinking of the day "+who+" brought me what I'd asked for.", map[string]string{"who": who})
 	}
 	return b.fillPhrase("memory-reply-default", "I keep thinking of the day "+who+" asked what I thought.", map[string]string{"who": who})
@@ -220,7 +226,7 @@ func (b *Town) validKept(id string, e SpatialEntity) error {
 	}
 	for _, k := range e.Kept {
 		if !slices.Contains(memoryKinds, k.Kind) || !slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, k.Feeling) ||
-			k.Strength < keptFrom || k.Strength > maxFelt || k.Sequence == 0 && k.Tick >= 0 || k.Tick < 0 && (k.Sequence != 0 || b.ContentVersion < historyVersion) || b.Entities[k.About].Kind != Actor {
+			k.Strength < keptFrom || k.Strength > maxFelt || k.Sequence == 0 && k.Tick >= 0 || k.Tick < 0 && (k.Sequence != 0 || b.ContentVersion < historyVersion) || b.Entities[k.About].Kind != Actor || !b.validFavour(k) {
 			return fmt.Errorf("invalid kept memory for %q", id)
 		}
 	}

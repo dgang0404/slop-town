@@ -74,6 +74,12 @@ func (b *Town) setsDownQuietly(e SpatialEntity, item SpatialEntity) bool {
 }
 
 // fineWork counts a discreet take or a harvest as practice.
+// Shaping the dough (owner request, 7 December 2026). From kneadShapingVersion
+// kneading is fine work as well as hard work: it practises coordination too,
+// by the same once-an-hour rule, for anyone who kneads. Lending a hand asks
+// for both (lend_a_hand.go), so kneading alone can build up to either.
+const kneadShapingVersion = 208
+
 func (b *Town) fineWork(actorID string, tick int64) {
 	if b.ContentVersion < coordinationVersion {
 		return

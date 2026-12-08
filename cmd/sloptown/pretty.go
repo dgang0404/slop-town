@@ -35,10 +35,14 @@ var placePhrases = []string{
 }
 
 // cutPlace splits “the clerk sitting to the southwest” into the thing,
-// “the clerk (sitting)”, and where it is.
+// “the clerk (sitting)”, and where it is. At the table, it is “the clerk (at
+// the table)”.
 func cutPlace(s string) (thing, place string) {
 	for _, p := range placePhrases {
 		if t, ok := strings.CutSuffix(s, p); ok && t != "" {
+			if who, ok := strings.CutSuffix(t, " sitting at the table"); ok {
+				t = who + " (at the table)" // Sitting with others at the second table.
+			}
 			for _, state := range []string{" sitting", " lying still", " crouching"} {
 				if who, ok := strings.CutSuffix(t, state); ok {
 					t = who + " (" + strings.TrimPrefix(state, " ") + ")"

@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -117,5 +118,33 @@ func TestBrokenCoordinationIsRejected(t *testing.T) {
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")
 		}
+	}
+}
+
+// Kneading practises coordination as well as strength, for anyone; older
+// towns trained only strength.
+func TestKneadingTrainsCoordination(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	bench := b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"].Placement.Cell
+	moveTo(b, player, Placement{Cell: bench})
+	b.now = c.clock.Tick()
+	view, err := b.Observe(c.scope, player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := b.Entities[player]
+	effect, fail := b.knead(before, view)
+	if fail != nil {
+		t.Fatal(fail)
+	}
+	after := effect.entity
+	if after.CoordinationPractice+after.Coordination*100 <= before.CoordinationPractice+before.Coordination*100 ||
+		after.StrengthPractice+after.Strength*100 <= before.StrengthPractice+before.Strength*100 {
+		t.Fatal("kneading didn't practise both", before.Coordination, before.CoordinationPractice, after.Coordination, after.CoordinationPractice)
+	}
+	b.ContentVersion = reportNamesVersion
+	if effect, _ := b.knead(before, view); effect.entity.CoordinationPractice != before.CoordinationPractice || effect.entity.Coordination != before.Coordination {
+		t.Fatal("an older town's kneading practised coordination")
 	}
 }

@@ -47,6 +47,9 @@ func (b *Town) knead(actor SpatialEntity, view Observation) (spatialEffect, *act
 		}
 	}
 	b.practiseStrength(&actor, b.now) // Kneading is hard work for the arms.
+	if b.ContentVersion >= kneadShapingVersion {
+		b.practice(&actor.Coordination, &actor.CoordinationPractice, &actor.CoordinationTick, maxCoordination, b.now) // And shaping takes a deft hand (coordination.go).
+	}
 	worker := b.helpedWith(view, actor)
 	if worker != "" {
 		actor.HelpedDay = actor.HelpingDay

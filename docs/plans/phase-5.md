@@ -260,3 +260,15 @@ Lending a hand now asks for the stats the task uses, from the catalog. Kneading 
 ## Names in reports (version 207, 7 December 2026)
 
 Reports and journal sightings now name townsfolk without “the” and the player by their own name, instead of “the player”. Workers are still named by their job. [Details](depth.md#names-in-reports-version-207-7-december-2026)
+
+## Kneading trains coordination too (version 208, 7 December 2026)
+
+Each knead now practises coordination as well as strength. Coordination already serves as dexterity, so no new stat was added. [Details](depth.md#kneading-trains-coordination-too-version-208-7-december-2026)
+
+## Remembered favours, told specifically (version 209, 7 December 2026)
+
+A remembered favour now keeps what was brought and why it was asked for, and is told that way: “…brought me the carrot I'd asked for, when I couldn't get away from work.” [Details](depth.md#remembered-favours-told-specifically-version-209-7-december-2026)
+
+## At the table (version 210, 7 December 2026)
+
+People sitting at the second table now show as at the table, as in “the clerk (at the table)”, so a group conversation can be found from the scene. [Details](depth.md#at-the-table-version-210-7-december-2026)

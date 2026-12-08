@@ -6,7 +6,7 @@ The base game, with no mod. It uses the same seed as the two mystery printouts, 
 
 On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after As You Like It.**
 
-Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
+Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -28,7 +28,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
-  • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
+  • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the closed painted door.
   • To the south: the open painted food basket, the porter, and the street phone.
   • To the west: the dry mint planter.
@@ -210,7 +210,7 @@ You open the cupboard. Inside lie a recipe book, a sack of flour, and a spatula.
 You head outside. You reach the bakery doorway.
   • Inside the bakery: the bakery phone, the cupboard, and the prep bench.
   • In the cupboard: the recipe book, the sack of flour, and the spatula.
-  • Outside on the street: the clerk (sitting), the guest (sitting), and the street phone.
+  • Outside on the street: the clerk (at the table), the guest (at the table), and the street phone.
   • To the south: the open painted food basket.
   • To the southwest: the closed door of the greengrocer's.
   • In the painted food basket: the carrot.
@@ -347,7 +347,7 @@ You stop waiting. Lina Rossi comes up to you.
 
 > look
 You are on the street.
-  • To the west: the clerk (sitting) and the guest (sitting).
+  • To the west: the clerk (at the table) and the guest (at the table).
   • To the south: the open painted food basket and Lina Rossi.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the damp mint planter.
@@ -557,7 +557,7 @@ Cancelled.
 > go out to the street
 
 You go out onto the street.
-  • To the northwest: the clerk (sitting), the guest (sitting), and the mint planter with new leaves.
+  • To the northwest: the clerk (at the table), the guest (at the table), and the mint planter with new leaves.
   • To the south: the open painted food basket.
   • To the southwest: the closed door of the bookshop.
   • To the west: the closed door of the greengrocer's.
@@ -677,7 +677,7 @@ You spend a minute looking yourself over in the pocket mirror. Strength: 2 of 10
 > look
 You are on the street.
 You're in good spirits.
-  • To the west: the clerk (sitting) and the guest (sitting).
+  • To the west: the clerk (at the table) and the guest (at the table).
   • The clerk is smiling.
   • To the south: the open painted food basket.
   • You carry the pocket mirror.
@@ -879,7 +879,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 
 You go out onto the street.
   • Inside the bakery: the bakery phone and the prep bench.
-  • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
+  • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • To the south: the open painted food basket and the street phone.
   • To the west: the mint planter with new leaves.
@@ -891,7 +891,7 @@ You go out onto the street.
 You are on the street.
 You're in good spirits.
   • Inside the bakery: the bakery phone and the prep bench.
-  • To the southwest: the clerk (sitting), the guest (sitting), and the closed door of the greengrocer's.
+  • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • To the south: the open painted food basket and the street phone.
   • You carry the pocket mirror.

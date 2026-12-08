@@ -386,6 +386,9 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// tableSeatVersion (210, in table_seats.go): people at the second table show as sitting at the table.
+	// favourMemoryVersion (209, in favour_memories.go): a remembered favour keeps what was brought and why, and is told that way.
+	// kneadShapingVersion (208, in coordination.go): kneading practises coordination as well as strength.
 	// reportNamesVersion (207, in report_names.go): reports name townsfolk without “the” and the player by their own name.
 	// handTaskVersion (206, in lend_a_hand.go): lending a hand asks for the stats the task uses; someone short is turned down kindly.
 	// townsfolkFurnishingVersion (205, in home_furnishings.go): each townsperson's flat is furnished from the catalog, seeded per household.
@@ -469,7 +472,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = reportNamesVersion
+	latestContentVersion = tableSeatVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

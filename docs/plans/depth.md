@@ -70,8 +70,8 @@ Requested by the owner after version 113. This is a recommended order through ex
 ### Later play notes (after the ten items above)
 
 - Give a reply its own follow-up choices. If the clerk mentions learning charms from a grandmother, let the listener ask about the charms, the relative or finding a teacher. The hedge-magic pack currently supplies the entire hope sentence. Plan to compose such replies from saved people, goals and knowledge, with follow-up choices drawn from the saved town and pack-defined dialogue options in SQLite for both players and residents. Check whether the conversation makes sense even when it ends without a solution.
-- Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
-- Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
+- **Done in version 209 (telling it; following the thread remains).** Let people describe a remembered favour specifically. Marisol and Ruth both use the same “brought me what I’d asked for” wording. Use the remembered item, giver and reason where known, and allow the listener to follow that thread.
+- **Done in version 210.** Show when people are sitting **at a table**, and make the group conversation discoverable from the scene. Sitting alone need not imply a table.
 - **Owner note, 7 December 2026 (low priority, later):** everyday exchanges should read naturally, and packs should be able to change how the game reads. See the [narration engine plan](narration-engine.md#proposed-everyday-exchanges-that-read-naturally-owner-note-7-december-2026-low-priority).
 - Keep walking narration focused on the destination, arrival and meaningful interruptions. Recheck the walk to the clerk that repeats the crate contents and an unrelated household door.
 
@@ -1019,3 +1019,35 @@ This covers reported sightings and their confirmations, the introductions people
 - an older town's wording.
 
 The full offline Go suite passed (simulation 1229 s). The Phase 0 check passed (simulation 1243 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and unchanged.
+
+## Kneading trains coordination too (version 208, 7 December 2026)
+
+Lending a hand asks for both strength and coordination (version 206), but kneading trained only strength. A clumsy helper could build coordination only by harvesting or taking something discreetly. The owner asked that kneading train coordination too, since shaping the dough takes a deft hand. From this version each knead practises both, by the usual once-an-hour rule, for anyone who kneads. The owner also asked whether the game needs a dexterity stat. Coordination already is one, so no new stat was added.
+
+The base-game printout is unchanged.
+
+`TestKneadingTrainsCoordination` checks that one knead practises both stats and that an older town's kneading practises only strength.
+
+## Remembered favours, told specifically (version 209, 7 December 2026)
+
+This is from the later play notes. Everyone who kept a favour said the same thing: “I keep thinking of the day … brought me what I'd asked for.” Now a kept memory of being brought something keeps what it was and, for a request that came with a reason (version 201), why they couldn't fetch it themselves (`favour_memories.go`; `Item` and `Why` on `KeptMemory`). Told back, it's that favour: “I keep thinking of the day Oskar Novak brought me the carrot I'd asked for, when I couldn't get away from work.” A keepsake trade names its item without a reason. The wording is in the catalog.
+
+Memories kept before this version, and the made-up past (history), are told as before. Following the thread, so a listener can ask about the item, the giver or the reason, is still to come. That belongs with the planned follow-up choices for replies. The base-game printout is unchanged.
+
+`TestFavoursAreRememberedSpecifically` covers:
+- the kept item and reason, and the told sentence with and without a reason;
+- save and restore;
+- stray details refused;
+- an older town keeping and telling it as before.
+
+## At the table (version 210, 7 December 2026)
+
+This is from the later play notes. People sitting at the second table looked like anyone sitting: “the clerk (sitting), the guest (sitting)”. Nothing said there was a group to talk to, and “talk to the table” appeared only in the actions list once you were in reach. Now someone sitting at that table shows as sitting at the table (`table_seats.go`). In the tidy layout that's “the clerk (at the table), the guest (at the table)”. In the plain layout it's “You see the clerk sitting at the table to the southwest.” Someone sitting alone elsewhere is still just sitting. Within reach, “talk to the table” is offered as before.
+
+The seed-42 base-game printout changed in seven scene lines, from “(sitting)” to “(at the table)”. Older towns keep “sitting”.
+
+Two tests cover it:
+- `TestPeopleAtTheTableShowIt`: the clerk and guest at the table; someone sitting elsewhere, or standing, isn't; an older town.
+- `TestTidyShowsTheTable`: the tidy layout.
+
+Versions 208 to 210 were checked together. The full offline Go suite passed (simulation 1213 s). The Phase 0 check passed (simulation 1142 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: seed-42 base game, replayed and updated for 210. 208 and 209 left it unchanged.

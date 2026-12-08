@@ -502,7 +502,7 @@ func squaredDistance(a, b simulation.CellPosition) int {
 
 // isPerson reports whether a seen thing's state is a person's.
 func isPerson(state string) bool {
-	return slices.Contains([]string{"standing", "sitting", "crouching", "lying still"}, state)
+	return slices.Contains([]string{"standing", "sitting", "sitting at the table", "crouching", "lying still"}, state)
 }
 
 // personName is how a person is named in a sentence: a townsperson by

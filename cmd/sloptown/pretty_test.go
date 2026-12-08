@@ -59,3 +59,13 @@ func TestPrettyPlay(t *testing.T) {
 		t.Fatal("tidy without -pretty outside a terminal")
 	}
 }
+
+// Someone at the table is shown as at the table in the tidy layout.
+func TestTidyShowsTheTable(t *testing.T) {
+	if thing, place := cutPlace("the clerk sitting at the table to the southwest"); thing != "the clerk (at the table)" || place != "to the southwest" {
+		t.Fatal(thing, place)
+	}
+	if thing, _ := cutPlace("the clerk sitting to the southwest"); thing != "the clerk (sitting)" {
+		t.Fatal(thing)
+	}
+}

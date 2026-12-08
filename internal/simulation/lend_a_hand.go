@@ -24,8 +24,8 @@ import (
 // asks for the stats its task uses, from the catalog: kneading is the bake
 // task, so strength and coordination. Someone short in either is turned down
 // kindly, in words, “It's heavy work, the kneading.” or “It takes a knack,
-// shaping the dough.”, and can come back once they're up to it. Nothing is
-// shown as a number.
+// shaping the dough.”, and can come back once they're up to it. Kneading alone
+// practises both (from version 208). Nothing is shown as a number.
 const handTaskVersion = 206
 
 // handNeed is how much of each stat a task asks of a helper, out of 10.
