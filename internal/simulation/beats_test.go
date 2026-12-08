@@ -134,7 +134,9 @@ func TestBeatsInAPlayedMystery(t *testing.T) {
 				}
 			}
 		}
-		for _, k := range []string{BeatDeath, BeatRumor, BeatSolved} { // Accusing rightly is the truth named.
+		// Accusing rightly is the truth named. The alibi was a rumor beat
+		// before version 226 (TestAlibiBeat).
+		for _, k := range []string{BeatDeath, BeatAlibi, BeatSolved} {
 			if !kinds[k] {
 				t.Fatal(seed, "no", k, "beat in", beats)
 			}

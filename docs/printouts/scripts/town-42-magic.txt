@@ -2,12 +2,12 @@ what can I do here?
 walk to the porter
 hi porter
 what's up, porter?
-4
 2
+1
 go into the bakery
 look
 what can I do here?
-open the crate
+open the cupboard
 go out to the street
 water the mint planter
 examine the mint planter
@@ -17,17 +17,17 @@ talk to the table
 2
 hi clerk
 talk to the clerk
-5
+4
 hi guest
 talk to the guest
 2
-4
+1
 wait until noon
 look
-hi kenji castillo
-talk to kenji castillo
+hi rowan popescu
+talk to rowan popescu
 5
-4
+2
 cancel
 wait until noon
 wait until noon
@@ -35,19 +35,11 @@ walk to the mint planter
 examine the mint planter
 go into the greengrocer's
 look
-hi ruth ashgrove
-talk to ruth ashgrove
+hi anwen popescu
+talk to anwen popescu
 5
-4
 2
-cancel
-go out to the street
-go into the charm shop
-look
-hi marisol silverleaf
-talk to marisol silverleaf
-5
-4
+1
 cancel
 go out to the street
 wait until afternoon
@@ -58,20 +50,19 @@ wait an hour
 examine the mint planter
 what can I do here?
 harvest the mint planter
-go into the bakery
-give the mint sprig to the porter
+walk to the clerk
+give the mint sprig to the clerk
 tasks
-use the silver locket
+examine the silver locket
 look
-talk to the porter
+talk to the clerk
 2
 cancel
-go out to the street
 wait until evening
-hi alma delacroix
-talk to alma delacroix
+hi ruth castillo
+talk to ruth castillo
 5
-4
+2
 cancel
 wait until evening
 wait until evening

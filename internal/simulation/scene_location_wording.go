@@ -64,6 +64,9 @@ func (b *Town) examineItemInHandState() string {
 
 func (b *Town) examineItemOnGroundState(from, to CellPosition) string {
 	location := b.relativeLocationPhrase(from, to)
+	if b.ContentVersion >= indoorFloorVersion && b.isFloorCell(to) && b.cellAt(to).SpaceID != b.StreetID {
+		return b.fillPhrase("examine-item-on-floor", "on the floor "+location, map[string]string{"location": location}) // mystery_replay.go
+	}
 	return b.fillPhrase("examine-item-on-ground", "on the ground "+location, map[string]string{"location": location})
 }
 

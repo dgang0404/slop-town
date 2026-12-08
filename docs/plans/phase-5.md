@@ -324,3 +324,7 @@ A pack's `lists.json` can now carry a `voice`: catalog lines in its own words, c
 ## Saves reopen after passing on an overheard check-in; walks don't retell what's unchanged (version 223, 8 December 2026)
 
 A save check rejected a legitimate passed-on account of an overheard check-in, so such saves couldn't be reopened (since at least version 198); fixed, with all 12 printout saves reopened. Walks no longer retell things that come back into view unchanged. [Details](depth.md#saves-reopen-after-passing-on-an-overheard-check-in-walks-dont-retell-whats-unchanged-version-223-8-december-2026)
+
+## Last night ends at 6:00; things indoors lie on the floor; an alibi is its own beat (versions 224 to 226, 8 December 2026)
+
+“What did you see last night?” no longer answers with a morning sighting, a thing lying indoors is on the floor, and an alibi is told as an alibi, not gossip. The short menu's hint names the person as they're typed. The mystery and both magic printouts are played again with the seed's current casts. [Details](depth.md#last-night-ends-at-600-things-indoors-lie-on-the-floor-an-alibi-is-its-own-beat-versions-224-to-226-8-december-2026)

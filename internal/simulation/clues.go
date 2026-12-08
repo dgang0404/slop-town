@@ -138,6 +138,9 @@ func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 		if fact.Tick < b.nightStart() || fact.Reported != 0 || !fact.isObservation() {
 			continue
 		}
+		if b.ContentVersion >= lastNightEndVersion && fact.Tick >= b.nightEnd() {
+			break // The next morning isn't last night (mystery_replay.go).
+		}
 		saw = true
 		if told[fact.SourceSequence] {
 			continue

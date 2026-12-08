@@ -95,7 +95,7 @@ var plays = []Play{
 	{ID: "hamlet", Name: "Hamlet", Themes: []string{ThemeDeath}, Stages: []Stage{
 		{Title: "A death", Beats: []string{BeatDeath, BeatFoundDead, BeatSawFall, BeatCondoled, BeatCondoledBy}, Lines: []Epigraph{
 			{"something-rotten", "Something is rotten in the state of Denmark.", "Hamlet, Act 1, Scene 4"}}},
-		{Title: "Questions", Beats: []string{BeatRumor, BeatCaught, BeatOverheard, BeatConfided}, Lines: []Epigraph{
+		{Title: "Questions", Beats: []string{BeatRumor, BeatAlibi, BeatCaught, BeatOverheard, BeatConfided}, Lines: []Epigraph{
 			{"method-in-madness", "Though this be madness, yet there is method in't.", "Hamlet, Act 2, Scene 2"}}},
 		{Title: "The conscience caught", Beats: []string{BeatSlip, BeatLieFound, BeatConfront, BeatConfessed, BeatWeapon, BeatCaught, BeatOverheard, BeatConfided}, Lines: []Epigraph{
 			{"plays-the-thing", "The play's the thing wherein I'll catch the conscience of the king.", "Hamlet, Act 2, Scene 2"}}},

@@ -286,7 +286,8 @@ func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 			for _, c := range short {
 				next.speech.options = append(next.speech.options, promptOption{label: c.Words, line: c.Line})
 			}
-			next.speech.more = "Type “talk to " + last.target.phrase + "” for everything you could say."
+			// “the clerk”, or a townsperson's own name once properNames has it.
+			next.speech.more = "Type “talk to the " + town.Entities[last.target.ref].Name + "” for everything you could say."
 		}
 	}
 	return next, nil

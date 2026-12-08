@@ -195,6 +195,8 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatConfront, With: n.Subject, Events: []uint64{n.SourceSequence}})
 		case n.ConfrontedBy:
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatCalledOut, With: n.Subject, Events: []uint64{n.SourceSequence}})
+		case n.Witness != "" && n.Checked == 0 && n.Alibi && b.ContentVersion >= alibiBeatVersion: // mystery_replay.go
+			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatAlibi, With: n.Subject, Events: []uint64{n.SourceSequence}})
 		case n.Witness != "" && n.Checked == 0:
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatRumor, With: n.Subject, Events: []uint64{n.SourceSequence}})
 		case n.Checked != 0 && n.Denied:

@@ -188,8 +188,8 @@ The four things left open after playing the base game alone are fixed, and all s
 ## Two mods stacked (2 December 2026, content version 103)
 
 The owner asked for a stacking check as the top priority: the base game, the mystery mod alone, a magic mod alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town. The magic mod is new, [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists with no rules of its own.
-- [Hedge magic alone](town-42-magic.md): the same town shape with magical names, Moonwell Row, a charm shop, a hope to learn the old charms, and the base day's errand. Nobody dies. The book is told after A Midsummer Night's Dream, the mod's own play.
-- [Hedge magic and the mystery, stacked](town-42-magic-and-mystery.md): the first day's commands get exactly the same day, plus the mystery's trowel and flat iron. Alma Delacroix is found dead, and Mira Vasquez's eyes flick away as they give an alibi. Mira confesses when told it doesn't hold up. The book is told after Hamlet.
+- [Hedge magic alone](town-42-magic.md): the base game's commands in the same town shape with the mod's names, Moonwell Row and a charm shop, told in its folksy voice. Nobody dies. The book is told after Twelfth Night.
+- [Hedge magic and the mystery, stacked](town-42-magic-and-mystery.md): the first day's commands get exactly the same day, plus the mystery's trowel and flat iron. Rowan Popescu is found dead; the mystery's route, under this town's names, finds Yuki Thistlewood's alibi false and the bookend in their home. The book is told after Hamlet.
 
 **The test.** `TestModsStack` builds twelve seeds four ways, from the real pack files. Taking away the mystery and its weapons, the town is made of the same things (layout, people, names, homes, families, businesses, street, past, hopes, keepsake, things) whether the mystery was added to the base game or to the magic town. Naming the packs in either order gives the identical town. The magic town has no mystery and no death, and its street and businesses come from its own lists. The mystery does tilt its people toward honesty, which shifts trust a little; that is one of its own lists, and the test leaves inner numbers out. [Stacking checks](../../internal/content/stacking_test.go)
 
@@ -203,7 +203,7 @@ The owner asked for a stacking check as the top priority: the base game, the mys
 
 The owner asked to see the same town on the base game alone, with only the Shakespeare narration and no mod, and then with the murder mystery mod on top, to see how a mod stacks. Seed 42, on easy and in the tidy layout:
 - [The base game alone](town-42-base-game.md): a day of meeting people and running an errand for the porter (water the mint, pick a sprig, trade it for the pocket mirror), then a quiet second morning. Nobody dies. The book is told after Twelfth Night.
-- [The same day, with the mod](town-42-with-mod.md): the same commands all through the first day. The town does exactly the same things, and the mod adds only its garden trowel and flat iron. The player sleeps through the crime, and in the morning works it out by asking and by finding the weapon that fits the wound. Wei Vasquez insists rather than confessing, as the player never saw their face slip. The book is told after Hamlet.
+- [The same day, with the mod](town-42-with-mod.md): the same commands all through the first day. The town does exactly the same things, and the mod adds only its garden trowel and flat iron. The player sleeps through the crime. In the morning Lina Rossi is dead, and the player works it out on the second day by asking, finding the marble bookend in Caspian Osei's home and checking his alibi with Luis Moreau. The book is told after Hamlet.
 
 So the mod sits on the base game without changing it. It adds a death, a question, things to find and a different play to tell the story by.
 

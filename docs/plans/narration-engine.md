@@ -439,3 +439,8 @@ Check this with the opening of the seed-42 base-game printout: the same commands
 ### Walks without “takes a step” (7 December 2026)
 
 Someone who keeps pace with the walking player is no longer told as “takes a step” on each leg. [Details](depth.md#walks-without-takes-a-step-7-december-2026)
+
+### Found replaying the printouts (8 December 2026)
+
+- **Walks don't retell what's unchanged** (version 223, `QuietWalks`). The terminal remembers each thing as last seen, and a walk doesn't list again something that comes back into view in the same spot and state. People are always told. [Details](depth.md#saves-reopen-after-passing-on-an-overheard-check-in-walks-dont-retell-whats-unchanged-version-223-8-december-2026)
+- **An alibi is its own story line** (version 226, `BeatAlibi`): “{Who} told me where they'd been that night.”, not “told me something about someone else”. The hint under a short menu names the person as they'd be typed (“talk to the clerk”, “talk to Lina Rossi”). [Details](depth.md#last-night-ends-at-600-things-indoors-lie-on-the-floor-an-alibi-is-its-own-beat-versions-224-to-226-8-december-2026)

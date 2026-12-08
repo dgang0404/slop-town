@@ -2,12 +2,12 @@ what can I do here?
 walk to the porter
 hi porter
 what's up, porter?
-4
 2
+1
 go into the bakery
 look
 what can I do here?
-open the crate
+open the cupboard
 go out to the street
 water the mint planter
 examine the mint planter
@@ -17,17 +17,17 @@ talk to the table
 2
 hi clerk
 talk to the clerk
-5
+4
 hi guest
 talk to the guest
 2
-4
+1
 wait until noon
 look
-hi kenji kowalski
-talk to kenji kowalski
+hi lina rossi
+talk to lina rossi
 5
-4
+2
 cancel
 wait until noon
 wait until noon
@@ -35,11 +35,11 @@ walk to the mint planter
 examine the mint planter
 go into the greengrocer's
 look
-hi ruth ali
-talk to ruth ali
+hi luis moreau
+talk to luis moreau
 5
-4
 2
+1
 cancel
 go out to the street
 wait until afternoon
@@ -50,20 +50,19 @@ wait an hour
 examine the mint planter
 what can I do here?
 harvest the mint planter
-go into the bakery
-give the mint sprig to the porter
+walk to the clerk
+give the mint sprig to the clerk
 tasks
 look in the mirror
 look
-talk to the porter
+talk to the clerk
 2
 cancel
-go out to the street
 wait until evening
-hi alma delacroix
-talk to alma delacroix
+hi imani kowalski
+talk to imani kowalski
 5
-4
+2
 cancel
 wait until evening
 wait until evening
@@ -80,61 +79,51 @@ wait until morning
 time
 go out
 look
+walk to lina rossi
+examine lina rossi
+walk to the street phone
 walk to the clerk
 talk to the table
-3
+cancel
 talk to the clerk
 4
 cancel
-walk to alma delacroix
-examine alma delacroix
-look
-walk to wei vasquez
-go into the bakery
-hi wei vasquez
-talk to wei vasquez
+talk to the guest
 4
 cancel
-journal leads
-go into the greengrocer's
-talk to ruth ali
-3
-cancel
-examine the flat iron
-go out to the street
-look
-walk to wei vasquez
-talk to wei vasquez
-3
-cancel
 go into the bakery
-examine the garden trowel
+look
+talk to the baker
+4
+cancel
+talk to the porter
+4
+cancel
 go out to the street
-walk to alma delacroix
-walk to the vasquez door
-knock on the vasquez door
-wait 10
-wait 10
-knock on the vasquez door
-look
-go home
-sleep
-time
-wait until morning
-time
-go out
-walk to alma delacroix
-look
+walk to lina rossi
+walk to the osei door
+knock on the osei door
+talk to caspian osei
+4
+cancel
 examine the marble bookend
-take the marble bookend
-wait until evening
-wait until evening
+go out
+go into the greengrocer's
+talk to luis moreau
+3
+cancel
+go out to the street
+walk to the osei door
+knock on the osei door
+wait until noon
+wait until noon
+wait until afternoon
 wait until evening
 wait until evening
 wait until evening
 wait until evening
 wait until evening
 time
-accuse wei vasquez on the street with the marble bookend
+accuse caspian osei on the street with the marble bookend
 story
 book

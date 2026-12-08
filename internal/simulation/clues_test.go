@@ -50,7 +50,7 @@ func ask(t *testing.T, c *Coordinator, id, request string, line SpeechLine) Resu
 func nightSightings(b *Town, id string) []NotebookEntry {
 	var out []NotebookEntry
 	for _, e := range b.Notebooks[id] {
-		if e.Tick >= b.nightStart() && e.Reported == 0 && e.isObservation() {
+		if e.Tick >= b.nightStart() && (b.ContentVersion < lastNightEndVersion || e.Tick < b.nightEnd()) && e.Reported == 0 && e.isObservation() {
 			out = append(out, e)
 		}
 	}

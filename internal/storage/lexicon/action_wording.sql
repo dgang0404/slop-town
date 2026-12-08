@@ -1134,6 +1134,8 @@ INSERT INTO pattern VALUES
  ('examine-item-pinned','pinned to the workbench'),
  ('examine-item-in-hand','in hand'),
  ('examine-item-on-ground','on the ground {location}'),
+ ('examine-item-on-floor','on the floor {location}'),
+ ('recap-beat-alibi','{Who} told me where they''d been that night.'),
  ('examine-item-in-holder','in the {holder}'),
  ('journal-plant-new-leaves','You see new leaves on the {name}.'),
  ('journal-plant-clipped-stems','You see clipped stems on the {name}.'),
