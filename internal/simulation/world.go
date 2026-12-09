@@ -185,6 +185,7 @@ type SpatialEntity struct {
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
 	Gone                 bool             `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
 	Food                 bool             `json:",omitempty"` // Something to eat (eating.go).
+	Egg                  string           `json:",omitempty"` // The animal that laid this food egg (food_eggs.go).
 	AteBy                int64            `json:",omitempty"` // The tick by which this person last finished eating: the meal's tick plus one, so never zero (eating.go).
 	PickedTick           int64            `json:",omitempty"` // When a sprig was picked; it wilts a day later.
 	Measures             int              `json:",omitempty"` // Measures of flour left in a sack that has been used.
@@ -220,6 +221,7 @@ type Town struct {
 	Street            string            `json:",omitempty"` // The ID of the street's name, from the street names list.
 	Businesses        []Business        `json:",omitempty"` // The town's businesses besides the bakery.
 	ErrandsDay        int64             `json:",omitempty"` // The last town day requests came and went (changes.go).
+	LaidDay           int64             `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
 	Mystery           *Mystery          `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	PrepCell          CellPosition      `json:",omitempty"`
 	Phrases           map[string]string `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
@@ -405,6 +407,7 @@ const (
 	// walkOverVersion (242, in walk_over.go): what's in view but out of reach says to walk over first.
 	// waitOpensVersion (243, in told_once.go): a long wait always opens with “You wait.”
 	// eatingVersion (244, in eating.go): anyone can eat food they carry.
+	// foodEggVersion (245, in food_eggs.go): the laying coop's food eggs, and a stocked pantry.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
 	// hardNewsVersion (235, in hard_news.go): hard news passed on draws concern, not thanks.
 	// passingByVersion (234, in passing_by.go): known townsfolk passing by don't stop a wait.
@@ -517,7 +520,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = eatingVersion
+	latestContentVersion = foodEggVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -642,6 +645,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			if err := b.addTownsfolkFurnishings(setup, clock); err != nil {
 				return nil, err
 			}
+			b.addFood() // food_eggs.go
 		}
 		b.startKnown()
 		b.addQuests()
@@ -997,6 +1001,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validFood(id, e); err != nil { // eating.go
+			return err
+		}
+		if err := b.validEgg(id, e); err != nil { // food_eggs.go
 			return err
 		}
 		if err := b.validChanges(id, e); err != nil {

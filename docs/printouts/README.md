@@ -1,5 +1,9 @@
 # Printouts
 
+## The laying coop (version 245, 9 December 2026)
+
+Every printout now has the laying coop on the street, its eggs counted (“In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.”). [`town-11-ordinary-day.md`](town-11-ordinary-day.md) takes a bacon egg after breakfast and cracks it open for lunch.
+
 ## Eating in the seed-11 ordinary day (version 244, 9 December 2026)
 
 [`town-11-ordinary-day.md`](town-11-ordinary-day.md) now eats the apple from the food basket for breakfast, the first step of the [food and sleep plan](../plans/food-and-sleep.md).

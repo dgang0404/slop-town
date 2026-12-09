@@ -26,19 +26,20 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the closed painted door.
-  • To the south: the open painted food basket, the porter, and the street phone.
+  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • To the south: the open painted food basket, the open laying coop, the porter, and the street phone.
   • To the west: the dry mint planter.
   • In the painted food basket: the carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .  # ? ?
-y  @  + ? ?
-.  T  # ? ?
-aa a  ? ? ?
-+  .  ? ? ?
-?  .  ? ? ?
-?  .  ? ? ?
-?  c* ? ? ?
+.  .             # ? ?
+y  @             + ? ?
+.  T             # ? ?
+aa a             ? ? ?
++  .             ? ? ?
+?  .             ? ? ?
+?  ************c ? ? ?
+?  c*            ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -55,10 +56,18 @@ Available actions
   examine the painted door // take a closer look
   open the painted door // open it
   knock on the painted door // knock and see who answers
+  walk to the nugget egg // walk over there
+  examine the nugget egg // take a closer look
+  walk to the bacon egg // walk over there
+  examine the bacon egg // take a closer look
+  walk to the hamburger egg // walk over there
+  examine the hamburger egg // take a closer look
   walk to the painted food basket // walk over there
   examine the painted food basket // take a closer look
   walk to the guest // walk over there
   examine the guest // take a closer look
+  walk to the laying coop // walk over there
+  examine the laying coop // take a closer look
   walk to the door of the greengrocer's // walk over there
   examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
@@ -116,7 +125,8 @@ You go out onto the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
-  • To the south: the open painted food basket, the street phone, and Lina Rossi (lying still).
+  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • To the south: the open painted food basket, the open laying coop, the street phone, and Lina Rossi (lying still).
   • To the west: the dry mint planter.
   • In the bakery doorway: the baker and the porter.
   • In the painted food basket: the carrot.
@@ -439,7 +449,9 @@ You reach Lina Rossi.
 
 > look
 You are on the street.
+  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
   • To the south: the open painted food basket, Lina Rossi (lying still), and the marble bookend.
+  • Beside you: the open laying coop.
   • To the northwest: the closed door of the bookshop and the dry mint planter.
   • In the painted food basket: the carrot.
   • To the north: the street phone and Caspian Osei.
@@ -450,14 +462,14 @@ You are on the street.
   • To the west: the closed Moreau door at number 5.
   • Familiar faces: Lina Rossi and Caspian Osei.
 
-. .    ? ? ?
-y .    ? ? ?
-? T    ? ? ?
-? a    ? ? ?
-? .    ? ? ?
-+ .    + ? ?
-+ @    + ? ?
-+ c*a* + ? ?
+. .              ? ? ?
+y .              ? ? ?
+? T              ? ? ?
+? a              ? ? ?
+? .              ? ? ?
++ .              + ? ?
++ @************c + ? ?
++ c*a*           + ? ?
 
 > examine the marble bookend
 

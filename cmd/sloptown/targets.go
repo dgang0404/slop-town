@@ -124,8 +124,30 @@ func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, sc
 				}
 				n.options = append(n.options, promptOption{ref: t.Ref, label: t.Name + " " + location})
 			}
+			if len(n.options) > 1 && town.CountsAlike() && usesWhatYouCarry(action) && phrase == args.Target {
+				// Eating or dropping a nugget egg means the one in hand, not one in the coop (counted.go).
+				var carried []promptOption
+				for _, o := range n.options {
+					if scene.Details[o.ref].Holder == scene.ObserverID {
+						carried = append(carried, o)
+					}
+				}
+				if len(carried) > 0 {
+					n.options = carried
+				}
+			}
+			if len(n.options) > 1 && town.CountsAlike() {
+				// Identical things in one place are one choice (counted.go).
+				var kept []promptOption
+				for _, o := range n.options {
+					if !slices.ContainsFunc(kept, func(k promptOption) bool { return k.label == o.label }) {
+						kept = append(kept, o)
+					}
+				}
+				n.options = kept
+			}
 			if len(n.options) == 1 {
-				n.ref = n.options[0].ref
+				n.ref, n.options = n.options[0].ref, n.options[:1] // Identical things in one place: any will do (counted.go).
 			}
 		}
 		return n
@@ -294,4 +316,13 @@ func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 		}
 	}
 	return next, nil
+}
+
+// usesWhatYouCarry reports whether an action works on something in hand.
+func usesWhatYouCarry(action simulation.ActionKind) bool {
+	switch action {
+	case simulation.ActionEat, simulation.ActionDrop, simulation.ActionGive, simulation.ActionPut, simulation.ActionUse, simulation.ActionRead:
+		return true
+	}
+	return false
 }

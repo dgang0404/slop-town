@@ -6,6 +6,8 @@ cancel
 walk to the food basket
 take the apple
 eat the apple
+examine the laying coop
+take the bacon egg
 go into the confectionery
 look
 go out to the street
@@ -22,6 +24,7 @@ talk to the guest
 cancel
 places
 wait until noon
+eat the bacon egg
 look
 go into the sweet shop
 look

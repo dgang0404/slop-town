@@ -97,7 +97,7 @@ var (
 	// A thing in a box, seen or seen again: “You see the recipe book in the
 	// crate.”, “The recipe book is in the crate inside the bakery.” They are
 	// grouped as “In the crate: the recipe book, the sack of flour.”
-	seeInPattern = regexp.MustCompile(`^You see (the [a-z ]+?) (in the [a-z ]+?)(?: inside the bakery| outside on the street)?\.$`)
+	seeInPattern = regexp.MustCompile(`^You see ((?:the|a|an|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[0-9]+) [a-z ]+?) (in the [a-z ]+?)(?: inside the bakery| outside on the street)?\.$`)
 	isInPattern  = regexp.MustCompile(`^The ([a-z ]+?) is (in the [a-z ]+?)(?: inside the bakery| outside on the street)?\.$`)
 )
 

@@ -28,19 +28,20 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the closed painted door.
-  • To the south: the open wooden food stand, the salesperson, and the street phone.
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • To the south: the open wooden food stand, the open laying coop, the salesperson, and the street phone.
   • To the west: the dry mint planter.
   • In the wooden food stand: the carrot.
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .  ? ? ?
-.  .  # ? ?
-y  @  + ? ?
-.  aT # ? ?
-+  .  ? ? ?
-?  c* ? ? ?
-?  .  ? ? ?
+aa .               ? ? ?
+.  .               # ? ?
+y  @               + ? ?
+.  aT              # ? ?
++  **************c ? ? ?
+?  c*              ? ? ?
+?  .               ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -48,19 +49,20 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the closed painted door.
-  • To the south: the open wooden food stand, the salesperson, and the street phone.
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • To the south: the open wooden food stand, the open laying coop, the salesperson, and the street phone.
   • To the west: the dry mint planter.
   • In the wooden food stand: the carrot.
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .  ? ? ?
-.  .  # ? ?
-y  @  + ? ?
-.  aT # ? ?
-+  .  ? ? ?
-?  c* ? ? ?
-?  .  ? ? ?
+aa .               ? ? ?
+.  .               # ? ?
+y  @               + ? ?
+.  aT              # ? ?
++  **************c ? ? ?
+?  c*              ? ? ?
+?  .               ? ? ?
 
 > wait until evening
 
@@ -113,20 +115,21 @@ You are on the street.
   • Inside the confectionery: the confectionery phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
-  • To the south: the open wooden food stand, the street phone, and Pablo Kim (lying still).
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • To the south: the open wooden food stand, the open laying coop, the street phone, and Pablo Kim (lying still).
   • To the west: the dry mint planter.
   • In the confectionery doorway: the chef and the salesperson.
   • In the wooden food stand: the carrot.
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, the chef, the salesperson, and Pablo Kim (the florist at the florist's).
 
-aa .  ?   ? ?
-.  .  #   ? .
-y  @  /aa * T
-.  T  #   ? .
-+  .  ?   ? ?
-?  c* ?   ? ?
-?  a  ?   ? ?
+aa .               ?   ? ?
+.  .               #   ? .
+y  @               /aa * T
+.  T               #   ? .
++  **************c ?   ? ?
+?  c*              ?   ? ?
+?  a               ?   ? ?
 
 > wait 60
 
@@ -194,7 +197,9 @@ You reach the Fischer door.
 > look
 You are on the street.
   • To the northwest: the clerk (at the table), the guest (at the table), and the dry mint planter.
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
   • To the south: the open wooden food stand and Pablo Kim (lying still).
+  • Beside you: the open laying coop.
   • To the southeast: the closed door of the florist's.
   • To the southwest: the closed door of the bookshop.
   • To the north: the chef, the salesperson, and the street phone.
@@ -203,13 +208,13 @@ You are on the street.
   • To the west: the closed Fischer door.
   • Familiar faces: the clerk, the guest, the chef, the salesperson, and Pablo Kim (the florist at the florist's).
 
-aa .  ? ? ?
-.  .  # ? ?
-y  aa ? ? ?
-.  T  # ? ?
-+  @  + ? ?
-+  c* + ? ?
-?  a  ? ? ?
+aa .                ? ? ?
+.  .                # ? ?
+y  aa               ? ? ?
+.  T                # ? ?
++  @**************c + ? ?
++  c*               + ? ?
+?  a                ? ? ?
 
 > wait until evening
 
@@ -242,7 +247,9 @@ Oskar Dubois goes out of sight.
 > look
 You are on the street.
   • To the northwest: the clerk (at the table), the guest (at the table), and the dry mint planter.
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
   • To the south: the open wooden food stand and Pablo Kim (lying still).
+  • Beside you: the open laying coop.
   • To the southeast: the closed door of the florist's.
   • To the southwest: the closed door of the bookshop.
   • To the north: the chef, the salesperson, and the street phone.
@@ -251,13 +258,13 @@ You are on the street.
   • To the west: the closed Fischer door.
   • Familiar faces: the clerk, the guest, the chef, the salesperson, and Pablo Kim (the florist at the florist's).
 
-aa .  ? ? ?
-.  .  # ? ?
-y  aa ? ? ?
-.  T  # ? ?
-+  @  + ? ?
-+  c* + ? ?
-?  a  ? ? ?
+aa .                ? ? ?
+.  .                # ? ?
+y  aa               ? ? ?
+.  T                # ? ?
++  @**************c + ? ?
++  c*               + ? ?
+?  a                ? ? ?
 
 > story
 The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street.
@@ -302,24 +309,25 @@ You reach Pablo Kim.
 > look
 You are on the street.
   • To the northwest: the clerk (at the table), the guest (at the table), the dry mint planter, and the closed Fischer door.
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
   • Beside you: the open wooden food stand.
+  • To the north: the open laying coop and the street phone.
   • To the east: the closed door of the florist's.
   • To the west: the closed door of the bookshop.
   • In the wooden food stand: the carrot.
-  • To the north: the street phone.
   • To the south: Pablo Kim (lying still) and the copper kettle.
   • To the northeast: the closed Kim door.
   • To the southeast: the closed Dubois door.
   • To the southwest: the closed Kowalski door.
   • Familiar faces: the clerk, the guest, and Pablo Kim (the florist at the florist's).
 
-aa .   ? ? ?
-.  .   ? ? ?
-y  .   ? ? ?
-?  T   ? ? ?
-+  .   + ? ?
-+  @c* + ? ?
-+  a*  + ? ?
+aa .               ? ? ?
+.  .               ? ? ?
+y  .               ? ? ?
+?  T               ? ? ?
++  **************c + ? ?
++  @c*             + ? ?
++  a*              + ? ?
 
 > examine pablo kim
 
@@ -348,11 +356,12 @@ You stop waiting. Leila Kowalski passes close by.
 > look
 You are on the street.
   • To the northwest: the clerk (at the table), the guest (at the table), the dry mint planter, and the closed Fischer door.
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
   • Beside you: the open wooden food stand.
+  • To the north: the open laying coop and the street phone.
   • To the east: the closed door of the florist's.
   • To the west: the closed door of the bookshop.
   • In the wooden food stand: the carrot.
-  • To the north: the street phone.
   • To the south: Pablo Kim (lying still) and Leila Kowalski.
   • To the northeast: the closed Kim door.
   • To the southeast: the closed Dubois door.
@@ -360,13 +369,13 @@ You are on the street.
   • You carry the copper kettle.
   • Familiar faces: the clerk, the guest, Pablo Kim (the florist at the florist's), and Leila Kowalski (the bookseller at the bookshop).
 
-aa .   ? ? ?
-.  .   ? ? ?
-y  .   ? ? ?
-?  T   ? ? ?
-+  .   + ? ?
-+  @c* + ? ?
-+  aa  + ? ?
+aa .               ? ? ?
+.  .               ? ? ?
+y  .               ? ? ?
+?  T               ? ? ?
++  **************c + ? ?
++  @c*             + ? ?
++  aa              + ? ?
 
 > accuse leila kowalski on the street with the copper kettle
 

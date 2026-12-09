@@ -58,6 +58,11 @@ func journalRememberedVerb(b *Town, sentence string) (string, bool) {
 	if tail, ok := strings.CutPrefix(sentence, "You eat "); ok && b.eats() {
 		return b.fillPhrase("journal-outcome-verb-eat", "I ate "+tail, map[string]string{"tail": " " + tail}), true // eating.go
 	}
+	if tail, ok := strings.CutPrefix(sentence, "You crack open "); ok && b.laysEggs() {
+		egg, inside, _ := strings.Cut(strings.TrimSuffix(tail, "."), " and eat ")
+		return b.fillPhrase("journal-outcome-verb-egg", "I cracked open "+egg+" and ate "+inside+".",
+			map[string]string{"egg": egg, "inside": inside}), true // food_eggs.go
+	}
 	for _, verb := range journalOutcomeVerbList {
 		prefix := "You " + verb.present
 		tail, ok := strings.CutPrefix(sentence, prefix)

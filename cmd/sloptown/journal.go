@@ -213,7 +213,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 				lines = append([]string{rememberedObservation(place, journalTown)}, lines...)
 				describedPlace = place
 			}
-			addPassage(strings.Join(lines, " "), entry.DiscoveryGrid)
+			addPassage(strings.Join(countAlike(lines, journalTown), " "), entry.DiscoveryGrid) // counted.go
 		}
 	}
 	flushWaits()

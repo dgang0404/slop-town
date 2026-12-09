@@ -28,19 +28,20 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the closed painted door.
-  • To the south: the open wooden food stand, the salesperson, and the street phone.
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • To the south: the open wooden food stand, the open laying coop, the salesperson, and the street phone.
   • To the west: the dry mint planter.
   • In the wooden food stand: the carrot.
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .  ? ? ?
-.  .  # ? ?
-y  @  + ? ?
-.  aT # ? ?
-+  .  ? ? ?
-?  c* ? ? ?
-?  .  ? ? ?
+aa .               ? ? ?
+.  .               # ? ?
+y  @               + ? ?
+.  aT              # ? ?
++  **************c ? ? ?
+?  c*              ? ? ?
+?  .               ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -48,19 +49,20 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the closed painted door.
-  • To the south: the open wooden food stand, the salesperson, and the street phone.
+  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • To the south: the open wooden food stand, the open laying coop, the salesperson, and the street phone.
   • To the west: the dry mint planter.
   • In the wooden food stand: the carrot.
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .  ? ? ?
-.  .  # ? ?
-y  @  + ? ?
-.  aT # ? ?
-+  .  ? ? ?
-?  c* ? ? ?
-?  .  ? ? ?
+aa .               ? ? ?
+.  .               # ? ?
+y  @               + ? ?
+.  aT              # ? ?
++  **************c ? ? ?
+?  c*              ? ? ?
+?  .               ? ? ?
 
 > wait until evening
 

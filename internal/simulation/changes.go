@@ -49,6 +49,7 @@ func (b *Town) townChanges(tick int64) {
 		}
 	}
 	b.findBody(tick) // A mystery's victim, the morning after (crime.go).
+	b.layEggs(tick)  // food_eggs.go
 	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= errandsMorning {
 		b.ErrandsDay = today
 		b.morningErrands(today)

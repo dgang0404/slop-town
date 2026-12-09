@@ -29,19 +29,20 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the closed painted door.
-  • To the south: the open painted food stand, the steward, and the street phone.
+  • In the laying coop: five bacon eggs and six hamburger eggs.
+  • To the south: the open painted food stand, the open laying coop, the steward, and the street phone.
   • To the west: the dry mint planter.
   • In the painted food stand: the pear.
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, and the steward.
 
-aa .  ? ? ?
-.  .  # ? ?
-y  @  + ? ?
-.  aT # ? ?
-+  c* ? ? ?
-?  .  ? ? ?
-?  .  ? ? ?
+aa .            ? ? ?
+.  .            # ? ?
+y  @            + ? ?
+.  aT           # ? ?
++  c*           ? ? ?
+?  ***********c ? ? ?
+?  .            ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -49,19 +50,20 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the closed painted door.
-  • To the south: the open painted food stand, the steward, and the street phone.
+  • In the laying coop: five bacon eggs and six hamburger eggs.
+  • To the south: the open painted food stand, the open laying coop, the steward, and the street phone.
   • To the west: the dry mint planter.
   • In the painted food stand: the pear.
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, and the steward.
 
-aa .  ? ? ?
-.  .  # ? ?
-y  @  + ? ?
-.  aT # ? ?
-+  c* ? ? ?
-?  .  ? ? ?
-?  .  ? ? ?
+aa .            ? ? ?
+.  .            # ? ?
+y  @            + ? ?
+.  aT           # ? ?
++  c*           ? ? ?
+?  ***********c ? ? ?
+?  .            ? ? ?
 
 > wait until evening
 
@@ -118,20 +120,21 @@ You are on the street.
   • Inside the bakeshop: the bakeshop phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
-  • To the south: the open painted food stand, the street phone, and Arjun Walsh (lying still).
+  • In the laying coop: five bacon eggs and six hamburger eggs.
+  • To the south: the open painted food stand, the open laying coop, the street phone, and Arjun Walsh (lying still).
   • To the west: the dry mint planter.
   • In the bakeshop doorway: the cook and the steward.
   • In the painted food stand: the pear.
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, the cook, the steward, and Arjun Walsh (the shopkeeper at the hardware shop).
 
-aa .  ?   ? ?
-.  .  #   ? .
-y  @  /aa * T
-.  T  #   ? .
-+  c* ?   ? ?
-?  .  ?   ? ?
-?  a  ?   ? ?
+aa .            ?   ? ?
+.  .            #   ? .
+y  @            /aa * T
+.  T            #   ? .
++  c*           ?   ? ?
+?  ***********c ?   ? ?
+?  a            ?   ? ?
 
 > walk to arjun walsh
 

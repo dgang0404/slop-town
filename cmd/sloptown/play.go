@@ -454,6 +454,14 @@ func (s townSession) showScene(out io.Writer, scene simulation.Scene) {
 	if s.narrator != nil {
 		s.narrator.rememberFaces(scene) // Named here, not again as they come and go.
 	}
+	var town *simulation.Town
+	if s.narrator != nil {
+		if s.narrator.town == nil && s.liveTown != nil {
+			s.narrator.town = s.liveTown() // The first scene makes a stored town.
+		}
+		town = s.narrator.town
+	}
+	scene.Text = countAlikeText(scene.Text, town) // counted.go
 	if s.narrator != nil && s.narrator.pretty {
 		fmt.Fprintln(out, tidyScene(scene.Text, s.narrator.dim)+"\n\n"+scene.Grid)
 		if !s.narrator.keyShown {

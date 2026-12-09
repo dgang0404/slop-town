@@ -2,9 +2,9 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The base game with no mod, on a town that isn't the seed-42 bakery. The workplace is a confectionery, and the street also has a bookshop and a sweet shop. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own, and replayed at version 244, when eating came in, to eat the apple for breakfast.
+The base game with no mod, on a town that isn't the seed-42 bakery. The workplace is a confectionery, and the street also has a bookshop and a sweet shop. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own, replayed at version 244, when eating came in, to eat the apple for breakfast, and at version 245, when the laying coop came in, to take a bacon egg for lunch.
 
-The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket and eats it, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they go into the sweet shop to talk with Oluwaseun Chowdhury and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” They wait out the afternoon on the street and are home by early evening. They sleep, wake in the small hours and go back out to the table.
+The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket and eats it, examines the laying coop (“five bacon eggs, two nugget eggs and two hamburger eggs”) and takes a bacon egg, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they crack open the bacon egg for lunch and go into the sweet shop to talk with Oluwaseun Chowdhury and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” They wait out the afternoon on the street and are home by early evening. They sleep, wake in the small hours and go back out to the table.
 
 Reading this day turned up three fixes:
 - **Version 238:** a long wait or walk no longer repeats, on its next step, a line it has just told. Before, the workers pottering in the doorway were placed “To the south” twice in a row, and Aisha Delacroix “drew closer” twice.
@@ -37,19 +37,20 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the closed wooden door.
-  • To the south: the open wooden food basket, the salesperson, and the street phone.
+  • In the laying coop: five bacon eggs, two nugget eggs, and two hamburger eggs.
+  • To the south: the open wooden food basket, the open laying coop, the salesperson, and the street phone.
   • To the west: the dry mint planter.
   • In the wooden food basket: the apple.
   • To the southwest: the closed Lindqvist door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .  ? ? ?
-.  .  # ? ?
-y  @  + ? ?
-.  aT # ? ?
-+  .  ? ? ?
-?  c* ? ? ?
-?  .  ? ? ?
+aa .          ? ? ?
+.  .          # ? ?
+y  @          + ? ?
+.  aT         # ? ?
++  *********c ? ? ?
+?  c*         ? ? ?
+?  .          ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -65,10 +66,18 @@ Available actions
   examine the wooden door // take a closer look
   open the wooden door // open it
   knock on the wooden door // knock and see who answers
+  walk to the bacon egg // walk over there
+  examine the bacon egg // take a closer look
+  walk to the nugget egg // walk over there
+  examine the nugget egg // take a closer look
+  walk to the hamburger egg // walk over there
+  examine the hamburger egg // take a closer look
   walk to the wooden food basket // walk over there
   examine the wooden food basket // take a closer look
   walk to the guest // walk over there
   examine the guest // take a closer look
+  walk to the laying coop // walk over there
+  examine the laying coop // take a closer look
   examine the mint planter // take a closer look
   water the mint planter // water the plant
   examine the salesperson // take a closer look
@@ -136,6 +145,14 @@ You take the apple.
 
 You eat the apple.
 
+> examine the laying coop
+
+You find the laying coop open with five bacon eggs, two nugget eggs and two hamburger eggs inside, two hens, a cow and a pig dozing in the straw behind it.
+
+> take the bacon egg
+
+You take the bacon egg.
+
 > go into the confectionery
 
 You walk toward the confectionery.
@@ -146,6 +163,7 @@ You enter the confectionery.
 You are in the confectionery.
   • To the east: the confectionery phone.
   • To the west: the open wooden door.
+  • You carry the bacon egg.
   • Outside on the street: the dry mint planter, the chef, and the salesperson.
   • To the north: the closed chest.
   • Beside you: the prep bench.
@@ -175,7 +193,7 @@ You reach the clerk. The clerk looks up and sees it's you.
 
 > hi clerk
 
-You say, “Hi.” The clerk nods. “Good to see you again.”
+You say, “Hi.” The clerk replies, “Good to see you again.”
 
 > talk to the clerk
 What do you say?
@@ -194,7 +212,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 6
 
-You ask if there's anything you can help with. The clerk replies, “Not right now, thanks.”
+You ask if there's anything you can help with. The clerk smiles. “Not right now, thanks.”
 What do you say?
   1. How are you holding up?
   2. I won't keep you. Take care.
@@ -256,26 +274,30 @@ You notice Oluwaseun Chowdhury to the south, a familiar face (the confectioner a
 Oluwaseun Chowdhury goes out of sight.
 It is around noon now.
 
+> eat the bacon egg
+
+You crack open the bacon egg and eat the rashers of bacon inside.
+
 > look
 You are on the street.
   • To the west: the clerk (at the table) and the guest (at the table).
-  • To the south: the open wooden food basket and the street phone.
+  • In the laying coop: two nugget eggs, four bacon eggs, and two hamburger eggs.
+  • To the south: the open wooden food basket, the open laying coop, and the street phone.
   • To the southwest: the damp mint planter and the closed Lindqvist door.
   • Familiar faces: the clerk and the guest.
 
-aa @ # ? ?
-.  . # ? ?
-y  . ? ? ?
-.  T # ? ?
-+  . ? ? ?
-?  c ? ? ?
-?  . ? ? ?
+aa @         # ? ?
+.  .         # ? ?
+y  .         ? ? ?
+.  T         # ? ?
++  ********c ? ? ?
+?  c         ? ? ?
+?  .         ? ? ?
 
 > go into the sweet shop
 
 You walk toward the sweet shop.
-  • In the confectionery doorway: the chef and the salesperson.
-  • Beside you: the chef and the salesperson.
+  • To the south: the chef and the salesperson.
   • To the southeast: the closed door of the bookshop.
   • To the southwest: the closed door of the sweet shop.
 You go into the sweet shop.
@@ -295,7 +317,7 @@ You are in the sweet shop.
 
 > hi oluwaseun chowdhury
 
-You say, “Hi.” Oluwaseun Chowdhury replies, “Good to see you again.”
+You say, “Hi.” Oluwaseun Chowdhury nods. “Good to see you again.”
 
 > talk to oluwaseun chowdhury
 What do you say?
@@ -314,7 +336,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You ask how he's holding up. Oluwaseun Chowdhury replies, “Doing all right, thank you.”
+You ask how he's holding up. Oluwaseun Chowdhury nods. “Doing all right, thank you.”
 What do you say?
   1. I won't keep you. Take care.
   2. Is there anything I can help you with?
@@ -360,7 +382,7 @@ You are in the bookshop.
 
 > hi aisha delacroix
 
-You say, “Hi.” Aisha Delacroix replies, “Well, look who it is! Good to see you again.”
+You say, “Hi.” Aisha Delacroix grins. “Well, look who it is! Good to see you again.”
 
 > talk to aisha delacroix
 What do you say?
@@ -424,20 +446,21 @@ It is evening now. Aisha Delacroix passes close by.
 You are on the street.
 You'd like some time to yourself.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • To the north: the open wooden food basket and the street phone.
+  • In the laying coop: two nugget eggs, four bacon eggs, and two hamburger eggs.
+  • To the north: the open wooden food basket, the open laying coop, and the street phone.
   • To the east: the closed door of the bookshop.
   • To the west: the closed door of the sweet shop.
   • Beside you: Aisha Delacroix.
   • To the northeast: the closed Chowdhury door.
   • Familiar faces: the clerk, the guest, and Aisha Delacroix (the bookseller at the bookshop).
 
-aa .  ? ? ?
-.  .  ? ? ?
-?  .  ? ? ?
-?  T  ? ? ?
-?  .  ? ? ?
-#  c  + ? ?
-+  @a + ? ?
+aa .         ? ? ?
+.  .         ? ? ?
+?  .         ? ? ?
+?  T         ? ? ?
+?  ********c ? ? ?
+#  c         + ? ?
++  @a        + ? ?
 
 > wait until late evening
 
@@ -480,18 +503,19 @@ You are on the street.
   • Inside the confectionery: the confectionery phone, the chef (sitting), the salesperson (sitting), and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open wooden door.
-  • To the south: the open wooden food basket and the street phone.
+  • In the laying coop: two nugget eggs, four bacon eggs, and two hamburger eggs.
+  • To the south: the open wooden food basket, the open laying coop, and the street phone.
   • To the west: the mint planter with new leaves.
   • To the southwest: the closed Lindqvist door.
   • Familiar faces: the clerk, the guest, the chef, and the salesperson.
 
-aa . ? ? ?
-.  . # ? .
-Y  @ / * Taa
-.  T # ? .
-+  . ? ? ?
-?  c ? ? ?
-?  . ? ? ?
+aa .         ? ? ?
+.  .         # ? .
+Y  @         / * Taa
+.  T         # ? .
++  ********c ? ? ?
+?  c         ? ? ?
+?  .         ? ? ?
 
 > walk to the clerk
 

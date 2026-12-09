@@ -44,7 +44,7 @@ func (b *Town) eat(actorID string, actor SpatialEntity, itemID string) (spatialE
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-carrying", "You aren't carrying that.")
 	}
 	return spatialEffect{kind: "item_eaten", payload: EventPayload{Target: itemID},
-		message:  b.fillPhrase("eat-done", "You eat the "+item.Name+".", map[string]string{"name": item.Name}),
+		message:  b.eatLine(item), // An egg is cracked open (food_eggs.go).
 		entityID: actorID, entity: actor}, nil
 }
 

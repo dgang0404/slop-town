@@ -300,6 +300,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				lines[0] = "You " + n.mark(verb) + " " + rest
 			}
 		}
+		lines = countAlike(lines, n.town) // counted.go
 		if n.pretty {
 			fmt.Fprintln(out, tidy(lines, n.dim))
 		} else {

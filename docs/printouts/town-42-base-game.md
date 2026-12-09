@@ -30,19 +30,20 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the closed painted door.
-  • To the south: the open painted food basket, the porter, and the street phone.
+  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • To the south: the open painted food basket, the open laying coop, the porter, and the street phone.
   • To the west: the dry mint planter.
   • In the painted food basket: the carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .  # ? ?
-y  @  + ? ?
-.  T  # ? ?
-aa a  ? ? ?
-+  .  ? ? ?
-?  .  ? ? ?
-?  .  ? ? ?
-?  c* ? ? ?
+.  .             # ? ?
+y  @             + ? ?
+.  T             # ? ?
+aa a             ? ? ?
++  .             ? ? ?
+?  .             ? ? ?
+?  ************c ? ? ?
+?  c*            ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -59,10 +60,18 @@ Available actions
   examine the painted door // take a closer look
   open the painted door // open it
   knock on the painted door // knock and see who answers
+  walk to the nugget egg // walk over there
+  examine the nugget egg // take a closer look
+  walk to the bacon egg // walk over there
+  examine the bacon egg // take a closer look
+  walk to the hamburger egg // walk over there
+  examine the hamburger egg // take a closer look
   walk to the painted food basket // walk over there
   examine the painted food basket // take a closer look
   walk to the guest // walk over there
   examine the guest // take a closer look
+  walk to the laying coop // walk over there
+  examine the laying coop // take a closer look
   walk to the door of the greengrocer's // walk over there
   examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
@@ -291,7 +300,8 @@ You stop waiting. Lina Rossi passes close by.
 > look
 You are on the street.
   • To the west: the clerk (at the table) and the guest (at the table).
-  • To the south: the open painted food basket and Lina Rossi.
+  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • To the south: the open painted food basket, the open laying coop, and Lina Rossi.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the damp mint planter.
   • In the painted food basket: the carrot.
@@ -299,14 +309,14 @@ You are on the street.
   • To the southeast: the closed Moreau door at number 2.
   • Familiar faces: the clerk, the guest, and Lina Rossi.
 
-.  .  # ? ?
-y  .  ? ? ?
-.  T  # ? ?
-aa @  # ? ?
-+  a  + ? ?
-?  .  ? ? ?
-?  .  ? ? ?
-?  c* ? ? ?
+.  .             # ? ?
+y  .             ? ? ?
+.  T             # ? ?
+aa @             # ? ?
++  a             + ? ?
+?  .             ? ? ?
+?  ************c ? ? ?
+?  c*            ? ? ?
 
 > hi lina rossi
 
@@ -509,10 +519,18 @@ Available actions
   examine the painted door // take a closer look
   close the painted door // close it
   knock on the painted door // knock and see who answers
+  walk to the nugget egg // walk over there
+  examine the nugget egg // take a closer look
+  walk to the bacon egg // walk over there
+  examine the bacon egg // take a closer look
+  walk to the hamburger egg // walk over there
+  examine the hamburger egg // take a closer look
   walk to the painted food basket // walk over there
   examine the painted food basket // take a closer look
   walk to the guest // walk over there
   examine the guest // take a closer look
+  walk to the laying coop // walk over there
+  examine the laying coop // take a closer look
   walk to the door of the greengrocer's // walk over there
   examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
@@ -566,7 +584,8 @@ You spend a minute looking yourself over in the pocket mirror. Strength: 2 of 10
 You are on the street.
   • To the west: the clerk (at the table) and the guest (at the table).
   • The clerk is smiling.
-  • To the south: the open painted food basket.
+  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • To the south: the open painted food basket and the open laying coop.
   • You carry the pocket mirror.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the mint planter with clipped stems.
@@ -575,14 +594,14 @@ You are on the street.
   • To the southeast: the closed Moreau door at number 2.
   • Familiar faces: the clerk, the guest, the baker, and the porter.
 
-.  .  # ? ?
-y  aa ? ? ?
-.  T  # ? ?
-aa @  # ? ?
-+  .  + ? ?
-?  .  ? ? ?
-?  .  ? ? ?
-?  c* ? ? ?
+.  .             # ? ?
+y  aa            ? ? ?
+.  T             # ? ?
+aa @             # ? ?
++  .             + ? ?
+?  .             ? ? ?
+?  ************c ? ? ?
+?  c*            ? ? ?
 
 > talk to the clerk
 What do you say?
@@ -753,7 +772,8 @@ You are on the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
-  • To the south: the open painted food basket and the street phone.
+  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • To the south: the open painted food basket, the open laying coop, and the street phone.
   • You carry the pocket mirror.
   • To the west: the mint planter with new leaves.
   • In the bakery doorway: the baker and the porter.
@@ -761,14 +781,14 @@ You are on the street.
   • In the painted food basket: the carrot.
   • Familiar faces: the clerk, the guest, the baker, and the porter.
 
-.  .  #   ? .
-Y  @  /aa * T
-.  T  #   ? .
-aa .  ?   ? ?
-+  .  ?   ? ?
-?  .  ?   ? ?
-?  .  ?   ? ?
-?  c* ?   ? ?
+.  .             #   ? .
+Y  @             /aa * T
+.  T             #   ? .
+aa .             ?   ? ?
++  .             ?   ? ?
+?  .             ?   ? ?
+?  ************c ?   ? ?
+?  c*            ?   ? ?
 
 > walk to the clerk
 

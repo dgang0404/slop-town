@@ -43,7 +43,7 @@ The same rules apply to the player and to every townsperson. Nothing here is sho
 Each step is its own content version, built and printed in order.
 
 1. **Eating.** An `eat` command for food someone carries, open to the player and townsfolk alike. Eaten food is gone from the world but stays on record. Others who see it are told. The stand's food can be eaten.
-2. **Food eggs.** Hamburger, nugget and bacon eggs from the catalog. Home pantries and the street's food stand are stocked with them and refill each morning. Animals laying them comes with animals.
+2. **Food eggs.** Hamburger, nugget and bacon eggs from the catalog, laid each morning in a laying coop on the street, with a few in the player's pantry. The animals are part of the coop's description for now; animals of their own come later.
 3. **Townsfolk eat.** Breakfast at home and a midday meal, alone or together, with the bonus for eating together.
 4. **Talking about the eggs.** A topic with replies by nature, some breaking the fourth wall a little.
 5. **Hunger.** Once a day, and the hungry ailment.
@@ -64,3 +64,15 @@ Anyone can `eat` food they carry, the player and townsfolk by the same rule (`ea
 - **What the player sees:** “You eat the apple.”, and the journal says “I ate the apple.” “eat the salesperson” answers “You can't eat the salesperson.”, and food not in hand answers “You aren't carrying that.” “eat the apple // eat it” appears in the actions list when you carry food, and help mentions “eat NAME”.
 
 `TestAnyoneCanEatFoodTheyCarry` has the player eat the stand's food and the clerk eat an apple at the table while the player watches. It checks the food is gone, the meal is noted, the player remembers seeing it, and the clerk can't be eaten. `TestOlderTownsDontEat` keeps food out of older towns.
+
+## Step 2 — food eggs (version 245, 9 December 2026)
+
+The base game's food is laid (`food_eggs.go`).
+- **The laying coop** stands on the street beside the food stand, open to anyone: “two hens, a cow and a pig dozing in the straw behind it”. By six each morning it fills again to hold enough for everyone in town and two to spare. Which egg each animal lays is seeded per town and per day.
+- **The eggs.** A hen lays a nugget egg, a cow a hamburger egg, a pig a bacon egg. Names and contents are catalog phrases. Every egg is food and feeds the same; foods that do different things belong in a foodie pack.
+- **Eating an egg** cracks it open: “You crack open the bacon egg and eat the rashers of bacon inside.”, remembered as “I cracked open the bacon egg and ate the rashers of bacon inside.” Examining one finds it “smooth and warm, smelling faintly of rashers of bacon”.
+- **Home.** The player's home starts with three eggs, in a house's pantry or a smaller home's one cupboard, box or trunk.
+- **Identical things counted.** From this version, identical things in one place are told once: “In the laying coop: five bacon eggs, two nugget eggs, and two hamburger eggs.” The same goes for the journal (“I saw five bacon eggs in the laying coop.”) and for examining the coop. Asking for “the nugget egg” among identical ones takes any of them without a choice. Eating, dropping, giving, putting, using or reading one means the one in hand. A choice lists each place once.
+
+`TestTheCoopLaysEachMorning` checks a full coop and a stocked home on the first day, then no refill later that day or before six the next morning, and a refill to full after that. `TestEatingAnEggCracksItOpen` checks the wording and that unknown or older-town eggs are refused. `TestCountWords` checks plurals and number words.
+

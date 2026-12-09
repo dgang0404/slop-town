@@ -30,9 +30,20 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	case Container:
 		if target.Open {
 			var contents []string
+			counts := map[string]int{}
 			for _, seen := range view.Targets {
 				if b.Entities[seen.Ref].Placement.HolderID == ref {
+					if b.laysEggs() && counts[seen.Name] > 0 {
+						counts[seen.Name]++ // Identical things, counted (counted.go).
+						continue
+					}
+					counts[seen.Name] = 1
 					contents = append(contents, "the "+seen.Name)
+				}
+			}
+			for i, thing := range contents {
+				if n := counts[thing[len("the "):]]; n > 1 {
+					contents[i] = CountWord(n) + " " + Plural(thing[len("the "):])
 				}
 			}
 			switch len(contents) {

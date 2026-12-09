@@ -1434,3 +1434,12 @@ The owner moved food, hunger and sleep into the base game and settled how they w
 
 The seed-11 ordinary day now eats its apple for breakfast; nothing else in it changes. The other nine printouts don't change.
 
+Checked: `go test -timeout 45m ./...` passes (simulation 1404 s) and `scripts/check-phase-0.sh` passes (simulation 1303 s), with smoke hash 60261db1…96b5 on both runs.
+
+## Food eggs (version 245, 9 December 2026)
+
+Step 2 of the [food and sleep plan](food-and-sleep.md): the base game's food is laid. A laying coop beside the food stand fills each morning with nugget, hamburger and bacon eggs, enough for everyone in town. The player's home starts with three. Eating one cracks it open: “You crack open the bacon egg and eat the rashers of bacon inside.” Identical things in one place are now told once, counted: “In the laying coop: five bacon eggs, two nugget eggs, and two hamburger eggs.” Asking for one of them doesn't make you choose. [Details](food-and-sleep.md#step-2--food-eggs-version-245-9-december-2026)
+
+All ten printouts gain the coop on the street. The seed-11 ordinary day also takes a bacon egg after breakfast and eats it at noon. Its seeded gestures shift with the extra steps (“nods” for “replies”), and nothing else changes.
+
+Checked: `go test -timeout 45m ./...` passes (simulation 1790 s) and `scripts/check-phase-0.sh` passes (simulation 2211 s), with smoke hash 60261db1…96b5 on both runs. All ten printouts replayed and read.
