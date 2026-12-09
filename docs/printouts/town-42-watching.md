@@ -184,7 +184,7 @@ Day 1 of spring, year 1, 7:18 (early morning).
 
 You wait.
 You notice Lina Rossi to the south, a familiar face.
-You stop waiting. Lina Rossi comes up to you.
+You stop waiting. Lina Rossi passes close by.
 
 > wait until evening
 
@@ -195,7 +195,7 @@ Kenji Moreau goes out of sight.
 You notice Julia Achterberg to the south, a familiar face (the bookseller at the bookshop).
 Lina Rossi comes back into view, to the north.
   • Julia Achterberg goes out of sight.
-You stop waiting. Lina Rossi comes up to you.
+You stop waiting. Lina Rossi passes close by.
 
 > time
 Day 1 of spring, year 1, 8:45 (morning).
@@ -210,7 +210,7 @@ Kenji Moreau goes out of sight.
   • The baker is smiling.
   • To the north: the baker and the porter.
 You notice Caspian Osei to the south, a familiar face.
-You stop waiting. Caspian Osei comes up to you. The mint planter is now putting out new leaves.
+You stop waiting. Caspian Osei passes close by. The mint planter is now putting out new leaves.
 
 > wait until evening
 
@@ -218,28 +218,28 @@ You wait.
 Caspian Osei goes out of sight.
   • To the north: the baker and the porter.
 Caspian Osei comes back into view, to the north.
-You stop waiting. Caspian Osei comes up to you.
+You stop waiting. Caspian Osei passes close by.
 
 > wait until evening
 
 You wait.
 Caspian Osei goes out of sight.
 You notice Imani Kowalski to the south, a familiar face.
-You stop waiting. Imani Kowalski comes up to you.
+You stop waiting. Imani Kowalski passes close by.
 
 > wait until evening
 
 You wait.
 Imani Kowalski goes out of sight.
 Imani Kowalski comes back into view, to the north.
-You stop waiting. Imani Kowalski comes up to you.
+You stop waiting. Imani Kowalski passes close by.
 
 > wait until evening
 
 You wait.
 Imani Kowalski goes out of sight.
   • To the north: the baker and the porter.
-You stop waiting. Luis Moreau comes up to you.
+You stop waiting. Luis Moreau passes close by.
 
 > wait until evening
 

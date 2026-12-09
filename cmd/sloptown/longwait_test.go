@@ -33,7 +33,7 @@ func TestEveryStopSaysWhy(t *testing.T) {
 			continue
 		}
 		stops++
-		if line == "You stop waiting." || !(strings.Contains(line, "You see ") || strings.Contains(line, "You notice ") || strings.Contains(line, " comes up to you") || strings.Contains(line, " comes in") || strings.Contains(line, "You hear ") || strings.Contains(line, "You catch ") || strings.Contains(line, "says") || strings.Contains(line, "“")) {
+		if line == "You stop waiting." || !(strings.Contains(line, "You see ") || strings.Contains(line, "You notice ") || strings.Contains(line, " comes up to you") || strings.Contains(line, " passes close by") || strings.Contains(line, " comes in") || strings.Contains(line, "You hear ") || strings.Contains(line, "You catch ") || strings.Contains(line, "says") || strings.Contains(line, "“")) {
 			t.Fatal("a wait stopped without a reason:", line)
 		}
 	}

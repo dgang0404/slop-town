@@ -286,7 +286,7 @@ Enter a number, or type cancel or another command to move on.
 
 You wait.
 You notice Lina Rossi to the south, a familiar face.
-You stop waiting. Lina Rossi comes up to you.
+You stop waiting. Lina Rossi passes close by.
 
 > look
 You are on the street.
@@ -359,7 +359,7 @@ Lina Rossi goes out of sight.
 You notice Julia Achterberg to the south, a familiar face (the bookseller at the bookshop).
 Julia Achterberg goes out of sight.
 Lina Rossi comes back into view, to the north.
-You stop waiting. Lina Rossi comes up to you.
+You stop waiting. Lina Rossi passes close by.
   • Kenji Moreau comes back into view, to the south.
 
 > wait until noon
@@ -464,7 +464,7 @@ You go out onto the street.
 > wait until afternoon
 
 You wait.
-You stop waiting. Caspian Osei comes up to you.
+You stop waiting. Caspian Osei passes close by.
   • Familiar face: Caspian Osei.
 
 > time
@@ -484,7 +484,7 @@ You find the mint planter putting out new leaves, a brass watering spout over th
 > wait an hour
 
 You wait.
-You stop waiting. Caspian Osei comes up to you.
+You stop waiting. Caspian Osei passes close by.
   • Beside you: the baker and the porter.
   • In the bakery doorway: Caspian Osei.
 
@@ -617,7 +617,7 @@ Cancelled.
 > wait until evening
 
 You notice Imani Kowalski to the south, a familiar face.
-You stop waiting. Imani Kowalski comes up to you.
+You stop waiting. Imani Kowalski passes close by.
 
 > hi imani kowalski
 
@@ -666,14 +666,14 @@ Cancelled.
 You wait.
 Imani Kowalski goes out of sight.
 Imani Kowalski comes back into view, to the north.
-You stop waiting. Imani Kowalski comes up to you.
+You stop waiting. Imani Kowalski passes close by.
 
 > wait until evening
 
 You wait.
 Imani Kowalski goes out of sight.
   • To the north: the baker and the porter.
-You stop waiting. Luis Moreau comes up to you.
+You stop waiting. Luis Moreau passes close by.
 
 > wait until evening
 

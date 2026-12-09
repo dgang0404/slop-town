@@ -320,7 +320,7 @@ You knock on the Osei door. Caspian Osei opens the door a crack, sees it's you, 
 
 You wait.
 You notice Julia Achterberg to the south, a familiar face (the bookseller at the bookshop).
-You stop waiting. Julia Achterberg comes up to you.
+You stop waiting. Julia Achterberg passes close by.
 
 > wait until evening
 
@@ -338,20 +338,20 @@ You stop waiting. You catch a few words nearby, but not who said them.
 > wait until evening
 
 You wait.
-You stop waiting. Kenji Moreau comes up to you.
+You stop waiting. Kenji Moreau passes close by.
   • Familiar face: Kenji Moreau (walking out with Julia Achterberg, a man).
 
 > wait until evening
 
 You wait.
 You hear a knock.
-You stop waiting. Kenji Moreau comes up to you.
+You stop waiting. Kenji Moreau passes close by.
 
 > wait until evening
 
 Kenji Moreau goes out of sight.
 You notice Imani Kowalski to the south, a familiar face.
-You stop waiting. Imani Kowalski comes up to you.
+You stop waiting. Imani Kowalski passes close by.
 
 > wait until evening
 
@@ -363,7 +363,7 @@ You stop waiting. You catch a few words nearby, but not who said them.
 > wait until evening
 
 You wait.
-You stop waiting. Caspian Osei comes up to you.
+You stop waiting. Caspian Osei passes close by.
 You remember the story Caspian Osei told you that wasn't true.
 
 > talk to caspian osei

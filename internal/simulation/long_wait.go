@@ -80,6 +80,10 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 					if b.hasGrief() && b.homeAt(b.Entities[actorID].Placement.Cell) != nil && !earlier.hasTarget(t.Ref) {
 						return true, " " + capitalized(name) + " comes in." // Into the home, not necessarily to you (grief.go).
 					}
+					if b.ContentVersion >= passingByVersion && b.isTownsfolk(t.Ref) {
+						who := capitalized(name) // Out on their day, passing by, not coming to you (passing_by.go).
+						return true, " " + b.fillPhrase("wait-passes-by", who+" passes close by.", map[string]string{"Who": who})
+					}
 					return true, " " + capitalized(name) + " comes up to you."
 				}
 				return true, ""

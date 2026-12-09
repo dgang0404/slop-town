@@ -68,7 +68,7 @@ y  @  + ? ?
   • You notice the chef inside the confectionery, a familiar face.
 The chef has a small smile at the corners of their mouth.
 You notice Noah Kim to the south, a familiar face (Pablo Kim's child).
-You stop waiting. Noah Kim comes up to you. The painted door is now open.
+You stop waiting. Noah Kim passes close by. The painted door is now open.
   • Inside the confectionery: the salesperson.
 
 > go home

@@ -284,7 +284,7 @@ Enter a number, or type cancel or another command to move on.
 
 You wait.
 You notice Rowan Popescu to the south, a familiar face.
-You stop waiting. Rowan Popescu comes up to you.
+You stop waiting. Rowan Popescu passes close by.
 
 > look
 You are on the street.
@@ -355,7 +355,7 @@ You notice Kenji Moreau to the south, a familiar face (walking out with Malik Ra
 Kenji Moreau goes out of sight.
 Rowan Popescu goes out of sight.
 Rowan Popescu comes back into view, to the north.
-You stop waiting. Rowan Popescu comes up to you.
+You stop waiting. Rowan Popescu passes close by.
   • Kenji Moreau comes back into view, to the south.
 
 > wait until noon
@@ -462,7 +462,7 @@ You go out onto the street.
 > wait until afternoon
 
 You wait.
-You stop waiting. Yuki Thistlewood comes up to you.
+You stop waiting. Yuki Thistlewood passes close by.
   • Familiar face: Yuki Thistlewood.
 
 > time
@@ -482,7 +482,7 @@ You find the mint planter putting out new leaves, a brass watering spout over th
 > wait an hour
 
 You wait.
-You stop waiting. Yuki Thistlewood comes up to you.
+You stop waiting. Yuki Thistlewood passes close by.
   • Beside you: the baker and the porter.
   • In the bakery doorway: Yuki Thistlewood.
 
@@ -615,7 +615,7 @@ Cancelled.
 > wait until evening
 
 You notice Ruth Castillo to the south, a familiar face.
-You stop waiting. Ruth Castillo comes up to you.
+You stop waiting. Ruth Castillo passes close by.
 
 > hi ruth castillo
 
@@ -664,14 +664,14 @@ Cancelled.
 You wait.
 Ruth Castillo goes out of sight.
 Ruth Castillo comes back into view, to the north.
-You stop waiting. Ruth Castillo comes up to you.
+You stop waiting. Ruth Castillo passes close by.
 
 > wait until evening
 
 You wait.
 Ruth Castillo goes out of sight.
   • To the north: the baker and the porter.
-You stop waiting. Anwen Popescu comes up to you.
+You stop waiting. Anwen Popescu passes close by.
 
 > wait until evening
 

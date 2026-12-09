@@ -352,3 +352,7 @@ A confectionery's chef is asked “How's the cake today?” [Details](depth.md#w
 ## A conversation ends a quiet stretch (version 233, 8 December 2026)
 
 A morning spent talking isn't “quiet” any more. [Details](depth.md#a-conversation-ends-a-quiet-stretch-version-233-8-december-2026)
+
+## Passing by, told as passing by (version 234, 8 December 2026)
+
+“Lina Rossi passes close by.”, not “comes up to you”, when nobody says a word. Open for the owner: whether passing by should stop a wait at all. [Details](depth.md#passing-by-told-as-passing-by-version-234-8-december-2026)

@@ -68,7 +68,7 @@ y  @  + ? ?
   • You notice the chef inside the confectionery, a familiar face.
 The chef has a small smile at the corners of their mouth.
 You notice Noah Kim to the south, a familiar face (Pablo Kim's child).
-You stop waiting. Noah Kim comes up to you. The painted door is now open.
+You stop waiting. Noah Kim passes close by. The painted door is now open.
   • Inside the confectionery: the salesperson.
 
 > go home
@@ -214,14 +214,14 @@ y  aa ? ? ?
 
 You wait.
   • To the north: the chef and the salesperson.
-You stop waiting. Leopold Fischer comes up to you.
+You stop waiting. Leopold Fischer passes close by.
   • Familiar face: Leopold Fischer (walking out with Leila Kowalski, a nonbinary person).
 
 > wait until evening
 
 You wait.
 You hear a knock.
-You stop waiting. Leopold Fischer comes up to you.
+You stop waiting. Leopold Fischer passes close by.
   • To the south: Leopold Fischer.
 
 > wait until evening
@@ -230,7 +230,7 @@ You wait.
 Leopold Fischer goes out of sight.
   • To the north: the chef and the salesperson.
 You notice Oskar Dubois to the south, a familiar face.
-You stop waiting. Oskar Dubois comes up to you.
+You stop waiting. Oskar Dubois passes close by.
 
 > wait 10
 
@@ -334,14 +334,14 @@ You take the copper kettle.
 > wait 60
 
 You wait.
-You stop waiting. Maya Kim comes up to you.
+You stop waiting. Maya Kim passes close by.
   • Familiar face: Maya Kim (Pablo Kim's child).
 
 > wait 60
 
 You wait.
 Maya Kim goes out of sight.
-You stop waiting. Leila Kowalski comes up to you.
+You stop waiting. Leila Kowalski passes close by.
 
 > look
 You are on the street.

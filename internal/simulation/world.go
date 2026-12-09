@@ -395,6 +395,7 @@ const (
 	// fearWaysVersion (113, in fear_ways.go): fear varies by person in weapon disposal, confiding and shutting out or going quiet.
 	// longActionWordingVersion (129, in action_wording.go): long rests, kneads and watering lines come from the catalog.
 	// ordinaryPlayProofVersion (192, in ordinary_play_proof.go): multi-seed bakery-free ordinary play proof for depth item 4.
+	// passingByVersion (234, in passing_by.go): known townsfolk passing by don't stop a wait.
 	// talkBreaksVersion (233, in talk_breaks.go): a conversation ends a quiet stretch.
 	// heardSympathyVersion (232, in heard_sympathy.go): overheard sympathy ends a quiet stretch.
 	// workplaceGoodsVersion (231, in workplace_goods.go): talk of the batch names what's baked.
@@ -504,7 +505,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = talkBreaksVersion
+	latestContentVersion = passingByVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

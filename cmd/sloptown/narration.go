@@ -218,7 +218,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			if !seen {
 				continue // Noticed once the talk pauses.
 			}
-		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref || strings.Contains(turn.Message, obj.Name+" comes up to you") || strings.Contains(turn.Message, obj.Name+" comes in")); detail != "" {
+		} else if detail := n.describeTarget(obj, current, explained[obj.Ref], obj.Ref == arrival.Ref || strings.Contains(turn.Message, obj.Name+" comes up to you") || strings.Contains(turn.Message, obj.Name+" passes close by") || strings.Contains(turn.Message, obj.Name+" comes in")); detail != "" {
 			if face, ok := familiarFace(now.Recognition); ok && strings.HasPrefix(detail, "You notice ") && !n.known[obj.Ref+now.Recognition] {
 				// Noticed and known in one: “You notice Ravi Silva to the south, a familiar face.”
 				detail = strings.TrimSuffix(detail, ".") + ", " + face + "."

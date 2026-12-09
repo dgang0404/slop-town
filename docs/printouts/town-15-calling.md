@@ -73,7 +73,7 @@ The cook is smiling.
 You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
 Ingrid Castillo goes out of sight.
 You notice Clara Murphy to the south, a familiar face.
-You stop waiting. Clara Murphy comes up to you. The painted door is now open.
+You stop waiting. Clara Murphy passes close by. The painted door is now open.
   • Inside the bakeshop: the steward.
 
 > go home

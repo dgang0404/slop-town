@@ -73,9 +73,15 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 		t.Fatal("someone known passing by stopped the wait")
 	}
 	ok, why := stops(Placement{Cell: beside})
-	if !ok || why != " "+b.Entities[someone].Name+" comes up to you." {
-		t.Fatalf("someone known coming up: %v %q", ok, why)
+	if !ok || why != " "+b.Entities[someone].Name+" passes close by." {
+		t.Fatalf("someone known passing beside you: %v %q", ok, why)
 	}
+	latest := b.ContentVersion
+	b.ContentVersion = passingByVersion - 1 // Before passing_by.go, they came up to you.
+	if ok, why := stops(Placement{Cell: beside}); !ok || why != " "+b.Entities[someone].Name+" comes up to you." {
+		t.Fatalf("an older town changed: %v %q", ok, why)
+	}
+	b.ContentVersion = latest
 	if stop := func() string {
 		_, s := b.continueWait(Proposal{Args: ActionArgs{Until: b.timeOfDay(b.now)}}, b.now, true, why)
 		return s
