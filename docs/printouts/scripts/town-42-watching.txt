@@ -39,6 +39,7 @@ go out
 walk to lina rossi
 walk to the osei door
 knock on the osei door
+walk to caspian osei
 examine the marble bookend
 accuse caspian osei on the street with the marble bookend
 story

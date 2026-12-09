@@ -44,7 +44,7 @@ Each step is its own content version, built and printed in order.
 
 1. **Eating.** An `eat` command for food someone carries, open to the player and townsfolk alike. Eaten food is gone from the world but stays on record. Others who see it are told. The stand's food can be eaten.
 2. **Food eggs.** Hamburger, nugget and bacon eggs from the catalog, laid each morning in a laying coop on the street, with a few in the player's pantry. The animals are part of the coop's description for now; animals of their own come later.
-3. **Townsfolk eat.** Breakfast at home and a midday meal, alone or together, with the bonus for eating together.
+3. **Townsfolk eat.** Breakfast at home, alone or together, with the bonus for eating together (version 246). A midday meal comes with night and the day's shape (step 6).
 4. **Talking about the eggs.** A topic with replies by nature, some breaking the fourth wall a little.
 5. **Hunger.** Once a day, and the hungry ailment.
 6. **Night.** Everyone goes home to sleep, and waking varies.
@@ -75,4 +75,16 @@ The base game's food is laid (`food_eggs.go`).
 - **Identical things counted.** From this version, identical things in one place are told once: “In the laying coop: five bacon eggs, two nugget eggs, and two hamburger eggs.” The same goes for the journal (“I saw five bacon eggs in the laying coop.”) and for examining the coop. Asking for “the nugget egg” among identical ones takes any of them without a choice. Eating, dropping, giving, putting, using or reading one means the one in hand. A choice lists each place once.
 
 `TestTheCoopLaysEachMorning` checks a full coop and a stocked home on the first day, then no refill later that day or before six the next morning, and a refill to full after that. `TestEatingAnEggCracksItOpen` checks the wording and that unknown or older-town eggs are refused. `TestCountWords` checks plurals and number words.
+
+## Step 3 — townsfolk eat (version 246, 9 December 2026)
+
+Townsfolk eat breakfast at home by the player's own actions (`meals.go`).
+- **Food within reach** can now be eaten where it is, loose or in an open container, by the same reach rule as taking it: standing at the coop, “eat the bacon egg” works without taking it first. Food in someone else's hands can't be eaten.
+- **Larders.** Each townsperson's home gains a cupboard where its plan has one. Every home's larder, the player's included, fills each morning with an egg for everyone who lives there and two to spare.
+- **Breakfast.** Each townsperson picks a minute between six and seven, different each day. A worker eats at least five minutes before setting off. Once it's time to go, they go without: on the first morning, a shop opening at seven, when the story starts, means no breakfast. At home and not yet fed, they walk to the larder, open it, eat an egg and close it again, before setting out. A larder with nothing in it means going without. Breakfast is over by ten.
+- **Eating together is better.** A meal eaten near someone who ate within the hour pleases both: on the same floor, or within three steps on the street. Each stays pleased for as long as their nature holds a pleasure. Warm people hold it longer and prickly people shorter, with a seeded lean (`pleasure.go`). Being pleased lifts mood a step. A family eats breakfast together. When the player shares a meal, their line ends “It's nicer, eating with someone.”
+- **Bad news isn't softened.** For those who lived with the dead, news of the death first ends any good spirits, as it already ended any pleasure. A brisk griever pleased by breakfast still feels the blow.
+- **A gap fixed.** A townsperson who had already offered sympathy to one mourner could call again on another once the first had gone out. From this version a word said to anyone in the home counts for the whole home.
+
+`TestTownsfolkEatBreakfast` runs seed 2, which has a family of four, through the first half hour. It checks that most townsfolk ate, that a family was pleased by eating together, and that no larder was left open. `TestEatingWithinReach` has the player eat an egg straight from the coop. `TestTheLarderFillsEachMorning` checks the townsfolk larders are stocked. `TestTownsfolkStayHome` now lets townsfolk walk to their cupboard before setting out, as long as they see nothing beyond home.
 

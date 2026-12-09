@@ -57,6 +57,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		}
 		return effect
 	}
+	if effect, ok := b.breakfast(id, e, tick, act); ok {
+		return effect // Breakfast at home first (meals.go).
+	}
 	at := e.Placement.Cell
 	if b.hasNeeds() && b.workplaceOf(id) == nil {
 		return b.neededOuting(id, e, tick, act) // Chosen by need (needs.go).

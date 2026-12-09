@@ -165,6 +165,9 @@ func (b *Town) callOn(id string, tick int64) string {
 	var choice string
 	for _, other := range home.household() {
 		e := b.Entities[other]
+		if b.eatsMeals() && slices.Contains(e.Condoled, id) {
+			return "" // Said, to someone who's since gone out (meals.go moved breakfasts).
+		}
 		if b.mourns(other) == "" || b.homeAt(e.Placement.Cell) != home || !e.aware() {
 			continue
 		}

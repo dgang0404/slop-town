@@ -10,6 +10,7 @@ look
 walk to arjun walsh
 walk to the walsh door
 knock on the walsh door
+walk to ivan walsh
 look
 talk to ivan walsh
 1

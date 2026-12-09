@@ -70,7 +70,7 @@ You wait.
   • Inside the confectionery: the confectionery phone and the prep bench.
   • You notice the chef inside the confectionery, a familiar face.
 The chef has a small smile at the corners of their mouth.
-You notice Noah Kim to the south, a familiar face (Pablo Kim's child).
+You notice Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
 You stop waiting. Noah Kim passes close by. The painted door is now open.
   • Inside the confectionery: the salesperson.
 
@@ -128,26 +128,28 @@ You reach the Kim door.
 > knock on the kim door
 
 You knock on the Kim door. Noah Kim opens the door and lets you in. You are in Pablo Kim's home, at 2 Marmalade Row.
-  • To the south: the painting.
+  • To the south: the painting, the closed pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
   • To the southeast: the armchair.
-  • Beside you: Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
   • Noah Kim's face is set hard.
   • Samuel Kim has a far-off look.
   • Familiar faces: Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
 
 > look
 You are in Pablo Kim's home, at 2 Marmalade Row.
-  • To the south: the painting.
+  • To the south: the painting, the closed pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
   • To the southeast: the armchair.
-  • Beside you: Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
   • Noah Kim's face is set hard.
   • Samuel Kim has a far-off look.
   • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
 
-@aaaa . . . .
+@     . . . .
 .     . # ? ?
-*     * # ? ?
-.     . ? ? ?
+*aaaa * # ? ?
+C     . ? ? ?
+
+> walk to ana kim
+
+You reach Ana Kim. Ana Kim looks up and sees it's you.
 
 > talk to ana kim
 What do you say?
@@ -326,7 +328,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The chef grins. “Well, look who it is! Good to see you again. Have you heard? At 8:06, I heard a knock.”
+You say, “Hello.” The chef replies, “Well, look who it is! Good to see you again. Have you heard? At 8:06, I heard a knock.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -355,7 +357,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The salesperson replies, “Hello again.”
+You say, “Hello.” The salesperson replies, “Oh. It's you. Good.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?

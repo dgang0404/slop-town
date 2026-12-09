@@ -10,6 +10,7 @@ walk to pablo kim
 walk to the kim door
 knock on the kim door
 look
+walk to ana kim
 talk to ana kim
 1
 talk to ana kim

@@ -1443,3 +1443,22 @@ Step 2 of the [food and sleep plan](food-and-sleep.md): the base game's food is 
 All ten printouts gain the coop on the street. The seed-11 ordinary day also takes a bacon egg after breakfast and eats it at noon. Its seeded gestures shift with the extra steps (“nods” for “replies”), and nothing else changes.
 
 Checked: `go test -timeout 45m ./...` passes (simulation 1790 s) and `scripts/check-phase-0.sh` passes (simulation 2211 s), with smoke hash 60261db1…96b5 on both runs. All ten printouts replayed and read.
+
+## Townsfolk eat (version 246, 9 December 2026)
+
+Step 3 of the [food and sleep plan](food-and-sleep.md). Townsfolk eat breakfast at home between six and seven by the player's own actions: they walk to the larder, open it, eat an egg and close it again. Every home's larder fills each morning, and townsfolk homes gain a cupboard (a house uses its pantry). Food within reach can be eaten where it is. A meal shared with someone who ate within the hour pleases both, each for as long as their nature holds it, unless they're grieving. [Details](food-and-sleep.md#step-3--townsfolk-eat-version-246-9-december-2026)
+
+Replaying the printouts turned up four things, all fixed:
+- **A pantry loop.** In a family of five, someone already fed closed the pantry each time another opened it, so nobody ate. The larder now stays open while anyone at home is still due to eat.
+- **Chores as news.** A grieving widow offered “At 6:44, I saw Samuel close the pantry.” as what she keeps thinking about. Eating and opening or closing a larder are no longer news offered unasked.
+- **A smile in mourning.** A child of the dead was “smiling” after a shared breakfast. Someone grieving isn't lifted by a meal.
+- **“Your bedroom” in someone else's house.** Rooms in another's home now read “in the bedroom” and “in the living room”.
+
+The full suite then caught two more. Workers ate before a seven o'clock opening and arrived late. They now eat before setting off, or skip breakfast once it's time to go. And a brisk griever cheered by breakfast took a death at even mood. For those who lived with the dead, news of the death now ends good spirits first. A gap in sympathy calls is also closed: a caller could call again on a second mourner once the first had gone out.
+
+Printouts:
+- **Walking over first.** Townsfolk visited at home now stand by their cupboard after breakfast, so five scripts walk over before talking or accusing: asking, with-mod, magic-and-mystery, watching and calling (Caspian Osei, Yuki Thistlewood, Ivan Walsh), and talking (Ana Kim).
+- **Overhearing.** Leila Kowalski no longer looks away when giving her alibi; after breakfast with company she's steadier. Its summary drops the look away, and the chapter it named moves a day later.
+- **The rest.** The base game, magic and seed-11 printouts don't change.
+
+Checked: `scripts/check-phase-0.sh` passes, running the whole test set (simulation 2052 s), with smoke hash 60261db1…96b5 on both runs. A separate `go test -timeout 45m ./...` hit its 45-minute limit in the simulation package while two other runs shared the machine; the Phase 0 run covers the same tests. All ten printouts replayed and read.

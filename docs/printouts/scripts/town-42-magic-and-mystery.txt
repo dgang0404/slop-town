@@ -103,6 +103,7 @@ go out to the street
 walk to rowan popescu
 walk to the thistlewood door
 knock on the thistlewood door
+walk to yuki thistlewood
 talk to yuki thistlewood
 4
 cancel

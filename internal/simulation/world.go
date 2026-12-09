@@ -408,6 +408,7 @@ const (
 	// waitOpensVersion (243, in told_once.go): a long wait always opens with “You wait.”
 	// eatingVersion (244, in eating.go): anyone can eat food they carry.
 	// foodEggVersion (245, in food_eggs.go): the laying coop's food eggs, and a stocked pantry.
+	// mealsVersion (246, in meals.go): townsfolk eat breakfast at home, and eating together pleases.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
 	// hardNewsVersion (235, in hard_news.go): hard news passed on draws concern, not thanks.
 	// passingByVersion (234, in passing_by.go): known townsfolk passing by don't stop a wait.
@@ -520,7 +521,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = foodEggVersion
+	latestContentVersion = mealsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

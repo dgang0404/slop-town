@@ -388,3 +388,7 @@ Food, hunger and sleep join the base game. Step 1: “eat the apple” for anyon
 ## Food eggs (version 245, 9 December 2026)
 
 A laying coop on the street lays nugget, hamburger and bacon eggs each morning, and the player's pantry starts with three. Identical things in one place are counted. [Food and sleep plan](food-and-sleep.md#step-2--food-eggs-version-245-9-december-2026)
+
+## Townsfolk eat (version 246, 9 December 2026)
+
+Townsfolk eat breakfast at home by the player's actions, every home's larder fills each morning, and eating together pleases both. [Food and sleep plan](food-and-sleep.md#step-3--townsfolk-eat-version-246-9-december-2026)

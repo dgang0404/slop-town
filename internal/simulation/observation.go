@@ -413,7 +413,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 					view.Landmarks = make(map[string]PerceptionKind)
 				}
 				view.Landmarks[id] = place
-				landmark := b.landmarkPhrase(place)
+				landmark := b.landmarkFor(actorID, place) // Not “your” bedroom in someone else's home (meals.go).
 				if e.Placement.HolderID == "" {
 					location = landmark
 				} else {

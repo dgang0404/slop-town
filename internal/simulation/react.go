@@ -142,6 +142,9 @@ func (b *Town) react(r reaction) FeltChange {
 	var felt FeltChange
 	if r.kind == memoryDeath && b.ContentVersion >= livedInVersion {
 		p.Pleased, p.PleasedFade = 0, 0 // Nobody smiles at the news of a death, even unmoved (livedin.go).
+		if home := b.homeOf(r.about); r.steps > 0 && b.eatsMeals() && p.Mood > 0 && home != nil && home.livesIn(r.who) {
+			p.Mood, p.MoodFade = 0, 0 // Living with them, good spirits from a shared breakfast don't soften it (meals.go).
+		}
 	}
 	for range r.steps {
 		switch r.feeling {

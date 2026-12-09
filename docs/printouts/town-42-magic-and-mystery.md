@@ -984,9 +984,14 @@ You reach the Thistlewood door.
 > knock on the thistlewood door
 
 You knock on the Thistlewood door. Yuki Thistlewood opens the door and lets you in. You are in Yuki Thistlewood's home, at 4 Moonwell Row.
-  • Beside you: Yuki Thistlewood and the marble bookend.
-  • To the southeast: the picture.
+  • To the east: Yuki Thistlewood.
+  • To the southeast: the closed cupboard and the picture.
   • To the south: the sofa.
+  • Beside you: the marble bookend.
+
+> walk to yuki thistlewood
+
+You reach Yuki Thistlewood. Yuki Thistlewood looks up and sees it's you.
 
 > talk to yuki thistlewood
 What do you say?
@@ -1018,7 +1023,7 @@ Cancelled.
 
 > examine the marble bookend
 
-You find the marble bookend on the floor here, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
+You find the marble bookend on the floor to the west, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
 
 > go out
 

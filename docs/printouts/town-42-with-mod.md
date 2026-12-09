@@ -984,9 +984,14 @@ You reach the Osei door.
 > knock on the osei door
 
 You knock on the Osei door. Caspian Osei opens the door and lets you in. You are in Caspian Osei's home, at 4 Honeysuckle Row.
-  • Beside you: Caspian Osei and the marble bookend.
-  • To the southeast: the picture.
+  • To the east: Caspian Osei.
+  • To the southeast: the closed cupboard and the picture.
   • To the south: the sofa.
+  • Beside you: the marble bookend.
+
+> walk to caspian osei
+
+You reach Caspian Osei. Caspian Osei looks up and sees it's you.
 
 > talk to caspian osei
 What do you say?
@@ -1018,7 +1023,7 @@ Cancelled.
 
 > examine the marble bookend
 
-You find the marble bookend on the floor here, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
+You find the marble bookend on the floor to the west, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
 
 > go out
 
@@ -1064,16 +1069,16 @@ Cancelled.
 
 You go out onto the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • To the south: Lina Rossi (lying still).
+  • To the south: Lina Rossi (lying still) and Julia Achterberg.
 
 > walk to the osei door
 
-You reach the Osei door.
-  • To the south: Julia Achterberg.
+You reach the Osei door. Julia Achterberg draws closer.
 
 > knock on the osei door
 
-You knock on the Osei door. Caspian Osei opens the door a crack, sees it's you, and shuts it again. Julia Achterberg draws closer.
+You knock on the Osei door. Caspian Osei opens the door a crack, sees it's you, and shuts it again.
+  • Beside you: Julia Achterberg.
 
 > wait until noon
 

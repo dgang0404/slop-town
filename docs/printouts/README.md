@@ -1,5 +1,9 @@
 # Printouts
 
+## Townsfolk at breakfast (version 246, 9 December 2026)
+
+Townsfolk now eat breakfast at home and stand by their cupboard after. Five scripts walk over to them before talking or accusing ([details](../plans/depth.md#townsfolk-eat-version-246-9-december-2026)).
+
 ## The laying coop (version 245, 9 December 2026)
 
 Every printout now has the laying coop on the street, its eggs counted (“In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.”). [`town-11-ordinary-day.md`](town-11-ordinary-day.md) takes a bacon egg after breakfast and cracks it open for lunch.

@@ -139,8 +139,14 @@ func TestTownsfolkStayHome(t *testing.T) {
 	b := c.town
 	for n := 1; n <= b.Population-4; n++ {
 		id := b.TownsfolkID(n)
-		if len(b.Notebooks[id]) != 0 || b.Entities[id].Placement.Cell != b.homeOf(id).Entry {
-			t.Fatal(id, b.Notebooks[id])
+		// From mealsVersion they eat breakfast at home first, and see their own cupboard and what's in it.
+		if b.Entities[id].Placement.Cell.FloorID != b.homeOf(id).FloorID {
+			t.Fatal(id, "left home")
+		}
+		for _, e := range b.Notebooks[id] {
+			if at, err := b.PositionOf(e.Target); e.Target != "" && err == nil && at.FloorID != b.homeOf(id).FloorID {
+				t.Fatal(id, "saw beyond home", e)
+			}
 		}
 	}
 	if !restores(t, b, c) {

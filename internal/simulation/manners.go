@@ -94,7 +94,7 @@ func (b *Town) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
 		if f.Tick < b.now-minutesPerDay {
 			break
 		}
-		if f.Reported != 0 || told[f.SourceSequence] || !f.isObservation() || f.Subject == speaker || f.Target == speaker {
+		if f.Reported != 0 || told[f.SourceSequence] || !f.isObservation() || f.Subject == speaker || f.Target == speaker || b.chore(f) {
 			continue
 		}
 		return f, true

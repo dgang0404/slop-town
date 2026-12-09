@@ -103,6 +103,7 @@ go out to the street
 walk to lina rossi
 walk to the osei door
 knock on the osei door
+walk to caspian osei
 talk to caspian osei
 4
 cancel

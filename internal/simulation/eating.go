@@ -40,11 +40,11 @@ func (b *Town) eat(actorID string, actor SpatialEntity, itemID string) (spatialE
 	if !item.Food {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-not-food", "You can't eat the "+item.Name+".", map[string]string{"name": item.Name})
 	}
-	if item.Placement.HolderID != actorID {
+	if item.Placement.HolderID != actorID && !b.reachableFood(actorID, item) { // Or within reach (meals.go).
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-carrying", "You aren't carrying that.")
 	}
 	return spatialEffect{kind: "item_eaten", payload: EventPayload{Target: itemID},
-		message:  b.eatLine(item), // An egg is cracked open (food_eggs.go).
+		message:  b.eatLine(item) + b.togetherLine(b.mealCompanions(actorID, b.now)), // An egg is cracked open (food_eggs.go), shared (meals.go).
 		entityID: actorID, entity: actor}, nil
 }
 
@@ -52,6 +52,7 @@ func (b *Town) eat(actorID string, actor SpatialEntity, itemID string) (spatialE
 // action leaves them, when they last ate.
 func (b *Town) ate(event Event, eater *SpatialEntity) {
 	b.makeGone(event.Payload.Target)
+	b.shareMeal(eater, event.ActorID, b.mealCompanions(event.ActorID, event.Tick)) // meals.go
 	eater.AteBy = event.Tick + 1
 }
 

@@ -350,13 +350,18 @@ You reach the Osei door.
 > knock on the osei door
 
 You knock on the Osei door. Caspian Osei opens the door and lets you in. You are in Caspian Osei's home, at 4 Honeysuckle Row.
-  • Beside you: Caspian Osei and the marble bookend.
-  • To the southeast: the picture.
+  • To the east: Caspian Osei.
+  • To the southeast: the closed cupboard and the picture.
   • To the south: the sofa.
+  • Beside you: the marble bookend.
+
+> walk to caspian osei
+
+You reach Caspian Osei. Caspian Osei looks up and sees it's you.
 
 > examine the marble bookend
 
-You find the marble bookend on the floor here, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
+You find the marble bookend on the floor to the west, a chip off one corner, freshly broken. It's a heavy block of marble, with sharp corners.
 
 > accuse caspian osei on the street with the marble bookend
 

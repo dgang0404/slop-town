@@ -93,7 +93,11 @@ func (b *Town) locatedDiscovery(target ObservedTarget, text string, place Percep
 		return Discovery{Target: target, Label: target.Name, Location: LocationInventory, Text: text}
 	}
 	parse := b.discoveryLocationParse()
-	return locatedDiscoveryFromLabels(target, text, b.landmarkPhrase(place), labels, parse)
+	landmark := b.landmarkPhrase(place)
+	if other := b.othersRoom(place); other != "" && !strings.Contains(text, landmark) && strings.Contains(text, other) {
+		landmark = other // A room in someone else's home (meals.go).
+	}
+	return locatedDiscoveryFromLabels(target, text, landmark, labels, parse)
 }
 
 func locatedDiscovery(target ObservedTarget, text string, place PerceptionKind) Discovery {

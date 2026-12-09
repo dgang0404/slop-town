@@ -225,14 +225,19 @@ You reach the Osei door.
 > knock on the osei door
 
 You knock on the Osei door. Caspian Osei opens the door and lets you in. You are in Caspian Osei's home, at 4 Honeysuckle Row.
-  • Beside you: Caspian Osei and the marble bookend.
-  • To the southeast: the picture.
+  • To the east: Caspian Osei.
+  • To the southeast: the closed cupboard and the picture.
   • To the south: the sofa.
+  • Beside you: the marble bookend.
   • Familiar face: Caspian Osei.
+
+> walk to caspian osei
+
+You reach Caspian Osei. Caspian Osei looks up and sees it's you.
 
 > hi caspian osei
 
-You say, “Hi.” Caspian Osei nods. “Hello again.”
+You say, “Hi.” Caspian Osei replies, “Hello again.”
 
 > talk to caspian osei
 What do you say?

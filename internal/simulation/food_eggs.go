@@ -79,34 +79,21 @@ func (b *Town) addFood() {
 	b.Entities[b.coopID()] = SpatialEntity{Name: b.phrase("coop-name", "laying coop"), Kind: Container, Open: true,
 		Placement:   Placement{Cell: CellPosition{b.FloorID, streetWalk, int(row)}},
 		CloseDetail: b.phrase("coop-detail", "two hens, a cow and a pig dozing in the straw behind it")}
+	b.addLarders() // meals.go
 	b.layEggs(0)
-	if store := b.homeLarder(); store != "" {
+	if store := b.homeLarder(); store != "" && !b.eatsMeals() { // From mealsVersion, stocked with the rest (meals.go).
 		for n := range pantryEggs {
 			b.newEgg(fmt.Sprintf("%s/pantry-egg-%d", url.PathEscape(b.WorldID), n), layers[seededSample(b.Seed, "pantry-egg", uint64(n))%uint64(len(layers))], store)
 		}
 	}
 }
 
-// homeLarder is where the player's home keeps food: a house's pantry, or the
-// one cupboard, box or trunk a smaller home has.
+// homeLarder is where the player's home keeps food (meals.go).
 func (b *Town) homeLarder() string {
 	if b.Home == nil {
 		return ""
 	}
-	var stores []string
-	for id, e := range b.Entities {
-		if e.Kind == Container && e.Placement.Cell.FloorID == b.Home.FloorID && e.Placement.HolderID == "" {
-			if e.Name == "pantry" {
-				return id
-			}
-			stores = append(stores, id)
-		}
-	}
-	slices.Sort(stores)
-	if len(stores) == 0 {
-		return ""
-	}
-	return stores[0]
+	return b.larderOn(b.Home.FloorID)
 }
 
 // layEggs fills the coop up to what it holds, once each morning.
@@ -119,6 +106,9 @@ func (b *Town) layEggs(tick int64) {
 		return
 	}
 	b.LaidDay = day
+	if b.eatsMeals() {
+		b.stockLarders(day) // Every home's larder too (meals.go).
+	}
 	held := 0
 	for _, e := range b.Entities {
 		if e.Placement.HolderID == b.coopID() {

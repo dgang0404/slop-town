@@ -70,7 +70,7 @@ y  @            + ? ?
 You wait.
   • Inside the bakeshop: the bakeshop phone and the prep bench.
   • You notice the cook inside the bakeshop, a familiar face.
-You notice Arjun Walsh to the south, a familiar face (the shopkeeper at the hardware shop).
+You notice Arjun Walsh to the south, a familiar face (the shopkeeper at the hardware shop). Arjun Walsh is smiling.
 Arjun Walsh goes out of sight.
 The cook is smiling.
 You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
@@ -153,24 +153,29 @@ You reach the Walsh door.
 > knock on the walsh door
 
 You knock on the Walsh door. Ivan Walsh opens the door and lets you in. You are in Ivan Walsh's home, at 5 Willowbank Street.
-  • Beside you: Ivan Walsh.
+  • To the east: Ivan Walsh.
   • Ivan Walsh looks tired, and keeps busy.
-  • To the southeast: the photograph.
+  • To the southeast: the closed cupboard and the photograph.
   • To the south: the armchair.
   • Familiar face: Ivan Walsh (married to the late Arjun Walsh, a nonbinary person).
+
+> walk to ivan walsh
+
+You reach Ivan Walsh. Ivan Walsh looks up and sees it's you.
 
 > look
 You are in Ivan Walsh's home, at 5 Willowbank Street.
-  • Beside you: Ivan Walsh.
+  • To the east: Ivan Walsh.
   • Ivan Walsh looks tired, and keeps busy.
-  • To the southeast: the photograph.
-  • To the south: the armchair.
+  • To the southeast: the closed cupboard.
+  • To the south: the photograph.
+  • To the southwest: the armchair.
   • Familiar face: Ivan Walsh (married to the late Arjun Walsh, a nonbinary person).
 
-? #  # ? ?
-# @a . . #
-# *  * . #
-? #  # # ?
+? # # # ?
+# . @ a #
+# * * C #
+? # # # ?
 
 > talk to ivan walsh
 What do you say?
@@ -209,6 +214,7 @@ You stop waiting. Ingrid Castillo comes in.
 
 You wait.
 You stop waiting. You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry about Arjun.” Ivan Walsh answers, “There's a lot to see to. But it's kind of you.”
+  • Beside you: Ingrid Castillo.
 
 > wait until evening
 

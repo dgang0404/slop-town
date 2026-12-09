@@ -20,6 +20,7 @@ walk to lina rossi
 examine lina rossi
 walk to the osei door
 knock on the osei door
+walk to caspian osei
 hi caspian osei
 talk to caspian osei
 4
