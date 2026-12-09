@@ -1393,3 +1393,20 @@ Reading the seed-42 base game's book: day 1 ended “I brought the clerk what he
 The base game, the mystery, hedge magic and both stacked now end day 1 “The afternoon passed pleasantly on the street. The night passed peacefully at home.” Asking reads “The morning passed quietly at home. The night passed quietly at home.” for day 1, and day 2 ends “I told Caspian Osei their story didn't hold up. The night passed quietly at home.” Seed-28 overhearing reads “Nothing happened all afternoon on the street. Nothing happened all night at home.” `TestSleepEndsAQuietStretch` and `TestBedtimeToMorningIsTheNight` check both, with the older version. `TestTheDayInAFewLines` now expects a morning and an afternoon at home for a player asleep from 11:00.
 
 The full offline Go suite passed (simulation 1473 s). The Phase 0 check passed (simulation 1418 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 237; the six named above changed.
+
+## An ordinary day on seed 11 (versions 238–240, 9 December 2026)
+
+A fresh printout of an ordinary day with no mod, [seed 11's confectionery village](../printouts/town-11-ordinary-day.md), to read everyday wording away from the seed-42 bakery. Three fixes came out of it:
+
+- **A step doesn't repeat the last one (238).** A long wait or walk is told one step at a time, so workers pottering in a doorway were placed “To the south: the chef and the salesperson.” twice in a row, and a neighbour coming along the street “drew closer” twice. From version 238 a step leaves out a line the step before it told; a step that told nothing doesn't reset that (`told_once.go`, terminal `narration.go`). In the seed-42 watching printout this drops a repeated “To the north: the baker and the porter.” and a repeated “Julia Achterberg moves farther away.”
+- **A worker's check-in answer goes to coworkers (239).** The worker who hears both circles answers a check-in it overheard with the shift's news, “Two trays.”, to the one who asked (the old bakery puzzle, `resident.go`). The chef and the salesperson overheard the player ask the guest “How are you holding up?” and each said “Two trays.” to the player. Nothing printed those words, and the second stopped the player's wait until noon after one minute with a bare “You stop waiting.”, so the sweet shop and the bookshop were still shut when the player tried them. From version 239 that answer is said only to a staff member (`shift_talk.go`); the aside answer, “At noon.”, still goes to whoever asked.
+- **Out of view is said so (240).** Naming something that isn't in view answered “You can't reach that target.” From version 240 it is “You can't see that from here.” (catalog row `fail-not-in-sight`, `not_in_sight.go`), from the simulation's target choice and the terminal's alike. Older towns keep the old words.
+
+`TestTellsOnceIsVersioned`, `TestCheckInAnswerOnlyToCoworkers` and `TestNamingWhatIsOutOfSight` check each against the older version.
+
+Also found, for the owner, not changed:
+- Nothing eats. The apple taken from the food basket is carried all day; “eat the apple” isn't a command.
+- Small talk isn't a moment of the story (a choice made at version 233), so a day spent talking with five people is told “Nothing happened all morning on the street. Nothing happened all afternoon on the street. Nothing happened all night at home.” A line such as “I passed the time of day with the clerk and Aisha Delacroix.” would need small talk to count as a beat.
+- The clerk and the guest are at the table at two in the morning, and the chef and the salesperson sit in the confectionery all night.
+
+The full offline Go suite passed (simulation 2101 s). The Phase 0 check passed (simulation 2000 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 237; only watching changed, by the two repeated lines named above. The new seed-11 printout was played at 240.

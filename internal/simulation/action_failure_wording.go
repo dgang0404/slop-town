@@ -81,7 +81,7 @@ func (b *Town) selectTarget(view Observation, query string, byName bool, observe
 		if view.hasTarget(query) {
 			return query, nil
 		}
-		return "", b.targetUnavailable()
+		return "", b.notInSight()
 	}
 	matches := view.MatchingTargets(query)
 	if observed != "" {
@@ -90,11 +90,11 @@ func (b *Town) selectTarget(view Observation, query string, byName bool, observe
 				return observed, nil
 			}
 		}
-		return "", b.targetUnavailable()
+		return "", b.notInSight()
 	}
 	switch len(matches) {
 	case 0:
-		return "", b.targetUnavailable()
+		return "", b.notInSight()
 	case 1:
 		return matches[0].Ref, nil
 	default:

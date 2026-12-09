@@ -1,0 +1,56 @@
+what can I do here?
+hi salesperson
+talk to the salesperson
+2
+cancel
+walk to the food basket
+take the apple
+go into the confectionery
+look
+go out to the street
+water the mint planter
+walk to the clerk
+hi clerk
+talk to the clerk
+6
+cancel
+tasks
+hi guest
+talk to the guest
+2
+cancel
+places
+wait until noon
+look
+go into the sweet shop
+look
+hi oluwaseun chowdhury
+talk to oluwaseun chowdhury
+2
+1
+cancel
+go out to the street
+go into the bookshop
+look
+hi aisha delacroix
+talk to aisha delacroix
+3
+cancel
+go out to the street
+wait until afternoon
+walk to the mint planter
+examine the mint planter
+story
+wait until evening
+look
+wait until late evening
+go home
+sleep
+time
+go out
+look
+walk to the clerk
+talk to the table
+1
+story
+book

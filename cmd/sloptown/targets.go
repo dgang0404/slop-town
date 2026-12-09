@@ -145,6 +145,9 @@ func prepareCommand(action simulation.ActionKind, args simulation.ActionArgs, sc
 	if !cmd.ByName {
 		for _, n := range []promptChoice{cmd.target, cmd.container} {
 			if n.phrase != "" && n.ref == "" && len(n.options) == 0 {
+				if town != nil {
+					return townCommand{}, town.NotInSightMessage()
+				}
 				return townCommand{}, "You can't reach that target."
 			}
 		}

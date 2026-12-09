@@ -1,5 +1,9 @@
 # Printouts
 
+## An ordinary day on seed 11 (versions 238–240, 9 December 2026)
+
+[`town-11-ordinary-day.md`](town-11-ordinary-day.md) is the base game with no mod, on a confectionery village rather than the seed-42 bakery: small talk, the apple, the mint, the sweet shop and the bookshop, then home and back out. Reading it fixed a step of a wait repeating the last step's lines (238), a worker's shift answer said to the player and printed nowhere, which stopped a wait with a bare “You stop waiting.” (239), and “You can't reach that target.” for something out of view (240).
+
 ## Multi-seed village ordinary play (version 192, 7 December 2026)
 
 [`village-ordinary-play.md`](village-ordinary-play.md) records what `TestTownFreeTownOrdinaryPlay` proves on seven village seeds: catalog starting workplace (not `bakery`), street food through restart, legacy workplace entry, and greeting. Seed 42 bakery reopen stays in `TestTownTownSaveStillWelcomesLegacyCommands`. The routine seed-42 base-game transcript ([`town-42-base-game.md`](town-42-base-game.md)) was reprinted at version 194 and its book updated at version 195. Its script now speaks to the current cast. The other seed-42 printouts still show the earlier cast. Phase 0 and the seed-42 smoke hash passed on the prior push checkpoint (`60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`).

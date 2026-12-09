@@ -25,6 +25,7 @@ type turnNarrator struct {
 	pretty   bool                                // The tidy layout (pretty.go).
 	told     map[string]simulation.VisibleDetail // Each thing as last seen, for not retelling it unchanged.
 	keyShown bool                                // The map's key has been shown this session.
+	lastTold []string                            // The last step's lines, not repeated by the next (told_once.go).
 }
 
 func (n *turnNarrator) narrLine(id, fallback string, vars map[string]string) string {
@@ -267,6 +268,15 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				map[string]string{"direction": n.mark(string(cmd.Args.Direction))}))
 		} else {
 			lines = append(lines, message)
+		}
+	}
+	if n.town.TellsOnce() {
+		told := lines
+		if continuing {
+			lines = slices.DeleteFunc(slices.Clone(lines), func(line string) bool { return slices.Contains(n.lastTold, line) })
+		}
+		if len(told) > 0 || !continuing {
+			n.lastTold = told // A step that told nothing leaves the last one's lines as the last told.
 		}
 	}
 	if len(lines) != 0 {

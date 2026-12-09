@@ -388,8 +388,10 @@ func (b *Town) residentBothCircles(speaker string) []spatialEffect {
 			message: b.dialogueMessage(x, b.Entities[to].Name), entityID: speaker, entity: b.Entities[speaker]}
 	}
 	var effects []spatialEffect
-	if effect := say(checkIn.Subject, "Two trays."); effect.kind != "" {
-		effects = append(effects, effect)
+	if b.shiftTalkTo(checkIn.Subject) { // A coworker's check-in, not one overheard from outside (shift_talk.go).
+		if effect := say(checkIn.Subject, "Two trays."); effect.kind != "" {
+			effects = append(effects, effect)
+		}
 	}
 	if effect := say(aside.Subject, asideLine); effect.kind != "" {
 		effects = append(effects, effect)

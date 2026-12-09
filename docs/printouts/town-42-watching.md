@@ -208,7 +208,6 @@ Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
   • To the north: the baker and the porter.
   • The baker is smiling.
-  • To the north: the baker and the porter.
 You notice Caspian Osei to the south, a familiar face.
 You stop waiting. Caspian Osei passes close by. The mint planter is now putting out new leaves.
 
@@ -257,7 +256,6 @@ You walk toward the mint planter.
   • Julia Achterberg moves farther away.
 You reach the mint planter.
   • Beside you: the baker and the porter.
-  • Julia Achterberg moves farther away.
 
 > wait until night
 

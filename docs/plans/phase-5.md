@@ -368,3 +368,7 @@ Passing on that someone is having a hard time draws “I'm sorry to hear that.�
 ## Bedtime ends a quiet stretch (version 237, 9 December 2026)
 
 “The afternoon passed pleasantly on the street. The night passed peacefully at home.”, not one “day … at home”. [Details](depth.md#bedtime-ends-a-quiet-stretch-version-237-9-december-2026)
+
+## An ordinary day on seed 11 (versions 238–240, 9 December 2026)
+
+A new mystery-free printout. A wait no longer repeats its last step's lines, a worker's “Two trays.” no longer stops the player's wait unseen, and “You can't see that from here.” replaces “You can't reach that target.” [Details](depth.md#an-ordinary-day-on-seed-11-versions-238240-9-december-2026)
