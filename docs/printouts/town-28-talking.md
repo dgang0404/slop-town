@@ -27,11 +27,11 @@ Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • To the east: the closed painted door.
+  • To the east: a closed painted door.
   • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
-  • To the south: the open wooden food stand, the open laying coop, the salesperson, and the street phone.
-  • To the west: the dry mint planter.
-  • In the wooden food stand: the carrot.
+  • To the south: an open wooden food stand, an open laying coop, the salesperson, and a street phone.
+  • To the west: a dry mint planter.
+  • In the wooden food stand: a carrot.
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
@@ -48,11 +48,11 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 > look
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • To the east: the closed painted door.
+  • To the east: a closed painted door.
   • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
-  • To the south: the open wooden food stand, the open laying coop, the salesperson, and the street phone.
-  • To the west: the dry mint planter.
-  • In the wooden food stand: the carrot.
+  • To the south: an open wooden food stand, an open laying coop, the salesperson, and a street phone.
+  • To the west: a dry mint planter.
+  • In the wooden food stand: a carrot.
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
@@ -67,7 +67,7 @@ y  @               + ? ?
 > wait until evening
 
 You wait.
-  • Inside the confectionery: the confectionery phone and the prep bench.
+  • Inside the confectionery: a confectionery phone and a prep bench.
   • You notice the chef inside the confectionery, a familiar face.
 The chef has a small smile at the corners of their mouth.
 You notice Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
@@ -113,7 +113,7 @@ You go out onto the street.
 > walk to pablo kim
 
 You walk toward Pablo Kim.
-  • Inside the confectionery: the closed chest.
+  • Inside the confectionery: a closed chest.
   • To the southeast: the closed Kim door.
   • To the southeast: the closed door of the florist's.
   • To the southwest: the closed door of the bookshop.
@@ -128,8 +128,8 @@ You reach the Kim door.
 > knock on the kim door
 
 You knock on the Kim door. Noah Kim opens the door and lets you in. You are in Pablo Kim's home, at 2 Marmalade Row.
-  • To the south: the painting, the closed pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
-  • To the southeast: the armchair.
+  • To the south: a painting, a closed pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
+  • To the southeast: an armchair.
   • Noah Kim's face is set hard.
   • Samuel Kim has a far-off look.
   • Familiar faces: Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).

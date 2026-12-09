@@ -399,14 +399,22 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 				"person": capitalizeFirst(personName(obj.Name)), "verb": n.mark("comes back into view"), "location": now.Location,
 			})
 		}
+		person := personName(obj.Name)
+		if now.First {
+			person = indefinite(obj.Name) // A first sight (first_sight.go).
+		}
 		return n.narrLine("narr-notice-person", "You notice {person} {location}.", map[string]string{
-			"person": n.mark(personName(obj.Name)), "location": now.Location,
+			"person": n.mark(person), "location": now.Location,
 		})
 	case !seen && n.town.QuietWalks() && n.toldUnchanged(obj.Ref, now) && !isPerson(now.State):
 		return "" // Back in view as it was when last seen (connected_beats.go).
 	case !seen:
+		label := "the " + now.Label
+		if now.First {
+			label = indefinite(now.Label) // A first sight (first_sight.go).
+		}
 		return n.narrLine("narr-see-thing", "You see {label} {location}.", map[string]string{
-			"label": n.mark("the " + now.Label), "location": now.Location,
+			"label": n.mark(label), "location": now.Location,
 		})
 	case scene.Landmarks[obj.Ref] != "" && scene.Landmarks[obj.Ref] != n.previous.Landmarks[obj.Ref] &&
 		!(n.town.ConnectsBeats() && scene.Self.Place != n.previous.Self.Place && now.Cell == was.Cell && now.Holder == was.Holder):

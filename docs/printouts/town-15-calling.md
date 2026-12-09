@@ -28,11 +28,11 @@ Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • To the east: the closed painted door.
+  • To the east: a closed painted door.
   • In the laying coop: five bacon eggs and six hamburger eggs.
-  • To the south: the open painted food stand, the open laying coop, the steward, and the street phone.
-  • To the west: the dry mint planter.
-  • In the painted food stand: the pear.
+  • To the south: an open painted food stand, an open laying coop, the steward, and a street phone.
+  • To the west: a dry mint planter.
+  • In the painted food stand: a pear.
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, and the steward.
 
@@ -49,11 +49,11 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 > look
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • To the east: the closed painted door.
+  • To the east: a closed painted door.
   • In the laying coop: five bacon eggs and six hamburger eggs.
-  • To the south: the open painted food stand, the open laying coop, the steward, and the street phone.
-  • To the west: the dry mint planter.
-  • In the painted food stand: the pear.
+  • To the south: an open painted food stand, an open laying coop, the steward, and a street phone.
+  • To the west: a dry mint planter.
+  • In the painted food stand: a pear.
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, and the steward.
 
@@ -68,7 +68,7 @@ y  @            + ? ?
 > wait until evening
 
 You wait.
-  • Inside the bakeshop: the bakeshop phone and the prep bench.
+  • Inside the bakeshop: a bakeshop phone and a prep bench.
   • You notice the cook inside the bakeshop, a familiar face.
 You notice Arjun Walsh to the south, a familiar face (the shopkeeper at the hardware shop). Arjun Walsh is smiling.
 Arjun Walsh goes out of sight.
@@ -139,7 +139,7 @@ y  @            /aa * T
 > walk to arjun walsh
 
 You walk toward Arjun Walsh.
-  • Inside the bakeshop: the closed chest.
+  • Inside the bakeshop: a closed chest.
   • To the southeast: the closed Castillo door.
   • To the southeast: the closed door of the sweet shop.
   • To the southwest: the closed door of the hardware shop.
@@ -155,8 +155,8 @@ You reach the Walsh door.
 You knock on the Walsh door. Ivan Walsh opens the door and lets you in. You are in Ivan Walsh's home, at 5 Willowbank Street.
   • To the east: Ivan Walsh.
   • Ivan Walsh looks tired, and keeps busy.
-  • To the southeast: the closed cupboard and the photograph.
-  • To the south: the armchair.
+  • To the southeast: a closed cupboard and a photograph.
+  • To the south: an armchair.
   • Familiar face: Ivan Walsh (married to the late Arjun Walsh, a nonbinary person).
 
 > walk to ivan walsh

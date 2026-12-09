@@ -209,6 +209,9 @@ func JournalSightingLine(b *Town, sight Discovery, lastSeen bool) string {
 		"{landmark}", sight.Landmark, "{object}", sight.Label,
 		"{bearing}", sight.Bearing, "{container}", sight.Container,
 	).Replace(template)
+	if !lastSeen && (sight.First || b.journalFirstSight(sight)) {
+		line = strings.Replace(line, "the "+sight.Label, indefinite(sight.Label)+" "+sight.Label, 1) // first_sight.go
+	}
 	return journalOwnHome.Replace(line)
 }
 

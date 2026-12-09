@@ -29,11 +29,11 @@ Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
-  • To the east: the closed painted door.
+  • To the east: a closed painted door.
   • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
-  • To the south: the open painted food basket, the open laying coop, the porter, and the street phone.
-  • To the west: the dry mint planter.
-  • In the painted food basket: the carrot.
+  • To the south: an open painted food basket, an open laying coop, the porter, and a street phone.
+  • To the west: a dry mint planter.
+  • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
 .  .             # ? ?
@@ -89,7 +89,7 @@ Available actions
 > walk to the porter
 
 You reach the porter. The porter looks up and sees it's you. The painted door is now open.
-  • Inside the bakery: the closed cupboard.
+  • Inside the bakery: a closed cupboard.
   • Beside you: the porter.
   • You notice Luis Moreau to the south, a familiar face (the greengrocer at the greengrocer's).
 
@@ -130,7 +130,7 @@ Enter a number, or type cancel or another command to move on.
 > go into the bakery
 
 You walk toward the bakery. The porter goes back to work.
-  • Inside the bakery: the bakery phone and the prep bench.
+  • Inside the bakery: a bakery phone and a prep bench.
   • Beside you: the baker.
 You reach the bakery doorway.
 You enter the bakery.
@@ -398,7 +398,7 @@ You walk toward the greengrocer's.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed Osei door.
 You go into the greengrocer's.
-  • To the east: the shelf.
+  • To the east: a shelf.
   • Beside you: Luis Moreau.
 
 > look

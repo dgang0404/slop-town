@@ -211,20 +211,21 @@ type Town struct {
 	Seed              int64
 	GeneratorVersion  int
 	ContentVersion    int
-	Cells             [][]TownCell      // Rows north to south; bakeryHeight rows, and more for a town's street.
-	Home              *Home             `json:",omitempty"` // The player's place to live, on a floor of its own.
-	Quests            []Quest           `json:",omitempty"` // Residents' requests and what they give back.
-	Content           *TownContent      `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
-	Town              string            `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
-	Population        int               `json:",omitempty"` // How many residents live in town, the four included.
-	Homes             []Home            `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
-	Street            string            `json:",omitempty"` // The ID of the street's name, from the street names list.
-	Businesses        []Business        `json:",omitempty"` // The town's businesses besides the bakery.
-	ErrandsDay        int64             `json:",omitempty"` // The last town day requests came and went (changes.go).
-	LaidDay           int64             `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
-	Mystery           *Mystery          `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
-	PrepCell          CellPosition      `json:",omitempty"`
-	Phrases           map[string]string `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
+	Cells             [][]TownCell                // Rows north to south; bakeryHeight rows, and more for a town's street.
+	Home              *Home                       `json:",omitempty"` // The player's place to live, on a floor of its own.
+	Quests            []Quest                     `json:",omitempty"` // Residents' requests and what they give back.
+	Content           *TownContent                `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Town              string                      `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
+	Population        int                         `json:",omitempty"` // How many residents live in town, the four included.
+	Homes             []Home                      `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
+	Street            string                      `json:",omitempty"` // The ID of the street's name, from the street names list.
+	Businesses        []Business                  `json:",omitempty"` // The town's businesses besides the bakery.
+	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
+	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
+	FirstSeen         map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
+	Mystery           *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
+	PrepCell          CellPosition                `json:",omitempty"`
+	Phrases           map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities          map[string]SpatialEntity
 	Contacts          []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
 	Letters           []letter                   `json:",omitempty"`
@@ -409,6 +410,7 @@ const (
 	// eatingVersion (244, in eating.go): anyone can eat food they carry.
 	// foodEggVersion (245, in food_eggs.go): the laying coop's food eggs, and a stocked pantry.
 	// mealsVersion (246, in meals.go): townsfolk eat breakfast at home, and eating together pleases.
+	// firstSightVersion (247, in first_sight.go): a thing first seen is “a”, then “the”.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
 	// hardNewsVersion (235, in hard_news.go): hard news passed on draws concern, not thanks.
 	// passingByVersion (234, in passing_by.go): known townsfolk passing by don't stop a wait.
@@ -521,7 +523,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = mealsVersion
+	latestContentVersion = firstSightVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -854,6 +856,9 @@ func (b *Town) PositionOf(id string) (CellPosition, error) {
 func (b *Town) Validate() error {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if err := b.validateGround(); err != nil {
+		return err
+	}
+	if err := b.validFirstSeen(); err != nil { // first_sight.go
 		return err
 	}
 	expectedInterior := prefix + "bakery"

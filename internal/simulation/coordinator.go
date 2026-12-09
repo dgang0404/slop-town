@@ -409,10 +409,17 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		var slipped []string
 		events, slipped = nextTown.noticeSlips(events, actorID) // slips.go
 		nextTown.advanceGrowth(events)
+		if nextTown.firstSights() && len(nextTown.FirstSeen[actorID]) == 0 {
+			// The view before a first turn was seen too (first_sight.go).
+			if before, err := town.observe(scope, actorID, nil); err == nil {
+				nextTown.noteSeen(actorID, before.Targets, next.Tick()-1)
+			}
+		}
 		scene, err = (State{Clock: &next, Town: nextTown}).Scene(scope, actorID)
 		if err != nil {
 			return reject("resolution_failed", "You cannot observe your surroundings."), nil
 		}
+		nextTown.noteSeen(actorID, scene.Targets, next.Tick()) // first_sight.go
 		var soundLines []string
 		for _, sound := range heard {
 			if sound.listener == actorID {

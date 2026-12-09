@@ -64,6 +64,7 @@ type ObserverDetail struct {
 
 // VisibleDetail describes a target in the observer's field of view.
 type VisibleDetail struct {
+	First                          bool // Seen for the first time: “a”, not “the” (first_sight.go).
 	Label, State, Location, Holder string
 	Recognition, Expression        string
 	Cell                           CellPosition
@@ -421,8 +422,13 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 				}
 			}
 		}
-		lines = append(lines, b.sceneSeeEntityLine(label, location))
-		detail := VisibleDetail{Label: label, State: state, Location: location, Holder: e.Placement.HolderID, Cell: pos}
+		first := scene != nil && b.firstSight(actorID, id)
+		if first {
+			lines = append(lines, b.sceneSeeFirstLine(label, location)) // first_sight.go
+		} else {
+			lines = append(lines, b.sceneSeeEntityLine(label, location))
+		}
+		detail := VisibleDetail{Label: label, State: state, Location: location, Holder: e.Placement.HolderID, Cell: pos, First: first}
 		if b.ContentVersion >= relationshipContentVersion && e.Kind == Actor && b.recognizes(actorID, id) {
 			name := e.Name
 			detail.Recognition = b.fillPhrase("scene-recognize-intro", "You recognize the "+name+" from their introduction.",

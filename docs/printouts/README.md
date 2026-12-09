@@ -1,5 +1,9 @@
 # Printouts
 
+## “A” at first sight (version 247, 9 December 2026)
+
+Every printout now says “a” for what the player sees for the first time (“an open laying coop”, “a street phone”) and “the” after ([details](../plans/depth.md#a-at-first-sight-version-247-9-december-2026)).
+
 ## Townsfolk at breakfast (version 246, 9 December 2026)
 
 Townsfolk now eat breakfast at home and stand by their cupboard after. Five scripts walk over to them before talking or accusing ([details](../plans/depth.md#townsfolk-eat-version-246-9-december-2026)).

@@ -326,7 +326,8 @@ func (m *journalMemory) observe(b *Town, v Observation, page int) (place Journal
 	place = b.personalObservation(location)
 	var self, descriptions []string
 	for line := range strings.SplitSeq(details, "\n") {
-		if strings.HasPrefix(line, "You see the ") || strings.HasPrefix(line, "You carry the ") {
+		if strings.HasPrefix(line, "You see the ") || strings.HasPrefix(line, "You carry the ") ||
+			strings.HasPrefix(line, "You see a ") || strings.HasPrefix(line, "You see an ") { // A first sight (first_sight.go).
 			descriptions = append(descriptions, line)
 		} else if len(descriptions) == 0 && line != "" {
 			// Personal sensations precede the visible targets.

@@ -118,6 +118,14 @@ func locatedDiscoveryFromLabels(target ObservedTarget, text string, landmarkText
 	d := Discovery{Target: target, Label: target.Name, Location: LocationUnspecified, Text: text}
 	line, ok := strings.CutPrefix(text, "You see the ")
 	if !ok {
+		for _, a := range []string{"You see a ", "You see an "} { // A first sight (first_sight.go).
+			if line, ok = strings.CutPrefix(text, a); ok {
+				d.First = true
+				break
+			}
+		}
+	}
+	if !ok {
 		return d
 	}
 	line, ok = strings.CutSuffix(line, ".")

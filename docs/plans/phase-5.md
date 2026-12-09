@@ -392,3 +392,7 @@ A laying coop on the street lays nugget, hamburger and bacon eggs each morning, 
 ## Townsfolk eat (version 246, 9 December 2026)
 
 Townsfolk eat breakfast at home by the player's actions, every home's larder fills each morning, and eating together pleases both. [Food and sleep plan](food-and-sleep.md#step-3--townsfolk-eat-version-246-9-december-2026)
+
+## “A” at first sight (version 247, 9 December 2026)
+
+What a character sees for the first time is “a”, then “the”; familiar faces, named things and your own places stay “the”. [Details](depth.md#a-at-first-sight-version-247-9-december-2026)

@@ -11,6 +11,7 @@ type Discovery struct {
 	Landmark  string // A visible place across a threshold, recorded at the time.
 	Container string
 	Text      string // Original observation, including any unfamiliar wording.
+	First     bool   `json:",omitempty"` // Seen as “a”, for the first time (first_sight.go).
 }
 
 type DiscoveryLocation string

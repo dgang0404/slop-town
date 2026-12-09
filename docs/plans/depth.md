@@ -1469,3 +1469,23 @@ The owner noticed that every printout's command still read `sloptown bakery`. Th
 
 Checked: `go test -count=1 ./cmd/... ./internal/storage/...` passes, and the README smoke command gives hash 60261db1…96b5 twice. The simulation package isn't touched; the full suite and Phase 0 run with version 247.
 
+## “A” at first sight (version 247, 9 December 2026)
+
+The owner found the game always said “the”: the table, the clerk. They decided that a thing first seen is “a” (`first_sight.go`).
+- **First sight.** The first time a character sees something, it's “a” or “an”: “To the south: an open laying coop, the salesperson, and a street phone.” After that it's “the”.
+- **The record.** Each character who takes turns keeps their own record of when they first saw each thing. The view before their first turn counts, so the opening look is all first sights. The turn that first shows something says “a”; a look afterwards says “the”.
+- **Always “the”:**
+  - someone you know (a familiar face);
+  - anything with a name of its own (the Lindqvist door, Ana Kim);
+  - a name saying whose it is (the door of the bookshop);
+  - what you carry;
+  - your own things at home;
+  - what's at your own workplace.
+- **The journal.** Its first sightings say “a” too: “I saw an open wooden door to the northeast.”, except for people, named things and your own places.
+- **Counting.** Identical things are still counted whatever their article (“five bacon eggs”). A newly laid egg among ones already seen counts with them.
+
+All ten printouts change only in their articles: the opening look, and a first look inside each shop and home. They show the story and the book, not the journal's sighting lines. On easy, most faces are familiar, so people stay “the”. On hard, a newcomer sees “a clerk”.
+
+`TestAThingFirstSeen` checks the opening look has first sights, a stranger is “a clerk” on hard, and a named door is “the”. It also checks that after a turn nothing seen at the start is first, and that the record restores. `TestOlderTownsSayThe` keeps older towns on “the”.
+
+Checks: `go test -timeout 45m ./...` passed (simulation 2108 s). `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.

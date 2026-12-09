@@ -25,11 +25,11 @@ Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
-  • To the east: the closed painted door.
+  • To the east: a closed painted door.
   • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
-  • To the south: the open painted food basket, the open laying coop, the porter, and the street phone.
-  • To the west: the dry mint planter.
-  • In the painted food basket: the carrot.
+  • To the south: an open painted food basket, an open laying coop, the porter, and a street phone.
+  • To the west: a dry mint planter.
+  • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
 .  .             # ? ?
@@ -122,7 +122,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • Inside the bakery: the bakery phone and the prep bench.
+  • Inside the bakery: a bakery phone and a prep bench.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
@@ -135,7 +135,7 @@ You go out onto the street.
 > walk to the clerk
 
 You walk toward the clerk.
-  • Inside the bakery: the closed cupboard.
+  • Inside the bakery: a closed cupboard.
 You reach the clerk. The clerk looks up and sees it's you.
   • To the southeast: the closed Moreau door at number 2.
 
@@ -226,9 +226,9 @@ You reach the Osei door.
 
 You knock on the Osei door. Caspian Osei opens the door and lets you in. You are in Caspian Osei's home, at 4 Honeysuckle Row.
   • To the east: Caspian Osei.
-  • To the southeast: the closed cupboard and the picture.
-  • To the south: the sofa.
-  • Beside you: the marble bookend.
+  • To the southeast: a closed cupboard and a picture.
+  • To the south: a sofa.
+  • Beside you: a marble bookend.
   • Familiar face: Caspian Osei.
 
 > walk to caspian osei
@@ -277,8 +277,8 @@ You go out onto the street.
 You walk toward the greengrocer's.
   • To the northwest: the clerk (at the table) and the guest (at the table).
 You go into the greengrocer's.
-  • To the east: the shelf.
-  • Beside you: Luis Moreau and the flat iron.
+  • To the east: a shelf.
+  • Beside you: Luis Moreau and a flat iron.
   • Familiar face: Luis Moreau (the greengrocer at the greengrocer's).
 
 > hi luis moreau

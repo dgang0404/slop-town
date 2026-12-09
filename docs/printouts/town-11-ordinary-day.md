@@ -36,11 +36,11 @@ Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • To the east: the closed wooden door.
+  • To the east: a closed wooden door.
   • In the laying coop: five bacon eggs, two nugget eggs, and two hamburger eggs.
-  • To the south: the open wooden food basket, the open laying coop, the salesperson, and the street phone.
-  • To the west: the dry mint planter.
-  • In the wooden food basket: the apple.
+  • To the south: an open wooden food basket, an open laying coop, the salesperson, and a street phone.
+  • To the west: a dry mint planter.
+  • In the wooden food basket: an apple.
   • To the southwest: the closed Lindqvist door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
@@ -131,7 +131,7 @@ Cancelled.
 > walk to the food basket
 
 You walk toward the wooden food basket. The salesperson goes back to work. The wooden door is now open.
-  • Inside the confectionery: the closed chest.
+  • Inside the confectionery: a closed chest.
   • To the north: the chef and the salesperson.
   • To the southeast: the closed Delacroix door.
 You reach the wooden food basket.
@@ -301,7 +301,7 @@ You walk toward the sweet shop.
   • To the southeast: the closed door of the bookshop.
   • To the southwest: the closed door of the sweet shop.
 You go into the sweet shop.
-  • To the east: the table.
+  • To the east: a table.
   • Beside you: Oluwaseun Chowdhury.
 
 > look
@@ -366,7 +366,7 @@ You go out onto the street.
 > go into the bookshop
 
 You go into the bookshop.
-  • To the east: the table.
+  • To the east: a table.
   • Beside you: Aisha Delacroix.
 
 > look

@@ -13,7 +13,7 @@ import (
 // see five bacon eggs in the laying coop.”, and in its journal “I saw five
 // bacon eggs in the laying coop.”, not the same sentence five times. A
 // single thing among counted ones in the same place is “a nugget egg”.
-var alikePattern = regexp.MustCompile(`^(You see|I saw) the ([a-z ]+?) (in (?:the|your) [^.]+)\.$`)
+var alikePattern = regexp.MustCompile(`^(You see|I saw) (?:the|an?) ([a-z ]+?) (in (?:the|your) [^.]+)\.$`)
 
 // countAlike collapses identical sightings in lines, keeping the first's place.
 func countAlike(lines []string, town *simulation.Town) []string {
@@ -28,17 +28,21 @@ func countAlike(lines []string, town *simulation.Town) []string {
 		if m == nil {
 			continue
 		}
-		if s := alike[line]; s != nil {
+		key := m[1] + "\x00" + m[2] + "\x00" + m[3] // The same thing in the same place, “a” or “the”.
+		if s := alike[key]; s != nil {
 			s.count++
 			counted[m[1]+"\x00"+m[3]] = true
 		} else {
-			alike[line] = &seen{first: i, count: 1}
+			alike[key] = &seen{first: i, count: 1}
 		}
 	}
 	var out []string
 	for i, line := range lines {
 		m := alikePattern.FindStringSubmatch(line)
-		s := alike[line]
+		var s *seen
+		if m != nil {
+			s = alike[m[1]+"\x00"+m[2]+"\x00"+m[3]]
+		}
 		switch {
 		case m == nil || s == nil:
 			out = append(out, line)
