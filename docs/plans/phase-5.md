@@ -364,3 +364,7 @@ Passing on that someone is having a hard time draws “I'm sorry to hear that.�
 ## A long quiet night is a night (version 236, 9 December 2026)
 
 “The night passed quietly at home.”, not “The day passed quietly at home.”, after the evening's events. [Details](depth.md#a-long-quiet-night-is-a-night-version-236-9-december-2026)
+
+## Bedtime ends a quiet stretch (version 237, 9 December 2026)
+
+“The afternoon passed pleasantly on the street. The night passed peacefully at home.”, not one “day … at home”. [Details](depth.md#bedtime-ends-a-quiet-stretch-version-237-9-december-2026)

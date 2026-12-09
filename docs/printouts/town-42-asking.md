@@ -481,13 +481,13 @@ A neighbour's days in a village of 10 on Honeysuckle Row, after Hamlet.
 Chapter 1 — The story begins
 
 Day 1 of spring, year 1
-The day passed quietly at home.
+The morning passed quietly at home. The night passed quietly at home.
 
 Chapter 2 — A death · Questions · The conscience caught
 “The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Lina Rossi had died. Caspian Osei let me into their home. I found out that what Caspian Osei told me wasn't true. It rankled. The morning passed quietly on the street. I told Caspian Osei their story didn't hold up. The day passed quietly at home.
+Word came that Lina Rossi had died. Caspian Osei let me into their home. I found out that what Caspian Osei told me wasn't true. It rankled. The morning passed quietly on the street. I told Caspian Osei their story didn't hold up. The night passed quietly at home.
 
 Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2

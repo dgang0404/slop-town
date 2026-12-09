@@ -22,3 +22,17 @@ func TestLongQuietStretchMostlyNight(t *testing.T) {
 		t.Fatal("an older town changed:", got)
 	}
 }
+
+// From version 237 a long stretch whose largest part is the night is the
+// night, even under half of it: from the afternoon, asleep to morning.
+func TestBedtimeToMorningIsTheNight(t *testing.T) {
+	b := &Town{ContentVersion: sleepBreaksVersion, MinuteClock: true}
+	at := func(hour, minute int64) int64 { return (hour-7)*60 + minute }
+	if got := b.dayPart(at(15, 6), at(31, 0)); got != QuietNight {
+		t.Fatal("15:06 to 7:00 the next morning:", got)
+	}
+	b.ContentVersion = sleepBreaksVersion - 1
+	if got := b.dayPart(at(15, 6), at(31, 0)); got != QuietDay {
+		t.Fatal("an older town changed:", got)
+	}
+}

@@ -828,5 +828,5 @@ Chapter 1 — A familiar town
 “All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
-I brought the clerk what he'd asked for. The day passed pleasantly at home.
+I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The night passed peacefully at home.
 ```

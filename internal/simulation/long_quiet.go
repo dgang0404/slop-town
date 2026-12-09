@@ -20,8 +20,11 @@ func (b *Town) longStretchPart(from, to int64, part func(int64) string) string {
 		spent[part(t)]++
 	}
 	p := b.mostlyPart(from, to, part)
-	if spent[p]*2 <= to-from {
-		return ""
+	if spent[p]*2 > to-from {
+		return p
 	}
-	return p
+	if p == QuietNight && b.ContentVersion >= sleepBreaksVersion {
+		return p // From the afternoon or evening, asleep through to morning: the night (talk_breaks.go).
+	}
+	return ""
 }

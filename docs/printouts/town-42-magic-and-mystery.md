@@ -1119,7 +1119,7 @@ A neighbour's days in a village of 10 on Moonwell Row, after Hamlet.
 Chapter 1 — The story begins
 
 Day 1 of spring, year 1
-I brought the clerk what he'd asked for. The day passed pleasantly at home.
+I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The night passed peacefully at home.
 
 Chapter 2 — A death · Questions · The conscience caught · The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2

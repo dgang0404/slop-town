@@ -824,5 +824,5 @@ Chapter 1 — A familiar town
 “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 1 of spring, year 1
-I brought the clerk what he'd asked for. The day passed pleasantly at home.
+I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The night passed peacefully at home.
 ```

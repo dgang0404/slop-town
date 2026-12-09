@@ -19,7 +19,7 @@ func TestTheDayInAFewLines(t *testing.T) {
 	for _, want := range []string{
 		"Nothing much has happened today.",
 		"You lie down and go to sleep.\nLooking back on the day: The morning passed quietly at home.",
-		"The day so far: The day passed quietly at home.",
+		"The day so far: The morning passed quietly at home. The afternoon passed quietly at home.", // Asleep from 11:00 ends the morning (version 237).
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatal(want, "\n", out)

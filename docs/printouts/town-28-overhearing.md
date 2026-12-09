@@ -382,13 +382,13 @@ A neighbour's days in a village of 12 on Marmalade Row, after Hamlet.
 Chapter 1 — The story begins
 
 Day 1 of spring, year 1
-Nothing happened all day at home.
+Nothing happened all night at home.
 
 Chapter 2 — A death · Questions · The conscience caught
 “The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all day at home.
+Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street. Nothing happened all night at home.
 
 Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
