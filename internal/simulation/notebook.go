@@ -77,6 +77,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.eveningSighting(*event) // A mystery's evening (clues.go).
 	}
 	switch event.Kind {
+	case "item_eaten":
+		b.ate(*event, &effect.entity) // eating.go
 	case "crime_committed":
 		b.commitCrime(*event) // A mystery's crime (crime.go).
 		b.sawFall(*event)     // fear.go
@@ -429,6 +431,8 @@ func (b *Town) recordWitnesses(event Event) {
 		entry.Action = ActionHide // The witness sees the actor duck before cover blocks the view.
 	case "plant_harvested":
 		entry.Action = ActionHarvest
+	case "item_eaten":
+		entry.Action = ActionEat // eating.go
 	case "door_knocked":
 		entry.Action = ActionKnock
 	case "door_opened", "container_opened":
@@ -452,7 +456,8 @@ func (b *Town) recordWitnesses(event Event) {
 			continue
 		}
 		view, err := b.sightOf(event.Scope, id)
-		if err != nil || !view.hasTarget(entry.Subject) || (entry.Target != "" && !view.hasTarget(entry.Target)) ||
+		// What someone eats is seen as they eat it, though what they carry isn't (eating.go).
+		if err != nil || !view.hasTarget(entry.Subject) || (entry.Target != "" && entry.Action != ActionEat && !view.hasTarget(entry.Target)) ||
 			(entry.Container != "" && !view.hasTarget(entry.Container)) {
 			continue
 		}
@@ -706,6 +711,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 			case ActionOpen, ActionClose:
 				if kind := b.Entities[e.Target].Kind; kind != Door && kind != Container {
 					return fmt.Errorf("invalid target in a notebook sighting")
+				}
+			case ActionEat:
+				if !b.sawEaten(e) {
+					return fmt.Errorf("invalid eating sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case ActionTake, ActionDrop, ActionPut:
 				item := b.Entities[e.Target]

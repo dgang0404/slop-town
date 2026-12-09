@@ -95,6 +95,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 				offer(ActionHide, args)
 			}
 		case Item:
+			if b.eats() {
+				offer(ActionEat, args) // eating.go
+			}
 			offer(ActionTake, args)
 			offer(ActionDiscreetTake, args)
 			offer(ActionDrop, args)

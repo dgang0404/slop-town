@@ -1,5 +1,9 @@
 # Printouts
 
+## Eating in the seed-11 ordinary day (version 244, 9 December 2026)
+
+[`town-11-ordinary-day.md`](town-11-ordinary-day.md) now eats the apple from the food basket for breakfast, the first step of the [food and sleep plan](../plans/food-and-sleep.md).
+
 ## An ordinary day on seed 11 (versions 238–240, 9 December 2026)
 
 [`town-11-ordinary-day.md`](town-11-ordinary-day.md) is the base game with no mod, on a confectionery village rather than the seed-42 bakery: small talk, the apple, the mint, the sweet shop and the bookshop, then home and back out. Reading it fixed a step of a wait repeating the last step's lines (238), a worker's shift answer said to the player and printed nowhere, which stopped a wait with a bare “You stop waiting.” (239), and “You can't reach that target.” for something out of view (240).

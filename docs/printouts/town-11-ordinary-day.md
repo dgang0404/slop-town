@@ -2,17 +2,16 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The base game with no mod, on a town that isn't the seed-42 bakery. The workplace is a confectionery, and the street also has a bookshop and a sweet shop. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own.
+The base game with no mod, on a town that isn't the seed-42 bakery. The workplace is a confectionery, and the street also has a bookshop and a sweet shop. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own, and replayed at version 244, when eating came in, to eat the apple for breakfast.
 
-The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they go into the sweet shop to talk with Oluwaseun Chowdhury and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” They wait out the afternoon on the street and are home by early evening. They sleep, wake in the small hours and go back out to the table.
+The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket and eats it, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they go into the sweet shop to talk with Oluwaseun Chowdhury and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” They wait out the afternoon on the street and are home by early evening. They sleep, wake in the small hours and go back out to the table.
 
 Reading this day turned up three fixes:
 - **Version 238:** a long wait or walk no longer repeats, on its next step, a line it has just told. Before, the workers pottering in the doorway were placed “To the south” twice in a row, and Aisha Delacroix “drew closer” twice.
 - **Version 239:** the chef and the salesperson overheard the player ask the guest “How are you holding up?” and each said “Two trays.” to the player. That is the shift's answer to a coworker's check-in. The words were printed nowhere and stopped the noon wait after one minute with a bare “You stop waiting.”, so the shops were still shut when the player tried them. Now only a coworker's check-in gets that answer.
 - **Version 240:** typing “walk to the mint planter” with the planter out of view says “You can't see that from here.” instead of “You can't reach that target.”
 
-Still open, noted for the owner in the [depth plan](../plans/depth.md):
-- Nothing in the game eats: the apple is carried all day.
+Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken up in the [food and sleep plan](../plans/food-and-sleep.md):
 - The day's talk isn't a moment of the story, so the book tells a sociable day as three quiet stretches.
 - The clerk and the guest are still at the table at two in the morning, and the chef and the salesperson sit inside the confectionery all night.
 
@@ -133,6 +132,10 @@ You reach the wooden food basket.
 
 You take the apple.
 
+> eat the apple
+
+You eat the apple.
+
 > go into the confectionery
 
 You walk toward the confectionery.
@@ -146,7 +149,6 @@ You are in the confectionery.
   • Outside on the street: the dry mint planter, the chef, and the salesperson.
   • To the north: the closed chest.
   • Beside you: the prep bench.
-  • You carry the apple.
   • Familiar faces: the chef and the salesperson.
 
 ? ?  ? .  .
@@ -259,7 +261,6 @@ You are on the street.
   • To the west: the clerk (at the table) and the guest (at the table).
   • To the south: the open wooden food basket and the street phone.
   • To the southwest: the damp mint planter and the closed Lindqvist door.
-  • You carry the apple.
   • Familiar faces: the clerk and the guest.
 
 aa @ # ? ?
@@ -284,7 +285,6 @@ You go into the sweet shop.
 > look
 You are in the sweet shop.
   • To the east: the table.
-  • You carry the apple.
   • Beside you: Oluwaseun Chowdhury.
   • Familiar face: Oluwaseun Chowdhury (the confectioner at the sweet shop).
 
@@ -350,7 +350,6 @@ You go into the bookshop.
 > look
 You are in the bookshop.
   • To the east: the table.
-  • You carry the apple.
   • Beside you: Aisha Delacroix.
   • Familiar face: Aisha Delacroix (the bookseller at the bookshop).
 
@@ -428,7 +427,6 @@ You'd like some time to yourself.
   • To the north: the open wooden food basket and the street phone.
   • To the east: the closed door of the bookshop.
   • To the west: the closed door of the sweet shop.
-  • You carry the apple.
   • Beside you: Aisha Delacroix.
   • To the northeast: the closed Chowdhury door.
   • Familiar faces: the clerk, the guest, and Aisha Delacroix (the bookseller at the bookshop).
@@ -484,7 +482,6 @@ You are on the street.
   • To the east: the open wooden door.
   • To the south: the open wooden food basket and the street phone.
   • To the west: the mint planter with new leaves.
-  • You carry the apple.
   • To the southwest: the closed Lindqvist door.
   • Familiar faces: the clerk, the guest, the chef, and the salesperson.
 

@@ -179,6 +179,13 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Place: args.Place, Weapon: args.Weapon}) {
 			return spatialEffect{}, b.invalidRequest("fail-accuse-args", "Accuse someone, saying where and with what.")
 		}
+	case ActionEat:
+		if !b.eats() {
+			return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
+		}
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
 	case ActionUse, ActionRead:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, b.invalidRequest("fail-use-args", "Choose one thing to use.")
@@ -221,6 +228,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionUse {
 		return b.useItem(view.ObserverID, actor, args.Target)
+	}
+	if action == ActionEat {
+		return b.eat(view.ObserverID, actor, args.Target) // eating.go
 	}
 	if action == ActionRead {
 		return b.read(view.ObserverID, actor, args.Target)

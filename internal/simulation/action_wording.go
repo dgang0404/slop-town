@@ -358,6 +358,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.ContentVersion >= walkOverVersion {
 		ids = append(ids, walkOverPhraseIDs...)
 	}
+	if b.ContentVersion >= eatingVersion {
+		ids = append(ids, eatingPhraseIDs...)
+	}
 	if b.ContentVersion >= reputationVersion {
 		ids = append(ids, reputationPhraseIDs...)
 	}

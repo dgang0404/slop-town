@@ -1427,3 +1427,10 @@ Reading a third ordinary day, on seed 5 (the cookhouse):
 - **A wait says it began (243).** A long wait says “You wait.” only when its first minute is quiet. When that minute had news, the tidy layout began with the scene's bullets, “• To the north: the cook and the steward.”, or with “You notice Imani Kowalski to the south.” and nothing saying the player had started waiting. From version 243 a long wait always opens with “You wait.” on its own line, and the first minute's news follows as a later minute's would (`OpensWaits`, terminal `narration.go`). Nine printouts gain that line, 18 times in all; seed 11's waits all began quietly, so it's unchanged.
 
 The full offline Go suite passed (simulation 1350 s). The Phase 0 check passed (simulation 1264 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all ten replayed against 241; nine gained only the opening “You wait.”
+
+## Eating (version 244, 9 December 2026)
+
+The owner moved food, hunger and sleep into the base game and settled how they work ([food and sleep plan](food-and-sleep.md)). Step 1 is eating: anyone can `eat` food they carry, by the same rule for the player and townsfolk. Eaten food is gone but stays on record, the eater notes when they last ate, and whoever sees the eater remembers what they ate. The food stand's food is the first food. [Details](food-and-sleep.md#step-1--eating-version-244-9-december-2026)
+
+The seed-11 ordinary day now eats its apple for breakfast; nothing else in it changes. The other nine printouts don't change.
+

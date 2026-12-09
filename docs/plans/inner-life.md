@@ -8,7 +8,7 @@ The idea is to give each person more reasons of their own: who they get on with,
 - **Same rules for everyone.** The player has traits, values and needs like anyone else.
 - **Lists from packs.** The values, needs and life goals are lists, so a pack can add to them, change them or replace them, like the other lists ([content packs](../content-packs.md#lists)).
 - **Nothing scripted.** No friendship, quarrel or goal is forced. People can miss each other, and goals can fail.
-- **Mod boundaries.** Survival needs such as hunger, and anything else the [Phase 6 boundary](phase-6.md#base-game-food-and-community-realism-mods) leaves to mods, stay in mods.
+- **Mod boundaries.** Anything the [Phase 6 boundary](phase-6.md#base-game-food-and-community-realism-mods) leaves to mods stays in mods. Hunger was here too until the owner moved food, hunger and sleep into the base game on 9 December 2026 ([food and sleep](food-and-sleep.md)).
 
 ## How it fits what we have
 

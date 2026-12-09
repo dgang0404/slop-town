@@ -40,6 +40,9 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 		return b.fillPhrase("journal-saw-fall-with", fallback, map[string]string{
 			"who": s.Actor.Name, "by": s.Target.Name, "object": object,
 		})
+	case ActionEat:
+		object := "the " + s.Target.Name
+		return b.fillPhrase("journal-saw-eat", "I saw "+who+" eat "+object+".", map[string]string{"who": who, "object": object})
 	case ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionDrop, ActionPut, ActionHide:
 		object := b.objectPhrase(s)
 		action := string(s.Action)

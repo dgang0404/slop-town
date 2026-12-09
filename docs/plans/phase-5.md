@@ -380,3 +380,8 @@ A player who has lived in town a while isn't told “I went to the bakeshop for 
 ## Walk over first, and a wait says it began (versions 242–243, 9 December 2026)
 
 “You'd need to walk over to the steward first.”, not “You can't reach that target.”, and every long wait opens with “You wait.” [Details](depth.md#walk-over-first-and-a-wait-says-it-began-versions-242243-9-december-2026)
+
+## Eating (version 244, 9 December 2026)
+
+Food, hunger and sleep join the base game. Step 1: “eat the apple” for anyone carrying food, and “The clerk eats the apple.” for anyone watching. [Food and sleep plan](food-and-sleep.md)
+

@@ -184,6 +184,8 @@ type SpatialEntity struct {
 	Married              bool             `json:",omitempty"`
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
 	Gone                 bool             `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
+	Food                 bool             `json:",omitempty"` // Something to eat (eating.go).
+	AteBy                int64            `json:",omitempty"` // The tick by which this person last finished eating: the meal's tick plus one, so never zero (eating.go).
 	PickedTick           int64            `json:",omitempty"` // When a sprig was picked; it wilts a day later.
 	Measures             int              `json:",omitempty"` // Measures of flour left in a sack that has been used.
 	Weapon               string           `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
@@ -402,6 +404,7 @@ const (
 	// knownPlacesVersion (241, in known_places.go): someone long in town has no first visit to its shops.
 	// walkOverVersion (242, in walk_over.go): what's in view but out of reach says to walk over first.
 	// waitOpensVersion (243, in told_once.go): a long wait always opens with “You wait.”
+	// eatingVersion (244, in eating.go): anyone can eat food they carry.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
 	// hardNewsVersion (235, in hard_news.go): hard news passed on draws concern, not thanks.
 	// passingByVersion (234, in passing_by.go): known townsfolk passing by don't stop a wait.
@@ -514,7 +517,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = waitOpensVersion
+	latestContentVersion = eatingVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -616,6 +619,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			if err := b.addStreetFood(setup); err != nil {
 				return nil, err
 			}
+			b.markFood() // eating.go
 		}
 		b.addGoals() // After the families: someone with a partner doesn't hope to find one.
 	}
@@ -990,6 +994,9 @@ func (b *Town) Validate() error {
 			return fmt.Errorf("invalid pause for %q", id)
 		}
 		if err := b.validOuting(id, e); err != nil {
+			return err
+		}
+		if err := b.validFood(id, e); err != nil { // eating.go
 			return err
 		}
 		if err := b.validChanges(id, e); err != nil {

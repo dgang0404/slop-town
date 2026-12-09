@@ -55,6 +55,9 @@ func journalOutcomeVerbPhraseID(present string) string {
 }
 
 func journalRememberedVerb(b *Town, sentence string) (string, bool) {
+	if tail, ok := strings.CutPrefix(sentence, "You eat "); ok && b.eats() {
+		return b.fillPhrase("journal-outcome-verb-eat", "I ate "+tail, map[string]string{"tail": " " + tail}), true // eating.go
+	}
 	for _, verb := range journalOutcomeVerbList {
 		prefix := "You " + verb.present
 		tail, ok := strings.CutPrefix(sentence, prefix)

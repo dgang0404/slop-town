@@ -5,6 +5,7 @@ talk to the salesperson
 cancel
 walk to the food basket
 take the apple
+eat the apple
 go into the confectionery
 look
 go out to the street

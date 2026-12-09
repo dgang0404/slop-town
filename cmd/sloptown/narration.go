@@ -181,6 +181,10 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 			lines = append(lines, n.narrLine("narr-actor-knocks", "The {name} knocks {object}.",
 				map[string]string{"name": event.Actor.Name, "object": n.mark(object)}))
+		case simulation.ActionEat:
+			lines = append(lines, n.narrLine("narr-actor-eats", "The {name} {action}.",
+				map[string]string{"name": event.Actor.Name, "action": n.mark("eats the " + event.Target.Name)})) // eating.go
+			explained[event.Target.Ref] = event
 		case simulation.ActionOpen, simulation.ActionClose, simulation.ActionTake, simulation.ActionDrop, simulation.ActionPut, simulation.ActionHarvest:
 			object := event.ObjectPhrase()
 			if n.town != nil {
