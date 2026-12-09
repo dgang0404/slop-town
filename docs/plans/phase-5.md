@@ -360,3 +360,7 @@ A morning spent talking isn't “quiet” any more. [Details](depth.md#a-convers
 ## Hard news draws concern, not thanks (version 235, 8 December 2026)
 
 Passing on that someone is having a hard time draws “I'm sorry to hear that.” in the listener's own way, and no glow of pleasure for the teller. [Details](depth.md#hard-news-draws-concern-not-thanks-version-235-8-december-2026)
+
+## A long quiet night is a night (version 236, 9 December 2026)
+
+“The night passed quietly at home.”, not “The day passed quietly at home.”, after the evening's events. [Details](depth.md#a-long-quiet-night-is-a-night-version-236-9-december-2026)

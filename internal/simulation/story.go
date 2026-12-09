@@ -206,19 +206,12 @@ func (b *Town) dayPart(from, to int64) string {
 	case to-from >= 2*minutesPerDay:
 		return QuietDays
 	case to-from > 9*60:
+		if p := b.longStretchPart(from, to, b.partOfDay); p != "" {
+			return p // Mostly one part of the day, a night at home say (long_quiet.go).
+		}
 		return QuietDay
 	}
-	part := func(tick int64) string {
-		switch m := b.ClockMinute(tick); {
-		case m >= 5*60 && m < 12*60:
-			return QuietMorning
-		case m >= 12*60 && m < 17*60:
-			return QuietAfternoon
-		case m >= 17*60 && m < 22*60:
-			return QuietEvening
-		}
-		return QuietNight
-	}
+	part := b.partOfDay
 	if p := part(from); p == part(to-1) {
 		return p
 	}
@@ -226,6 +219,19 @@ func (b *Town) dayPart(from, to int64) string {
 		return b.mostlyPart(from, to, part) // heard_sympathy.go
 	}
 	return QuietDay
+}
+
+// partOfDay is the part of the day a tick falls in.
+func (b *Town) partOfDay(tick int64) string {
+	switch m := b.ClockMinute(tick); {
+	case m >= 5*60 && m < 12*60:
+		return QuietMorning
+	case m >= 12*60 && m < 17*60:
+		return QuietAfternoon
+	case m >= 17*60 && m < 22*60:
+		return QuietEvening
+	}
+	return QuietNight
 }
 
 // StoryLine describes a moment plainly, for developer tools.

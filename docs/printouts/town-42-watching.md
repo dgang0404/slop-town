@@ -363,7 +363,7 @@ Chapter 1 — A familiar town
 “All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
-The day passed quietly on the street. I saw Lina Rossi fall. I found Lina Rossi lying still, and she wasn't breathing. The day passed quietly at home.
+The day passed quietly on the street. I saw Lina Rossi fall. I found Lina Rossi lying still, and she wasn't breathing. The night passed quietly at home.
 
 Day 2 of spring, year 1, so far
 Caspian Osei let me into their home. I found the marble bookend, and it bore the mark of what had been done. I named Caspian Osei as the one who did it, and it all came out.

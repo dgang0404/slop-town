@@ -1379,3 +1379,9 @@ Reading the seed-42 base game: the player passed on that the porter “said she 
 The four seed-42 first-day printouts change: Lina Rossi (warmth 3) and Luis Moreau (2), both prickly, say “That's a shame.” in the base game and the mystery, as do Rowan and Anwen Popescu with hedge magic. Without those two glows, the player's good spirits come later in the day, and the mystery's second-day recap reads “Caspian Osei let me into their home” and “The morning passed quietly”, not “kindly” and “pleasantly”.
 
 The full offline Go suite passed (simulation 1440 s). The Phase 0 check passed (simulation 1426 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 235; the four named above changed.
+
+## A long quiet night is a night (version 236, 9 December 2026)
+
+Reading the seed-42 watching printout: the first chapter of the book ended “I found Lina Rossi lying still, and she wasn't breathing. The day passed quietly at home.” The stretch ran from about 20:50 to 7:00 the next morning, nearly all of it night at home. Version 232 named stretches under nine hours for the part of the day they mostly fill; longer ones were all “day”. From version 236 a stretch of nine hours up to a day that one part of the day fills more than half of is named for that part (`long_quiet.go`), so it reads “The night passed quietly at home.” A stretch spread across the day, such as 7:20 to 20:40 or 7:00 to 17:00, is still a day. `TestLongQuietStretchMostlyNight` checks these and the older version. Only the watching printout changes, by that line.
+
+The full offline Go suite passed (simulation 1453 s). The Phase 0 check passed (simulation 1443 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 236; only watching changed.
