@@ -9,7 +9,7 @@ To each of the family the menu offers first a word of sympathy, “Hard news abo
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
 ```
-go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table -town village -mod murder-mystery -seed 28 < docs/printouts/scripts/town-28-talking.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -mod murder-mystery -seed 28 < docs/printouts/scripts/town-28-talking.txt
 ```
 
 ```

@@ -67,7 +67,7 @@ func TestPhase3Acceptance(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, path := range []string{parsed, explicit} {
-		run(path, "", "bakery", "-seed", "42")
+		run(path, "", "town", "-seed", "42")
 		execSQL(t, path, "UPDATE timeline_state SET town=? WHERE world=? AND timeline=?", stocked, s.WorldID, s.TimelineID)
 		report(path, "checkpoint")
 	}
@@ -86,15 +86,15 @@ func TestPhase3Acceptance(t *testing.T) {
 				t.Fatalf("different outcome for %s at tick %d", x.RequestID, tick)
 			}
 		}
-		if scene, other := run(parsed, "", "bakery"), run(explicit, "", "bakery"); scene != other {
+		if scene, other := run(parsed, "", "town"), run(explicit, "", "town"); scene != other {
 			t.Fatalf("reopened scenes differ at tick %d", tick)
 		}
 	}
 	play := func(batch, input string) string {
-		return run(parsed, input, "bakery", "-play", "-batch", batch)
+		return run(parsed, input, "town", "-play", "-batch", batch)
 	}
 	play("enter", "open door\ne\nwalk east\nopen wooden crate\n")
-	run(explicit, "", "bakery", "-batch", "enter", "open", "bakery door", "move", "east", "move", "east", "open", "wooden crate")
+	run(explicit, "", "town", "-batch", "enter", "open", "bakery door", "move", "east", "move", "east", "open", "wooden crate")
 	compare(4)
 	mid := report(parsed, "checkpoint")
 	if other := report(explicit, "checkpoint"); mid != other || mid.Sequence != 8 || mid.Tick != 4 {
@@ -108,7 +108,7 @@ func TestPhase3Acceptance(t *testing.T) {
 	}
 	explicitHandling := []string{"-batch", "handling", "take", "wooden spoon", "put", "wooden spoon", "wooden crate",
 		"take", "wooden spoon", "put", "wooden spoon", "wooden crate", "close", "wooden crate"}
-	run(explicit, "", "bakery", explicitHandling...)
+	run(explicit, "", "town", explicitHandling...)
 	compare(9)
 	before := inspectScope(t, parsed, s)
 	// At restart both spoons are hidden. Repeating the original transcript
@@ -143,7 +143,7 @@ func TestPhase3Acceptance(t *testing.T) {
 	if strings.Count(out, "already completed") != 5 || !strings.Contains(out, "You open the wooden crate.") {
 		t.Fatalf("could not continue the batch: %s", out)
 	}
-	run(explicit, "", "bakery", append(explicitHandling, "open", "wooden crate")...)
+	run(explicit, "", "town", append(explicitHandling, "open", "wooden crate")...)
 	compare(10)
 	a, b := report(parsed, "replay", "-from", "0"), report(explicit, "replay", "-from", "0")
 	const reopenedHash = "443a7eb5d45ea97dbac0c4f17e57ec76f1010bb28ba39510f97ac95f69b82ee2"

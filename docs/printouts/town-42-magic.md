@@ -9,7 +9,7 @@ The player plays the same commands as in [the base game alone](town-42-base-game
 This is one of [the printouts of mods stacking](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
 ```
-go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table -town village -mod hedge-magic -seed 42 < docs/printouts/scripts/town-42-magic.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -mod hedge-magic -seed 42 < docs/printouts/scripts/town-42-magic.txt
 ```
 
 ```

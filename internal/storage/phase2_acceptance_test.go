@@ -56,7 +56,7 @@ func TestPhase2Acceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	run(0, "bakery", "-minute-clock=false", "-seed", "42")
+	run(0, "town", "-minute-clock=false", "-seed", "42")
 	run(0, "checkpoint", "-world", "town")
 	var events []simulation.Event
 	var receipts []simulation.Receipt
@@ -100,7 +100,7 @@ func TestPhase2Acceptance(t *testing.T) {
 		tick := i + 1
 		batch := fmt.Sprintf("step-%02d", tick)
 		// Supplying a different seed on every reopen must keep the original layout.
-		args := []string{"bakery", "-full", "-seed", "43", "-batch", batch, string(step.action), step.arg}
+		args := []string{"town", "-full", "-seed", "43", "-batch", batch, string(step.action), step.arg}
 		if tick == 5 {
 			execSQL(t, path, `CREATE TRIGGER fail_pickup BEFORE INSERT ON request_receipt WHEN NEW.request='step-05/1'
 				BEGIN SELECT RAISE(FAIL, 'injected pickup failure'); END`)
@@ -108,7 +108,7 @@ func TestPhase2Acceptance(t *testing.T) {
 				t.Fatal(out)
 			}
 			check()
-			if view := run(0, "bakery"); !strings.Contains(view, "spatula in the cupboard") {
+			if view := run(0, "town"); !strings.Contains(view, "spatula in the cupboard") {
 				t.Fatal(view)
 			}
 			execSQL(t, path, "DROP TRIGGER fail_pickup")
@@ -132,7 +132,7 @@ func TestPhase2Acceptance(t *testing.T) {
 		if out := run(0, args...); !strings.HasSuffix(out, scene) {
 			t.Fatalf("wrong action view: %s", out)
 		}
-		if out := run(0, "bakery"); out != scene {
+		if out := run(0, "town"); out != scene {
 			t.Fatalf("wrong reopened view: %s", out)
 		}
 		check()
@@ -155,14 +155,14 @@ func TestPhase2Acceptance(t *testing.T) {
 	if err != nil || !repeated || !reflect.DeepEqual(got, old.Result) {
 		t.Fatalf("late retry: %+v, %v", got, err)
 	}
-	if out := run(0, "bakery", "-batch", "step-04", "open", "cupboard"); strings.Contains(out, "cupboard") || !strings.Contains(out, "already completed") {
+	if out := run(0, "town", "-batch", "step-04", "open", "cupboard"); strings.Contains(out, "cupboard") || !strings.Contains(out, "already completed") {
 		t.Fatalf("late retry exposed a stale view: %s", out)
 	}
-	run(1, "bakery", "-batch", "step-04", "move", "west")
+	run(1, "town", "-batch", "step-04", "move", "west")
 	check()
 
 	// The two histories share the initial seed and stable IDs, then diverge.
-	run(0, "bakery", "-minute-clock=false", "-timeline", "side", "-seed", "42")
+	run(0, "town", "-minute-clock=false", "-timeline", "side", "-seed", "42")
 	other := simulation.Scope{WorldID: s.WorldID, TimelineID: "side"}
 	clock := simulation.NewTimeline(42)
 	initial, err := (simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}).Generate(s.WorldID, clock)
@@ -173,7 +173,7 @@ func TestPhase2Acceptance(t *testing.T) {
 	if err != nil || !bytes.Equal(townBytes(t, path, other), data) {
 		t.Fatal("side timeline did not start with the original layout")
 	}
-	run(0, "bakery", "-timeline", "side", "-batch", "step-01", "move", "west")
+	run(0, "town", "-timeline", "side", "-batch", "step-01", "move", "west")
 	if inspectScope(t, path, other).seq != 2 || bytes.Equal(townBytes(t, path, other), data) {
 		t.Fatal("side timeline did not diverge")
 	}

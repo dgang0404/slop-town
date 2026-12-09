@@ -1462,3 +1462,10 @@ Printouts:
 - **The rest.** The base game, magic and seed-11 printouts don't change.
 
 Checked: `scripts/check-phase-0.sh` passes, running the whole test set (simulation 2052 s), with smoke hash 60261db1…96b5 on both runs. A separate `go test -timeout 45m ./...` hit its 45-minute limit in the simulation package while two other runs shared the machine; the Phase 0 run covers the same tests. All ten printouts replayed and read.
+
+## The town command, without “bakery” (9 December 2026)
+
+The owner noticed that every printout's command still read `sloptown bakery`. That was the old name of the `town` command, from when the town was one bakery. The alias is gone. The printouts, README, plans and tests now use `sloptown town`, and the printout docs say “the seed-42 village” instead of “the seed-42 bakery”. Dated results in older plans still describe the bakery as it was then. Nothing in play changes.
+
+Checked: `go test -count=1 ./cmd/... ./internal/storage/...` passes, and the README smoke command gives hash 60261db1…96b5 twice. The simulation package isn't touched; the full suite and Phase 0 run with version 247.
+

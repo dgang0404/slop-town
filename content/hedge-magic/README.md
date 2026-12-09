@@ -5,13 +5,13 @@ The second example mod: a village where small, homely magic is part of everyday 
 ## Playing it
 
 ```
-go run ./cmd/sloptown bakery -second-table -town village -mod hedge-magic -play
+go run ./cmd/sloptown town -second-table -town village -mod hedge-magic -play
 ```
 
 It stacks with the murder mystery:
 
 ```
-go run ./cmd/sloptown bakery -second-table -town village -mod hedge-magic -mod murder-mystery -play
+go run ./cmd/sloptown town -second-table -town village -mod hedge-magic -mod murder-mystery -play
 ```
 
 ## What's in the pack

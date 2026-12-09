@@ -9,7 +9,7 @@ The player sleeps through the night. The route is [the mystery's](town-42-with-m
 This is one of [the printouts of mods stacking](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic-and-mystery.txt](scripts/town-42-magic-and-mystery.txt). To play it again:
 
 ```
-go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table -town village -mod hedge-magic -mod murder-mystery -seed 42 < docs/printouts/scripts/town-42-magic-and-mystery.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -mod hedge-magic -mod murder-mystery -seed 42 < docs/printouts/scripts/town-42-magic-and-mystery.txt
 ```
 
 ```

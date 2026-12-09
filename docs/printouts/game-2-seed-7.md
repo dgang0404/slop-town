@@ -9,7 +9,7 @@ A false lead, then the truth. The body is found in the morning. The player accus
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It is played on easy, so the list of what you can do (“What can I do here?”) shows a note beside each action, and in the tidy layout (`-pretty`), with bullets grouping what you see by place. The player's commands are in [scripts/game-2.txt](scripts/game-2.txt). To play it again:
 
 ```
-go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table -town village -mod murder-mystery -seed 7 < docs/printouts/scripts/game-2.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -mod murder-mystery -seed 7 < docs/printouts/scripts/game-2.txt
 ```
 
 `-echo` prints each typed command, so the output reads as a transcript. Without it, a player at the keyboard sees the same thing with their own typing in place of the `>` lines. In a real terminal the tidy layout is on by default, and the place names are dimmed so the names stand out.

@@ -7,7 +7,7 @@ The first example mod: a cosy whodunit ([plan](../../docs/plans/murder-mystery.m
 Play it in a town the player sizes:
 
 ```
-go run ./cmd/sloptown bakery -second-table -town village -mod murder-mystery -play
+go run ./cmd/sloptown town -second-table -town village -mod murder-mystery -play
 ```
 
 The new game opens with a look at the town. Type `regenerate` for another, except from hard up.

@@ -14,7 +14,7 @@ Every printout now has the laying coop on the street, its eggs counted (“In th
 
 ## An ordinary day on seed 11 (versions 238–240, 9 December 2026)
 
-[`town-11-ordinary-day.md`](town-11-ordinary-day.md) is the base game with no mod, on a confectionery village rather than the seed-42 bakery: small talk, the apple, the mint, the sweet shop and the bookshop, then home and back out. Reading it fixed a step of a wait repeating the last step's lines (238), a worker's shift answer said to the player and printed nowhere, which stopped a wait with a bare “You stop waiting.” (239), and “You can't reach that target.” for something out of view (240).
+[`town-11-ordinary-day.md`](town-11-ordinary-day.md) is the base game with no mod, on a confectionery village rather than the seed-42 village: small talk, the apple, the mint, the sweet shop and the bookshop, then home and back out. Reading it fixed a step of a wait repeating the last step's lines (238), a worker's shift answer said to the player and printed nowhere, which stopped a wait with a bare “You stop waiting.” (239), and “You can't reach that target.” for something out of view (240).
 
 ## Multi-seed village ordinary play (version 192, 7 December 2026)
 
@@ -94,7 +94,7 @@ SQLite saves the locations reported by the simulation. The seed-42 play/save/reo
 
 ## Shop identities and perceived actions (3 December 2026)
 
-New towns give each shop an individual ID. Shops sharing a kind have distinct numbered doors. The action menu checks the observing actor’s view before naming shops or offering work at a visible prep bench. In the seed-42 bakery scene, the menu now omits the unseen greengrocer’s. All nine scripts replayed and all five mysteries reached their solutions. Different shop IDs affect seeded shop ages and the ordering of visible doors. No player scripts needed edits. Replaying seed 28 also exposed an attempted SQLite position lookup for consumed flour. Consumed items now leave the current item table when the simulation removes their placement. The full test suite and Phase 0 passed. Both seed-42 smoke runs produced `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+New towns give each shop an individual ID. Shops sharing a kind have distinct numbered doors. The action menu checks the observing actor’s view before naming shops or offering work at a visible prep bench. In the seed-42 village scene, the menu now omits the unseen greengrocer’s. All nine scripts replayed and all five mysteries reached their solutions. Different shop IDs affect seeded shop ages and the ordering of visible doors. No player scripts needed edits. Replaying seed 28 also exposed an attempted SQLite position lookup for consumed flour. Consumed items now leave the current item table when the simulation removes their placement. The full test suite and Phase 0 passed. Both seed-42 smoke runs produced `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 ## Queryable town rows (3 December 2026)
 

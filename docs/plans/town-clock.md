@@ -198,7 +198,7 @@ Every turn-counted rule now runs on town time.
 
 ### Step 6 — the minute clock by default (29 November 2026)
 
-The owner asked for the minute clock to become the default. In the terminal, `sloptown bakery` now creates a minute-clock timeline unless `-minute-clock=false` is given (`cmd/sloptown/town.go`). The save keeps its clock, so a timeline made earlier keeps its 24-turn day when reopened, and replays don't change. The simulation's `TownSetup` is unchanged: its zero value is still the 24-turn day, so the simulation tests and the pinned replay digests stay the same.
+The owner asked for the minute clock to become the default. In the terminal, `sloptown town` now creates a minute-clock timeline unless `-minute-clock=false` is given (`cmd/sloptown/town.go`). The save keeps its clock, so a timeline made earlier keeps its 24-turn day when reopened, and replays don't change. The simulation's `TownSetup` is unchanged: its zero value is still the 24-turn day, so the simulation tests and the pinned replay digests stay the same.
 
 The README walkthroughs with workers were written for the 24-turn day, and their turn counts depend on it, so their commands now include `-minute-clock=false`. The plain bakery has no workers and plays the same either way, so the first walkthrough keeps its command. Rewriting the walkthroughs for the minute clock is left for later. The terminal tests that follow those walkthroughs pass `-minute-clock=false` too.
 

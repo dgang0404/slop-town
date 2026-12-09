@@ -34,7 +34,7 @@ erDiagram
 
 ## Names
 
-The simulation type is `Town`. A new game's world id is `town`, and the snapshot JSON key and SQLite column are `town`. People and objects use that prefix, such as `town/player`. A workplace kind such as bakery, cookhouse or restaurant is a row in the content catalog, not the world's name. `sloptown town` starts a game. `sloptown bakery` is the older command name and runs the same code.
+The simulation type is `Town`. A new game's world id is `town`, and the snapshot JSON key and SQLite column are `town`. People and objects use that prefix, such as `town/player`. A workplace kind such as bakery, cookhouse or restaurant is a row in the content catalog, not the world's name. `sloptown town` starts a game. `sloptown town` is the older command name and runs the same code.
 
 ## Generation content
 

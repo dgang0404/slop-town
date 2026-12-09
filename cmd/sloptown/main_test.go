@@ -19,7 +19,7 @@ func TestTownCommand(t *testing.T) {
 	call := func(wantExit int, actions ...string) (string, string) {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := run(append([]string{"bakery", "-seed", "42"}, actions...), &out, &diag); code != wantExit {
+		if code := run(append([]string{"town", "-seed", "42"}, actions...), &out, &diag); code != wantExit {
 			t.Fatalf("exit %d for %v: %s", code, actions, diag.String())
 		}
 		if strings.Contains(out.String(), "town/") || strings.Contains(out.String(), "tick") {

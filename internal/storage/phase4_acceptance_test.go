@@ -40,7 +40,7 @@ func newAcceptancePlayer(t *testing.T, batch string) func(path, transcript, want
 	}
 	return func(path, transcript, wantFailure string) string {
 		t.Helper()
-		cmd := exec.Command(runner, "bakery", "-db", path, "-play", "-batch", batch)
+		cmd := exec.Command(runner, "town", "-db", path, "-play", "-batch", batch)
 		cmd.Stdin = strings.NewReader(transcript)
 		out, err := cmd.CombinedOutput()
 		if wantFailure == "" {

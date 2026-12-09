@@ -2,7 +2,7 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The base game with no mod, on a town that isn't the seed-42 bakery. The workplace is a confectionery, and the street also has a bookshop and a sweet shop. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own, replayed at version 244, when eating came in, to eat the apple for breakfast, and at version 245, when the laying coop came in, to take a bacon egg for lunch.
+The base game with no mod, on a town that isn't the seed-42 village. The workplace is a confectionery, and the street also has a bookshop and a sweet shop. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own, replayed at version 244, when eating came in, to eat the apple for breakfast, and at version 245, when the laying coop came in, to take a bacon egg for lunch.
 
 The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket and eats it, examines the laying coop (“five bacon eggs, two nugget eggs and two hamburger eggs”) and takes a bacon egg, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they crack open the bacon egg for lunch and go into the sweet shop to talk with Oluwaseun Chowdhury and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” They wait out the afternoon on the street and are home by early evening. They sleep, wake in the small hours and go back out to the table.
 
@@ -18,7 +18,7 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
-go run ./cmd/sloptown bakery -play -echo -pretty -difficulty easy -second-table -town village -seed 11 < docs/printouts/scripts/town-11-ordinary-day.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -seed 11 < docs/printouts/scripts/town-11-ordinary-day.txt
 ```
 
 ```

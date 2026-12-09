@@ -18,7 +18,7 @@ import (
 )
 
 // runTown shows the actor view after each committed action.
-// The command is `sloptown town`. `sloptown bakery` is the older name and does the same thing.
+// The command is `sloptown town`. `sloptown town` is the older name and does the same thing.
 func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown town", flag.ContinueOnError)
 	flags.SetOutput(stderr)
@@ -68,7 +68,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	minuteClock := flags.Bool("minute-clock", true, "make each turn one minute of town time, starting at 7:00, when creating a new timeline; -minute-clock=false keeps the older day of 24 turns")
 	flags.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table [-town village|town|N [-businesses N]]] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
-		fmt.Fprintln(stderr, "sloptown bakery is the older name for this command.")
+		fmt.Fprintln(stderr, "sloptown town is the older name for this command.")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | knead | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
 	if err := flags.Parse(args); err != nil {

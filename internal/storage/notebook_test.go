@@ -33,9 +33,9 @@ func TestNotebookWitnessesAcrossRestart(t *testing.T) {
 		return string(out)
 	}
 	legacyResidentSave(t, save, s, 4)
-	run("", "bakery", "-resident", "-seed", "42")
+	run("", "town", "-resident", "-seed", "42")
 	run("", "checkpoint", "-world", "town")
-	run("", "bakery", "-batch", "outside", "rest")
+	run("", "town", "-batch", "outside", "rest")
 	run("", "checkpoint", "-world", "town")
 	read := func(owner string) string { return run("", "notebook", "-actor", "town/"+owner) }
 	street := "Notebook of town/porter (timeline main)\nTick 1, event 2 — saw town/player sit down.\n"
@@ -45,11 +45,11 @@ func TestNotebookWitnessesAcrossRestart(t *testing.T) {
 	if got := read("baker"); !strings.HasSuffix(got, "No notebook entries.\n") {
 		t.Fatal(got)
 	}
-	out := run("notebook\nlook\nactions\nquit\n", "bakery", "-play")
+	out := run("notebook\nlook\nactions\nquit\n", "town", "-play")
 	if !strings.Contains(out, "I don't understand") || strings.Contains(out, "saw town/") {
 		t.Fatalf("unexpected player view: %s", out)
 	}
-	run("", "bakery", "-batch", "inside", "move", "east", "move", "east", "rest", "open", "crate")
+	run("", "town", "-batch", "inside", "move", "east", "move", "east", "rest", "open", "crate")
 	before, entities := inspectScope(t, save, s), townBytes(t, save, s)
 	// Fail after the new notebook page and its source event have been staged.
 	execSQL(t, save, `CREATE TRIGGER fail_notebook BEFORE INSERT ON request_receipt
@@ -62,8 +62,8 @@ func TestNotebookWitnessesAcrossRestart(t *testing.T) {
 		t.Fatal("failed turn published part of a sighting or its cause")
 	}
 	execSQL(t, save, "DROP TRIGGER fail_notebook")
-	run("", "bakery", "-batch", "close", "close", "crate")
-	if out := run("", "bakery", "-batch", "close", "close", "crate"); !strings.Contains(out, "already completed") {
+	run("", "town", "-batch", "close", "close", "crate")
+	if out := run("", "town", "-batch", "close", "close", "crate"); !strings.Contains(out, "already completed") {
 		t.Fatal(out)
 	}
 	inside := "Notebook of town/baker (timeline main)\nTick 4, event 11 — saw town/player sit down.\nTick 6, event 16 — saw town/player close town/crate.\n"
@@ -73,7 +73,7 @@ func TestNotebookWitnessesAcrossRestart(t *testing.T) {
 	if got := read("porter"); got != street {
 		t.Fatal(got)
 	}
-	run("", "bakery", "-resident", "-timeline", "other")
+	run("", "town", "-resident", "-timeline", "other")
 	if other := run("", "notebook", "-timeline", "other", "-actor", "town/porter"); !strings.HasSuffix(other, "No notebook entries.\n") {
 		t.Fatal(other)
 	}
