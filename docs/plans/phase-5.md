@@ -372,3 +372,7 @@ Passing on that someone is having a hard time draws “I'm sorry to hear that.�
 ## An ordinary day on seed 11 (versions 238–240, 9 December 2026)
 
 A new mystery-free printout. A wait no longer repeats its last step's lines, a worker's “Two trays.” no longer stops the player's wait unseen, and “You can't see that from here.” replaces “You can't reach that target.” [Details](depth.md#an-ordinary-day-on-seed-11-versions-238240-9-december-2026)
+
+## A neighbour has no first visit to the shops (version 241, 9 December 2026)
+
+A player who has lived in town a while isn't told “I went to the bakeshop for the first time.”, and The Tempest opens with “Home shores”. [Details](depth.md#a-neighbour-has-no-first-visit-to-the-shops-version-241-9-december-2026)

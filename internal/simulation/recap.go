@@ -42,7 +42,7 @@ func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLin
 		if m.Quiet {
 			tick = m.From
 		}
-		if townDay(tick) == day && (m.Quiet || m.Mattered) {
+		if townDay(tick) == day && (m.Quiet || m.Mattered) && !b.knownPlaceBeat(actor, m) {
 			today = append(today, m)
 		}
 	}

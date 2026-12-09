@@ -85,7 +85,7 @@ var plays = []Play{
 			{"silence-herald", "Silence is the perfectest herald of joy.", "Much Ado About Nothing, Act 2, Scene 1"}}},
 	}},
 	{ID: "the-tempest", Name: "The Tempest", Stages: []Stage{
-		{Title: "A strange shore", Beats: []string{BeatPlace}, Lines: []Epigraph{
+		{Title: "A strange shore", ResidentTitle: "Home shores", Beats: []string{BeatPlace}, Lines: []Epigraph{
 			{"brave-new-world", "O brave new world, that has such people in't!", "The Tempest, Act 5, Scene 1"}}},
 		{Title: "Tales told", Beats: []string{BeatRumor, BeatMet}, Lines: []Epigraph{
 			{"past-is-prologue", "What's past is prologue.", "The Tempest, Act 2, Scene 1"}}},

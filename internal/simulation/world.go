@@ -399,6 +399,7 @@ const (
 	// toldOnceVersion (238, in told_once.go): a long wait or walk doesn't repeat its last step's lines.
 	// shiftTalkVersion (239, in shift_talk.go): a worker answers an overheard check-in only to a coworker.
 	// notInSightVersion (240, in not_in_sight.go): naming what isn't in view is told “You can't see that from here.”
+	// knownPlacesVersion (241, in known_places.go): someone long in town has no first visit to its shops.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
 	// hardNewsVersion (235, in hard_news.go): hard news passed on draws concern, not thanks.
 	// passingByVersion (234, in passing_by.go): known townsfolk passing by don't stop a wait.
@@ -511,7 +512,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = notInSightVersion
+	latestContentVersion = knownPlacesVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

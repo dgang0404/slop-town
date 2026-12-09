@@ -1410,3 +1410,11 @@ Also found, for the owner, not changed:
 - The clerk and the guest are at the table at two in the morning, and the chef and the salesperson sit in the confectionery all night.
 
 The full offline Go suite passed (simulation 2101 s). The Phase 0 check passed (simulation 2000 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 237; only watching changed, by the two repeated lines named above. The new seed-11 printout was played at 240.
+
+## A neighbour has no first visit to the shops (version 241, 9 December 2026)
+
+Playing a second ordinary day, on seed 3 (a bakeshop and a cobbler's): the opening says “You've lived here a while, and know most faces.”, but the book read “I went to the bakeshop for the first time. The morning passed pleasantly on the street. I went to the cobbler's for the first time.”, under a first chapter called “A strange shore”. Version 195 framed a resident's book as a neighbour's, but only the two comedies got a resident's first chapter, and first visits were still told.
+
+From version 241 a first visit to the workplace or a shop isn't told for anyone who lived in town before the story began: every townsperson, and a player who starts known in town (`known_places.go`). The visit is still a moment of the story, so it still opens a play's first chapter; it just isn't told in the recap or the book. A first time inside someone's home is still told, and so are a newcomer's first visits. The Tempest's first chapter is “Home shores” for a resident (catalog row `play-stage-the-tempest-0-title-resident`). Seed 3's book now reads “Chapter 1 — Home shores” and “The morning passed pleasantly on the street. The afternoon passed pleasantly on the street. The night passed peacefully at home.” `TestAResidentHasNoFirstVisitToTheShops` and `TestTheTempestFramesAResident` check both, with the older version.
+
+The full offline Go suite passed (simulation 1978 s). The Phase 0 check passed (simulation 1443 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all ten replayed against 240, none changed (none tells a first visit to a shop).

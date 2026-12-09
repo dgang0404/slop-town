@@ -34,8 +34,8 @@ func playStageResidentTitleID(playID string, index int) string {
 func (b *Town) residentStagePhraseIDs() []string {
 	var ids []string
 	for _, p := range b.playList() {
-		for i, s := range p.Stages {
-			if s.ResidentTitle != "" {
+		for i := range p.Stages {
+			if b.residentTitle(p, i) != "" {
 				ids = append(ids, playStageResidentTitleID(p.ID, i))
 			}
 		}

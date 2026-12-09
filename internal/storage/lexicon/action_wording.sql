@@ -977,6 +977,7 @@ INSERT INTO pattern VALUES
  ('play-stage-much-ado-1-title','Found out'),
  ('play-stage-much-ado-2-title','Trust mended'),
  ('play-stage-the-tempest-0-title','A strange shore'),
+ ('play-stage-the-tempest-0-title-resident','Home shores'),
  ('play-stage-the-tempest-1-title','Tales told'),
  ('play-stage-the-tempest-2-title','Wiser'),
  ('play-stage-hamlet-0-title','A death'),
