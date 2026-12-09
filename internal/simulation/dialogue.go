@@ -398,14 +398,14 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 	if line == AskPhoneNumber || line == OfferPhoneNumber {
 		// An explicit contact request can select a line omitted from a crowded general menu.
 		if !b.canTalk(view, listener) {
-			return spatialEffect{}, b.targetUnavailable()
+			return spatialEffect{}, b.walkOverFirst(view, listener)
 		}
 		choices = b.contactChoices(view.ObserverID, listener)
 	} else {
 		choices = b.dialogueChoices(view, listener, line.Intent == "ask_witness")
 	}
 	if len(choices) == 0 {
-		return spatialEffect{}, b.targetUnavailable()
+		return spatialEffect{}, b.walkOverFirst(view, listener)
 	}
 	for _, choice := range choices {
 		if choice.Line != line {

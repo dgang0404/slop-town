@@ -614,6 +614,7 @@ Cancelled.
 
 > wait until evening
 
+You wait.
 You notice Imani Kowalski to the south, a familiar face.
 You stop waiting. Imani Kowalski passes close by.
 
@@ -675,6 +676,7 @@ You stop waiting. Luis Moreau passes close by.
 
 > wait until evening
 
+You wait.
 Luis Moreau goes out of sight.
 It is evening now.
   • Julia Achterberg comes back into view, to the south.

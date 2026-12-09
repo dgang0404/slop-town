@@ -19,7 +19,7 @@ func (b *Town) greet(view Observation, listener string) (spatialEffect, *actionF
 		return spatialEffect{}, b.actionUnavailable("fail-greetings-unavailable", "Quick greetings are unavailable here.")
 	}
 	if !b.canTalk(view, listener) {
-		return spatialEffect{}, b.targetUnavailable()
+		return spatialEffect{}, b.walkOverFirst(view, listener)
 	}
 	if b.familiarGreeting(view.ObserverID, listener) {
 		return b.speak(view, listener, greetingLine)

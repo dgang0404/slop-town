@@ -349,6 +349,7 @@ You stop waiting. Kenji Moreau passes close by.
 
 > wait until evening
 
+You wait.
 Kenji Moreau goes out of sight.
 You notice Imani Kowalski to the south, a familiar face.
 You stop waiting. Imani Kowalski passes close by.

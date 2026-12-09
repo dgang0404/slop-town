@@ -376,3 +376,7 @@ A new mystery-free printout. A wait no longer repeats its last step's lines, a w
 ## A neighbour has no first visit to the shops (version 241, 9 December 2026)
 
 A player who has lived in town a while isn't told “I went to the bakeshop for the first time.”, and The Tempest opens with “Home shores”. [Details](depth.md#a-neighbour-has-no-first-visit-to-the-shops-version-241-9-december-2026)
+
+## Walk over first, and a wait says it began (versions 242–243, 9 December 2026)
+
+“You'd need to walk over to the steward first.”, not “You can't reach that target.”, and every long wait opens with “You wait.” [Details](depth.md#walk-over-first-and-a-wait-says-it-began-versions-242243-9-december-2026)

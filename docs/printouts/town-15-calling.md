@@ -65,6 +65,7 @@ y  @  + ? ?
 
 > wait until evening
 
+You wait.
   • Inside the bakeshop: the bakeshop phone and the prep bench.
   • You notice the cook inside the bakeshop, a familiar face.
 You notice Arjun Walsh to the south, a familiar face (the shopkeeper at the hardware shop).
@@ -208,6 +209,7 @@ You stop waiting. You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry abou
 
 > wait until evening
 
+You wait.
 Ingrid Castillo goes out of sight.
 It is evening now.
 

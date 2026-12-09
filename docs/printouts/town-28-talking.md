@@ -64,6 +64,7 @@ y  @  + ? ?
 
 > wait until evening
 
+You wait.
   • Inside the confectionery: the confectionery phone and the prep bench.
   • You notice the chef inside the confectionery, a familiar face.
 The chef has a small smile at the corners of their mouth.

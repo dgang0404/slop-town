@@ -12,3 +12,15 @@ const toldOnceVersion = 238
 func (b *Town) TellsOnce() bool {
 	return b != nil && b.ContentVersion >= toldOnceVersion
 }
+
+// From waitOpensVersion a long wait always opens with “You wait.”: when its
+// first minute had news, the tidy layout began straight into the scene's
+// bullets, “• To the north: the cook and the steward.”, with nothing saying
+// the player had started waiting (found reading an ordinary day on seed 5).
+const waitOpensVersion = 243
+
+// OpensWaits reports whether a long wait's first step says “You wait.” even
+// when it has other news.
+func (b *Town) OpensWaits() bool {
+	return b != nil && b.ContentVersion >= waitOpensVersion
+}

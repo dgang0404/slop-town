@@ -50,7 +50,7 @@ func (actor SpatialEntity) workCondition() workCondition {
 // An unobserved meeting needs only its participants, question and answer.
 func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actionFailure) {
 	if !b.canTalk(view, listener) {
-		return spatialEffect{}, b.targetUnavailable()
+		return spatialEffect{}, b.walkOverFirst(view, listener)
 	}
 	x := Exchange{Question: checkInQuestion, Condition: b.conditionOf(listener)}
 	if b.ContentVersion < conversationContentVersion {

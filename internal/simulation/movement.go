@@ -298,7 +298,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		listener := b.Entities[args.Target]
 		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
-			return spatialEffect{}, b.targetUnavailable()
+			return spatialEffect{}, b.walkOverFirst(view, args.Target)
 		}
 		if b.ContentVersion >= greetingsVersion && b.familiar(args.Target, view.ObserverID) ||
 			b.ContentVersion >= everydayVersion && b.introducedTo(args.Target, view.ObserverID) {
@@ -378,8 +378,11 @@ func manhattanDistance(a, b CellPosition) int {
 
 func (b *Town) setOpen(actorID string, actorCell CellPosition, target string, open bool) (spatialEffect, *actionFailure) {
 	entity := b.Entities[target]
-	if (entity.Kind != Door && entity.Kind != Container) || !inReach(actorCell, entity.Placement.Cell) {
+	if entity.Kind != Door && entity.Kind != Container {
 		return spatialEffect{}, b.targetUnavailable()
+	}
+	if !inReach(actorCell, entity.Placement.Cell) {
+		return spatialEffect{}, b.walkOverTo(target)
 	}
 	name := entity.Name
 	if entity.Kind == Door && b.GeneratorVersion < 3 && !b.isFrontDoor(target) {

@@ -94,6 +94,12 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	} else if !continuing {
 		if opening := n.actionOpening(cmd, target, current, message); opening != "" {
 			lines = append(lines, opening)
+		} else if cmd.Action == simulation.ActionWait && turn.ContinueWalk && n.town.OpensWaits() && strings.HasPrefix(message, "You wait") {
+			// A long wait says it began, on its own line, and its first
+			// minute's news follows as any later minute's would (told_once.go).
+			fmt.Fprintln(out)
+			fmt.Fprintln(out, message)
+			continuing, n.lastTold = true, nil
 		}
 	} else if (cmd.Action == simulation.ActionSleep || cmd.Action == simulation.ActionGoHome) && !turn.ContinueWalk && message != "" {
 		lines = append(lines, n.mark(message)) // Waking up ends a night's sleep, and going in ends a walk home.

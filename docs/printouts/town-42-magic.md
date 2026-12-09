@@ -612,6 +612,7 @@ Cancelled.
 
 > wait until evening
 
+You wait.
 You notice Ruth Castillo to the south, a familiar face.
 You stop waiting. Ruth Castillo passes close by.
 
@@ -673,6 +674,7 @@ You stop waiting. Anwen Popescu passes close by.
 
 > wait until evening
 
+You wait.
 Anwen Popescu goes out of sight.
 It is evening now.
   • Malik Rahman comes back into view, to the south.

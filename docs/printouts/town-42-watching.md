@@ -242,6 +242,7 @@ You stop waiting. Luis Moreau passes close by.
 
 > wait until evening
 
+You wait.
 Luis Moreau goes out of sight.
 It is evening now.
   • Julia Achterberg comes back into view, to the south.
@@ -259,6 +260,7 @@ You reach the mint planter.
 
 > wait until night
 
+You wait.
 Julia Achterberg goes out of sight.
 The baker sits down. The porter sits down.
   • Inside the bakery: the baker and the porter.
