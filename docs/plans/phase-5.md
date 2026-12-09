@@ -356,3 +356,7 @@ A morning spent talking isn't “quiet” any more. [Details](depth.md#a-convers
 ## Passing by, told as passing by (version 234, 8 December 2026)
 
 “Lina Rossi passes close by.”, not “comes up to you”, when nobody says a word. Open for the owner: whether passing by should stop a wait at all. [Details](depth.md#passing-by-told-as-passing-by-version-234-8-december-2026)
+
+## Hard news draws concern, not thanks (version 235, 8 December 2026)
+
+Passing on that someone is having a hard time draws “I'm sorry to hear that.” in the listener's own way, and no glow of pleasure for the teller. [Details](depth.md#hard-news-draws-concern-not-thanks-version-235-8-december-2026)

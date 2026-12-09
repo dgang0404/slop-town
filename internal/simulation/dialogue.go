@@ -436,7 +436,7 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 			effect, failure := b.transferReport(view, listener, line)
 			if failure == nil {
 				x := &effect.payload.Dialogue
-				x.Words, x.Reply = choice.Words, b.reportThanks()
+				x.Words, x.Reply = choice.Words, b.reportReply(view.ObserverID, listener, *x) // hard_news.go
 				effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
 			}
 			return effect, failure

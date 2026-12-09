@@ -327,7 +327,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Lina Rossi replies, “Thanks for telling me.” You feel a small glow of pleasure. You're in good spirits.
+You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Lina Rossi replies, “That's a shame.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -391,7 +391,6 @@ You go into the greengrocer's.
 
 > look
 You are in the greengrocer's.
-You're in good spirits.
   • To the east: the shelf.
   • Beside you: Luis Moreau and the flat iron.
   • Familiar face: Luis Moreau (the greengrocer at the greengrocer's).
@@ -422,7 +421,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Luis Moreau replies, “Thanks for telling me.” You feel a small glow of pleasure.
+You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Luis Moreau replies, “That's a shame.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -558,12 +557,11 @@ What you've done for people
 
 > look in the mirror
 
-You spend a minute looking yourself over in the pocket mirror. Strength: 2 of 10. Intellect: 4 of 10. Charm: 8 of 10. Coordination: 6 of 10. Perception: 4 of 10. Personality: outgoing 9, curious 6, careful 5, warm 6, nerves 2 (out of 10). Emotional endurance: 3 of 10, with 0 spent. Feelings: embarrassed 0, irritated 0, pleased 0 (out of 3). Mood: +2 (from -3 to +3).
+You spend a minute looking yourself over in the pocket mirror. Strength: 2 of 10. Intellect: 4 of 10. Charm: 8 of 10. Coordination: 6 of 10. Perception: 4 of 10. Personality: outgoing 9, curious 6, careful 5, warm 6, nerves 2 (out of 10). Emotional endurance: 3 of 10, with 0 spent. Feelings: embarrassed 0, irritated 0, pleased 0 (out of 3). Mood: +0 (from -3 to +3).
   • Caspian Osei goes out of sight.
 
 > look
 You are on the street.
-You're in good spirits.
   • To the west: the clerk (at the table) and the guest (at the table).
   • The clerk is smiling.
   • To the south: the open painted food basket.
@@ -638,7 +636,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “I saw the clerk smile.” Imani Kowalski replies, “Thanks for telling me.” You feel a small glow of pleasure.
+You say, “I saw the clerk smile.” Imani Kowalski replies, “Thanks for telling me.” You feel a small glow of pleasure. You're in good spirits.
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -725,6 +723,7 @@ You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
 Looking back on the day: I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
+Your good spirits settle.
 You wake up.
 
 > time
@@ -748,7 +747,6 @@ You go out onto the street.
 
 > look
 You are on the street.
-You're in good spirits.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
@@ -870,7 +868,6 @@ You enter the bakery.
 
 > look
 You are in the bakery.
-You're in good spirits.
   • To the east: the bakery phone.
   • In the cupboard: the recipe book, the sack of flour, the spatula, and the garden trowel.
   • To the west: the open painted door.
@@ -1113,7 +1110,7 @@ You tell Caspian Osei, “It was you, on the street, with the marble bookend.”
   • To the south: Caspian Osei.
 
 > story
-The day so far: Word came that Lina Rossi had died. Caspian Osei kindly let me into their home. I found the marble bookend, and it bore the mark of what had been done. I found out that what Caspian Osei told me wasn't true. It rankled. The morning passed pleasantly on the street. I named Caspian Osei as the one who did it, and it all came out.
+The day so far: Word came that Lina Rossi had died. Caspian Osei let me into their home. I found the marble bookend, and it bore the mark of what had been done. I found out that what Caspian Osei told me wasn't true. It rankled. The morning passed quietly on the street. I named Caspian Osei as the one who did it, and it all came out.
 
 > book
 The Book of a Life
@@ -1128,5 +1125,5 @@ Chapter 2 — A death · Questions · The conscience caught · The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
 Day 2 of spring, year 1, so far
-Word came that Lina Rossi had died. Caspian Osei kindly let me into their home. I found the marble bookend, and it bore the mark of what had been done. I found out that what Caspian Osei told me wasn't true. It rankled. The morning passed pleasantly on the street. I named Caspian Osei as the one who did it, and it all came out.
+Word came that Lina Rossi had died. Caspian Osei let me into their home. I found the marble bookend, and it bore the mark of what had been done. I found out that what Caspian Osei told me wasn't true. It rankled. The morning passed quietly on the street. I named Caspian Osei as the one who did it, and it all came out.
 ```

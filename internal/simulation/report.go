@@ -316,7 +316,7 @@ func (b *Town) exchangeLines(e Event) (string, string, error) {
 		if !ok || !fact.isObservation() || x.Statement != fact.speechLine("share", "plain") {
 			return "", "", fmt.Errorf("missing firsthand account at sequence %d", e.Sequence)
 		}
-		return b.plainly(e.ActorID, b.sightingWordsBy(fact, e.ActorID, e.Payload.Target, false)), b.reportThanks(), nil
+		return b.plainly(e.ActorID, b.sightingWordsBy(fact, e.ActorID, e.Payload.Target, false)), b.reportReply(e.ActorID, e.Payload.Target, x), nil
 	}
 	words, reply := b.spokenLines(x)
 	return words, reply, nil
