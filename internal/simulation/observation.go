@@ -4,7 +4,6 @@ package simulation
 import (
 	"errors"
 	"fmt"
-	"maps"
 	"net/url"
 	"slices"
 	"strings"
@@ -258,13 +257,41 @@ func (b *Town) opaqueCells(floor string) cellMask {
 			opaque[y][x] = cell.Wall
 		}
 	}
-	for _, e := range b.Entities {
+	for _, id := range b.idsOfKind(Door) {
+		e := b.Entities[id]
 		if e.Kind == Door && !e.Open && e.Placement.Cell.FloorID == floor && b.isFloorCell(e.Placement.Cell) {
 			cell := e.Placement.Cell
 			opaque[cell.Y][cell.X] = true
 		}
 	}
 	return opaque
+}
+
+// idsOfKind are the IDs of every door, or every container, in town, worked
+// out again each minute and whenever the number of things in town changes:
+// every home's furniture needn't be looked through each time someone looks
+// around or looks in their larder. Callers still check each one as it is now.
+func (b *Town) idsOfKind(kind EntityKind) []string {
+	key := kindCacheKey{b.now, len(b.Entities)}
+	if b.kindCache == nil || b.kindCacheKey != key {
+		b.kindCache, b.kindCacheKey = map[EntityKind][]string{}, key
+	}
+	ids, ok := b.kindCache[kind]
+	if !ok {
+		ids = []string{}
+		for id, e := range b.Entities {
+			if e.Kind == kind {
+				ids = append(ids, id)
+			}
+		}
+		b.kindCache[kind] = ids
+	}
+	return ids
+}
+
+type kindCacheKey struct {
+	tick  int64
+	count int
 }
 
 // A standing character can see over the crate. Trace sight at crouching
@@ -372,7 +399,14 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 	if actor.Hungry && b.hungerOn() {
 		lines = append(lines, b.perceptionDescription(Hungry)) // hunger.go
 	}
-	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+	var nearby []string // Anything on another floor that nobody holds is out of sight: no need to sort it.
+	for id, e := range b.Entities {
+		if e.Placement.HolderID != "" || e.Placement.Cell.FloorID == at.FloorID {
+			nearby = append(nearby, id)
+		}
+	}
+	slices.Sort(nearby)
+	for _, id := range nearby {
 		if id == actorID {
 			continue
 		}

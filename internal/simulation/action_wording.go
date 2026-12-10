@@ -443,19 +443,68 @@ func (b *Town) FillPhrase(id, fallback string, vars map[string]string) string {
 }
 
 func (b *Town) fillPhrase(id, fallback string, vars map[string]string) string {
-	text := b.phrase(id, fallback)
-	parts := make([]string, 0, len(vars)*2)
-	for key, val := range vars {
-		parts = append(parts, "{"+key+"}", val)
+	return fillVars(b.phrase(id, fallback), vars)
+}
+
+// fillVars puts each {key} in text's place, in one pass from the left, as a
+// strings.Replacer of every "{key}" would, without building one each time.
+func fillVars(text string, vars map[string]string) string {
+	if len(vars) == 0 || !strings.Contains(text, "{") {
+		return text
 	}
-	return strings.NewReplacer(parts...).Replace(text)
+	var out strings.Builder
+	for i := 0; i < len(text); {
+		if text[i] == '{' {
+			if j := strings.IndexByte(text[i+1:], '}'); j >= 0 {
+				if val, ok := vars[text[i+1:i+1+j]]; ok {
+					out.WriteString(val)
+					i += j + 2
+					continue
+				}
+			}
+		}
+		out.WriteByte(text[i])
+		i++
+	}
+	return out.String()
 }
 
 func (b *Town) phrase(id, fallback string) string {
 	return b.namedWorkplace(b.phraseBody(id, fallback)) // workplace_name.go
 }
 
+// phraseBody is the catalog's phrase for id, or the fallback where the town's
+// version predates it. Whether it does depends only on the id and the
+// version, so each answer is remembered (not saved).
 func (b *Town) phraseBody(id, fallback string) string {
+	if b.ContentVersion < actionWordingVersion || b.Phrases == nil {
+		return fallback
+	}
+	body := b.Phrases[id]
+	if body == "" {
+		return fallback
+	}
+	key := phraseKey{b.ContentVersion, id}
+	use, ok := b.phraseUse[key]
+	if !ok {
+		use = b.phraseBodyChecked(id, "") != ""
+		if b.phraseUse == nil {
+			b.phraseUse = map[phraseKey]bool{}
+		}
+		b.phraseUse[key] = use
+	}
+	if use {
+		return body
+	}
+	return fallback
+}
+
+type phraseKey struct {
+	version int
+	id      string
+}
+
+func (b *Town) phraseBodyChecked(id, fallback string) string {
 	if b.ContentVersion >= actionWordingVersion && b.Phrases != nil {
 		if body := b.Phrases[id]; body != "" {
 			if strings.HasPrefix(id, "talk-") && b.ContentVersion < talkMenuWordingVersion {

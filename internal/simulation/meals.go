@@ -76,7 +76,8 @@ func (b *Town) lateForWork(id string, tick int64) bool {
 // cupboard, box or trunk a smaller home has.
 func (b *Town) larderOn(floorID string) string {
 	var stores []string
-	for id, e := range b.Entities {
+	for _, id := range b.idsOfKind(Container) {
+		e := b.Entities[id]
 		if e.Kind == Container && e.Placement.Cell.FloorID == floorID && e.Placement.HolderID == "" {
 			if e.Name == "pantry" {
 				return id

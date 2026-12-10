@@ -161,3 +161,18 @@ Left for later:
 - workplace kinds with a set number of staff, such as a library's librarian and helpers;
 - packs adding careers;
 - serving and baking that change things (bread, sales), which waits for the economy.
+
+### Step 3, first part: cheaper looks (10 December 2026, no version change)
+
+A profile of six game hours in a town of 100 showed most of the time going on looks that nobody reads: each townsperson's turn builds their full observation. Four changes make that cheaper without changing anything anyone sees:
+- **Only what's nearby.** A look skips things on other floors that nobody holds before working out where they are, and sorts only what's left. Before, it sorted every thing in town, every home's furniture included, for every look.
+- **Doors and containers listed once.** Their IDs are kept by kind and worked out again each minute, or whenever the number of things in town changes. Sight and larders no longer search everything in town.
+- **Filling in phrases.** `{name}` and the like are filled in one pass, without building a replacer for each line.
+- **Remembering which phrases apply.** Whether a catalog phrase applies at the town's version depends only on its ID and the version, so each answer is kept.
+
+None of this is saved, and each cached door or container is checked as it is now when used.
+
+400 waits in a town of 100 on seed 42 took 144 s before and 63 s after, about 8 ms a game minute (both timed while another check ran). Both runs end at the same moment, day 6 at 15:47. The ten printouts replay unchanged, and the sight, wording, meal, mystery, clue and town tests pass.
+
+Next in step 3: level of detail proper, people far from anyone watching simulated in coarser steps.
+

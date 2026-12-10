@@ -216,15 +216,18 @@ type Town struct {
 	Seed              int64
 	GeneratorVersion  int
 	ContentVersion    int
-	Cells             [][]TownCell                // Rows north to south; bakeryHeight rows, and more for a town's street.
-	Home              *Home                       `json:",omitempty"` // The player's place to live, on a floor of its own.
-	Quests            []Quest                     `json:",omitempty"` // Residents' requests and what they give back.
-	Content           *TownContent                `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
-	Town              string                      `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
-	Population        int                         `json:",omitempty"` // How many residents live in town, the four included.
-	Homes             []Home                      `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
-	Street            string                      `json:",omitempty"` // The ID of the street's name, from the street names list.
-	Businesses        []Business                  `json:",omitempty"` // The town's businesses besides the bakery.
+	Cells             [][]TownCell            // Rows north to south; bakeryHeight rows, and more for a town's street.
+	Home              *Home                   `json:",omitempty"` // The player's place to live, on a floor of its own.
+	Quests            []Quest                 `json:",omitempty"` // Residents' requests and what they give back.
+	Content           *TownContent            `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Town              string                  `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
+	Population        int                     `json:",omitempty"` // How many residents live in town, the four included.
+	Homes             []Home                  `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
+	Street            string                  `json:",omitempty"` // The ID of the street's name, from the street names list.
+	Businesses        []Business              `json:",omitempty"` // The town's businesses besides the bakery.
+	kindCache         map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
+	kindCacheKey      kindCacheKey
+	phraseUse         map[phraseKey]bool          // Whether each phrase applies at this version (action_wording.go); not saved.
 	handRoles         []catalog.HandRole          // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
