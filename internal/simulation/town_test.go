@@ -65,8 +65,8 @@ func TestTownSizes(t *testing.T) {
 	}
 	for _, setup := range []TownSetup{
 		{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 6},
-		{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 101},
-		{SecondTable: true, MinuteClock: true, Town: "city"},
+		{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: MaxPopulation + 1},
+		{SecondTable: true, MinuteClock: true, Town: "metropolis"},
 		{Practice: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage},
 		{SecondTable: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage},
 	} {

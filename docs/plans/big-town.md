@@ -249,7 +249,7 @@ Version 261 (`busyStreetVersion`) fixes them in a town with side streets:
 
 The second play found one more problem. "Go home" from inside a shop said "You can't find your way home from here." A route keeps to one floor, and every shop but the bakery is a floor of its own. Now "go home", or "go into" another place from inside a shop, steps out first and carries on, in every town from 261.
 
-`TestBusyStreetWalks` checks that the street is named, that door names are unique, and that "go home" from a side-street shop steps out. Every printout but the large town's replays unchanged. Two terminal tests still assumed the old cap of 100 and now use 420.
+`TestBusyStreetWalks` checks that the street is named, that door names are unique, and that "go home" from a side-street shop steps out. Every printout but the large town's replays unchanged. Three tests (two terminal, one simulation) still assumed the old cap of 100 and now use 420. The whole suite passes. The 300-seed mystery check takes 14.5 minutes alongside the other tests, the same before and after 261.
 
 **Bigger than 420?** `measure` can go past the cap. Making towns of 600 and more needed one fix: a town needing more side streets than the main street has room for (16 junctions) now gets fewer, longer side streets. The measure tool's cost per game minute, averaged over its first hour:
 
