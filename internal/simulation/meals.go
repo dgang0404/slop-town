@@ -139,7 +139,7 @@ func (b *Town) mealCompanions(id string, tick int64) []string {
 	for _, other := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[other]
 		if other == id || e.Kind != Actor || !e.aware() || e.AteBy == 0 || tick+1-e.AteBy > mealCompanyWithin ||
-			e.Placement.Cell.FloorID != at.FloorID || at.FloorID == b.FloorID && manhattanDistance(at, e.Placement.Cell) > closeWatch {
+			e.Placement.Cell.FloorID != at.FloorID || b.outdoors(at) && manhattanDistance(at, e.Placement.Cell) > closeWatch {
 			continue
 		}
 		with = append(with, other)

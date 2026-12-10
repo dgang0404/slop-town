@@ -169,7 +169,7 @@ func (b *Town) needsMet(id string, occ map[string][]string) []string {
 	var met []string
 	company, family := false, false
 	for _, other := range occ[at.FloorID] {
-		if other == id || (at.FloorID == b.FloorID && manhattanDistance(at, b.Entities[other].Placement.Cell) > closeWatch) {
+		if other == id || (b.outdoors(at) && manhattanDistance(at, b.Entities[other].Placement.Cell) > closeWatch) {
 			continue
 		}
 		if b.isFamily(id, other) {
@@ -185,7 +185,7 @@ func (b *Town) needsMet(id string, occ map[string][]string) []string {
 	if home != nil && home == b.homeOf(id) && !slices.ContainsFunc(occ[at.FloorID], func(other string) bool { return other != id }) {
 		met = append(met, needSolitude)
 	}
-	if at.FloorID == b.FloorID && !b.inPlace(at, b.InteriorID) {
+	if b.outdoors(at) && !b.inPlace(at, b.InteriorID) {
 		met = append(met, needAir)
 	}
 	if family {

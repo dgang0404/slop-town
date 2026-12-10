@@ -345,7 +345,7 @@ func (dest CellPosition) neighbor(dir Direction) (CellPosition, bool) {
 }
 
 func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatialEffect, *actionFailure) {
-	dest, ok := actor.Placement.Cell.neighbor(dir)
+	dest, ok := b.stepFrom(actor.Placement.Cell, dir) // Across a junction too (side_streets.go).
 	if !ok {
 		return spatialEffect{}, b.invalidRequest("fail-move-direction", "Choose north, south, east or west.")
 	}

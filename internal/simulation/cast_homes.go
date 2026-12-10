@@ -61,12 +61,12 @@ func (b *Town) addCastHomes() {
 	if b.ContentVersion < castHomesVersion || b.streetRows() == 0 {
 		return
 	}
-	used := map[int]bool{}
+	used := map[CellPosition]bool{} // The doorways already taken.
 	for _, h := range b.Homes {
-		used[h.Number] = true
+		used[b.Entities[h.Door].Placement.Cell] = true
 	}
 	for _, bz := range b.Businesses {
-		used[bz.Number] = true
+		used[b.Entities[bz.Door].Placement.Cell] = true
 	}
 	first := len(b.Homes)
 	for _, id := range b.castIDs() {
@@ -80,8 +80,8 @@ func (b *Town) addCastHomes() {
 		b.Cells = append(b.Cells, b.streetRow())
 	}
 	var free []plot
-	for _, p := range b.plots() {
-		if !used[p.number] {
+	for _, p := range b.allPlots() {
+		if !used[p.door] {
 			free = append(free, p)
 		}
 	}
@@ -89,9 +89,9 @@ func (b *Town) addCastHomes() {
 	for i := first; i < len(b.Homes); i++ {
 		home := &b.Homes[i]
 		p := free[i-first]
-		b.Cells[p.door.Y][p.door.X].Wall = false
+		b.openDoorway(p)
 		home.Door, home.Number = home.Owner+"-door", p.number
-		home.Outside = CellPosition{FloorID: b.FloorID, X: streetWalk, Y: p.door.Y}
+		home.Outside = b.outsideOf(p)
 		b.Entities[home.Door] = SpatialEntity{Name: b.doorName(home), Kind: Door, Placement: Placement{Cell: p.door}}
 	}
 }

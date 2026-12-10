@@ -51,9 +51,9 @@ func (b *Town) routeStep(start CellPosition, arrived func(CellPosition) bool) (C
 	queue := []step{{at: start}}
 	for i := 0; i < len(queue); i++ {
 		for _, dir := range []Direction{North, East, South, West} {
-			next, _ := queue[i].at.neighbor(dir)
-			if seen[next] || !b.isFloorCell(next) {
-				continue
+			next, _ := b.stepFrom(queue[i].at, dir)
+			if seen[next] || !b.isFloorCell(next) || b.frontDoorway(next) && !arrived(next) {
+				continue // Nobody walks through someone's front doorway on the way somewhere else.
 			}
 			seen[next] = true
 			first := queue[i].first
@@ -61,7 +61,7 @@ func (b *Town) routeStep(start CellPosition, arrived func(CellPosition) bool) (C
 				first = dir
 			}
 			if arrived(next) {
-				firstCell, _ := start.neighbor(first)
+				firstCell, _ := b.stepFrom(start, first)
 				return firstCell, first, true
 			}
 			queue = append(queue, step{next, first})
@@ -89,6 +89,9 @@ func (b *Town) walkTowards(actorID string, actor SpatialEntity, next CellPositio
 // inPlace reports whether this square is properly inside a place, past its
 // doorway.
 func (b *Town) inPlace(cell CellPosition, space string) bool {
+	if space == b.StreetID && b.sideStreetOn(cell.FloorID) != nil {
+		return true // A side street is the street too (side_streets.go).
+	}
 	if cell.FloorID != b.FloorID || b.cellAt(cell).SpaceID != space {
 		return false
 	}

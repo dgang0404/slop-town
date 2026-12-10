@@ -193,7 +193,7 @@ func (b *Town) cellPlace(c CellPosition) string {
 		return c.FloorID
 	case b.inPlace(c, b.InteriorID):
 		return b.InteriorID
-	case c.FloorID == b.FloorID:
+	case b.outdoors(c):
 		return b.StreetID
 	}
 	return c.FloorID

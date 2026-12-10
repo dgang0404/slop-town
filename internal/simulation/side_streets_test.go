@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+// A town too big for one street has side streets branching off it, each
+// named, numbered and lived on; people walk between them, and nobody sees
+// from one street into another. A town that fits on one street keeps it.
+func TestSideStreets(t *testing.T) {
+	if v := townOf(t, 42, TownVillage, 0, nil).town; len(v.SideStreets) != 0 {
+		t.Fatal("a village got side streets")
+	}
+	c := townOf(t, 42, TownCustom, 100, nil)
+	b := c.town
+	if len(b.SideStreets) == 0 || b.streetRows() != mainStreetRows || len(b.Cells) != roomHeight+mainStreetRows {
+		t.Fatal("a town of 100 has no side streets:", len(b.SideStreets), len(b.Cells))
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	onSide := map[string]int{}
+	addresses := map[string]bool{}
+	for _, h := range b.Homes {
+		if s := b.sideStreetOn(h.Outside.FloorID); s != nil {
+			onSide[s.FloorID]++
+		}
+		a := b.Address(h.Owner)
+		if a == "" || addresses[a] {
+			t.Fatal("a missing or shared address:", a)
+		}
+		addresses[a] = true
+	}
+	if len(onSide) != len(b.SideStreets) {
+		t.Fatal("a side street nobody lives on:", onSide)
+	}
+	// Someone on a side street sees along it, but not the main street.
+	s := &b.SideStreets[0]
+	var home *Home
+	for i := range b.Homes {
+		if b.Homes[i].Outside.FloorID == s.FloorID {
+			home = &b.Homes[i]
+			break
+		}
+	}
+	moveTo(b, player, Placement{Cell: home.Outside})
+	view, err := b.Observe(c.scope, player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(view.Text, b.Entities[home.Door].Name) || strings.Contains(view.Text, "bakery") {
+		t.Fatalf("the view from a side street: %q", view.Text)
+	}
+	// From there the player can walk to the bakery, across the junction, and back.
+	route := 0
+	for ; route < 200 && !b.inPlace(b.Entities[player].Placement.Cell, b.InteriorID); route++ {
+		at := b.Entities[player].Placement.Cell
+		_, dir, ok := b.routeStep(at, func(c CellPosition) bool { return b.inPlace(c, b.InteriorID) })
+		if !ok {
+			t.Fatal("no way to the bakery from", at)
+		}
+		r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", route), ActionMove, ActionArgs{Direction: dir}))
+		if r.Status != "accepted" {
+			t.Fatal(r, at, dir, s.Corner, s.mouth(), len(s.Cells[1]))
+		}
+		b = c.town
+	}
+	if route == 200 {
+		t.Fatal("the walk to the bakery never arrived")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("doesn't restore", b.Validate())
+	}
+}

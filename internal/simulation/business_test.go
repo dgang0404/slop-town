@@ -24,22 +24,23 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 	}
 	c := townWith(t, 42, TownCustom, 30, 4, nil)
 	b := c.town
-	if len(b.Businesses) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+(len(b.Homes)+4+1)/2 {
+	if len(b.Businesses) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+b.streetRows() {
 		t.Fatal(len(b.Businesses), len(b.Cells))
 	}
-	kinds, workers, numbers := map[string]bool{}, map[string]bool{}, map[int]bool{}
+	kinds, workers, numbers := map[string]bool{}, map[string]bool{}, map[string]bool{} // A number is unique on its own street (side_streets.go).
 	for _, h := range b.Homes {
-		numbers[h.Number] = true
+		numbers[b.Address(h.Owner)] = true
 	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
 		door := b.Entities[bz.Door]
-		if kinds[k.ID] || workers[bz.Worker] || numbers[bz.Number] || door.Name != "door of the "+k.Name || door.Kind != Door ||
-			b.Career(bz.Worker) != k.Job+" at the "+k.Name || bz.Outside.Y != door.Placement.Cell.Y {
+		address := fmt.Sprint(bz.Number, " ", b.streetNameOn(bz.Outside))
+		if kinds[k.ID] || workers[bz.Worker] || numbers[address] || door.Name != "door of the "+k.Name || door.Kind != Door ||
+			b.Career(bz.Worker) != k.Job+" at the "+k.Name || !inReach(bz.Outside, door.Placement.Cell) {
 			t.Fatal(bz, door, b.Career(bz.Worker))
 		}
-		kinds[k.ID], workers[bz.Worker], numbers[bz.Number] = true, true, true
+		kinds[k.ID], workers[bz.Worker], numbers[address] = true, true, true
 	}
 	if !restores(t, b, c) {
 		t.Fatal("a town with businesses doesn't restore")

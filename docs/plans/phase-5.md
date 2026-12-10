@@ -420,3 +420,7 @@ Everyone eats once a day, counted from waking; hunger tires and weakens until a 
 ## Homes for the street cast (version 253, 10 December 2026)
 
 The staff and the second table have flats on the street, and eat, sleep and wake by the same rules as the townsfolk. [Details](depth.md#homes-for-the-street-cast-version-253-10-december-2026)
+
+## Side streets (version 254, 10 December 2026)
+
+Big-town step 1: a town too big for one street gets named side streets that branch off the main street, each a street of its own that people walk into across a junction. People on different streets don't see each other. Small towns are unchanged. [Details](big-town.md#step-1-several-streets-version-254-10-december-2026)

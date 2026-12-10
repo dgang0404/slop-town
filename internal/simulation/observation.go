@@ -537,7 +537,11 @@ func appearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
 
 // Keep all symbols on a shared tile, including a spoon dropped at the observer's feet.
 func renderTiles(tiles [][]string) string {
-	var widths [roomWidth]int
+	widest := 0
+	for _, row := range tiles {
+		widest = max(widest, len(row))
+	}
+	widths := make([]int, widest) // A side street is wider than the bakery (side_streets.go).
 	for _, row := range tiles {
 		for x, tile := range row {
 			widths[x] = max(widths[x], len(tile))

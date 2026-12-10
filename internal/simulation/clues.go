@@ -73,7 +73,7 @@ func (b *Town) eveningSighting(event Event) {
 		if id == event.ActorID || !e.aware() || e.Placement.Cell.FloorID != at.FloorID {
 			continue
 		}
-		if at.FloorID == b.FloorID && manhattanDistance(e.Placement.Cell, at) > closeWatch {
+		if b.outdoors(at) && manhattanDistance(e.Placement.Cell, at) > closeWatch {
 			continue // The evening light.
 		}
 		view, err := b.sightOf(event.Scope, id)

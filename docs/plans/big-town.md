@@ -69,3 +69,30 @@ Each step is its own content version. Each is developed and tested on small town
 - Whether the guest and the clerk stay as a pair at a corner table in big towns, or become ordinary townsfolk who happen to meet there.
 - How many kinds of business and career the base game needs for a town of 400.
 - What memory and save growth a 420-person town costs over a long game. A save grew 540 KB per town hour at 96 residents.
+
+## Results
+
+### Step 1: several streets (version 254, 10 December 2026)
+
+A town too big for one street has side streets (`side_streets.go`).
+- **The main street** still runs south from the corner, but for no more than 12 rows (24 plots).
+- **Side streets.** Beyond that, side streets branch off the main street.
+  - Each opens from one of the main street's lowest plots, left open as a junction. It runs west or east from there, the way the plot faces.
+  - Each is a floor of its own: a walk between a row of plots on each side.
+  - Each has a name from the street names list, and the seed picks it. Its houses are numbered from the junction, odd on the north side and even on the south.
+  - The seed decides who lives on which street.
+- **Walking between streets.** Stepping west off the main street at a junction comes out at the east end of a west-running side street, and stepping east from there goes back. Routes and moves cross junctions like any other step.
+  - Routes don't pass through anyone's front doorway on the way somewhere else. With a single street that never came up.
+- **Seeing.** People on different streets don't see each other.
+- **Addresses** name the person's own street, and each number is unique on its street.
+- **Small towns.** A town that fits on one street is laid out exactly as before. All ten printouts replayed unchanged.
+
+`TestSideStreets` checks that a village has none. A custom town of 100 gets side streets, which it checks for these:
+- the town validates;
+- every side street has someone living on it, and every address is unique;
+- from a side street the player sees its doors but not the bakery;
+- the player can walk from there to the bakery, across the junction;
+- the town restores.
+
+`TestBusinessesOnTheStreet` now allows for a 30-person town that has a side street.
+

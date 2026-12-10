@@ -209,6 +209,8 @@ func (b *Town) grid(floor string) [][]TownCell {
 	switch {
 	case floor == b.FloorID:
 		return b.Cells
+	case b.sideStreetOn(floor) != nil:
+		return b.sideStreetOn(floor).Cells
 	case b.Home != nil && floor == b.Home.FloorID:
 		return b.Home.Cells
 	}

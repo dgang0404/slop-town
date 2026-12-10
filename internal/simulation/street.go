@@ -58,6 +58,9 @@ func (b *Town) streetRows() int {
 	if b.ContentVersion < streetVersion || b.Town == "" {
 		return 0
 	}
+	if len(b.SideStreets) > 0 {
+		return mainStreetRows // The rest stand on side streets (side_streets.go).
+	}
 	return (len(b.Homes) + len(b.Businesses) + 1) / 2
 }
 
@@ -67,17 +70,52 @@ type plot struct {
 	number int
 }
 
-// plots are the places homes can stand, in house-number order.
-func (b *Town) plots() []plot {
+// plots are the places homes can stand on the main street, in house-number
+// order, junctions to side streets included.
+func (b *Town) plots() []plot { return mainPlots(b.FloorID, b.streetRows()) }
+
+// mainPlots are the plots of a main street this many rows long.
+func mainPlots(floor string, rows int) []plot {
 	var plots []plot
-	for r := range b.streetRows() {
+	for r := range rows {
 		y := roomHeight + r
 		plots = append(plots,
-			plot{CellPosition{FloorID: b.FloorID, X: westPlots, Y: y}, 2*r + 1},
-			plot{CellPosition{FloorID: b.FloorID, X: eastPlots, Y: y}, 2*r + 2})
+			plot{CellPosition{FloorID: floor, X: westPlots, Y: y}, 2*r + 1},
+			plot{CellPosition{FloorID: floor, X: eastPlots, Y: y}, 2*r + 2})
 	}
 	return plots
 }
+
+// allPlots are every plot in town where a home or business can stand: the
+// main street's, but for side streets' junctions, then each side street's.
+func (b *Town) allPlots() []plot {
+	var plots []plot
+	for _, p := range b.plots() {
+		if !slices.ContainsFunc(b.SideStreets, func(s SideStreet) bool { return s.Corner == p.door }) {
+			plots = append(plots, p)
+		}
+	}
+	for i := range b.SideStreets {
+		plots = append(plots, sidePlots(&b.SideStreets[i])...)
+	}
+	return plots
+}
+
+// outsideOf is the square in front of a plot's door.
+func (b *Town) outsideOf(p plot) CellPosition {
+	if p.door.FloorID != b.FloorID {
+		return CellPosition{FloorID: p.door.FloorID, X: p.door.X, Y: 1}
+	}
+	return CellPosition{FloorID: b.FloorID, X: streetWalk, Y: p.door.Y}
+}
+
+// plotAt finds the plot with this number on the street of this square.
+func plotAt(plots []plot, street string, number int) int {
+	return slices.IndexFunc(plots, func(p plot) bool { return p.number == number && p.door.FloorID == street })
+}
+
+// openDoorway clears the wall where a plot's door stands.
+func (b *Town) openDoorway(p plot) { b.grid(p.door.FloorID)[p.door.Y][p.door.X].Wall = false }
 
 // streetRow is one row of the street: walls either side of the walk.
 func (b *Town) streetRow() []TownCell {
@@ -93,10 +131,19 @@ func (b *Town) addStreet() {
 	b.ContentVersion = max(b.ContentVersion, streetVersion)
 	names := b.streetNameList()
 	b.Street = names[seededSample(b.Seed, "street/name", 0)%uint64(len(names))].ID
-	for range b.streetRows() {
-		b.Cells = append(b.Cells, b.streetRow())
+	// A town too big for one street has side streets (side_streets.go).
+	var plots []plot
+	if need := len(b.Homes) + len(b.Businesses) + len(b.castIDs()); needsSideStreets(need) > 0 {
+		for range mainStreetRows {
+			b.Cells = append(b.Cells, b.streetRow())
+		}
+		plots = b.addSideStreets(need)
+	} else {
+		for range b.streetRows() {
+			b.Cells = append(b.Cells, b.streetRow())
+		}
+		plots = b.plots()
 	}
-	plots := b.plots()
 	// The seed decides who lives at which number.
 	for i := len(plots) - 1; i > 0; i-- {
 		j := int(seededSample(b.Seed, "street/plots", uint64(i)) % uint64(i+1))
@@ -105,18 +152,18 @@ func (b *Town) addStreet() {
 	for i := range b.Homes {
 		home := &b.Homes[i]
 		p := plots[i]
-		b.Cells[p.door.Y][p.door.X].Wall = false
+		b.openDoorway(p)
 		home.Door, home.Number = home.Owner+"-door", p.number
-		home.Outside = CellPosition{FloorID: b.FloorID, X: streetWalk, Y: p.door.Y}
+		home.Outside = b.outsideOf(p)
 		b.Entities[home.Door] = SpatialEntity{Name: "door of number " + strconv.Itoa(p.number), Kind: Door, Placement: Placement{Cell: p.door}}
 	}
 	// The businesses take the next plots in the seed's order (business.go).
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		p := plots[len(b.Homes)+i]
-		b.Cells[p.door.Y][p.door.X].Wall = false
+		b.openDoorway(p)
 		bz.Door, bz.Number = bz.FloorID+"-door", p.number
-		bz.Outside = CellPosition{FloorID: b.FloorID, X: streetWalk, Y: p.door.Y}
+		bz.Outside = b.outsideOf(p)
 		b.Entities[bz.Door] = SpatialEntity{Name: b.businessDoorName(bz), Kind: Door, Placement: Placement{Cell: p.door}}
 	}
 }
@@ -159,7 +206,7 @@ func (b *Town) lockedTo(door, actorID string) bool {
 // Address is where a townsperson lives, such as “3 Puddle Lane”, or "".
 func (b *Town) Address(id string) string {
 	if h := b.homeOf(id); h != nil && h.Number != 0 {
-		return strconv.Itoa(h.Number) + " " + b.StreetName()
+		return strconv.Itoa(h.Number) + " " + b.streetNameOn(h.Outside)
 	}
 	return ""
 }
@@ -191,26 +238,29 @@ func (b *Town) validStreet() error {
 		return fmt.Errorf("unknown street %q", b.Street)
 	}
 	doors := map[CellPosition]bool{}
-	numbers := map[int]bool{}
-	plots := b.plots()
+	numbers := map[plot]bool{} // A number is unique on its own street.
+	plots := b.allPlots()
 	for _, h := range b.Homes {
-		i := slices.IndexFunc(plots, func(p plot) bool { return p.number == h.Number })
+		i := plotAt(plots, h.Outside.FloorID, h.Number)
 		door := b.Entities[h.Door]
-		if i < 0 || numbers[h.Number] || h.Door != h.Owner+"-door" || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
-			door.Name != b.doorName(&b.Homes[slices.IndexFunc(b.Homes, func(x Home) bool { return x.Owner == h.Owner })]) || h.Outside != (CellPosition{FloorID: b.FloorID, X: streetWalk, Y: plots[i].door.Y}) {
+		if i < 0 || numbers[plots[i]] || h.Door != h.Owner+"-door" || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
+			door.Name != b.doorName(&b.Homes[slices.IndexFunc(b.Homes, func(x Home) bool { return x.Owner == h.Owner })]) || h.Outside != b.outsideOf(plots[i]) {
 			return fmt.Errorf("invalid front door for %q", h.Owner)
 		}
-		numbers[h.Number], doors[plots[i].door] = true, true
+		numbers[plots[i]], doors[plots[i].door] = true, true
 	}
 	for j := range b.Businesses {
 		bz := &b.Businesses[j]
-		i := slices.IndexFunc(plots, func(p plot) bool { return p.number == bz.Number })
+		i := plotAt(plots, bz.Outside.FloorID, bz.Number)
 		door := b.Entities[bz.Door]
-		if i < 0 || numbers[bz.Number] || bz.Door != bz.FloorID+"-door" || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
-			door.Name != b.businessDoorName(bz) || bz.Outside != (CellPosition{FloorID: b.FloorID, X: streetWalk, Y: plots[i].door.Y}) {
+		if i < 0 || numbers[plots[i]] || bz.Door != bz.FloorID+"-door" || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
+			door.Name != b.businessDoorName(bz) || bz.Outside != b.outsideOf(plots[i]) {
 			return fmt.Errorf("invalid front door for %q", bz.Kind)
 		}
-		numbers[bz.Number], doors[plots[i].door] = true, true
+		numbers[plots[i]], doors[plots[i].door] = true, true
+	}
+	for _, s := range b.SideStreets {
+		doors[s.Corner] = true // A junction is open, like a doorway.
 	}
 	for y := roomHeight; y < len(b.Cells); y++ {
 		for x, cell := range b.Cells[y] {
@@ -220,5 +270,5 @@ func (b *Town) validStreet() error {
 			}
 		}
 	}
-	return nil
+	return b.validSideStreets(doors)
 }

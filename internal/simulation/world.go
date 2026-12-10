@@ -225,6 +225,7 @@ type Town struct {
 	Homes             []Home                      `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
 	Street            string                      `json:",omitempty"` // The ID of the street's name, from the street names list.
 	Businesses        []Business                  `json:",omitempty"` // The town's businesses besides the bakery.
+	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
 	FirstSeen         map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
@@ -420,6 +421,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// sideStreetVersion (254, in side_streets.go): a town too big for one street has side streets branching off it.
 	// castHomesVersion (253, in cast_homes.go): the staff and the second table have flats on the street, and eat, sleep and wake like anyone.
 	// hungerVersion (252, in hunger.go): once a day from waking, the hungry ailment, and supper at home.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
@@ -534,7 +536,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = castHomesVersion
+	latestContentVersion = sideStreetVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
