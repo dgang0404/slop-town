@@ -452,3 +452,7 @@ Big-town step 5: `-town large` (150 to 200 people) and `-town city` (250 to 420)
 ## A busy street (version 261, 10 December 2026)
 
 Fixes from playing a large town live: waits on a busy street stop only for someone who matters, walks and the journal leave out what is passed on the way, a look names the street, door names stay unique across streets, and "go home" or "go into" from inside a shop steps out first. Towns of 600–1000 can now be made for measuring. [Details](big-town.md#step-5-played-a-busy-street-version-261-10-december-2026)
+
+## This log ends here (10 December 2026)
+
+From now on each step's results are recorded only in the plan for that step ([AGENTS.md](../../AGENTS.md)). The next steps are [law and combat](law-and-combat.md), then dropping old saves, then [food and sleep](food-and-sleep.md) from step 8.
