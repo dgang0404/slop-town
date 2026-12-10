@@ -424,3 +424,8 @@ The staff and the second table have flats on the street, and eat, sleep and wake
 ## Side streets (version 254, 10 December 2026)
 
 Big-town step 1: a town too big for one street gets named side streets that branch off the main street, each a street of its own that people walk into across a junction. People on different streets don't see each other. Small towns are unchanged. [Details](big-town.md#step-1-several-streets-version-254-10-december-2026)
+
+## Helpers at businesses (version 255, 10 December 2026)
+
+Big-town step 2, first part: in a town bigger than the town size, each business has up to three helpers from the townsfolk, working morning or afternoon shifts the seed picks. [Details](big-town.md#step-2-first-part-helpers-at-businesses-version-255-10-december-2026)
+

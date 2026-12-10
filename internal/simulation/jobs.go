@@ -74,10 +74,12 @@ func (b *Town) workPractice(tick int64) {
 	if b.ContentVersion >= jobDutyVersion {
 		for i := range b.Businesses {
 			shop := &b.Businesses[i]
-			e := b.Entities[shop.Worker]
-			door := b.Entities[shop.Door]
-			if b.openAt(shop, tick) && door.Kind == Door && !door.Gone && !e.Seated && !e.Dead && e.HiddenBehind == "" && e.Fatigue < fatigueLimit && inReach(e.Placement.Cell, shop.Entry) {
-				b.trainAtWork(shop.Worker, b.BusinessDuty.Practice, tick)
+			for _, id := range staffOf(shop) { // Helpers too (staff.go).
+				e := b.Entities[id]
+				door := b.Entities[shop.Door]
+				if b.openAt(shop, tick) && door.Kind == Door && !door.Gone && !e.Seated && !e.Dead && e.HiddenBehind == "" && e.Fatigue < fatigueLimit && inReach(e.Placement.Cell, shop.Entry) {
+					b.trainAtWork(id, b.BusinessDuty.Practice, tick)
+				}
 			}
 		}
 	}

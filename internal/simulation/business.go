@@ -4,6 +4,7 @@ package simulation
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -68,6 +69,7 @@ type Business struct {
 	Door    string
 	Number  int
 	Worker  string
+	Helpers []string `json:",omitempty"` // Who else works there, in a big town (staff.go).
 }
 
 func (b *Town) businessList() []BusinessKind {
@@ -127,7 +129,7 @@ func (b *Town) businessNamed(space string) *Business {
 // workplaceOf is where someone works, or nil.
 func (b *Town) workplaceOf(id string) *Business {
 	for i := range b.Businesses {
-		if b.Businesses[i].Worker == id {
+		if worksAt(&b.Businesses[i], id) {
 			return &b.Businesses[i]
 		}
 	}
@@ -136,7 +138,7 @@ func (b *Town) workplaceOf(id string) *Business {
 
 // openAt reports whether a business is open at this tick.
 func (b *Town) openAt(bz *Business, tick int64) bool {
-	if b.Entities[bz.Worker].Dead {
+	if !slices.ContainsFunc(staffOf(bz), func(id string) bool { return !b.Entities[id].Dead }) {
 		return false // Nobody to open it (death.go).
 	}
 	k := b.kindOf(bz)
@@ -217,7 +219,7 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
-	case !b.openAt(bz, b.now) && bz.Worker != actorID:
+	case !b.openAt(bz, b.now) && !worksAt(bz, actorID):
 		return spatialEffect{}, b.namedActionFail("locked", "fail-shop-closed", capitalize(name)+" is closed.", map[string]string{"name": capitalize(name)})
 	}
 	if at != bz.Outside {
@@ -294,7 +296,7 @@ func (b *Town) validBusinesses() error {
 			return fmt.Errorf("invalid way into %q", bz.Kind)
 		}
 	}
-	return nil
+	return b.validHelpers(workers)
 }
 
 // validBusinessKind checks a business list from a pack or a save.

@@ -96,3 +96,30 @@ A town too big for one street has side streets (`side_streets.go`).
 
 `TestBusinessesOnTheStreet` now allows for a 30-person town that has a side street.
 
+A fix after step 1: going into a business from a side street said "Go out first". It works now, and `TestSideStreets` checks it.
+
+### Step 2, first part: helpers at businesses (version 255, 10 December 2026)
+
+In a town bigger than the town size (24), businesses have helpers (`staff.go`).
+- **Who they are.** Helpers are grown-up townsfolk who don't work anywhere yet, each with their own home and family.
+- **How many.** The seed gives each business 0 to 3 helpers, no more than the town's spare grown-ups allow (a third of them, shared out).
+- **Shifts.** The keeper opens up and stays until closing. Each helper works a shift the seed picks:
+  - the morning's, from opening to an hour past midday;
+  - or the afternoon's, from an hour before midday to closing.
+- **The rest of their day.** Helpers set off for work, eat breakfast, wake and go to bed by their own shift, by the same rules as the keeper.
+- **Work and doors.** Helpers do the same job and train at it the same way. Anyone who works at a business can let themselves in out of hours.
+- **Closing.** A business stays open while anyone who works there is alive.
+
+`TestHelpersWorkShifts` checks a town of the town size has no helpers. In a town of 100 it checks:
+- there are helpers, and each has a home and the keeper's job;
+- the town validates;
+- over twelve hours, each helper is in for their shift and never outside it;
+- the town restores.
+
+Seed 42 gives 13 helpers. The ten printouts replay unchanged.
+
+Still to do in step 2:
+- the bakery's own staff drawn from the townsfolk, with several bakers and counter staff;
+- workplace kinds with a set number of staff, such as a library's librarian and helpers;
+- packs adding careers.
+

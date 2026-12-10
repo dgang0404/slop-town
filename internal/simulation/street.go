@@ -197,7 +197,7 @@ func (b *Town) lockedTo(door, actorID string) bool {
 	}
 	for i := range b.Businesses {
 		if bz := &b.Businesses[i]; bz.Door == door {
-			return bz.Worker != actorID && !b.openAt(bz, b.now)
+			return !worksAt(bz, actorID) && !b.openAt(bz, b.now)
 		}
 	}
 	return false

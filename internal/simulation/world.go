@@ -421,6 +421,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// staffVersion (255, in staff.go): in a town bigger than the town size, businesses have helpers working shifts.
 	// sideStreetVersion (254, in side_streets.go): a town too big for one street has side streets branching off it.
 	// castHomesVersion (253, in cast_homes.go): the staff and the second table have flats on the street, and eat, sleep and wake like anyone.
 	// hungerVersion (252, in hunger.go): once a day from waking, the hungry ailment, and supper at home.
@@ -536,7 +537,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = sideStreetVersion
+	latestContentVersion = staffVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -589,6 +590,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if setup.beforeLocationIDs {
 			b.ContentVersion = greetingsVersion
 		}
+		b.addHelpers() // staff.go
 		if err := b.addBusinessRoomFixtures(setup, clock); err != nil {
 			return nil, err
 		}

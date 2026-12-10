@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"testing"
+)
+
+// In a town bigger than the town size, businesses have helpers, grown-ups
+// who live in town. Each helper comes in for their own shift and goes home
+// after it; a town of the town size has none.
+func TestHelpersWorkShifts(t *testing.T) {
+	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil {
+		t.Fatal("helpers in a small town")
+	}
+	c := townWith(t, 42, TownCustom, 100, -1, nil)
+	b := c.town
+	helpers := 0
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		helpers += len(bz.Helpers)
+		for _, id := range bz.Helpers {
+			if b.workplaceOf(id) != bz || b.Career(id) != b.Career(bz.Worker) || b.homeOf(id) == nil {
+				t.Fatal(id, b.Career(id))
+			}
+		}
+	}
+	if helpers == 0 {
+		t.Fatal("no helpers in a town of 100")
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	onShift, offShift := map[string]int{}, map[string]int{}
+	for minute := range 12 * 60 {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		now := c.town
+		clock := now.ClockMinute(c.clock.Tick())
+		for i := range now.Businesses {
+			bz := &now.Businesses[i]
+			for _, id := range bz.Helpers {
+				start, end := now.shiftOf(bz, id)
+				in := now.Entities[id].Placement.Cell.FloorID == bz.FloorID
+				switch {
+				case in && clock >= start+60 && clock < end:
+					onShift[id]++
+				case in && (clock > end+5 || clock < start-60):
+					offShift[id]++
+				}
+			}
+		}
+	}
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		for _, id := range bz.Helpers {
+			start, end := b.shiftOf(bz, id)
+			if start >= dayStartMinute+12*60 {
+				continue // An evening shift the test doesn't reach.
+			}
+			if want := min(end, dayStartMinute+12*60) - start - 60; int64(onShift[id]) < want-30 || offShift[id] > 0 {
+				t.Fatal(id, "worked", onShift[id], "of", want, "minutes of their shift, and", offShift[id], "outside it")
+			}
+		}
+	}
+	if !restores(t, c.town, c) {
+		t.Fatal("doesn't restore")
+	}
+}
