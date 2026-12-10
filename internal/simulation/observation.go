@@ -268,7 +268,7 @@ func (b *Town) opaqueCells(floor string) cellMask {
 }
 
 // idsOfKind are the IDs of every door, or every container, in town, worked
-// out again each minute and whenever the number of things in town changes:
+// out again whenever the number of things in town or the turn's time changes:
 // every home's furniture needn't be looked through each time someone looks
 // around or looks in their larder. Callers still check each one as it is now.
 func (b *Town) idsOfKind(kind EntityKind) []string {

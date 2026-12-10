@@ -78,6 +78,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		if e.VisitedDay < day && minute >= start && minute < start+outingWindow && canGo {
 			return act(Proposal{Action: ActionGoOut})
 		}
+		if e.VisitedDay < day && until != 0 && minute >= start && tick < until && b.ContentVersion >= workForAllVersion {
+			return act(Proposal{Action: ActionGoOut}) // Late for work, but going: a shop that opens before the story starts (staff.go).
+		}
 		return spatialEffect{}
 	case there && e.VisitedDay < day:
 		// Arriving: a visitor stays a while from now; a worker until closing.

@@ -426,6 +426,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// workForAllVersion (259, in staff.go): a big town's businesses hire until about two in three grown-ups work.
 	// handsAtWorkVersion (258, in staff.go): a big town's hands work at a station by the bench or the door, and train at it.
 	// catalogHandsVersion (257, in staff.go): a big town draws from forty kinds of business, has more of them, and hires hands in roles such as apprentice.
 	// handsVersion (256, in staff.go): in a big town the workplace has hands from the townsfolk, on shifts.
@@ -545,7 +546,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = handsAtWorkVersion
+	latestContentVersion = workForAllVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

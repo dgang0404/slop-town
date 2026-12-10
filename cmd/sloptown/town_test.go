@@ -115,3 +115,11 @@ func TestTheNarrator(t *testing.T) {
 		t.Fatal(plain)
 	}
 }
+
+// The balance tool reports a town's balance each day.
+func TestBalanceTool(t *testing.T) {
+	var out, errs strings.Builder
+	if code := runBalance([]string{"-town", "40", "-days", "1"}, &out, &errs); code != 0 || strings.Count(out.String(), "\n") != 4 || errs.Len() != 0 {
+		t.Fatal(code, out.String(), errs.String())
+	}
+}

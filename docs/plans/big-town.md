@@ -176,3 +176,29 @@ None of this is saved, and each cached door or container is checked as it is now
 
 Next in step 3: level of detail proper, people far from anyone watching simulated in coarser steps.
 
+Phase 0 for 258: `scripts/check-phase-0.sh` passes (simulation 2572 s), with smoke hash 60261db1…96b5 on both runs.
+
+### Step 4: balance (version 259, 10 December 2026)
+
+**The tool.** `go run ./cmd/sloptown balance [-town N] [-seed S] [-days D]` is a developer tool. It makes a town in memory and lets it run while the player waits. Each day just after midnight, it reports:
+- people, grown-ups, children and how many grown-ups work;
+- homes, empty homes and the most living in one;
+- how many are hungry, and the food in every larder;
+- businesses, and any with nobody alive to run them.
+
+Shop stock waits for the economy.
+
+**What it found.** In a town of 100 on seed 42, 26 of 84 grown-ups worked, under a third. Food held steady at about 140 in the larders, with nobody hungry, and every home was lived in.
+
+**Work for most (259).** A big town's businesses now take on helpers until about two in three grown-ups work, as in a real town where some are retired, at home or between jobs.
+- Helpers are shared out a round at a time, in an order the seed picks. A shop is sometimes passed over in a round, so some take on more than others, up to eight.
+- Seed 42 now has 55 of 84 working, and seed 7 has 48 of 74. Food still holds, with nobody hungry over three days.
+
+**A fix the balance turned up.** The newsagent's opens at 6:00, before the story starts at 7:00. Its morning helpers had missed their time to set off and stayed home all day. From 259, a worker who is late still goes in, as long as their shift isn't over.
+
+**Checks.**
+- `TestHelpersAndHandsWorkShifts` checks the balance of a town of 100: two in three working, nobody hungry, no empty homes, every shop staffed, food in the larders.
+- `TestBalanceTool` runs the tool.
+- Three days of a town of 100 take about 22 s.
+- The ten printouts replay unchanged.
+

@@ -34,6 +34,10 @@ func (b *Town) addHelpers() {
 		return
 	}
 	spare := b.spareGrownUps("town/helpers")
+	if b.ContentVersion >= workForAllVersion {
+		b.hireToBalance(spare)
+		return
+	}
 	most := min(mostHelpers, len(spare)/(3*len(b.Businesses)))
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
@@ -68,7 +72,7 @@ func (b *Town) validHelpers(workers map[string]bool) error {
 		if len(bz.Helpers) == 0 {
 			continue
 		}
-		if b.ContentVersion < staffVersion || b.Population <= townLargest || len(bz.Helpers) > mostHelpers {
+		if b.ContentVersion < staffVersion || b.Population <= townLargest || len(bz.Helpers) > mostHelpers && (b.ContentVersion < workForAllVersion || len(bz.Helpers) > mostBalancedHelpers) {
 			return fmt.Errorf("helpers at the %s", bz.Kind)
 		}
 		for _, id := range bz.Helpers {
@@ -317,6 +321,53 @@ func (b *Town) handsPractise(tick int64) {
 		}
 		if post, ok := b.handPost(h); ok && e.Placement.Cell == post {
 			b.trainAtWork(h.ID, b.handPractice(h), tick)
+		}
+	}
+}
+
+// Work for most (version 259, docs/plans/big-town.md step 4). A big town's
+// businesses take on helpers until about two in three grown-ups work, as in
+// a real town where some are retired, at home or between jobs. Some shops
+// take on more than others, as the seed decides, up to eight each.
+const (
+	workForAllVersion   = 259
+	mostBalancedHelpers = 8
+)
+
+// hireToBalance shares out helpers from the spare grown-ups, a round at a
+// time, each business in an order the seed picks and sometimes passed over
+// in a round, until two in three grown-ups work or every shop is full.
+func (b *Town) hireToBalance(spare []int) {
+	grownUps := 0
+	for i := 1; i <= b.townsfolkCount(); i++ {
+		if !b.isChild(b.TownsfolkID(i)) {
+			grownUps++
+		}
+	}
+	need := grownUps*2/3 - (grownUps - len(spare))
+	order := make([]int, len(b.Businesses))
+	for i := range order {
+		order[i] = i
+	}
+	shuffle(b.Seed, "town/hiring", order)
+	for round := uint64(0); need > 0 && len(spare) > 0; round++ {
+		hired := false
+		for _, i := range order {
+			bz := &b.Businesses[i]
+			if need == 0 || len(spare) == 0 || len(bz.Helpers) >= mostBalancedHelpers {
+				continue
+			}
+			if round > 0 && seededSample(b.Seed, "town/hiring/"+bz.FloorID, round)%3 == 0 {
+				continue // Not this round: some shops need fewer hands.
+			}
+			bz.Helpers = append(bz.Helpers, b.TownsfolkID(spare[0]))
+			spare, need, hired = spare[1:], need-1, true
+		}
+		if !hired && round > 0 && !slices.ContainsFunc(b.Businesses, func(bz Business) bool { return len(bz.Helpers) < mostBalancedHelpers }) {
+			return // Every shop is full.
+		}
+		if round > 4*mostBalancedHelpers {
+			return
 		}
 	}
 }

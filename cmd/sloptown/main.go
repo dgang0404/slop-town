@@ -54,6 +54,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runActorInspection(args[0], args[1:], stdout, stderr)
 		case "census":
 			return runCensus(args[1:], stdout, stderr)
+		case "balance":
+			return runBalance(args[1:], stdout, stderr)
 		case "chronicle":
 			return runChronicle(args[1:], stdout, stderr)
 		case "beats":
