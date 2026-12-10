@@ -225,6 +225,7 @@ type Town struct {
 	Homes             []Home                      `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
 	Street            string                      `json:",omitempty"` // The ID of the street's name, from the street names list.
 	Businesses        []Business                  `json:",omitempty"` // The town's businesses besides the bakery.
+	handRoles         []string                    // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
@@ -422,6 +423,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// catalogHandsVersion (257, in staff.go): a big town draws from forty kinds of business, has more of them, and hires hands in roles such as apprentice.
 	// handsVersion (256, in staff.go): in a big town the workplace has hands from the townsfolk, on shifts.
 	// staffVersion (255, in staff.go): in a town bigger than the town size, businesses have helpers working shifts.
 	// sideStreetVersion (254, in side_streets.go): a town too big for one street has side streets branching off it.
@@ -539,7 +541,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = handsVersion
+	latestContentVersion = catalogHandsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

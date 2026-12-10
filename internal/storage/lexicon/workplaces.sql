@@ -102,3 +102,66 @@ INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens,
  (8, 'cobbler', 'cobbler', 'cobbler', 'cobbler''s', 'cobbler', 8, 16),
  (9, 'barber', 'barber', 'barber', 'barber''s', 'barber', 9, 17),
  (10, 'library', 'library', 'librarian', 'library', 'librarian', 9, 17);
+
+-- From version 257 a town bigger than the town size draws from all of these;
+-- smaller towns keep to the first ten (docs/plans/big-town.md, step 2).
+INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens, closes) VALUES
+ (11, 'butcher', 'butcher_shop', 'butcher', 'butcher''s', 'butcher', 7, 17),
+ (12, 'fishmonger', 'fishmonger', 'fishmonger', 'fishmonger''s', 'fishmonger', 7, 15),
+ (13, 'pharmacy', 'pharmacy', 'pharmacist', 'pharmacy', 'pharmacist', 9, 18),
+ (14, 'post-office', 'post_office', 'postmaster', 'post office', 'postmaster', 9, 17),
+ (15, 'pub', 'pub', 'publican', 'pub', 'publican', 11, 22),
+ (16, 'haberdasher', 'haberdashery', 'haberdasher', 'haberdasher''s', 'haberdasher', 9, 17),
+ (17, 'stationer', 'stationery', 'stationer', 'stationer''s', 'stationer', 9, 17),
+ (18, 'toyshop', 'toyshop', 'shopkeeper', 'toyshop', 'shopkeeper', 9, 17),
+ (19, 'watchmaker', 'watchmaker', 'watchmaker', 'watchmaker''s', 'watchmaker', 9, 17),
+ (20, 'jeweller', 'jewelry_store', 'jeweler', 'jeweller''s', 'jeweller', 10, 17),
+ (21, 'pottery', 'pottery', 'potter', 'pottery', 'potter', 9, 17),
+ (22, 'smithy', 'smithy', 'blacksmith', 'smithy', 'blacksmith', 7, 16),
+ (23, 'carpenter', 'workshop', 'carpenter', 'carpenter''s workshop', 'carpenter', 7, 16),
+ (24, 'school', 'school', 'schoolteacher', 'school', 'schoolteacher', 8, 16),
+ (25, 'surgery', 'surgery', 'doctor', 'doctor''s surgery', 'doctor', 8, 18),
+ (26, 'cafe', 'cafe', 'waiter', 'café', 'waiter', 7, 16),
+ (27, 'milliner', 'millinery', 'milliner', 'milliner''s', 'milliner', 9, 17),
+ (28, 'bank', 'bank', 'teller', 'bank', 'teller', 9, 16),
+ (29, 'newsagent', 'newsagent', 'newsagent', 'newsagent''s', 'newsagent', 6, 18),
+ (30, 'photographer', 'studio', 'photographer', 'photographer''s studio', 'photographer', 10, 17),
+ (31, 'museum', 'museum', 'curator', 'museum', 'curator', 10, 17),
+ (32, 'locksmith', 'locksmith', 'locksmith', 'locksmith''s', 'locksmith', 8, 17),
+ (33, 'print-shop', 'print_shop', 'printer', 'print shop', 'printer', 8, 17),
+ (34, 'brewery', 'brewery', 'brewer', 'brewery', 'brewer', 7, 16),
+ (35, 'optician', 'optician', 'optician', 'optician''s', 'optician', 9, 17),
+ (36, 'vet', 'clinic', 'veterinarian', 'vet''s', 'vet', 8, 17),
+ (37, 'pawnshop', 'pawnshop', 'pawnbroker', 'pawnshop', 'pawnbroker', 10, 17),
+ (38, 'upholsterer', 'workshop', 'upholsterer', 'upholsterer''s', 'upholsterer', 9, 17),
+ (39, 'bindery', 'bindery', 'bookbinder', 'bindery', 'bookbinder', 9, 17),
+ (40, 'chandler', 'chandlery', 'chandler', 'chandler''s', 'chandler', 9, 17);
+
+-- Roles a big town's workplace hires hands for besides its staff's own
+-- (version 257). Each names a WordNet noun and how it's written.
+CREATE TABLE workplace_hand (
+    workplace TEXT NOT NULL,
+    role TEXT NOT NULL,
+    job_name TEXT NOT NULL,
+    pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
+    PRIMARY KEY (workplace, role),
+    FOREIGN KEY (workplace) REFERENCES workplace_goods(workplace),
+    FOREIGN KEY (pos, role) REFERENCES word(pos, lemma)
+) WITHOUT ROWID;
+INSERT INTO workplace_hand(workplace, role, job_name) VALUES
+ ('bakery', 'apprentice', 'apprentice'),
+ ('bakery', 'shop_assistant', 'shop assistant'),
+ ('bakery', 'cashier', 'cashier'),
+ ('bakery', 'courier', 'courier'),
+ ('bakeshop', 'apprentice', 'apprentice'),
+ ('bakeshop', 'shop_assistant', 'shop assistant'),
+ ('bakeshop', 'dishwasher', 'dishwasher'),
+ ('confectionery', 'pastry_cook', 'pastry cook'),
+ ('confectionery', 'shop_assistant', 'shop assistant'),
+ ('confectionery', 'cashier', 'cashier'),
+ ('cookhouse', 'dishwasher', 'dishwasher'),
+ ('cookhouse', 'apprentice', 'apprentice'),
+ ('cookhouse', 'courier', 'courier'),
+ ('restaurant', 'waiter', 'waiter'),
+ ('restaurant', 'dishwasher', 'dishwasher'),
+ ('restaurant', 'cashier', 'cashier');

@@ -433,3 +433,7 @@ Big-town step 2, first part: in a town bigger than the town size, each business 
 
 Big-town step 2, second part: in a big town the workplace takes on two to four hands from the townsfolk, on shifts in its staff's roles. The map shows at most 16 of one symbol on a square. [Details](big-town.md#step-2-second-part-hands-at-the-bakery-version-256-10-december-2026)
 
+## More careers (version 257, 10 December 2026)
+
+Big-town step 2, third part: the catalog has forty kinds of street business instead of ten, and roles of each workplace's own for hands. A big town draws from all of them and has a business for every eight to twelve people; smaller towns are unchanged. [Details](big-town.md#step-2-third-part-more-careers-version-257-10-december-2026)
+

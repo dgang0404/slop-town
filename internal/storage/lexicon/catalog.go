@@ -35,6 +35,7 @@ type wordIndex struct {
 	identities       []catalog.CastIdentity
 	attractions      []string
 	streetBusinesses []catalog.StreetBusiness
+	hands            map[string][]string // Each workplace's extra roles for a big town's hands, as written.
 }
 
 type roomFixtureRow struct {
@@ -239,6 +240,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readStreetBusinesses(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readHands(ctx, conn); err != nil {
 		return nil, err
 	}
 	return c, nil
@@ -454,6 +458,7 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 		work.Jobs[role] = job
 	}
 	work.Staff = slices.Clone(c.staff[work.Kind])
+	work.Hands = slices.Clone(c.hands[work.Kind])
 	if len(work.Staff) == 0 {
 		return work, fmt.Errorf("missing staff for workplace %q", work.Kind)
 	}
@@ -543,6 +548,24 @@ func (c *wordIndex) readStreetBusinesses(ctx context.Context, conn *sql.Conn) er
 			return err
 		}
 		c.streetBusinesses = append(c.streetBusinesses, row)
+	}
+	return rows.Err()
+}
+
+// readHands reads the roles a big town's workplace hires hands for.
+func (c *wordIndex) readHands(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT workplace,job_name FROM workplace_hand ORDER BY workplace,role")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	c.hands = map[string][]string{}
+	for rows.Next() {
+		var workplace, job string
+		if err := rows.Scan(&workplace, &job); err != nil {
+			return err
+		}
+		c.hands[workplace] = append(c.hands[workplace], job)
 	}
 	return rows.Err()
 }

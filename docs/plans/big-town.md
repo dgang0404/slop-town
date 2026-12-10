@@ -130,6 +130,19 @@ A town of 100 on seed 42 has four streets (33, 35, 27 and 5 homes). It has two o
 
 `TestHelpersAndHandsWorkShifts` also checks that the hands come in for their shift and never outside it. The ten printouts replay unchanged.
 
+### Step 2, third part: more careers (version 257, 10 December 2026)
+
+The owner noticed the same bakery and porter in every printout and asked how many jobs the database has.
+- **What was there.** The catalog had five workplace kinds (bakery, bakeshop, confectionery, cookhouse, restaurant), each with two staff roles, and ten kinds of street business. That makes twelve careers in any one town. The seed does vary the workplace: over twelve village seeds there were two bakeries, two bakeshops, three confectioneries, four cookhouses and a restaurant. The printouts mostly use seed 42, which draws the bakery.
+- **More kinds of business.** The catalog's `street_business` table now has forty kinds. The thirty new ones include the butcher's, pharmacy, post office, pub, school, doctor's surgery, café, bank, museum, smithy and more, each a WordNet place and job with opening hours.
+  - A town of the town size or smaller keeps to the first ten, so small towns and printouts are unchanged.
+  - A big town draws from all forty, one of each kind. It has a business for every eight to twelve people (100 people: 8 to 12).
+- **Roles for hands.** A new `workplace_hand` table gives each workplace kind roles of its own for a big town's hands, such as an apprentice, shop assistant, cashier or courier at a bakery, or a waiter or dishwasher at a restaurant. Hands draw from these and the staff's roles.
+
+A town of 100 on seed 42 has 24 people in 11 different jobs, such as opticians, a vet, curators, a newsagent, and apprentices and shop assistants at the bakery. Seed 7 has 20 people in 11 jobs, including a jeweller, watchmakers, a publican, a pawnbroker and a carpenter.
+
+`TestBigTownCareers` (in the catalog) checks the forty kinds and each workplace's hand roles. The ten printouts replay unchanged.
+
 Still to do in step 2:
 - what the hands do at work beyond being there: serving, baking;
 - workplace kinds with a set number of staff, such as a library's librarian and helpers;

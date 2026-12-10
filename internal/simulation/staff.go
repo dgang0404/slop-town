@@ -89,6 +89,13 @@ const (
 	handsVersion = 256
 	fewestHands  = 2
 	mostHands    = 4
+
+	// From catalogHandsVersion a big town draws from more kinds of business
+	// than a small one, has more of them, and its workplace hires hands in
+	// roles of their own, such as an apprentice or a cashier (the catalog's
+	// street_business and workplace_hand tables).
+	catalogHandsVersion = 257
+	smallTownBusinesses = 10 // The catalog's first ten kinds, all a smaller town draws from.
 	mostOnATile  = 16 // The most of one symbol the map shows on a square.
 )
 
@@ -131,6 +138,9 @@ func (b *Town) addHands() {
 		if !slices.Contains(roles, post.Role) {
 			roles = append(roles, post.Role)
 		}
+	}
+	if b.ContentVersion >= catalogHandsVersion {
+		roles = append(roles, b.handRoles...)
 	}
 	spare := b.spareGrownUps("town/hands")
 	n := min(len(spare)/3, fewestHands+int(seededSample(b.Seed, "town/hands", 0)%(mostHands-fewestHands+1)))
@@ -184,11 +194,35 @@ func (b *Town) validHands() error {
 	}
 	seen := map[string]bool{}
 	for _, h := range b.Hands {
+		staffRole := slices.ContainsFunc(b.staffPosts(), func(p catalog.StaffPost) bool { return p.Role == h.Role })
 		if !b.isTownsfolk(h.ID) || b.isChild(h.ID) || seen[h.ID] || b.workplaceOf(h.ID) != nil ||
-			!slices.ContainsFunc(b.staffPosts(), func(p catalog.StaffPost) bool { return p.Role == h.Role }) {
+			!staffRole && (b.ContentVersion < catalogHandsVersion || !plainText(h.Role, 40)) {
 			return fmt.Errorf("invalid hand %q", h.ID)
 		}
 		seen[h.ID] = true
 	}
 	return nil
+}
+
+// bigTown reports whether a town is bigger than the town size.
+func (b *Town) bigTown() bool { return b.Town == TownCustom && b.Population > townLargest }
+
+// bigTown reports whether a town about to be made is bigger than the town size.
+func (setup TownSetup) bigTown() bool { return setup.Town == TownCustom && setup.Population > townLargest }
+
+// chosenOr is how many the player chose, or the seed's number.
+func chosenOr(chosen, seeded int) int {
+	if chosen >= 0 {
+		return chosen
+	}
+	return seeded
+}
+
+// mostBusinesses is how many businesses a town can have besides the
+// workplace: ten, or in a big town from catalogHandsVersion one of each kind.
+func (b *Town) mostBusinesses() int {
+	if b.bigTown() && b.ContentVersion >= catalogHandsVersion {
+		return len(b.businessList())
+	}
+	return maxBusinesses
 }

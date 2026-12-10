@@ -152,6 +152,9 @@ func (b *Town) seededBusinesses() int {
 	if b.Town != TownVillage {
 		least, most = 2, max(2, b.Population/8)
 	}
+	if b.bigTown() {
+		least = b.Population / 12 // A big town has a business for every ten or so (staff.go).
+	}
 	return least + int(seededSample(b.Seed, "town/businesses", 0)%uint64(most-least+1))
 }
 
@@ -170,6 +173,9 @@ func (b *Town) addBusinesses(chosen int) error {
 		n = b.seededBusinesses()
 	}
 	n = min(n, len(workers), maxBusinesses)
+	if b.bigTown() {
+		n = min(chosenOr(chosen, b.seededBusinesses()), len(workers), len(kinds)) // Each kind once (staff.go).
+	}
 	if b.ContentVersion < locationIDVersion || len(kinds) == 0 {
 		n = min(n, len(kinds))
 	}
@@ -270,7 +276,7 @@ func (b *Town) validBusinesses() error {
 	if len(b.Businesses) == 0 {
 		return nil
 	}
-	if b.ContentVersion < businessVersion || b.Town == "" || len(b.Businesses) > min(maxBusinesses, b.townsfolkCount()) {
+	if b.ContentVersion < businessVersion || b.Town == "" || len(b.Businesses) > min(b.mostBusinesses(), b.townsfolkCount()) {
 		return fmt.Errorf("invalid businesses")
 	}
 	kinds, workers := map[string]bool{}, map[string]bool{}

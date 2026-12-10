@@ -31,6 +31,9 @@ func (setup TownSetup) streetBusinessKinds() ([]BusinessKind, error) {
 			return nil, fmt.Errorf("missing street businesses")
 		}
 		kinds := catalogBusinessKinds(rows)
+		if !setup.bigTown() && len(kinds) > smallTownBusinesses {
+			kinds = kinds[:smallTownBusinesses] // A smaller town keeps to the catalog's first ten (staff.go).
+		}
 		for _, k := range kinds {
 			if !validBusinessKind(k) {
 				return nil, fmt.Errorf("invalid catalog business %q", k.ID)

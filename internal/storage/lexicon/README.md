@@ -8,7 +8,9 @@ The `workplace_staff` table lists each building kind’s jobs in shift order and
 
 The `room_fixture` table furnishes generated places by location key: `*workplace`, `*shop` and, from version 198, the player's home (`*home-house`, `*home-apartment`, `*home-basement`). Each row draws a noun from a `choice` role and a detail pattern for a closer look. From version 199, `subtle_pattern` names a smaller detail found only by looking closer, by perception. From version 200, `quiet_pattern` names a quiet sound only a careful listener catches. From version 205, `*home-resident` rows furnish a townsperson's flat; their houses use `*home-house`.
 
-The `street_business` table lists the places a sized town may put on its street. Each row is a WordNet place, the job of whoever works there, and its opening hours. New towns assign those careers only for shops they generated.
+The `street_business` table lists the places a sized town may put on its street. Each row is a WordNet place, the job of whoever works there, and its opening hours. New towns assign those careers only for shops they generated. A town of the town size or smaller keeps to the first ten rows; a bigger one draws from all forty (version 257).
+
+The `workplace_hand` table lists roles each workplace kind hires hands for in a big town besides its staff's own, such as an apprentice or a cashier, each a WordNet noun with how it's written.
 
 To reproduce the database, download [Princeton’s WordNet 3.1 dictionary](https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz). Its SHA-256 is `3f7d8be8ef6ecc7167d39b10d66954ec734280b5bdcd57f7d9eafe429d11c22a`. From this directory run the following with a fresh output path.
 
