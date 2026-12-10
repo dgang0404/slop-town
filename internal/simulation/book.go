@@ -107,7 +107,7 @@ func calendarDayOf(day int64) TownDate { return calendarDay(day - 1) }
 
 // townTitle names the town for a book's title page.
 func (b *Town) townTitle() string {
-	size := map[string]string{TownVillage: "village", TownTown: "town"}[b.Town]
+	size := map[string]string{TownVillage: "village", TownTown: "town", TownLarge: "large town", TownCity: "city"}[b.Town]
 	if size == "" {
 		size = "town"
 	}

@@ -4,6 +4,7 @@ package simulation
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // Several streets (docs/plans/big-town.md, step 1). A town too big for one
@@ -109,14 +110,51 @@ func (b *Town) frontDoorway(at CellPosition) bool {
 // streetNameOn is the name of the street a square is on.
 func (b *Town) streetNameOn(at CellPosition) string {
 	if s := b.sideStreetOn(at.FloorID); s != nil {
-		for _, n := range b.streetNameList() {
-			if n.ID == s.Name {
-				return n.Name
-			}
-		}
-		return ""
+		return b.sideStreetName(s.Name)
 	}
 	return b.StreetName()
+}
+
+// sideStreetNames are more names for side streets only, so the main
+// street's draw from the first list stays as it was. A pack's street names
+// replace both.
+var sideStreetNames = []NameEntry{
+	{"hollyhock-lane", "Hollyhock Lane"}, {"gooseberry-row", "Gooseberry Row"}, {"kettle-street", "Kettle Street"},
+	{"button-lane", "Button Lane"}, {"lantern-row", "Lantern Row"}, {"biscuit-street", "Biscuit Street"},
+	{"peppercorn-lane", "Peppercorn Lane"}, {"clover-close", "Clover Close"}, {"inkwell-street", "Inkwell Street"},
+	{"candlewick-row", "Candlewick Row"}, {"saffron-lane", "Saffron Lane"}, {"copperpot-street", "Copperpot Street"},
+	{"quill-lane", "Quill Lane"}, {"treacle-row", "Treacle Row"}, {"thistle-street", "Thistle Street"},
+	{"nutmeg-lane", "Nutmeg Lane"}, {"bobbin-row", "Bobbin Row"}, {"hazelnut-street", "Hazelnut Street"},
+	{"ladle-lane", "Ladle Lane"}, {"lavender-row", "Lavender Row"}, {"cobble-street", "Cobble Street"},
+	{"wicker-lane", "Wicker Lane"}, {"plum-row", "Plum Row"}, {"acorn-street", "Acorn Street"},
+}
+
+// sideNamePrefixes name a side street after another when the names run
+// out: “Back Puddle Lane”, “Little Crumpet Street”.
+var sideNamePrefixes = []string{"Back", "Little", "Upper", "Lower"}
+
+// sideStreetNameList is every name a side street can take.
+func (b *Town) sideStreetNameList() []NameEntry {
+	names := slices.Clone(b.streetNameList())
+	if b.Content == nil || len(b.Content.StreetNames) == 0 {
+		names = append(names, sideStreetNames...)
+	}
+	for _, prefix := range sideNamePrefixes {
+		for _, n := range b.streetNameList() {
+			names = append(names, NameEntry{strings.ToLower(prefix) + "-" + n.ID, prefix + " " + n.Name})
+		}
+	}
+	return names
+}
+
+// sideStreetName is the name a side street's name ID stands for, or "".
+func (b *Town) sideStreetName(id string) string {
+	for _, n := range b.sideStreetNameList() {
+		if n.ID == id {
+			return n.Name
+		}
+	}
+	return ""
 }
 
 // needsSideStreets reports how many plots don't fit on the main street.
@@ -179,7 +217,8 @@ func (b *Town) addSideStreets(need int) []plot {
 		count++
 	}
 	extra += count
-	names := b.streetNameList()
+	all := b.sideStreetNameList()
+	names := all[:len(all)-len(sideNamePrefixes)*len(b.streetNameList())] // “Back Puddle Lane” only once the rest are taken.
 	used := map[string]bool{b.Street: true}
 	var free []plot
 	junctions := map[int]bool{}
@@ -192,6 +231,11 @@ func (b *Town) addSideStreets(need int) []plot {
 			if n := names[seededSample(b.Seed, fmt.Sprintf("street/side-name/%d", k), try)%uint64(len(names))]; !used[n.ID] {
 				name = n.ID
 				break
+			}
+		}
+		for i := 0; name == "" && i < len(all); i++ {
+			if !used[all[i].ID] {
+				name = all[i].ID // The seed's draws all taken: the first free one.
 			}
 		}
 		used[name] = true

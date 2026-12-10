@@ -75,6 +75,9 @@ func (b *Town) townAges() string {
 	line := b.workplaceAgeLine(numberWords(town))
 	var shops []string
 	for i := range b.Businesses {
+		if b.bigTown() && b.ContentVersion >= sizesVersion && len(b.Businesses) > mostShopsNamed && i == 3 {
+			break // A big town's opening tells only the shops it names (preview.go).
+		}
 		years := 2 + int(seededSample(b.Seed, "setting/shop-age/"+b.Businesses[i].FloorID, 0)%uint64(town-2))
 		shops = append(shops, b.shopAgeLine(b.shopName(&b.Businesses[i]), numberWords(years), len(shops) == 0))
 	}

@@ -117,6 +117,10 @@ func townName(size string) string {
 		return "a village"
 	case simulation.TownTown:
 		return "a town"
+	case simulation.TownLarge:
+		return "a large town"
+	case simulation.TownCity:
+		return "a city"
 	}
 	return "a town of your own size"
 }

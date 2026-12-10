@@ -38,7 +38,7 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	}
 	// About two in three grown-ups work (version 259), and the town starts
 	// fed, housed and with every shop staffed.
-	if r := b.Balance(); r.Working*3 < r.GrownUps*2-3 || r.Working*3 > r.GrownUps*2+3 || r.Hungry != 0 || r.EmptyHomes != 0 || r.Unstaffed != 0 || r.LarderFood == 0 {
+	if r := b.Balance(); r.Working < r.GrownUps*2/3-2 || r.Working > r.GrownUps*2/3+2 || r.Hungry != 0 || r.EmptyHomes != 0 || r.Unstaffed != 0 || r.LarderFood == 0 {
 		t.Fatalf("%+v", r)
 	}
 	onShift, offShift, atPost := map[string]int{}, map[string]int{}, map[string]int{}

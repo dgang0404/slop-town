@@ -79,3 +79,41 @@ func TestSideStreets(t *testing.T) {
 		t.Fatal("doesn't restore", b.Validate())
 	}
 }
+
+// The big sizes (version 260): a large town has 150 to 200 people and a
+// city 250 to 420, each with side streets, shops staffed and an opening
+// that names only a few of them.
+func TestTheBigSizes(t *testing.T) {
+	for _, size := range []string{TownLarge, TownCity} {
+		if got, _, err := ParseTown(size); got != size || err != nil {
+			t.Fatal(size, got, err)
+		}
+		c := townWith(t, 42, size, 0, -1, nil)
+		b := c.town
+		least, most := populationRange(size)
+		if b.Population < least || b.Population > most || len(b.SideStreets) < 3 || !b.bigTown() {
+			t.Fatal(size, b.Population, len(b.SideStreets))
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(size, err)
+		}
+		for _, s := range b.SideStreets {
+			if b.sideStreetName(s.Name) == "" || strings.HasPrefix(b.sideStreetName(s.Name), "Back ") {
+				t.Fatal(size, "a side street named", s.Name)
+			}
+		}
+		opening := strings.Join(c.Preview(), "\n")
+		if !strings.Contains(opening, "other places of business, among them") || strings.Contains(opening, " a o") || strings.Count(opening, ", the ") > 6 {
+			t.Fatal(opening)
+		}
+		if r := b.Balance(); r.Working < r.GrownUps*2/3-2 || r.Unstaffed != 0 || r.EmptyHomes != 0 {
+			t.Fatalf("%s %+v", size, r)
+		}
+		if !restores(t, b, c) {
+			t.Fatal(size, "doesn't restore")
+		}
+	}
+	if _, _, err := ParseTown("421"); err == nil {
+		t.Fatal("a town of 421")
+	}
+}

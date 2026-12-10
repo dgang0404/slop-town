@@ -28,12 +28,18 @@ const (
 
 	TownVillage = "village"
 	TownTown    = "town"
+	TownLarge   = "large"  // 150 to 200 residents (docs/plans/big-town.md, step 5).
+	TownCity    = "city"   // 250 to 420.
 	TownCustom  = "custom" // A number of residents the player chose.
 
 	MinPopulation  = 7
-	MaxPopulation  = 100 // The owner's cap, from step 4's measurements (docs/plans/procedural-towns.md).
+	MaxPopulation  = 420 // The owner's sizes go up to 420 (docs/plans/big-town.md, step 5); 100 before.
 	villageLargest = 12
 	townLargest    = 24 // A town the seed sizes; a custom one can be bigger.
+	largeLeast     = 150
+	largeMost      = 200
+	cityLeast      = 250
+	cityMost       = 420
 
 	townsfolkPrefix = "townsfolk-"
 )
@@ -77,12 +83,12 @@ var familyNames = []NameEntry{
 // with its four residents.
 func ParseTown(choice string) (size string, population int, err error) {
 	switch choice {
-	case "", TownVillage, TownTown:
+	case "", TownVillage, TownTown, TownLarge, TownCity:
 		return choice, 0, nil
 	}
 	n, err := strconv.Atoi(choice)
 	if err != nil || n < MinPopulation || n > MaxPopulation {
-		return "", 0, fmt.Errorf("a town is village, town, or %d to %d residents", MinPopulation, MaxPopulation)
+		return "", 0, fmt.Errorf("a town is village, town, large, city, or %d to %d residents", MinPopulation, MaxPopulation)
 	}
 	return TownCustom, n, nil
 }
@@ -94,6 +100,10 @@ func populationRange(size string) (least, most int) {
 		return MinPopulation, villageLargest
 	case TownTown:
 		return villageLargest + 1, townLargest
+	case TownLarge:
+		return largeLeast, largeMost
+	case TownCity:
+		return cityLeast, cityMost
 	case TownCustom:
 		return MinPopulation, max(MaxPopulation, measureCeiling)
 	}

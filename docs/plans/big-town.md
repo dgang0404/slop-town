@@ -202,3 +202,32 @@ Shop stock waits for the economy.
 - Three days of a town of 100 take about 22 s.
 - The ten printouts replay unchanged.
 
+### Step 5: the sizes (version 260, 10 December 2026)
+
+Two new sizes:
+- `-town large`: 150 to 200 people.
+- `-town city`: 250 to 420 people.
+
+The seed picks the number within each range. A custom town can now have up to 420 (`-town N`); before, the cap was 100. The village and town sizes stay for development and tests.
+
+**Making one is quick.** A large town is made in 0.04 s and a city of 343 in 0.27 s.
+
+**The balance tool, over two days:**
+- A large town of 159: 84 of 128 grown-ups work, 14 businesses, nobody hungry. The two days take 24 s.
+- A city of 343: 172 of 260 grown-ups work, 34 businesses, nobody hungry. The two days take 92 s, about 32 ms a game minute and far faster than real time. It uses about 300 MB of memory.
+
+**The opening** of a big town names its side streets: "on Honeysuckle Row and the nine streets off it". It names only a few of its businesses, "with the bakery and thirty-four other places of business, among them a museum, a café and a tailor's", and tells only their ages. Before, it listed all 35 in one sentence. "An optician's" now takes "an".
+
+**Street names.** A city needs up to ten, and the list had eight, so some side streets had no name ("lives at 15 ."). Side streets now also draw from 24 more names, such as Hollyhock Lane, Kettle Street and Treacle Row. The main street still draws from the first eight, so small towns are unchanged. If a pack's list runs out, a side street is named after another: "Back Puddle Lane", "Little Crumpet Street". Six city seeds have no blank addresses and nine or ten named streets each.
+
+`TestTheBigSizes` makes a large town and a city and checks each:
+- its size and side streets, and that it validates;
+- its side street names;
+- its opening;
+- its balance;
+- that it restores.
+
+`TestParseTown` takes the new sizes. The ten printouts replay unchanged.
+
+Still to do in step 5: a big town played through, its printouts written for the owner to read. Choosing mods before starting already works with `-mod`, and choosing the seed with `-seed` and `regenerate`.
+

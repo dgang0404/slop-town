@@ -27,14 +27,15 @@ func townWith(t *testing.T, seed int64, size string, population, businesses int,
 	return c
 }
 
-// The player's choice reads as a village, a town or a number of residents.
+// The player's choice reads as a village, a town, a large town, a city or a
+// number of residents.
 func TestParseTown(t *testing.T) {
-	for choice, want := range map[string][2]any{"": {"", 0}, "village": {TownVillage, 0}, "town": {TownTown, 0}, "7": {TownCustom, 7}, "100": {TownCustom, 100}} {
+	for choice, want := range map[string][2]any{"": {"", 0}, "village": {TownVillage, 0}, "town": {TownTown, 0}, "7": {TownCustom, 7}, "100": {TownCustom, 100}, "large": {TownLarge, 0}, "city": {TownCity, 0}, "420": {TownCustom, 420}} {
 		if size, n, err := ParseTown(choice); err != nil || size != want[0] || n != want[1] {
 			t.Fatal(choice, size, n, err)
 		}
 	}
-	for _, bad := range []string{"6", "101", "city", "-3", "hamlet"} {
+	for _, bad := range []string{"6", "421", "metropolis", "-3", "hamlet"} {
 		if _, _, err := ParseTown(bad); err == nil {
 			t.Fatal(bad, "was accepted")
 		}

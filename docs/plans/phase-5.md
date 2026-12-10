@@ -445,3 +445,7 @@ Big-town step 2, last part: each hand works at a station by the bench or the doo
 
 Big-town step 4: a `balance` developer tool reports a town's work, homes, food and shops each day. A big town's shops now hire until about two in three grown-ups work, and a worker who is late still goes in. [Details](big-town.md#step-4-balance-version-259-10-december-2026)
 
+## Large towns and cities (version 260, 10 December 2026)
+
+Big-town step 5: `-town large` (150 to 200 people) and `-town city` (250 to 420), each with side streets, shops staffed and a shorter opening; custom towns go up to 420. [Details](big-town.md#step-5-the-sizes-version-260-10-december-2026)
+

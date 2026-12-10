@@ -221,11 +221,11 @@ func (b *Town) validHands() error {
 }
 
 // bigTown reports whether a town is bigger than the town size.
-func (b *Town) bigTown() bool { return b.Town == TownCustom && b.Population > townLargest }
+func (b *Town) bigTown() bool { return b.Town != "" && b.Population > townLargest }
 
 // bigTown reports whether a town about to be made is bigger than the town size.
 func (setup TownSetup) bigTown() bool {
-	return setup.Town == TownCustom && setup.Population > townLargest
+	return setup.Town == TownLarge || setup.Town == TownCity || setup.Town == TownCustom && setup.Population > townLargest
 }
 
 // chosenOr is how many the player chose, or the seed's number.
