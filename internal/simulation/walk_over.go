@@ -21,7 +21,7 @@ func (b *Town) walkOverFirst(view Observation, ref string) *actionFailure {
 			continue
 		}
 		e := b.Entities[ref]
-		if (e.Kind == Actor && !e.aware()) || inReach(b.Entities[view.ObserverID].Placement.Cell, e.Placement.Cell) {
+		if (e.Kind == Actor && e.Dead) || inReach(b.Entities[view.ObserverID].Placement.Cell, e.Placement.Cell) {
 			break
 		}
 		name := t.Name // As the actor sees them.

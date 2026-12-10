@@ -450,6 +450,8 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 			name := e.Name
 			detail.Expression = b.fillPhrase("scene-shoulders-relaxed", "The "+name+"'s shoulders look relaxed.",
 				map[string]string{"name": name})
+		} else if id != actorID && e.Asleep && b.nightOn() {
+			detail.Expression = b.asleepLine(id) // night.go
 		} else if id != actorID && !e.Dead {
 			detail.Expression = b.sceneExpression(id, e)
 			if detail.Expression == "" {

@@ -46,8 +46,8 @@ Each step is its own content version, built and printed in order.
 2. **Food eggs.** Hamburger, nugget and bacon eggs from the catalog, laid each morning in a laying coop on the street, with a few in the player's pantry. The animals are part of the coop's description for now; animals of their own come later.
 3. **Townsfolk eat.** Breakfast at home, alone or together, with the bonus for eating together (version 246). A midday meal comes with night and the day's shape (step 6).
 4. **Talking about the eggs.** A topic with replies by nature, some breaking the fourth wall a little.
-5. **Hunger.** Once a day, and the hungry ailment.
-6. **Night.** Everyone goes home to sleep, and waking varies.
+5. **Night.** Everyone goes home to sleep, and waking varies (version 251). Built before hunger, because a day of hunger is counted from waking.
+6. **Hunger.** Once a day, and the hungry ailment.
 7. **Sleep quality.** Worked out from the day, with guilt by nature, a boost on a 5 and an ailment on a 1.
 8. **Practice made to count.** Sleep makes the day's practice count, and food fuels hard work.
 9. **Sleep length.** Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake.
@@ -155,3 +155,40 @@ Townsfolk don't yet remark on the eggs to each other; that comes when they seek 
 - the remark names an animal from that town's coop.
 
 `TestEggTalkNeedsTheEggs` checks the remark needs a sighting of the coop or an egg, and that older towns don't have it.
+
+## Step 5 — night (version 251, 9 December 2026)
+
+Night is a real time of day, and townsfolk keep their own hours (`night.go`). Before building it, the owner was asked how sleep should meet the mystery. They chose that sleepers miss what happens, and a loud sound can wake a light sleeper.
+- **Bedtimes of their own.** A townsperson's bedtime follows their breakfast habit (version 248):
+  - an early riser turns in from half past nine;
+  - most people from half past ten;
+  - a late one from half past eleven until one;
+  - someone who skips breakfast keeps no fixed hours, from ten until one.
+
+  It varies a little from night to night. A worker never turns in before their workplace closes and they've had time to walk home. Out at bedtime, they go home first, leaving a shop or someone else's home.
+- **Waking.** They wake ten to thirty minutes before their breakfast, or between six and eight if they skip it, and always in time for work.
+- **Asleep, they miss things.** A sleeper:
+  - sees nothing and hears nothing;
+  - can't be talked to;
+  - doesn't answer the door.
+
+  Others see them asleep: “Noah Kim is asleep.”
+- **Woken by a loud sound.** A knock or a thud wakes a light sleeper: about a third of people, and more of the careful. A heavy sleeper sleeps through it.
+- **Needs.** A sleeper's needs still count: asleep alone at home is time to themselves.
+- **The same for the player.** While the player sleeps, they too are asleep: they see nobody and can't be talked to.
+- **The mystery.** Its two people stay up while the crime is under way. Once it's done, or put off to the next evening, they go to bed like anyone.
+
+Found while building it:
+- In the overhearing printout, Leila Kowalski, an early riser, is now at work in the bookshop by the time the player looks for her. She used to pass by on the street. The script now goes into the bookshop to accuse her there.
+- `TestEverySeedIsSolvable` failed once on seed 91: the alibi's witness was still asleep at nine. A sleeper can be asked once they wake, so the check now counts them.
+- Before needs counted sleepers, a player who had slept alone at home woke wanting “some time to yourself”.
+
+Not yet: the older street cast (the clerk and guest at the table, and the shop's staff) still keep their places all night; their nights come next.
+
+`TestEveryoneSleepsAtTheirOwnTime` checks, in a village:
+- at least three quarters of the townsfolk go to bed at home, at three or more different times;
+- a sleeper sees nothing and isn't aware;
+- the town still validates;
+- everyone is up by half past ten.
+
+`TestALoudSoundWakesALightSleeper` checks that a knock wakes exactly the light sleepers and footsteps wake nobody. `TestEverySeedIsSolvable` passes all 300 seeds.

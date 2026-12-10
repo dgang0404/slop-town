@@ -42,8 +42,11 @@ func (b *Town) soundsDuringAction(heard []heardSound, primary, event Event) []he
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		// The knocker, or whoever struck, already knows what they did.
-		if !b.Entities[id].aware() || ((sound == Knock || sound == Thud) && id == event.ActorID) {
+		if (sound == Knock || sound == Thud) && id == event.ActorID {
 			continue
+		}
+		if !b.Entities[id].aware() && !(b.Entities[id].Asleep && b.withinEarshot(id, source, reach) && b.wokenBy(id, sound)) {
+			continue // Asleep, only a light sleeper wakes to a loud sound (night.go).
 		}
 		if b.withinEarshot(id, source, reach) {
 			heard = append(heard, heardSound{id, sound, event})

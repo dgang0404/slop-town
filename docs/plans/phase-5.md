@@ -408,3 +408,7 @@ Each town's coop keeps three of six animals, and every egg holds a cooked dish i
 ## Talking about the eggs (version 250, 9 December 2026)
 
 Anyone who has seen the eggs can remark on them, and each person answers in a take of their own, from a shrug to a wink at the fourth wall. [Details](depth.md#talking-about-the-eggs-version-250-9-december-2026)
+
+## Night (version 251, 9 December 2026)
+
+Everyone goes home to sleep at their own time; sleepers miss what happens, and a loud sound wakes a light sleeper. [Details](depth.md#night-version-251-9-december-2026)

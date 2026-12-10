@@ -35,6 +35,8 @@ examine the copper kettle
 take the copper kettle
 wait 60
 wait 60
+wait 60
+go into the bookshop
 look
 accuse leila kowalski on the street with the copper kettle
 story

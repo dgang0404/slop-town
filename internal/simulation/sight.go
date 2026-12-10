@@ -32,8 +32,8 @@ func (b *Town) sightOf(scope Scope, actorID string) (sight, error) {
 // hasTarget reports whether the actor can see this entity, as their scene would list it.
 func (s sight) hasTarget(id string) bool {
 	b := s.b
-	if id == s.actorID {
-		return false
+	if id == s.actorID || b.Entities[s.actorID].Asleep {
+		return false // Asleep, nobody sees anything (night.go).
 	}
 	if _, ok := b.Entities[id]; !ok {
 		return false

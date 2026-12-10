@@ -1525,3 +1525,16 @@ Printouts:
 
 Checks: `go test -timeout 60m ./...` passed (simulation 2635 s, under load). `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
 
+## Night (version 251, 9 December 2026)
+
+Step 5 of food and sleep, built before hunger. Everyone goes home and sleeps at their own time, following their breakfast habit. Asleep, they see and hear nothing and can't be talked to; a knock or a thud wakes a light sleeper. The owner chose this when asked. The player is asleep while sleeping too. Details are in [food-and-sleep.md](food-and-sleep.md#step-5--night-version-251-9-december-2026) (`night.go`).
+
+Printouts:
+- town-28-overhearing ends in the bookshop: Leila Kowalski, an early riser, is at work there by the time the player looks for her, and is accused there.
+- The other nine are unchanged. Sleeping townsfolk are indoors, out of the player's sight.
+
+Open:
+- In town-11-ordinary-day the clerk and guest still sit at the table at two in the morning. The older street cast don't sleep yet.
+
+Checks: `go test -timeout 60m ./...` passed (simulation 2137 s). `TestEverySeedIsSolvable` passes all 300 seeds. `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
+

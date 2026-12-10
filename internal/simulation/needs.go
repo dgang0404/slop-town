@@ -182,7 +182,7 @@ func (b *Town) needsMet(id string, occ map[string][]string) []string {
 	if company {
 		met = append(met, needCompany)
 	}
-	if home != nil && home == b.homeOf(id) && len(occ[at.FloorID]) == 1 {
+	if home != nil && home == b.homeOf(id) && !slices.ContainsFunc(occ[at.FloorID], func(other string) bool { return other != id }) {
 		met = append(met, needSolitude)
 	}
 	if at.FloorID == b.FloorID && !b.inPlace(at, b.InteriorID) {
@@ -211,7 +211,7 @@ func (b *Town) advanceNeeds(tick int64) {
 	evening := b.ClockMinute(tick) == needCheck
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
-		if !e.aware() {
+		if !e.aware() && !e.Asleep { // Asleep, their needs still count (night.go).
 			continue
 		}
 		for _, need := range b.needsMet(id, occ) {

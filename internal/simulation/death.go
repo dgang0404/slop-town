@@ -29,7 +29,7 @@ const ThemeDeath = "death"
 var knownThemes = []string{ThemeDeath, ThemeMystery}
 
 // aware reports whether an entity is someone who can act and perceive.
-func (e SpatialEntity) aware() bool { return e.Kind == Actor && !e.Dead }
+func (e SpatialEntity) aware() bool { return e.Kind == Actor && !e.Dead && !e.Asleep } // Asleep, too, from nightVersion (night.go).
 
 // allows reports whether the packs that made this town switched on a theme.
 func (b *Town) allows(theme string) bool {

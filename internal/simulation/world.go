@@ -180,6 +180,9 @@ type SpatialEntity struct {
 	RecalledDay          map[string]int64 `json:",omitempty"` // The town day the player last recalled a memory of each person (remember.go).
 	DayVoices            map[int64]string `json:",omitempty"` // The voice each of the player\'s days ended in, when not plain (voice.go).
 	PausedUntil          int64            `json:",omitempty"` // A townsperson spoken to stays put until this minute (talk_pause.go).
+	Asleep               bool             `json:",omitempty"` // Asleep: sees and hears nothing, and can't be talked to (night.go).
+	WakeAt               int64            `json:",omitempty"` // When a sleeping townsperson wakes (night.go).
+	SleptNight           int64            `json:",omitempty"` // The day whose night they last went to bed (night.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
@@ -414,6 +417,7 @@ const (
 	// mealHabitsVersion (248, in meal_habits.go): breakfast habits, and grief at a meal that comes and goes.
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
+	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
 	// hardNewsVersion (235, in hard_news.go): hard news passed on draws concern, not thanks.
 	// passingByVersion (234, in passing_by.go): known townsfolk passing by don't stop a wait.
@@ -526,7 +530,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = eggTalkVersion
+	latestContentVersion = nightVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -1007,6 +1011,9 @@ func (b *Town) Validate() error {
 			return fmt.Errorf("invalid pause for %q", id)
 		}
 		if err := b.validOuting(id, e); err != nil {
+			return err
+		}
+		if err := b.validNight(id, e); err != nil { // night.go
 			return err
 		}
 		if err := b.validFood(id, e); err != nil { // eating.go

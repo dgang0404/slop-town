@@ -2,7 +2,7 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The player tries waiting for a confidence. After Pablo Kim is found, the bookseller Leila Kowalski gives an alibi naming Ana Kim, Pablo's widow. The player waits outside the home of Leila's sweetheart, Leopold Fischer. Leopold comes up twice and Oskar Dubois once, but no confession comes. The player goes home. The next morning the copper kettle lies by the body; Pablo has “a round bruise at the shoulder, and another at the jaw”, and the round-bellied kettle has a fresh dent. After Maya Kim comes up and moves on, Leila comes within reach and the player names them. **Solved by the weapon matching the wound.** The book is told after Hamlet.
+The player tries waiting for a confidence. After Pablo Kim is found, the bookseller Leila Kowalski gives an alibi naming Ana Kim, Pablo's widow. The player waits outside the home of Leila's sweetheart, Leopold Fischer. Leopold comes up twice and Oskar Dubois once, but no confession comes. The player goes home. The next morning the copper kettle lies by the body; Pablo has “a round bruise at the shoulder, and another at the jaw”, and the round-bellied kettle has a fresh dent. Maya Kim comes up twice while the player waits. Once the bookshop opens, the player goes in and names Leila, already at work there. **Solved by the weapon matching the wound.** The book is told after Hamlet.
 
 Background: a culprit's way of handling fear is drawn from the seed, and trusting a sweetheart doesn't guarantee a confession. Leila doesn't confide; fearing the player after being asked about last night, they leave the kettle at the far end of the street that night, where the player finds it. This playthrough doesn't demonstrate a successful overhearing; it shows the wait coming to nothing.
 
@@ -352,37 +352,35 @@ You stop waiting. Maya Kim passes close by.
 
 You wait.
 Maya Kim goes out of sight.
-You stop waiting. Leila Kowalski passes close by.
+Maya Kim comes back into view, to the north.
+You stop waiting. Maya Kim passes close by.
+
+> wait 60
+
+You wait.
+Maya Kim goes out of sight.
+  • To the north: the chef and the salesperson.
+
+> go into the bookshop
+
+You go into the bookshop.
+  • Beside you: Leila Kowalski.
 
 > look
-You are on the street.
-  • To the northwest: the clerk (at the table), the guest (at the table), the dry mint planter, and the closed Fischer door.
-  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
-  • Beside you: the open wooden food stand.
-  • To the north: the open laying coop and the street phone.
-  • To the east: the closed door of the florist's.
-  • To the west: the closed door of the bookshop.
-  • In the wooden food stand: the carrot.
-  • To the south: Pablo Kim (lying still) and Leila Kowalski.
-  • To the northeast: the closed Kim door.
-  • To the southeast: the closed Dubois door.
-  • To the southwest: the closed Kowalski door.
+You are in the bookshop.
+  • To the east: the counter.
+  • Beside you: Leila Kowalski and the flat iron.
   • You carry the copper kettle.
-  • Familiar faces: the clerk, the guest, Pablo Kim (the florist at the florist's), and Leila Kowalski (the bookseller at the bookshop).
+  • Familiar face: Leila Kowalski (the bookseller at the bookshop).
 
-aa .               ? ? ?
-.  .               ? ? ?
-y  .               ? ? ?
-?  T               ? ? ?
-+  **************c + ? ?
-+  @c*             + ? ?
-+  aa              + ? ?
+? #   # ? ?
+# @a* * . #
+# .   . . #
+? #   # # ?
 
 > accuse leila kowalski on the street with the copper kettle
 
 You tell Leila Kowalski, “It was you, on the street, with the copper kettle.” It all fits at last. Leila Kowalski did it, in the street at the far end of Marmalade Row, with the copper kettle, because they had never forgiven Pablo Kim for an old quarrel. The town breathes out, and remembers Pablo Kim kindly.
-  • Maya Kim comes back into view, to the north.
-  • Beside you: Leila Kowalski.
 
 > story
 The day so far: I found the copper kettle, and it bore the mark of what had been done. I worked out it was Leila Kowalski, and said so.

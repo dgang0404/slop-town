@@ -471,7 +471,8 @@ func (b *Town) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actio
 		EndurancePractice: actor.recoverEndurance(),
 	}
 	actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot, actor.HiddenBehind = 0, 0, false, false, ""
-	actor.restSocially() // A night's sleep clears the strain of people.
+	actor.restSocially()       // A night's sleep clears the strain of people.
+	actor.Asleep = b.nightOn() // Asleep, as anyone is (night.go).
 	return spatialEffect{kind: "actor_slept", payload: recovery, message: b.sleepBeginMessage(), entityID: actorID, entity: actor}, nil
 }
 

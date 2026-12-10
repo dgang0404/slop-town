@@ -23,7 +23,7 @@ func TestEverySeedIsSolvable(t *testing.T) {
 		if why := b.Unsolvable(); why != "" {
 			t.Fatal(seed, why)
 		}
-		if w := b.alibiWitness(player); !b.Entities[w].aware() {
+		if w := b.alibiWitness(player); !b.Entities[w].aware() && !b.Entities[w].Asleep { // Asleep, they can be asked once they wake (night.go).
 			t.Fatal(seed, "the alibi's witness can't be asked")
 		}
 		if m.Draw > 0 {

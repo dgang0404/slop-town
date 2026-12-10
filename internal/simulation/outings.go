@@ -60,6 +60,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.breakfast(id, e, tick, act); ok {
 		return effect // Breakfast at home first (meals.go).
 	}
+	if effect, ok := b.bedtime(id, e, tick, act); ok {
+		return effect // Home to bed, at their own time (night.go).
+	}
 	at := e.Placement.Cell
 	if b.hasNeeds() && b.workplaceOf(id) == nil {
 		return b.neededOuting(id, e, tick, act) // Chosen by need (needs.go).
@@ -138,6 +141,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	saved := b.now
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
+	b.wakeUp(clock.Tick())              // Those whose night is over wake (night.go).
 	b.stopToTalk(primary, clock.Tick()) // Someone spoken to stops a while (talk_pause.go).
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
