@@ -16,7 +16,14 @@ type Workplace struct {
 	Goods            string // What the bench turns out: “bread”, or “cake” at a confectionery.
 	Entrance         string
 	Staff            []StaffPost
-	Hands            []string // Roles a big town's workplace also hires hands for, as written.
+	Hands            []HandRole // Roles a big town's workplace also hires hands for.
+}
+
+// HandRole is a role a big town's workplace hires hands for, besides its
+// staff's own: how it's written, and where they work, "prep" by the bench or
+// "front" by the door.
+type HandRole struct {
+	Job, Station string
 }
 
 // LocalID also accepts the job-keyed posts kept in earlier saves.

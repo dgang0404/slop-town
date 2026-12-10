@@ -174,7 +174,9 @@ func (b *Town) addBusinesses(chosen int) error {
 	}
 	n = min(n, len(workers), maxBusinesses)
 	if b.bigTown() {
-		n = min(chosenOr(chosen, b.seededBusinesses()), len(workers), len(kinds)) // Each kind once (staff.go).
+		// The seed gives each kind once; a player or a pack can ask for more,
+		// two forges, say (staff.go).
+		n = min(chosenOr(chosen, min(b.seededBusinesses(), len(kinds))), len(workers))
 	}
 	if b.ContentVersion < locationIDVersion || len(kinds) == 0 {
 		n = min(n, len(kinds))

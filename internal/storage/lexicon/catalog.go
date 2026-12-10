@@ -35,7 +35,7 @@ type wordIndex struct {
 	identities       []catalog.CastIdentity
 	attractions      []string
 	streetBusinesses []catalog.StreetBusiness
-	hands            map[string][]string // Each workplace's extra roles for a big town's hands, as written.
+	hands            map[string][]catalog.HandRole // Each workplace's extra roles for a big town's hands.
 }
 
 type roomFixtureRow struct {
@@ -554,18 +554,19 @@ func (c *wordIndex) readStreetBusinesses(ctx context.Context, conn *sql.Conn) er
 
 // readHands reads the roles a big town's workplace hires hands for.
 func (c *wordIndex) readHands(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, "SELECT workplace,job_name FROM workplace_hand ORDER BY workplace,role")
+	rows, err := conn.QueryContext(ctx, "SELECT workplace,job_name,station FROM workplace_hand ORDER BY workplace,role")
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
-	c.hands = map[string][]string{}
+	c.hands = map[string][]catalog.HandRole{}
 	for rows.Next() {
-		var workplace, job string
-		if err := rows.Scan(&workplace, &job); err != nil {
+		var workplace string
+		var hand catalog.HandRole
+		if err := rows.Scan(&workplace, &hand.Job, &hand.Station); err != nil {
 			return err
 		}
-		c.hands[workplace] = append(c.hands[workplace], job)
+		c.hands[workplace] = append(c.hands[workplace], hand)
 	}
 	return rows.Err()
 }

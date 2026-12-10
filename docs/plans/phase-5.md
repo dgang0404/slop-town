@@ -437,3 +437,7 @@ Big-town step 2, second part: in a big town the workplace takes on two to four h
 
 Big-town step 2, third part: the catalog has forty kinds of street business instead of ten, and roles of each workplace's own for hands. A big town draws from all of them and has a business for every eight to twelve people; smaller towns are unchanged. [Details](big-town.md#step-2-third-part-more-careers-version-257-10-december-2026)
 
+## Hands at their stations (version 258, 10 December 2026)
+
+Big-town step 2, last part: each hand works at a station by the bench or the door, as their role says, and trains the stats that work uses. [Details](big-town.md#step-2-last-part-hands-at-their-stations-version-258-10-december-2026)
+

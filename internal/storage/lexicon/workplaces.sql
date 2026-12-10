@@ -143,25 +143,26 @@ CREATE TABLE workplace_hand (
     workplace TEXT NOT NULL,
     role TEXT NOT NULL,
     job_name TEXT NOT NULL,
+    station TEXT NOT NULL CHECK (station IN ('prep', 'front')), -- Where they work: by the bench, or by the door (version 258).
     pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
     PRIMARY KEY (workplace, role),
     FOREIGN KEY (workplace) REFERENCES workplace_goods(workplace),
     FOREIGN KEY (pos, role) REFERENCES word(pos, lemma)
 ) WITHOUT ROWID;
-INSERT INTO workplace_hand(workplace, role, job_name) VALUES
- ('bakery', 'apprentice', 'apprentice'),
- ('bakery', 'shop_assistant', 'shop assistant'),
- ('bakery', 'cashier', 'cashier'),
- ('bakery', 'courier', 'courier'),
- ('bakeshop', 'apprentice', 'apprentice'),
- ('bakeshop', 'shop_assistant', 'shop assistant'),
- ('bakeshop', 'dishwasher', 'dishwasher'),
- ('confectionery', 'pastry_cook', 'pastry cook'),
- ('confectionery', 'shop_assistant', 'shop assistant'),
- ('confectionery', 'cashier', 'cashier'),
- ('cookhouse', 'dishwasher', 'dishwasher'),
- ('cookhouse', 'apprentice', 'apprentice'),
- ('cookhouse', 'courier', 'courier'),
- ('restaurant', 'waiter', 'waiter'),
- ('restaurant', 'dishwasher', 'dishwasher'),
- ('restaurant', 'cashier', 'cashier');
+INSERT INTO workplace_hand(workplace, role, job_name, station) VALUES
+ ('bakery', 'apprentice', 'apprentice', 'prep'),
+ ('bakery', 'shop_assistant', 'shop assistant', 'front'),
+ ('bakery', 'cashier', 'cashier', 'front'),
+ ('bakery', 'courier', 'courier', 'front'),
+ ('bakeshop', 'apprentice', 'apprentice', 'prep'),
+ ('bakeshop', 'shop_assistant', 'shop assistant', 'front'),
+ ('bakeshop', 'dishwasher', 'dishwasher', 'prep'),
+ ('confectionery', 'pastry_cook', 'pastry cook', 'prep'),
+ ('confectionery', 'shop_assistant', 'shop assistant', 'front'),
+ ('confectionery', 'cashier', 'cashier', 'front'),
+ ('cookhouse', 'dishwasher', 'dishwasher', 'prep'),
+ ('cookhouse', 'apprentice', 'apprentice', 'prep'),
+ ('cookhouse', 'courier', 'courier', 'front'),
+ ('restaurant', 'waiter', 'waiter', 'front'),
+ ('restaurant', 'dishwasher', 'dishwasher', 'prep'),
+ ('restaurant', 'cashier', 'cashier', 'front');

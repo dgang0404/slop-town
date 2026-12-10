@@ -36,7 +36,7 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	onShift, offShift := map[string]int{}, map[string]int{}
+	onShift, offShift, atPost := map[string]int{}, map[string]int{}, map[string]int{}
 	for minute := range 12 * 60 {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
@@ -60,6 +60,9 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			h := &now.Hands[i]
 			start, end := now.handShift(h)
 			in := now.inPlace(now.Entities[h.ID].Placement.Cell, now.InteriorID)
+			if post, ok := now.handPost(h); ok && now.Entities[h.ID].Placement.Cell == post && clock >= start+60 && clock < end {
+				atPost[h.ID]++
+			}
 			switch {
 			case in && clock >= start+60 && clock < end:
 				onShift[h.ID]++
@@ -83,8 +86,17 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	for i := range b.Hands {
 		h := &b.Hands[i]
 		start, end := b.handShift(h)
-		if want := min(end, dayStartMinute+12*60) - max(start, dayStartMinute) - 60; start < dayStartMinute+12*60 && (int64(onShift[h.ID]) < want-30 || offShift[h.ID] > 0) {
-			t.Fatal(h, "worked", onShift[h.ID], "of", want, "minutes of their shift, and", offShift[h.ID], "outside it")
+		if want := min(end, dayStartMinute+12*60) - max(start, dayStartMinute) - 60; start < dayStartMinute+12*60 && (int64(onShift[h.ID]) < want-30 || offShift[h.ID] > 0 || int64(atPost[h.ID]) < want-30) {
+			t.Fatal(h, "worked", onShift[h.ID], "of", want, "minutes of their shift,", atPost[h.ID], "at their post, and", offShift[h.ID], "outside it")
+		}
+		// Their work trains the stats it uses.
+		before, after := b.Entities[h.ID], c.town.Entities[h.ID]
+		for _, stat := range c.town.handPractice(h) {
+			_, s0, _ := before.statPractice(stat)
+			_, s1, _ := after.statPractice(stat)
+			if l, _, _ := after.statPractice(stat); start < dayStartMinute+12*60 && *l > 0 && *s1 <= *s0 {
+				t.Fatal(h, "had no practice at", stat)
+			}
 		}
 	}
 	if !restores(t, c.town, c) {

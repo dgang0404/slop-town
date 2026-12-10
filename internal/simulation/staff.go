@@ -101,8 +101,9 @@ const (
 
 // Hand is a townsperson who works at the workplace.
 type Hand struct {
-	ID   string
-	Role string // One of the workplace staff's roles.
+	ID      string
+	Role    string // One of the workplace staff's roles, or from catalogHandsVersion one of the catalog's roles for hands.
+	Station string `json:",omitempty"` // From handsAtWorkVersion: "prep" by the bench or "front" by the door.
 }
 
 // handOf is someone's place among the workplace's hands, or nil.
@@ -133,10 +134,14 @@ func (b *Town) addHands() {
 	if b.ContentVersion < handsVersion || b.Population <= townLargest {
 		return
 	}
-	var roles []string
+	var roles []catalog.HandRole
 	for _, post := range b.staffPosts() {
-		if !slices.Contains(roles, post.Role) {
-			roles = append(roles, post.Role)
+		if !slices.ContainsFunc(roles, func(r catalog.HandRole) bool { return r.Job == post.Role }) {
+			station := "prep"
+			if post.Station == "street" {
+				station = "front" // Inside, by the door.
+			}
+			roles = append(roles, catalog.HandRole{Job: post.Role, Station: station})
 		}
 	}
 	if b.ContentVersion >= catalogHandsVersion {
@@ -146,7 +151,11 @@ func (b *Town) addHands() {
 	n := min(len(spare)/3, fewestHands+int(seededSample(b.Seed, "town/hands", 0)%(mostHands-fewestHands+1)))
 	for i := range n {
 		role := roles[seededSample(b.Seed, "town/hand-role", uint64(i))%uint64(len(roles))]
-		b.Hands = append(b.Hands, Hand{ID: b.TownsfolkID(spare[i]), Role: role})
+		h := Hand{ID: b.TownsfolkID(spare[i]), Role: role.Job}
+		if b.ContentVersion >= handsAtWorkVersion {
+			h.Station = role.Station
+		}
+		b.Hands = append(b.Hands, h)
 	}
 }
 
@@ -195,6 +204,9 @@ func (b *Town) validHands() error {
 	seen := map[string]bool{}
 	for _, h := range b.Hands {
 		staffRole := slices.ContainsFunc(b.staffPosts(), func(p catalog.StaffPost) bool { return p.Role == h.Role })
+		if (h.Station != "") != (b.ContentVersion >= handsAtWorkVersion) || h.Station != "" && h.Station != "prep" && h.Station != "front" {
+			return fmt.Errorf("invalid station for hand %q", h.ID)
+		}
 		if !b.isTownsfolk(h.ID) || b.isChild(h.ID) || seen[h.ID] || b.workplaceOf(h.ID) != nil ||
 			!staffRole && (b.ContentVersion < catalogHandsVersion || !plainText(h.Role, 40)) {
 			return fmt.Errorf("invalid hand %q", h.ID)
@@ -221,10 +233,90 @@ func chosenOr(chosen, seeded int) int {
 }
 
 // mostBusinesses is how many businesses a town can have besides the
-// workplace: ten, or in a big town from catalogHandsVersion one of each kind.
+// workplace: ten, or in a big town from catalogHandsVersion as many as it
+// has townsfolk to work in them.
 func (b *Town) mostBusinesses() int {
 	if b.bigTown() && b.ContentVersion >= catalogHandsVersion {
-		return len(b.businessList())
+		return b.townsfolkCount()
 	}
 	return maxBusinesses
+}
+
+// Hands at work (version 258). A hand works at a station inside the
+// workplace: "prep", by the bench, or "front", by the door to the street,
+// as their role says. Arriving for their shift, they walk to a square
+// there, which the seed picks for each, and stay until it ends. While
+// they're at it, the work trains the stats it uses, once a town day, as the
+// staff's does: at the bench the prep work's, at the door serving's.
+const handsAtWorkVersion = 258
+
+// handPost is the square where a hand works.
+func (b *Town) handPost(h *Hand) (CellPosition, bool) {
+	anchor := b.Entities[b.streetDoorID()].Placement.Cell
+	if bench, ok := b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"]; ok && h.Station == "prep" {
+		anchor = bench.Placement.Cell
+	}
+	var spots []CellPosition
+	for y, row := range b.Cells {
+		for x := range row {
+			at := CellPosition{FloorID: b.FloorID, X: x, Y: y}
+			if at != anchor && b.isFloorCell(at) && b.inPlace(at, b.InteriorID) && inReach(at, anchor) {
+				spots = append(spots, at)
+			}
+		}
+	}
+	if len(spots) == 0 {
+		return CellPosition{}, false
+	}
+	return spots[seededSample(b.Seed, "work/post/"+h.ID, 0)%uint64(len(spots))], true
+}
+
+// handToPost walks a hand at work to their post, if they aren't there.
+func (b *Town) handToPost(id string, e SpatialEntity, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	h := b.handOf(id)
+	if h == nil || h.Station == "" || e.Seated {
+		return spatialEffect{}, false
+	}
+	post, ok := b.handPost(h)
+	if !ok || e.Placement.Cell == post {
+		return spatialEffect{}, false
+	}
+	if _, dir, ok := b.routeStep(e.Placement.Cell, func(c CellPosition) bool { return c == post }); ok {
+		return act(Proposal{Action: ActionMove, Args: ActionArgs{Direction: dir}}), true
+	}
+	return spatialEffect{}, false
+}
+
+// handPractice is what a hand's work trains: their role's own duty when
+// it's one of the staff's, or else the workplace's prep or serving.
+func (b *Town) handPractice(h *Hand) []string {
+	role := h.Role
+	if _, ok := b.WorkJobs[role]; !ok {
+		for _, post := range b.staffPosts() {
+			if post.Station != "street" {
+				role = post.Role // Whoever works inside: the baker, say.
+				break
+			}
+		}
+	}
+	if h.Station == "prep" {
+		return b.WorkJobs[role].Prep.Practice
+	}
+	return b.WorkJobs[role].Front.Practice
+}
+
+// handsPractise lets each hand at their post during their shift train.
+func (b *Town) handsPractise(tick int64) {
+	minute := b.ClockMinute(tick)
+	for i := range b.Hands {
+		h := &b.Hands[i]
+		e := b.Entities[h.ID]
+		start, end := b.handShift(h)
+		if h.Station == "" || e.Dead || e.Seated || e.Fatigue >= fatigueLimit || minute < start || minute >= end {
+			continue
+		}
+		if post, ok := b.handPost(h); ok && e.Placement.Cell == post {
+			b.trainAtWork(h.ID, b.handPractice(h), tick)
+		}
+	}
 }

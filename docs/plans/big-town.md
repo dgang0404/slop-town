@@ -143,7 +143,21 @@ A town of 100 on seed 42 has 24 people in 11 different jobs, such as opticians, 
 
 `TestBigTownCareers` (in the catalog) checks the forty kinds and each workplace's hand roles. The ten printouts replay unchanged.
 
-Still to do in step 2:
-- what the hands do at work beyond being there: serving, baking;
+### Step 2, last part: hands at their stations (version 258, 10 December 2026)
+
+A hand works at a station inside the workplace, as their role says (the `workplace_hand` table's new `station` column).
+- **The stations.** A hand works at `prep`, by the bench (an apprentice, a pastry cook, a dishwasher), or at `front`, by the door (a shop assistant, cashier, waiter or courier). Hands in a staff role work where that role does: a baker at the bench, a porter by the door.
+- **Their post.** Arriving for their shift, each walks to a square there, which the seed picks for them, and stays until it ends.
+- **Practice.** Their work trains the stats it uses, once a town day, as the staff's does. At the bench that is the prep work's, strength and coordination at a bakery; at the door, serving's, charm.
+- **Shop helpers** already stand at the shop's entry and train like the keeper.
+
+`TestHelpersAndHandsWorkShifts` now also checks that each hand spends their shift at their post and gets practice at their work's stats.
+
+**Two fixes to 257** that the step's targeted tests had missed:
+- A pack with a single kind of business, such as a forge, couldn't have two in a big town. Now the seed gives each kind once, but a player or pack can ask for more; a town can have two forges.
+- `TestStreetJobsComeFromCatalogPlaces` expected the catalog to have exactly the ten Go kinds. It now expects forty, and a small town saves the first ten.
+
+Left for later:
 - workplace kinds with a set number of staff, such as a library's librarian and helpers;
-- packs adding careers.
+- packs adding careers;
+- serving and baking that change things (bread, sales), which waits for the economy.

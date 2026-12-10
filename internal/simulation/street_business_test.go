@@ -16,7 +16,7 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != len(businessKinds) {
+	if len(rows) != 40 { // The first ten for any town, all forty for a big one (staff.go).
 		t.Fatal(len(rows), len(businessKinds))
 	}
 	for i, k := range businessKinds {
@@ -35,7 +35,7 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	seen := map[string]bool{}
 	for seed := range int64(24) {
 		b := townWith(t, seed, TownTown, 0, -1, nil).town
-		if len(b.CatalogBusinesses) != len(rows) || b.ContentVersion < streetBusinessCatalogVersion {
+		if len(b.CatalogBusinesses) != smallTownBusinesses || b.ContentVersion < streetBusinessCatalogVersion {
 			t.Fatal(seed, len(b.CatalogBusinesses), b.ContentVersion)
 		}
 		for i := range b.Businesses {
