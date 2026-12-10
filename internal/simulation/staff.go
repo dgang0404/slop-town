@@ -96,7 +96,7 @@ const (
 	// street_business and workplace_hand tables).
 	catalogHandsVersion = 257
 	smallTownBusinesses = 10 // The catalog's first ten kinds, all a smaller town draws from.
-	mostOnATile  = 16 // The most of one symbol the map shows on a square.
+	mostOnATile         = 16 // The most of one symbol the map shows on a square.
 )
 
 // Hand is a townsperson who works at the workplace.
@@ -208,7 +208,9 @@ func (b *Town) validHands() error {
 func (b *Town) bigTown() bool { return b.Town == TownCustom && b.Population > townLargest }
 
 // bigTown reports whether a town about to be made is bigger than the town size.
-func (setup TownSetup) bigTown() bool { return setup.Town == TownCustom && setup.Population > townLargest }
+func (setup TownSetup) bigTown() bool {
+	return setup.Town == TownCustom && setup.Population > townLargest
+}
 
 // chosenOr is how many the player chose, or the seed's number.
 func chosenOr(chosen, seeded int) int {
