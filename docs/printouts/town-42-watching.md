@@ -26,7 +26,7 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: a closed painted door.
-  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: an open painted food basket, an open laying coop, the porter, and a street phone.
   • To the west: a dry mint planter.
   • In the painted food basket: a carrot.
@@ -56,12 +56,14 @@ Available actions
   examine the painted door // take a closer look
   open the painted door // open it
   knock on the painted door // knock and see who answers
-  walk to the nugget egg // walk over there
-  examine the nugget egg // take a closer look
-  walk to the bacon egg // walk over there
-  examine the bacon egg // take a closer look
   walk to the hamburger egg // walk over there
   examine the hamburger egg // take a closer look
+  walk to the meatball egg // walk over there
+  examine the meatball egg // take a closer look
+  walk to the ham egg // walk over there
+  examine the ham egg // take a closer look
+  walk to the lamb chop egg // walk over there
+  examine the lamb chop egg // take a closer look
   walk to the painted food basket // walk over there
   examine the painted food basket // take a closer look
   walk to the guest // walk over there
@@ -86,7 +88,7 @@ Available actions
 You are on the street.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: a closed painted door.
-  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: an open painted food basket, an open laying coop, the porter, and a street phone.
   • To the west: a dry mint planter.
   • In the painted food basket: a carrot.

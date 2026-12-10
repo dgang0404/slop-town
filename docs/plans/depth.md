@@ -1505,3 +1505,12 @@ Two things the first full run found:
 Printouts: in town-28-talking, Samuel Kim now eats at his own time, so the player finds him at the open pantry while the rest of his family stand by. In four town-42 printouts, Lina Rossi and Luis Moreau answer the baker's news “Hm. These things pass.” instead of “That's a shame.”, because the morning's meals went differently. The other five are unchanged.
 
 Checks: `go test -timeout 60m ./...` passed (simulation 1862 s). `TestEverySeedIsSolvable` passes all 300 seeds, with none drawn again. `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read after the fixes: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
+
+## Many kinds of egg (version 249, 9 December 2026)
+
+Each town's coop keeps three of six animals, and each egg holds one of twenty cooked dishes, named for it (“meatball egg”, “lamb stew egg”). The eggs are laid like with like. Eating no longer says “the a hamburger”. Details are in [food-and-sleep.md](food-and-sleep.md#many-kinds-of-egg-version-249-9-december-2026) (`egg_kinds.go`).
+
+Printouts: every printout's coop, and the talking printout's pantry, now hold a different mix. So do the menus that walk to and examine each kind. town-11-ordinary-day's closer look at the coop names its animals: “a hen, a pig and a sheep”. Nothing else changes.
+
+Checks: `go test -timeout 60m ./...` passed (simulation 2123 s). `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
+

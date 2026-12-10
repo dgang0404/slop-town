@@ -28,7 +28,7 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: an open wooden food stand, an open laying coop, the salesperson, and a street phone.
   • To the west: a dry mint planter.
   • In the wooden food stand: a carrot.
@@ -49,7 +49,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: an open wooden food stand, an open laying coop, the salesperson, and a street phone.
   • To the west: a dry mint planter.
   • In the wooden food stand: a carrot.
@@ -115,7 +115,7 @@ You are on the street.
   • Inside the confectionery: the confectionery phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: the open wooden food stand, the open laying coop, the street phone, and Pablo Kim (lying still).
   • To the west: the dry mint planter.
   • In the confectionery doorway: the chef and the salesperson.
@@ -197,7 +197,7 @@ You reach the Fischer door.
 > look
 You are on the street.
   • To the northwest: the clerk (at the table), the guest (at the table), and the dry mint planter.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: the open wooden food stand and Pablo Kim (lying still).
   • Beside you: the open laying coop.
   • To the southeast: the closed door of the florist's.
@@ -247,7 +247,7 @@ Oskar Dubois goes out of sight.
 > look
 You are on the street.
   • To the northwest: the clerk (at the table), the guest (at the table), and the dry mint planter.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: the open wooden food stand and Pablo Kim (lying still).
   • Beside you: the open laying coop.
   • To the southeast: the closed door of the florist's.
@@ -309,7 +309,7 @@ You reach Pablo Kim.
 > look
 You are on the street.
   • To the northwest: the clerk (at the table), the guest (at the table), the dry mint planter, and the closed Fischer door.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • Beside you: the open wooden food stand.
   • To the north: the open laying coop and the street phone.
   • To the east: the closed door of the florist's.
@@ -356,7 +356,7 @@ You stop waiting. Leila Kowalski passes close by.
 > look
 You are on the street.
   • To the northwest: the clerk (at the table), the guest (at the table), the dry mint planter, and the closed Fischer door.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • Beside you: the open wooden food stand.
   • To the north: the open laying coop and the street phone.
   • To the east: the closed door of the florist's.

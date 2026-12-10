@@ -28,7 +28,7 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: a closed painted door.
-  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: an open painted food basket, an open laying coop, the porter, and a street phone.
   • To the west: a dry mint planter.
   • In the painted food basket: a carrot.
@@ -58,12 +58,14 @@ Available actions
   examine the painted door // take a closer look
   open the painted door // open it
   knock on the painted door // knock and see who answers
-  walk to the nugget egg // walk over there
-  examine the nugget egg // take a closer look
-  walk to the bacon egg // walk over there
-  examine the bacon egg // take a closer look
   walk to the hamburger egg // walk over there
   examine the hamburger egg // take a closer look
+  walk to the meatball egg // walk over there
+  examine the meatball egg // take a closer look
+  walk to the ham egg // walk over there
+  examine the ham egg // take a closer look
+  walk to the lamb chop egg // walk over there
+  examine the lamb chop egg // take a closer look
   walk to the painted food basket // walk over there
   examine the painted food basket // take a closer look
   walk to the guest // walk over there
@@ -298,7 +300,7 @@ You stop waiting. Rowan Popescu passes close by.
 > look
 You are on the street.
   • To the west: the clerk (at the table) and the guest (at the table).
-  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket, the open laying coop, and Rowan Popescu.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the damp mint planter.
@@ -517,12 +519,14 @@ Available actions
   examine the painted door // take a closer look
   close the painted door // close it
   knock on the painted door // knock and see who answers
-  walk to the nugget egg // walk over there
-  examine the nugget egg // take a closer look
-  walk to the bacon egg // walk over there
-  examine the bacon egg // take a closer look
   walk to the hamburger egg // walk over there
   examine the hamburger egg // take a closer look
+  walk to the meatball egg // walk over there
+  examine the meatball egg // take a closer look
+  walk to the ham egg // walk over there
+  examine the ham egg // take a closer look
+  walk to the lamb chop egg // walk over there
+  examine the lamb chop egg // take a closer look
   walk to the painted food basket // walk over there
   examine the painted food basket // take a closer look
   walk to the guest // walk over there
@@ -582,7 +586,7 @@ You find the silver locket in hand.
 You are on the street.
   • To the west: the clerk (at the table) and the guest (at the table).
   • The clerk is smiling.
-  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket and the open laying coop.
   • You carry the silver locket.
   • To the southwest: the closed door of the greengrocer's.
@@ -769,7 +773,7 @@ You are on the street.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
-  • In the laying coop: four nugget eggs, four bacon eggs, and four hamburger eggs.
+  • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket, the open laying coop, and the street phone.
   • You carry the silver locket.
   • To the west: the mint planter with new leaves.

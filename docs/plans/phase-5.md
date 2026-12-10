@@ -400,3 +400,7 @@ What a character sees for the first time is “a”, then “the”; familiar fa
 ## Breakfast habits, and grief that comes and goes (version 248, 9 December 2026)
 
 Each person keeps their own breakfast habit, and grief at a meal comes and goes with no set end; shared grief draws people together. [Details](depth.md#breakfast-habits-and-grief-that-comes-and-goes-version-248-9-december-2026)
+
+## Many kinds of egg (version 249, 9 December 2026)
+
+Each town's coop keeps three of six animals, and every egg holds a cooked dish it's named for: twenty in all, from the catalog. [Details](depth.md#many-kinds-of-egg-version-249-9-december-2026)

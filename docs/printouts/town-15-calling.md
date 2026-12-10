@@ -29,7 +29,7 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
-  • In the laying coop: five bacon eggs and six hamburger eggs.
+  • In the laying coop: a nugget egg, two wing eggs, a hamburger egg, a meatball egg, a steak egg, a meatloaf egg, a turkey leg egg, and three roast turkey eggs.
   • To the south: an open painted food stand, an open laying coop, the steward, and a street phone.
   • To the west: a dry mint planter.
   • In the painted food stand: a pear.
@@ -50,7 +50,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
-  • In the laying coop: five bacon eggs and six hamburger eggs.
+  • In the laying coop: a nugget egg, two wing eggs, a hamburger egg, a meatball egg, a steak egg, a meatloaf egg, a turkey leg egg, and three roast turkey eggs.
   • To the south: an open painted food stand, an open laying coop, the steward, and a street phone.
   • To the west: a dry mint planter.
   • In the painted food stand: a pear.
@@ -120,7 +120,7 @@ You are on the street.
   • Inside the bakeshop: the bakeshop phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
-  • In the laying coop: five bacon eggs and six hamburger eggs.
+  • In the laying coop: a nugget egg, two wing eggs, a hamburger egg, a meatball egg, a steak egg, a meatloaf egg, a turkey leg egg, and three roast turkey eggs.
   • To the south: the open painted food stand, the open laying coop, the street phone, and Arjun Walsh (lying still).
   • To the west: the dry mint planter.
   • In the bakeshop doorway: the cook and the steward.

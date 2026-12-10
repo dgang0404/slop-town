@@ -41,9 +41,16 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 					contents = append(contents, "the "+seen.Name)
 				}
 			}
+			counted := false
 			for i, thing := range contents {
 				if n := counts[thing[len("the "):]]; n > 1 {
 					contents[i] = CountWord(n) + " " + Plural(thing[len("the "):])
+					counted = true
+				}
+			}
+			for i, thing := range contents { // A lone one among counted ones is “a” (egg_kinds.go).
+				if name := thing[len("the "):]; counted && b.eggKindsOn() && counts[name] == 1 && strings.HasPrefix(thing, "the ") {
+					contents[i] = indefinite(name) + " " + name
 				}
 			}
 			switch len(contents) {

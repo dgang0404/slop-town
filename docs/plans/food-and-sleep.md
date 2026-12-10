@@ -110,3 +110,26 @@ Not built. Hardening (`hardened.go`) already blunts the blow of later deaths for
 - Someone left alone with it drifts more closed: more prickly, or more inward.
 
 It would follow the same rule for the player and show only through what they're moved to say and do, never as a number.
+
+## Many kinds of egg (version 249, 9 December 2026)
+
+The owner asked that the game say what egg it is, and have many of them: meat comes in eggs holding a dish already cooked, while bread is still bread and a carrot still a carrot (`egg_kinds.go`).
+- **A coop of three.** Each town's laying coop keeps three animals, drawn by the seed from hens, cows, pigs, turkeys, ducks and sheep. Its closer look names them: “a hen, a pig and a sheep dozing in the straw behind it.”
+- **Many dishes.** Each egg holds one of its animal's dishes, drawn for that egg, and is named for it:
+  - hen: nugget, drumstick, wing and pot pie eggs;
+  - cow: hamburger, meatball, steak and meatloaf eggs;
+  - pig: bacon, sausage, ham and pork chop eggs;
+  - turkey: turkey leg and roast turkey eggs;
+  - duck: roast duck and duck pancake eggs;
+  - sheep: lamb chop and lamb stew eggs.
+
+  So the coop and every larder hold a different mix each morning. Twenty dishes in all, in the catalog (`egg-name-<animal>-<dish>`, `egg-inside-<animal>-<dish>`), so more can be added as data.
+- **Like with like.** The morning's eggs are laid in the order of their kinds, so the coop reads “two pot pie eggs, a bacon egg, a sausage egg, …”. A lone one among counted ones is “a”, in a closer look as in the scene.
+- **Fillings read cleanly.** The fillings have no article, so eating says “You crack open the steak egg and eat the steak inside.” Before 249 a cow's egg said “eat the a hamburger inside”; older towns keep that wording.
+
+`TestManyKindsOfEgg` checks, over six towns:
+- every egg is one of its own coop's dishes;
+- it smells of what's inside;
+- at least eight names and two different coops appear;
+- no eat line reads “the a”;
+- older towns keep hens, cows and pigs.

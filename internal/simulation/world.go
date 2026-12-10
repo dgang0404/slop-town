@@ -412,6 +412,7 @@ const (
 	// mealsVersion (246, in meals.go): townsfolk eat breakfast at home, and eating together pleases.
 	// firstSightVersion (247, in first_sight.go): a thing first seen is “a”, then “the”.
 	// mealHabitsVersion (248, in meal_habits.go): breakfast habits, and grief at a meal that comes and goes.
+	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
 	// hardNewsVersion (235, in hard_news.go): hard news passed on draws concern, not thanks.
 	// passingByVersion (234, in passing_by.go): known townsfolk passing by don't stop a wait.
@@ -524,7 +525,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = mealHabitsVersion
+	latestContentVersion = eggKindsVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 

@@ -104,7 +104,8 @@ func (b *Town) stockLarders(day int64) {
 			}
 		}
 		for n := range len(h.household()) + pantryEggs - 1 - held { // Enough for everyone there, and two to spare.
-			animal := layers[seededSample(b.Seed, fmt.Sprintf("larder/%s/%d", h.FloorID, day), uint64(n))%uint64(len(layers))]
+			kept := b.coopLayers() // egg_kinds.go
+			animal := kept[seededSample(b.Seed, fmt.Sprintf("larder/%s/%d", h.FloorID, day), uint64(n))%uint64(len(kept))]
 			b.newEgg(fmt.Sprintf("%s/larder-egg-%d-%s-%d", url.PathEscape(b.WorldID), day, url.PathEscape(h.FloorID), n), animal, larder)
 		}
 	}

@@ -37,7 +37,7 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed wooden door.
-  • In the laying coop: five bacon eggs, two nugget eggs, and two hamburger eggs.
+  • In the laying coop: two pot pie eggs, a bacon egg, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
   • To the south: an open wooden food basket, an open laying coop, the salesperson, and a street phone.
   • To the west: a dry mint planter.
   • In the wooden food basket: an apple.
@@ -66,12 +66,20 @@ Available actions
   examine the wooden door // take a closer look
   open the wooden door // open it
   knock on the wooden door // knock and see who answers
+  walk to the pot pie egg // walk over there
+  examine the pot pie egg // take a closer look
   walk to the bacon egg // walk over there
   examine the bacon egg // take a closer look
-  walk to the nugget egg // walk over there
-  examine the nugget egg // take a closer look
-  walk to the hamburger egg // walk over there
-  examine the hamburger egg // take a closer look
+  walk to the sausage egg // walk over there
+  examine the sausage egg // take a closer look
+  walk to the ham egg // walk over there
+  examine the ham egg // take a closer look
+  walk to the pork chop egg // walk over there
+  examine the pork chop egg // take a closer look
+  walk to the lamb chop egg // walk over there
+  examine the lamb chop egg // take a closer look
+  walk to the lamb stew egg // walk over there
+  examine the lamb stew egg // take a closer look
   walk to the wooden food basket // walk over there
   examine the wooden food basket // take a closer look
   walk to the guest // walk over there
@@ -147,7 +155,7 @@ You eat the apple.
 
 > examine the laying coop
 
-You find the laying coop open with five bacon eggs, two nugget eggs and two hamburger eggs inside, two hens, a cow and a pig dozing in the straw behind it.
+You find the laying coop open with two pot pie eggs, a bacon egg, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs and a lamb stew egg inside, a hen, a pig and a sheep dozing in the straw behind it.
 
 > take the bacon egg
 
@@ -281,7 +289,7 @@ You crack open the bacon egg and eat the rashers of bacon inside.
 > look
 You are on the street.
   • To the west: the clerk (at the table) and the guest (at the table).
-  • In the laying coop: two nugget eggs, four bacon eggs, and two hamburger eggs.
+  • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
   • To the south: the open wooden food basket, the open laying coop, and the street phone.
   • To the southwest: the damp mint planter and the closed Lindqvist door.
   • Familiar faces: the clerk and the guest.
@@ -446,7 +454,7 @@ It is evening now. Aisha Delacroix passes close by.
 You are on the street.
 You'd like some time to yourself.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • In the laying coop: two nugget eggs, four bacon eggs, and two hamburger eggs.
+  • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
   • To the north: the open wooden food basket, the open laying coop, and the street phone.
   • To the east: the closed door of the bookshop.
   • To the west: the closed door of the sweet shop.
@@ -503,7 +511,7 @@ You are on the street.
   • Inside the confectionery: the confectionery phone, the chef (sitting), the salesperson (sitting), and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open wooden door.
-  • In the laying coop: two nugget eggs, four bacon eggs, and two hamburger eggs.
+  • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
   • To the south: the open wooden food basket, the open laying coop, and the street phone.
   • To the west: the mint planter with new leaves.
   • To the southwest: the closed Lindqvist door.

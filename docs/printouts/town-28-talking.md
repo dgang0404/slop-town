@@ -28,7 +28,7 @@ Type regenerate to draw another town, or any command to begin in this one.
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: an open wooden food stand, an open laying coop, the salesperson, and a street phone.
   • To the west: a dry mint planter.
   • In the wooden food stand: a carrot.
@@ -49,7 +49,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 You are on the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
-  • In the laying coop: five nugget eggs, five hamburger eggs, and four bacon eggs.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: an open wooden food stand, an open laying coop, the salesperson, and a street phone.
   • To the west: a dry mint planter.
   • In the wooden food stand: a carrot.
@@ -128,7 +128,7 @@ You reach the Kim door.
 > knock on the kim door
 
 You knock on the Kim door. Noah Kim opens the door and lets you in. You are in Pablo Kim's home, at 2 Marmalade Row.
-  • In the pantry: two bacon eggs, a hamburger egg, and a nugget egg.
+  • In the pantry: two lamb chop eggs, a duck pancake egg, and a ham egg.
   • To the south: a painting, an open pantry, Noah Kim, Maya Kim, and Ana Kim.
   • To the southeast: an armchair.
   • Noah Kim's lips are pressed thin.
@@ -138,7 +138,7 @@ You knock on the Kim door. Noah Kim opens the door and lets you in. You are in P
 
 > look
 You are in Pablo Kim's home, at 2 Marmalade Row.
-  • In the pantry: two bacon eggs, a hamburger egg, and a nugget egg.
+  • In the pantry: two lamb chop eggs, a duck pancake egg, and a ham egg.
   • To the south: the painting, the open pantry, Noah Kim, Maya Kim, and Ana Kim.
   • To the southeast: the armchair.
   • Noah Kim's lips are pressed thin.

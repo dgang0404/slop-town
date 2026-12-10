@@ -4,7 +4,7 @@ package simulation
 import (
 	"fmt"
 	"net/url"
-	"slices"
+	"strings"
 )
 
 // Food eggs (docs/plans/food-and-sleep.md, step 2; the owner's decisions of
@@ -43,12 +43,18 @@ var eggFallback = map[string][2]string{
 
 func (b *Town) laysEggs() bool { return b.ContentVersion >= foodEggVersion }
 
-func (b *Town) eggName(animal string) string {
-	return b.phrase("egg-name-"+animal, eggFallback[animal][0])
+func (b *Town) eggName(kind string) string {
+	if name, _, ok := eggDish(kind); ok { // egg_kinds.go
+		return b.phrase("egg-name-"+strings.ReplaceAll(kind, "/", "-"), name)
+	}
+	return b.phrase("egg-name-"+kind, eggFallback[kind][0])
 }
 
-func (b *Town) eggInside(animal string) string {
-	return b.phrase("egg-inside-"+animal, eggFallback[animal][1])
+func (b *Town) eggInside(kind string) string {
+	if _, inside, ok := eggDish(kind); ok {
+		return b.phrase("egg-inside-"+strings.ReplaceAll(kind, "/", "-"), inside)
+	}
+	return b.phrase("egg-inside-"+kind, eggFallback[kind][1])
 }
 
 func (b *Town) coopID() string { return url.PathEscape(b.WorldID) + "/laying-coop" }
@@ -78,7 +84,7 @@ func (b *Town) addFood() {
 	}
 	b.Entities[b.coopID()] = SpatialEntity{Name: b.phrase("coop-name", "laying coop"), Kind: Container, Open: true,
 		Placement:   Placement{Cell: CellPosition{b.FloorID, streetWalk, int(row)}},
-		CloseDetail: b.phrase("coop-detail", "two hens, a cow and a pig dozing in the straw behind it")}
+		CloseDetail: b.coopDetail()} // egg_kinds.go
 	b.addLarders() // meals.go
 	b.layEggs(0)
 	if store := b.homeLarder(); store != "" && !b.eatsMeals() { // From mealsVersion, stocked with the rest (meals.go).
@@ -115,6 +121,10 @@ func (b *Town) layEggs(tick int64) {
 			held++
 		}
 	}
+	if b.eggKindsOn() {
+		b.layKinds(day, b.coopHolds()-held) // egg_kinds.go
+		return
+	}
 	for n := range b.coopHolds() - held {
 		animal := layers[seededSample(b.Seed, fmt.Sprintf("laid/%d", day), uint64(n))%uint64(len(layers))]
 		b.newEgg(fmt.Sprintf("%s/egg-%d-%d", url.PathEscape(b.WorldID), day, n), animal, b.coopID())
@@ -122,6 +132,9 @@ func (b *Town) layEggs(tick int64) {
 }
 
 func (b *Town) newEgg(id, animal, holder string) {
+	if !strings.Contains(animal, "/") {
+		animal = b.eggKind(id, animal) // From eggKindsVersion, “animal/dish” (egg_kinds.go).
+	}
 	b.Entities[id] = SpatialEntity{Name: b.eggName(animal), Kind: Item, Portable: true, Food: true, Egg: animal,
 		Placement: Placement{HolderID: holder}, CloseDetail: b.fillPhrase("egg-detail", "smooth and warm, smelling faintly of "+b.eggInside(animal),
 			map[string]string{"inside": b.eggInside(animal)})}
@@ -139,7 +152,7 @@ func (b *Town) eatLine(item SpatialEntity) string {
 
 // validEgg checks an egg: food, from an animal that lays, from foodEggVersion.
 func (b *Town) validEgg(id string, e SpatialEntity) error {
-	if e.Egg != "" && (!b.laysEggs() || !e.Food || !slices.Contains(layers, e.Egg)) {
+	if e.Egg != "" && (!b.laysEggs() || !e.Food || !b.validEggKind(e.Egg)) {
 		return fmt.Errorf("invalid egg %q", id)
 	}
 	return nil
