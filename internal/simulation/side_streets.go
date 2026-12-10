@@ -20,7 +20,8 @@ import (
 const (
 	sideStreetVersion = 254
 	mainStreetRows    = 12 // The most rows the main street runs before side streets branch off.
-	sideStreetPlots   = 12 // The most plots on each side of a side street.
+	sideStreetPlots   = 12 // The most plots on each side of a side street, until junctions run short.
+	mostJunctions     = 16 // The most side streets off the main street; past it they grow longer.
 )
 
 // SideStreet is one street branching off the main street.
@@ -216,6 +217,13 @@ func (b *Town) addSideStreets(need int) []plot {
 	for extra+count > count*2*sideStreetPlots {
 		count++
 	}
+	long := sideStreetPlots
+	if count > mostJunctions {
+		// More side streets than the main street has room for: fewer,
+		// longer ones instead. Smaller towns are laid out as before.
+		count = mostJunctions
+		long = (extra + count + 2*count - 1) / (2 * count)
+	}
 	extra += count
 	all := b.sideStreetNameList()
 	names := all[:len(all)-len(sideNamePrefixes)*len(b.streetNameList())] // “Back Puddle Lane” only once the rest are taken.
@@ -239,7 +247,7 @@ func (b *Town) addSideStreets(need int) []plot {
 			}
 		}
 		used[name] = true
-		plots := min(extra, 2*sideStreetPlots)
+		plots := min(extra, 2*long)
 		extra -= plots
 		s := b.newSideStreet(k, plots, corner.door, corner.door.X == westPlots, name)
 		b.SideStreets = append(b.SideStreets, s)

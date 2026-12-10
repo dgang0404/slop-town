@@ -80,6 +80,9 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 					if b.hasGrief() && b.homeAt(b.Entities[actorID].Placement.Cell) != nil && !earlier.hasTarget(t.Ref) {
 						return true, " " + capitalized(name) + " comes in." // Into the home, not necessarily to you (grief.go).
 					}
+					if b.ContentVersion >= busyStreetVersion && b.bigTown() && b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
+						continue // A busy street: only someone who matters to you stops a wait (long_wait.go).
+					}
 					if b.ContentVersion >= passingByVersion && b.isTownsfolk(t.Ref) {
 						who := capitalized(name) // Out on their day, passing by, not coming to you (passing_by.go).
 						return true, " " + b.fillPhrase("wait-passes-by", who+" passes close by.", map[string]string{"Who": who})
@@ -141,4 +144,28 @@ func (b *Town) addressed(actorID string, events []Event) bool {
 		}
 	}
 	return false
+}
+
+// A busy street (version 261). In a big town someone passes every few
+// minutes, and each used to end a wait: fifteen waits to get through a
+// morning. There, a townsperson passing by stops a wait only if they matter
+// to the one waiting: family, or someone they like. Anyone who speaks to
+// them, comes up to them or falls still stops it, as everywhere. From the
+// same version a look on a town of several streets says which one you're
+// on: “You are on Hollyhock Lane.” (observation.go), and the terminal tells
+// a walk's steps briefly (WalksBriefly). And “go home” or “go into” another
+// place from inside a shop steps out first: a route keeps to one floor, and
+// every shop but the bakery is a floor of its own, so it used to say “You
+// can't find your way home from here.” (home.go, travel.go, business.go).
+const busyStreetVersion = 261
+
+// IsSomeone reports whether ref is a person, as anyone looking can tell.
+func (b *Town) IsSomeone(ref string) bool {
+	return b != nil && b.Entities[ref].Kind == Actor
+}
+
+// WalksBriefly reports whether a walk's steps leave out the doors and people
+// passed on the way, in a town of several streets.
+func (b *Town) WalksBriefly() bool {
+	return b != nil && b.ContentVersion >= busyStreetVersion && len(b.SideStreets) > 0
 }

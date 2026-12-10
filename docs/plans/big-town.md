@@ -231,3 +231,36 @@ The seed picks the number within each range. A custom town can now have up to 42
 
 Still to do in step 5: a big town played through, its printouts written for the owner to read. Choosing mods before starting already works with `-mod`, and choosing the seed with `-seed` and `regenerate`.
 
+### Step 5, played: a busy street (version 261, 10 December 2026)
+
+A large town was played live for a day ([printout](../printouts/town-42-large-first-day.md)). The first play, on 260, found:
+- **Waits stopped every few minutes.** Fifteen `wait 60`s were needed to get from 8:00 to 10:43.
+- **Walks were told square by square.** Sixty lines for the walk to the café.
+- **The street wasn't named.** "You are on the street" in a town of five streets.
+- **Door names could repeat.** House numbers repeat on each street.
+- **The journal was wordy.** It also said "You'd like some company." among its "I" lines.
+
+Version 261 (`busyStreetVersion`) fixes them in a town with side streets:
+- **Waits.** In a big town, someone passing by stops a wait only if they are family or someone the player likes. Anyone who speaks to the player, comes up to them, or falls still stops it, as everywhere (`long_wait.go`). A long wait no longer tells each passer-by going out of sight.
+- **Walks.** The terminal's walk leaves out the doors and people passed and tells only who is noticed for the first time, then where the walk ends (`WalksBriefly`). The café walk is now 18 lines.
+- **Looks.** A look names the street: "You are on Hollyhock Lane."
+- **Door names.** Where two front doors would share a name, each adds its street: "the Rossi door at 4 Hollyhock Lane". Doors are named again after the cast's flats are added.
+- **The journal.** A walk is one line plus the people seen. The feelings are in the player's own words, "I wanted some company." (all town sizes from 261).
+
+The second play found one more problem. "Go home" from inside a shop said "You can't find your way home from here." A route keeps to one floor, and every shop but the bakery is a floor of its own. Now "go home", or "go into" another place from inside a shop, steps out first and carries on, in every town from 261.
+
+`TestBusyStreetWalks` checks that the street is named, that door names are unique, and that "go home" from a side-street shop steps out. Every printout but the large town's replays unchanged. Two terminal tests still assumed the old cap of 100 and now use 420.
+
+**Bigger than 420?** `measure` can go past the cap. Making towns of 600 and more needed one fix: a town needing more side streets than the main street has room for (16 junctions) now gets fewer, longer side streets. The measure tool's cost per game minute, averaged over its first hour:
+
+| People | In memory | Saving each minute | Memory |
+|---|---|---|---|
+| 420 | 0.25 s | 1.0 s | 11 MB |
+| 600 | 0.55 s | 2.8 s | 17 MB |
+| 800 | 1.0 s | 5.3 s | 21 MB |
+| 1000 | 2.0 s | 9.9 s | 26 MB |
+
+That is still faster than real time at 1000, but the cost grows with the square of the town, because everyone looks at everyone on their street. Towns of 800–1000 need level of detail first: people out of the player's sight thinking less often. The cap stays at 420 until then.
+
+Still to fix, from the second play: the day's look-back said "The day passed quietly at home" after a morning out, and in the tidy layout some lines of a long walk have bullets and others don't.
+

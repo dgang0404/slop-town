@@ -58,6 +58,22 @@ var journalPerceptionFallback = map[PerceptionKind]string{
 	DimLight:           "The light was dim.",
 }
 
+// journalFeelingFallback puts how the player felt in their own words: the
+// journal said “You'd like some company.” among its “I” lines (found reading
+// a large town's first day, version 261).
+var journalFeelingFallback = map[PerceptionKind]string{
+	GoodSpirits:       "I was in good spirits.",
+	FeelingLow:        "I felt low.",
+	HadEnoughOfPeople: "I'd had enough of people for a while.",
+	WantCompany:       "I wanted some company.",
+	WantSolitude:      "I wanted some time to myself.",
+	Hungry:            "I was hungry.",
+	WantAir:           "I felt cooped up.",
+	WantFamily:        "I missed my family.",
+	WantEase:          "I could have done with a sit-down.",
+	WantWork:          "I felt at a loose end.",
+}
+
 func journalSightingPrefix(lastSeen bool) string {
 	if lastSeen {
 		return "journal-last-saw-"
@@ -221,6 +237,9 @@ func JournalObservationPhrase(b *Town, kind PerceptionKind, youForm string) stri
 		b = &Town{}
 	}
 	if body, ok := journalPerceptionFallback[kind]; ok {
+		return b.phrase("journal-perception-"+string(kind), body)
+	}
+	if body, ok := journalFeelingFallback[kind]; ok && b.ContentVersion >= busyStreetVersion {
 		return b.phrase("journal-perception-"+string(kind), body)
 	}
 	return JournalRemembered(b, youForm)

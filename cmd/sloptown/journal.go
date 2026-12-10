@@ -128,6 +128,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		journalTown = &simulation.Town{}
 	}
 	var continuingTo string
+	var walkingAs simulation.ActionKind
 	var place, describedPlace simulation.JournalObservation
 	quietWaits := 0
 	flushWaits := func() {
@@ -163,9 +164,15 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 			}
 		}
 		continuation := (entry.Action == simulation.ActionApproach || entry.Action == simulation.ActionEnter) && continuingTo != "" && entry.WalkTarget == continuingTo
-		continuingTo = ""
+		// In a town of several streets a walk is one line, however many
+		// steps it takes, and only people are noted on the way (long_wait.go).
+		brief := journalTown.WalksBriefly() && entry.Action != simulation.ActionWait && entry.Action != simulation.ActionRest
+		if brief && walkingAs == entry.Action && entry.ContinueWalk {
+			continuation = true // The last step still says where the walk ended.
+		}
+		continuingTo, walkingAs = "", ""
 		if entry.ContinueWalk {
-			continuingTo = entry.WalkTarget
+			continuingTo, walkingAs = entry.WalkTarget, entry.Action
 		}
 		if entry.Action == simulation.ActionWait && len(entry.Witnessed) == 0 && len(entry.Observations) == 0 && len(entry.FirstSeen) == 0 && entry.Conversation.With == "" {
 			quietWaits++
@@ -203,6 +210,9 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 			lines = append(lines, rememberedObservation(sight, journalTown))
 		}
 		for _, discovery := range entry.FirstSeen {
+			if brief && entry.ContinueWalk && !journalTown.IsSomeone(discovery.Target.Ref) {
+				continue // Passed on the way.
+			}
 			if entry.OutcomeTarget != discovery.Target.Ref {
 				lines = append(lines, rememberedSighting(discovery, false, journalTown))
 			}

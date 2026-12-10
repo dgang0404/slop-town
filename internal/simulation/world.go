@@ -426,6 +426,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// busyStreetVersion (261, in long_wait.go): in a big town only someone who matters stops a wait by passing.
 	// sizesVersion (260, in preview.go): large towns of 150 to 200 and cities of 250 to 420, with a shorter opening.
 	// workForAllVersion (259, in staff.go): a big town's businesses hire until about two in three grown-ups work.
 	// handsAtWorkVersion (258, in staff.go): a big town's hands work at a station by the bench or the door, and train at it.
@@ -547,7 +548,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = sizesVersion
+	latestContentVersion = busyStreetVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -669,6 +670,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if practice {
 			b.addHome()      // Before the history: a basement's host knows the player.
 			b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
+			if b.ContentVersion >= busyStreetVersion && len(b.SideStreets) > 0 {
+				b.nameDoors() // Their flats can make two doors' names clash (readable.go).
+			}
 			if err := b.addHomeFurnishings(setup, clock); err != nil {
 				return nil, err
 			}

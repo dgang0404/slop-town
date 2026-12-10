@@ -35,7 +35,7 @@ func TestPlayInAChosenTown(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := runTown([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "101"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 100 residents") {
+	if code := runTown([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "421"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 420 residents") {
 		t.Fatal(code, stderr.String())
 	}
 }
@@ -58,14 +58,14 @@ func TestTownsfolkAreWrittenByName(t *testing.T) {
 // players' limit, and puts the limit back afterwards.
 func TestMeasureTowns(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{"measure", "-sizes", "7,120", "-minutes", "5", "-saved-minutes", "2"}, &stdout, &stderr); code != 0 {
+	if code := run([]string{"measure", "-sizes", "7,430", "-minutes", "2", "-saved-minutes", "1"}, &stdout, &stderr); code != 0 {
 		t.Fatal(code, stderr.String())
 	}
 	lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
-	if len(lines) != 4 || !strings.HasPrefix(lines[1], "residents") || !strings.HasPrefix(strings.TrimSpace(lines[2]), "7 ") || !strings.HasPrefix(strings.TrimSpace(lines[3]), "120 ") {
+	if len(lines) != 4 || !strings.HasPrefix(lines[1], "residents") || !strings.HasPrefix(strings.TrimSpace(lines[2]), "7 ") || !strings.HasPrefix(strings.TrimSpace(lines[3]), "430 ") {
 		t.Fatal(stdout.String())
 	}
-	if _, err := measureSetup(120).NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 42); err == nil {
+	if _, err := measureSetup(430).NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 42); err == nil {
 		t.Fatal("measuring raised the players' limit")
 	}
 	if code := run([]string{"measure", "-sizes", "3"}, &stdout, &stderr); code == 0 {

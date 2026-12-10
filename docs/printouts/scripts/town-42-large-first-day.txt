@@ -1,59 +1,18 @@
 look
-What can I do here?
-go into the museum
 go into the café
-talk to Clara Reyes
-2
-2
-talk to Bartholomew Okafor
-6
-go out
-look
-time
-walk to Grace Garcia
-look
-examine the Tanaka door
-wait until 10:00
-wait until morning
-talk to Anouk Sato
-1
-1
-wait until morning
-time
-wait until morning
-wait until morning
-wait until morning
-wait until morning
-time
-wait 60
-wait 60
-wait 60
-time
-wait 60
-wait 60
-wait 60
-wait 60
-wait 60
-wait 60
-wait 60
-wait 60
-wait 60
-wait 60
-wait 60
-wait 60
-time
-go into the museum
-talk to Saffron Johansson
+talk to Elena Zielinski
 3
-1
-go out
+wait until morning
+wait 60
+time
+go into the tailor's
+talk to Clara Morales
+2
 go home
-story
-time
 wait until late evening
-time
 sleep
 time
+story
 journal
 book
 quit

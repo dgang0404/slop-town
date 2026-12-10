@@ -118,6 +118,9 @@ func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatia
 	if b.inPlace(at, space) {
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
 	}
+	if bz := b.businessAt(at); bz != nil && bz.FloorID != b.FloorID && b.ContentVersion >= busyStreetVersion {
+		return b.goOut(actorID, actor) // Out of the shop first: a route keeps to one floor (long_wait.go).
+	}
 	arrived := func(c CellPosition) bool { return b.inPlace(c, space) }
 	next, dir, ok := b.routeStep(at, arrived)
 	if !ok {

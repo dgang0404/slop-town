@@ -359,6 +359,10 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 		shop := b.shopName(bz)
 		lines[0] = b.fillPhrase("scene-in-shop", "You are in the "+shop+".", map[string]string{"shop": shop})
 	}
+	if self.Place == OnStreet && b.ContentVersion >= busyStreetVersion && len(b.SideStreets) > 0 {
+		street := b.streetNameOn(at) // With several streets, which one (long_wait.go).
+		lines[0] = b.fillPhrase("scene-on-named-street", "You are on "+street+".", map[string]string{"street": street})
+	}
 	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) && b.ContentVersion >= talkPauseVersion {
 		if members := home.household(); len(members) > 0 {
 			who, address := b.theName(members[0]), b.Address(members[0])

@@ -214,6 +214,10 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// A long wait still going tells where people end up, not each step on the
 	// way: their places are held back and told, if changed, when it ends.
 	holding := cmd.Action == simulation.ActionWait && turn.ContinueWalk
+	// On a walk through a town of several streets, the doors and people
+	// passed on the way go untold: only who you notice for the first time,
+	// and where you end up (long_wait.go). A look tells the rest.
+	brief := n.town.WalksBriefly() && turn.ContinueWalk && cmd.Action != simulation.ActionWait && cmd.Action != simulation.ActionRest && !talking
 	var held []string
 	for _, obj := range current.Targets {
 		if cmd.Action == simulation.ActionHarvest && obj.Ref == turn.SelectedTarget {
@@ -238,7 +242,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				}
 				n.known[obj.Ref+now.Recognition] = true
 			}
-			lines = append(lines, detail)
+			if !brief || strings.HasPrefix(detail, "You notice ") || obj.Ref == arrival.Ref || explained[obj.Ref].Action != "" {
+				lines = append(lines, detail)
+			}
 		}
 		if now.Recognition != "" && now.Recognition != was.Recognition && !introduced[obj.Ref] && !n.known[obj.Ref+now.Recognition] {
 			lines = append(lines, n.mark(now.Recognition))
@@ -268,7 +274,8 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				map[string]string{"list": list})) // One sentence, not one each.
 		}
 	}
-	if current.Self.Cell.FloorID == prior.Self.Cell.FloorID && !talking {
+	if current.Self.Cell.FloorID == prior.Self.Cell.FloorID && !talking && !brief && !(holding && n.town.WalksBriefly()) {
+		// On a busy street a long wait doesn't tell each passer-by going out of sight.
 		// Going home or out leaves the whole place behind, so there is nothing to lose sight of one by one.
 		lines = append(lines, n.lostFromView(current, explained)...)
 	}

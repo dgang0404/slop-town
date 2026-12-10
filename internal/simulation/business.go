@@ -225,6 +225,8 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 	switch {
 	case at.FloorID == bz.FloorID:
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
+	case b.ContentVersion >= busyStreetVersion && !b.outdoors(at) && b.businessAt(at) != nil && b.businessAt(at).FloorID != b.FloorID:
+		return b.goOut(actorID, actor) // From one shop to another: out first (long_wait.go).
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
 	case !b.openAt(bz, b.now) && !worksAt(bz, actorID):

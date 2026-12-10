@@ -367,6 +367,9 @@ func (b *Town) goHome(actorID string, actor SpatialEntity) (spatialEffect, *acti
 	if b.atHome(at) {
 		return spatialEffect{}, b.actionFail("already_in_state", "fail-already-home", "You are already home.")
 	}
+	if bz := b.businessAt(at); bz != nil && bz.FloorID != b.FloorID && b.ContentVersion >= busyStreetVersion {
+		return b.goOut(actorID, actor) // Out of the shop first: a route keeps to one floor (long_wait.go).
+	}
 	if at != home.Outside {
 		arrived := func(c CellPosition) bool { return c == home.Outside }
 		next, dir, ok := b.routeStep(at, arrived)

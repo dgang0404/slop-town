@@ -1,8 +1,8 @@
 # Printouts
 
-## A large town's first day (version 260, 10 December 2026)
+## A large town's first day (versions 260–261, 10 December 2026)
 
-[`town-42-large-first-day.md`](town-42-large-first-day.md) is the first big town: 159 people on five streets, played live for a day on seed 42. It ends with a list of what to fix next: waits that stop constantly, walks told square by square, and the street unnamed.
+[`town-42-large-first-day.md`](town-42-large-first-day.md) is the first big town: 159 people on five streets, played live for a day on seed 42. The first play, on 260, found waits that stopped every few minutes, walks told square by square, the street unnamed and a wordy journal. Version 261 fixed those, and a second play, recorded here, also found and fixed "go home" from inside a shop.
 
 ## “A” at first sight (version 247, 9 December 2026)
 
