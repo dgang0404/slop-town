@@ -52,6 +52,9 @@ func (b *Town) breakfastMinute(id string, day int64) int64 {
 		_, start, _ := b.outingPlan(id, day)
 		minute = max(b.earliestBreakfast(), min(minute, start-breakfastTime))
 	}
+	if leave, ok := b.setsOffForWork(id); ok {
+		minute = max(b.earliestBreakfast(), min(minute, leave-breakfastTime)) // The workplace's staff (cast_homes.go).
+	}
 	return minute
 }
 
@@ -59,6 +62,9 @@ func (b *Town) breakfastMinute(id string, day int64) int64 {
 // breakfast. On the first morning a shop opening at seven, when the story
 // starts, means going without.
 func (b *Town) lateForWork(id string, tick int64) bool {
+	if leave, ok := b.setsOffForWork(id); ok {
+		return b.ClockMinute(tick) >= leave // The workplace's staff (cast_homes.go).
+	}
 	if b.workplaceOf(id) == nil {
 		return false
 	}
@@ -187,7 +193,7 @@ func (b *Town) breakfast(id string, e SpatialEntity, tick int64, act func(Propos
 	}
 	minute := b.ClockMinute(tick)
 	larder := b.larderOn(home.FloorID)
-	if larder != "" && b.hungerOn() && minute >= breakfastLatest {
+	if larder != "" && b.hungerOn() && (minute >= breakfastLatest || minute < b.earliestBreakfast() && b.ContentVersion >= castHomesVersion) {
 		return b.supper(id, e, tick, larder, act) // hunger.go
 	}
 	if larder == "" || minute < b.earliestBreakfast() || minute >= breakfastLatest || b.skipsBreakfast(id) {

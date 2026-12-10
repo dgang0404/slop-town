@@ -31,7 +31,7 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event) ([]Event, []hear
 		if b.ContentVersion < residentContactVersion && !b.hasPracticeRoster() && id != b.firstWorker("porter") {
 			continue
 		}
-		if id == primary.ActorID || !(b.holdsBothCircles(id) || b.missedTheOtherCircle(id)) {
+		if id == primary.ActorID || b.castAway(id, clock.Tick()) || !(b.holdsBothCircles(id) || b.missedTheOtherCircle(id)) {
 			continue
 		}
 		for _, effect := range b.residentBothCircles(id) {
@@ -52,7 +52,7 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event) ([]Event, []hear
 		if spoke == id {
 			continue
 		}
-		if id == primary.ActorID || (primary.Kind == "call_answered" && primary.Payload.Target == id) || b.residentBusy(id, clock.Tick()) {
+		if id == primary.ActorID || (primary.Kind == "call_answered" && primary.Payload.Target == id) || b.residentBusy(id, clock.Tick()) || b.castAway(id, clock.Tick()) {
 			continue
 		}
 		effect, choice, err := b.residentTurn(primary.Scope, role, clock)

@@ -3,7 +3,7 @@ package simulation
 
 import "fmt"
 
-// Night (docs/plans/food-and-sleep.md, step 6; the owner's decisions of 9
+// Night (docs/plans/food-and-sleep.md, step 5; the owner's decisions of 9
 // December 2026: “night is a real time of day”, townsfolk “should have
 // different schedules, not all eat and sleep the same time and way”, and,
 // asked before building, sleepers miss what happens). From nightVersion,
@@ -60,6 +60,9 @@ func (b *Town) bedTick(id string, day int64) int64 {
 		walk := int64(manhattanDistance(b.homeOf(id).Outside, bz.Outside) + 15)
 		bed = max(bed, tickAt(day, int64(k.Closes*60))+walk)
 	}
+	if _, end, walk, ok := b.workShift(id); ok {
+		bed = max(bed, tickAt(day, end)+walk+15) // The workplace's staff (cast_homes.go).
+	}
 	return bed
 }
 
@@ -74,18 +77,18 @@ func (b *Town) wakeTick(id string, day int64) int64 {
 		_, start, _ := b.outingPlan(id, morning)
 		minute = min(minute, start-15)
 	}
+	if leave, ok := b.setsOffForWork(id); ok {
+		minute = min(minute, leave-15) // The workplace's staff (cast_homes.go).
+	}
 	return tickAt(morning, max(minute, 5*60))
 }
 
 // bedtime sends someone home and to sleep once it's their bedtime.
 func (b *Town) bedtime(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	if !b.nightOn() || e.Asleep {
+	if !b.bedDue(id, e, tick) {
 		return spatialEffect{}, false
 	}
 	day := b.eveningOf(tick)
-	if day < 1 || e.SleptNight >= day || tick < b.bedTick(id, day) || tick >= b.wakeTick(id, day)-30 {
-		return spatialEffect{}, false
-	}
 	at, home := e.Placement.Cell, b.homeOf(id)
 	switch {
 	case b.homeAt(at) == home:
@@ -97,7 +100,16 @@ func (b *Town) bedtime(id string, e SpatialEntity, tick int64, act func(Proposal
 	return act(Proposal{Action: ActionGoHome}), true
 }
 
-// wakeUp wakes the townsfolk whose time has come.
+// bedDue reports whether it's this person's bedtime and they've yet to sleep.
+func (b *Town) bedDue(id string, e SpatialEntity, tick int64) bool {
+	if !b.nightOn() || e.Asleep {
+		return false
+	}
+	day := b.eveningOf(tick)
+	return day >= 1 && e.SleptNight < day && tick >= b.bedTick(id, day) && tick < b.wakeTick(id, day)-30
+}
+
+// wakeUp wakes the townsfolk, and the street cast, whose time has come.
 func (b *Town) wakeUp(tick int64) {
 	if !b.nightOn() {
 		return
@@ -106,7 +118,7 @@ func (b *Town) wakeUp(tick int64) {
 		if !e.Asleep {
 			continue
 		}
-		if !b.isTownsfolk(id) || tick < e.WakeAt {
+		if id == b.playerID() || tick < e.WakeAt {
 			continue // The player wakes when they stop sleeping (town_time.go).
 		}
 		e.Asleep, e.WakeAt = false, 0

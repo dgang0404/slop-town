@@ -39,8 +39,10 @@ aa .               ? ? ?
 .  .               # ? ?
 y  @               + ? ?
 .  aT              # ? ?
-+  **************c ? ? ?
++  .               ? ? ?
 ?  c*              ? ? ?
+?  **************c ? ? ?
+?  .               ? ? ?
 ?  .               ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
@@ -60,8 +62,10 @@ aa .               ? ? ?
 .  .               # ? ?
 y  @               + ? ?
 .  aT              # ? ?
-+  **************c ? ? ?
++  .               ? ? ?
 ?  c*              ? ? ?
+?  **************c ? ? ?
+?  .               ? ? ?
 ?  .               ? ? ?
 
 > wait until evening
@@ -117,9 +121,21 @@ You walk toward Pablo Kim.
   • To the southeast: the closed Kim door.
   • To the southeast: the closed door of the florist's.
   • To the southwest: the closed door of the bookshop.
-You reach Pablo Kim.
   • To the southeast: the closed Dubois door.
   • To the southwest: the closed Kowalski door.
+  • To the southeast: the closed door of number 8.
+  • To the southwest: the closed door of number 7.
+You reach Pablo Kim.
+  • To the southeast: the closed door of number 10.
+  • To the southwest: the closed door of number 9.
+
+> north
+
+One step north.
+
+> north
+
+One step north.
 
 > walk to the kim door
 
@@ -129,9 +145,10 @@ You reach the Kim door.
 
 You knock on the Kim door. Noah Kim opens the door and lets you in. You are in Pablo Kim's home, at 2 Marmalade Row.
   • In the pantry: a duck pancake egg, a lamb chop egg, and two ham eggs.
-  • To the south: a painting, an open pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
+  • To the south: a painting, an open pantry, Noah Kim, Maya Kim, and Ana Kim.
   • To the southeast: an armchair.
   • Noah Kim's lips are pressed thin.
+  • Beside you: Samuel Kim.
   • Samuel Kim has a far-off look.
   • Familiar faces: Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
 
@@ -139,15 +156,16 @@ You knock on the Kim door. Noah Kim opens the door and lets you in. You are in P
 You are in Pablo Kim's home, at 2 Marmalade Row.
 You're hungry.
   • In the pantry: a duck pancake egg, a lamb chop egg, and two ham eggs.
-  • To the south: the painting, the open pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
+  • To the south: the painting, the open pantry, Noah Kim, Maya Kim, and Ana Kim.
   • To the southeast: the armchair.
   • Noah Kim's lips are pressed thin.
+  • Beside you: Samuel Kim.
   • Samuel Kim has a far-off look.
   • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
 
-@     . . . .
+@a    . . . .
 .     . # ? ?
-*aaaa * # ? ?
+*aaa  * # ? ?
 ****c . ? ? ?
 
 > walk to ana kim
@@ -293,6 +311,7 @@ You go out onto the street.
 
 You walk toward the confectionery.
   • Inside the confectionery: the chef and the salesperson.
+  • The chef has a small smile at the corners of their mouth.
 You reach the confectionery doorway.
 You enter the confectionery.
 
@@ -304,6 +323,7 @@ You're hungry.
   • Outside on the street: the dry mint planter.
   • To the north: the closed chest.
   • Beside you: the chef, the salesperson, and the prep bench.
+  • The chef has a small smile at the corners of their mouth.
   • Familiar faces: the chef and the salesperson.
 
 ? ? ? .    .
@@ -311,6 +331,8 @@ You're hungry.
 y . / @aa* T
 . ? # .    .
 ? ? ? #    #
+? ? ? ?    ?
+? ? ? ?    ?
 ? ? ? ?    ?
 ? ? ? ?    ?
 
@@ -333,7 +355,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The chef replies, “Well, look who it is! Good to see you again. Have you heard? At 8:06, I heard a knock.”
+You say, “Hello.” The chef replies, “Well, look who it is! Good to see you again. Have you heard? At 8:10, I heard a knock.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -363,7 +385,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The salesperson replies, “Oh. It's you. Good.”
+You say, “Hello.” The salesperson replies, “Hello again.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?

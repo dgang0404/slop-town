@@ -168,6 +168,21 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		heard = b.soundsDuringAction(heard, primary, action)
 		events = append(events, action)
 	}
+	for _, id := range b.castIDs() { // The street cast's own day (cast_homes.go).
+		if id == primary.ActorID || b.Entities[id].PausedUntil > clock.Tick() {
+			continue
+		}
+		effect := b.castTurn(primary.Scope, id, clock.Tick())
+		if effect.kind == "" {
+			continue
+		}
+		action := primary.child(primary.Sequence+uint64(len(events))+1, id, "spatial", effect.kind, effect.payload)
+		if err := b.applySpatial(&action, effect, clock); err != nil {
+			return nil, nil, err
+		}
+		heard = b.soundsDuringAction(heard, primary, action)
+		events = append(events, action)
+	}
 	return events, heard, nil
 }
 

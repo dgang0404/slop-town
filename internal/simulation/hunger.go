@@ -73,8 +73,8 @@ func (b *Town) supper(id string, e SpatialEntity, tick int64, larder string, act
 		}
 		return spatialEffect{}, false
 	}
-	if b.ClockMinute(tick) < b.supperMinute(id, townDay(tick)) {
-		return spatialEffect{}, false
+	if minute := b.ClockMinute(tick); minute < b.supperMinute(id, townDay(tick)) && (minute >= 12*60 || b.ContentVersion < castHomesVersion) {
+		return spatialEffect{}, false // Not yet: in the evening, or home late after midnight (cast_homes.go).
 	}
 	var food []string
 	for fid, f := range b.Entities {

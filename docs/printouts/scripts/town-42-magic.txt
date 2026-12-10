@@ -79,6 +79,7 @@ wait until morning
 time
 go out
 look
+wait 90
 walk to the clerk
 talk to the table
 3

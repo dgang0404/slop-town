@@ -37,6 +37,8 @@ wait until morning
 time
 go out
 walk to lina rossi
+north
+north
 walk to the osei door
 knock on the osei door
 walk to caspian osei

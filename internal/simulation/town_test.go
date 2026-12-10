@@ -47,7 +47,8 @@ func TestTownSizes(t *testing.T) {
 	seen := map[int]bool{}
 	for seed := range int64(40) {
 		v := townOf(t, seed, TownVillage, 0, nil).town
-		if v.Population < 7 || v.Population > 12 || len(v.Census()) != v.Population || len(v.Homes) == 0 || len(v.Homes) > v.Population-4 {
+		townsfolkHomes := len(v.Homes) - len(v.castIDs()) // The four have flats too (cast_homes.go).
+		if v.Population < 7 || v.Population > 12 || len(v.Census()) != v.Population || townsfolkHomes <= 0 || townsfolkHomes > v.Population-4 {
 			t.Fatal(seed, v.Population, len(v.Census()))
 		}
 		seen[v.Population] = true
@@ -58,7 +59,7 @@ func TestTownSizes(t *testing.T) {
 	if len(seen) < 4 {
 		t.Fatal("the seed hardly varies a village's size", seen)
 	}
-	if b := townOf(t, 42, TownCustom, 9, nil).town; b.Population != 9 || len(b.Homes) == 0 || len(b.Homes) > 5 || b.ContentVersion != latestContentVersion {
+	if b := townOf(t, 42, TownCustom, 9, nil).town; b.Population != 9 || len(b.Homes) <= 4 || len(b.Homes) > 5+4 || b.ContentVersion != latestContentVersion {
 		t.Fatal(b.Population, len(b.Homes))
 	}
 	for _, setup := range []TownSetup{

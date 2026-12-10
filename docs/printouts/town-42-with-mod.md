@@ -4,7 +4,7 @@
 
 The same town and the same first day as [the base game alone](town-42-base-game.md), with the murder mystery mod on top. Every command of the first day is the same, and so is everything the town does that day. The mod adds only its own things: a garden trowel in the bakery cupboard, a flat iron at the greengrocer's, and its tense voice (“Oh. It's you. Good.”, “No. Not today.”). The player goes home and sleeps through the night of the crime.
 
-In the morning, word comes that Lina Rossi has been found lying still at the far end of the street. The player examines the body (“a bruise on the brow, with a small cut where a corner struck”) and asks the clerk, the guest, the baker and the porter what they saw last night; none of them saw anything. Caspian Osei lets the player in, says they were at home all evening and names Luis Moreau as their witness. A marble bookend lies on their floor, a chip freshly broken off one corner. Luis Moreau doesn't remember seeing Caspian at home. Back at the Osei door, Caspian, who now fears the player, opens it a crack and shuts it again. The player waits on the street until Caspian comes up in the afternoon, and names them, with the bookend, on the street. **Solved by asking and finding the weapon, on the second day. The same town's book is now told after Hamlet.**
+In the morning, word comes that Lina Rossi has been found lying still at the far end of the street. The player examines the body (“a bruise on the brow, with a small cut where a corner struck”) and asks the clerk (once they're back at the table from breakfast), the guest, the baker and the porter what they saw last night. The clerk and the guest saw the porter walk along the street at 22:40, and the baker at 22:37: the porter going home to bed. Nobody saw anything else. Caspian Osei lets the player in, says they were at home all evening and names Luis Moreau as their witness. A marble bookend lies on their floor, a chip freshly broken off one corner. Luis Moreau doesn't remember seeing Caspian at home. Back at the Osei door, Caspian, who now fears the player, opens it a crack and shuts it again. The player waits on the street until Caspian comes up in the afternoon, and names them, with the bookend, on the street. **Solved by asking and finding the weapon, on the second day. The same town's book is now told after Hamlet.**
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-with-mod.txt](scripts/town-42-with-mod.txt). To play it again:
 
@@ -40,8 +40,10 @@ y  @             + ? ?
 aa a             ? ? ?
 +  .             ? ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -149,6 +151,8 @@ y aa / @* T
 . ?  # .  .
 ? ?  ? .  .
 ? ?  ? #  #
+? ?  ? ?  ?
+? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
@@ -317,8 +321,10 @@ y  .             ? ? ?
 aa @             # ? ?
 +  a             + ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > hi lina rossi
 
@@ -606,8 +612,10 @@ y  aa            ? ? ?
 aa @             # ? ?
 +  .             + ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > talk to the clerk
 What do you say?
@@ -772,7 +780,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • To the southwest: the clerk (at the table) and the guest (at the table).
+  • To the southwest: the guest (at the table).
   • In the bakery doorway: the baker and the porter.
   • To the south: Lina Rossi (lying still).
 
@@ -780,33 +788,39 @@ You go out onto the street.
 You are on the street.
 You're hungry.
   • Inside the bakery: the bakery phone and the prep bench.
-  • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket, the open laying coop, the street phone, and Lina Rossi (lying still).
+  • To the southwest: the guest (at the table) and the closed door of the greengrocer's.
   • You carry the pocket mirror.
   • To the west: the mint planter with new leaves.
   • In the bakery doorway: the baker and the porter.
   • In the painted food basket: the carrot.
-  • Familiar faces: the clerk, the guest, the baker, the porter, and Lina Rossi.
+  • Familiar faces: the guest, the baker, the porter, and Lina Rossi.
 
-.  .             #   ? .
-Y  @             /aa * T
-.  T             #   ? .
-aa .             ?   ? ?
-+  .             ?   ? ?
-?  .             ?   ? ?
-?  ************c ?   ? ?
-?  c*a           ?   ? ?
+. .             #   ? .
+Y @             /aa * T
+. T             #   ? .
+a .             ?   ? ?
++ .             ?   ? ?
+? .             ?   ? ?
+? .             ?   ? ?
+? c*            ?   ? ?
+? ************c ?   ? ?
+? a             ?   ? ?
 
 > walk to lina rossi
 
 You walk toward Lina Rossi.
   • To the southeast: the closed Rossi door.
   • To the southwest: the closed Moreau door at number 5.
-You reach Lina Rossi.
   • To the southeast: the closed Achterberg door.
   • To the southwest: the closed Kowalski door.
+  • To the southwest: the closed door of number 9.
+  • To the southeast: the closed door of number 10.
+You reach Lina Rossi.
+  • To the southwest: the closed door of number 11.
+  • To the southeast: the closed door of number 12.
 
 > examine lina rossi
 
@@ -815,8 +829,20 @@ You find Lina Rossi lying still. She isn't breathing. There's a bruise on the br
 > walk to the street phone
 
 You walk toward the street phone.
-  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the northwest: the guest (at the table).
 You reach the street phone.
+
+> wait 90
+
+You wait.
+Julia Achterberg comes back into view, to the south.
+Julia Achterberg goes out of sight.
+  • To the north: the baker and the porter.
+  • The baker is smiling.
+  • To the south: the clerk.
+The baker looks preoccupied.
+The clerk sits down.
+  • To the west: the clerk.
 
 > walk to the clerk
 You are already within reach of the clerk.
@@ -843,7 +869,7 @@ What do you say?
   3. What have you seen around here?
   4. What did you see last night?
   5. Is there anything I can help you with?
-  6. I saw you smile.
+  6. I saw you sit down.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -854,11 +880,11 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” The clerk replies, “I didn't see or hear anything out of the way last night.”
+You ask, “What did you see last night?” The clerk replies, “At 22:40, I saw the porter walk along the street.”
 What do you say?
   1. How are you holding up?
-  2. What have you seen around here?
-  3. Is there anything I can help you with?
+  2. Is there anything I can help you with?
+  3. You saw the porter walk along the street?
 Type “talk to the clerk” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -872,7 +898,7 @@ What do you say?
   3. What have you seen around here?
   4. What did you see last night?
   5. Is there anything I can help you with?
-  6. I saw the clerk smile.
+  6. The clerk told me he saw the porter walk along the street.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -883,11 +909,11 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” The guest replies, “I didn't see or hear anything out of the way last night.”
+You ask, “What did you see last night?” The guest replies, “At 22:40, I saw the porter walk along the street.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
-  3. I saw the clerk smile.
+  3. You saw the porter walk along the street?
 Type “talk to the guest” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -897,7 +923,6 @@ Cancelled.
 > go into the bakery
 
 You walk toward the bakery.
-  • Inside the bakery: the baker and the porter.
 You reach the bakery doorway.
 You enter the bakery.
 
@@ -908,19 +933,27 @@ You're hungry.
   • In the cupboard: the recipe book, the sack of flour, the spatula, and the garden trowel.
   • To the west: the open painted door.
   • You carry the pocket mirror.
-  • Outside on the street: the mint planter with new leaves.
+  • Outside on the street: the mint planter with new leaves, the baker, and the porter.
   • To the north: the open cupboard.
-  • Beside you: the baker, the porter, and the prep bench.
+  • The baker looks preoccupied.
+  • Beside you: the prep bench.
   • Familiar faces: the baker and the porter.
 
-. ? # **c** .
-Y . / @aa*  T
-. ? # .     .
-? ? ? .     .
-? ? ? #     #
-? ? ? ?     ?
-? ? ? ?     ?
-? ? ? ?     ?
+. ?  # **c** .
+Y aa / @*    T
+. ?  # .     .
+? ?  ? .     .
+? ?  ? #     #
+? ?  ? ?     ?
+? ?  ? ?     ?
+? ?  ? ?     ?
+? ?  ? ?     ?
+? ?  ? ?     ?
+
+> walk to the baker
+
+You reach the baker. The baker looks up and sees it's you.
+  • Outside on the street: the clerk (at the table) and the guest (at the table).
 
 > talk to the baker
 What do you say?
@@ -941,7 +974,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” The baker replies, “I didn't see or hear anything out of the way last night.”
+You ask, “What did you see last night?” The baker replies, “At 22:37, I saw the porter walk along the street.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -952,6 +985,9 @@ Enter a number, or type cancel or another command to move on.
 > cancel
 Cancelled.
 
+> walk to the porter
+You are already within reach of the porter.
+
 > talk to the porter
 What do you say?
   1. Hello.
@@ -959,7 +995,7 @@ What do you say?
   3. What have you seen around here?
   4. What did you see last night?
   5. Is there anything I can help you with?
-  6. I saw the clerk smile.
+  6. The baker told me he saw you walk along the street.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -974,7 +1010,7 @@ Enter a number, or type cancel or another command to move on.
 You ask, “What did you see last night?” The porter replies, “I didn't see or hear anything out of the way last night.”
 What do you say?
   1. Is there anything I can help you with?
-  2. I saw the clerk smile.
+  2. The baker told me he saw you walk along the street.
   3. Could I lend a hand with the work?
 Type “talk to the porter” for everything you could say.
 Enter a number, or type cancel or another command to move on.
@@ -984,14 +1020,21 @@ Cancelled.
 
 > go out to the street
 
-You head outside. The porter goes back to work. You reach the bakery doorway.
-  • Outside on the street: the clerk (at the table) and the guest (at the table).
+You step out onto the street. The porter goes back to work.
   • To the south: Lina Rossi (lying still).
 
 > walk to lina rossi
 
 You walk toward Lina Rossi.
 You reach Lina Rossi.
+
+> north
+
+One step north.
+
+> north
+
+One step north.
 
 > walk to the osei door
 
@@ -1016,7 +1059,7 @@ What do you say?
   3. What have you seen around here?
   4. What did you see last night?
   5. Is there anything I can help you with?
-  6. I saw the clerk smile.
+  6. The baker told me he saw the porter walk along the street.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -1031,7 +1074,7 @@ You ask, “What did you see last night?” Caspian Osei replies, “I was at ho
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
-  3. I saw the clerk smile.
+  3. The baker told me he saw the porter walk along the street.
 Type “talk to Caspian Osei” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -1076,7 +1119,7 @@ You ask, “Caspian Osei said you saw them at home last evening. Is that right?�
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
-  3. I saw the clerk smile.
+  3. The baker told me he saw the porter walk along the street.
 Type “talk to Luis Moreau” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -1087,33 +1130,29 @@ Cancelled.
 
 You go out onto the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • To the south: Lina Rossi (lying still) and Julia Achterberg.
+  • To the south: Lina Rossi (lying still).
 
 > walk to the osei door
 
-You reach the Osei door. Julia Achterberg draws closer.
+You reach the Osei door. Your legs feel tired.
 
 > knock on the osei door
 
 You knock on the Osei door. Caspian Osei opens the door a crack, sees it's you, and shuts it again.
-  • Beside you: Julia Achterberg.
-
-> wait until noon
-
-You wait.
-Julia Achterberg goes out of sight.
-  • To the north: the baker and the porter.
-You stop waiting. You catch a few words nearby, but not who said them.
 
 > wait until noon
 
 You wait.
 It is around noon now.
 
+> wait until noon
+It is already around noon.
+
 > wait until afternoon
 
 You wait.
   • To the north: the baker and the porter.
+  • The baker looks preoccupied.
 You stop waiting. You catch a few words nearby, but not who said them.
 
 > wait until evening
@@ -1139,11 +1178,11 @@ You stop waiting. Imani Kowalski passes close by.
 You wait.
 Imani Kowalski goes out of sight.
   • To the north: the baker and the porter.
+  • The baker looks preoccupied.
 You stop waiting. You catch a few words nearby, but not who said them.
 
 > wait until evening
 
-You wait.
 You stop waiting. Caspian Osei passes close by.
 You remember the story Caspian Osei told you that wasn't true.
 

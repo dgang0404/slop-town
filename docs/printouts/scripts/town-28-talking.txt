@@ -7,6 +7,8 @@ wait until morning
 time
 go out
 walk to pablo kim
+north
+north
 walk to the kim door
 knock on the kim door
 look

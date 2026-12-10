@@ -82,6 +82,7 @@ look
 walk to rowan popescu
 examine rowan popescu
 walk to the street phone
+wait 90
 walk to the clerk
 talk to the table
 cancel
@@ -93,14 +94,18 @@ talk to the guest
 cancel
 go into the bakery
 look
+walk to the baker
 talk to the baker
 4
 cancel
+walk to the porter
 talk to the porter
 4
 cancel
 go out to the street
 walk to rowan popescu
+north
+north
 walk to the thistlewood door
 knock on the thistlewood door
 walk to yuki thistlewood

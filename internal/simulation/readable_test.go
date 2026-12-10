@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -15,6 +16,12 @@ func TestDoorsCarryTheFamilyName(t *testing.T) {
 		for i := range b.Homes {
 			h := &b.Homes[i]
 			name := b.Entities[h.Door].Name
+			if b.castHome(h) { // No family name: the street cast's flats go by number (cast_homes.go).
+				if name != fmt.Sprint("door of number ", h.Number) {
+					t.Fatal(seed, "cast door", name)
+				}
+				continue
+			}
 			if !strings.HasPrefix(name, b.familyName(h)+" door") || names[name] {
 				t.Fatal(seed, "door", name)
 			}

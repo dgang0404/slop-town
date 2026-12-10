@@ -2,9 +2,9 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The base game with no mod, on a town that isn't the seed-42 village. The workplace is a confectionery, and the street also has a bookshop and a sweet shop. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own, replayed at version 244, when eating came in, to eat the apple for breakfast, and at version 245, when the laying coop came in, to take a bacon egg for lunch.
+The base game with no mod, on a town that isn't the seed-42 village. The workplace is a confectionery, and the street also has a bookshop and a sweet shop. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own, replayed at version 253 for the street cast's nights, replayed at version 244, when eating came in, to eat the apple for breakfast, and at version 245, when the laying coop came in, to take a bacon egg for lunch.
 
-The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket and eats it, examines the laying coop (“five bacon eggs, two nugget eggs and two hamburger eggs”) and takes a bacon egg, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they crack open the bacon egg for lunch and go into the sweet shop to talk with Oluwaseun Chowdhury and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” They wait out the afternoon on the street and are home by early evening. They sleep, wake in the small hours and go back out to the table.
+The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket and eats it, walks over to the laying coop and examines it (“two pot pie eggs, a bacon egg, a sausage egg, …, a hen, a pig and a sheep dozing in the straw behind it”) and takes a bacon egg, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they crack open the bacon egg for lunch and go into the sweet shop to talk with Oluwaseun Chowdhury and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” They wait out the afternoon on the street and are home by early evening. They sleep and wake in the small hours. Out on the street at ten past two, the table is empty: from version 253 the clerk and the guest, like the chef and the salesperson, have flats on the street and are home in bed. The player goes back to bed, wakes at a quarter past ten and, around noon, finds the clerk and the guest back at the table.
 
 Reading this day turned up three fixes:
 - **Version 238:** a long wait or walk no longer repeats, on its next step, a line it has just told. Before, the workers pottering in the doorway were placed “To the south” twice in a row, and Aisha Delacroix “drew closer” twice.
@@ -13,7 +13,6 @@ Reading this day turned up three fixes:
 
 Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken up in the [food and sleep plan](../plans/food-and-sleep.md):
 - The day's talk isn't a moment of the story, so the book tells a sociable day as three quiet stretches.
-- The clerk and the guest are still at the table at two in the morning, and the chef and the salesperson sit inside the confectionery all night.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
@@ -48,8 +47,10 @@ aa .          ? ? ?
 .  .          # ? ?
 y  @          + ? ?
 .  aT         # ? ?
-+  *********c ? ? ?
++  .          ? ? ?
 ?  c*         ? ? ?
+?  *********c ? ? ?
+?  .          ? ? ?
 ?  .          ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
@@ -144,6 +145,7 @@ You walk toward the wooden food basket. The salesperson goes back to work. The w
   • To the north: the chef and the salesperson.
   • To the southeast: the closed Delacroix door.
 You reach the wooden food basket.
+  • To the southwest: the closed door of number 3.
   • To the southeast: the closed Chowdhury door.
 
 > take the apple
@@ -153,6 +155,12 @@ You take the apple.
 > eat the apple
 
 You eat the apple.
+
+> walk to the laying coop
+
+You reach the laying coop.
+  • To the southeast: the closed door of the bookshop.
+  • To the southwest: the closed door of the sweet shop.
 
 > examine the laying coop
 
@@ -185,6 +193,8 @@ y aa / @* T
 ? ?  ? #  #
 ? ?  ? ?  ?
 ? ?  ? ?  ?
+? ?  ? ?  ?
+? ?  ? ?  ?
 
 > go out to the street
 
@@ -202,7 +212,7 @@ You reach the clerk. The clerk looks up and sees it's you.
 
 > hi clerk
 
-You say, “Hi.” The clerk replies, “Good to see you again.”
+You say, “Hi.” The clerk nods. “Good to see you again.”
 
 > talk to the clerk
 What do you say?
@@ -238,7 +248,7 @@ Nobody has asked you for anything.
 
 > hi guest
 
-You say, “Hi.” The guest nods. “Good to see you again.”
+You say, “Hi.” The guest replies, “Good to see you again.”
 
 > talk to the guest
 What do you say?
@@ -301,16 +311,18 @@ aa @         # ? ?
 .  .         # ? ?
 y  .         ? ? ?
 .  T         # ? ?
-+  ********c ? ? ?
++  .         ? ? ?
 ?  c         ? ? ?
+?  ********c ? ? ?
+?  .         ? ? ?
 ?  .         ? ? ?
 
 > go into the sweet shop
 
 You walk toward the sweet shop.
   • To the south: the chef and the salesperson.
-  • To the southeast: the closed door of the bookshop.
-  • To the southwest: the closed door of the sweet shop.
+  • To the southwest: the closed door of number 7.
+  • To the southeast: the closed door of number 8.
 You go into the sweet shop.
   • To the east: a table.
   • Beside you: Oluwaseun Chowdhury.
@@ -484,22 +496,26 @@ It is evening now. Aisha Delacroix passes close by.
 > look
 You are on the street.
 You'd like some time to yourself.
-  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the northwest: the clerk (at the table), the guest (at the table), and the closed door of number 3.
+  • To the southwest: the closed door of number 7.
   • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
-  • To the north: the open wooden food basket, the open laying coop, and the street phone.
+  • To the north: the open wooden food basket and the street phone.
+  • Beside you: the open laying coop and Aisha Delacroix.
   • To the east: the closed door of the bookshop.
   • To the west: the closed door of the sweet shop.
-  • Beside you: Aisha Delacroix.
+  • To the southeast: the closed door of number 8.
   • To the northeast: the closed Chowdhury door.
   • Familiar faces: the clerk, the guest, and Aisha Delacroix (the bookseller at the bookshop).
 
-aa .         ? ? ?
-.  .         ? ? ?
-?  .         ? ? ?
-?  T         ? ? ?
-?  ********c ? ? ?
-#  c         + ? ?
-+  @a        + ? ?
+aa .           ? ? ?
+.  .           ? ? ?
+?  .           ? ? ?
+?  T           ? ? ?
+?  .           ? ? ?
++  c           + ? ?
++  @********ca + ? ?
++  .           + ? ?
+?  .           ? ? ?
 
 > wait until late evening
 
@@ -534,32 +550,81 @@ Day 2 of spring, year 1, 2:10 (night).
 > go out
 
 You go out onto the street.
-  • To the northwest: the clerk (at the table) and the guest (at the table).
-  • Inside the confectionery: the chef (sitting) and the salesperson (sitting).
 
 > look
 You are on the street.
-  • Inside the confectionery: the confectionery phone, the chef (sitting), the salesperson (sitting), and the prep bench.
-  • To the northwest: the clerk (at the table) and the guest (at the table).
+You'd like some company.
+  • Inside the confectionery: the confectionery phone and the prep bench.
   • To the east: the open wooden door.
   • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
   • To the south: the open wooden food basket, the open laying coop, and the street phone.
   • To the west: the mint planter with new leaves.
   • To the southwest: the closed Lindqvist door.
+
+. .         ? ? ?
+. .         # ? .
+Y @         / * T
+. T         # ? .
++ .         ? ? ?
+? c         ? ? ?
+? ********c ? ? ?
+? .         ? ? ?
+? .         ? ? ?
+
+> go home
+
+You head home to your house. You are in your living room.
+
+> sleep
+
+You head to bed.
+You are in your bedroom.
+You lie down and go to sleep.
+You wake up.
+
+> time
+Day 2 of spring, year 1, 10:17 (morning).
+
+> go out
+
+You go out onto the street.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • In the laying coop: a drumstick egg.
+  • Inside the confectionery: the chef and the salesperson.
+
+> wait until noon
+
+You wait.
+It is around noon now.
+
+> look
+You are on the street.
+You're hungry.
+  • Inside the confectionery: the confectionery phone, the chef, the salesperson, and the prep bench.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the east: the open wooden door.
+  • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, a lamb stew egg, and a drumstick egg.
+  • To the south: the open wooden food basket, the open laying coop, and the street phone.
+  • To the west: the mint planter with new leaves.
+  • To the southwest: the closed Lindqvist door.
   • Familiar faces: the clerk, the guest, the chef, and the salesperson.
 
-aa .         ? ? ?
-.  .         # ? .
-Y  @         / * Taa
-.  T         # ? .
-+  ********c ? ? ?
-?  c         ? ? ?
-?  .         ? ? ?
+aa .          ? ?   ?
+.  .          # ?   .
+Y  @          / aa* T
+.  T          # ?   .
++  .          ? ?   ?
+?  c          ? ?   ?
+?  *********c ? ?   ?
+?  .          ? ?   ?
+?  .          ? ?   ?
 
 > walk to the clerk
 
 You walk toward the clerk.
+  • In the confectionery doorway: the chef and the salesperson.
 You reach the clerk. The clerk looks up and sees it's you.
+  • To the south: the chef and the salesperson.
 
 > talk to the table
 What do you say?
@@ -574,7 +639,7 @@ Enter a number, or type cancel or another command to move on.
 You ask the table, “Have you had a chance to talk with anyone lately?” The clerk replies, “The guest asked me whether we should come back after closing.”
 
 > story
-Nothing much has happened today.
+The day so far: Nothing happened all morning at home.
 
 > book
 The Book of a Life
@@ -585,4 +650,7 @@ Chapter 1 — A familiar town
 
 Day 1 of spring, year 1
 Nothing happened all morning on the street. Nothing happened all afternoon on the street. Nothing happened all night at home.
+
+Day 2 of spring, year 1, so far
+Nothing happened all morning at home.
 ```

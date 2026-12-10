@@ -2,7 +2,7 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The watching way. On the first day the player greets the porter, waters the mint planter and asks at the table, then waits on the street. In the evening they stand by the mint planter, near the bakery. At 20:40 Lina Rossi falls at the far end of the street, with Caspian Osei beside her, and the wait stops: “Lina Rossi is now lying still. Caspian Osei moves farther away.” That's a moment of the player's story: “I saw Lina Rossi fall.” Up close: no breath, and “a bruise on the brow, with a small cut where a corner struck”. (Waiting by the table instead, within three squares of Lina and Caspian, the player saw nothing happen by 23:00: a culprit who is watched waits.) In the morning the player asks nobody anything, so Caspian has nobody to fear. They knock at the Osei door, Caspian lets them in, and beside them is a marble bookend, “a heavy block of marble, with sharp corners”, freshly chipped. **Solved by what the player saw, and the weapon fitting the wound.** The book is told after As You Like It: a neighbour's days, with no questions in them.
+The watching way. On the first day the player greets the porter, waters the mint planter and asks at the table, then waits on the street. In the evening they stand by the mint planter, near the bakery. At 20:42 Lina Rossi falls at the far end of the street, with Caspian Osei beside her, and the wait stops: “Lina Rossi is now lying still. Caspian Osei moves farther away.” That's a moment of the player's story: “I saw Lina Rossi fall.” Up close: no breath, and “a bruise on the brow, with a small cut where a corner struck”. (Waiting by the table instead, within three squares of Lina and Caspian, the player saw nothing happen by 23:00: a culprit who is watched waits.) In the morning the player asks nobody anything, so Caspian has nobody to fear. They knock at the Osei door, Caspian lets them in, and beside them is a marble bookend, “a heavy block of marble, with sharp corners”, freshly chipped. **Solved by what the player saw, and the weapon fitting the wound.** The book is told after As You Like It: a neighbour's days, with no questions in them.
 
 This is one of [two ways through the same town](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-watching.txt](scripts/town-42-watching.txt). To play it again:
 
@@ -38,8 +38,10 @@ y  @             + ? ?
 aa a             ? ? ?
 +  .             ? ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -100,8 +102,10 @@ y  @             + ? ?
 aa a             ? ? ?
 +  .             ? ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > walk to the porter
 
@@ -281,7 +285,7 @@ Caspian Osei comes back into view, to the south.
 You stop waiting. Lina Rossi is now lying still. Caspian Osei moves farther away.
 
 > time
-Day 1 of spring, year 1, 20:40 (late evening).
+Day 1 of spring, year 1, 20:42 (late evening).
 
 > story
 The day so far: The day passed quietly on the street. I saw Lina Rossi fall.
@@ -293,9 +297,13 @@ You walk toward Lina Rossi. Caspian Osei draws closer.
   • To the southeast: the closed Osei door.
   • To the southeast: the closed Rossi door.
   • To the southwest: the closed Moreau door at number 5.
-You reach Lina Rossi.
   • To the southeast: the closed Achterberg door.
   • To the southwest: the closed Kowalski door.
+  • To the southwest: the closed door of number 9.
+  • To the southeast: the closed door of number 10.
+You reach Lina Rossi.
+  • To the southwest: the closed door of number 11.
+  • To the southeast: the closed door of number 12.
 
 > examine lina rossi
 
@@ -322,7 +330,7 @@ Looking back on the day: The day passed quietly on the street. I saw Lina Rossi 
 You wake up.
 
 > time
-Day 2 of spring, year 1, 4:57 (night).
+Day 2 of spring, year 1, 5:03 (early morning).
 
 > wait until morning
 
@@ -336,7 +344,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • To the southwest: the clerk (at the table) and the guest (at the table).
+  • To the southwest: the guest (at the table).
   • In the bakery doorway: the baker and the porter.
   • To the south: Lina Rossi (lying still).
 
@@ -344,6 +352,14 @@ You go out onto the street.
 
 You walk toward Lina Rossi.
 You reach Lina Rossi.
+
+> north
+
+One step north.
+
+> north
+
+One step north.
 
 > walk to the osei door
 

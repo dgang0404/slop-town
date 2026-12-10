@@ -43,6 +43,8 @@ y  @            + ? ?
 +  c*           ? ? ?
 ?  ***********c ? ? ?
 ?  .            ? ? ?
+?  .            ? ? ?
+?  .            ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -63,6 +65,8 @@ y  @            + ? ?
 .  aT           # ? ?
 +  c*           ? ? ?
 ?  ***********c ? ? ?
+?  .            ? ? ?
+?  .            ? ? ?
 ?  .            ? ? ?
 
 > wait until evening
@@ -135,6 +139,8 @@ y  @            /aa * T
 .  T            #   ? .
 +  c*           ?   ? ?
 ?  ***********c ?   ? ?
+?  .            ?   ? ?
+?  .            ?   ? ?
 ?  a            ?   ? ?
 
 > walk to arjun walsh
@@ -144,8 +150,12 @@ You walk toward Arjun Walsh.
   • To the southeast: the closed Castillo door.
   • To the southeast: the closed door of the sweet shop.
   • To the southwest: the closed door of the hardware shop.
-You reach Arjun Walsh.
   • To the southwest: the closed Walsh door.
+  • To the southwest: the closed door of number 7.
+  • To the southeast: the closed door of number 8.
+You reach Arjun Walsh.
+  • To the southeast: the closed door of number 10.
+  • To the southwest: the closed door of number 9.
 
 > walk to the walsh door
 

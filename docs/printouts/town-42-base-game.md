@@ -4,7 +4,7 @@
 
 The base game, with no mod. It uses the same seed as the two mystery printouts, with only the foundation: the town's routines, errands, talk, and the narrator telling the player's story after a Shakespeare play. Nobody dies.
 
-On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning talk at the table again. **Nothing happens on the second morning, and the book is told after As You Like It.**
+On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning, once the clerk is back at the table from breakfast, talk there again. **Nothing happens on the second morning, and the book is told after As You Like It.**
 
 The hint under a short menu names the person as a command is typed (“Type “talk to the porter” …”, “Type “talk to Lina Rossi” …”). From version 223 a walk doesn't retell things seen before that come back into view unchanged, such as the open cupboard's contents. From version 221 a question asked while already talking with someone is told briefly (“You ask if there's anything you can help with.”). From version 220 some replies come with a gesture (“The porter nods.”, “The clerk grins.”). From version 219 the porter looks up as the player comes and goes back to work as they leave, and going in or out no longer lists again what stayed where it was. From version 218, once something has been said, the menu offers the three lines that fit best and says how to see them all, so the script's numbered choices were renumbered to pick the same lines as before; the story is unchanged and the transcript is 108 lines shorter. From version 217 who comes and goes waits while the player talks with the porter, and is told once the talk pauses. From version 216 small talk keeps the player's own words, so “hi porter” says “Hi.” and “what's up, porter?” asks “What's up?”, and a question is told as “You ask”; replies come in the speaker's voice, so the outgoing clerk greets with “Well, look who it is!”. Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
 
@@ -42,8 +42,10 @@ y  @             + ? ?
 aa a             ? ? ?
 +  .             ? ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -151,6 +153,8 @@ y aa / @* T
 . ?  # .  .
 ? ?  ? .  .
 ? ?  ? #  #
+? ?  ? ?  ?
+? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
@@ -319,8 +323,10 @@ y  .             ? ? ?
 aa @             # ? ?
 +  a             + ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > hi lina rossi
 
@@ -608,8 +614,10 @@ y  aa            ? ? ?
 aa @             # ? ?
 +  .             + ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > talk to the clerk
 What do you say?
@@ -773,33 +781,45 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • To the southwest: the clerk (at the table) and the guest (at the table).
+  • To the southwest: the guest (at the table).
   • In the bakery doorway: the baker and the porter.
-  • The baker is smiling.
 
 > look
 You are on the street.
 You're hungry.
   • Inside the bakery: the bakery phone and the prep bench.
-  • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket, the open laying coop, and the street phone.
+  • To the southwest: the guest (at the table) and the closed door of the greengrocer's.
   • You carry the pocket mirror.
   • To the west: the mint planter with new leaves.
   • In the bakery doorway: the baker and the porter.
-  • The baker is smiling.
   • In the painted food basket: the carrot.
-  • Familiar faces: the clerk, the guest, the baker, and the porter.
+  • Familiar faces: the guest, the baker, and the porter.
 
-.  .             #   ? .
-Y  @             /aa * T
-.  T             #   ? .
-aa .             ?   ? ?
-+  .             ?   ? ?
-?  .             ?   ? ?
-?  ************c ?   ? ?
-?  c*            ?   ? ?
+. .             #   ? .
+Y @             /aa * T
+. T             #   ? .
+a .             ?   ? ?
++ .             ?   ? ?
+? .             ?   ? ?
+? .             ?   ? ?
+? c*            ?   ? ?
+? ************c ?   ? ?
+? .             ?   ? ?
+
+> wait 90
+
+You wait.
+The baker is smiling.
+Julia Achterberg comes back into view, to the south.
+Julia Achterberg goes out of sight.
+  • To the south: the clerk.
+The baker looks preoccupied.
+The clerk sits down.
+  • To the southwest: the clerk.
+  • Beside you: the baker and the porter.
 
 > walk to the clerk
 
@@ -820,7 +840,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 3
 
-You ask the table, “What have you heard from other people?” The clerk talks over you, and nobody hears your question. You want to cut in.
+You ask the table, “What have you heard from other people?” The clerk replies, “I haven't heard a firsthand account I can pass on.”
 
 > talk to the clerk
 What do you say?
@@ -828,8 +848,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. I saw you smile.
-  6. I checked in on Luis Moreau. They said they felt fine.
+  5. I saw you sit down.
+  6. I saw you smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -840,11 +860,11 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask if there's anything you can help with. The clerk replies, “Not any more. Thank you again for the mint sprig.” You feel a small glow of pleasure.
+You ask if there's anything you can help with. The clerk replies, “Not any more. Thank you again for the mint sprig.” You feel a small glow of pleasure. You're in good spirits.
 What do you say?
   1. How are you holding up?
   2. What have you seen around here?
-  3. I checked in on Luis Moreau. They said they felt fine.
+  3. Have you had a chance to talk with anyone lately?
 Type “talk to the clerk” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 

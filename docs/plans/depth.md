@@ -1407,7 +1407,7 @@ A fresh printout of an ordinary day with no mod, [seed 11's confectionery villag
 Also found, for the owner, not changed:
 - Nothing eats. The apple taken from the food basket is carried all day; “eat the apple” isn't a command.
 - Small talk isn't a moment of the story (a choice made at version 233), so a day spent talking with five people is told “Nothing happened all morning on the street. Nothing happened all afternoon on the street. Nothing happened all night at home.” A line such as “I passed the time of day with the clerk and Aisha Delacroix.” would need small talk to count as a beat.
-- The clerk and the guest are at the table at two in the morning, and the chef and the salesperson sit in the confectionery all night.
+- The clerk and the guest are at the table at two in the morning, and the chef and the salesperson sit in the confectionery all night. (Resolved at version 253: they have homes.)
 
 The full offline Go suite passed (simulation 2101 s). The Phase 0 check passed (simulation 2000 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 237; only watching changed, by the two repeated lines named above. The new seed-11 printout was played at 240.
 
@@ -1534,7 +1534,7 @@ Printouts:
 - The other nine are unchanged. Sleeping townsfolk are indoors, out of the player's sight.
 
 Open:
-- In town-11-ordinary-day the clerk and guest still sit at the table at two in the morning. The older street cast don't sleep yet.
+- In town-11-ordinary-day the clerk and guest still sit at the table at two in the morning. The older street cast don't sleep yet. (Resolved at version 253: they have homes.)
 
 Checks: `go test -timeout 60m ./...` passed (simulation 2137 s). `TestEverySeedIsSolvable` passes all 300 seeds. `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
 
@@ -1547,4 +1547,14 @@ Printouts:
 - town-42-asking now has the player eat a meatball egg the evening before; hungry, they couldn't lift the marble bookend.
 
 Checks: `go test -timeout 60m ./...` passed (simulation 2165 s). `TestEverySeedIsSolvable` passes all 300 seeds. `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
+
+## Homes for the street cast (version 253, 10 December 2026)
+
+Step 7 of food and sleep, the owner's decision of 10 December: the workplace's staff and the guest and the clerk have flats on the street, and eat, sleep and wake like anyone. The staff keep their shifts, and the guest and the clerk walk back to their table after breakfast. Details are in [food-and-sleep.md](food-and-sleep.md#step-7--homes-for-the-street-cast-version-253-10-december-2026) (`cast_homes.go`). This resolves the open item above: the clerk and the guest are no longer at the table at two in the morning.
+
+Printouts: seven scripts were changed. Each now waits for the clerk on the second morning, walks north from a body at the street's new far end, or walks over to staff at the shopfront. town-42-asking's ending and town-11's night were rewritten. The prose of every changed printout was updated.
+
+Open: with the longer street, nobody but the player is now near enough to see a victim fall at the far end. Before, the guest and the clerk at the table saw it in 7 of 30 seeds. Details and the test change are in the food-and-sleep plan.
+
+Checks: `go test -timeout 60m ./...` passed (simulation 2650 s). The first run caught tests that assumed every home belonged to the townsfolk, and saves gaining an empty seat field; both were fixed. `TestEverySeedIsSolvable` passes all 300 seeds. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod. `bash scripts/check-phase-0.sh` was still running at commit; its result follows with the next step.
 

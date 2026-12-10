@@ -82,6 +82,7 @@ look
 walk to lina rossi
 examine lina rossi
 walk to the street phone
+wait 90
 walk to the clerk
 talk to the table
 cancel
@@ -93,14 +94,18 @@ talk to the guest
 cancel
 go into the bakery
 look
+walk to the baker
 talk to the baker
 4
 cancel
+walk to the porter
 talk to the porter
 4
 cancel
 go out to the street
 walk to lina rossi
+north
+north
 walk to the osei door
 knock on the osei door
 walk to caspian osei

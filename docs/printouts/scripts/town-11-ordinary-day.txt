@@ -6,6 +6,7 @@ cancel
 walk to the food basket
 take the apple
 eat the apple
+walk to the laying coop
 examine the laying coop
 take the bacon egg
 go into the confectionery
@@ -54,6 +55,12 @@ go home
 sleep
 time
 go out
+look
+go home
+sleep
+time
+go out
+wait until noon
 look
 walk to the clerk
 talk to the table

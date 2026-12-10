@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+)
+
+// Homes for the street cast (docs/plans/food-and-sleep.md, step 7; the
+// owner's decision of 10 December 2026: “give them homes”). From
+// castHomesVersion, in a town the player sized, the workplace's staff and
+// the guest and the clerk at the second table each have a flat on the
+// street, like the townsfolk, past the last of the townsfolk's plots. By
+// the same rules as anyone:
+//   - They have breakfast at home by their own habit, or supper if they
+//     haven't eaten since waking (meals.go, hunger.go).
+//   - They go home and to bed at their own time and wake by their own
+//     habit (night.go). The staff wake in time to walk to work, and never
+//     turn in before their shift ends.
+//   - Their day. The staff go into the workplace, where their job takes over
+//     (resident.go). The guest and the clerk walk back to their table and
+//     sit down.
+const castHomesVersion = 253
+
+// castIDs are the street cast: the workplace's staff and the second table.
+func (b *Town) castIDs() []string {
+	var ids []string
+	for _, id := range b.residentIDs() {
+		if !b.isTownsfolk(id) {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
+// castHome reports whether this home belongs to one of the street cast.
+func (b *Town) castHome(h *Home) bool {
+	return b.ContentVersion >= castHomesVersion && slices.Contains(b.castIDs(), h.Owner)
+}
+
+// newApartment is a flat for this person, its door not yet on the street.
+func newApartment(id string, street CellPosition) Home {
+	home := Home{Kind: apartmentHome, Owner: id, FloorID: id + "-home", Outside: street, Cells: newCells(roomHeight)}
+	for y, line := range homeStyles[apartmentHome].plan {
+		for x, tile := range line {
+			home.Cells[y][x] = TownCell{SpaceID: home.FloorID, Wall: tile == '#'}
+			if tile == 'e' {
+				home.Entry = CellPosition{FloorID: home.FloorID, X: x, Y: y}
+			}
+		}
+	}
+	return home
+}
+
+// addCastHomes gives the street cast their flats, in a new town: the street
+// runs on past the plots it had, and the seed decides who lives at which of
+// the new numbers. The guest and the clerk keep their seats at the table as
+// the place they spend the day.
+func (b *Town) addCastHomes() {
+	if b.ContentVersion < castHomesVersion || b.streetRows() == 0 {
+		return
+	}
+	used := map[int]bool{}
+	for _, h := range b.Homes {
+		used[h.Number] = true
+	}
+	for _, bz := range b.Businesses {
+		used[bz.Number] = true
+	}
+	first := len(b.Homes)
+	for _, id := range b.castIDs() {
+		home := newApartment(id, b.Entities[id].Placement.Cell)
+		if !b.isStaffMember(id) {
+			home.Post = b.Entities[id].Placement.Cell
+		}
+		b.Homes = append(b.Homes, home)
+	}
+	for len(b.Cells) < roomHeight+b.streetRows() {
+		b.Cells = append(b.Cells, b.streetRow())
+	}
+	var free []plot
+	for _, p := range b.plots() {
+		if !used[p.number] {
+			free = append(free, p)
+		}
+	}
+	shuffle(b.Seed, "street/cast-plots", free)
+	for i := first; i < len(b.Homes); i++ {
+		home := &b.Homes[i]
+		p := free[i-first]
+		b.Cells[p.door.Y][p.door.X].Wall = false
+		home.Door, home.Number = home.Owner+"-door", p.number
+		home.Outside = CellPosition{FloorID: b.FloorID, X: streetWalk, Y: p.door.Y}
+		b.Entities[home.Door] = SpatialEntity{Name: b.doorName(home), Kind: Door, Placement: Placement{Cell: p.door}}
+	}
+}
+
+// validCastHome checks a cast member's flat: one each, only from
+// castHomesVersion, with the guest and the clerk keeping a seat.
+func (b *Town) validCastHome(h *Home) error {
+	if len(h.Members) != 0 || h.Kind != apartmentHome || (h.Post != CellPosition{}) == b.isStaffMember(h.Owner) {
+		return fmt.Errorf("invalid home for %q", h.Owner)
+	}
+	if (h.Post != CellPosition{}) && (!b.isFloorCell(h.Post) || b.cellAt(h.Post).SpaceID != b.StreetID) {
+		return fmt.Errorf("invalid seat for %q", h.Owner)
+	}
+	return nil
+}
+
+// workShift is when a member of the workplace's staff starts and ends work,
+// in minutes after midnight, and how far their flat is from the workplace.
+func (b *Town) workShift(id string) (start, end, walk int64, ok bool) {
+	home := b.homeOf(id)
+	if !b.isStaffMember(id) || home == nil || !b.castHome(home) {
+		return 0, 0, 0, false
+	}
+	start, end = openingMinute, closingMinute
+	if b.usesCatalogJobs() {
+		job := b.WorkJobs[b.role(id)]
+		start, end = job.Start, job.End
+	}
+	door := b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell
+	walk = int64(manhattanDistance(home.Outside, door) + 2)
+	return start, end, walk, true
+}
+
+// setsOffForWork is the minute a member of the staff leaves home for work.
+func (b *Town) setsOffForWork(id string) (int64, bool) {
+	start, _, walk, ok := b.workShift(id)
+	return start - walk - 5, ok
+}
+
+// readyToGo reports whether someone of the cast at home is done there for
+// the morning: breakfast eaten, or skipped, or no time for it.
+func (b *Town) readyToGo(id string, e SpatialEntity, tick int64) bool {
+	minute := b.ClockMinute(tick)
+	if leave, ok := b.setsOffForWork(id); ok && minute >= leave {
+		return true
+	}
+	if minute < 5*60 {
+		return false // Still the night.
+	}
+	return b.skipsBreakfast(id) || e.AteBy > e.WokeAt || minute >= breakfastLatest || b.larderOn(b.homeOf(id).FloorID) == ""
+}
+
+// castTurn is one turn of the street cast's own day, around their work or
+// their table.
+func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
+	e := b.Entities[id]
+	home := b.homeOf(id)
+	if !b.nightOn() || home == nil || !b.castHome(home) || !e.aware() {
+		return spatialEffect{}
+	}
+	act := func(p Proposal) spatialEffect {
+		p.Scope = scope
+		effect, failure := b.resolveSpatial(id, p)
+		if failure != nil {
+			return spatialEffect{}
+		}
+		return effect
+	}
+	if effect, ok := b.breakfast(id, e, tick, act); ok {
+		return effect // Breakfast, or supper, at home first (meals.go).
+	}
+	if effect, ok := b.bedtime(id, e, tick, act); ok {
+		return effect // Home to bed, at their own time (night.go).
+	}
+	at := e.Placement.Cell
+	switch {
+	case b.homeAt(at) == home:
+		if !b.readyToGo(id, e, tick) {
+			return spatialEffect{}
+		}
+		return act(Proposal{Action: ActionGoOut})
+	case b.isStaffMember(id) && b.atWork(at):
+		return spatialEffect{} // At work: their job takes their turn (resident.go).
+	case b.homeAt(at) != nil || b.businessAt(at) != nil:
+		return act(Proposal{Action: ActionGoOut})
+	case b.isStaffMember(id):
+		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: b.InteriorID}})
+	case at == home.Post:
+		if !e.Seated {
+			return act(Proposal{Action: ActionRest}) // Back at the table: they sit down.
+		}
+		return spatialEffect{}
+	}
+	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == home.Post })
+	if !ok {
+		return spatialEffect{}
+	}
+	effect, _ := b.walkTowards(id, e, next, dir, "", "", false)
+	return effect
+}
+
+// castAway reports whether a member of the staff is away from work, or
+// leaving it for bed: their job doesn't take their turn.
+func (b *Town) castAway(id string, tick int64) bool {
+	e := b.Entities[id]
+	home := b.homeOf(id)
+	if !b.nightOn() || home == nil || !b.castHome(home) {
+		return false
+	}
+	return e.Asleep || !b.atWork(e.Placement.Cell) || b.bedDue(id, e, tick)
+}
+
+// atWork reports whether a square is the workplace or its shopfront: the
+// town's corner, before the street of homes begins.
+func (b *Town) atWork(at CellPosition) bool { return at.FloorID == b.FloorID && at.Y < roomHeight }

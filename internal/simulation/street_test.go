@@ -23,7 +23,7 @@ func TestHomesOnTheStreet(t *testing.T) {
 		id := h.Owner
 		door := b.Entities[h.Door] // Named for the family (readable.go).
 		if numbers[h.Number] || h.Number < 1 || h.Number > homes+1 || door.Kind != Door || door.Open ||
-			door.Name != b.doorName(&b.Homes[i]) || !strings.HasSuffix(door.Name, "door") && !strings.Contains(door.Name, " door at number ") ||
+			door.Name != b.doorName(&b.Homes[i]) || !strings.HasSuffix(door.Name, "door") && !strings.Contains(door.Name, " door at number ") && !b.castHome(&b.Homes[i]) ||
 			(door.Placement.Cell.X == westPlots) != (h.Number%2 == 1) ||
 			h.Outside.Y != door.Placement.Cell.Y || !b.isFloorCell(h.Outside) || !b.isFloorCell(door.Placement.Cell) {
 			t.Fatal(id, h, door)

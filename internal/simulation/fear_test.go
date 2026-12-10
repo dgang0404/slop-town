@@ -99,6 +99,27 @@ func TestNoFearUnasked(t *testing.T) {
 	}
 }
 
+// nearerTheEnd seats the guest and the clerk as far from the street's end as
+// the table was before the street cast's flats lengthened the street
+// (cast_homes.go): from the table itself, the far end is now too far to see
+// clearly in the evening.
+func nearerTheEnd(c *Coordinator) {
+	b := c.town
+	for _, id := range b.castIDs() {
+		h := b.homeOf(id)
+		if h == nil || (h.Post == CellPosition{}) {
+			continue
+		}
+		seat := h.Post
+		seat.X, seat.Y = streetWalk, seat.Y+2
+		h.Post = seat
+		moveTo(b, id, Placement{Cell: seat})
+		e := b.Entities[id]
+		e.Seated = true
+		b.Entities[id] = e
+	}
+}
+
 // Whoever sees the victim struck down remembers seeing them fall, with the
 // culprit if they saw them too, tells it when asked about last night, and
 // it's a moment of their story.
@@ -107,6 +128,7 @@ func TestSeeingTheFall(t *testing.T) {
 	for seed := range int64(30) {
 		c := mysteryTown(t, seed)
 		awayFromIt(c)
+		nearerTheEnd(c)
 		if !waitUntil(t, c, "evening", func() bool { return c.clock.Tick() >= c.town.Mystery.Evening }) {
 			continue
 		}

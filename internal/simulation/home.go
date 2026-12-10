@@ -107,6 +107,7 @@ type Home struct {
 	Number  int          `json:",omitempty"` // A townsperson's house number on the street.
 	Door    string       `json:",omitempty"` // A townsperson's front door.
 	Members []string     `json:",omitempty"` // Everyone who lives there, Owner first, when more than one does.
+	Post    CellPosition `json:",omitzero"`  // Where the guest or the clerk spends the day: their seat at the table (cast_homes.go).
 }
 
 // Whose basement it is changes how it is reached and described.

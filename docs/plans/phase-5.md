@@ -416,3 +416,7 @@ Everyone goes home to sleep at their own time; sleepers miss what happens, and a
 ## Hunger (version 252, 9 December 2026)
 
 Everyone eats once a day, counted from waking; hunger tires and weakens until a meal, and townsfolk who missed breakfast have supper. [Details](depth.md#hunger-version-252-9-december-2026)
+
+## Homes for the street cast (version 253, 10 December 2026)
+
+The staff and the second table have flats on the street, and eat, sleep and wake by the same rules as the townsfolk. [Details](depth.md#homes-for-the-street-cast-version-253-10-december-2026)

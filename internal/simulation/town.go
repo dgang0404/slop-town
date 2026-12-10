@@ -206,7 +206,11 @@ func (b *Town) Census() []Resident {
 	var people []Resident
 	for _, id := range b.residentIDs() {
 		if !b.isTownsfolk(id) {
-			people = append(people, Resident{ID: id, Name: b.Entities[id].Name, Dead: b.Entities[id].Dead})
+			person := Resident{ID: id, Name: b.Entities[id].Name, Dead: b.Entities[id].Dead}
+			if h := b.homeOf(id); h != nil && b.castHome(h) {
+				person.Home = "an " + h.Kind + " at " + b.Address(id) // A flat of their own (cast_homes.go).
+			}
+			people = append(people, person)
 			continue
 		}
 		kind := b.homeOf(id).Kind
@@ -256,7 +260,14 @@ func (b *Town) validTown() error {
 	for n, h := range b.Homes {
 		id := h.Owner
 		kind := apartmentHome
-		if b.ContentVersion < familyVersion {
+		cast := b.castHome(&h)
+		if cast {
+			if err := b.validCastHome(&h); err != nil {
+				return err
+			}
+		} else if (h.Post != CellPosition{}) {
+			return fmt.Errorf("invalid home for %q", id)
+		} else if b.ContentVersion < familyVersion {
 			if id != b.TownsfolkID(n+1) || len(h.Members) != 0 {
 				return fmt.Errorf("invalid home %d", n+1)
 			}
@@ -275,7 +286,7 @@ func (b *Town) validTown() error {
 		for _, m := range h.household() {
 			lives[m]++
 		}
-		if h.Kind != kind || !b.isTownsfolk(id) || h.FloorID != id+"-home" || h.Host != "" || h.Reason != "" || len(h.Cells) != roomHeight {
+		if h.Kind != kind || !(b.isTownsfolk(id) || cast) || h.FloorID != id+"-home" || h.Host != "" || h.Reason != "" || len(h.Cells) != roomHeight {
 			return fmt.Errorf("invalid home for %q", id)
 		}
 		for y, line := range homeStyles[kind].plan {

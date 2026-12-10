@@ -420,6 +420,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// castHomesVersion (253, in cast_homes.go): the staff and the second table have flats on the street, and eat, sleep and wake like anyone.
 	// hungerVersion (252, in hunger.go): once a day from waking, the hungry ailment, and supper at home.
 	// longQuietVersion (236, in long_quiet.go): a long quiet stretch mostly in one part is named for it.
 	// hardNewsVersion (235, in hard_news.go): hard news passed on draws concern, not thanks.
@@ -533,7 +534,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = hungerVersion
+	latestContentVersion = castHomesVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -651,7 +652,8 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		if practice {
-			b.addHome() // Before the history: a basement's host knows the player.
+			b.addHome()      // Before the history: a basement's host knows the player.
+			b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
 			if err := b.addHomeFurnishings(setup, clock); err != nil {
 				return nil, err
 			}

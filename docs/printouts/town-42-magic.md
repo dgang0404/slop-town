@@ -40,8 +40,10 @@ y  @             + ? ?
 aa a             ? ? ?
 +  .             ? ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -149,6 +151,8 @@ y aa / @* T
 . ?  # .  .
 ? ?  ? .  .
 ? ?  ? #  #
+? ?  ? ?  ?
+? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
@@ -317,8 +321,10 @@ y  .             ? ? ?
 aa @             # ? ?
 +  a             + ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > hi rowan popescu
 
@@ -606,8 +612,10 @@ y  aa            ? ? ?
 aa @             # ? ?
 +  .             + ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > talk to the clerk
 What do you say?
@@ -771,31 +779,43 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • To the southwest: the clerk (at the table) and the guest (at the table).
+  • To the southwest: the guest (at the table).
   • In the bakery doorway: the baker and the porter.
 
 > look
 You are on the street.
 You're hungry.
   • Inside the bakery: the bakery phone and the prep bench.
-  • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket, the open laying coop, and the street phone.
+  • To the southwest: the guest (at the table) and the closed door of the greengrocer's.
   • You carry the silver locket.
   • To the west: the mint planter with new leaves.
   • In the bakery doorway: the baker and the porter.
   • In the painted food basket: the carrot.
-  • Familiar faces: the clerk, the guest, the baker, and the porter.
+  • Familiar faces: the guest, the baker, and the porter.
 
-.  .             #   ? .
-Y  @             /aa * T
-.  T             #   ? .
-aa .             ?   ? ?
-+  .             ?   ? ?
-?  .             ?   ? ?
-?  ************c ?   ? ?
-?  c*            ?   ? ?
+. .             #   ? .
+Y @             /aa * T
+. T             #   ? .
+a .             ?   ? ?
++ .             ?   ? ?
+? .             ?   ? ?
+? .             ?   ? ?
+? c*            ?   ? ?
+? ************c ?   ? ?
+? .             ?   ? ?
+
+> wait 90
+
+You wait.
+The baker is smiling.
+  • To the south: the clerk.
+The baker looks preoccupied.
+The clerk sits down.
+  • To the southwest: the clerk.
+  • Beside you: the baker and the porter.
 
 > walk to the clerk
 
@@ -816,7 +836,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 3
 
-You ask the table, “What have you heard from other people?” The clerk talks over you, and nobody hears your question. You want to cut in.
+You ask the table, “What have you heard from other people?” The clerk replies, “I haven't heard a firsthand account I can pass on.”
 
 > talk to the clerk
 What do you say?
@@ -824,8 +844,8 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. I saw you smile.
-  6. I checked in on Anwen Popescu. They said they felt fine.
+  5. I saw you sit down.
+  6. I saw you smile.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -836,11 +856,11 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask if there's anything you can help with. The clerk replies, “Not any more. Thank you again for the mint sprig.” You feel a small glow of pleasure.
+You ask if there's anything you can help with. The clerk replies, “Not any more. Thank you again for the mint sprig.” You feel a small glow of pleasure. You're in good spirits.
 What do you say?
   1. How are you holding up?
   2. What have you seen around here?
-  3. I checked in on Anwen Popescu. They said they felt fine.
+  3. Have you had a chance to talk with anyone lately?
 Type “talk to the clerk” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 

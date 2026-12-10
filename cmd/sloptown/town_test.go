@@ -26,8 +26,8 @@ func TestPlayInAChosenTown(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	census := stdout.String()
-	if !strings.Contains(census, "a town of your own size, with 9 residents") || !strings.Contains(census, "town/person-1: baker, spends the day at the bakery") ||
-		!strings.Contains(census, "town/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 5 {
+	if !strings.Contains(census, "a town of your own size, with 9 residents") || !strings.Contains(census, "town/person-1: baker, lives in an apartment at ") || // A flat of their own (cast_homes.go).
+		!strings.Contains(census, "town/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 9 {
 		t.Fatal(census)
 	}
 	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "difficulty\n", "-second-table", "-seed", "42"); strings.Contains(plain, "Your town") {

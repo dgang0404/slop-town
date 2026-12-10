@@ -4,7 +4,7 @@
 
 Both mods together. The first day's commands are the same as with [hedge magic alone](town-42-magic.md), and so is everything the town does that day. The mystery adds only its things: a garden trowel in the bakery cupboard and a flat iron at the greengrocer's. Where the two voices both have a line, the one named last, the mystery, speaks.
 
-The player sleeps through the night. The route is [the mystery's](town-42-with-mod.md), under this town's names. In the morning, word spreads that Rowan Popescu has been found lying still at the far end of Moonwell Row. Nobody at the bakery saw anything last night. Yuki Thistlewood lets the player in, says they were at home all evening and names Anwen Popescu as their witness; the marble bookend lies on their floor, freshly chipped. Anwen Popescu doesn't remember seeing that. Yuki then shuts the door on the player, and comes up to them on the street in the afternoon, where the player names them. **Solved by asking and finding the weapon. With a death in it, the book is told after Hamlet rather than the magic's play.**
+The player sleeps through the night. The route is [the mystery's](town-42-with-mod.md), under this town's names. In the morning, word spreads that Rowan Popescu has been found lying still at the far end of Moonwell Row. At the bakery, the clerk, the guest and the baker saw only the porter walk along the street, going home to bed late last night. Yuki Thistlewood lets the player in, says they were at home all evening and names Anwen Popescu as their witness; the marble bookend lies on their floor, freshly chipped. Anwen Popescu doesn't remember seeing that. Yuki then shuts the door on the player, and comes up to them on the street in the afternoon, where the player names them. **Solved by asking and finding the weapon. With a death in it, the book is told after Hamlet rather than the magic's play.**
 
 This is one of [the printouts of mods stacking](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic-and-mystery.txt](scripts/town-42-magic-and-mystery.txt). To play it again:
 
@@ -40,8 +40,10 @@ y  @             + ? ?
 aa a             ? ? ?
 +  .             ? ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -149,6 +151,8 @@ y aa / @* T
 . ?  # .  .
 ? ?  ? .  .
 ? ?  ? #  #
+? ?  ? ?  ?
+? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
@@ -317,8 +321,10 @@ y  .             ? ? ?
 aa @             # ? ?
 +  a             + ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > hi rowan popescu
 
@@ -606,8 +612,10 @@ y  aa            ? ? ?
 aa @             # ? ?
 +  .             + ? ?
 ?  .             ? ? ?
-?  ************c ? ? ?
+?  .             ? ? ?
 ?  c*            ? ? ?
+?  ************c ? ? ?
+?  .             ? ? ?
 
 > talk to the clerk
 What do you say?
@@ -772,7 +780,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 > go out
 
 You go out onto the street.
-  • To the southwest: the clerk (at the table) and the guest (at the table).
+  • To the southwest: the guest (at the table).
   • In the bakery doorway: the baker and the porter.
   • To the south: Rowan Popescu (lying still).
 
@@ -780,33 +788,39 @@ You go out onto the street.
 You are on the street.
 You're hungry.
   • Inside the bakery: the bakery phone and the prep bench.
-  • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket, the open laying coop, the street phone, and Rowan Popescu (lying still).
+  • To the southwest: the guest (at the table) and the closed door of the greengrocer's.
   • You carry the silver locket.
   • To the west: the mint planter with new leaves.
   • In the bakery doorway: the baker and the porter.
   • In the painted food basket: the carrot.
-  • Familiar faces: the clerk, the guest, the baker, the porter, and Rowan Popescu.
+  • Familiar faces: the guest, the baker, the porter, and Rowan Popescu.
 
-.  .             #   ? .
-Y  @             /aa * T
-.  T             #   ? .
-aa .             ?   ? ?
-+  .             ?   ? ?
-?  .             ?   ? ?
-?  ************c ?   ? ?
-?  c*a           ?   ? ?
+. .             #   ? .
+Y @             /aa * T
+. T             #   ? .
+a .             ?   ? ?
++ .             ?   ? ?
+? .             ?   ? ?
+? .             ?   ? ?
+? c*            ?   ? ?
+? ************c ?   ? ?
+? a             ?   ? ?
 
 > walk to rowan popescu
 
 You walk toward Rowan Popescu.
   • To the southeast: the closed Popescu door at number 6.
   • To the southwest: the closed Moreau door.
-You reach Rowan Popescu.
   • To the southeast: the closed Rahman door.
   • To the southwest: the closed Castillo door.
+  • To the southwest: the closed door of number 9.
+  • To the southeast: the closed door of number 10.
+You reach Rowan Popescu.
+  • To the southwest: the closed door of number 11.
+  • To the southeast: the closed door of number 12.
 
 > examine rowan popescu
 
@@ -815,8 +829,20 @@ You find Rowan Popescu lying still. She isn't breathing. There's a bruise on the
 > walk to the street phone
 
 You walk toward the street phone.
-  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the northwest: the guest (at the table).
 You reach the street phone.
+
+> wait 90
+
+You wait.
+  • To the north: the baker and the porter.
+  • The baker is smiling.
+  • To the south: the clerk.
+The baker looks preoccupied.
+The clerk sits down.
+  • To the west: the clerk.
+Malik Rahman comes back into view, to the south.
+Malik Rahman goes out of sight.
 
 > walk to the clerk
 You are already within reach of the clerk.
@@ -843,7 +869,7 @@ What do you say?
   3. What have you seen around here?
   4. What did you see last night?
   5. Is there anything I can help you with?
-  6. I saw you smile.
+  6. I saw you sit down.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -854,11 +880,11 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” The clerk replies, “I didn't see or hear anything out of the way last night.”
+You ask, “What did you see last night?” The clerk replies, “At 22:40, I saw the porter walk along the street.”
 What do you say?
   1. How are you holding up?
-  2. What have you seen around here?
-  3. Is there anything I can help you with?
+  2. Is there anything I can help you with?
+  3. You saw the porter walk along the street?
 Type “talk to the clerk” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -872,7 +898,7 @@ What do you say?
   3. What have you seen around here?
   4. What did you see last night?
   5. Is there anything I can help you with?
-  6. I saw the clerk smile.
+  6. The clerk told me he saw the porter walk along the street.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -883,11 +909,11 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” The guest replies, “I didn't see or hear anything out of the way last night.”
+You ask, “What did you see last night?” The guest replies, “At 22:40, I saw the porter walk along the street.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
-  3. I saw the clerk smile.
+  3. You saw the porter walk along the street?
 Type “talk to the guest” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -897,7 +923,6 @@ Cancelled.
 > go into the bakery
 
 You walk toward the bakery.
-  • Inside the bakery: the baker and the porter.
 You reach the bakery doorway.
 You enter the bakery.
 
@@ -908,19 +933,27 @@ You're hungry.
   • In the cupboard: the recipe book, the sack of flour, the spatula, and the garden trowel.
   • To the west: the open painted door.
   • You carry the silver locket.
-  • Outside on the street: the mint planter with new leaves.
+  • Outside on the street: the mint planter with new leaves, the baker, and the porter.
   • To the north: the open cupboard.
-  • Beside you: the baker, the porter, and the prep bench.
+  • The baker looks preoccupied.
+  • Beside you: the prep bench.
   • Familiar faces: the baker and the porter.
 
-. ? # **c** .
-Y . / @aa*  T
-. ? # .     .
-? ? ? .     .
-? ? ? #     #
-? ? ? ?     ?
-? ? ? ?     ?
-? ? ? ?     ?
+. ?  # **c** .
+Y aa / @*    T
+. ?  # .     .
+? ?  ? .     .
+? ?  ? #     #
+? ?  ? ?     ?
+? ?  ? ?     ?
+? ?  ? ?     ?
+? ?  ? ?     ?
+? ?  ? ?     ?
+
+> walk to the baker
+
+You reach the baker. The baker looks up and sees it's you.
+  • Outside on the street: the clerk (at the table) and the guest (at the table).
 
 > talk to the baker
 What do you say?
@@ -941,7 +974,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” The baker replies, “I didn't see or hear anything out of the way last night.”
+You ask, “What did you see last night?” The baker replies, “At 22:37, I saw the porter walk along the street.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -952,6 +985,9 @@ Enter a number, or type cancel or another command to move on.
 > cancel
 Cancelled.
 
+> walk to the porter
+You are already within reach of the porter.
+
 > talk to the porter
 What do you say?
   1. Hello.
@@ -959,7 +995,7 @@ What do you say?
   3. What have you seen around here?
   4. What did you see last night?
   5. Is there anything I can help you with?
-  6. I saw the clerk smile.
+  6. The baker told me he saw you walk along the street.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -974,7 +1010,7 @@ Enter a number, or type cancel or another command to move on.
 You ask, “What did you see last night?” The porter replies, “I didn't see or hear anything out of the way last night.”
 What do you say?
   1. Is there anything I can help you with?
-  2. I saw the clerk smile.
+  2. The baker told me he saw you walk along the street.
   3. Could I lend a hand with the work?
 Type “talk to the porter” for everything you could say.
 Enter a number, or type cancel or another command to move on.
@@ -984,14 +1020,21 @@ Cancelled.
 
 > go out to the street
 
-You head outside. The porter goes back to work. You reach the bakery doorway.
-  • Outside on the street: the clerk (at the table) and the guest (at the table).
+You step out onto the street. The porter goes back to work.
   • To the south: Rowan Popescu (lying still).
 
 > walk to rowan popescu
 
 You walk toward Rowan Popescu.
 You reach Rowan Popescu.
+
+> north
+
+One step north.
+
+> north
+
+One step north.
 
 > walk to the thistlewood door
 
@@ -1016,7 +1059,7 @@ What do you say?
   3. What have you seen around here?
   4. What did you see last night?
   5. Is there anything I can help you with?
-  6. I saw the clerk smile.
+  6. The baker told me he saw the porter walk along the street.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -1031,7 +1074,7 @@ You ask, “What did you see last night?” Yuki Thistlewood replies, “I was a
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
-  3. I saw the clerk smile.
+  3. The baker told me he saw the porter walk along the street.
 Type “talk to Yuki Thistlewood” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -1076,7 +1119,7 @@ You ask, “Yuki Thistlewood said you saw them at home last evening. Is that rig
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
-  3. I saw the clerk smile.
+  3. The baker told me he saw the porter walk along the street.
 Type “talk to Anwen Popescu” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -1091,7 +1134,7 @@ You go out onto the street.
 
 > walk to the thistlewood door
 
-You reach the Thistlewood door.
+You reach the Thistlewood door. Your legs feel tired.
 
 > knock on the thistlewood door
 
@@ -1100,20 +1143,16 @@ You knock on the Thistlewood door. Yuki Thistlewood opens the door a crack, sees
 > wait until noon
 
 You wait.
-  • To the north: the baker and the porter.
-You stop waiting. You catch a few words nearby, but not who said them.
+It is around noon now.
 
 > wait until noon
-
-You wait.
-Malik Rahman comes back into view, to the south.
-You stop waiting. Malik Rahman passes close by.
+It is already around noon.
 
 > wait until afternoon
 
 You wait.
-Malik Rahman goes out of sight.
   • To the north: the baker and the porter.
+  • The baker looks preoccupied.
 You stop waiting. You catch a few words nearby, but not who said them.
 
 > wait until evening
@@ -1139,11 +1178,11 @@ You stop waiting. Ruth Castillo passes close by.
 You wait.
 Ruth Castillo goes out of sight.
   • To the north: the baker and the porter.
+  • The baker looks preoccupied.
 You stop waiting. You catch a few words nearby, but not who said them.
 
 > wait until evening
 
-You wait.
 You stop waiting. Yuki Thistlewood passes close by.
 You remember the story Yuki Thistlewood told you that wasn't true.
 
