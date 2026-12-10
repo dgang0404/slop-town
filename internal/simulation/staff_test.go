@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-// In a town bigger than the town size, businesses have helpers, grown-ups
-// who live in town. Each helper comes in for their own shift and goes home
+// In a town bigger than the town size, businesses have helpers and the
+// workplace has hands, grown-ups who live in town. Each helper comes in for their own shift and goes home
 // after it; a town of the town size has none.
-func TestHelpersWorkShifts(t *testing.T) {
-	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil {
-		t.Fatal("helpers in a small town")
+func TestHelpersAndHandsWorkShifts(t *testing.T) {
+	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil || small.Hands != nil {
+		t.Fatal("helpers or hands in a small town")
 	}
 	c := townWith(t, 42, TownCustom, 100, -1, nil)
 	b := c.town
@@ -25,8 +25,13 @@ func TestHelpersWorkShifts(t *testing.T) {
 			}
 		}
 	}
-	if helpers == 0 {
-		t.Fatal("no helpers in a town of 100")
+	if helpers == 0 || len(b.Hands) < fewestHands {
+		t.Fatal("no helpers or hands in a town of 100:", helpers, len(b.Hands))
+	}
+	for _, h := range b.Hands {
+		if b.Career(h.ID) != h.Role+" at the "+b.Workplace() || b.homeOf(h.ID) == nil {
+			t.Fatal(h, b.Career(h.ID))
+		}
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
@@ -51,6 +56,17 @@ func TestHelpersWorkShifts(t *testing.T) {
 				}
 			}
 		}
+		for i := range now.Hands {
+			h := &now.Hands[i]
+			start, end := now.handShift(h)
+			in := now.inPlace(now.Entities[h.ID].Placement.Cell, now.InteriorID)
+			switch {
+			case in && clock >= start+60 && clock < end:
+				onShift[h.ID]++
+			case in && (clock > end+5 || clock < start-60):
+				offShift[h.ID]++
+			}
+		}
 	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
@@ -62,6 +78,13 @@ func TestHelpersWorkShifts(t *testing.T) {
 			if want := min(end, dayStartMinute+12*60) - start - 60; int64(onShift[id]) < want-30 || offShift[id] > 0 {
 				t.Fatal(id, "worked", onShift[id], "of", want, "minutes of their shift, and", offShift[id], "outside it")
 			}
+		}
+	}
+	for i := range b.Hands {
+		h := &b.Hands[i]
+		start, end := b.handShift(h)
+		if want := min(end, dayStartMinute+12*60) - max(start, dayStartMinute) - 60; start < dayStartMinute+12*60 && (int64(onShift[h.ID]) < want-30 || offShift[h.ID] > 0) {
+			t.Fatal(h, "worked", onShift[h.ID], "of", want, "minutes of their shift, and", offShift[h.ID], "outside it")
 		}
 	}
 	if !restores(t, c.town, c) {

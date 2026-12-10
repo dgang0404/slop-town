@@ -64,7 +64,7 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // Home to bed, at their own time (night.go).
 	}
 	at := e.Placement.Cell
-	if b.hasNeeds() && b.workplaceOf(id) == nil {
+	if b.hasNeeds() && !b.worksShifts(id) {
 		return b.neededOuting(id, e, tick, act) // Chosen by need (needs.go).
 	}
 	place, start, until := b.outingPlan(id, day)
@@ -100,13 +100,12 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 // outingPlan is where this townsperson goes today, the minute they set off,
 // and, for a worker, the last tick of their working day (0 for a visit).
 func (b *Town) outingPlan(id string, day int64) (place string, start, until int64) {
-	if bz := b.workplaceOf(id); bz != nil {
-		opens, closes := b.shiftOf(bz, id) // A helper's shift is half the day (staff.go).
+	if place, door, opens, closes, ok := b.workShiftOf(id); ok { // A helper's or a hand's shift is half the day (staff.go).
 		// Long enough before opening to walk there, and a few minutes more the seed picks.
-		walk := int64(manhattanDistance(b.homeOf(id).Outside, bz.Outside) + 2)
+		walk := int64(manhattanDistance(b.homeOf(id).Outside, door) + 2)
 		start = opens - walk - 5 - int64(seededSample(b.Seed, "work/start/"+id, uint64(day))%uint64(workLead-10))
 		closing := (day-1)*minutesPerDay + closes - dayStartMinute // The tick of closing time today.
-		return bz.FloorID, start, closing
+		return place, start, closing
 	}
 	start = b.outingStart(id, day)
 	places := []string{b.InteriorID}

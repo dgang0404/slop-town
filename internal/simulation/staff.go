@@ -3,7 +3,10 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // Workplaces with staff (docs/plans/big-town.md, step 2). In a town bigger
@@ -30,13 +33,7 @@ func (b *Town) addHelpers() {
 	if b.ContentVersion < staffVersion || b.Population <= townLargest || len(b.Businesses) == 0 {
 		return
 	}
-	var spare []int
-	for i := 1; i <= b.townsfolkCount(); i++ {
-		if id := b.TownsfolkID(i); !b.isChild(id) && b.workplaceOf(id) == nil {
-			spare = append(spare, i)
-		}
-	}
-	shuffle(b.Seed, "town/helpers", spare)
+	spare := b.spareGrownUps("town/helpers")
 	most := min(mostHelpers, len(spare)/(3*len(b.Businesses)))
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
@@ -80,6 +77,118 @@ func (b *Town) validHelpers(workers map[string]bool) error {
 			}
 			workers[id] = true
 		}
+	}
+	return nil
+}
+
+// Hands at the workplace (version 256). In a town bigger than the town size
+// the workplace takes on hands from the townsfolk too, two to four as the
+// seed picks, each in one of its staff's roles, such as another baker, and
+// each on a shift the seed picks within that role's hours.
+const (
+	handsVersion = 256
+	fewestHands  = 2
+	mostHands    = 4
+	mostOnATile  = 16 // The most of one symbol the map shows on a square.
+)
+
+// Hand is a townsperson who works at the workplace.
+type Hand struct {
+	ID   string
+	Role string // One of the workplace staff's roles.
+}
+
+// handOf is someone's place among the workplace's hands, or nil.
+func (b *Town) handOf(id string) *Hand {
+	for i := range b.Hands {
+		if b.Hands[i].ID == id {
+			return &b.Hands[i]
+		}
+	}
+	return nil
+}
+
+// spareGrownUps are the grown-up townsfolk who don't work yet, in an order
+// the seed picks.
+func (b *Town) spareGrownUps(key string) []int {
+	var spare []int
+	for i := 1; i <= b.townsfolkCount(); i++ {
+		if id := b.TownsfolkID(i); !b.isChild(id) && b.workplaceOf(id) == nil && b.handOf(id) == nil {
+			spare = append(spare, i)
+		}
+	}
+	shuffle(b.Seed, key, spare)
+	return spare
+}
+
+// addHands gives the workplace its hands.
+func (b *Town) addHands() {
+	if b.ContentVersion < handsVersion || b.Population <= townLargest {
+		return
+	}
+	var roles []string
+	for _, post := range b.staffPosts() {
+		if !slices.Contains(roles, post.Role) {
+			roles = append(roles, post.Role)
+		}
+	}
+	spare := b.spareGrownUps("town/hands")
+	n := min(len(spare)/3, fewestHands+int(seededSample(b.Seed, "town/hands", 0)%(mostHands-fewestHands+1)))
+	for i := range n {
+		role := roles[seededSample(b.Seed, "town/hand-role", uint64(i))%uint64(len(roles))]
+		b.Hands = append(b.Hands, Hand{ID: b.TownsfolkID(spare[i]), Role: role})
+	}
+}
+
+// handShift is a hand's shift, in minutes from midnight: the morning's or
+// the afternoon's half of their role's hours.
+func (b *Town) handShift(h *Hand) (start, end int64) {
+	start, end = openingMinute, closingMinute
+	if b.usesCatalogJobs() {
+		if job, ok := b.WorkJobs[h.Role]; ok {
+			start, end = job.Start, job.End
+		}
+	}
+	middle := (start + end) / 2
+	if seededSample(b.Seed, "work/shift/"+h.ID, 0)%2 == 0 {
+		return start, min(end, middle+shiftOverlap/2)
+	}
+	return max(start, middle-shiftOverlap/2), end
+}
+
+// workShiftOf is a townsperson's shift today at a business or the
+// workplace: where, and when in minutes from midnight.
+func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, end int64, ok bool) {
+	if bz := b.workplaceOf(id); bz != nil {
+		start, end = b.shiftOf(bz, id)
+		return bz.FloorID, bz.Outside, start, end, true
+	}
+	if h := b.handOf(id); h != nil {
+		start, end = b.handShift(h)
+		return b.InteriorID, b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell, start, end, true
+	}
+	return "", CellPosition{}, 0, 0, false
+}
+
+// worksShifts reports whether a townsperson goes out to work.
+func (b *Town) worksShifts(id string) bool { return b.workplaceOf(id) != nil || b.handOf(id) != nil }
+
+// validHands checks the hands: grown-up townsfolk in the staff's roles,
+// none working anywhere else, only from handsVersion in a big town.
+func (b *Town) validHands() error {
+	if len(b.Hands) == 0 {
+		return nil
+	}
+	if b.ContentVersion < handsVersion || b.Population <= townLargest || len(b.Hands) > mostHands {
+		return fmt.Errorf("hands at the workplace")
+	}
+	seen := map[string]bool{}
+	for _, h := range b.Hands {
+		if !b.isTownsfolk(h.ID) || b.isChild(h.ID) || seen[h.ID] || b.workplaceOf(h.ID) != nil ||
+			!slices.ContainsFunc(b.staffPosts(), func(p catalog.StaffPost) bool { return p.Role == h.Role }) {
+			return fmt.Errorf("invalid hand %q", h.ID)
+		}
+		seen[h.ID] = true
 	}
 	return nil
 }

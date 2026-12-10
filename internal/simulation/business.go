@@ -251,6 +251,9 @@ func (b *Town) Career(id string) string {
 		k := b.kindOf(bz)
 		return k.Job + " at the " + k.Name
 	}
+	if h := b.handOf(id); h != nil {
+		return h.Role + " at the " + b.Workplace() // staff.go
+	}
 	return ""
 }
 
@@ -296,7 +299,10 @@ func (b *Town) validBusinesses() error {
 			return fmt.Errorf("invalid way into %q", bz.Kind)
 		}
 	}
-	return b.validHelpers(workers)
+	if err := b.validHelpers(workers); err != nil {
+		return err
+	}
+	return b.validHands()
 }
 
 // validBusinessKind checks a business list from a pack or a save.

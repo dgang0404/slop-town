@@ -118,8 +118,19 @@ In a town bigger than the town size (24), businesses have helpers (`staff.go`).
 
 Seed 42 gives 13 helpers. The ten printouts replay unchanged.
 
+### Step 2, second part: hands at the bakery (version 256, 10 December 2026)
+
+In a town bigger than the town size, the workplace takes on 2 to 4 hands from the townsfolk, as the seed picks (`staff.go`).
+- **Roles.** Each hand works in one of its staff's roles, such as another baker or porter, and works a morning or afternoon shift within that role's hours.
+- **Their day.** Hands set off, eat, wake and go to bed by their shift, like the helpers.
+- **How others see them.** The census shows each one's work ("baker at the bakery"), and so does what others know of them.
+- **The map.** A big town's laying coop holds about a hundred eggs, and the map drew a symbol for each, making one row over 100 columns wide. From 256 a square shows at most 16 of one symbol. The printouts never show more than 14, so they are unchanged.
+
+A town of 100 on seed 42 has four streets (33, 35, 27 and 5 homes). It has two or three people in most jobs: three librarians, three tea makers, two bakers, two porters and so on.
+
+`TestHelpersAndHandsWorkShifts` also checks that the hands come in for their shift and never outside it. The ten printouts replay unchanged.
+
 Still to do in step 2:
-- the bakery's own staff drawn from the townsfolk, with several bakers and counter staff;
+- what the hands do at work beyond being there: serving, baking;
 - workplace kinds with a set number of staff, such as a library's librarian and helpers;
 - packs adding careers.
-

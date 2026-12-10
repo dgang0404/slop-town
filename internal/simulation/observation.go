@@ -468,6 +468,9 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 			scene.Details[id] = detail
 		}
 		tile := &tiles[pos.Y][pos.X]
+		if b.ContentVersion >= handsVersion && strings.Count(*tile, glyph) >= mostOnATile {
+			continue // A big town's coop holds a hundred eggs: the map shows a pile, not each one (staff.go).
+		}
 		*tile = strings.TrimPrefix(*tile, ".") + glyph
 	}
 	if scene != nil {
@@ -599,6 +602,9 @@ func (b *Town) knownRole(id string) string {
 	e := b.Entities[id]
 	if bz := b.workplaceOf(id); bz != nil {
 		return "the " + b.kindOf(bz).Job + " at the " + b.shopName(bz)
+	}
+	if h := b.handOf(id); h != nil {
+		return "a " + h.Role + " at the " + b.Workplace() // staff.go
 	}
 	switch {
 	case e.Married && b.Entities[e.Partner].Dead && b.Mystery != nil && b.Mystery.Found: // Once word has spread.

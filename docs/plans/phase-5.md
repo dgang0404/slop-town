@@ -429,3 +429,7 @@ Big-town step 1: a town too big for one street gets named side streets that bran
 
 Big-town step 2, first part: in a town bigger than the town size, each business has up to three helpers from the townsfolk, working morning or afternoon shifts the seed picks. [Details](big-town.md#step-2-first-part-helpers-at-businesses-version-255-10-december-2026)
 
+## Hands at the bakery (version 256, 10 December 2026)
+
+Big-town step 2, second part: in a big town the workplace takes on two to four hands from the townsfolk, on shifts in its staff's roles. The map shows at most 16 of one symbol on a square. [Details](big-town.md#step-2-second-part-hands-at-the-bakery-version-256-10-december-2026)
+

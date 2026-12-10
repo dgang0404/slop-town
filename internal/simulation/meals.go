@@ -48,7 +48,7 @@ func (b *Town) breakfastMinute(id string, day int64) int64 {
 	if b.mealHabits() {
 		minute = b.habitMinute(id, day) // Each their own habit (meal_habits.go).
 	}
-	if b.workplaceOf(id) != nil {
+	if b.worksShifts(id) {
 		_, start, _ := b.outingPlan(id, day)
 		minute = max(b.earliestBreakfast(), min(minute, start-breakfastTime))
 	}
@@ -65,7 +65,7 @@ func (b *Town) lateForWork(id string, tick int64) bool {
 	if leave, ok := b.setsOffForWork(id); ok {
 		return b.ClockMinute(tick) >= leave // The workplace's staff (cast_homes.go).
 	}
-	if b.workplaceOf(id) == nil {
+	if !b.worksShifts(id) {
 		return false
 	}
 	_, start, _ := b.outingPlan(id, townDay(tick))

@@ -55,9 +55,8 @@ func (b *Town) bedTick(id string, day int64) int64 {
 		from, span = 22*60, 180
 	}
 	bed := tickAt(day, from+int64(seededSample(b.Seed, "bedtime/"+id, uint64(day))%span))
-	if bz := b.workplaceOf(id); bz != nil {
-		_, closes := b.shiftOf(bz, id)
-		walk := int64(manhattanDistance(b.homeOf(id).Outside, bz.Outside) + 15)
+	if _, door, _, closes, ok := b.workShiftOf(id); ok {
+		walk := int64(manhattanDistance(b.homeOf(id).Outside, door) + 15)
 		bed = max(bed, tickAt(day, closes)+walk)
 	}
 	if _, end, walk, ok := b.workShift(id); ok {
@@ -73,7 +72,7 @@ func (b *Town) wakeTick(id string, day int64) int64 {
 	if !b.skipsBreakfast(id) {
 		minute = b.breakfastMinute(id, morning) - 10 - int64(seededSample(b.Seed, "wake/"+id, uint64(morning))%20)
 	}
-	if b.workplaceOf(id) != nil {
+	if b.worksShifts(id) {
 		_, start, _ := b.outingPlan(id, morning)
 		minute = min(minute, start-15)
 	}
