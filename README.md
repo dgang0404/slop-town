@@ -6,6 +6,7 @@ For tested devices, hardware targets and offline play, see the [player system re
 
 ## Design documents
 
+- [Where this is going](docs/plans/end-goal.md) records the owner's purpose: a free, open-source release, made easy for others to bring into games that allow modding.
 - [Master Design and Architecture, revision 7](docs/design/Slop_Town_Master_Design_Revised_v7.docx) describes the town, its residents, player commands, and how the simulation resolves actions.
 - The [grid illustration decision](docs/plans/phase-7.md#the-full-town-display) updates the camera direction in sections 7.8 and 47. The [engine and data status](docs/decisions/0002-simulation-contracts.md#what-the-game-reads-today) distinguishes working APIs and save data from planned services. The [graphical client decision](docs/decisions/0003-own-graphical-client.md) keeps the planned graphical client a thin one of our own, drawing the simulation's observations.
 - [Phase 0 Development Foundation](docs/design/Slop_Town_Phase_0_Development_Foundation.docx) outlines the first development milestone, including the headless runner, persistence, and tests.
