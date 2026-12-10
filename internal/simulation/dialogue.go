@@ -200,6 +200,10 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		// crowds out or renumbers the other lines (lend_a_hand.go).
 		choices = append(choices, DialogueChoice{WorkLine, b.phrase("work-offer", "Could I lend a hand with the work?")})
 	}
+	if b.eggTalk() && b.mourns(listener) == "" && b.knowsEggs(view.ObserverID) {
+		// Remarking on the eggs comes very last, so it never renumbers a line (egg_talk.go).
+		choices = append(choices, DialogueChoice{EggLine, b.eggWords(view.ObserverID)})
+	}
 	return choices
 }
 
@@ -494,6 +498,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply, x.Recalled, x.RecalledAt = b.mindReply(listener)
 	case breadIntent:
 		x.Reply = b.breadReply(listener)
+	case eggIntent:
+		x.Reply = b.eggReply(listener) // egg_talk.go
 	case apologyIntent:
 		x.Reply, x.Smoothed = b.apologyAcceptance(), true
 	case condoleIntent:

@@ -404,3 +404,7 @@ Each person keeps their own breakfast habit, and grief at a meal comes and goes 
 ## Many kinds of egg (version 249, 9 December 2026)
 
 Each town's coop keeps three of six animals, and every egg holds a cooked dish it's named for: twenty in all, from the catalog. [Details](depth.md#many-kinds-of-egg-version-249-9-december-2026)
+
+## Talking about the eggs (version 250, 9 December 2026)
+
+Anyone who has seen the eggs can remark on them, and each person answers in a take of their own, from a shrug to a wink at the fourth wall. [Details](depth.md#talking-about-the-eggs-version-250-9-december-2026)

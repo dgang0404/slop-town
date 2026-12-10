@@ -133,3 +133,25 @@ The owner asked that the game say what egg it is, and have many of them: meat co
 - at least eight names and two different coops appear;
 - no eat line reads “the a”;
 - older towns keep hens, cows and pigs.
+
+## Step 4 — talking about the eggs (version 250, 9 December 2026)
+
+The eggs are a bit silly, and people know it (`egg_talk.go`).
+- **The remark.** Anyone who has seen the coop or an egg can say, for example, “Isn't it odd, a pig laying a ham egg?” The animal and dish come from the town's own coop, drawn for the speaker each morning.
+- **A take of their own.** Each person sees the eggs one way, drawn once from the seed and their nature, so they answer in the same spirit each time. The words vary by day.
+  - **A shrug**, likelier for the easygoing and the set in their ways: “What else would it lay?”
+  - **Relish**, likelier for the warm: “I don't mind a bit. Saves on the cooking.”
+  - **Wonder**, likelier for the curious: “I sat up one night to watch. I fell asleep in the straw.”
+  - **Unease**, likelier for the careful: “I'd rather not think about it, honestly.”
+  - **A wink at the fourth wall**, rare and a little likelier for the curious: “Odd? I think whoever dreamed this town up was hungry.”
+- **Manners.** Nobody is asked about eggs while they're grieving.
+- **Menus.** The remark comes last in the full menu, so it never renumbers another line, and it isn't in the short menu.
+
+Townsfolk don't yet remark on the eggs to each other; that comes when they seek each other out (step 11).
+
+`TestTalkingAboutTheEggs` checks across ten towns that:
+- every take occurs;
+- a person's take never changes, and their reply stays within it;
+- the remark names an animal from that town's coop.
+
+`TestEggTalkNeedsTheEggs` checks the remark needs a sighting of the coop or an egg, and that older towns don't have it.

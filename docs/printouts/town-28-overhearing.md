@@ -168,6 +168,7 @@ What do you say?
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+  12. Isn't it odd, a sheep laying a lamb stew egg?
 Enter a number, or type cancel or another command to move on.
 
 > 4

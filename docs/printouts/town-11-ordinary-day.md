@@ -121,6 +121,7 @@ What do you say?
   10. What sounds have you heard lately?
   11. Where can I write to you?
   12. Could I lend a hand with the work?
+  13. Isn't it odd, a pig laying a ham egg?
 Enter a number, or type cancel or another command to move on.
 
 > 2
@@ -216,6 +217,7 @@ What do you say?
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+  12. Isn't it odd, a pig laying a ham egg?
 Enter a number, or type cancel or another command to move on.
 
 > 6
@@ -251,6 +253,7 @@ What do you say?
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+  12. Isn't it odd, a pig laying a ham egg?
 Enter a number, or type cancel or another command to move on.
 
 > 2
@@ -340,6 +343,7 @@ What do you say?
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+  12. Isn't it odd, a pig laying a ham egg?
 Enter a number, or type cancel or another command to move on.
 
 > 2
@@ -405,11 +409,38 @@ What do you say?
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+  12. Isn't it odd, a pig laying a ham egg?
 Enter a number, or type cancel or another command to move on.
 
 > 3
 
 You ask, “What have you seen around here?” Aisha Delacroix shrugs. “Nothing comes to mind.”
+What do you say?
+  1. How are you holding up?
+  2. I won't keep you. Take care.
+  3. Is there anything I can help you with?
+Type “talk to Aisha Delacroix” for everything you could say.
+Enter a number, or type cancel or another command to move on.
+
+> talk to aisha delacroix
+What do you say?
+  1. Hello.
+  2. How are you holding up?
+  3. What have you seen around here?
+  4. What else have you noticed?
+  5. I won't keep you. Take care.
+  6. Is there anything I can help you with?
+  7. What's been on your mind lately?
+  8. Have you had a chance to talk with anyone lately?
+  9. What have you heard from other people?
+  10. What sounds have you heard lately?
+  11. You can write to me at Box 1, Town Post.
+  12. Isn't it odd, a pig laying a ham egg?
+Enter a number, or type cancel or another command to move on.
+
+> 12
+
+You ask, “Isn't it odd, a pig laying a ham egg?” Aisha Delacroix replies, “I don't mind a bit. Saves on the cooking.”
 What do you say?
   1. How are you holding up?
   2. I won't keep you. Take care.

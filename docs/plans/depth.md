@@ -1514,3 +1514,14 @@ Printouts: every printout's coop, and the talking printout's pantry, now hold a 
 
 Checks: `go test -timeout 60m ./...` passed (simulation 2123 s). `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
 
+## Talking about the eggs (version 250, 9 December 2026)
+
+Step 4 of food and sleep: anyone who has seen the eggs can remark on them (“Isn't it odd, a pig laying a ham egg?”). Each person answers in their own take, drawn from the seed and their nature: a shrug, relish, wonder, unease, or a rare wink at the fourth wall. Details are in [food-and-sleep.md](food-and-sleep.md#step-4--talking-about-the-eggs-version-250-9-december-2026) (`egg_talk.go`).
+
+Printouts:
+- Full menus gain the remark as their last line, and nothing is renumbered.
+- town-11-ordinary-day now asks Aisha Delacroix about the eggs in the bookshop: “I don't mind a bit. Saves on the cooking.”
+- town-15-calling and town-42-watching are unchanged.
+
+Checks: `go test -timeout 60m ./...` passed (simulation 2635 s, under load). `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
+

@@ -328,6 +328,7 @@ What do you say?
   10. What sounds have you heard lately?
   11. Where can I write to you?
   12. Could I lend a hand with the work?
+  13. Isn't it odd, a sheep laying a lamb stew egg?
 Enter a number, or type cancel or another command to move on.
 
 > 1
@@ -357,6 +358,7 @@ What do you say?
   10. Where can I write to you?
   11. What number can I reach you on?
   12. Could I lend a hand with the work?
+  13. Isn't it odd, a sheep laying a lamb stew egg?
 Enter a number, or type cancel or another command to move on.
 
 > 1

@@ -158,6 +158,7 @@ What do you say?
   9. You can write to me at Box 1, Town Post.
   10. You can reach me on 101 at the street phone.
   11. Make up: “The guest told me he saw you sit down.”
+  12. Isn't it odd, a pig laying a bacon egg?
 Enter a number, or type cancel or another command to move on.
 
 > 4
@@ -190,6 +191,7 @@ What do you say?
   9. You can write to me at Box 1, Town Post.
   10. You can reach me on 101 at the street phone.
   11. Make up: “The clerk told me he saw you sit down.”
+  12. Isn't it odd, a pig laying a bacon egg?
 Enter a number, or type cancel or another command to move on.
 
 > 4
@@ -254,6 +256,7 @@ What do you say?
   9. You can write to me at Box 1, Town Post.
   10. You can reach me on 101 at the street phone.
   11. Make up: “The clerk told me he saw you sit down.”
+  12. Isn't it odd, a pig laying a bacon egg?
 Enter a number, or type cancel or another command to move on.
 
 > 4
@@ -300,6 +303,7 @@ What do you say?
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+  12. Isn't it odd, a pig laying a bacon egg?
 Enter a number, or type cancel or another command to move on.
 
 > 3
@@ -397,6 +401,7 @@ What do you say?
   9. What sounds have you heard lately?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
+  12. Isn't it odd, a pig laying a bacon egg?
 Enter a number, or type cancel or another command to move on.
 
 > 3

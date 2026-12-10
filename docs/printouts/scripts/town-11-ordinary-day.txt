@@ -39,6 +39,8 @@ look
 hi aisha delacroix
 talk to aisha delacroix
 3
+talk to aisha delacroix
+12
 cancel
 go out to the street
 wait until afternoon
