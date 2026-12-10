@@ -45,9 +45,12 @@ func (b *Town) ateToday(e SpatialEntity, tick int64) bool {
 // worker, a few minutes before they set off.
 func (b *Town) breakfastMinute(id string, day int64) int64 {
 	minute := layingMinute + int64(seededSample(b.Seed, "breakfast/"+id, uint64(day))%breakfastSpread)
+	if b.mealHabits() {
+		minute = b.habitMinute(id, day) // Each their own habit (meal_habits.go).
+	}
 	if b.workplaceOf(id) != nil {
 		_, start, _ := b.outingPlan(id, day)
-		minute = max(layingMinute, min(minute, start-breakfastTime))
+		minute = max(b.earliestBreakfast(), min(minute, start-breakfastTime))
 	}
 	return minute
 }
@@ -138,11 +141,21 @@ func (b *Town) mealCompanions(id string, tick int64) []string {
 }
 
 // shareMeal pleases the eater and those they ate with.
-func (b *Town) shareMeal(eater *SpatialEntity, eaterID string, with []string) {
-	grieving := func(id string) bool { return b.hasGrief() && b.mourns(id) != "" } // Grief isn't lifted by a meal.
+func (b *Town) shareMeal(eater *SpatialEntity, eaterID string, with []string, tick int64) {
 	if len(with) == 0 {
 		return
 	}
+	if b.mealHabits() {
+		// The eater's own feelings, then each companion's (meal_habits.go).
+		b.Entities[eaterID] = *eater
+		b.mealWith(eaterID, with, tick)
+		*eater = b.Entities[eaterID]
+		for _, id := range with {
+			b.mealWith(id, []string{eaterID}, tick)
+		}
+		return
+	}
+	grieving := func(id string) bool { return b.hasGrief() && b.mourns(id) != "" } // Grief isn't lifted by a meal.
 	if !grieving(eaterID) {
 		feel(&eater.Pleased, &eater.PleasedFade, &eater.Embarrassed, &eater.EmbarrassedFade, b.pleasedStepFor(eaterID), FeltPleased, FeltMorePleased, FeltEased)
 	}
@@ -158,7 +171,7 @@ func (b *Town) shareMeal(eater *SpatialEntity, eaterID string, with []string) {
 
 // togetherLine is what eating with someone adds to the eater's line.
 func (b *Town) togetherLine(with []string) string {
-	if len(with) == 0 || b.hasGrief() && b.mourns(b.playerID()) != "" {
+	if len(with) == 0 || b.hasGrief() && b.mourns(b.playerID()) != "" && (!b.mealHabits() || b.griefWeighs(b.playerID(), b.now)) {
 		return ""
 	}
 	return " " + b.phrase("eat-together", "It's nicer, eating with someone.")
@@ -173,7 +186,7 @@ func (b *Town) breakfast(id string, e SpatialEntity, tick int64, act func(Propos
 	}
 	minute := b.ClockMinute(tick)
 	larder := b.larderOn(home.FloorID)
-	if larder == "" || minute < layingMinute || minute >= breakfastLatest {
+	if larder == "" || minute < b.earliestBreakfast() || minute >= breakfastLatest || b.skipsBreakfast(id) {
 		return spatialEffect{}, false
 	}
 	store := b.Entities[larder]

@@ -396,3 +396,7 @@ Townsfolk eat breakfast at home by the player's actions, every home's larder fil
 ## “A” at first sight (version 247, 9 December 2026)
 
 What a character sees for the first time is “a”, then “the”; familiar faces, named things and your own places stay “the”. [Details](depth.md#a-at-first-sight-version-247-9-december-2026)
+
+## Breakfast habits, and grief that comes and goes (version 248, 9 December 2026)
+
+Each person keeps their own breakfast habit, and grief at a meal comes and goes with no set end; shared grief draws people together. [Details](depth.md#breakfast-habits-and-grief-that-comes-and-goes-version-248-9-december-2026)

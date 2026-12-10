@@ -337,7 +337,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Lina Rossi replies, “That's a shame.”
+You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Lina Rossi replies, “Hm. These things pass.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -431,7 +431,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Luis Moreau replies, “That's a shame.”
+You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Luis Moreau replies, “Hm. These things pass.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?

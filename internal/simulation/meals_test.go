@@ -11,7 +11,7 @@ import (
 func TestTownsfolkEatBreakfast(t *testing.T) {
 	c := townWith(t, 2, TownVillage, 0, -1, nil) // Seed 2 has a family of four.
 	b := c.town
-	waitMinutes(t, c, 30, "breakfast")
+	waitMinutes(t, c, 3*60, "breakfast") // Until ten: some eat late (meal_habits.go).
 	b = c.town
 	ate, shared := 0, 0
 	for n := 1; n <= b.townsfolkCount(); n++ {
@@ -28,7 +28,13 @@ func TestTownsfolkEatBreakfast(t *testing.T) {
 			t.Fatal(id, "left the larder open")
 		}
 	}
-	if ate < b.townsfolkCount()/2 {
+	skip := 0
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if b.skipsBreakfast(b.TownsfolkID(n)) {
+			skip++
+		}
+	}
+	if ate < (b.townsfolkCount()-skip)/2 {
 		t.Fatal("too few ate breakfast", ate, b.townsfolkCount())
 	}
 	if shared == 0 {

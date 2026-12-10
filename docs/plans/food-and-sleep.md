@@ -88,3 +88,25 @@ Townsfolk eat breakfast at home by the player's own actions (`meals.go`).
 
 `TestTownsfolkEatBreakfast` runs seed 2, which has a family of four, through the first half hour. It checks that most townsfolk ate, that a family was pleased by eating together, and that no larder was left open. `TestEatingWithinReach` has the player eat an egg straight from the coop. `TestTheLarderFillsEachMorning` checks the townsfolk larders are stocked. `TestTownsfolkStayHome` now lets townsfolk walk to their cupboard before setting out, as long as they see nothing beyond home.
 
+## Habits, and grief that comes and goes (version 248, 9 December 2026)
+
+The owner's notes: townsfolk shouldn't all eat and sleep at the same time and in the same way, and grief comes and goes. It's an affect with no set time and nothing to resolve. Not everything in the game needs a resolution: the player and townsfolk find their own meaning. Grief may also bring people together (`meal_habits.go`).
+- **Breakfast habits.** Each person has a habit, drawn once from the seed and their nature:
+  - an early riser eats from half past five;
+  - most people eat between half past six and half past seven;
+  - a late eater eats between half past seven and half past nine;
+  - some skip breakfast.
+
+  Careful people lean early and outgoing people lean late. The minute varies within the habit from day to day. A worker still eats before setting off, or goes without.
+- **Grief at a meal comes and goes.** On the day a death comes to light, it weighs at every meal: nothing lifts it that morning. After that, whether grief weighs on someone at a meal is drawn afresh each day. It's more likely in the first days and for raw or quiet grievers. It eases but never stops being possible, and it never has to. When it weighs, company doesn't lift them, and a raw griever bristles at it. When it doesn't, a shared meal comforts them as it would anyone. The same goes for the player: on a day grief doesn't weigh, their shared meal ends “It's nicer, eating with someone.”
+- **Grief shared draws people together.** Two people mourning the same person who eat together each warm a step to the other.
+
+`TestBreakfastHabitsDiffer` checks that across eight towns all four habits occur and nobody eats at the same minute five days running. `TestGriefComesAndGoes` checks that over thirty days a mourner has meals grief weighs on and meals it doesn't. `TestGriefSharedDrawsTogether` checks that two mourners eating together warm to each other. The breakfast test now waits until ten.
+
+### Proposed: grief leaving a mark on nature (for the owner)
+
+Not built. Hardening (`hardened.go`) already blunts the blow of later deaths for someone who has seen several. The other way would be softening:
+- Someone who mourned and was comforted (by sympathy, or by shared meals on days grief eased) drifts slightly warmer, more compassionate, over the following weeks.
+- Someone left alone with it drifts more closed: more prickly, or more inward.
+
+It would follow the same rule for the player and show only through what they're moved to say and do, never as a number.

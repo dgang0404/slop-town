@@ -128,24 +128,28 @@ You reach the Kim door.
 > knock on the kim door
 
 You knock on the Kim door. Noah Kim opens the door and lets you in. You are in Pablo Kim's home, at 2 Marmalade Row.
-  • To the south: a painting, a closed pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
+  • In the pantry: two bacon eggs, a hamburger egg, and a nugget egg.
+  • To the south: a painting, an open pantry, Noah Kim, Maya Kim, and Ana Kim.
   • To the southeast: an armchair.
-  • Noah Kim's face is set hard.
+  • Noah Kim's lips are pressed thin.
+  • Beside you: Samuel Kim.
   • Samuel Kim has a far-off look.
   • Familiar faces: Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
 
 > look
 You are in Pablo Kim's home, at 2 Marmalade Row.
-  • To the south: the painting, the closed pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
+  • In the pantry: two bacon eggs, a hamburger egg, and a nugget egg.
+  • To the south: the painting, the open pantry, Noah Kim, Maya Kim, and Ana Kim.
   • To the southeast: the armchair.
-  • Noah Kim's face is set hard.
+  • Noah Kim's lips are pressed thin.
+  • Beside you: Samuel Kim.
   • Samuel Kim has a far-off look.
   • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
 
-@     . . . .
+@a    . . . .
 .     . # ? ?
-*aaaa * # ? ?
-C     . ? ? ?
+*aaa  * # ? ?
+****c . ? ? ?
 
 > walk to ana kim
 
@@ -203,7 +207,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You ask if there's anything you can help with. Ana Kim replies, “No. Not today.”
+You ask if there's anything you can help with. Ana Kim doesn't look up. “No. I've got it.”
 What do you say?
   1. How are you holding up?
   2. What have you seen around here?

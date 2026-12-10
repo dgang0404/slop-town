@@ -1489,3 +1489,19 @@ All ten printouts change only in their articles: the opening look, and a first l
 `TestAThingFirstSeen` checks the opening look has first sights, a stranger is “a clerk” on hard, and a named door is “the”. It also checks that after a turn nothing seen at the start is first, and that the record restores. `TestOlderTownsSayThe` keeps older towns on “the”.
 
 Checks: `go test -timeout 45m ./...` passed (simulation 2108 s). `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
+
+## Breakfast habits, and grief that comes and goes (version 248, 9 December 2026)
+
+The owner asked that townsfolk not all eat and sleep at the same time and in the same way. They also said grief comes and goes: an affect with no set time and nothing to resolve. They added that it may bring people together. Version 246's absolute “grief isn't lifted by a meal” is replaced. Details are in [food-and-sleep.md](food-and-sleep.md#habits-and-grief-that-comes-and-goes-version-248-9-december-2026) (`meal_habits.go`).
+- **Breakfast habits.** Each person is an early riser, a regular eater, a late eater, or skips breakfast, drawn once by seed and nature. The minute varies day to day.
+- **Grief at a meal.** Whether grief weighs on someone at a meal is drawn each day. It's likelier early on and for raw or quiet grievers, and eases without ever ending. A raw griever bristles at company on a day it weighs.
+- **Shared grief.** Two people mourning the same person who eat together warm to each other.
+- **Proposed, not built:** grief softening someone or closing them off, as a counterpart to hardening. This is for the owner to decide.
+
+Two things the first full run found:
+- `TestADeathHitsEachPersonDifferently` failed. Only raw grievers still looked low at nine on the morning the body was found, because a shared breakfast had cheered the rest. Grief now weighs at every meal on the day a death comes to light, and comes and goes from the next day.
+- `TestEverySeedIsSolvable` failed on seeds 64 and 252, where the crime waited until the third evening. The culprit never walked over to anything. They took the weapon only if it was within reach, and inside the victim's home they waited, assuming they were beside them. Now breakfast leaves people by the larder, so on seed 64 the weapon was out of reach, and on seed 252 the victim was across the room. From 248 the culprit goes over to the weapon, and to the victim inside their home (`crime.go`). Both crimes are back on the first evening.
+
+Printouts: in town-28-talking, Samuel Kim now eats at his own time, so the player finds him at the open pantry while the rest of his family stand by. In four town-42 printouts, Lina Rossi and Luis Moreau answer the baker's news “Hm. These things pass.” instead of “That's a shame.”, because the morning's meals went differently. The other five are unchanged.
+
+Checks: `go test -timeout 60m ./...` passed (simulation 1862 s). `TestEverySeedIsSolvable` passes all 300 seeds, with none drawn again. `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read after the fixes: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.

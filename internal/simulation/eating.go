@@ -52,7 +52,7 @@ func (b *Town) eat(actorID string, actor SpatialEntity, itemID string) (spatialE
 // action leaves them, when they last ate.
 func (b *Town) ate(event Event, eater *SpatialEntity) {
 	b.makeGone(event.Payload.Target)
-	b.shareMeal(eater, event.ActorID, b.mealCompanions(event.ActorID, event.Tick)) // meals.go
+	b.shareMeal(eater, event.ActorID, b.mealCompanions(event.ActorID, event.Tick), event.Tick) // meals.go
 	eater.AteBy = event.Tick + 1
 }
 

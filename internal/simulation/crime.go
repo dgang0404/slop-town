@@ -103,6 +103,10 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 	victim := b.Entities[m.Victim]
 	switch {
 	case !holding && b.homeAt(at) == ownHome:
+		if w, err := b.PositionOf(m.Weapon); err == nil && b.mealHabits() && !inReach(at, w) {
+			// Over to it first: breakfast may have left them by the larder (meal_habits.go).
+			return act(Proposal{Action: ActionApproach, Args: ActionArgs{Target: m.Weapon}}), true
+		}
 		return act(Proposal{Action: ActionTake, Args: ActionArgs{Target: m.Weapon}}), true
 	case !holding:
 		return act(Proposal{Action: ActionGoHome}), true
@@ -116,6 +120,9 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 	case b.homeAt(at) != nil && b.ContentVersion >= solvableVersion && b.homeAt(victim.Placement.Cell) != b.homeAt(at):
 		// Living with the victim, who has gone out: follow them (solvable.go).
 		return act(Proposal{Action: ActionGoOut}), true
+	case b.homeAt(at) != nil && b.mealHabits() && !inReach(at, victim.Placement.Cell):
+		// In the victim's home but across the room: over to them (meal_habits.go).
+		return act(Proposal{Action: ActionApproach, Args: ActionArgs{Target: m.Victim}}), true
 	case b.homeAt(at) != nil:
 		return spatialEffect{}, true // In the victim's home, beside them: wait.
 	}
