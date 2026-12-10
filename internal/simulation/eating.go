@@ -54,6 +54,7 @@ func (b *Town) ate(event Event, eater *SpatialEntity) {
 	b.makeGone(event.Payload.Target)
 	b.shareMeal(eater, event.ActorID, b.mealCompanions(event.ActorID, event.Tick), event.Tick) // meals.go
 	eater.AteBy = event.Tick + 1
+	eater.Hungry = false // Fed: the ailment is put right (hunger.go).
 }
 
 // validFood checks the food marks: only items are food, only people eat,

@@ -412,3 +412,7 @@ Anyone who has seen the eggs can remark on them, and each person answers in a ta
 ## Night (version 251, 9 December 2026)
 
 Everyone goes home to sleep at their own time; sleepers miss what happens, and a loud sound wakes a light sleeper. [Details](depth.md#night-version-251-9-december-2026)
+
+## Hunger (version 252, 9 December 2026)
+
+Everyone eats once a day, counted from waking; hunger tires and weakens until a meal, and townsfolk who missed breakfast have supper. [Details](depth.md#hunger-version-252-9-december-2026)

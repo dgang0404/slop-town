@@ -96,6 +96,7 @@ func (b *Town) canCarry(id string, item SpatialEntity, you bool) *actionFailure 
 		return nil
 	}
 	weight := b.weightOf(item)
+	person.Strength = b.strengthNow(person) // Weaker while hungry (hunger.go).
 	subject, has := "You", "you"
 	if !you {
 		subject, has = "The "+person.Name, "they"

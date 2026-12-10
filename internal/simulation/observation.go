@@ -369,6 +369,9 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 	if self.Need = actor.NeedFelt; self.Need != "" {
 		lines = append(lines, b.perceptionDescription(self.Need))
 	}
+	if actor.Hungry && b.hungerOn() {
+		lines = append(lines, b.perceptionDescription(Hungry)) // hunger.go
+	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		if id == actorID {
 			continue

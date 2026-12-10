@@ -110,8 +110,10 @@ func (b *Town) wakeUp(tick int64) {
 			continue // The player wakes when they stop sleeping (town_time.go).
 		}
 		e.Asleep, e.WakeAt = false, 0
+		b.woke(&e, tick) // hunger.go
 		b.Entities[id] = e
 	}
+	b.hungerTurn(tick)
 }
 
 // lightSleeper reports whether a loud sound wakes this person: about a

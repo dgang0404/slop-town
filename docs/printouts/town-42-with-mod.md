@@ -778,6 +778,7 @@ You go out onto the street.
 
 > look
 You are on the street.
+You're hungry.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: the open painted door.
@@ -902,6 +903,7 @@ You enter the bakery.
 
 > look
 You are in the bakery.
+You're hungry.
   • To the east: the bakery phone.
   • In the cupboard: the recipe book, the sack of flour, the spatula, and the garden trowel.
   • To the west: the open painted door.

@@ -117,6 +117,7 @@ You go out onto the street.
 
 > look
 You are on the street.
+You're hungry.
   • Inside the bakeshop: the bakeshop phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
@@ -165,6 +166,7 @@ You reach Ivan Walsh. Ivan Walsh looks up and sees it's you.
 
 > look
 You are in Ivan Walsh's home, at 5 Willowbank Street.
+You're hungry.
   • To the east: Ivan Walsh.
   • Ivan Walsh looks tired, and keeps busy.
   • To the southeast: the closed cupboard.

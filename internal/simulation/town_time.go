@@ -116,6 +116,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	}
 	if actor.Asleep && (actor.BusyWith != ActionSleep || actor.BusyUntil <= tick) {
 		actor.Asleep = false // Done sleeping, or doing something else: awake (night.go).
+		b.woke(&actor, tick) // hunger.go
 	}
 	b.Entities[actorID] = actor
 	if actor.BusyWith == "" || actor.BusyUntil <= tick {

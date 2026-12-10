@@ -187,6 +187,9 @@ func (b *Town) breakfast(id string, e SpatialEntity, tick int64, act func(Propos
 	}
 	minute := b.ClockMinute(tick)
 	larder := b.larderOn(home.FloorID)
+	if larder != "" && b.hungerOn() && minute >= breakfastLatest {
+		return b.supper(id, e, tick, larder, act) // hunger.go
+	}
 	if larder == "" || minute < b.earliestBreakfast() || minute >= breakfastLatest || b.skipsBreakfast(id) {
 		return spatialEffect{}, false
 	}

@@ -112,6 +112,7 @@ You go out onto the street.
 
 > look
 You are on the street.
+You're hungry.
   • Inside the confectionery: the confectionery phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
@@ -197,6 +198,7 @@ You reach the Fischer door.
 
 > look
 You are on the street.
+You're hungry.
   • To the northwest: the clerk (at the table), the guest (at the table), and the dry mint planter.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: the open wooden food stand and Pablo Kim (lying still).
@@ -247,6 +249,7 @@ Oskar Dubois goes out of sight.
 
 > look
 You are on the street.
+You're hungry.
   • To the northwest: the clerk (at the table), the guest (at the table), and the dry mint planter.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: the open wooden food stand and Pablo Kim (lying still).
@@ -309,6 +312,7 @@ You reach Pablo Kim.
 
 > look
 You are on the street.
+You're hungry.
   • To the northwest: the clerk (at the table), the guest (at the table), the dry mint planter, and the closed Fischer door.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • Beside you: the open wooden food stand.
@@ -368,6 +372,7 @@ You go into the bookshop.
 
 > look
 You are in the bookshop.
+You're hungry.
   • To the east: the counter.
   • Beside you: Leila Kowalski and the flat iron.
   • You carry the copper kettle.

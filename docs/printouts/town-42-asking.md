@@ -2,7 +2,7 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-The asking way. The player goes home straight away and sleeps through the night of the crime, and hears of it in the morning. They ask the clerk and the guest what they saw last night (nothing out of the way), and examine Lina Rossi's body: “a bruise on the brow, with a small cut where a corner struck”. Caspian Osei lets them in and says, “I was at home all evening. Ask Luis Moreau. They saw me there.” Luis Moreau doesn't remember seeing that. At the greengrocer's, the flat iron is “heavy, with a flat base that narrows to a point”, which doesn't fit a cut from a corner. Caspian now fears the player and won't open the door to them, so the player waits on the street until they come up in the afternoon and tells them, “Luis Moreau doesn't remember seeing you at home last evening.” Caspian insists (“Then they've forgotten. I know where I was.”); the player never saw their face slip. That night they take the bookend out of their home, and in the morning it lies beside the body at the far end of the street, chipped to fit the wound. The player takes it and names Caspian, who is standing close by. **Solved by asking and finding the weapon, on the third morning.** The book is told after Hamlet.
+The asking way. The player goes home straight away and sleeps through the night of the crime, and hears of it in the morning. They ask the clerk and the guest what they saw last night (nothing out of the way), and examine Lina Rossi's body: “a bruise on the brow, with a small cut where a corner struck”. Caspian Osei lets them in and says, “I was at home all evening. Ask Luis Moreau. They saw me there.” Luis Moreau doesn't remember seeing that. At the greengrocer's, the flat iron is “heavy, with a flat base that narrows to a point”, which doesn't fit a cut from a corner. Caspian now fears the player and won't open the door to them, so the player waits on the street until they come up in the afternoon and tells them, “Luis Moreau doesn't remember seeing you at home last evening.” Caspian insists (“Then they've forgotten. I know where I was.”); the player never saw their face slip. Hungry after a day without food, the player eats a meatball egg from the laying coop before going home. That night Caspian takes the bookend out of their home, and in the morning it lies beside the body at the far end of the street, chipped to fit the wound. The player takes it and names Caspian, who is standing close by. **Solved by asking and finding the weapon, on the third morning.** The book is told after Hamlet.
 
 This is one of [two ways through the same town](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-asking.txt](scripts/town-42-asking.txt). To play it again:
 
@@ -417,11 +417,21 @@ Enter a number, or type cancel or another command to move on.
 > cancel
 Cancelled.
 
+> take the meatball egg
+
+You take the meatball egg.
+
+> eat the meatball egg
+
+You crack open the meatball egg and eat the meatballs in gravy inside.
+
 > go home
 
 You head home.
   • To the northwest: the clerk (at the table) and the guest (at the table).
-  • In the bakery doorway: Imani Kowalski.
+  • To the north: Imani Kowalski.
+  • Caspian Osei moves farther away.
+  • To the south: Imani Kowalski.
 You head home to your house. You are in your living room.
 
 > sleep
@@ -433,7 +443,7 @@ Looking back on the day: Word came that Lina Rossi had died. Caspian Osei let me
 You wake up.
 
 > time
-Day 2 of spring, year 1, 21:26 (late evening).
+Day 2 of spring, year 1, 21:28 (late evening).
 
 > wait until morning
 
@@ -447,6 +457,7 @@ Day 3 of spring, year 1, 8:00 (morning).
 
 You go out onto the street.
   • To the southwest: the clerk (at the table) and the guest (at the table).
+  • In the laying coop: a hamburger egg.
   • In the bakery doorway: the baker and the porter.
   • The baker is smiling.
   • To the south: Lina Rossi (lying still) and the marble bookend.
@@ -461,7 +472,7 @@ You reach Lina Rossi.
 
 > look
 You are on the street.
-  • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
+  • In the laying coop: two hamburger eggs, a meatball egg, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket, Lina Rossi (lying still), and the marble bookend.
   • Beside you: the open laying coop.
   • To the northwest: the closed door of the bookshop and the dry mint planter.

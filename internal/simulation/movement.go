@@ -363,6 +363,9 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	if b.ContentVersion >= restContentVersion {
 		if dest.FloorID == b.FloorID { // Only the town's own floor counts: not a home or a shop.
 			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
+			if actor.Hungry && b.hungerOn() {
+				actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Hungry, tiring sooner (hunger.go).
+			}
 		}
 		actor.Seated = false
 	}

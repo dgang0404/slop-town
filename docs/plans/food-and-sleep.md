@@ -192,3 +192,33 @@ Not yet: the older street cast (the clerk and guest at the table, and the shop's
 - everyone is up by half past ten.
 
 `TestALoudSoundWakesALightSleeper` checks that a knock wakes exactly the light sleepers and footsteps wake nobody. `TestEverySeedIsSolvable` passes all 300 seeds.
+
+## Step 6 — hunger (version 252, 9 December 2026)
+
+Everyone eats once a day, and a day is counted from waking (`hunger.go`).
+- **The ailment.** Someone becomes hungry if they:
+  - wake without having eaten since they last woke; or
+  - spend a whole day awake without a meal.
+
+  The base game has no starving: hunger is an ailment, never worse.
+- **What it does.** Hungry, someone:
+  - tires sooner: each step on the street counts twice toward being tired;
+  - is weaker for the day: what they can lift and carry is one less.
+
+  Eating anything puts it right.
+- **Felt, not seen.** The player feels it: “You're hungry.” Nobody else can see it, and no number is shown.
+- **Supper.** A townsperson who hasn't eaten since waking eats at home in the evening, each at their own time between six and half past eight. That covers those who skip breakfast and anyone who missed it. They tidy the larder after.
+- **The same for everyone.** The rules are the same for the player and the townsfolk. Nobody feeds the player: they eat what they find, at home or from the coop.
+
+Printouts: a player who hasn't eaten for a day now feels “You're hungry.”
+- In town-42-asking, hunger would have left the player too weak to lift the marble bookend, so the solve failed. The script now has them eat a meatball egg from the coop the evening before: “You crack open the meatball egg and eat the meatballs in gravy inside.” They wake fed, and the solve stands.
+- town-15-calling, town-28-overhearing, town-28-talking, town-42-base-game, town-42-magic, town-42-magic-and-mystery and town-42-with-mod gain the hungry line.
+- town-11-ordinary-day, where the player eats, and town-42-watching are unchanged.
+
+`TestHungerOnceADay` checks:
+- someone who skips breakfast has supper by ten at night;
+- nearly every townsperson wakes fed;
+- the player, a day without food, is hungry, feels it and is weaker, and eating puts it right;
+- older towns never get hungry.
+
+All 300 mystery seeds stay solvable.

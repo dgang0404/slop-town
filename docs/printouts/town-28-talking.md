@@ -128,27 +128,26 @@ You reach the Kim door.
 > knock on the kim door
 
 You knock on the Kim door. Noah Kim opens the door and lets you in. You are in Pablo Kim's home, at 2 Marmalade Row.
-  • In the pantry: two lamb chop eggs, a duck pancake egg, and a ham egg.
-  • To the south: a painting, an open pantry, Noah Kim, Maya Kim, and Ana Kim.
+  • In the pantry: a duck pancake egg, a lamb chop egg, and two ham eggs.
+  • To the south: a painting, an open pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
   • To the southeast: an armchair.
   • Noah Kim's lips are pressed thin.
-  • Beside you: Samuel Kim.
   • Samuel Kim has a far-off look.
   • Familiar faces: Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
 
 > look
 You are in Pablo Kim's home, at 2 Marmalade Row.
-  • In the pantry: two lamb chop eggs, a duck pancake egg, and a ham egg.
-  • To the south: the painting, the open pantry, Noah Kim, Maya Kim, and Ana Kim.
+You're hungry.
+  • In the pantry: a duck pancake egg, a lamb chop egg, and two ham eggs.
+  • To the south: the painting, the open pantry, Noah Kim, Maya Kim, Ana Kim, and Samuel Kim.
   • To the southeast: the armchair.
   • Noah Kim's lips are pressed thin.
-  • Beside you: Samuel Kim.
   • Samuel Kim has a far-off look.
   • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
 
-@a    . . . .
+@     . . . .
 .     . # ? ?
-*aaa  * # ? ?
+*aaaa * # ? ?
 ****c . ? ? ?
 
 > walk to ana kim
@@ -299,6 +298,7 @@ You enter the confectionery.
 
 > look
 You are in the confectionery.
+You're hungry.
   • To the east: the confectionery phone.
   • To the west: the open painted door.
   • Outside on the street: the dry mint planter.

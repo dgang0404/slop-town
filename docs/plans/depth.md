@@ -1538,3 +1538,13 @@ Open:
 
 Checks: `go test -timeout 60m ./...` passed (simulation 2137 s). `TestEverySeedIsSolvable` passes all 300 seeds. `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
 
+## Hunger (version 252, 9 December 2026)
+
+Step 6 of food and sleep. Waking without having eaten since last waking, or a whole day awake without a meal, makes someone hungry: they tire sooner and are weaker until they eat. The player feels “You're hungry.” Townsfolk who haven't eaten since waking have supper at home in the evening. Details are in [food-and-sleep.md](food-and-sleep.md#step-6--hunger-version-252-9-december-2026) (`hunger.go`).
+
+Printouts:
+- Seven gain “You're hungry.”
+- town-42-asking now has the player eat a meatball egg the evening before; hungry, they couldn't lift the marble bookend.
+
+Checks: `go test -timeout 60m ./...` passed (simulation 2165 s). `TestEverySeedIsSolvable` passes all 300 seeds. `bash scripts/check-phase-0.sh` passed, smoke hash `60261db1…96b5` both runs. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod.
+
