@@ -14,7 +14,7 @@ func TestSideStreets(t *testing.T) {
 	if v := townOf(t, 42, TownVillage, 0, nil).town; len(v.SideStreets) != 0 {
 		t.Fatal("a village got side streets")
 	}
-	c := townOf(t, 42, TownCustom, 100, nil)
+	c := townWith(t, 42, TownCustom, 100, -1, nil)
 	b := c.town
 	if len(b.SideStreets) == 0 || b.streetRows() != mainStreetRows || len(b.Cells) != roomHeight+mainStreetRows {
 		t.Fatal("a town of 100 has no side streets:", len(b.SideStreets), len(b.Cells))
@@ -53,6 +53,10 @@ func TestSideStreets(t *testing.T) {
 	}
 	if !strings.Contains(view.Text, b.Entities[home.Door].Name) || strings.Contains(view.Text, "bakery") {
 		t.Fatalf("the view from a side street: %q", view.Text)
+	}
+	// From there the player can set off for a business.
+	if _, fail := b.enterBusiness(player, b.Entities[player], &b.Businesses[0]); fail != nil && fail.code == "action_unavailable" {
+		t.Fatal("can't set off for a business from a side street")
 	}
 	// From there the player can walk to the bakery, across the junction, and back.
 	route := 0
