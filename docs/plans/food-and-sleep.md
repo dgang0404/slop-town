@@ -49,6 +49,8 @@ Each step is its own content version, built and printed in order.
 5. **Night.** Everyone goes home to sleep, and waking varies (version 251). Built before hunger, because a day of hunger is counted from waking.
 6. **Hunger.** Once a day, and the hungry ailment.
 7. **Homes for the street cast.** The workplace's staff and the guest and the clerk get flats on the street, and eat, sleep and wake like anyone (version 253, the owner's decision of 10 December 2026).
+Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and combat](law-and-combat.md), before step 8.
+
 8. **Sleep quality.** Worked out from the day, with guilt by nature, a boost on a 5 and an ailment on a 1.
 9. **Practice made to count.** Sleep makes the day's practice count, and food fuels hard work.
 10. **Sleep length.** Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake.
