@@ -60,6 +60,25 @@ Each step is its own content version, built and printed in order.
    - Joining the law and training with the master makes the strongest enforcer in town.
    - Getting away with something means being discreet and strong enough that the law never hears of it. The law itself can't be beaten in the base game.
 
+## Results
+
+### Step 1, first part: the constable (version 262, 10 December 2026)
+
+**What's built** (`internal/simulation/law.go`):
+- **The law.** Every sized town has a station on its street. What the law is called comes from the catalog's new `law_office` table: the place, the job, the number that rings it, and its hours. The base game's one row is the police station, with police constables on 999, open 8:00 to 18:00. A pack's `laws` list replaces the catalog's. The hedge-magic pack brings a warden's lodge with its wardens on 777.
+- **The officers.** The law picks its officers before the shops pick their keepers, so every town has one. There are two in a town, plus one for every hundred people. A small village has no more than one officer in four grown-ups, and always keeps one grown-up for a shop. Only a town with a single grown-up would have no law.
+- **The station** is a business like any other, last on the list: it has a door and an address, you can go in during its hours, and its officers have careers ("the police constable at the police station"). Townsfolk don't call there for company, and the mystery never hides a weapon there.
+- **The routine.** The constable who keeps the station minds its desk and phone all day. Any other officers work a seeded morning or afternoon shift, walking the streets from door to door: a new door every twenty minutes, on any street. An officer on the beat doesn't stop a wait by passing by, unless they're family or someone the player likes. A busy street already works that way.
+- **Calling.** Everyone knows the station's number. `call 999` or `call the police station` from any phone rings the station's desk phone. If an officer is within reach of it, they answer: "Police station, Julia Achterberg speaking. What's the trouble?" With nothing to report yet, the player says it's nothing. Outside its hours it rings and rings.
+
+**Why 8:00 to 18:00.** The station's hours first ran to 21:00, and the crime test failed: the mystery's crime happens between 19:00 and 21:00 with nobody near, and officers on patrol were always near. A village station keeping day hours leaves the evening to the mystery. How the law and the mystery meet is step 5.
+
+**Tests.** `TestTheLaw` checks a village, a town and a large town: the law and its station, the officers and their careers, that the town validates, and that the number is known. In a large town over ten hours, the officers walk at least forty different squares of street, and the keeper at the desk answers 999 from the street phone. `TestModsStack` checks that the hedge-magic town's law is its wardens. Tests that counted every business now leave out the station. The whole suite passes, the 300-seed mystery check included, and the smoke hash holds.
+
+**Printouts.** [The constable](../printouts/town-42-the-constable.md) was played live in a town on seed 42. The [base game](../printouts/town-42-base-game.md) was played again. In its village, Julia Achterberg, who kept the bookshop, is now the constable. Imani Kowalski keeps the bookshop instead, and Caspian Osei the greengrocer's in place of Luis Moreau, so the script talks with Caspian. The other printouts change too, every town now having a station; they'll be played again when old saves are dropped.
+
+**Still to do in step 1:** raising the alarm by shouting (version 263). Also, the day's story leaves out a morning spent out and about.
+
 ## Questions for later
 
 - What the law is called in each pack, and how many officers a village and a town have: more than one comes when called (the owner, 10 December), so a village needs a nearby station or a second officer.

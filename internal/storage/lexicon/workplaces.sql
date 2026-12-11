@@ -166,3 +166,24 @@ INSERT INTO workplace_hand(workplace, role, job_name, station) VALUES
  ('restaurant', 'waiter', 'waiter', 'front'),
  ('restaurant', 'dishwasher', 'dishwasher', 'prep'),
  ('restaurant', 'cashier', 'cashier', 'front');
+
+-- The town's law (version 262): the place its officers work from, what they
+-- are called, and the number that rings its phone. Each names a WordNet
+-- noun and how it's written. A pack can replace the list: a warden's lodge
+-- for hedge magic, say. The seed picks one.
+CREATE TABLE law_office (
+    list_order INTEGER PRIMARY KEY CHECK (list_order > 0),
+    kind TEXT NOT NULL UNIQUE,
+    place TEXT NOT NULL,
+    job TEXT NOT NULL,
+    name TEXT NOT NULL,
+    job_name TEXT NOT NULL,
+    number TEXT NOT NULL CHECK (length(number) BETWEEN 2 AND 6),
+    opens INTEGER NOT NULL CHECK (opens >= 5),
+    closes INTEGER NOT NULL CHECK (closes <= 22 AND closes >= opens + 2),
+    pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
+    FOREIGN KEY (pos, place) REFERENCES word(pos, lemma),
+    FOREIGN KEY (pos, job) REFERENCES word(pos, lemma)
+) WITHOUT ROWID;
+INSERT INTO law_office(list_order, kind, place, job, name, job_name, number, opens, closes) VALUES
+ (1, 'police-station', 'police_station', 'police_constable', 'police station', 'police constable', '999', 8, 18);

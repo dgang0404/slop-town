@@ -52,7 +52,7 @@ func TestTheBeatsTool(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "beats.sqlite")
 	playSave(t, save, strings.Repeat("wait\n", 30), "-second-table", "-seed", "42", "-town", "village")
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{"beats", "-db", save, "-actor", "town/townsfolk-4"}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "Day 1 of spring, ") {
+	if code := run([]string{"beats", "-db", save, "-actor", "town/townsfolk-5"}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "Day 1 of spring, ") {
 		t.Fatal(code, stdout.String(), stderr.String())
 	}
 	stdout.Reset()

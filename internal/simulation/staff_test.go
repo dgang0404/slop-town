@@ -78,6 +78,9 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
+		if b.isStation(bz) {
+			continue // Its officers walk the streets (law_test.go).
+		}
 		for _, id := range bz.Helpers {
 			start, end := b.shiftOf(bz, id)
 			if start >= dayStartMinute+12*60 {

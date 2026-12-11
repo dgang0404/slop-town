@@ -69,8 +69,8 @@ func (b *Town) shiftOf(bz *Business, id string) (start, end int64) {
 func (b *Town) validHelpers(workers map[string]bool) error {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if len(bz.Helpers) == 0 {
-			continue
+		if len(bz.Helpers) == 0 || b.isStation(bz) {
+			continue // The station's officers are checked with the law (law.go).
 		}
 		if b.ContentVersion < staffVersion || b.Population <= townLargest || len(bz.Helpers) > mostHelpers && (b.ContentVersion < workForAllVersion || len(bz.Helpers) > mostBalancedHelpers) {
 			return fmt.Errorf("helpers at the %s", bz.Kind)
@@ -354,7 +354,7 @@ func (b *Town) hireToBalance(spare []int) {
 		hired := false
 		for _, i := range order {
 			bz := &b.Businesses[i]
-			if need == 0 || len(spare) == 0 || len(bz.Helpers) >= mostBalancedHelpers {
+			if need == 0 || len(spare) == 0 || len(bz.Helpers) >= mostBalancedHelpers || b.isStation(bz) {
 				continue
 			}
 			if round > 0 && seededSample(b.Seed, "town/hiring/"+bz.FloorID, round)%3 == 0 {
@@ -363,7 +363,7 @@ func (b *Town) hireToBalance(spare []int) {
 			bz.Helpers = append(bz.Helpers, b.TownsfolkID(spare[0]))
 			spare, need, hired = spare[1:], need-1, true
 		}
-		if !hired && round > 0 && !slices.ContainsFunc(b.Businesses, func(bz Business) bool { return len(bz.Helpers) < mostBalancedHelpers }) {
+		if !hired && round > 0 && !slices.ContainsFunc(b.Businesses, func(bz Business) bool { return len(bz.Helpers) < mostBalancedHelpers && !b.isStation(&bz) }) {
 			return // Every shop is full.
 		}
 		if round > 4*mostBalancedHelpers {

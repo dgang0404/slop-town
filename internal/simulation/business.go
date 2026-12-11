@@ -89,6 +89,9 @@ func (b *Town) kindOf(bz *Business) BusinessKind {
 			return k
 		}
 	}
+	if b.isStation(bz) {
+		return b.lawKind() // law.go
+	}
 	return BusinessKind{}
 }
 
@@ -164,7 +167,7 @@ func (b *Town) addBusinesses(chosen int) error {
 	kinds := b.businessList()
 	var workers []int // Grown-ups only (family.go).
 	for i := 1; i <= b.townsfolkCount(); i++ {
-		if !b.isChild(b.TownsfolkID(i)) {
+		if !b.isChild(b.TownsfolkID(i)) && !slices.Contains(b.lawOfficers, i) { // Not the law's (law.go).
 			workers = append(workers, i)
 		}
 	}
@@ -192,7 +195,7 @@ func (b *Town) addBusinesses(chosen int) error {
 	shuffle(b.Seed, "town/workers", workers)
 	for i := range n {
 		k := kinds[order[i%len(order)]]
-		bz := Business{Kind: k.ID, FloorID: b.shopFloorID(i, k.ID), Worker: b.TownsfolkID(workers[i])}
+		bz := Business{Kind: k.ID, FloorID: b.shopFloorID(len(b.Businesses), k.ID), Worker: b.TownsfolkID(workers[i])}
 		bz.Cells = newCells(roomHeight)
 		for y, line := range splitPlan(shopFloorPlan) {
 			for x, tile := range line {
@@ -280,7 +283,11 @@ func (b *Town) validBusinesses() error {
 	if len(b.Businesses) == 0 {
 		return nil
 	}
-	if b.ContentVersion < businessVersion || b.Town == "" || len(b.Businesses) > min(b.mostBusinesses(), b.townsfolkCount()) {
+	most := min(b.mostBusinesses(), b.townsfolkCount())
+	if b.station() != nil {
+		most++ // The station besides (law.go).
+	}
+	if b.ContentVersion < businessVersion || b.Town == "" || len(b.Businesses) > most {
 		return fmt.Errorf("invalid businesses")
 	}
 	kinds, workers := map[string]bool{}, map[string]bool{}
@@ -310,6 +317,9 @@ func (b *Town) validBusinesses() error {
 		}
 	}
 	if err := b.validHelpers(workers); err != nil {
+		return err
+	}
+	if err := b.validLaw(workers); err != nil {
 		return err
 	}
 	return b.validHands()

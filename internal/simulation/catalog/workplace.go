@@ -49,6 +49,13 @@ type Duty struct {
 
 // StreetBusiness is one catalog place a town can put on its street, and the
 // job of whoever works there.
+// LawOffice is a town's law: where its officers work, what they're called,
+// and the number that rings there (version 262).
+type LawOffice struct {
+	ID, Name, Job, Number string
+	Opens, Closes         int
+}
+
 type StreetBusiness struct {
 	ID, Name, Job string
 	Opens, Closes int

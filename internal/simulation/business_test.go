@@ -14,18 +14,21 @@ import (
 func TestBusinessesOnTheStreet(t *testing.T) {
 	for seed := range int64(20) {
 		v := townWith(t, seed, TownVillage, 0, -1, nil).town
-		if n := len(v.Businesses); n < 1 || n > 2 {
+		if n := shopCount(v); n < 1 || n > 2 {
 			t.Fatal(seed, n)
 		}
 		tn := townWith(t, seed, TownTown, 0, -1, nil).town
-		if n := len(tn.Businesses); n < 2 || n > max(2, tn.Population/8) {
+		if n := shopCount(tn); n < 2 || n > max(2, tn.Population/8) {
 			t.Fatal(seed, n, tn.Population)
 		}
 	}
 	c := townWith(t, 42, TownCustom, 30, 4, nil)
 	b := c.town
-	if len(b.Businesses) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+b.streetRows() {
+	if shopCount(b) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+b.streetRows() {
 		t.Fatal(len(b.Businesses), len(b.Cells))
+	}
+	if b.station() == nil {
+		t.Fatal("no station")
 	}
 	kinds, workers, numbers := map[string]bool{}, map[string]bool{}, map[string]bool{} // A number is unique on its own street (side_streets.go).
 	for _, h := range b.Homes {
@@ -45,7 +48,7 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("a town with businesses doesn't restore")
 	}
-	if b := townWith(t, 42, TownCustom, 9, 0, nil).town; len(b.Businesses) != 0 {
+	if b := townWith(t, 42, TownCustom, 9, 0, nil).town; shopCount(b) != 0 {
 		t.Fatal("asked for none, got", len(b.Businesses))
 	}
 	if _, err := (TownSetup{SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 9, Businesses: 6, BusinessesChosen: true}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
@@ -185,6 +188,9 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 	for i := range b.Businesses {
 		shop := &b.Businesses[i]
 		alias := "town/" + strings.ReplaceAll(b.shopName(shop), " ", "-")
+		if b.isStation(shop) {
+			continue
+		}
 		if shop.Kind != "forge" || b.businessNamed(alias) != shop || b.businessNamed(shop.FloorID) != shop {
 			t.Fatal(alias, shop)
 		}
@@ -218,4 +224,13 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 			t.Fatal(name, "was accepted")
 		}
 	}
+}
+
+// shopCount is how many businesses a town has besides the law's station.
+func shopCount(b *Town) int {
+	n := len(b.Businesses)
+	if b.station() != nil {
+		n--
+	}
+	return n
 }

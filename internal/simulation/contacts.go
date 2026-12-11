@@ -34,6 +34,9 @@ type ContactBook struct {
 
 func (b *Town) contactBook(owner string, action ActionKind) ContactBook {
 	var book ContactBook
+	if action == ActionCall {
+		b.lawContact(&book) // Everyone knows the station's number (law.go).
+	}
 	for _, c := range b.Contacts {
 		if c.Owner != owner || c.value(action) == "" {
 			continue

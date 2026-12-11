@@ -4,9 +4,9 @@
 
 The base game, with no mod. It uses the same seed as the two mystery printouts, with only the foundation: the town's routines, errands, talk, and the narrator telling the player's story after a Shakespeare play. Nobody dies.
 
-On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Luis Moreau in the greengrocer's, and tells Imani Kowalski about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning, once the clerk is back at the table from breakfast, talk there again. **Nothing happens on the second morning, and the book is told after As You Like It.**
+On the first morning the player, Oskar Novak, greets the porter and waters the dry mint planter. At the table the clerk says he heard the baker check in on the porter, who said she was having a hard time. The clerk then offers an old pocket mirror in exchange for a mint sprig. While the leaves grow, the player passes the clerk's news to Lina Rossi and to Caspian Osei in the greengrocer's, and later tells Caspian about the clerk's smile. By early afternoon the mint has new leaves. The player picks a sprig, brings it back to the clerk, gets the mirror and looks into it. They go home in the late evening, sleep, and in the morning, once the clerk is back at the table from breakfast, talk there again. **Nothing happens on the second morning, and the book is told after As You Like It.**
 
-The hint under a short menu names the person as a command is typed (“Type “talk to the porter” …”, “Type “talk to Lina Rossi” …”). From version 223 a walk doesn't retell things seen before that come back into view unchanged, such as the open cupboard's contents. From version 221 a question asked while already talking with someone is told briefly (“You ask if there's anything you can help with.”). From version 220 some replies come with a gesture (“The porter nods.”, “The clerk grins.”). From version 219 the porter looks up as the player comes and goes back to work as they leave, and going in or out no longer lists again what stayed where it was. From version 218, once something has been said, the menu offers the three lines that fit best and says how to see them all, so the script's numbered choices were renumbered to pick the same lines as before; the story is unchanged and the transcript is 108 lines shorter. From version 217 who comes and goes waits while the player talks with the porter, and is told once the talk pauses. From version 216 small talk keeps the player's own words, so “hi porter” says “Hi.” and “what's up, porter?” asks “What's up?”, and a question is told as “You ask”; replies come in the speaker's voice, so the outgoing clerk greets with “Well, look who it is!”. Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
+From version 262 the village has a police station, kept by Julia Achterberg as its constable, and “What can I do here?” offers to call it from the street phone. Luis Moreau no longer keeps the greengrocer's, so the script talks with Caspian Osei there, and with Caspian again in the evening, where it used to meet Imani Kowalski. The hint under a short menu names the person as a command is typed (“Type “talk to the porter” …”, “Type “talk to Lina Rossi” …”). From version 223 a walk doesn't retell things seen before that come back into view unchanged, such as the open cupboard's contents. From version 221 a question asked while already talking with someone is told briefly (“You ask if there's anything you can help with.”). From version 220 some replies come with a gesture (“The porter nods.”, “The clerk grins.”). From version 219 the porter looks up as the player comes and goes back to work as they leave, and going in or out no longer lists again what stayed where it was. From version 218, once something has been said, the menu offers the three lines that fit best and says how to see them all, so the script's numbered choices were renumbered to pick the same lines as before; the story is unchanged and the transcript is 108 lines shorter. From version 217 who comes and goes waits while the player talks with the porter, and is told once the talk pauses. From version 216 small talk keeps the player's own words, so “hi porter” says “Hi.” and “what's up, porter?” asks “What's up?”, and a question is told as “You ask”; replies come in the speaker's voice, so the outgoing clerk greets with “Well, look who it is!”. Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
 
 This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -17,12 +17,12 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 A look at your town (seed 42)
   Present day. A working village, busy on weekdays and slow on Sundays.
-  A village of 10 people on Honeysuckle Row, with the bakery, a bookshop and a greengrocer's.
+  A village of 10 people on Honeysuckle Row, with the bakery, a bookshop, a greengrocer's and a police station.
   Honeysuckle Row grew up around a chapel that became a library, then a chapel again.
-  The bakery has stood here for seventy years; the bookshop opened twenty-four years ago and the greengrocer's twelve.
+  The bakery has stood here for seventy years; the bookshop opened twenty-four years ago, the greengrocer's twelve and the police station twenty-one.
   Kenji Moreau: walking out with Julia Achterberg, a man, lives at 5 Honeysuckle Row.
-  Luis Moreau: the greengrocer at the greengrocer's, lives at 2 Honeysuckle Row.
-  Julia Achterberg: the bookseller at the bookshop, walking out with Kenji Moreau, a man, lives at 8 Honeysuckle Row.
+  Luis Moreau: lives at 2 Honeysuckle Row.
+  Julia Achterberg: the police constable at the police station, walking out with Kenji Moreau, a man, lives at 8 Honeysuckle Row.
   You are Oskar Novak, a drifter. You are a trans man.
   You've lived here a while, and know most faces. You find yourself wondering what the people on the street make of you.
 Type regenerate to draw another town, or any command to begin in this one.
@@ -40,11 +40,12 @@ You are on the street.
 y  @             + ? ?
 .  T             # ? ?
 aa a             ? ? ?
-+  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  c*            ? ? ?
++  c*            ? ? ?
 ?  ************c ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
 ?  .             ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
@@ -85,6 +86,7 @@ Available actions
   walk to the carrot // walk over there
   examine the carrot // take a closer look
   examine the street phone // take a closer look
+  call the police station // phone them
   wait // let a little time pass
   rest // sit down and get your breath back
   listen // spend a moment just listening
@@ -95,7 +97,7 @@ Available actions
 You reach the porter. The porter looks up and sees it's you. The painted door is now open.
   • Inside the bakery: a closed cupboard.
   • Beside you: the porter.
-  • You notice Luis Moreau to the south, a familiar face (the greengrocer at the greengrocer's).
+  • You notice Caspian Osei to the south, a familiar face (the greengrocer at the greengrocer's).
 
 > hi porter
 
@@ -158,6 +160,7 @@ y aa / @* T
 ? ?  ? ?  ?
 ? ?  ? ?  ?
 ? ?  ? ?  ?
+? ?  ? ?  ?
 
 > what can I do here?
 Available actions
@@ -181,6 +184,7 @@ Available actions
   walk to the porter // walk over there
   examine the porter // take a closer look
   examine the prep bench // take a closer look
+  call the police station // phone them
   wait // let a little time pass
   rest // sit down and get your breath back
   listen // spend a moment just listening
@@ -302,6 +306,8 @@ Enter a number, or type cancel or another command to move on.
 > wait until noon
 
 You wait.
+You notice Julia Achterberg to the south, a familiar face (the police constable at the police station).
+Julia Achterberg goes out of sight.
 You notice Lina Rossi to the south, a familiar face.
 You stop waiting. Lina Rossi passes close by.
 
@@ -321,11 +327,12 @@ You are on the street.
 y  .             ? ? ?
 .  T             # ? ?
 aa @             # ? ?
-+  a             + ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  c*            ? ? ?
++  c*a           + ? ?
 ?  ************c ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
 ?  .             ? ? ?
 
 > hi lina rossi
@@ -377,16 +384,14 @@ You wait.
 You notice Kenji Moreau to the south, a familiar face (walking out with Julia Achterberg, a man).
 Kenji Moreau goes out of sight.
 Lina Rossi goes out of sight.
-You notice Julia Achterberg to the south, a familiar face (the bookseller at the bookshop).
-Julia Achterberg goes out of sight.
+You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).
+Imani Kowalski goes out of sight.
 Lina Rossi comes back into view, to the north.
 You stop waiting. Lina Rossi passes close by.
-  • Kenji Moreau comes back into view, to the south.
 
 > wait until noon
 
 You wait.
-Kenji Moreau goes out of sight.
 Lina Rossi goes out of sight.
   • To the north: the baker and the porter.
   • The baker is smiling.
@@ -410,24 +415,24 @@ You walk toward the greengrocer's.
   • To the southeast: the closed Osei door.
 You go into the greengrocer's.
   • To the east: a shelf.
-  • Beside you: Luis Moreau.
+  • Beside you: Caspian Osei.
 
 > look
 You are in the greengrocer's.
   • To the east: the shelf.
-  • Beside you: Luis Moreau.
-  • Familiar face: Luis Moreau (the greengrocer at the greengrocer's).
+  • Beside you: Caspian Osei.
+  • Familiar face: Caspian Osei (the greengrocer at the greengrocer's).
 
 ? #  # ? ?
 # @a * . #
 # .  . . #
 ? #  # # ?
 
-> hi luis moreau
+> hi caspian osei
 
-You say, “Hi.” Luis Moreau nods. “Good to see you again.”
+You say, “Hi.” Caspian Osei nods. “Hello again.”
 
-> talk to luis moreau
+> talk to caspian osei
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -445,32 +450,32 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Luis Moreau replies, “Hm. These things pass.”
+You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Caspian Osei replies, “Hm. These things pass.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. I checked in on the porter. She said she felt fine.
-Type “talk to Luis Moreau” for everything you could say.
+Type “talk to Caspian Osei” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You ask if there's anything you can help with. Luis Moreau smiles. “Not right now, thanks.”
+You ask if there's anything you can help with. Caspian Osei replies, “No, thanks.”
 What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. I checked in on the porter. She said she felt fine.
-Type “talk to Luis Moreau” for everything you could say.
+Type “talk to Caspian Osei” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You ask how they're holding up. Luis Moreau nods. “Doing all right, thank you.”
+You ask how they're holding up. Caspian Osei replies, “Not so good, to be honest. It's been a hard day.”
 What do you say?
   1. What have you seen around here?
   2. Have you had a chance to talk with anyone lately?
   3. What have you heard from other people?
-Type “talk to Luis Moreau” for everything you could say.
+Type “talk to Caspian Osei” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > cancel
@@ -485,34 +490,33 @@ You go out onto the street.
 > wait until afternoon
 
 You wait.
-You stop waiting. Caspian Osei passes close by.
-  • Familiar face: Caspian Osei.
+You stop waiting. Luis Moreau passes close by.
+  • Familiar face: Luis Moreau.
 
 > time
-Day 1 of spring, year 1, 12:35 (around noon).
+Day 1 of spring, year 1, 11:57 (around noon).
 
 > walk to the mint planter
 
 You walk toward the mint planter.
 You reach the mint planter.
-  • Inside the bakery: the baker and the porter.
 
 > examine the mint planter
 
 You find the mint planter putting out new leaves, a brass watering spout over the soil.
-  • Beside you: Caspian Osei.
+  • In the bakery doorway: the baker, the porter, and Luis Moreau.
 
 > wait an hour
 
 You wait.
-You stop waiting. Caspian Osei passes close by.
-  • Beside you: the baker and the porter.
-  • In the bakery doorway: Caspian Osei.
+You stop waiting. Luis Moreau passes close by.
+  • Inside the bakery: the baker and the porter.
+  • In the bakery doorway: Luis Moreau.
 
 > examine the mint planter
 
 You find the mint planter putting out new leaves, a brass watering spout over the soil.
-  • Beside you: Caspian Osei.
+  • Beside you: Luis Moreau.
 
 > what can I do here?
 Available actions
@@ -549,22 +553,19 @@ Available actions
   examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
   harvest the mint planter // pick what has grown
+  walk to the baker // walk over there
   examine the baker // take a closer look
-  greet the baker // say hello
-  talk to the baker // choose something to say
-  give my number to the baker // let them phone you
+  walk to the porter // walk over there
   examine the porter // take a closer look
-  greet the porter // say hello
-  talk to the porter // choose something to say
-  give my number to the porter // let them phone you
   walk to the prep bench // walk over there
   examine the prep bench // take a closer look
   walk to the carrot // walk over there
   examine the carrot // take a closer look
   examine the street phone // take a closer look
-  examine Caspian Osei // take a closer look
-  greet Caspian Osei // say hello
-  talk to Caspian Osei // choose something to say
+  examine Luis Moreau // take a closer look
+  greet Luis Moreau // say hello
+  talk to Luis Moreau // choose something to say
+  call the police station // phone them
   wait // let a little time pass
   rest // sit down and get your breath back
   listen // spend a moment just listening
@@ -573,7 +574,7 @@ Available actions
 > harvest the mint planter
 
 You harvest a mint sprig from the mint planter. The mint planter is now cut back to short stems.
-  • To the south: Caspian Osei.
+  • To the south: Luis Moreau.
 
 > walk to the clerk
 
@@ -582,7 +583,8 @@ You reach the clerk. The clerk looks up and sees it's you.
 
 > give the mint sprig to the clerk
 
-You give the mint sprig to the clerk. The clerk smiles and hands you the pocket mirror. You carry the pocket mirror. Caspian Osei moves farther away.
+You give the mint sprig to the clerk. The clerk smiles and hands you the pocket mirror. You carry the pocket mirror.
+  • Luis Moreau goes out of sight.
 
 > tasks
 Nobody is waiting on you for anything now.
@@ -592,7 +594,6 @@ What you've done for people
 > look in the mirror
 
 You spend a minute looking yourself over in the pocket mirror. Strength: 2 of 10. Intellect: 4 of 10. Charm: 8 of 10. Coordination: 6 of 10. Perception: 4 of 10. Personality: outgoing 9, curious 6, careful 5, warm 6, nerves 2 (out of 10). Emotional endurance: 3 of 10, with 0 spent. Feelings: embarrassed 0, irritated 0, pleased 0 (out of 3). Mood: +0 (from -3 to +3).
-  • Caspian Osei goes out of sight.
 
 > look
 You are on the street.
@@ -603,20 +604,21 @@ You are on the street.
   • You carry the pocket mirror.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the mint planter with clipped stems.
-  • To the north: the baker, the porter, and the street phone.
   • In the painted food basket: the carrot.
+  • To the north: the street phone.
   • To the southeast: the closed Moreau door at number 2.
-  • Familiar faces: the clerk, the guest, the baker, and the porter.
+  • Familiar faces: the clerk and the guest.
 
 .  .             # ? ?
-y  aa            ? ? ?
+y  .             ? ? ?
 .  T             # ? ?
 aa @             # ? ?
-+  .             + ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  c*            ? ? ?
++  c*            + ? ?
 ?  ************c ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
+?  .             ? ? ?
 ?  .             ? ? ?
 
 > talk to the clerk
@@ -626,7 +628,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. I saw you smile.
-  6. I checked in on Luis Moreau. They said they felt fine.
+  6. I checked in on Caspian Osei. They said they were having a hard time.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -641,7 +643,7 @@ You ask, “How are you holding up?” The clerk doesn't answer straight away.
 What do you say?
   1. What have you seen around here?
   2. Is there anything I can help you with?
-  3. I checked in on Luis Moreau. They said they felt fine.
+  3. I checked in on Caspian Osei. They said they were having a hard time.
 Type “talk to the clerk” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
@@ -651,21 +653,21 @@ Cancelled.
 > wait until evening
 
 You wait.
-You notice Imani Kowalski to the south, a familiar face.
-You stop waiting. Imani Kowalski passes close by.
+  • To the north: the baker and the porter.
+You stop waiting. Caspian Osei passes close by.
 
-> hi imani kowalski
+> hi caspian osei
 
-You say, “Hi.” Imani Kowalski nods. “Good to see you again.”
+You say, “Hi.” Caspian Osei replies, “Hello again.”
 
-> talk to imani kowalski
+> talk to caspian osei
 What do you say?
   1. Hello.
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. I saw the clerk smile.
-  6. I checked in on Luis Moreau. They said they felt fine.
+  6. I checked in on you. You said you were having a hard time.
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -676,22 +678,22 @@ Enter a number, or type cancel or another command to move on.
 
 > 5
 
-You say, “I saw the clerk smile.” Imani Kowalski replies, “Thanks for telling me.” You feel a small glow of pleasure. You're in good spirits.
+You say, “I saw the clerk smile.” Caspian Osei replies, “Thanks for telling me.” You feel a small glow of pleasure. You're in good spirits.
 What do you say?
   1. How are you holding up?
-  2. Is there anything I can help you with?
-  3. I checked in on Luis Moreau. They said they felt fine.
-Type “talk to Imani Kowalski” for everything you could say.
+  2. What have you seen around here?
+  3. Is there anything I can help you with?
+Type “talk to Caspian Osei” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You ask if there's anything you can help with. Imani Kowalski replies, “Not right now, thanks.”
+You ask, “What have you seen around here?” Caspian Osei replies, “Nothing comes to mind.”
 What do you say?
   1. How are you holding up?
-  2. What have you seen around here?
-  3. I checked in on Luis Moreau. They said they felt fine.
-Type “talk to Imani Kowalski” for everything you could say.
+  2. Is there anything I can help you with?
+  3. Have you had a chance to talk with anyone lately?
+Type “talk to Caspian Osei” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > cancel
@@ -700,23 +702,15 @@ Cancelled.
 > wait until evening
 
 You wait.
-Imani Kowalski goes out of sight.
-Imani Kowalski comes back into view, to the north.
-You stop waiting. Imani Kowalski passes close by.
+Caspian Osei goes out of sight.
+It is evening now. The mint planter is now putting out new leaves.
+  • Imani Kowalski comes back into view, to the south.
 
 > wait until evening
-
-You wait.
-Imani Kowalski goes out of sight.
-  • To the north: the baker and the porter.
-You stop waiting. Luis Moreau passes close by.
+It is already evening.
 
 > wait until evening
-
-You wait.
-Luis Moreau goes out of sight.
-It is evening now.
-  • Julia Achterberg comes back into view, to the south.
+It is already evening.
 
 > time
 Day 1 of spring, year 1, 17:00 (evening).
@@ -728,8 +722,10 @@ The day so far: I brought the clerk what he'd asked for. The afternoon passed pl
 
 You wait.
   • To the north: the baker and the porter.
+Imani Kowalski goes out of sight.
+Julia Achterberg comes back into view, to the south.
 Julia Achterberg goes out of sight.
-It is late evening now. The mint planter is now putting out new leaves.
+It is late evening now.
 
 > time
 Day 1 of spring, year 1, 20:00 (late evening).
@@ -763,8 +759,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
-Looking back on the day: I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
-Your good spirits settle.
+Looking back on the day: I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The evening passed pleasantly on the street.
 You wake up.
 
 > time
@@ -773,6 +768,7 @@ Day 2 of spring, year 1, 4:08 (night).
 > wait until morning
 
 You wait.
+Your good spirits settle.
 It is morning now.
 
 > time
@@ -802,19 +798,20 @@ You're hungry.
 Y @             /aa * T
 . T             #   ? .
 a .             ?   ? ?
-+ .             ?   ? ?
-? .             ?   ? ?
-? .             ?   ? ?
-? c*            ?   ? ?
++ c*            ?   ? ?
 ? ************c ?   ? ?
+? .             ?   ? ?
+? .             ?   ? ?
+? .             ?   ? ?
+? .             ?   ? ?
 ? .             ?   ? ?
 
 > wait 90
 
 You wait.
 The baker is smiling.
-Julia Achterberg comes back into view, to the south.
-Julia Achterberg goes out of sight.
+Imani Kowalski comes back into view, to the south.
+Imani Kowalski goes out of sight.
   • To the south: the clerk.
 The baker looks preoccupied.
 The clerk sits down.
@@ -882,5 +879,5 @@ Chapter 1 — A familiar town
 “All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
-I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The night passed peacefully at home.
+I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The evening passed pleasantly on the street. The night passed peacefully at home.
 ```

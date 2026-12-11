@@ -1,5 +1,9 @@
 # Printouts
 
+## The constable (version 262, 10 December 2026)
+
+[`town-42-the-constable.md`](town-42-the-constable.md) shows the town's law: a police station on the street, a constable at its desk who answers 999 from the street phone, and another walking the beat. [`town-42-base-game.md`](town-42-base-game.md) was played again on 262. Its village now has a constable, so it talks with the new greengrocer, Caspian Osei. The other printouts were played on earlier versions; they'll be played again once old saves are dropped, after law and combat.
+
 ## A large town's first day (versions 260–261, 10 December 2026)
 
 [`town-42-large-first-day.md`](town-42-large-first-day.md) is the first big town: 159 people on five streets, played live for a day on seed 42. The first play, on 260, found waits that stopped every few minutes, walks told square by square, the street unnamed and a wordy journal. Version 261 fixed those, and a second play, recorded here, also found and fixed "go home" from inside a shop.

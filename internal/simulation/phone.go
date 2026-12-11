@@ -69,6 +69,9 @@ func (b *Town) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFa
 		}
 		return spatialEffect{}, b.actionFail("number_unknown", "fail-number-unknown", "You need a telephone number they shared with you.")
 	}
+	if ref == b.stationPhoneID() && b.Law != nil {
+		return b.callStation(view) // law.go
+	}
 	number, destination := b.phoneLine(ref)
 	from := b.outgoingPhone(view, destination)
 	if from == "" {

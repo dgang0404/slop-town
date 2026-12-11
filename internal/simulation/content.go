@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // Content packs (docs/plans/mods.md, docs/content-packs.md). The base game
@@ -54,6 +56,7 @@ type Pack struct {
 	FamilyNames      *ListEdit[NameEntry]
 	StreetNames      *ListEdit[NameEntry]
 	Businesses       *ListEdit[BusinessKind]
+	Laws             *ListEdit[catalog.LawOffice] // The town's law: a pack's list replaces the catalog's (law.go).
 	Epigraphs        *ListEdit[Epigraph]
 	Settings         *ListEdit[SettingLine] // The world and how the street began (setting.go).
 	Weapons          *ListEdit[Weapon]      // The mystery's (mystery.go).
@@ -72,20 +75,21 @@ type TownContent struct {
 	BasementReasons  []HardLuck
 	QuestWants       []QuestWant
 	Keepsakes        []Keepsake
-	GivenNames       []NameEntry       `json:",omitempty"` // Empty in saves made before townVersion.
-	FamilyNames      []NameEntry       `json:",omitempty"`
-	StreetNames      []NameEntry       `json:",omitempty"` // Empty in saves made before streetVersion.
-	Businesses       []BusinessKind    `json:",omitempty"` // Empty in saves made before businessVersion.
-	Epigraphs        []Epigraph        `json:",omitempty"` // Empty in saves made before narratorVersion.
-	Settings         []SettingLine     `json:",omitempty"` // Empty in saves made before settings; the base list then (setting.go).
-	Weapons          []Weapon          `json:",omitempty"` // A mystery's only (mystery.go); the base game has none.
-	Motives          []Motive          `json:",omitempty"`
-	MysteryNarration []NarrationLine   `json:",omitempty"`
-	Values           []Value           `json:",omitempty"` // Empty in saves made before valuesVersion.
-	Goals            []Goal            `json:",omitempty"` // Empty in saves made before goalsVersion.
-	Plays            []Play            `json:",omitempty"` // Empty in saves made before plays; the base list then.
-	Themes           []string          `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
-	Voice            map[string]string `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
+	GivenNames       []NameEntry         `json:",omitempty"` // Empty in saves made before townVersion.
+	FamilyNames      []NameEntry         `json:",omitempty"`
+	StreetNames      []NameEntry         `json:",omitempty"` // Empty in saves made before streetVersion.
+	Businesses       []BusinessKind      `json:",omitempty"` // Empty in saves made before businessVersion.
+	Laws             []catalog.LawOffice `json:",omitempty"` // A pack's laws; empty for the catalog's (law.go).
+	Epigraphs        []Epigraph          `json:",omitempty"` // Empty in saves made before narratorVersion.
+	Settings         []SettingLine       `json:",omitempty"` // Empty in saves made before settings; the base list then (setting.go).
+	Weapons          []Weapon            `json:",omitempty"` // A mystery's only (mystery.go); the base game has none.
+	Motives          []Motive            `json:",omitempty"`
+	MysteryNarration []NarrationLine     `json:",omitempty"`
+	Values           []Value             `json:",omitempty"` // Empty in saves made before valuesVersion.
+	Goals            []Goal              `json:",omitempty"` // Empty in saves made before goalsVersion.
+	Plays            []Play              `json:",omitempty"` // Empty in saves made before plays; the base list then.
+	Themes           []string            `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
+	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
 }
 
 var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
@@ -137,6 +141,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.Businesses, err = applyList(c.Businesses, p.Businesses, func(k BusinessKind) string { return k.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, businesses: %w", p.Ref.ID, err)
+		}
+		if c.Laws, err = applyList(c.Laws, p.Laws, func(o catalog.LawOffice) string { return o.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, laws: %w", p.Ref.ID, err)
 		}
 		if c.Epigraphs, err = applyList(c.Epigraphs, p.Epigraphs, func(e Epigraph) string { return e.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, epigraphs: %w", p.Ref.ID, err)
@@ -305,6 +312,11 @@ func (c *TownContent) validate() error {
 	}
 	if len(c.Epigraphs) > 0 {
 		if err := checkList("epigraphs", c.Epigraphs, func(e Epigraph) string { return e.ID }, validEpigraph); err != nil {
+			return err
+		}
+	}
+	if len(c.Laws) > 0 {
+		if err := checkList("laws", c.Laws, func(o catalog.LawOffice) string { return o.ID }, validLawOffice); err != nil {
 			return err
 		}
 	}

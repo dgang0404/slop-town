@@ -40,6 +40,9 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 		}
 		for i := range b.Businesses {
 			k := b.kindOf(&b.Businesses[i])
+			if b.isStation(&b.Businesses[i]) {
+				continue // The law's (law.go).
+			}
 			if !fromCatalog(k) {
 				t.Fatal(seed, k)
 			}

@@ -79,8 +79,8 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "shops.sqlite")
 	input := "difficulty\n" + strings.Repeat("wait\n", 140) + strings.Repeat("go into the bookshop\n", 12) + "look\n"
 	out := playSave(t, save, input, "-second-table", "-seed", "42", "-town", "town", "-businesses", "2")
-	if !strings.Contains(out, "Besides the bakery, the town has a bookshop and a greengrocer's.") || !strings.Contains(out, "You go into the bookshop.") ||
-		!strings.Contains(out, "You see Nadia Adeyemi here.") {
+	if !strings.Contains(out, "Besides the bakery, the town has a bookshop, a greengrocer's and a police station.") || !strings.Contains(out, "You go into the bookshop.") ||
+		!strings.Contains(out, "You see Priya Popescu here.") {
 		t.Fatal(out)
 	}
 	var stdout, stderr bytes.Buffer
@@ -89,7 +89,7 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 		t.Fatal(code, stdout.String(), stderr.String())
 	}
 	if code := runTown([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||
-		!strings.Contains(stderr.String(), "at most 5 businesses") {
+		!strings.Contains(stderr.String(), "at most 4 businesses") {
 		t.Fatal(code, stderr.String())
 	}
 }
@@ -107,7 +107,7 @@ func TestTheNarrator(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	chronicle := stdout.String()
-	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Luis Moreau sets off from 2 Honeysuckle Row. [event ") ||
+	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Caspian Osei sets off from 4 Honeysuckle Row. [event ") ||
 		!strings.Contains(chronicle, "Lina Rossi goes into the bakery.") {
 		t.Fatal(chronicle)
 	}

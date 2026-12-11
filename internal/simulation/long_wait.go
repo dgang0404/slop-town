@@ -80,7 +80,7 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 					if b.hasGrief() && b.homeAt(b.Entities[actorID].Placement.Cell) != nil && !earlier.hasTarget(t.Ref) {
 						return true, " " + capitalized(name) + " comes in." // Into the home, not necessarily to you (grief.go).
 					}
-					if b.ContentVersion >= busyStreetVersion && b.bigTown() && b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
+					if b.ContentVersion >= busyStreetVersion && (b.bigTown() || b.onBeat(t.Ref)) && b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
 						continue // A busy street: only someone who matters to you stops a wait (long_wait.go).
 					}
 					if b.ContentVersion >= passingByVersion && b.isTownsfolk(t.Ref) {

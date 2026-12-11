@@ -35,6 +35,7 @@ type wordIndex struct {
 	identities       []catalog.CastIdentity
 	attractions      []string
 	streetBusinesses []catalog.StreetBusiness
+	lawOffices       []catalog.LawOffice
 	hands            map[string][]catalog.HandRole // Each workplace's extra roles for a big town's hands.
 }
 
@@ -237,6 +238,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		c.goods[kind] = made
 	}
 	if err := goods.Err(); err != nil {
+		return nil, err
+	}
+	if err := c.readLawOffices(ctx, conn); err != nil {
 		return nil, err
 	}
 	if err := c.readStreetBusinesses(ctx, conn); err != nil {
@@ -550,6 +554,34 @@ func (c *wordIndex) readStreetBusinesses(ctx context.Context, conn *sql.Conn) er
 		c.streetBusinesses = append(c.streetBusinesses, row)
 	}
 	return rows.Err()
+}
+
+func (c *wordIndex) readLawOffices(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT kind,name,job_name,number,opens,closes FROM law_office ORDER BY list_order")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var row catalog.LawOffice
+		if err := rows.Scan(&row.ID, &row.Name, &row.Job, &row.Number, &row.Opens, &row.Closes); err != nil {
+			return err
+		}
+		c.lawOffices = append(c.lawOffices, row)
+	}
+	return rows.Err()
+}
+
+// LawOffices are the catalog's kinds of law a town may have.
+func LawOffices() ([]catalog.LawOffice, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	if len(c.lawOffices) == 0 {
+		return nil, fmt.Errorf("missing law offices")
+	}
+	return slices.Clone(c.lawOffices), nil
 }
 
 // readHands reads the roles a big town's workplace hires hands for.

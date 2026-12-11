@@ -228,7 +228,9 @@ type Town struct {
 	kindCache         map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
 	kindCacheKey      kindCacheKey
 	phraseUse         map[phraseKey]bool          // Whether each phrase applies at this version (action_wording.go); not saved.
+	lawOfficers       []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	handRoles         []catalog.HandRole          // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
+	Law               *catalog.LawOffice          `json:",omitempty"` // The town's law, from lawVersion (law.go).
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
@@ -265,6 +267,7 @@ type TownSetup struct {
 	PlayerRoleAbilities func(string) ([]catalog.RoleAbilityDelta, error)                  `json:"-"`
 	CastIdentity        func(func(string) uint64) (catalog.CastIdentity, error)           `json:"-"`
 	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                          `json:"-"`
+	LawOffices          func() ([]catalog.LawOffice, error)                               `json:"-"`
 	Resident            bool
 	Practice            bool // Includes both workers in a bakery with use-based endurance.
 	Workroom            bool // Add a linked workroom to a generated bakery.
@@ -426,6 +429,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// lawVersion (262, in law.go): a police station, its constables on patrol, and its number.
 	// busyStreetVersion (261, in long_wait.go): in a big town only someone who matters stops a wait by passing.
 	// sizesVersion (260, in preview.go): large towns of 150 to 200 and cities of 250 to 420, with a shorter opening.
 	// workForAllVersion (259, in staff.go): a big town's businesses hire until about two in three grown-ups work.
@@ -548,7 +552,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = busyStreetVersion
+	latestContentVersion = lawVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -593,8 +597,19 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if !setup.beforeFamilies && !setup.beforeLocationIDs {
 			b.ContentVersion = locationIDVersion
 		}
+		withLaw := !setup.beforeFamilies && !setup.beforeLocationIDs && latestContentVersion >= lawVersion
+		if withLaw {
+			b.lawOfficers = b.pickOfficers() // Before the shops, which take whoever's left (law.go).
+		}
 		if err := b.addBusinesses(chosen); err != nil {
 			return nil, err
+		}
+		if withLaw {
+			office, err := setup.lawOffice(b.Seed)
+			if err != nil {
+				return nil, err
+			}
+			b.addLaw(office) // Its station after the shops, last on the list.
 		}
 		b.addStreet()
 		b.ContentVersion = latestContentVersion

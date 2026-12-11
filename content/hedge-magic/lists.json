@@ -30,6 +30,9 @@
     {"id": "apothecary", "name": "apothecary", "job": "apothecary", "opens": 8, "closes": 18},
     {"id": "charm-shop", "name": "charm shop", "job": "charm-maker", "opens": 10, "closes": 17}
   ]},
+  "laws": {"entries": [
+    {"id": "warden-lodge", "name": "warden's lodge", "job": "warden", "number": "777", "opens": 8, "closes": 18}
+  ]},
   "epigraphs": {"entries": [
     {"id": "isle-full-of-noises", "text": "Be not afeard; the isle is full of noises, sounds and sweet airs, that give delight and hurt not.", "source": "The Tempest, Act 3, Scene 2"},
     {"id": "wild-thyme", "text": "I know a bank where the wild thyme blows.", "source": "A Midsummer Night's Dream, Act 2, Scene 1"},

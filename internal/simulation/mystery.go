@@ -190,7 +190,9 @@ func (b *Town) addMystery() error {
 		}
 	}
 	for _, bz := range b.Businesses {
-		spots = append(spots, Placement{Cell: bz.Entry})
+		if !b.isStation(&bz) { // Not under the law's nose (law.go).
+			spots = append(spots, Placement{Cell: bz.Entry})
+		}
 	}
 	spots = append(spots, Placement{HolderID: b.supplyHolderID()})
 	shuffle(b.Seed, "mystery/spots", spots)

@@ -36,6 +36,9 @@ func init() {
 		if setup.CastIdentity == nil {
 			setup.CastIdentity = lexicon.CastIdentity
 		}
+		if setup.LawOffices == nil {
+			setup.LawOffices = lexicon.LawOffices
+		}
 		if setup.StreetBusinesses == nil {
 			setup.StreetBusinesses = lexicon.StreetBusinesses
 		}

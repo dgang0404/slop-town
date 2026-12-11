@@ -67,6 +67,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if b.hasNeeds() && !b.worksShifts(id) {
 		return b.neededOuting(id, e, tick, act) // Chosen by need (needs.go).
 	}
+	if effect, ok := b.patrol(id, e, tick, act); ok {
+		return effect // On the beat (law.go).
+	}
 	place, start, until := b.outingPlan(id, day)
 	there := b.inPlace(at, place) || at.FloorID == place && b.businessOn(place) != nil
 	// A worker goes before opening; a visitor only while the place is open.
@@ -118,8 +121,8 @@ func (b *Town) outingPlan(id string, day int64) (place string, start, until int6
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
-		if start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) {
-			places = append(places, bz.FloorID)
+		if start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.isStation(bz) {
+			places = append(places, bz.FloorID) // Nobody calls at the station for the company (law.go).
 		}
 	}
 	if len(places) > 1 {
@@ -280,7 +283,7 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if k := b.kindOf(bz); start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) {
+		if k := b.kindOf(bz); start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.isStation(bz) {
 			options = append(options, option{bz.FloorID, []string{needCompany}})
 		}
 	}

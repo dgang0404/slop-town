@@ -1,0 +1,21 @@
+look
+call the police station
+wait until morning
+call the police station
+go into the police station
+talk to Julia Achterberg
+3
+go out
+wait until noon
+time
+talk to Lina Rossi
+3
+wait until noon
+wait until noon
+wait until noon
+wait until noon
+time
+go home
+wait until evening
+story
+quit

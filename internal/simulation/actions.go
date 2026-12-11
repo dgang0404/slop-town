@@ -31,6 +31,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		switch {
 		case action == ActionGoInto:
 			args.Target = b.placeName(args.Target)[len("the "):] // A place, named as the player would say it.
+		case action == ActionCall && b.Law != nil && args.Target == b.stationPhoneID():
+			args.Target = b.Law.Name // “call the police station” (law.go).
 		case args.Target != "":
 			args.Target = b.Entities[args.Target].Name
 		}

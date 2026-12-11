@@ -35,8 +35,8 @@ walk to the mint planter
 examine the mint planter
 go into the greengrocer's
 look
-hi luis moreau
-talk to luis moreau
+hi caspian osei
+talk to caspian osei
 5
 2
 1
@@ -59,8 +59,8 @@ talk to the clerk
 2
 cancel
 wait until evening
-hi imani kowalski
-talk to imani kowalski
+hi caspian osei
+talk to caspian osei
 5
 2
 cancel
