@@ -227,7 +227,7 @@ You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
 Looking back on the day: The day passed quietly at home.
-You wake up.
+You wake up. You slept badly.
 
 > time
 Day 2 of spring, year 1, 4:05 (night).

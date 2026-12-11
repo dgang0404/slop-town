@@ -180,6 +180,10 @@ func (b *Town) struck(event Event) {
 	}
 	b.irritate(&e, victim, 2)
 	b.Entities[victim] = e
+	if a, ok := b.Entities[attacker]; ok && b.sleepQualityOn() {
+		a.WrongAt = event.Tick // Weighs on their night (sleep_quality.go).
+		b.Entities[attacker] = a
+	}
 	b.trustLess(victim, attacker, 2)
 	b.coolTo(victim, attacker)
 	b.coolTo(victim, attacker)

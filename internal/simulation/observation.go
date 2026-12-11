@@ -403,6 +403,9 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 	if actor.Hungry && b.hungerOn() {
 		lines = append(lines, b.perceptionDescription(Hungry)) // hunger.go
 	}
+	if actor.Irritable && b.sleepQualityOn() {
+		lines = append(lines, b.perceptionDescription(Irritable)) // sleep_quality.go
+	}
 	var nearby []string // Anything on another floor that nobody holds is out of sight: no need to sort it.
 	for id, e := range b.Entities {
 		if e.Placement.HolderID != "" || e.Placement.Cell.FloorID == at.FloorID {

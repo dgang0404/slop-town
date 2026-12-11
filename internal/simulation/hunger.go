@@ -27,12 +27,13 @@ const Hungry PerceptionKind = "hungry"
 func (b *Town) hungerOn() bool { return b.sized() && b.nightOn() }
 
 // woke marks someone waking: hungry if they haven't eaten since they last woke.
-func (b *Town) woke(e *SpatialEntity, tick int64) {
+func (b *Town) woke(id string, e *SpatialEntity, tick int64) {
 	if !b.hungerOn() {
 		return
 	}
 	e.Hungry = e.Hungry || e.AteBy <= e.WokeAt
 	e.WokeAt = tick
+	b.sleptOff(id, e) // sleep_quality.go
 }
 
 // hungerTurn makes anyone a whole day awake without a meal hungry.

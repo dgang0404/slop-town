@@ -36,6 +36,7 @@ var receiptDescriptions = map[PerceptionKind]string{
 	WantCompany:        "You'd like some company.",
 	WantSolitude:       "You'd like some time to yourself.",
 	Hungry:             "You're hungry.",
+	Irritable:          "You're irritable.",
 	WantAir:            "You feel cooped up.",
 	WantFamily:         "You miss your family.",
 	WantEase:           "You could do with a sit-down.",

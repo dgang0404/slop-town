@@ -128,4 +128,15 @@ func TestTakenAwaySeen(t *testing.T) {
 	if slices.ContainsFunc(b.Callouts, func(o Callout) bool { return o.Offender == offender }) {
 		t.Fatal("still after them", b.Callouts)
 	}
+	// It's a moment of both their stories.
+	visit := func(f func(Event) error) error { return f(taken) }
+	for who, want := range map[string]Beat{witness: {Kind: BeatSawTaken, With: offender}, offender: {Kind: BeatTaken, With: officers[0]}} {
+		beats, err := b.Beats(who, visit)
+		if err != nil || !slices.ContainsFunc(beats, func(x Beat) bool { return x.Kind == want.Kind && x.With == want.With }) {
+			t.Fatal(who, "has no", want.Kind, "beat:", beats, err)
+		}
+	}
+	if b.Entities[offender].WrongAt != 600 {
+		t.Fatal("the blow doesn't weigh on them", b.Entities[offender].WrongAt)
+	}
 }

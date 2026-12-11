@@ -8,7 +8,7 @@ After Pablo Kim is found, the bookseller Leila Kowalski gives an alibi naming An
 
 Background: a culprit's way of handling fear is drawn from the seed, and trusting a sweetheart doesn't guarantee a confession. Leila doesn't confide; fearing the player after being asked about last night, they leave the kettle at the far end of the street that night, where the player finds it. This playthrough doesn't demonstrate a successful overhearing; it shows the wait coming to nothing.
 
-**Still to fix.** The day's story ends with the player naming Leila, not with seeing her taken away: seeing an arrest isn't yet a moment of the story.
+From food and sleep step 8 (11 December 2026), seeing an arrest is a moment of the story, and the day's story ends “I worked out it was Leila Kowalski, and said so. I saw Leila Kowalski taken away.” The player also feels how they slept: badly the first night, and barely at all the second, after going to bed hungry on the day the body was found. They wake irritable.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-28-overhearing.txt](scripts/town-28-overhearing.txt). To play it again:
 
@@ -103,7 +103,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the dresser.
 You lie down and go to sleep.
-You wake up.
+You wake up. You slept badly.
 
 > time
 Day 1 of spring, year 1, 16:10 (afternoon).
@@ -340,7 +340,7 @@ You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
 Looking back on the day: Word came that Pablo Kim had died. Nothing happened all afternoon on the street.
-You wake up.
+You wake up, having barely slept.
 
 > time
 Day 2 of spring, year 1, 23:19 (night).
@@ -369,7 +369,7 @@ You reach Pablo Kim.
 
 > look
 You are on the street.
-You're hungry.
+You're hungry. You're irritable.
   • To the southwest: the closed door of number 11.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the north: the open wooden food stand, the open laying coop, and the street phone.
@@ -431,7 +431,7 @@ You go into the bookshop.
 
 > look
 You are in the bookshop.
-You're hungry.
+You're hungry. You're irritable.
   • To the east: the counter.
   • Beside you: Leila Kowalski and the flat iron.
   • You carry the copper kettle.
@@ -486,7 +486,7 @@ Ana Kim takes Leila Kowalski away to the police station.
 You wait.
 
 > story
-The day so far: I found the copper kettle, and it bore the mark of what had been done. Nothing happened all morning on the street. I worked out it was Leila Kowalski, and said so.
+The day so far: I found the copper kettle, and it bore the mark of what had been done. Nothing happened all morning on the street. I worked out it was Leila Kowalski, and said so. I saw Leila Kowalski taken away.
 
 > quit
 ```

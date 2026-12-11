@@ -105,7 +105,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the dresser.
 You lie down and go to sleep.
-You wake up.
+You wake up. You slept badly.
 
 > time
 Day 1 of spring, year 1, 16:10 (afternoon).

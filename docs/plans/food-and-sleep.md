@@ -51,7 +51,7 @@ Each step is its own content version, built and printed in order.
 7. **Homes for the street cast.** The workplace's staff and the guest and the clerk get flats on the street, and eat, sleep and wake like anyone (version 253, the owner's decision of 10 December 2026).
 Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and combat](law-and-combat.md), before step 8.
 
-8. **Sleep quality.** Worked out from the day, with guilt by nature, a boost on a 5 and an ailment on a 1.
+8. ~~**Sleep quality.**~~ Worked out from the day, with guilt by nature, a boost on a 5 and an ailment on a 1. Built 11 December 2026.
 9. **Practice made to count.** Sleep makes the day's practice count, and food fuels hard work.
 10. **Sleep length.** Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake.
 11. **Waits.** Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting.
@@ -266,3 +266,41 @@ Printouts: all ten scripts were checked, and seven needed changes.
 - the town validates throughout.
 
 All 300 mystery seeds stay solvable. Of 30 seeds, watching now solves 23 (14 before), since the table is empty late at night.
+
+## Step 8 — sleep quality (11 December 2026)
+
+How well someone sleeps, 1 to 5, is worked out as they lie down, from the day since they last woke (`sleep_quality.go`). It's hidden: the player only feels the result. The same rules hold for the player and the townsfolk.
+- **Worse, a point each:**
+  - going to bed without having eaten since waking;
+  - tired out from walking, with no rest;
+  - upset: low in spirits, worn out by people, grieving, or, since waking, having seen someone fall or struck, heard of a death, or been hurt;
+  - going to bed very late, between one and five in the morning.
+- **Guilt varies by person.** Someone who since waking struck a blow, made up a rumour or did the mystery's deed:
+  - lies awake if they're careful or focused (two points);
+  - sleeps fine if they're prickly and easygoing;
+  - otherwise the seed decides whether it costs them a point.
+- **Better, a point each:** having eaten since waking; work that counted as practice; a friendly talk that counted toward charm; good spirits at bedtime.
+- **The night.** Three or more points better than worse is a 5, one or two a 4, even a 3, one or two worse a 2, three or more a 1. One night in six the seed moves it a step. A 5 only follows a good day, and a 1 only a bad one.
+- **Waking.**
+  - A 5 lifts the mood a step: “You wake up rested.”
+  - A 4 is “You wake up. You slept well.”, and a 2 “You wake up. You slept badly.”
+  - A 1 lowers the mood a step and brings on the irritable ailment: “You wake up, having barely slept.”, and “You're irritable.” is felt until a night of 3 or better puts it right.
+- **Not yet.** The plan's poor bed and calm evening aren't counted: beds don't differ yet, and the evening is judged by the mood at bedtime. A sleeper woken by a knock keeps the night they lay down to. The developer profile doesn't show sleep, as it doesn't show hunger.
+
+**Seeing an arrest** (the owner's decision of 11 December 2026) is now a moment of the story for both sides: “I saw Leila Kowalski taken away.”, and for the one taken, “Julia Achterberg took me away to the cell.” (`beats.go`).
+
+**No new content version.** Since the old-save clean-up, a sized town gains a new rule as it plays: a save made before this step sleeps by it from its next night.
+
+Tests:
+- `TestSleepQualityFromTheDay` checks:
+  - a good day sleeps 4 or 5, a bad one 1 or 2, an even one 2 to 4, and each of 5, 1, 2 and 4 occurs;
+  - guilt keeps the careful awake and leaves the callous alone;
+  - a 1 makes someone irritable and lowers their mood, a fair night puts it right, and a 5 lifts the mood.
+- `TestEveryoneSleepsWellOrBadly` checks that the townsfolk's nights vary, and that the player, after a day without food, never sleeps well and feels “You're irritable.”
+- `TestTakenAwaySeen` now checks that the arrest is a moment of the story for the witness and for the one taken, and that the blow weighs on the one who struck it.
+
+Printouts: seven gained how the player slept, and nothing else changed. Base game: after the errand and a pleasant afternoon, “You wake up. You slept well.” Ordinary day: rested the first night, barely slept after going back to bed at four, and irritable. Overhearing's story now ends “I saw Leila Kowalski taken away.” A fight, taken away and the other law printouts are unchanged.
+
+Found by the full suite: a sleepless night that brought a good mood back to even left the mood's fade running, which the save check rejects (`TestConfrontingALie`). The fade now follows the new mood, as every other change of mood does, and `TestSleepQualityFromTheDay` checks it.
+
+Checks: `go test ./...` passed (simulation about 22 minutes). Every printout replays exactly, and the base-game printout was read again. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

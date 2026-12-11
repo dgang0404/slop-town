@@ -579,7 +579,7 @@ You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
 Looking back on the day: Nothing happened all morning on the street. Nothing happened all afternoon on the street.
-You wake up.
+You wake up rested.
 
 > time
 Day 2 of spring, year 1, 4:06 (night).
@@ -617,7 +617,7 @@ You head home to your house. You are in your living room.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-You wake up.
+You wake up, having barely slept.
 
 > time
 Day 2 of spring, year 1, 12:13 (around noon).
@@ -634,7 +634,7 @@ It is already around noon.
 
 > look
 You are on the street.
-You're hungry.
+You're hungry. You're irritable.
   • Inside the confectionery: the confectionery phone, the chef, the salesperson, and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open wooden door.

@@ -254,6 +254,11 @@ func (b *Town) recordRumor(event Event) bool {
 			return b.recordAlibi(event)
 		}
 		w, about, from := rumorFields(event)
+		if x.Statement.Intent == rumorIntent && b.sleepQualityOn() {
+			liar := b.Entities[event.ActorID]
+			liar.WrongAt = event.Tick // A made-up rumour weighs on their night (sleep_quality.go).
+			b.Entities[event.ActorID] = liar
+		}
 		b.appendSighting(event.Payload.Target, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID,
 			Action: ActionSpeak, Witness: w, About: about, From: from})
 		return true

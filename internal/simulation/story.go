@@ -34,7 +34,7 @@ const (
 
 // beatWeights is how much each kind of beat weighs before its feeling, hope and novelty.
 var beatWeights = map[string]int{
-	BeatDeath: 6, BeatFoundDead: 7, BeatSawFall: 7, BeatWeapon: 6, BeatConfided: 8, BeatOverheard: 8, BeatCaught: 7, BeatConfessed: 8, BeatConfront: 4, BeatCalledOut: 5, BeatGoal: 8, BeatSolved: 8, BeatEscaped: 7, BeatAccusedBy: 6, BeatAccused: 5, BeatLieFound: 5, BeatSlip: 4,
+	BeatDeath: 6, BeatFoundDead: 7, BeatSawFall: 7, BeatTaken: 7, BeatSawTaken: 6, BeatWeapon: 6, BeatConfided: 8, BeatOverheard: 8, BeatCaught: 7, BeatConfessed: 8, BeatConfront: 4, BeatCalledOut: 5, BeatGoal: 8, BeatSolved: 8, BeatEscaped: 7, BeatAccusedBy: 6, BeatAccused: 5, BeatLieFound: 5, BeatSlip: 4,
 	BeatMet: 3, BeatLetIn: 3, BeatCondoled: 4, BeatCondoledBy: 4, BeatSympathyHeard: 3, BeatHelped: 4, BeatHelpedBy: 4, BeatPlace: 2, BeatRumor: 2, BeatAlibi: 2, BeatHope: 1, BeatFelt: 0,
 }
 

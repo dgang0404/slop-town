@@ -472,6 +472,7 @@ func (b *Town) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actio
 	if !inReach(actor.Placement.Cell, bed.Placement.Cell) {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-walk-to-bed", "Walk to the "+bed.Name+" first.", map[string]string{"name": bed.Name})
 	}
+	b.lieDown(actorID, &actor, b.now) // Before resting clears the day (sleep_quality.go).
 	recovery := EventPayload{
 		ReliefStarted:     b.ContentVersion >= emotionContentVersion && actor.Fatigue == fatigueLimit,
 		EndurancePractice: actor.recoverEndurance(),

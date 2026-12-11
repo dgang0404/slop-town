@@ -194,6 +194,9 @@ type SpatialEntity struct {
 	SleptNight           int64            `json:",omitempty"` // The day whose night they last went to bed (night.go).
 	WokeAt               int64            `json:",omitempty"` // When they last woke (hunger.go).
 	Hungry               bool             `json:",omitempty"` // Not eaten for a waking day: tires sooner, weaker. Hidden but felt (hunger.go).
+	SleepQuality         int              `json:",omitempty"` // How well they slept, or are sleeping, 1 to 5. Hidden (sleep_quality.go).
+	Irritable            bool             `json:",omitempty"` // After a night of 1: a lower mood until a better night. Hidden but felt (sleep_quality.go).
+	WrongAt              int64            `json:",omitempty"` // When they last struck a blow or made up a rumour (sleep_quality.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
@@ -888,6 +891,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validNight(id, e); err != nil { // night.go
+			return err
+		}
+		if err := b.validSleepQuality(id, e); err != nil { // sleep_quality.go
 			return err
 		}
 		if err := b.validHunger(id, e); err != nil { // hunger.go

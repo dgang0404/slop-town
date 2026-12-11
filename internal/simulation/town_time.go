@@ -96,6 +96,9 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 	message := b.longKeepMessage(action)
 	if actor.BusyUntil == b.now {
 		message = b.longFinishMessage(action)
+		if action == ActionSleep {
+			message = b.wakeWords(actor) // How the night went (sleep_quality.go).
+		}
 	}
 	return spatialEffect{kind: "actor_waited", message: message, entityID: actorID, entity: actor}, true
 }
@@ -116,7 +119,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	}
 	if actor.Asleep && (actor.BusyWith != ActionSleep || actor.BusyUntil <= tick) {
 		actor.Asleep = false // Done sleeping, or doing something else: awake (night.go).
-		b.woke(&actor, tick) // hunger.go
+		b.woke(actorID, &actor, tick) // hunger.go
 	}
 	b.Entities[actorID] = actor
 	if actor.BusyWith == "" || actor.BusyUntil <= tick {

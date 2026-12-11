@@ -89,6 +89,7 @@ func (b *Town) bedtime(id string, e SpatialEntity, tick int64, act func(Proposal
 	at, home := e.Placement.Cell, b.homeOf(id)
 	switch {
 	case b.homeAt(at) == home:
+		b.lieDown(id, &e, tick) // sleep_quality.go
 		e.Asleep, e.WakeAt, e.SleptNight = true, b.wakeTick(id, day), day
 		return spatialEffect{kind: "actor_slept", entityID: id, entity: e}, true
 	case b.homeAt(at) != nil || b.businessAt(at) != nil:
@@ -119,7 +120,7 @@ func (b *Town) wakeUp(tick int64) {
 			continue // The player wakes when they stop sleeping (town_time.go).
 		}
 		e.Asleep, e.WakeAt = false, 0
-		b.woke(&e, tick) // hunger.go
+		b.woke(id, &e, tick) // hunger.go
 		b.Entities[id] = e
 	}
 	b.hungerTurn(tick)

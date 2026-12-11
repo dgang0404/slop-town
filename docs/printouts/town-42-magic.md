@@ -761,7 +761,7 @@ You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
 Looking back on the day: I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The evening passed pleasantly on the street.
-You wake up.
+You wake up. You slept well.
 
 > time
 Day 2 of spring, year 1, 4:08 (night).

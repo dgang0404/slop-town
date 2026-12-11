@@ -96,7 +96,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
-You wake up.
+You wake up, having barely slept.
 
 > time
 Day 1 of spring, year 1, 15:43 (afternoon).
@@ -119,7 +119,7 @@ You go out onto the street.
 
 > look
 You are on the street.
-You're hungry.
+You're hungry. You're irritable.
   • Inside the bakeshop: the bakeshop phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
