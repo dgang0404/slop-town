@@ -28,8 +28,8 @@
     },
     ".": {
       "label": "Open ground",
-      "image": "1-0.png",
-      "color": "#6b7b6e"
+      "image": "16-0.png",
+      "color": "#61695c"
     },
     "?": {
       "label": "Out of sight",

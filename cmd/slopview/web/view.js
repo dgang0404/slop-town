@@ -30,6 +30,7 @@ function square(symbols) {
   cell.className = "cell";
   cell.setAttribute("role", "cell");
   cell.classList.toggle("fog", symbols === "?");
+  cell.classList.toggle("ground", symbols === ".");
   cell.classList.toggle("player", symbols.includes("@"));
   const counts = new Map();
   for (const symbol of symbols) counts.set(symbol, (counts.get(symbol) || 0) + 1);
@@ -54,6 +55,42 @@ function square(symbols) {
   return cell;
 }
 
+// Preserve the first sighting's place in the account, even when other lines
+// separate two eggs of the same kind. Only combine eggs in the same holder.
+function groupEggs(lines) {
+  const countsByHolder = new Map();
+  const result = [];
+  for (const line of lines) {
+    const match = /^You see (?:the|an?) ((?:[^.]+? )?egg) in ((?:the|your) [^.]+)\.$/.exec(line);
+    if (!match) {
+      result.push(line);
+      continue;
+    }
+    const [, name, holder] = match;
+    if (!countsByHolder.has(holder)) {
+      countsByHolder.set(holder, {index: result.length, counts: new Map()});
+      result.push(line);
+    }
+    const {counts} = countsByHolder.get(holder);
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  for (const [holder, {index, counts}] of countsByHolder) {
+    const items = [];
+    for (const [name, count] of counts) {
+      if (count === 1) {
+        items.push((/^[aeiou]/i.test(name) ? "an " : "a ") + name);
+      } else {
+        items.push((countWords[count] ?? count) + " " + name + "s");
+      }
+    }
+    result[index] = "In " + holder + ": " + listFormat.format(items) + ".";
+  }
+  return result;
+}
+
+const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const listFormat = new Intl.ListFormat("en-US", {type: "conjunction"});
+
 function draw(view) {
   const rows = view.grid.trim().split("\n").map(line => {
     const row = document.createElement("div");
@@ -71,7 +108,7 @@ function draw(view) {
     if (inner.left < outer.left || inner.right > outer.right) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
   }
   const paragraphs = [];
-  const lines = view.text.split("\n").filter(Boolean);
+  const lines = groupEggs(view.text.split("\n").filter(Boolean));
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
     let end = i + 1;
