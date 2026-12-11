@@ -1,5 +1,9 @@
 # Printouts
 
+## Turning back time (version 266, 10 December 2026)
+
+[`town-42-turning-back-time.md`](town-42-turning-back-time.md): taken to the cell after a fight, the player uses the station's keepsake to turn time back to just before they struck. Nobody remembers, and a note in their pocket counts it. From this version [taken away](town-42-taken-away.md) also shows the keepsake's offer.
+
 ## Taken away (version 265, 10 December 2026)
 
 [`town-42-taken-away.md`](town-42-taken-away.md): the player starts a fight and goes home. An officer knocks and takes them to the cell for three hours, then lets them out. From this version [a fight](town-42-a-fight.md) plays out differently, since the law now comes; it will be recorded again at the old-save clean-up.

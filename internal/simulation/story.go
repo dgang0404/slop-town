@@ -261,7 +261,7 @@ func (c *Coordinator) StoryOf(actor string) ([]StoryMoment, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.town.Story(actor, func(record func(Event) error) error {
-		for _, e := range c.events {
+		for _, e := range c.kept() {
 			if err := record(e); err != nil {
 				return err
 			}

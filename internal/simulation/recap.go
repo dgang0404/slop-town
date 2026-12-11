@@ -130,7 +130,7 @@ func (c *Coordinator) Recap(actor string) (DayRecap, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.town.Recap(actor, c.clock.Tick(), func(record func(Event) error) error {
-		for _, e := range c.events {
+		for _, e := range c.kept() {
 			if err := record(e); err != nil {
 				return err
 			}

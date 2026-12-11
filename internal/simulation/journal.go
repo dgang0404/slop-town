@@ -402,7 +402,7 @@ func (c *Coordinator) Journal(actor string) ([]JournalEntry, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	visit := func(record func(Event) error) error {
-		for _, e := range c.events {
+		for _, e := range c.kept() {
 			if err := record(e); err != nil {
 				return err
 			}

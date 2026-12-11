@@ -332,6 +332,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 	if town == nil && (p.Action != "fixture_step" || p.ByName || !validID(p.Args.Stream) || p.Args != (ActionArgs{Stream: p.Args.Stream})) {
 		return reject("invalid_request", "Expected a fixture step with a named stream."), nil
 	}
+	if town != nil && p.Action == ActionTurnBack {
+		return s.turnBack(scope, lastSequence, actorID, p, result) // rewind.go
+	}
 	next := *clock
 	next.draws = maps.Clone(clock.draws)
 	if err := next.Advance(1); err != nil {
@@ -376,6 +379,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if err := nextTown.applySpatial(action, primary, &next); err != nil {
 			return reject("resolution_failed", "The action could not be completed."), nil
 		}
+		nextTown.rememberDeed(town, clock, lastSequence, actorID, p, *action) // rewind.go
 		residents, heard, err := nextTown.advanceResidents(&next, *action)
 		if err != nil {
 			return reject("resolution_failed", "The resident could not finish the turn."), nil
@@ -497,6 +501,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				case e.Payload.Target == actorID:
 					interrupted = true
 					result.Message += "\n" + nextTown.arrestMessage(e)
+					if nextTown.Keepsake != "" {
+						result.Message += " " + nextTown.offerLine() // rewind.go
+					}
 				case slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightArrest }):
 					result.Message += "\n" + nextTown.arrestSeenMessage(e)
 				}

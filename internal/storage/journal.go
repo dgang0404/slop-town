@@ -25,7 +25,7 @@ func TownJournal(path string, scope simulation.Scope, actor string) ([]simulatio
 	if err != nil {
 		return nil, err
 	}
-	visit := func(record func(simulation.Event) error) error {
+	visit := simulation.KeptHistory(func(record func(simulation.Event) error) error { // Not what turning back time undid.
 		rows, err := tx.Query("SELECT event FROM timeline_event WHERE world=? AND timeline=? ORDER BY seq", scope.WorldID, scope.TimelineID)
 		if err != nil {
 			return err
@@ -45,7 +45,7 @@ func TownJournal(path string, scope simulation.Scope, actor string) ([]simulatio
 			}
 		}
 		return rows.Err()
-	}
+	})
 	return state.Town.Journal(scope, actor, visit, func(request string) (*simulation.Receipt, error) {
 		return loadReceipt(tx, scope, actor, request)
 	})
@@ -131,7 +131,7 @@ func withTownEvents(path string, scope simulation.Scope, use func(*simulation.To
 	if state.Town == nil {
 		return fmt.Errorf("no saved town")
 	}
-	return use(state.Town, state.Clock.Tick(), func(record func(simulation.Event) error) error {
+	return use(state.Town, state.Clock.Tick(), simulation.KeptHistory(func(record func(simulation.Event) error) error { // Not what turning back time undid.
 		rows, err := tx.Query("SELECT event FROM timeline_event WHERE world=? AND timeline=? ORDER BY seq", scope.WorldID, scope.TimelineID)
 		if err != nil {
 			return err
@@ -151,5 +151,5 @@ func withTownEvents(path string, scope simulation.Scope, use func(*simulation.To
 			}
 		}
 		return rows.Err()
-	})
+	}))
 }

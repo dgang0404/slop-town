@@ -123,7 +123,7 @@ func (c *Coordinator) BookOf(actor string) (Book, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.town.Book(actor, c.clock.Tick(), func(record func(Event) error) error {
-		for _, e := range c.events {
+		for _, e := range c.kept() {
 			if err := record(e); err != nil {
 				return err
 			}

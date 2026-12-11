@@ -238,6 +238,9 @@ type Town struct {
 	Fights            []Fight                     `json:",omitempty"` // Blows of the last hour (fight.go).
 	Reactions         []Reaction                  `json:",omitempty"` // What people are doing about a fight (fight.go).
 	Record            []Offence                   `json:",omitempty"` // Everyone taken away, and for what (arrest.go).
+	Deed              *Deed                       `json:",omitempty"` // The town before the player's blow, while it can still be undone (rewind.go).
+	Keepsake          string                      `json:",omitempty"` // The keepsake offering to turn time back.
+	Note              *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
@@ -436,6 +439,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// rewindVersion (266, in rewind.go): a keepsake in the cell offers to turn time back to before the deed.
 	// arrestVersion (265, in arrest.go): the law comes for whoever started a fight, and holds them a while.
 	// fightVersion (264, in fight.go): attacks settled by rolls, wounds that heal, and reactions by nature.
 	// alarmVersion (263, in alarm.go): shouting for help, and an officer who hears it coming.
@@ -562,7 +566,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = arrestVersion
+	latestContentVersion = rewindVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -969,6 +973,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validArrests(); err != nil { // arrest.go
+		return err
+	}
+	if err := b.validRewind(); err != nil { // rewind.go
 		return err
 	}
 	if !b.validCallouts() { // alarm.go

@@ -166,3 +166,35 @@ Each step is its own content version, built and printed in order.
 **Printout.** [Taken away](../printouts/town-42-taken-away.md), played live in the constable's town.
 
 **Still to do:** an officer's face shows their mood even while making an arrest. The bakery's own staff don't react to fights yet.
+
+### Step 4: turning back time in the cell (version 266, 10 December 2026)
+
+**What's built** (`internal/simulation/rewind.go`):
+- **The deed.** At the player's first blow in a fight, the town keeps a copy of itself and its clock as they were the moment before. If nobody comes for the player, the copy is let go half an hour later.
+- **The offer.** Taken to the cell, the player finds the station's keepsake on the shelf by the bars. It's a different one each time: a brass hourglass, a cracked pocket watch, a snow globe of the town, and so on. It offers to take them back to just before they struck. The player types `turn back time` (or `accept`), or `refuse`.
+- **Turning back time.**
+  - The town and its clock go back to the copy, and everything since is undone: nobody remembers, nobody is hurt, and whatever the player learned since is lost.
+  - Two things carry over: the player's own experience (their stats, and practice toward them), and a folded note in their pocket. `read the folded note` gives "Time turned back once. I attacked Lina Rossi." It counts every turning back and lists each deed.
+- **Refusing** lets the copy go. The player serves their time, and is let out when it's up.
+- **Only the player** is offered it. Townsfolk serve their time.
+- **The history.**
+  - The saved timeline keeps the undone events, so it can still be replayed from any point before the deed.
+  - The turning back records the last event it kept. Everything that tells the story skips what it undid: the journal, the story, the day's look-back, the beats and the chronicle, in memory and in a save. They all go through `KeptHistory`.
+  - Nothing is lost from the record, and nothing undone is told.
+
+**Tests.**
+- `TestTurnBackTime` turns time back twice and checks:
+  - The keepsake is different each time.
+  - The player's wounds, the cell and the town's record are all undone, and the townsperson is no longer hurt.
+  - A point of charm earned in the cell is kept.
+  - The note counts two, and reading it says "twice".
+  - The history the story tells loses everything after the deed.
+  - The town validates and restores.
+- `TestTurnBackTime` then has the player refuse a third offer. The copy goes, and turning back no longer works.
+- `TestTurnBackTimeSaved` plays a saved game to a turning back, reopens it, and checks the note and the journal. It also checks the save replays from a checkpoint before the deed to the same head.
+- The base-game, constable and shout printouts replay unchanged. [Taken away](../printouts/town-42-taken-away.md) now also shows the keepsake's offer.
+- The full suite passed, and the seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Printout.** [Turning back time](../printouts/town-42-turning-back-time.md), played live in the constable's town.
+
+**Still to do:** the keepsake is only words on the shelf, and can't be examined. Packs can't bring their own keepsakes yet. The master design's wider rewind (section 37) builds on this.

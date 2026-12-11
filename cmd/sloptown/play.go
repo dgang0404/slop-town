@@ -495,6 +495,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "come out"
 	case simulation.ActionShout:
 		return "shout for help"
+	case simulation.ActionTurnBack:
+		return "turn back time"
+	case simulation.ActionRefuse:
+		return "refuse"
 	case simulation.ActionAttack:
 		return "attack " + option.Args.Target
 	case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch:
@@ -648,6 +652,20 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use attack NAME.")
 		}
 		return simulation.ActionAttack, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "turn", "accept":
+		// turn back time, turn time back, accept (rewind.go).
+		if phrase := strings.Join(rest, " "); verb == "turn" && phrase != "back time" && phrase != "time back" || verb == "accept" && phrase != "" && phrase != "the offer" {
+			if verb == "turn" {
+				return "", args, errors.New("Type turn back time.")
+			}
+			return "", args, errors.New("Type accept, or turn back time.")
+		}
+		return simulation.ActionTurnBack, args, nil
+	case "refuse":
+		if len(rest) != 0 && strings.Join(rest, " ") != "the offer" {
+			return "", args, errors.New("Type refuse.")
+		}
+		return simulation.ActionRefuse, args, nil
 	case "shout", "raise":
 		// shout, shout for help, raise the alarm (alarm.go).
 		if phrase := strings.Join(rest, " "); verb == "shout" && phrase != "" && phrase != "for help" || verb == "raise" && phrase != "the alarm" && phrase != "alarm" {

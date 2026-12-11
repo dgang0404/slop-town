@@ -128,8 +128,11 @@ func (b *Town) read(actorID string, actor SpatialEntity, itemID string) (spatial
 			message: b.readFailedMessage(item.Name)}, nil
 	}
 	b.practice(&actor.Intellect, &actor.IntellectPractice, &actor.IntellectTick, maxIntellect, b.now)
-	return spatialEffect{kind: "item_read", payload: EventPayload{Target: itemID}, entityID: actorID, entity: actor,
-		message: b.readPagesMessage(item.Name)}, nil
+	message := b.readPagesMessage(item.Name)
+	if itemID == b.rewindNoteID() {
+		message = b.noteText() // rewind.go
+	}
+	return spatialEffect{kind: "item_read", payload: EventPayload{Target: itemID}, entityID: actorID, entity: actor, message: message}, nil
 }
 
 // IntellectOf is a character's intellect, for developer tools.

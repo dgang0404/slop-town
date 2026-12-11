@@ -165,6 +165,7 @@ func (b *Town) takenAway(event Event) {
 	victim, harm := event.Payload.Victim, int(event.Payload.Value)
 	b.Callouts = slices.DeleteFunc(slices.Clone(b.Callouts), func(c Callout) bool { return c.Offender == offender || c.Officer == offender })
 	b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == offender || r.Attacker == offender })
+	b.offerKeepsake(offender) // rewind.go
 	if victim != "" && victim != offender {
 		b.Record = append(slices.Clip(b.Record), Offence{Offender: offender, Victim: victim, Officer: event.ActorID, Harm: harm, Tick: event.Tick})
 	}
@@ -210,7 +211,7 @@ func (b *Town) hearArrest(event Event) {
 // heldAllows is what someone in the cell can do.
 func heldAllows(action ActionKind) bool {
 	switch action {
-	case ActionWait, ActionRest, ActionListen, ActionShout, ActionSpeak, ActionGreet, ActionIntroduce, ActionExamine:
+	case ActionWait, ActionRest, ActionListen, ActionShout, ActionSpeak, ActionGreet, ActionIntroduce, ActionExamine, ActionRefuse, ActionRead:
 		return true
 	}
 	return false
