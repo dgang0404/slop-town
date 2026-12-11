@@ -1,0 +1,18 @@
+wait until morning
+wait 40
+attack lina rossi
+attack lina rossi
+wait 10
+wait 10
+walk to the baker
+talk to the baker
+3
+talk to the baker
+8
+talk to the baker
+9
+walk to lina rossi
+greet lina rossi
+wait until noon
+journal
+quit

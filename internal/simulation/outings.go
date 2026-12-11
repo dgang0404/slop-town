@@ -60,6 +60,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.answerCallout(id, e, tick, act); ok {
 		return effect // To a shout for help (alarm.go).
 	}
+	if effect, ok := b.reactTurn(id, e, tick, act); ok {
+		return effect // To a fight (fight.go).
+	}
 	if effect, ok := b.breakfast(id, e, tick, act); ok {
 		return effect // Breakfast at home first (meals.go).
 	}

@@ -102,6 +102,9 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 
 // stopsWait reports whether a new notebook entry is voices that stop a wait.
 func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
+	if b.ContentVersion >= fightVersion && (entry.Action == SightAttack || entry.Action == ActionListen && (entry.Sound == Scuffle || entry.Sound == ShoutForHelp)) {
+		return true // A fight, or a shout for help (fight.go).
+	}
 	if entry.Confessed != "" || entry.Sympathy != "" {
 		return true // A confession overheard (confide.go), or sympathy offered nearby (grief.go).
 	}
@@ -137,7 +140,7 @@ func (b *Town) addressed(actorID string, events []Event) bool {
 		case e.Kind == "letter_delivered" && e.ActorID == actorID:
 			return true
 		case e.ActorID == actorID:
-		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed" || e.Kind == "officer_came":
+		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed" || e.Kind == "officer_came" || e.Kind == "actor_attacked":
 			if e.Payload.Target == actorID {
 				return true
 			}

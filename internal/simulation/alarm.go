@@ -73,6 +73,11 @@ func (b *Town) answerCallout(id string, e SpatialEntity, tick int64, act func(Pr
 	if at.FloorID == them.FloorID && inReach(at, them) {
 		b.endCallout(id)
 		name := b.theName(id)
+		if b.ContentVersion >= fightVersion && b.foughtNear(c.At, tick) { // There was something to shout about (fight.go).
+			words := b.fillPhrase("law-officer-came-fight", capitalize(name)+" hurries up to you. “What's the trouble?” You tell them about the fight. “Leave it with me,” "+name+" says.",
+				map[string]string{"name": name})
+			return spatialEffect{kind: "officer_came", payload: EventPayload{Target: c.Caller, Body: words, Verdict: "fight"}, entityID: id, entity: e, message: words}, true
+		}
 		words := b.fillPhrase("law-officer-came", capitalize(name)+" hurries up to you. “What's the trouble?” You've nothing to report, and say so. “Then mind you don't shout for help for nothing,” "+name+" says.",
 			map[string]string{"name": name})
 		return spatialEffect{kind: "officer_came", payload: EventPayload{Target: c.Caller, Body: words}, entityID: id, entity: e, message: words}, true

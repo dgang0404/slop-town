@@ -152,9 +152,12 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.noteMention(*event)  // follow_up.go
 		b.askedThing(*event)   // follow_up_thing.go
 		b.hearGoodTurn(*event) // reputation.go
+		b.hearFight(*event)    // fight.go
 		b.noteTalk(*event)     // connected_beats.go
 	}
 	b.witnessGoodTurn(*event) // reputation.go
+	b.struck(*event)          // fight.go
+	b.witnessFight(*event)
 	if event.Kind == "actor_went_home" {
 		b.eveningSighting(*event) // Seen arriving.
 	}
@@ -569,6 +572,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 			case SightKindness:
 				if err := b.validKindnessSighting(owner, e); err != nil {
+					return err
+				}
+			case SightAttack:
+				if err := b.validFightSighting(owner, e); err != nil {
 					return err
 				}
 			case SightFall:

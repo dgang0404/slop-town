@@ -101,3 +101,40 @@ Each step is its own content version, built and printed in order.
 
 - What the law is called in each pack, and how many officers a village and a town have: more than one comes when called (the owner, 10 December), so a village needs a nearby station or a second officer.
 - Whether a death in a fight can happen in the base game, and what the cell time is for it.
+
+### Step 2: rolls and wounds (version 264, 10 December 2026)
+
+**What's built** (`internal/simulation/fight.go`):
+- **The attack.** Anyone can attack anyone within reach: the player types `attack NAME`, `hit NAME` or `fight NAME`. The townsfolk use the same action and rules, whether the player sees it or not.
+- **The roll.** The attacker rolls 1 to 20 and adds half their coordination. The defence is 8, plus a quarter of the other's coordination and perception together. A 20 always lands and hits twice as hard; a 1 always misses.
+- **Wounds.**
+  - A blow that lands does 1 wound, plus a quarter of the attacker's strength (less when hungry).
+  - Wounds add up, to 8 at most. They're told as states, never numbers: bruised from 1, hurt from 3, down from 6.
+  - Someone down can't get up, talk or be talked to. The player can only wait, rest, listen or shout. Nobody can attack someone who's down.
+  - A wound heals a step every two hours. Nobody dies of it.
+- **What people think.**
+  - The one hit trusts the attacker two steps less, likes them two steps less, and is irritated.
+  - Anyone who sees a blow land remembers it ("I saw X hit Y."), trusts the attacker a step less and likes them a step less.
+  - The sighting is told on like any other, and whoever hears it likes the attacker less, unless they distrust the teller.
+  - A missed swing isn't remembered, but it still sets people reacting.
+- **Reactions by nature.** The one hit and everyone who saw it react, with a seeded nudge so no two people are alike:
+  - **The one hit** hits back if they're as strong as the attacker or prickly.
+  - **Someone who saw it** steps in if they care for the one hit and are as strong as the attacker, or if they're very strong and warm.
+  - **The outgoing** shout for help.
+  - **The rest** get away home.
+  - **An officer who sees it** comes over, as to a shout.
+  - Hitting back or stepping in goes on only while the attacker keeps striking. Once the attacker stops, the other stops too, a minute later at most.
+  - The bakery's own staff keep their routine and don't react yet.
+- **Heard.** A fight sounds like a scuffle, five squares off. A scuffle or a shout for help nearby stops a wait, as being hit does.
+- **The officer's visit.** If there was a fight near where they were called, the one who called tells them about it. The officer says, "Leave it with me." Nothing more comes of it until step 3.
+- **The journal** keeps blows in the player's words: "I hit X.", "I swung at X and missed.", "X hit me.", "X swung at me and missed."
+
+**Tests.**
+- `TestFight` has the player attack a townsperson until one of them goes down. Blows land, the townsperson hits back, and they then trust the player less. Someone down can't be struck again. A player who is down can't move, but can wait. Wounds heal a step after two hours. The town validates and restores.
+- `TestFightSeen` checks that someone who sees a blow land remembers it and likes the attacker less, that the one hit reacts, and that the report reads "X hit Y".
+- The base-game, constable and shout printouts replay unchanged.
+- The full suite passed, and the seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Printout.** [A fight](../printouts/town-42-a-fight.md), played live in the constable's town.
+
+**Still to do:** a way for the player to see their own wounds, and reactions from the bakery's own staff. Step 3 makes the officer end the fight and take away whoever started it.

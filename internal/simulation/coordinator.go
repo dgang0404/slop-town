@@ -482,6 +482,18 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		interrupted := false
 		for _, e := range events {
+			if e.Kind == "actor_attacked" && nextTown.ContentVersion >= fightVersion { // fight.go
+				switch {
+				case e.Payload.Target == actorID:
+					interrupted = true
+					result.Message += "\n" + nextTown.struckMessage(e)
+				case e.ActorID != actorID && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target):
+					result.Message += "\n" + nextTown.seenFightMessage(e)
+				}
+			}
+			if e.Kind == "officer_came" && e.Payload.Target != actorID && nextTown.ContentVersion >= fightVersion && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target) {
+				result.Message += "\n" + nextTown.officerSeenMessage(e) // fight.go
+			}
 			if e.Kind == "officer_came" && e.Payload.Target == actorID {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // alarm.go

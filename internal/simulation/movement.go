@@ -62,6 +62,9 @@ func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actio
 func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *actionFailure) {
 	actor := b.Entities[view.ObserverID]
 	action, args := p.Action, p.Args
+	if actor.down() && !downAllows(action) {
+		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-down", "You're down, and can't get up yet.") // fight.go
+	}
 	if effect, ok := b.busyMinute(view.ObserverID, action); ok {
 		return effect, nil
 	}
@@ -195,7 +198,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if b.ContentVersion < questVersion {
 			return spatialEffect{}, b.actionUnavailable("fail-nothing-to-use", "There's nothing to use here.")
 		}
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -224,6 +227,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionAccuse {
 		return b.accuse(view, actor, args) // A mystery's ending (accuse.go).
+	}
+	if action == ActionAttack {
+		return b.attack(view, actor, args.Target) // fight.go
 	}
 	if action == ActionGive {
 		return b.give(view.ObserverID, actor, args.Target, args.Container)

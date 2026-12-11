@@ -125,6 +125,7 @@ func (b *Town) wakeUp(tick int64) {
 		b.Entities[id] = e
 	}
 	b.hungerTurn(tick)
+	b.heal(tick) // fight.go
 }
 
 // lightSleeper reports whether a loud sound wakes this person: about a

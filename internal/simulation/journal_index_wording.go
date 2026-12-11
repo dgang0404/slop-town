@@ -20,7 +20,7 @@ var journalIndexPhraseIDs = []string{
 	"journal-perception-in_bakery_doorway", "journal-perception-in_bakery", "journal-perception-sitting_down",
 	"journal-perception-tired_legs", "journal-perception-feeling_relieved", "journal-perception-lingering_relief",
 	"journal-perception-door_creak", "journal-perception-footsteps", "journal-perception-clatter",
-	"journal-perception-knock", "journal-perception-shout_for_help", "journal-perception-dim_light",
+	"journal-perception-knock", "journal-perception-shout_for_help", "journal-perception-scuffle", "journal-perception-dim_light",
 }
 
 var journalFirstSawFallback = map[DiscoveryLocation]string{
@@ -56,6 +56,7 @@ var journalPerceptionFallback = map[PerceptionKind]string{
 	Clatter:            "I heard a clatter.",
 	Knock:              "I heard a knock.",
 	ShoutForHelp:       "I heard someone shout for help.",
+	Scuffle:            "I heard a scuffle.",
 	DimLight:           "The light was dim.",
 }
 

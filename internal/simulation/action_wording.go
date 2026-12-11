@@ -74,7 +74,7 @@ var sceneNarrationPhraseIDs = []string{
 	"scene-in-workroom", "scene-in-apartment", "scene-in-van", "scene-in-basement", "scene-in-hosted-basement",
 	"scene-in-porters-basement", "scene-in-house", "scene-in-living-room", "scene-in-bedroom", "scene-on-street",
 	"scene-in-bakery-doorway", "scene-in-bakery", "scene-sitting-down", "scene-tired-legs", "scene-feeling-relieved",
-	"scene-lingering-relief", "scene-footsteps", "scene-door-creak", "scene-clatter", "scene-knock", "scene-thud", "scene-shout-for-help",
+	"scene-lingering-relief", "scene-footsteps", "scene-door-creak", "scene-clatter", "scene-knock", "scene-thud", "scene-shout-for-help", "scene-scuffle",
 	"scene-dim-light", "scene-good-spirits", "scene-feeling-low", "scene-had-enough-of-people", "scene-want-company",
 	"scene-want-solitude", "scene-want-air", "scene-want-family", "scene-want-ease", "scene-want-work", "scene-crouching-behind",
 	"perceived-saw-prefix", "perceived-heard-prefix", "observed-rest", "observed-fall", "observed-fall-with",
@@ -97,7 +97,7 @@ var sightingClausePhraseIDs = []string{
 }
 
 var witnessDetailPhraseIDs = []string{
-	"sound-footsteps", "sound-door-creak", "sound-clatter", "sound-knock", "sound-thud", "sound-shout-for-help",
+	"sound-footsteps", "sound-door-creak", "sound-clatter", "sound-knock", "sound-thud", "sound-shout-for-help", "sound-scuffle",
 	"object-the", "object-harvest", "object-knock", "object-hide", "object-put",
 	"scene-see-entity", "scene-holder-in",
 	"account-expression-saw",

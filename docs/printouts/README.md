@@ -1,5 +1,9 @@
 # Printouts
 
+## A fight (version 264, 10 December 2026)
+
+[`town-42-a-fight.md`](town-42-a-fight.md): the player attacks a townsperson, who hits back. A constable who saw it comes over, the baker heard the scuffle, and the one hit is cool to the player afterwards.
+
 ## Shouting for help (version 263, 10 December 2026)
 
 [`town-42-shout-for-help.md`](town-42-shout-for-help.md): the player shouts for help on the street, and a constable on the beat comes to ask what the trouble is. The baker heard it too. A shout from home, behind a shut door, brings nobody.

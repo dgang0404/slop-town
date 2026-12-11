@@ -158,8 +158,20 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 		}
 		if e.Kind == "officer_came" && e.Payload.Target == actor {
 			page := entryAt(e.Tick) // An officer came to a shout for help (alarm.go).
+			reply := b.phrase("law-trouble-nothing", "Nothing, as it turns out.")
+			if e.Payload.Verdict == "fight" {
+				reply = b.phrase("law-trouble-fight", "There's been a fight.")
+			}
 			page.Conversation = JournalSpeech{WithRef: e.ActorID, With: b.Entities[e.ActorID].Name, Words: b.phrase("law-trouble-question", "What's the trouble?"),
-				Reply: b.phrase("law-trouble-nothing", "Nothing, as it turns out."), Asked: true, Subject: b.pronounSubject(e.ActorID)}
+				Reply: reply, Asked: true, Subject: b.pronounSubject(e.ActorID)}
+		}
+		if e.Kind == "actor_attacked" && e.Payload.Target == actor {
+			page := entryAt(e.Tick) // A blow at the journal's owner (fight.go).
+			seen := WitnessedAction{Action: SightAttack, Actor: ObservedTarget{Ref: e.ActorID, Name: b.Entities[e.ActorID].Name}, Target: ObservedTarget{Ref: actor}}
+			if e.Payload.Delta == 0 {
+				seen.Action = SightSwing
+			}
+			page.Witnessed = append(page.Witnessed, seen)
 		}
 		if (e.Kind == "actors_conversed" || e.Kind == "call_answered") && (e.ActorID == actor || e.Payload.Target == actor) {
 			page := entryAt(e.Tick)

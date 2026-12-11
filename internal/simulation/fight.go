@@ -1,0 +1,441 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"regexp"
+	"slices"
+)
+
+// Rolls and wounds (version 264, docs/plans/law-and-combat.md, step 2).
+// Anyone can attack anyone within reach: the player and the townsfolk by the
+// same rules, whether the player sees it or not.
+//
+//   - A blow. The attacker rolls 1 to 20 and adds half their coordination,
+//     against a defence of 8 and a quarter of the other's coordination and
+//     perception together. A 20 always lands and hits twice as hard; a 1
+//     always misses.
+//   - Wounds. A blow that lands does 1 and a quarter of the attacker's
+//     strength. Wounds add up, and are told as states, never numbers:
+//     bruised, hurt, then down. Someone down can't get up or talk until a
+//     wound heals, a step every two hours. Nobody dies of it.
+//   - The one hit thinks less of whoever hit them, and trusts them less.
+//     So does anyone who sees it, and anyone told of it who trusts the teller.
+//   - Reactions by nature. Whoever was hit, and whoever saw it, reacts in
+//     their own way. The strong, or those who care for the one hit, step in
+//     or hit back; the outgoing shout for help; the rest get away home. An
+//     officer who sees it comes, as to a shout.
+//   - A fight is heard, as a scuffle, five squares off.
+const (
+	fightVersion = 264
+	downAt       = 6   // Wounds at which someone goes down.
+	mostHurt     = 8   // The most wounds anyone carries.
+	healEvery    = 120 // Minutes for a wound to heal a step.
+	reactFor     = 10  // Minutes someone keeps up a reaction to a fight.
+	keepFights   = 60  // Minutes a fight stays in the town's mind, for now.
+
+	ActionAttack ActionKind     = "attack"
+	SightAttack  ActionKind     = "hit"      // Seeing someone hit someone else.
+	SightSwing   ActionKind     = "swing_at" // In the journal only: a blow at the player that missed.
+	Scuffle      PerceptionKind = "scuffle"
+)
+
+// Fight is one blow, landed or not, remembered for a while.
+type Fight struct {
+	Attacker, Victim string
+	At               CellPosition // Where the victim stood.
+	Tick             int64
+}
+
+// Reaction is what someone does about a fight they were in or saw.
+type Reaction struct {
+	Who, Attacker, Victim string
+	How                   string // stepIn, callForHelp or getAway.
+	Since                 int64
+}
+
+const (
+	stepIn      = "step_in"
+	callForHelp = "call_for_help"
+	getAway     = "get_away"
+)
+
+func (e SpatialEntity) down() bool { return e.Hurt >= downAt }
+
+// woundWord is a state for so many wounds: "", bruised, hurt or down.
+func woundWord(hurt int) string {
+	switch {
+	case hurt >= downAt:
+		return "down"
+	case hurt >= 3:
+		return "hurt"
+	case hurt >= 1:
+		return "bruised"
+	}
+	return ""
+}
+
+func atLeastOne(n int) int { return max(n, 1) }
+
+// attack is one blow at someone within reach.
+func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spatialEffect, *actionFailure) {
+	if b.ContentVersion < fightVersion {
+		return spatialEffect{}, b.actionUnavailable("fail-attack-unavailable", "Fighting is unavailable here.")
+	}
+	them := b.Entities[target]
+	if target == view.ObserverID || them.Kind != Actor {
+		return spatialEffect{}, b.invalidRequest("fail-attack-who", "You can only attack a person.")
+	}
+	name := b.theName(target)
+	if them.down() {
+		return spatialEffect{}, b.actionFail("target_unavailable", "fail-attack-down", capitalize(name)+" is down already.")
+	}
+	at, there := actor.Placement.Cell, them.Placement.Cell
+	if !view.hasTarget(target) || at.FloorID != there.FloorID || !inReach(at, there) {
+		return spatialEffect{}, b.walkOverFirst(view, target)
+	}
+	roll := 1 + int(seededSample(b.Seed, "attack/"+view.ObserverID+"/"+target, uint64(b.now))%20)
+	defence := 8 + (atLeastOne(them.Coordination)+atLeastOne(them.Perception))/4
+	damage := 0
+	if roll == 20 || roll > 1 && roll+atLeastOne(actor.Coordination)/2 >= defence {
+		damage = 1 + atLeastOne(b.strengthNow(actor))/4
+		if roll == 20 {
+			damage *= 2
+		}
+	}
+	vars := map[string]string{"name": name, "Name": capitalize(name)}
+	message := b.fillPhrase("fight-miss", "You swing at "+name+" and miss.", vars)
+	if damage > 0 {
+		message = b.fillPhrase("fight-hit", "You hit "+name+".", vars) + " " + b.woundLine(target, min(them.Hurt+damage, mostHurt))
+	}
+	return spatialEffect{kind: "actor_attacked", payload: EventPayload{Target: target, Delta: int64(damage), Destination: there},
+		message: message, entityID: view.ObserverID, entity: actor}, nil
+}
+
+// woundLine is how someone looks with so many wounds.
+func (b *Town) woundLine(id string, hurt int) string {
+	name := capitalize(b.theName(id))
+	vars := map[string]string{"Name": name}
+	switch woundWord(hurt) {
+	case "down":
+		return b.fillPhrase("fight-goes-down", name+" goes down.", vars)
+	case "hurt":
+		return b.fillPhrase("fight-looks-hurt", name+" looks hurt.", vars)
+	}
+	return b.fillPhrase("fight-looks-bruised", name+" looks bruised.", vars)
+}
+
+// yourWound is how the player feels with so many wounds.
+func (b *Town) yourWound(hurt int) string {
+	switch woundWord(hurt) {
+	case "down":
+		return b.phrase("fight-you-down", "You go down, and can't get up.")
+	case "hurt":
+		return b.phrase("fight-you-hurt", "You're hurt.")
+	case "bruised":
+		return b.phrase("fight-you-bruised", "You're bruised.")
+	}
+	return ""
+}
+
+// officerSeenMessage is an officer reaching someone else, as the player sees it.
+func (b *Town) officerSeenMessage(e Event) string {
+	who, whom := capitalize(b.theName(e.ActorID)), b.theName(e.Payload.Target)
+	return b.fillPhrase("law-officer-seen", who+" hurries up to "+whom+" and asks what the trouble is.", map[string]string{"Name": who, "name": whom})
+}
+
+// struckMessage is a blow at the player, as they feel it.
+func (b *Town) struckMessage(e Event) string {
+	name := capitalize(b.theName(e.ActorID))
+	if e.Payload.Delta == 0 {
+		return b.fillPhrase("fight-missed-you", name+" swings at you and misses.", map[string]string{"Name": name})
+	}
+	return b.fillPhrase("fight-hit-you", name+" hits you!", map[string]string{"Name": name}) + " " + b.yourWound(b.Entities[e.Payload.Target].Hurt)
+}
+
+// seenFightMessage is a blow between two others, as the player sees it.
+func (b *Town) seenFightMessage(e Event) string {
+	who, whom := capitalize(b.theName(e.ActorID)), b.theName(e.Payload.Target)
+	vars := map[string]string{"Name": who, "name": whom}
+	if e.Payload.Delta == 0 {
+		return b.fillPhrase("fight-seen-miss", who+" swings at "+whom+" and misses.", vars)
+	}
+	return b.fillPhrase("fight-seen-hit", who+" hits "+whom+".", vars) + " " + b.woundLine(e.Payload.Target, b.Entities[e.Payload.Target].Hurt)
+}
+
+// struck applies a blow: the wound, the victim's view of whoever hit them,
+// what they do about it, and the town's memory of it.
+func (b *Town) struck(event Event) {
+	if event.Kind != "actor_attacked" {
+		return
+	}
+	victim, attacker := event.Payload.Target, event.ActorID
+	e := b.Entities[victim]
+	if event.Payload.Delta > 0 {
+		e.Hurt, e.HurtTick = min(e.Hurt+int(event.Payload.Delta), mostHurt), event.Tick
+	}
+	b.irritate(&e, victim, 2)
+	b.Entities[victim] = e
+	b.trustLess(victim, attacker, 2)
+	b.coolTo(victim, attacker)
+	b.coolTo(victim, attacker)
+	b.Fights = append(slices.DeleteFunc(slices.Clone(b.Fights), func(f Fight) bool { return event.Tick-f.Tick > keepFights }),
+		Fight{Attacker: attacker, Victim: victim, At: event.Payload.Destination, Tick: event.Tick})
+	b.reactToFight(victim, attacker, victim, event.Tick)
+	if e.down() {
+		b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == victim })
+	}
+}
+
+// witnessFight records the blow for everyone else who saw both people. They
+// think less of whoever struck, and react.
+func (b *Town) witnessFight(event Event) {
+	if event.Kind != "actor_attacked" {
+		return
+	}
+	attacker, victim := event.ActorID, event.Payload.Target
+	where := event.Payload.Destination
+	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: attacker, Target: victim, Action: SightAttack}
+	for _, id := range slices.Sorted(func(yield func(string) bool) {
+		for id := range b.Entities {
+			if !yield(id) {
+				return
+			}
+		}
+	}) {
+		e := b.Entities[id]
+		if e.Kind != Actor || !e.aware() || id == attacker || id == victim || e.Placement.Cell.FloorID != where.FloorID ||
+			chebyshev(e.Placement.Cell, where) > shoutReach {
+			continue
+		}
+		view, err := b.sightOf(event.Scope, id)
+		if err != nil || !view.hasTarget(attacker) || !view.hasTarget(victim) {
+			continue
+		}
+		if event.Payload.Delta > 0 {
+			b.appendSighting(id, entry) // A swing that missed isn't worth telling.
+		}
+		b.trustLess(id, attacker, 1)
+		b.coolTo(id, attacker)
+		b.reactToFight(id, attacker, victim, event.Tick)
+	}
+}
+
+// hearFight lets a told blow shape the hearer's view of whoever struck,
+// unless they distrust the teller.
+func (b *Town) hearFight(event Event) {
+	if b.ContentVersion < fightVersion {
+		return
+	}
+	x := event.Payload.Dialogue
+	told := func(teller, hearer string, source uint64) {
+		fact, ok := b.entryAt(teller, source)
+		if source == 0 || !ok || fact.Action != SightAttack || hearer == fact.Subject || b.distrusts(hearer, teller) {
+			return
+		}
+		b.coolTo(hearer, fact.Subject)
+	}
+	told(event.ActorID, event.Payload.Target, x.SpeakerSource)
+	told(event.Payload.Target, event.ActorID, x.ReplySource)
+}
+
+func chebyshev(a, c CellPosition) int {
+	return max(abs(a.X-c.X), abs(a.Y-c.Y))
+}
+
+func abs(n int) int {
+	if n < 0 {
+		return -n
+	}
+	return n
+}
+
+// reactToFight sets what someone does about a fight, by their nature. The player
+// decides for themselves; an officer comes, as to a shout.
+func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
+	if id == b.playerID() || !b.Entities[id].aware() {
+		return
+	}
+	if bz := b.station(); bz != nil && slices.Contains(staffOf(bz), id) {
+		if !slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Officer == id }) {
+			b.Callouts = append(slices.Clip(b.Callouts), Callout{Officer: id, Caller: victim, At: b.Entities[victim].Placement.Cell, Since: tick})
+		}
+		return
+	}
+	e := b.Entities[id]
+	nudge := int(seededSample(b.Seed, "react/"+id+"/"+attacker, uint64(tick))%4) - 1 // -1 to 2: no two alike.
+	strong := b.strengthNow(e)+nudge >= b.strengthNow(b.Entities[attacker])
+	how := getAway
+	switch {
+	case id == victim && (strong || e.Warm+nudge <= 3):
+		how = stepIn // Hit back.
+	case id != victim && (b.isFamily(id, victim) || b.likes(id, victim)) && strong:
+		how = stepIn
+	case id != victim && e.Strength+nudge >= 8 && e.Warm >= 6:
+		how = stepIn
+	case e.Outgoing+nudge >= 5:
+		how = callForHelp
+	}
+	b.Reactions = append(slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == id }),
+		Reaction{Who: id, Attacker: attacker, Victim: victim, How: how, Since: tick})
+}
+
+// endReaction takes someone's reaction off.
+func (b *Town) endReaction(id string) {
+	b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == id })
+}
+
+// reactTurn is someone's move in answer to a fight.
+func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	i := slices.IndexFunc(b.Reactions, func(r Reaction) bool { return r.Who == id })
+	if i < 0 {
+		return spatialEffect{}, false
+	}
+	r := b.Reactions[i]
+	if tick-r.Since > reactFor {
+		b.endReaction(id)
+		return spatialEffect{}, false
+	}
+	at := e.Placement.Cell
+	switch r.How {
+	case callForHelp:
+		b.endReaction(id)
+		return act(Proposal{Action: ActionShout}), true
+	case getAway:
+		home := b.homeOf(id)
+		switch {
+		case home == nil || b.homeAt(at) == home:
+			b.endReaction(id)
+			return spatialEffect{}, false
+		case b.homeAt(at) != nil || b.businessAt(at) != nil:
+			return act(Proposal{Action: ActionGoOut}), true
+		}
+		return act(Proposal{Action: ActionGoHome}), true
+	}
+	foe := r.Attacker
+	them := b.Entities[foe]
+	if them.down() || !them.aware() && foe != b.playerID() || them.Placement.Cell.FloorID != at.FloorID {
+		b.endReaction(id)
+		return spatialEffect{}, false
+	}
+	if !b.stillFighting(foe, tick) && tick > r.Since {
+		b.endReaction(id) // They've stopped: so does this one.
+		return spatialEffect{}, false
+	}
+	if inReach(at, them.Placement.Cell) {
+		return act(Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe}}), true
+	}
+	goal := them.Placement.Cell
+	next, dir, ok := b.routeStep(at, func(cell CellPosition) bool { return inReach(cell, goal) })
+	if !ok {
+		b.endReaction(id)
+		return spatialEffect{}, false
+	}
+	effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
+	if failure != nil {
+		return spatialEffect{}, true
+	}
+	return effect, true
+}
+
+// stillFighting reports a blow by id this minute or the last.
+func (b *Town) stillFighting(id string, tick int64) bool {
+	return slices.ContainsFunc(b.Fights, func(f Fight) bool { return f.Attacker == id && tick-f.Tick <= 1 })
+}
+
+// heal takes a step off wounds two hours old.
+func (b *Town) heal(tick int64) {
+	if b.ContentVersion < fightVersion {
+		return
+	}
+	for id, e := range b.Entities {
+		if e.Hurt > 0 && tick-e.HurtTick >= healEvery {
+			e.Hurt, e.HurtTick = e.Hurt-1, tick
+			b.Entities[id] = e
+		}
+	}
+}
+
+// downAllows is what someone down can still do: lie there, listen, or shout.
+func downAllows(action ActionKind) bool {
+	switch action {
+	case ActionWait, ActionRest, ActionListen, ActionShout:
+		return true
+	}
+	return false
+}
+
+// foughtNear reports a blow near where a shout came from, in the last half
+// hour: what the one who shouted can tell an officer.
+func (b *Town) foughtNear(at CellPosition, tick int64) bool {
+	return slices.ContainsFunc(b.Fights, func(f Fight) bool {
+		return tick-f.Tick <= answerFor && f.At.FloorID == at.FloorID && chebyshev(f.At, at) <= shoutReach
+	})
+}
+
+// attackPhrase is "Oskar Novak hit the baker", for reports.
+func (b *Town) attackPhrase(fact NotebookEntry, me, you string) string {
+	who, whom := b.personName(fact.Subject), b.personName(fact.Target)
+	switch fact.Subject {
+	case me:
+		who = "me"
+	case you:
+		who = "you"
+	}
+	switch fact.Target {
+	case me:
+		whom = "me"
+	case you:
+		whom = "you"
+	}
+	return b.fillPhrase("observed-hit", who+" hit "+whom, map[string]string{"who": who, "whom": whom})
+}
+
+func (b *Town) validFightSighting(owner string, e NotebookEntry) error {
+	if b.ContentVersion < fightVersion || b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
+		return fmt.Errorf("invalid fight sighting for %q at sequence %d", owner, e.SourceSequence)
+	}
+	return nil
+}
+
+// validFights checks wounds, the fights remembered and the reactions to them.
+func (b *Town) validFights() error {
+	if b.ContentVersion < fightVersion && (len(b.Fights) > 0 || len(b.Reactions) > 0) {
+		return fmt.Errorf("fights before version %d", fightVersion)
+	}
+	for id, e := range b.Entities {
+		if e.Hurt != 0 && (b.ContentVersion < fightVersion || e.Kind != Actor || e.Hurt < 0 || e.Hurt > mostHurt) || e.HurtTick < 0 {
+			return fmt.Errorf("invalid wounds for %q", id)
+		}
+	}
+	for _, f := range b.Fights {
+		if b.Entities[f.Attacker].Kind != Actor || b.Entities[f.Victim].Kind != Actor || f.Attacker == f.Victim || !b.isFloorCell(f.At) || f.Tick < 0 {
+			return fmt.Errorf("invalid fight")
+		}
+	}
+	seen := map[string]bool{}
+	for _, r := range b.Reactions {
+		if b.Entities[r.Who].Kind != Actor || b.Entities[r.Attacker].Kind != Actor || b.Entities[r.Victim].Kind != Actor || seen[r.Who] ||
+			r.How != stepIn && r.How != callForHelp && r.How != getAway || r.Since < 0 {
+			return fmt.Errorf("invalid reaction")
+		}
+		seen[r.Who] = true
+	}
+	return nil
+}
+
+var (
+	youHit  = regexp.MustCompile(`^You hit (.+?)\.`)
+	youMiss = regexp.MustCompile(`^You swing at (.+) and miss\.$`)
+)
+
+// journalFightLine puts a blow in the player's own words, for the journal.
+func journalFightLine(b *Town, sentence string) (string, bool) {
+	if m := youHit.FindStringSubmatch(sentence); m != nil {
+		return b.fillPhrase("journal-fight-hit", "I hit "+m[1]+".", map[string]string{"name": m[1]}), true
+	}
+	if m := youMiss.FindStringSubmatch(sentence); m != nil {
+		return b.fillPhrase("journal-fight-miss", "I swung at "+m[1]+" and missed.", map[string]string{"name": m[1]}), true
+	}
+	return "", false
+}

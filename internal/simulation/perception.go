@@ -99,6 +99,8 @@ func soundPhraseDefault(k PerceptionKind) string {
 		return "a heavy thud"
 	case ShoutForHelp:
 		return "someone shout for help"
+	case Scuffle:
+		return "a scuffle"
 	default:
 		return ""
 	}
@@ -117,6 +119,7 @@ func (b *Town) soundPhrase(k PerceptionKind) string {
 		Knock:        "sound-knock",
 		Thud:         "sound-thud",
 		ShoutForHelp: "sound-shout-for-help",
+		Scuffle:      "sound-scuffle",
 	}
 	if id := ids[k]; id != "" {
 		return b.phrase(id, soundPhraseDefault(k))

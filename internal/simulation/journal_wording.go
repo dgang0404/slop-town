@@ -25,6 +25,15 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 		}
 		return b.fillPhrase("journal-saw-intro", "The "+s.Actor.Name+" introduced "+self+" to me.",
 			map[string]string{"name": s.Actor.Name, "self": self})
+	case SightAttack:
+		who, whom := b.personName(s.Actor.Ref), b.personName(s.Target.Ref) // fight.go
+		if s.Target.Ref == b.playerID() {
+			return b.fillPhrase("journal-hit-me", who+" hit me.", map[string]string{"who": who})
+		}
+		return b.fillPhrase("journal-saw-hit", "I saw "+who+" hit "+whom+".", map[string]string{"who": who, "whom": whom})
+	case SightSwing:
+		who := b.personName(s.Actor.Ref)
+		return b.fillPhrase("journal-swung-at-me", who+" swung at me and missed.", map[string]string{"who": who})
 	case SightKindness:
 		who, whom := b.personName(s.Actor.Ref), b.personName(s.Target.Ref) // reputation.go
 		return b.fillPhrase("journal-saw-help", "I saw "+who+" help "+whom+".", map[string]string{"who": who, "whom": whom})
