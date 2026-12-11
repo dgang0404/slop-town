@@ -3,8 +3,6 @@ package simulation
 
 import "strings"
 
-const discoveryWordingVersion = 183
-
 var discoveryBearings = []string{
 	"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest",
 }
@@ -15,7 +13,7 @@ func defaultDiscoveryLabels(name string) []string {
 }
 
 func (b *Town) discoveryLabelCandidates(name string) []string {
-	if b.ContentVersion < discoveryWordingVersion {
+	if !b.sized() {
 		return defaultDiscoveryLabels(name)
 	}
 	open := b.fillPhrase("visible-label-open", "open "+name, map[string]string{"name": name})
@@ -76,7 +74,7 @@ func (b *Town) validCheckInCondition(c workCondition) bool {
 	}
 	switch c {
 	case doingFine, needsSeat, resting, relieved, shaken:
-		if b.ContentVersion < checkInAccountWordingVersion {
+		if !b.sized() {
 			_, ok := checkInRemembered[c]
 			return ok
 		}

@@ -5,7 +5,6 @@ package simulation
 // starting nature draw independent responses, stable through personality
 // drift: when to dispose of the weapon, whether to confide, and whether to
 // shut out a feared visitor or go quiet in ordinary conversation instead.
-const fearWaysVersion = 113
 
 const (
 	fearAtOnce    = "at_once"
@@ -20,7 +19,7 @@ type fearWay struct {
 }
 
 func (b *Town) fearWayOf(id string) fearWay {
-	if b.ContentVersion < fearWaysVersion {
+	if !b.sized() {
 		return fearWay{fearTonight, true, true}
 	}
 	nerves := b.startingTrait(id, "nerves")
@@ -73,7 +72,7 @@ func (b *Town) disposalReady(tick int64) bool {
 }
 
 func (b *Town) quietWith(speaker, listener string, line SpeechLine) bool {
-	if b.ContentVersion < fearWaysVersion || !b.fears(listener, speaker) || b.fearWayOf(listener).shutsOut {
+	if !b.sized() || !b.fears(listener, speaker) || b.fearWayOf(listener).shutsOut {
 		return false
 	}
 	// A first alibi can still be checked, and a confrontation still has its
@@ -84,7 +83,7 @@ func (b *Town) quietWith(speaker, listener string, line SpeechLine) bool {
 
 // FearWayOf describes a person's response for developer tools only.
 func (b *Town) FearWayOf(id string) []string {
-	if b.ContentVersion < fearWaysVersion || b.Entities[id].Kind != Actor {
+	if !b.sized() || b.Entities[id].Kind != Actor {
 		return nil
 	}
 	w := b.fearWayOf(id)

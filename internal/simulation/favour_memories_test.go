@@ -36,14 +36,5 @@ func TestFavoursAreRememberedSpecifically(t *testing.T) {
 	if b.validFavour(KeptMemory{Kind: memoryLie, Item: "carrot"}) || b.validFavour(KeptMemory{Kind: memoryHelp, Why: reasonHome}) {
 		t.Fatal("a stray favour detail was accepted")
 	}
-	// An older town keeps and tells it as before.
-	b.ContentVersion = kneadShapingVersion
-	old := KeptMemory{}
-	b.noteFavour(given, &old)
-	if old.Item != "" {
-		t.Fatal("older town kept the favour's detail")
-	}
-	if got := b.memoryReply(giver, KeptMemory{Kind: memoryHelp, About: player}); got != "I keep thinking of the day "+b.theName(player)+" brought me what I'd asked for." {
-		t.Fatal(got)
-	}
+
 }

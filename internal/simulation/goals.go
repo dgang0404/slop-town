@@ -29,7 +29,6 @@ import (
 //   - Comes true when its rule holds. That is an event, a strong good
 //     feeling and a kept memory (memories.go).
 const (
-	goalsVersion  = 89
 	goalReached   = "goal_reached"
 	goalJoy       = 3 // Steps of pleasure when a goal comes true.
 	wellLikedBy   = 3
@@ -111,7 +110,7 @@ func (b *Town) goalList() []Goal {
 	return goals
 }
 
-func (b *Town) hasGoals() bool { return b.ContentVersion >= goalsVersion }
+func (b *Town) hasGoals() bool { return b.sized() }
 
 // goalOf is someone's goal, if they have one.
 func (b *Town) goalOf(id string) (Goal, bool) {
@@ -127,7 +126,7 @@ func (b *Town) goalOf(id string) (Goal, bool) {
 }
 
 func (b *Town) catalogGoal(g Goal) Goal {
-	if b.ContentVersion < scenePresenceWordingVersion || b.Phrases == nil {
+	if !b.sized() || b.Phrases == nil {
 		return g
 	}
 	g.Hope = b.phrase("goal-"+g.ID+"-hope", g.Hope)

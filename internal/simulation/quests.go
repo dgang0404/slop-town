@@ -122,7 +122,7 @@ func (b *Town) addQuests() {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	var givers []string
 	for _, id := range b.residentIDs() {
-		if b.ContentVersion < residentContactVersion && b.isTownsfolk(id) {
+		if !b.sized() && b.isTownsfolk(id) {
 			continue
 		}
 		if b.Entities[id].aware() && b.canKeepReward(id) {
@@ -385,7 +385,7 @@ func (b *Town) validQuests() error {
 		_, wanted := b.wantFor(q.Want)
 		reward := b.Entities[q.Reward]
 		if ids[q.ID] || b.Entities[q.Giver].Kind != Actor || !wanted ||
-			(b.ContentVersion >= residentContactVersion && (q.Giver == b.playerID() || !(b.isTownsperson(q.Giver) || b.isTownsfolk(q.Giver)))) {
+			(b.sized() && (q.Giver == b.playerID() || !(b.isTownsperson(q.Giver) || b.isTownsfolk(q.Giver)))) {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
 		ids[q.ID] = true

@@ -22,8 +22,6 @@ import "strings"
 // The same rules hold for the player, whose nature starts in the middle, so
 // these open to them only as their nature moves to an end.
 const (
-	waysVersion = 84
-
 	consoleIntent = "console"
 	shortIntent   = "keep_short"
 	moreNewsTopic = "news_more"
@@ -38,7 +36,7 @@ var (
 	ShortLine    = SpeechLine{Topic: "farewell", Intent: shortIntent, Tone: "plain"}
 )
 
-func (b *Town) hasWays() bool { return b.ContentVersion >= waysVersion }
+func (b *Town) hasWays() bool { return b.sized() }
 
 // canConsole reports whether a warm speaker can see something to console in the listener.
 func (b *Town) canConsole(speaker, listener string) bool {

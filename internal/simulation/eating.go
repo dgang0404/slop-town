@@ -7,20 +7,18 @@ import (
 )
 
 // Eating (docs/plans/food-and-sleep.md, step 1; the owner's decisions of 9
-// December 2026). From eatingVersion anyone can eat food they carry: the
+// December 2026). In a sized town, anyone can eat food they carry: the
 // player and townsfolk by the same rule. Eaten food is gone from the world
 // but stays on record, as a wilted sprig does, and whoever sees it is told
 // “The clerk eats the apple.” and remembers it. Hunger, and what a meal does
 // for someone, come in later steps; this one only records when each person
 // last ate. The street's food stand holds the first food.
-const eatingVersion = 244
-
 var eatingPhraseIDs = []string{"eat-done", "fail-not-food", "narr-actor-eats", "journal-saw-eat", "journal-outcome-verb-eat"}
 
 // ActionEat eats food the actor carries.
 const ActionEat ActionKind = "eat"
 
-func (b *Town) eats() bool { return b.ContentVersion >= eatingVersion }
+func (b *Town) eats() bool { return b.sized() }
 
 // markFood marks the food a new town starts with as something to eat.
 func (b *Town) markFood() {
@@ -58,7 +56,7 @@ func (b *Town) ate(event Event, eater *SpatialEntity) {
 }
 
 // validFood checks the food marks: only items are food, only people eat,
-// and only from eatingVersion.
+// and only in a sized town.
 func (b *Town) validFood(id string, e SpatialEntity) error {
 	if e.Food && (!b.eats() || e.Kind != Item) {
 		return fmt.Errorf("invalid food %q", id)

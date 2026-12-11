@@ -61,10 +61,7 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 	if b.saidAllowed(ActionArgs{Speech: NewsLine, Said: "what's up"}) == "" || b.saidAllowed(ActionArgs{Speech: MindLine, Said: "what's up"}) != "" {
 		t.Fatal("own words allowed on the wrong line")
 	}
-	b.ContentVersion = tableFollowUpVersion
-	if b.saidAllowed(ActionArgs{Said: "hi"}) != "" || b.voiced("reply-no-news", plain, porter, player, 1) != plain {
-		t.Fatal("older town used own words or voices")
-	}
+
 }
 
 func sorted(s []string) []string {

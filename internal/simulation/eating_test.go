@@ -46,10 +46,3 @@ func TestAnyoneCanEatFoodTheyCarry(t *testing.T) {
 		t.Fatal(err)
 	}
 }
-
-func TestOlderTownsDontEat(t *testing.T) {
-	b := &Town{ContentVersion: eatingVersion - 1}
-	if b.validFood("x", SpatialEntity{Kind: Item, Food: true}) == nil {
-		t.Fatal("food in an older town")
-	}
-}

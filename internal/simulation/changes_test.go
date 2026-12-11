@@ -170,10 +170,6 @@ func TestBrokenChangeIsRejected(t *testing.T) {
 		"done and dropped": func(b *Town) {
 			b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: b.firstWorker("baker"), Want: "starting-utensil", Day: 1, Dropped: true, DoneBy: "town/player", Told: []string{"town/player"}})
 		},
-		"older town": func(b *Town) {
-			b.ContentVersion = familyVersion
-			withTraits(b, "town/flour", func(e *SpatialEntity) { e.Measures = 2 })
-		},
 	} {
 		b := changingTown(t).town
 		breakIt(b)

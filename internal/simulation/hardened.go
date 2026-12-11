@@ -12,13 +12,12 @@ import "fmt"
 //     close to the bottom.
 //   - It is hidden like everything else; profile shows it.
 const (
-	hardenedVersion = 90
-	maxHardened     = 3
+	maxHardened = 3
 )
 
 // hardens reports whether deaths harden people in this town.
 func (b *Town) hardens() bool {
-	return b.ContentVersion >= hardenedVersion && b.allows(ThemeDeath)
+	return b.sized() && b.allows(ThemeDeath)
 }
 
 // hardenedSteps is how many steps a death lowers someone's mood, given how

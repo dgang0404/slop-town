@@ -4,7 +4,7 @@ package simulation
 import "fmt"
 
 // Following the thread (docs/plans/depth.md, later play notes: give a reply
-// its own follow-up choices; a first step). From followUpVersion, when
+// its own follow-up choices; a first step). In a sized town, when
 // someone tells you a memory about another person, “I keep thinking of the
 // day Oskar Novak brought me the carrot I'd asked for”, you can ask them
 // about that person the same day: “What's Oskar Novak like?” They answer
@@ -12,7 +12,6 @@ import "fmt"
 // of them, or not knowing them well. It is their view, so two people can
 // answer differently, and nothing is shown as a number. Asking once closes
 // the thread. The same rules hold for anyone who asks.
-const followUpVersion = 211
 
 const likeIntent = "ask_like"
 
@@ -21,7 +20,7 @@ var followUpPhraseIDs = []string{"follow-up-like", "like-fond", "like-trust", "l
 // mentionedIn is who a memory told in this exchange was about, if anyone else.
 func (b *Town) mentionedIn(event Event) string {
 	x := event.Payload.Dialogue
-	if b.ContentVersion < followUpVersion || x.Statement.Intent != mindIntent && x.Recalled == 0 && x.RecalledAt == 0 {
+	if !b.sized() || x.Statement.Intent != mindIntent && x.Recalled == 0 && x.RecalledAt == 0 {
 		return ""
 	}
 	teller := event.Payload.Target
@@ -34,13 +33,13 @@ func (b *Town) mentionedIn(event Event) string {
 
 // noteMention remembers, on the asker, who they were just told about.
 func (b *Town) noteMention(event Event) {
-	if b.ContentVersion < followUpVersion {
+	if !b.sized() {
 		return
 	}
 	e := b.Entities[event.ActorID]
 	x := event.Payload.Dialogue
 	switch {
-	case x.Statement.Intent == likeIntent && b.ContentVersion >= followUpThingVersion:
+	case x.Statement.Intent == likeIntent && b.sized():
 		e.HeardOf = "" // Asked about the person; what happened may still be asked (follow_up_thing.go).
 	case x.Statement.Intent == likeIntent:
 		e.HeardOf, e.HeardFrom, e.HeardDay = "", "", 0 // Asked: the thread is followed.
@@ -52,7 +51,7 @@ func (b *Town) noteMention(event Event) {
 			return
 		}
 		e.HeardOf, e.HeardFrom, e.HeardDay = about, event.Payload.Target, townDay(event.Tick)
-		if b.ContentVersion >= followUpThingVersion {
+		if b.sized() {
 			e.HeardSeq, e.HeardAt, e.HeardAsked = x.Recalled, x.RecalledAt, false
 		}
 	}
@@ -62,7 +61,7 @@ func (b *Town) noteMention(event Event) {
 // followUpLine is the question to ask this listener, if they just told of someone.
 func (b *Town) followUpLine(speaker, listener string) (SpeechLine, string) {
 	e := b.Entities[speaker]
-	if b.ContentVersion < followUpVersion || e.HeardOf == "" || e.HeardFrom != listener || e.HeardDay != townDay(b.now) || b.Entities[e.HeardOf].Kind != Actor {
+	if !b.sized() || e.HeardOf == "" || e.HeardFrom != listener || e.HeardDay != townDay(b.now) || b.Entities[e.HeardOf].Kind != Actor {
 		return SpeechLine{}, ""
 	}
 	who := b.theName(e.HeardOf)
@@ -74,7 +73,7 @@ func (b *Town) likeReply(listener, about string) string {
 	if b.pastTense(about) {
 		return b.pastLikeReply(listener, about) // follow_up_more.go
 	}
-	them := b.objectFrom(narrationPronounVersion, about)
+	them := b.pronounObject(about)
 	vars := map[string]string{"them": them}
 	switch {
 	case b.distrusts(listener, about):
@@ -92,12 +91,12 @@ func (b *Town) validHeard(id string, e SpatialEntity) error {
 		return nil
 	}
 	if e.HeardSeq != 0 || e.HeardAt != 0 || e.HeardAsked {
-		if b.ContentVersion < followUpThingVersion { // follow_up_thing.go
+		if !b.sized() { // follow_up_thing.go
 			return fmt.Errorf("invalid follow-up for %q", id)
 		}
 	}
-	personOK := b.Entities[e.HeardOf].Kind == Actor || e.HeardOf == "" && b.ContentVersion >= followUpThingVersion
-	if b.ContentVersion < followUpVersion || e.Kind != Actor || !personOK || b.Entities[e.HeardFrom].Kind != Actor ||
+	personOK := b.Entities[e.HeardOf].Kind == Actor || e.HeardOf == "" && b.sized()
+	if !b.sized() || e.Kind != Actor || !personOK || b.Entities[e.HeardFrom].Kind != Actor ||
 		e.HeardDay < 1 || e.HeardOf == id || e.HeardFrom == id || e.HeardOf == e.HeardFrom {
 		return fmt.Errorf("invalid follow-up for %q", id)
 	}

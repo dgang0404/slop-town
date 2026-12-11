@@ -5,7 +5,7 @@ import "testing"
 
 func TestHomeEnterExitLinesUseCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < homeStyleWordingVersion || b.Home == nil {
+	if !b.sized() || b.Home == nil {
 		t.Fatal("missing sized town home", b.ContentVersion)
 	}
 	style := b.styleOf(b.Home)

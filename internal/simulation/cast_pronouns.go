@@ -3,10 +3,8 @@ package simulation
 
 import "fmt"
 
-const castPronounVersion = 133
-
 func (setup TownSetup) seedCastPronouns(b *Town) error {
-	if b.ContentVersion < castPronounVersion || setup.Pronouns == nil {
+	if !b.sized() || setup.Pronouns == nil {
 		return nil
 	}
 	for id, actor := range b.Entities {
@@ -28,7 +26,7 @@ func (setup TownSetup) seedCastPronouns(b *Town) error {
 }
 
 func (b *Town) validateCastPronouns() error {
-	if b.ContentVersion < castPronounVersion {
+	if !b.sized() {
 		return nil
 	}
 	for id, actor := range b.Entities {

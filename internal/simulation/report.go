@@ -74,7 +74,7 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 		case you:
 			by = "you"
 		}
-		object := b.objectFrom(narrationPronounVersion, fact.Subject)
+		object := b.pronounObject(fact.Subject)
 		fallback := who + " fall, with " + by + " beside " + object
 		return b.fillPhrase("observed-fall-with", fallback, map[string]string{"who": who, "by": by, "object": object})
 	}

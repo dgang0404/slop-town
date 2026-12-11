@@ -12,7 +12,7 @@ func TestListeningCatchesQuietSounds(t *testing.T) {
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	seat := b.Home.FloorID + "/seat"
-	if b.ContentVersion < quietSoundVersion || b.Entities[seat].QuietSound == "" {
+	if !b.sized() || b.Entities[seat].QuietSound == "" {
 		t.Fatal("no quiet sound", b.ContentVersion)
 	}
 	if bench := b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"]; bench.QuietSound == "" {
@@ -50,8 +50,5 @@ func TestListeningCatchesQuietSounds(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("quiet sounds don't restore")
 	}
-	b.ContentVersion = closerLookVersion
-	if len(b.quietSounds(player, 0)) != 0 {
-		t.Fatal("older town listened closely")
-	}
+
 }

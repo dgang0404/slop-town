@@ -17,7 +17,6 @@ import (
 //
 // It is one-way in effect, since each warms in their own moments, but the
 // fit itself is mutual. Trust is untouched. Nothing announces it.
-const kinshipVersion = 83
 
 // fit is how two people's natures meet: shared ends minus clashes.
 func (b *Town) fit(a, c string) int {
@@ -50,7 +49,7 @@ func (b *Town) fit(a, c string) int {
 // Suits describes how two people's natures meet, for developer tools.
 func (b *Town) Suits(a, c string) string {
 	switch fit := b.fit(a, c); {
-	case b.ContentVersion < kinshipVersion:
+	case !b.sized():
 		return ""
 	case fit >= 2:
 		return "kindred"
@@ -79,7 +78,7 @@ func (b *Town) Kin(id string) (kindred, atOdds []string) {
 // warmingPace is how id's warming to toward goes: 0 for a held half step,
 // 1 as usual, 2 for kindred spirits. It updates the half step it keeps.
 func (b *Town) warmingPace(e *SpatialEntity, id, toward string) int {
-	if b.ContentVersion < kinshipVersion {
+	if !b.sized() {
 		return 1
 	}
 	switch fit := b.fit(id, toward); {
@@ -109,7 +108,7 @@ func (b *Town) warmingPace(e *SpatialEntity, id, toward string) int {
 
 func (b *Town) validHalfWarm(id string, e SpatialEntity) error {
 	for _, other := range slices.Sorted(maps.Keys(e.HalfWarm)) {
-		if b.ContentVersion < kinshipVersion || e.Kind != Actor || other == id || b.Entities[other].Kind != Actor || !e.HalfWarm[other] {
+		if !b.sized() || e.Kind != Actor || other == id || b.Entities[other].Kind != Actor || !e.HalfWarm[other] {
 			return fmt.Errorf("invalid half step of warming for %q", id)
 		}
 	}

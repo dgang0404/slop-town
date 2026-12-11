@@ -28,8 +28,7 @@ import (
 // plays 300 seeds through the crime night to confirm every one is found and
 // can be solved.
 const (
-	solvableVersion = 93
-	maxDraws        = 20
+	maxDraws = 20
 )
 
 // drawStream names a seed stream for a draw of the mystery: the first draw

@@ -3,13 +3,11 @@ package simulation
 
 import "fmt"
 
-// moodThresholdVersion lets where low and good spirits begin differ by person.
-// Before it, both begin at 2 for everyone. Nerves move the low line and
+// In a sized town, where low and good spirits begin differs by person.
+// In a practice town, both begin at 2 for everyone. Nerves move the low line and
 // warmth moves the good line, with a small seeded lean. The lines are saved.
-const moodThresholdVersion = 138
-
 func (b *Town) seedMoodThresholds() {
-	if b.ContentVersion < moodThresholdVersion {
+	if !b.sized() {
 		return
 	}
 	for id, e := range b.Entities {
@@ -38,14 +36,14 @@ func (b *Town) moodLine(id, which string, sooner, later bool) int {
 }
 
 func (b *Town) lowLine(e SpatialEntity) int {
-	if b.ContentVersion < moodThresholdVersion || e.LowAt == 0 {
+	if !b.sized() || e.LowAt == 0 {
 		return moodShown
 	}
 	return e.LowAt
 }
 
 func (b *Town) goodLine(e SpatialEntity) int {
-	if b.ContentVersion < moodThresholdVersion || e.GoodAt == 0 {
+	if !b.sized() || e.GoodAt == 0 {
 		return moodShown
 	}
 	return e.GoodAt
@@ -60,7 +58,7 @@ func (b *Town) feelsGood(e SpatialEntity) bool {
 }
 
 func (b *Town) validateMoodLines() error {
-	if b.ContentVersion < moodThresholdVersion {
+	if !b.sized() {
 		return nil
 	}
 	for id, e := range b.Entities {
@@ -75,9 +73,9 @@ func (b *Town) validateMoodLines() error {
 }
 
 // MoodLinesOf is where this person's low and good spirits begin, for
-// developer tools. Both are zero before moodThresholdVersion.
+// developer tools. Both are zero in a practice town.
 func (b *Town) MoodLinesOf(id string) (low, good int) {
-	if b.ContentVersion < moodThresholdVersion {
+	if !b.sized() {
 		return 0, 0
 	}
 	e := b.Entities[id]

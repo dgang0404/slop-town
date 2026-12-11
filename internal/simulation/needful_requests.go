@@ -9,7 +9,7 @@ import (
 )
 
 // Requests from real needs (docs/plans/depth.md, item 9, first step; owner
-// decision of 7 December 2026: requests first). From needfulRequestsVersion
+// decision of 7 December 2026: requests first). In a sized town
 // the morning's requests come from people's situations rather than at random:
 //   - Who asks. Someone tied to their work (a job they need, weight 5 or
 //     more) or keeping to home (time to themselves or with family, weight 10)
@@ -22,7 +22,6 @@ import (
 //     rather not go out today.”
 //
 // The same rules hold for everyone who asks and everyone who brings.
-const needfulRequestsVersion = 201
 
 const (
 	reasonWork = "work"
@@ -35,7 +34,7 @@ var needfulRequestPhraseIDs = []string{"help-reason-work", "help-reason-home"}
 
 // streetFoodWantFor is the stand's food as something to ask for, if the town has a stand.
 func (b *Town) streetFoodWantFor() (QuestWant, bool) {
-	if b.ContentVersion < needfulRequestsVersion {
+	if !b.sized() {
 		return QuestWant{}, false
 	}
 	food, ok := b.Entities[url.PathEscape(b.WorldID)+"/stand-food"]
@@ -100,7 +99,7 @@ func (b *Town) validRequestReason(q Quest) error {
 	if q.Reason == "" {
 		return nil
 	}
-	if b.ContentVersion < needfulRequestsVersion || !q.isErrand() || (q.Reason != reasonWork && q.Reason != reasonHome) {
+	if !b.sized() || !q.isErrand() || (q.Reason != reasonWork && q.Reason != reasonHome) {
 		return fmt.Errorf("invalid reason for request %q", q.ID)
 	}
 	return nil

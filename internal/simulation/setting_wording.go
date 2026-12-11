@@ -3,8 +3,6 @@ package simulation
 
 import "strings"
 
-const settingWordingVersion = 161
-
 var settingPhraseIDs []string
 
 func init() {
@@ -19,7 +17,7 @@ func (b *Town) settingText(line SettingLine) string {
 		place = "village"
 	}
 	vars := map[string]string{"place": place, "street": b.StreetName()}
-	if b.ContentVersion >= settingWordingVersion {
+	if b.sized() {
 		return b.fillPhrase("setting-"+line.ID, line.Text, vars)
 	}
 	return strings.NewReplacer("{place}", place, "{street}", b.StreetName()).Replace(line.Text)

@@ -7,7 +7,7 @@ import (
 )
 
 // Everyday exchanges, step three: a short menu after small talk (owner
-// decision, 8 December 2026). From shortMenuVersion, once something has been
+// decision, 8 December 2026). In a sized town, once something has been
 // said, what to say next is the few lines that fit best, not every line:
 // first a follow-up to what was just told, then anything about something
 // particular (an account, a check-in, a loss), then the offers (help, a hand
@@ -16,14 +16,12 @@ import (
 // what passed between the two of you wait for the full list, and nothing
 // already said in this conversation comes back. The rest are
 // still there by talking to them again.
-const shortMenuVersion = 218
-
 const shortMenuSize = 3
 
 // ShortChoices is the short list of what to say next, given what has already
 // been said in this conversation, in the full list's order.
 func (b *Town) ShortChoices(speaker, listener string, choices []DialogueChoice, said []SpeechLine) []DialogueChoice {
-	if b == nil || b.ContentVersion < shortMenuVersion || len(said) == 0 {
+	if b == nil || !b.sized() || len(said) == 0 {
 		return choices
 	}
 	type ranked struct {

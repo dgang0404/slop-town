@@ -119,10 +119,6 @@ func TestBrokenHistoryIsRejected(t *testing.T) {
 		"out of order":    func(b *Town) { b.History[0].Season, b.History[len(b.History)-1].Season = 1, 2 },
 		"the player":      func(b *Town) { b.History[0].Actor = player },
 		"empty":           func(b *Town) { b.History = []PastEvent{} },
-		"a past memory, no history": func(b *Town) {
-			b.ContentVersion = goalsVersion
-			b.History = nil
-		},
 	} {
 		b := townWith(t, 4, TownTown, 0, -1, nil).town
 		breakIt(b)

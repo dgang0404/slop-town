@@ -4,8 +4,6 @@ package simulation
 
 import "strings"
 
-const journalRecapWordingVersion = 156
-
 var journalRecapPhraseIDs = []string{
 	"recap-frame-journal",
 	"recap-frame-sleep",

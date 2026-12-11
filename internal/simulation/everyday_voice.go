@@ -7,7 +7,7 @@ import (
 )
 
 // Everyday exchanges, step one: your words, their voice (owner decision,
-// 8 December 2026; docs/plans/narration-engine.md). From everydayVoiceVersion:
+// 8 December 2026; docs/plans/narration-engine.md). In a sized town:
 //   - A greeting or a “what's new” question keeps the words the speaker used
 //     (Said): “hi porter” says “Hi.”, and “what's up, porter?” asks “What's
 //     up?”. A question is told as asked: You ask, “What's up?”.
@@ -16,7 +16,6 @@ import (
 //     when introverted, or plain, picked by a seeded draw among those that fit.
 //     The facts stay the same. Every voice is a catalog row (id~voice) a pack
 //     can replace or leave out.
-const everydayVoiceVersion = 216
 
 // The replies that come in a voice, and the voices each may have.
 var (
@@ -57,10 +56,10 @@ func ownWords(said string, question bool) string {
 }
 
 // saidAllowed is the Said a proposal may carry: a greeting's or news
-// question's own words, from everydayVoiceVersion, if they're everyday words.
+// question's own words, in a sized town, if they're everyday words.
 // Anything else is left unsaid.
 func (b *Town) saidAllowed(args ActionArgs) string {
-	if b.ContentVersion < everydayVoiceVersion || ownWords(args.Said, false) == "" {
+	if !b.sized() || ownWords(args.Said, false) == "" {
 		return ""
 	}
 	if args.Speech == NewsLine || args.Speech == (SpeechLine{}) {
@@ -72,7 +71,7 @@ func (b *Town) saidAllowed(args ActionArgs) string {
 // sayOwnWords puts the speaker's own words in place of the catalog line, for
 // a greeting or a news question.
 func (b *Town) sayOwnWords(effect *spatialEffect, line SpeechLine, said string) {
-	if b.ContentVersion < everydayVoiceVersion || effect.kind != "actors_conversed" || said == "" {
+	if !b.sized() || effect.kind != "actors_conversed" || said == "" {
 		return
 	}
 	x := &effect.payload.Dialogue
@@ -129,7 +128,7 @@ func (b *Town) voiced(id, plain, speaker, asker string, tick int64) string {
 
 // voicedAs is the reply and the voice it came in ("plain" for the plain words).
 func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, string) {
-	if b.ContentVersion < everydayVoiceVersion {
+	if !b.sized() {
 		return plain, "plain"
 	}
 	e := b.Entities[speaker]
@@ -156,7 +155,7 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 
 // voiceReply puts a one-on-one small-talk reply in the listener's voice.
 func (b *Town) voiceReply(x *Exchange, line SpeechLine, speaker, listener string) {
-	if b.ContentVersion < everydayVoiceVersion {
+	if !b.sized() {
 		return
 	}
 	swap := func(id, plain string) {

@@ -5,7 +5,7 @@ import "testing"
 
 func TestJournalProsePhrasesSeed42(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	if c.town.ContentVersion < journalProseWordingVersion || c.town.Phrases["journal-wait"] == "" {
+	if !c.town.sized() || c.town.Phrases["journal-wait"] == "" {
 		t.Fatal("missing journal prose phrases", c.town.ContentVersion)
 	}
 	if got := c.town.JournalWaitLine(1); got != "I waited." {
@@ -15,7 +15,7 @@ func TestJournalProsePhrasesSeed42(t *testing.T) {
 	if len(lines) != 2 || lines[0] != "I asked the clerk, “Hello?”" || lines[1] != "The clerk replied, “Hi.”" {
 		t.Fatal(lines)
 	}
-	old := &Town{ContentVersion: narrationDiscoveryWordingVersion}
+	old := &Town{ContentVersion: latestContentVersion} // Without the catalog's phrases.
 	if got := JournalSpeechLines(old, JournalSpeech{With: "clerk", Words: "Hello?", Reply: "Hi.", IStarted: true, Asked: true}); len(got) != 2 || got[0] != "I asked the clerk, “Hello?”" {
 		t.Fatal("fallback", got)
 	}

@@ -8,28 +8,6 @@ import (
 	"strings"
 )
 
-const (
-	actionWordingVersion             = 128
-	longActionWordingVersion         = 129
-	questWordingVersion              = 130
-	dialogueWordingVersion           = 133
-	talkMenuWordingVersion           = 141
-	dialogueReplyWordingVersion      = 142
-	dialogueComposedWordingVersion   = 143
-	dialogueAnswerWordingVersion     = 144
-	dialogueMemoryWordingVersion     = 145
-	sceneNarrationWordingVersion     = 146
-	dialogueRelayWordingVersion      = 147
-	sightingClauseWordingVersion     = 148
-	witnessDetailWordingVersion      = 149
-	scenePresenceWordingVersion      = 150
-	narrationWordingVersion          = 151
-	narrationDiscoveryWordingVersion = 152
-	journalProseWordingVersion       = 153
-	journalOutcomeWordingVersion     = 154
-	journalIndexWordingVersion       = 155
-)
-
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
 
 var questPhraseIDs = []string{
@@ -171,255 +149,255 @@ var longActionPhraseIDs = []string{
 }
 
 func (setup TownSetup) addActionPhrases(b *Town) error {
-	if b.ContentVersion < actionWordingVersion || setup.Phrases == nil {
+	if !b.sized() || setup.Phrases == nil {
 		return nil
 	}
 	ids := append([]string{}, kneadPhraseIDs...)
-	if b.ContentVersion >= longActionWordingVersion {
+	if b.sized() {
 		ids = append(ids, longActionPhraseIDs...)
 	}
-	if b.ContentVersion >= questWordingVersion {
+	if b.sized() {
 		ids = append(ids, questPhraseIDs...)
 	}
-	if b.ContentVersion >= dialogueWordingVersion {
+	if b.sized() {
 		ids = append(ids, dialoguePhraseIDs...)
 	}
-	if b.ContentVersion >= talkMenuWordingVersion {
+	if b.sized() {
 		ids = append(ids, talkMenuPhraseIDs...)
 	}
-	if b.ContentVersion >= dialogueReplyWordingVersion {
+	if b.sized() {
 		ids = append(ids, dialogueReplyPhraseIDs...)
 	}
-	if b.ContentVersion >= dialogueComposedWordingVersion {
+	if b.sized() {
 		ids = append(ids, dialogueComposedPhraseIDs...)
 	}
-	if b.ContentVersion >= dialogueAnswerWordingVersion {
+	if b.sized() {
 		ids = append(ids, dialogueAnswerPhraseIDs...)
 	}
-	if b.ContentVersion >= dialogueMemoryWordingVersion {
+	if b.sized() {
 		ids = append(ids, dialogueMemoryPhraseIDs...)
 	}
-	if b.ContentVersion >= sceneNarrationWordingVersion {
+	if b.sized() {
 		ids = append(ids, sceneNarrationPhraseIDs...)
 	}
-	if b.ContentVersion >= dialogueRelayWordingVersion {
+	if b.sized() {
 		ids = append(ids, dialogueRelayPhraseIDs...)
 	}
-	if b.ContentVersion >= sightingClauseWordingVersion {
+	if b.sized() {
 		ids = append(ids, sightingClausePhraseIDs...)
 	}
-	if b.ContentVersion >= witnessDetailWordingVersion {
+	if b.sized() {
 		ids = append(ids, witnessDetailPhraseIDs...)
 	}
-	if b.ContentVersion >= scenePresenceWordingVersion {
+	if b.sized() {
 		ids = append(ids, scenePresencePhraseIDs...)
 	}
-	if b.ContentVersion >= narrationWordingVersion {
+	if b.sized() {
 		ids = append(ids, narrationPhraseIDs...)
 	}
-	if b.ContentVersion >= narrationDiscoveryWordingVersion {
+	if b.sized() {
 		ids = append(ids, narrationDiscoveryPhraseIDs...)
 	}
-	if b.ContentVersion >= journalProseWordingVersion {
+	if b.sized() {
 		ids = append(ids, journalProsePhraseIDs...)
 		ids = append(ids, containerRevealPhraseIDs...)
 	}
-	if b.ContentVersion >= journalOutcomeWordingVersion {
+	if b.sized() {
 		ids = append(ids, journalOutcomePhraseIDs...)
 	}
-	if b.ContentVersion >= journalIndexWordingVersion {
+	if b.sized() {
 		ids = append(ids, journalIndexPhraseIDs...)
 	}
-	if b.ContentVersion >= journalRecapWordingVersion {
+	if b.sized() {
 		ids = append(ids, journalRecapPhraseIDs...)
 	}
-	if b.ContentVersion >= journalRecapVoiceWordingVersion {
+	if b.sized() {
 		ids = append(ids, journalRecapVoicePhraseIDs...)
 	}
-	if b.ContentVersion >= journalOutcomeVerbWordingVersion {
+	if b.sized() {
 		ids = append(ids, journalOutcomeVerbPhraseIDs...)
 	}
-	if b.ContentVersion >= epigraphWordingVersion {
+	if b.sized() {
 		ids = append(ids, epigraphPhraseIDs...)
 	}
-	if b.ContentVersion >= contentPhraseWordingVersion {
+	if b.sized() {
 		ids = append(ids, b.contentPackPhraseIDs()...)
 	}
-	if b.ContentVersion >= settingWordingVersion {
+	if b.sized() {
 		ids = append(ids, settingPhraseIDs...)
 	}
-	if b.ContentVersion >= openingDetailWordingVersion {
+	if b.sized() {
 		ids = append(ids, openingDetailPhraseIDs...)
 	}
-	if b.ContentVersion >= chronicleWordingVersion {
+	if b.sized() {
 		ids = append(ids, chroniclePhraseIDs...)
 	}
-	if b.ContentVersion >= witnessWordingVersion {
+	if b.sized() {
 		ids = append(ids, witnessPhraseIDs...)
 	}
-	if b.ContentVersion >= spatialWordingVersion {
+	if b.sized() {
 		ids = append(ids, spatialPhraseIDs...)
 	}
-	if b.ContentVersion >= dialogueShellWordingVersion {
+	if b.sized() {
 		ids = append(ids, dialogueShellPhraseIDs...)
 	}
-	if b.ContentVersion >= playerMomentWordingVersion {
+	if b.sized() {
 		ids = append(ids, playerMomentPhraseIDs...)
 	}
-	if b.ContentVersion >= actionFailureWordingVersion {
+	if b.sized() {
 		ids = append(ids, actionFailurePhraseIDs...)
 	}
-	if b.ContentVersion >= packListWordingVersion {
+	if b.sized() {
 		ids = append(ids, b.packListPhraseIDs()...)
 	}
-	if b.ContentVersion >= mysteryPackWordingVersion {
+	if b.sized() {
 		ids = append(ids, b.mysteryPackPhraseIDs()...)
 	}
-	if b.ContentVersion >= playStageWordingVersion {
+	if b.sized() {
 		ids = append(ids, crimePlacePhraseIDs...)
 		ids = append(ids, "phone-share-number")
 		ids = append(ids, b.playStagePhraseIDs()...)
 	}
-	if b.ContentVersion >= checkInAccountWordingVersion {
+	if b.sized() {
 		ids = append(ids, checkInAccountPhraseIDs...)
 	}
-	if b.ContentVersion >= verbAgreementVersion {
+	if b.sized() {
 		ids = append(ids, verbAgreementPhraseIDs...)
 	}
-	if b.ContentVersion >= closerLookVersion {
+	if b.sized() {
 		ids = append(ids, closerLookPhraseIDs...)
 	}
-	if b.ContentVersion >= quietSoundVersion {
+	if b.sized() {
 		ids = append(ids, quietSoundPhraseIDs...)
 	}
-	if b.ContentVersion >= needfulRequestsVersion {
+	if b.sized() {
 		ids = append(ids, needfulRequestPhraseIDs...)
 	}
-	if b.ContentVersion >= lendHandVersion {
+	if b.sized() {
 		ids = append(ids, lendHandPhraseIDs...)
 	}
-	if b.ContentVersion >= handTaskVersion {
+	if b.sized() {
 		ids = append(ids, handTaskPhraseIDs...)
 	}
-	if b.ContentVersion >= reportNamesVersion {
+	if b.sized() {
 		ids = append(ids, reportNamePhraseIDs...)
 	}
-	if b.ContentVersion >= favourMemoryVersion {
+	if b.sized() {
 		ids = append(ids, favourMemoryPhraseIDs...)
 	}
-	if b.ContentVersion >= tableSeatVersion {
+	if b.sized() {
 		ids = append(ids, tableSeatPhraseIDs...)
 	}
-	if b.ContentVersion >= followUpVersion {
+	if b.sized() {
 		ids = append(ids, followUpPhraseIDs...)
 	}
-	if b.ContentVersion >= followUpThingVersion {
+	if b.sized() {
 		ids = append(ids, followUpThingPhraseIDs...)
 	}
-	if b.ContentVersion >= followUpMoreVersion {
+	if b.sized() {
 		ids = append(ids, followUpMorePhraseIDs...)
 	}
-	if b.ContentVersion >= everydayVoiceVersion {
+	if b.sized() {
 		ids = append(ids, everydayVoicePhraseIDs...)
 	}
-	if b.ContentVersion >= connectedBeatsVersion {
+	if b.sized() {
 		ids = append(ids, connectedBeatsPhraseIDs...)
 	}
-	if b.ContentVersion >= replyGestureVersion {
+	if b.sized() {
 		ids = append(ids, replyGesturePhraseIDs...)
 	}
-	if b.ContentVersion >= retoldVersion {
+	if b.sized() {
 		ids = append(ids, retoldPhraseIDs...)
 	}
-	if b.ContentVersion >= indoorFloorVersion {
+	if b.sized() {
 		ids = append(ids, indoorFloorPhraseIDs...)
 	}
-	if b.ContentVersion >= alibiBeatVersion {
+	if b.sized() {
 		ids = append(ids, alibiBeatPhraseIDs...)
 	}
-	if b.ContentVersion >= alibiPronounVersion {
+	if b.sized() {
 		ids = append(ids, alibiPronounPhraseIDs...)
 	}
-	if b.ContentVersion >= workplaceGoodsVersion {
+	if b.sized() {
 		ids = append(ids, workplaceGoodsPhraseIDs...)
 	}
-	if b.ContentVersion >= heardSympathyVersion {
+	if b.sized() {
 		ids = append(ids, heardSympathyPhraseIDs...)
 	}
-	if b.ContentVersion >= passingByVersion {
+	if b.sized() {
 		ids = append(ids, passingByPhraseIDs...)
 	}
-	if b.ContentVersion >= hardNewsVersion {
+	if b.sized() {
 		ids = append(ids, hardNewsPhraseIDs...)
 	}
-	if b.ContentVersion >= notInSightVersion {
+	if b.sized() {
 		ids = append(ids, notInSightPhraseIDs...)
 	}
-	if b.ContentVersion >= walkOverVersion {
+	if b.sized() {
 		ids = append(ids, walkOverPhraseIDs...)
 	}
-	if b.ContentVersion >= eatingVersion {
+	if b.sized() {
 		ids = append(ids, eatingPhraseIDs...)
 	}
-	if b.ContentVersion >= foodEggVersion {
+	if b.sized() {
 		ids = append(ids, foodEggPhraseIDs...)
-		if b.ContentVersion >= eggKindsVersion {
+		if b.sized() {
 			ids = append(ids, eggKindPhraseIDs...)
 		}
-		if b.ContentVersion >= eggTalkVersion {
+		if b.sized() {
 			ids = append(ids, eggTalkPhraseIDs...)
 		}
-		if b.ContentVersion >= nightVersion {
+		if b.sized() {
 			ids = append(ids, nightPhraseIDs...)
 		}
-		if b.ContentVersion >= hungerVersion {
+		if b.sized() {
 			ids = append(ids, hungerPhraseIDs...)
 		}
 	}
-	if b.ContentVersion >= mealsVersion {
+	if b.sized() {
 		ids = append(ids, mealsPhraseIDs...)
 	}
-	if b.ContentVersion >= firstSightVersion {
+	if b.sized() {
 		ids = append(ids, firstSightPhraseIDs...)
 	}
-	if b.ContentVersion >= reputationVersion {
+	if b.sized() {
 		ids = append(ids, reputationPhraseIDs...)
 	}
-	if b.ContentVersion >= lookAroundVersion {
+	if b.sized() {
 		ids = append(ids, lookAroundPhraseIDs...)
 	}
-	if b.ContentVersion >= residentFramingVersion {
+	if b.sized() {
 		ids = append(ids, residentFramingPhraseIDs...)
 		ids = append(ids, b.residentStagePhraseIDs()...)
 	}
-	if b.ContentVersion >= coordinatorWordingVersion {
+	if b.sized() {
 		ids = append(ids, coordinatorPhraseIDs...)
 	}
-	if b.ContentVersion >= tableSocialWordingVersion {
+	if b.sized() {
 		ids = append(ids, tableSocialPhraseIDs...)
 	}
-	if b.ContentVersion >= sceneAppearanceWordingVersion {
+	if b.sized() {
 		ids = append(ids, sceneAppearancePhraseIDs...)
 	}
-	if b.ContentVersion >= sceneLocationWordingVersion {
+	if b.sized() {
 		ids = append(ids, sceneLocationPhraseIDs...)
 	}
-	if b.ContentVersion >= plantJournalWordingVersion {
+	if b.sized() {
 		ids = append(ids, plantJournalPhraseIDs...)
 	}
-	if b.ContentVersion >= landmarkWordingVersion {
+	if b.sized() {
 		ids = append(ids, landmarkPhraseIDs...)
 	}
-	if b.ContentVersion >= identityPronounWordingVersion {
+	if b.sized() {
 		ids = append(ids, identityPronounPhraseIDs...)
 	}
-	if b.ContentVersion >= griefConfessionWordingVersion {
+	if b.sized() {
 		ids = append(ids, griefConfessionPhraseIDs...)
 	}
-	if b.ContentVersion >= journalPerceptionWordingVersion {
+	if b.sized() {
 		ids = append(ids, journalPerceptionPhraseIDs...)
 	}
-	if b.ContentVersion >= griefReplyWordingVersion {
+	if b.sized() {
 		ids = append(ids, griefReplyPhraseIDs...)
 	}
 	optional := b.optionalContentPhraseIDs()
@@ -477,7 +455,7 @@ func (b *Town) phrase(id, fallback string) string {
 // version predates it. Whether it does depends only on the id and the
 // version, so each answer is remembered (not saved).
 func (b *Town) phraseBody(id, fallback string) string {
-	if b.ContentVersion < actionWordingVersion || b.Phrases == nil {
+	if !b.sized() || b.Phrases == nil {
 		return fallback
 	}
 	body := b.Phrases[id]
@@ -505,42 +483,42 @@ type phraseKey struct {
 }
 
 func (b *Town) phraseBodyChecked(id, fallback string) string {
-	if b.ContentVersion >= actionWordingVersion && b.Phrases != nil {
+	if b.sized() && b.Phrases != nil {
 		if body := b.Phrases[id]; body != "" {
-			if strings.HasPrefix(id, "talk-") && b.ContentVersion < talkMenuWordingVersion {
+			if strings.HasPrefix(id, "talk-") && !b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-no-") || strings.HasPrefix(id, "rumor-retell-")) &&
-				b.ContentVersion < dialogueComposedWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-confirm") || strings.HasPrefix(id, "reply-notice") || strings.HasPrefix(id, "reply-contact") ||
 				strings.HasPrefix(id, "reply-supply") || strings.HasPrefix(id, "check-in-breather")) &&
-				b.ContentVersion < dialogueAnswerWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-mind-") || strings.HasPrefix(id, "reply-bread-") || strings.HasPrefix(id, "memory-reply-") ||
 				strings.HasPrefix(id, "sighting-intro-") || strings.HasPrefix(id, "narr-walk-")) &&
-				b.ContentVersion < dialogueMemoryWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "scene-") || strings.HasPrefix(id, "perceived-") || strings.HasPrefix(id, "observed-")) &&
-				b.ContentVersion < sceneNarrationWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "relay-") || strings.HasPrefix(id, "overheard-")) &&
-				b.ContentVersion < dialogueRelayWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "sighting-") || strings.HasPrefix(id, "witness-said-") ||
 				strings.HasPrefix(id, "observed-evening-") || strings.HasPrefix(id, "observed-hand-") ||
 				strings.HasPrefix(id, "observed-expression-") || id == "observed-generic" ||
-				id == "scene-in-shop" || id == "scene-in-home") && b.ContentVersion < sightingClauseWordingVersion {
+				id == "scene-in-shop" || id == "scene-in-home") && !b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "sound-") || strings.HasPrefix(id, "object-") ||
 				strings.HasPrefix(id, "account-expression-") || strings.HasPrefix(id, "correction-full-") ||
-				id == "scene-see-entity" || id == "scene-holder-in") && b.ContentVersion < witnessDetailWordingVersion {
+				id == "scene-see-entity" || id == "scene-holder-in") && !b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "scene-recognize-") || strings.HasPrefix(id, "scene-familiar-") ||
@@ -548,140 +526,140 @@ func (b *Town) phraseBodyChecked(id, fallback string) string {
 				strings.HasPrefix(id, "scene-smiling") || strings.HasPrefix(id, "scene-jaw-") ||
 				strings.HasPrefix(id, "scene-flushed") || strings.HasPrefix(id, "scene-red-") ||
 				id == "scene-face-look" || id == "scene-grief-face" ||
-				strings.HasPrefix(id, "clue-") || strings.HasPrefix(id, "goal-")) && b.ContentVersion < scenePresenceWordingVersion {
+				strings.HasPrefix(id, "clue-") || strings.HasPrefix(id, "goal-")) && !b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "condole-") || strings.HasPrefix(id, "journal-saw-")) &&
-				b.ContentVersion < narrationWordingVersion {
+				!b.sized() {
 				return fallback
 			}
-			if slices.Contains(journalIndexPhraseIDs, id) && b.ContentVersion < journalIndexWordingVersion {
+			if slices.Contains(journalIndexPhraseIDs, id) && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "recap-voice-") && b.ContentVersion < journalRecapVoiceWordingVersion {
+			if strings.HasPrefix(id, "recap-voice-") && !b.sized() {
 				return fallback
 			}
-			if slices.Contains(journalRecapPhraseIDs, id) && b.ContentVersion < journalRecapWordingVersion {
+			if slices.Contains(journalRecapPhraseIDs, id) && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "journal-outcome-verb-") && b.ContentVersion < journalOutcomeVerbWordingVersion {
+			if strings.HasPrefix(id, "journal-outcome-verb-") && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "journal-outcome-") && b.ContentVersion < journalOutcomeWordingVersion {
+			if strings.HasPrefix(id, "journal-outcome-") && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "epigraph-") && b.ContentVersion < epigraphWordingVersion {
+			if strings.HasPrefix(id, "epigraph-") && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "observed-verb-") && b.ContentVersion < witnessWordingVersion {
+			if strings.HasPrefix(id, "observed-verb-") && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "chronicle-batch-") && b.ContentVersion < witnessWordingVersion {
+			if strings.HasPrefix(id, "chronicle-batch-") && !b.sized() {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "expression-memory-") || id == "witness-perceived-clause") && b.ContentVersion < witnessWordingVersion {
+			if (strings.HasPrefix(id, "expression-memory-") || id == "witness-perceived-clause") && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "spatial-") && b.ContentVersion < spatialWordingVersion {
+			if strings.HasPrefix(id, "spatial-") && !b.sized() {
 				return fallback
 			}
-			if slices.Contains(dialogueShellPhraseIDs, id) && b.ContentVersion < dialogueShellWordingVersion {
+			if slices.Contains(dialogueShellPhraseIDs, id) && !b.sized() {
 				return fallback
 			}
-			if slices.Contains(playerMomentPhraseIDs, id) && b.ContentVersion < playerMomentWordingVersion {
+			if slices.Contains(playerMomentPhraseIDs, id) && !b.sized() {
 				return fallback
 			}
-			if slices.Contains(actionFailurePhraseIDs, id) && b.ContentVersion < actionFailureWordingVersion {
+			if slices.Contains(actionFailurePhraseIDs, id) && !b.sized() {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "basement-reason-") || strings.HasPrefix(id, "keepsake-use-")) && b.ContentVersion < packListWordingVersion {
+			if (strings.HasPrefix(id, "basement-reason-") || strings.HasPrefix(id, "keepsake-use-")) && !b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "weapon-harm-") || strings.HasPrefix(id, "weapon-trace-") || strings.HasPrefix(id, "weapon-look-") || strings.HasPrefix(id, "motive-")) &&
-				b.ContentVersion < mysteryPackWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "crime-place-") || id == "phone-share-number" || strings.HasPrefix(id, "play-stage-") || strings.HasPrefix(id, "play-line-")) &&
-				b.ContentVersion < playStageWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "check-in-state-") || strings.HasPrefix(id, "check-in-confirm") || strings.HasPrefix(id, "check-in-report") ||
 				strings.HasPrefix(id, "check-in-early") || strings.HasPrefix(id, "check-in-answered") || strings.HasPrefix(id, "check-in-unanswered") ||
 				id == "check-in-repeat" || id == "check-in-fragment" || id == "check-in-murmur" || strings.HasPrefix(id, "check-in-aside") ||
 				id == "check-in-stood" || strings.HasPrefix(id, "confront-reply-") || id == "mail-address-box") &&
-				b.ContentVersion < checkInAccountWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (id == "confront-prompt" || strings.HasPrefix(id, "check-in-aside-witness") ||
 				strings.HasPrefix(id, "plant-label-") || strings.HasPrefix(id, "plant-state-")) &&
-				b.ContentVersion < coordinatorWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "complaint-") || strings.HasPrefix(id, "correction-reply") || id == "correction-prompt" ||
 				id == "table-talk-question" || strings.HasPrefix(id, "table-retell-")) &&
-				b.ContentVersion < tableSocialWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (id == "play-line-quoted" || strings.HasPrefix(id, "visible-label-") || strings.HasPrefix(id, "visible-state-")) &&
-				b.ContentVersion < sceneAppearanceWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			if (id == "scene-carry-line" || id == "scene-inventory-location" ||
 				strings.HasPrefix(id, "visible-location-") || strings.HasPrefix(id, "examine-container-") ||
-				strings.HasPrefix(id, "examine-item-")) && b.ContentVersion < sceneLocationWordingVersion {
+				strings.HasPrefix(id, "examine-item-")) && !b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "journal-plant-") || id == "scene-location-at-landmark" || id == "examine-landmark-suffix") &&
-				b.ContentVersion < plantJournalWordingVersion {
+				!b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "scene-landmark-") && b.ContentVersion < landmarkWordingVersion {
+			if strings.HasPrefix(id, "scene-landmark-") && !b.sized() {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "examine-not-breathing") || id == "cast-identity-sentence" ||
-				strings.HasPrefix(id, "overhear-")) && b.ContentVersion < identityPronounWordingVersion {
+				strings.HasPrefix(id, "overhear-")) && !b.sized() {
 				return fallback
 			}
-			if (id == "sympathy-heard" || strings.HasPrefix(id, "confession-")) && b.ContentVersion < griefConfessionWordingVersion {
+			if (id == "sympathy-heard" || strings.HasPrefix(id, "confession-")) && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "reread-") && b.ContentVersion < journalPerceptionWordingVersion {
+			if strings.HasPrefix(id, "reread-") && !b.sized() {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "grief-reply-") || strings.HasPrefix(id, "condole-reply-")) && b.ContentVersion < griefReplyWordingVersion {
+			if (strings.HasPrefix(id, "grief-reply-") || strings.HasPrefix(id, "condole-reply-")) && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "chronicle-") && b.ContentVersion < chronicleWordingVersion {
+			if strings.HasPrefix(id, "chronicle-") && !b.sized() {
 				return fallback
 			}
-			if strings.HasPrefix(id, "mystery-narration-") && b.ContentVersion < openingDetailWordingVersion {
+			if strings.HasPrefix(id, "mystery-narration-") && !b.sized() {
 				return fallback
 			}
 			if strings.HasPrefix(id, "setting-lasting-") || id == "setting-town-workplace-age" || id == "setting-town-shop-opened" || id == "setting-town-shop-age" {
-				if b.ContentVersion < openingDetailWordingVersion {
+				if !b.sized() {
 					return fallback
 				}
-			} else if strings.HasPrefix(id, "setting-") && b.ContentVersion < settingWordingVersion {
+			} else if strings.HasPrefix(id, "setting-") && !b.sized() {
 				return fallback
 			}
 			if strings.HasPrefix(id, "journal-") && !strings.HasPrefix(id, "journal-saw-") && !strings.HasPrefix(id, "journal-outcome-") &&
-				b.ContentVersion < journalProseWordingVersion {
+				!b.sized() {
 				return fallback
 			}
-			if slices.Contains(containerRevealPhraseIDs, id) && b.ContentVersion < journalProseWordingVersion {
+			if slices.Contains(containerRevealPhraseIDs, id) && !b.sized() {
 				return fallback
 			}
 			if strings.HasPrefix(id, "narr-") {
-				if slices.Contains(narrationDiscoveryPhraseIDs, id) && b.ContentVersion < narrationDiscoveryWordingVersion {
+				if slices.Contains(narrationDiscoveryPhraseIDs, id) && !b.sized() {
 					return fallback
 				}
 				if !slices.Contains(narrationDiscoveryPhraseIDs, id) && !slices.Contains(containerRevealPhraseIDs, id) &&
-					!slices.Contains(journalRecapPhraseIDs, id) && b.ContentVersion < narrationWordingVersion {
+					!slices.Contains(journalRecapPhraseIDs, id) && !b.sized() {
 					return fallback
 				}
 			}
 			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
-				b.ContentVersion < dialogueReplyWordingVersion {
+				!b.sized() {
 				return fallback
 			}
 			return body
@@ -746,7 +724,7 @@ func (b *Town) waterPlantMessage(name string) string {
 }
 
 func (b *Town) validatePhrases() error {
-	if b.ContentVersion < actionWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range kneadPhraseIDs {
@@ -754,7 +732,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < longActionWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range longActionPhraseIDs {
@@ -762,7 +740,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < questWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range questPhraseIDs {
@@ -770,7 +748,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < dialogueWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range dialoguePhraseIDs {
@@ -778,7 +756,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < talkMenuWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range talkMenuPhraseIDs {
@@ -786,7 +764,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < dialogueReplyWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range dialogueReplyPhraseIDs {
@@ -794,7 +772,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < dialogueComposedWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range dialogueComposedPhraseIDs {
@@ -802,7 +780,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < dialogueAnswerWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range dialogueAnswerPhraseIDs {
@@ -810,7 +788,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < dialogueMemoryWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range dialogueMemoryPhraseIDs {
@@ -818,7 +796,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < sceneNarrationWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range sceneNarrationPhraseIDs {
@@ -826,7 +804,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < dialogueRelayWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range dialogueRelayPhraseIDs {
@@ -834,7 +812,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < sightingClauseWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range sightingClausePhraseIDs {
@@ -842,7 +820,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < witnessDetailWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range witnessDetailPhraseIDs {
@@ -850,7 +828,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < scenePresenceWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range scenePresencePhraseIDs {
@@ -858,7 +836,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < narrationWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range narrationPhraseIDs {
@@ -866,7 +844,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < narrationDiscoveryWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range narrationDiscoveryPhraseIDs {
@@ -874,7 +852,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < journalProseWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range journalProsePhraseIDs {
@@ -887,7 +865,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < journalOutcomeWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range journalOutcomePhraseIDs {
@@ -895,7 +873,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < journalIndexWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range journalIndexPhraseIDs {
@@ -903,7 +881,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < journalRecapWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range journalRecapPhraseIDs {
@@ -911,7 +889,7 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if b.ContentVersion < journalRecapVoiceWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	for _, id := range journalRecapVoicePhraseIDs {
@@ -1092,10 +1070,10 @@ func (b *Town) walkWithinReachMessage(name string) string {
 
 func (b *Town) dialogueMessage(x Exchange, listenerName string) string {
 	words, reply := b.spokenLines(x)
-	if x.Gesture != "" && reply != "" && b.ContentVersion >= replyGestureVersion {
+	if x.Gesture != "" && reply != "" && b.sized() {
 		return b.gestureMessage(listenerName, words, x.Gesture, reply) // reply_gestures.go
 	}
-	if b.ContentVersion >= everydayVoiceVersion && strings.HasSuffix(words, "?") {
+	if b.sized() && strings.HasSuffix(words, "?") {
 		// A question is told as asked (everyday_voice.go).
 		if reply == "" {
 			return b.askLineMessage(words)

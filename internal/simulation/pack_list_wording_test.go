@@ -8,7 +8,7 @@ import (
 
 func TestPackListPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < packListWordingVersion || b.Phrases["basement-reason-flood"] == "" || b.Phrases["keepsake-use-pocket-mirror"] == "" {
+	if !b.sized() || b.Phrases["basement-reason-flood"] == "" || b.Phrases["keepsake-use-pocket-mirror"] == "" {
 		t.Fatal("missing pack list phrases", b.ContentVersion)
 	}
 	b.Home = &Home{Owner: b.playerID(), Host: "town/clerk", Reason: basementReasons[0].ID}

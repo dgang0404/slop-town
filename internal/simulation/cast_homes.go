@@ -8,8 +8,8 @@ import (
 )
 
 // Homes for the street cast (docs/plans/food-and-sleep.md, step 7; the
-// owner's decision of 10 December 2026: “give them homes”). From
-// castHomesVersion, in a town the player sized, the workplace's staff and
+// owner's decision of 10 December 2026: “give them homes”). In a town the player
+// sized, the workplace's staff and
 // the guest and the clerk at the second table each have a flat on the
 // street, like the townsfolk, past the last of the townsfolk's plots. By
 // the same rules as anyone:
@@ -21,7 +21,6 @@ import (
 //   - Their day. The staff go into the workplace, where their job takes over
 //     (resident.go). The guest and the clerk walk back to their table and
 //     sit down.
-const castHomesVersion = 253
 
 // castIDs are the street cast: the workplace's staff and the second table.
 func (b *Town) castIDs() []string {
@@ -36,7 +35,7 @@ func (b *Town) castIDs() []string {
 
 // castHome reports whether this home belongs to one of the street cast.
 func (b *Town) castHome(h *Home) bool {
-	return b.ContentVersion >= castHomesVersion && slices.Contains(b.castIDs(), h.Owner)
+	return b.sized() && slices.Contains(b.castIDs(), h.Owner)
 }
 
 // newApartment is a flat for this person, its door not yet on the street.
@@ -58,7 +57,7 @@ func newApartment(id string, street CellPosition) Home {
 // the new numbers. The guest and the clerk keep their seats at the table as
 // the place they spend the day.
 func (b *Town) addCastHomes() {
-	if b.ContentVersion < castHomesVersion || b.streetRows() == 0 {
+	if !b.sized() || b.streetRows() == 0 {
 		return
 	}
 	used := map[CellPosition]bool{} // The doorways already taken.
@@ -96,8 +95,8 @@ func (b *Town) addCastHomes() {
 	}
 }
 
-// validCastHome checks a cast member's flat: one each, only from
-// castHomesVersion, with the guest and the clerk keeping a seat.
+// validCastHome checks a cast member's flat: one each, only in a sized
+// town, with the guest and the clerk keeping a seat.
 func (b *Town) validCastHome(h *Home) error {
 	if len(h.Members) != 0 || h.Kind != apartmentHome || (h.Post != CellPosition{}) == b.isStaffMember(h.Owner) {
 		return fmt.Errorf("invalid home for %q", h.Owner)

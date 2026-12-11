@@ -9,7 +9,7 @@ import (
 )
 
 // Many kinds of egg (owner's note, 9 December 2026: “you have to say what
-// egg … we can have a lot of different eggs”). From eggKindsVersion, meat
+// egg … we can have a lot of different eggs”). In a sized town, meat
 // comes in eggs that hold a dish already cooked, and there are many of them:
 //   - Each town's coop keeps three animals, drawn by the seed from those that
 //     lay: hens, cows, pigs, turkeys, ducks and sheep.
@@ -22,7 +22,6 @@ import (
 // The names and what's inside come from the catalog (egg-name-<animal>-<dish>,
 // egg-inside-<animal>-<dish>). An egg's kind is saved as “animal/dish”; older
 // towns keep the animal alone.
-const eggKindsVersion = 249
 
 // coopAnimals is how many animals a town's coop keeps.
 const coopAnimals = 3
@@ -72,7 +71,7 @@ func init() {
 	}
 }
 
-func (b *Town) eggKindsOn() bool { return b.ContentVersion >= eggKindsVersion }
+func (b *Town) eggKindsOn() bool { return b.sized() }
 
 // dishesOf are an animal's dishes, or none.
 func dishesOf(animal string) [][3]string {
@@ -104,7 +103,7 @@ func (b *Town) coopLayers() []string {
 	return kept
 }
 
-// eggKind is the kind of egg this id holds: from eggKindsVersion, one of the
+// eggKind is the kind of egg this id holds: in a sized town, one of the
 // animal's dishes, drawn for the egg.
 func (b *Town) eggKind(id, animal string) string {
 	dishes := dishesOf(animal)

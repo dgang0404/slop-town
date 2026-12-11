@@ -31,8 +31,5 @@ func TestReplyGestures(t *testing.T) {
 	if b.replyGesture("reply-no-news", "curt", porter, 1) != "" {
 		t.Fatal("a gesture without its row")
 	}
-	b.ContentVersion = connectedBeatsVersion
-	if b.replyGesture("reply-no-news", "plain", porter, 1) != "" {
-		t.Fatal("older town gestured")
-	}
+
 }

@@ -5,7 +5,7 @@ import "testing"
 
 func TestPlayerMomentPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < playerMomentWordingVersion || b.Phrases["moment-sleep-begin"] == "" || b.Phrases["moment-examine-find"] == "" {
+	if !b.sized() || b.Phrases["moment-sleep-begin"] == "" || b.Phrases["moment-examine-find"] == "" {
 		t.Fatal("missing player moment phrases", b.ContentVersion)
 	}
 	if b.sleepBeginMessage() != sleepMessage {

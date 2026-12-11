@@ -4,7 +4,7 @@ package simulation
 // A death hits each person differently (docs/plans/depth.md, the feelings
 // audit, item 1). The owner: every emotion differs by person, by nature and
 // the seed: how strongly, how long, how it shows, and whether it shows at
-// all. Before deathHitsVersion everyone in the dead's home fell to the
+// all. In a practice town, everyone in the dead's home fell to the
 // bottom of their mood and stayed in the next day, anyone who liked them
 // fell two steps, and everyone else one (the calm none). From it, each
 // person's fall is drawn from their way of grieving (grief.go), their
@@ -21,9 +21,7 @@ package simulation
 // in a tired face kept busy, raw grief in a face set hard. Some people's
 // grief doesn't show at all: careful people's more often. Nobody remembers
 // seeing it; it's only how they look.
-const deathHitsVersion = 109
-
-func (b *Town) hasDeathHits() bool { return b.ContentVersion >= deathHitsVersion }
+func (b *Town) hasDeathHits() bool { return b.sized() }
 
 // deathSteps is how many steps the news of a death lowers someone's mood.
 func (b *Town) deathSteps(id, victim string, atHome bool) int {
@@ -91,7 +89,7 @@ func (b *Town) hidesGrief(id string) bool {
 }
 
 // GriefWayOf is how someone grieves, and whether it shows on their face,
-// for developer tools: "" before griefVersion.
+// for developer tools: "" in a practice town.
 func (b *Town) GriefWayOf(id string) (way string, shows bool) {
 	if !b.hasGrief() || b.Entities[id].Kind != Actor {
 		return "", false

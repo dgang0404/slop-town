@@ -77,16 +77,16 @@ type TownContent struct {
 	Keepsakes        []Keepsake
 	GivenNames       []NameEntry         `json:",omitempty"` // Empty in saves made before townVersion.
 	FamilyNames      []NameEntry         `json:",omitempty"`
-	StreetNames      []NameEntry         `json:",omitempty"` // Empty in saves made before streetVersion.
-	Businesses       []BusinessKind      `json:",omitempty"` // Empty in saves made before businessVersion.
+	StreetNames      []NameEntry         `json:",omitempty"` // Empty in a practice town.
+	Businesses       []BusinessKind      `json:",omitempty"` // Empty in a practice town.
 	Laws             []catalog.LawOffice `json:",omitempty"` // A pack's laws; empty for the catalog's (law.go).
-	Epigraphs        []Epigraph          `json:",omitempty"` // Empty in saves made before narratorVersion.
+	Epigraphs        []Epigraph          `json:",omitempty"` // Empty in a practice town.
 	Settings         []SettingLine       `json:",omitempty"` // Empty in saves made before settings; the base list then (setting.go).
 	Weapons          []Weapon            `json:",omitempty"` // A mystery's only (mystery.go); the base game has none.
 	Motives          []Motive            `json:",omitempty"`
 	MysteryNarration []NarrationLine     `json:",omitempty"`
-	Values           []Value             `json:",omitempty"` // Empty in saves made before valuesVersion.
-	Goals            []Goal              `json:",omitempty"` // Empty in saves made before goalsVersion.
+	Values           []Value             `json:",omitempty"` // Empty in a practice town.
+	Goals            []Goal              `json:",omitempty"` // Empty in a practice town.
 	Plays            []Play              `json:",omitempty"` // Empty in saves made before plays; the base list then.
 	Themes           []string            `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).

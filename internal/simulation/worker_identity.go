@@ -7,8 +7,6 @@ import (
 	"strings"
 )
 
-const workerIdentityVersion = 122
-
 func workerNumber(local string) int {
 	suffix, ok := strings.CutPrefix(local, "person-")
 	n, err := strconv.Atoi(suffix)

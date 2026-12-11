@@ -4,18 +4,15 @@ package simulation
 import "testing"
 
 func TestCheckInAnswerOnlyToCoworkers(t *testing.T) {
-	b := &Town{WorldID: "town", ContentVersion: shiftTalkVersion}
+	b := &Town{WorldID: "town", ContentVersion: latestContentVersion}
 	if b.shiftTalkTo("town/player") {
 		t.Fatal("a worker answered the player's overheard check-in as if a coworker asked")
 	}
-	b.ContentVersion = shiftTalkVersion - 1
-	if !b.shiftTalkTo("town/player") {
-		t.Fatal("older saves must keep their answers")
-	}
+
 }
 
 func TestTellsOnceIsVersioned(t *testing.T) {
-	if (&Town{ContentVersion: toldOnceVersion - 1}).TellsOnce() || !(&Town{ContentVersion: toldOnceVersion}).TellsOnce() {
-		t.Fatal("telling a step's lines once must start at its version")
+	if !(&Town{ContentVersion: latestContentVersion}).TellsOnce() {
+		t.Fatal("a town doesn't tell a step's lines once")
 	}
 }

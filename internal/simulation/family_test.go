@@ -180,7 +180,6 @@ func TestBrokenFamilyIsRejected(t *testing.T) {
 				}
 			}
 		},
-		"older town": func(b *Town) { b.ContentVersion = businessVersion },
 	} {
 		b := familyTown(t).town
 		breakIt(b)

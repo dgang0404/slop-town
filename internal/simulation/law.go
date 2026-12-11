@@ -19,7 +19,6 @@ import (
 // can ring the station's number from a phone: an officer at the desk
 // answers, if one is there.
 const (
-	lawVersion   = 262
 	patrolLeg    = 20 // Minutes an officer spends on each leg of a patrol.
 	fewestOnDuty = 2
 )
@@ -122,14 +121,14 @@ func (b *Town) addLaw(office catalog.LawOffice) {
 	b.Entities[b.stationPhoneID()] = SpatialEntity{Name: "station phone", Kind: Telephone, Placement: Placement{Cell: bz.Entry}}
 }
 
-// validLaw checks the law: only from lawVersion, one station with its phone,
+// validLaw checks the law: only in a sized town, one station with its phone,
 // its officers grown-up townsfolk, no more than the town has.
 func (b *Town) validLaw(workers map[string]bool) error {
 	if b.Law == nil {
 		return nil
 	}
 	bz := b.station()
-	if b.ContentVersion < lawVersion || b.Town == "" || !validLawOffice(*b.Law) || bz == nil || len(staffOf(bz)) > b.officersWanted() ||
+	if !b.sized() || b.Town == "" || !validLawOffice(*b.Law) || bz == nil || len(staffOf(bz)) > b.officersWanted() ||
 		b.Entities[b.stationPhoneID()].Kind != Telephone || b.Entities[b.stationPhoneID()].Placement.Cell != bz.Entry {
 		return fmt.Errorf("invalid law")
 	}
@@ -179,7 +178,7 @@ func (b *Town) patrol(id string, e SpatialEntity, tick int64, act func(Proposal)
 // matter to the one waiting (long_wait.go).
 func (b *Town) onBeat(id string) bool {
 	bz := b.station()
-	if bz == nil || b.ContentVersion < lawVersion || !slices.Contains(bz.Helpers, id) {
+	if bz == nil || !b.sized() || !slices.Contains(bz.Helpers, id) {
 		return false
 	}
 	return b.outdoors(b.Entities[id].Placement.Cell) // On the beat, or on their way to or from it.
@@ -200,7 +199,7 @@ func (b *Town) beat(id string, tick int64) CellPosition {
 
 // lawContact is the station's number, which everyone knows.
 func (b *Town) lawContact(book *ContactBook) {
-	if b.Law == nil || b.ContentVersion < lawVersion {
+	if b.Law == nil || !b.sized() {
 		return
 	}
 	if book.Details == nil {
@@ -230,7 +229,7 @@ func (b *Town) callStation(view Observation) (spatialEffect, *actionFailure) {
 		if o := b.Entities[id]; o.aware() && o.Placement.Cell.FloorID == phone.FloorID && inReach(o.Placement.Cell, phone) {
 			effect.kind, effect.payload.Target = "station_answered", id
 			name := b.theName(id)
-			if offender, _, _ := b.started(b.Entities[caller].Placement.Cell, b.now); b.ContentVersion >= arrestVersion && offender != "" {
+			if offender, _, _ := b.started(b.Entities[caller].Placement.Cell, b.now); b.sized() && offender != "" {
 				effect.payload.Verdict = "fight" // The law is fetched when the call goes through (arrest.go).
 				effect.message = b.fillPhrase("law-call-fight", "“"+capitalize(b.Law.Name)+", "+name+" speaking. What's the trouble?” You tell them about the fight. “We're on our way,” "+name+" says.",
 					map[string]string{"place": capitalize(b.Law.Name), "name": name})

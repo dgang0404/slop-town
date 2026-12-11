@@ -4,7 +4,6 @@ package simulation
 import (
 	"fmt"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -22,66 +21,6 @@ func waitUntil(t *testing.T, c *Coordinator, name string, done func() bool) bool
 	return done()
 }
 
-// Asked about last night, the culprit fears the asker: that night they take
-// the weapon from home and leave it at the far end of the street, its trace
-// still on it, and they won't let the asker in again. Someone they don't
-// fear is let in as before.
-// The universal response remains the rule in version-112 saves.
-func TestTheCulpritFears(t *testing.T) {
-	disposed, shut := 0, 0
-	for seed := range int64(12) {
-		c, found := untilFoundLegacy(t, seed)
-		if !found || !c.town.Entities[c.town.Mystery.Culprit].aware() {
-			continue
-		}
-		c.town.ContentVersion = fearWaysVersion - 1
-		m := *c.town.Mystery
-		if len(m.Feared) != 0 {
-			t.Fatal(seed, "feared before anyone asked", m.Feared)
-		}
-		r := ask(t, c, m.Culprit, "ask-culprit", LastNightLine)
-		if r.Status != "accepted" {
-			t.Fatal(seed, r)
-		}
-		if !slices.Equal(c.town.Mystery.Feared, []string{player}) {
-			t.Fatal(seed, "the culprit doesn't fear the asker", c.town.Mystery.Feared, r.Message)
-		}
-		if !restores(t, c.town, c) {
-			t.Fatal(seed, "doesn't restore", c.town.Validate())
-		}
-		awayFromIt(c)
-		if !waitUntil(t, c, "night", func() bool { return c.town.Mystery.Disposed }) {
-			continue
-		}
-		disposed++
-		w := c.town.Entities[m.Weapon]
-		kind, _ := c.town.weaponKind(w)
-		if w.Placement.HolderID != "" || w.Placement.Cell != c.town.streetEnd() || w.CloseDetail != c.town.weaponTraceText(kind) {
-			t.Fatal(seed, "the weapon isn't left at the far end of the street", w)
-		}
-		if c.town.disposing(c.clock.Tick()) {
-			t.Fatal(seed, "the culprit goes on getting rid of it")
-		}
-		// The door: by day, with the culprit at home.
-		home := c.town.homeOf(m.Culprit)
-		if !waitUntil(t, c, "home", func() bool {
-			at := c.town.Entities[m.Culprit].Placement.Cell
-			return c.town.homeAt(at) == home && c.town.ClockMinute(c.clock.Tick()) >= 8*60 && slices.Equal(home.household(), []string{m.Culprit})
-		}) {
-			continue
-		}
-		moveTo(c.town, player, Placement{Cell: home.Outside})
-		r = c.Submit(player, spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: home.Door}))
-		if !strings.Contains(r.Message, "opens the door a crack, sees it's you, and shuts it again.") || c.town.homeAt(c.town.Entities[player].Placement.Cell) == home {
-			t.Fatal(seed, "the culprit let in someone they fear", r.Message)
-		}
-		shut++
-	}
-	if disposed < 6 || shut < 2 {
-		t.Fatal("the weapon was got rid of in", disposed, "towns and the door shut in", shut)
-	}
-}
-
 // Nobody asked, the culprit keeps the weapon at home; and an older town's
 // culprit fears nobody.
 func TestNoFearUnasked(t *testing.T) {
@@ -92,10 +31,6 @@ func TestNoFearUnasked(t *testing.T) {
 	waitUntil(t, c, "night", func() bool { return false })
 	if c.town.Mystery.Disposed || c.town.disposing(c.clock.Tick()) {
 		t.Fatal("the weapon was got rid of with nobody asking")
-	}
-	c.town.ContentVersion = fearVersion - 1
-	if r := ask(t, c, c.town.Mystery.Culprit, "ask-culprit", LastNightLine); r.Status != "accepted" || len(c.town.Mystery.Feared) != 0 {
-		t.Fatal("an older town's culprit fears the asker", r, c.town.Mystery.Feared)
 	}
 }
 
@@ -155,7 +90,7 @@ func TestSeeingTheFall(t *testing.T) {
 			}
 			want := c.town.Entities[m.Victim].Name + " fall"
 			if notes[i].Target == m.Culprit {
-				want += ", with " + c.town.Entities[m.Culprit].Name + " beside " + c.town.objectFrom(narrationPronounVersion, m.Victim)
+				want += ", with " + c.town.Entities[m.Culprit].Name + " beside " + c.town.pronounObject(m.Victim)
 			}
 			if got := c.town.observedAct(notes[i], "", ""); got != want {
 				t.Fatal(seed, got, want)

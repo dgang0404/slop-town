@@ -3,13 +3,11 @@ package simulation
 
 import "fmt"
 
-// roleLinkedVersion seeds the player's nature and nudges their starting
-// abilities from the saved role. Before it, sized towns still fix every trait
-// at the middle and every stat at the difficulty. Practice towns are unchanged.
-const roleLinkedVersion = 139
-
+// A sized town seeds the player's nature and nudges their starting
+// abilities from the saved role. Practice towns fix every trait at the
+// middle and every stat at the difficulty.
 func (setup TownSetup) applyPlayerRoleAbilities(b *Town) error {
-	if b.ContentVersion < roleLinkedVersion || b.Town == "" || setup.PlayerRoleAbilities == nil {
+	if !b.sized() || b.Town == "" || setup.PlayerRoleAbilities == nil {
 		return nil
 	}
 	id := b.playerID()
@@ -76,7 +74,7 @@ func clampAbility(level, max int) int {
 }
 
 func (b *Town) validatePlayerRoleAbilities() error {
-	if b.ContentVersion < roleLinkedVersion || b.Town == "" {
+	if !b.sized() || b.Town == "" {
 		return nil
 	}
 	player := b.Entities[b.playerID()]

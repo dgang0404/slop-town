@@ -27,12 +27,11 @@ import (
 //     officer who sees it comes, as to a shout.
 //   - A fight is heard, as a scuffle, five squares off.
 const (
-	fightVersion = 264
-	downAt       = 6   // Wounds at which someone goes down.
-	mostHurt     = 8   // The most wounds anyone carries.
-	healEvery    = 120 // Minutes for a wound to heal a step.
-	reactFor     = 10  // Minutes someone keeps up a reaction to a fight.
-	keepFights   = 60  // Minutes a fight stays in the town's mind, for now.
+	downAt     = 6   // Wounds at which someone goes down.
+	mostHurt   = 8   // The most wounds anyone carries.
+	healEvery  = 120 // Minutes for a wound to heal a step.
+	reactFor   = 10  // Minutes someone keeps up a reaction to a fight.
+	keepFights = 60  // Minutes a fight stays in the town's mind, for now.
 
 	ActionAttack ActionKind     = "attack"
 	SightAttack  ActionKind     = "hit"      // Seeing someone hit someone else.
@@ -45,7 +44,7 @@ type Fight struct {
 	Attacker, Victim string
 	At               CellPosition // Where the victim stood.
 	Tick             int64
-	Harm             int `json:",omitempty"` // Wounds the blow did, from arrestVersion (arrest.go).
+	Harm             int `json:",omitempty"` // Wounds the blow did, in a sized town (arrest.go).
 }
 
 // Reaction is what someone does about a fight they were in or saw.
@@ -80,7 +79,7 @@ func atLeastOne(n int) int { return max(n, 1) }
 
 // attack is one blow at someone within reach.
 func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spatialEffect, *actionFailure) {
-	if b.ContentVersion < fightVersion {
+	if !b.sized() {
 		return spatialEffect{}, b.actionUnavailable("fail-attack-unavailable", "Fighting is unavailable here.")
 	}
 	them := b.Entities[target]
@@ -97,7 +96,7 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spa
 	}
 	roll := 1 + int(seededSample(b.Seed, "attack/"+view.ObserverID+"/"+target, uint64(b.now))%20)
 	defence := 8 + (atLeastOne(them.Coordination)+atLeastOne(them.Perception))/4
-	if b.ContentVersion >= arrestVersion && b.isOfficer(target) { // Recruits too (join_law.go).
+	if b.sized() && b.isOfficer(target) { // Recruits too (join_law.go).
 		defence += lawDefence // The law is hard to land a blow on (arrest.go).
 	}
 	damage := 0
@@ -192,9 +191,9 @@ func (b *Town) struck(event Event) {
 	}
 }
 
-// harmRecorded is the wounds a blow did, kept from arrestVersion.
+// harmRecorded is the wounds a blow did, kept in a sized town.
 func (b *Town) harmRecorded(event Event) int {
-	if b.ContentVersion < arrestVersion {
+	if !b.sized() {
 		return 0
 	}
 	return int(event.Payload.Delta)
@@ -237,7 +236,7 @@ func (b *Town) witnessFight(event Event) {
 // hearFight lets a told blow shape the hearer's view of whoever struck,
 // unless they distrust the teller.
 func (b *Town) hearFight(event Event) {
-	if b.ContentVersion < fightVersion {
+	if !b.sized() {
 		return
 	}
 	x := event.Payload.Dialogue
@@ -365,7 +364,7 @@ func (b *Town) stillFighting(id string, tick int64) bool {
 
 // heal takes a step off wounds two hours old.
 func (b *Town) heal(tick int64) {
-	if b.ContentVersion < fightVersion {
+	if !b.sized() {
 		return
 	}
 	b.letDeedGo(tick)  // rewind.go
@@ -414,7 +413,7 @@ func (b *Town) attackPhrase(fact NotebookEntry, me, you string) string {
 }
 
 func (b *Town) validFightSighting(owner string, e NotebookEntry) error {
-	if b.ContentVersion < fightVersion || b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
+	if !b.sized() || b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
 		return fmt.Errorf("invalid fight sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil
@@ -422,17 +421,17 @@ func (b *Town) validFightSighting(owner string, e NotebookEntry) error {
 
 // validFights checks wounds, the fights remembered and the reactions to them.
 func (b *Town) validFights() error {
-	if b.ContentVersion < fightVersion && (len(b.Fights) > 0 || len(b.Reactions) > 0) {
-		return fmt.Errorf("fights before version %d", fightVersion)
+	if !b.sized() && (len(b.Fights) > 0 || len(b.Reactions) > 0) {
+		return fmt.Errorf("fights in a practice town")
 	}
 	for id, e := range b.Entities {
-		if e.Hurt != 0 && (b.ContentVersion < fightVersion || e.Kind != Actor || e.Hurt < 0 || e.Hurt > mostHurt) || e.HurtTick < 0 {
+		if e.Hurt != 0 && (!b.sized() || e.Kind != Actor || e.Hurt < 0 || e.Hurt > mostHurt) || e.HurtTick < 0 {
 			return fmt.Errorf("invalid wounds for %q", id)
 		}
 	}
 	for _, f := range b.Fights {
 		if b.Entities[f.Attacker].Kind != Actor || b.Entities[f.Victim].Kind != Actor || f.Attacker == f.Victim || !b.isFloorCell(f.At) || f.Tick < 0 ||
-			f.Harm < 0 || f.Harm > 0 && b.ContentVersion < arrestVersion {
+			f.Harm < 0 || f.Harm > 0 && !b.sized() {
 			return fmt.Errorf("invalid fight")
 		}
 	}

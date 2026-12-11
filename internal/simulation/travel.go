@@ -109,7 +109,7 @@ func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatia
 		return spatialEffect{}, b.invalidRequest("fail-go-into-choices", "You can go into the bakery or a shop on the street, out to the street, or home.")
 	}
 	at := actor.Placement.Cell
-	if space == b.StreetID && b.ContentVersion >= talkPauseVersion && (b.atHome(at) || b.businessAt(at) != nil) {
+	if space == b.StreetID && b.sized() && (b.atHome(at) || b.businessAt(at) != nil) {
 		return b.goOut(actorID, actor) // “Go out to the street” from a shop or home goes out.
 	}
 	if b.atHome(at) {
@@ -118,7 +118,7 @@ func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatia
 	if b.inPlace(at, space) {
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
 	}
-	if bz := b.businessAt(at); bz != nil && bz.FloorID != b.FloorID && b.ContentVersion >= busyStreetVersion {
+	if bz := b.businessAt(at); bz != nil && bz.FloorID != b.FloorID && b.sized() {
 		return b.goOut(actorID, actor) // Out of the shop first: a route keeps to one floor (long_wait.go).
 	}
 	arrived := func(c CellPosition) bool { return b.inPlace(c, space) }

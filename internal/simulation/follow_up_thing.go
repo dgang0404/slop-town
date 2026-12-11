@@ -2,7 +2,7 @@
 package simulation
 
 // Following the thread to the thing itself (owner decision, 7 December 2026:
-// more follow-ups). From followUpThingVersion, after someone tells a memory
+// more follow-ups). In a sized town, after someone tells a memory
 // you can also ask about what happened, not only about the person:
 //   - A favour with what was brought: “What did you need the carrot for?”
 //     They give the reason they kept: stuck at work, or not up to going out.
@@ -14,7 +14,6 @@ package simulation
 // The question is offered the same day, to the person who told it, and
 // asking it closes it. The words are in the catalog, so a pack can change
 // them. The same rules hold for anyone who asks.
-const followUpThingVersion = 212
 
 const thingIntent = "ask_thing"
 
@@ -27,7 +26,7 @@ var followUpThingPhraseIDs = []string{
 // heardMemory is the memory this asker was just told by this listener, if any.
 func (b *Town) heardMemory(speaker, listener string) (KeptMemory, bool) {
 	e := b.Entities[speaker]
-	if b.ContentVersion < followUpThingVersion || e.HeardFrom != listener || e.HeardDay != townDay(b.now) || e.HeardAsked {
+	if !b.sized() || e.HeardFrom != listener || e.HeardDay != townDay(b.now) || e.HeardAsked {
 		return KeptMemory{}, false
 	}
 	return b.recalled(listener, e.HeardSeq, e.HeardAt)

@@ -78,7 +78,7 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 	if effect, ok := b.ownUpTurn(id, e, act); ok {
 		return effect, true // On their way to own up (mystery_law.go).
 	}
-	if b.ContentVersion >= fearWaysVersion && len(m.Feared) > 0 && b.disposing(tick) && b.fearWayOf(id).disposal == fearAtOnce {
+	if b.sized() && len(m.Feared) > 0 && b.disposing(tick) && b.fearWayOf(id).disposal == fearAtOnce {
 		return b.disposeTurn(scope, id, act), true
 	}
 	if b.confiding(tick) {
@@ -87,7 +87,7 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 	if b.disposing(tick) {
 		return b.disposeTurn(scope, id, act), true // Getting rid of the weapon (fear.go).
 	}
-	if m.Done && !holding && b.ContentVersion >= talkPauseVersion {
+	if m.Done && !holding && b.sized() {
 		return spatialEffect{}, false // The deed done and the weapon put away, they go back to their life (talk_pause.go).
 	}
 	if m.Done || late {
@@ -116,14 +116,14 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 		return act(Proposal{Action: ActionTake, Args: ActionArgs{Target: m.Weapon}}), true
 	case !holding:
 		return act(Proposal{Action: ActionGoHome}), true
-	case inReach(at, victim.Placement.Cell) && !victim.Dead && (m.Place != PlaceStreet || b.ContentVersion < rereadVersion || victim.Placement.Cell == b.streetEnd()):
+	case inReach(at, victim.Placement.Cell) && !victim.Dead && (m.Place != PlaceStreet || !b.sized() || victim.Placement.Cell == b.streetEnd()):
 		if b.watched(scope, id, m.Victim) {
 			return spatialEffect{}, true // Wait for a moment nobody sees.
 		}
 		return b.strike(id, m.Victim), true
 	case b.homeAt(at) != nil && b.homeAt(at) != b.homeOf(m.Victim):
 		return act(Proposal{Action: ActionGoOut}), true
-	case b.homeAt(at) != nil && b.ContentVersion >= solvableVersion && b.homeAt(victim.Placement.Cell) != b.homeAt(at):
+	case b.homeAt(at) != nil && b.sized() && b.homeAt(victim.Placement.Cell) != b.homeAt(at):
 		// Living with the victim, who has gone out: follow them (solvable.go).
 		return act(Proposal{Action: ActionGoOut}), true
 	case b.homeAt(at) != nil && b.mealHabits() && !inReach(at, victim.Placement.Cell):
@@ -205,7 +205,7 @@ func (b *Town) findBody(tick int64) {
 	}
 	found := *m
 	found.Found = true
-	if b.ContentVersion >= mysteryLawVersion {
+	if b.sized() {
 		found.FoundTick = tick // mystery_law.go
 	}
 	b.Mystery = &found
@@ -226,10 +226,10 @@ func (b *Town) FoundLine() string {
 func (b *Town) crimePlace() string {
 	street := b.StreetName()
 	if b.Mystery.Place == PlaceHome {
-		return b.crimePlaceAtHome(b.possessiveFrom(narrationPronounVersion, b.Mystery.Victim), b.Address(b.Mystery.Victim))
+		return b.crimePlaceAtHome(b.pronounPossessive(b.Mystery.Victim), b.Address(b.Mystery.Victim))
 	}
 	at := b.Entities[b.Mystery.Victim].Placement.Cell
-	if at == b.streetEnd() && b.ContentVersion >= rereadVersion {
+	if at == b.streetEnd() && b.sized() {
 		return b.crimePlaceStreetFarEnd(street) // Not by the door of whoever lives there (reread.go).
 	}
 	for _, h := range b.Homes {
@@ -265,17 +265,17 @@ func (b *Town) validCrime() error {
 	if victim.Dead != m.Done || (m.Found && !m.Done) || (m.Done && (m.CrimeTick < m.Evening || victim.CloseDetail == "")) || (!m.Done && m.CrimeTick != 0) {
 		return fmt.Errorf("invalid crime")
 	}
-	if (len(m.Feared) > 0 || m.Disposed) && (b.ContentVersion < fearVersion || !m.Found) || m.Disposed && len(m.Feared) == 0 {
+	if (len(m.Feared) > 0 || m.Disposed) && (!b.sized() || !m.Found) || m.Disposed && len(m.Feared) == 0 {
 		return fmt.Errorf("invalid fear") // fear.go
 	}
-	if b.ContentVersion >= fearWaysVersion {
+	if b.sized() {
 		if len(m.Feared) == 0 && m.FearTick != 0 || len(m.Feared) > 0 && (m.FearTick <= 0 || m.FearTick < m.CrimeTick) {
 			return fmt.Errorf("invalid fear onset")
 		}
 	} else if m.FearTick != 0 {
 		return fmt.Errorf("unexpected fear onset")
 	}
-	if m.Confided != "" && (b.ContentVersion < confideVersion || len(m.Feared) == 0 || b.Entities[m.Confided].Kind != Actor || m.Confided == m.Culprit) {
+	if m.Confided != "" && (!b.sized() || len(m.Feared) == 0 || b.Entities[m.Confided].Kind != Actor || m.Confided == m.Culprit) {
 		return fmt.Errorf("invalid confidence") // confide.go
 	}
 	for _, id := range m.Feared {

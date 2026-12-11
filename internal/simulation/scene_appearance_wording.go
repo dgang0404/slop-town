@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const sceneAppearanceWordingVersion = 181
-
 var sceneAppearancePhraseIDs = []string{
 	"play-line-quoted",
 	"visible-label-open", "visible-label-closed",

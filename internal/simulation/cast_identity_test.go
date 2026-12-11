@@ -85,8 +85,5 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 	if again.Entities[id].Identity != b.Entities[id].Identity || again.Entities[id].Attraction != b.Entities[id].Attraction {
 		t.Fatal("identity did not survive the save", again.Entities[id].Identity, b.Entities[id].Identity)
 	}
-	b.ContentVersion = narrationPronounVersion
-	if b.validateCastIdentity() != nil || b.identitySentence(id) != "" {
-		t.Fatal("an older town grew an identity")
-	}
+
 }

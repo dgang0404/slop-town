@@ -18,11 +18,5 @@ func TestConnectedBeatsAreVersionedAndValid(t *testing.T) {
 	if got := b.backToWork(c.scope, player, &before, 4); got != "" {
 		t.Fatal("back to work without moving on", got)
 	}
-	b.ContentVersion = shortMenuVersion
-	if b.ConnectsBeats() || b.looksUpMessage(c.scope, player, porter) != "" {
-		t.Fatal("older town told beats")
-	}
-	if err := b.validTalk(player, b.Entities[player]); err == nil {
-		t.Fatal("older town kept a last talk")
-	}
+
 }

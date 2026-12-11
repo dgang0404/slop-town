@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const checkInAccountWordingVersion = 178
-
 var checkInAccountPhraseIDs = []string{
 	"check-in-state-fine", "check-in-state-needs-seat", "check-in-state-resting",
 	"check-in-state-relieved", "check-in-state-shaken",

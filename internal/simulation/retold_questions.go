@@ -4,13 +4,12 @@ package simulation
 import "strings"
 
 // Questions retold in a running conversation (owner's target reading,
-// 8 December 2026). From retoldVersion, an everyday question asked of someone
+// 8 December 2026). In a sized town, an everyday question asked of someone
 // the speaker was talking with on the turn before is told briefly, as a
 // sentence, rather than quoted again: “You ask how she's holding up.”, then
 // the reply. The exchange keeps the words said. Questions in the speaker's
 // own words (a greeting, “what's up”) and anything about a particular person
 // or account stay quoted. Each retelling is a catalog row (retold-topic).
-const retoldVersion = 221
 
 // retoldTopics are the questions that can be retold, by topic.
 var retoldTopics = []string{"condition", "help", "work", "conversation", "hearsay", "sounds", "mind"}
@@ -26,7 +25,7 @@ var retoldPhraseIDs = func() []string {
 // retoldMessage is the exchange told with its question retold, or "" if it
 // isn't one to retell.
 func (b *Town) retoldMessage(x Exchange, line SpeechLine, speaker, listener string) string {
-	if b.ContentVersion < retoldVersion || x.Reply == "" || line.Source != 0 || !strings.HasSuffix(x.Words, "?") {
+	if !b.sized() || x.Reply == "" || line.Source != 0 || !strings.HasSuffix(x.Words, "?") {
 		return ""
 	}
 	e := b.Entities[speaker]
@@ -37,7 +36,7 @@ func (b *Town) retoldMessage(x Exchange, line SpeechLine, speaker, listener stri
 	if topic == "" || !strings.HasPrefix(line.Intent, "ask") {
 		return ""
 	}
-	they := b.subjectFrom(narrationPronounVersion, listener)
+	they := b.pronounSubject(listener)
 	are, have := they+"'s", they+"'s"
 	if they == "they" {
 		are, have = "they're", "they've"
@@ -46,7 +45,7 @@ func (b *Town) retoldMessage(x Exchange, line SpeechLine, speaker, listener stri
 	for _, t := range retoldTopics {
 		if t == topic {
 			retold = b.fillPhrase("retold-"+topic, "", map[string]string{
-				"they're": are, "they've": have, "their": b.possessiveFrom(narrationPronounVersion, listener),
+				"they're": are, "they've": have, "their": b.pronounPossessive(listener),
 			})
 		}
 	}

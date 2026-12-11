@@ -9,8 +9,6 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
-const workplaceStaffVersion = 121
-
 var fixtureStaff = []catalog.StaffPost{{Role: "baker", Station: "inside"}, {Role: "porter", Station: "street"}}
 
 func (b *Town) staffPosts() []catalog.StaffPost {
@@ -39,7 +37,7 @@ func (b *Town) staffSlot(localID string) int {
 func (b *Town) hasPracticeRoster() bool { return b.Town == "" && b.Staff != nil }
 
 func (b *Town) usesCatalogJobs() bool {
-	return b.ContentVersion >= jobDutyVersion || b.hasPracticeRoster()
+	return b.sized() || b.hasPracticeRoster()
 }
 
 func (b *Town) validateStaff() error {
@@ -47,7 +45,7 @@ func (b *Town) validateStaff() error {
 	if practice && (b.SupplyHolder == "" || b.ContentVersion < groupConversationVersion) {
 		return fmt.Errorf("unexpected practice roster")
 	}
-	if b.ContentVersion < workplaceStaffVersion && !practice {
+	if !b.sized() && !practice {
 		if b.Staff != nil || b.WorkJobs != nil || b.BusinessDuty != nil {
 			return fmt.Errorf("unexpected workplace staff")
 		}
@@ -66,7 +64,7 @@ func (b *Town) validateStaff() error {
 	}
 	seen := make(map[string]bool)
 	prefix := url.PathEscape(b.WorldID) + "/"
-	numbered := b.ContentVersion >= workerIdentityVersion || practice
+	numbered := b.sized() || practice
 	for _, post := range b.Staff {
 		if post.Role == "" || strings.Contains(post.Role, "/") || seen[post.LocalID()] || (post.Station != "inside" && post.Station != "street") {
 			return fmt.Errorf("invalid workplace post for %q", post.Role)

@@ -8,8 +8,5 @@ func TestQuietTalkIsVersioned(t *testing.T) {
 	if !b.HoldsSceneDuringTalk() {
 		t.Fatal("a new town tells scene notes during talk")
 	}
-	b.ContentVersion = everydayVoiceVersion
-	if b.HoldsSceneDuringTalk() {
-		t.Fatal("an older town holds scene notes")
-	}
+
 }

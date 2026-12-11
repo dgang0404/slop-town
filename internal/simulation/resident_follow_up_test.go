@@ -49,11 +49,7 @@ func TestResidentsFollowTheThread(t *testing.T) {
 	if intents[thingIntent] == 0 || intents[likeIntent] == 0 {
 		t.Fatal("the coworkers never followed the thread", intents)
 	}
-	b.ContentVersion = followUpMoreVersion
-	view, _ := b.Observe(c.scope, a)
-	if _, ok := b.residentFollowUp(view, o, tick); ok {
-		t.Fatal("older town's residents followed the thread")
-	}
+
 }
 
 // The two at the second table follow the thread too.
@@ -86,8 +82,5 @@ func TestTheTableFollowsTheThread(t *testing.T) {
 	if intents[thingIntent] == 0 || intents[likeIntent] == 0 || intents["aside"] == 0 {
 		t.Fatal("the table never followed the thread, or never asked its usual question", intents)
 	}
-	b.ContentVersion = residentFollowUpVersion
-	if _, ok := b.tableFollowUp(Event{Tick: tick, Scope: c.scope}, guest, clerk); ok {
-		t.Fatal("older town's table followed the thread")
-	}
+
 }

@@ -7,7 +7,7 @@ func TestPleasureDiffersByPerson(t *testing.T) {
 	var warm, prickly []int
 	paces, joys, warmJoys := map[int]bool{}, map[int]bool{}, map[int]bool{}
 	for seed := range int64(40) {
-		b := &Town{Seed: seed, ContentVersion: pleasureVersion, MinuteClock: true, ClockRules: feelingsOnTownTime,
+		b := &Town{Seed: seed, ContentVersion: latestContentVersion, MinuteClock: true, ClockRules: feelingsOnTownTime,
 			Entities: map[string]SpatialEntity{}}
 		for _, id := range []string{player, "town/guest"} {
 			for _, warmth := range []int{2, 5, 8} {
@@ -98,20 +98,5 @@ func TestPleasureFadesAndRestoresAtItsOwnPace(t *testing.T) {
 	withTraits(b, player, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, b.mostPleasedStep()+1 })
 	if b.Validate() == nil {
 		t.Fatal("accepted an impossible pleasure duration")
-	}
-}
-
-func TestOlderTownsKeepTheirPleasureRules(t *testing.T) {
-	c := townWith(t, 1, TownVillage, 0, 0, nil)
-	b := c.town
-	b.ContentVersion = pleasureVersion - 1
-	for _, warmth := range []int{2, 8} {
-		withTraits(b, player, func(e *SpatialEntity) { e.Warm = warmth })
-		if b.pleasedStepFor(player) != 60 || b.goalJoyFor(player) != goalJoy || !b.thanksPleases(Event{ActorID: player}) {
-			t.Fatal("older town's pleasure changed")
-		}
-	}
-	if pace, joy := b.PleasureOf(player); pace != 0 || joy != 0 {
-		t.Fatal("new pleasure profile in an older town")
 	}
 }

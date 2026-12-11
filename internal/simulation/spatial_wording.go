@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const spatialWordingVersion = 169
-
 var spatialPhraseIDs = []string{
 	"spatial-knock-on", "spatial-knock-unanswered", "spatial-hide-behind",
 	"spatial-emerge-beside", "spatial-listen", "spatial-move", "spatial-set-state",

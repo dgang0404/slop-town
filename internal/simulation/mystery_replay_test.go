@@ -72,10 +72,6 @@ func TestIndoorFloor(t *testing.T) {
 	if got := b.examineItemOnGroundState(street, street); !strings.HasPrefix(got, "on the ground") {
 		t.Fatal(got)
 	}
-	b.ContentVersion = indoorFloorVersion - 1
-	if got := b.examineItemOnGroundState(indoor, indoor); !strings.HasPrefix(got, "on the ground") {
-		t.Fatal("an older town changed", got)
-	}
 }
 
 // A culprit's alibi is a beat of its own in the hearer's story, and still
@@ -114,10 +110,6 @@ func TestAlibiBeat(t *testing.T) {
 		i := slices.IndexFunc(plays, func(p Play) bool { return p.ID == "hamlet" })
 		if i < 0 || !slices.Contains(plays[i].Stages[1].Beats, BeatAlibi) {
 			t.Fatal("Hamlet's questions don't count an alibi")
-		}
-		c.town.ContentVersion = alibiBeatVersion - 1
-		if got := kind(); got != BeatRumor {
-			t.Fatal(seed, "an older town changed:", got)
 		}
 		return
 	}

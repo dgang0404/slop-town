@@ -83,9 +83,5 @@ func TestFollowingTheThreadOfAMemory(t *testing.T) {
 	if _, words := b.followUpLine(player, guest); words != "" {
 		t.Fatal("offered the next day")
 	}
-	b.ContentVersion = tableSeatVersion
-	b.now -= minutesPerDay
-	if _, words := b.followUpLine(player, guest); words != "" {
-		t.Fatal("older town offered a follow-up")
-	}
+
 }

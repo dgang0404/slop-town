@@ -7,7 +7,7 @@ import (
 )
 
 // Everyday play (docs/printouts/README.md, 2 December 2026): the four things
-// left open after playing the base game alone. From everydayVersion:
+// left open after playing the base game alone. In a sized town:
 //   - Following. A walk to someone on the move goes on while the walker keeps
 //     pace with them, not only while gaining (coordinator.go). The terminal
 //     caps one walk, so someone keeping ahead can't lead you on all day.
@@ -17,19 +17,18 @@ import (
 //     you: “Ruth Ali already knows you.” instead of a second introduction.
 //   - Done errands. `tasks` remembers what you brought people, so a finished
 //     errand isn't “Nobody has asked you for anything.” (DoneTasks).
-const everydayVersion = 104
-
+//
 // Bench is a fixed work surface, such as the bakery's prep bench.
 const Bench EntityKind = "bench"
 
 // addPrepBench puts the prep bench where the baker works.
 func (b *Town) addPrepBench(setup TownSetup, clock *Timeline) error {
-	if b.ContentVersion < everydayVersion {
+	if !b.sized() {
 		return nil
 	}
 	b.ensurePrepCell()
 	id := url.PathEscape(b.WorldID) + "/prep-bench"
-	if b.ContentVersion >= roomContentVersion && setup.RoomFixtures != nil && clock != nil {
+	if b.sized() && setup.RoomFixtures != nil && clock != nil {
 		fixtures, err := setup.RoomFixtures("*workplace", func(role string) uint64 {
 			return seededSample(clock.seed, role, 0)
 		})
@@ -54,7 +53,7 @@ func (b *Town) addPrepBench(setup TownSetup, clock *Timeline) error {
 // DoneTasks are the requests this character brought what was asked for, in
 // their own words.
 func (b *Town) DoneTasks(actor string) []string {
-	if b.ContentVersion < everydayVersion {
+	if !b.sized() {
 		return nil
 	}
 	var done []string

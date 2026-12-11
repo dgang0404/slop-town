@@ -307,3 +307,38 @@ Step 6 is built in two parts, as step 1 was: the master first, then joining the 
 - In one player's game, only the player ever starts a fight. So word of a fight, and arrests by a recruit, can't come up in play yet; only tests reach them.
 - A recruit isn't sent after a named culprit in the mystery. Only the station's own officers are.
 - A recruit can't patrol, and isn't paid.
+
+### The old-save clean-up, first part: the code (11 December 2026)
+
+Law and combat is done, so old saves are dropped (owner's decision of 10 December 2026, in [AGENTS.md](../../AGENTS.md)). The clean-up is built in two parts: the code first, then the printouts recorded again.
+
+**What new games are made at.** The terminal still starts new games at five versions:
+
+| Game | Version |
+|---|---|
+| The plain fixture (`sloptown -seed 42`, the smoke run) | 1 |
+| `-resident` | 5 |
+| A practice bakery (`-practice`, `-generated`, `-workroom`) | 32 |
+| `-second-table` | 72 |
+| A sized town (`-town`) | 269 |
+
+Versions 73 to 268 came only from old saves, and from two test-only ways of making a town as it was once made.
+
+**What's done** (`internal/simulation`):
+- Every check against a version from 73 to 269 asked one thing: is this a sized town? Each is now that one check, `sized()` (town.go). The other 191 version constants from 73 to 269 are gone. `townVersion` (73) still marks where sized towns begin, and `latestContentVersion` is 269. Versions up to 72 still tell the practice games apart, so their checks stay.
+- A save from version 73 to 268 no longer loads: "unsupported bakery snapshot or content version". Saves of the plain fixture and the practice games, at 72 and below, load as before.
+- The two test-only ways of making an old town are gone, and so are the steps of making a town that only they used.
+- The pronoun helpers that took a version (`subjectFrom` and the rest) are the plain ones now.
+- Comments that named a version say "in a sized town" or "in a practice town" instead. The long list of versions in world.go keeps the entries up to 72, and one line for the rest.
+
+**Checked to change nothing.** The build before the clean-up and the build after were each run on every printout script, and on 90 more games: ten seeds, each a village, a town, a town on hard, a second-table bakery, a practice bakery, a generated one, a resident one, a workroom, and a town without the minute clock. The terminal output was the same in every game, and so was the save, request IDs aside. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Tests.**
+- The checks that an older town kept its older behaviour are gone, over 70 of them. Six tests were nothing but such checks, or only ran in an old-way town, and are gone: `TestTheCulpritConfides`, `TestTheCulpritFears`, `TestOlderTownsDontEat`, `TestOlderFearRulesStayUnchanged`, `TestOlderTownsSayThe` and `TestOlderTownsKeepTheirPleasureRules`. The fear-ways tests still cover fear, confiding and getting rid of the weapon in a current town.
+- Tests that gave a practice bakery a feature's version, to try that feature, give it the current version instead.
+- New: `TestSavesFromBeforeTheCleanUpDontLoad`. A current town loads, and the same town saved at 73, at 200 or at 268 doesn't.
+- The full suite passed.
+
+**Still to do.**
+- The printouts are the second part. Fifteen no longer match their scripts. Most stopped matching when every town gained a police station at version 262, and playing their scripts again would mostly be refused. They'll be played again with the same aims.
+- 614 `sized()` checks remain. Each tells a sized town from a practice bakery, which new games are still made as, so none can go without changing those games. Dropping the practice games would be the owner's decision.

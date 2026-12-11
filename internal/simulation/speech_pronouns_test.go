@@ -9,7 +9,7 @@ import (
 func TestSpeechUsesSavedPronouns(t *testing.T) {
 	c := feelingsTown(t, 42)
 	b := c.town
-	b.ContentVersion = speechPronounVersion
+	b.ContentVersion = latestContentVersion
 	const baker, clerk, guest = "town/baker", "town/clerk", "town/guest"
 	set := func(id, subject, object, possessive string) {
 		t.Helper()
@@ -32,12 +32,6 @@ func TestSpeechUsesSavedPronouns(t *testing.T) {
 	if got := b.saidOfThemselves(baker, "felt fine"); got != "She said she felt fine" {
 		t.Fatal(got)
 	}
-	// A town from before this version keeps the generic words.
-	b.ContentVersion = castPronounVersion
-	if got := b.rumorWords(baker); got != "The baker told me they saw you sit down." || b.rumorReplyFor(baker) != "Oh? Did they?" {
-		t.Fatal(b.rumorWords(baker), b.rumorReplyFor(baker))
-	}
-	b.ContentVersion = speechPronounVersion
 	set(baker, "", "", "")
 	if got := b.rumorWords(baker); got != "The baker told me they saw you sit down." {
 		t.Fatal(got)
@@ -73,7 +67,7 @@ func TestNarrationUsesSavedPronouns(t *testing.T) {
 	}
 	set(baker, "she", "her", "her")
 	set(porter, "he", "him", "his")
-	b.ContentVersion = narrationPronounVersion
+	b.ContentVersion = latestContentVersion
 	asked := NotebookEntry{Asked: true, Condition: doingFine, Subject: baker}
 	if got := b.checkInAccount(asked, porter, false); got != "I checked in on the baker. She said she felt fine." {
 		t.Fatal(got)
@@ -107,15 +101,6 @@ func TestNarrationUsesSavedPronouns(t *testing.T) {
 	if got := b.observedAct(fall, "", ""); !strings.HasSuffix(got, "beside her") {
 		t.Fatal(got)
 	}
-	// Rumors already changed at 134. These sentences wait until 135.
-	b.ContentVersion = speechPronounVersion
-	if got := b.checkInAccount(asked, porter, false); got != "I checked in on the baker. They said they felt fine." {
-		t.Fatal(got)
-	}
-	if got := b.notBreathing(baker); got != "They aren't breathing" || b.reflexiveFrom(narrationPronounVersion, baker) != "themselves" {
-		t.Fatal(b.notBreathing(baker), b.reflexiveFrom(narrationPronounVersion, baker))
-	}
-	b.ContentVersion = narrationPronounVersion
 	set(baker, "", "", "")
 	if got := b.checkInAccount(asked, porter, false); got != "I checked in on the baker. They said they felt fine." {
 		t.Fatal(got)

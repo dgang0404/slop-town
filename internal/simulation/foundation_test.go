@@ -8,38 +8,34 @@ import (
 	"testing"
 )
 
-// From foundationVersion, bringing someone what they asked for is a moment of
-// both stories. Older towns keep their stories as they were.
+// Bringing someone what they asked for is a moment of both stories.
 func TestAnErrandIsTold(t *testing.T) {
 	const guest = "town/guest"
-	for _, version := range []int{foundationVersion - 1, foundationVersion} {
-		c, item := questTown(t, "wooden-spoon")
-		askForHelp(t, c, player, guest, "ask-guest")
-		if r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
-			t.Fatal(r)
+	c, item := questTown(t, "wooden-spoon")
+	askForHelp(t, c, player, guest, "ask-guest")
+	if r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	c.town.ContentVersion = latestContentVersion
+	has := func(actor, kind, with string) bool {
+		beats, err := c.StoryBeats(actor)
+		if err != nil {
+			t.Fatal(err)
 		}
-		c.town.ContentVersion = version
-		has := func(actor, kind, with string) bool {
-			beats, err := c.StoryBeats(actor)
-			if err != nil {
-				t.Fatal(err)
-			}
-			return slices.ContainsFunc(beats, func(b Beat) bool { return b.Kind == kind && b.With == with })
-		}
-		told := version >= foundationVersion
-		if has(player, BeatHelped, guest) != told || has(guest, BeatHelpedBy, player) != told {
-			t.Fatal(version, "the errand's moment", told)
-		}
+		return slices.ContainsFunc(beats, func(b Beat) bool { return b.Kind == kind && b.With == with })
+	}
+	if !has(player, BeatHelped, guest) || !has(guest, BeatHelpedBy, player) {
+		t.Fatal("the errand isn't a moment of both stories")
 	}
 }
 
-// From foundationVersion, someone the waiter knows stops a wait only by
+// Someone the waiter knows stops a wait only by
 // coming right up to them, and the wait says who. A stranger still stops it
 // within three squares.
 func TestWaitsPassPeopleYouKnow(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
-	if b.ContentVersion < foundationVersion {
+	if !b.sized() {
 		t.Fatal(b.ContentVersion)
 	}
 	someone := b.TownsfolkID(1)
@@ -76,12 +72,6 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 	if !ok || why != " "+b.Entities[someone].Name+" passes close by." {
 		t.Fatalf("someone known passing beside you: %v %q", ok, why)
 	}
-	latest := b.ContentVersion
-	b.ContentVersion = passingByVersion - 1 // Before passing_by.go, they came up to you.
-	if ok, why := stops(Placement{Cell: beside}); !ok || why != " "+b.Entities[someone].Name+" comes up to you." {
-		t.Fatalf("an older town changed: %v %q", ok, why)
-	}
-	b.ContentVersion = latest
 	if stop := func() string {
 		_, s := b.continueWait(Proposal{Args: ActionArgs{Until: b.timeOfDay(b.now)}}, b.now, true, why)
 		return s
@@ -90,7 +80,7 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 	}
 }
 
-// From stackVersion, a day's meetings share one of the recap's places, so
+// A day's meetings share one of the recap's places, so
 // meeting many people doesn't crowd out an errand done the same day.
 func TestMeetingsShareOnePlace(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
@@ -100,26 +90,20 @@ func TestMeetingsShareOnePlace(t *testing.T) {
 		story = append(story, StoryMoment{Beat: Beat{Tick: int64(n), Kind: BeatMet, With: b.TownsfolkID(n)}, Weight: 6, Mattered: true})
 	}
 	story = append(story, StoryMoment{Beat: Beat{Tick: 50, Kind: BeatHelped, With: b.TownsfolkID(1)}, Weight: 6, Mattered: true})
-	for _, version := range []int{stackVersion - 1, stackVersion} {
-		b.ContentVersion = version
-		lines := b.dayRecap(player, story, townDay(1))
-		helped := slices.ContainsFunc(lines, func(l RecapLine) bool { return l.Kind == BeatHelped })
-		met := 0
-		for _, l := range lines {
-			if l.Kind == BeatMet {
-				met++
-			}
+	lines := b.dayRecap(player, story, townDay(1))
+	helped := slices.ContainsFunc(lines, func(l RecapLine) bool { return l.Kind == BeatHelped })
+	met := 0
+	for _, l := range lines {
+		if l.Kind == BeatMet {
+			met++
 		}
-		if version >= stackVersion && (!helped || met != recapBeats+1) {
-			t.Fatal("meetings crowded out the errand", lines)
-		}
-		if version < stackVersion && (helped || met != recapBeats) {
-			t.Fatal("an older town's recap changed", lines)
-		}
+	}
+	if !helped || met != recapBeats+1 {
+		t.Fatal("meetings crowded out the errand", lines)
 	}
 }
 
-// From everydayVersion a town's bakery has a prep bench where the baker works,
+// A town's bakery has a prep bench where the baker works,
 // and kneading is offered and works beside it.
 func TestThePrepBench(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
@@ -150,12 +134,12 @@ func TestThePrepBench(t *testing.T) {
 	}
 }
 
-// From everydayVersion, someone you've introduced yourself to already knows
+// In a sized town, someone you've introduced yourself to already knows
 // you, and tasks remember what you brought people.
 func TestGreetingAgainAndDoneErrands(t *testing.T) {
 	const guest = "town/guest"
 	c, item := questTown(t, "wooden-spoon")
-	c.town.ContentVersion = everydayVersion
+	c.town.ContentVersion = latestContentVersion
 	hi := func(label string) Result {
 		return c.Submit(player, spatialProposal(c, label, ActionIntroduce, ActionArgs{Target: guest}))
 	}
@@ -177,9 +161,5 @@ func TestGreetingAgainAndDoneErrands(t *testing.T) {
 	}
 	if open := c.town.OpenTasks(player); len(open) != 0 {
 		t.Fatal(open)
-	}
-	c.town.ContentVersion = everydayVersion - 1
-	if done := c.town.DoneTasks(player); done != nil {
-		t.Fatal("an older town remembered done errands", done)
 	}
 }

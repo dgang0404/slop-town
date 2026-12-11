@@ -5,7 +5,7 @@ import "testing"
 
 func TestSettingLinesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, 0, nil).town
-	if b.ContentVersion < settingWordingVersion || b.Phrases["setting-everyday-hours"] == "" {
+	if !b.sized() || b.Phrases["setting-everyday-hours"] == "" {
 		t.Fatal("setting phrases")
 	}
 	if got := b.settingLine(settingWorld); got == "" || got == "Present day. An ordinary {place}, where everyone knows the baker's hours." {

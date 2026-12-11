@@ -3,8 +3,6 @@ package simulation
 
 import "strings"
 
-const chronicleWordingVersion = 164
-
 var chroniclePhraseIDs = []string{
 	"chronicle-leave-shop",
 	"chronicle-set-off",
@@ -29,7 +27,7 @@ var chroniclePhraseIDs = []string{
 }
 
 func (b *Town) chroniclePhrase(id, fallback string, vars map[string]string) string {
-	if b.ContentVersion >= chronicleWordingVersion {
+	if b.sized() {
 		return b.fillPhrase(id, fallback, vars)
 	}
 	parts := make([]string, 0, len(vars)*2)

@@ -8,7 +8,7 @@ import (
 
 func TestTownAgesUseCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < openingDetailWordingVersion || b.Phrases["setting-town-workplace-age"] == "" {
+	if !b.sized() || b.Phrases["setting-town-workplace-age"] == "" {
 		t.Fatal("opening detail phrases")
 	}
 	ages := b.townAges()

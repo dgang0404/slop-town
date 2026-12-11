@@ -22,10 +22,7 @@ func TestAResidentHasNoFirstVisitToTheShops(t *testing.T) {
 		t.Fatal("a newcomer's first visit went untold")
 	}
 	b.Difficulty = Easy
-	b.ContentVersion = knownPlacesVersion - 1
-	if b.knownPlaceBeat(player, shop) {
-		t.Fatal("older town changed")
-	}
+
 }
 
 func TestTheTempestFramesAResident(t *testing.T) {
@@ -43,8 +40,5 @@ func TestTheTempestFramesAResident(t *testing.T) {
 	if b.Phrases["play-stage-the-tempest-0-title-resident"] == "" {
 		t.Fatal("resident title not loaded from the catalog")
 	}
-	b.ContentVersion = knownPlacesVersion - 1
-	if got := b.playStageTitle(tempest, 0); got != "A strange shore" {
-		t.Fatal("older town changed", got)
-	}
+
 }

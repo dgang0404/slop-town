@@ -8,8 +8,8 @@ import (
 )
 
 // Food eggs (docs/plans/food-and-sleep.md, step 2; the owner's decisions of
-// 9 December 2026, and Phase 6's Wholesome Whimsy supply). From
-// foodEggVersion the base game's food is laid, not grown or butchered: the
+// 9 December 2026, and Phase 6's Wholesome Whimsy supply). In a sized
+// town the base game's food is laid, not grown or butchered: the
 // street's laying coop holds a few hens, a cow and a pig, and every morning
 // they lay food eggs. A hen's egg holds chicken nuggets, a cow's a hamburger,
 // a pig's rashers of bacon. Food is meant to be easy: the coop fills again
@@ -18,9 +18,8 @@ import (
 // foods doing different things is for a foodie pack, not the foundation.
 // The names and what's inside come from the catalog.
 const (
-	foodEggVersion = 245
-	layingMinute   = 6 * 60 // The coop's eggs are laid by six in the morning.
-	pantryEggs     = 3      // What the player's pantry starts with.
+	layingMinute = 6 * 60 // The coop's eggs are laid by six in the morning.
+	pantryEggs   = 3      // What the player's pantry starts with.
 )
 
 // layers are the coop's animals, each with the egg it lays: the catalog
@@ -41,7 +40,7 @@ var eggFallback = map[string][2]string{
 	"pig": {"bacon egg", "rashers of bacon"},
 }
 
-func (b *Town) laysEggs() bool { return b.ContentVersion >= foodEggVersion }
+func (b *Town) laysEggs() bool { return b.sized() }
 
 func (b *Town) eggName(kind string) string {
 	if name, _, ok := eggDish(kind); ok { // egg_kinds.go
@@ -87,7 +86,7 @@ func (b *Town) addFood() {
 		CloseDetail: b.coopDetail()} // egg_kinds.go
 	b.addLarders() // meals.go
 	b.layEggs(0)
-	if store := b.homeLarder(); store != "" && !b.eatsMeals() { // From mealsVersion, stocked with the rest (meals.go).
+	if store := b.homeLarder(); store != "" && !b.eatsMeals() { // In a sized town, stocked with the rest (meals.go).
 		for n := range pantryEggs {
 			b.newEgg(fmt.Sprintf("%s/pantry-egg-%d", url.PathEscape(b.WorldID), n), layers[seededSample(b.Seed, "pantry-egg", uint64(n))%uint64(len(layers))], store)
 		}
@@ -133,7 +132,7 @@ func (b *Town) layEggs(tick int64) {
 
 func (b *Town) newEgg(id, animal, holder string) {
 	if !strings.Contains(animal, "/") {
-		animal = b.eggKind(id, animal) // From eggKindsVersion, “animal/dish” (egg_kinds.go).
+		animal = b.eggKind(id, animal) // In a sized town, “animal/dish” (egg_kinds.go).
 	}
 	b.Entities[id] = SpatialEntity{Name: b.eggName(animal), Kind: Item, Portable: true, Food: true, Egg: animal,
 		Placement: Placement{HolderID: holder}, CloseDetail: b.fillPhrase("egg-detail", "smooth and warm, smelling faintly of "+b.eggInside(animal),
@@ -150,7 +149,7 @@ func (b *Town) eatLine(item SpatialEntity) string {
 	return b.fillPhrase("eat-done", "You eat the "+item.Name+".", map[string]string{"name": item.Name})
 }
 
-// validEgg checks an egg: food, from an animal that lays, from foodEggVersion.
+// validEgg checks an egg: food, from an animal that lays, in a sized town.
 func (b *Town) validEgg(id string, e SpatialEntity) error {
 	if e.Egg != "" && (!b.laysEggs() || !e.Food || !b.validEggKind(e.Egg)) {
 		return fmt.Errorf("invalid egg %q", id)

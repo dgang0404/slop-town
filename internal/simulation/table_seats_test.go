@@ -32,8 +32,5 @@ func TestPeopleAtTheTableShowIt(t *testing.T) {
 	if b.atTheTable(standing) {
 		t.Fatal("standing at the table counted as sitting at it")
 	}
-	b.ContentVersion = favourMemoryVersion
-	if _, _, state := b.catalogEntityAppearance(clerk, true); state != "sitting" {
-		t.Fatal("older town changed", state)
-	}
+
 }

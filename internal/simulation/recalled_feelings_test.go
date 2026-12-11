@@ -6,7 +6,7 @@ import "testing"
 // A retold memory brings back its feeling by the person and the memory.
 func TestRecalledFeelingsDifferByPersonAndMemory(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < recalledFeelingsVersion {
+	if !b.sized() {
 		t.Fatal("version", b.ContentVersion)
 	}
 	total := func(id string, m KeptMemory) (sum int, seen map[int]bool) {
@@ -53,9 +53,5 @@ func TestRecalledFeelingsDifferByPersonAndMemory(t *testing.T) {
 	if prickly <= warm {
 		t.Fatal("irritation came back alike", prickly, warm)
 	}
-	// An older town brings back one step for everyone.
-	b.ContentVersion = unsettlingWaysVersion
-	if b.recallSteps(player, strong) != 1 {
-		t.Fatal("older town changed")
-	}
+
 }

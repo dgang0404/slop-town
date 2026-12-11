@@ -32,7 +32,7 @@ type RecapLine struct {
 // RecapQuiet is the kind of a quiet stretch's line.
 const RecapQuiet = "quiet"
 
-func (b *Town) recaps() bool { return b.ContentVersion >= narratorVersion && b.MinuteClock }
+func (b *Town) recaps() bool { return b.sized() && b.MinuteClock }
 
 // dayRecap is the recap of one town day from a character's story.
 func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLine {
@@ -58,7 +58,7 @@ func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLin
 	keep := map[int]bool{}
 	slots, metSlot := 0, false
 	for _, i := range beats {
-		if today[i].Beat.Kind == BeatMet && b.ContentVersion >= stackVersion {
+		if today[i].Beat.Kind == BeatMet && b.sized() {
 			// The day's meetings are told together, “I met the porter, the
 			// clerk, and the guest.”, so they share one place (stacking.go).
 			if !metSlot && slots == recapBeats {
@@ -84,9 +84,9 @@ func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLin
 			line := RecapLine{Kind: m.Beat.Kind, Feeling: m.Beat.Feeling}
 			if m.Beat.With != "" {
 				line.Who = b.called(m.Beat.With)
-				if b.ContentVersion >= narrationPronounVersion {
+				if b.sized() {
 					line.Subject = b.pronounSubject(m.Beat.With)
-					line.Possessive = b.possessiveFrom(narrationPronounVersion, m.Beat.With)
+					line.Possessive = b.pronounPossessive(m.Beat.With)
 				}
 			}
 			if m.Beat.Place != "" {

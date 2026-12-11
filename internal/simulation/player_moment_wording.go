@@ -3,8 +3,6 @@ package simulation
 
 import "strings"
 
-const playerMomentWordingVersion = 175
-
 var playerMomentPhraseIDs = []string{
 	"moment-sleep-begin",
 	"moment-examine-find", "moment-examine-not-breathing", "moment-examine-detail-there",

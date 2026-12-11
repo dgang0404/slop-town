@@ -18,10 +18,9 @@ import (
 //
 // A town that fits on one street keeps it exactly as before.
 const (
-	sideStreetVersion = 254
-	mainStreetRows    = 12 // The most rows the main street runs before side streets branch off.
-	sideStreetPlots   = 12 // The most plots on each side of a side street, until junctions run short.
-	mostJunctions     = 16 // The most side streets off the main street; past it they grow longer.
+	mainStreetRows  = 12 // The most rows the main street runs before side streets branch off.
+	sideStreetPlots = 12 // The most plots on each side of a side street, until junctions run short.
+	mostJunctions   = 16 // The most side streets off the main street; past it they grow longer.
 )
 
 // SideStreet is one street branching off the main street.
@@ -263,14 +262,14 @@ func (b *Town) addSideStreets(need int) []plot {
 	return free
 }
 
-// validSideStreets checks the side streets: only from sideStreetVersion, in
+// validSideStreets checks the side streets: only in a sized town, in
 // a town too big for one street, each opening from an open plot on the main
 // street, its squares the street's, walls but for the walk and its doors.
 func (b *Town) validSideStreets(doors map[CellPosition]bool) error {
 	if len(b.SideStreets) == 0 {
 		return nil
 	}
-	if b.ContentVersion < sideStreetVersion || b.streetRows() != mainStreetRows {
+	if !b.sized() || b.streetRows() != mainStreetRows {
 		return fmt.Errorf("side streets in a town that doesn't need them")
 	}
 	names := map[string]bool{b.Street: true}

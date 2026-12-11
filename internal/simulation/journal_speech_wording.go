@@ -95,7 +95,7 @@ func JournalSpeechLines(b *Town, s JournalSpeech) []string {
 	case s.IStarted:
 		return pair("journal-said-to", "I said to the "+s.With+", “"+s.Words+"”",
 			"journal-reply-with", "The "+s.With+" replied, “"+s.Reply+"”", nil)
-	case s.Asked && b.ContentVersion >= alarmVersion:
+	case s.Asked && b.sized():
 		return pair("journal-asked-me", "The "+s.With+" asked me, “"+s.Words+"”",
 			"journal-i-replied", "I replied, “"+s.Reply+"”", nil) // An officer come to a shout (alarm.go).
 	default:

@@ -119,7 +119,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			return fmt.Errorf("harvested item %q already exists", id)
 		}
 		b.Entities[id] = SpatialEntity{Kind: Item, Name: "mint sprig", Portable: true, Placement: Placement{HolderID: event.Payload.HolderID}}
-		if b.ContentVersion >= changeVersion {
+		if b.sized() {
 			sprig := b.Entities[id]
 			sprig.PickedTick = event.Tick // It wilts a day later (changes.go).
 			b.Entities[id] = sprig
@@ -569,8 +569,8 @@ func (b *Town) validateNotebooks(tick int64) error {
 			switch e.Action {
 			case SightExpression:
 				if b.ContentVersion < expressionsVersion || !validExpression(e.Expression) || e.Target != "" || e.Container != "" ||
-					e.Expression == glancedAway && b.ContentVersion < slipsVersion ||
-					b.ContentVersion < facesVersion && expressionMemory[e.Expression] == "" {
+					e.Expression == glancedAway && !b.sized() ||
+					!b.sized() && expressionMemory[e.Expression] == "" {
 					return fmt.Errorf("invalid expression sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case ActionListen:
@@ -592,11 +592,11 @@ func (b *Town) validateNotebooks(tick int64) error {
 					return err
 				}
 			case SightForms:
-				if b.ContentVersion < masterVersion || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
+				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid forms sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightFall:
-				if b.ContentVersion < fearVersion || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {
+				if !b.sized() || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {
 					return fmt.Errorf("invalid fall sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightHandMovement:

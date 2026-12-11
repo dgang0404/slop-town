@@ -5,7 +5,7 @@ import "testing"
 
 func TestJournalPerceptionPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < journalPerceptionWordingVersion || b.Phrases["reread-voices-nearby"] == "" {
+	if !b.sized() || b.Phrases["reread-voices-nearby"] == "" {
 		t.Fatal("missing journal perception phrases", b.ContentVersion)
 	}
 	got := b.personalObservation("You are on the street.")

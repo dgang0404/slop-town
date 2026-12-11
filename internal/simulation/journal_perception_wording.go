@@ -3,8 +3,6 @@ package simulation
 
 import "strings"
 
-const journalPerceptionWordingVersion = 188
-
 var journalPerceptionPhraseIDs = []string{
 	"reread-words-fragment", "reread-talking-with", "reread-voices-nearby",
 	"reread-confession-overheard",

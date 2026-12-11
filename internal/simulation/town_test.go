@@ -91,9 +91,9 @@ func TestTownsfolk(t *testing.T) {
 			continue // The generated worker's personal traits are drawn using their individual ID.
 		}
 		sized := withoutSizedTownExtras(b.Entities[id])
-		sized.Values = nil // From valuesVersion the four hold values, like everyone (values.go).
-		sized.Goal = ""    // And from goalsVersion a life goal (goals.go).
-		sized.Fighting = 0 // And from masterVersion a fighting stat (master.go).
+		sized.Values = nil // In a sized town, the four hold values, like everyone (values.go).
+		sized.Goal = ""    // And in a sized town a life goal (goals.go).
+		sized.Fighting = 0 // And in a sized town a fighting stat (master.go).
 		if e.Kind == Actor && id != "town/player" && !reflect.DeepEqual(e, sized) {
 			t.Fatal("a bigger town changed", id)
 		}
@@ -142,7 +142,7 @@ func TestTownsfolkStayHome(t *testing.T) {
 	b := c.town
 	for n := 1; n <= b.Population-4; n++ {
 		id := b.TownsfolkID(n)
-		// From mealsVersion they eat breakfast at home first, and see their own cupboard and what's in it.
+		// In a sized town, they eat breakfast at home first, and see their own cupboard and what's in it.
 		if b.Entities[id].Placement.Cell.FloorID != b.homeOf(id).FloorID {
 			t.Fatal(id, "left home")
 		}

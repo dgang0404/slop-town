@@ -4,7 +4,6 @@ package simulation
 // A familiar greeting is ordinary conversation, not another introduction
 // (owner decision, docs/plans/depth.md). It does not grant recognition in
 // the reverse direction. Strangers still introduce themselves as before.
-const greetingsVersion = 114
 
 const ActionGreet ActionKind = "greet"
 
@@ -15,7 +14,7 @@ func (b *Town) familiarGreeting(speaker, listener string) bool {
 }
 
 func (b *Town) greet(view Observation, listener string) (spatialEffect, *actionFailure) {
-	if b.ContentVersion < greetingsVersion {
+	if !b.sized() {
 		return spatialEffect{}, b.actionUnavailable("fail-greetings-unavailable", "Quick greetings are unavailable here.")
 	}
 	if !b.canTalk(view, listener) {

@@ -19,10 +19,9 @@ import "fmt"
 // The same rules hold for the player, whose own lies can slip in front of a
 // sharp-eyed neighbour, and who never sees their own face.
 const (
-	slipsVersion = 92
-	slipScale    = 20 // Charm and intellect together, out of this.
-	spotLevel    = 7  // Perception, with what they know of the liar, from which a slip is seen.
-	glancedAway  = "glanced_away"
+	slipScale   = 20 // Charm and intellect together, out of this.
+	spotLevel   = 7  // Perception, with what they know of the liar, from which a slip is seen.
+	glancedAway = "glanced_away"
 )
 
 // slips reports whether a liar's face slips as they tell the lie at this event.
@@ -62,7 +61,7 @@ func (b *Town) lieTold(e Event) (liar, listener string, ok bool) {
 // noticeSlips lets each listener to a lie this turn see the liar's face slip,
 // by the rules above. It returns the events, and who the player saw slip.
 func (b *Town) noticeSlips(events []Event, player string) ([]Event, []string) {
-	if b.ContentVersion < slipsVersion || len(events) < 2 {
+	if !b.sized() || len(events) < 2 {
 		return events, nil
 	}
 	var seen []string

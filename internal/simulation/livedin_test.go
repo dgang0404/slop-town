@@ -3,7 +3,7 @@ package simulation
 
 import "testing"
 
-// From livedInVersion the workers keep each station an hour; a death wipes
+// In a sized town, the workers keep each station an hour; a death wipes
 // smiles, even from someone it leaves unmoved; and someone at the bottom of
 // their spirits stays in.
 func TestATownThatHangsTogether(t *testing.T) {

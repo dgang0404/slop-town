@@ -33,8 +33,5 @@ func TestQuestionsRetoldInARunningConversation(t *testing.T) {
 		t.Fatal("retold after the talk had paused", got)
 	}
 	b.now = 10
-	b.ContentVersion = replyGestureVersion
-	if got := b.retoldMessage(x, checkInQuestion, player, porter); got != "" {
-		t.Fatal("older town retold", got)
-	}
+
 }

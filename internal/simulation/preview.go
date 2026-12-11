@@ -32,12 +32,11 @@ func NextSeed(seed int64) int64 {
 }
 
 // Preview describes what this town's seed made, before the story begins.
-// From sizesVersion (docs/plans/big-town.md, step 5) a town can be large,
+// In a sized town, (docs/plans/big-town.md, step 5) a town can be large,
 // 150 to 200 people, or a city, 250 to 420. A big town's opening names its
 // side streets and a few of its many businesses, not all of them; the rest
 // are for walking around to find.
 const (
-	sizesVersion   = 260
 	mostShopsNamed = 8 // The most businesses a town's opening names before it names only a few.
 )
 
@@ -76,7 +75,7 @@ func (b *Town) preview() []string {
 		shops = append(shops, indefinite(name)+" "+name) // “an optician's” (staff.go's catalog kinds).
 	}
 	switch n := len(shops); {
-	case n > mostShopsNamed && b.bigTown() && b.ContentVersion >= sizesVersion:
+	case n > mostShopsNamed && b.bigTown() && b.sized():
 		// A big town's opening names a few: the rest are for walking around to find.
 		town += fmt.Sprintf(", with the %s and %s other places of business, among them %s, %s and %s.",
 			b.Workplace(), numberWords(n), shops[0], shops[1], shops[2])

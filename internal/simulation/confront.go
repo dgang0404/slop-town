@@ -6,8 +6,8 @@ import (
 	"slices"
 )
 
-// Confronting someone about a lie (docs/plans/depth.md, step 2). From
-// confrontVersion, someone who has found out that what a person told them
+// Confronting someone about a lie (docs/plans/depth.md, step 2). In a sized
+// town, someone who has found out that what a person told them
 // wasn't true can tell them so: “Bramble Oakhollow doesn't remember seeing
 // you at home last evening.” It is offered once for each lie found out, for
 // anything the person told them firsthand: a made-up rumor, or a mystery
@@ -26,8 +26,7 @@ import (
 // Owning up wins back a step of trust; insisting on a lie costs one more. A
 // confession names no place or weapon: the case is still to be put together.
 const (
-	confrontVersion = 100
-	confrontIntent  = "confront"
+	confrontIntent = "confront"
 
 	confessed = "confessed"
 	silent    = "silent"
@@ -62,7 +61,7 @@ type foundLie struct{ claim, check NotebookEntry }
 // liesToConfront are the lies the speaker found out that the listener told
 // them firsthand and that the speaker hasn't confronted them with. Oldest first.
 func (b *Town) liesToConfront(speaker, listener string) []foundLie {
-	if b.ContentVersion < confrontVersion || speaker == listener {
+	if !b.sized() || speaker == listener {
 		return nil
 	}
 	notes := b.Notebooks[speaker]
@@ -200,7 +199,7 @@ func (b *Town) validConfrontNote(owner string, e NotebookEntry) error {
 		return nil
 	}
 	_, known := confrontReplies[e.Response]
-	bad := b.ContentVersion < confrontVersion || e.Action != ActionSpeak || !known || (e.Confronted != 0) == e.ConfrontedBy ||
+	bad := !b.sized() || e.Action != ActionSpeak || !known || (e.Confronted != 0) == e.ConfrontedBy ||
 		e.Witness != "" || e.Checked != 0 || e.Reported != 0
 	if !bad && e.Confronted != 0 {
 		claim, ok := b.entryAt(owner, e.Confronted)

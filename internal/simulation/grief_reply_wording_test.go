@@ -5,7 +5,7 @@ import "testing"
 
 func TestGriefReplyPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < griefReplyWordingVersion || b.Phrases["grief-reply-quiet-1"] == "" {
+	if !b.sized() || b.Phrases["grief-reply-quiet-1"] == "" {
 		t.Fatal("missing grief reply phrases", b.ContentVersion)
 	}
 	got := b.griefReplyLine(griefQuiet, 1)

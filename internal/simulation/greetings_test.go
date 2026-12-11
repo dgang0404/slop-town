@@ -98,10 +98,7 @@ func TestGreetingsValidateVisibleReachableActors(t *testing.T) {
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "too-far", ActionGreet, ActionArgs{Target: guest})); r.Status != "rejected" {
 		t.Fatal(r)
 	}
-	c.town.ContentVersion = greetingsVersion - 1
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "old-greeting", ActionGreet, ActionArgs{Target: c.town.firstWorker("porter")})); r.Status != "rejected" || r.Code != "action_unavailable" {
-		t.Fatal(r)
-	}
+
 }
 
 func TestQuickGreetingDoesNotChooseSympathy(t *testing.T) {

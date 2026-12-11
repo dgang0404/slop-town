@@ -3,8 +3,6 @@ package simulation
 
 import "strings"
 
-const journalOutcomeVerbWordingVersion = 158
-
 type journalOutcomeVerb struct {
 	present string
 	past    string
@@ -71,7 +69,7 @@ func journalRememberedVerb(b *Town, sentence string) (string, bool) {
 		}
 		replaced := journalOwnHome.Replace(tail)
 		fallback := "I " + verb.past + replaced
-		if b.ContentVersion >= journalOutcomeVerbWordingVersion {
+		if b.sized() {
 			return b.fillPhrase(journalOutcomeVerbPhraseID(verb.present), fallback, map[string]string{"tail": replaced}), true
 		}
 		return fallback, true

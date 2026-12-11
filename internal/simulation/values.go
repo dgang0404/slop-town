@@ -27,10 +27,9 @@ import (
 //   - Privacy: they tell what they've seen or heard only to people they know,
 //     and never to anyone they distrust.
 const (
-	valuesVersion = 86
-	maxValue      = 3
-	heldValue     = 2 // From here, a value guides what someone does.
-	maxOwnValues  = 2
+	maxValue     = 3
+	heldValue    = 2 // From here, a value guides what someone does.
+	maxOwnValues = 2
 
 	valueHonesty = "honesty"
 	valueFamily  = "family"
@@ -70,7 +69,7 @@ func (b *Town) valueList() []Value {
 
 // holds reports whether someone holds a value strongly enough to act on it.
 func (b *Town) holds(id, value string) bool {
-	return b.ContentVersion >= valuesVersion && b.Entities[id].Values[value] >= heldValue
+	return b.sized() && b.Entities[id].Values[value] >= heldValue
 }
 
 // step is −1, 0 or +1 from the seed.
@@ -82,7 +81,7 @@ func clampValue(v int) int { return min(max(v, -maxValue), maxValue) }
 
 // addValues gives everyone in a new town their values.
 func (b *Town) addValues() {
-	if b.ContentVersion < valuesVersion {
+	if !b.sized() {
 		return
 	}
 	list := b.valueList()
@@ -177,7 +176,7 @@ func (b *Town) validValues(id string, e SpatialEntity) error {
 	if e.Values == nil {
 		return nil
 	}
-	if b.ContentVersion < valuesVersion || e.Kind != Actor || len(e.Values) == 0 {
+	if !b.sized() || e.Kind != Actor || len(e.Values) == 0 {
 		return fmt.Errorf("invalid values for %q", id)
 	}
 	for v, level := range e.Values {

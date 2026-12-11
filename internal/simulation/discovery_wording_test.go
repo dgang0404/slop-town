@@ -5,7 +5,7 @@ import "testing"
 
 func TestTownLocatedDiscoveryUsesCatalogLabels(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < discoveryWordingVersion {
+	if !b.sized() {
 		t.Fatal("content version", b.ContentVersion)
 	}
 	target := ObservedTarget{Ref: "town/object-1", Name: "crate"}

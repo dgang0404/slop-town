@@ -79,8 +79,5 @@ func TestSearchingARoomFindsSmallerDetails(t *testing.T) {
 		t.Fatal("doesn't restore", err)
 	}
 	b = c.town
-	b.ContentVersion = reputationVersion
-	if _, fail := b.search(view, b.Entities[player]); fail == nil {
-		t.Fatal("older town searched")
-	}
+
 }

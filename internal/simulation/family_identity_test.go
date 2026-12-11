@@ -45,8 +45,5 @@ func TestASentenceAboutAPartnerNamesThem(t *testing.T) {
 	if reply != "I keep thinking of the day I married "+b.namedAs(partner)+"." {
 		t.Fatal(reply)
 	}
-	b.ContentVersion = castIdentityVersion
-	if strings.Contains(b.knownRole(spouse), phrase) || strings.Contains(b.Ties(spouse), phrase) {
-		t.Fatal("an older town named an identity", b.knownRole(spouse), b.Ties(spouse))
-	}
+
 }

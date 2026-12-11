@@ -93,7 +93,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	add(b.answerFirstLine(view, listener))
 	add(b.pickUpLine(view.ObserverID, listener))
 	add(b.respondLine(view.ObserverID, listener))
-	if b.ContentVersion >= readableVersion && includeWitnessQuestions {
+	if b.sized() && includeWitnessQuestions {
 		// Checking what someone said this person saw comes before small talk,
 		// so a full menu can't crowd it out (readable.go).
 		for _, choice := range b.witnessQuestions(view.ObserverID, listener, limitedWitness) {
@@ -228,7 +228,7 @@ func (b *Town) sightingWordsBy(fact NotebookEntry, teller, hearer string, confir
 			}
 			return b.phrase("sighting-intro-self", "You introduced yourself to me.")
 		}
-		self := b.reflexiveFrom(narrationPronounVersion, fact.Subject)
+		self := b.pronounReflexive(fact.Subject)
 		if b.namesInReports() {
 			return b.introducedWords(fact.Subject, self, confirm, false) // report_names.go
 		}
@@ -390,7 +390,7 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 			if retold := b.retoldMessage(*x, line, view.ObserverID, listener); retold != "" {
 				effect.message = retold // retold_questions.go
 			}
-			if x.Open && x.Reply == "" && b.ContentVersion >= foundationVersion {
+			if x.Open && x.Reply == "" && b.sized() {
 				effect.message += "\nThe " + b.Entities[listener].Name + " doesn't answer straight away." // A held check-in (foundation.go).
 			}
 		}
@@ -666,7 +666,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			if line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered && b.missedAsideWith(listener, speaker) {
 				continue
 			}
-			if (line.Topic == "news" || line.Topic == moreNewsTopic) && b.ContentVersion >= talkPauseVersion && (fact.Subject == speaker || fact.Target == speaker) {
+			if (line.Topic == "news" || line.Topic == moreNewsTopic) && b.sized() && (fact.Subject == speaker || fact.Target == speaker) {
 				continue // News isn't telling someone what they did themselves (talk_pause.go).
 			}
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||

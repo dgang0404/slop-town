@@ -314,7 +314,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		effect := spatialEffect{kind: "door_knocked", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
 			message: b.knockOnMessage(door.Name)}
 		b.letIn(view.ObserverID, args.Target, &effect) // Someone home may open up (visit.go).
-		if b.ContentVersion >= readableVersion && !strings.Contains(effect.message, "\n") {
+		if b.sized() && !strings.Contains(effect.message, "\n") {
 			effect.message += "\n" + b.knockUnansweredLine() // Said, so a knock isn't left hanging (readable.go).
 		}
 		return effect, nil
@@ -338,8 +338,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
 			return spatialEffect{}, b.walkOverFirst(view, args.Target)
 		}
-		if b.ContentVersion >= greetingsVersion && b.familiar(args.Target, view.ObserverID) ||
-			b.ContentVersion >= everydayVersion && b.introducedTo(args.Target, view.ObserverID) {
+		if b.sized() && b.familiar(args.Target, view.ObserverID) ||
+			b.sized() && b.introducedTo(args.Target, view.ObserverID) {
 			return spatialEffect{}, b.introAlreadyKnowsFailure(args.Target)
 		}
 		target := listener.Name

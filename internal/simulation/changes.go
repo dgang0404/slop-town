@@ -26,8 +26,6 @@ import (
 // Something gone stays on record, so notebooks and journals can still name
 // it, but it is nowhere in the world: nobody can see, hold or use it.
 const (
-	changeVersion = 78
-
 	flourMeasures   = 3       // Days of baking in a sack of flour.
 	wiltMinutes     = 24 * 60 // A picked sprig lasts a day.
 	errandDays      = 3       // A request nobody brings is dropped after this many days.
@@ -38,7 +36,7 @@ const (
 
 // townChanges runs each minute: wilting, and each morning's requests.
 func (b *Town) townChanges(tick int64) {
-	if b.ContentVersion < changeVersion || !b.MinuteClock {
+	if !b.sized() || !b.MinuteClock {
 		return
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
@@ -66,7 +64,7 @@ func (b *Town) makeGone(id string) {
 // useFlour takes a measure of flour from the oldest sack in the crate for the
 // day's baking. An empty sack is gone.
 func (b *Town) useFlour(baker string) {
-	if b.ContentVersion < changeVersion {
+	if !b.sized() {
 		return
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
@@ -110,7 +108,7 @@ func (b *Town) morningErrands(today int64) {
 	}
 	day := uint64(today)
 	shuffle(b.Seed, "errand/askers/"+strconv.FormatUint(day, 10), askers)
-	if b.ContentVersion >= needfulRequestsVersion {
+	if b.sized() {
 		if food, ok := b.streetFoodWantFor(); ok {
 			wants = append(slices.Clip(wants), food) // Lunch from the stand.
 		}
@@ -118,13 +116,13 @@ func (b *Town) morningErrands(today int64) {
 		return
 	}
 	n := min(int(seededSample(b.Seed, "errand/count", day)%(maxDailyErrands+1)), len(askers))
-	if b.ContentVersion >= rereadVersion {
+	if b.sized() {
 		wants = b.freshWants(wants, day) // Nobody asks for what someone else is asking for (reread.go).
 		n = min(n, len(wants))
 	}
 	for i, giver := range askers[:n] {
 		want := wants[seededSample(b.Seed, "errand/want/"+giver, day)%uint64(len(wants))]
-		if b.ContentVersion >= rereadVersion {
+		if b.sized() {
 			want = wants[i]
 		}
 		id := errandPrefix + strconv.FormatUint(day, 10) + "-" + strconv.Itoa(i+1)
@@ -151,7 +149,7 @@ func (b *Town) validChanges(id string, e SpatialEntity) error {
 	if !e.Gone && e.PickedTick == 0 && e.Measures == 0 {
 		return nil
 	}
-	if b.ContentVersion < changeVersion || e.Kind != Item || e.PickedTick < 0 || e.Measures < 0 || e.Measures > flourMeasures ||
+	if !b.sized() || e.Kind != Item || e.PickedTick < 0 || e.Measures < 0 || e.Measures > flourMeasures ||
 		(e.Measures != 0 && e.Name != "sack of flour") || (e.PickedTick != 0 && e.Name != "mint sprig") ||
 		(e.Gone && (e.Placement != Placement{} || e.Measures != 0)) {
 		return fmt.Errorf("invalid wear for %q", id)
@@ -161,7 +159,7 @@ func (b *Town) validChanges(id string, e SpatialEntity) error {
 
 // validErrand checks one of the requests that come and go.
 func (b *Town) validErrand(q Quest) error {
-	if b.ContentVersion < changeVersion || q.Reward != "" || q.Day < 1 || !b.Entities[q.Giver].aware() && !b.Entities[q.Giver].Dead && !b.Entities[q.Giver].Asleep {
+	if !b.sized() || q.Reward != "" || q.Day < 1 || !b.Entities[q.Giver].aware() && !b.Entities[q.Giver].Dead && !b.Entities[q.Giver].Asleep {
 		return fmt.Errorf("invalid request %q", q.ID)
 	}
 	if q.Dropped && q.DoneBy != "" {

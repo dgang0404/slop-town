@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"strings"
 	"testing"
 )
@@ -116,20 +115,5 @@ func TestBrokenStreetIsRejected(t *testing.T) {
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
-	}
-	// A town from the first step: the townsfolk's homes have no doors yet.
-	c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, BusinessesChosen: true, beforeFamilies: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b := c.town
-	b.ContentVersion, b.Street, b.Cells = townVersion, "", b.Cells[:roomHeight]
-	delete(b.Entities, "town/prep-bench") // Benches came later (everyday.go).
-	for i := range b.Homes {
-		delete(b.Entities, b.Homes[i].Door)
-		b.Homes[i].Door, b.Homes[i].Number, b.Homes[i].Outside = "", 0, b.Entities["town/player"].Placement.Cell
-	}
-	if err := b.Validate(); err != nil {
-		t.Fatal("a first-step town was rejected", err)
 	}
 }

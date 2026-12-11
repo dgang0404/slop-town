@@ -9,8 +9,6 @@ import (
 	"strconv"
 )
 
-const furnishingCatalogVersion = 119
-
 func (b *Town) startingUtensilID() string { return url.PathEscape(b.WorldID) + "/object-2" }
 
 func (b *Town) supplyHolderID() string {
@@ -20,7 +18,7 @@ func (b *Town) supplyHolderID() string {
 	return url.PathEscape(b.WorldID) + "/crate"
 }
 func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Town, error) {
-	if setup.beforeFamilies || setup.beforeLocationIDs || setup.LegacyRoom {
+	if setup.LegacyRoom {
 		return GenerateTown(world, clock)
 	}
 	if setup.Workplace == nil || setup.Furnishings == nil {

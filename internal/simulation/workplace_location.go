@@ -3,12 +3,6 @@ package simulation
 
 import "net/url"
 
-const (
-	workplaceLocationVersion = 120
-	workplaceKindsVersion    = 125 // Multiple catalog baking-workplace kinds in new towns.
-	TownFreePlayVersion      = 126 // Legacy “bakery” commands reach the saved starting workplace.
-)
-
 func (b *Town) workplaceKind() string {
 	if b.InteriorKind != "" {
 		return b.InteriorKind

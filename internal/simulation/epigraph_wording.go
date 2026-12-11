@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const epigraphWordingVersion = 158
-
 var epigraphPhraseIDs []string
 
 func init() {
@@ -12,7 +10,7 @@ func init() {
 }
 
 func (b *Town) catalogEpigraph(e Epigraph) Epigraph {
-	if b.ContentVersion < epigraphWordingVersion || b.Phrases == nil {
+	if !b.sized() || b.Phrases == nil {
 		return e
 	}
 	e.Text = b.phrase("epigraph-"+e.ID+"-text", e.Text)

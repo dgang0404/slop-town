@@ -29,7 +29,6 @@ import (
 // the history is the townsfolk's. It is kept in the save, marked by how many
 // seasons before the story each thing happened, and the chronicle tells it.
 const (
-	historyVersion = 91
 	fewestYears    = 2
 	mostYears      = 6
 	seasonsPerYear = 4
@@ -72,7 +71,7 @@ func (b *Town) grownTownsfolk() []string {
 
 // addHistory runs a new town forward through the years before the story.
 func (b *Town) addHistory() {
-	if b.ContentVersion < historyVersion {
+	if !b.sized() {
 		return
 	}
 	years := fewestYears + int(seededSample(b.Seed, "history/years", 0)%uint64(mostYears-fewestYears+1))
@@ -85,7 +84,7 @@ func (b *Town) addHistory() {
 		if members := h.household(); len(members) > 0 && b.isTownsfolk(members[0]) {
 			moved := seasonsPerYear + int(seededSample(b.Seed, "history/moved/"+h.FloorID, 0)%uint64(seasons-seasonsPerYear+1))
 			named := members[0]
-			if i := slices.IndexFunc(members, func(id string) bool { return !b.isChild(id) }); i >= 0 && b.ContentVersion >= familyPastVersion {
+			if i := slices.IndexFunc(members, func(id string) bool { return !b.isChild(id) }); i >= 0 && b.sized() {
 				named = members[i] // A household goes by a grown-up's name.
 			}
 			past = append(past, PastEvent{Season: moved, Kind: pastMoved, Actor: named, Other: h.FloorID})
@@ -99,7 +98,7 @@ func (b *Town) addHistory() {
 		if p == "" || p < id {
 			continue
 		}
-		if b.ContentVersion >= familyPastVersion {
+		if b.sized() {
 			past = append(past, b.familyPast(id, p, seasons, arrived)...)
 			continue
 		}
@@ -211,7 +210,7 @@ func (b *Town) validHistory() error {
 	if b.History == nil {
 		return nil
 	}
-	if b.ContentVersion < historyVersion || len(b.History) == 0 {
+	if !b.sized() || len(b.History) == 0 {
 		return fmt.Errorf("invalid history")
 	}
 	last := mostYears*seasonsPerYear + 1
@@ -226,12 +225,11 @@ func (b *Town) validHistory() error {
 	return nil
 }
 
-// familyPastVersion is when a couple's past fits their home and children: a
+// In a sized town, a couple's past fits their home and children: a
 // married couple who share a home courted and married before they moved in
 // together, and parents were married before the town's recorded years, so no
 // wedding is told after their children. Couples walking out from homes of
 // their own court once both are in town, as before.
-const familyPastVersion = 94
 
 // familyPast is how a couple came together, as the town's past tells it.
 func (b *Town) familyPast(id, p string, seasons int, arrived map[string]int) []PastEvent {

@@ -8,7 +8,7 @@ import (
 )
 
 // Talking differs by who you talk to (docs/plans/depth.md, step 5). The
-// owner: introverted and outgoing, and both are good. From mannersVersion,
+// owner: introverted and outgoing, and both are good. In a sized town,
 // the person spoken to shapes the conversation, by the same rules for the
 // player and the townsfolk:
 //   - Outgoing (outgoing 7 or more): greeted, they offer their news unasked,
@@ -28,7 +28,6 @@ import (
 //     real yet. They were here at supper.”; a child: “No one should outlive
 //     their child. But it's kind of you.”), and they warm a step to whoever
 //     said it. After that it isn't offered again.
-const mannersVersion = 107
 
 const condoleIntent = "condole"
 
@@ -45,7 +44,7 @@ func (b *Town) condoleReply(listener, dead string) string {
 	return b.condoleRelationReply(listener, dead)
 }
 
-func (b *Town) hasManners() bool { return b.ContentVersion >= mannersVersion }
+func (b *Town) hasManners() bool { return b.sized() }
 
 // mourns is whose death this person grieves, or "".
 func (b *Town) mourns(id string) string {

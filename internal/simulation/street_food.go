@@ -5,8 +5,6 @@ import (
 	"net/url"
 )
 
-const streetFoodVersion = 117
-
 // Stock a public food stand on the continuous street walk. It uses the
 // ordinary container and item rules, including carrying and saving the food.
 func (b *Town) addStreetFood(setup TownSetup) error {

@@ -6,7 +6,7 @@ import (
 	"slices"
 )
 
-// Searching over time (docs/plans/depth.md, item 7). From closerLookVersion a
+// Searching over time (docs/plans/depth.md, item 7). In a sized town, a
 // catalog furnishing can hide a smaller detail than its close one: a hairpin
 // down the side of a cushion, a date pencilled in a corner. Each time someone
 // examines it within reach and in good light, they may notice it, with a
@@ -15,7 +15,6 @@ import (
 // again. Examining is practice, so perception grows with looking. Once found,
 // the observer keeps it, and every later look shows it. The same rule holds
 // for anyone who examines things.
-const closerLookVersion = 199
 
 const noticeOutOf = 24
 
@@ -25,7 +24,7 @@ var closerLookPhraseIDs = []string{"moment-examine-subtle"}
 // detail if they have found it or find it now, and whether it was found now.
 func (b *Town) closerLook(observer string, actor SpatialEntity, ref string) (line string, found bool) {
 	target := b.Entities[ref]
-	if b.ContentVersion < closerLookVersion || target.SubtleDetail == "" ||
+	if !b.sized() || target.SubtleDetail == "" ||
 		!inReach(actor.Placement.Cell, target.Placement.Cell) || b.dimAt(target.Placement.Cell) {
 		return "", false
 	}
@@ -44,7 +43,7 @@ func (b *Town) validNoticed(id string, e SpatialEntity) error {
 	if len(e.Noticed) == 0 {
 		return nil
 	}
-	if b.ContentVersion < closerLookVersion || e.Kind != Actor {
+	if !b.sized() || e.Kind != Actor {
 		return fmt.Errorf("invalid noticed details for %q", id)
 	}
 	for i, ref := range e.Noticed {

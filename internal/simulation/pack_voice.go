@@ -13,14 +13,13 @@ import (
 
 // Packs change how the game reads (owner note, 7 December 2026: “the
 // simulation decides what happened, and the pack decides how it is told”).
-// From packVoiceVersion, a pack's lists.json can carry a voice: catalog lines
+// In a sized town, a pack's lists.json can carry a voice: catalog lines
 // by id, with the words this pack tells them in. A later pack's line replaces
 // an earlier one's. A line keeps the placeholders it fills ({name}, {reply})
 // and may drop some, but may not add new ones. An empty line leaves out a
 // voice or a gesture (an id with “~”), which then falls back to the plain
 // words. The voice is saved with the town's content, and its lines with the
 // town's phrases, so a save reads the same with or without the pack.
-const packVoiceVersion = 222
 
 var (
 	voiceID          = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*(~[a-z]+)?$`)
@@ -56,7 +55,7 @@ func validVoice(voice map[string]string) error {
 
 // applyPackVoice tells the town's catalog lines in its packs' voice.
 func (b *Town) applyPackVoice() error {
-	if b.ContentVersion < packVoiceVersion || b.Content == nil || len(b.Content.Voice) == 0 || b.Phrases == nil {
+	if !b.sized() || b.Content == nil || len(b.Content.Voice) == 0 || b.Phrases == nil {
 		return nil // Without the catalog there are no lines to tell another way.
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Content.Voice)) {

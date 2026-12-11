@@ -9,8 +9,8 @@ import (
 
 // Grief and sympathy that differ by person (docs/plans/depth.md). The owner:
 // “everyone shouldn't grieve the same and everyone should not have sympathy
-// showing in the same way, it should be a seed dynamically.” From
-// griefVersion, by the same rules for the player and the townsfolk:
+// showing in the same way, it should be a seed dynamically.” In a
+// sized town, by the same rules for the player and the townsfolk:
 //   - Each bereaved person grieves in their own way, drawn once from their
 //     nature with a seeded lean: open (warm or outgoing people, mostly),
 //     quiet (introverts, mostly), brisk (careful people, mostly), or raw
@@ -31,9 +31,7 @@ import (
 //   - Offering sympathy is a moment of the story for both. Anyone else who
 //     sees them both and is within earshot hears it, as an aside, and a
 //     wait stops for it: “You hear Saffron Fischer tell Oskar Santos, …”.
-const griefVersion = 108
-
-func (b *Town) hasGrief() bool { return b.ContentVersion >= griefVersion }
+func (b *Town) hasGrief() bool { return b.sized() }
 
 // The ways of grieving.
 const (
@@ -261,7 +259,7 @@ func (b *Town) overhearSympathy(event Event) {
 
 // sympathyHeard tells overheard sympathy: the words and the answer.
 func (b *Town) sympathyHeard(e NotebookEntry) string {
-	if b.ContentVersion >= griefConfessionWordingVersion {
+	if b.sized() {
 		return b.sympathyHeardLine(e)
 	}
 	words := b.condoleWords(e.Subject, b.shortName(e.Sympathy))

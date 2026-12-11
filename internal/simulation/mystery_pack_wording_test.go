@@ -5,7 +5,7 @@ import "testing"
 
 func TestMysteryPackPhrasesLoadFromCatalog(t *testing.T) {
 	b := mysteryTown(t, 42).town
-	if b.ContentVersion < mysteryPackWordingVersion || b.Phrases["weapon-harm-rolling-pin"] == "" || b.Phrases["motive-debt"] == "" {
+	if !b.sized() || b.Phrases["weapon-harm-rolling-pin"] == "" || b.Phrases["motive-debt"] == "" {
 		t.Fatal("missing mystery pack phrases", b.ContentVersion)
 	}
 	w, ok := b.weaponKind(SpatialEntity{Weapon: "rolling-pin"})

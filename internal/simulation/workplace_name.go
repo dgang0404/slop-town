@@ -6,7 +6,7 @@ import (
 	"regexp"
 )
 
-// From workplaceNameVersion the starting workplace goes by its own kind
+// In a sized town, the starting workplace goes by its own kind
 // everywhere. Since version 125 a town can start with a confectionery, a
 // cookhouse or a restaurant instead of a bakery, and its staff, history and
 // entrance said so, but the lines for being inside it, in its doorway, its
@@ -14,14 +14,12 @@ import (
 // the confectionery. … You reach the bakery doorway. You enter the bakery.”
 // Every catalog line that says “bakery” means the starting workplace (no
 // street shop is a bakery), so in such a town it's told by its kind.
-const workplaceNameVersion = 227
-
 var bakeryWord = regexp.MustCompile(`\b([Bb])akery\b`)
 
-// Workplace is what the starting workplace is called: “bakery”, or from
-// workplaceNameVersion its own kind.
+// Workplace is what the starting workplace is called: “bakery”, or in a
+// sized town its own kind.
 func (b *Town) Workplace() string {
-	if b == nil || b.ContentVersion < workplaceNameVersion {
+	if b == nil || !b.sized() {
 		return "bakery"
 	}
 	return b.workplaceKind()

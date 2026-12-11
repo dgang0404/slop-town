@@ -9,8 +9,8 @@ import (
 	"unicode"
 )
 
-// A thing first seen is “a” (owner decision, 9 December 2026). From
-// firstSightVersion, what someone sees for the first time is told with “a”
+// A thing first seen is “a” (owner decision, 9 December 2026). In a sized
+// town, what someone sees for the first time is told with “a”
 // or “an”, and after that with “the”, as in “You see a laying coop to the
 // south.” and then “You walk to the laying coop.”:
 //   - Each character who takes turns keeps their own record of when they
@@ -23,13 +23,11 @@ import (
 //     door, Ana Kim) or a name saying whose it is (the door of the
 //     bookshop), what they carry, their own things at home, and what's
 //     at their own workplace.
-const firstSightVersion = 247
-
 var errInvalidFirstSeen = errors.New("invalid first sightings")
 
 var firstSightPhraseIDs = []string{"scene-see-entity-first"}
 
-func (b *Town) firstSights() bool { return b.ContentVersion >= firstSightVersion }
+func (b *Town) firstSights() bool { return b.sized() }
 
 // firstSight reports whether the observer sees this thing for the first time at tick.
 func (b *Town) firstSight(observer, id string) bool {
@@ -85,7 +83,7 @@ func (b *Town) sceneSeeFirstLine(label, location string) string {
 		map[string]string{"a": a, "label": label, "location": location})
 }
 
-// validFirstSeen checks the record: observers and things that exist, from firstSightVersion.
+// validFirstSeen checks the record: observers and things that exist, in a sized town.
 func (b *Town) validFirstSeen() error {
 	if len(b.FirstSeen) > 0 && !b.firstSights() {
 		return errInvalidFirstSeen

@@ -26,6 +26,8 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	}
 	b := saved.Town
 	if saved.Version != 1 || b == nil || b.GeneratorVersion < 1 || b.GeneratorVersion > 4 || b.ContentVersion < 1 || b.ContentVersion > latestContentVersion ||
+		b.ContentVersion > latestTableVersion && b.ContentVersion < latestContentVersion || // A town from before the clean-up.
+
 		(b.GeneratorVersion >= 3 && b.ContentVersion >= workroomRoundsVersion && b.GeneratorVersion != 4) {
 		return nil, fmt.Errorf("unsupported bakery snapshot or content version")
 	}
@@ -65,11 +67,11 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 			starts[prefix+role] = start
 		}
 		// The player starts in the middle of the scale from tableWaysVersion,
-		// unless a sized town drew their outgoing from the seed (roleLinkedVersion).
+		// unless a sized town drew their outgoing from the seed.
 		want := 0
 		if b.ContentVersion >= tableWaysVersion {
 			want = middleOutgoing
-			if b.ContentVersion >= roleLinkedVersion && b.Town != "" {
+			if b.sized() && b.Town != "" {
 				if start := b.Entities[prefix+"player"].OutgoingStart; start != 0 {
 					want = start
 				}
@@ -128,7 +130,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	}
 	required := map[string]EntityKind{"player": Actor, "door": Door}
 	if b.SupplyHolder == "" {
-		if b.ContentVersion >= furnishingCatalogVersion {
+		if b.sized() {
 			return nil, fmt.Errorf("missing supply holder")
 		}
 		required["crate"] = Container

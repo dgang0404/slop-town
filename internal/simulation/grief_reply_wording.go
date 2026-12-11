@@ -6,8 +6,6 @@ import (
 	"slices"
 )
 
-const griefReplyWordingVersion = 189
-
 var griefReplyPhraseIDs = []string{
 	"condole-reply-partner", "condole-reply-parent", "condole-reply-child",
 	"grief-reply-open-0", "grief-reply-open-1", "grief-reply-open-2", "grief-reply-open-3",

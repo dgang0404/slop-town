@@ -5,12 +5,12 @@ import "testing"
 
 func TestIdentityPronounPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < identityPronounWordingVersion || b.Phrases["overhear-nearby"] == "" {
+	if !b.sized() || b.Phrases["overhear-nearby"] == "" {
 		t.Fatal("missing identity pronoun phrases", b.ContentVersion)
 	}
 	const baker = "town/baker"
 	want := "He isn't breathing"
-	if b.subjectFrom(narrationPronounVersion, baker) == "they" {
+	if b.pronounSubject(baker) == "they" {
 		want = "They aren't breathing"
 	}
 	if b.notBreathing(baker) != want {

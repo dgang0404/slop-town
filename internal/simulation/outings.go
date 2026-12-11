@@ -21,8 +21,6 @@ import (
 // Detail by distance (master design §4.1) costs little here: someone at home
 // who isn't due out takes no turn at all.
 const (
-	outingVersion = 75
-
 	outingEarliest = openingMinute + 30 // 7:30.
 	outingLatest   = closingMinute - 90 // 16:30, the last time to set off.
 	outingWindow   = 60                 // Minutes after the planned time when they can still set off.
@@ -96,7 +94,7 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		if e.VisitedDay < day && minute >= start && minute < start+outingWindow && canGo {
 			return act(Proposal{Action: ActionGoOut})
 		}
-		if e.VisitedDay < day && until != 0 && minute >= start && tick < until && b.ContentVersion >= workForAllVersion {
+		if e.VisitedDay < day && until != 0 && minute >= start && tick < until && b.sized() {
 			return act(Proposal{Action: ActionGoOut}) // Late for work, but going: a shop that opens before the story starts (staff.go).
 		}
 		return spatialEffect{}
@@ -156,7 +154,7 @@ func (b *Town) placeOpen(place string, tick int64) bool {
 
 // advanceTownsfolk lets each townsperson take their turn, in order.
 func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSound, clock *Timeline) ([]Event, []heardSound, error) {
-	if b.ContentVersion < outingVersion {
+	if !b.sized() {
 		return events, heard, nil
 	}
 	// Their moves are planned at this minute, as the player's are: opening
@@ -213,7 +211,7 @@ func (b *Town) validOuting(id string, e SpatialEntity) error {
 	if e.VisitedDay == 0 && e.VisitUntil == 0 {
 		return nil
 	}
-	if b.ContentVersion < outingVersion || !b.isTownsfolk(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
+	if !b.sized() || !b.isTownsfolk(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
 		return fmt.Errorf("invalid outing for %q", id)
 	}
 	return nil
@@ -273,7 +271,7 @@ func (b *Town) neededOuting(id string, e SpatialEntity, tick int64, act func(Pro
 		return act(Proposal{Action: ActionGoOut}) // Out of the shop or the home first, then home.
 	case e.VisitedDay < day && place != "" && minute < start+2*outingWindow && b.outingOpen(place, tick):
 		if effect, ok := b.outingStep(id, e, place, act); ok {
-			if b.ContentVersion >= readableVersion && effect.kind == "door_knocked" && effect.payload.Destination.FloorID == "" && effect.entityID == id {
+			if b.sized() && effect.kind == "door_knocked" && effect.payload.Destination.FloorID == "" && effect.entityID == id {
 				effect.entity.VisitedDay = day // Nobody answered: the visit is over, and they go home (readable.go).
 			}
 			return effect

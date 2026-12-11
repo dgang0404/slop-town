@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const griefConfessionWordingVersion = 187
-
 var griefConfessionPhraseIDs = []string{
 	"sympathy-heard",
 	"confession-words", "confession-heard-fragment", "confession-heard-full",

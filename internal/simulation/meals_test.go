@@ -72,9 +72,6 @@ func TestEatingWithinReach(t *testing.T) {
 	if !c.town.Entities[egg].Gone {
 		t.Fatal("the egg wasn't eaten")
 	}
-	if (&Town{ContentVersion: mealsVersion - 1}).reachableFood(player, SpatialEntity{}) {
-		t.Fatal("reach in an older town")
-	}
 }
 
 func TestTheLarderFillsEachMorning(t *testing.T) {

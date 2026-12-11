@@ -13,10 +13,10 @@ func (b *Town) atPrepBench(actorID string) bool {
 	if !b.isFloorCell(cell) || b.Cells[cell.Y][cell.X].SpaceID != b.InteriorID {
 		return false
 	}
-	if b.ContentVersion >= jobDutyVersion {
+	if b.sized() {
 		return b.equipmentInReach("bench", cell)
 	}
-	if b.ContentVersion >= everydayVersion {
+	if b.sized() {
 		return inReach(cell, b.PrepCell) // Beside the bench will do (everyday.go).
 	}
 	return cell == b.PrepCell
@@ -47,7 +47,7 @@ func (b *Town) knead(actor SpatialEntity, view Observation) (spatialEffect, *act
 		}
 	}
 	b.practiseStrength(&actor, b.now) // Kneading is hard work for the arms.
-	if b.ContentVersion >= kneadShapingVersion {
+	if b.sized() {
 		b.practice(&actor.Coordination, &actor.CoordinationPractice, &actor.CoordinationTick, maxCoordination, b.now) // And shaping takes a deft hand (coordination.go).
 	}
 	worker := b.helpedWith(view, actor)

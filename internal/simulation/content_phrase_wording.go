@@ -3,10 +3,6 @@ package simulation
 
 import "strings"
 
-const contentPhraseWordingVersion = 159
-
-const packListWordingVersion = 175
-
 // contentPackPhraseIDs lists catalog phrase IDs for pack goals, epigraphs and
 // settings on this town's merged content that are not already loaded from the base lists.
 func (b *Town) contentPackPhraseIDs() []string {
@@ -157,7 +153,7 @@ func (b *Town) packListPhraseIDs() []string {
 }
 
 func (b *Town) optionalContentPhraseIDs() map[string]bool {
-	if b.ContentVersion < contentPhraseWordingVersion {
+	if !b.sized() {
 		return nil
 	}
 	optional := map[string]bool{}

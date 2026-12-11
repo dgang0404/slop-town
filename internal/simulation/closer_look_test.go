@@ -11,7 +11,7 @@ func TestLookingCloserFindsSmallerDetails(t *testing.T) {
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	seat := b.Home.FloorID + "/seat"
-	if b.ContentVersion < closerLookVersion || b.Entities[seat].SubtleDetail == "" {
+	if !b.sized() || b.Entities[seat].SubtleDetail == "" {
 		t.Fatal("no smaller detail", b.ContentVersion)
 	}
 	moveTo(b, player, Placement{Cell: b.Entities[seat].Placement.Cell})
@@ -55,8 +55,5 @@ func TestLookingCloserFindsSmallerDetails(t *testing.T) {
 	if b.validNoticed(player, b.Entities[player]) == nil {
 		t.Fatal("noticed nothing at all")
 	}
-	b.ContentVersion = homeFurnishingVersion
-	if line, _ := b.closerLook(player, b.Entities[player], seat); line != "" {
-		t.Fatal("older town looked closer")
-	}
+
 }

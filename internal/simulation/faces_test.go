@@ -11,7 +11,7 @@ func TestFacesDifferByPersonAndStartingNature(t *testing.T) {
 	seen := map[string]map[string]bool{flushed: {}, setJaw: {}, smiling: {}}
 	careful, other, carefulHidden, otherHidden := 0, 0, 0, 0
 	for seed := range int64(100) {
-		b := &Town{WorldID: "town", Seed: seed, ContentVersion: facesVersion}
+		b := &Town{WorldID: "town", Seed: seed, ContentVersion: latestContentVersion}
 		for _, id := range []string{player, "town/guest", "town/clerk"} {
 			for _, feeling := range []string{flushed, setJaw, smiling} {
 				kind := b.expressionKindFor(id, feeling)
@@ -134,19 +134,7 @@ func TestFaceWaysSurviveDriftAndRestore(t *testing.T) {
 			t.Fatal("a face changed on restore", err)
 		}
 	}
-	b.ContentVersion = facesVersion - 1
-	if b.FaceWaysOf(player) != nil {
-		t.Fatal("new styles in an old town")
-	}
-	e := b.Entities["town/guest"]
-	e.Pleased = 1
-	if b.sceneExpression("town/guest", e) != "The guest is smiling." {
-		t.Fatal("old expressions changed")
-	}
-	b.Notebooks = map[string][]NotebookEntry{player: {{Tick: 1, SourceSequence: 1, Subject: "town/guest", Action: SightExpression, Expression: "bright_eyes"}}}
-	if b.validateNotebooks(1) == nil {
-		t.Fatal("an old town accepted a new expression")
-	}
+
 }
 
 func TestPersonalExpressionReportsHaveCompleteWords(t *testing.T) {

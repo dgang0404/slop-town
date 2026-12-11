@@ -111,8 +111,6 @@ func onlyPlaceholders(text string, allowed ...string) bool {
 // the others at other homes, in the shops and in the bakery's crate. The
 // crime itself is played out by the rules (crime.go).
 const (
-	mysteryVersion = visitVersion
-
 	crimeEarliest = 19 * 60 // The first evening, from 19:00 ...
 	crimeLatest   = 21 * 60 // ... to 21:00.
 
@@ -143,7 +141,7 @@ type Mystery struct {
 	Feared   []string `json:",omitempty"` // Who the culprit fears: those who asked about last night or confronted them.
 	Disposed bool     `json:",omitempty"` // The culprit has got rid of the weapon.
 	Confided string   `json:",omitempty"` // Who the culprit told (confide.go).
-	FearTick int64    `json:",omitempty"` // The first feared encounter, from fearWaysVersion.
+	FearTick int64    `json:",omitempty"` // The first feared encounter, in a sized town.
 	// With the law (mystery_law.go).
 	FoundTick int64  `json:",omitempty"` // When the body was found.
 	Outcome   string `json:",omitempty"` // taken, owned_up or got_away.
@@ -184,7 +182,7 @@ func (b *Town) addMystery() error {
 			Draw:    draw,
 		}
 		b.Mystery = m
-		if b.ContentVersion < solvableVersion || b.unsolvable() == "" || draw == maxDraws {
+		if !b.sized() || b.unsolvable() == "" || draw == maxDraws {
 			break
 		}
 	}
@@ -247,7 +245,7 @@ func (b *Town) validMysterySetup() error {
 	if m == nil {
 		return nil
 	}
-	if b.ContentVersion < mysteryVersion || b.Content == nil || !slices.Contains(b.Content.Themes, ThemeMystery) {
+	if !b.sized() || b.Content == nil || !slices.Contains(b.Content.Themes, ThemeMystery) {
 		return fmt.Errorf("a mystery in a town without one")
 	}
 	weapon, ok := b.weaponKind(b.Entities[m.Weapon])
@@ -255,7 +253,7 @@ func (b *Town) validMysterySetup() error {
 		!ok || weapon.ID == "" || (m.Place != PlaceStreet && m.Place != PlaceHome) ||
 		!slices.ContainsFunc(b.Content.Motives, func(x Motive) bool { return x.ID == m.Motive }) ||
 		m.Evening < 0 || b.ClockMinute(m.Evening) < crimeEarliest || b.ClockMinute(m.Evening) > crimeLatest ||
-		m.Draw < 0 || m.Draw > maxDraws || m.Draw > 0 && b.ContentVersion < solvableVersion {
+		m.Draw < 0 || m.Draw > maxDraws || m.Draw > 0 && !b.sized() {
 		return fmt.Errorf("invalid mystery")
 	}
 	return nil

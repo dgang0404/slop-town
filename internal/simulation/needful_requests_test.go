@@ -54,17 +54,4 @@ func TestRequestsComeFromNeeds(t *testing.T) {
 	if reasons[reasonWork] == 0 || reasons[reasonHome] == 0 || lunches == 0 {
 		t.Fatal("needs don't shape requests", reasons, lunches)
 	}
-	// An older town asks as before, without reasons or lunch.
-	c := villageAt(t, Easy, 1)
-	b := c.town
-	b.ContentVersion = quietSoundVersion
-	b.morningErrands(1)
-	for _, q := range b.Quests {
-		if q.Reason != "" || q.Want == streetFoodWant {
-			t.Fatal("older town changed", q)
-		}
-	}
-	if _, ok := b.streetFoodWantFor(); ok {
-		t.Fatal("older town has lunch to ask for")
-	}
 }

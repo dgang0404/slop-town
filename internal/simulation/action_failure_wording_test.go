@@ -5,7 +5,7 @@ import "testing"
 
 func TestActionFailurePhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < actionFailureWordingVersion || b.Phrases["fail-target-unavailable"] == "" || b.Phrases["fail-already-inside-bakery"] == "" {
+	if !b.sized() || b.Phrases["fail-target-unavailable"] == "" || b.Phrases["fail-already-inside-bakery"] == "" {
 		t.Fatal("missing action failure phrases", b.ContentVersion)
 	}
 	if b.targetUnavailable().message != "You can't reach that target." {

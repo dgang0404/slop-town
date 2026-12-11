@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const identityPronounWordingVersion = 186
-
 var identityPronounPhraseIDs = []string{
 	"examine-not-breathing-they", "examine-not-breathing-subject",
 	"cast-identity-sentence",
@@ -10,7 +8,7 @@ var identityPronounPhraseIDs = []string{
 }
 
 func (b *Town) notBreathingLine(id string) string {
-	sub := b.subjectFrom(narrationPronounVersion, id)
+	sub := b.pronounSubject(id)
 	if sub == "they" {
 		return b.phrase("examine-not-breathing-they", "They aren't breathing")
 	}

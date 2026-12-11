@@ -74,7 +74,7 @@ func (b *Town) charmAtLeast(id string, level int) bool {
 // canApologize reports whether the speaker can smooth things over with the
 // listener: charming enough, and the listener's irritation shows.
 func (b *Town) canApologize(view Observation, listener string) bool {
-	if b.ContentVersion >= facesVersion {
+	if b.sized() {
 		kind := b.expressionKindFor(listener, setJaw)
 		return b.charmAtLeast(view.ObserverID, smoothingLevel) && b.Entities[listener].Irritated > 0 &&
 			kind != "" && kind == b.visibleFaceKind(listener, b.Entities[listener])

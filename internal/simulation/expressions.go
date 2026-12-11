@@ -25,7 +25,7 @@ func (b *Town) sceneExpression(id string, e SpatialEntity) string {
 	}
 	name := e.Name
 	the := "The " + name
-	if b.ContentVersion >= facesVersion && (e.Embarrassed > 0 || e.Irritated > 0 || e.Pleased > 0) {
+	if b.sized() && (e.Embarrassed > 0 || e.Irritated > 0 || e.Pleased > 0) {
 		kind := b.visibleFaceKind(id, e)
 		if kind == "" {
 			return ""
@@ -104,7 +104,7 @@ func (b *Town) noticeExpressions(before map[string]face, events []Event) []Event
 		if kind == "" {
 			continue
 		}
-		if b.ContentVersion >= facesVersion {
+		if b.sized() {
 			kind = b.expressionKindFor(person, kind)
 			if kind == "" || kind != b.visibleFaceKind(person, e) {
 				continue

@@ -197,7 +197,7 @@ func (condition PlantCondition) appearance(name string) (label, glyph, state str
 }
 
 func (b *Town) plantConditionAppearance(condition PlantCondition, name string) (label, glyph, state string) {
-	if b.ContentVersion < coordinatorWordingVersion {
+	if !b.sized() {
 		return condition.appearance(name)
 	}
 	switch condition {
@@ -217,7 +217,7 @@ func (b *Town) plantConditionAppearance(condition PlantCondition, name string) (
 }
 
 func (b *Town) spatialEntityAppearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
-	if b.ContentVersion >= sceneAppearanceWordingVersion {
+	if b.sized() {
 		return b.catalogEntityAppearance(e, regrowth)
 	}
 	if e.Kind == Planter {

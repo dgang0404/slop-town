@@ -35,7 +35,7 @@ func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFai
 // being spoken to or introduced to, a letter, a phone call, someone coming
 // into view, or voices whose words they can make out.
 //
-// From foundationVersion it also says who came, as “ Ruth Ali comes up to
+// In a sized town, it also says who came, as “ Ruth Ali comes up to
 // you.”, and someone the waiter already knows stops it only by coming right
 // up to them (foundation.go).
 func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []Event, scene Scene) (bool, string) {
@@ -52,27 +52,27 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 		return false, ""
 	}
 	for _, t := range scene.Targets {
-		if b.ContentVersion >= rereadVersion && b.isTownsperson(t.Ref) {
+		if b.sized() && b.isTownsperson(t.Ref) {
 			continue // The bakery's own people pottering in and out don't stop a wait (reread.go).
 		}
 		if b.Entities[t.Ref].Kind != Actor {
 			continue
 		}
-		if b.ContentVersion >= readableVersion && b.Entities[t.Ref].Dead && !before.Entities[t.Ref].Dead {
+		if b.sized() && b.Entities[t.Ref].Dead && !before.Entities[t.Ref].Dead {
 			return true, "" // Someone in sight falls: nobody waits through that (readable.go).
 		}
-		if b.ContentVersion >= readableVersion {
+		if b.sized() {
 			// Someone coming close stops a wait: new in view or walking up.
 			// Far down the street, they're noticed but not worth stopping for (readable.go).
 			close := closeEnough
-			if b.ContentVersion >= foundationVersion && b.recognizes(actorID, t.Ref) {
+			if b.sized() && b.recognizes(actorID, t.Ref) {
 				close = 1 // Someone known passing by doesn't stop it; coming up to you does (foundation.go).
 			}
 			near := func(at *Town) bool {
 				return manhattanDistance(at.Entities[actorID].Placement.Cell, at.Entities[t.Ref].Placement.Cell) <= close
 			}
 			if near(b) && (!earlier.hasTarget(t.Ref) || !near(before)) {
-				if b.ContentVersion >= foundationVersion {
+				if b.sized() {
 					name := t.Name // As the waiter sees them.
 					if !b.isTownsfolk(t.Ref) {
 						name = "the " + name
@@ -80,10 +80,10 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 					if b.hasGrief() && b.homeAt(b.Entities[actorID].Placement.Cell) != nil && !earlier.hasTarget(t.Ref) {
 						return true, " " + capitalized(name) + " comes in." // Into the home, not necessarily to you (grief.go).
 					}
-					if b.ContentVersion >= busyStreetVersion && (b.bigTown() || b.onBeat(t.Ref)) && b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
+					if b.sized() && (b.bigTown() || b.onBeat(t.Ref)) && b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
 						continue // A busy street: only someone who matters to you stops a wait (long_wait.go).
 					}
-					if b.ContentVersion >= passingByVersion && b.isTownsfolk(t.Ref) {
+					if b.sized() && b.isTownsfolk(t.Ref) {
 						who := capitalized(name) // Out on their day, passing by, not coming to you (passing_by.go).
 						return true, " " + b.fillPhrase("wait-passes-by", who+" passes close by.", map[string]string{"Who": who})
 					}
@@ -102,13 +102,13 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 
 // stopsWait reports whether a new notebook entry is voices that stop a wait.
 func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
-	if b.ContentVersion >= fightVersion && (entry.Action == SightAttack || entry.Action == ActionListen && (entry.Sound == Scuffle || entry.Sound == ShoutForHelp)) {
+	if b.sized() && (entry.Action == SightAttack || entry.Action == ActionListen && (entry.Sound == Scuffle || entry.Sound == ShoutForHelp)) {
 		return true // A fight, or a shout for help (fight.go).
 	}
 	if entry.Confessed != "" || entry.Sympathy != "" {
 		return true // A confession overheard (confide.go), or sympathy offered nearby (grief.go).
 	}
-	if b.ContentVersion >= talkPauseVersion && entry.Subject != "" && b.isTownsperson(entry.Subject) && entry.Subject != actorID &&
+	if b.sized() && entry.Subject != "" && b.isTownsperson(entry.Subject) && entry.Subject != actorID &&
 		(entry.Target == "" || b.isTownsperson(entry.Target) && entry.Target != actorID) {
 		return false // The bakery's own people chatting among themselves don't stop a wait; the journal keeps it (talk_pause.go).
 	}
@@ -122,7 +122,7 @@ func (b *Town) continueWait(p Proposal, tick int64, noticed bool, why string) (b
 	switch {
 	case args.Minutes <= 1 && args.Until == "":
 		return false, ""
-	case reached && b.ContentVersion >= foundationVersion:
+	case reached && b.sized():
 		return false, "\nIt is " + args.Until + " now." + why // The hour came; whoever came too is still told (foundation.go).
 	case noticed:
 		return false, "\nYou stop waiting." + why
@@ -160,8 +160,6 @@ func (b *Town) addressed(actorID string, events []Event) bool {
 // place from inside a shop steps out first: a route keeps to one floor, and
 // every shop but the bakery is a floor of its own, so it used to say “You
 // can't find your way home from here.” (home.go, travel.go, business.go).
-const busyStreetVersion = 261
-
 // IsSomeone reports whether ref is a person, as anyone looking can tell.
 func (b *Town) IsSomeone(ref string) bool {
 	return b != nil && b.Entities[ref].Kind == Actor
@@ -170,5 +168,5 @@ func (b *Town) IsSomeone(ref string) bool {
 // WalksBriefly reports whether a walk's steps leave out the doors and people
 // passed on the way, in a town of several streets.
 func (b *Town) WalksBriefly() bool {
-	return b != nil && b.ContentVersion >= busyStreetVersion && len(b.SideStreets) > 0
+	return b != nil && b.sized() && len(b.SideStreets) > 0
 }

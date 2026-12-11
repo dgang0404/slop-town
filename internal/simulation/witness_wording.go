@@ -21,8 +21,6 @@ var batchQualityPhraseID = map[int]string{
 	excellentBatch: "chronicle-batch-excellent",
 }
 
-const witnessWordingVersion = 166
-
 var witnessPhraseIDs []string
 
 func init() {
@@ -62,7 +60,7 @@ func (b *Town) expressionMemoryPhrase(kind string) string {
 	} else if words, ok := expressionMemory[kind]; ok {
 		fallback = words
 	}
-	if b.ContentVersion >= witnessWordingVersion && fallback != "" {
+	if b.sized() && fallback != "" {
 		return b.phrase(expressionMemoryPhraseID(kind), fallback)
 	}
 	if words, ok := expressionMemory[kind]; ok {
@@ -76,7 +74,7 @@ func (b *Town) expressionMemoryPhrase(kind string) string {
 
 func (b *Town) witnessedPerceivedClause(prefixID, prefixFallback, clause string) string {
 	prefix := b.phrase(prefixID, prefixFallback)
-	if b.ContentVersion >= witnessWordingVersion {
+	if b.sized() {
 		return b.fillPhrase("witness-perceived-clause", prefix+clause, map[string]string{"prefix": prefix, "clause": clause})
 	}
 	return prefix + clause
@@ -84,7 +82,7 @@ func (b *Town) witnessedPerceivedClause(prefixID, prefixFallback, clause string)
 
 func (b *Town) observedActionVerb(action ActionKind) string {
 	fallback := string(action)
-	if id, ok := observedVerbPhraseID[action]; ok && b.ContentVersion >= witnessWordingVersion {
+	if id, ok := observedVerbPhraseID[action]; ok && b.sized() {
 		return b.phrase(id, fallback)
 	}
 	return fallback
@@ -92,7 +90,7 @@ func (b *Town) observedActionVerb(action ActionKind) string {
 
 func (b *Town) batchQualityWord(batch int) string {
 	fallback := batchWords[batch]
-	if id, ok := batchQualityPhraseID[batch]; ok && b.ContentVersion >= witnessWordingVersion {
+	if id, ok := batchQualityPhraseID[batch]; ok && b.sized() {
 		return b.phrase(id, fallback)
 	}
 	return fallback

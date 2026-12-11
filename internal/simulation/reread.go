@@ -7,7 +7,7 @@ import (
 )
 
 // After a second reading of played towns (the owner, 2 December 2026: fix
-// what didn't hang together before the printouts). From rereadVersion:
+// what didn't hang together before the printouts). In a sized town:
 //   - On the street, the culprit strikes only once the victim has reached
 //     the quiet far end of the street, so the body isn't found by the
 //     culprit's own front door (crime.go).
@@ -23,7 +23,6 @@ import (
 //   - The bakery's own people stepping in and out of view don't stop a long
 //     wait; townsfolk arriving, being spoken to, and voices still do
 //     (long_wait.go).
-const rereadVersion = 96
 
 // grievances are what happened between a culprit and a victim before the story.
 func (b *Town) grievances(culprit, victim string) []string {
@@ -43,7 +42,7 @@ func (b *Town) grievances(culprit, victim string) []string {
 // a reason, otherwise from the motives that need none.
 func (b *Town) drawMotive(culprit, victim, stream string) string {
 	motives := b.Content.Motives
-	if b.ContentVersion >= rereadVersion {
+	if b.sized() {
 		past := b.grievances(culprit, victim)
 		var fit, open []Motive
 		for _, m := range motives {
@@ -85,23 +84,23 @@ func validMotivePast(m Motive) bool {
 // “ You hear the porter talking with the baker.”, or that only a few words
 // came through. The words themselves go to the journal.
 func (b *Town) heardWhileWaiting(before *Town, actorID string) string {
-	if b.ContentVersion < rereadVersion {
+	if !b.sized() {
 		return ""
 	}
 	for _, e := range b.Notebooks[actorID][len(before.Notebooks[actorID]):] {
 		switch {
 		case e.Murmur || e.Missed || e.Elsewhere:
-		case b.ContentVersion >= foundationVersion && !b.stopsWait(e, actorID):
+		case b.sized() && !b.stopsWait(e, actorID):
 			// Talk that didn't stop the wait isn't what stopped it (foundation.go).
 		case e.Confessed != "" && e.Fragment:
 			words := confessionWords(b.Entities[e.Confessed].Name)
-			if b.ContentVersion >= griefConfessionWordingVersion {
+			if b.sized() {
 				words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
 			}
 			return b.rereadConfessionOverheard(b.throughDoor(actorID), words) // confide.go
 		case e.Confessed != "":
 			words := confessionWords(b.Entities[e.Confessed].Name)
-			if b.ContentVersion >= griefConfessionWordingVersion {
+			if b.sized() {
 				words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
 			}
 			return " You hear " + b.theName(e.Subject) + " tell " + b.theName(e.Target) + ", “" + words + "”"

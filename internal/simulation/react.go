@@ -17,18 +17,17 @@ import "slices"
 // Being talked over and hearing complaints keep their own rules (cut_in.go,
 // complaint.go), which weigh the whole table.
 //
-// From reactVersion it adds:
+// In a sized town, it adds:
 //   - Being helped. Someone given what they asked for is pleased.
 //   - A lie found out. Someone who asks a witness and finds that a rumor they
 //     were told was made up is irritated, unless they are easygoing.
 //   - Bad news. When a death in town is found, everyone feels it: their mood
 //     drops a step, two if they liked the person, and to the bottom if they
 //     lived with them. Someone calm who didn't like them takes it in their
-//     stride. From hardenedVersion, in a town with death, each death
+//     stride. In a sized town, in a town with death, each death
 //     heard of softens the next (hardened.go).
 //
-// From keptVersion, the feelings are remembered (memories.go).
-const reactVersion = 85
+// In a sized town, the feelings are remembered (memories.go).
 
 // Feelings a reaction can bring.
 const (
@@ -66,7 +65,7 @@ func (b *Town) reactionsTo(e Event) []reaction {
 			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: 1, ownLine: true})
 		}
 	}
-	if b.ContentVersion < reactVersion {
+	if !b.sized() {
 		return out
 	}
 	switch e.Kind {
@@ -140,7 +139,7 @@ func (b *Town) react(r reaction) FeltChange {
 		return ""
 	}
 	var felt FeltChange
-	if r.kind == memoryDeath && b.ContentVersion >= livedInVersion {
+	if r.kind == memoryDeath && b.sized() {
 		p.Pleased, p.PleasedFade = 0, 0 // Nobody smiles at the news of a death, even unmoved (livedin.go).
 		if home := b.homeOf(r.about); r.steps > 0 && b.eatsMeals() && p.Mood > 0 && home != nil && home.livesIn(r.who) {
 			p.Mood, p.MoodFade = 0, 0 // Living with them, good spirits from a shared breakfast don't soften it (meals.go).

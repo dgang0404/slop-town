@@ -16,9 +16,8 @@ import "slices"
 //     The rest get away with it, and the mod's “escaped” line tells it.
 //   - A wrong last guess still lets the culprit get away, as before.
 const (
-	mysteryLawVersion = 267
-	ownUpAfter        = 3 * minutesPerDay // From the body being found.
-	heldForGood       = int64(1) << 40    // Minutes: longer than any story.
+	ownUpAfter  = 3 * minutesPerDay // From the body being found.
+	heldForGood = int64(1) << 40    // Minutes: longer than any story.
 
 	outcomeTaken   = "taken"    // Named, and taken away.
 	outcomeOwnedUp = "owned_up" // Gave themselves up.
@@ -32,7 +31,7 @@ var optionalMoments = map[string][]string{
 }
 
 func (b *Town) mysteryLawOn() bool {
-	return b.ContentVersion >= mysteryLawVersion && b.Mystery != nil && b.station() != nil
+	return b.sized() && b.Mystery != nil && b.station() != nil
 }
 
 // mysteryOver reports whether the mystery has ended any way.
@@ -153,7 +152,7 @@ func (b *Town) validMysteryLaw() bool {
 	if m == nil {
 		return true
 	}
-	if b.ContentVersion < mysteryLawVersion && (m.Outcome != "" || m.OwningUp || m.FoundTick != 0) {
+	if !b.sized() && (m.Outcome != "" || m.OwningUp || m.FoundTick != 0) {
 		return false
 	}
 	switch m.Outcome {

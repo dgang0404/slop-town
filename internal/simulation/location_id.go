@@ -6,11 +6,9 @@ import (
 	"net/url"
 )
 
-const locationIDVersion = 115
-
 func (b *Town) shopFloorID(index int, kind string) string {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if b.ContentVersion < locationIDVersion {
+	if !b.sized() {
 		return prefix + kind
 	}
 	return fmt.Sprintf("%slocation/shop-%d", prefix, index+1)
@@ -18,7 +16,7 @@ func (b *Town) shopFloorID(index int, kind string) string {
 
 func (b *Town) shopName(shop *Business) string {
 	name := b.kindOf(shop).Name
-	if b.ContentVersion >= locationIDVersion {
+	if b.sized() {
 		for _, other := range b.Businesses {
 			if other.FloorID != shop.FloorID && b.kindOf(&other).Name == name {
 				return fmt.Sprintf("%s at number %d", name, shop.Number)

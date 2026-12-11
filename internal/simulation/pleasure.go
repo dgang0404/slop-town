@@ -5,11 +5,9 @@ package simulation
 // Warm people carry it longer; prickly people sometimes shrug off thanks.
 // Reaching a goal lifts each person by their nature and the seed. The same
 // rules apply to the player and residents, without using a random stream.
-const pleasureVersion = 111
-
 func (b *Town) pleasedStepFor(id string) int {
 	step := b.pleasedStep()
-	if b.ContentVersion < pleasureVersion {
+	if !b.sized() {
 		return step
 	}
 	pace := 100
@@ -26,19 +24,19 @@ func (b *Town) pleasedStepFor(id string) int {
 // A feeling can outlast a change in warmth, so validation allows the longest
 // pace it could have been given rather than only the person's current pace.
 func (b *Town) mostPleasedStep() int {
-	if b.ContentVersion < pleasureVersion {
+	if !b.sized() {
 		return b.pleasedStep()
 	}
 	return max(1, b.pleasedStep()*180/100)
 }
 
 func (b *Town) thanksPleases(e Event) bool {
-	return b.ContentVersion < pleasureVersion || !b.prickly(e.ActorID) ||
+	return !b.sized() || !b.prickly(e.ActorID) ||
 		seededSample(b.Seed, "pleasure-thanks/"+e.ActorID, e.Sequence)%2 == 0
 }
 
 func (b *Town) goalJoyFor(id string) int {
-	if b.ContentVersion < pleasureVersion {
+	if !b.sized() {
 		return goalJoy
 	}
 	// Reaching a goal is always enough to keep as a memory. Warmth leans
@@ -59,7 +57,7 @@ func (b *Town) goalJoyFor(id string) int {
 // PleasureOf describes a character's pleasure for developer tools only.
 // Zeros mean this town predates per-person pleasure.
 func (b *Town) PleasureOf(id string) (pace, goal int) {
-	if b.ContentVersion < pleasureVersion {
+	if !b.sized() {
 		return 0, 0
 	}
 	return b.pleasedStepFor(id), b.goalJoyFor(id)

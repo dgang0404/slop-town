@@ -3,7 +3,7 @@ package simulation
 
 // The base game played alone (docs/printouts/README.md, 2 December 2026).
 // Playing seed 42 without a mod, on the foundation only, showed what the
-// base game still told badly. From foundationVersion:
+// base game still told badly. In a sized town:
 //   - Waits. Someone the waiter already knows stops a long wait only by coming
 //     right up to them, not by passing within three squares, and the wait says
 //     who: “You stop waiting. Ruth Ali comes up to you.” When the hour waited
@@ -15,4 +15,3 @@ package simulation
 //   - A held answer. Someone seated and watched who holds their answer to
 //     “How are you holding up?” is seen not to answer straight away, instead
 //     of the question going unremarked (dialogue.go).
-const foundationVersion = 102

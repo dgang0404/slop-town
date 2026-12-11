@@ -171,14 +171,14 @@ func (b *Town) rumorQuestions(speaker, listener string) []DialogueChoice {
 			continue
 		}
 		who := b.rumoredWho(e.About, speaker)
-		if e.About == e.Subject && b.ContentVersion >= talkPauseVersion {
-			who = b.objectFrom(narrationPronounVersion, e.About) // “Tansy Mossgrove said you saw her at home last evening.”
+		if e.About == e.Subject && b.sized() {
+			who = b.pronounObject(e.About) // “Tansy Mossgrove said you saw her at home last evening.”
 		}
 		act := claimedAct(e)
 		words := b.rumorWitnessAsk(capitalize(b.theName(e.Subject)), who, act)
 		if e.From != "" {
 			words = b.rumorWitnessAskFrom(b.Entities[e.Subject].Name, b.Entities[e.From].Name,
-				b.objectFrom(narrationPronounVersion, e.Subject), b.rumoredWho(e.About, speaker), act)
+				b.pronounObject(e.Subject), b.rumoredWho(e.About, speaker), act)
 		}
 		if !seen[words] {
 			choices = append(choices, DialogueChoice{Line: e.speechLine("ask_witness", "careful"), Words: words})

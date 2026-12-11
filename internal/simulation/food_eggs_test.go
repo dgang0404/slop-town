@@ -59,7 +59,7 @@ func TestTheCoopLaysEachMorning(t *testing.T) {
 }
 
 func TestEatingAnEggCracksItOpen(t *testing.T) {
-	b := &Town{ContentVersion: foodEggVersion}
+	b := &Town{ContentVersion: latestContentVersion}
 	if got := b.eatLine(SpatialEntity{Name: "bacon egg", Egg: "pig"}); got != "You crack open the bacon egg and eat the rashers of bacon inside." {
 		t.Fatal(got)
 	}
@@ -68,9 +68,6 @@ func TestEatingAnEggCracksItOpen(t *testing.T) {
 	}
 	if b.validEgg("x", SpatialEntity{Egg: "goose", Food: true}) == nil {
 		t.Fatal("a goose egg")
-	}
-	if (&Town{ContentVersion: foodEggVersion - 1}).validEgg("x", SpatialEntity{Egg: "hen", Food: true}) == nil {
-		t.Fatal("an egg in an older town")
 	}
 }
 
@@ -85,7 +82,7 @@ func TestCountWords(t *testing.T) {
 	}
 }
 
-// From eggKindsVersion each town's coop keeps its own three animals, and
+// In a sized town, each town's coop keeps its own three animals, and
 // their eggs hold many dishes, each named for what's inside.
 func TestManyKindsOfEgg(t *testing.T) {
 	names, coops := map[string]bool{}, map[string]bool{}
@@ -125,9 +122,5 @@ func TestManyKindsOfEgg(t *testing.T) {
 	}
 	if len(names) < 8 || len(coops) < 2 {
 		t.Fatal("too little variety:", len(names), "egg names,", len(coops), "coops")
-	}
-	old := &Town{ContentVersion: eggKindsVersion - 1, Seed: 1}
-	if got := old.coopLayers(); !slices.Equal(got, layers) || old.eggKind("x", "pig") != "pig" || old.validEggKind("pig/bacon") {
-		t.Fatal("an older town's eggs changed:", got)
 	}
 }

@@ -16,7 +16,7 @@ func TestPackOnlyPlayStageUsesJSONFallback(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := townWith(t, 1, TownVillage, 0, -1, lists).town
-	if b.ContentVersion < playStageWordingVersion {
+	if !b.sized() {
 		t.Fatal("content version", b.ContentVersion)
 	}
 	titleID := playStageTitleID(packPlay.ID, 0)

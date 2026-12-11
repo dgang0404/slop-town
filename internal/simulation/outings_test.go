@@ -38,7 +38,7 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 			kinds[e.Kind]++
 		}
 	}
-	// From needsVersion, each chooses their outing by need (needs.go):
+	// In a sized town, each chooses their outing by need (needs.go):
 	// everyone who chose the bakery went in, and everyone who went out came home.
 	chose, outings := 0, 0
 	for n := 1; n <= homes; n++ {
@@ -95,10 +95,6 @@ func TestBrokenOutingIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Town){
 		"baker visiting": func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.VisitedDay = 1 }) },
 		"negative":       func(b *Town) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitUntil = -1 }) },
-		"older town": func(b *Town) {
-			b.ContentVersion = streetVersion
-			withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitedDay = 1 })
-		},
 	} {
 		b := townOf(t, 42, TownVillage, 0, nil).town
 		breakIt(b)

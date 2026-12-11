@@ -3,7 +3,7 @@ package simulation
 
 // Moods move at each person's pace (docs/plans/depth.md, the feelings audit,
 // item 2). The owner: every emotion differs by person, by nature and the
-// seed. Before moodPaceVersion every mood drifted back a step every twelve
+// seed. In a practice town, every mood drifted back a step every twelve
 // hours of town time, and every feeling moved it one step, for everyone.
 // From it:
 //   - Low spirits linger by nerves: the calm settle a step in half the time,
@@ -17,9 +17,7 @@ package simulation
 //
 // The step a mood fades by is drawn when the mood moves, so a mood already
 // fading keeps the pace it was given.
-const moodPaceVersion = 110
-
-func (b *Town) hasMoodPace() bool { return b.ContentVersion >= moodPaceVersion }
+func (b *Town) hasMoodPace() bool { return b.sized() }
 
 // moodStepFor is how long someone's mood takes to drift a step back toward
 // even, from the mood it's at now.
@@ -73,7 +71,7 @@ func (b *Town) moodSwing(id string) int {
 
 // MoodPaceOf is how long someone's low spirits and good spirits take to drift
 // a step, in turns, and how many steps one feeling moves them, for developer
-// tools: all zero before moodPaceVersion, when everyone's moods moved alike.
+// tools: all zero in a practice town, when everyone's moods moved alike.
 func (b *Town) MoodPaceOf(id string) (low, good, swing int) {
 	if !b.hasMoodPace() {
 		return 0, 0, 0

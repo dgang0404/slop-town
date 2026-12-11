@@ -5,7 +5,7 @@ import "testing"
 
 func TestWitnessPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < witnessWordingVersion || b.Phrases["observed-verb-open"] == "" || b.Phrases["chronicle-batch-dense"] == "" {
+	if !b.sized() || b.Phrases["observed-verb-open"] == "" || b.Phrases["chronicle-batch-dense"] == "" {
 		t.Fatal("missing witness wording phrases", b.ContentVersion)
 	}
 	if b.observedActionVerb(ActionOpen) != "open" || b.batchQualityWord(denseBatch) != "dense" {

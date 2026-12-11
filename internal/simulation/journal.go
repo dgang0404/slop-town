@@ -27,7 +27,7 @@ type JournalSpeech struct {
 	Complained   bool   // The reader complained to someone at a table.
 	HeardOut     bool   // The reader heard out someone at a table who had complained.
 	Words, Reply string
-	Subject      string // The other person's subject pronoun, from narrationPronounVersion. Empty keeps they.
+	Subject      string // The other person's subject pronoun, in a sized town. Empty keeps they.
 }
 
 // JournalEntry holds an actor's own action, audible dialogue, firsthand sightings
@@ -198,7 +198,7 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 				Asked: strings.HasSuffix(words, "?"), Quietly: e.Payload.Dialogue.Statement.Intent == askQuietlyIntent,
 				DrewIn: e.Payload.Dialogue.Statement.Intent == drawInIntent, Lost: e.Payload.Dialogue.Lost,
 				Complained: e.Payload.Dialogue.Statement.Intent == complainIntent, HeardOut: e.Payload.Dialogue.Statement.Intent == hearOutIntent}
-			if b.ContentVersion >= narrationPronounVersion {
+			if b.sized() {
 				page.Conversation.Subject = b.pronounSubject(other)
 			}
 			if by := e.Payload.Dialogue.TalkedOverBy; by != "" {
@@ -390,10 +390,10 @@ func (b *Town) witnessedAction(s NotebookEntry) WitnessedAction {
 	if s.Container != "" {
 		w.Container = ObservedTarget{Ref: s.Container, Name: b.Entities[s.Container].Name}
 	}
-	if b.ContentVersion >= narrationPronounVersion {
+	if b.sized() {
 		w.PronounSubject = b.pronounSubject(s.Subject)
 		w.PronounObject = b.pronounObject(s.Subject)
-		w.PronounPossessive = b.possessiveFrom(narrationPronounVersion, s.Subject)
+		w.PronounPossessive = b.pronounPossessive(s.Subject)
 	}
 	return w
 }

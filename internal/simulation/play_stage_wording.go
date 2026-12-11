@@ -3,8 +3,6 @@ package simulation
 
 import "fmt"
 
-const playStageWordingVersion = 177
-
 func playStageTitleID(playID string, index int) string {
 	return fmt.Sprintf("play-stage-%s-%d-title", playID, index)
 }

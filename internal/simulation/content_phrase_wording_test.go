@@ -12,7 +12,7 @@ func TestPackEpigraphPhrasesLoadFromCatalog(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := townWith(t, 42, TownVillage, 0, 0, lists).town
-	if b.ContentVersion < contentPhraseWordingVersion {
+	if !b.sized() {
 		t.Fatal("content version", b.ContentVersion)
 	}
 	if b.Phrases["epigraph-murder-most-foul-text"] == "" {

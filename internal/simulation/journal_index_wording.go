@@ -241,7 +241,7 @@ func JournalObservationPhrase(b *Town, kind PerceptionKind, youForm string) stri
 	if body, ok := journalPerceptionFallback[kind]; ok {
 		return b.phrase("journal-perception-"+string(kind), body)
 	}
-	if body, ok := journalFeelingFallback[kind]; ok && b.ContentVersion >= busyStreetVersion {
+	if body, ok := journalFeelingFallback[kind]; ok && b.sized() {
 		return b.phrase("journal-perception-"+string(kind), body)
 	}
 	return JournalRemembered(b, youForm)

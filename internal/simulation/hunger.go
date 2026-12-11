@@ -7,7 +7,7 @@ import (
 )
 
 // Hunger (docs/plans/food-and-sleep.md, step 6; the owner's decisions of 9
-// December 2026). From hungerVersion, everyone eats once a day, and a day is
+// December 2026). In a sized town, everyone eats once a day, and a day is
 // counted from waking, not from midnight:
 //   - Waking without having eaten since last waking, or a whole day awake
 //     without a meal, brings on the hungry ailment.
@@ -21,12 +21,10 @@ import (
 //
 // The base game has no starving: hunger is an ailment, never worse. The
 // same rules hold for the player and the townsfolk.
-const hungerVersion = 252
-
 // Hungry is the felt ailment.
 const Hungry PerceptionKind = "hungry"
 
-func (b *Town) hungerOn() bool { return b.ContentVersion >= hungerVersion && b.nightOn() }
+func (b *Town) hungerOn() bool { return b.sized() && b.nightOn() }
 
 // woke marks someone waking: hungry if they haven't eaten since they last woke.
 func (b *Town) woke(e *SpatialEntity, tick int64) {
@@ -73,7 +71,7 @@ func (b *Town) supper(id string, e SpatialEntity, tick int64, larder string, act
 		}
 		return spatialEffect{}, false
 	}
-	if minute := b.ClockMinute(tick); minute < b.supperMinute(id, townDay(tick)) && (minute >= 12*60 || b.ContentVersion < castHomesVersion) {
+	if minute := b.ClockMinute(tick); minute < b.supperMinute(id, townDay(tick)) && (minute >= 12*60 || !b.sized()) {
 		return spatialEffect{}, false // Not yet: in the evening, or home late after midnight (cast_homes.go).
 	}
 	var food []string
@@ -97,7 +95,7 @@ func (b *Town) supper(id string, e SpatialEntity, tick int64, larder string, act
 
 var hungerPhraseIDs = []string{"scene-hungry"}
 
-// validHunger checks the hunger marks: only from hungerVersion, only people.
+// validHunger checks the hunger marks: only in a sized town, only people.
 func (b *Town) validHunger(id string, e SpatialEntity) error {
 	if !e.Hungry && e.WokeAt == 0 {
 		return nil

@@ -6,7 +6,7 @@ import (
 	"slices"
 )
 
-// Listening over time (docs/plans/depth.md, item 8). From quietSoundVersion a
+// Listening over time (docs/plans/depth.md, item 8). In a sized town, a
 // catalog furnishing can make a quiet sound: a spring settling in a seat,
 // flour sifting between a bench's boards. Only someone who stops to listen
 // may catch it, from up to two squares away where sound can travel (a closed
@@ -16,15 +16,14 @@ import (
 // and aren't kept. The same rule holds for anyone who listens, and nothing
 // about it is shown as a number.
 const (
-	quietSoundVersion = 200
-	quietReach        = 2
+	quietReach = 2
 )
 
 var quietSoundPhraseIDs = []string{"listen-quiet"}
 
 // quietSounds are the quiet sounds this listener catches at this tick.
 func (b *Town) quietSounds(listener string, tick int64) []string {
-	if b.ContentVersion < quietSoundVersion {
+	if !b.sized() {
 		return nil
 	}
 	at := b.Entities[listener].Placement.Cell

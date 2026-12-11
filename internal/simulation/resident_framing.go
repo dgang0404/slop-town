@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// From residentFramingVersion the book frames the player the way the opening
+// In a sized town, the book frames the player the way the opening
 // does. A player who starts known in town (“You've lived here a while”) reads
 // “A neighbour's days” and a first chapter called “A familiar town”. A
 // newcomer keeps “A stranger's days” and “A stranger in town”. Older towns
 // keep the stranger wording.
-const residentFramingVersion = 195
 
 var residentFramingPhraseIDs = []string{"book-lead-stranger", "book-lead-resident"}
 
@@ -16,7 +15,7 @@ func (b *Town) startsAsResident() bool {
 }
 
 func (b *Town) residentFraming() bool {
-	return b.ContentVersion >= residentFramingVersion && b.startsAsResident()
+	return b.sized() && b.startsAsResident()
 }
 
 // bookLead opens the book's subtitle: “A stranger's days” or “A neighbour's days”.

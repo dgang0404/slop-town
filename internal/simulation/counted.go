@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// Identical things in one place are told once, counted (from foodEggVersion):
+// Identical things in one place are told once, counted (in a sized town):
 // a laying coop of eggs reads “You see three nugget eggs in the laying coop.”,
 // not the same sentence three times.
 

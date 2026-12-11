@@ -81,7 +81,4 @@ func TestHungerOnceADay(t *testing.T) {
 	if err := c.town.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	if old := (&Town{ContentVersion: hungerVersion - 1, MinuteClock: true, ClockRules: 99}); old.hungerOn() {
-		t.Fatal("an older town gets hungry")
-	}
 }

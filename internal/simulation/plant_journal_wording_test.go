@@ -5,7 +5,7 @@ import "testing"
 
 func TestPlantJournalPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < plantJournalWordingVersion || b.Phrases["journal-plant-new-leaves"] == "" {
+	if !b.sized() || b.Phrases["journal-plant-new-leaves"] == "" {
 		t.Fatal("missing plant journal phrases", b.ContentVersion)
 	}
 	if b.journalPlantNewLeaves("mint planter") != "You see new leaves on the mint planter." {

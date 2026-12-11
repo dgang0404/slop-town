@@ -16,7 +16,7 @@ func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
 		for seed := range int64(6) {
 			c := villageAt(t, difficulty, seed)
 			b := c.town
-			if b.ContentVersion < homeFurnishingVersion || b.Home == nil {
+			if !b.sized() || b.Home == nil {
 				t.Fatal("no home", difficulty, b.ContentVersion)
 			}
 			var pieces []string
@@ -58,11 +58,7 @@ func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
 	if near, detail := b.examination(view, seat); detail == "" || !strings.Contains(near, ", "+detail+".") {
 		t.Fatal("up close", near)
 	}
-	// An older town has no furniture at home.
-	b.ContentVersion = recalledFeelingsVersion
-	if err := b.addHomeFurnishings(TownSetup{RoomFixtures: lexicon.RoomFixtures}, c.clock); err != nil || b.validHomeFurnishing(seat, b.Entities[seat]) {
-		t.Fatal("older town furnished", err)
-	}
+
 }
 
 // villageAt is a catalog village on this difficulty, with the player's home.
@@ -99,11 +95,7 @@ func TestTownsfolkHomesAreFurnished(t *testing.T) {
 		if !restores(t, b, c) {
 			t.Fatal("furnished flats don't restore")
 		}
-		// An older town's flats stay bare, and furniture there won't validate.
-		b.ContentVersion = lookAroundVersion
-		if b.validHomeFurnishing(b.Homes[0].FloorID+"/seat", b.Entities[b.Homes[0].FloorID+"/seat"]) {
-			t.Fatal("older town accepted a furnished flat")
-		}
+
 	}
 	if len(seats) < 2 {
 		t.Fatal("every flat has the same seat", seats)

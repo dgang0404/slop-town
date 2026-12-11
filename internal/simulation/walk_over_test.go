@@ -21,8 +21,5 @@ func TestOutOfReachSaysWalkOver(t *testing.T) {
 	if got := b.walkOverFirst(Observation{ObserverID: player}, guest).message; got != "You can't reach that target." {
 		t.Fatalf("out of sight changed: %q", got)
 	}
-	b.ContentVersion = walkOverVersion - 1
-	if got := b.walkOverFirst(view, guest).message; got != "You can't reach that target." {
-		t.Fatalf("older town changed: %q", got)
-	}
+
 }

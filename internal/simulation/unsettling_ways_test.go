@@ -6,7 +6,7 @@ import "testing"
 // Embarrassment and irritation land, grow and last by person and the seed.
 func TestUnsettlingFeelingsDifferByPerson(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < unsettlingWaysVersion {
+	if !b.sized() {
 		t.Fatal("version", b.ContentVersion)
 	}
 	count := func(steps func(string, uint64) int, id string) map[int]int {
@@ -57,9 +57,5 @@ func TestUnsettlingFeelingsDifferByPerson(t *testing.T) {
 	if len(paces) < 3 {
 		t.Fatal("everyone's feelings last alike", paces)
 	}
-	// An older town keeps one step for everyone, for as long as before.
-	b.ContentVersion = residentFramingVersion
-	if b.embarrassSteps(player, 0) != 1 || b.irritateSteps(player, 0) != 1 || b.unsettledLean(player, 100) != 100 {
-		t.Fatal("older town changed")
-	}
+
 }

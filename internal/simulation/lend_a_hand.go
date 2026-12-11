@@ -8,8 +8,8 @@ import (
 )
 
 // Lending a hand at work (docs/plans/depth.md, item 9, second step; owner
-// decision of 7 December 2026: thanks and skill, no pay yet). From
-// lendHandVersion anyone can ask a workplace worker who is on duty
+// decision of 7 December 2026: thanks and skill, no pay yet). In a
+// sized town anyone can ask a workplace worker who is on duty
 // “Could I lend a hand with the work?”:
 //   - Most say yes and ask them to knead the dough at the prep bench. Someone
 //     prickly sometimes keeps it in hand, by the seed.
@@ -20,20 +20,17 @@ import (
 //
 // The same rules hold for anyone who asks.
 //
-// Up to the task (owner request, 7 December 2026; handTaskVersion). The work
+// Up to the task (owner request, 7 December 2026). The work
 // asks for the stats its task uses, from the catalog: kneading is the bake
 // task, so strength and coordination. Someone short in either is turned down
 // kindly, in words, “It's heavy work, the kneading.” or “It takes a knack,
 // shaping the dough.”, and can come back once they're up to it. Kneading alone
 // practises both (from version 208). Nothing is shown as a number.
-const handTaskVersion = 206
-
 // handNeed is how much of each stat a task asks of a helper, out of 10.
 const handNeed = 4
 
 const (
-	lendHandVersion = 202
-	workIntent      = "ask_work"
+	workIntent = "ask_work"
 )
 
 // WorkLine asks a worker on duty for something to do.
@@ -57,7 +54,7 @@ func (b *Town) handTaskStats() []string {
 
 // shortFor is the first stat the speaker hasn't enough of for the task, if any.
 func (b *Town) shortFor(speaker string) string {
-	if b.ContentVersion < handTaskVersion {
+	if !b.sized() {
 		return ""
 	}
 	e := b.Entities[speaker]
@@ -82,7 +79,7 @@ func (b *Town) notUpToWords(stat string) string {
 
 // canOfferHand reports whether the speaker may ask this listener for work now.
 func (b *Town) canOfferHand(speaker, listener string) bool {
-	return b.ContentVersion >= lendHandVersion && b.MinuteClock && speaker != listener &&
+	return b.sized() && b.MinuteClock && speaker != listener &&
 		b.isStaffMember(listener) && b.onShift(listener) && !b.isChild(speaker)
 }
 
@@ -100,7 +97,7 @@ func (b *Town) workReply(speaker, listener string) (string, bool) {
 		return b.phrase("work-done-today", "You've done plenty today. Thank you."), false
 	}
 	if stat := b.shortFor(speaker); stat != "" {
-		return b.notUpToWords(stat), false // Up to the task, or not (handTaskVersion).
+		return b.notUpToWords(stat), false // Up to the task, or not.
 	}
 	if b.prickly(listener) && seededSample(b.Seed, "lend-hand/"+listener+"/"+speaker, uint64(today))%2 == 0 {
 		return b.phrase("work-no", "Thanks, but I've got it in hand."), false
@@ -121,7 +118,7 @@ func (b *Town) takeOnWork(event Event) {
 // helpedWith reports whose work this knead finishes, if any.
 func (b *Town) helpedWith(view Observation, actor SpatialEntity) string {
 	worker := actor.HelpingFor
-	if b.ContentVersion < lendHandVersion || worker == "" || actor.HelpingDay != townDay(b.now) || actor.HelpedDay == actor.HelpingDay {
+	if !b.sized() || worker == "" || actor.HelpingDay != townDay(b.now) || actor.HelpedDay == actor.HelpingDay {
 		return ""
 	}
 	if !view.hasTarget(worker) {
@@ -170,7 +167,7 @@ func (b *Town) validHelping(id string, e SpatialEntity) error {
 	if e.HelpingFor == "" && e.HelpingDay == 0 && e.HelpedDay == 0 {
 		return nil
 	}
-	if b.ContentVersion < lendHandVersion || e.Kind != Actor || !b.isStaffMember(e.HelpingFor) || e.HelpingDay < 1 ||
+	if !b.sized() || e.Kind != Actor || !b.isStaffMember(e.HelpingFor) || e.HelpingDay < 1 ||
 		(e.HelpedDay != 0 && e.HelpedDay != e.HelpingDay) || e.HelpingFor == id {
 		return fmt.Errorf("invalid work taken on by %q", id)
 	}

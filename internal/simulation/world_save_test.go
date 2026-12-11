@@ -117,3 +117,28 @@ func TestFreshPracticeSnapshotRestores(t *testing.T) {
 		t.Fatalf("restore: %v; version=%d gen=%d", err, b.ContentVersion, b.GeneratorVersion)
 	}
 }
+
+// A sized town saved before the old-save clean-up, at any version from
+// townVersion up to the last before it, no longer loads; one at the
+// current version does.
+func TestSavesFromBeforeTheCleanUpDontLoad(t *testing.T) {
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	data, err := c.town.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
+		t.Fatal("a current town doesn't load:", err)
+	}
+	for _, version := range []int{townVersion, 200, latestContentVersion - 1} {
+		old := *c.town
+		old.ContentVersion = version
+		data, err := old.Snapshot()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := RestoreTown(data, "town", c.clock); err == nil {
+			t.Fatal("a town saved at version", version, "loaded")
+		}
+	}
+}

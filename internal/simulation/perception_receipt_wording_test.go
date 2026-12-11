@@ -5,7 +5,7 @@ import "testing"
 
 func TestReceiptScenePhrasesLoadedOnSizedTown(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < perceptionReceiptWordingVersion {
+	if !b.sized() {
 		t.Fatal("content version", b.ContentVersion)
 	}
 	for kind := range receiptDescriptions {

@@ -29,8 +29,6 @@ import (
 // Only the player is offered it. If they're never taken away, the copy is
 // let go half an hour after the deed.
 const (
-	rewindVersion = 266
-
 	ActionTurnBack ActionKind = "turn_back_time"
 	ActionRefuse   ActionKind = "refuse"
 )
@@ -59,7 +57,7 @@ func (b *Town) rewindNoteID() string { return b.WorldID + "/rewind-note" }
 
 // rememberDeed keeps the town as it was before the player's first blow.
 func (b *Town) rememberDeed(before *Town, clock *Timeline, sequence uint64, actorID string, p Proposal, event Event) {
-	if b.ContentVersion < rewindVersion || actorID != b.playerID() || p.Action != ActionAttack || b.Deed != nil || b.Entities[actorID].HeldUntil > 0 {
+	if !b.sized() || actorID != b.playerID() || p.Action != ActionAttack || b.Deed != nil || b.Entities[actorID].HeldUntil > 0 {
 		return
 	}
 	town, err := before.Snapshot()
@@ -86,7 +84,7 @@ func (b *Town) letDeedGo(tick int64) {
 // offerKeepsake puts the keepsake on the shelf when the player is taken away
 // for their deed.
 func (b *Town) offerKeepsake(offender string) {
-	if b.ContentVersion < rewindVersion || offender != b.playerID() || b.Deed == nil {
+	if !b.sized() || offender != b.playerID() || b.Deed == nil {
 		return
 	}
 	count := 0
@@ -105,7 +103,7 @@ func (b *Town) offerLine() string {
 
 // refuse turns the offer down: the player serves their time.
 func (b *Town) refuse(view Observation, actor SpatialEntity) (spatialEffect, *actionFailure) {
-	if b.ContentVersion < rewindVersion || b.Keepsake == "" {
+	if !b.sized() || b.Keepsake == "" {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-nothing-to-refuse", "There's nothing to refuse.")
 	}
 	return spatialEffect{kind: "keepsake_refused", payload: EventPayload{Body: b.Keepsake}, entityID: view.ObserverID, entity: actor,
@@ -131,7 +129,7 @@ func (s State) turnBack(scope Scope, lastSequence uint64, actorID string, p Prop
 	if p.ByName || p.Args != (ActionArgs{}) {
 		return reject("invalid_request", "Turn back time takes no arguments.")
 	}
-	if town.ContentVersion < rewindVersion || town.Keepsake == "" || town.Deed == nil || actorID != town.playerID() {
+	if !town.sized() || town.Keepsake == "" || town.Deed == nil || actorID != town.playerID() {
 		return reject("action_unavailable", town.phrase("fail-nothing-to-turn-back", "There's nothing here to turn back time with."))
 	}
 	deed, keepsake := *town.Deed, town.Keepsake
@@ -254,8 +252,8 @@ func (b *Town) noteText() string {
 }
 
 func (b *Town) validRewind() error {
-	if b.ContentVersion < rewindVersion && (b.Deed != nil || b.Note != nil || b.Keepsake != "") {
-		return fmt.Errorf("a rewind before version %d", rewindVersion)
+	if !b.sized() && (b.Deed != nil || b.Note != nil || b.Keepsake != "") {
+		return fmt.Errorf("a rewind in a practice town")
 	}
 	if b.Keepsake != "" && b.Deed == nil {
 		return fmt.Errorf("a keepsake with no deed")

@@ -46,7 +46,7 @@ type Play struct {
 type Stage struct {
 	Title string // The chapter's plain title: “A stranger in town”.
 	// ResidentTitle replaces Title when the player starts known in town
-	// (residentFramingVersion): “A familiar town”.
+	//: “A familiar town”.
 	ResidentTitle string     `json:",omitempty"`
 	Beats         []string   // The beats that reach it: a kind, or "felt:FEELING".
 	Same          bool       `json:",omitempty"` // It must be with the same person as the stage before.

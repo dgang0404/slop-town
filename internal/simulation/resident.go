@@ -28,7 +28,7 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event) ([]Event, []hear
 	var spoke string
 	for _, post := range posts {
 		id := url.PathEscape(b.WorldID) + "/" + post.LocalID()
-		if b.ContentVersion < residentContactVersion && !b.hasPracticeRoster() && id != b.firstWorker("porter") {
+		if !b.sized() && !b.hasPracticeRoster() && id != b.firstWorker("porter") {
 			continue
 		}
 		if id == primary.ActorID || b.castAway(id, clock.Tick()) || !(b.holdsBothCircles(id) || b.missedTheOtherCircle(id)) {
@@ -377,7 +377,7 @@ func (b *Town) residentBothCircles(speaker string) []spatialEffect {
 		aside, asideLine = missed, b.repeatWords()
 	}
 	say := func(to, words string) spatialEffect {
-		if b.ContentVersion >= residentContactVersion && (!b.Entities[to].aware() || !b.soundReaches(b.Entities[speaker].Placement.Cell, b.Entities[to].Placement.Cell, conversationReach)) {
+		if b.sized() && (!b.Entities[to].aware() || !b.soundReaches(b.Entities[speaker].Placement.Cell, b.Entities[to].Placement.Cell, conversationReach)) {
 			return spatialEffect{}
 		}
 		if b.alreadyBridged(speaker, to) {
@@ -413,7 +413,7 @@ func (b *Town) apartFrom(primary Event, speaker, listener string) bool {
 
 func (b *Town) residentConversation(primary Event) spatialEffect {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if b.ContentVersion >= residentContactVersion || b.hasPracticeRoster() {
+	if b.sized() || b.hasPracticeRoster() {
 		var available []string
 		for _, post := range b.staffPosts() {
 			id := prefix + post.LocalID()

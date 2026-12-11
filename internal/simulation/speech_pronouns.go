@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// From speechPronounVersion, a sentence about a particular person uses the
-// pronouns saved for them. Anyone without saved pronouns, and every older
-// town, keeps they, them and their.
-const speechPronounVersion = 134
+// A sentence about a particular person uses the pronouns saved for them, in
+// a sized town. Anyone without saved pronouns, and a practice town, keeps
+// they, them and their.
 
 func (b *Town) pronounSubject(id string) string {
 	return b.savedPronoun(id, func(e SpatialEntity) string { return e.PronounSubject }, "they")
@@ -15,7 +14,7 @@ func (b *Town) pronounObject(id string) string {
 }
 
 func (b *Town) savedPronoun(id string, pick func(SpatialEntity) string, fallback string) string {
-	if b.ContentVersion < speechPronounVersion {
+	if !b.sized() {
 		return fallback
 	}
 	if got := pick(b.Entities[id]); got != "" {
@@ -36,33 +35,12 @@ func (b *Town) saidOfThemselves(id, rest string) string {
 	return capitalized(sub) + " said " + sub + " " + rest
 }
 
-// narrationPronounVersion extends saved pronouns to check-ins, introductions
-// and narration. Version 134 keeps those sentences in they, them and their.
-const narrationPronounVersion = 135
-
-func (b *Town) subjectFrom(version int, id string) string {
-	if b.ContentVersion < version {
-		return "they"
-	}
-	return b.pronounSubject(id)
-}
-
-func (b *Town) objectFrom(version int, id string) string {
-	if b.ContentVersion < version {
-		return "them"
-	}
-	return b.pronounObject(id)
-}
-
-func (b *Town) possessiveFrom(version int, id string) string {
-	if b.ContentVersion < version {
-		return "their"
-	}
+func (b *Town) pronounPossessive(id string) string {
 	return b.savedPronoun(id, func(e SpatialEntity) string { return e.PronounPossessive }, "their")
 }
 
-func (b *Town) reflexiveFrom(version int, id string) string {
-	switch b.subjectFrom(version, id) {
+func (b *Town) pronounReflexive(id string) string {
+	switch b.pronounSubject(id) {
 	case "she":
 		return "herself"
 	case "he":
@@ -72,17 +50,12 @@ func (b *Town) reflexiveFrom(version int, id string) string {
 	}
 }
 
-func (b *Town) saidFrom(version int, id, rest string) string {
-	sub := b.subjectFrom(version, id)
-	return capitalized(sub) + " said " + sub + " " + rest
-}
-
 // notBreathing is “She isn't breathing” or “They aren't breathing”.
 func (b *Town) notBreathing(id string) string {
-	if b.ContentVersion >= identityPronounWordingVersion {
+	if b.sized() {
 		return b.notBreathingLine(id)
 	}
-	sub := b.subjectFrom(narrationPronounVersion, id)
+	sub := b.pronounSubject(id)
 	if sub == "they" {
 		return "They aren't breathing"
 	}

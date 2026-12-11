@@ -4,7 +4,7 @@ package simulation
 import "fmt"
 
 // Recalled feelings differ by person and memory (docs/plans/depth.md, item 5).
-// Telling a kept memory brings its feeling back. From recalledFeelingsVersion
+// Telling a kept memory brings its feeling back. In a sized town
 // how much comes back depends on:
 //   - the memory: a strong one (strength 4 or more) brings back a step more,
 //     and one that has settled (kept a week) a step less;
@@ -15,10 +15,8 @@ import "fmt"
 //
 // It brings back none to two steps. At none, the memory is told without
 // stirring them. Older towns bring back one step for everyone.
-const recalledFeelingsVersion = 197
-
 func (b *Town) recallSteps(id string, m KeptMemory) int {
-	if b.ContentVersion < recalledFeelingsVersion {
+	if !b.sized() {
 		return 1
 	}
 	steps := 1

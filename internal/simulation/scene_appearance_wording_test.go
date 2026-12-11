@@ -8,7 +8,7 @@ import (
 
 func TestSceneAppearancePhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < sceneAppearanceWordingVersion || b.Phrases["play-line-quoted"] == "" || b.Phrases["visible-label-closed"] == "" {
+	if !b.sized() || b.Phrases["play-line-quoted"] == "" || b.Phrases["visible-label-closed"] == "" {
 		t.Fatal("missing scene appearance phrases", b.ContentVersion)
 	}
 	door := SpatialEntity{Kind: Door, Name: "pantry", Open: false}

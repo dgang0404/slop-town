@@ -3,10 +3,8 @@ package simulation
 
 import "strings"
 
-const perceptionReceiptWordingVersion = 191
-
 // Version 1 receipts save these exact sentences. Live scenes use scene-* catalog
-// phrases on new sized towns; the map remains the fallback for old saves and gates.
+// phrases on new sized towns; the map remains the fallback for practice towns and gates.
 var receiptDescriptions = map[PerceptionKind]string{
 	InWorkroom:         "You are in the bakery workroom.",
 	InApartment:        "You are in your apartment.",

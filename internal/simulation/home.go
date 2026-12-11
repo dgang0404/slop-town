@@ -139,7 +139,7 @@ var basementReasons = []HardLuck{
 func (b *Town) homeStyle() homeStyle {
 	style := homeStyles[b.Home.Kind]
 	if style.hosted {
-		if b.ContentVersion >= residentContactVersion {
+		if b.sized() {
 			style.place = InHostedBasement
 			return style
 		}
@@ -173,7 +173,7 @@ func (b *Town) homeStoryText(r HardLuck) string {
 	if b.isTownsfolk(b.Home.Host) {
 		story = strings.NewReplacer("the {host}", "{host}", "The {host}", "{host}").Replace(story)
 	}
-	if b.ContentVersion >= packListWordingVersion {
+	if b.sized() {
 		return b.fillPhrase("basement-reason-"+r.ID, story, map[string]string{"host": host})
 	}
 	return strings.ReplaceAll(story, "{host}", host)
@@ -298,7 +298,7 @@ func (b *Town) addHome() {
 	if style.hosted {
 		// The seed chooses whose basement it is and why the player is there.
 		var hosts []string
-		if b.ContentVersion >= residentContactVersion {
+		if b.sized() {
 			for _, h := range b.Homes {
 				for _, id := range h.household() {
 					if b.Entities[id].aware() && !b.isChild(id) {
@@ -323,7 +323,7 @@ func (b *Town) addHome() {
 		home.Host = hosts[seededSample(b.Seed, "basement-host", 0)%uint64(len(hosts))]
 		reasons := b.reasonList()
 		home.Reason = reasons[seededSample(b.Seed, "basement-reason", 0)%uint64(len(reasons))].ID
-		if b.ContentVersion >= residentContactVersion {
+		if b.sized() {
 			home.Outside = b.homeOf(home.Host).Outside
 		} else {
 			style.underWorkplace = basementHosts[b.role(home.Host)].underWorkplace
@@ -367,7 +367,7 @@ func (b *Town) goHome(actorID string, actor SpatialEntity) (spatialEffect, *acti
 	if b.atHome(at) {
 		return spatialEffect{}, b.actionFail("already_in_state", "fail-already-home", "You are already home.")
 	}
-	if bz := b.businessAt(at); bz != nil && bz.FloorID != b.FloorID && b.ContentVersion >= busyStreetVersion {
+	if bz := b.businessAt(at); bz != nil && bz.FloorID != b.FloorID && b.sized() {
 		return b.goOut(actorID, actor) // Out of the shop first: a route keeps to one floor (long_wait.go).
 	}
 	if at != home.Outside {
@@ -403,7 +403,7 @@ func (b *Town) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actio
 func (b *Town) validHome() error {
 	h := b.Home
 	if h == nil {
-		if b.ContentVersion >= residentContactVersion && homeFor(b.Difficulty) != "" {
+		if b.sized() && homeFor(b.Difficulty) != "" {
 			return fmt.Errorf("missing player home")
 		}
 		return nil
@@ -418,7 +418,7 @@ func (b *Town) validHome() error {
 		if b.hasPracticeRoster() {
 			known = b.isStaffMember(h.Host)
 		}
-		if b.ContentVersion >= residentContactVersion {
+		if b.sized() {
 			hostHome := b.homeOf(h.Host)
 			known = hostHome != nil && hostHome != h && hostHome.Outside == h.Outside && !b.isChild(h.Host) && b.isTownsfolk(h.Host)
 		}
@@ -461,7 +461,7 @@ func (b *Town) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actio
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-sleep-only-home", "You can only sleep in your own bed, at home.")
 	}
 	bed := b.Entities[url.PathEscape(b.WorldID)+"/bed"]
-	if !inReach(actor.Placement.Cell, bed.Placement.Cell) && b.ContentVersion >= readableVersion {
+	if !inReach(actor.Placement.Cell, bed.Placement.Cell) && b.sized() {
 		// At home, going to sleep walks you to your bed first, in whichever room (readable.go).
 		next, dir, ok := b.routeStep(actor.Placement.Cell, func(c CellPosition) bool { return inReach(c, bed.Placement.Cell) })
 		if ok {

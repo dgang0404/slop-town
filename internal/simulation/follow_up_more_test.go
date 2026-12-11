@@ -61,12 +61,5 @@ func TestFollowingTheThreadFurther(t *testing.T) {
 	if got := b.thingReply(player, guest); !strings.Contains(got, "while to notice") {
 		t.Fatal(got)
 	}
-	b.ContentVersion = followUpThingVersion
-	if _, words := b.thingLine(player, guest); words != "" {
-		t.Fatal("older town asked about a wedding")
-	}
-	heard(KeptMemory{Tick: -1, Kind: memoryDeath, About: lina, Feeling: feelLow, Strength: 5})
-	if _, words := b.followUpLine(player, guest); words != "What's "+name+" like?" {
-		t.Fatal("older town asked in the past", words)
-	}
+
 }

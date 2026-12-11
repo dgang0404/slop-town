@@ -6,8 +6,6 @@ import (
 	"slices"
 )
 
-const perceivedActionsVersion = 116
-
 // A destination needs a visible entrance, a remembered visit, or an exit
 // from the space the character occupies. Listing actions never teaches a place.
 func (b *Town) perceivedDestinations(view Observation) []string {

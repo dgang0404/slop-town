@@ -3,8 +3,6 @@ package simulation
 
 import "strings"
 
-const sceneLocationWordingVersion = 182
-
 var sceneLocationPhraseIDs = []string{
 	"scene-carry-line", "scene-inventory-location",
 	"visible-location-here", "visible-location-to",
@@ -64,7 +62,7 @@ func (b *Town) examineItemInHandState() string {
 
 func (b *Town) examineItemOnGroundState(from, to CellPosition) string {
 	location := b.relativeLocationPhrase(from, to)
-	if b.ContentVersion >= indoorFloorVersion && b.isFloorCell(to) && b.cellAt(to).SpaceID != b.StreetID {
+	if b.sized() && b.isFloorCell(to) && b.cellAt(to).SpaceID != b.StreetID {
 		return b.fillPhrase("examine-item-on-floor", "on the floor "+location, map[string]string{"location": location}) // mystery_replay.go
 	}
 	return b.fillPhrase("examine-item-on-ground", "on the ground "+location, map[string]string{"location": location})

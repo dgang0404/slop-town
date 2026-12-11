@@ -490,7 +490,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		interrupted := false
 		for _, e := range events {
-			if e.Kind == "actor_attacked" && nextTown.ContentVersion >= fightVersion { // fight.go
+			if e.Kind == "actor_attacked" && nextTown.sized() { // fight.go
 				switch {
 				case e.Payload.Target == actorID:
 					interrupted = true
@@ -499,7 +499,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.seenFightMessage(e)
 				}
 			}
-			if e.Kind == "actor_arrested" && nextTown.ContentVersion >= arrestVersion { // arrest.go
+			if e.Kind == "actor_arrested" && nextTown.sized() { // arrest.go
 				switch {
 				case e.Payload.Target == actorID:
 					interrupted = true
@@ -514,7 +514,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if e.Kind == "forms_practised" && e.ActorID != actorID && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightForms }) {
 				result.Message += "\n" + nextTown.formsSeenMessage(e) // master.go
 			}
-			if e.Kind == "officer_came" && e.Payload.Target != actorID && nextTown.ContentVersion >= fightVersion && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target) {
+			if e.Kind == "officer_came" && e.Payload.Target != actorID && nextTown.sized() && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target) {
 				result.Message += "\n" + nextTown.officerSeenMessage(e) // fight.go
 			}
 			if e.Kind == "officer_came" && e.Payload.Target == actorID {
@@ -554,10 +554,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 						result.Message += "\n" + looks // They see you coming (connected_beats.go).
 					}
 					result.Message += "\n" + nextTown.walkWithinReachMessage(nextTown.Entities[ref].Name)
-				case dest != was && nextTown.ContentVersion >= readableVersion && dest.FloorID == was.FloorID &&
+				case dest != was && nextTown.sized() && dest.FloorID == was.FloorID &&
 					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) < manhattanDistance(town.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Following someone on the move, while gaining on them (readable.go).
-				case dest != was && nextTown.ContentVersion >= everydayVersion && dest.FloorID == was.FloorID &&
+				case dest != was && nextTown.sized() && dest.FloorID == was.FloorID &&
 					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) == manhattanDistance(town.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Keeping pace with them, while they're in sight (everyday.go).
 				case dest != was:

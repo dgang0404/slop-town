@@ -4,8 +4,8 @@ package simulation
 // Habits of their own, and grief that comes and goes (owner notes, 9
 // December 2026: “townsfolk should have different schedules, not all eat and
 // sleep the same time and way”; “grieving comes and goes, it's an affect,
-// nothing to resolve”; “grieving could bring people together”). From
-// mealHabitsVersion, by the same rules for the player and the townsfolk:
+// nothing to resolve”; “grieving could bring people together”). In a
+// sized town, by the same rules for the player and the townsfolk:
 //   - Breakfast habits. Each person has a habit drawn once from the seed
 //     and their nature: an early riser eats from half past five, most
 //     people between half past six and half past seven, a late one between
@@ -21,7 +21,6 @@ package simulation
 //     a shared meal comforts them as it would anyone.
 //   - Grief shared draws people together. Two people mourning the same
 //     person who eat together each warm a step to the other.
-const mealHabitsVersion = 248
 
 const (
 	habitEarly   = "early"
@@ -30,7 +29,7 @@ const (
 	habitSkip    = "skip"
 )
 
-func (b *Town) mealHabits() bool { return b.ContentVersion >= mealHabitsVersion }
+func (b *Town) mealHabits() bool { return b.sized() }
 
 // earliestBreakfast is the first minute anyone eats breakfast.
 func (b *Town) earliestBreakfast() int64 {

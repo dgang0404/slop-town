@@ -13,7 +13,7 @@ func TestFearWaysDifferByPerson(t *testing.T) {
 	modes, tell, shut := map[string]bool{}, map[bool]bool{}, map[bool]bool{}
 	var calm, nervous []int
 	for seed := range int64(100) {
-		b := &Town{WorldID: "town", Seed: seed, ContentVersion: fearWaysVersion}
+		b := &Town{WorldID: "town", Seed: seed, ContentVersion: latestContentVersion}
 		for _, id := range []string{player, "town/guest", "town/clerk"} {
 			w := b.fearWayOf(id)
 			modes[w.disposal], tell[w.confides], shut[w.shutsOut] = true, true, true
@@ -40,7 +40,7 @@ func TestFearDisposalUsesTheFirstEncounterAndNight(t *testing.T) {
 	first := int64(minutesPerDay + 2*60) // Day two, 9:00.
 	night := first + 13*60
 	for _, mode := range []string{fearAtOnce, fearTonight, fearNextNight} {
-		b := &Town{WorldID: "town", ContentVersion: fearWaysVersion, MinuteClock: true,
+		b := &Town{WorldID: "town", ContentVersion: latestContentVersion, MinuteClock: true,
 			Mystery:  &Mystery{Culprit: culprit, Weapon: "weapon", Found: true, Feared: []string{player}, FearTick: first},
 			Entities: map[string]SpatialEntity{"weapon": {Kind: Item, Placement: Placement{HolderID: culprit}}}}
 		for ; b.Seed < 100; b.Seed++ {
@@ -191,12 +191,5 @@ func TestFearDoorsQuietAndConfiding(t *testing.T) {
 	}
 	if len(seen) != 2 || len(tells) != 2 {
 		t.Fatal("only one response tested")
-	}
-}
-
-func TestOlderFearRulesStayUnchanged(t *testing.T) {
-	b := &Town{WorldID: "town", ContentVersion: fearWaysVersion - 1, Entities: map[string]SpatialEntity{player: {Kind: Actor}}}
-	if b.fearWayOf(player) != (fearWay{fearTonight, true, true}) || b.FearWayOf(player) != nil {
-		t.Fatal("older fear rules changed")
 	}
 }

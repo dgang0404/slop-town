@@ -81,6 +81,13 @@ var familyNames = []NameEntry{
 // ParseTown reads a player's choice of town: village, town, or a number of
 // residents from MinPopulation to MaxPopulation. Empty is today's bakery
 // with its four residents.
+
+// sized reports whether this is a sized town, with townsfolk, shops and a
+// law, rather than a practice bakery or an older room. Since the old-save
+// clean-up (docs/plans/law-and-combat.md), a sized town has every rule up to
+// latestContentVersion; it was once a version check per feature.
+func (b *Town) sized() bool { return b.ContentVersion >= townVersion }
+
 func ParseTown(choice string) (size string, population int, err error) {
 	switch choice {
 	case "", TownVillage, TownTown, TownLarge, TownCity:
@@ -248,8 +255,8 @@ func (b *Town) validTown() error {
 		return nil
 	}
 	least, most := populationRange(b.Town)
-	if least == 0 || b.ContentVersion < townVersion || b.Population < least || b.Population > most ||
-		(b.ContentVersion < familyVersion && len(b.Homes) != b.townsfolkCount()) {
+	if least == 0 || !b.sized() || b.Population < least || b.Population > most ||
+		(!b.sized() && len(b.Homes) != b.townsfolkCount()) {
 		return fmt.Errorf("invalid town")
 	}
 	if b.Town != TownCustom {
@@ -277,7 +284,7 @@ func (b *Town) validTown() error {
 			}
 		} else if (h.Post != CellPosition{}) {
 			return fmt.Errorf("invalid home for %q", id)
-		} else if b.ContentVersion < familyVersion {
+		} else if !b.sized() {
 			if id != b.TownsfolkID(n+1) || len(h.Members) != 0 {
 				return fmt.Errorf("invalid home %d", n+1)
 			}

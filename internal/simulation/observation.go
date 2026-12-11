@@ -86,7 +86,7 @@ func (s Scene) ChoiceLocation(b *Town, ref string) string {
 type WitnessedAction struct {
 	Actor, Target, Container                         ObservedTarget
 	Action                                           ActionKind
-	PronounSubject, PronounObject, PronounPossessive string `json:",omitempty"` // The actor's saved pronouns, from narrationPronounVersion.
+	PronounSubject, PronounObject, PronounPossessive string `json:",omitempty"` // The actor's saved pronouns, in a sized town.
 }
 
 func objectPhraseDefault(s WitnessedAction) string {
@@ -174,8 +174,8 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Mods = s.Town.ContentPacks()
 	scene.Town, scene.Population = s.Town.TownSize()
 	scene.Street = s.Town.StreetName()
-	scene.QuickGreetings = s.Town.ContentVersion >= greetingsVersion
-	if s.Town.ContentVersion >= actionWordingVersion {
+	scene.QuickGreetings = s.Town.sized()
+	if s.Town.sized() {
 		scene.WorkBench = s.Town.prepBenchName()
 	}
 	scene.WordDraw = seededSample(s.Town.Seed, "terminal/words", 0)
@@ -359,11 +359,11 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 		shop := b.shopName(bz)
 		lines[0] = b.fillPhrase("scene-in-shop", "You are in the "+shop+".", map[string]string{"shop": shop})
 	}
-	if self.Place == OnStreet && b.ContentVersion >= busyStreetVersion && len(b.SideStreets) > 0 {
+	if self.Place == OnStreet && b.sized() && len(b.SideStreets) > 0 {
 		street := b.streetNameOn(at) // With several streets, which one (long_wait.go).
 		lines[0] = b.fillPhrase("scene-on-named-street", "You are on "+street+".", map[string]string{"street": street})
 	}
-	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) && b.ContentVersion >= talkPauseVersion {
+	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) && b.sized() {
 		if members := home.household(); len(members) > 0 {
 			who, address := b.theName(members[0]), b.Address(members[0])
 			fallback := "You are in " + who + "'s home, at " + address + "."
@@ -506,7 +506,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 			scene.Details[id] = detail
 		}
 		tile := &tiles[pos.Y][pos.X]
-		if b.ContentVersion >= handsVersion && strings.Count(*tile, glyph) >= mostOnATile {
+		if b.sized() && strings.Count(*tile, glyph) >= mostOnATile {
 			continue // A big town's coop holds a hundred eggs: the map shows a pile, not each one (staff.go).
 		}
 		*tile = strings.TrimPrefix(*tile, ".") + glyph

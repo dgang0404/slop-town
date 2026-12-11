@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const dialogueShellWordingVersion = 170
-
 var dialogueShellPhraseIDs = []string{
 	"dialogue-say", "dialogue-say-reply", "dialogue-tell-reply",
 	"dialogue-table-ask-silent", "dialogue-table-ask-reply", "dialogue-ask-chime",

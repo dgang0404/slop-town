@@ -35,8 +35,6 @@ import (
 //   - The player notices their own strongest need after eight hours, as a
 //     feeling (“You'd like some company.”), never as a number.
 const (
-	needsVersion = 87
-
 	needCompany  = "company"
 	needSolitude = "solitude"
 	needAir      = "fresh-air"
@@ -71,7 +69,7 @@ var needFeelings = map[string]PerceptionKind{
 	needFamily: WantFamily, needEasy: WantEase, needWork: WantWork,
 }
 
-func (b *Town) hasNeeds() bool { return b.ContentVersion >= needsVersion }
+func (b *Town) hasNeeds() bool { return b.sized() }
 
 // hasFamily reports whether someone has a partner or lives with anyone.
 func (b *Town) hasFamily(id string) bool {

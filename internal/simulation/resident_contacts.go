@@ -3,8 +3,6 @@ package simulation
 
 import "net/url"
 
-const residentContactVersion = 124
-
 // residentIDs follows the saved roster order, including residents who have died.
 func (b *Town) residentIDs() []string {
 	prefix := url.PathEscape(b.WorldID) + "/"
@@ -31,7 +29,7 @@ func (b *Town) supplyContact(id string) bool {
 	if b.hasPracticeRoster() {
 		return b.isStaffMember(id) && b.startsWithBaking(b.role(id))
 	}
-	if b.ContentVersion >= residentContactVersion {
+	if b.sized() {
 		return b.isStaffMember(id) && b.isBaker(id)
 	}
 	return id == b.firstWorker("baker")
@@ -40,7 +38,7 @@ func (b *Town) supplyContact(id string) bool {
 // A new keepsake weighs one. A resident already committed to fetching an
 // object also needs enough room to carry that object on their round.
 func (b *Town) canKeepReward(id string) bool {
-	if b.ContentVersion < residentContactVersion {
+	if !b.sized() {
 		return true
 	}
 	weight := 1

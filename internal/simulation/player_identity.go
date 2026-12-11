@@ -6,10 +6,8 @@ import (
 	"strings"
 )
 
-const playerIdentityVersion = 131
-
 func (setup TownSetup) addPlayerIdentity(b *Town) error {
-	if b.ContentVersion < playerIdentityVersion || b.Town == "" || setup.PlayerProfile == nil {
+	if !b.sized() || b.Town == "" || setup.PlayerProfile == nil {
 		return nil
 	}
 	id := b.playerID()
@@ -62,7 +60,7 @@ func (b *Town) drawPlayerName() (string, error) {
 }
 
 func (b *Town) playerIntroLine() string {
-	if b.ContentVersion < playerIdentityVersion {
+	if !b.sized() {
 		return ""
 	}
 	player := b.Entities[b.playerID()]
@@ -81,7 +79,7 @@ func (b *Town) playerIntroLine() string {
 
 // PlayerIdentityOf returns the seeded person the player embodies, when saved.
 func (b *Town) PlayerIdentityOf(actor string) (name, role, subject, object, possessive string, ok bool) {
-	if b.ContentVersion < playerIdentityVersion || actor != b.playerID() {
+	if !b.sized() || actor != b.playerID() {
 		return "", "", "", "", "", false
 	}
 	player := b.Entities[actor]
@@ -92,14 +90,14 @@ func (b *Town) PlayerIdentityOf(actor string) (name, role, subject, object, poss
 }
 
 func (b *Town) validatePlayerIdentity() error {
-	if b.ContentVersion < playerIdentityVersion || b.Town == "" {
+	if !b.sized() || b.Town == "" {
 		return nil
 	}
 	player := b.Entities[b.playerID()]
 	if player.IdentityName == "" || player.PlayerRole == "" || player.PronounSubject == "" || player.PronounObject == "" || player.PronounPossessive == "" {
 		return fmt.Errorf("missing seeded player identity")
 	}
-	if b.ContentVersion >= roleLinkedVersion && player.PlayerRoleID == "" {
+	if b.sized() && player.PlayerRoleID == "" {
 		return fmt.Errorf("missing seeded player role id")
 	}
 	if b.Phrases["player-intro"] == "" {

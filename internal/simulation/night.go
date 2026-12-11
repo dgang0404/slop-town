@@ -6,7 +6,7 @@ import "fmt"
 // Night (docs/plans/food-and-sleep.md, step 5; the owner's decisions of 9
 // December 2026: “night is a real time of day”, townsfolk “should have
 // different schedules, not all eat and sleep the same time and way”, and,
-// asked before building, sleepers miss what happens). From nightVersion,
+// asked before building, sleepers miss what happens). In a sized town,
 // on the minute clock, everyone goes home and sleeps:
 //   - A bedtime of their own. Each townsperson's bedtime follows their
 //     breakfast habit (meal_habits.go): an early riser turns in from half
@@ -25,10 +25,8 @@ import "fmt"
 // The mystery's two people stay up while the crime is under way (crime.go);
 // once it's done, or put off to the next evening, they go to bed like
 // anyone.
-const nightVersion = 251
-
 func (b *Town) nightOn() bool {
-	return b.ContentVersion >= nightVersion && b.MinuteClock && b.ClockRules >= longActionsOnTownTime
+	return b.sized() && b.MinuteClock && b.ClockRules >= longActionsOnTownTime
 }
 
 // tickAt is the tick of a minute past midnight on a day, which may run past
@@ -157,7 +155,7 @@ func (b *Town) asleepLine(id string) string {
 
 var nightPhraseIDs = []string{"scene-asleep"}
 
-// validNight checks sleep: only from nightVersion, and only for the living.
+// validNight checks sleep: only in a sized town, and only for the living.
 func (b *Town) validNight(id string, e SpatialEntity) error {
 	if !e.Asleep && e.WakeAt == 0 && e.SleptNight == 0 {
 		return nil

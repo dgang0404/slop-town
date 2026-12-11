@@ -5,7 +5,6 @@ package simulation
 // of showing each feeling comes from the seed and their starting nature.
 // It stays the same through personality drift, save/reload and repeated
 // looks. Hidden expressions leave no sighting or clue to a conversation.
-const facesVersion = 112
 
 type expressionForm struct{ kind, look, memory string }
 
@@ -41,7 +40,7 @@ func personalExpression(kind string) (expressionForm, bool) {
 }
 
 func (b *Town) expressionKindFor(id, feeling string) string {
-	if b.ContentVersion < facesVersion {
+	if !b.sized() {
 		return feeling
 	}
 	forms := personalExpressions[feeling]
@@ -106,7 +105,7 @@ func expressionPhrase(kind string) string {
 // FaceWaysOf lists a person's stable expression styles for developer tools.
 // It discloses the styles even when the character has no feeling to show.
 func (b *Town) FaceWaysOf(id string) []string {
-	if b.ContentVersion < facesVersion || b.Entities[id].Kind != Actor {
+	if !b.sized() || b.Entities[id].Kind != Actor {
 		return nil
 	}
 	var ways []string

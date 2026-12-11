@@ -162,11 +162,6 @@ func TestEveryoneConfrontsAlike(t *testing.T) {
 			t.Fatal("warmth", warmth, "answered", got)
 		}
 	}
-	older := *b
-	older.ContentVersion = confrontVersion - 1
-	if len(older.liesToConfront(player, culprit)) != 0 {
-		t.Fatal("an older town offered a confrontation")
-	}
 }
 
 // A tampered confrontation is rejected: an unknown response, and one that

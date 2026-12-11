@@ -28,15 +28,14 @@ import (
 //     and takes a recruit's fighting no further than the officer's own, 5 or
 //     6. Only the master's lessons go past that (master.go).
 const (
-	joinLawVersion = 269
-	fitForLaw      = 6 // The least strength and coordination the law takes.
+	fitForLaw = 6 // The least strength and coordination the law takes.
 
 	ActionJoinLaw ActionKind = "join_law"
 	ActionArrest  ActionKind = "arrest"
 )
 
 func (b *Town) joinLawOn() bool {
-	return b.ContentVersion >= joinLawVersion && b.station() != nil
+	return b.sized() && b.station() != nil
 }
 
 // isOfficer reports whether someone is of the law: one of the station's own,
@@ -46,7 +45,7 @@ func (b *Town) isOfficer(id string) bool {
 	if bz == nil {
 		return false
 	}
-	return slices.Contains(staffOf(bz), id) || b.ContentVersion >= joinLawVersion && slices.Contains(b.Sworn, id)
+	return slices.Contains(staffOf(bz), id) || b.sized() && slices.Contains(b.Sworn, id)
 }
 
 // recruitOnShift reports whether someone who joined the law is on shift:
@@ -251,13 +250,13 @@ func (b *Town) arrestByMessage(target string, served int64) string {
 }
 
 func (b *Town) validJoinLaw() error {
-	if b.ContentVersion < joinLawVersion || b.station() == nil {
+	if !b.sized() || b.station() == nil {
 		if len(b.Sworn) > 0 {
-			return fmt.Errorf("a recruit before version %d", joinLawVersion)
+			return fmt.Errorf("a recruit in a practice town")
 		}
 		for _, e := range b.Entities {
 			if e.DrillDay != 0 {
-				return fmt.Errorf("drill before version %d", joinLawVersion)
+				return fmt.Errorf("drill in a practice town")
 			}
 		}
 		return nil

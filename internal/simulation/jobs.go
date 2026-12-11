@@ -71,10 +71,10 @@ func (b *Town) workPractice(tick int64) {
 		trains := b.assignedDuty(id, post.Role, tick).Practice
 		b.trainAtWork(id, trains, tick)
 	}
-	if b.ContentVersion >= handsAtWorkVersion {
+	if b.sized() {
 		b.handsPractise(tick) // staff.go
 	}
-	if b.ContentVersion >= jobDutyVersion {
+	if b.sized() {
 		for i := range b.Businesses {
 			shop := &b.Businesses[i]
 			for _, id := range staffOf(shop) { // Helpers too (staff.go).

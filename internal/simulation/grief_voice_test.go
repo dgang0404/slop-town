@@ -39,10 +39,6 @@ func TestGriefMutesBrightVoices(t *testing.T) {
 			if bright() {
 				t.Fatal(seed, id, "a mourner answered brightly")
 			}
-			b.ContentVersion = griefVoiceVersion - 1
-			if !bright() {
-				t.Fatal(seed, id, "an older town changed")
-			}
 			return
 		}
 	}

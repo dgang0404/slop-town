@@ -91,8 +91,5 @@ func TestFollowingTheThreadToWhatHappened(t *testing.T) {
 	if got := b.thingReply(player, guest); !strings.Contains(got, "after one") {
 		t.Fatal(got)
 	}
-	b.ContentVersion = followUpVersion
-	if _, words := b.thingLine(player, guest); words != "" {
-		t.Fatal("older town asked what happened")
-	}
+
 }

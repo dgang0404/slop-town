@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const actionFailureWordingVersion = 175
-
 var actionFailurePhraseIDs = []string{
 	"fail-target-unavailable", "fail-ambiguous-target", "fail-examine-not-here",
 	"fail-not-portable", "fail-hold-to-read", "fail-movement-blocked",
@@ -49,7 +47,7 @@ func (b *Town) actionUnavailable(id, fallback string) *actionFailure {
 }
 
 func (b *Town) actionFail(code, id, fallback string) *actionFailure {
-	if b.ContentVersion >= actionFailureWordingVersion {
+	if b.sized() {
 		return &actionFailure{code, b.phrase(id, fallback)}
 	}
 	return &actionFailure{code, fallback}

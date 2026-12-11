@@ -76,10 +76,7 @@ func TestLendingAHandAtWork(t *testing.T) {
 	if refused == 0 || refused == 20 {
 		t.Fatal("a prickly worker's answer isn't seeded", refused)
 	}
-	b.ContentVersion = needfulRequestsVersion
-	if b.canOfferHand(player, baker) {
-		t.Fatal("older town offered work")
-	}
+
 }
 
 // Lending a hand asks for the stats the task uses. Someone short in strength
@@ -115,9 +112,5 @@ func TestLendingAHandNeedsTheStatsForTheTask(t *testing.T) {
 	if _, given := b.workReply(guest, baker); given {
 		t.Fatal("a resident short of strength was given the work")
 	}
-	b.ContentVersion = lendHandVersion
-	withTraits(b, player, func(e *SpatialEntity) { e.Strength = 1 })
-	if _, given := b.workReply(player, baker); !given {
-		t.Fatal("a version-202 town asked for stats")
-	}
+
 }

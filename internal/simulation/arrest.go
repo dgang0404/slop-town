@@ -24,10 +24,9 @@ import (
 //     someone taken away remembers it, tells it on, and trusts them less; so
 //     does anyone who hears it from someone they trust.
 const (
-	arrestVersion = 265
-	lawDefence    = 6       // How much harder an officer is to land a blow on.
-	pursueFor     = 3 * 60  // Minutes the law keeps after an offender.
-	mostServed    = 12 * 60 // The longest anyone is held.
+	lawDefence = 6       // How much harder an officer is to land a blow on.
+	pursueFor  = 3 * 60  // Minutes the law keeps after an offender.
+	mostServed = 12 * 60 // The longest anyone is held.
 
 	SightArrest ActionKind = "taken_away" // Seeing an officer take someone away.
 )
@@ -60,7 +59,7 @@ func (b *Town) started(at CellPosition, tick int64) (offender, victim string, ha
 // near a place.
 func (b *Town) fetchLaw(at CellPosition, caller string, tick int64) bool {
 	bz := b.station()
-	if b.ContentVersion < arrestVersion || bz == nil {
+	if !b.sized() || bz == nil {
 		return false
 	}
 	offender, victim, harm := b.started(at, tick)
@@ -170,9 +169,9 @@ func (b *Town) takenAway(event Event) {
 		o.Seated, o.HiddenBehind, o.BusyWith, o.BusyUntil = false, "", "", 0
 		b.Entities[offender] = o
 	}
-	// From mysteryLawVersion, those beside the arrest see it before the
+	// In a sized town, those beside the arrest see it before the
 	// offender is led off; before, only those who could still see them after.
-	early := b.ContentVersion >= mysteryLawVersion
+	early := b.sized()
 	if !early {
 		lockUp()
 	}
@@ -210,7 +209,7 @@ func (b *Town) takenAway(event Event) {
 
 // hearArrest lets a told arrest lower the hearer's trust in whoever was taken.
 func (b *Town) hearArrest(event Event) {
-	if b.ContentVersion < arrestVersion {
+	if !b.sized() {
 		return
 	}
 	x := event.Payload.Dialogue
@@ -299,7 +298,7 @@ func (b *Town) arrestPhrase(fact NotebookEntry, me, you string) string {
 }
 
 func (b *Town) validArrestSighting(owner string, e NotebookEntry) error {
-	if b.ContentVersion < arrestVersion || b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
+	if !b.sized() || b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
 		return fmt.Errorf("invalid arrest sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil
@@ -307,11 +306,11 @@ func (b *Town) validArrestSighting(owner string, e NotebookEntry) error {
 
 // validArrests checks who is held and the town's record.
 func (b *Town) validArrests() error {
-	if b.ContentVersion < arrestVersion && len(b.Record) > 0 {
-		return fmt.Errorf("a record before version %d", arrestVersion)
+	if !b.sized() && len(b.Record) > 0 {
+		return fmt.Errorf("a record in a practice town")
 	}
 	for id, e := range b.Entities {
-		if e.HeldUntil != 0 && (b.ContentVersion < arrestVersion || e.Kind != Actor || e.HeldUntil < 0 || b.station() == nil) {
+		if e.HeldUntil != 0 && (!b.sized() || e.Kind != Actor || e.HeldUntil < 0 || b.station() == nil) {
 			return fmt.Errorf("invalid hold for %q", id)
 		}
 	}
@@ -321,7 +320,7 @@ func (b *Town) validArrests() error {
 		}
 	}
 	for _, c := range b.Callouts {
-		if c.Offender != "" && (b.ContentVersion < arrestVersion || b.Entities[c.Offender].Kind != Actor) {
+		if c.Offender != "" && (!b.sized() || b.Entities[c.Offender].Kind != Actor) {
 			return fmt.Errorf("invalid callout")
 		}
 	}

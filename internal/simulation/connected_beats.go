@@ -4,20 +4,18 @@ package simulation
 import "fmt"
 
 // Everyday exchanges, step four: connected beats (owner decision,
-// 8 December 2026). From connectedBeatsVersion:
+// 8 December 2026). In a sized town:
 //   - Walking up to someone who can see you coming, they look up: “The
 //     porter looks up as you come.”, or, knowing you, “… and sees it's you.”.
 //   - Walking away from someone you were just talking with who is on shift,
 //     they go back to work (told by the terminal, which asks BackToWork).
 //   - Going into a building doesn't list again what stayed where it was in
 //     the place you left (the terminal asks ConnectsBeats).
-const connectedBeatsVersion = 219
-
 var connectedBeatsPhraseIDs = []string{"narr-looks-up", "narr-looks-up-known", "narr-back-to-work"}
 
 // ConnectsBeats reports whether the terminal tells an exchange's small beats.
 func (b *Town) ConnectsBeats() bool {
-	return b != nil && b.ContentVersion >= connectedBeatsVersion
+	return b != nil && b.sized()
 }
 
 // looksUpMessage is the person reached noticing the walker arrive, if they can see them.
@@ -51,7 +49,7 @@ func (b *Town) validTalk(id string, e SpatialEntity) error {
 	if e.TalkedTo == "" && e.TalkedAt == 0 {
 		return nil
 	}
-	if b.ContentVersion < connectedBeatsVersion || e.Kind != Actor || b.Entities[e.TalkedTo].Kind != Actor || e.TalkedTo == id || e.TalkedAt < 0 {
+	if !b.sized() || e.Kind != Actor || b.Entities[e.TalkedTo].Kind != Actor || e.TalkedTo == id || e.TalkedAt < 0 {
 		return fmt.Errorf("invalid last talk for %q", id)
 	}
 	return nil
@@ -79,13 +77,11 @@ func (b *Town) backToWork(scope Scope, actorID string, before *Town, tick int64)
 	return capitalized(b.fillPhrase("narr-back-to-work", name+" goes back to work.", map[string]string{"name": name}))
 }
 
-// From quietWalkVersion, a walk doesn't list again what stayed where it was
+// In a sized town, a walk doesn't list again what stayed where it was
 // just because the walker moved: the open cupboard's contents, seen before,
 // aren't retold at each step toward the bakery.
-const quietWalkVersion = 223
-
 // QuietWalks reports whether things that didn't move are left untold as the
 // player walks past them.
 func (b *Town) QuietWalks() bool {
-	return b != nil && b.ContentVersion >= quietWalkVersion
+	return b != nil && b.sized()
 }

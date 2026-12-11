@@ -90,10 +90,7 @@ func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
 	if warmedTo(before, b.Entities[other], player) {
 		t.Fatal("warmed on a distrusted teller's word")
 	}
-	b.ContentVersion = lendHandVersion
-	if d, h := b.goodTurn(Event{Kind: "dough_kneaded", ActorID: player, Payload: EventPayload{WorkHelped: baker}}); d != "" || h != "" {
-		t.Fatal("older town saw a good turn")
-	}
+
 }
 
 func slicesHasKindness(notes []NotebookEntry) bool {

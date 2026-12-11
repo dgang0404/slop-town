@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// From heardSympathyVersion two things make a quiet stretch tell the truth
+// In a sized town, two things make a quiet stretch tell the truth
 // (found reading the seed-15 printout, where the story ended “Nothing
 // happened all day at 5 Willowbank Street.” after Ingrid Castillo came in
 // and told the widower she was sorry, in the player's hearing):
@@ -11,7 +11,6 @@ package simulation
 //     offer sympathy.”
 //   - A stretch under a day that runs from one part of the day into the next
 //     is named for the part it mostly fills, not “all day”.
-const heardSympathyVersion = 232
 
 // BeatSympathyHeard is sympathy overheard, offered by one person to another.
 const BeatSympathyHeard = "sympathy-heard"

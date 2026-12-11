@@ -34,10 +34,7 @@ func TestTalkEndsAQuietStretch(t *testing.T) {
 	if q := quiet(); len(q) != 2 || q[0].From != 0 || q[0].To != 200 || q[1].From != 200 || q[1].To != 700 {
 		t.Fatal("the talk at 200 didn't end the quiet, or another's talk did:", q)
 	}
-	b.ContentVersion = talkBreaksVersion - 1
-	if q := quiet(); len(q) != 1 || q[0].From != 0 || q[0].To != 700 {
-		t.Fatal("an older town changed:", q)
-	}
+
 }
 
 // From version 237 lying down to sleep ends a quiet stretch, untold.
@@ -64,8 +61,5 @@ func TestSleepEndsAQuietStretch(t *testing.T) {
 	if q := quiet(); len(q) != 2 || q[0].To != 400 || q[1].From != 400 {
 		t.Fatal("going to sleep didn't end the quiet:", q)
 	}
-	b.ContentVersion = sleepBreaksVersion - 1
-	if q := quiet(); len(q) != 1 {
-		t.Fatal("an older town changed:", q)
-	}
+
 }

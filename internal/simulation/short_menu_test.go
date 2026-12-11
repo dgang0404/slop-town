@@ -37,8 +37,5 @@ func TestShortMenuAfterSmallTalk(t *testing.T) {
 	if want := []string{"How are you holding up?", "What's Lina like?"}; !slices.Equal(got, want) {
 		t.Fatal("said lines came back, or the greeting or number was offered", got)
 	}
-	b.ContentVersion = quietTalkVersion
-	if got := b.ShortChoices(player, porter, choices, []SpeechLine{NewsLine}); len(got) != len(choices) {
-		t.Fatal("older town shortened the menu")
-	}
+
 }

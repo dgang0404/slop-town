@@ -143,8 +143,5 @@ func TestKneadingTrainsCoordination(t *testing.T) {
 		after.StrengthPractice+after.Strength*100 <= before.StrengthPractice+before.Strength*100 {
 		t.Fatal("kneading didn't practise both", before.Coordination, before.CoordinationPractice, after.Coordination, after.CoordinationPractice)
 	}
-	b.ContentVersion = reportNamesVersion
-	if effect, _ := b.knead(before, view); effect.entity.CoordinationPractice != before.CoordinationPractice || effect.entity.Coordination != before.Coordination {
-		t.Fatal("an older town's kneading practised coordination")
-	}
+
 }

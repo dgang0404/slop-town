@@ -4,7 +4,7 @@ package simulation
 import "strings"
 
 // Small gestures with everyday replies (owner's target reading, 8 December
-// 2026). From replyGestureVersion, a small-talk reply in someone's voice
+// 2026). In a sized town, a small-talk reply in someone's voice
 // (everyday_voice.go) comes with what they do as they say it, kept in the
 // exchange: the porter shrugs, a friend smiles, someone irritated doesn't look
 // up. The gesture belongs to the voice, so it varies the same way, and how
@@ -12,7 +12,6 @@ import "strings"
 // the more outgoing they are, and always when irritated. Each is a
 // catalog row (gesture-id~voice) a pack can replace or leave out; without one
 // the reply is told as before.
-const replyGestureVersion = 220
 
 var replyGesturePhraseIDs = func() []string {
 	ids := []string{"dialogue-say-gesture", "dialogue-ask-gesture"}
@@ -31,7 +30,7 @@ const gestureOdds = 3
 // replyGesture is what someone does as they give this reply in this voice, if
 // they do anything this turn.
 func (b *Town) replyGesture(id, voice, speaker string, tick int64) string {
-	if b.ContentVersion < replyGestureVersion || b.griefStillsGesture(speaker, voice) { // grief_voice.go
+	if !b.sized() || b.griefStillsGesture(speaker, voice) { // grief_voice.go
 		return ""
 	}
 	if voice != "curt" && int(seededSample(b.Seed, "gesture/"+speaker+"/"+id, uint64(tick))%10) >= gestureOdds+b.Entities[speaker].Outgoing/2 {

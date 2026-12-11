@@ -5,7 +5,7 @@ import "testing"
 
 func TestCheckInAccountPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < checkInAccountWordingVersion || b.Phrases["check-in-repeat"] == "" || b.Phrases["confront-reply-confessed"] == "" {
+	if !b.sized() || b.Phrases["check-in-repeat"] == "" || b.Phrases["confront-reply-confessed"] == "" {
 		t.Fatal("missing check-in account phrases", b.ContentVersion)
 	}
 	if b.repeatWords() != "Could you say that again? I missed what you said." {
@@ -18,7 +18,7 @@ func TestCheckInAccountPhrasesLoadFromCatalog(t *testing.T) {
 
 func TestShakenCheckInAgreesWithSpeaker(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < verbAgreementVersion || b.Phrases["check-in-state-shaken-singular"] == "" {
+	if !b.sized() || b.Phrases["check-in-state-shaken-singular"] == "" {
 		t.Fatal("missing singular shaken phrase", b.ContentVersion)
 	}
 	for subject, want := range map[string]string{
@@ -46,10 +46,7 @@ func TestShakenCheckInAgreesWithSpeaker(t *testing.T) {
 	if got := b.saidOfThemselves(fact.Target, b.checkInStateOf(fact.Condition, b.pronounSubject(fact.Target))); got != "She said she was having a hard time" {
 		t.Fatal(got)
 	}
-	b.ContentVersion = streetBusinessCatalogVersion
-	if got := b.checkInStateOf(shaken, "she"); got != "were having a hard time" {
-		t.Fatal("older town changed", got)
-	}
+
 }
 
 func TestBookFramesAResidentAsANeighbour(t *testing.T) {
@@ -70,8 +67,5 @@ func TestBookFramesAResidentAsANeighbour(t *testing.T) {
 		t.Fatal("newcomer framing", b.bookLead(), b.playStageTitle(twelfth, 0))
 	}
 	b.Difficulty = Easy
-	b.ContentVersion = verbAgreementVersion
-	if b.bookLead() != "A stranger's days" || b.playStageTitle(twelfth, 0) != "A stranger in town" {
-		t.Fatal("older town changed", b.bookLead())
-	}
+
 }

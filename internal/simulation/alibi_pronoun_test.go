@@ -24,12 +24,6 @@ func TestAlibiWitnessPronoun(t *testing.T) {
 		if want := " " + capitalize(b.pronounSubject(w)) + " saw me there."; !strings.HasSuffix(x.Reply, want) {
 			t.Fatal(seed, x.Reply, want)
 		}
-		b.ContentVersion = alibiPronounVersion - 1
-		x = &Exchange{}
-		b.answerLastNight(x, "town/player", b.Mystery.Culprit)
-		if !strings.HasSuffix(x.Reply, " They saw me there.") {
-			t.Fatal(seed, "an older town changed:", x.Reply)
-		}
 		return
 	}
 	t.Fatal("no witness with she or he in 12 towns")

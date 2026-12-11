@@ -3,14 +3,9 @@ package simulation
 
 import "testing"
 
-// Before workplaceNameVersion a confectionery town keeps calling its
-// workplace the bakery; from it, catalog lines name it by its kind.
+// A confectionery town's catalog lines name its workplace by its kind.
 func TestWorkplaceNameIsVersioned(t *testing.T) {
-	b := &Town{InteriorKind: "confectionery", ContentVersion: workplaceNameVersion - 1}
-	if b.Workplace() != "bakery" || b.namedWorkplace("You enter the bakery.") != "You enter the bakery." {
-		t.Fatal("an older town changed")
-	}
-	b.ContentVersion = workplaceNameVersion
+	b := &Town{InteriorKind: "confectionery", ContentVersion: latestContentVersion}
 	if got := b.namedWorkplace("Bakery hours. In the bakery doorway, by the bakery's ovens; the baker waits."); got != "Confectionery hours. In the confectionery doorway, by the confectionery's ovens; the baker waits." {
 		t.Fatal(got)
 	}
@@ -20,14 +15,10 @@ func TestWorkplaceNameIsVersioned(t *testing.T) {
 	}
 }
 
-// The day's batch is told by what the workplace bakes from version 231;
-// an older town, or one that bakes bread, says bread.
+// The day's batch is told by what the workplace bakes; one that bakes
+// bread says bread.
 func TestWorkplaceGoodsIsVersioned(t *testing.T) {
-	b := &Town{WorkplaceGoods: "cake", ContentVersion: workplaceGoodsVersion - 1}
-	if b.breadWords() != "How's the bread today?" {
-		t.Fatal("an older town changed:", b.breadWords())
-	}
-	b.ContentVersion = workplaceGoodsVersion
+	b := &Town{WorkplaceGoods: "cake", ContentVersion: latestContentVersion}
 	if b.breadWords() != "How's the cake today?" {
 		t.Fatal(b.breadWords())
 	}

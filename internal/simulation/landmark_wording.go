@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const landmarkWordingVersion = 185
-
 var landmarkPhraseIDs = []string{
 	"scene-landmark-in-workroom", "scene-landmark-in-apartment", "scene-landmark-in-van",
 	"scene-landmark-in-basement", "scene-landmark-in-house", "scene-landmark-in-living-room",

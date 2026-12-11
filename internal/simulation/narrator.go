@@ -24,7 +24,6 @@ import (
 //     idea, 1 December 2026). The player's journal shows it under each day's
 //     heading; it states no fact, so it tells the player nothing they
 //     couldn't know. Packs can change the list.
-const narratorVersion = 79
 
 // Epigraph is a line to open a day with, and where it comes from.
 type Epigraph struct{ ID, Text, Source string }
@@ -68,7 +67,7 @@ func (b *Town) epigraphFor(day int64) Epigraph {
 // the world's a stage…” — As You Like It, Act 2, Scene 7. Empty in a town
 // made before the narrator.
 func (b *Town) DayOpening(tick int64) string {
-	if b.ContentVersion < narratorVersion || !b.MinuteClock {
+	if !b.sized() || !b.MinuteClock {
 		return ""
 	}
 	e := b.epigraphFor(townDay(tick))
@@ -83,7 +82,7 @@ type townNote struct {
 
 // note keeps a change to record, in a town that records them.
 func (b *Town) note(actor, kind string, payload EventPayload) {
-	if b.ContentVersion >= narratorVersion {
+	if b.sized() {
 		b.notes = append(b.notes, townNote{actor, kind, payload})
 	}
 }
@@ -162,7 +161,7 @@ func (b *Town) called(id string) string {
 // placeLeft is the place someone going out left, for the narrator; towns
 // from before it record no such thing.
 func (b *Town) placeLeft(floor string) string {
-	if b.ContentVersion < narratorVersion {
+	if !b.sized() {
 		return ""
 	}
 	return floor

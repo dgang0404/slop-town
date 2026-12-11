@@ -23,8 +23,6 @@ import (
 // Nothing forces it: nobody has to accuse anyone. The same rule holds for
 // everyone, though for now only the player accuses.
 const (
-	accuseVersion = 82
-
 	ActionAccuse ActionKind = "accuse"
 
 	wrongCost      = 2 // Trust the accused loses in a wrong accuser.
@@ -54,7 +52,7 @@ const (
 func (b *Town) accuse(view Observation, actor SpatialEntity, args ActionArgs) (spatialEffect, *actionFailure) {
 	m := b.Mystery
 	switch {
-	case b.ContentVersion < accuseVersion || m == nil || !m.Found:
+	case !b.sized() || m == nil || !m.Found:
 		return spatialEffect{}, b.actionUnavailable("fail-accuse-nothing", "There's nothing to accuse anyone of.")
 	case m.Solved != "" || m.Escaped || m.Outcome != "":
 		return spatialEffect{}, b.actionUnavailable("fail-accuse-ended", "It's over now.")
@@ -154,7 +152,7 @@ func (b *Town) validAccusations() error {
 	if m == nil || (m.Solved == "" && !m.Escaped && len(m.Wrong) == 0) {
 		return nil
 	}
-	if b.ContentVersion < accuseVersion || !m.Found || (m.Solved != "" && m.Escaped) || (m.Solved != "" && b.Entities[m.Solved].Kind != Actor) {
+	if !b.sized() || !m.Found || (m.Solved != "" && m.Escaped) || (m.Solved != "" && b.Entities[m.Solved].Kind != Actor) {
 		return fmt.Errorf("invalid accusation")
 	}
 	limit, spent := WrongGuesses(b.Difficulty), false
@@ -184,10 +182,10 @@ func (b *Town) motiveText() string {
 }
 
 // journalAccuseLine tells the player's accusation in the journal in their
-// own voice, from mysteryLawVersion: “I told Caspian Osei, “It was you…””.
+// own voice, in a sized town: “I told Caspian Osei, “It was you…””.
 func journalAccuseLine(b *Town, sentence string) (string, bool) {
 	rest, ok := strings.CutPrefix(sentence, "You tell ")
-	if !ok || b.ContentVersion < mysteryLawVersion || !strings.Contains(rest, ", “It was you, ") {
+	if !ok || !b.sized() || !strings.Contains(rest, ", “It was you, ") {
 		return "", false
 	}
 	return "I told " + rest, true

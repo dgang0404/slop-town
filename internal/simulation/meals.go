@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// Townsfolk eat (docs/plans/food-and-sleep.md, step 3). From mealsVersion:
+// Townsfolk eat (docs/plans/food-and-sleep.md, step 3). In a sized town:
 //   - Food within reach can be eaten where it is, loose or in an open
 //     container, by the same reach rule as taking it. Food in someone else's
 //     hands can't.
@@ -25,7 +25,6 @@ import (
 //     both, each for as long as their nature holds a pleasure (pleasure.go).
 //     A family at breakfast eats together. Someone grieving isn't lifted by it.
 const (
-	mealsVersion      = 246
 	breakfastLatest   = 10 * 60 // Breakfast is over by ten.
 	breakfastSpread   = 60      // Minutes after the eggs are laid when someone means to eat.
 	mealCompanyWithin = 60      // Minutes: someone who ate this recently shares the meal.
@@ -34,7 +33,7 @@ const (
 
 var mealsPhraseIDs = []string{"eat-together", "scene-landmark-others-living-room", "scene-landmark-others-bedroom"}
 
-func (b *Town) eatsMeals() bool { return b.ContentVersion >= mealsVersion }
+func (b *Town) eatsMeals() bool { return b.sized() }
 
 // ateToday reports whether someone has eaten on this town day.
 func (b *Town) ateToday(e SpatialEntity, tick int64) bool {
@@ -194,7 +193,7 @@ func (b *Town) breakfast(id string, e SpatialEntity, tick int64, act func(Propos
 	}
 	minute := b.ClockMinute(tick)
 	larder := b.larderOn(home.FloorID)
-	if larder != "" && b.hungerOn() && (minute >= breakfastLatest || minute < b.earliestBreakfast() && b.ContentVersion >= castHomesVersion) {
+	if larder != "" && b.hungerOn() && (minute >= breakfastLatest || minute < b.earliestBreakfast() && b.sized()) {
 		return b.supper(id, e, tick, larder, act) // hunger.go
 	}
 	if larder == "" || minute < b.earliestBreakfast() || minute >= breakfastLatest || b.skipsBreakfast(id) {
@@ -256,7 +255,7 @@ func (b *Town) addLarders() {
 
 // othersRoom is a room of a home as someone who doesn't live there names
 // it: “in the bedroom”, not “in your bedroom”. It's "" for other places, or
-// before mealsVersion, when townsfolk first stood about their rooms.
+// in a practice town, when townsfolk first stood about their rooms.
 func (b *Town) othersRoom(k PerceptionKind) string {
 	if !b.eatsMeals() {
 		return ""

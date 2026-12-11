@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"slices"
 	"strings"
 	"testing"
@@ -26,19 +25,6 @@ func untilFound(t *testing.T, seed int64) (*Coordinator, bool) {
 	return c, false
 }
 
-// Version-112 fear checks need a map generated with the original shop IDs.
-func untilFoundLegacy(t *testing.T, seed int64) (*Coordinator, bool) {
-	lists, err := ComposeContent([]Pack{mysteryPack()})
-	if err != nil {
-		t.Fatal(err)
-	}
-	c, err := (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownTown, Content: lists, beforeLocationIDs: true}).NewCoordinator(Scope{"town", "main"}, seed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return untilFoundIn(t, c)
-}
-
 // ask has the player, beside them, ask someone a line, and returns the reply.
 func ask(t *testing.T, c *Coordinator, id, request string, line SpeechLine) Result {
 	t.Helper()
@@ -50,7 +36,7 @@ func ask(t *testing.T, c *Coordinator, id, request string, line SpeechLine) Resu
 func nightSightings(b *Town, id string) []NotebookEntry {
 	var out []NotebookEntry
 	for _, e := range b.Notebooks[id] {
-		if e.Tick >= b.nightStart() && (b.ContentVersion < lastNightEndVersion || e.Tick < b.nightEnd()) && e.Reported == 0 && e.isObservation() {
+		if e.Tick >= b.nightStart() && (!b.sized() || e.Tick < b.nightEnd()) && e.Reported == 0 && e.isObservation() {
 			out = append(out, e)
 		}
 	}

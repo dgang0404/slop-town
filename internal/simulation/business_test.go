@@ -102,7 +102,7 @@ func TestADayAtWork(t *testing.T) {
 			t.Fatal(bz.Worker, k.ID, atWork[bz.Worker], hours)
 		}
 	}
-	// From needsVersion, each chooses their outing by need (needs.go):
+	// In a sized town, each chooses their outing by need (needs.go):
 	// everyone who chose the bakery or a shop went in.
 	chose := 0
 	for n := 1; n <= c.town.townsfolkCount(); n++ {
@@ -214,7 +214,6 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 			b.Entities[b.Businesses[0].Door] = d
 		},
 		"floor plan":  func(b *Town) { b.Businesses[0].Cells[1][1].Wall = true },
-		"older town":  func(b *Town) { b.ContentVersion = outingVersion },
 		"no street":   func(b *Town) { b.Street = "" },
 		"same number": func(b *Town) { b.Businesses[0].Number = b.Homes[0].Number },
 	} {

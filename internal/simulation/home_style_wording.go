@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const homeStyleWordingVersion = 190
-
 // homeSpatialFallbacks are the version-169 enter/exit lines; kept for saves below catalog gates.
 var homeSpatialFallbacks = map[string]string{
 	"spatial-home-enter-house":           "You head home to your house.",

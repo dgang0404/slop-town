@@ -8,12 +8,11 @@ package simulation
 // by what they do (“the porter”). This covers reported sightings, the
 // introductions people mention, and sightings in the journal. Older towns
 // keep their wording.
-const reportNamesVersion = 207
 
 var reportNamePhraseIDs = []string{"sighting-intro-named", "sighting-intro-named-confirm", "journal-saw-intro-named"}
 
 // namesInReports reports whether this town names people properly in reports.
-func (b *Town) namesInReports() bool { return b.ContentVersion >= reportNamesVersion }
+func (b *Town) namesInReports() bool { return b.sized() }
 
 // introducedWords is “Lina Rossi introduced herself to me.”, or the confirm
 // form “So Lina Rossi introduced herself to you?”.

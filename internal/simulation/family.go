@@ -23,8 +23,6 @@ import (
 //
 // The baker, the porter, the guest and the clerk keep their own stories.
 const (
-	familyVersion = 77
-
 	familyFondness = 6 // A family's affection never fades below this.
 	maxChildren    = 3
 )
@@ -240,7 +238,7 @@ func (b *Town) familyNames() error {
 
 // keepFamilyBonds holds a family's affection at fond or above, after fading.
 func (b *Town) keepFamilyBonds() {
-	if b.ContentVersion < familyVersion {
+	if !b.sized() {
 		return
 	}
 	for _, h := range b.Homes {
@@ -325,7 +323,7 @@ func (b *Town) validFamilies() error {
 		if e.Partner == "" && !e.Married && len(e.Parents) == 0 {
 			continue
 		}
-		if b.ContentVersion < familyVersion || !b.isTownsfolk(id) {
+		if !b.sized() || !b.isTownsfolk(id) {
 			return fmt.Errorf("invalid family for %q", id)
 		}
 		p := b.Entities[e.Partner]

@@ -5,7 +5,7 @@ import "testing"
 
 func TestSceneLocationPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < sceneLocationWordingVersion || b.Phrases["visible-location-to"] == "" {
+	if !b.sized() || b.Phrases["visible-location-to"] == "" {
 		t.Fatal("missing scene location phrases", b.ContentVersion)
 	}
 	if b.relativeLocationPhrase(CellPosition{}, CellPosition{}) != "here" {

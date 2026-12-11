@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// playerSeededStatsVersion draws the player's starting stats from the seed on
-// a sized town, as residents get theirs. Difficulty still sets them on practice
-// towns and before this version. Role nudges from version 139 apply after.
-const playerSeededStatsVersion = 140
-
+// A sized town draws the player's starting stats from the seed, as residents
+// get theirs. Difficulty sets them in practice towns. Role nudges apply after.
 func (b *Town) seedsPlayerStats() bool {
-	return b.ContentVersion >= playerSeededStatsVersion && b.Town != ""
+	return b.sized() && b.Town != ""
 }
 
 // seedPlayerStats fills e with the player's drawn starting stats before role nudges.

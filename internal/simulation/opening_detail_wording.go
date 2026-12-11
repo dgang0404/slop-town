@@ -3,8 +3,6 @@ package simulation
 
 import "strings"
 
-const openingDetailWordingVersion = 163
-
 var openingDetailPhraseIDs = []string{
 	"setting-town-workplace-age",
 	"setting-town-shop-opened",
@@ -20,7 +18,7 @@ var openingDetailPhraseIDs = []string{
 func (b *Town) workplaceAgeLine(years string) string {
 	workplace := b.workplaceKind()
 	fallback := "The " + workplace + " has stood here for " + years + " years"
-	if b.ContentVersion >= openingDetailWordingVersion {
+	if b.sized() {
 		return b.fillPhrase("setting-town-workplace-age", fallback, map[string]string{
 			"workplace": workplace,
 			"years":     years,
@@ -32,7 +30,7 @@ func (b *Town) workplaceAgeLine(years string) string {
 func (b *Town) shopAgeLine(shop, years string, first bool) string {
 	if first {
 		fallback := "the " + shop + " opened " + years + " years ago"
-		if b.ContentVersion >= openingDetailWordingVersion {
+		if b.sized() {
 			return b.fillPhrase("setting-town-shop-opened", fallback, map[string]string{
 				"shop":  shop,
 				"years": years,
@@ -41,7 +39,7 @@ func (b *Town) shopAgeLine(shop, years string, first bool) string {
 		return fallback
 	}
 	fallback := "the " + shop + " " + years
-	if b.ContentVersion >= openingDetailWordingVersion {
+	if b.sized() {
 		return b.fillPhrase("setting-town-shop-age", fallback, map[string]string{
 			"shop":  shop,
 			"years": years,
@@ -52,7 +50,7 @@ func (b *Town) shopAgeLine(shop, years string, first bool) string {
 
 func (b *Town) lastingQuarrelLine(one, other, when string) string {
 	fallback := one + " and " + other + " haven't got on since they quarrelled, " + when + "."
-	if b.ContentVersion >= openingDetailWordingVersion {
+	if b.sized() {
 		return b.fillPhrase("setting-lasting-quarrel", "{one} and {other} haven't got on since they quarrelled, {when}.", map[string]string{
 			"one": one, "other": other, "when": when,
 		})
@@ -62,7 +60,7 @@ func (b *Town) lastingQuarrelLine(one, other, when string) string {
 
 func (b *Town) lastingMarriageLine(couple, when string) string {
 	fallback := couple + " married " + when + "."
-	if b.ContentVersion >= openingDetailWordingVersion {
+	if b.sized() {
 		return b.fillPhrase("setting-lasting-married", "{couple} married {when}.", map[string]string{
 			"couple": couple, "when": when,
 		})
@@ -78,7 +76,7 @@ func (b *Town) mysteryNarrationText(moment string, fill map[string]string) strin
 		if n.ID != moment {
 			continue
 		}
-		if b.ContentVersion >= openingDetailWordingVersion {
+		if b.sized() {
 			vars := map[string]string{}
 			for k, v := range fill {
 				vars[strings.Trim(k, "{}")] = v

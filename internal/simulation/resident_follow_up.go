@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// Residents follow the thread too (same rules for players and NPCs). From
-// residentFollowUpVersion, when two coworkers talk and nothing more pressing
+// Residents follow the thread too (same rules for players and NPCs). In a sized
+// town, when two coworkers talk and nothing more pressing
 // comes first (a rumor, a correction, a report), a thoughtful one may ask the
 // other what's on their mind instead of checking in: a seeded chance, once a
 // round, of one in three, and only when the other has a memory to tell. If
@@ -10,13 +10,12 @@ package simulation
 // what happened and what that person is like, with the same questions and
 // answers the player gets, through the same speech rules. A thread followed
 // to its end isn't reopened the same day.
-const residentFollowUpVersion = 214
 
 const residentMindOdds = 3
 
 // residentFollowUp is a resident's follow-up or mind question, if they ask one now.
 func (b *Town) residentFollowUp(view Observation, listener string, tick int64) (spatialEffect, bool) {
-	if b.ContentVersion < residentFollowUpVersion {
+	if !b.sized() {
 		return spatialEffect{}, false
 	}
 	saved := b.now
@@ -45,13 +44,11 @@ func (b *Town) residentFollowUp(view Observation, listener string, tick int64) (
 	return effect, fail == nil
 }
 
-// At the table too (tableFollowUpVersion). The two at the second table follow
+// At the table too. The two at the second table follow
 // the same rule when nothing more pressing comes up between them, in place of
 // the usual question.
-const tableFollowUpVersion = 215
-
 func (b *Town) tableFollowUp(primary Event, speaker, listener string) (spatialEffect, bool) {
-	if b.ContentVersion < tableFollowUpVersion {
+	if !b.sized() {
 		return spatialEffect{}, false
 	}
 	view, err := b.Observe(primary.Scope, speaker)

@@ -19,7 +19,7 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 		phrase := b.handMovementPhrase(s)
 		return b.fillPhrase("journal-saw-hand", "I saw "+phrase+".", map[string]string{"phrase": phrase})
 	case ActionIntroduce:
-		self := b.reflexiveFrom(narrationPronounVersion, s.Actor.Ref)
+		self := b.pronounReflexive(s.Actor.Ref)
 		if b.namesInReports() && s.Actor.Ref != "" {
 			return b.introducedWords(s.Actor.Ref, self, false, true) // report_names.go
 		}
@@ -53,7 +53,7 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 			return b.fillPhrase("journal-saw-fall", "I saw "+s.Actor.Name+" fall.",
 				map[string]string{"who": s.Actor.Name})
 		}
-		object := b.objectFrom(narrationPronounVersion, s.Actor.Ref)
+		object := b.pronounObject(s.Actor.Ref)
 		fallback := "I saw " + s.Actor.Name + " fall, with " + s.Target.Name + " beside " + object + "."
 		return b.fillPhrase("journal-saw-fall-with", fallback, map[string]string{
 			"who": s.Actor.Name, "by": s.Target.Name, "object": object,

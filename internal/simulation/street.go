@@ -23,10 +23,9 @@ import (
 // walking that trains endurance: that still comes from the bakery's own
 // squares.
 const (
-	streetVersion = 74
-	streetWalk    = 1 // The column the street runs down.
-	westPlots     = 0 // The column of the west side's front doors.
-	eastPlots     = 2 // The column of the east side's front doors.
+	streetWalk = 1 // The column the street runs down.
+	westPlots  = 0 // The column of the west side's front doors.
+	eastPlots  = 2 // The column of the east side's front doors.
 )
 
 // streetNames are the base game's street names.
@@ -55,7 +54,7 @@ func (b *Town) StreetName() string {
 
 // streetRows is how many rows the street adds south of the corner.
 func (b *Town) streetRows() int {
-	if b.ContentVersion < streetVersion || b.Town == "" {
+	if !b.sized() || b.Town == "" {
 		return 0
 	}
 	if len(b.SideStreets) > 0 {
@@ -128,7 +127,6 @@ func (b *Town) streetRow() []TownCell {
 
 // addStreet lays the street out, and gives each townsperson's home a door on it.
 func (b *Town) addStreet() {
-	b.ContentVersion = max(b.ContentVersion, streetVersion)
 	names := b.streetNameList()
 	b.Street = names[seededSample(b.Seed, "street/name", 0)%uint64(len(names))].ID
 	// A town too big for one street has side streets (side_streets.go).

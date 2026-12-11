@@ -9,8 +9,6 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
-const jobDutyVersion = 123
-
 func validateJobDefinitions(posts []catalog.StaffPost, jobs map[string]catalog.Job) error {
 	for _, post := range posts {
 		if _, ok := jobs[post.Role]; !ok {
@@ -54,7 +52,7 @@ func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 	case "entrance":
 		id, kind = b.streetDoorID(), Door
 	case "bench":
-		if b.Town == "" && b.ContentVersion < roomContentVersion {
+		if b.Town == "" && !b.sized() {
 			return inReach(at, b.PrepCell)
 		}
 		id, kind = url.PathEscape(b.WorldID)+"/prep-bench", Bench

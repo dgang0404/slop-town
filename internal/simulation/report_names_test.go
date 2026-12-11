@@ -13,7 +13,7 @@ func TestReportsNamePeopleProperly(t *testing.T) {
 	porter = "town/" + porter
 	utensil := b.startingUtensilID()
 	utensilName := b.Entities[utensil].Name
-	self := b.reflexiveFrom(narrationPronounVersion, lina)
+	self := b.pronounReflexive(lina)
 	cases := []struct{ got, want string }{
 		{b.sightingWords(NotebookEntry{Subject: player, Action: ActionRest}, guest, false), "I saw " + me + " sit down."},
 		{b.sightingWords(NotebookEntry{Subject: player, Action: ActionTake, Target: utensil}, guest, false), "I saw " + me + " take the " + utensilName + "."},
@@ -28,8 +28,5 @@ func TestReportsNamePeopleProperly(t *testing.T) {
 			t.Errorf("got %q, want %q", tc.got, tc.want)
 		}
 	}
-	b.ContentVersion = handTaskVersion
-	if got := b.sightingWords(NotebookEntry{Subject: player, Action: ActionRest}, guest, false); got != "I saw the player sit down." {
-		t.Fatal("older town changed its wording", got)
-	}
+
 }

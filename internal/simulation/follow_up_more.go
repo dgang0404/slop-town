@@ -2,7 +2,7 @@
 package simulation
 
 // More of the thread (owner decision, 7 December 2026: more follow-ups).
-// From followUpMoreVersion:
+// In a sized town:
 //   - Someone who has died is asked about in the past: “What was Lina Rossi
 //     like?”, and remembered so: “I was fond of her. I miss her.”
 //   - A lie found out: “What did they tell you?” “Something they said they'd
@@ -10,7 +10,6 @@ package simulation
 //   - A wedding: “How did you two meet?” How they met isn't kept, so the
 //     answer is in their nature and claims nothing: someone outgoing got
 //     talking and never stopped; anyone else says it took a while to notice.
-const followUpMoreVersion = 213
 
 var followUpMorePhraseIDs = []string{
 	"follow-up-like-past", "like-was-fond", "like-was-trust", "like-was-wary", "like-was-unsure",
@@ -19,7 +18,7 @@ var followUpMorePhraseIDs = []string{
 
 // pastTense reports whether someone is asked about in the past.
 func (b *Town) pastTense(about string) bool {
-	return b.ContentVersion >= followUpMoreVersion && b.Entities[about].Dead
+	return b.sized() && b.Entities[about].Dead
 }
 
 func (b *Town) likeQuestion(who, about string) string {
@@ -31,7 +30,7 @@ func (b *Town) likeQuestion(who, about string) string {
 
 // pastLikeReply is the listener's view of someone who has died.
 func (b *Town) pastLikeReply(listener, about string) string {
-	them := b.objectFrom(narrationPronounVersion, about)
+	them := b.pronounObject(about)
 	vars := map[string]string{"them": them}
 	switch {
 	case b.distrusts(listener, about):
@@ -46,7 +45,7 @@ func (b *Town) pastLikeReply(listener, about string) string {
 
 // moreThingLine is the question about a lie or a wedding.
 func (b *Town) moreThingLine(m KeptMemory) string {
-	if b.ContentVersion < followUpMoreVersion {
+	if !b.sized() {
 		return ""
 	}
 	switch m.Kind {
@@ -59,7 +58,7 @@ func (b *Town) moreThingLine(m KeptMemory) string {
 }
 
 func (b *Town) moreThingReply(listener string, m KeptMemory) (string, bool) {
-	if b.ContentVersion < followUpMoreVersion {
+	if !b.sized() {
 		return "", false
 	}
 	switch m.Kind {

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const mysteryPackWordingVersion = 176
-
 func (b *Town) mysteryPackPhraseIDs() []string {
 	if b.Content == nil {
 		return nil

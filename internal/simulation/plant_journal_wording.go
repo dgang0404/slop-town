@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const plantJournalWordingVersion = 184
-
 var plantJournalPhraseIDs = []string{
 	"journal-plant-new-leaves", "journal-plant-clipped-stems",
 	"scene-location-at-landmark", "examine-landmark-suffix",

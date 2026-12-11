@@ -5,7 +5,7 @@ import "fmt"
 
 // Talking about the eggs (docs/plans/food-and-sleep.md, step 4; the owner's
 // decision of 9 December 2026: “the eggs are a bit silly, and people know
-// it”). From eggTalkVersion, anyone who has seen the coop or an egg can
+// it”). In a sized town, anyone who has seen the coop or an egg can
 // remark on it: “Isn't it odd, a sheep laying a lamb stew egg?” The animal
 // and dish are drawn from the town's own coop, afresh each day.
 //
@@ -21,8 +21,7 @@ import "fmt"
 // Nobody is asked about eggs while they're grieving. The words come from
 // the catalog.
 const (
-	eggTalkVersion = 250
-	eggIntent      = "ask_eggs"
+	eggIntent = "ask_eggs"
 )
 
 // EggLine remarks on the eggs.
@@ -46,7 +45,7 @@ func init() {
 	}
 }
 
-func (b *Town) eggTalk() bool { return b.ContentVersion >= eggTalkVersion && b.laysEggs() }
+func (b *Town) eggTalk() bool { return b.sized() && b.laysEggs() }
 
 // knowsEggs reports whether someone has seen the coop or an egg.
 func (b *Town) knowsEggs(id string) bool {

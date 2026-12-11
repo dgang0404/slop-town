@@ -10,7 +10,7 @@ const (
 	needsSeat workCondition = "needs_rest"
 	resting   workCondition = "resting"
 	relieved  workCondition = "relieved"
-	shaken    workCondition = "shaken" // Low in spirits, from talkPauseVersion (talk_pause.go).
+	shaken    workCondition = "shaken" // Low in spirits, in a sized town (talk_pause.go).
 )
 
 var checkInRemembered = map[workCondition]string{
@@ -22,12 +22,12 @@ var checkInRemembered = map[workCondition]string{
 }
 
 // conditionOf is how someone would say they're holding up: their work
-// condition, or, from talkPauseVersion, shaken when their spirits are low,
+// condition, or, in a sized town, shaken when their spirits are low,
 // as after a death in town.
 func (b *Town) conditionOf(id string) workCondition {
 	e := b.Entities[id]
 	c := e.workCondition()
-	if c == doingFine && b.ContentVersion >= talkPauseVersion && b.feelsLow(e) {
+	if c == doingFine && b.sized() && b.feelsLow(e) {
 		return shaken
 	}
 	return c
@@ -117,15 +117,15 @@ func (b *Town) checkInAccount(e NotebookEntry, hearer string, confirm bool) stri
 			state = b.checkInStateOf(e.Condition, "you")
 			return b.fillPhrase("check-in-report-i-on-you", "I checked in on "+who+". You said you "+state+".", map[string]string{"who": who, "state": state})
 		}
-		state = b.checkInStateOf(e.Condition, b.subjectFrom(narrationPronounVersion, e.Subject))
-		said := b.saidFrom(narrationPronounVersion, e.Subject, state) + "."
+		state = b.checkInStateOf(e.Condition, b.pronounSubject(e.Subject))
+		said := b.saidOfThemselves(e.Subject, state) + "."
 		return b.fillPhrase("check-in-report-i-on-other", "I checked in on "+who+". "+said, map[string]string{"who": who, "said": said})
 	}
 	if aboutHearer {
 		return b.fillPhrase("check-in-report-on-me", "You checked in on me. I told you I "+state+".", map[string]string{"state": state})
 	}
-	return b.fillPhrase("check-in-report-other-on-me", "The "+name+" checked in on me. I told "+b.objectFrom(narrationPronounVersion, e.Subject)+" I "+state+".",
-		map[string]string{"name": name, "object": b.objectFrom(narrationPronounVersion, e.Subject), "state": state})
+	return b.fillPhrase("check-in-report-other-on-me", "The "+name+" checked in on me. I told "+b.pronounObject(e.Subject)+" I "+state+".",
+		map[string]string{"name": name, "object": b.pronounObject(e.Subject), "state": state})
 }
 
 func (b *Town) earlyAnswerWords(fact NotebookEntry, owner, speaker string) (string, bool) {
@@ -345,8 +345,8 @@ func (b *Town) asideWords(fact NotebookEntry) string {
 	if !fact.Yielded {
 		return heard
 	}
-	return heard + b.fillPhrase("check-in-aside-yield", " The "+b.Entities[fact.Target].Name+" let "+b.objectFrom(narrationPronounVersion, fact.Subject)+" go first.",
-		map[string]string{"target": b.Entities[fact.Target].Name, "subject": b.objectFrom(narrationPronounVersion, fact.Subject)})
+	return heard + b.fillPhrase("check-in-aside-yield", " The "+b.Entities[fact.Target].Name+" let "+b.pronounObject(fact.Subject)+" go first.",
+		map[string]string{"target": b.Entities[fact.Target].Name, "subject": b.pronounObject(fact.Subject)})
 }
 
 func (b *Town) stoodWords(fact NotebookEntry, speaker string) string {
@@ -359,7 +359,7 @@ func (b *Town) stoodWords(fact NotebookEntry, speaker string) string {
 
 func (b *Town) overheardCheckIn(e NotebookEntry) string {
 	if e.Open {
-		sub := b.subjectFrom(narrationPronounVersion, e.Target)
+		sub := b.pronounSubject(e.Target)
 		verb := "were"
 		if sub != "they" {
 			verb = "was"
@@ -375,7 +375,7 @@ func (b *Town) overheardCheckIn(e NotebookEntry) string {
 
 func (b *Town) overheardAccount(e NotebookEntry, aboutAsker, aboutListener, confirm bool) string {
 	whoAsked, whoAnswered := "the "+b.Entities[e.Subject].Name, "the "+b.Entities[e.Target].Name
-	state := b.checkInStateOf(e.Condition, b.subjectFrom(narrationPronounVersion, e.Target))
+	state := b.checkInStateOf(e.Condition, b.pronounSubject(e.Target))
 	if confirm {
 		if aboutAsker {
 			whoAsked = "me"
@@ -393,7 +393,7 @@ func (b *Town) overheardAccount(e NotebookEntry, aboutAsker, aboutListener, conf
 	if aboutListener {
 		whoAnswered = "you"
 	}
-	said := b.saidFrom(narrationPronounVersion, e.Target, state) + "."
+	said := b.saidOfThemselves(e.Target, state) + "."
 	return b.fillPhrase("overheard-account-report",
 		"I heard "+whoAsked+" check in on "+whoAnswered+". "+said,
 		map[string]string{"asked": whoAsked, "answered": whoAnswered, "said": said})

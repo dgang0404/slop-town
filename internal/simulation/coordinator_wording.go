@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const coordinatorWordingVersion = 179
-
 var coordinatorPhraseIDs = []string{
 	"confront-prompt",
 	"check-in-aside-witness-sit", "check-in-aside-witness-claim",

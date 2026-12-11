@@ -98,7 +98,4 @@ func TestALoudSoundWakesALightSleeper(t *testing.T) {
 	if light == 0 || heavy == 0 {
 		t.Fatal("everyone sleeps alike:", light, heavy)
 	}
-	if old := (&Town{ContentVersion: nightVersion - 1, MinuteClock: true}); old.nightOn() {
-		t.Fatal("an older town has nights")
-	}
 }

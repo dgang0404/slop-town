@@ -72,7 +72,4 @@ func TestEggTalkNeedsTheEggs(t *testing.T) {
 		t.Fatal("a remark on eggs never seen")
 	}
 	b.FirstSeen = saved
-	if old := (&Town{ContentVersion: eggTalkVersion - 1}); old.eggTalk() {
-		t.Fatal("an older town talks about eggs")
-	}
 }

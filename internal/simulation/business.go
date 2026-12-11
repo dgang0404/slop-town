@@ -26,8 +26,6 @@ import (
 // instead of the bakery, as the seed decides. Nothing is bought or sold yet:
 // that waits for the economy.
 const (
-	businessVersion = 76
-
 	maxBusinesses = 10
 	workLead      = 30 // A worker sets off with up to this many minutes to spare, less ten.
 	shopFloorPlan = "#####/#e..#/#...#/#####"
@@ -181,7 +179,7 @@ func (b *Town) addBusinesses(chosen int) error {
 		// two forges, say (staff.go).
 		n = min(chosenOr(chosen, min(b.seededBusinesses(), len(kinds))), len(workers))
 	}
-	if b.ContentVersion < locationIDVersion || len(kinds) == 0 {
+	if !b.sized() || len(kinds) == 0 {
 		n = min(n, len(kinds))
 	}
 	if chosen > n || chosen < -1 {
@@ -228,7 +226,7 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 	switch {
 	case at.FloorID == bz.FloorID:
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
-	case b.ContentVersion >= busyStreetVersion && !b.outdoors(at) && b.businessAt(at) != nil && b.businessAt(at).FloorID != b.FloorID:
+	case b.sized() && !b.outdoors(at) && b.businessAt(at) != nil && b.businessAt(at).FloorID != b.FloorID:
 		return b.goOut(actorID, actor) // From one shop to another: out first (long_wait.go).
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
@@ -287,14 +285,14 @@ func (b *Town) validBusinesses() error {
 	if b.station() != nil {
 		most++ // The station besides (law.go).
 	}
-	if b.ContentVersion < businessVersion || b.Town == "" || len(b.Businesses) > most {
+	if !b.sized() || b.Town == "" || len(b.Businesses) > most {
 		return fmt.Errorf("invalid businesses")
 	}
 	kinds, workers := map[string]bool{}, map[string]bool{}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
-		if k.ID == "" || (b.ContentVersion < locationIDVersion && kinds[k.ID]) || bz.FloorID != b.shopFloorID(i, k.ID) || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
+		if k.ID == "" || (!b.sized() && kinds[k.ID]) || bz.FloorID != b.shopFloorID(i, k.ID) || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
 			return fmt.Errorf("invalid business %q", bz.Kind)
 		}
 		kinds[k.ID], workers[bz.Worker] = true, true

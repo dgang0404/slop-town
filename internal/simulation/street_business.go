@@ -8,8 +8,6 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
-const streetBusinessCatalogVersion = 193
-
 func catalogBusinessKinds(rows []catalog.StreetBusiness) []BusinessKind {
 	kinds := make([]BusinessKind, len(rows))
 	for i, row := range rows {
@@ -48,7 +46,7 @@ func (setup TownSetup) streetBusinessKinds() ([]BusinessKind, error) {
 }
 
 func (b *Town) applyStreetBusinesses(setup TownSetup) error {
-	if setup.Town == "" || setup.beforeFamilies || setup.beforeLocationIDs || setup.LegacyRoom {
+	if setup.Town == "" || setup.LegacyRoom {
 		return nil
 	}
 	kinds, err := setup.streetBusinessKinds()

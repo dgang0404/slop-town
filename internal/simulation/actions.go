@@ -71,10 +71,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			offer(ActionWater, args)
 			offer(ActionHarvest, args)
 		case Actor:
-			if b.ContentVersion >= greetingsVersion && b.familiarGreeting(actorID, target.Ref) {
+			if b.sized() && b.familiarGreeting(actorID, target.Ref) {
 				offer(ActionGreet, args)
 			}
-			if b.ContentVersion < greetingsVersion || !b.familiar(target.Ref, actorID) {
+			if !b.sized() || !b.familiar(target.Ref, actorID) {
 				offer(ActionIntroduce, args)
 			}
 			if lines := b.dialogueChoices(view, target.Ref, true); len(lines) > 0 {
@@ -132,10 +132,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionWait, ActionArgs{})
 	offer(ActionRest, ActionArgs{})
 	offer(ActionListen, ActionArgs{})
-	if b.ContentVersion >= lookAroundVersion {
+	if b.sized() {
 		offer(ActionSearch, ActionArgs{}) // look_around.go
 	}
-	if b.ContentVersion >= bakingContentVersion && (b.ContentVersion < everydayVersion || view.hasTarget(url.PathEscape(b.WorldID)+"/prep-bench")) && b.atPrepBench(actorID) {
+	if b.ContentVersion >= bakingContentVersion && (!b.sized() || view.hasTarget(url.PathEscape(b.WorldID)+"/prep-bench")) && b.atPrepBench(actorID) {
 		offer(ActionKnead, ActionArgs{})
 	}
 	if b.Entities[actorID].HiddenBehind != "" {

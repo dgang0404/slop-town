@@ -30,10 +30,6 @@ func TestCloseFamilyByFirstName(t *testing.T) {
 				if other := b.sightingWords(fact, "town/player", false); !strings.Contains(other, full) {
 					t.Fatal(seed, "told without a teller, the name changed:", other)
 				}
-				b.ContentVersion = familyNamesVersion - 1
-				if old := b.sightingWordsBy(fact, teller, "town/player", false); !strings.Contains(old, full) {
-					t.Fatal(seed, "an older town changed:", old)
-				}
 				return
 			}
 		}

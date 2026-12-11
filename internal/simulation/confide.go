@@ -6,8 +6,8 @@ import (
 	"slices"
 )
 
-// Overhearing a confidence (docs/plans/depth.md, step 4, road 5). From
-// confideVersion, a culprit who fears someone (fear.go) needs to tell
+// Overhearing a confidence (docs/plans/depth.md, step 4, road 5). In a sized
+// town, a culprit who fears someone (fear.go) needs to tell
 // someone, and by the ordinary rules of hearing, others may overhear:
 //   - The confidant is the one person the culprit trusts most, at least as
 //     far as trusting their word (trust.go), among the living. With nobody
@@ -34,7 +34,6 @@ import (
 //
 // A confidence names no place or weapon, so the case still has to be put
 // together.
-const confideVersion = 106
 
 const confideIntent = "confide"
 
@@ -62,7 +61,7 @@ func (b *Town) confidant() string {
 // confiding reports whether the culprit is out to tell their confidant now.
 func (b *Town) confiding(tick int64) bool {
 	m := b.Mystery
-	if b.ContentVersion < confideVersion || m == nil || !m.Found || len(m.Feared) == 0 || m.Confided != "" || m.Solved != "" || m.Escaped {
+	if !b.sized() || m == nil || !m.Found || len(m.Feared) == 0 || m.Confided != "" || m.Solved != "" || m.Escaped {
 		return false
 	}
 	if !b.fearWayOf(m.Culprit).confides {
@@ -159,7 +158,7 @@ func confessionWords(victim string) string {
 // anyone round a corner within a voice's carry, the words alone.
 func (b *Town) noteConfidence(event Event) {
 	m := b.Mystery
-	if b.ContentVersion < confideVersion || m == nil || event.Payload.Dialogue.Statement.Intent != confideIntent {
+	if !b.sized() || m == nil || event.Payload.Dialogue.Statement.Intent != confideIntent {
 		return
 	}
 	next := *m
@@ -224,7 +223,7 @@ func (b *Town) throughDoor(listener string) string {
 // confessionHeard is a memory of the confidence in words: who told whom, or
 // only the words.
 func (b *Town) confessionHeard(n NotebookEntry) string {
-	if b.ContentVersion >= griefConfessionWordingVersion {
+	if b.sized() {
 		return b.confessionHeardLine(n)
 	}
 	words := confessionWords(b.Entities[n.Confessed].Name)
@@ -236,6 +235,6 @@ func (b *Town) confessionHeard(n NotebookEntry) string {
 
 func (b *Town) validConfession(owner string, n NotebookEntry) bool {
 	m := b.Mystery
-	return n.Confessed == "" || b.ContentVersion >= confideVersion && m != nil && n.Confessed == m.Victim && n.Action == ActionSpeak &&
+	return n.Confessed == "" || b.sized() && m != nil && n.Confessed == m.Victim && n.Action == ActionSpeak &&
 		owner != m.Culprit && !n.Murmur && !n.Missed && (n.Fragment || n.Subject == m.Culprit)
 }

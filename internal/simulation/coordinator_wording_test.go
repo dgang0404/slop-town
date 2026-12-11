@@ -5,7 +5,7 @@ import "testing"
 
 func TestCoordinatorPhrasesLoadFromCatalog(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if b.ContentVersion < coordinatorWordingVersion || b.Phrases["confront-prompt"] == "" || b.Phrases["plant-label-dry"] == "" {
+	if !b.sized() || b.Phrases["confront-prompt"] == "" || b.Phrases["plant-label-dry"] == "" {
 		t.Fatal("missing coordinator phrases", b.ContentVersion)
 	}
 	label, _, state := b.plantConditionAppearance(soilDry, "mint")

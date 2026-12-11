@@ -37,13 +37,3 @@ func TestAThingFirstSeen(t *testing.T) {
 		t.Fatal("first sightings don't restore")
 	}
 }
-
-func TestOlderTownsSayThe(t *testing.T) {
-	b := &Town{ContentVersion: firstSightVersion - 1, FirstSeen: map[string]map[string]int64{"x": {"y": 1}}}
-	if b.validFirstSeen() == nil {
-		t.Fatal("first sightings in an older town")
-	}
-	if b.firstSight("x", "z") {
-		t.Fatal("a first sight in an older town")
-	}
-}

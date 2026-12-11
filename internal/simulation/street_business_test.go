@@ -35,7 +35,7 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	seen := map[string]bool{}
 	for seed := range int64(24) {
 		b := townWith(t, seed, TownTown, 0, -1, nil).town
-		if len(b.CatalogBusinesses) != smallTownBusinesses || b.ContentVersion < streetBusinessCatalogVersion {
+		if len(b.CatalogBusinesses) != smallTownBusinesses || !b.sized() {
 			t.Fatal(seed, len(b.CatalogBusinesses), b.ContentVersion)
 		}
 		for i := range b.Businesses {

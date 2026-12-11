@@ -2,8 +2,6 @@
 // Code generated from cmd/sloptown/journal.en.json recap voices; do not edit by hand.
 package simulation
 
-const journalRecapVoiceWordingVersion = 157
-
 var journalRecapVoicePhraseIDs = []string{
 	"recap-voice-low-beat-met",
 	"recap-voice-low-beat-death",

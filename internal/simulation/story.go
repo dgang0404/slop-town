@@ -215,7 +215,7 @@ func (b *Town) dayPart(from, to int64) string {
 	if p := part(from); p == part(to-1) {
 		return p
 	}
-	if b.ContentVersion >= heardSympathyVersion {
+	if b.sized() {
 		return b.mostlyPart(from, to, part) // heard_sympathy.go
 	}
 	return QuietDay
