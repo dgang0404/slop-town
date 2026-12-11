@@ -1,0 +1,70 @@
+{
+  "directory": "assets/tiles/kenney-1bit/",
+  "symbols": {
+    "@": {
+      "label": "You",
+      "image": "24-0.png",
+      "color": "#ffcf80"
+    },
+    "a": {
+      "label": "Someone",
+      "image": "25-1.png",
+      "color": "#c4e0dc"
+    },
+    "#": {
+      "label": "Wall",
+      "image": "10-17.png",
+      "color": "#a59f90"
+    },
+    "+": {
+      "label": "Closed door",
+      "image": "5-9.png",
+      "color": "#dfae79"
+    },
+    "/": {
+      "label": "Open door",
+      "image": "6-9.png",
+      "color": "#dfae79"
+    },
+    ".": {
+      "label": "Open ground",
+      "image": "1-0.png",
+      "color": "#6b7b6e"
+    },
+    "?": {
+      "label": "Out of sight",
+      "image": "0-0.png",
+      "color": "#293532"
+    },
+    "T": {
+      "label": "Phone",
+      "image": "46-0.png",
+      "color": "#a2cbd1"
+    },
+    "C": {
+      "label": "Closed box",
+      "image": "8-6.png",
+      "color": "#d99d73"
+    },
+    "c": {
+      "label": "Open box",
+      "image": "9-6.png",
+      "color": "#d99d73"
+    },
+    "y": {
+      "label": "Planter",
+      "image": "0-2.png",
+      "color": "#b7ca8a"
+    },
+    "Y": {
+      "label": "Planter in leaf",
+      "image": "2-2.png",
+      "color": "#a8d878"
+    },
+    "*": {
+      "label": "Thing",
+      "image": "32-10.png",
+      "color": "#d9ceb2"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slop Town</title>
+  <link rel="stylesheet" href="view.css">
+  <script type="module" src="view.js"></script>
+</head>
+<body>
+<header>
+  <h1>Slop Town</h1>
+  <button id="show-credits">Art credits</button>
+</header>
+<main>
+  <section class="panel">
+    <div class="heading"><h2>Town map</h2><span aria-hidden="true">↑ N</span></div>
+    <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys to walk and Space to wait.">
+      <div id="map" role="table" aria-label="Observed squares"></div>
+    </div>
+    <details><summary>Map key</summary><div id="legend"></div></details>
+  </section>
+  <aside>
+    <section class="panel controls">
+      <h2>Walk or wait</h2>
+      <div class="pad" aria-label="Movement">
+        <button data-key="north" aria-label="Walk north">↑</button>
+        <button data-key="west" aria-label="Walk west">←</button>
+        <button data-key="wait">Wait</button>
+        <button data-key="east" aria-label="Walk east">→</button>
+        <button data-key="south" aria-label="Walk south">↓</button>
+      </div>
+      <p>Arrow keys to walk · Space to wait</p>
+      <p id="status" role="status"></p>
+      <button id="retry" hidden>Retry turn</button>
+    </section>
+    <section class="panel scene"><h2>Around you</h2><div id="observation" tabindex="0"></div></section>
+  </aside>
+</main>
+<dialog id="credits">
+  <h2>Art credits</h2><p id="credit-text"></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+</body></html>
