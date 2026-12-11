@@ -8,10 +8,7 @@ time
 go out
 look
 walk to arjun walsh
-walk to the walsh door
-knock on the walsh door
-walk to ivan walsh
-look
+go into the police station
 talk to ivan walsh
 1
 cancel
@@ -19,3 +16,4 @@ wait until evening
 wait until evening
 wait until evening
 story
+quit

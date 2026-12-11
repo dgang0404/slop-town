@@ -2,14 +2,14 @@
 
 **Written after playing — summary and findings, not game output.**
 
-The law comes ([law and combat, step 3](../plans/law-and-combat.md)), at version 265, in the same town of 16 as [the constable](town-42-the-constable.md). It runs the base game with no mod, on easy and in the tidy layout. It was played live, a command at a time.
+The law comes ([law and combat, step 3](../plans/law-and-combat.md)). It was recorded again at the old-save clean-up (11 December 2026), at version 269, in the same town of 16 as [the constable](town-42-the-constable.md). It runs the base game with no mod, on easy and in the tidy layout. It was played live, a command at a time.
 
 **What happened.**
-- **Morning, outside the bakery.** The player attacks Lina Rossi twice. Both blows land, and Lina hits back once. An officer sees it, and every officer is sent for: Julia Achterberg comes out of the station, and Caspian Achterberg comes off the beat.
-- **Getting away.** The player goes home. A few minutes later there's a knock at the door. Julia is on the step and walks the player to the police station's cell. Two wounds dealt make three hours.
-- **In the cell.** The door is locked. The player shouts for help, and Julia comes over to ask what the trouble is, then says not to shout for nothing.
+- **Morning, outside the bakery.** The player attacks Lina Rossi twice. Both blows land, and Lina hits back once.
+- **Getting away.** The player goes home. Within half an hour there's a knock at the door. Julia Achterberg is on the step, "There you are. You're coming with me.", and walks the player to the police station's cell. Two wounds dealt make three hours.
+- **In the cell.** The station's brass hourglass is offered, and the player refuses it. The door is locked when they try to go out. They shout for help, and Julia comes over to ask what the trouble is, then says not to shout for nothing.
 - **Let out.** At the end of the three hours an officer unlocks the cell, and the player is out on the street in front of the station.
-- **The journal** keeps it: "Julia Achterberg took me away to the cell." and "An officer let me out of the cell."
+- **The journal** keeps it: "Julia Achterberg took me away to the cell.", "I turned away from a brass hourglass, and chose to serve my time." and "An officer let me out of the cell."
 
 **Still to fix.**
 - Julia is "smiling" while locking the player up: an officer's mood shows on their face whatever they're doing.
@@ -66,6 +66,8 @@ You wait.
   • You notice the baker inside the bakery, a familiar face.
   • You notice Kenji Moreau to the south, a familiar face (the greengrocer at the greengrocer's).
 Kenji Moreau goes out of sight.
+You notice Imani Kowalski to the south, a familiar face (married to Luis Kowalski, a woman). Imani Kowalski is smiling.
+Imani Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
 You notice Julia Achterberg to the south, a familiar face (the police constable at the police station). Julia Achterberg is smiling.
 Julia Achterberg goes out of sight.
 You notice Caspian Achterberg to the south, a familiar face (the police constable at the police station). Caspian Achterberg has a small smile at the corners of their mouth.
@@ -78,6 +80,7 @@ It is morning now. The painted door is now open.
 
 You wait.
 The baker is smiling.
+  • Imani Kowalski goes out of sight.
 You notice Lina Rossi to the south, a familiar face.
 You stop waiting. Lina Rossi passes close by.
   • Inside the bakery: the baker and the porter.
@@ -104,12 +107,16 @@ You head home to your house. You are in your living room.
 > wait 30
 
 You wait.
-There's a knock at your door. Julia Achterberg is on the step. “There you are. You're coming with me.” Julia Achterberg walks you to the police station and locks you in the cell. You're to be held for three hours. You stop waiting.
+There's a knock at your door. Julia Achterberg is on the step. “There you are. You're coming with me.” Julia Achterberg walks you to the police station and locks you in the cell. You're to be held for three hours. On the shelf by the bars sits a brass hourglass, the station's keepsake. Looking at it, you know it could take you back to just before you struck, and nobody would remember. (Type turn back time, or refuse.) You stop waiting.
   • To the west: a table, a station phone, and Julia Achterberg.
   • Julia Achterberg is smiling.
 
 > go out
 The cell door is locked.
+
+> refuse
+
+You turn away from a brass hourglass. It goes quiet. You'll serve your time.
 
 > shout for help
 
@@ -137,6 +144,16 @@ An officer unlocks the cell. You're free to go, and step out onto the street. Yo
   • To the northwest: the closed Morales door.
   • Familiar face: Nadia Adeyemi.
 
+> wait until afternoon
+
+You wait.
+Nadia Adeyemi goes out of sight.
+You notice Luis Kowalski to the south, a familiar face (married to Imani Kowalski, a nonbinary person).
+  • Nadia Adeyemi comes back into view, to the north.
+You stop waiting. Luis Kowalski passes close by.
+  • Beside you: Caspian Achterberg.
+  • Nadia Adeyemi draws closer.
+
 > journal
 My journal
 
@@ -146,6 +163,9 @@ Chapter 1 — Day 1 of spring, year 1 · The visit begins
 I was on the street. I saw a bakery phone inside the bakery. I saw the clerk sitting at the table to the southwest. I saw an open painted door to the east. I saw two hamburger eggs in the laying coop. I saw three meatball eggs in the laying coop. I saw two steak eggs in the laying coop. I saw a bacon egg in the laying coop. I saw five ham eggs in the laying coop. I saw a pork chop egg in the laying coop. I saw four lamb chop eggs in the laying coop. I saw an open painted food basket to the south. I saw the guest sitting at the table to the southwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the baker inside the bakery. I saw the porter to the south. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw the closed Haddad door to the southwest. I saw Kenji Moreau to the south.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
+I waited a while.
+I saw Imani Kowalski to the south.
+I saw Imani Kowalski practising forms in the street.
 I waited a while.
 I saw Julia Achterberg to the south.
 I waited a while.
@@ -158,11 +178,15 @@ I hit Lina Rossi. Lina Rossi swung at me and missed. I felt low.
 I was in my living room. I headed home to my house. I saw the picture to the south. I saw the armchair to the southeast. I saw the closed pantry to the south. I saw the closed wardrobe in my bedroom.
 I waited a while.
 I was in the police station. Julia Achterberg took me away to the cell. I saw a table to the west. I saw a station phone to the west.
+I turned away from a brass hourglass, and chose to serve my time.
 I shouted for help.
 I waited.
 Julia Achterberg asked me, “What's the trouble?” I replied, “Nothing, as it turns out.”
 I waited a while.
 I was on the street. An officer let me out of the cell. I saw the closed door of the greengrocer's to the southeast. I saw the closed door of the police station to the west. I saw the closed Rossi door to the northeast. I saw the closed Bianchi door to the southwest. I saw the closed Achterberg door to the east. I saw Nadia Adeyemi to the north. I saw the closed Morales door to the northwest.
+I waited a while.
+I saw Luis Kowalski to the south.
+I waited.
 
 > quit
 ```

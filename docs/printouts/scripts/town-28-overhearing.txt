@@ -14,6 +14,8 @@ talk to leila kowalski
 4
 cancel
 go out to the street
+look
+walk to the street phone
 walk to the fischer door
 look
 wait until evening
@@ -41,3 +43,8 @@ look
 accuse leila kowalski on the street with the copper kettle
 story
 book
+wait 30
+wait 30
+wait 30
+story
+quit

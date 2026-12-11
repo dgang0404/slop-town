@@ -2,9 +2,13 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-Grief and sympathy differ by person. On the first evening Arjun Walsh, the hardware shopkeeper, is killed at the far end of Willowbank Street. In the morning the player knocks at the Walsh home, where their husband Ivan is alone, and stays the day with him.
+Grief and sympathy differ by person. On the first evening Arjun Walsh is killed at the far end of Willowbank Street. It was played again at the old-save clean-up (11 December 2026), at version 269. Since the street gained its police station, Arjun's husband, Ivan Walsh, is its constable, and that changes the day.
 
-The day after a death, some townsfolk call on the bereaved. Who goes is drawn from the seed: someone who liked the dead more often, someone warm sometimes, others rarely, and some never. Here only Ingrid Castillo, the confectioner, comes: “I'm so sorry about Arjun.” Her spouse Anouk and Clara Murphy don't. Ivan, who looks tired and keeps busy, grieves by seeing to things, and steps through his own answers, so he doesn't say the same thing twice: to the player “I'm keeping busy. It helps.”, to Ingrid “There's a lot to see to. But it's kind of you.” The player, beside them, hears the visit, and the wait stops for it. Ingrid says her word once and goes on with her day. From version 232 the player's story keeps it: “Nothing happened all morning at 5 Willowbank Street. I heard Ingrid Castillo offer sympathy. Nothing happened all afternoon …”, where it had said nothing happened all day.
+The player wakes in the afternoon, waits for the morning and finds Arjun still lying in the street. Ivan isn't at home: he's at work in the police station, and "looks tired, and keeps busy". The player goes in and tells him, "I heard about Arjun. I'm sorry." He answers in his own way of grieving, "I'm keeping busy. It helps.", and the player stays the day with him there. The story keeps it: "Word came that Arjun Walsh had died. I told Ivan Walsh I was sorry for his loss. Nothing happened all afternoon at the police station."
+
+**Nobody calls.** The day after a death, some townsfolk call on the bereaved, drawn from the seed. They go only to the bereaved's home, between ten and four. Before the police station, Ivan was at home and Ingrid Castillo came: "I'm so sorry about Arjun." Now he's at the station all day, so nobody calls on him. A bereaved person who goes to work is never called on.
+
+**For the owner.** Should callers find someone grieving at their work, or should a bereaved worker stay home that day? Until that's decided, this printout no longer shows a call.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
@@ -15,12 +19,12 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 A look at your town (seed 15)
   Present day. A village a little off the main road, where most faces are known by sight.
-  A village of 9 people on Willowbank Street, with the bakeshop, a sweet shop and a hardware shop.
+  A village of 9 people on Willowbank Street, with the bakeshop, a sweet shop, a hardware shop and a police station.
   Willowbank Street was built for the quarry workers, and the stone in its walls came from up the hill.
-  The bakeshop has stood here for ninety years; the sweet shop opened fifty-two years ago and the hardware shop fifteen.
+  The bakeshop has stood here for ninety years; the sweet shop opened fifty-two years ago, the hardware shop fifteen and the police station three.
   Ivan and Arjun Walsh married four years ago.
-  Arjun Walsh: the shopkeeper at the hardware shop, married to Ivan Walsh, a trans man, lives at 5 Willowbank Street.
-  Ivan Walsh: married to Arjun Walsh, a nonbinary person, lives at 5 Willowbank Street.
+  Arjun Walsh: married to Ivan Walsh, a trans man, lives at 5 Willowbank Street.
+  Ivan Walsh: the police constable at the police station, married to Arjun Walsh, a nonbinary person, lives at 5 Willowbank Street.
   Ingrid Castillo: the confectioner at the sweet shop, married to Anouk Castillo, a woman, lives at 2 Willowbank Street.
   You are Elena Cohen, a traveler. You are a man.
   You've lived here a while, and know most faces. You find yourself wondering who, in this town, you might come to love.
@@ -74,14 +78,9 @@ y  @            + ? ?
 You wait.
   • Inside the bakeshop: a bakeshop phone and a prep bench.
   • You notice the cook inside the bakeshop, a familiar face.
-You notice Arjun Walsh to the south, a familiar face (the shopkeeper at the hardware shop). Arjun Walsh is smiling.
-Arjun Walsh goes out of sight.
-The cook is smiling.
-You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
-Ingrid Castillo goes out of sight.
-You notice Clara Murphy to the south, a familiar face.
-You stop waiting. Clara Murphy passes close by. The painted door is now open.
-  • Inside the bakeshop: the steward.
+You notice Arjun Walsh to the south, a familiar face (married to Ivan Walsh, a trans man).
+You stop waiting. Arjun Walsh passes close by. The painted door is now open.
+  • Beside you: the cook and the steward.
 
 > go home
 
@@ -97,11 +96,10 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
-Looking back on the day: Nothing happened all morning.
 You wake up.
 
 > time
-Day 1 of spring, year 1, 18:59 (evening).
+Day 1 of spring, year 1, 15:43 (afternoon).
 
 > wait until morning
 
@@ -131,7 +129,7 @@ You're hungry.
   • In the bakeshop doorway: the cook and the steward.
   • In the painted food stand: the pear.
   • To the southwest: the closed Murphy door.
-  • Familiar faces: the clerk, the guest, the cook, the steward, and Arjun Walsh (the shopkeeper at the hardware shop).
+  • Familiar faces: the clerk, the guest, the cook, the steward, and Arjun Walsh (married to Ivan Walsh, a trans man).
 
 aa .            ?   ? ?
 .  .            #   ? .
@@ -150,6 +148,7 @@ You walk toward Arjun Walsh.
   • To the southeast: the closed Castillo door.
   • To the southeast: the closed door of the sweet shop.
   • To the southwest: the closed door of the hardware shop.
+  • To the southeast: the closed door of the police station.
   • To the southwest: the closed Walsh door.
   • To the southwest: the closed door of number 7.
   • To the southeast: the closed door of number 8.
@@ -157,37 +156,14 @@ You reach Arjun Walsh.
   • To the southeast: the closed door of number 10.
   • To the southwest: the closed door of number 9.
 
-> walk to the walsh door
+> go into the police station
 
-You reach the Walsh door.
-
-> knock on the walsh door
-
-You knock on the Walsh door. Ivan Walsh opens the door and lets you in. You are in Ivan Walsh's home, at 5 Willowbank Street.
-  • To the east: Ivan Walsh.
+You walk toward the police station.
+You go into the police station.
+  • To the east: a shelf.
+  • Beside you: a station phone and Ivan Walsh.
   • Ivan Walsh looks tired, and keeps busy.
-  • To the southeast: a closed cupboard and a photograph.
-  • To the south: an armchair.
-  • Familiar face: Ivan Walsh (married to the late Arjun Walsh, a nonbinary person).
-
-> walk to ivan walsh
-
-You reach Ivan Walsh. Ivan Walsh looks up and sees it's you.
-
-> look
-You are in Ivan Walsh's home, at 5 Willowbank Street.
-You're hungry.
-  • To the east: Ivan Walsh.
-  • Ivan Walsh looks tired, and keeps busy.
-  • To the southeast: the closed cupboard.
-  • To the south: the photograph.
-  • To the southwest: the armchair.
-  • Familiar face: Ivan Walsh (married to the late Arjun Walsh, a nonbinary person).
-
-? # # # ?
-# . @ a #
-# * * C #
-? # # # ?
+  • Familiar face: Ivan Walsh (the police constable at the police station).
 
 > talk to ivan walsh
 What do you say?
@@ -220,20 +196,16 @@ Cancelled.
 > wait until evening
 
 You wait.
-You stop waiting. Ingrid Castillo comes in.
-
-> wait until evening
-
-You wait.
-You stop waiting. You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry about Arjun.” Ivan Walsh answers, “There's a lot to see to. But it's kind of you.”
-  • Beside you: Ingrid Castillo.
-
-> wait until evening
-
-You wait.
-Ingrid Castillo goes out of sight.
 It is evening now.
 
+> wait until evening
+It is already evening.
+
+> wait until evening
+It is already evening.
+
 > story
-The day so far: Word came that Arjun Walsh had died. Ivan Walsh let me into his home. I told Ivan Walsh I was sorry for his loss. Nothing happened all morning at 5 Willowbank Street. I heard Ingrid Castillo offer sympathy. Nothing happened all afternoon at 5 Willowbank Street.
+The day so far: Word came that Arjun Walsh had died. I told Ivan Walsh I was sorry for his loss. Nothing happened all afternoon at the police station.
+
+> quit
 ```

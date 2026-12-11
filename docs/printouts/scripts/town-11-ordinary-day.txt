@@ -29,8 +29,8 @@ eat the bacon egg
 look
 go into the sweet shop
 look
-hi oluwaseun chowdhury
-talk to oluwaseun chowdhury
+hi ama lindqvist
+talk to ama lindqvist
 2
 1
 cancel
@@ -45,6 +45,9 @@ talk to aisha delacroix
 cancel
 go out to the street
 wait until afternoon
+places
+look
+walk to the clerk
 walk to the mint planter
 examine the mint planter
 story
@@ -67,3 +70,4 @@ talk to the table
 1
 story
 book
+quit

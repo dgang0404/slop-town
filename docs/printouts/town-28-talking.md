@@ -2,9 +2,15 @@
 
 **Written after playing — summary and spoilers, not game output.**
 
-Talking differs by who you talk to. The same town as [the overhearing way](town-28-overhearing.md). The player sleeps the first day away, and in the morning word comes that Pablo Kim, the florist, has been found at the far end of the street. They knock at the Kim house, and Noah, one of Pablo's children, lets them in. Inside are Pablo's widow Ana and their other children, Maya and Samuel.
+Talking differs by who you talk to. The same town as [the overhearing way](town-28-overhearing.md). It was played again at the old-save clean-up (11 December 2026), at version 269. Since the street gained its police station, Pablo's widow Ana Kim is its constable, and she's at work the morning after.
 
-To each of the family the menu offers first a word of sympathy, “Hard news about Pablo.”, and it's gone once said. Each grieves in their own way, drawn from their nature and the seed, and it shows differently: Noah's face is set hard and Samuel has a far-off look, while Ana's and Maya's grief doesn't show on the face. Ana, Pablo's wife: “Sorry doesn't bring them back.” Maya: “It means a lot. I keep setting a place for them.” Samuel: “I know. I can't say much yet.” Ana is outgoing, so a hello brings her news unasked: “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.” From version 230 close family are told of by first name. That's the last time the family saw Pablo. Offered help, she says only “No. Not today.”: from version 228 someone in grief doesn't answer small talk in a bright voice or with a wave. The town starts with a confectionery rather than a bakery, and from version 227 it's called that everywhere; its chef, who isn't grieving, grins and offers news of a knock, and the menu still asks “How's the bread today?”. The salesperson just says hello. Nobody else in this small town happens to call on the Kims; [calling on the bereaved](town-15-calling.md) shows a town where someone does.
+The player sleeps the first day away, and in the morning word comes that Pablo Kim, the florist, has been found at the far end of the street. On the longer street the Kim door is out of sight from the body, so the player walks up to the street phone, knocks there, and Noah, one of Pablo's children, lets them in. Inside are Pablo's other children, Maya and Samuel.
+
+To each of the family the menu offers first a word of sympathy, “Hard news about Pablo.”, and it's gone once said. Each grieves in their own way, drawn from their nature and the seed, and it shows differently: Noah's lips are pressed thin and Samuel has a far-off look, while Maya's grief doesn't show on the face. Noah: “Sorry doesn't bring them back.”, then a curt “Mm. Hello.” and, offered help, “No. I've got it.” Maya: “It means a lot. I keep setting a place for them.”, and asked how they're holding up, “Not so good, to be honest. It's been a hard day.” Samuel: “I know. I can't say much yet.”
+
+The confectionery's chef, who isn't grieving, offers news of a knock (the player's own, at the Kims' door), and the salesperson just says hello. Then the player goes into the police station, where Ana is at the desk. She answers the sympathy as Noah did, “Sorry doesn't bring them back.” She's outgoing, so a hello brings her news unasked: “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.” Close family are told of by first name. That's the last time the family saw Pablo.
+
+The day's story keeps only the first of the four words of sympathy: “Word came that Pablo Kim had died. Noah Kim let me into their home. I told Noah Kim I was sorry for their loss.”
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
@@ -15,12 +21,12 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 A look at your town (seed 28)
   Present day. An ordinary village, where everyone knows the baker's hours.
-  A village of 12 people on Marmalade Row, with the confectionery, a florist's and a bookshop.
+  A village of 12 people on Marmalade Row, with the confectionery, a florist's, a bookshop and a police station.
   Marmalade Row follows an old drovers' road, and still bends where the cattle once did.
-  The confectionery has stood here for a hundred and twenty years; the florist's opened seven years ago and the bookshop sixty-five.
+  The confectionery has stood here for a hundred and twenty years; the florist's opened seven years ago, the bookshop sixty-five and the police station a hundred and seven.
   Oskar Dubois: lives at 6 Marmalade Row.
   Leila Kowalski: the bookseller at the bookshop, walking out with Leopold Fischer, a man, lives at 5 Marmalade Row.
-  Ana Kim: married to Pablo Kim, a nonbinary person, lives at 2 Marmalade Row.
+  Ana Kim: the police constable at the police station, married to Pablo Kim, a nonbinary person, lives at 2 Marmalade Row.
   You are Caspian Wong, a visitor. You are a trans man.
   You've lived here a while, and know most faces. You find yourself wondering what the people on the street make of you.
 Type regenerate to draw another town, or any command to begin in this one.
@@ -40,6 +46,7 @@ aa .               ? ? ?
 y  @               + ? ?
 .  aT              # ? ?
 +  .               ? ? ?
+?  .               ? ? ?
 ?  c*              ? ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
@@ -63,6 +70,7 @@ aa .               ? ? ?
 y  @               + ? ?
 .  aT              # ? ?
 +  .               ? ? ?
+?  .               ? ? ?
 ?  c*              ? ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
@@ -73,10 +81,15 @@ y  @               + ? ?
 You wait.
   • Inside the confectionery: a confectionery phone and a prep bench.
   • You notice the chef inside the confectionery, a familiar face.
+You notice Leila Kowalski to the south, a familiar face (the bookseller at the bookshop).
+Leila Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
+You notice Ana Kim to the south, a familiar face (the police constable at the police station).
+Ana Kim goes out of sight.
 The chef has a small smile at the corners of their mouth.
 You notice Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
 You stop waiting. Noah Kim passes close by. The painted door is now open.
   • Inside the confectionery: the salesperson.
+  • Leila Kowalski moves farther away.
 
 > go home
 
@@ -111,7 +124,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 You go out onto the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • In the confectionery doorway: the chef and the salesperson.
-  • To the south: Pablo Kim (lying still).
+  • To the south: Pablo Kim (lying still) and Leila Kowalski.
   • Familiar face: Pablo Kim (the florist at the florist's).
 
 > walk to pablo kim
@@ -120,59 +133,88 @@ You walk toward Pablo Kim.
   • Inside the confectionery: a closed chest.
   • To the southeast: the closed Kim door.
   • To the southeast: the closed door of the florist's.
-  • To the southwest: the closed door of the bookshop.
+  • To the southwest: the closed door of number 3.
   • To the southeast: the closed Dubois door.
   • To the southwest: the closed Kowalski door.
-  • To the southeast: the closed door of number 8.
-  • To the southwest: the closed door of number 7.
-You reach Pablo Kim.
-  • To the southeast: the closed door of number 10.
+  • To the southwest: the closed door of the bookshop.
+  • To the southeast: the closed door of the police station.
   • To the southwest: the closed door of number 9.
-
-> north
-
-One step north.
-
-> north
-
-One step north.
+You reach Pablo Kim.
+  • To the southwest: the closed door of number 11.
+  • To the southeast: the closed door of number 12.
 
 > walk to the kim door
+You can't see that from here.
 
-You reach the Kim door.
+> look
+You are on the street.
+You're hungry.
+  • To the southwest: the closed door of number 11.
+  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
+  • To the north: the open wooden food stand, the open laying coop, and the street phone.
+  • To the west: the closed door of number 9.
+  • To the northwest: the closed door of the bookshop.
+  • To the northeast: the closed door of the police station.
+  • To the southeast: the closed door of number 12.
+  • In the wooden food stand: the carrot.
+  • To the south: Pablo Kim (lying still).
+  • Familiar face: Pablo Kim (the florist at the florist's).
+
+? .               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? T               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? c*              ? ? ?
++ **************c + ? ?
++ @               # ? ?
++ a               + ? ?
+
+> walk to the street phone
+
+You walk toward the street phone.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+You reach the street phone.
+
+> walk to the kim door
+You are already within reach of the Kim door.
 
 > knock on the kim door
 
 You knock on the Kim door. Noah Kim opens the door and lets you in. You are in Pablo Kim's home, at 2 Marmalade Row.
   • In the pantry: a duck pancake egg, a lamb chop egg, and two ham eggs.
-  • To the south: a painting, an open pantry, Noah Kim, Maya Kim, and Ana Kim.
+  • To the south: a painting, an open pantry, Noah Kim, and Maya Kim.
   • To the southeast: an armchair.
   • Noah Kim's lips are pressed thin.
   • Beside you: Samuel Kim.
   • Samuel Kim has a far-off look.
-  • Familiar faces: Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
+  • Familiar faces: Maya Kim (Pablo Kim's child) and Samuel Kim (Pablo Kim's child).
 
 > look
 You are in Pablo Kim's home, at 2 Marmalade Row.
 You're hungry.
   • In the pantry: a duck pancake egg, a lamb chop egg, and two ham eggs.
-  • To the south: the painting, the open pantry, Noah Kim, Maya Kim, and Ana Kim.
+  • To the south: the painting, the open pantry, Noah Kim, and Maya Kim.
   • To the southeast: the armchair.
   • Noah Kim's lips are pressed thin.
   • Beside you: Samuel Kim.
   • Samuel Kim has a far-off look.
-  • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), Ana Kim (married to the late Pablo Kim, a nonbinary person), and Samuel Kim (Pablo Kim's child).
+  • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), and Samuel Kim (Pablo Kim's child).
 
 @a    . . . .
 .     . # ? ?
-*aaa  * # ? ?
+*aa   * # ? ?
 ****c . ? ? ?
 
-> walk to ana kim
+> talk to noah kim
+They're too far away to talk to. Walk over to them first.
 
-You reach Ana Kim. Ana Kim looks up and sees it's you.
+> walk to noah kim
 
-> talk to ana kim
+You reach Noah Kim. Noah Kim looks up and sees it's you.
+
+> talk to noah kim
 What do you say?
   1. Hard news about Pablo.
   2. Hello.
@@ -181,6 +223,31 @@ What do you say?
   5. What did you see last night?
   6. Is there anything I can help you with?
   7. What's been on your mind lately?
+  8. I'm sorry if I upset you.
+  9. Have you had a chance to talk with anyone lately?
+  10. What have you heard from other people?
+  11. What sounds have you heard lately?
+Enter a number, or type cancel or another command to move on.
+
+> 1
+
+You say, “Hard news about Pablo.” Noah Kim replies, “Sorry doesn't bring them back.”
+What do you say?
+  1. How are you holding up?
+  2. Is there anything I can help you with?
+  3. I'm sorry if I upset you.
+Type “talk to Noah Kim” for everything you could say.
+Enter a number, or type cancel or another command to move on.
+
+> talk to noah kim
+What do you say?
+  1. Hello.
+  2. How are you holding up?
+  3. What have you seen around here?
+  4. What did you see last night?
+  5. Is there anything I can help you with?
+  6. What's been on your mind lately?
+  7. I'm sorry if I upset you.
   8. Have you had a chance to talk with anyone lately?
   9. What have you heard from other people?
   10. What sounds have you heard lately?
@@ -189,51 +256,29 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hard news about Pablo.” Ana Kim replies, “Sorry doesn't bring them back.”
+You say, “Hello.” Noah Kim glances up. “Mm. Hello.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
-  3. What's been on your mind lately?
-Type “talk to Ana Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
-
-> talk to ana kim
-What do you say?
-  1. Hello.
-  2. How are you holding up?
-  3. What have you seen around here?
-  4. What did you see last night?
-  5. Is there anything I can help you with?
-  6. What's been on your mind lately?
-  7. Have you had a chance to talk with anyone lately?
-  8. What have you heard from other people?
-  9. What sounds have you heard lately?
-  10. You can write to me at Box 1, Town Post.
-  11. You can reach me on 101 at the street phone.
-Enter a number, or type cancel or another command to move on.
-
-> 1
-
-You say, “Hello.” Ana Kim replies, “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.”
-What do you say?
-  1. How are you holding up?
-  2. Is there anything I can help you with?
-  3. What's been on your mind lately?
-Type “talk to Ana Kim” for everything you could say.
+  3. I'm sorry if I upset you.
+Type “talk to Noah Kim” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > 2
 
-You ask if there's anything you can help with. Ana Kim doesn't look up. “No. I've got it.”
+You ask if there's anything you can help with. Noah Kim doesn't look up. “No. I've got it.”
 What do you say?
   1. How are you holding up?
-  2. What have you seen around here?
-  3. What's been on your mind lately?
-Type “talk to Ana Kim” for everything you could say.
+  2. What's been on your mind lately?
+  3. I'm sorry if I upset you.
+Type “talk to Noah Kim” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
+
+> walk to maya kim
+You are already within reach of Maya Kim.
 
 > talk to maya kim
 What do you say?
@@ -272,6 +317,9 @@ Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
+
+> walk to samuel kim
+You are already within reach of Samuel Kim.
 
 > talk to samuel kim
 What do you say?
@@ -335,6 +383,7 @@ y . / @aa* T
 ? ? ? ?    ?
 ? ? ? ?    ?
 ? ? ? ?    ?
+? ? ? ?    ?
 
 > talk to the chef
 What do you say?
@@ -355,7 +404,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The chef replies, “Well, look who it is! Good to see you again. Have you heard? At 8:10, I heard a knock.”
+You say, “Hello.” The chef replies, “Oh. It's you. Good. Have you heard? At 8:12, I heard a knock.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -385,7 +434,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The salesperson replies, “Hello again.”
+You say, “Hello.” The salesperson replies, “Oh. It's you. Good.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -396,6 +445,77 @@ Enter a number, or type cancel or another command to move on.
 > cancel
 Cancelled.
 
+> walk to the police station
+You can't see that from here.
+
+> go out to the street
+
+You head outside. The salesperson goes back to work. You reach the confectionery doorway.
+  • Outside on the street: the clerk (at the table) and the guest (at the table).
+  • To the south: Pablo Kim (lying still).
+
+> go into the police station
+
+You walk toward the police station.
+You go into the police station.
+  • To the east: a shelf.
+  • Beside you: a station phone and Ana Kim.
+
+> talk to ana kim
+What do you say?
+  1. Hard news about Pablo.
+  2. Hello.
+  3. How are you holding up?
+  4. What have you seen around here?
+  5. What did you see last night?
+  6. Is there anything I can help you with?
+  7. What's been on your mind lately?
+  8. Have you had a chance to talk with anyone lately?
+  9. What have you heard from other people?
+  10. What sounds have you heard lately?
+  11. You can write to me at Box 1, Town Post.
+Enter a number, or type cancel or another command to move on.
+
+> 1
+
+You say, “Hard news about Pablo.” Ana Kim replies, “Sorry doesn't bring them back.”
+What do you say?
+  1. How are you holding up?
+  2. Is there anything I can help you with?
+  3. What's been on your mind lately?
+Type “talk to Ana Kim” for everything you could say.
+Enter a number, or type cancel or another command to move on.
+
+> talk to ana kim
+What do you say?
+  1. Hello.
+  2. How are you holding up?
+  3. What have you seen around here?
+  4. What did you see last night?
+  5. Is there anything I can help you with?
+  6. What's been on your mind lately?
+  7. Have you had a chance to talk with anyone lately?
+  8. What have you heard from other people?
+  9. What sounds have you heard lately?
+  10. You can write to me at Box 1, Town Post.
+  11. You can reach me on 101 at the street phone.
+Enter a number, or type cancel or another command to move on.
+
+> 1
+
+You say, “Hello.” Ana Kim replies, “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.”
+What do you say?
+  1. How are you holding up?
+  2. Is there anything I can help you with?
+  3. What's been on your mind lately?
+Type “talk to Ana Kim” for everything you could say.
+Enter a number, or type cancel or another command to move on.
+
+> cancel
+Cancelled.
+
 > story
-The day so far: Word came that Pablo Kim had died. Noah Kim let me into their home. I told Ana Kim I was sorry for her loss.
+The day so far: Word came that Pablo Kim had died. Noah Kim let me into their home. I told Noah Kim I was sorry for their loss.
+
+> quit
 ```

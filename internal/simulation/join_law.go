@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strings"
 )
 
 // Joining the law (version 269, docs/plans/law-and-combat.md, step 6,
@@ -105,10 +104,7 @@ func (b *Town) joinLaw(view Observation, p Proposal, actor SpatialEntity) (spati
 
 // jobWithArticle is "a police constable", "an officer".
 func jobWithArticle(job string) string {
-	if job != "" && strings.ContainsRune("aeiou", rune(job[0])) {
-		return "an " + job
-	}
-	return "a " + job
+	return indefinite(job) + " " + job // first_sight.go
 }
 
 // clockHour is an hour of the day as it's said: "eight", "six".

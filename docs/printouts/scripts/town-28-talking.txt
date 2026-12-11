@@ -7,22 +7,26 @@ wait until morning
 time
 go out
 walk to pablo kim
-north
-north
+walk to the kim door
+look
+walk to the street phone
 walk to the kim door
 knock on the kim door
 look
-walk to ana kim
-talk to ana kim
+talk to noah kim
+walk to noah kim
+talk to noah kim
 1
-talk to ana kim
+talk to noah kim
 1
 2
 cancel
+walk to maya kim
 talk to maya kim
 1
 1
 cancel
+walk to samuel kim
 talk to samuel kim
 1
 cancel
@@ -35,4 +39,13 @@ cancel
 talk to the salesperson
 1
 cancel
+walk to the police station
+go out to the street
+go into the police station
+talk to ana kim
+1
+talk to ana kim
+1
+cancel
 story
+quit

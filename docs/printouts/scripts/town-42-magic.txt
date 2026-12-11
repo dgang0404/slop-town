@@ -35,8 +35,8 @@ walk to the mint planter
 examine the mint planter
 go into the greengrocer's
 look
-hi anwen popescu
-talk to anwen popescu
+hi yuki thistlewood
+talk to yuki thistlewood
 5
 2
 1
@@ -59,8 +59,8 @@ talk to the clerk
 2
 cancel
 wait until evening
-hi ruth castillo
-talk to ruth castillo
+hi yuki thistlewood
+talk to yuki thistlewood
 5
 2
 cancel

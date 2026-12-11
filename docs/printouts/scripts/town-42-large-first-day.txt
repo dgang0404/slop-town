@@ -1,12 +1,13 @@
 look
 go into the café
-talk to Elena Zielinski
+talk to Wei Bianchi
 3
+cancel
 wait until morning
 wait 60
 time
 go into the tailor's
-talk to Clara Morales
+talk to Sven Patel
 2
 go home
 wait until late evening

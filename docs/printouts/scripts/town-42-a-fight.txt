@@ -4,15 +4,20 @@ attack lina rossi
 attack lina rossi
 wait 10
 wait 10
+wait 10
+refuse
+wait 3 hours
 walk to the baker
 talk to the baker
 3
 talk to the baker
-8
-talk to the baker
 9
 walk to lina rossi
-greet lina rossi
-wait until noon
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+go into the bakery
+wait 2 hours
 journal
 quit

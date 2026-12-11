@@ -2,16 +2,18 @@
 
 **Written after playing — summary and findings, not game output.**
 
-Rolls and wounds ([law and combat, step 2](../plans/law-and-combat.md)), at version 264, in the same town of 16 as [the constable](town-42-the-constable.md). It runs the base game with no mod, on easy and in the tidy layout. It was played live, a command at a time.
+Rolls and wounds ([law and combat, step 2](../plans/law-and-combat.md)), and the law that now answers them. It was recorded again at the old-save clean-up (11 December 2026), at version 269, in the same town of 16 as [the constable](town-42-the-constable.md). It runs the base game with no mod, on easy and in the tidy layout. It was played live, a command at a time.
 
 **What happened.**
-- **Morning, outside the bakery.** The player attacks Lina Rossi, a townsperson passing by. The first blow lands and Lina looks bruised. Lina hits back at once, and the player is bruised too. The second blow lands as well. Lina swings back and misses.
-- **Lina lands one more** in the minute after the player stops, then stops too.
-- **The officer.** Caspian Achterberg, a constable on the beat, saw it, comes over, hurries up to Lina and asks what the trouble is. The law doesn't take anyone away yet; that's step 3.
-- **The baker** was inside and saw nothing, but says, "I heard a scuffle."
-- **Lina,** greeted afterwards, answers coolly: "Mm. Hello."
-- **The journal** keeps it in the player's words: "I hit Lina Rossi. Lina Rossi hit me." and "Lina Rossi swung at me and missed."
-- **A slip of the player's.** The second question to the baker picked the wrong number, since the list had moved on by one, so it asks what the baker has heard from other people. The printout keeps it.
+- **Morning, outside the bakery.** Lina Rossi passes close by and the player attacks her. The first blow lands and Lina looks bruised. Lina hits back at once, and the player is bruised too. The second blow lands as well; Lina swings back and misses, and the player feels low.
+- **Lina lands one more** while the player waits, then goes into the bakery.
+- **The law.** Two constables on the beat, Julia and Caspian Achterberg, saw it and draw closer. Julia takes the player by the arm, "That's enough of that. You're coming with me.", and locks them in the station's cell for three hours.
+- **The hourglass.** On the shelf by the bars is the station's keepsake, which could undo the blows. The player refuses it and serves the time. An officer lets them out onto the street.
+- **The baker** was inside and saw nothing of the fight. Asked what he's seen, he tells of Imani Kowalski practising his forms that morning, and asked about sounds, "I heard a scuffle."
+- **Lina** isn't seen again that day. The player's walk to her is refused, since she's out of sight.
+- **The journal** keeps it in the player's words: "I hit Lina Rossi. Lina Rossi hit me.", "Julia Achterberg took me away to the cell." and "I turned away from a brass hourglass, and chose to serve my time."
+
+**Fixed while playing.** The baker first answered "I saw Imani Kowalski practising_forms the .": a sighting of someone's morning forms had no words when told. It is now told "I saw Imani Kowalski practise his forms." (report.go), and asked about as "You saw Imani Kowalski practise his forms?".
 
 **Still to fix.** The player has no way yet to see how hurt they still are after the fight.
 
@@ -66,6 +68,8 @@ You wait.
   • You notice the baker inside the bakery, a familiar face.
   • You notice Kenji Moreau to the south, a familiar face (the greengrocer at the greengrocer's).
 Kenji Moreau goes out of sight.
+You notice Imani Kowalski to the south, a familiar face (married to Luis Kowalski, a woman). Imani Kowalski is smiling.
+Imani Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
 You notice Julia Achterberg to the south, a familiar face (the police constable at the police station). Julia Achterberg is smiling.
 Julia Achterberg goes out of sight.
 You notice Caspian Achterberg to the south, a familiar face (the police constable at the police station). Caspian Achterberg has a small smile at the corners of their mouth.
@@ -78,6 +82,7 @@ It is morning now. The painted door is now open.
 
 You wait.
 The baker is smiling.
+  • Imani Kowalski goes out of sight.
 You notice Lina Rossi to the south, a familiar face.
 You stop waiting. Lina Rossi passes close by.
   • Inside the bakery: the baker and the porter.
@@ -85,27 +90,59 @@ You stop waiting. Lina Rossi passes close by.
 
 > attack lina rossi
 
-You hit Lina Rossi. Lina Rossi looks bruised. Lina Rossi hits you! You're bruised. Lina Rossi's lips are pressed thin. Caspian Achterberg draws closer.
+You hit Lina Rossi. Lina Rossi looks bruised. Lina Rossi hits you! You're bruised. Lina Rossi's lips are pressed thin.
+  • Julia Achterberg comes back into view, to the south.
+  • Julia Achterberg is smiling.
+  • Caspian Achterberg draws closer.
 
 > attack lina rossi
 
-You hit Lina Rossi. Lina Rossi looks bruised. Lina Rossi swings at you and misses. You feel low. Caspian Achterberg draws closer.
+You hit Lina Rossi. Lina Rossi looks bruised. Lina Rossi swings at you and misses. You feel low. Julia Achterberg draws closer. Caspian Achterberg draws closer.
 
 > wait 10
 
-Lina Rossi hits you! You're bruised. You stop waiting. Caspian Achterberg draws closer.
+Lina Rossi hits you! You're bruised. You stop waiting. Julia Achterberg draws closer. Caspian Achterberg draws closer.
 
 > wait 10
 
 You wait.
-Caspian Achterberg hurries up to Lina Rossi and asks what the trouble is.
+You stop waiting. Julia Achterberg passes close by.
   • Inside the bakery: Lina Rossi.
   • Caspian Achterberg draws closer.
 
+> wait 10
+
+Julia Achterberg takes hold of your arm. “That's enough of that. You're coming with me.” Julia Achterberg walks you to the police station and locks you in the cell. You're to be held for three hours. On the shelf by the bars sits a brass hourglass, the station's keepsake. Looking at it, you know it could take you back to just before you struck, and nobody would remember. (Type turn back time, or refuse.) You stop waiting.
+  • To the west: a table, a station phone, and Julia Achterberg.
+
+> refuse
+
+You turn away from a brass hourglass. It goes quiet. You'll serve your time.
+
+> wait 3 hours
+
+You wait.
+An officer unlocks the cell. You're free to go, and step out onto the street. You stop waiting. You step onto the street.
+  • To the southeast: the closed door of the greengrocer's.
+  • To the west: the closed door of the police station.
+  • To the north: the baker, the porter, and Nadia Adeyemi.
+  • To the northeast: the closed Rossi door.
+  • To the southwest: the closed Bianchi door.
+  • To the east: the closed Achterberg door.
+  • To the south: Caspian Achterberg.
+  • To the northwest: the closed Morales door.
+  • Familiar face: Nadia Adeyemi.
+
 > walk to the baker
 
+You walk toward the baker.
+  • To the northeast: the closed Adeyemi door.
+  • To the northwest: the closed Popescu door.
+  • To the northeast: the closed Moreau door.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
 You reach the baker. The baker looks up and sees it's you.
   • Inside the bakery: a closed cupboard.
+  • In the bakery doorway: Nadia Adeyemi.
 
 > talk to the baker
 What do you say?
@@ -126,10 +163,10 @@ Enter a number, or type cancel or another command to move on.
 
 > 3
 
-You ask, “What have you seen around here?” The baker replies, “I checked in on the porter. She said she felt fine.”
+You ask, “What have you seen around here?” The baker replies, “I saw Imani Kowalski practise his forms.”
 What do you say?
   1. Is there anything I can help you with?
-  2. So you checked in on the porter?
+  2. You saw Imani Kowalski practise his forms?
   3. Could I lend a hand with the work?
 Type “talk to the baker” for everything you could say.
 Enter a number, or type cancel or another command to move on.
@@ -141,34 +178,7 @@ What do you say?
   3. What have you seen around here?
   4. Is there anything I can help you with?
   5. How's the bread today?
-  6. So you checked in on the porter?
-  7. Have you had a chance to talk with anyone lately?
-  8. What have you heard from other people?
-  9. What sounds have you heard lately?
-  10. Where can I write to you?
-  11. What number can I reach you on?
-  12. Could I lend a hand with the work?
-  13. Isn't it odd, a cow laying a meatball egg?
-Enter a number, or type cancel or another command to move on.
-
-> 8
-
-You ask what he's heard from other people. The baker replies, “I haven't heard a firsthand account I can pass on.”
-What do you say?
-  1. Is there anything I can help you with?
-  2. So you checked in on the porter?
-  3. Could I lend a hand with the work?
-Type “talk to the baker” for everything you could say.
-Enter a number, or type cancel or another command to move on.
-
-> talk to the baker
-What do you say?
-  1. Hello.
-  2. How are you holding up?
-  3. What have you seen around here?
-  4. Is there anything I can help you with?
-  5. How's the bread today?
-  6. So you checked in on the porter?
+  6. You saw Imani Kowalski practise his forms?
   7. Have you had a chance to talk with anyone lately?
   8. What have you heard from other people?
   9. What sounds have you heard lately?
@@ -189,18 +199,54 @@ Type “talk to the baker” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > walk to lina rossi
-You are already within reach of Lina Rossi.
+You can't see that from here.
 
-> greet lina rossi
-
-You say, “Hello.” Lina Rossi glances up. “Mm. Hello.”
-
-> wait until noon
+> wait until evening
 
 You wait.
-Lina Rossi goes out of sight.
-You notice Xiomara Bianchi outside on the street, a familiar face.
-You stop waiting. Xiomara Bianchi passes close by.
+Nadia Adeyemi goes out of sight.
+Nadia Adeyemi comes back into view, in the bakery doorway.
+You stop waiting. Nadia Adeyemi passes close by.
+  • You notice Luis Kowalski to the south, a familiar face (married to Imani Kowalski, a nonbinary person).
+  • Caspian Achterberg draws closer.
+  • To the north: Nadia Adeyemi.
+
+> wait until evening
+
+You wait.
+Nadia Adeyemi goes out of sight.
+You stop waiting. Luis Kowalski passes close by.
+  • You notice Marcus Haddad to the south, a familiar face (married to Oskar Haddad, a nonbinary person).
+  • Caspian Achterberg moves farther away.
+
+> wait until evening
+
+You stop waiting. Marcus Haddad passes close by.
+  • Beside you: Luis Kowalski.
+
+> wait until evening
+
+You wait.
+Luis Kowalski goes out of sight.
+Marcus Haddad goes out of sight.
+Luis Kowalski comes back into view, in the bakery doorway.
+You stop waiting. Luis Kowalski passes close by.
+  • To the north: Luis Kowalski.
+  • Caspian Achterberg draws closer.
+
+> go into the bakery
+
+You walk toward the bakery.
+  • Inside the bakery: the baker, the porter, and Marcus Haddad.
+  • To the south: Luis Kowalski.
+You reach the bakery doorway.
+You enter the bakery.
+
+> wait 2 hours
+
+You wait.
+Marcus Haddad goes out of sight.
+You stop waiting. You catch a few words nearby, but not who said them.
   • Outside on the street: the baker and the porter.
 
 > journal
@@ -213,6 +259,9 @@ I was on the street. I saw a bakery phone inside the bakery. I saw the clerk sit
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
+I saw Imani Kowalski to the south.
+I saw Imani Kowalski practising forms in the street.
+I waited a while.
 I saw Julia Achterberg to the south.
 I waited a while.
 I saw Caspian Achterberg to the south.
@@ -223,14 +272,28 @@ I hit Lina Rossi. Lina Rossi hit me.
 I hit Lina Rossi. Lina Rossi swung at me and missed. I felt low.
 Lina Rossi hit me.
 I waited a while.
-I was in the bakery doorway. I reached the baker. I saw a closed cupboard inside the bakery.
-I asked the baker, “What have you seen around here?” The baker replied, “I checked in on the porter. She said she felt fine.”
-I asked the baker, “What have you heard from other people?” The baker replied, “I haven't heard a firsthand account I can pass on.”
-I asked the baker, “What sounds have you heard lately?” The baker replied, “I heard a scuffle.”
-I said to Lina Rossi, “Hello.” Lina Rossi replied, “Mm. Hello.”
+I was in the police station. Julia Achterberg took me away to the cell. I saw a table to the west. I saw a station phone to the west.
+I turned away from a brass hourglass, and chose to serve my time.
 I waited a while.
-I saw Xiomara Bianchi outside on the street.
-I waited.
+I was on the street. An officer let me out of the cell. I saw the closed door of the greengrocer's to the southeast. I saw the closed door of the police station to the west. I saw the closed Rossi door to the northeast. I saw the closed Bianchi door to the southwest. I saw the closed Achterberg door to the east. I saw Nadia Adeyemi to the north. I saw the closed Morales door to the northwest.
+I walked toward the baker. I saw the closed Adeyemi door to the northeast. I saw the closed Popescu door to the northwest.
+I saw the closed Moreau door to the northeast.
+I reached the baker. I saw a closed cupboard inside the bakery.
+I asked the baker, “What have you seen around here?” The baker replied, “I saw Imani Kowalski practise his forms.”
+I asked the baker, “What sounds have you heard lately?” The baker replied, “I heard a scuffle.”
+I waited a while.
+I saw Luis Kowalski to the south.
+I waited a while.
+I saw Marcus Haddad to the south.
+I waited a while.
+I walked toward the bakery.
+I was in the bakery doorway. I walked toward the bakery.
+
+Chapter 2 — A familiar town
+
+I was in the bakery. I went into the bakery.
+I waited a while.
+I heard “after closing.” I don't know who spoke.
 
 > quit
 ```

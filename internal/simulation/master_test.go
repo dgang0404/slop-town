@@ -59,6 +59,15 @@ func TestMaster(t *testing.T) {
 	if b.Entities[master].FormsDay == 0 || seen == "" || !slices.ContainsFunc(b.Notebooks[player], func(n NotebookEntry) bool { return n.Action == SightForms && n.Subject == master }) {
 		t.Fatal("no forms seen", b.Entities[master].FormsDay, seen)
 	}
+	// Told as words, not the action's name.
+	forms := b.Notebooks[player][slices.IndexFunc(b.Notebooks[player], func(n NotebookEntry) bool { return n.Action == SightForms })]
+	their := b.pronounPossessive(master)
+	if told, want := b.sightingWordsBy(forms, player, "", false), "I saw "+b.theName(master)+" practise "+their+" forms."; told != want {
+		t.Fatalf("forms told as %q, want %q", told, want)
+	}
+	if asked, want := b.sightingWords(forms, "", true), "You saw "+b.theName(master)+" practise "+their+" forms?"; asked != want {
+		t.Fatalf("forms asked about as %q, want %q", asked, want)
+	}
 	// Practising alone teaches nothing.
 	if r := submit(ActionTrain, ActionArgs{}); r.Status != "accepted" || c.town.Entities[player].Fighting != 1 || c.town.Entities[player].FightingPractice != 0 {
 		t.Fatal("forms alone", r)

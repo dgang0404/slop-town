@@ -340,5 +340,25 @@ Versions 73 to 268 came only from old saves, and from two test-only ways of maki
 - The full suite passed.
 
 **Still to do.**
-- The printouts are the second part. Fifteen no longer match their scripts. Most stopped matching when every town gained a police station at version 262, and playing their scripts again would mostly be refused. They'll be played again with the same aims.
 - 614 `sized()` checks remain. Each tells a sized town from a practice bakery, which new games are still made as, so none can go without changing those games. Dropping the practice games would be the owner's decision.
+
+### The old-save clean-up, second part: the printouts (11 December 2026)
+
+Fifteen printouts no longer matched their scripts. Most had stopped matching when every town gained a police station at version 262, which gave some people new jobs. The owner chose to play eight again and retire the rest (11 December 2026).
+
+**Played again, live, with the same aims:** a fight, taken away, the ordinary day, calling, overhearing, talking, hedge magic and the large town's first day. Each summary says what changed. In short:
+- In the fight, the constable who saw it now takes the player to the cell.
+- In four of the mystery and grief printouts, the person the story turns on is now the constable, at work all day.
+- In the ordinary day and the large town, jobs have moved to other people.
+
+**Retired, with their scripts:** the three games of version 98, the base-game day with the mystery mod, hedge magic with the mystery, and the asking and watching ways. The eight above and the law printouts cover what they showed. Links to them in the printouts README and the depth plan are now plain text.
+
+**Fixed while playing** (`internal/simulation`):
+- **A sighting of someone's morning forms had no words.** The baker said "I saw Imani Kowalski practising_forms the ." It is now told "I saw Imani Kowalski practise his forms.", and asked about as "You saw Imani Kowalski practise his forms?" (report.go). `TestMaster` checks both.
+- **"a apprentice at the bakery".** A hand's role now takes "a" or "an" (observation.go, using `indefinite` from first_sight.go, as joining the law now does too). `TestHelpersAndHandsWorkShifts` checks it.
+
+**Found, for the owner.**
+- **Callers only go to the bereaved's home.** In the calling printout, Ivan Walsh grieves by keeping busy and is at the station all day, so nobody calls on him. A bereaved person who goes to work is never called on. Should callers find them at work, or should a bereaved worker stay home the day after?
+- **Seeing an arrest isn't a moment of the story.** In overhearing, the day's story ends with naming Leila Kowalski, not with seeing Ana Kim take her away.
+
+**Checked.** Every printout replays exactly on the finished build: the eight played again and the seven law and base-game printouts. The base-game printout was read again.

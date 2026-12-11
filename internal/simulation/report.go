@@ -81,6 +81,16 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	if fact.Action == SightExpression {
 		return b.observedExpressionPhrase(who, fact.Expression)
 	}
+	if fact.Action == SightForms {
+		// “Imani Kowalski practise her forms”, as the journal tells it (master.go).
+		their := b.pronounPossessive(fact.Subject)
+		if fact.Subject == me {
+			their = "my"
+		} else if fact.Subject == you {
+			their = "your"
+		}
+		return b.fillPhrase("observed-forms", who+" practise "+their+" forms", map[string]string{"who": who, "their": their})
+	}
 	action, object := b.observedActionVerb(fact.Action), b.objectPhrase(sight)
 	fallback := who + " " + action + " " + object
 	return b.fillPhrase("observed-generic", fallback, map[string]string{"who": who, "action": action, "object": object})

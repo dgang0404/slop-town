@@ -1,5 +1,21 @@
 # Printouts
 
+## The old-save clean-up (11 December 2026)
+
+Every printout now replays on version 269. Eight that no longer matched their scripts were played again live, with the same aims. Most had stopped matching when every town gained a police station at version 262, which gave some people new jobs:
+- [A fight](town-42-a-fight.md): the constable who saw it now takes the player to the cell, where they refuse the hourglass and serve their three hours.
+- [Taken away](town-42-taken-away.md): as before, with the hourglass offered and refused.
+- [The ordinary day](town-11-ordinary-day.md): the sweet shop's keeper is now Ama Lindqvist, as Oluwaseun Chowdhury is the constable.
+- [Calling](town-15-calling.md): the bereaved husband is now the constable and spends the day at the station, so nobody calls on him. Callers only go to the home; that's a question for the owner.
+- [Overhearing](town-28-overhearing.md): the wait outside the sweetheart's door comes to nothing, as before, and the widow, now the constable, takes her husband's killer away.
+- [Talking](town-28-talking.md): the family at home is the children; the widow is found at the station.
+- [Hedge magic](town-42-magic.md): the base game's commands again, with the mod's names, and a warden's lodge for the police station.
+- [A large town's first day](town-42-large-first-day.md): a different waiter and tailor, as jobs have moved.
+
+Two wording bugs were fixed while playing them. A sighting of someone's morning forms was told as "I saw Imani Kowalski practising_forms the ." and is now "I saw Imani Kowalski practise his forms.". One of the bakery's hands was "a apprentice", and is now "an apprentice".
+
+Seven printouts were retired, with their scripts, because the eight above and the newer law printouts cover what they showed: the three games of version 98, the base-game day with the mystery mod, hedge magic with the mystery, and the asking and watching ways. Their entries below are kept as history, without links; they are in the repository's history before this change.
+
 ## Joining the law (version 269, 11 December 2026)
 
 [`town-15-joining-the-law.md`](town-15-joining-the-law.md): the player waits for the police station to open, asks to join, and is taken on. They drill with the officer at the desk, are told once a shift is enough, and find they have nobody to arrest. The other printouts replay unchanged.
@@ -18,7 +34,7 @@
 
 ## Taken away (version 265, 10 December 2026)
 
-[`town-42-taken-away.md`](town-42-taken-away.md): the player starts a fight and goes home. An officer knocks and takes them to the cell for three hours, then lets them out. From this version [a fight](town-42-a-fight.md) plays out differently, since the law now comes; it will be recorded again at the old-save clean-up.
+[`town-42-taken-away.md`](town-42-taken-away.md): the player starts a fight and goes home. An officer knocks and takes them to the cell for three hours, then lets them out. From this version [a fight](town-42-a-fight.md) plays out differently, since the law now comes; it was recorded again at the old-save clean-up.
 
 ## A fight (version 264, 10 December 2026)
 
@@ -164,7 +180,7 @@ Four player scripts and their summaries were adjusted; only four current transcr
 
 All nine current printouts were replayed, with no script changes. Seven changed; the asking and watching ways are unchanged. The seed-15 baker now has a small smile, and the seed-28 baker's eyes brighten. Ruth Ali, Ruth Ashgrove and Marisol Silverleaf have small smiles; the seed-42 porter's pleasure does not show, and nobody remembers seeing a smile. People describe the gesture they saw when they tell it again.
 
-In [the same day with the mystery mod](town-42-with-mod.md), the existing seeded lie check now lets the player see Wei's eyes flick away, and Wei confesses when confronted. The written summary has been updated to match. The culprit, evidence and final solution are unchanged. Changed passages and endings were read for coherence. The three earlier version-98 games remain historical transcripts.
+In the same day with the mystery mod, the existing seeded lie check now lets the player see Wei's eyes flick away, and Wei confesses when confronted. The written summary has been updated to match. The culprit, evidence and final solution are unchanged. Changed passages and endings were read for coherence. The three earlier version-98 games remain historical transcripts.
 
 Focused checks, the short suite, save/replay comparisons and the direct seed-42 smoke run passed; the smoke hash is unchanged. The full suite passed (simulation 524.315 s); phase 0 also passed (simulation 530.286 s), including vet, builds, pack validation and both smoke runs. The smoke SHA-256 remains `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
@@ -229,8 +245,8 @@ Depth step 4, the second half (road 5). [The overhearing way, seed 28](town-28-o
 
 Depth step 4, the culprit's part (road 7), with two bugs from step 3. All six seed-42 printouts were played again. The base game and the magic mod alone are unchanged.
 - **Fear.** Once the body is found, whoever asks the culprit about last night (answered or not) or confronts them is someone the culprit fears. The culprit won't let them in: “Wei Vasquez opens the door a crack, sees it's you, and shuts it again.” That holds after a confession too, which fixes the step 3 bug of a confessed culprit letting the player in.
-- **The weapon.** On the first night they fear someone, from 22:00, the culprit takes the weapon out and leaves it at the far end of the street. As with the blow, they put it down only when nobody close by can see them. So in [with the mod](town-42-with-mod.md), [asking](town-42-asking.md) and [magic and mystery](town-42-magic-and-mystery.md), the player no longer finds the bookend at the culprit's home. They find it beside the body the next morning, then wait for the culprit to come by. Each script's ending was rewritten for this, and each is still solved.
-- **The fall.** Seeing the victim struck down is remembered, told when asked about last night, and is a moment of the story: “I saw Alma Delacroix fall.” This fixes the other step 3 bug. Going over and finding them is still a moment of its own ([watching](town-42-watching.md)).
+- **The weapon.** On the first night they fear someone, from 22:00, the culprit takes the weapon out and leaves it at the far end of the street. As with the blow, they put it down only when nobody close by can see them. So in with the mod, asking and magic and mystery, the player no longer finds the bookend at the culprit's home. They find it beside the body the next morning, then wait for the culprit to come by. Each script's ending was rewritten for this, and each is still solved.
+- **The fall.** Seeing the victim struck down is remembered, told when asked about last night, and is a moment of the story: “I saw Alma Delacroix fall.” This fixes the other step 3 bug. Going over and finding them is still a moment of its own (watching).
 - **The weapon found** is a moment too: “I found the marble bookend, and it bore the mark of what had been done.”
 
 ## The open items fixed (2 December 2026, content version 104)
@@ -245,7 +261,7 @@ The four things left open after playing the base game alone are fixed, and all s
 
 The owner asked for a stacking check as the top priority: the base game, the mystery mod alone, a magic mod alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town. The magic mod is new, [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists with no rules of its own.
 - [Hedge magic alone](town-42-magic.md): the base game's commands in the same town shape with the mod's names, Moonwell Row and a charm shop, told in its folksy voice. Nobody dies. The book is told after Twelfth Night.
-- [Hedge magic and the mystery, stacked](town-42-magic-and-mystery.md): the first day's commands get exactly the same day, plus the mystery's trowel and flat iron. Rowan Popescu is found dead; the mystery's route, under this town's names, finds Yuki Thistlewood's alibi false and the bookend in their home. The book is told after Hamlet.
+- Hedge magic and the mystery, stacked: the first day's commands get exactly the same day, plus the mystery's trowel and flat iron. Rowan Popescu is found dead; the mystery's route, under this town's names, finds Yuki Thistlewood's alibi false and the bookend in their home. The book is told after Hamlet.
 
 **The test.** `TestModsStack` builds twelve seeds four ways, from the real pack files. Taking away the mystery and its weapons, the town is made of the same things (layout, people, names, homes, families, businesses, street, past, hopes, keepsake, things) whether the mystery was added to the base game or to the magic town. Naming the packs in either order gives the identical town. The magic town has no mystery and no death, and its street and businesses come from its own lists. The mystery does tilt its people toward honesty, which shifts trust a little; that is one of its own lists, and the test leaves inner numbers out. [Stacking checks](../../internal/content/stacking_test.go)
 
@@ -259,7 +275,7 @@ The owner asked for a stacking check as the top priority: the base game, the mys
 
 The owner asked to see the same town on the base game alone, with only the Shakespeare narration and no mod, and then with the murder mystery mod on top, to see how a mod stacks. Seed 42, on easy and in the tidy layout:
 - [The base game alone](town-42-base-game.md): a day of meeting people and running an errand for the porter (water the mint, pick a sprig, trade it for the pocket mirror), then a quiet second morning. Nobody dies. The book is told after Twelfth Night.
-- [The same day, with the mod](town-42-with-mod.md): the same commands all through the first day. The town does exactly the same things, and the mod adds only its garden trowel and flat iron. The player sleeps through the crime. In the morning Lina Rossi is dead, and the player works it out on the second day by asking, finding the marble bookend in Caspian Osei's home and checking their alibi with Luis Moreau. The book is told after Hamlet.
+- The same day, with the mod: the same commands all through the first day. The town does exactly the same things, and the mod adds only its garden trowel and flat iron. The player sleeps through the crime. In the morning Lina Rossi is dead, and the player works it out on the second day by asking, finding the marble bookend in Caspian Osei's home and checking their alibi with Luis Moreau. The book is told after Hamlet.
 
 So the mod sits on the base game without changing it. It adds a death, a question, things to find and a different play to tell the story by.
 
@@ -285,8 +301,8 @@ The two printouts below were played again at version 102. Both still end the sam
 ## One town, two ways (2 December 2026, content version 101)
 
 The owner asked to see that a story can be finished more than one way. The same town, seed 42, is played twice, on easy and in the tidy layout. Its people now have the new, varied names. The town, the crime and the culprit are the same both times. Only what the player does differs.
-- [The watching way](town-42-watching.md): the player is on the street when Lina Rossi falls, sees Caspian Osei beside her, and never asks anyone a question. The book is told after As You Like It.
-- [The asking way](town-42-asking.md): the player sleeps through the crime, asks around, catches Caspian Osei's alibi out and tells them so. They insist, move the bookend that night, and the player finds it by the body. The book is told after Hamlet.
+- The watching way: the player is on the street when Lina Rossi falls, sees Caspian Osei beside her, and never asks anyone a question. The book is told after As You Like It.
+- The asking way: the player sleeps through the crime, asks around, catches Caspian Osei's alibi out and tells them so. They insist, move the bookend that night, and the player finds it by the body. The book is told after Hamlet.
 
 Both end by finding the weapon whose look fits the wound. The test `TestEveryRoadSolvesItsShare` plays 30 towns with three investigators, each using one road alone. Watching solved 14, asking 29 and finding the weapon 24, and every town could be solved some way.
 
@@ -300,9 +316,9 @@ Both end by finding the weapon whose look fits the wound. The test `TestEveryRoa
 ## Earlier: three played games (version 98)
 
 Made 2 December 2026, for the owner, who asked to read whole games as a player sees them before playing: every command typed and everything the terminal showed. Each is a village of 10 made with the murder mystery mod, at content version 98. They are played on easy, so the actions list shows a note beside each action, and in the tidy layout. I played them, reading every response before choosing the next command, as a player would. They're kept as records of version 98: the same seeds now make other people, so their commands no longer play these games.
-- [Game 1, seed 42](game-1-seed-42.md): the investigation, found by the player's own eyes. Solved.
-- [Game 2, seed 7](game-2-seed-7.md): a false lead, then solved after one wrong guess.
-- [Game 3, seed 19](game-3-seed-19.md): a quieter life, one wild guess. Unsolved; on easy the culprit can't get away, as there's no limit on guesses.
+- Game 1, seed 42: the investigation, found by the player's own eyes. Solved.
+- Game 2, seed 7: a false lead, then solved after one wrong guess.
+- Game 3, seed 19: a quieter life, one wild guess. Unsolved; on easy the culprit can't get away, as there's no limit on guesses.
 
 Each transcript says how to play it again. The commands are in [scripts](scripts). Since they were made, new towns draw their people's names from new, more varied lists, so replaying these scripts today meets other people and they no longer fit. The seed 42 printouts above replace game 1, played with the new names.
 

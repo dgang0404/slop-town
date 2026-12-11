@@ -642,7 +642,7 @@ func (b *Town) knownRole(id string) string {
 		return "the " + b.kindOf(bz).Job + " at the " + b.shopName(bz)
 	}
 	if h := b.handOf(id); h != nil {
-		return "a " + h.Role + " at the " + b.Workplace() // staff.go
+		return indefinite(h.Role) + " " + h.Role + " at the " + b.Workplace() // “an apprentice” (staff.go)
 	}
 	switch {
 	case e.Married && b.Entities[e.Partner].Dead && b.Mystery != nil && b.Mystery.Found: // Once word has spread.
