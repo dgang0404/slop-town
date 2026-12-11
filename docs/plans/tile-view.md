@@ -25,6 +25,24 @@ To replace the pack, put the new PNGs and their licence and source note in their
 - Replayed and read the base-game printout. All 868 lines of game output matched the recorded run. [Base-game printout](../printouts/town-42-base-game.md)
 - The SQLite fixture printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
-## Scope still open
+## Before merging, give the viewer observed squares
 
-This slice supports walking and waiting in a fresh village. Saved games and controls for actions such as opening doors and talking are future work. The existing observation supplies everything needed for this slice. No owner decision is pending.
+The first slice reads the terminal's map key. A wording or glyph change can therefore change what players see in the graphical client. Replace that dependency before adding action controls.
+
+1. **Simulation.** Project rows of observed squares for the acting character using the same visibility and container rules as the text observation. Each square needs its terrain and visible occupants. Preserve the player's position, shared squares, visible object states and usable target references. An unseen square carries no terrain or occupants that would identify what lies there.
+2. **Kinds and recognition.** Supply stable kinds for observed people, doors, containers, plants and items. Supply a more specific kind when the character can perceive it, such as a shop entrance, a known porter or an egg. An unfamiliar person can use the general person kind. The client should be able to draw a new pack's item using the general item tile.
+3. **Viewer.** Use the same structured projection for the initial look and after a turn. Key the tileset by stable kinds and visible states. Keep art paths, colours and layout in `cmd/slopview`. The terminal can keep its own map key.
+4. **Acceptance.** Change the text map in a test and confirm that the graphical tiles stay the same. Check an unseen square, a closed container with contents, several things sharing a square, a changed door state and a retried turn. Compare the player's text and visible targets with the terminal run.
+
+The checkout currently exposes the text grid on the observation. The viewer can switch once the simulation supplies the observed squares. The plan-only change passed vet, the command and storage tests, the cached full suite and the seed-42 smoke check.
+
+## Actions after the map change
+
+| Order | Control | Where the behaviour comes from |
+| --- | --- | --- |
+| 1 | Walk to | Offer the player's current approach targets from `AvailableActions`. Submit `ActionApproach` with the chosen reference. |
+| 2 | Go into | Offer the destinations the simulation makes available. Submit `ActionGoInto` for the selected destination. |
+| 3 | Go home | Submit `ActionGoHome` when offered. For all three journeys, take each further step only while the coordinator returns `ContinueWalk`. Show the updated view when travel pauses or finishes. |
+| 4 | Talk | Let the player choose an available listener. Show the words from `DialogueChoices` and submit the selected speech through the coordinator. Refresh the choices after the reply. |
+
+Saved games are outside this first slice.
