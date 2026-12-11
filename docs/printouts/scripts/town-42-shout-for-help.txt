@@ -1,0 +1,14 @@
+look
+wait until morning
+go into the bookshop
+shout for help
+wait 30
+walk to the baker
+talk to the baker
+8
+cancel
+go home
+shout for help
+wait 30
+journal
+quit

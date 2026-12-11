@@ -29,6 +29,7 @@ var receiptDescriptions = map[PerceptionKind]string{
 	Clatter:            "You hear a clatter.",
 	Knock:              "You hear a knock.",
 	Thud:               "You hear a heavy thud.",
+	ShoutForHelp:       "You hear someone shout for help.",
 	DimLight:           "The light is dim here.",
 	GoodSpirits:        "You're in good spirits.",
 	FeelingLow:         "You feel low.",

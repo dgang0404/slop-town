@@ -231,6 +231,7 @@ type Town struct {
 	lawOfficers       []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	handRoles         []catalog.HandRole          // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
 	Law               *catalog.LawOffice          `json:",omitempty"` // The town's law, from lawVersion (law.go).
+	Callouts          []Callout                   `json:",omitempty"` // Officers on their way to a shout for help (alarm.go).
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
@@ -429,6 +430,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// alarmVersion (263, in alarm.go): shouting for help, and an officer who hears it coming.
 	// lawVersion (262, in law.go): a police station, its constables on patrol, and its number.
 	// busyStreetVersion (261, in long_wait.go): in a big town only someone who matters stops a wait by passing.
 	// sizesVersion (260, in preview.go): large towns of 150 to 200 and cities of 250 to 420, with a shorter opening.
@@ -552,7 +554,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = lawVersion
+	latestContentVersion = alarmVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -954,6 +956,9 @@ func (b *Town) Validate() error {
 	}
 	if err := b.validStreet(); err != nil {
 		return err
+	}
+	if !b.validCallouts() { // alarm.go
+		return fmt.Errorf("invalid callouts")
 	}
 	if err := b.validBusinesses(); err != nil {
 		return err

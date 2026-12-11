@@ -86,6 +86,9 @@ func JournalRemembered(b *Town, sentence string) string {
 	if id, ok := journalOutcomeByYou[sentence]; ok {
 		return b.phrase(id, journalOutcomeFallback[id])
 	}
+	if line, ok := journalLawLine(b, sentence); ok {
+		return line // alarm.go
+	}
 	if line, ok := journalRememberedVerb(b, sentence); ok {
 		return line
 	}

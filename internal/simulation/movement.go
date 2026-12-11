@@ -89,6 +89,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		cover := b.Entities[actor.HiddenBehind]
 		actor.HiddenBehind = ""
 		return spatialEffect{kind: "actor_emerged", message: b.emergeBesideMessage(cover.Name), entityID: view.ObserverID, entity: actor}, nil
+	case ActionShout:
+		return b.shout(view, p, actor) // alarm.go
 	case ActionListen:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-listen-args", "Listen takes no arguments.")

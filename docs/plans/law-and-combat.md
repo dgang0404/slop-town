@@ -77,7 +77,25 @@ Each step is its own content version, built and printed in order.
 
 **Printouts.** [The constable](../printouts/town-42-the-constable.md) was played live in a town on seed 42. The [base game](../printouts/town-42-base-game.md) was played again. In its village, Julia Achterberg, who kept the bookshop, is now the constable. Imani Kowalski keeps the bookshop instead, and Caspian Osei the greengrocer's in place of Luis Moreau, so the script talks with Caspian. The other printouts change too, every town now having a station; they'll be played again when old saves are dropped.
 
-**Still to do in step 1:** raising the alarm by shouting (version 263). Also, the day's story leaves out a morning spent out and about.
+**Still to do:** the day's story leaves out a morning spent out and about.
+
+### Step 1, second part: raising the alarm (version 263, 10 December 2026)
+
+**What's built** (`internal/simulation/alarm.go`):
+- **The shout.** Anyone can shout for help: the player types `shout for help`, `shout` or `raise the alarm`. Everyone within eight squares hears it, as they'd hear a knock, but a shout doesn't carry through a shut door or onto another floor. Those who hear it remember it and pass it on ("I heard someone shout for help.").
+- **The officer comes.** An officer who hears the shout, on duty or not, drops what they're doing for up to half an hour and comes to where it came from.
+  - If they're inside, they go out first.
+  - If the shout came from a shop, they go in.
+  - If it came from a home, they knock at its door and leave it at that.
+  - Reaching whoever shouted, they ask "What's the trouble?" That stops a wait, like being spoken to.
+- **Nothing to tell, for now.** There's nothing to fight yet, so whoever shouted has nothing to report, and the officer tells them not to shout for help for nothing. Step 3 gives them a fight to end.
+- **The journal** writes the shout and the station calls in the player's words: "I shouted for help.", "I rang the police station. Julia Achterberg answered, and I told them it was nothing." It writes the officer's visit as a question asked of the player.
+
+**Tests.** `TestShoutForHelp` puts the player beside an officer on the street at 9:20 and has them shout. The officer hears it, comes within half an hour and asks what the trouble is, and is then off the callout. The town validates and restores. The base-game and constable printouts replay unchanged. The full suite passed, and the seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Printout.** [Shouting for help](../printouts/town-42-shout-for-help.md), played live in the constable's town.
+
+**Still to do:** townsfolk other than officers don't react to a shout yet: fleeing, calling for help or stepping in by their nature comes with fights, in step 2.
 
 ## Questions for later
 

@@ -422,6 +422,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextTown.noteSeen(actorID, scene.Targets, next.Tick()) // first_sight.go
 		var soundLines []string
 		for _, sound := range heard {
+			nextTown.answerAlarm(sound, next.Tick()) // An officer hears a shout for help (alarm.go).
 			if sound.listener == actorID {
 				scene.Heard = append(scene.Heard, sound.kind)
 				soundLines = append(soundLines, nextTown.perceptionDescription(sound.kind))
@@ -480,6 +481,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		interrupted := false
+		for _, e := range events {
+			if e.Kind == "officer_came" && e.Payload.Target == actorID {
+				interrupted = true
+				result.Message += "\n" + e.Payload.Body // alarm.go
+			}
+		}
 		for _, e := range residents {
 			if e.Kind == "actor_introduced" && e.Payload.Target == actorID {
 				interrupted = true

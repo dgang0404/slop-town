@@ -1,5 +1,9 @@
 # Printouts
 
+## Shouting for help (version 263, 10 December 2026)
+
+[`town-42-shout-for-help.md`](town-42-shout-for-help.md): the player shouts for help on the street, and a constable on the beat comes to ask what the trouble is. The baker heard it too. A shout from home, behind a shut door, brings nobody.
+
 ## The constable (version 262, 10 December 2026)
 
 [`town-42-the-constable.md`](town-42-the-constable.md) shows the town's law: a police station on the street, a constable at its desk who answers 999 from the street phone, and another walking the beat. [`town-42-base-game.md`](town-42-base-game.md) was played again on 262. Its village now has a constable, so it talks with the new greengrocer, Caspian Osei. The other printouts were played on earlier versions; they'll be played again once old saves are dropped, after law and combat.
