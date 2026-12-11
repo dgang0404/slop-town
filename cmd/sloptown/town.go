@@ -250,7 +250,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		action := simulation.ActionKind(words[0])
 		count := 2
 		switch action {
-		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch, simulation.ActionKnead, simulation.ActionEmerge, simulation.ActionShout, simulation.ActionJoinLaw, simulation.ActionTurnBack, simulation.ActionRefuse, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep:
+		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch, simulation.ActionKnead, simulation.ActionEmerge, simulation.ActionShout, simulation.ActionJoinLaw, simulation.ActionTurnBack, simulation.ActionRefuse, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep, simulation.ActionNap:
 			count = 1
 		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive:
 			count = 3

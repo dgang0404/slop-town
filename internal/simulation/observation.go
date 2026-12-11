@@ -406,6 +406,12 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 	if actor.Irritable && b.sleepQualityOn() {
 		lines = append(lines, b.perceptionDescription(Irritable)) // sleep_quality.go
 	}
+	if b.groggy(actor) {
+		lines = append(lines, b.perceptionDescription(Groggy)) // sleep_length.go
+	}
+	if b.exhausted(actor) {
+		lines = append(lines, b.perceptionDescription(Exhausted)) // sleep_length.go
+	}
 	var nearby []string // Anything on another floor that nobody holds is out of sight: no need to sort it.
 	for id, e := range b.Entities {
 		if e.Placement.HolderID != "" || e.Placement.Cell.FloorID == at.FloorID {

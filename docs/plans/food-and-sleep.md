@@ -53,7 +53,7 @@ Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and c
 
 8. ~~**Sleep quality.**~~ Worked out from the day, with guilt by nature, a boost on a 5 and an ailment on a 1. Built 11 December 2026.
 9. ~~**Practice made to count.**~~ Sleep makes the day's practice count, and food fuels hard work. Built 11 December 2026.
-10. **Sleep length.** Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake.
+10. ~~**Sleep length.**~~ Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake. Built 11 December 2026.
 11. **Waits.** Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting.
 12. **Seeking someone out.** Townsfolk come to the player and to each other.
 13. **The dead.** Laying-out, then a funeral.
@@ -333,3 +333,49 @@ Tests:
 Printouts: every printout replays unchanged.
 
 Checks: `go test ./...` passed. Every printout replays exactly, and the base-game printout was checked again. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Step 10 — sleep length (11 December 2026)
+
+How long someone sleeps now matters (`sleep_length.go`). The same rules hold for the player and the townsfolk, and nothing is shown as a number.
+- **A nap.** `nap`, or `nap 2` up to `nap 4`, lies down in your own bed for 1 to 4 hours, an hour if you don't say.
+  - It's sleep: a napper sees and hears nothing, as at night.
+  - It rests the legs, as resting does.
+  - It isn't a night: it doesn't settle the day's practice, change how the night will go, or start a new day for hunger.
+  - It counts partly toward a day's sleep: each hour napped puts off exhaustion by two.
+  - “You settle down for a nap.” and “You wake from your nap.”
+- **How long a night lasts.** `sleep` is still eight hours. `sleep 10` chooses from 5 to 14.
+- **Groggy.** Waking after more than 10 hours asleep: “You've slept too long.”, then “You're groggy.” for the first three hours awake. Senses are duller: what someone notices drops by four points out of 20.
+- **Exhausted.** A whole day awake: “You're exhausted.” A night's sleep puts it right, and a nap holds it off a while. While exhausted, someone:
+  - tires sooner on the street, as hunger makes them;
+  - takes twice as long over slow work: kneading and watering;
+  - notices less, as when groggy;
+  - misses about half of what's said near them: overheard talk is caught as talk, without the words.
+- **A short night.** Waking from under four hours asleep, by a knock or otherwise, counts as a nap toward being exhausted, not as a night.
+- **Not yet.**
+  - Townsfolk keep their hours, so none oversleeps or has a short night: across six seeds over a week, their nights ran from 5 hours 21 minutes to 9 hours 29 minutes. They don't nap yet.
+  - Being exhausted doesn't slow walking itself.
+  - Missing words applies to overheard talk, not to someone speaking to you directly.
+  - The developer profile doesn't show any of it, as it doesn't show hunger.
+
+No new content version: a sized town plays by these rules from its next turn.
+
+Tests:
+- `TestSleepLengthRules` checks:
+  - eleven hours asleep leaves someone groggy, and eight puts exhaustion right;
+  - two hours counts as a nap;
+  - a day awake exhausts someone, but a minute short of it doesn't;
+  - exhausted, kneading takes twice as long and resting doesn't;
+  - a four-hour nap after a day awake puts exhaustion off;
+  - about half of what's said is missed;
+  - grogginess dulls the senses and lifts after three hours.
+- `TestNappingAndOversleeping` plays it as the player. It checks that:
+  - a nap of 5 hours and nights of 4 or 15 are refused;
+  - a two-hour nap sleeps two hours, leaves the day and the night's quality alone, and counts toward rest;
+  - eleven hours' sleep ends “You've slept too long.” and “You're groggy.” is felt, through a save;
+  - a day awake after it is felt as “You're exhausted.”, while every townsperson, the street cast and the law slept and is neither.
+
+Found playing it live: walking to bed for a nap started the nap's time on the way, so the player never lay down. Walking to bed now goes on until the player is there, as it does for `sleep`.
+
+Printouts: every printout was replayed. Two changed, and they were checked. In the master and the culprit taken, the player stays up from seven on the first morning until after eight on the second, and now feels “You're exhausted.” beside “You're hungry.”, and the journal says “I was exhausted.” The other thirteen replay exactly, the base game among them.
+
+Checks: `go test ./...` passed (simulation about 34 minutes, sharing the machine). Every printout was replayed, and the base-game printout was read again. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

@@ -133,7 +133,7 @@ func TestBeingAddressedStopsALongAction(t *testing.T) {
 	for id, e := range c.town.Entities {
 		before.Entities[id] = e
 	}
-	busy, more, stop := c.town.trackLongAction(&before, player, ActionRest, 2, true)
+	busy, more, stop := c.town.trackLongAction(&before, player, ActionRest, 0, 2, true)
 	if !busy || more || stop != "\nYou stop resting." {
 		t.Fatal(busy, more, stop)
 	}

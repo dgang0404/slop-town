@@ -285,7 +285,7 @@ You need a door within reach to knock on.
 
 > look
 You are on the street.
-You're hungry.
+You're hungry. You're exhausted.
   • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
   • To the south: the open wooden food basket and the open laying coop.
   • To the northwest: the guest (at the table) and the closed door of number 3.
@@ -368,7 +368,7 @@ Chapter 3 — Day 2 of spring, year 1
 “We are such stuff as dreams are made on, and our little life is rounded with a sleep.” — The Tempest, Act 4, Scene 1
 You find yourself longing to understand more than you do.
 I waited a while.
-I was hungry.
+I was hungry. I was exhausted.
 I waited a while.
 I was on the street. I went out onto the street.
 I walked toward Julia Murphy.

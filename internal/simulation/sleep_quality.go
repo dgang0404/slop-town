@@ -140,6 +140,7 @@ func (b *Town) sleepQuality(id string, e SpatialEntity, tick int64) int {
 
 // lieDown marks someone going to sleep with how well they'll sleep.
 func (b *Town) lieDown(id string, e *SpatialEntity, tick int64) {
+	b.layDown(e, tick) // sleep_length.go
 	if b.sleepQualityOn() {
 		e.SleepQuality = b.sleepQuality(id, *e, tick)
 		b.settleDay(e) // The night settles the day's practice (practice_counts.go).

@@ -197,6 +197,10 @@ type SpatialEntity struct {
 	SleepQuality         int              `json:",omitempty"` // How well they slept, or are sleeping, 1 to 5. Hidden (sleep_quality.go).
 	Irritable            bool             `json:",omitempty"` // After a night of 1: a lower mood until a better night. Hidden but felt (sleep_quality.go).
 	WrongAt              int64            `json:",omitempty"` // When they last struck a blow or made up a rumour (sleep_quality.go).
+	SleptAt              int64            `json:",omitempty"` // When they last lay down to sleep or nap (sleep_length.go).
+	RestedAt             int64            `json:",omitempty"` // From when their time awake counts, after a night or a nap (sleep_length.go).
+	Groggy               bool             `json:",omitempty"` // After more than 10 hours asleep: dull senses for the morning. Hidden but felt (sleep_length.go).
+	Exhausted            bool             `json:",omitempty"` // A whole day awake: tires sooner, slower, misses what's said. Hidden but felt (sleep_length.go).
 	DayStart             dayMark          `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
@@ -895,6 +899,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validSleepQuality(id, e); err != nil { // sleep_quality.go
+			return err
+		}
+		if err := b.validSleepLength(id, e); err != nil { // sleep_length.go
 			return err
 		}
 		if err := b.validDayMark(id, e); err != nil { // practice_counts.go

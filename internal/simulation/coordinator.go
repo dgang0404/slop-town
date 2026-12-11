@@ -48,6 +48,7 @@ const (
 	ActionGoHome       ActionKind = "go_home"
 	ActionGoOut        ActionKind = "go_out"
 	ActionSleep        ActionKind = "sleep"
+	ActionNap          ActionKind = "nap" // A short sleep of 1 to 4 hours (sleep_length.go).
 	ActionGoInto       ActionKind = "go_into"
 	ActionTravel       ActionKind = "travel"
 	ActionAskTable     ActionKind = "ask_table"
@@ -64,7 +65,7 @@ type ActionArgs struct {
 	Container string     `json:"container,omitempty"` // Destination of a put, or the person given an item.
 	Body      string     `json:"body,omitempty"`
 	Speech    SpeechLine `json:"speech,omitzero"`
-	Minutes   int        `json:"minutes,omitempty"` // Turns left in a long wait, counting this one.
+	Minutes   int        `json:"minutes,omitempty"` // Turns left in a long wait, counting this one; or how long to sleep or nap (sleep_length.go).
 	Until     string     `json:"until,omitempty"`   // Time of day a long wait ends at, on the minute clock.
 	Place     string     `json:"place,omitempty"`   // Where an accusation says it happened: PlaceStreet or PlaceHome.
 	Weapon    string     `json:"weapon,omitempty"`  // The weapon an accusation names.
@@ -577,10 +578,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			result.Message += stop
 		}
-		if p.Action == ActionSleep && primary.kind == "actor_moved" {
+		if (p.Action == ActionSleep || p.Action == ActionNap) && primary.kind == "actor_moved" {
 			result.ContinueWalk = !interrupted // On the way to bed: sleep once there (readable.go).
 		} else if nextTown.MinuteClock && nextTown.ClockRules >= longActionsOnTownTime {
-			busy, more, stop := nextTown.trackLongAction(town, actorID, p.Action, next.Tick(), interrupted || nextTown.addressed(actorID, events))
+			busy, more, stop := nextTown.trackLongAction(town, actorID, p.Action, p.Args.Minutes, next.Tick(), interrupted || nextTown.addressed(actorID, events))
 			result.Busy, result.ContinueWalk = busy, result.ContinueWalk || more
 			result.Message += stop
 		}

@@ -296,9 +296,10 @@ func (b *Town) recordAside(event Event) {
 		}
 		// Only a circle that started at the same moment as an answer can overlap or yield.
 		together := event.Payload.Dialogue.Statement.Topic != tableTopic
+		tired := b.missesWords(id, event.Sequence) // Exhausted, missing half of what's said (sleep_length.go).
 		aside := NotebookEntry{
 			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: ActionSpeak, Aside: true, Complaint: event.Payload.Dialogue.Complaint,
-			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere, Elsewhere: elsewhere,
+			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere && !tired, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere || tired, Elsewhere: elsewhere,
 		}
 		if !aside.Missed {
 			aside.Witness, aside.About, aside.From = rumorFields(event)

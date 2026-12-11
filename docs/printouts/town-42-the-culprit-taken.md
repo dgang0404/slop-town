@@ -173,7 +173,7 @@ You go into the greengrocer's.
 
 > look
 You are in the greengrocer's.
-You're hungry.
+You're hungry. You're exhausted.
   • To the east: the shelf.
   • Beside you: Caspian Osei and the flat iron.
   • Familiar face: Caspian Osei (the greengrocer at the greengrocer's).
@@ -232,7 +232,7 @@ You go into the police station.
 
 > look
 You are in the police station.
-You're hungry.
+You're hungry. You're exhausted.
   • To the east: the table and Caspian Osei.
   • Beside you: the station phone and Julia Achterberg.
   • Familiar faces: Julia Achterberg (the police constable at the police station) and Caspian Osei (the greengrocer at the greengrocer's).
@@ -293,7 +293,7 @@ I saw the porter sit down.
 I waited.
 I saw the baker sit down.
 I waited a while.
-I was hungry.
+I was hungry. I was exhausted.
 I waited a while.
 I saw Kenji Moreau practising forms in the street.
 I waited a while.

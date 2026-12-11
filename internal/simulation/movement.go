@@ -174,11 +174,17 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-go-into-args", "Choose a place to go into.")
 		}
 		return b.goInto(view.ObserverID, actor, b.resolveWorkplace(args.Target))
-	case ActionSleep:
-		if p.ByName || args != (ActionArgs{}) {
+	case ActionSleep, ActionNap:
+		if p.ByName || args != (ActionArgs{Minutes: args.Minutes}) || (args.Minutes != 0 || action == ActionNap) && !b.sleepLengthOn() {
+			if action == ActionNap {
+				return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
+			}
 			return spatialEffect{}, b.invalidRequest("fail-sleep-args", "Sleep takes no arguments.")
 		}
-		return b.sleep(view.ObserverID, actor)
+		if failure := b.checkSleepLength(action, args.Minutes); failure != nil {
+			return spatialEffect{}, failure
+		}
+		return b.sleep(view.ObserverID, actor, action == ActionNap)
 	case ActionMove:
 		if p.ByName || args != (ActionArgs{Direction: args.Direction}) {
 			return spatialEffect{}, b.invalidRequest("fail-move-args", "Movement takes one direction.")
@@ -393,6 +399,9 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
 			if actor.Hungry && b.hungerOn() {
 				actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Hungry, tiring sooner (hunger.go).
+			}
+			if b.exhausted(actor) {
+				actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Exhausted, tiring sooner (sleep_length.go).
 			}
 		}
 		actor.Seated = false

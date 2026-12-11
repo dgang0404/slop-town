@@ -73,8 +73,8 @@ func (b *Town) inWorkroomRound(tick int64) bool {
 
 // How long each long action takes on town time, and how it is described.
 var (
-	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionKnead: 5, ActionWater: 5, ActionSleep: 8 * 60}
-	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionKnead: "kneading", ActionWater: "watering", ActionSleep: "sleeping"}
+	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionKnead: 5, ActionWater: 5, ActionSleep: 8 * 60, ActionNap: napShortest}
+	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionKnead: "kneading", ActionWater: "watering", ActionSleep: "sleeping", ActionNap: "napping"}
 )
 
 // longMinutes is how many minutes an action takes, or 0 for a one-turn action.
@@ -96,8 +96,11 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 	message := b.longKeepMessage(action)
 	if actor.BusyUntil == b.now {
 		message = b.longFinishMessage(action)
-		if action == ActionSleep {
-			message = b.wakeWords(actor) // How the night went (sleep_quality.go).
+		switch action {
+		case ActionSleep:
+			message = b.groggyWakeWords(actor, b.now, b.wakeWords(actor)) // How the night went (sleep_quality.go, sleep_length.go).
+		case ActionNap:
+			message = b.napWakeWords() // sleep_length.go
 		}
 	}
 	return spatialEffect{kind: "actor_waited", message: message, entityID: actorID, entity: actor}, true
@@ -106,20 +109,25 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 // trackLongAction records the actor's long action after their turn. It reports
 // whether this turn carried one on, and whether the command goes on next turn.
 // Anything meant for the actor stops it; they can choose the action again.
-func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, tick int64, addressed bool) (busy, more bool, stop string) {
+func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, asked int, tick int64, addressed bool) (busy, more bool, stop string) {
 	was := before.Entities[actorID]
 	actor := b.Entities[actorID]
 	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
-	switch {
+	switch minutes := b.actionMinutes(actorID, action, asked); {
 	case busy:
-	case b.longMinutes(action) > 0:
-		actor.BusyWith, actor.BusyUntil = action, tick+b.longMinutes(action)-1
+	case minutes > 0:
+		actor.BusyWith, actor.BusyUntil = action, tick+minutes-1
 	default:
 		actor.BusyWith, actor.BusyUntil = "", 0
 	}
-	if actor.Asleep && (actor.BusyWith != ActionSleep || actor.BusyUntil <= tick) {
-		actor.Asleep = false          // Done sleeping, or doing something else: awake (night.go).
-		b.woke(actorID, &actor, tick) // hunger.go
+	sleeping := actor.BusyWith == ActionSleep || actor.BusyWith == ActionNap
+	if actor.Asleep && (!sleeping || actor.BusyUntil <= tick) {
+		actor.Asleep = false // Done sleeping, or doing something else: awake (night.go).
+		if actor.BusyWith == ActionNap || !sleeping && was.BusyWith == ActionNap {
+			b.napped(&actor, awakeFrom(actor), tick) // A nap isn't a night (sleep_length.go).
+		} else {
+			b.woke(actorID, &actor, tick) // hunger.go
+		}
 	}
 	b.Entities[actorID] = actor
 	if actor.BusyWith == "" || actor.BusyUntil <= tick {
@@ -144,7 +152,7 @@ func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 	}
 	actor := b.Entities[id]
 	actor.BusyWith, actor.BusyUntil = "", 0
-	if minutes := b.longMinutes(action); minutes > 0 {
+	if minutes := b.actionMinutes(id, action, 0); minutes > 0 {
 		actor.BusyWith, actor.BusyUntil = action, tick+minutes-1
 	}
 	b.Entities[id] = actor
