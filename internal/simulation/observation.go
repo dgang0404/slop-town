@@ -312,6 +312,11 @@ func (b *Town) Observe(scope Scope, actorID string) (Observation, error) {
 }
 
 func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, error) {
+	return b.observeInto(scope, actorID, scene, nil)
+}
+
+// observeInto is observe, also filling in the squares seen when asked (squares.go).
+func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *SquareView) (Observation, error) {
 	if b == nil || !scope.Valid() || scope.WorldID != b.WorldID {
 		return Observation{}, errors.New("there is no spatial scene")
 	}
@@ -340,6 +345,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 		}
 	}
 	tiles[at.Y][at.X] = "@"
+	seen.groundOf(b, at, visible)
 	view := Observation{Scope: scope, Version: contractVersion, ObserverID: actorID}
 	doorway := b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell
 	self := ObserverDetail{Cell: at, Place: b.visiblePlace(at, doorway)}
@@ -439,6 +445,7 @@ func (b *Town) observe(scope Scope, actorID string, scene *Scene) (Observation, 
 			lines[0] = b.perceptionDescription(self.Place)
 		}
 		view.Targets = append(view.Targets, ObservedTarget{Ref: id, Name: e.Name})
+		seen.add(b, actorID, id, e, pos)
 		if e.Kind == Planter {
 			if view.Plants == nil {
 				view.Plants = make(map[string]PlantCondition)
