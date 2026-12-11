@@ -198,3 +198,30 @@ Each step is its own content version, built and printed in order.
 **Printout.** [Turning back time](../printouts/town-42-turning-back-time.md), played live in the constable's town.
 
 **Still to do:** the keepsake is only words on the shelf, and can't be examined. Packs can't bring their own keepsakes yet. The master design's wider rewind (section 37) builds on this.
+
+### Step 5: the mystery's outcomes with the law (version 267, 11 December 2026)
+
+**What's built** (`internal/simulation/mystery_law.go`). The mystery now ends in one of four ways, and none needs a witness:
+- **Named rightly.** The pack's "solved" line tells it, as before. Then word goes to the station, and every officer on duty comes for the culprit, wherever they are, with no time limit. They're taken to the cell and held for good. Anyone who sees it remembers it, and everyone else is told "Word goes round: Caspian Osei has been taken away to the police station for Lina Rossi's death."
+- **Never named: owning up.** Three days after the body is found, from nine in the morning, the culprit's nature decides. A careful score plus a warm score (each 1 to 10), plus a seeded nudge of 0 to 4, that reaches 12 means they can't live with it. That's about half of culprits. They walk to the station and own up, and are held for good. A pack may bring its own `owned-up` line (`{culprit}`, `{victim}`, `{motive}`, `{law}`). The murder mystery pack does: "Days pass. Then Caspian Osei walks into the police station and owns up: …". Without one, the base game's line is used.
+- **Never named: getting away.** The easygoing and the prickly get away with it, and the pack's "escaped" line tells it.
+- **A wrong last guess** still lets the culprit get away at once, as before.
+- **Afterwards.** After any of these, nobody can accuse anyone. A culprit in the cell stays there, and the mystery no longer moves them.
+
+**Fixes found while playing.**
+- **Arrest witnesses.** Those beside an arrest now see it. Before, they were counted after the offender was already in the cell and the officer at the station door. So an arrest in a shop went unseen by the people standing next to it.
+- **The journal's accusation.** The journal tells an accusation in the player's own voice: "I told Caspian Osei, “It was you, …”". Before, it repeated the terminal's "You tell …".
+
+**Tests.**
+- `TestNamedCulpritTaken` names the culprit, then waits. The culprit is taken to the cell for good, the news is told, and the town validates.
+- `TestUnnamedCulprit` runs twice, with a careful, warm culprit and an easygoing, prickly one, three days after the body is found:
+  - The first owns up. They walk to the cell, and the town's record has them.
+  - The second gets away, and the escaped line is told.
+  - Either way, a later accusation is refused, and the town validates and restores.
+- The pack loader accepts the optional line and still requires the four others.
+- The base-game, constable, shout and turning-back-time printouts replay unchanged. [Taken away](../printouts/town-42-taken-away.md) replays as it did at version 266.
+- The full suite passed except `TestNamedCulpritTaken`. That test expected the news, but its player stands beside the culprit, so now sees the arrest instead. It was corrected to check both what a witness sees and what everyone else hears, and passes when run alone. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Printout.** [The culprit taken away](../printouts/town-42-the-culprit-taken.md), played live in the village with the murder mystery pack. The player happens to see the deed from the street on the first evening.
+
+**Still to do.** The older mystery printouts no longer replay, since the village has had a police station since version 262. They're recorded again at the clean-up. A player who sees the deed can't yet report it to the law. Seeing it counts for nothing until they accuse. If the culprit is the town's only officer, nobody comes for them once named.

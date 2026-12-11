@@ -80,6 +80,9 @@ func (c *TownContent) validMystery() error {
 	}
 	if err := checkList("mystery narration", c.MysteryNarration, func(n NarrationLine) string { return n.ID }, func(n NarrationLine) bool {
 		allowed, known := mysteryMoments[n.ID]
+		if !known {
+			allowed, known = optionalMoments[n.ID] // mystery_law.go
+		}
 		return known && plainText(n.Text, 300) && onlyPlaceholders(n.Text, allowed...)
 	}); err != nil {
 		return err
@@ -141,6 +144,10 @@ type Mystery struct {
 	Disposed bool     `json:",omitempty"` // The culprit has got rid of the weapon.
 	Confided string   `json:",omitempty"` // Who the culprit told (confide.go).
 	FearTick int64    `json:",omitempty"` // The first feared encounter, from fearWaysVersion.
+	// With the law (mystery_law.go).
+	FoundTick int64  `json:",omitempty"` // When the body was found.
+	Outcome   string `json:",omitempty"` // taken, owned_up or got_away.
+	OwningUp  bool   `json:",omitempty"` // The culprit is on their way to own up.
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.

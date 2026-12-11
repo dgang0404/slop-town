@@ -84,7 +84,7 @@ func (b *Town) fetchLaw(at CellPosition, caller string, tick int64) bool {
 // reaching them.
 func (b *Town) pursue(id string, e SpatialEntity, c Callout, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	them := b.Entities[c.Offender]
-	if them.HeldUntil > 0 || them.Kind != Actor || tick-c.Since > pursueFor {
+	if them.HeldUntil > 0 || them.Kind != Actor || tick-c.Since > pursueFor && !c.ForGood {
 		b.endCallout(id)
 		return spatialEffect{}, false
 	}
@@ -125,12 +125,16 @@ func (b *Town) pursue(id string, e SpatialEntity, c Callout, tick int64, act fun
 
 // arrest is an officer taking someone to the cell.
 func (b *Town) arrest(id string, e SpatialEntity, c Callout) spatialEffect {
-	served := min(60*(1+c.Harm), mostServed)
+	served := int64(min(60*(1+c.Harm), mostServed))
+	forGood := ""
+	if c.ForGood {
+		served, forGood = heldForGood, "for_good" // A named culprit (mystery_law.go).
+	}
 	b.endCallout(id)
 	bz := b.station()
 	e.Placement = Placement{Cell: bz.Entry} // Back at the station with them.
 	e.Seated = false
-	return spatialEffect{kind: "actor_arrested", payload: EventPayload{Target: c.Offender, Victim: c.Victim, Value: uint64(c.Harm), Delta: int64(served), Destination: b.lockUp()},
+	return spatialEffect{kind: "actor_arrested", payload: EventPayload{Target: c.Offender, Victim: c.Victim, Value: uint64(c.Harm), Delta: served, Destination: b.lockUp(), Body: forGood},
 		entityID: id, entity: e}
 }
 
@@ -158,10 +162,19 @@ func (b *Town) takenAway(event Event) {
 	offender := event.Payload.Target
 	o := b.Entities[offender]
 	from := o.Placement.Cell
-	o.Placement = Placement{Cell: event.Payload.Destination}
-	o.HeldUntil = event.Tick + event.Payload.Delta
-	o.Seated, o.HiddenBehind, o.BusyWith, o.BusyUntil = false, "", "", 0
-	b.Entities[offender] = o
+	lockUp := func() {
+		o := b.Entities[offender]
+		o.Placement = Placement{Cell: event.Payload.Destination}
+		o.HeldUntil = event.Tick + event.Payload.Delta
+		o.Seated, o.HiddenBehind, o.BusyWith, o.BusyUntil = false, "", "", 0
+		b.Entities[offender] = o
+	}
+	// From mysteryLawVersion, those beside the arrest see it before the
+	// offender is led off; before, only those who could still see them after.
+	early := b.ContentVersion >= mysteryLawVersion
+	if !early {
+		lockUp()
+	}
 	victim, harm := event.Payload.Victim, int(event.Payload.Value)
 	b.Callouts = slices.DeleteFunc(slices.Clone(b.Callouts), func(c Callout) bool { return c.Offender == offender || c.Officer == offender })
 	b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == offender || r.Attacker == offender })
@@ -188,6 +201,9 @@ func (b *Town) takenAway(event Event) {
 		}
 		b.appendSighting(id, entry)
 		b.trustLess(id, offender, 1)
+	}
+	if early {
+		lockUp()
 	}
 }
 

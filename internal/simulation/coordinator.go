@@ -477,6 +477,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + nextTown.FoundLine() // News the whole town hears (crime.go).
 			}
 		}
+		if news := nextTown.mysteryNews(town, actorID); news != "" {
+			result.Message += "\n" + news // How the mystery ended with the law (mystery_law.go).
+		}
 		for _, e := range events {
 			if e.ActorID == actorID && e.Payload.Felt != "" {
 				result.Message += "\n" + e.Payload.Felt.Line()

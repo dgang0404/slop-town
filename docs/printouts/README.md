@@ -1,5 +1,9 @@
 # Printouts
 
+## The culprit taken away (version 267, 11 December 2026)
+
+[`town-42-the-culprit-taken.md`](town-42-the-culprit-taken.md): in the village with the murder mystery, the player sees the deed, names the culprit the next morning, and watches the constable take them to the cell for good.
+
 ## Turning back time (version 266, 10 December 2026)
 
 [`town-42-turning-back-time.md`](town-42-turning-back-time.md): taken to the cell after a fight, the player uses the station's keepsake to turn time back to just before they struck. Nobody remembers, and a note in their pocket counts it. From this version [taken away](town-42-taken-away.md) also shows the keepsake's offer.

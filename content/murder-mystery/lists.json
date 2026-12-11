@@ -19,7 +19,8 @@
     {"id": "found", "text": "Word spreads along the street like a chill: {victim} has been found in {place}, lying still."},
     {"id": "wrong", "text": "{accused} stares at you, hurt and astonished. Whoever did this is still out there."},
     {"id": "solved", "text": "It all fits at last. {culprit} did it, in {place}, with the {weapon}, because they {motive}. The town breathes out, and remembers {victim} kindly."},
-    {"id": "escaped", "text": "Days pass, and the trail goes cold. {culprit} {motive}, and will never answer for it."}
+    {"id": "escaped", "text": "Days pass, and the trail goes cold. {culprit} {motive}, and will never answer for it."},
+    {"id": "owned-up", "text": "Days pass. Then {culprit} walks into the {law} and owns up: they {motive}. The town remembers {victim} kindly."}
   ]},
   "epigraphs": {"mode": "add", "entries": [
     {"id": "murder-most-foul", "text": "Murder most foul, as in the best it is.", "source": "Hamlet, Act 1, Scene 5"},

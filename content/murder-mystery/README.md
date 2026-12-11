@@ -38,6 +38,7 @@ A pack is a folder with two files ([content packs](../../docs/content-packs.md))
     - `wrong`: `{accused}`;
     - `solved`: `{culprit}`, `{victim}`, `{place}`, `{weapon}`, `{motive}`;
     - `escaped`: `{culprit}`, `{motive}`.
+    - `owned-up` (optional): `{culprit}`, `{victim}`, `{motive}`, `{law}`. Told when a culprit nobody named walks into the town's law and owns up. Without it, the base game's line is used.
 
     The motive is told only in the last two lines, once the mystery is over.
 - **The town's own lists, changed to suit.**

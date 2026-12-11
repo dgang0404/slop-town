@@ -363,7 +363,8 @@ func (b *Town) heal(tick int64) {
 	if b.ContentVersion < fightVersion {
 		return
 	}
-	b.letDeedGo(tick) // rewind.go
+	b.letDeedGo(tick)  // rewind.go
+	b.mysteryLaw(tick) // mystery_law.go
 	for id, e := range b.Entities {
 		if e.Hurt > 0 && tick-e.HurtTick >= healEvery {
 			e.Hurt, e.HurtTick = e.Hurt-1, tick

@@ -56,7 +56,7 @@ func (b *Town) accuse(view Observation, actor SpatialEntity, args ActionArgs) (s
 	switch {
 	case b.ContentVersion < accuseVersion || m == nil || !m.Found:
 		return spatialEffect{}, b.actionUnavailable("fail-accuse-nothing", "There's nothing to accuse anyone of.")
-	case m.Solved != "" || m.Escaped:
+	case m.Solved != "" || m.Escaped || m.Outcome != "":
 		return spatialEffect{}, b.actionUnavailable("fail-accuse-ended", "It's over now.")
 	case args.Place != PlaceStreet && args.Place != PlaceHome:
 		return spatialEffect{}, b.invalidRequest("fail-accuse-place", "Say where it happened: on the street, or at home.")
@@ -164,7 +164,7 @@ func (b *Town) validAccusations() error {
 		}
 		spent = spent || (limit > 0 && n == limit)
 	}
-	if m.Escaped != spent {
+	if m.Escaped != spent && m.Outcome != outcomeGotAway { // Never named, three days on (mystery_law.go).
 		return fmt.Errorf("invalid escape")
 	}
 	return nil
@@ -181,4 +181,14 @@ func (b *Town) motiveText() string {
 		}
 	}
 	return ""
+}
+
+// journalAccuseLine tells the player's accusation in the journal in their
+// own voice, from mysteryLawVersion: “I told Caspian Osei, “It was you…””.
+func journalAccuseLine(b *Town, sentence string) (string, bool) {
+	rest, ok := strings.CutPrefix(sentence, "You tell ")
+	if !ok || b.ContentVersion < mysteryLawVersion || !strings.Contains(rest, ", “It was you, ") {
+		return "", false
+	}
+	return "I told " + rest, true
 }

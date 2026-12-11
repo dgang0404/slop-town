@@ -72,6 +72,12 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 		return spatialEffect{}, true
 	}
 	// The culprit.
+	if e.HeldUntil > 0 {
+		return spatialEffect{}, true // In the cell (arrest.go).
+	}
+	if effect, ok := b.ownUpTurn(id, e, act); ok {
+		return effect, true // On their way to own up (mystery_law.go).
+	}
 	if b.ContentVersion >= fearWaysVersion && len(m.Feared) > 0 && b.disposing(tick) && b.fearWayOf(id).disposal == fearAtOnce {
 		return b.disposeTurn(scope, id, act), true
 	}
@@ -199,6 +205,9 @@ func (b *Town) findBody(tick int64) {
 	}
 	found := *m
 	found.Found = true
+	if b.ContentVersion >= mysteryLawVersion {
+		found.FoundTick = tick // mystery_law.go
+	}
 	b.Mystery = &found
 	b.note(m.Victim, "body_found", EventPayload{Target: m.Victim})
 }

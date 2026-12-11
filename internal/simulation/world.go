@@ -439,6 +439,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// mysteryLawVersion (267, in mystery_law.go): a named culprit is taken away; one never named owns up or gets away.
 	// rewindVersion (266, in rewind.go): a keepsake in the cell offers to turn time back to before the deed.
 	// arrestVersion (265, in arrest.go): the law comes for whoever started a fight, and holds them a while.
 	// fightVersion (264, in fight.go): attacks settled by rolls, wounds that heal, and reactions by nature.
@@ -566,7 +567,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = rewindVersion
+	latestContentVersion = mysteryLawVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -977,6 +978,9 @@ func (b *Town) Validate() error {
 	}
 	if err := b.validRewind(); err != nil { // rewind.go
 		return err
+	}
+	if !b.validMysteryLaw() { // mystery_law.go
+		return fmt.Errorf("invalid mystery outcome")
 	}
 	if !b.validCallouts() { // alarm.go
 		return fmt.Errorf("invalid callouts")

@@ -1,0 +1,25 @@
+time
+wait until morning
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+wait until evening
+time
+wait until morning
+time
+wait until morning
+time
+go into the greengrocer's
+look
+time
+accuse caspian osei on the street with the marble bookend
+wait 10
+wait 10
+wait 10
+go out
+go into the police station
+look
+greet julia achterberg
+journal
+quit

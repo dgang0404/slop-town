@@ -221,7 +221,7 @@ func TestTheMurderMysteryPack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Join(c.Themes, ",") != "death,mystery" || len(c.Weapons) < 3 || len(c.Motives) == 0 || len(c.MysteryNarration) != 4 {
+	if strings.Join(c.Themes, ",") != "death,mystery" || len(c.Weapons) < 3 || len(c.Motives) == 0 || len(c.MysteryNarration) != 5 { // With the optional owned-up line (mystery_law.go).
 		t.Fatal(c.Themes, c.Weapons, c.Motives)
 	}
 	// The example pack also shows the other lists: Shakespeare's lines on
@@ -242,7 +242,7 @@ func TestTheMurderMysteryPack(t *testing.T) {
 		t.Fatal(c.Values)
 	}
 	for _, line := range c.MysteryNarration {
-		if (line.ID == "solved" || line.ID == "escaped") != strings.Contains(line.Text, "{motive}") {
+		if (line.ID == "solved" || line.ID == "escaped" || line.ID == "owned-up") != strings.Contains(line.Text, "{motive}") {
 			t.Fatal(line)
 		}
 	}

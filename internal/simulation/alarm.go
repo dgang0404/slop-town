@@ -31,6 +31,7 @@ type Callout struct {
 	Offender        string       `json:",omitempty"` // Whoever started a fight, to be taken away (arrest.go).
 	Victim          string       `json:",omitempty"`
 	Harm            int          `json:",omitempty"` // Wounds the offender dealt.
+	ForGood         bool         `json:",omitempty"` // A named culprit, to be held for good (mystery_law.go).
 }
 
 // shout is someone shouting for help where they stand.
@@ -139,7 +140,7 @@ func (b *Town) validCallouts() bool {
 	bz := b.station()
 	seen := map[string]bool{}
 	for _, c := range b.Callouts {
-		if c.Harm < 0 || c.Victim != "" && b.Entities[c.Victim].Kind != Actor {
+		if c.Harm < 0 || c.Victim != "" && b.Entities[c.Victim].Kind != Actor || c.ForGood && (c.Offender == "" || b.ContentVersion < mysteryLawVersion) {
 			return false
 		}
 		if b.ContentVersion < alarmVersion || bz == nil || !slices.Contains(staffOf(bz), c.Officer) || seen[c.Officer] ||
