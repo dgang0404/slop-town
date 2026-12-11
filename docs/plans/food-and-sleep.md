@@ -58,6 +58,12 @@ Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and c
 12. **Seeking someone out.** Townsfolk come to the player and to each other.
 13. **The dead.** Laying-out, then a funeral.
 
+Owner decisions of 11 December 2026, from re-recording the printouts:
+- **Callers find the bereaved wherever they are.** Today callers go only to the bereaved's home, so someone grieving who goes to work is never called on (town-15-calling). Callers should find them at work, in a park or wherever they are. This belongs with step 12.
+- **Seeing someone arrested is a moment of the story,** for the one taken and for whoever sees it (town-28-overhearing). A small fix, to be made alongside step 8.
+
+After food and sleep: [story pulls](narration-engine.md), [hobbies and play](hobbies-and-play.md) and [the terminal](terminal.md), in an order for the owner to choose.
+
 ## Step 1 — eating (version 244, 9 December 2026)
 
 Anyone can `eat` food they carry, the player and townsfolk by the same rule (`eating.go`).

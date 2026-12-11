@@ -354,6 +354,32 @@ The owner found the terminal hard to read. A tidy layout now arranges each turn'
 
 The `go test ./...` suite (internal/simulation 329 s, 5 min 30 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
+### Story pulls: the story leans on the town (owner decisions, 11 December 2026; after food and sleep)
+
+The owner found the stories too strict: a play only moves when its moments happen by chance, and nothing helps them happen. The narrator should influence people, never manipulate them, so the story comes out through what people choose to do. This changes the rule “Nothing scripted” above: a story shape may now pull, as a want, but never makes anything happen.
+
+How it would work:
+- **One story for the town.** The narrator picks the play the town's days most resemble, and the next stage it's waiting for. More than one story at a time could be an option later.
+- **A want, not an order.** Townsfolk whose situation fits that stage get a want toward an action they could already take: someone who likes gossip to pass on a rumour, someone lied to to confront the liar. Each still chooses by their own nature and the seed, so some refuse more than others.
+- **It grows slowly.** A pull starts weak after a few quiet days and grows each day the stage isn't reached, so the odds of following it rise. Anyone can still refuse.
+- **Room to breathe.** Each stage lasts a minimum number of days before the next pull starts.
+- **Ordinary actions only.** A pull leads to things like gossip, confronting someone, visiting or making up, never to violence or death, unless a mod's story needs it.
+- **Balanced.** How strong a pull can get is to be tuned so it feels balanced. The starting proposal was never more than 3 in 4.
+- **The player too.** The player can read their own pull as a line of narration, such as “You find yourself thinking about what Wei told you”, and chooses whether to follow it.
+- **The player can shift the town.** The town's play is chosen from what happened, including what the player did. A rumour the player starts tilts the town toward Much Ado, and people start to feel pulled toward finding out the truth.
+- **Hidden numbers.** How strong each pull is shows only in developer tools.
+
+### The journal and the book read badly (owner notes, 11 December 2026)
+
+Reading the large town's first day, the owner asked what the journal is, and found parts of it incoherent:
+- **What the journal is.** It's the player character's own diary in the first person, built from what they saw, heard and did. It isn't the save: the save is the SQLite database, and the journal is told from it. The book (`book`) is the same life told short, by chapters and days.
+- **“Chapter 2 — A familiar town”** opens in the middle of the day, after the walk to the café. It's the first stage of As You Like It, reached on the first visit to a place, and titled “A familiar town” for someone who lives here. Placed mid-day, with no reason shown, it reads as junk.
+- **“Chapter 3 — Day 2 of spring, year 1”, then “I waited a while.”** The new day opens with a line from Hamlet and nothing of note.
+- **The look-back is wrong.** “The day passed quietly at home”, after a morning at the café and the tailor's.
+- **Walks list everyone.** “I saw Kofi Kaur to the south.” and the like, a line for each person passed.
+
+These should be fixed so the journal reads as a story. The owner will judge the printouts once the pieces are built, and doesn't want development slowed for this.
+
 ### Proposed: a Shakespearean voice (not built)
 
 The owner asked whether the narration could sound like Shakespeare, as an option. It can, offline, as a voice setting beside the voices from step 6, chosen with something like `narration shakespeare`. It would rework the same lines in Early Modern English:
