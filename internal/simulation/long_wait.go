@@ -137,10 +137,10 @@ func (b *Town) continueWait(p Proposal, tick int64, noticed bool, why string) (b
 func (b *Town) addressed(actorID string, events []Event) bool {
 	for _, e := range events {
 		switch {
-		case e.Kind == "letter_delivered" && e.ActorID == actorID:
+		case e.Kind == "letter_delivered" && e.ActorID == actorID, e.Kind == "actor_released" && e.ActorID == actorID:
 			return true
 		case e.ActorID == actorID:
-		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed" || e.Kind == "officer_came" || e.Kind == "actor_attacked":
+		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed" || e.Kind == "officer_came" || e.Kind == "actor_attacked" || e.Kind == "actor_arrested":
 			if e.Payload.Target == actorID {
 				return true
 			}

@@ -45,6 +45,7 @@ type Fight struct {
 	Attacker, Victim string
 	At               CellPosition // Where the victim stood.
 	Tick             int64
+	Harm             int `json:",omitempty"` // Wounds the blow did, from arrestVersion (arrest.go).
 }
 
 // Reaction is what someone does about a fight they were in or saw.
@@ -96,6 +97,9 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spa
 	}
 	roll := 1 + int(seededSample(b.Seed, "attack/"+view.ObserverID+"/"+target, uint64(b.now))%20)
 	defence := 8 + (atLeastOne(them.Coordination)+atLeastOne(them.Perception))/4
+	if bz := b.station(); b.ContentVersion >= arrestVersion && bz != nil && slices.Contains(staffOf(bz), target) {
+		defence += lawDefence // The law is hard to land a blow on (arrest.go).
+	}
 	damage := 0
 	if roll == 20 || roll > 1 && roll+atLeastOne(actor.Coordination)/2 >= defence {
 		damage = 1 + atLeastOne(b.strengthNow(actor))/4
@@ -180,11 +184,19 @@ func (b *Town) struck(event Event) {
 	b.coolTo(victim, attacker)
 	b.coolTo(victim, attacker)
 	b.Fights = append(slices.DeleteFunc(slices.Clone(b.Fights), func(f Fight) bool { return event.Tick-f.Tick > keepFights }),
-		Fight{Attacker: attacker, Victim: victim, At: event.Payload.Destination, Tick: event.Tick})
+		Fight{Attacker: attacker, Victim: victim, At: event.Payload.Destination, Tick: event.Tick, Harm: b.harmRecorded(event)})
 	b.reactToFight(victim, attacker, victim, event.Tick)
 	if e.down() {
 		b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == victim })
 	}
+}
+
+// harmRecorded is the wounds a blow did, kept from arrestVersion.
+func (b *Town) harmRecorded(event Event) int {
+	if b.ContentVersion < arrestVersion {
+		return 0
+	}
+	return int(event.Payload.Delta)
 }
 
 // witnessFight records the blow for everyone else who saw both people. They
@@ -257,6 +269,9 @@ func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
 		return
 	}
 	if bz := b.station(); bz != nil && slices.Contains(staffOf(bz), id) {
+		if b.fetchLaw(b.Entities[victim].Placement.Cell, victim, tick) {
+			return // Every officer comes for whoever started it (arrest.go).
+		}
 		if !slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Officer == id }) {
 			b.Callouts = append(slices.Clip(b.Callouts), Callout{Officer: id, Caller: victim, At: b.Entities[victim].Placement.Cell, Since: tick})
 		}
@@ -409,7 +424,8 @@ func (b *Town) validFights() error {
 		}
 	}
 	for _, f := range b.Fights {
-		if b.Entities[f.Attacker].Kind != Actor || b.Entities[f.Victim].Kind != Actor || f.Attacker == f.Victim || !b.isFloorCell(f.At) || f.Tick < 0 {
+		if b.Entities[f.Attacker].Kind != Actor || b.Entities[f.Victim].Kind != Actor || f.Attacker == f.Victim || !b.isFloorCell(f.At) || f.Tick < 0 ||
+			f.Harm < 0 || f.Harm > 0 && b.ContentVersion < arrestVersion {
 			return fmt.Errorf("invalid fight")
 		}
 	}

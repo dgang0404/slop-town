@@ -180,6 +180,7 @@ type EventPayload struct {
 	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 	Verdict           string         `json:",omitempty"` // How an accusation turned out (accuse.go).
+	Victim            string         `json:",omitempty"` // Who was hurt in a fight someone was taken away for (arrest.go).
 }
 
 type requestKey struct{ actorID, requestID string }
@@ -489,6 +490,15 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.struckMessage(e)
 				case e.ActorID != actorID && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target):
 					result.Message += "\n" + nextTown.seenFightMessage(e)
+				}
+			}
+			if e.Kind == "actor_arrested" && nextTown.ContentVersion >= arrestVersion { // arrest.go
+				switch {
+				case e.Payload.Target == actorID:
+					interrupted = true
+					result.Message += "\n" + nextTown.arrestMessage(e)
+				case slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightArrest }):
+					result.Message += "\n" + nextTown.arrestSeenMessage(e)
 				}
 			}
 			if e.Kind == "officer_came" && e.Payload.Target != actorID && nextTown.ContentVersion >= fightVersion && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target) {

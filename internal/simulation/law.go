@@ -230,6 +230,12 @@ func (b *Town) callStation(view Observation) (spatialEffect, *actionFailure) {
 		if o := b.Entities[id]; o.aware() && o.Placement.Cell.FloorID == phone.FloorID && inReach(o.Placement.Cell, phone) {
 			effect.kind, effect.payload.Target = "station_answered", id
 			name := b.theName(id)
+			if offender, _, _ := b.started(b.Entities[caller].Placement.Cell, b.now); b.ContentVersion >= arrestVersion && offender != "" {
+				effect.payload.Verdict = "fight" // The law is fetched when the call goes through (arrest.go).
+				effect.message = b.fillPhrase("law-call-fight", "“"+capitalize(b.Law.Name)+", "+name+" speaking. What's the trouble?” You tell them about the fight. “We're on our way,” "+name+" says.",
+					map[string]string{"place": capitalize(b.Law.Name), "name": name})
+				break
+			}
 			effect.message = b.fillPhrase("law-call-answered", "“"+capitalize(b.Law.Name)+", "+name+" speaking. What's the trouble?” You tell them it's nothing. “Right you are,” "+name+" says, and rings off.",
 				map[string]string{"place": capitalize(b.Law.Name), "name": name})
 			break

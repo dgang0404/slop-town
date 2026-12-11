@@ -57,6 +57,12 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		}
 		return effect
 	}
+	if e.HeldUntil > 0 { // In the cell until their time is up (arrest.go).
+		if tick >= e.HeldUntil {
+			return act(Proposal{Action: ActionWait})
+		}
+		return spatialEffect{}
+	}
 	if effect, ok := b.answerCallout(id, e, tick, act); ok {
 		return effect // To a shout for help (alarm.go).
 	}

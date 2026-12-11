@@ -1,5 +1,9 @@
 # Printouts
 
+## Taken away (version 265, 10 December 2026)
+
+[`town-42-taken-away.md`](town-42-taken-away.md): the player starts a fight and goes home. An officer knocks and takes them to the cell for three hours, then lets them out. From this version [a fight](town-42-a-fight.md) plays out differently, since the law now comes; it will be recorded again at the old-save clean-up.
+
 ## A fight (version 264, 10 December 2026)
 
 [`town-42-a-fight.md`](town-42-a-fight.md): the player attacks a townsperson, who hits back. A constable who saw it comes over, the baker heard the scuffle, and the one hit is cool to the player afterwards.

@@ -163,6 +163,7 @@ type SpatialEntity struct {
 	Perception           int              `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
 	Hurt                 int              `json:",omitempty"` // Wounds, 0 to 8: bruised from 1, hurt from 3, down from 6 (fight.go). Hidden.
 	HurtTick             int64            `json:",omitempty"` // The last blow or healing step, on town time.
+	HeldUntil            int64            `json:",omitempty"` // In the cell at the station until this tick (arrest.go).
 	PerceptionPractice   int              `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
 	PerceptionTick       int64            `json:",omitempty"` // Last session of looking and listening closely, on town time.
 	BakedDay             int64            `json:",omitempty"` // The town day this baker last baked a batch.
@@ -236,6 +237,7 @@ type Town struct {
 	Callouts          []Callout                   `json:",omitempty"` // Officers on their way to a shout for help (alarm.go).
 	Fights            []Fight                     `json:",omitempty"` // Blows of the last hour (fight.go).
 	Reactions         []Reaction                  `json:",omitempty"` // What people are doing about a fight (fight.go).
+	Record            []Offence                   `json:",omitempty"` // Everyone taken away, and for what (arrest.go).
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
@@ -434,6 +436,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// arrestVersion (265, in arrest.go): the law comes for whoever started a fight, and holds them a while.
 	// fightVersion (264, in fight.go): attacks settled by rolls, wounds that heal, and reactions by nature.
 	// alarmVersion (263, in alarm.go): shouting for help, and an officer who hears it coming.
 	// lawVersion (262, in law.go): a police station, its constables on patrol, and its number.
@@ -559,7 +562,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = fightVersion
+	latestContentVersion = arrestVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -963,6 +966,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validFights(); err != nil { // fight.go
+		return err
+	}
+	if err := b.validArrests(); err != nil { // arrest.go
 		return err
 	}
 	if !b.validCallouts() { // alarm.go

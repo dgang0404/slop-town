@@ -153,10 +153,15 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.askedThing(*event)   // follow_up_thing.go
 		b.hearGoodTurn(*event) // reputation.go
 		b.hearFight(*event)    // fight.go
+		b.hearArrest(*event)   // arrest.go
 		b.noteTalk(*event)     // connected_beats.go
 	}
 	b.witnessGoodTurn(*event) // reputation.go
 	b.struck(*event)          // fight.go
+	b.takenAway(*event)       // arrest.go
+	if event.Kind == "station_answered" && event.Payload.Verdict == "fight" {
+		b.fetchLaw(b.Entities[event.ActorID].Placement.Cell, event.ActorID, event.Tick)
+	}
 	b.witnessFight(*event)
 	if event.Kind == "actor_went_home" {
 		b.eveningSighting(*event) // Seen arriving.
@@ -576,6 +581,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 			case SightAttack:
 				if err := b.validFightSighting(owner, e); err != nil {
+					return err
+				}
+			case SightArrest:
+				if err := b.validArrestSighting(owner, e); err != nil {
 					return err
 				}
 			case SightFall:

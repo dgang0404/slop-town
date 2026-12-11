@@ -138,3 +138,31 @@ Each step is its own content version, built and printed in order.
 **Printout.** [A fight](../printouts/town-42-a-fight.md), played live in the constable's town.
 
 **Still to do:** a way for the player to see their own wounds, and reactions from the bakery's own staff. Step 3 makes the officer end the fight and take away whoever started it.
+
+### Step 3: the law comes (version 265, 10 December 2026)
+
+**What's built** (`internal/simulation/arrest.go`):
+- **Fetched.** An officer can learn of a fight three ways: seeing it, hearing a shout for help near it, or answering the station phone about it ("You tell them about the fight. “We're on our way.”"). Then every officer who's about is sent after whoever started it, so more than one comes.
+- **Taken away.** The officers go after them for up to three hours, wherever they've gone.
+  - Into a shop, they follow.
+  - Home, they knock at the door and take them from the step.
+  - Reaching them, an officer walks them to the cell at the back of the station.
+  - It isn't a fight, and the law always wins. An officer is also hard to land a blow on: six more to their defence.
+- **Time served** follows the harm done: an hour, and an hour more for every wound they dealt in that fight, up to twelve.
+  - In the cell they can wait, rest, listen, talk and shout, and nothing else: "The cell door is locked."
+  - When the time is up the cell is unlocked, and they're out on the street in front of the station.
+  - Townsfolk are held and let out by the same rules.
+- **Remembered.**
+  - The town keeps a record of every offence: who, against whom, which officer, and the harm done.
+  - Whoever sees someone taken away remembers it ("I saw X take Y away."), tells it on, and trusts them a step less. So does anyone who hears it from someone they trust.
+- **The journal** keeps it: "X took me away to the cell.", "An officer let me out of the cell.", "I rang the police station and told X about the fight."
+
+**Tests.**
+- `TestTheLawComes`: the player attacks a townsperson beside an officer. At least two officers go after the player, and one takes them to the cell. The town records the offence. The cell door is locked. The player is let out onto the street when their time is up. The town validates and restores.
+- `TestTakenAwaySeen`: a townsperson who starts a fight is taken by the same rules, for three hours after two wounds. A witness remembers it and trusts them less, and no officer is still after them.
+- The base-game, constable and shout printouts replay unchanged. [A fight](../printouts/town-42-a-fight.md) now plays out differently, since the law comes, and will be recorded again at the old-save clean-up.
+- The full suite passed, and the seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Printout.** [Taken away](../printouts/town-42-taken-away.md), played live in the constable's town.
+
+**Still to do:** an officer's face shows their mood even while making an arrest. The bakery's own staff don't react to fights yet.

@@ -130,7 +130,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 					map[string]string{"place": n.mark("the street")}))
 			}
 		case simulation.InBusiness:
-			if message != "" && !slices.Contains(lines, message) && !slices.Contains(lines, n.mark(message)) {
+			if message != "" && cmd.Action != simulation.ActionWait && !slices.Contains(lines, message) && !slices.Contains(lines, n.mark(message)) {
 				lines = append(lines, n.mark(message)) // “You go into the bookshop.”, once.
 			}
 		default:

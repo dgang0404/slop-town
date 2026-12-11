@@ -5,13 +5,13 @@
 Rolls and wounds ([law and combat, step 2](../plans/law-and-combat.md)), at version 264, in the same town of 16 as [the constable](town-42-the-constable.md). It runs the base game with no mod, on easy and in the tidy layout. It was played live, a command at a time.
 
 **What happened.**
-- **Morning, outside the bakery.** The player attacks Lina Rossi, a townsperson passing by. The first blow lands and she looks bruised. She hits back at once, and the player is bruised too. The second blow lands as well. She swings back and misses.
-- **She lands one more** in the minute after the player stops. Then she stops too.
-- **The officer.** Caspian Achterberg, a constable on the beat, saw it. He comes over, hurries up to Lina and asks what the trouble is. The law doesn't take anyone away yet; that's step 3.
+- **Morning, outside the bakery.** The player attacks Lina Rossi, a townsperson passing by. The first blow lands and Lina looks bruised. Lina hits back at once, and the player is bruised too. The second blow lands as well. Lina swings back and misses.
+- **Lina lands one more** in the minute after the player stops, then stops too.
+- **The officer.** Caspian Achterberg, a constable on the beat, saw it, comes over, hurries up to Lina and asks what the trouble is. The law doesn't take anyone away yet; that's step 3.
 - **The baker** was inside and saw nothing, but says, "I heard a scuffle."
 - **Lina,** greeted afterwards, answers coolly: "Mm. Hello."
 - **The journal** keeps it in the player's words: "I hit Lina Rossi. Lina Rossi hit me." and "Lina Rossi swung at me and missed."
-- **A slip of the player's.** The second question to the baker picked the wrong number, since the list had moved on by one, so it asks what he's heard from other people. The printout keeps it.
+- **A slip of the player's.** The second question to the baker picked the wrong number, since the list had moved on by one, so it asks what the baker has heard from other people. The printout keeps it.
 
 **Still to fix.** The player has no way yet to see how hurt they still are after the fight.
 

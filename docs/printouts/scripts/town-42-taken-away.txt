@@ -1,0 +1,13 @@
+wait until morning
+wait 40
+attack lina rossi
+attack lina rossi
+go home
+wait 30
+go out
+shout for help
+wait until afternoon
+wait until afternoon
+wait until afternoon
+journal
+quit

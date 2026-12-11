@@ -165,6 +165,14 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 			page.Conversation = JournalSpeech{WithRef: e.ActorID, With: b.Entities[e.ActorID].Name, Words: b.phrase("law-trouble-question", "What's the trouble?"),
 				Reply: reply, Asked: true, Subject: b.pronounSubject(e.ActorID)}
 		}
+		if e.Kind == "actor_released" && e.ActorID == actor {
+			page := entryAt(e.Tick) // Out of the cell (arrest.go): a going out, however it was asked for.
+			page.Action, page.Outcome = ActionGoOut, b.releasedLine()
+		}
+		if e.Kind == "actor_arrested" && e.Payload.Target == actor {
+			page := entryAt(e.Tick) // Taken away (arrest.go).
+			page.Witnessed = append(page.Witnessed, WitnessedAction{Action: SightArrest, Actor: ObservedTarget{Ref: e.ActorID, Name: b.Entities[e.ActorID].Name}, Target: ObservedTarget{Ref: actor}})
+		}
 		if e.Kind == "actor_attacked" && e.Payload.Target == actor {
 			page := entryAt(e.Tick) // A blow at the journal's owner (fight.go).
 			seen := WitnessedAction{Action: SightAttack, Actor: ObservedTarget{Ref: e.ActorID, Name: b.Entities[e.ActorID].Name}, Target: ObservedTarget{Ref: actor}}

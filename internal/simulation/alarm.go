@@ -28,6 +28,9 @@ type Callout struct {
 	Officer, Caller string
 	At              CellPosition // Where the shout came from.
 	Since           int64        // The tick it was heard.
+	Offender        string       `json:",omitempty"` // Whoever started a fight, to be taken away (arrest.go).
+	Victim          string       `json:",omitempty"`
+	Harm            int          `json:",omitempty"` // Wounds the offender dealt.
 }
 
 // shout is someone shouting for help where they stand.
@@ -50,6 +53,9 @@ func (b *Town) answerAlarm(sound heardSound, tick int64) {
 		slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Officer == sound.listener }) {
 		return
 	}
+	if b.fetchLaw(sound.cause.Payload.Destination, sound.cause.ActorID, tick) {
+		return // There's been a fight: every officer comes (arrest.go).
+	}
 	b.Callouts = append(slices.Clip(b.Callouts), Callout{Officer: sound.listener, Caller: sound.cause.ActorID, At: sound.cause.Payload.Destination, Since: tick})
 }
 
@@ -65,6 +71,9 @@ func (b *Town) answerCallout(id string, e SpatialEntity, tick int64, act func(Pr
 		return spatialEffect{}, false
 	}
 	c := b.Callouts[i]
+	if c.Offender != "" {
+		return b.pursue(id, e, c, tick, act) // arrest.go
+	}
 	if tick-c.Since > answerFor || b.Entities[c.Caller].Dead {
 		b.endCallout(id) // Nobody found: back to the day.
 		return spatialEffect{}, false
@@ -130,6 +139,9 @@ func (b *Town) validCallouts() bool {
 	bz := b.station()
 	seen := map[string]bool{}
 	for _, c := range b.Callouts {
+		if c.Harm < 0 || c.Victim != "" && b.Entities[c.Victim].Kind != Actor {
+			return false
+		}
 		if b.ContentVersion < alarmVersion || bz == nil || !slices.Contains(staffOf(bz), c.Officer) || seen[c.Officer] ||
 			b.Entities[c.Caller].Kind != Actor || !b.isFloorCell(c.At) || c.Since < 0 {
 			return false
@@ -141,12 +153,20 @@ func (b *Town) validCallouts() bool {
 
 var (
 	stationAnswered   = regexp.MustCompile(`^“(.+), (.+) speaking\. What's the trouble\?” You tell them it's nothing\. “Right you are,” .+ says, and rings off\.$`)
+	stationFight      = regexp.MustCompile(`^“(.+), (.+) speaking\. What's the trouble\?” You tell them about the fight\.`)
 	stationUnanswered = regexp.MustCompile(`^The (.+)'s phone rings and rings\. Nobody answers\.$`)
 )
 
 // journalLawLine puts a shout for help or a call to the station in the
 // player's own words, for the journal.
 func journalLawLine(b *Town, sentence string) (string, bool) {
+	if sentence == b.releasedLine() {
+		return b.phrase("journal-law-released", "An officer let me out of the cell."), true
+	}
+	if m := stationFight.FindStringSubmatch(sentence); m != nil {
+		return b.fillPhrase("journal-law-call-fight", "I rang the "+lowerFirst(m[1])+" and told "+m[2]+" about the fight.",
+			map[string]string{"place": lowerFirst(m[1]), "name": m[2]}), true
+	}
 	if sentence == b.phrase("law-shout", "You shout for help!") {
 		return b.phrase("journal-law-shout", "I shouted for help."), true
 	}

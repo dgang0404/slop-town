@@ -62,6 +62,14 @@ func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actio
 func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *actionFailure) {
 	actor := b.Entities[view.ObserverID]
 	action, args := p.Action, p.Args
+	if actor.HeldUntil > 0 { // In the cell (arrest.go).
+		if b.now > 0 && b.now >= actor.HeldUntil {
+			return b.release(view.ObserverID, actor, action), nil
+		}
+		if !heldAllows(action) {
+			return spatialEffect{}, b.actionFail("actor_unavailable", "fail-held", "The cell door is locked.")
+		}
+	}
 	if actor.down() && !downAllows(action) {
 		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-down", "You're down, and can't get up yet.") // fight.go
 	}
