@@ -77,6 +77,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return effect, nil
 	}
 	switch action {
+	case ActionTrain:
+		return b.planTrain(view, p, actor) // master.go
 	case ActionCall:
 		return b.phoneCall(view, p)
 	case ActionPost, ActionReadLetter:

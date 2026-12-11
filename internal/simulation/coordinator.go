@@ -511,6 +511,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.arrestSeenMessage(e)
 				}
 			}
+			if e.Kind == "forms_practised" && e.ActorID != actorID && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightForms }) {
+				result.Message += "\n" + nextTown.formsSeenMessage(e) // master.go
+			}
 			if e.Kind == "officer_came" && e.Payload.Target != actorID && nextTown.ContentVersion >= fightVersion && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target) {
 				result.Message += "\n" + nextTown.officerSeenMessage(e) // fight.go
 			}

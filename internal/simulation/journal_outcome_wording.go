@@ -98,6 +98,9 @@ func JournalRemembered(b *Town, sentence string) string {
 	if line, ok := journalAccuseLine(b, sentence); ok {
 		return line // accuse.go
 	}
+	if line, ok := journalLessonLine(b, sentence); ok {
+		return line // master.go
+	}
 	if line, ok := journalRememberedVerb(b, sentence); ok {
 		return line
 	}

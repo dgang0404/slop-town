@@ -37,6 +37,9 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 			return b.fillPhrase("journal-taken-me", who+" took me away to the cell.", map[string]string{"who": who})
 		}
 		return b.fillPhrase("journal-saw-taken", "I saw "+who+" take "+whom+" away.", map[string]string{"who": who, "whom": whom})
+	case SightForms:
+		who := b.personName(s.Actor.Ref) // master.go
+		return b.fillPhrase("journal-saw-forms", "I saw "+who+" practising forms in the street.", map[string]string{"who": who})
 	case SightSwing:
 		who := b.personName(s.Actor.Ref)
 		return b.fillPhrase("journal-swung-at-me", who+" swung at me and missed.", map[string]string{"who": who})

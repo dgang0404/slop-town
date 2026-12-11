@@ -70,6 +70,12 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if perception, err := storage.TownPerception(*path, scope, *actor); err == nil && perception > 0 {
 			fmt.Fprintf(stdout, "Perception: %d of 10.\n", perception)
 		}
+		if fighting, master, err := storage.TownFighting(*path, scope, *actor); err == nil && fighting > 0 {
+			fmt.Fprintf(stdout, "Fighting: %d of 10.\n", fighting)
+			if master {
+				fmt.Fprintln(stdout, "The town's martial-arts master.")
+			}
+		}
 		if len(traits) > 0 {
 			var parts []string
 			for _, trait := range traits {

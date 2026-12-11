@@ -13,6 +13,8 @@ Raising the alarm ([law and combat, step 1](../plans/law-and-combat.md)), at ver
 
 **Still to fix.** After "Caspian Achterberg hurries up to you" the scene also says "Caspian Achterberg draws closer", which is told twice.
 
+**Recorded again at version 268** from the same commands. The only change is the town's martial-arts master, Imani Kowalski, practising forms in the street in the morning, and the journal remembering it ([the master](town-3-the-master.md)).
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-shout-for-help.txt](scripts/town-42-shout-for-help.txt). To play it again:
 
 ```
@@ -87,6 +89,8 @@ You wait.
   • You notice the baker inside the bakery, a familiar face.
   • You notice Kenji Moreau to the south, a familiar face (the greengrocer at the greengrocer's).
 Kenji Moreau goes out of sight.
+You notice Imani Kowalski to the south, a familiar face (married to Luis Kowalski, a woman). Imani Kowalski is smiling.
+Imani Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
 You notice Julia Achterberg to the south, a familiar face (the police constable at the police station). Julia Achterberg is smiling.
 Julia Achterberg goes out of sight.
 You notice Caspian Achterberg to the south, a familiar face (the police constable at the police station). Caspian Achterberg has a small smile at the corners of their mouth.
@@ -108,6 +112,7 @@ You shout for help!
 
 You wait.
 The baker is smiling.
+  • Imani Kowalski goes out of sight.
 Caspian Achterberg hurries up to you. “What's the trouble?” You've nothing to report, and say so. “Then mind you don't shout for help for nothing,” Caspian Achterberg says. You stop waiting.
   • Inside the bakery: the baker and the porter.
   • Caspian Achterberg draws closer.
@@ -174,6 +179,9 @@ Chapter 1 — Day 1 of spring, year 1 · The visit begins
 I was on the street. I saw a bakery phone inside the bakery. I saw the clerk sitting at the table to the southwest. I saw an open painted door to the east. I saw two hamburger eggs in the laying coop. I saw three meatball eggs in the laying coop. I saw two steak eggs in the laying coop. I saw a bacon egg in the laying coop. I saw five ham eggs in the laying coop. I saw a pork chop egg in the laying coop. I saw four lamb chop eggs in the laying coop. I saw an open painted food basket to the south. I saw the guest sitting at the table to the southwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the baker inside the bakery. I saw the porter to the south. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw the closed Haddad door to the southwest. I saw Kenji Moreau to the south.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
+I waited a while.
+I saw Imani Kowalski to the south.
+I saw Imani Kowalski practising forms in the street.
 I waited a while.
 I saw Julia Achterberg to the south.
 I waited a while.

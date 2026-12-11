@@ -101,8 +101,9 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spa
 		defence += lawDefence // The law is hard to land a blow on (arrest.go).
 	}
 	damage := 0
-	if roll == 20 || roll > 1 && roll+atLeastOne(actor.Coordination)/2 >= defence {
-		damage = 1 + atLeastOne(b.strengthNow(actor))/4
+	defence += b.fightingEdge(them) // master.go
+	if roll == 20 || roll > 1 && roll+atLeastOne(actor.Coordination)/2+b.fightingEdge(actor) >= defence {
+		damage = 1 + atLeastOne(b.strengthNow(actor))/4 + b.fightingWeight(actor)
 		if roll == 20 {
 			damage *= 2
 		}

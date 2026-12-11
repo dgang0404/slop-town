@@ -536,6 +536,19 @@ func TownCoordination(path string, scope simulation.Scope, actor string) (int, e
 	return town.CoordinationOf(actor), nil
 }
 
+// TownFighting returns a saved character's fighting, and whether they're the
+// town's master, for developer tools.
+func TownFighting(path string, scope simulation.Scope, actor string) (int, bool, error) {
+	town, err := readTown(path, scope)
+	if err != nil {
+		return 0, false, err
+	}
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
+		return 0, false, fmt.Errorf("no saved actor %q", actor)
+	}
+	return town.FightingOf(actor), town.Master == actor, nil
+}
+
 // BakeryPerception returns a saved character's perception for developer tools.
 func TownPerception(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)

@@ -8,7 +8,9 @@ On the first morning the player, Oskar Novak, greets the porter and waters the d
 
 From version 262 the village has a police station, kept by Julia Achterberg as its constable, and “What can I do here?” offers to call it from the street phone. Luis Moreau no longer keeps the greengrocer's, so the script talks with Caspian Osei there, and with Caspian again in the evening, where it used to meet Imani Kowalski. The hint under a short menu names the person as a command is typed (“Type “talk to the porter” …”, “Type “talk to Lina Rossi” …”). From version 223 a walk doesn't retell things seen before that come back into view unchanged, such as the open cupboard's contents. From version 221 a question asked while already talking with someone is told briefly (“You ask if there's anything you can help with.”). From version 220 some replies come with a gesture (“The porter nods.”, “The clerk grins.”). From version 219 the porter looks up as the player comes and goes back to work as they leave, and going in or out no longer lists again what stayed where it was. From version 218, once something has been said, the menu offers the three lines that fit best and says how to see them all, so the script's numbered choices were renumbered to pick the same lines as before; the story is unchanged and the transcript is 108 lines shorter. From version 217 who comes and goes waits while the player talks with the porter, and is told once the talk pauses. From version 216 small talk keeps the player's own words, so “hi porter” says “Hi.” and “what's up, porter?” asks “What's up?”, and a question is told as “You ask”; replies come in the speaker's voice, so the outgoing clerk greets with “Well, look who it is!”. Content version 194 replaced this run's earlier cast. Kenji Kowalski, Ruth Ali and Alma Delacroix no longer exist in seed 42, so the script now speaks to Lina Rossi, Luis Moreau and Imani Kowalski. The mystery and magic printouts were played with the earlier cast and have not been replayed. From version 210 the clerk and the guest show as “(at the table)”, so the group can be found from the scene. From version 204 the actions list includes “search”, looking around a room for smaller details (not used here). From version 202 anyone can offer a worker on shift a hand, so talking with the porter on the first morning ends with “Could I lend a hand with the work?” (not taken here). From version 198 the house is furnished: an armchair and a picture in the living room, a lamp by the bed. From version 195 the book agrees with the opening. The player has lived here a while, so it is “A neighbour's days” and its first chapter is “A familiar town”.
 
-This is one of [two runs that show the mod stacking on the base game](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
+This is one of [two runs that show the mod stacking on the base game](README.md). **Recorded again at version 268** from the same commands. The only change is the town's martial-arts master, Kenji Moreau, practising forms in the street in the morning, and the journal remembering it ([the master](town-3-the-master.md)).
+
+Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
 ```
 go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -seed 42 < docs/printouts/scripts/town-42-base-game.txt
@@ -306,8 +308,11 @@ Enter a number, or type cancel or another command to move on.
 > wait until noon
 
 You wait.
-You notice Julia Achterberg to the south, a familiar face (the police constable at the police station).
+You notice Kenji Moreau to the south, a familiar face (walking out with Julia Achterberg, a man).
+Kenji Moreau moves slowly through a set of practised forms, striking at the air, turning, and striking again.
+  • You notice Julia Achterberg to the south, a familiar face (the police constable at the police station).
 Julia Achterberg goes out of sight.
+Kenji Moreau goes out of sight.
 You notice Lina Rossi to the south, a familiar face.
 You stop waiting. Lina Rossi passes close by.
 
@@ -381,7 +386,7 @@ Cancelled.
 > wait until noon
 
 You wait.
-You notice Kenji Moreau to the south, a familiar face (walking out with Julia Achterberg, a man).
+Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
 Lina Rossi goes out of sight.
 You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).

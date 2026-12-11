@@ -1,0 +1,383 @@
+# Seed 3, a town: the master
+
+**Written after playing — summary and findings, not game output.**
+
+The martial-arts master ([law and combat, step 6, first part](../plans/law-and-combat.md)), at version 268. It's seed 3's town of 13 on Crumpet Street, which has a warm master, on easy and in the tidy layout. It was played live, a command at a time.
+
+**What happened.**
+- **The first morning.** The player waits on the street. At about 7:40 they see Julia Murphy step out and move "slowly through a set of practised forms, striking at the air, turning, and striking again." Nobody has said anything about Julia, and nothing marks them out.
+- **Asking too soon.** The player walks over and asks for a lesson: "train with julia murphy". Julia is still at the forms: "“Not now,” says Julia Murphy. “I'm busy.”" The player asks twice more while Julia finishes, with the same answer.
+- **Missing Julia.** By 8:30 Julia has gone indoors. The player knocks at the Murphys' and is let in by Sven, the town's police constable, with Julia right beside them. The player doesn't notice and leaves, so the chance is missed for the day.
+- **The second morning.** The player reaches Julia on the street just after the forms and asks again. Julia is warm by nature and knows the player, so teaches them: "Julia Murphy shows you how to stand, and how to put your weight behind a blow." The lesson takes half an hour, then Julia goes home.
+- **Once a day.** The player knocks again and asks for another lesson: "“Once a day is plenty,” says Julia Murphy. “Come back tomorrow.”"
+- **The journal** remembers seeing the forms, and tells the lesson in the player's own voice: "Julia Murphy showed me how to stand, and how to put my weight behind a blow."
+
+**Not shown.** Nothing announces what the lesson did. The player's fighting rose by a practice session, and their strength too, hidden as every stat is. The refusals for a master who doesn't know or like the player well enough, or distrusts them, and for a pupil who has learned all the master knows, are checked by tests.
+
+Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-3-the-master.txt](scripts/town-3-the-master.txt). To play it again:
+
+```
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town town -seed 3 < docs/printouts/scripts/town-3-the-master.txt
+```
+
+```
+A look at your town (seed 3)
+  Present day. An ordinary town, where everyone knows the baker's hours.
+  A town of 13 people on Crumpet Street, with the bakeshop, a cobbler's, a greengrocer's and a police station.
+  Crumpet Street grew when the railway came, and stayed when it went.
+  The bakeshop has stood here for forty years; the cobbler's opened thirty-two years ago, the greengrocer's thirty-three and the police station twenty-four.
+  Oluwaseun and Alma Zielinski married three years ago.
+  Sara Moreau: lives at 1 Crumpet Street.
+  Aisha Sato: married to Ravi Sato, a man, lives at 6 Crumpet Street.
+  Arjun Blackwood: the greengrocer at the greengrocer's, walking out with Lucia Johansson, a woman, lives at 7 Crumpet Street.
+  You are Lina Torres, a visitor. You are a nonbinary person.
+  You've lived here a while, and know most faces. You find yourself longing to understand more than you do.
+Type regenerate to draw another town, or any command to begin in this one.
+
+You are on the street.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the east: a closed painted door.
+  • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
+  • To the south: an open wooden food basket, an open laying coop, the steward, and a street phone.
+  • To the west: a dry mint planter.
+  • In the wooden food basket: a carrot.
+  • To the southwest: the closed Moreau door.
+  • Familiar faces: the clerk, the guest, and the steward.
+
+aa .                ? ? ?
+.  .                # ? ?
+y  @                + ? ?
+.  aT               # ? ?
++  .                ? ? ?
+?  .                ? ? ?
+?  .                ? ? ?
+?  c*               ? ? ?
+?  ***************c ? ? ?
+?  .                ? ? ?
+?  .                ? ? ?
+Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
+
+> time
+Day 1 of spring, year 1, 7:00 (early morning).
+
+> wait 20
+
+You wait.
+  • Inside the bakeshop: a bakeshop phone and a prep bench.
+  • You notice the cook inside the bakeshop, a familiar face.
+  • You notice Arjun Blackwood to the south, a familiar face (the greengrocer at the greengrocer's).
+Arjun Blackwood goes out of sight.
+The painted door is now open.
+  • Beside you: the cook and the steward.
+
+> wait 20
+
+You wait.
+You notice Julia Murphy to the south, a familiar face (married to Sven Murphy, a trans woman). Julia Murphy's eyes have brightened.
+Julia Murphy moves slowly through a set of practised forms, striking at the air, turning, and striking again.
+
+> walk to julia murphy
+
+You walk toward Julia Murphy.
+  • Inside the bakeshop: a closed chest.
+  • To the southeast: the closed Johansson door.
+  • To the southwest: the closed door of number 3.
+  • To the southeast: the closed door of the cobbler's.
+  • To the southeast: the closed Sato door.
+  • To the southwest: the closed Zielinski door.
+You reach Julia Murphy. Julia Murphy looks up and sees it's you.
+  • To the southeast: the closed Murphy door.
+  • To the southwest: the closed Blackwood door.
+
+> train with julia murphy
+“Not now,” says Julia Murphy. “I'm busy.”
+
+> time
+Day 1 of spring, year 1, 7:44 (early morning).
+
+> wait 30
+
+You wait.
+You notice Lucia Johansson to the north, a familiar face (the cobbler at the cobbler's).
+You stop waiting. Lucia Johansson passes close by.
+
+> look
+You are on the street.
+  • To the northwest: the clerk (at the table), the guest (at the table), and the closed door of number 3.
+  • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
+  • To the south: the open wooden food basket, the open laying coop, and Julia Murphy.
+  • To the northeast: the closed door of the cobbler's.
+  • To the north: the cook, the steward, the street phone, and Lucia Johansson.
+  • In the wooden food basket: the carrot.
+  • To the southeast: the closed Murphy door.
+  • To the east: the closed Sato door.
+  • To the southwest: the closed Blackwood door.
+  • To the west: the closed Zielinski door.
+  • Julia Murphy's eyes have brightened.
+  • Familiar faces: the clerk, the guest, the cook, the steward, Julia Murphy (married to Sven Murphy, a trans woman), and Lucia Johansson (the cobbler at the cobbler's).
+
+aa .                ? ? ?
+.  .                ? ? ?
+?  aa               ? ? ?
+?  T                ? ? ?
+?  .                ? ? ?
++  a                + ? ?
++  @                + ? ?
++  c*a              + ? ?
+?  ***************c ? ? ?
+?  .                ? ? ?
+?  .                ? ? ?
+
+> train with julia murphy
+“Not now,” says Julia Murphy. “I'm busy.”
+
+> time
+Day 1 of spring, year 1, 7:46 (early morning).
+
+> wait 10
+
+You wait.
+Lucia Johansson goes out of sight.
+You stop waiting. Alma Zielinski passes close by.
+  • Familiar face: Alma Zielinski (the police constable at the police station).
+
+> walk to julia murphy
+You are already within reach of Julia Murphy.
+
+> train with julia murphy
+“Not now,” says Julia Murphy. “I'm busy.”
+
+> time
+Day 1 of spring, year 1, 7:50 (early morning).
+
+> wait 10
+
+You wait.
+Alma Zielinski goes out of sight.
+
+> wait 10
+
+You wait.
+Julia Murphy goes out of sight.
+
+> wait 10
+
+You wait.
+
+> wait 10
+
+You wait.
+
+> time
+Day 1 of spring, year 1, 8:30 (morning).
+
+> walk to julia murphy
+You can't see that from here.
+
+> train with julia murphy
+You can't see that from here.
+
+> look
+You are on the street.
+  • To the northwest: the clerk (at the table), the guest (at the table), and the closed door of number 3.
+  • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
+  • To the south: the open wooden food basket and the open laying coop.
+  • To the northeast: the closed door of the cobbler's.
+  • In the wooden food basket: the carrot.
+  • To the north: the street phone.
+  • To the southeast: the closed Murphy door.
+  • To the east: the closed Sato door.
+  • To the southwest: the closed Blackwood door.
+  • To the west: the closed Zielinski door.
+  • Familiar faces: the clerk and the guest.
+
+aa .                ? ? ?
+.  .                ? ? ?
+?  .                ? ? ?
+?  T                ? ? ?
+?  .                ? ? ?
++  .                + ? ?
++  @                + ? ?
++  c*               + ? ?
+?  ***************c ? ? ?
+?  .                ? ? ?
+?  .                ? ? ?
+
+> s
+
+  • To the southwest: the closed door of the greengrocer's.
+  • To the southeast: the closed door of the police station.
+
+> knock on the murphy door
+
+You knock on the Murphy door. Sven Murphy opens the door and lets you in. You are in Sven Murphy's home, at 8 Crumpet Street.
+  • To the east: Sven Murphy.
+  • To the southeast: a closed cupboard and a photograph.
+  • To the south: a settee.
+  • Beside you: Julia Murphy.
+  • Julia Murphy's eyes have brightened.
+  • Familiar face: Sven Murphy (the police constable at the police station).
+
+> go out
+
+You go out onto the street.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+
+> go home
+
+You head home.
+  • Inside the bakeshop: the cook and the steward.
+  • You notice Aisha Sato to the south, a familiar face (married to Ravi Sato, a man).
+  • Aisha Sato is smiling.
+You head home to your house. You are in your living room.
+  • To the south: the photograph and the closed pantry.
+  • To the southeast: the sofa.
+  • You see the closed wardrobe in your bedroom.
+
+> wait until evening
+
+You wait.
+It is evening now.
+
+> wait until morning
+
+You wait.
+It is morning now.
+
+> time
+Day 2 of spring, year 1, 8:00 (morning).
+
+> go out
+
+You go out onto the street.
+  • To the northwest: the guest (at the table).
+  • In the bakeshop doorway: the cook and the steward.
+  • To the south: Julia Murphy.
+  • Julia Murphy's eyes have brightened.
+
+> walk to julia murphy
+
+You walk toward Julia Murphy.
+You reach Julia Murphy. Julia Murphy looks up and sees it's you.
+
+> time
+Day 2 of spring, year 1, 8:05 (morning).
+
+> train with julia murphy
+
+Julia Murphy shows you how to stand, and how to put your weight behind a blow. You go over the same few moves together, again and again.
+
+> wait 30
+
+You wait.
+Julia Murphy goes out of sight.
+  • To the north: the cook and the steward.
+
+> walk to julia murphy
+You can't see that from here.
+
+> train with julia murphy
+You can't see that from here.
+
+> knock on the murphy door
+You need a door within reach to knock on.
+
+> look
+You are on the street.
+You're hungry.
+  • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
+  • To the south: the open wooden food basket and the open laying coop.
+  • To the northwest: the guest (at the table) and the closed door of number 3.
+  • To the northeast: the closed door of the cobbler's.
+  • To the north: the cook, the steward, and the street phone.
+  • In the wooden food basket: the carrot.
+  • To the southeast: the closed Murphy door.
+  • To the east: the closed Sato door.
+  • To the southwest: the closed Blackwood door.
+  • To the west: the closed Zielinski door.
+  • Familiar faces: the guest, the cook, and the steward.
+
+a .                ? ? ?
+. .                ? ? ?
+? aa               ? ? ?
+? T                ? ? ?
+? .                ? ? ?
++ .                + ? ?
++ @                + ? ?
++ c*               + ? ?
+? ***************c ? ? ?
+? .                ? ? ?
+? .                ? ? ?
+
+> s
+
+One step south.
+
+> knock on the murphy door
+
+You knock on the Murphy door. Sven Murphy opens the door and lets you in. You are in Sven Murphy's home, at 8 Crumpet Street.
+  • To the east: Sven Murphy.
+  • Beside you: Julia Murphy.
+
+> train with julia murphy
+“Once a day is plenty,” says Julia Murphy. “Come back tomorrow.”
+
+> journal
+My journal
+
+Chapter 1 — Day 1 of spring, year 1 · The visit begins
+
+“There is nothing either good or bad, but thinking makes it so.” — Hamlet, Act 2, Scene 2
+You find yourself longing to understand more than you do.
+I was on the street. I saw a bakeshop phone inside the bakeshop. I saw the clerk sitting at the table to the northwest. I saw an open painted door to the east. I saw a nugget egg in the laying coop. I saw a pot pie egg in the laying coop. I saw three sausage eggs in the laying coop. I saw a ham egg in the laying coop. I saw a pork chop egg in the laying coop. I saw four roast duck eggs in the laying coop. I saw four duck pancake eggs in the laying coop. I saw an open wooden food basket to the south. I saw the guest sitting at the table to the northwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the cook inside the bakeshop. I saw the steward here. I saw a prep bench inside the bakeshop. I saw a carrot in the wooden food basket. I saw a street phone to the south. I saw Arjun Blackwood to the south. I saw the closed Moreau door to the southwest.
+I waited a while.
+I heard the cook check in on the steward. He said he felt fine. I heard the guest speak from the other table.
+I waited a while.
+I saw Julia Murphy to the south.
+I saw Julia Murphy practising forms in the street.
+I waited a while.
+I walked toward Julia Murphy. I saw a closed chest inside the bakeshop. I saw the closed Johansson door to the southeast.
+I saw the closed door of number 3 to the southwest. I saw the closed door of the cobbler's to the southeast.
+I saw the closed Sato door to the southeast. I saw the closed Zielinski door to the southwest.
+I reached Julia Murphy. I saw the closed Murphy door to the southeast. I saw the closed Blackwood door to the southwest.
+I saw Lucia Johansson to the north.
+I waited a while.
+I saw Alma Zielinski here.
+I waited a while.
+I saw the closed door of the greengrocer's to the southwest. I saw the closed door of the police station to the southeast.
+
+Chapter 2 — Home shores
+
+I was in Sven Murphy's home, at 8 Crumpet Street. I knocked on the Murphy door. I saw Sven Murphy to the east. I saw a closed cupboard to the southeast. I saw a photograph to the southeast. I saw a settee to the south.
+I was on the street. I went out onto the street.
+I headed home.
+I headed home.
+I headed home.
+I headed home.
+I headed home. I saw Aisha Sato to the south.
+I was in my living room. I headed home to my house. I saw the photograph to the south. I saw the sofa to the southeast. I saw the closed pantry to the south. I saw the closed wardrobe in my bedroom.
+I waited a while.
+I felt cooped up.
+I wanted some company.
+I waited a while.
+Looking back on the day: I went to 8 Crumpet Street for the first time. Sven Murphy welcomed me into her home. The night passed gently at home.
+
+Chapter 3 — Day 2 of spring, year 1
+
+“We are such stuff as dreams are made on, and our little life is rounded with a sleep.” — The Tempest, Act 4, Scene 1
+You find yourself longing to understand more than you do.
+I waited a while.
+I was hungry.
+I waited a while.
+I was on the street. I went out onto the street.
+I walked toward Julia Murphy.
+I reached Julia Murphy.
+Julia Murphy showed me how to stand, and how to put my weight behind a blow. We went over the same few moves together, again and again.
+I waited a while.
+I heard the cook check in on the steward. He said he felt fine.
+I waited a while.
+I was in Sven Murphy's home, at 8 Crumpet Street. I knocked on the Murphy door.
+
+> quit
+```

@@ -75,6 +75,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.bedtime(id, e, tick, act); ok {
 		return effect // Home to bed, at their own time (night.go).
 	}
+	if effect, ok := b.formsTurn(id, e, tick, act); ok {
+		return effect // The master's morning forms (master.go).
+	}
 	at := e.Placement.Cell
 	if b.hasNeeds() && !b.worksShifts(id) {
 		return b.neededOuting(id, e, tick, act) // Chosen by need (needs.go).

@@ -13,6 +13,8 @@ The first printout of the town's law ([law and combat, step 1](../plans/law-and-
 
 **Still to fix.** The day's story says only "The afternoon passed quietly at home", leaving out the morning out. It's the same look-back problem found in the large town's printout.
 
+**Recorded again at version 268** from the same commands. The only change is the town's martial-arts master, Imani Kowalski, practising forms in the street in the morning, and the journal remembering it ([the master](town-3-the-master.md)).
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-the-constable.txt](scripts/town-42-the-constable.txt). To play it again:
 
 ```
@@ -93,6 +95,8 @@ The police station's phone rings and rings. Nobody answers.
 
 You wait.
 Kenji Moreau goes out of sight.
+You notice Imani Kowalski to the south, a familiar face (married to Luis Kowalski, a woman). Imani Kowalski is smiling.
+Imani Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
 You notice Julia Achterberg to the south, a familiar face (the police constable at the police station). Julia Achterberg is smiling.
 Julia Achterberg goes out of sight.
 You notice Caspian Achterberg to the south, a familiar face (the police constable at the police station). Caspian Achterberg has a small smile at the corners of their mouth.

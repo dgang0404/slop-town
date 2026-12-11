@@ -54,7 +54,8 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 			outings++
 		}
 	}
-	if chose == 0 || len(inside) != chose || kinds["actor_went_home"] != chose+outings || kinds["actor_moved"] == 0 {
+	// The master's morning forms can take them out and home once more (master.go).
+	if chose == 0 || len(inside) != chose || kinds["actor_went_home"] < chose+outings || kinds["actor_went_home"] > chose+outings+kinds["forms_practised"] || kinds["actor_moved"] == 0 {
 		t.Fatal(len(inside), chose, outings, kinds)
 	}
 	noticed := 0

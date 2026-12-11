@@ -13,6 +13,8 @@ The mystery's outcomes with the law ([law and combat, step 5](../plans/law-and-c
 
 **Not shown.** The other two endings, which come three days after the body is found if nobody names the culprit: owning up, or getting away. Tests check both.
 
+**Recorded again at version 268** from the same commands. The only change is the town's martial-arts master, Kenji Moreau, practising forms in the street in the morning, and the journal remembering it ([the master](town-3-the-master.md)).
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-the-culprit-taken.txt](scripts/town-42-the-culprit-taken.txt). To play it again:
 
 ```
@@ -65,7 +67,9 @@ You wait.
   • You notice the baker inside the bakery, a familiar face.
   • You notice Caspian Osei to the south, a familiar face (the greengrocer at the greengrocer's).
 Caspian Osei goes out of sight.
-You notice Julia Achterberg to the south, a familiar face (the police constable at the police station).
+You notice Kenji Moreau to the south, a familiar face (walking out with Julia Achterberg, a man).
+Kenji Moreau moves slowly through a set of practised forms, striking at the air, turning, and striking again.
+  • You notice Julia Achterberg to the south, a familiar face (the police constable at the police station).
 Julia Achterberg goes out of sight.
 It is morning now. The painted door is now open.
   • Beside you: the baker and the porter.
@@ -74,6 +78,7 @@ It is morning now. The painted door is now open.
 
 You wait.
 The baker is smiling.
+Kenji Moreau goes out of sight.
 You notice Lina Rossi to the south, a familiar face.
 You stop waiting. Lina Rossi passes close by.
   • Inside the bakery: the baker and the porter.
@@ -81,7 +86,7 @@ You stop waiting. Lina Rossi passes close by.
 > wait until evening
 
 You wait.
-You notice Kenji Moreau to the south, a familiar face (walking out with Julia Achterberg, a man).
+Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
 You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).
 Imani Kowalski goes out of sight.
@@ -142,6 +147,8 @@ The porter sits down.
 The baker sits down.
   • Inside the bakery: the baker.
 Word spreads along the street like a chill: Lina Rossi has been found in the street at the far end of Honeysuckle Row, lying still.
+Kenji Moreau comes back into view, to the south.
+Kenji Moreau moves slowly through a set of practised forms, striking at the air, turning, and striking again.
 Julia Achterberg comes back into view, to the south.
 Julia Achterberg goes out of sight.
   • To the south: the guest.
@@ -249,11 +256,10 @@ I was on the street. I saw a bakery phone inside the bakery. I saw the clerk sit
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
-I saw Julia Achterberg to the south.
+I saw Kenji Moreau to the south.
+I saw Kenji Moreau practising forms in the street. I saw Julia Achterberg to the south.
 I waited a while.
 I saw Lina Rossi to the south.
-I waited a while.
-I saw Kenji Moreau to the south.
 I waited a while.
 I saw Imani Kowalski to the south.
 I waited a while.
@@ -288,6 +294,8 @@ I waited.
 I saw the baker sit down.
 I waited a while.
 I was hungry.
+I waited a while.
+I saw Kenji Moreau practising forms in the street.
 I waited a while.
 I saw the guest sit down.
 I waited a while.

@@ -254,7 +254,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			count = 1
 		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive:
 			count = 3
-		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionGreet, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel, simulation.ActionUse, simulation.ActionRead, simulation.ActionEat, simulation.ActionAttack:
+		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionGreet, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel, simulation.ActionUse, simulation.ActionRead, simulation.ActionEat, simulation.ActionAttack, simulation.ActionTrain:
 		default:
 			flags.Usage()
 			return 2

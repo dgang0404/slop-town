@@ -225,3 +225,46 @@ Each step is its own content version, built and printed in order.
 **Printout.** [The culprit taken away](../printouts/town-42-the-culprit-taken.md), played live in the village with the murder mystery pack. The player happens to see the deed from the street on the first evening.
 
 **Still to do.** The older mystery printouts no longer replay, since the village has had a police station since version 262. They're recorded again at the clean-up. A player who sees the deed can't yet report it to the law. Seeing it counts for nothing until they accuse. If the culprit is the town's only officer, nobody comes for them once named.
+
+### Step 6, first part: the master (version 268, 11 December 2026)
+
+Step 6 is built in two parts, as step 1 was: the master first, then joining the law.
+
+**What's built** (`internal/simulation/master.go`):
+- **Fighting** is a new hidden stat from 1 to 10, the same for everyone.
+  - Most people start at 1 or 2. The player starts at 2 on easy and 1 otherwise. Officers have 5 or 6 from their training.
+  - In a fight, a third of it adds to the attack and to the defence, and a quarter adds to the damage. At 1 or 2 it adds nothing, so fights go as before until someone has trained.
+  - It grows only by lessons. Fighting, or practising alone (`practise forms`), raises nothing (master design, section 28). The developer tool shows it, and says who the master is.
+- **The master** is one of the street's townsfolk, picked by the seed: anyone but an officer or a child, at 9 or 10. A practice bakery without townsfolk has none.
+  - Nothing points them out. Most mornings, between 7:30 and 9:00, they step out and practise their forms in the street for half an hour. Anyone about sees it, and the journal remembers it.
+  - Seeing the forms isn't news, so it isn't offered in conversation.
+- **Lessons:** `train with NAME`. Anyone can ask anyone; someone without the skill laughs it off. The master teaches only if all of these hold:
+  - They know the asker, and don't distrust them or know them as an offender.
+  - They like and trust the asker enough together for their nature. A warm master (7 and up) needs nothing more, a middling one a step, a prickly one (3 and under) two.
+  - They aren't at work, at their forms or otherwise busy.
+  - They haven't taught this pupil today.
+  - The pupil hasn't caught up with them. Nobody learns past what their teacher knows.
+- **A lesson** keeps both of them busy for half an hour. It counts a session of practice toward fighting, and one toward strength. As with every stat, a level takes as many sessions as the level itself, and nothing announces it.
+- **Turning back time** keeps fighting and its practice, as it keeps the other stats.
+- The journal tells a lesson, and practising alone, in the player's own voice. The words of each refusal can be replaced by a pack.
+
+**Tests.**
+- `TestMaster`, in the town of 16:
+  - The town has a master who isn't an officer. Officers, townsfolk and the player have their starting levels.
+  - Beside the master in the morning, the player sees the forms. The master keeps at them for half an hour, and the sighting is in the player's notebook.
+  - Practising alone raises nothing.
+  - Someone without the skill laughs it off. A middling master refuses a stranger, and then someone they distrust.
+  - Then they teach. Teacher and pupil stay together for the lesson.
+  - The master refuses a second lesson that day. A second lesson on another day raises fighting to 2. A pupil at the master's own level is told there's nothing more to show.
+  - The town validates and restores.
+- `TestTeacherNature` checks the bar by nature, `TestFightingEdge` checks what each level adds, and `TestLessonJournal` checks the journal's line.
+- Two older tests now allow for the master. `TestTownsfolkVisitTheTown` allows one more trip home, for the master's forms. `TestTownsfolk` sets aside fighting, as it already sets aside values and goals, when comparing the sized town's four with an older plain bakery's.
+- The full suite passed, and the seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. All six printouts above replay exactly.
+
+**Printouts.**
+- [The master](../printouts/town-3-the-master.md), played live in seed 3's town, where the master is warm.
+- The base-game, constable, shout, turning-back-time and culprit-taken printouts were recorded again from their own commands. Each now shows its town's master at the forms, and nothing else changed: in the village it's Kenji Moreau, and in the town of 16 Imani Kowalski.
+
+**Found while playing.** At first, the master's forms and a teacher's lessons lasted a minute: townsfolk have no long actions of their own. Now someone at their forms, or teaching, keeps at it until it's done. The sighting was also first offered in conversation as broken news ("I saw Kenji Moreau practising_forms the ."). It no longer is.
+
+**Still to do.** Joining the law is the second part. Seed 42's masters are both prickly, so a lesson there needs a friendship first. Liking still grows only in a few ways, so that can take a long time.

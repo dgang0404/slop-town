@@ -159,6 +159,11 @@ type SpatialEntity struct {
 	CharmTick            int64            `json:",omitempty"` // Last session of charm practice, on town time.
 	Coordination         int              `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
 	CoordinationPractice int              `json:",omitempty"` // Sessions of fine work toward the next level.
+	Fighting             int              `json:",omitempty"` // Hidden stat, 1 to 10, from masterVersion (master.go).
+	FightingPractice     int              `json:",omitempty"` // Lessons toward the next level.
+	FightingTick         int64            `json:",omitempty"`
+	LessonDay            int64            `json:",omitempty"` // The town day of their last lesson.
+	FormsDay             int64            `json:",omitempty"` // The town day they last practised forms.
 	CoordinationTick     int64            `json:",omitempty"` // Last session of fine work, on town time.
 	Perception           int              `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
 	Hurt                 int              `json:",omitempty"` // Wounds, 0 to 8: bruised from 1, hurt from 3, down from 6 (fight.go). Hidden.
@@ -240,6 +245,7 @@ type Town struct {
 	Record            []Offence                   `json:",omitempty"` // Everyone taken away, and for what (arrest.go).
 	Deed              *Deed                       `json:",omitempty"` // The town before the player's blow, while it can still be undone (rewind.go).
 	Keepsake          string                      `json:",omitempty"` // The keepsake offering to turn time back.
+	Master            string                      `json:",omitempty"` // The martial-arts master, from masterVersion (master.go).
 	Note              *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
@@ -439,6 +445,7 @@ const (
 	// eggKindsVersion (249, in egg_kinds.go): many kinds of egg, each holding a cooked dish, from a coop of three animals.
 	// eggTalkVersion (250, in egg_talk.go): remarking on the eggs, answered in each person's own take.
 	// nightVersion (251, in night.go): everyone goes home to sleep at their own time, and sleepers miss what happens.
+	// masterVersion (268, in master.go): a fighting stat, the martial-arts master, and lessons.
 	// mysteryLawVersion (267, in mystery_law.go): a named culprit is taken away; one never named owns up or gets away.
 	// rewindVersion (266, in rewind.go): a keepsake in the cell offers to turn time back to before the deed.
 	// arrestVersion (265, in arrest.go): the law comes for whoever started a fight, and holds them a while.
@@ -567,7 +574,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = mysteryLawVersion
+	latestContentVersion = masterVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -694,6 +701,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.giveCharm()
 		b.giveCoordination()
 		b.givePerception()
+		b.giveFighting() // master.go
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err
 		}
@@ -981,6 +989,9 @@ func (b *Town) Validate() error {
 	}
 	if !b.validMysteryLaw() { // mystery_law.go
 		return fmt.Errorf("invalid mystery outcome")
+	}
+	if err := b.validMaster(); err != nil { // master.go
+		return err
 	}
 	if !b.validCallouts() { // alarm.go
 		return fmt.Errorf("invalid callouts")

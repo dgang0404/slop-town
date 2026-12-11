@@ -166,6 +166,7 @@ func (s State) turnBack(scope Scope, lastSequence uint64, actorID string, p Prop
 	keep(&me.Charm, &me.CharmPractice, &me.CharmTick, now.Charm, now.CharmPractice, now.CharmTick)
 	keep(&me.Coordination, &me.CoordinationPractice, &me.CoordinationTick, now.Coordination, now.CoordinationPractice, now.CoordinationTick)
 	keep(&me.Perception, &me.PerceptionPractice, &me.PerceptionTick, now.Perception, now.PerceptionPractice, now.PerceptionTick)
+	keep(&me.Fighting, &me.FightingPractice, &me.FightingTick, now.Fighting, now.FightingPractice, now.FightingTick) // master.go
 	back.Entities[actorID] = me
 	back.Entities[back.rewindNoteID()] = SpatialEntity{Name: "folded note", Kind: Item, Portable: true, ReadingLevel: 1,
 		Placement: Placement{HolderID: actorID}}

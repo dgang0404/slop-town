@@ -161,6 +161,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.takenAway(*event)       // arrest.go
 	b.refused(*event)         // rewind.go
 	b.endMystery(*event)      // mystery_law.go
+	b.taught(*event)          // master.go
 	if event.Kind == "station_answered" && event.Payload.Verdict == "fight" {
 		b.fetchLaw(b.Entities[event.ActorID].Placement.Cell, event.ActorID, event.Tick)
 	}
@@ -588,6 +589,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 			case SightArrest:
 				if err := b.validArrestSighting(owner, e); err != nil {
 					return err
+				}
+			case SightForms:
+				if b.ContentVersion < masterVersion || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
+					return fmt.Errorf("invalid forms sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightFall:
 				if b.ContentVersion < fearVersion || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {

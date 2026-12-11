@@ -1,5 +1,9 @@
 # Printouts
 
+## The master (version 268, 11 December 2026)
+
+[`town-3-the-master.md`](town-3-the-master.md): the player sees a neighbour practising forms in the morning, and asks them for a lesson in fighting. They're refused while the master is busy, taught the next morning, and told to come back tomorrow. From this version the base game, constable, shout, turning-back-time and culprit-taken printouts also show their town's master at the forms, and were recorded again.
+
 ## The culprit taken away (version 267, 11 December 2026)
 
 [`town-42-the-culprit-taken.md`](town-42-the-culprit-taken.md): in the village with the murder mystery, the player sees the deed, names the culprit the next morning, and watches the constable take them to the cell for good.

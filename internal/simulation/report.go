@@ -159,6 +159,9 @@ func (b *Town) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine
 	if e.rumorNote() || e.Checked != 0 {
 		return SpeechLine{}, "" // Rumors aren't passed on, and checking one isn't news.
 	}
+	if e.Action == SightForms {
+		return SpeechLine{}, "" // Someone's morning forms aren't news (master.go).
+	}
 	if e.Reported == 0 {
 		if e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Joined || e.Bridged || e.Fragment || e.Murmur {
 			return SpeechLine{}, "" // Asked about conversations, not offered ahead of older memories.

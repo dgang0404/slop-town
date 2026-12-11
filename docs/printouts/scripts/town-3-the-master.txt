@@ -1,0 +1,43 @@
+time
+wait 20
+wait 20
+walk to julia murphy
+train with julia murphy
+time
+wait 30
+look
+train with julia murphy
+time
+wait 10
+walk to julia murphy
+train with julia murphy
+time
+wait 10
+wait 10
+wait 10
+wait 10
+time
+walk to julia murphy
+train with julia murphy
+look
+s
+knock on the murphy door
+go out
+go home
+wait until evening
+wait until morning
+time
+go out
+walk to julia murphy
+time
+train with julia murphy
+wait 30
+walk to julia murphy
+train with julia murphy
+knock on the murphy door
+look
+s
+knock on the murphy door
+train with julia murphy
+journal
+quit
