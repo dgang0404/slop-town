@@ -166,6 +166,9 @@ func (b *Town) planTrain(view Observation, p Proposal, actor SpatialEntity) (spa
 	if !b.canTalk(view, target) {
 		return spatialEffect{}, b.walkOverFirst(view, target)
 	}
+	if b.joinLawOn() && slices.Contains(b.Sworn, view.ObserverID) && slices.Contains(staffOf(b.station()), target) {
+		return b.drill(view, actor, target) // join_law.go
+	}
 	name := capitalize(b.theName(target))
 	vars := map[string]string{"Name": name}
 	switch {

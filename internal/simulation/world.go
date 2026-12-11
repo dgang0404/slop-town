@@ -164,6 +164,7 @@ type SpatialEntity struct {
 	FightingTick         int64            `json:",omitempty"`
 	LessonDay            int64            `json:",omitempty"` // The town day of their last lesson.
 	FormsDay             int64            `json:",omitempty"` // The town day they last practised forms.
+	DrillDay             int64            `json:",omitempty"` // The town day of a recruit's last drill (join_law.go).
 	CoordinationTick     int64            `json:",omitempty"` // Last session of fine work, on town time.
 	Perception           int              `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
 	Hurt                 int              `json:",omitempty"` // Wounds, 0 to 8: bruised from 1, hurt from 3, down from 6 (fight.go). Hidden.
@@ -246,6 +247,7 @@ type Town struct {
 	Deed              *Deed                       `json:",omitempty"` // The town before the player's blow, while it can still be undone (rewind.go).
 	Keepsake          string                      `json:",omitempty"` // The keepsake offering to turn time back.
 	Master            string                      `json:",omitempty"` // The martial-arts master, from masterVersion (master.go).
+	Sworn             []string                    `json:",omitempty"` // Who has joined the law since the town was made (join_law.go).
 	Note              *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
@@ -574,7 +576,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = masterVersion
+	latestContentVersion = joinLawVersion
 	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -991,6 +993,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid mystery outcome")
 	}
 	if err := b.validMaster(); err != nil { // master.go
+		return err
+	}
+	if err := b.validJoinLaw(); err != nil { // join_law.go
 		return err
 	}
 	if !b.validCallouts() { // alarm.go

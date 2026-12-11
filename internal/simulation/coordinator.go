@@ -522,6 +522,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + e.Payload.Body // alarm.go
 			}
 		}
+		if line := nextTown.dutyCall(town, actorID); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // A recruit hears of trouble (join_law.go).
+		}
 		for _, e := range residents {
 			if e.Kind == "actor_introduced" && e.Payload.Target == actorID {
 				interrupted = true

@@ -1,5 +1,9 @@
 # Printouts
 
+## Joining the law (version 269, 11 December 2026)
+
+[`town-15-joining-the-law.md`](town-15-joining-the-law.md): the player waits for the police station to open, asks to join, and is taken on. They drill with the officer at the desk, are told once a shift is enough, and find they have nobody to arrest. The other printouts replay unchanged.
+
 ## The master (version 268, 11 December 2026)
 
 [`town-3-the-master.md`](town-3-the-master.md): the player sees a neighbour practising forms in the morning, and asks them for a lesson in fighting. They're refused while the master is busy, taught the next morning, and told to come back tomorrow. From this version the base game, constable, shout, turning-back-time and culprit-taken printouts also show their town's master at the forms, and were recorded again.

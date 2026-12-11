@@ -1,0 +1,212 @@
+# Seed 15, a town: joining the law
+
+**Written after playing — summary and findings, not game output.**
+
+Joining the law ([law and combat, step 6, second part](../plans/law-and-combat.md)), at version 269. It's seed 15's town of 21 on Willowbank Street, on easy and in the tidy layout. The player, Elena Cohen, has strength 6 and coordination 6, just fit enough for the law. It was played live, a command at a time.
+
+**What happened.**
+- **Too early.** At 7:00 the player tries to go into the police station: "The police station is closed." It keeps the hours 8 till 6. The player waits on the street, sees Ingrid Castillo at the morning forms on the way, and reaches the station at about 8:40.
+- **Not yet of the law.** Beside Clara Murphy, the officer at the desk, the player tries "arrest clara murphy": "You're not a police constable. Leave that to them."
+- **Joining.** "join the police": "Clara Murphy looks you over, and nods. “Right. You'll keep our hours, eight till six. When there's trouble, you'll hear of it.” You're a police constable now."
+- **Drill.** "train with clara murphy", now a drill rather than a lesson: "Clara Murphy takes you through the drill: how to hold someone who struggles, how to keep your feet, and how to take a blow and give one back." It takes half an hour: when the player next checks, it is 9:16.
+- **Once a shift.** Asked again: "“One drill a shift,” says Clara Murphy. “Tomorrow.”"
+- **No cause.** "arrest clara murphy", now on shift: "You've nothing to take Clara Murphy in for." Asking to join again: "You're a police constable already."
+- **The journal** tells it in the player's own voice: "I joined the law. Clara Murphy took me on as a police constable, keeping their hours, eight till six." and "Clara Murphy took me through the drill."
+
+**Not shown.** Nothing announces what the drill did: fighting and strength each rose by a practice session, hidden as every stat is. In one player's game only the player ever starts a fight, so word of a fight, and an arrest by the player, can't happen here yet. Tests check them, and the refusals for someone unfit or with a record.
+
+**Found while playing.** Two lines were first worded around the station rather than the job ("You're not of the police station.", "You're one of the police station's own already."), and the journal said "to keep the hours of eight till six". They were reworded, and the script replayed; nothing else changed.
+
+Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-15-joining-the-law.txt](scripts/town-15-joining-the-law.txt). To play it again:
+
+```
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town town -seed 15 < docs/printouts/scripts/town-15-joining-the-law.txt
+```
+
+```
+A look at your town (seed 15)
+  Present day. A town a little off the main road, where most faces are known by sight.
+  A town of 21 people on Willowbank Street, with the bakeshop, a sweet shop, a hardware shop and a police station.
+  Willowbank Street was built for the quarry workers, and the stone in its walls came from up the hill.
+  The bakeshop has stood here for ninety years; the sweet shop opened fifty-two years ago, the hardware shop fifteen and the police station three.
+  Wren and Amara Popescu married six years ago.
+  Wren Popescu: married to Amara Popescu, a trans woman, lives at 6 Willowbank Street.
+  Ottilie Garcia: the shopkeeper at the hardware shop, married to Ivan Garcia, a trans man, lives at 3 Willowbank Street.
+  Pablo Chowdhury: married to Ravi Chowdhury, a man, lives at 10 Willowbank Street.
+  You are Elena Cohen, a traveler. You are a man.
+  You've lived here a while, and know most faces. You find yourself wondering who, in this town, you might come to love.
+Type regenerate to draw another town, or any command to begin in this one.
+
+You are on the street.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+  • To the east: a closed painted door.
+  • In the laying coop: two nugget eggs, three drumstick eggs, three wing eggs, a pot pie egg, two hamburger eggs, a meatball egg, two steak eggs, two meatloaf eggs, three turkey leg eggs, and four roast turkey eggs.
+  • To the south: an open painted food stand, an open laying coop, the steward, and a street phone.
+  • To the west: a dry mint planter.
+  • In the painted food stand: a pear.
+  • To the southwest: the closed Murphy door.
+  • Familiar faces: the clerk, the guest, and the steward.
+
+aa .                 ? ? ?
+.  .                 # ? ?
+y  @                 + ? ?
+.  aT                # ? ?
++  .                 ? ? ?
+?  .                 ? ? ?
+?  c*                ? ? ?
+?  ****************c ? ? ?
+?  .                 ? ? ?
+?  .                 ? ? ?
+?  .                 ? ? ?
+Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
+
+> time
+Day 1 of spring, year 1, 7:00 (early morning).
+
+> places
+You haven't been into anywhere yet.
+Type travel to NAME to fast travel to a place's entrance from anywhere.
+
+> go into the police station
+The police station is closed.
+
+> wait until 8:00
+Wait until early morning, morning, noon, afternoon, evening, late evening or night.
+
+> wait an hour
+
+You wait.
+  • Inside the bakeshop: a bakeshop phone and a prep bench.
+  • You notice the cook inside the bakeshop, a familiar face.
+You notice Amara Popescu to the south, a familiar face (married to Wren Popescu, a man).
+You stop waiting. Amara Popescu passes close by. The painted door is now open.
+  • Beside you: the cook and the steward.
+  • You notice Arjun Chowdhury to the south, a familiar face (Pablo Chowdhury's child).
+
+> time
+Day 1 of spring, year 1, 7:34 (early morning).
+
+> go into the police station
+The police station is closed.
+
+> wait 30
+
+You wait.
+You stop waiting. Arjun Chowdhury passes close by.
+  • You notice Clara Murphy to the south, a familiar face (the police constable at the police station).
+  • Inside the bakeshop: Amara Popescu.
+
+> time
+Day 1 of spring, year 1, 7:39 (early morning).
+
+> wait 30
+
+You wait.
+You notice Ivan Garcia to the south, a familiar face (the police constable at the police station). Ivan Garcia has a small smile at the corners of their mouth.
+You notice Ottilie Garcia to the south, a familiar face (the shopkeeper at the hardware shop). Ottilie Garcia's eyes have brightened.
+  • Ivan Garcia goes out of sight.
+  • Clara Murphy goes out of sight.
+Ivan Garcia comes back into view, to the south. Ivan Garcia has a small smile at the corners of their mouth.
+Ottilie Garcia goes out of sight.
+You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
+Ingrid Castillo moves slowly through a set of practised forms, striking at the air, turning, and striking again.
+You stop waiting. Amara Popescu passes close by.
+  • Inside the bakeshop: Arjun Chowdhury.
+  • In the bakeshop doorway: Amara Popescu.
+
+> wait 30
+
+You wait.
+Amara Popescu goes out of sight.
+The cook is smiling.
+You stop waiting. Arjun Chowdhury passes close by.
+  • Inside the bakeshop: the cook and the steward.
+  • Ivan Garcia moves farther away.
+  • In the bakeshop doorway: Arjun Chowdhury.
+
+> wait 30
+
+You wait.
+Arjun Chowdhury goes out of sight.
+Ingrid Castillo goes out of sight.
+Ivan Garcia moves farther away.
+
+> time
+Day 1 of spring, year 1, 8:40 (morning).
+
+> go into the police station
+
+You walk toward the police station.
+  • Inside the bakeshop: a closed chest.
+  • To the southeast: the closed Farah door.
+  • Ivan Garcia draws closer.
+  • To the southeast: the closed door of the police station.
+  • To the southwest: the closed Garcia door.
+  • To the southwest: the closed door of the sweet shop.
+  • To the southeast: the closed Popescu door at number 6.
+You go into the police station.
+  • To the east: a shelf.
+  • Beside you: a station phone and Clara Murphy.
+
+> arrest clara murphy
+You're not a police constable. Leave that to them.
+
+> join the police
+
+Clara Murphy looks you over, and nods. “Right. You'll keep our hours, eight till six. When there's trouble, you'll hear of it.” You're a police constable now.
+
+> train with clara murphy
+
+Clara Murphy takes you through the drill: how to hold someone who struggles, how to keep your feet, and how to take a blow and give one back.
+
+> wait
+
+You wait.
+
+> time
+Day 1 of spring, year 1, 9:16 (morning).
+
+> train with clara murphy
+“One drill a shift,” says Clara Murphy. “Tomorrow.”
+
+> arrest clara murphy
+You've nothing to take Clara Murphy in for.
+
+> join the police
+You're a police constable already.
+
+> journal
+My journal
+
+Chapter 1 — Day 1 of spring, year 1 · The visit begins
+
+“Better three hours too soon than a minute too late.” — The Merry Wives of Windsor, Act 2, Scene 2
+I was on the street. I saw a bakeshop phone inside the bakeshop. I saw the clerk sitting at the table to the northwest. I saw an open painted door to the east. I saw two nugget eggs in the laying coop. I saw three drumstick eggs in the laying coop. I saw three wing eggs in the laying coop. I saw a pot pie egg in the laying coop. I saw two hamburger eggs in the laying coop. I saw a meatball egg in the laying coop. I saw two steak eggs in the laying coop. I saw two meatloaf eggs in the laying coop. I saw three turkey leg eggs in the laying coop. I saw four roast turkey eggs in the laying coop. I saw an open painted food stand to the south. I saw the guest sitting at the table to the northwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the cook inside the bakeshop. I saw the steward here. I saw a prep bench inside the bakeshop. I saw a pear in the painted food stand. I saw a street phone to the south. I saw the closed Murphy door to the southwest.
+I waited a while.
+I heard the cook check in on the steward. She said she felt fine.
+I waited a while.
+I saw Amara Popescu to the south.
+I waited a while.
+I saw Arjun Chowdhury to the south.
+I waited a while.
+I saw Clara Murphy to the south.
+I saw Ivan Garcia to the south.
+I saw Ottilie Garcia to the south.
+I waited a while.
+I saw Ingrid Castillo to the south.
+I saw Ingrid Castillo practising forms in the street.
+I waited a while.
+I walked toward the police station. I saw a closed chest inside the bakeshop. I saw the closed Farah door to the southeast.
+I walked toward the police station. I saw the closed door of the police station to the southeast. I saw the closed Garcia door to the southwest.
+I walked toward the police station. I saw the closed door of the sweet shop to the southwest. I saw the closed Popescu door at number 6 to the southeast.
+
+Chapter 2 — A familiar town
+
+I was in the police station. I went into the police station. I saw a shelf to the east. I saw a station phone here.
+I joined the law. Clara Murphy took me on as a police constable, keeping their hours, eight till six.
+Clara Murphy took me through the drill.
+I waited a while.
+
+> quit
+```

@@ -162,6 +162,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.refused(*event)         // rewind.go
 	b.endMystery(*event)      // mystery_law.go
 	b.taught(*event)          // master.go
+	b.sworn(*event)           // join_law.go
 	if event.Kind == "station_answered" && event.Payload.Verdict == "fight" {
 		b.fetchLaw(b.Entities[event.ActorID].Placement.Cell, event.ActorID, event.Tick)
 	}

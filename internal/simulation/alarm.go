@@ -50,6 +50,10 @@ func (b *Town) shout(view Observation, p Proposal, actor SpatialEntity) (spatial
 // already on their way to one.
 func (b *Town) answerAlarm(sound heardSound, tick int64) {
 	bz := b.station()
+	if sound.kind == ShoutForHelp && b.recruitOnShift(sound.listener, tick) {
+		b.fetchLaw(sound.cause.Payload.Destination, sound.cause.ActorID, tick) // A recruit hears of a fight (join_law.go).
+		return
+	}
 	if sound.kind != ShoutForHelp || bz == nil || !slices.Contains(staffOf(bz), sound.listener) || !b.Entities[sound.listener].aware() ||
 		slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Officer == sound.listener }) {
 		return
@@ -143,7 +147,7 @@ func (b *Town) validCallouts() bool {
 		if c.Harm < 0 || c.Victim != "" && b.Entities[c.Victim].Kind != Actor || c.ForGood && (c.Offender == "" || b.ContentVersion < mysteryLawVersion) {
 			return false
 		}
-		if b.ContentVersion < alarmVersion || bz == nil || !slices.Contains(staffOf(bz), c.Officer) || seen[c.Officer] ||
+		if b.ContentVersion < alarmVersion || bz == nil || !b.isOfficer(c.Officer) || seen[c.Officer] ||
 			b.Entities[c.Caller].Kind != Actor || !b.isFloorCell(c.At) || c.Since < 0 {
 			return false
 		}

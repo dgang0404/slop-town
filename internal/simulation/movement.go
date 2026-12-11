@@ -104,6 +104,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return spatialEffect{kind: "actor_emerged", message: b.emergeBesideMessage(cover.Name), entityID: view.ObserverID, entity: actor}, nil
 	case ActionShout:
 		return b.shout(view, p, actor) // alarm.go
+	case ActionJoinLaw:
+		return b.joinLaw(view, p, actor) // join_law.go
 	case ActionRefuse:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-refuse-args", "Refuse takes no arguments.")
@@ -213,7 +215,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if b.ContentVersion < questVersion {
 			return spatialEffect{}, b.actionUnavailable("fail-nothing-to-use", "There's nothing to use here.")
 		}
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -245,6 +247,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionAttack {
 		return b.attack(view, actor, args.Target) // fight.go
+	}
+	if action == ActionArrest {
+		return b.arrestBy(view, actor, args.Target) // join_law.go
 	}
 	if action == ActionGive {
 		return b.give(view.ObserverID, actor, args.Target, args.Container)

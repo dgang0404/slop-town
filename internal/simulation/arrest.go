@@ -77,6 +77,7 @@ func (b *Town) fetchLaw(at CellPosition, caller string, tick int64) bool {
 		b.endCallout(id)
 		b.Callouts = append(slices.Clip(b.Callouts), Callout{Officer: id, Caller: caller, At: at, Since: tick, Offender: offender, Victim: victim, Harm: harm})
 	}
+	b.recruitCallouts(Callout{Caller: caller, At: at, Since: tick, Offender: offender, Victim: victim, Harm: harm}) // join_law.go
 	return true
 }
 

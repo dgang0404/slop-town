@@ -1,0 +1,24 @@
+time
+places
+go into the police station
+wait until 8:00
+wait an hour
+time
+go into the police station
+wait 30
+time
+wait 30
+wait 30
+wait 30
+time
+go into the police station
+arrest clara murphy
+join the police
+train with clara murphy
+wait
+time
+train with clara murphy
+arrest clara murphy
+join the police
+journal
+quit

@@ -267,4 +267,43 @@ Step 6 is built in two parts, as step 1 was: the master first, then joining the 
 
 **Found while playing.** At first, the master's forms and a teacher's lessons lasted a minute: townsfolk have no long actions of their own. Now someone at their forms, or teaching, keeps at it until it's done. The sighting was also first offered in conversation as broken news ("I saw Kenji Moreau practising_forms the ."). It no longer is.
 
-**Still to do.** Joining the law is the second part. Seed 42's masters are both prickly, so a lesson there needs a friendship first. Liking still grows only in a few ways, so that can take a long time.
+**Still to do.** Seed 42's masters are both prickly, so a lesson there needs a friendship first. Liking still grows only in a few ways, so that can take a long time.
+
+### Step 6, second part: joining the law (version 269, 11 December 2026)
+
+**What's built** (`internal/simulation/join_law.go`):
+- **Joining.** At the station, in its hours, beside an officer, anyone not already of the law can type `join the police` (any words after `join` will do).
+  - The officer takes them on if their strength and coordination are both 6 or more, and they've never been taken away themselves.
+  - Otherwise they're told why not: "Not with your record." or "You're not fit enough for it yet."
+  - A recruit is remembered by the town (`Sworn`), and keeps the station's hours as their shift.
+- **The law's defence.** A recruit is as hard to land a blow on as any officer, at any hour.
+- **Hearing of trouble.** On shift, a recruit hears of a fight whenever the officers are fetched to one: by a shout near it, a call to the station, or an officer seeing it.
+  - They're told where, and who started it: "Word comes from the police station: … has started a fight in the street outside …. You're to take them in." It stops a wait.
+  - A recruit who sees a fight, or hears a shout near one, fetches the law themselves.
+- **Arresting.** On shift, `arrest NAME`, face to face, takes in whoever started a fight, within the three hours the officers keep after them.
+  - It goes as an officer's arrest does: the cell, the time to serve, the record, and those who see it.
+  - Anyone else is refused: someone not of the law, a recruit off shift, or anyone with nothing to take them in for.
+- **Drill.** On shift, at the station, `train with NAME` with an officer is a drill rather than a lesson.
+  - It happens once a shift, takes half an hour, and practises strength as well.
+  - It takes a recruit's fighting no further than the officer's own, 5 or 6. Past that: "Drill's taught you all it can. Past that, you'd want a proper teacher." Only the master's lessons go further, so a recruit who also trains with the master becomes the strongest enforcer in town.
+- The journal tells joining, drill, word of a fight and an arrest in the player's own voice. Every line can be replaced by a pack.
+
+**Tests.**
+- `TestJoinLaw`, in the town of 16:
+  - Asking in the street is refused. Asking at the station while unfit, then with a record, is refused. Then the player is taken on, and is refused a second time.
+  - A drill counts as practice and sets the drill day, not the lesson day. A second drill that day is refused, and so is one at the officer's own level.
+  - An arrest with no cause is refused. Two townsfolk fight beside the player. Word of it comes once, and the player takes in whoever started it: they're in the cell, and the record names the player as the officer.
+  - The town validates and restores. Off shift, arrests are refused.
+- The older law, fight and master tests pass unchanged.
+- The full suite passed, and the seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Printouts.**
+- New: [joining the law](../printouts/town-15-joining-the-law.md), played live in seed 15's town, whose player is just fit enough.
+- The master, base-game, constable, shout, turning-back-time and culprit-taken printouts replay exactly, unchanged.
+
+**Found while playing.** Two refusals were first worded around the station instead of the job ("You're not of the police station."). They now name the job: "You're not a police constable."
+
+**Still to do.**
+- In one player's game, only the player ever starts a fight. So word of a fight, and arrests by a recruit, can't come up in play yet; only tests reach them.
+- A recruit isn't sent after a named culprit in the mystery. Only the station's own officers are.
+- A recruit can't patrol, and isn't paid.

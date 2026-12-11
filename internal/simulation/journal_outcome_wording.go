@@ -101,6 +101,9 @@ func JournalRemembered(b *Town, sentence string) string {
 	if line, ok := journalLessonLine(b, sentence); ok {
 		return line // master.go
 	}
+	if line, ok := journalJoinLine(b, sentence); ok {
+		return line // join_law.go
+	}
 	if line, ok := journalRememberedVerb(b, sentence); ok {
 		return line
 	}

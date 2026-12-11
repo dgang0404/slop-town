@@ -97,7 +97,7 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spa
 	}
 	roll := 1 + int(seededSample(b.Seed, "attack/"+view.ObserverID+"/"+target, uint64(b.now))%20)
 	defence := 8 + (atLeastOne(them.Coordination)+atLeastOne(them.Perception))/4
-	if bz := b.station(); b.ContentVersion >= arrestVersion && bz != nil && slices.Contains(staffOf(bz), target) {
+	if b.ContentVersion >= arrestVersion && b.isOfficer(target) { // Recruits too (join_law.go).
 		defence += lawDefence // The law is hard to land a blow on (arrest.go).
 	}
 	damage := 0
@@ -266,6 +266,10 @@ func abs(n int) int {
 // reactToFight sets what someone does about a fight, by their nature. The player
 // decides for themselves; an officer comes, as to a shout.
 func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
+	if b.recruitOnShift(id, tick) {
+		b.fetchLaw(b.Entities[victim].Placement.Cell, victim, tick) // A recruit fetches the law (join_law.go).
+		return
+	}
 	if id == b.playerID() || !b.Entities[id].aware() {
 		return
 	}
