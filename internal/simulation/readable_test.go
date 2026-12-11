@@ -40,6 +40,9 @@ func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 	b := c.town
 	someone := b.TownsfolkID(1)
 	moveTo(b, player, Placement{Cell: b.streetEnd()})
+	sharp := b.Entities[player]
+	sharp.Perception = maxPerception // Sharp enough to notice everyone passing (passing_by.go).
+	b.Entities[player] = sharp
 	at := b.Entities[player].Placement.Cell
 	far, near := at, at
 	far.Y -= 6
@@ -61,7 +64,7 @@ func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		stopped, _ := now.waitNoticed(&was, c.scope, player, nil, scene)
+		stopped, _ := now.waitNoticed(&was, c.scope, player, nil, scene, b.now)
 		return stopped
 	}
 	home := Placement{Cell: b.homeOf(someone).Entry}

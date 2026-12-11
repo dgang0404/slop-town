@@ -54,7 +54,7 @@ Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and c
 8. ~~**Sleep quality.**~~ Worked out from the day, with guilt by nature, a boost on a 5 and an ailment on a 1. Built 11 December 2026.
 9. ~~**Practice made to count.**~~ Sleep makes the day's practice count, and food fuels hard work. Built 11 December 2026.
 10. ~~**Sleep length.**~~ Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake. Built 11 December 2026.
-11. **Waits.** Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting.
+11. ~~**Waits.**~~ Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting. Built 11 December 2026, except what someone who comes up does next, which waits for step 12.
 12. **Seeking someone out.** Townsfolk come to the player and to each other.
 13. **The dead.** Laying-out, then a funeral.
 
@@ -379,3 +379,31 @@ Found playing it live: walking to bed for a nap started the nap's time on the wa
 Printouts: every printout was replayed. Two changed, and they were checked. In the master and the culprit taken, the player stays up from seven on the first morning until after eight on the second, and now feels “You're exhausted.” beside “You're hungry.”, and the journal says “I was exhausted.” The other thirteen replay exactly, the base game among them.
 
 Checks: `go test ./...` passed (simulation about 34 minutes, sharing the machine). Every printout was replayed, and the base-game printout was read again. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Step 11 — waits (11 December 2026)
+
+A wait now stops for what's noticed. The same rule holds for anyone waiting.
+- **Passers-by are caught by perception** (`passing_by.go`).
+  - A townsperson passing close stops a wait only if the one waiting notices them. It's a roll on how sharp their senses are, out of 20, drawn from the seed each time someone comes close.
+  - Someone they know is easier to catch, by four. Family, or someone they like, is easier by eight.
+  - Groggy or exhausted, the senses are duller (step 10), so more people go by unnoticed.
+  - Someone passing unnoticed is still seen in view as before. Only the wait goes on.
+  - The busy-street rule of a big town still holds: there, only someone who matters stops a wait at all.
+- **Things happening still stop a wait every time:** being spoken to or called, someone coming into your home, a fall, a fight, a shout for help. Seeing someone taken away is now one of them: “Julia Achterberg takes Caspian Osei away to the police station. You stop waiting.” (`long_wait.go`).
+- **Keeping on waiting.** When a wait stops early, `keep waiting` goes on with it: until the same time of day, or for the minutes that were left (`cmd/sloptown/keep_waiting.go`). This works even after a word with whoever stopped it. Another wait replaces it, and a wait that ran its course leaves nothing to keep on with: “You aren't in the middle of a wait.”
+- **Not yet: what someone who comes up does next.** Townsfolk don't yet set out to find anyone (step 12), so nobody comes up to the player on purpose. An officer coming to a shout or to arrest someone already ends a wait with what they do. Holding a wait until whoever came up has said what they came for belongs with the seekers of step 12.
+
+Tests:
+- `TestPassersByCaughtByPerception` checks that duller senses catch fewer passers-by than sharp ones, that someone known is easier to catch, and that the sharpest eyes catch everyone.
+- `TestWaitsPassPeopleYouKnow` and `TestWaitsStopForThoseWhoComeClose` now give the player the sharpest eyes, so they still check where someone must be to stop a wait.
+- `TestKeepWaiting` checks that a stopped wait until noon goes on as “wait until noon” and a stopped 40-minute wait as “wait 39”, once only, and that a wait that ran its course can't be kept on with.
+
+Printouts: every printout was replayed. Eight changed, and their changes were read:
+- **Base game and magic:** Lina Rossi still stops the first wait for noon. After talking with her, the script now says `keep waiting` in place of a second “wait until noon”, and a third, now redundant, is gone. Luis Moreau then goes by unnoticed in the afternoon, so the rest of the day shifts a little: the mint's new leaves are told in the late evening, and the recap no longer has an afternoon of its own.
+- **The culprit taken:** two passers-by go unnoticed, so two now-redundant “wait until evening” lines are gone from the script. Seeing Caspian taken away stops the wait.
+- **Overhearing:** seeing Leila taken away stops the wait.
+- **A fight and turning back time:** the constable reaches the player during the wait without first being noticed passing, and the arrest ends it.
+- **Taken away and joining the law:** a few passers-by go unnoticed, so waits run longer. The joining-the-law player now reaches the station at about twenty past nine, and its summary says so.
+- The other seven replay exactly.
+
+Checks: the terminal's tests and the simulation's wait, sleep and arrest tests passed. No saved state changed, so the full suite wasn't run again. Every printout replays exactly as recorded here.

@@ -476,8 +476,7 @@ You stop waiting. Ana Kim passes close by.
 
 > wait 30
 
-You wait.
-Ana Kim takes Leila Kowalski away to the police station.
+Ana Kim takes Leila Kowalski away to the police station. You stop waiting.
   • Leila Kowalski goes out of sight.
   • Ana Kim goes out of sight.
 

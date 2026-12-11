@@ -40,6 +40,9 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 	}
 	someone := b.TownsfolkID(1)
 	moveTo(b, player, Placement{Cell: b.streetEnd()})
+	sharp := b.Entities[player]
+	sharp.Perception = maxPerception // Sharp enough to notice everyone passing (passing_by.go).
+	b.Entities[player] = sharp
 	at := b.Entities[player].Placement.Cell
 	far, near, beside := at, at, at
 	far.Y -= 6
@@ -56,7 +59,7 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return now.waitNoticed(&was, c.scope, player, nil, scene)
+		return now.waitNoticed(&was, c.scope, player, nil, scene, b.now)
 	}
 	if ok, _ := stops(Placement{Cell: near}); !ok {
 		t.Fatal("a stranger walking up didn't stop the wait")

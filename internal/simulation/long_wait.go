@@ -38,7 +38,7 @@ func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFai
 // In a sized town, it also says who came, as “ Ruth Ali comes up to
 // you.”, and someone the waiter already knows stops it only by coming right
 // up to them (foundation.go).
-func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []Event, scene Scene) (bool, string) {
+func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []Event, scene Scene, tick int64) (bool, string) {
 	if b.addressed(actorID, events) {
 		return true, ""
 	}
@@ -83,6 +83,9 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 					if b.sized() && (b.bigTown() || b.onBeat(t.Ref)) && b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
 						continue // A busy street: only someone who matters to you stops a wait (long_wait.go).
 					}
+					if b.sized() && b.isTownsfolk(t.Ref) && !b.catchesPasser(actorID, t.Ref, tick) {
+						continue // Going by unnoticed (passing_by.go).
+					}
 					if b.sized() && b.isTownsfolk(t.Ref) {
 						who := capitalized(name) // Out on their day, passing by, not coming to you (passing_by.go).
 						return true, " " + b.fillPhrase("wait-passes-by", who+" passes close by.", map[string]string{"Who": who})
@@ -104,6 +107,9 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
 	if b.sized() && (entry.Action == SightAttack || entry.Action == ActionListen && (entry.Sound == Scuffle || entry.Sound == ShoutForHelp)) {
 		return true // A fight, or a shout for help (fight.go).
+	}
+	if b.sized() && entry.Action == SightArrest {
+		return true // Someone taken away, in sight (arrest.go; step 11 of food-and-sleep.md).
 	}
 	if entry.Confessed != "" || entry.Sympathy != "" {
 		return true // A confession overheard (confide.go), or sympathy offered nearby (grief.go).

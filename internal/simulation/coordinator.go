@@ -569,7 +569,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		if p.Action == ActionWait {
-			noticed, why := nextTown.waitNoticed(town, scope, actorID, events, scene)
+			noticed, why := nextTown.waitNoticed(town, scope, actorID, events, scene, next.Tick())
 			noticed = noticed || interrupted
 			var stop string
 			result.ContinueWalk, stop = nextTown.continueWait(p, next.Tick(), noticed, why)

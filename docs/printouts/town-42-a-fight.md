@@ -106,14 +106,12 @@ Lina Rossi hits you! You're bruised. You stop waiting. Julia Achterberg draws cl
 > wait 10
 
 You wait.
-You stop waiting. Julia Achterberg passes close by.
-  • Inside the bakery: Lina Rossi.
-  • Caspian Achterberg draws closer.
+Julia Achterberg takes hold of your arm. “That's enough of that. You're coming with me.” Julia Achterberg walks you to the police station and locks you in the cell. You're to be held for three hours. On the shelf by the bars sits a brass hourglass, the station's keepsake. Looking at it, you know it could take you back to just before you struck, and nobody would remember. (Type turn back time, or refuse.) You stop waiting.
+  • To the west: a table, a station phone, and Julia Achterberg.
 
 > wait 10
 
-Julia Achterberg takes hold of your arm. “That's enough of that. You're coming with me.” Julia Achterberg walks you to the police station and locks you in the cell. You're to be held for three hours. On the shelf by the bars sits a brass hourglass, the station's keepsake. Looking at it, you know it could take you back to just before you struck, and nobody would remember. (Type turn back time, or refuse.) You stop waiting.
-  • To the west: a table, a station phone, and Julia Achterberg.
+You wait.
 
 > refuse
 
@@ -230,24 +228,31 @@ You wait.
 Luis Kowalski goes out of sight.
 Marcus Haddad goes out of sight.
 Luis Kowalski comes back into view, in the bakery doorway.
-You stop waiting. Luis Kowalski passes close by.
-  • To the north: Luis Kowalski.
+Luis Kowalski goes out of sight.
+Marcus Haddad comes back into view, in the bakery doorway.
+Marcus Haddad goes out of sight.
+  • In the bakery doorway: the baker and the porter.
+Imani Kowalski comes back into view, to the south.
+You stop waiting. Imani Kowalski passes close by.
+  • To the north: the baker and the porter.
   • Caspian Achterberg draws closer.
 
 > go into the bakery
 
 You walk toward the bakery.
-  • Inside the bakery: the baker, the porter, and Marcus Haddad.
-  • To the south: Luis Kowalski.
 You reach the bakery doorway.
+  • Outside on the street: Imani Kowalski.
 You enter the bakery.
+  • In the bakery doorway: Imani Kowalski.
 
 > wait 2 hours
 
 You wait.
-Marcus Haddad goes out of sight.
+Imani Kowalski goes out of sight.
+You notice Oskar Haddad outside on the street, a familiar face (married to Marcus Haddad, a trans woman).
+Oskar Haddad goes out of sight.
+You don't feel so low any more.
 You stop waiting. You catch a few words nearby, but not who said them.
-  • Outside on the street: the baker and the porter.
 
 > journal
 My journal
@@ -273,6 +278,7 @@ I hit Lina Rossi. Lina Rossi swung at me and missed. I felt low.
 Lina Rossi hit me.
 I waited a while.
 I was in the police station. Julia Achterberg took me away to the cell. I saw a table to the west. I saw a station phone to the west.
+I waited a while.
 I turned away from a brass hourglass, and chose to serve my time.
 I waited a while.
 I was on the street. An officer let me out of the cell. I saw the closed door of the greengrocer's to the southeast. I saw the closed door of the police station to the west. I saw the closed Rossi door to the northeast. I saw the closed Bianchi door to the southwest. I saw the closed Achterberg door to the east. I saw Nadia Adeyemi to the north. I saw the closed Morales door to the northwest.
@@ -286,12 +292,16 @@ I saw Luis Kowalski to the south.
 I waited a while.
 I saw Marcus Haddad to the south.
 I waited a while.
+I heard the guest speak from the other table.
+I waited a while.
 I walked toward the bakery.
 I was in the bakery doorway. I walked toward the bakery.
 
 Chapter 2 — A familiar town
 
 I was in the bakery. I went into the bakery.
+I waited a while.
+I saw Oskar Haddad outside on the street.
 I waited a while.
 I heard “after closing.” I don't know who spoke.
 
