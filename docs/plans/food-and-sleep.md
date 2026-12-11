@@ -52,7 +52,7 @@ Each step is its own content version, built and printed in order.
 Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and combat](law-and-combat.md), before step 8.
 
 8. ~~**Sleep quality.**~~ Worked out from the day, with guilt by nature, a boost on a 5 and an ailment on a 1. Built 11 December 2026.
-9. **Practice made to count.** Sleep makes the day's practice count, and food fuels hard work.
+9. ~~**Practice made to count.**~~ Sleep makes the day's practice count, and food fuels hard work. Built 11 December 2026.
 10. **Sleep length.** Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake.
 11. **Waits.** Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting.
 12. **Seeking someone out.** Townsfolk come to the player and to each other.
@@ -304,3 +304,32 @@ Printouts: seven gained how the player slept, and nothing else changed. Base gam
 Found by the full suite: a sleepless night that brought a good mood back to even left the mood's fade running, which the save check rejects (`TestConfrontingALie`). The fade now follows the new mood, as every other change of mood does, and `TestSleepQualityFromTheDay` checks it.
 
 Checks: `go test ./...` passed (simulation about 22 minutes). Every printout replays exactly, and the base-game printout was read again. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Step 9 — practice made to count (11 December 2026)
+
+The night settles the day's practice (`practice_counts.go`). The same rules hold for the player and the townsfolk.
+- **Marked on waking.** Each stat's level and sessions are kept as someone wakes: strength, intellect, charm, coordination, perception and fighting.
+- **Settled lying down,** by how well they'll sleep (step 8):
+  - a night of 3 or 4 keeps the day's sessions;
+  - a 5 keeps them and adds one more session to each stat practised, but never the one that would raise a level, since levels don't come from sleeping;
+  - a 2 loses half of them, rounded down, and a 1 half, rounded up;
+  - a level already reached that day stays.
+- **No practice, nothing raised.** Sleep adds nothing to a stat that wasn't practised.
+- **Food fuels hard work.**
+  - Hungry, labour trains nothing toward strength: kneading, hauling, drill and the master's lessons count no strength session.
+  - Strength gained on a day without eating is lost that night: the work needs the meal after it as well as before.
+  - Eating more on an idle day does nothing.
+
+Nothing new is shown: practice is hidden, and the player finds out only as a level rises.
+
+Tests:
+- `TestTheNightSettlesTheDaysPractice` checks each night from 1 to 5 against four sessions of strength and three of study. It also checks that:
+  - an idle day gains nothing;
+  - a level reached stays after a bad night;
+  - strength without the day's meal is lost, while study isn't;
+  - hungry labour trains nothing.
+- `TestEveryoneWakesWithTheDayMarked` checks that after a played day and night, nearly every townsperson woke with their day marked.
+
+Printouts: every printout replays unchanged.
+
+Checks: `go test ./...` passed. Every printout replays exactly, and the base-game printout was checked again. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.

@@ -94,8 +94,8 @@ func (b *Town) trainAtWork(id string, trains []string, tick int64) {
 	e := b.Entities[id]
 	for _, stat := range trains {
 		level, sessions, last := e.statPractice(stat)
-		if *level == 0 || (*last != 0 && tick-*last < jobGap) {
-			continue
+		if *level == 0 || (*last != 0 && tick-*last < jobGap) || (stat == "strength" && b.hungryLabour(e)) {
+			continue // Hungry labour trains nothing toward strength (practice_counts.go).
 		}
 		b.practice(level, sessions, last, maxStat, tick)
 	}

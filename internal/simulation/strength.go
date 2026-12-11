@@ -116,8 +116,8 @@ func (b *Town) canCarry(id string, item SpatialEntity, you bool) *actionFailure 
 // practiseStrength counts a session of practice and reports whether it raised
 // the level. On town time, sessions less than an hour apart count once.
 func (b *Town) practiseStrength(e *SpatialEntity, tick int64) bool {
-	if b.ContentVersion < strengthVersion {
-		return false
+	if b.ContentVersion < strengthVersion || b.hungryLabour(*e) {
+		return false // Hungry labour trains nothing (practice_counts.go).
 	}
 	return b.practice(&e.Strength, &e.StrengthPractice, &e.StrengthTick, maxStrength, tick)
 }

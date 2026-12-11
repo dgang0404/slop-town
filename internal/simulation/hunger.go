@@ -34,6 +34,7 @@ func (b *Town) woke(id string, e *SpatialEntity, tick int64) {
 	e.Hungry = e.Hungry || e.AteBy <= e.WokeAt
 	e.WokeAt = tick
 	b.sleptOff(id, e) // sleep_quality.go
+	b.markDay(e)      // practice_counts.go
 }
 
 // hungerTurn makes anyone a whole day awake without a meal hungry.
