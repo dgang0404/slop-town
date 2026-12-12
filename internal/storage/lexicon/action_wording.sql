@@ -1418,3 +1418,8 @@ INSERT INTO pattern VALUES
 
 INSERT INTO pattern VALUES ('hobby-command-note','spend time on one of your interests');
 INSERT INTO command_hint(prefix,hint) SELECT 'practise',body FROM pattern WHERE id='hobby-command-note';
+
+INSERT INTO pattern VALUES
+ ('terminal-walk-notices','On the way you notice {count} people.'),
+ ('terminal-open-notices','Type “sights {number}” for the full list.'),
+ ('terminal-no-notices','There is no sightings list with that number here.');

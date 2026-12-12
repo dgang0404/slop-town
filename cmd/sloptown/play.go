@@ -139,6 +139,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			cmd, input, selectedScene = townCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(input)), " "), ".")
+		if s.narrator != nil && s.narrator.notices.open(out, line) {
+			continue
+		}
 		// Everyday words for some commands, such as “chill” or “hi NAME” (words.go).
 		said := ""
 		if command, hint := s.words.inOtherWords(line); hint != "" {

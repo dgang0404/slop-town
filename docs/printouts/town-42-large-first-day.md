@@ -18,10 +18,10 @@ This is the third time it was played. The first time, at version 260, found five
 
 **What works.** Side streets and junctions, crowds on their way to work, several people to each job, shops opening on time, and walks between shops and home. Waiting nine game hours took about a minute of real time, and the night about two and a half minutes.
 
-**Still to fix** (found playing this):
+**Found while playing:**
 1. **The day's look-back is wrong.** The book said "The day passed quietly at home", though the morning was spent at the café and the tailor's. Fixed 12 December 2026: it now tells the afternoon and the evening, and the transcript below shows it. It still doesn't name the café or the tailor's.
 2. **Bullets come and go.** In the tidy layout, some lines of a long walk have a bullet and others don't.
-3. **Walks are still long.** A walk through the morning crowd still lists everyone noticed for the first time: ten people on the way to the café.
+3. **Walks are still long.** A walk through the morning crowd still lists everyone noticed for the first time: ten people on the way to the café. The terminal now folds a run of notices. A printout keeps the full list under one heading.
 
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
@@ -101,16 +101,17 @@ aa a                 ? ? ?
 > go into the café
 
 You walk toward the café.
-  • You notice Wei Bianchi to the south, a familiar face (the waiter at the café).
-  • You notice Soraya Reyes to the south, a familiar face (the carpenter at the carpenter's workshop).
-You notice the baker to the north, a familiar face.
-You notice Mei Lopez to the south, a familiar face (an apprentice at the bakery).
-You notice Xiomara Achterberg to the south, a familiar face (a shop assistant at the bakery).
-  • You notice Hana Osei to the south, a familiar face (the newsagent at the newsagent's).
-You notice Hassan Bianchi to the south, a familiar face (a shop assistant at the bakery).
-You notice Tomas Mensah to the southwest, a familiar face (the blacksmith at the smithy).
-You notice Luis Moreau to the east, a familiar face (the waiter at the café).
-You notice Clara Morales to the east, a familiar face (the newsagent at the newsagent's).
+On the way you notice 10 people.
+  • Wei Bianchi to the south, a familiar face (the waiter at the café).
+  • Soraya Reyes to the south, a familiar face (the carpenter at the carpenter's workshop).
+  • the baker to the north, a familiar face.
+  • Mei Lopez to the south, a familiar face (an apprentice at the bakery).
+  • Xiomara Achterberg to the south, a familiar face (a shop assistant at the bakery).
+  • Hana Osei to the south, a familiar face (the newsagent at the newsagent's).
+  • Hassan Bianchi to the south, a familiar face (a shop assistant at the bakery).
+  • Tomas Mensah to the southwest, a familiar face (the blacksmith at the smithy).
+  • Luis Moreau to the east, a familiar face (the waiter at the café).
+  • Clara Morales to the east, a familiar face (the newsagent at the newsagent's).
 You go into the café.
   • To the east: a shelf.
   • Beside you: Wei Bianchi.
@@ -199,17 +200,20 @@ You go out onto the street. Oluwaseun Farah's eyes have brightened.
 You notice Oluwaseun Tanaka here, a familiar face (the confectioner at the sweet shop).
 Ama Featherstone's eyes have brightened.
   • Familiar face: Ama Featherstone (Rosa Featherstone's child).
-You notice Ruth Dubois to the north, a familiar face (walking out with Maya Osei, a woman).
-  • You notice Kenji Moreau to the north, a familiar face.
-  • You notice Alma Farah to the east, a familiar face (married to Saffron Farah, a nonbinary person).
-  • You notice Nadia Lindqvist to the north, a familiar face (married to Esther Lindqvist, a nonbinary person).
-  • Nadia Lindqvist is smiling.
-You notice Zara Bianchi to the south, a familiar face (the curator at the museum).
-You notice Dev Shah to the north, a familiar face.
-You notice Aisha Mensah to the south, a familiar face (the curator at the museum).
-You notice Kofi Kaur to the south, a familiar face (the confectioner at the sweet shop).
-You notice Caspian Osei to the south, a familiar face (the curator at the museum).
-You notice Sven Achterberg to the south, a familiar face (the curator at the museum). Nadia Lindqvist is smiling.
+On the way you notice 4 people.
+  • Ruth Dubois to the north, a familiar face (walking out with Maya Osei, a woman).
+  • Kenji Moreau to the north, a familiar face.
+  • Alma Farah to the east, a familiar face (married to Saffron Farah, a nonbinary person).
+  • Nadia Lindqvist to the north, a familiar face (married to Esther Lindqvist, a nonbinary person).
+Nadia Lindqvist is smiling.
+On the way you notice 6 people.
+  • Zara Bianchi to the south, a familiar face (the curator at the museum).
+  • Dev Shah to the north, a familiar face.
+  • Aisha Mensah to the south, a familiar face (the curator at the museum).
+  • Kofi Kaur to the south, a familiar face (the confectioner at the sweet shop).
+  • Caspian Osei to the south, a familiar face (the curator at the museum).
+  • Sven Achterberg to the south, a familiar face (the curator at the museum).
+Nadia Lindqvist is smiling.
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.
   • To the southeast: the armchair.
