@@ -59,6 +59,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		offer(ActionGoInto, ActionArgs{Target: space})
 	}
 	offer(ActionGoOut, ActionArgs{})
+	for _, h := range b.Entities[actorID].Hobbies {
+		offer(hobbyAction(h.Kind), ActionArgs{})
+	}
 	offer(ActionSleep, ActionArgs{})
 	offer(ActionNap, ActionArgs{}) // sleep_length.go
 	for _, target := range view.Targets {

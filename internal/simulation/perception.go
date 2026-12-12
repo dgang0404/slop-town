@@ -87,6 +87,8 @@ func (b *Town) crouchingBehindPrefix() string {
 
 func soundPhraseDefault(k PerceptionKind) string {
 	switch k {
+	case Music:
+		return "music"
 	case Footsteps:
 		return "footsteps"
 	case DoorCreak:
@@ -113,6 +115,7 @@ func (k PerceptionKind) SoundPhrase() string {
 
 func (b *Town) soundPhrase(k PerceptionKind) string {
 	ids := map[PerceptionKind]string{
+		Music:        "sound-music",
 		Footsteps:    "sound-footsteps",
 		DoorCreak:    "sound-door-creak",
 		Clatter:      "sound-clatter",

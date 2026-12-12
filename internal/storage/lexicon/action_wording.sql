@@ -1401,3 +1401,20 @@ INSERT INTO pattern VALUES
  ('hobby-dancing','You enjoy dancing.'),
  ('hobby-whittling','You enjoy whittling.'),
  ('hobby-painting','You enjoy painting.');
+
+INSERT INTO pattern VALUES
+ ('hobby-begin','You spend a while practising {hobby}.'),
+ ('fail-hobby','Choose one of your own hobbies to practise.'),
+ ('long-keep-practising','You keep practising.'),
+ ('long-finish-practising','You finish practising.'),
+ ('long-stop-practising','You stop practising.'),
+ ('observed-hobby','{who} practise {hobby}'),
+ ('journal-saw-hobby','I saw {who} practising {hobby}.'),
+ ('hobby-seen','You see {who} practising {hobby}.'),
+ ('scene-music','You hear music.'),
+ ('sound-music','music'),
+ ('journal-perception-music','I heard music.'),
+ ('journal-hobby','I spent a while practising {hobby}.');
+
+INSERT INTO pattern VALUES ('hobby-command-note','spend time on one of your interests');
+INSERT INTO command_hint(prefix,hint) SELECT 'practise',body FROM pattern WHERE id='hobby-command-note';

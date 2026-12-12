@@ -50,7 +50,7 @@ func TestHobbiesInTown(t *testing.T) {
 	if _, err := RestoreTown(saved, "town", c.clock); err != nil {
 		t.Fatal("no hobbies didn't load:", err)
 	}
-	for _, bad := range [][]Hobby{{{"dancing", 2}, {"dancing", 3}}, {{"unknown", 2}}, {{"music", 0}}, {{"music", 11}}, {{"music", 2}, {"dancing", 2}, {"painting", 2}, {"yo-yo", 2}}} {
+	for _, bad := range [][]Hobby{{{Kind: "dancing", Skill: 2}, {Kind: "dancing", Skill: 3}}, {{Kind: "unknown", Skill: 2}}, {{Kind: "music", Skill: 0}}, {{Kind: "music", Skill: 11}}, {{Kind: "music", Skill: 2}, {Kind: "dancing", Skill: 2}, {Kind: "painting", Skill: 2}, {Kind: "yo-yo", Skill: 2}}} {
 		e := b.Entities[player]
 		e.Hobbies = bad
 		b.Entities[player] = e

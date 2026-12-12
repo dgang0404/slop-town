@@ -52,6 +52,7 @@ var journalPerceptionFallback = map[PerceptionKind]string{
 	FeelingRelieved:    "I felt relieved.",
 	LingeringRelief:    "A little of that relief lingered.",
 	DoorCreak:          "I heard a door creak.",
+	Music:              "I heard music.",
 	Footsteps:          "I heard footsteps.",
 	Clatter:            "I heard a clatter.",
 	Knock:              "I heard a knock.",

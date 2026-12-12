@@ -87,6 +87,9 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	if fact.Action == SightExpression {
 		return b.observedExpressionPhrase(who, fact.Expression)
 	}
+	if kind := fact.Action.Hobby(); kind != "" {
+		return b.fillPhrase("observed-hobby", who+" practise "+kind, map[string]string{"who": who, "hobby": kind})
+	}
 	if fact.Action == SightForms {
 		// “Imani Kowalski practise her forms”, as the journal tells it (master.go).
 		their := b.pronounPossessive(fact.Subject)
@@ -175,7 +178,7 @@ func (b *Town) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine
 	if e.rumorNote() || e.Checked != 0 {
 		return SpeechLine{}, "" // Rumors aren't passed on, and checking one isn't news.
 	}
-	if e.Action == SightForms {
+	if e.Action == SightForms || e.Action.Hobby() != "" {
 		return SpeechLine{}, "" // Someone's morning forms aren't news (master.go).
 	}
 	if e.Reported == 0 {

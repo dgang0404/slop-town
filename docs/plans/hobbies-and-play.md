@@ -58,3 +58,27 @@ The focused simulation tests passed. The first full run found one comparison tha
 The five new `pattern` IDs are `hobby-yo-yo`, `hobby-music`, `hobby-dancing`, `hobby-whittling` and `hobby-painting`. Their complete insert is at the end of `internal/storage/lexicon/action_wording.sql`. Comparing the SQLite dumps with the branch base found exactly these five added rows. The only phrase registration is beside `seekPhraseIDs`. Outing selection has no hobby hook.
 
 Merged into main on 12 December 2026. The five rows were added again to main's `words.sqlite3` beside the story-pull rows, and the phrase registration and load check sit beside the story pull's. The hobby tests, the pull tests and the town test passed, the smoke check printed the expected hash on both runs, and every printout replays exactly.
+
+## Step 2 — practising where you are
+
+Type `hobbies` to recall your interests, or `actions` to see what you can practise. The seed-42 player can type `practise painting` or `practise music`. You stay where you are. Practice lasts 8 to 25 minutes, drawn from the seed. Like other long actions, it can be interrupted.
+
+Townsfolk and the street cast get one chance each evening, at a seeded minute between 6 and 8. Someone who is awake at home, free of work and other business, may take up one of their interests. Curiosity leans the chance. They use the same action as the player.
+
+At most one hobby session an hour counts, even when someone switches interests. The seed decides whether that session sticks (three chances in four). A level takes the usual number of sessions, at least two. Skill stops at ten. Sessions and the time of practice are saved with each interest. Both start at zero when missing. The player sees no skill numbers.
+
+Music carries within earshot. A listener remembers hearing music without being told who played it. The other four hobbies leave a memory only with someone who saw the person practise. The journal can say “I heard music” or “I saw … practising painting.” Invitations belong to step 3.
+
+### Checks
+
+The village tests cover the player's choices, a nearby witness, the journal wording, private skill, the hourly limit across interests, and a saved town restored during practice. Across 32 evenings a more curious resident chose practice more often; both took some evenings off. Across 160 hours, the length and learning varied and skill stopped at ten. Played painting and music in the terminal and reopened the SQLite game. Both first-person entries survived.
+
+Replayed all 16 printouts from their original scripts. Four changed. The ordinary day, base game and magic action lists gained the player's own hobbies. In seed 28's overhearing story, Leila looks away during her alibi. Practice adds events to the evening, changing the event number used for that draw. The book now remembers the glance in chapter two. The kettle is still found and Leila is still taken to the station. Recorded these four again; all 16 transcript blocks match the runs byte for byte.
+
+Vet passed. The full suite reached its 45-minute limit in the 300-seed mystery test on the first complete attempt. Retried `go test -timeout=45m ./...` with `GOMAXPROCS=2 GOGC=350`. Every package passed. The simulation took 37 minutes 55 seconds.
+
+Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+### Merge notes
+
+Most of the rule is in `internal/simulation/hobby_practice.go`. The two additions in `outings.go` offer practice after the ordinary townsfolk and street-cast turns. There are no edits to `world.go` or `coordinator.go`. The SQLite dump adds 13 rows to `pattern` and one to `command_hint`, all in the final inserts of `internal/storage/lexicon/action_wording.sql`. The database was edited in place. Its other rows match the branch base.

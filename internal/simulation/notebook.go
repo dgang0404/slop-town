@@ -438,6 +438,11 @@ func (b *Town) recordWitnesses(event Event) {
 			b.appendSighting(entry.Target, entry)
 		}
 		return
+	case "hobby_practised":
+		entry.Action = hobbyAction(event.Payload.Body)
+		if entry.Action.Hobby() == "music" {
+			return
+		} // Earshot is sampled separately.
 	case "actor_rested":
 		if b.Entities[event.ActorID].Seated {
 			return // Only sitting down is observable.
@@ -603,7 +608,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if err := b.validBurialSighting(owner, e); err != nil {
 					return err
 				}
-			case SightForms:
+			case hobbyAction("painting"), hobbyAction("yo-yo"), hobbyAction("dancing"), hobbyAction("whittling"), SightForms:
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid forms sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
