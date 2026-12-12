@@ -535,6 +535,9 @@ func (s townSession) showScene(out io.Writer, scene simulation.Scene) {
 }
 
 func actionCommand(option simulation.ActionOption) string {
+	if kind := option.Action.Hobby(); kind != "" {
+		return "practise " + kind
+	}
 	switch option.Action {
 	case simulation.ActionPost:
 		return "write to the " + option.Args.Target + ": " + option.Args.Body
@@ -711,6 +714,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return parseLongWait(rest)
 	case "train", "practise", "practice":
+		if verb != "train" && len(rest) == 1 && rest[0] != "forms" {
+			return simulation.ActionKind("practise_" + rest[0]), args, nil
+		}
 		// train with NAME; train, practise forms alone (master.go).
 		if verb == "train" && len(rest) == 0 || verb != "train" && strings.Join(rest, " ") == "forms" {
 			return simulation.ActionTrain, args, nil

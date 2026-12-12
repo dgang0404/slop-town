@@ -7,8 +7,10 @@ import (
 )
 
 type Hobby struct {
-	Kind  string
-	Skill int
+	Kind         string
+	Skill        int
+	Sessions     int   `json:",omitempty"`
+	LastPractice int64 `json:",omitempty"`
 }
 
 var hobbyKinds = [...]string{"yo-yo", "music", "dancing", "whittling", "painting"}
@@ -39,7 +41,7 @@ func StartingHobbies(seed int64, id string, person SpatialEntity) []Hobby {
 		key := "hobby/" + kind + "/" + id
 		interest := int(seededSample(seed, key, 0)%16) + affinity
 		skill := 1 + int(seededSample(seed, key, 1)%5) + affinity/2
-		candidates = append(candidates, candidate{Hobby{kind, skill}, interest})
+		candidates = append(candidates, candidate{Hobby{Kind: kind, Skill: skill}, interest})
 	}
 	slices.SortStableFunc(candidates, func(a, b candidate) int { return b.interest - a.interest })
 	count := 1 + int(seededSample(seed, "hobby-count/"+id, 0)%3)
@@ -71,7 +73,7 @@ func (b *Town) validHobbies(id string, e SpatialEntity) error {
 		return fmt.Errorf("unexpected hobbies for %q", id)
 	}
 	for i, h := range e.Hobbies {
-		if !slices.Contains(hobbyKinds[:], h.Kind) || h.Skill < 1 || h.Skill > 10 {
+		if !slices.Contains(hobbyKinds[:], h.Kind) || h.Skill < 1 || h.Skill > 10 || h.Sessions < 0 || h.Sessions >= b.sessionsFor(h.Skill) || h.LastPractice < 0 {
 			return fmt.Errorf("invalid hobby for %q", id)
 		}
 		for _, other := range e.Hobbies[:i] {

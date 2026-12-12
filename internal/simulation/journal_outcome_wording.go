@@ -98,6 +98,11 @@ func JournalRemembered(b *Town, sentence string) string {
 	if line, ok := journalAccuseLine(b, sentence); ok {
 		return line // accuse.go
 	}
+	for _, kind := range hobbyKinds {
+		if sentence == b.hobbyBegin(kind) {
+			return b.fillPhrase("journal-hobby", "I spent a while practising "+kind+".", map[string]string{"hobby": kind})
+		}
+	}
 	if line, ok := journalLessonLine(b, sentence); ok {
 		return line // master.go
 	}

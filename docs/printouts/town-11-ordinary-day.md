@@ -62,6 +62,8 @@ Available actions
   go west // walk one square west
   go home // walk back to where you live
   go into the confectionery // walk there, opening doors on the way
+  practise yo-yo // spend time on one of your interests
+  practise painting // spend time on one of your interests
   walk to the clerk // walk over there
   examine the clerk // take a closer look
   examine the wooden door // take a closer look

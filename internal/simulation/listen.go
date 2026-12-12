@@ -19,6 +19,11 @@ func (b *Town) soundsDuringAction(heard []heardSound, primary, event Event) []he
 	var source CellPosition
 	var reach int
 	switch event.Kind {
+	case "hobby_practised":
+		if event.Payload.Body != "music" {
+			return heard
+		}
+		sound, source, reach = Music, b.Entities[event.ActorID].Placement.Cell, 4
 	case "door_knocked":
 		sound, source, reach = Knock, b.Entities[event.Payload.Target].Placement.Cell, 4
 	case "crime_committed":
@@ -46,7 +51,7 @@ func (b *Town) soundsDuringAction(heard []heardSound, primary, event Event) []he
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		// The knocker, or whoever struck, already knows what they did.
-		if (sound == Knock || sound == Thud || sound == ShoutForHelp || sound == Scuffle) && id == event.ActorID || sound == Scuffle && id == event.Payload.Target {
+		if (sound == Music || sound == Knock || sound == Thud || sound == ShoutForHelp || sound == Scuffle) && id == event.ActorID || sound == Scuffle && id == event.Payload.Target {
 			continue
 		}
 		if !b.Entities[id].aware() && !(b.Entities[id].Asleep && b.withinEarshot(id, source, reach) && b.wokenBy(id, sound)) {

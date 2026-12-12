@@ -115,6 +115,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
 	switch minutes := b.actionMinutes(actorID, action, asked); {
 	case busy:
+	case action.Hobby() != "": // Its seeded duration was recorded when practice began.
 	case minutes > 0:
 		actor.BusyWith, actor.BusyUntil = action, tick+minutes-1
 	default:

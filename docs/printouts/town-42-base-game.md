@@ -60,6 +60,8 @@ Available actions
   go home // walk back to where you live
   go into the bakery // walk there, opening doors on the way
   go into the greengrocer's // walk there, opening doors on the way
+  practise painting // spend time on one of your interests
+  practise music // spend time on one of your interests
   walk to the clerk // walk over there
   examine the clerk // take a closer look
   examine the painted door // take a closer look
@@ -172,6 +174,8 @@ Available actions
   go west // walk one square west
   go home // walk back to where you live
   go out to the street // walk out, opening doors on the way
+  practise painting // spend time on one of your interests
+  practise music // spend time on one of your interests
   examine the bakery phone // take a closer look
   examine the painted door // take a closer look
   close the painted door // close it
@@ -530,6 +534,8 @@ Available actions
   go home // walk back to where you live
   go into the bakery // walk there, opening doors on the way
   go into the greengrocer's // walk there, opening doors on the way
+  practise painting // spend time on one of your interests
+  practise music // spend time on one of your interests
   walk to the bakery phone // walk over there
   examine the bakery phone // take a closer look
   walk to the clerk // walk over there

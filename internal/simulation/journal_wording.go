@@ -14,6 +14,9 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 	if b.namesInReports() && s.Actor.Ref != "" {
 		who = b.theName(s.Actor.Ref) // report_names.go
 	}
+	if kind := s.Action.Hobby(); kind != "" {
+		return b.fillPhrase("journal-saw-hobby", "I saw "+who+" practising "+kind+".", map[string]string{"who": who, "hobby": kind})
+	}
 	switch s.Action {
 	case SightHandMovement:
 		phrase := b.handMovementPhrase(s)
