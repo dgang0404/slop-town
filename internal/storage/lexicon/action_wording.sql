@@ -1416,6 +1416,18 @@ INSERT INTO pattern VALUES
  ('journal-perception-music','I heard music.'),
  ('journal-hobby','I spent a while practising {hobby}.');
 
+INSERT INTO pattern VALUES
+ ('hobby-ask','I saw you practising {hobby}.'),
+ ('hobby-ask-reply','I like it. I pick it up when I can.'),
+ ('hobby-invite','Would you practise {hobby} with me a little later?'),
+ ('hobby-yes','I''ll be here around {when}.'),
+ ('hobby-no','Not today.'),
+ ('hobby-come','Yes, I''ll come.'),
+ ('hobby-decline','No, not this time.'),
+ ('hobby-together','You practise {hobby} with {who}.'),
+ ('hobby-missed','You waited, but {who} didn''t come.'),
+ ('hobby-heard','{who} says, “{words}”.');
+
 INSERT INTO pattern VALUES ('hobby-command-note','spend time on one of your interests');
 INSERT INTO command_hint(prefix,hint) SELECT 'practise',body FROM pattern WHERE id='hobby-command-note';
 

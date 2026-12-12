@@ -541,6 +541,17 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
 				result.TalkWith, result.TalkAbout = e.ActorID, cameAbout(e.Payload.Verdict)
 			}
+			if e.Kind == "hobby_shared" && e.Payload.Body != "" && (e.ActorID == actorID || e.Payload.Target == actorID) {
+				interrupted = true
+				result.Message += "\n" + e.Payload.Body // A hobby kept, or missed (hobby_share.go).
+			}
+			if e.Kind == "actors_conversed" && e.Payload.Target == actorID {
+				switch e.Payload.Dialogue.Statement.Intent {
+				case hobbyAskIntent, hobbyInviteIntent:
+					interrupted = true
+					result.Message += "\n" + nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go).
+				}
+			}
 		}
 		if news := nextTown.funeralNews(town, actorID); news != "" {
 			result.Message += "\n" + news // After what was seen (funeral.go).

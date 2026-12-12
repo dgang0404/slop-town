@@ -174,6 +174,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	defer func() { b.now = saved }()
 	b.wakeUp(clock.Tick())              // Those whose night is over wake (night.go).
 	b.stopToTalk(primary, clock.Tick()) // Someone spoken to stops a while (talk_pause.go).
+	events, err := b.applyHobbyMeetings(primary, events, clock)
+	if err != nil {
+		return nil, nil, err
+	}
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		if id == primary.ActorID {
@@ -192,6 +196,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
+			if effect.kind == "" {
+				effect = b.hobbyShareTurn(id, clock.Tick()) // A hobby meeting kept first (hobby_share.go).
+			}
 			effect = b.smallTalk(primary.Scope, id, clock.Tick(), effect) // small_talk.go
 		}
 		if effect.kind == "" {
@@ -210,6 +217,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		effect := b.castTurn(primary.Scope, id, clock.Tick())
 		effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
+		if effect.kind == "" {
+			effect = b.hobbyShareTurn(id, clock.Tick())
+		}
 		if effect.kind == "" {
 			continue
 		}
