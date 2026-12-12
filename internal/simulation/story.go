@@ -174,7 +174,7 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 	at := first
 	for _, m := range withTalks(moments, talks, last) {
 		if m.Beat.Tick-at >= quietGap {
-			out = append(out, StoryMoment{Quiet: true, From: at, To: m.Beat.Tick, Part: b.dayPart(at, m.Beat.Tick), Place: placeAt(at, m.Beat.Tick)})
+			out = append(out, b.quietMoments(at, m.Beat.Tick, at > first, placeAt)...)
 		}
 		at = max(at, m.Beat.Tick)
 		if m.Weight > 0 || m.Beat.Kind != "" {
