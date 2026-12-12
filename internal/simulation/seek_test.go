@@ -58,9 +58,17 @@ func TestSeekingLooksWhereSomeoneIsLikely(t *testing.T) {
 		e, _ := b.resolveSpatial(seeker, p)
 		return e
 	}
-	if _, state := b.seekStep(c.scope, seeker, idle, b.now, act); state != seekMissed {
-		t.Fatal("found someone who's at home, looking in the bakery", state)
+	// Not in the bakery: they give up, or go on to the home by a roll
+	// (likelier the closer they are), never both in a day.
+	switch _, state := b.seekStep(c.scope, seeker, idle, b.now, act); {
+	case state == seekFound:
+		t.Fatal("found someone who's at home, looking in the bakery")
+	case state == seekGoing && (b.Entities[seeker].SeekHomeDay != townDay(b.now) || b.seekPlace(seeker, idle, b.now) != b.homeOf(idle).FloorID):
+		t.Fatal("going on, but not to their home")
 	}
+	e := b.Entities[seeker]
+	e.SeekHomeDay = 0
+	b.Entities[seeker] = e
 	// Beside them, in sight: found.
 	beside := inside
 	beside.X--
@@ -202,4 +210,43 @@ func TestSeekersTalkWithWhomTheySought(t *testing.T) {
 		t.Fatal("no seeker talked with whom they sought")
 	}
 	t.Log(talks, kinds)
+}
+
+// A seeker who didn't find someone where they looked goes on to their home
+// by a roll, likelier the closer the two are, at most once a day.
+func TestSeekersTryTheHomeByCloseness(t *testing.T) {
+	b := townOf(t, 3, TownTown, 0, nil).town
+	seeker, target := b.TownsfolkID(1), b.TownsfolkID(2)
+	if b.homeOf(seeker) == b.homeOf(target) {
+		target = b.TownsfolkID(3)
+	}
+	tries := func(level int) int {
+		e := b.Entities[seeker]
+		e.Affection, e.SeekHomeDay = map[string]int{target: level}, 0
+		if level == 0 {
+			e.Affection = nil
+		}
+		b.Entities[seeker] = e
+		n := 0
+		for day := int64(1); day <= 200; day++ {
+			if b.tryTheirHome(seeker, target, b.InteriorID, (day-1)*24*60) {
+				n++
+			}
+		}
+		return n
+	}
+	strangers, friends := tries(0), tries(5)
+	if strangers == 0 || friends <= strangers || friends == 200 {
+		t.Fatal("going on to the home doesn't follow closeness:", strangers, friends)
+	}
+	if b.tryTheirHome(seeker, target, b.homeOf(target).FloorID, 0) {
+		t.Fatal("went on to the home from the home")
+	}
+	e := b.Entities[seeker]
+	e.SeekHomeDay = 1
+	b.Entities[seeker] = e
+	if b.tryTheirHome(seeker, target, b.InteriorID, 10) {
+		t.Fatal("went on to the home twice in a day")
+	}
+	t.Log(strangers, friends)
 }

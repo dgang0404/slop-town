@@ -203,6 +203,7 @@ type SpatialEntity struct {
 	Groggy               bool             `json:",omitempty"` // After more than 10 hours asleep: dull senses for the morning. Hidden but felt (sleep_length.go).
 	Exhausted            bool             `json:",omitempty"` // A whole day awake: tires sooner, slower, misses what's said. Hidden but felt (sleep_length.go).
 	SoughtDay            int64            `json:",omitempty"` // The day they last gave up looking for someone (seek.go).
+	SeekHomeDay          int64            `json:",omitempty"` // The day they last went on to look for someone at home (seek.go).
 	PullFeltDay          int64            `json:",omitempty"` // The day the player last felt the town's story pull (pull.go).
 	VisitWarmed          map[string]int64 `json:",omitempty"` // The day each visitor last warmed this person, or tried to (visit_warmth.go).
 	DayStart             dayMark          `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).

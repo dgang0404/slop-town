@@ -494,6 +494,24 @@ Checks: the first full `go test -timeout=45m ./...` failed in three tests:
 
 After these, every printout still replays exactly, and the full run passed (simulation 1520 s).
 
+#### Story pulls: seekers try the home (12 December 2026)
+
+The owner's decision (12 December 2026): a seeker who doesn't find someone where they looked first may go on to their home, by a roll that depends on how close the two are.
+
+What was built (`seek.go`):
+- **The roll.** Not finding them where they looked, the seeker goes on to the person's home on a seeded 20 in a hundred, plus 15 for each step of liking or trust they hold for them, whichever is higher, never above 90. Once a day: missed at home too, they give up. The day they went on is saved (`SeekHomeDay`). It holds for townsfolk going to see a friend, the story's pulls, and callers on the bereaved alike.
+- **A gap from step 2.** A seeker keeping someone company asked “What's been on your mind lately?” every minute when the other had nothing to tell. The half-hour check counts only talks that leave something in a notebook, and that question doesn't. Now a seeker speaks on finding someone, then once each half hour of the visit, counted from when it began.
+
+Measured on the same town (seed 7) for three weeks: seekers found whom they went to see 26 times and missed 22, where before only 1 in 13 goal outings found anyone. Knocking at homes brought As You Like It's “A welcome” on day 2. Still no goal came true: the best anyone hoping to be well liked had was one person liking them, of the three needed. Each day the goal pull picked someone new from everyone who doesn't like them yet, so no one was visited often enough for the liking to hold.
+
+Tried next: the goal pull going back first to people already warming to the seeker. Three weeks gave the same result, so it was dropped. The limit is in the numbers. Only one to three of the seven hopefuls are pulled on a given day, the town finds whom it seeks about once a day, a visit warms the one visited about half the time, and each step fades in a day or two. Being liked by three people at once means holding about nine steps of liking together, which visits can't. Tuning this waits for step 5's numbers.
+
+Checks: the first full `go test -timeout=45m ./...` ran out of time in the 300-seed mystery check, while two three-week towns ran beside it. Timed alone, that check took 1257 s with this change and 1182 s without. Run again with nothing beside it, the full suite passed (simulation 2386 s).
+
+Tests: `TestSeekersTryTheHomeByCloseness` (over 200 days, a stranger went on 68 times and a friend 179; never from the home itself; never twice a day). `TestSeekingLooksWhereSomeoneIsLikely` now allows going on to the home. `TestSeekersTalkWithWhomTheySought` caught the repeated question.
+
+Printouts: every printout was replayed, and all replay exactly. The smoke check printed the expected hash on both runs, unchanged.
+
 ### The journal and the book read badly (owner notes, 11 December 2026)
 
 Reading the large town's first day, the owner asked what the journal is, and found parts of it incoherent:
@@ -504,6 +522,8 @@ Reading the large town's first day, the owner asked what the journal is, and fou
 - **Walks list everyone.** “I saw Kofi Kaur to the south.” and the like, a line for each person passed.
 
 These should be fixed so the journal reads as a story. The owner will judge the printouts once the pieces are built, and doesn't want development slowed for this.
+
+**Owner decision, 12 December 2026: the journal is last priority.** The terminal is the real record: the player scrolls back through it to see everything that happened, so making the terminal look good and read well comes first ([the terminal](terminal.md)). The journal and the book stay for now, since chapters by play “might be corny”, and will be looked at again later. Until then, no work goes into the notes above.
 
 ### Proposed: a Shakespearean voice (not built)
 

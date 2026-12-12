@@ -45,6 +45,40 @@ func (b *Town) likelyPlace(target string, tick int64) string {
 	return b.InteriorID
 }
 
+// Trying their home (the owner's decision of 12 December 2026). Someone not
+// found where the seeker looked first may be at home, and a seeker may go on
+// there before giving up: a roll, likelier the closer the two are. It's a
+// seeded 20 in a hundred, and 15 more for each step of liking or trust the
+// seeker holds for them, whichever is higher, never above 90. Only once a
+// day: missed at home too, they give up.
+const (
+	seekHomeBase = 20 // In a hundred: going on to the home of someone they don't know well.
+	seekHomeStep = 15 // In a hundred: more for each step of liking or trust.
+	seekHomeMax  = 90
+)
+
+// seekPlace is where this seeker looks now: the place the person is likely
+// to be, or their home once the seeker has gone on there today.
+func (b *Town) seekPlace(id, target string, tick int64) string {
+	if h := b.homeOf(target); h != nil && b.Entities[id].SeekHomeDay == townDay(tick) {
+		return h.FloorID
+	}
+	return b.likelyPlace(target, tick)
+}
+
+// tryTheirHome reports whether a seeker who didn't find the person where
+// they looked goes on to their home, by how close the two are and the seed.
+func (b *Town) tryTheirHome(id, target, looked string, tick int64) bool {
+	h := b.homeOf(target)
+	day := townDay(tick)
+	e := b.Entities[id]
+	if !b.sized() || h == nil || h.FloorID == looked || e.SeekHomeDay == day || b.homeOf(id) == h {
+		return false
+	}
+	chance := min(seekHomeMax, seekHomeBase+seekHomeStep*max(e.Affection[target], e.Trust[target]))
+	return int(seededSample(b.Seed, "seek/home/"+id+"/"+target, uint64(day))%100) < chance
+}
+
 // homeWith is the home, townsperson's or player's, on a floor, or nil.
 func (b *Town) homeWith(floor string) *Home {
 	if b.Home != nil && b.Home.FloorID == floor {
@@ -77,12 +111,17 @@ func (b *Town) seekStep(scope Scope, id, target string, tick int64, act func(Pro
 			return effect, seekGoing
 		}
 	}
-	place := b.likelyPlace(target, tick)
+	place := b.seekPlace(id, target, tick)
 	if b.seekThere(place, at) {
 		if theirs.FloorID == at.FloorID && b.seekThere(place, theirs) {
 			if effect, ok := b.walkUpTo(id, e, theirs); ok {
 				return effect, seekGoing // Looking around the place.
 			}
+		}
+		if b.tryTheirHome(id, target, place, tick) {
+			e.SeekHomeDay = townDay(tick)
+			b.Entities[id] = e
+			return spatialEffect{}, seekGoing // On to their home.
 		}
 		return spatialEffect{}, seekMissed
 	}
@@ -142,10 +181,10 @@ func (b *Town) gaveUp(id string, effect *spatialEffect, tick int64) {
 
 // validSeeking checks the mark: only in a sized town, only people.
 func (b *Town) validSeeking(id string, e SpatialEntity) error {
-	if e.SoughtDay == 0 {
+	if e.SoughtDay == 0 && e.SeekHomeDay == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor || e.SoughtDay < 0 {
+	if !b.sized() || e.Kind != Actor || e.SoughtDay < 0 || e.SeekHomeDay < 0 {
 		return fmt.Errorf("invalid seeking for %q", id)
 	}
 	return nil
@@ -166,6 +205,7 @@ const (
 	seekForNews   = "news"   // Why they came: to share news…
 	seekForFavour = "favour" // …to ask a favour…
 	seekForChat   = "chat"   // …or just to see how they are.
+	seekTalkEvery = 30       // Minutes between a seeker's words while they keep company.
 )
 
 // cameAbout is the line that answers why someone came: asking their news,
@@ -277,6 +317,12 @@ func (b *Town) seekOuting(scope Scope, id string, e SpatialEntity, target string
 func (b *Town) talkWithSought(scope Scope, id, target string, tick int64) spatialEffect {
 	other := b.Entities[target]
 	if !b.isTownsfolk(target) || !other.aware() || other.Dead || !inReach(b.Entities[id].Placement.Cell, other.Placement.Cell) {
+		return spatialEffect{}
+	}
+	// On finding them, then each half hour of the visit: a question with no
+	// answer leaves nothing in either notebook, so the check below alone
+	// would let it be asked every minute.
+	if start := b.Entities[id].VisitUntil - b.visitLength(id, townDay(tick)); (tick-start)%seekTalkEvery != 0 {
 		return spatialEffect{}
 	}
 	talk := b.pairConversation(Event{Scope: scope, Tick: tick}, id, target) // They know each other: the seeker likes them.
