@@ -1401,3 +1401,8 @@ INSERT INTO pattern VALUES
  ('hobby-dancing','You enjoy dancing.'),
  ('hobby-whittling','You enjoy whittling.'),
  ('hobby-painting','You enjoy painting.');
+
+INSERT INTO pattern VALUES
+ ('terminal-walk-notices','On the way you notice {count} people.'),
+ ('terminal-open-notices','Type “sights {number}” for the full list.'),
+ ('terminal-no-notices','There is no sightings list with that number here.');

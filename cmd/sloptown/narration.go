@@ -15,6 +15,7 @@ import (
 )
 
 type turnNarrator struct {
+	notices  *walkNotices
 	previous simulation.Scene
 	town     *simulation.Town // Live town for catalogued narration on new saves, if available.
 	style    string
@@ -219,6 +220,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// and where you end up (long_wait.go). A look tells the rest.
 	brief := n.town.WalksBriefly() && turn.ContinueWalk && cmd.Action != simulation.ActionWait && cmd.Action != simulation.ActionRest && !talking
 	var held []string
+	var noticed map[string]bool
 	for _, obj := range current.Targets {
 		if cmd.Action == simulation.ActionHarvest && obj.Ref == turn.SelectedTarget {
 			continue // The harvest sentence already introduces the sprig.
@@ -244,6 +246,12 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 			if !brief || strings.HasPrefix(detail, "You notice ") || obj.Ref == arrival.Ref || explained[obj.Ref].Action != "" {
 				lines = append(lines, detail)
+				if n.notices != nil && isPerson(now.State) && strings.HasPrefix(detail, "You notice ") && (cmd.continuation || turn.ContinueWalk) && walkingAction(cmd.Action) {
+					if noticed == nil {
+						noticed = make(map[string]bool)
+					}
+					noticed[detail] = true
+				}
 			}
 		}
 		if now.Recognition != "" && now.Recognition != was.Recognition && !introduced[obj.Ref] && !n.known[obj.Ref+now.Recognition] {
@@ -308,7 +316,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 		}
 		lines = countAlike(lines, n.town) // counted.go
-		if n.pretty {
+		if n.notices != nil {
+			n.notices.write(out, lines, noticed, n.dim)
+		} else if n.pretty {
 			fmt.Fprintln(out, tidy(lines, n.dim))
 		} else {
 			fmt.Fprintln(out, strings.Join(lines, " "))

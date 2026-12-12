@@ -228,6 +228,7 @@ const maxFollowSteps = 30
 // A walk commits one step per request. Each receipt records whether this
 // command should take another step, including when replaying a batch prefix.
 func (s townSession) execute(cmd townCommand) (simulation.Result, error) {
+	defer s.flushNotices()
 	steps := 0
 	for {
 		r, err := s.act(cmd)
