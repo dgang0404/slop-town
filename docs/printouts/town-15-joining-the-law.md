@@ -5,7 +5,7 @@
 Joining the law ([law and combat, step 6, second part](../plans/law-and-combat.md)), at version 269. It's seed 15's town of 21 on Willowbank Street, on easy and in the tidy layout. The player, Elena Cohen, has strength 6 and coordination 6, just fit enough for the law. It was played live, a command at a time.
 
 **What happened.**
-- **Too early.** At 7:00 the player tries to go into the police station: "The police station is closed." It keeps the hours 8 till 6. The player waits on the street, sees Ingrid Castillo at the morning forms on the way, and reaches the station at about twenty past nine.
+- **Too early.** At 7:00 the player tries to go into the police station: "The police station is closed." It keeps the hours 8 till 6. The player waits on the street, sees Ingrid Castillo at the morning forms on the way, and reaches the station at about twenty to ten.
 - **Not yet of the law.** Beside Clara Murphy, the officer at the desk, the player tries "arrest clara murphy": "You're not a police constable. Leave that to them."
 - **Joining.** "join the police": "Clara Murphy looks you over, and nods. “Right. You'll keep our hours, eight till six. When there's trouble, you'll hear of it.” You're a police constable now."
 - **Drill.** "train with clara murphy", now a drill rather than a lesson: "Clara Murphy takes you through the drill: how to hold someone who struggles, how to keep your feet, and how to take a blow and give one back." It takes half an hour: when the player next checks, it is 9:16.
@@ -127,28 +127,25 @@ You wait.
 You notice Ravi Chowdhury to the south, a familiar face (married to Pablo Chowdhury, a trans woman). Ravi Chowdhury is smiling.
 You notice Mei Farah to the south, a familiar face.
   • Beside you: the cook and the steward.
-  • Inside the bakeshop: Mei Farah.
   • Ravi Chowdhury draws closer.
+  • Mei Farah goes out of sight.
 
 > wait 30
 
 You wait.
 You notice Kai Garcia to the south, a familiar face (Ottilie Garcia's child). Kai Garcia's eyes have brightened.
 Ravi Chowdhury goes out of sight.
-You stop waiting. Mei Farah passes close by.
-  • In the bakeshop doorway: Mei Farah.
-  • Ivan Garcia moves farther away.
-  • Kai Garcia moves farther away.
+Kai Garcia goes out of sight.
 
 > time
-Day 1 of spring, year 1, 9:22 (morning).
+Day 1 of spring, year 1, 9:40 (morning).
 
 > go into the police station
 
 You walk toward the police station.
   • Inside the bakeshop: a closed chest.
-  • To the north: Mei Farah.
   • To the southeast: the closed Farah door.
+  • Ivan Garcia draws closer.
   • To the southeast: the closed door of the police station.
   • To the southwest: the closed Garcia door.
   • To the southwest: the closed door of the sweet shop.
@@ -173,7 +170,7 @@ Clara Murphy takes you through the drill: how to hold someone who struggles, how
 You wait.
 
 > time
-Day 1 of spring, year 1, 9:58 (morning).
+Day 1 of spring, year 1, 10:16 (morning).
 
 > train with clara murphy
 “One drill a shift,” says Clara Murphy. “Tomorrow.”

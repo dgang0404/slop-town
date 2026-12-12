@@ -197,11 +197,10 @@ Enter a number, or type cancel or another command to move on.
 You go out onto the street. Oluwaseun Farah's eyes have brightened.
   • Familiar faces: Oluwaseun Farah (Arjun Farah's child) and Rahul Lindqvist (the police constable at the police station).
 You notice Oluwaseun Tanaka here, a familiar face (the confectioner at the sweet shop).
-You notice Ruth Dubois to the east, a familiar face (walking out with Maya Osei, a woman).
 Ama Featherstone's eyes have brightened.
   • Familiar face: Ama Featherstone (Rosa Featherstone's child).
-You notice Xiomara Patel to the east, a familiar face (walking out with Ravi Cohen, a trans man).
-You notice Kenji Moreau to the north, a familiar face.
+You notice Ruth Dubois to the north, a familiar face (walking out with Maya Osei, a woman).
+  • You notice Kenji Moreau to the north, a familiar face.
   • You notice Alma Farah to the east, a familiar face (married to Saffron Farah, a nonbinary person).
   • You notice Nadia Lindqvist to the north, a familiar face (married to Esther Lindqvist, a nonbinary person).
   • Nadia Lindqvist is smiling.
@@ -261,10 +260,8 @@ I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I sa
 I asked Sven Patel, “How are you holding up?” Sven Patel replied, “Doing all right, thank you.”
 I was on Hollyhock Lane. I went out onto the street. I saw Oluwaseun Farah to the east. I saw Rahul Lindqvist to the east.
 I saw Oluwaseun Tanaka here.
-I saw Ruth Dubois to the east.
 I was on Honeysuckle Row. I saw Ama Featherstone to the northeast.
-I saw Xiomara Patel to the east.
-I saw Kenji Moreau to the north. I saw Alma Farah to the east. I saw Nadia Lindqvist to the north.
+I saw Ruth Dubois to the north. I saw Kenji Moreau to the north. I saw Alma Farah to the east. I saw Nadia Lindqvist to the north.
 I saw Zara Bianchi to the south.
 I saw Dev Shah to the north.
 I saw Aisha Mensah to the south.

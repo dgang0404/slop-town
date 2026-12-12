@@ -386,6 +386,8 @@ Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
 Rowan Popescu goes out of sight.
 Rowan Popescu comes back into view, to the north.
+Kenji Moreau comes back into view, to the south.
+Kenji Moreau goes out of sight.
 Rowan Popescu goes out of sight.
   • To the north: the baker and the porter.
   • The baker is smiling.

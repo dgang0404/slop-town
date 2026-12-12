@@ -120,6 +120,8 @@ type Result struct {
 	ContinueWalk   bool        `json:"continue_walk,omitempty"`
 	Busy           bool        `json:"busy,omitempty"`       // This turn carried on a long action started earlier.
 	Remembered     []RecapLine `json:"remembered,omitempty"` // Memories the player recalled on seeing someone (remember.go).
+	TalkWith       string      `json:"talk_with,omitempty"`  // Someone who came to see the actor and is waiting for an answer (seek.go).
+	TalkAbout      SpeechLine  `json:"talk_about,omitzero"`  // The line that answers why they came.
 }
 
 // Event is a developer-facing record. ParentID points to an earlier event
@@ -521,6 +523,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if e.Kind == "officer_came" && e.Payload.Target == actorID {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // alarm.go
+			}
+			if e.Kind == CameToSee && e.Payload.Target == actorID {
+				interrupted = true
+				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
+				result.TalkWith, result.TalkAbout = e.ActorID, cameAbout(e.Payload.Verdict)
 			}
 		}
 		if line := nextTown.dutyCall(town, actorID); line != "" {

@@ -72,6 +72,9 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 				return manhattanDistance(at.Entities[actorID].Placement.Cell, at.Entities[t.Ref].Placement.Cell) <= close
 			}
 			if near(b) && (!earlier.hasTarget(t.Ref) || !near(before)) {
+				if b.sized() && b.isTownsfolk(t.Ref) && b.seeking(t.Ref, tick) == actorID {
+					continue // Coming to see you: what they say stops the wait, not their walking up (seek.go).
+				}
 				if b.sized() {
 					name := t.Name // As the waiter sees them.
 					if !b.isTownsfolk(t.Ref) {
@@ -146,7 +149,7 @@ func (b *Town) addressed(actorID string, events []Event) bool {
 		case e.Kind == "letter_delivered" && e.ActorID == actorID, e.Kind == "actor_released" && e.ActorID == actorID:
 			return true
 		case e.ActorID == actorID:
-		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed" || e.Kind == "officer_came" || e.Kind == "actor_attacked" || e.Kind == "actor_arrested":
+		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed" || e.Kind == "officer_came" || e.Kind == CameToSee || e.Kind == "actor_attacked" || e.Kind == "actor_arrested":
 			if e.Payload.Target == actorID {
 				return true
 			}

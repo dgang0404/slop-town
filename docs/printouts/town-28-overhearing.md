@@ -195,7 +195,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.”
+You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.” As Leila Kowalski says it, their eyes flick away from yours.
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -282,15 +282,15 @@ You stop waiting. Leopold Fischer passes close by.
 > wait until evening
 
 You wait.
-You hear a knock.
+Leopold Fischer goes out of sight.
+  • To the north: the chef and the salesperson.
+Leopold Fischer comes back into view, to the south.
 You stop waiting. Leopold Fischer passes close by.
-  • To the south: Leopold Fischer.
 
 > wait until evening
 
 You wait.
 Leopold Fischer goes out of sight.
-  • To the north: the chef and the salesperson.
 You notice Oskar Dubois to the south, a familiar face.
 You stop waiting. Oskar Dubois passes close by.
 
@@ -326,7 +326,7 @@ y  aa              ? ? ?
 ?  a               ? ? ?
 
 > story
-The day so far: Word came that Pablo Kim had died. Nothing happened all afternoon on the street.
+The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street.
 
 > go home
 
@@ -339,7 +339,7 @@ You head home to your house. You are in your living room.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Pablo Kim had died. Nothing happened all afternoon on the street.
+Looking back on the day: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street.
 You wake up, having barely slept.
 
 > time
@@ -458,13 +458,13 @@ Chapter 1 — The story begins
 Day 1 of spring, year 1
 Nothing happened all night at home.
 
-Chapter 2 — A death · Questions
-“Though this be madness, yet there is method in't.” — Hamlet, Act 2, Scene 2
+Chapter 2 — A death · Questions · The conscience caught
+“The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Pablo Kim had died. Nothing happened all afternoon on the street. Nothing happened all night at home.
+Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street. Nothing happened all night at home.
 
-Chapter 3 — The conscience caught · The truth named
+Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
 Day 3 of spring, year 1, so far

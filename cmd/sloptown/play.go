@@ -456,7 +456,41 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		} else {
 			cmd = townCommand{}
 		}
+		if result.Status == "accepted" && result.TalkWith != "" && cmd.question() == nil {
+			cmd = s.cameToTalk(out, result, last) // Someone came to see you: what to say back (seek.go).
+		}
 	}
+}
+
+// cameToTalk opens the talk menu with someone who came up to the player to
+// talk, as if the player had typed talk to NAME. Typing anything else goes on
+// with that instead.
+func (s townSession) cameToTalk(out io.Writer, result simulation.Result, last string) townCommand {
+	var name string
+	for _, t := range result.Observation.Targets {
+		if t.Ref == result.TalkWith {
+			name = t.Name
+		}
+	}
+	if name == "" {
+		return townCommand{}
+	}
+	cmd, rejection, err := s.command(simulation.ActionSpeak, simulation.ActionArgs{Target: name}, last)
+	if err != nil || rejection != "" {
+		return townCommand{}
+	}
+	if err := s.loadLines(&cmd); err != nil || len(cmd.speech.options) == 0 {
+		return townCommand{}
+	}
+	options := cmd.speech.options // What answers why they came goes first.
+	if i := slices.IndexFunc(options, func(o promptOption) bool { return o.line == result.TalkAbout }); i > 0 {
+		cmd.speech.options = append([]promptOption{options[i]}, slices.Delete(slices.Clone(options), i, i+1)...)
+	}
+	if n := cmd.question(); n != nil {
+		cmd.prompt(out, n)
+		return cmd
+	}
+	return townCommand{}
 }
 
 func (s townSession) showScene(out io.Writer, scene simulation.Scene) {

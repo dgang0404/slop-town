@@ -91,6 +91,8 @@ Kenji Moreau goes out of sight.
 You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).
 Imani Kowalski goes out of sight.
 Lina Rossi goes out of sight.
+Kenji Moreau comes back into view, to the south.
+Kenji Moreau goes out of sight.
 You notice Luis Moreau to the south, a familiar face.
 You stop waiting. Luis Moreau passes close by.
   • Beside you: the baker and the porter.

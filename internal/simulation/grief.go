@@ -148,12 +148,18 @@ func (b *Town) callingStart(id string) int64 {
 }
 
 // callOn is the grieving person this townsperson would offer sympathy to
-// now, or "": the dead's partner first, at their home, not yet offered it
-// by them, and nobody there has had it from them.
+// now, or "": the dead's partner first, wherever they are (the owner's
+// decision of 11 December 2026: callers find the bereaved at work, in a park
+// or wherever they are, step 12 of food-and-sleep.md), not yet offered it by
+// them, nobody in the family has had it from them, and they haven't given up
+// looking today.
 func (b *Town) callOn(id string, tick int64) string {
 	start := b.callingStart(id)
 	if start < 0 || townDay(tick) != b.callingDay() || b.ClockMinute(tick) < start || b.ClockMinute(tick) >= 18*60 {
 		return ""
+	}
+	if b.Entities[id].SoughtDay == townDay(tick) {
+		return "" // Looked, and didn't find them (seek.go).
 	}
 	m := b.Mystery
 	home := b.homeOf(m.Victim)
@@ -163,14 +169,11 @@ func (b *Town) callOn(id string, tick int64) string {
 	var choice string
 	for _, other := range home.household() {
 		e := b.Entities[other]
-		if b.eatsMeals() && slices.Contains(e.Condoled, id) {
-			return "" // Said, to someone who's since gone out (meals.go moved breakfasts).
-		}
-		if b.mourns(other) == "" || b.homeAt(e.Placement.Cell) != home || !e.aware() {
-			continue
-		}
 		if slices.Contains(e.Condoled, id) {
 			return "" // Said.
+		}
+		if b.mourns(other) == "" || e.Dead {
+			continue
 		}
 		if choice == "" || other == b.Entities[m.Victim].Partner {
 			choice = other
@@ -179,8 +182,8 @@ func (b *Town) callOn(id string, tick int64) string {
 	return choice
 }
 
-// callingTurn is a townsperson's move while calling on the bereaved:
-// to their door, knocking to be let in, then their word of sympathy.
+// callingTurn is a townsperson's move while calling on the bereaved: to
+// find them where they're likely to be (seek.go), then their word of sympathy.
 func (b *Town) callingTurn(scope Scope, id string, tick int64) (spatialEffect, bool) {
 	to := b.callOn(id, tick)
 	if to == "" {
@@ -194,11 +197,9 @@ func (b *Town) callingTurn(scope Scope, id string, tick int64) (spatialEffect, b
 		}
 		return e
 	}
-	e := b.Entities[id]
-	at, theirs := e.Placement.Cell, b.Entities[to].Placement.Cell
-	here, there := b.homeAt(at), b.homeAt(theirs)
+	effect, state := b.seekStep(scope, id, to, tick, act)
 	switch {
-	case here == there && inReach(at, theirs):
+	case state == seekFound && b.Entities[to].aware():
 		line, words := b.condoleLine(id, to)
 		if words == "" {
 			return spatialEffect{}, false
@@ -206,31 +207,13 @@ func (b *Town) callingTurn(scope Scope, id string, tick int64) (spatialEffect, b
 		if !b.recognizes(id, to) && !b.introducedTo(to, id) {
 			return act(Proposal{Action: ActionIntroduce, Args: ActionArgs{Target: to}}), true
 		}
+		e := b.Entities[id]
 		x := Exchange{Words: words, Statement: line, Reply: b.griefReply(id, to, line.Topic)}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: to, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[to].Name), entityID: id, entity: e}, true
-	case here == there:
-		next, dir, ok := b.routeStep(at, func(cell CellPosition) bool { return inReach(cell, theirs) })
-		if !ok {
-			return spatialEffect{}, true
-		}
-		effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
-		if failure != nil {
-			return spatialEffect{}, true
-		}
-		return effect, true
-	case here != nil || b.businessAt(at) != nil:
-		return act(Proposal{Action: ActionGoOut}), true
-	case at == there.Outside:
-		return act(Proposal{Action: ActionKnock, Args: ActionArgs{Target: there.Door}}), true
-	}
-	next, dir, ok := b.routeStep(at, func(cell CellPosition) bool { return cell == there.Outside })
-	if !ok {
-		return spatialEffect{}, true
-	}
-	effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
-	if failure != nil {
-		return spatialEffect{}, true
+	case state == seekFound, state == seekMissed:
+		b.gaveUp(id, &effect, tick)
+		return effect, effect.kind != ""
 	}
 	return effect, true
 }

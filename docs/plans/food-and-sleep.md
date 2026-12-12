@@ -55,11 +55,11 @@ Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and c
 9. ~~**Practice made to count.**~~ Sleep makes the day's practice count, and food fuels hard work. Built 11 December 2026.
 10. ~~**Sleep length.**~~ Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake. Built 11 December 2026.
 11. ~~**Waits.**~~ Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting. Built 11 December 2026, except what someone who comes up does next, which waits for step 12.
-12. **Seeking someone out.** Townsfolk come to the player and to each other.
+12. ~~**Seeking someone out.**~~ Townsfolk come to the player and to each other, wherever they're likely to be. Built 11 December 2026.
 13. **The dead.** Laying-out, then a funeral.
 
 Owner decisions of 11 December 2026, from re-recording the printouts:
-- **Callers find the bereaved wherever they are.** Today callers go only to the bereaved's home, so someone grieving who goes to work is never called on (town-15-calling). Callers should find them at work, in a park or wherever they are. This belongs with step 12.
+- **Callers find the bereaved wherever they are.** Callers used to go only to the bereaved's home, so someone grieving who went to work was never called on (town-15-calling). Callers should find them at work, in a park or wherever they are. Built with step 12.
 - **Seeing someone arrested is a moment of the story,** for the one taken and for whoever sees it (town-28-overhearing). A small fix, to be made alongside step 8.
 
 After food and sleep: [story pulls](narration-engine.md), [hobbies and play](hobbies-and-play.md) and [the terminal](terminal.md), in an order for the owner to choose.
@@ -407,3 +407,46 @@ Printouts: every printout was replayed. Eight changed, and their changes were re
 - The other seven replay exactly.
 
 Checks: the terminal's tests and the simulation's wait, sleep and arrest tests passed. No saved state changed, so the full suite wasn't run again. Every printout replays exactly as recorded here.
+
+## Step 12 — seeking someone out (11 December 2026)
+
+The owner's decisions for this step, of 11 December 2026:
+- **Why they come: both.** Some come to chat or share news, some to ask a favour, by their nature and the seed.
+- **The talk menu opens.** When someone comes up to the player and speaks, the player's choices of what to say back are shown at once.
+- **Rarely.** Only people who like you, each at most once a day, and more often from outgoing people.
+- **The same rule for townsfolk.** They seek out friends and partners the same way, wherever they are.
+
+What was built (`seek.go`):
+- **Where someone is likely to be.** At work on their shift; at home before nine, from six in the evening, or while they're in mourning; otherwise at the bakery. A seeker goes there: into a shop, or to a home's front door, where they knock. Someone in sight on the way is walked up to.
+- **Missed encounters.** If the person isn't there, or nobody answers the door, the seeker gives up and goes home. Nothing makes them meet.
+- **Who seeks whom.** A townsperson's daily outing may now be a person rather than a place (`outings.go`).
+  - A partner living elsewhere is sought wherever they are, not only at their home.
+  - Now and then someone also seeks out a person they like, the player as much as anyone. The chance on a given day is drawn from the seed: about one in four for an outgoing person, one in eight in between, one in twenty for an introvert. One person at most, a day.
+  - Found, they stay a while with that person, as they would at the bakery, and keep near them.
+- **Coming up to the player.** Someone who finds the player says why they came, by their nature:
+  - a favour, if they have a request the player hasn't heard: “Sorry to bother you. Could I ask a favour?” from an introvert;
+  - news, if they have something to tell: “There you are! I was hoping I'd see you. Have you heard the latest?” from someone warm;
+  - otherwise just to see how the player is: “Oh, good, I found you! How are things?” from someone outgoing.
+  The player's talk menu opens with the answer that fits first: offering help, asking their news, or saying hello. Greeted, they answer “Good to see you.” Typing anything else moves on, as with any conversation.
+- **Waits hold until they speak.** Someone coming to see the player doesn't stop a wait by walking up; what they say stops it (`long_wait.go`). The journal keeps what they said.
+- **Callers on the bereaved** use the same seeking (`grief.go`). They look for the partner first, wherever they're likely to be, and a household already called on isn't called on again that day.
+- **Not yet: what townsfolk say to each other on a visit.** A townsperson who finds a friend stays near them, but the remarks about the eggs promised in step 4 still wait: townsfolk don't yet start a conversation of their own on finding someone.
+- New saved field: `SoughtDay`, the day a caller last gave up or was done.
+
+Tests:
+- `TestSeekingLooksWhereSomeoneIsLikely` checks the likely places by shift and time of day, a seeker in the bakery missing someone at home, and finding someone right beside them.
+- `TestSomeoneComesToSeeThePlayer` checks that a townsperson out to see the player finds them, that their walking up doesn't stop the player's wait, that their words do and open the talk, that they stay a while, and that the town saves and restores.
+- `TestCameToSeeSaysWhy` checks the three reasons and the answer each puts first, and that a favour already heard isn't asked again.
+- `TestTownsfolkCallOnTheBereaved` still passes, now with callers finding the bereaved where they are.
+
+Rarity: at the start of a game nobody yet likes the player enough to seek them out. Over a first week, across five seeds, 3 seek-days came up among 25 villagers, and 12 among 67 people in a town; none of them were for the player. Someone has to come to like the player first. To read how the visits play, I forced every townsperson to seek the player for a day (a throwaway change, not kept): Lina Rossi, Kenji Moreau and Luis Moreau each came up, said why and opened the talk.
+
+Printouts: every printout was replayed. Seven changed, and their changes were read:
+- **Calling on the bereaved:** Ingrid Castillo now finds the grieving Ivan Walsh at the police station and offers sympathy, and the player's wait stops for it. The summary, which asked the owner about this, now tells it.
+- **Overhearing:** the townsfolk move a little differently, and Leila Kowalski, asked what she saw, now can't look the player in the eye. The story gains “Leila Kowalski couldn't look me in the eye”, and the conscience-caught chapter comes a chapter sooner.
+- **Joining the law:** a passer-by is no longer met, so the player reaches the station at about twenty to ten; its summary says so.
+- **Base game, magic, the culprit taken and the large first day:** townsfolk on new outings come into and go out of view at different moments. Nothing else changes.
+- The other eight replay exactly.
+
+
+Checks: the full `go test ./...` passed (simulation 2044.6 s). The smoke check printed the expected hash on both runs. Every printout replays exactly as recorded here.
