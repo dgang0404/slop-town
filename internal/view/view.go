@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Package view serves the graphical town view: a local web page that draws
+// what the player's character sees as tiles and offers the same actions as
+// the terminal. It shows only the player's own observations. The terminal
+// (sloptown town -view) and the stand-alone viewer (slopview) both use it.
+package view
+
+import (
+	"embed"
+	"encoding/json"
+	"io/fs"
+	"net/http"
+	"strings"
+	"sync"
+	"unicode"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+)
+
+//go:embed web assets
+var bundled embed.FS
+
+// Source is the game the page shows and plays: one player's view of it, and
+// a way to submit their turns.
+type Source interface {
+	Observe() (simulation.Observation, error)
+	Squares() (simulation.SquareView, error)
+	Actions() ([]simulation.ActionOption, error)
+	Dialogue(listener string) ([]simulation.DialogueChoice, error)
+	// Submit plays one turn. Label is how the page names it, such as "walk north".
+	Submit(p simulation.Proposal, label string) simulation.Result
+	// Turns changes whenever the game moves on, from the page or elsewhere.
+	Turns() int64
+}
+
+type page struct {
+	simulation.SquareView
+	Text     string    `json:"text"`
+	Options  []control `json:"options"`
+	Message  string    `json:"message,omitempty"`
+	Continue bool      `json:"continue,omitempty"`
+	Listener string    `json:"listener,omitempty"`
+	Turns    int64     `json:"turns"`
+}
+
+func writeView(w http.ResponseWriter, src Source, result simulation.Result, listener string) {
+	obs, err := src.Observe()
+	if err != nil {
+		http.Error(w, "Could not read your view.", 500)
+		return
+	}
+	squares, err := src.Squares()
+	if err != nil {
+		http.Error(w, "Could not read your map.", 500)
+		return
+	}
+	options, err := offeredControls(src, obs)
+	if err != nil {
+		http.Error(w, "Could not read your choices.", 500)
+		return
+	}
+	if result.TalkWith != "" {
+		listener = result.TalkWith
+	}
+	for i := range options {
+		o := &options[i]
+		if o.Key == simulation.ActionSpeak && o.Target == listener {
+			for j, line := range o.Lines {
+				if line.Line == result.TalkAbout {
+					copy(o.Lines[1:j+1], o.Lines[:j])
+					o.Lines[0] = line
+					break
+				}
+			}
+		}
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(page{SquareView: squares, Text: obs.Text, Options: options, Message: result.Message, Continue: result.ContinueWalk, Listener: listener, Turns: src.Turns()})
+}
+
+// Handler serves the page, its art, the view and turns. Every read and turn
+// holds turns, so a look and its map always come from the same moment; a
+// game played from elsewhere too must hold it for its own turns.
+func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler {
+	mux := http.NewServeMux()
+	web, err := fs.Sub(bundled, "web")
+	if err != nil {
+		panic(err)
+	}
+	mux.Handle("GET /", http.FileServerFS(web))
+	mux.Handle("GET /assets/", http.FileServerFS(bundled))
+	mux.HandleFunc("GET /view", func(w http.ResponseWriter, r *http.Request) {
+		turns.Lock()
+		defer turns.Unlock()
+		writeView(w, src, simulation.Result{}, "")
+	})
+	mux.HandleFunc("GET /turns", func(w http.ResponseWriter, r *http.Request) {
+		turns.Lock()
+		defer turns.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(src.Turns())
+	})
+	mux.HandleFunc("POST /turn", func(w http.ResponseWriter, r *http.Request) {
+		var input struct {
+			ID, Key, Target, Label string
+			Line                   simulation.SpeechLine
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048))
+		if err := decoder.Decode(&input); err != nil || input.ID == "" {
+			http.Error(w, "Invalid turn.", 400)
+			return
+		}
+		p := simulation.Proposal{Scope: scope, Version: 1, RequestID: input.ID, Action: simulation.ActionWait}
+		switch input.Key {
+		case "north", "south", "west", "east":
+			p.Action = simulation.ActionMove
+			p.Args.Direction = simulation.Direction(input.Key)
+		case "approach", "go_home", "go_into", "speak":
+			p.Action = simulation.ActionKind(input.Key)
+			p.Args.Target = input.Target
+			if p.Action == simulation.ActionSpeak {
+				p.Args.Speech = input.Line
+			}
+		case "wait":
+		default:
+			http.Error(w, "Choose an available action.", 400)
+			return
+		}
+		turns.Lock()
+		defer turns.Unlock()
+		result := src.Submit(p, cleanLabel(input.Label, input.Key))
+		if result.Status != "accepted" {
+			http.Error(w, result.Message, 422)
+			return
+		}
+		listener := ""
+		if p.Action == simulation.ActionSpeak {
+			listener = input.Target
+		}
+		writeView(w, src, result, listener)
+	})
+	return http.NewCrossOriginProtection().Handler(mux)
+}
+
+// cleanLabel keeps the page's name for a turn short and printable.
+func cleanLabel(label, key string) string {
+	label = strings.Join(strings.FieldsFunc(label, unicode.IsControl), " ")
+	if label = strings.TrimSpace(label); label == "" {
+		label = strings.ReplaceAll(key, "_", " ")
+	}
+	if r := []rune(label); len(r) > 80 {
+		label = string(r[:80]) + "…"
+	}
+	return label
+}
+
+// Local wraps a handler for a server on loopback: only the printed address
+// is answered, and nothing is cached.
+func Local(host string, handler http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.EqualFold(r.Host, host) {
+			http.Error(w, "Use the printed local address.", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		handler.ServeHTTP(w, r)
+	})
+}
+
+// Coordinator is a Source for a game held in memory.
+type Coordinator struct {
+	C      *simulation.Coordinator
+	Player string
+	turns  int64
+}
+
+func (c *Coordinator) Observe() (simulation.Observation, error) { return c.C.Observe(c.Player) }
+func (c *Coordinator) Squares() (simulation.SquareView, error)  { return c.C.Squares(c.Player) }
+func (c *Coordinator) Actions() ([]simulation.ActionOption, error) {
+	return c.C.AvailableActions(c.Player)
+}
+func (c *Coordinator) Dialogue(listener string) ([]simulation.DialogueChoice, error) {
+	return c.C.DialogueChoices(c.Player, listener)
+}
+func (c *Coordinator) Submit(p simulation.Proposal, _ string) simulation.Result {
+	result := c.C.Submit(c.Player, p)
+	if result.Status == "accepted" {
+		c.turns++
+	}
+	return result
+}
+func (c *Coordinator) Turns() int64 { return c.turns }

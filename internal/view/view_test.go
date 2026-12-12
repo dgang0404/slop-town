@@ -1,15 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package main
+package view
 
 import (
 	"encoding/json"
 	"net/http/httptest"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
+
+const player = "town/player"
+
+func newVillage(scope simulation.Scope, seed int64) (*simulation.Coordinator, error) {
+	setup := simulation.TownSetup{
+		SecondTable: true, MinuteClock: true, Town: simulation.TownVillage, Difficulty: simulation.Easy,
+		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
+		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
+		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
+	}
+	return setup.NewCoordinator(scope, seed)
+}
+
+
 
 // Compare the HTTP surface with an independent coordinator, including replay
 // of a turn whose response the client may have lost.
@@ -23,12 +39,12 @@ func TestVillageViewAndTurns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := viewer(serverTown, scope)
+	handler := Handler(&Coordinator{C: serverTown, Player: player}, scope, &sync.Mutex{})
 	check := func(method, path, body string, want simulation.Observation) {
 		t.Helper()
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, httptest.NewRequest(method, path, strings.NewReader(body)))
-		var got view
+		var got page
 		if w.Code != 200 {
 			t.Fatalf("%s %s: %d %s", method, path, w.Code, w.Body)
 		}
@@ -89,11 +105,11 @@ func TestSeekerPreferredReply(t *testing.T) {
 	if result := c.Submit(player, p); result.Status != "accepted" {
 		t.Fatal(result.Message)
 	}
-	look := func(result simulation.Result) view {
+	look := func(result simulation.Result) page {
 		t.Helper()
 		w := httptest.NewRecorder()
-		writeView(w, c, result, "")
-		var v view
+		writeView(w, &Coordinator{C: c, Player: player}, result, "")
+		var v page
 		if err := json.NewDecoder(w.Body).Decode(&v); err != nil {
 			t.Fatal(err)
 		}

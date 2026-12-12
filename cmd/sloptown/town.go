@@ -29,6 +29,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	batch := flags.String("batch", "", "repeat the same batch ID to retry its ordered requests")
 	play := flags.Bool("play", false, "read one player command per line")
 	echo := flags.Bool("echo", false, "with -play, print each command as it's read, so the output reads as a transcript of the session")
+	mapView := flags.Bool("view", false, "with -play, also show the game as a map on a local web page that follows it, where you can play too (map_view.go)")
 	pretty := flags.Bool("pretty", false, "lay turns out tidily, grouped by place with bullets, even when not in a terminal (it's on in one)")
 	full := flags.Bool("full", false, "show a full scene and grid after each positional action")
 	var style string
@@ -244,6 +245,14 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stdout, turn.StoryPull) // The town's story pulling the player (pull.go).
 		}
 		return turn.Result, nil
+	}
+	if *play && *mapView {
+		address, err := serveMap(&session, scope, stdout)
+		if err != nil {
+			fmt.Fprintln(stderr, "The map couldn't start:", err)
+			return 1
+		}
+		fmt.Fprintf(stdout, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can walk and talk there too.\n", address)
 	}
 	if *play {
 		// The turns below write here too, so the townsfolk's names read as names everywhere.
