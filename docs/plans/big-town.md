@@ -262,5 +262,5 @@ The second play found one more problem. "Go home" from inside a shop said "You c
 
 That is still faster than real time at 1000, but the cost grows with the square of the town, because everyone looks at everyone on their street. Towns of 800–1000 need level of detail first: people out of the player's sight thinking less often. The cap stays at 420 until then.
 
-Still to fix, from the second play: the day's look-back said "The day passed quietly at home" after a morning out, and in the tidy layout some lines of a long walk have bullets and others don't.
+Still to fix, from the second play: in the tidy layout some lines of a long walk have bullets and others don't.
 

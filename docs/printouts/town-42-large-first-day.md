@@ -19,7 +19,7 @@ This is the third time it was played. The first time, at version 260, found five
 **What works.** Side streets and junctions, crowds on their way to work, several people to each job, shops opening on time, and walks between shops and home. Waiting nine game hours took about a minute of real time, and the night about two and a half minutes.
 
 **Still to fix** (found playing this):
-1. **The day's look-back is wrong.** The book says "The day passed quietly at home", though the morning was spent at the café and the tailor's.
+1. **The day's look-back is wrong.** The book said "The day passed quietly at home", though the morning was spent at the café and the tailor's. Fixed 12 December 2026: it now tells the afternoon and the evening, and the transcript below shows it. It still doesn't name the café or the tailor's.
 2. **Bullets come and go.** In the tidy layout, some lines of a long walk have a bullet and others don't.
 3. **Walks are still long.** A walk through the morning crowd still lists everyone noticed for the first time: ten people on the way to the café.
 
@@ -225,7 +225,7 @@ It is late evening now.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: The day passed quietly at home.
+Looking back on the day: The afternoon passed quietly at home. The evening passed quietly at home.
 You wake up. You slept badly.
 
 > time
@@ -274,7 +274,7 @@ I wanted some company.
 I waited a while.
 I headed to bed.
 I waited a while.
-Looking back on the day: The day passed quietly at home. The night passed quietly at home.
+Looking back on the day: The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
 
 Chapter 3 — Day 2 of spring, year 1
 
@@ -289,7 +289,7 @@ Chapter 1 — A familiar town
 “All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
-The day passed quietly at home. The night passed quietly at home.
+The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
 
 > quit
 ```

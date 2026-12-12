@@ -134,7 +134,7 @@ It is evening now.
 > sleep
 
 You lie down and go to sleep.
-Looking back on the day: Word came that Pablo Kim had died. Nothing happened all day at home.
+Looking back on the day: Word came that Pablo Kim had died. Nothing happened all morning at home. Nothing happened all afternoon at home.
 You wake up. You slept badly.
 
 > wait until morning
