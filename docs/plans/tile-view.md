@@ -1,10 +1,10 @@
 # First graphical town view
 
-Run `go run ./cmd/slopview -seed 42` from the repository root and open the local address it prints. The arrow keys and the four direction buttons walk one square. Space and the Wait button submit a wait. Refreshing the page looks at the same player again. Stopping the command ends the in-memory game. Use `-port 0` to let the OS choose an available port.
+Run `go run ./cmd/slopview -seed 42` from the repository root and open the local address it prints. For the seed-28 mystery village, run `go run ./cmd/slopview -seed 28 -mod murder-mystery`. The arrow keys and the four direction buttons walk one square. Space and the Wait button submit a wait. Refreshing the page looks at the same player again. Stopping the command ends the in-memory game. Use `-port 0` to let the OS choose an available port.
 
 ## What the viewer draws
 
-[The Go command](../../cmd/slopview/main.go) starts the same easy, second-table village and content catalog as the terminal example. It binds the player to the in-memory coordinator, reads the initial observation with `Observe`, and submits version 1 move and wait proposals. Retrying a turn after a lost response uses the same request ID.
+[The Go command](../../cmd/slopview/main.go) starts the same easy, second-table village and content catalog as the terminal example. It binds the player to the in-memory coordinator, reads the initial observation with `Observe`, and submits version 1 proposals for movement, waiting, travel and speech. Retrying a turn after a lost response uses the same request ID.
 
 [The page](../../cmd/slopview/web/) draws the rows from `Coordinator.Squares(player)`. Unseen squares are dark. Visible floor uses paving and visible walls use brick. Things share their observed square, including the contents of open containers. Carried things stay off the map. The player is marked by the actor detail `you`. The Around you panel reads the observation text.
 
@@ -39,7 +39,7 @@ The tileset looks up kind and detail first, then kind and state, then the genera
 
 Checked the seed-42 coop, movement and waiting in Chromium. A browser fixture with 80 eggs, an open door, a new item kind, an unseen square and a conflicting text grid drew only the observed squares. The Go handler test compares the full map with an independent coordinator and retries an earlier move after a wait. The base-game printout on the integrated main revision matched all 864 lines. The seed-42 fixture hash matched the value recorded above. Vet, the command and storage tests, and the full Go suite with a 60-minute package timeout passed.
 
-## Actions after the map change
+## Actions in the viewer
 
 | Order | Control | Where the behaviour comes from |
 | --- | --- | --- |
@@ -47,5 +47,19 @@ Checked the seed-42 coop, movement and waiting in Chromium. A browser fixture wi
 | 2 | Go into | Offer the destinations the simulation makes available. Submit `ActionGoInto` for the selected destination. |
 | 3 | Go home | Submit `ActionGoHome` when offered. For all three journeys, take each further step only while the coordinator returns `ContinueWalk`. Show the updated view when travel pauses or finishes. |
 | 4 | Talk | Let the player choose an available listener. Show the words from `DialogueChoices` and submit the selected speech through the coordinator. Refresh the choices after the reply. |
+
+The Actions panel refreshes after each turn. A journey submits one step at a time with a new request ID. Stop walking ends the trip after the in-flight step. If someone comes up to talk, the viewer displays their message and opens their available lines. It puts the line matching `TalkAbout` first. A spoken line displays the reply and refreshes the conversation while the listener is available.
+
+## Graveyard art
+
+The same CC0 pack supplies two sideways figures for `lying_still` and `laid_out`, open and closed gate tiles, a headstone and grass. The gate and grave use their observed kinds and names. The viewer draws outdoor ground when the player's location line reads “You are in the graveyard.” Unseen squares remain dark. [Crop coordinates and transformations](../../cmd/slopview/assets/tiles/kenney-1bit/SOURCE.md)
+
+**Request for the simulation agent.** A perceived place kind on the square view would let the viewer select graveyard ground across changes in location wording. A gate detail and a grave detail would likewise support renamed objects. The current viewer uses only the player's observations for these choices.
+
+## Action and art checks
+
+Played the seed-28 mystery village in Chromium. The salesperson replied to “Hello.” and the conversation menu refreshed. Walk to reached the clerk in two steps. From the opening street, Go into reached the confectionery in three steps and Go home reached the living room in three. Tested the seeker's preferred reply against live dialogue choices using an injected seeker result. A browser fixture checked automatic menu opening and all six new art cases, including that unseen ground stays dark.
+
+Replayed and read the seed-42 base game (864 lines) and seed-28 funeral (247 lines). Both matched their recorded output. The funeral showed the graveyard arrival, the body laid out, burial and the named grave. Vet, the command tests and both passes of `sh scripts/check-smoke.sh` succeeded.
 
 Saved games are outside this first slice.

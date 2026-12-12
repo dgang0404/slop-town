@@ -5,3 +5,5 @@ Downloaded 11 December 2026 from [Kenney's upload](https://opengameart.org/conte
 [Archive](https://opengameart.org/sites/default/files/1bitpack_kenney_1.1.zip) SHA-256 `7ca44530b7e04ec06c63fcd90a14fe60ce5a1f998a41f33e7408e57226570d8e`.
 
 Each PNG here is a 16 × 16 crop from Tilesheet/monochrome_transparent_packed.png. The filename gives its zero-based column and row. The viewer tints the silhouettes.
+
+The two files ending in `-side.png` rotate the named crop 90 degrees counterclockwise for a person lying down. The gate uses 4,4 and 5,4, the headstone uses 0,14 and graveyard grass uses 5,0. All six use the same CC0 archive above.

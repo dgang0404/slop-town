@@ -85,6 +85,36 @@
       "label": "Bench",
       "image": "3-8.png",
       "color": "#cbac89"
+    },
+    "actor.laid_out": {
+      "label": "Laid out",
+      "image": "24-0-side.png",
+      "color": "#e4d9bd"
+    },
+    "actor.lying_still": {
+      "label": "Lying still",
+      "image": "25-1-side.png",
+      "color": "#acaeab"
+    },
+    "gate.open": {
+      "label": "Open graveyard gate",
+      "image": "4-4.png",
+      "color": "#c2b4a1"
+    },
+    "gate.closed": {
+      "label": "Closed graveyard gate",
+      "image": "5-4.png",
+      "color": "#c2b4a1"
+    },
+    "grave": {
+      "label": "Grave",
+      "image": "0-14.png",
+      "color": "#d7cabb"
+    },
+    "graveyard.floor": {
+      "label": "Graveyard ground",
+      "image": "5-0.png",
+      "color": "#788668"
     }
   }
 }
