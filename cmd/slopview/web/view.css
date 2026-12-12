@@ -64,3 +64,10 @@ dialog::backdrop { background: #09110ed9 }
   .pad { grid-column: 2; grid-row: 1 / span 2; margin: 0 }
   .controls p { margin: 0 }
 }
+
+#actions, #conversation { display: grid; gap: 8px }
+#actions label { display: grid; gap: 4px }
+#actions select { font: inherit; width: 100%; padding: 6px }
+#conversation:not(:empty), #stop { margin-top: 12px }
+#conversation button { text-align: left }
+#status { white-space: pre-line }

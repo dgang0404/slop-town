@@ -26,13 +26,15 @@ function sprite(key) {
 }
 
 function tileKey(thing) {
+  if (thing.kind === "door" && thing.name === "graveyard gate") return "gate." + thing.state;
+  if (thing.kind === "item" && thing.name.startsWith("grave of ")) return "grave";
   for (const key of [thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
     if (Object.hasOwn(tileset.tiles, key)) return key;
   }
   return "item";
 }
 
-function square(observed) {
+function square(observed, graveyard) {
   const cell = document.createElement("div");
   cell.className = "cell";
   cell.setAttribute("role", "cell");
@@ -45,9 +47,9 @@ function square(observed) {
     names.add(thing.detail === "you" ? "You" : thing.name);
   }
   if (!observed.in_sight) counts.set("unseen", 1);
-  else if (!things.length || observed.ground === "wall") counts.set(observed.ground, 1);
+  else if (!things.length || observed.ground === "wall") counts.set(graveyard && observed.ground === "floor" ? "graveyard.floor" : observed.ground, 1);
   cell.classList.toggle("fog", !observed.in_sight);
-  cell.classList.toggle("ground", counts.has("floor"));
+  cell.classList.toggle("ground", counts.has("floor") || counts.has("graveyard.floor"));
   cell.classList.toggle("player", things.some(thing => thing.detail === "you"));
   cell.style.gridTemplateColumns = "repeat(" + Math.ceil(Math.sqrt(counts.size)) + ", minmax(0,1fr))";
   const labels = [];
@@ -108,11 +110,12 @@ const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven
 const listFormat = new Intl.ListFormat("en-US", {type: "conjunction"});
 
 function draw(view) {
+  const graveyard = view.text.split("\n", 1)[0] === "You are in the graveyard.";
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
     row.setAttribute("role", "row");
-    for (const observed of squares) row.append(square(observed));
+    for (const observed of squares) row.append(square(observed, graveyard));
     return row;
   });
   el("map").replaceChildren(...rows);
@@ -138,25 +141,91 @@ function draw(view) {
   el("observation").scrollTop = 0;
 }
 
+function showConversation(option) {
+  const menu = el("conversation");
+  menu.replaceChildren();
+  if (!option) return;
+  const heading = document.createElement("strong");
+  heading.textContent = "Talk to " + option.label;
+  menu.append(heading);
+  for (const choice of option.lines) {
+    const button = document.createElement("button");
+    button.textContent = choice.Words;
+    button.onclick = () => startTurn("speak", option.target, choice.Line);
+    menu.append(button);
+  }
+  const close = document.createElement("button");
+  close.textContent = "Leave conversation";
+  close.onclick = () => menu.replaceChildren();
+  menu.append(close);
+}
+
+function drawActions(view) {
+  const panel = el("actions");
+  panel.replaceChildren();
+  const options = view.options || [];
+  for (const [key, title] of [["approach","Walk to"],["go_into","Go into"],["go_home","Go home"],["speak","Talk"]]) {
+    const choices = options.filter(o => o.key === key);
+    if (!choices.length) continue;
+    if (key === "go_home") {
+      const button = document.createElement("button");
+      button.textContent = title;
+      button.onclick = () => startTurn(key);
+      panel.append(button);
+      continue;
+    }
+    const select = document.createElement("select");
+    select.setAttribute("aria-label",title);
+    select.add(new Option(title + "…", ""));
+    choices.forEach((o,i) => select.add(new Option(o.label, String(i))));
+    select.onchange = () => {
+      if (!select.value || busy || pending) return;
+      const choice = choices[Number(select.value)];
+      select.value = "";
+      if (key === "speak") showConversation(choice);
+      else startTurn(key, choice.target);
+    };
+    panel.append(select);
+  }
+  showConversation(options.find(o => o.key === "speak" && o.target === view.listener));
+}
+
+let stopWalking = false;
+el("stop").onclick = () => { stopWalking = true; };
+
+function startTurn(key, target, line) {
+  if (!busy && !pending) submit({id:crypto.randomUUID(), key, target, line});
+}
+
 async function submit(turn) {
   if (busy) return;
   busy = true;
-  pending = turn;
+  stopWalking = false;
+  const journey = ["approach","go_into","go_home"].includes(turn.key);
   el("retry").hidden = true;
+  el("stop").hidden = !journey;
   try {
-    const response = await fetch("/turn", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(turn)});
-    if (!response.ok) {
-      if (response.status < 500) pending = null;
-      throw new Error((await response.text()).trim());
+    while (true) {
+      pending = turn;
+      const response = await fetch("/turn", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(turn)});
+      if (!response.ok) {
+        if (response.status < 500) pending = null;
+        throw new Error((await response.text()).trim());
+      }
+      const view = await response.json();
+      draw(view);
+      drawActions(view);
+      el("status").textContent = view.message || "";
+      pending = null;
+      if (!journey || !view.continue || view.listener || stopWalking) break;
+      turn = {...turn, id:crypto.randomUUID()};
     }
-    draw(await response.json());
-    pending = null;
-    el("status").textContent = "";
   } catch (err) {
     el("status").textContent = err.message;
     el("retry").hidden = !pending;
   } finally {
     busy = false;
+    el("stop").hidden = true;
   }
 }
 
@@ -170,7 +239,7 @@ controls.addEventListener("click", event => {
 });
 el("retry").onclick = () => { if (pending) submit(pending); };
 document.addEventListener("keydown", event => {
-  if (el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target.closest("select") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === " " && event.target.closest("button:not([data-key]),summary")) return;
   if (Object.hasOwn(keys,event.key)) {
     event.preventDefault();
@@ -194,6 +263,7 @@ try {
     el("legend").append(item);
   }
   draw(first);
+  drawActions(first);
   busy = false;
 } catch (err) {
   el("status").textContent = "Could not load the town. Reload to try again. " + err.message;

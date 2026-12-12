@@ -77,3 +77,40 @@ func TestVillageViewAndTurns(t *testing.T) {
 	}
 	check("GET", "/view", "", current)
 }
+
+// A seeker opens the same offered dialogue as a player-initiated exchange,
+// with the coordinator's suggested answer first.
+func TestSeekerPreferredReply(t *testing.T) {
+	c, err := newVillage(simulation.Scope{WorldID: "town", TimelineID: "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := simulation.Proposal{Scope: simulation.Scope{WorldID: "town", TimelineID: "main"}, Version: 1, RequestID: "approach", Action: simulation.ActionApproach, ByName: true, Args: simulation.ActionArgs{Target: "porter"}}
+	if result := c.Submit(player, p); result.Status != "accepted" {
+		t.Fatal(result.Message)
+	}
+	look := func(result simulation.Result) view {
+		t.Helper()
+		w := httptest.NewRecorder()
+		writeView(w, c, result, "")
+		var v view
+		if err := json.NewDecoder(w.Body).Decode(&v); err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	for _, o := range look(simulation.Result{}).Options {
+		if o.Key != simulation.ActionSpeak || len(o.Lines) < 2 {
+			continue
+		}
+		preferred := o.Lines[len(o.Lines)-1]
+		got := look(simulation.Result{TalkWith: o.Target, TalkAbout: preferred.Line})
+		for _, menu := range got.Options {
+			if menu.Key == simulation.ActionSpeak && menu.Target == got.Listener && got.Listener == o.Target && menu.Lines[0] == preferred && len(menu.Lines) == len(o.Lines) {
+				return
+			}
+		}
+		t.Fatal("seeker dialogue did not prioritize the suggested response")
+	}
+	t.Fatal("expected a listener with multiple choices")
+}
