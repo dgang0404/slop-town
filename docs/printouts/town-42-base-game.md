@@ -383,7 +383,7 @@ Enter a number, or type cancel or another command to move on.
 > cancel
 Cancelled.
 
-> wait until noon
+> keep waiting
 
 You wait.
 Kenji Moreau comes back into view, to the south.
@@ -392,11 +392,8 @@ Lina Rossi goes out of sight.
 You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).
 Imani Kowalski goes out of sight.
 Lina Rossi comes back into view, to the north.
-You stop waiting. Lina Rossi passes close by.
-
-> wait until noon
-
-You wait.
+Kenji Moreau comes back into view, to the south.
+Kenji Moreau goes out of sight.
 Lina Rossi goes out of sight.
   • To the north: the baker and the porter.
   • The baker is smiling.
@@ -495,33 +492,33 @@ You go out onto the street.
 > wait until afternoon
 
 You wait.
+You notice Luis Moreau here, a familiar face.
+Luis Moreau goes out of sight.
+Luis Moreau comes back into view, to the north.
 You stop waiting. Luis Moreau passes close by.
-  • Familiar face: Luis Moreau.
 
 > time
-Day 1 of spring, year 1, 11:57 (around noon).
+Day 1 of spring, year 1, 12:18 (around noon).
 
 > walk to the mint planter
 
 You walk toward the mint planter.
+  • To the south: Luis Moreau.
 You reach the mint planter.
+  • Inside the bakery: the baker and the porter.
 
 > examine the mint planter
 
 You find the mint planter putting out new leaves, a brass watering spout over the soil.
-  • In the bakery doorway: the baker, the porter, and Luis Moreau.
 
 > wait an hour
 
 You wait.
-You stop waiting. Luis Moreau passes close by.
-  • Inside the bakery: the baker and the porter.
-  • In the bakery doorway: Luis Moreau.
+  • Beside you: the baker and the porter.
 
 > examine the mint planter
 
 You find the mint planter putting out new leaves, a brass watering spout over the soil.
-  • Beside you: Luis Moreau.
 
 > what can I do here?
 Available actions
@@ -558,18 +555,19 @@ Available actions
   examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
   harvest the mint planter // pick what has grown
-  walk to the baker // walk over there
   examine the baker // take a closer look
-  walk to the porter // walk over there
+  greet the baker // say hello
+  talk to the baker // choose something to say
+  give my number to the baker // let them phone you
   examine the porter // take a closer look
+  greet the porter // say hello
+  talk to the porter // choose something to say
+  give my number to the porter // let them phone you
   walk to the prep bench // walk over there
   examine the prep bench // take a closer look
   walk to the carrot // walk over there
   examine the carrot // take a closer look
   examine the street phone // take a closer look
-  examine Luis Moreau // take a closer look
-  greet Luis Moreau // say hello
-  talk to Luis Moreau // choose something to say
   call the police station // phone them
   wait // let a little time pass
   rest // sit down and get your breath back
@@ -579,7 +577,6 @@ Available actions
 > harvest the mint planter
 
 You harvest a mint sprig from the mint planter. The mint planter is now cut back to short stems.
-  • To the south: Luis Moreau.
 
 > walk to the clerk
 
@@ -589,7 +586,6 @@ You reach the clerk. The clerk looks up and sees it's you.
 > give the mint sprig to the clerk
 
 You give the mint sprig to the clerk. The clerk smiles and hands you the pocket mirror. You carry the pocket mirror.
-  • Luis Moreau goes out of sight.
 
 > tasks
 Nobody is waiting on you for anything now.
@@ -609,13 +605,13 @@ You are on the street.
   • You carry the pocket mirror.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the mint planter with clipped stems.
+  • To the north: the baker, the porter, and the street phone.
   • In the painted food basket: the carrot.
-  • To the north: the street phone.
   • To the southeast: the closed Moreau door at number 2.
-  • Familiar faces: the clerk and the guest.
+  • Familiar faces: the clerk, the guest, the baker, and the porter.
 
 .  .             # ? ?
-y  .             ? ? ?
+y  aa            ? ? ?
 .  T             # ? ?
 aa @             # ? ?
 +  c*            + ? ?
@@ -708,7 +704,7 @@ Cancelled.
 
 You wait.
 Caspian Osei goes out of sight.
-It is evening now. The mint planter is now putting out new leaves.
+It is evening now.
   • Imani Kowalski comes back into view, to the south.
 
 > wait until evening
@@ -721,7 +717,7 @@ It is already evening.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street.
+The day so far: I brought the clerk what he'd asked for.
 
 > wait until late evening
 
@@ -730,7 +726,7 @@ You wait.
 Imani Kowalski goes out of sight.
 Julia Achterberg comes back into view, to the south.
 Julia Achterberg goes out of sight.
-It is late evening now.
+It is late evening now. The mint planter is now putting out new leaves.
 
 > time
 Day 1 of spring, year 1, 20:00 (late evening).
@@ -764,7 +760,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
-Looking back on the day: I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The evening passed pleasantly on the street.
+Looking back on the day: I brought the clerk what he'd asked for. The evening passed pleasantly on the street.
 You wake up. You slept well.
 
 > time
@@ -884,5 +880,5 @@ Chapter 1 — A familiar town
 “All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
-I brought the clerk what he'd asked for. The afternoon passed pleasantly on the street. The evening passed pleasantly on the street. The night passed peacefully at home.
+I brought the clerk what he'd asked for. The evening passed pleasantly on the street. The night passed peacefully at home.
 ```

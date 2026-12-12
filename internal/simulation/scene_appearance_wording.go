@@ -37,6 +37,10 @@ func (b *Town) catalogEntityAppearance(e SpatialEntity, regrowth bool) (label, g
 		return label, "C", b.phrase("visible-state-closed", "closed")
 	case Actor:
 		name := e.Name
+		if e.Dead && b.deadLaidOut() {
+			label = b.fillPhrase("visible-label-laid-out", name+", laid out", map[string]string{"name": name})
+			return label, "a", b.phrase("visible-state-laid-out", "laid out") // laying_out.go
+		}
 		if e.Dead {
 			label = b.fillPhrase("visible-label-lying-still", name+" lying still", map[string]string{"name": name})
 			return label, "a", b.phrase("visible-state-lying-still", "lying still")

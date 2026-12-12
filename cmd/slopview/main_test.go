@@ -4,6 +4,7 @@ package main
 import (
 	"encoding/json"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -36,7 +37,11 @@ func TestVillageViewAndTurns(t *testing.T) {
 		if err := d.Decode(&got); err != nil {
 			t.Fatal(err)
 		}
-		if got.Grid == "" || got.Grid != want.Grid || got.Text != want.Text {
+		squares, err := reference.Squares(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got.SquareView, squares) || got.Text != want.Text {
 			t.Fatalf("%s %s did not match the player's observation", method, path)
 		}
 	}
@@ -46,11 +51,21 @@ func TestVillageViewAndTurns(t *testing.T) {
 	}
 	check("GET", "/view", "", initial)
 	p := simulation.Proposal{Scope: scope, Version: 1, RequestID: "1", Action: simulation.ActionMove, Args: simulation.ActionArgs{Direction: simulation.South}}
-	moved := reference.Submit(player, p).Observation
+	reference.Submit(player, p)
+	moved, err := reference.Observe(player)
+	if err != nil {
+		t.Fatal(err)
+	}
 	check("POST", "/turn", `{"id":"1","key":"south"}`, moved)
 	check("POST", "/turn", `{"id":"1","key":"south"}`, moved)
 	p.RequestID, p.Action, p.Args = "2", simulation.ActionWait, simulation.ActionArgs{}
-	check("POST", "/turn", `{"id":"2","key":"wait"}`, reference.Submit(player, p).Observation)
+	reference.Submit(player, p)
+	waited, err := reference.Observe(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("POST", "/turn", `{"id":"2","key":"wait"}`, waited)
+	check("POST", "/turn", `{"id":"1","key":"south"}`, waited)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, httptest.NewRequest("POST", "/turn", strings.NewReader(`{"id":"3","key":"profile"}`)))
 	if w.Code != 400 {

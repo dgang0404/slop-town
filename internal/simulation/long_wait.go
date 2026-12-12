@@ -38,7 +38,7 @@ func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFai
 // In a sized town, it also says who came, as “ Ruth Ali comes up to
 // you.”, and someone the waiter already knows stops it only by coming right
 // up to them (foundation.go).
-func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []Event, scene Scene) (bool, string) {
+func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []Event, scene Scene, tick int64) (bool, string) {
 	if b.addressed(actorID, events) {
 		return true, ""
 	}
@@ -72,6 +72,9 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 				return manhattanDistance(at.Entities[actorID].Placement.Cell, at.Entities[t.Ref].Placement.Cell) <= close
 			}
 			if near(b) && (!earlier.hasTarget(t.Ref) || !near(before)) {
+				if b.sized() && b.isTownsfolk(t.Ref) && b.seeking(t.Ref, tick) == actorID {
+					continue // Coming to see you: what they say stops the wait, not their walking up (seek.go).
+				}
 				if b.sized() {
 					name := t.Name // As the waiter sees them.
 					if !b.isTownsfolk(t.Ref) {
@@ -82,6 +85,9 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 					}
 					if b.sized() && (b.bigTown() || b.onBeat(t.Ref)) && b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
 						continue // A busy street: only someone who matters to you stops a wait (long_wait.go).
+					}
+					if b.sized() && b.isTownsfolk(t.Ref) && !b.catchesPasser(actorID, t.Ref, tick) {
+						continue // Going by unnoticed (passing_by.go).
 					}
 					if b.sized() && b.isTownsfolk(t.Ref) {
 						who := capitalized(name) // Out on their day, passing by, not coming to you (passing_by.go).
@@ -104,6 +110,9 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
 	if b.sized() && (entry.Action == SightAttack || entry.Action == ActionListen && (entry.Sound == Scuffle || entry.Sound == ShoutForHelp)) {
 		return true // A fight, or a shout for help (fight.go).
+	}
+	if b.sized() && (entry.Action == SightArrest || entry.Action == SightCarried) {
+		return true // Someone taken away, in sight (arrest.go; step 11 of food-and-sleep.md).
 	}
 	if entry.Confessed != "" || entry.Sympathy != "" {
 		return true // A confession overheard (confide.go), or sympathy offered nearby (grief.go).
@@ -140,7 +149,7 @@ func (b *Town) addressed(actorID string, events []Event) bool {
 		case e.Kind == "letter_delivered" && e.ActorID == actorID, e.Kind == "actor_released" && e.ActorID == actorID:
 			return true
 		case e.ActorID == actorID:
-		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed" || e.Kind == "officer_came" || e.Kind == "actor_attacked" || e.Kind == "actor_arrested":
+		case e.Kind == "actors_conversed" || e.Kind == "actor_introduced" || e.Kind == "call_answered" || e.Kind == "call_missed" || e.Kind == "officer_came" || e.Kind == CameToSee || e.Kind == "actor_attacked" || e.Kind == "actor_arrested":
 			if e.Payload.Target == actorID {
 				return true
 			}

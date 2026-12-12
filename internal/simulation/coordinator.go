@@ -48,6 +48,7 @@ const (
 	ActionGoHome       ActionKind = "go_home"
 	ActionGoOut        ActionKind = "go_out"
 	ActionSleep        ActionKind = "sleep"
+	ActionNap          ActionKind = "nap" // A short sleep of 1 to 4 hours (sleep_length.go).
 	ActionGoInto       ActionKind = "go_into"
 	ActionTravel       ActionKind = "travel"
 	ActionAskTable     ActionKind = "ask_table"
@@ -64,7 +65,7 @@ type ActionArgs struct {
 	Container string     `json:"container,omitempty"` // Destination of a put, or the person given an item.
 	Body      string     `json:"body,omitempty"`
 	Speech    SpeechLine `json:"speech,omitzero"`
-	Minutes   int        `json:"minutes,omitempty"` // Turns left in a long wait, counting this one.
+	Minutes   int        `json:"minutes,omitempty"` // Turns left in a long wait, counting this one; or how long to sleep or nap (sleep_length.go).
 	Until     string     `json:"until,omitempty"`   // Time of day a long wait ends at, on the minute clock.
 	Place     string     `json:"place,omitempty"`   // Where an accusation says it happened: PlaceStreet or PlaceHome.
 	Weapon    string     `json:"weapon,omitempty"`  // The weapon an accusation names.
@@ -119,6 +120,8 @@ type Result struct {
 	ContinueWalk   bool        `json:"continue_walk,omitempty"`
 	Busy           bool        `json:"busy,omitempty"`       // This turn carried on a long action started earlier.
 	Remembered     []RecapLine `json:"remembered,omitempty"` // Memories the player recalled on seeing someone (remember.go).
+	TalkWith       string      `json:"talk_with,omitempty"`  // Someone who came to see the actor and is waiting for an answer (seek.go).
+	TalkAbout      SpeechLine  `json:"talk_about,omitzero"`  // The line that answers why they came.
 }
 
 // Event is a developer-facing record. ParentID points to an earlier event
@@ -511,6 +514,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.arrestSeenMessage(e)
 				}
 			}
+			if e.Kind == BodyCarried && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightCarried }) {
+				result.Message += "\n" + nextTown.carriedSeenMessage(e) // laying_out.go
+			}
 			if e.Kind == "forms_practised" && e.ActorID != actorID && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightForms }) {
 				result.Message += "\n" + nextTown.formsSeenMessage(e) // master.go
 			}
@@ -520,6 +526,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if e.Kind == "officer_came" && e.Payload.Target == actorID {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // alarm.go
+			}
+			if e.Kind == CameToSee && e.Payload.Target == actorID {
+				interrupted = true
+				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
+				result.TalkWith, result.TalkAbout = e.ActorID, cameAbout(e.Payload.Verdict)
 			}
 		}
 		if line := nextTown.dutyCall(town, actorID); line != "" {
@@ -568,7 +579,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		if p.Action == ActionWait {
-			noticed, why := nextTown.waitNoticed(town, scope, actorID, events, scene)
+			noticed, why := nextTown.waitNoticed(town, scope, actorID, events, scene, next.Tick())
 			noticed = noticed || interrupted
 			var stop string
 			result.ContinueWalk, stop = nextTown.continueWait(p, next.Tick(), noticed, why)
@@ -577,10 +588,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			result.Message += stop
 		}
-		if p.Action == ActionSleep && primary.kind == "actor_moved" {
+		if (p.Action == ActionSleep || p.Action == ActionNap) && primary.kind == "actor_moved" {
 			result.ContinueWalk = !interrupted // On the way to bed: sleep once there (readable.go).
 		} else if nextTown.MinuteClock && nextTown.ClockRules >= longActionsOnTownTime {
-			busy, more, stop := nextTown.trackLongAction(town, actorID, p.Action, next.Tick(), interrupted || nextTown.addressed(actorID, events))
+			busy, more, stop := nextTown.trackLongAction(town, actorID, p.Action, p.Args.Minutes, next.Tick(), interrupted || nextTown.addressed(actorID, events))
 			result.Busy, result.ContinueWalk = busy, result.ContinueWalk || more
 			result.Message += stop
 		}

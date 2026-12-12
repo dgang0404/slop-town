@@ -12,45 +12,61 @@ async function request(path, options) {
   return response;
 }
 
-function sprite(symbol) {
-  const tile = tileset.symbols[symbol];
+function sprite(key) {
+  const tile = tileset.tiles[key];
   const icon = document.createElement("span");
   if (tile) {
     icon.className = "sprite";
     icon.style.setProperty("--image", 'url("/' + tileset.directory + tile.image + '")');
     icon.style.setProperty("--tint", tile.color);
   } else {
-    icon.textContent = symbol;
+    icon.textContent = key;
   }
   return icon;
 }
 
-function square(symbols) {
+function tileKey(thing) {
+  for (const key of [thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
+    if (Object.hasOwn(tileset.tiles, key)) return key;
+  }
+  return "item";
+}
+
+function square(observed) {
   const cell = document.createElement("div");
   cell.className = "cell";
   cell.setAttribute("role", "cell");
-  cell.classList.toggle("fog", symbols === "?");
-  cell.classList.toggle("ground", symbols === ".");
-  cell.classList.toggle("player", symbols.includes("@"));
+  const things = observed.in_sight ? observed.things || [] : [];
   const counts = new Map();
-  for (const symbol of symbols) counts.set(symbol, (counts.get(symbol) || 0) + 1);
+  const names = new Set();
+  for (const thing of things) {
+    const key = tileKey(thing);
+    counts.set(key, (counts.get(key) || 0) + 1);
+    names.add(thing.detail === "you" ? "You" : thing.name);
+  }
+  if (!observed.in_sight) counts.set("unseen", 1);
+  else if (!things.length || observed.ground === "wall") counts.set(observed.ground, 1);
+  cell.classList.toggle("fog", !observed.in_sight);
+  cell.classList.toggle("ground", counts.has("floor"));
+  cell.classList.toggle("player", things.some(thing => thing.detail === "you"));
   cell.style.gridTemplateColumns = "repeat(" + Math.ceil(Math.sqrt(counts.size)) + ", minmax(0,1fr))";
   const labels = [];
-  for (const [symbol, count] of counts) {
+  for (const [key, count] of counts) {
     const chip = document.createElement("span");
     chip.className = "chip";
     chip.setAttribute("aria-hidden", "true");
-    chip.append(sprite(symbol));
+    chip.append(sprite(key));
+    const badge = count > 12 ? "12+" : "×" + count;
     if (count > 1) {
       const number = document.createElement("span");
       number.className = "count";
-      number.textContent = "×" + count;
+      number.textContent = badge;
       chip.append(number);
     }
-    labels.push((tileset.symbols[symbol]?.label || symbol) + (count > 1 ? " ×" + count : ""));
+    labels.push((tileset.tiles[key]?.label || key) + (count > 1 ? " " + badge : ""));
     cell.append(chip);
   }
-  cell.title = labels.join(", ");
+  cell.title = [...new Set([...labels, ...names])].join(", ");
   cell.setAttribute("aria-label", cell.title);
   return cell;
 }
@@ -92,11 +108,11 @@ const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven
 const listFormat = new Intl.ListFormat("en-US", {type: "conjunction"});
 
 function draw(view) {
-  const rows = view.grid.trim().split("\n").map(line => {
+  const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
     row.setAttribute("role", "row");
-    for (const symbols of line.trim().split(/\s+/)) row.append(square(symbols));
+    for (const observed of squares) row.append(square(observed));
     return row;
   });
   el("map").replaceChildren(...rows);
@@ -171,10 +187,10 @@ try {
   ]);
   tileset = config;
   el("credit-text").textContent = credits.trim();
-  for (const [symbol, tile] of Object.entries(tileset.symbols)) {
+  for (const [key, tile] of Object.entries(tileset.tiles)) {
     const item = document.createElement("span");
-    item.className = "legend-item" + (symbol === "?" ? " fog" : "");
-    item.append(sprite(symbol), tile.label);
+    item.className = "legend-item" + (key === "unseen" ? " fog" : "");
+    item.append(sprite(key), tile.label);
     el("legend").append(item);
   }
   draw(first);

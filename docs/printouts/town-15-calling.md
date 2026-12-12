@@ -4,11 +4,9 @@
 
 Grief and sympathy differ by person. On the first evening Arjun Walsh is killed at the far end of Willowbank Street. It was played again at the old-save clean-up (11 December 2026), at version 269. Since the street gained its police station, Arjun's husband, Ivan Walsh, is its constable, and that changes the day.
 
-The player wakes in the afternoon, waits for the morning and finds Arjun still lying in the street. Ivan isn't at home: he's at work in the police station, and "looks tired, and keeps busy". The player goes in and tells him, "I heard about Arjun. I'm sorry." He answers in his own way of grieving, "I'm keeping busy. It helps.", and the player stays the day with him there. The story keeps it: "Word came that Arjun Walsh had died. I told Ivan Walsh I was sorry for his loss. Nothing happened all afternoon at the police station."
+The player wakes in the afternoon and waits for the morning. Arjun was found at seven, and by the time the player comes out at eight, Ivan has carried him home to be laid out ([food and sleep, step 13](../plans/food-and-sleep.md)), so the street is empty. Ivan isn't at home: he's at work in the police station, and "looks tired, and keeps busy". The player goes in and tells him, "I heard about Arjun. I'm sorry." He answers in his own way of grieving, "I'm keeping busy. It helps.", and the player stays the day with him there. The story keeps it: "Word came that Arjun Walsh had died. I told Ivan Walsh I was sorry for his loss."
 
-**Nobody calls.** The day after a death, some townsfolk call on the bereaved, drawn from the seed. They go only to the bereaved's home, between ten and four. Before the police station, Ivan was at home and Ingrid Castillo came: "I'm so sorry about Arjun." Now he's at the station all day, so nobody calls on him. A bereaved person who goes to work is never called on.
-
-**For the owner.** Should callers find someone grieving at their work, or should a bereaved worker stay home that day? Until that's decided, this printout no longer shows a call.
+**Ingrid calls at the station.** The day after a death, some townsfolk call on the bereaved, drawn from the seed, between ten and four. Since the owner's decision of 11 December 2026, callers find the bereaved wherever they're likely to be ([food and sleep, step 12](../plans/food-and-sleep.md)). Ivan is on shift, so Ingrid Castillo looks for him at the police station and finds him there. The player's wait stops for it: "You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry about Arjun.” Ivan Walsh answers, “There's a lot to see to. But it's kind of you.”" The story keeps it: "I heard Ingrid Castillo offer sympathy."
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
@@ -115,7 +113,6 @@ Day 2 of spring, year 1, 8:00 (morning).
 You go out onto the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • In the bakeshop doorway: the cook and the steward.
-  • To the south: Arjun Walsh (lying still).
 
 > look
 You are on the street.
@@ -124,12 +121,12 @@ You're hungry. You're irritable.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
   • In the laying coop: a nugget egg, two wing eggs, a hamburger egg, a meatball egg, a steak egg, a meatloaf egg, a turkey leg egg, and three roast turkey eggs.
-  • To the south: the open painted food stand, the open laying coop, the street phone, and Arjun Walsh (lying still).
+  • To the south: the open painted food stand, the open laying coop, and the street phone.
   • To the west: the dry mint planter.
   • In the bakeshop doorway: the cook and the steward.
   • In the painted food stand: the pear.
   • To the southwest: the closed Murphy door.
-  • Familiar faces: the clerk, the guest, the cook, the steward, and Arjun Walsh (married to Ivan Walsh, a trans man).
+  • Familiar faces: the clerk, the guest, the cook, and the steward.
 
 aa .            ?   ? ?
 .  .            #   ? .
@@ -139,11 +136,11 @@ y  @            /aa * T
 ?  ***********c ?   ? ?
 ?  .            ?   ? ?
 ?  .            ?   ? ?
-?  a            ?   ? ?
+?  .            ?   ? ?
 
-> walk to arjun walsh
+> go into the police station
 
-You walk toward Arjun Walsh.
+You walk toward the police station.
   • Inside the bakeshop: a closed chest.
   • To the southeast: the closed Castillo door.
   • To the southeast: the closed door of the sweet shop.
@@ -152,13 +149,6 @@ You walk toward Arjun Walsh.
   • To the southwest: the closed Walsh door.
   • To the southwest: the closed door of number 7.
   • To the southeast: the closed door of number 8.
-You reach Arjun Walsh.
-  • To the southeast: the closed door of number 10.
-  • To the southwest: the closed door of number 9.
-
-> go into the police station
-
-You walk toward the police station.
 You go into the police station.
   • To the east: a shelf.
   • Beside you: a station phone and Ivan Walsh.
@@ -196,16 +186,22 @@ Cancelled.
 > wait until evening
 
 You wait.
+You stop waiting. Ingrid Castillo passes close by.
+  • Familiar face: Ingrid Castillo (the confectioner at the sweet shop).
+
+> wait until evening
+
+You wait.
+You stop waiting. You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry about Arjun.” Ivan Walsh answers, “There's a lot to see to. But it's kind of you.”
+
+> wait until evening
+
+You wait.
+Ingrid Castillo goes out of sight.
 It is evening now.
 
-> wait until evening
-It is already evening.
-
-> wait until evening
-It is already evening.
-
 > story
-The day so far: Word came that Arjun Walsh had died. I told Ivan Walsh I was sorry for his loss. Nothing happened all afternoon at the police station.
+The day so far: Word came that Arjun Walsh had died. I told Ivan Walsh I was sorry for his loss. Nothing happened all morning at the police station. I heard Ingrid Castillo offer sympathy. Nothing happened all afternoon at the police station.
 
 > quit
 ```

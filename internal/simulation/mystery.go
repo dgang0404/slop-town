@@ -146,6 +146,10 @@ type Mystery struct {
 	FoundTick int64  `json:",omitempty"` // When the body was found.
 	Outcome   string `json:",omitempty"` // taken, owned_up or got_away.
 	OwningUp  bool   `json:",omitempty"` // The culprit is on their way to own up.
+	// Laying out (laying_out.go).
+	Bearer  string       `json:",omitempty"` // The officer on their way for the body.
+	LaidOut int64        `json:",omitempty"` // When the body was laid out at home.
+	FellAt  CellPosition `json:",omitzero"`  // Where a body carried home off the street had lain.
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.

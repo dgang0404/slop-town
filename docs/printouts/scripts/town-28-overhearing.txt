@@ -30,9 +30,14 @@ time
 wait until morning
 time
 go out
+walk to the fischer door
+walk to the kim door
+knock on the kim door
 walk to pablo kim
 look
 examine pablo kim
+go out
+walk to the copper kettle
 examine the copper kettle
 take the copper kettle
 wait 60

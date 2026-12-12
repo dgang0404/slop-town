@@ -53,13 +53,18 @@ Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and c
 
 8. ~~**Sleep quality.**~~ Worked out from the day, with guilt by nature, a boost on a 5 and an ailment on a 1. Built 11 December 2026.
 9. ~~**Practice made to count.**~~ Sleep makes the day's practice count, and food fuels hard work. Built 11 December 2026.
-10. **Sleep length.** Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake.
-11. **Waits.** Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting.
-12. **Seeking someone out.** Townsfolk come to the player and to each other.
+10. ~~**Sleep length.**~~ Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake. Built 11 December 2026.
+11. ~~**Waits.**~~ Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting. Built 11 December 2026, except what someone who comes up does next, which waits for step 12.
+12. ~~**Seeking someone out.**~~ Townsfolk come to the player and to each other, wherever they're likely to be. Built 11 December 2026.
 13. **The dead.** Laying-out, then a funeral.
 
 Owner decisions of 11 December 2026, from re-recording the printouts:
-- **Callers find the bereaved wherever they are.** Today callers go only to the bereaved's home, so someone grieving who goes to work is never called on (town-15-calling). Callers should find them at work, in a park or wherever they are. This belongs with step 12.
+- **Callers find the bereaved wherever they are.** Callers used to go only to the bereaved's home, so someone grieving who went to work was never called on (town-15-calling). Callers should find them at work, in a park or wherever they are. Built with step 12.
+- **The dead (step 13), the owner's answers of 11 December 2026.**
+  - **The officer and the family carry the body home.** An officer comes when a body is found, looks it over, and carries it home with the family's help, within a couple of hours. It can still be examined at home, so the mystery's clue on the body isn't lost.
+  - **A graveyard.** The funeral is held at a graveyard on the street, where the grave stays afterwards. Only towns with death in them get one.
+  - **Nothing fixed from the sandbox (the owner, 11 December 2026).** In general, nothing should be fixed if it dates from early development in the bakery sandbox, which the game is past. Timings and routines come from seeded ranges, or vary by person. Leftovers found along the way are listed for the owner rather than all changed at once. One so far: a seeker looks for someone at the bakery when they're neither at work nor at home (step 12).
+  - **Nothing on a fixed day.** Three days felt tight and forced, for the funeral and for the trail going cold. The funeral should come naturally, on a day drawn from a range, and the culprit's reckoning shouldn't run to a fixed three days either.
 - **Seeing someone arrested is a moment of the story,** for the one taken and for whoever sees it (town-28-overhearing). A small fix, to be made alongside step 8.
 
 After food and sleep: [story pulls](narration-engine.md), [hobbies and play](hobbies-and-play.md) and [the terminal](terminal.md), in an order for the owner to choose.
@@ -333,3 +338,146 @@ Tests:
 Printouts: every printout replays unchanged.
 
 Checks: `go test ./...` passed. Every printout replays exactly, and the base-game printout was checked again. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Step 10 — sleep length (11 December 2026)
+
+How long someone sleeps now matters (`sleep_length.go`). The same rules hold for the player and the townsfolk, and nothing is shown as a number.
+- **A nap.** `nap`, or `nap 2` up to `nap 4`, lies down in your own bed for 1 to 4 hours, an hour if you don't say.
+  - It's sleep: a napper sees and hears nothing, as at night.
+  - It rests the legs, as resting does.
+  - It isn't a night: it doesn't settle the day's practice, change how the night will go, or start a new day for hunger.
+  - It counts partly toward a day's sleep: each hour napped puts off exhaustion by two.
+  - “You settle down for a nap.” and “You wake from your nap.”
+- **How long a night lasts.** `sleep` is still eight hours. `sleep 10` chooses from 5 to 14.
+- **Groggy.** Waking after more than 10 hours asleep: “You've slept too long.”, then “You're groggy.” for the first three hours awake. Senses are duller: what someone notices drops by four points out of 20.
+- **Exhausted.** A whole day awake: “You're exhausted.” A night's sleep puts it right, and a nap holds it off a while. While exhausted, someone:
+  - tires sooner on the street, as hunger makes them;
+  - takes twice as long over slow work: kneading and watering;
+  - notices less, as when groggy;
+  - misses about half of what's said near them: overheard talk is caught as talk, without the words.
+- **A short night.** Waking from under four hours asleep, by a knock or otherwise, counts as a nap toward being exhausted, not as a night.
+- **Not yet.**
+  - Townsfolk keep their hours, so none oversleeps or has a short night: across six seeds over a week, their nights ran from 5 hours 21 minutes to 9 hours 29 minutes. They don't nap yet.
+  - Being exhausted doesn't slow walking itself.
+  - Missing words applies to overheard talk, not to someone speaking to you directly.
+  - The developer profile doesn't show any of it, as it doesn't show hunger.
+
+No new content version: a sized town plays by these rules from its next turn.
+
+Tests:
+- `TestSleepLengthRules` checks:
+  - eleven hours asleep leaves someone groggy, and eight puts exhaustion right;
+  - two hours counts as a nap;
+  - a day awake exhausts someone, but a minute short of it doesn't;
+  - exhausted, kneading takes twice as long and resting doesn't;
+  - a four-hour nap after a day awake puts exhaustion off;
+  - about half of what's said is missed;
+  - grogginess dulls the senses and lifts after three hours.
+- `TestNappingAndOversleeping` plays it as the player. It checks that:
+  - a nap of 5 hours and nights of 4 or 15 are refused;
+  - a two-hour nap sleeps two hours, leaves the day and the night's quality alone, and counts toward rest;
+  - eleven hours' sleep ends “You've slept too long.” and “You're groggy.” is felt, through a save;
+  - a day awake after it is felt as “You're exhausted.”, while every townsperson, the street cast and the law slept and is neither.
+
+Found playing it live: walking to bed for a nap started the nap's time on the way, so the player never lay down. Walking to bed now goes on until the player is there, as it does for `sleep`.
+
+Printouts: every printout was replayed. Two changed, and they were checked. In the master and the culprit taken, the player stays up from seven on the first morning until after eight on the second, and now feels “You're exhausted.” beside “You're hungry.”, and the journal says “I was exhausted.” The other thirteen replay exactly, the base game among them.
+
+Checks: `go test ./...` passed (simulation about 34 minutes, sharing the machine). Every printout was replayed, and the base-game printout was read again. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+## Step 11 — waits (11 December 2026)
+
+A wait now stops for what's noticed. The same rule holds for anyone waiting.
+- **Passers-by are caught by perception** (`passing_by.go`).
+  - A townsperson passing close stops a wait only if the one waiting notices them. It's a roll on how sharp their senses are, out of 20, drawn from the seed each time someone comes close.
+  - Someone they know is easier to catch, by four. Family, or someone they like, is easier by eight.
+  - Groggy or exhausted, the senses are duller (step 10), so more people go by unnoticed.
+  - Someone passing unnoticed is still seen in view as before. Only the wait goes on.
+  - The busy-street rule of a big town still holds: there, only someone who matters stops a wait at all.
+- **Things happening still stop a wait every time:** being spoken to or called, someone coming into your home, a fall, a fight, a shout for help. Seeing someone taken away is now one of them: “Julia Achterberg takes Caspian Osei away to the police station. You stop waiting.” (`long_wait.go`).
+- **Keeping on waiting.** When a wait stops early, `keep waiting` goes on with it: until the same time of day, or for the minutes that were left (`cmd/sloptown/keep_waiting.go`). This works even after a word with whoever stopped it. Another wait replaces it, and a wait that ran its course leaves nothing to keep on with: “You aren't in the middle of a wait.”
+- **Not yet: what someone who comes up does next.** Townsfolk don't yet set out to find anyone (step 12), so nobody comes up to the player on purpose. An officer coming to a shout or to arrest someone already ends a wait with what they do. Holding a wait until whoever came up has said what they came for belongs with the seekers of step 12.
+
+Tests:
+- `TestPassersByCaughtByPerception` checks that duller senses catch fewer passers-by than sharp ones, that someone known is easier to catch, and that the sharpest eyes catch everyone.
+- `TestWaitsPassPeopleYouKnow` and `TestWaitsStopForThoseWhoComeClose` now give the player the sharpest eyes, so they still check where someone must be to stop a wait.
+- `TestKeepWaiting` checks that a stopped wait until noon goes on as “wait until noon” and a stopped 40-minute wait as “wait 39”, once only, and that a wait that ran its course can't be kept on with.
+
+Printouts: every printout was replayed. Eight changed, and their changes were read:
+- **Base game and magic:** Lina Rossi still stops the first wait for noon. After talking with her, the script now says `keep waiting` in place of a second “wait until noon”, and a third, now redundant, is gone. Luis Moreau then goes by unnoticed in the afternoon, so the rest of the day shifts a little: the mint's new leaves are told in the late evening, and the recap no longer has an afternoon of its own.
+- **The culprit taken:** two passers-by go unnoticed, so two now-redundant “wait until evening” lines are gone from the script. Seeing Caspian taken away stops the wait.
+- **Overhearing:** seeing Leila taken away stops the wait.
+- **A fight and turning back time:** the constable reaches the player during the wait without first being noticed passing, and the arrest ends it.
+- **Taken away and joining the law:** a few passers-by go unnoticed, so waits run longer. The joining-the-law player now reaches the station at about twenty past nine, and its summary says so.
+- The other seven replay exactly.
+
+Checks: the terminal's tests and the simulation's wait, sleep and arrest tests passed. No saved state changed, so the full suite wasn't run again. Every printout replays exactly as recorded here.
+
+## Step 12 — seeking someone out (11 December 2026)
+
+The owner's decisions for this step, of 11 December 2026:
+- **Why they come: both.** Some come to chat or share news, some to ask a favour, by their nature and the seed.
+- **The talk menu opens.** When someone comes up to the player and speaks, the player's choices of what to say back are shown at once.
+- **Rarely.** Only people who like you, each at most once a day, and more often from outgoing people.
+- **The same rule for townsfolk.** They seek out friends and partners the same way, wherever they are.
+
+What was built (`seek.go`):
+- **Where someone is likely to be.** At work on their shift; at home before nine, from six in the evening, or while they're in mourning; otherwise at the bakery. A seeker goes there: into a shop, or to a home's front door, where they knock. Someone in sight on the way is walked up to.
+- **Missed encounters.** If the person isn't there, or nobody answers the door, the seeker gives up and goes home. Nothing makes them meet.
+- **Who seeks whom.** A townsperson's daily outing may now be a person rather than a place (`outings.go`).
+  - A partner living elsewhere is sought wherever they are, not only at their home.
+  - Now and then someone also seeks out a person they like, the player as much as anyone. The chance on a given day is drawn from the seed: about one in four for an outgoing person, one in eight in between, one in twenty for an introvert. One person at most, a day.
+  - Found, they stay a while with that person, as they would at the bakery, and keep near them.
+- **Coming up to the player.** Someone who finds the player says why they came, by their nature:
+  - a favour, if they have a request the player hasn't heard: “Sorry to bother you. Could I ask a favour?” from an introvert;
+  - news, if they have something to tell: “There you are! I was hoping I'd see you. Have you heard the latest?” from someone warm;
+  - otherwise just to see how the player is: “Oh, good, I found you! How are things?” from someone outgoing.
+  The player's talk menu opens with the answer that fits first: offering help, asking their news, or saying hello. Greeted, they answer “Good to see you.” Typing anything else moves on, as with any conversation.
+- **Waits hold until they speak.** Someone coming to see the player doesn't stop a wait by walking up; what they say stops it (`long_wait.go`). The journal keeps what they said.
+- **Callers on the bereaved** use the same seeking (`grief.go`). They look for the partner first, wherever they're likely to be, and a household already called on isn't called on again that day.
+- **Not yet: what townsfolk say to each other on a visit.** A townsperson who finds a friend stays near them, but the remarks about the eggs promised in step 4 still wait: townsfolk don't yet start a conversation of their own on finding someone.
+- New saved field: `SoughtDay`, the day a caller last gave up or was done.
+
+Tests:
+- `TestSeekingLooksWhereSomeoneIsLikely` checks the likely places by shift and time of day, a seeker in the bakery missing someone at home, and finding someone right beside them.
+- `TestSomeoneComesToSeeThePlayer` checks that a townsperson out to see the player finds them, that their walking up doesn't stop the player's wait, that their words do and open the talk, that they stay a while, and that the town saves and restores.
+- `TestCameToSeeSaysWhy` checks the three reasons and the answer each puts first, and that a favour already heard isn't asked again.
+- `TestTownsfolkCallOnTheBereaved` still passes, now with callers finding the bereaved where they are.
+
+Rarity: at the start of a game nobody yet likes the player enough to seek them out. Over a first week, across five seeds, 3 seek-days came up among 25 villagers, and 12 among 67 people in a town; none of them were for the player. Someone has to come to like the player first. To read how the visits play, I forced every townsperson to seek the player for a day (a throwaway change, not kept): Lina Rossi, Kenji Moreau and Luis Moreau each came up, said why and opened the talk.
+
+Printouts: every printout was replayed. Seven changed, and their changes were read:
+- **Calling on the bereaved:** Ingrid Castillo now finds the grieving Ivan Walsh at the police station and offers sympathy, and the player's wait stops for it. The summary, which asked the owner about this, now tells it.
+- **Overhearing:** the townsfolk move a little differently, and Leila Kowalski, asked what she saw, now can't look the player in the eye. The story gains “Leila Kowalski couldn't look me in the eye”, and the conscience-caught chapter comes a chapter sooner.
+- **Joining the law:** a passer-by is no longer met, so the player reaches the station at about twenty to ten; its summary says so.
+- **Base game, magic, the culprit taken and the large first day:** townsfolk on new outings come into and go out of view at different moments. Nothing else changes.
+- The other eight replay exactly.
+
+
+Checks: the full `go test ./...` passed (simulation 2044.6 s). The smoke check printed the expected hash on both runs. Every printout replays exactly as recorded here.
+
+## Step 13, first part — laying out the dead (11 December 2026)
+
+Step 13 comes in three parts, by the owner's answers above: laying out the dead, then the graveyard, then the funeral on a day from a range, with the culprit's reckoning no longer on a fixed third day.
+
+What was built (`laying_out.go`):
+- **An officer comes for the body.** Once a body is found, word reaches the law. After a while drawn from the seed, between twenty minutes and two and a half hours, the first officer who is up and free sets out. It's never the culprit.
+- **Carried home, or laid out where it lies.** A body in the street is carried home, with the help of a grown-up of the family who is at home and up. A body at home is looked over at the door and laid out where it is. Either way it's laid out at home, washed and dressed, in the corner farthest from the door. The officer goes back to their day.
+- **Still a clue.** At home the dead show as “Pablo Kim, laid out”. Anyone let in can walk up and examine them, and the harm on the body is still found: “You find Pablo Kim laid out. They aren't breathing. There's a round bruise at the shoulder, and another at the jaw.” Where it happened is still told as before. The square where the body lay in the street is kept (`FellAt`) for the telling and for accusing.
+- **Seen and remembered.** Anyone close enough who sees it remembers it, and it stops their wait: “Ana Kim carries Pablo Kim home, to be laid out.” It's told on as news (“I saw Ana Kim carry Pablo Kim home”), kept in the journal, and goes into the day's story: “I saw Pablo Kim carried home.” The tile view's squares show the state `laid_out`.
+- **Back to work.** A worker called away from work before closing, by a body or a shout for help, now goes back to it rather than home for the day (`outings.go`). Found while tracing the calling printout: the constable carried his husband home before the station opened, then sat at home all day.
+- **Saved:** the mystery keeps `Bearer`, `LaidOut` and `FellAt`, checked when a town loads.
+- **Not yet.** People paying their respects beyond being let in, the graveyard, and the funeral are the next two parts. Callers on the bereaved already find them at home, where the dead now lie.
+- **A sandbox leftover, for the owner.** The body is always found at seven in the morning (`foundMinute`), whoever is about. Someone actually coming across it would fit the rule about fixed times.
+
+Tests:
+- `TestTheDeadAreLaidOut` plays twelve mystery towns to the body being found. In each, the officer is due within the range, and the body is laid out at home no earlier. It shows as laid out, where it happened is told the same, where it fell is kept only for the street, any sighting is valid, and the town restores. Both kinds are seen: carried in off the street, and laid out at home.
+
+Printouts: every printout was replayed. Two changed, and their changes were read:
+- **Calling on the bereaved:** Arjun was found at seven, and Ivan, the constable and his husband, has carried him home by a quarter to eight. The player comes out at eight to an empty street, so the script's “walk to arjun walsh” is gone. Ivan goes back to the station, and the day goes on as before: the player's condolence, and Ingrid Castillo's call.
+- **Overhearing:** during the player's wait outside the Fischer door, Ana Kim carries her husband home, and the story keeps it. Oskar Dubois no longer passes. The next morning the script has the player knock at the Kims' door and be let in by Noah Kim, examine Pablo laid out, then go out to the kettle, still lying where he fell. The accusation and the arrest are as before.
+- The other thirteen replay exactly. The base game has no death, so it doesn't change.
+- `TestTheStreetCrimeIsAtTheFarEnd` now checks where a street body fell, since by nine it may have been carried home.
+
+Checks: the full `go test ./...` ran with one failure, `TestTheStreetCrimeIsAtTheFarEnd`, fixed as above and passing on its own run with the laying-out test. The smoke check printed the expected hash on both runs. Every printout replays exactly as recorded here.
+

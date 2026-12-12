@@ -6,7 +6,7 @@ Run `go run ./cmd/slopview -seed 42` from the repository root and open the local
 
 [The Go command](../../cmd/slopview/main.go) starts the same easy, second-table village and content catalog as the terminal example. It binds the player to the in-memory coordinator, reads the initial observation with `Observe`, and submits version 1 move and wait proposals. Retrying a turn after a lost response uses the same request ID.
 
-[The page](../../cmd/slopview/web/) receives the grid and text of that player's observation. It splits the padded grid into rows and squares. Every different symbol on a square gets its own icon, and a count shows how many times the observation repeated a symbol. A dark square is out of sight. Open ground uses a paving tile. The text grid uses the same open-ground symbol indoors and outdoors. Moving redraws the map from the returned observation. The map key, square labels and scene text explain what the player can see.
+[The page](../../cmd/slopview/web/) draws the rows from `Coordinator.Squares(player)`. Unseen squares are dark. Visible floor uses paving and visible walls use brick. Things share their observed square, including the contents of open containers. Carried things stay off the map. The player is marked by the actor detail `you`. The Around you panel reads the observation text.
 
 A browser page keeps keyboard and touch controls in one client and works with a free, open-source browser such as Chromium. Go serves the embedded page and art on loopback using its BSD-licensed standard library. There is no graphics dependency to install and play works offline. [Go licence](https://go.dev/LICENSE) · [Chromium licence](https://chromium.googlesource.com/chromium/src/+/HEAD/LICENSE)
 
@@ -31,16 +31,13 @@ To replace the pack, put the new PNGs and their licence and source note in their
 - Each square divides its own space among its icons. The icon rows and count badges fit within the square at desktop and phone widths. Checked both in Chromium, including six different icons and a stack of twelve in one 40-pixel square, and egg sightings interleaved across two containers.
 - Replaced the open-ground sprigs with tile 16,0 from the previously verified pack. Read the seed-42 base-game replay and compared all 868 lines with the printout. Vet, the command and storage tests, the full suite with the longer timeout, and the seed-42 smoke hash passed.
 
-## Before merging, give the viewer observed squares
+## Switch to structured squares
 
-The first slice reads the terminal's map key. A wording or glyph change can therefore change what players see in the graphical client. Replace that dependency before adding action controls.
+The viewer uses the public projection introduced on main in `45a1d94`. A look and each accepted proposal, including a retry, read fresh squares and text. The local server keeps both reads together with the turn so another tab cannot advance the town between them. The HTTP response contains the structured view and text. The page has no text-map parser.
 
-1. **Simulation.** The simulation agent owns the new public method alongside `Observe`. It uses the same actor observation and exposes square positions, whether each square is in sight, and what the character can see there. Each thing has a kind such as wall, door, person, planter, container or item, its visible state and its name as the character knows it. Keep hidden contents and unseen terrain private.
-2. **Kinds and recognition.** Supply stable kinds for observed people, doors, containers, plants and items. Supply a more specific kind when the character can perceive it, such as a shop entrance, a known porter or an egg. An unfamiliar person can use the general person kind. The client should be able to draw a new pack's item using the general item tile.
-3. **Viewer.** Use the same structured projection for the initial look and after a turn. Key the tileset by stable kinds and visible states. Keep art paths, colours and layout in `cmd/slopview`. The terminal can keep its own map key.
-4. **Acceptance.** Change the text map in a test and confirm that the graphical tiles stay the same. Check an unseen square, a closed container with contents, several things sharing a square, a changed door state and a retried turn. Compare the player's text and visible targets with the terminal run.
+The tileset looks up kind and detail first, then kind and state, then the general kind. An unlisted kind uses the general item tile. Eggs and food have distinct art, and open doors and containers differ from closed ones. Each tile type gets one icon per square. Counts above twelve show `12+`. Square labels include names from the observation.
 
-Keep using the text grid until the public method lands on `main`. Then switch the viewer to that method and remove its glyph parsing and symbol-based tileset keys.
+Checked the seed-42 coop, movement and waiting in Chromium. A browser fixture with 80 eggs, an open door, a new item kind, an unseen square and a conflicting text grid drew only the observed squares. The Go handler test compares the full map with an independent coordinator and retries an earlier move after a wait. The base-game printout on the integrated main revision matched all 864 lines. The seed-42 fixture hash matched the value recorded above. Vet, the command and storage tests, and the full Go suite with a 60-minute package timeout passed.
 
 ## Actions after the map change
 

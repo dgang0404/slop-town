@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -32,15 +33,24 @@ func newVillage(scope simulation.Scope, seed int64) (*simulation.Coordinator, er
 	return setup.NewCoordinator(scope, seed)
 }
 
-// Give the page only the two parts of the current character's observation it draws.
 type view struct {
-	Grid string `json:"grid"`
+	simulation.SquareView
 	Text string `json:"text"`
 }
 
-func writeView(w http.ResponseWriter, obs simulation.Observation) {
+func writeView(w http.ResponseWriter, c *simulation.Coordinator) {
+	obs, err := c.Observe(player)
+	if err != nil {
+		http.Error(w, "Could not read your view.", 500)
+		return
+	}
+	squares, err := c.Squares(player)
+	if err != nil {
+		http.Error(w, "Could not read your map.", 500)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(view{Grid: obs.Grid, Text: obs.Text})
+	json.NewEncoder(w).Encode(view{SquareView: squares, Text: obs.Text})
 }
 
 func viewer(c *simulation.Coordinator, scope simulation.Scope) http.Handler {
@@ -51,13 +61,12 @@ func viewer(c *simulation.Coordinator, scope simulation.Scope) http.Handler {
 	}
 	mux.Handle("GET /", http.FileServerFS(web))
 	mux.Handle("GET /assets/", http.FileServerFS(bundled))
+	// Keep the look and square projection on the same turn across browser tabs.
+	var turns sync.Mutex
 	mux.HandleFunc("GET /view", func(w http.ResponseWriter, r *http.Request) {
-		obs, err := c.Observe(player)
-		if err != nil {
-			http.Error(w, "Could not read your view.", 500)
-			return
-		}
-		writeView(w, obs)
+		turns.Lock()
+		defer turns.Unlock()
+		writeView(w, c)
 	})
 	mux.HandleFunc("POST /turn", func(w http.ResponseWriter, r *http.Request) {
 		var input struct{ ID, Key string }
@@ -76,12 +85,14 @@ func viewer(c *simulation.Coordinator, scope simulation.Scope) http.Handler {
 			http.Error(w, "Choose a direction or wait.", 400)
 			return
 		}
+		turns.Lock()
+		defer turns.Unlock()
 		result := c.Submit(player, p)
 		if result.Status != "accepted" {
 			http.Error(w, result.Message, 422)
 			return
 		}
-		writeView(w, result.Observation)
+		writeView(w, c)
 	})
 	return http.NewCrossOriginProtection().Handler(mux)
 }

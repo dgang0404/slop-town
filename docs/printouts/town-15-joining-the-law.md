@@ -5,7 +5,7 @@
 Joining the law ([law and combat, step 6, second part](../plans/law-and-combat.md)), at version 269. It's seed 15's town of 21 on Willowbank Street, on easy and in the tidy layout. The player, Elena Cohen, has strength 6 and coordination 6, just fit enough for the law. It was played live, a command at a time.
 
 **What happened.**
-- **Too early.** At 7:00 the player tries to go into the police station: "The police station is closed." It keeps the hours 8 till 6. The player waits on the street, sees Ingrid Castillo at the morning forms on the way, and reaches the station at about 8:40.
+- **Too early.** At 7:00 the player tries to go into the police station: "The police station is closed." It keeps the hours 8 till 6. The player waits on the street, sees Ingrid Castillo at the morning forms on the way, and reaches the station at about twenty to ten.
 - **Not yet of the law.** Beside Clara Murphy, the officer at the desk, the player tries "arrest clara murphy": "You're not a police constable. Leave that to them."
 - **Joining.** "join the police": "Clara Murphy looks you over, and nods. “Right. You'll keep our hours, eight till six. When there's trouble, you'll hear of it.” You're a police constable now."
 - **Drill.** "train with clara murphy", now a drill rather than a lesson: "Clara Murphy takes you through the drill: how to hold someone who struggles, how to keep your feet, and how to take a blow and give one back." It takes half an hour: when the player next checks, it is 9:16.
@@ -80,29 +80,8 @@ You wait.
   • Inside the bakeshop: a bakeshop phone and a prep bench.
   • You notice the cook inside the bakeshop, a familiar face.
 You notice Amara Popescu to the south, a familiar face (married to Wren Popescu, a man).
-You stop waiting. Amara Popescu passes close by. The painted door is now open.
-  • Beside you: the cook and the steward.
-  • You notice Arjun Chowdhury to the south, a familiar face (Pablo Chowdhury's child).
-
-> time
-Day 1 of spring, year 1, 7:34 (early morning).
-
-> go into the police station
-The police station is closed.
-
-> wait 30
-
-You wait.
-You stop waiting. Arjun Chowdhury passes close by.
-  • You notice Clara Murphy to the south, a familiar face (the police constable at the police station).
-  • Inside the bakeshop: Amara Popescu.
-
-> time
-Day 1 of spring, year 1, 7:39 (early morning).
-
-> wait 30
-
-You wait.
+You notice Arjun Chowdhury to the south, a familiar face (Pablo Chowdhury's child).
+You notice Clara Murphy to the south, a familiar face (the police constable at the police station).
 You notice Ivan Garcia to the south, a familiar face (the police constable at the police station). Ivan Garcia has a small smile at the corners of their mouth.
 You notice Ottilie Garcia to the south, a familiar face (the shopkeeper at the hardware shop). Ottilie Garcia's eyes have brightened.
   • Ivan Garcia goes out of sight.
@@ -111,9 +90,16 @@ Ivan Garcia comes back into view, to the south. Ivan Garcia has a small smile at
 Ottilie Garcia goes out of sight.
 You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
 Ingrid Castillo moves slowly through a set of practised forms, striking at the air, turning, and striking again.
-You stop waiting. Amara Popescu passes close by.
+You stop waiting. Amara Popescu passes close by. The painted door is now open.
+  • Beside you: the cook and the steward.
   • Inside the bakeshop: Arjun Chowdhury.
   • In the bakeshop doorway: Amara Popescu.
+
+> time
+Day 1 of spring, year 1, 7:52 (early morning).
+
+> go into the police station
+The police station is closed.
 
 > wait 30
 
@@ -125,6 +111,9 @@ You stop waiting. Arjun Chowdhury passes close by.
   • Ivan Garcia moves farther away.
   • In the bakeshop doorway: Arjun Chowdhury.
 
+> time
+Day 1 of spring, year 1, 8:10 (morning).
+
 > wait 30
 
 You wait.
@@ -132,8 +121,24 @@ Arjun Chowdhury goes out of sight.
 Ingrid Castillo goes out of sight.
 Ivan Garcia moves farther away.
 
+> wait 30
+
+You wait.
+You notice Ravi Chowdhury to the south, a familiar face (married to Pablo Chowdhury, a trans woman). Ravi Chowdhury is smiling.
+You notice Mei Farah to the south, a familiar face.
+  • Beside you: the cook and the steward.
+  • Ravi Chowdhury draws closer.
+  • Mei Farah goes out of sight.
+
+> wait 30
+
+You wait.
+You notice Kai Garcia to the south, a familiar face (Ottilie Garcia's child). Kai Garcia's eyes have brightened.
+Ravi Chowdhury goes out of sight.
+Kai Garcia goes out of sight.
+
 > time
-Day 1 of spring, year 1, 8:40 (morning).
+Day 1 of spring, year 1, 9:40 (morning).
 
 > go into the police station
 
@@ -165,7 +170,7 @@ Clara Murphy takes you through the drill: how to hold someone who struggles, how
 You wait.
 
 > time
-Day 1 of spring, year 1, 9:16 (morning).
+Day 1 of spring, year 1, 10:16 (morning).
 
 > train with clara murphy
 “One drill a shift,” says Clara Murphy. “Tomorrow.”
@@ -196,6 +201,14 @@ I saw Ottilie Garcia to the south.
 I waited a while.
 I saw Ingrid Castillo to the south.
 I saw Ingrid Castillo practising forms in the street.
+I waited a while.
+I saw Ravi Chowdhury to the south.
+I waited a while.
+I saw Mei Farah to the south.
+I waited a while.
+I heard the cook check in on the steward. She said she felt fine.
+I waited a while.
+I saw Kai Garcia to the south.
 I waited a while.
 I walked toward the police station. I saw a closed chest inside the bakeshop. I saw the closed Farah door to the southeast.
 I walked toward the police station. I saw the closed door of the police station to the southeast. I saw the closed Garcia door to the southwest.

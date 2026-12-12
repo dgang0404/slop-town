@@ -14,7 +14,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const townHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM to use something you carry, such as a compass, or look in a mirror. Use read NAME to read something you carry, such as a book, and eat NAME to eat food you carry. In a mystery, once the body is found, accuse NAME on the street or at home with WEAPON, face to face. Short names work. Use it for the last object you acted on. On easy and medium, n, s, e and w walk and l looks; from hard up, type every command in full unless you started on a kinda level, such as kinda-hard. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories, story for your day so far in a few lines, book for your whole story as a book, export book to save a copy, key to explain the map's symbols, or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number, or call 999 for the police station. Type shout for help, or raise the alarm, to bring an officer who hears it. Type attack NAME to start a fight. Use train with NAME to ask someone for a lesson in fighting, or practise forms in the street. At the police station, join the police to ask to join the law; on shift, arrest NAME takes in whoever started a fight, and train with an officer to drill. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
+const townHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, keep waiting to go on with a wait that stopped early, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours, or sleep 10 to choose from 5 to 14 hours, and nap or nap 2 for a short sleep of 1 to 4 hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM to use something you carry, such as a compass, or look in a mirror. Use read NAME to read something you carry, such as a book, and eat NAME to eat food you carry. In a mystery, once the body is found, accuse NAME on the street or at home with WEAPON, face to face. Short names work. Use it for the last object you acted on. On easy and medium, n, s, e and w walk and l looks; from hard up, type every command in full unless you started on a kinda level, such as kinda-hard. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories, story for your day so far in a few lines, book for your whole story as a book, export book to save a copy, key to explain the map's symbols, or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number, or call 999 for the police station. Type shout for help, or raise the alarm, to bring an officer who hears it. Type attack NAME to start a fight. Use train with NAME to ask someone for a lesson in fighting, or practise forms in the street. At the police station, join the police to ask to join the law; on shift, arrest NAME takes in whoever started a fight, and train with an officer to drill. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -70,6 +70,7 @@ type townSession struct {
 	typeInFull bool
 	clear      func()
 	act        func(townCommand) (simulation.Result, error)
+	waits      *waitLeft // The rest of a wait that stopped early, to keep waiting (keep_waiting.go).
 }
 
 func (s townSession) play(in io.Reader, out io.Writer) error {
@@ -209,6 +210,14 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			continue
+		}
+		if keepWaiting(line) {
+			resumed, ok := s.waits.resume()
+			if !ok {
+				fmt.Fprintln(out, "You aren't in the middle of a wait.")
+				continue
+			}
+			input, line = resumed, resumed // Back to the wait that stopped (keep_waiting.go).
 		}
 		switch line {
 		case "":
@@ -447,7 +456,41 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		} else {
 			cmd = townCommand{}
 		}
+		if result.Status == "accepted" && result.TalkWith != "" && cmd.question() == nil {
+			cmd = s.cameToTalk(out, result, last) // Someone came to see you: what to say back (seek.go).
+		}
 	}
+}
+
+// cameToTalk opens the talk menu with someone who came up to the player to
+// talk, as if the player had typed talk to NAME. Typing anything else goes on
+// with that instead.
+func (s townSession) cameToTalk(out io.Writer, result simulation.Result, last string) townCommand {
+	var name string
+	for _, t := range result.Observation.Targets {
+		if t.Ref == result.TalkWith {
+			name = t.Name
+		}
+	}
+	if name == "" {
+		return townCommand{}
+	}
+	cmd, rejection, err := s.command(simulation.ActionSpeak, simulation.ActionArgs{Target: name}, last)
+	if err != nil || rejection != "" {
+		return townCommand{}
+	}
+	if err := s.loadLines(&cmd); err != nil || len(cmd.speech.options) == 0 {
+		return townCommand{}
+	}
+	options := cmd.speech.options // What answers why they came goes first.
+	if i := slices.IndexFunc(options, func(o promptOption) bool { return o.line == result.TalkAbout }); i > 0 {
+		cmd.speech.options = append([]promptOption{options[i]}, slices.Delete(slices.Clone(options), i, i+1)...)
+	}
+	if n := cmd.question(); n != nil {
+		cmd.prompt(out, n)
+		return cmd
+	}
+	return townCommand{}
 }
 
 func (s townSession) showScene(out io.Writer, scene simulation.Scene) {
@@ -531,6 +574,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "go into the " + option.Args.Target
 	case simulation.ActionSleep:
 		return "sleep"
+	case simulation.ActionNap:
+		return "nap"
 	case simulation.ActionTravel:
 		return "travel to the " + option.Args.Target
 	case simulation.ActionAskTable:
@@ -702,11 +747,24 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Type shout for help, or raise the alarm.")
 		}
 		return simulation.ActionShout, args, nil
-	case "sleep":
-		if len(rest) != 0 {
-			return "", args, errors.New("Type sleep beside your bed at home.")
+	case "sleep", "nap":
+		// sleep, sleep 10, nap, nap 2 hours (sleep_length.go).
+		action := simulation.ActionKind(verb)
+		if len(rest) == 2 && (rest[1] == "hours" || rest[1] == "hour") {
+			rest = rest[:1]
 		}
-		return simulation.ActionSleep, args, nil
+		switch {
+		case len(rest) == 0:
+			return action, args, nil
+		case len(rest) == 1:
+			if minutes, ok := simulation.HoursAsked(rest[0]); ok {
+				return action, simulation.ActionArgs{Minutes: minutes}, nil
+			}
+		}
+		if verb == "nap" {
+			return "", args, errors.New("Type nap, or nap and a number of hours, beside your bed at home.")
+		}
+		return "", args, errors.New("Type sleep beside your bed at home, or sleep and a number of hours.")
 	case "rest", "listen", "knead", "search":
 		if verb == "knead" && (noun(rest) == "dough" || noun(rest) == "the dough") {
 			rest = nil

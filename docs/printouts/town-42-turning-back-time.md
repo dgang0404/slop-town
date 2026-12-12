@@ -104,14 +104,12 @@ Lina Rossi hits you! You're bruised. You stop waiting. Julia Achterberg draws cl
 > wait 30
 
 You wait.
-You stop waiting. Julia Achterberg passes close by.
-  • Inside the bakery: Lina Rossi.
-  • Caspian Achterberg draws closer.
+Julia Achterberg takes hold of your arm. “That's enough of that. You're coming with me.” Julia Achterberg walks you to the police station and locks you in the cell. You're to be held for three hours. On the shelf by the bars sits a brass hourglass, the station's keepsake. Looking at it, you know it could take you back to just before you struck, and nobody would remember. (Type turn back time, or refuse.) You stop waiting.
+  • To the west: a table, a station phone, and Julia Achterberg.
 
 > wait 30
 
-Julia Achterberg takes hold of your arm. “That's enough of that. You're coming with me.” Julia Achterberg walks you to the police station and locks you in the cell. You're to be held for three hours. On the shelf by the bars sits a brass hourglass, the station's keepsake. Looking at it, you know it could take you back to just before you struck, and nobody would remember. (Type turn back time, or refuse.) You stop waiting.
-  • To the west: a table, a station phone, and Julia Achterberg.
+You wait.
 
 > examine the brass hourglass
 You can't see that here.

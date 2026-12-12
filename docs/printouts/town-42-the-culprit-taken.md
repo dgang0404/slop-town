@@ -90,23 +90,12 @@ Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
 You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).
 Imani Kowalski goes out of sight.
-You stop waiting. Lina Rossi passes close by.
-  • In the bakery doorway: Lina Rossi.
-
-> wait until evening
-
-You wait.
 Lina Rossi goes out of sight.
+Kenji Moreau comes back into view, to the south.
+Kenji Moreau goes out of sight.
 You notice Luis Moreau to the south, a familiar face.
 You stop waiting. Luis Moreau passes close by.
   • Beside you: the baker and the porter.
-
-> wait until evening
-
-You wait.
-You stop waiting. Luis Moreau passes close by.
-  • Inside the bakery: the baker and the porter.
-  • In the bakery doorway: Luis Moreau.
 
 > wait until evening
 
@@ -115,6 +104,7 @@ Luis Moreau goes out of sight.
 Caspian Osei comes back into view, to the south.
 Caspian Osei goes out of sight.
 It is evening now.
+  • Inside the bakery: the baker and the porter.
   • Imani Kowalski comes back into view, to the south.
 
 > time
@@ -173,7 +163,7 @@ You go into the greengrocer's.
 
 > look
 You are in the greengrocer's.
-You're hungry.
+You're hungry. You're exhausted.
   • To the east: the shelf.
   • Beside you: Caspian Osei and the flat iron.
   • Familiar face: Caspian Osei (the greengrocer at the greengrocer's).
@@ -193,14 +183,14 @@ You tell Caspian Osei, “It was you, on the street, with the marble bookend.”
 > wait 10
 
 You wait.
-You stop waiting. Julia Achterberg passes close by.
+Julia Achterberg comes back into view, here.
+Julia Achterberg takes Caspian Osei away to the police station. You stop waiting.
+  • Julia Achterberg goes out of sight.
+  • Caspian Osei goes out of sight.
 
 > wait 10
 
 You wait.
-Julia Achterberg takes Caspian Osei away to the police station.
-  • Julia Achterberg goes out of sight.
-  • Caspian Osei goes out of sight.
 
 > wait 10
 
@@ -210,29 +200,28 @@ You wait.
 
 You go out onto the street.
   • To the northwest: the guest (at the table).
-  • To the south: Lina Rossi (lying still).
+  • To the south: Lina Rossi (lying still) and Imani Kowalski.
 
 > go into the police station
 
 You walk toward the police station.
   • To the southeast: the closed Rossi door.
-  • To the south: Imani Kowalski.
+  • Imani Kowalski draws closer.
   • To the southwest: the closed Moreau door at number 5.
   • To the southwest: the closed door of number 7.
   • To the southeast: the closed Achterberg door.
-  • Imani Kowalski draws closer.
+  • Beside you: Imani Kowalski.
   • To the southwest: the closed door of the police station.
   • To the north: Imani Kowalski.
   • To the southeast: the closed Kowalski door.
   • To the southeast: the closed door of number 12.
-  • Imani Kowalski moves farther away.
 You go into the police station.
   • To the east: a table and Caspian Osei.
   • Beside you: a station phone and Julia Achterberg.
 
 > look
 You are in the police station.
-You're hungry.
+You're hungry. You're exhausted.
   • To the east: the table and Caspian Osei.
   • Beside you: the station phone and Julia Achterberg.
   • Familiar faces: Julia Achterberg (the police constable at the police station) and Caspian Osei (the greengrocer at the greengrocer's).
@@ -244,7 +233,7 @@ You're hungry.
 
 > greet julia achterberg
 
-You say, “Hello.” Julia Achterberg looks up sharply. “Oh. It's you. Good.”
+You say, “Hello.” Julia Achterberg nods. “Hello again.”
 
 > journal
 My journal
@@ -293,7 +282,7 @@ I saw the porter sit down.
 I waited.
 I saw the baker sit down.
 I waited a while.
-I was hungry.
+I was hungry. I was exhausted.
 I waited a while.
 I saw Kenji Moreau practising forms in the street.
 I waited a while.
@@ -316,7 +305,7 @@ I walked toward the police station. I saw the closed door of number 7 to the sou
 I walked toward the police station. I saw the closed door of the police station to the southwest. I saw the closed Kowalski door to the southeast.
 I walked toward the police station. I saw the closed door of number 12 to the southeast.
 I was in the police station. I went into the police station. I saw a table to the east. I saw a station phone here.
-I said to Julia Achterberg, “Hello.” Julia Achterberg replied, “Oh. It's you. Good.”
+I said to Julia Achterberg, “Hello.” Julia Achterberg replied, “Hello again.”
 
 > quit
 ```

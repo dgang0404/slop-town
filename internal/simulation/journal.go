@@ -165,6 +165,13 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 			page.Conversation = JournalSpeech{WithRef: e.ActorID, With: b.Entities[e.ActorID].Name, Words: b.phrase("law-trouble-question", "What's the trouble?"),
 				Reply: reply, Asked: true, Subject: b.pronounSubject(e.ActorID)}
 		}
+		if e.Kind == CameToSee && e.Payload.Target == actor {
+			page := entryAt(e.Tick) // Someone came to see the reader (seek.go).
+			_, said, _ := strings.Cut(e.Payload.Body, "“")
+			said, _, _ = strings.Cut(said, "”")
+			page.Conversation = JournalSpeech{WithRef: e.ActorID, With: b.Entities[e.ActorID].Name, Words: said,
+				Asked: strings.HasSuffix(said, "?"), Subject: b.pronounSubject(e.ActorID)}
+		}
 		if e.Kind == "actor_released" && e.ActorID == actor {
 			page := entryAt(e.Tick) // Out of the cell (arrest.go): a going out, however it was asked for.
 			page.Action, page.Outcome = ActionGoOut, b.releasedLine()

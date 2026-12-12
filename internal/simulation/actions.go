@@ -60,6 +60,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	offer(ActionGoOut, ActionArgs{})
 	offer(ActionSleep, ActionArgs{})
+	offer(ActionNap, ActionArgs{}) // sleep_length.go
 	for _, target := range view.Targets {
 		args := ActionArgs{Target: target.Ref}
 		offer(ActionApproach, args)

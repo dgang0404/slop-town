@@ -124,7 +124,8 @@ func (b *Town) wakeUp(tick int64) {
 		b.Entities[id] = e
 	}
 	b.hungerTurn(tick)
-	b.heal(tick) // fight.go
+	b.sleepLengthTurn(tick) // sleep_length.go
+	b.heal(tick)            // fight.go
 }
 
 // lightSleeper reports whether a loud sound wakes this person: about a
@@ -144,6 +145,7 @@ func (b *Town) wokenBy(id string, sound PerceptionKind) bool {
 		return false
 	}
 	e.Asleep, e.WakeAt = false, 0
+	b.wokeFromNight(&e, awakeFrom(e), b.now) // sleep_length.go
 	b.Entities[id] = e
 	return true
 }

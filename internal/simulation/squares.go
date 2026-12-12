@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "fmt"
+
+// Squares is what a character sees, square by square, for a client that
+// draws the town rather than writing it out (the art agent's tile view,
+// docs/plans/tile-view.md; 11 December 2026). It's made in the same pass
+// as the observation's text, so it holds exactly what the character can
+// see and nothing more: out of sight is only “not in sight”, a closed
+// container keeps its contents to itself, and someone crouching unseen
+// behind cover isn't there.
+//
+// Kinds and states are stable words for a client to key its art on, taken
+// from the world, never from the wording or the text map's symbols, so a
+// change of either leaves the tiles alone. Names are as the character
+// knows them. A pack's new things arrive with a general kind, such as
+// item, so a client can always draw them.
+type SquareView struct {
+	Floor   string             `json:"floor"`
+	You     CellPosition       `json:"you"`
+	Squares [][]ObservedSquare `json:"squares"` // Rows, north to south; squares west to east.
+	Carried []ObservedThing    `json:"carried,omitempty"`
+}
+
+// ObservedSquare is one square of the character's floor.
+type ObservedSquare struct {
+	InSight bool            `json:"in_sight"`
+	Ground  string          `json:"ground,omitempty"` // GroundWall or GroundFloor, when in sight.
+	Things  []ObservedThing `json:"things,omitempty"`
+}
+
+// ObservedThing is one thing the character sees on a square.
+type ObservedThing struct {
+	Ref    string `json:"ref"`
+	Name   string `json:"name"`
+	Kind   string `json:"kind"`             // The world's kind: actor, door, container, item, planter, bed, telephone, bench.
+	Detail string `json:"detail,omitempty"` // More particular, where it can be seen: food, an egg, or the player.
+	State  string `json:"state,omitempty"`  // One of the State words below.
+	In     string `json:"in,omitempty"`     // The container or person it's in or held by.
+}
+
+// The ground of a square in sight.
+const (
+	GroundWall  = "wall"
+	GroundFloor = "floor"
+)
+
+// The stable states a thing can be seen in.
+const (
+	StateOpen       = "open"
+	StateClosed     = "closed"
+	StateStanding   = "standing"
+	StateSitting    = "sitting"
+	StateAtTable    = "at_table"
+	StateCrouching  = "crouching"
+	StateAsleep     = "asleep"
+	StateLyingStill = "lying_still"
+	StateLaidOut    = "laid_out"
+	StateWorking    = "working"
+	StateCutOff     = "disconnected"
+)
+
+// The more particular things a client may draw apart.
+const (
+	DetailYou  = "you"
+	DetailFood = "food"
+	DetailEgg  = "egg"
+)
+
+// Squares is what this character sees, square by square.
+func (c *Coordinator) Squares(actorID string) (SquareView, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.town.Squares(c.scope, actorID)
+}
+
+// Squares is what this character sees in the town, square by square.
+func (b *Town) Squares(scope Scope, actorID string) (SquareView, error) {
+	var seen SquareView
+	if _, err := b.observeInto(scope, actorID, nil, &seen); err != nil {
+		return SquareView{}, err
+	}
+	me := b.Entities[actorID] // The character, on their own square.
+	here := &seen.Squares[seen.You.Y][seen.You.X]
+	here.Things = append([]ObservedThing{{Ref: actorID, Name: me.Name, Kind: string(Actor), Detail: DetailYou, State: b.seenState(me)}}, here.Things...)
+	return seen, nil
+}
+
+// groundOf lays out the character's floor: walls and floor in sight, and
+// the rest unknown.
+func (v *SquareView) groundOf(b *Town, at CellPosition, visible [][]bool) {
+	if v == nil {
+		return
+	}
+	v.Floor, v.You = at.FloorID, at
+	v.Squares = make([][]ObservedSquare, len(visible))
+	grid := b.grid(at.FloorID)
+	for y := range visible {
+		v.Squares[y] = make([]ObservedSquare, len(visible[y]))
+		for x, seen := range visible[y] {
+			if !seen || y >= len(grid) || x >= len(grid[y]) {
+				continue
+			}
+			v.Squares[y][x] = ObservedSquare{InSight: true, Ground: GroundFloor}
+			if grid[y][x].Wall {
+				v.Squares[y][x].Ground = GroundWall
+			}
+		}
+	}
+}
+
+// add puts one thing the character sees on its square, or among what they carry.
+func (v *SquareView) add(b *Town, actorID, id string, e SpatialEntity, at CellPosition) {
+	if v == nil {
+		return
+	}
+	thing := ObservedThing{Ref: id, Name: e.Name, Kind: string(e.Kind), State: b.seenState(e), In: e.Placement.HolderID}
+	switch {
+	case e.Egg != "":
+		thing.Detail = DetailEgg
+	case e.Food:
+		thing.Detail = DetailFood
+	}
+	if e.Placement.HolderID == actorID {
+		v.Carried = append(v.Carried, thing)
+		return
+	}
+	if at.Y < len(v.Squares) && at.X < len(v.Squares[at.Y]) {
+		v.Squares[at.Y][at.X].Things = append(v.Squares[at.Y][at.X].Things, thing)
+	}
+}
+
+// seenState is the state a thing is seen in, as a stable word.
+func (b *Town) seenState(e SpatialEntity) string {
+	switch e.Kind {
+	case Door, Container:
+		if e.Open {
+			return StateOpen
+		}
+		return StateClosed
+	case Planter:
+		return string(e.Growth.condition(b.ContentVersion >= regrowthContentVersion))
+	case Telephone:
+		if e.Disconnected {
+			return StateCutOff
+		}
+		return StateWorking
+	case Actor:
+		switch {
+		case e.Dead && b.deadLaidOut():
+			return StateLaidOut // laying_out.go
+		case e.Dead:
+			return StateLyingStill
+		case e.Asleep && b.nightOn():
+			return StateAsleep
+		case e.HiddenBehind != "":
+			return StateCrouching
+		case b.atTheTable(e):
+			return StateAtTable
+		case e.Seated:
+			return StateSitting
+		}
+		return StateStanding
+	}
+	return ""
+}
+
+// validSquareView is for tests: every thing sits on a square in sight.
+func (v SquareView) validSquareView() error {
+	for y, row := range v.Squares {
+		for x, sq := range row {
+			if len(sq.Things) > 0 && !sq.InSight {
+				return fmt.Errorf("things on an unseen square at %d,%d", x, y)
+			}
+		}
+	}
+	return nil
+}

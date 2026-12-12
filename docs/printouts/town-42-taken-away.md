@@ -124,11 +124,8 @@ You shout for help!
 
 > wait until afternoon
 
-You stop waiting. Julia Achterberg passes close by.
-
-> wait until afternoon
-
-Julia Achterberg hurries up to you. “What's the trouble?” You've nothing to report, and say so. “Then mind you don't shout for help for nothing,” Julia Achterberg says. You stop waiting.
+You wait.
+Julia Achterberg hurries up to you. “What's the trouble?” You've nothing to report, and say so. “Then mind you don't shout for help for nothing,” Julia Achterberg says. You stop waiting. Julia Achterberg draws closer.
 
 > wait until afternoon
 
@@ -153,6 +150,17 @@ You notice Luis Kowalski to the south, a familiar face (married to Imani Kowalsk
 You stop waiting. Luis Kowalski passes close by.
   • Beside you: Caspian Achterberg.
   • Nadia Adeyemi draws closer.
+
+> wait until afternoon
+
+You wait.
+Nadia Adeyemi goes out of sight.
+You notice Marcus Haddad to the north, a familiar face (married to Oskar Haddad, a nonbinary person).
+Luis Kowalski goes out of sight.
+Marcus Haddad goes out of sight.
+Luis Kowalski comes back into view, to the north.
+You stop waiting. Luis Kowalski passes close by.
+  • To the north: Caspian Achterberg.
 
 > journal
 My journal
@@ -186,7 +194,9 @@ I waited a while.
 I was on the street. An officer let me out of the cell. I saw the closed door of the greengrocer's to the southeast. I saw the closed door of the police station to the west. I saw the closed Rossi door to the northeast. I saw the closed Bianchi door to the southwest. I saw the closed Achterberg door to the east. I saw Nadia Adeyemi to the north. I saw the closed Morales door to the northwest.
 I waited a while.
 I saw Luis Kowalski to the south.
-I waited.
+I waited a while.
+I saw Marcus Haddad to the north.
+I waited a while.
 
 > quit
 ```

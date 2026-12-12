@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"strings"
 )
 
 // Out and about (docs/plans/procedural-towns.md, step 3). Each day the bakery
@@ -64,6 +65,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.answerCallout(id, e, tick, act); ok {
 		return effect // To a shout for help (alarm.go).
 	}
+	if effect, ok := b.bearTurn(id, e, tick, act); ok {
+		return effect // For the dead (laying_out.go).
+	}
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
@@ -78,7 +82,7 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	}
 	at := e.Placement.Cell
 	if b.hasNeeds() && !b.worksShifts(id) {
-		return b.neededOuting(id, e, tick, act) // Chosen by need (needs.go).
+		return b.neededOuting(scope, id, e, tick, act) // Chosen by need (needs.go).
 	}
 	if effect, ok := b.patrol(id, e, tick, act); ok {
 		return effect // On the beat (law.go).
@@ -96,6 +100,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		}
 		if e.VisitedDay < day && until != 0 && minute >= start && tick < until && b.sized() {
 			return act(Proposal{Action: ActionGoOut}) // Late for work, but going: a shop that opens before the story starts (staff.go).
+		}
+		if until != 0 && e.VisitedDay == day && tick < e.VisitUntil && b.sized() {
+			return act(Proposal{Action: ActionGoOut}) // Called away from work, and back to it.
 		}
 		return spatialEffect{}
 	case there && e.VisitedDay < day:
@@ -115,6 +122,8 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return act(Proposal{Action: ActionGoOut}) // Out of the shop first, then home.
 	case e.VisitedDay < day && canGo:
 		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: place}})
+	case until != 0 && e.VisitedDay == day && tick < e.VisitUntil:
+		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: place}}) // Called away from work, and back to it.
 	}
 	return act(Proposal{Action: ActionGoHome})
 }
@@ -234,7 +243,7 @@ func (b *Town) townsfolkNames() []string {
 // time to themselves or with the family at home. A shop that's shut, or a
 // partner who isn't home, leaves them to come back. They have until twice the
 // setting-off window to get there.
-func (b *Town) neededOuting(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) spatialEffect {
+func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) spatialEffect {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	at := e.Placement.Cell
 	start := b.outingStart(id, day)
@@ -258,6 +267,12 @@ func (b *Town) neededOuting(id string, e SpatialEntity, tick int64, act func(Pro
 			return spatialEffect{}
 		}
 		return act(Proposal{Action: ActionGoOut})
+	}
+	if who, ok := strings.CutPrefix(place, seekPrefix); ok && (e.VisitedDay < day || tick < e.VisitUntil) {
+		if effect, ok := b.seekOuting(scope, id, e, who, tick, act); ok {
+			return effect // To see someone, wherever they are (seek.go).
+		}
+		e = b.Entities[id]
 	}
 	there := b.outingThere(place, at)
 	switch {
@@ -301,7 +316,10 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		}
 	}
 	if p := b.Entities[id].Partner; p != "" && b.homeOf(p) != nil && b.homeOf(p) != b.homeOf(id) {
-		options = append(options, option{b.homeOf(p).FloorID, []string{needFamily, needCompany}})
+		options = append(options, option{seekPrefix + p, []string{needFamily, needCompany}}) // Wherever they are (seek.go).
+	}
+	if friend := b.friendToSeek(id, townDay(tick)); friend != "" {
+		options = append(options, option{seekPrefix + friend, []string{needCompany, needCompany}}) // Someone in particular (seek.go).
 	}
 	stay := needSolitude
 	for _, other := range b.homeOf(id).household() {
@@ -327,6 +345,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 
 // outingOpen reports whether a chosen place can be visited now.
 func (b *Town) outingOpen(place string, tick int64) bool {
+	if strings.HasPrefix(place, seekPrefix) {
+		return true
+	}
 	if place == outingWalk || place == outingHome || b.homeOn(place) != nil {
 		return true
 	}

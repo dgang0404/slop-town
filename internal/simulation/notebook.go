@@ -159,6 +159,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.witnessGoodTurn(*event) // reputation.go
 	b.struck(*event)          // fight.go
 	b.takenAway(*event)       // arrest.go
+	b.carried(*event)         // laying_out.go
 	b.refused(*event)         // rewind.go
 	b.endMystery(*event)      // mystery_law.go
 	b.taught(*event)          // master.go
@@ -296,9 +297,10 @@ func (b *Town) recordAside(event Event) {
 		}
 		// Only a circle that started at the same moment as an answer can overlap or yield.
 		together := event.Payload.Dialogue.Statement.Topic != tableTopic
+		tired := b.missesWords(id, event.Sequence) // Exhausted, missing half of what's said (sleep_length.go).
 		aside := NotebookEntry{
 			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: ActionSpeak, Aside: true, Complaint: event.Payload.Dialogue.Complaint,
-			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere, Elsewhere: elsewhere,
+			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere && !tired, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere || tired, Elsewhere: elsewhere,
 		}
 		if !aside.Missed {
 			aside.Witness, aside.About, aside.From = rumorFields(event)
@@ -589,6 +591,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 			case SightArrest:
 				if err := b.validArrestSighting(owner, e); err != nil {
+					return err
+				}
+			case SightCarried:
+				if err := b.validCarriedSighting(owner, e); err != nil {
 					return err
 				}
 			case SightForms:

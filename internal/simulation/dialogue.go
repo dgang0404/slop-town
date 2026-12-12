@@ -571,6 +571,9 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply = b.greetReply()
 		if b.recognizes(listener, speaker) {
 			x.Reply = b.greetKnownReply()
+			if b.cameToSee(listener, speaker, b.now) {
+				x.Reply = b.phrase("seek-greet-back", "Good to see you.") // They came looking for you (seek.go).
+			}
 			if b.GeneratorVersion >= 4 && b.ContentVersion >= helperGreetingVersion {
 				b.offerHelperNumber(&x, listener, speaker)
 			}

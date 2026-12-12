@@ -456,7 +456,7 @@ const (
 	wakeMessage  = "You wake up."
 )
 
-func (b *Town) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
+func (b *Town) sleep(actorID string, actor SpatialEntity, nap bool) (spatialEffect, *actionFailure) {
 	if b.Home == nil || b.Home.Owner != actorID || !b.atHome(actor.Placement.Cell) {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-sleep-only-home", "You can only sleep in your own bed, at home.")
 	}
@@ -472,14 +472,21 @@ func (b *Town) sleep(actorID string, actor SpatialEntity) (spatialEffect, *actio
 	if !inReach(actor.Placement.Cell, bed.Placement.Cell) {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-walk-to-bed", "Walk to the "+bed.Name+" first.", map[string]string{"name": bed.Name})
 	}
-	b.lieDown(actorID, &actor, b.now) // Before resting clears the day (sleep_quality.go).
+	if nap {
+		b.layDown(&actor, b.now) // A nap isn't a night: the day goes on (sleep_length.go).
+	} else {
+		b.lieDown(actorID, &actor, b.now) // Before resting clears the day (sleep_quality.go).
+	}
 	recovery := EventPayload{
 		ReliefStarted:     b.ContentVersion >= emotionContentVersion && actor.Fatigue == fatigueLimit,
 		EndurancePractice: actor.recoverEndurance(),
 	}
 	actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot, actor.HiddenBehind = 0, 0, false, false, ""
-	actor.restSocially()       // A night's sleep clears the strain of people.
 	actor.Asleep = b.nightOn() // Asleep, as anyone is (night.go).
+	if nap {
+		return spatialEffect{kind: "actor_napped", payload: recovery, message: b.napBeginMessage(), entityID: actorID, entity: actor}, nil
+	}
+	actor.restSocially() // A night's sleep clears the strain of people.
 	return spatialEffect{kind: "actor_slept", payload: recovery, message: b.sleepBeginMessage(), entityID: actorID, entity: actor}, nil
 }
 

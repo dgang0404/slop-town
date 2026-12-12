@@ -71,6 +71,8 @@ var journalFeelingFallback = map[PerceptionKind]string{
 	WantSolitude:      "I wanted some time to myself.",
 	Hungry:            "I was hungry.",
 	Irritable:         "I was irritable.",
+	Groggy:            "I was groggy.",
+	Exhausted:         "I was exhausted.",
 	WantAir:           "I felt cooped up.",
 	WantFamily:        "I missed my family.",
 	WantEase:          "I could have done with a sit-down.",

@@ -1,70 +1,90 @@
 {
   "directory": "assets/tiles/kenney-1bit/",
-  "symbols": {
-    "@": {
+  "tiles": {
+    "actor.you": {
       "label": "You",
       "image": "24-0.png",
       "color": "#ffcf80"
     },
-    "a": {
+    "actor": {
       "label": "Someone",
       "image": "25-1.png",
       "color": "#c4e0dc"
     },
-    "#": {
+    "wall": {
       "label": "Wall",
       "image": "10-17.png",
       "color": "#a59f90"
     },
-    "+": {
+    "door.closed": {
       "label": "Closed door",
       "image": "5-9.png",
       "color": "#dfae79"
     },
-    "/": {
+    "door.open": {
       "label": "Open door",
       "image": "6-9.png",
       "color": "#dfae79"
     },
-    ".": {
+    "floor": {
       "label": "Open ground",
       "image": "16-0.png",
       "color": "#61695c"
     },
-    "?": {
+    "unseen": {
       "label": "Out of sight",
       "image": "0-0.png",
       "color": "#293532"
     },
-    "T": {
+    "telephone": {
       "label": "Phone",
       "image": "46-0.png",
       "color": "#a2cbd1"
     },
-    "C": {
+    "container.closed": {
       "label": "Closed box",
       "image": "8-6.png",
       "color": "#d99d73"
     },
-    "c": {
+    "container.open": {
       "label": "Open box",
       "image": "9-6.png",
       "color": "#d99d73"
     },
-    "y": {
+    "planter": {
       "label": "Planter",
       "image": "0-2.png",
       "color": "#b7ca8a"
     },
-    "Y": {
+    "planter.new_leaves": {
       "label": "Planter in leaf",
       "image": "2-2.png",
       "color": "#a8d878"
     },
-    "*": {
+    "item": {
       "label": "Thing",
       "image": "32-10.png",
       "color": "#d9ceb2"
+    },
+    "item.egg": {
+      "label": "Egg",
+      "image": "43-6.png",
+      "color": "#f5e8bd"
+    },
+    "item.food": {
+      "label": "Food",
+      "image": "33-18.png",
+      "color": "#cfa37e"
+    },
+    "bed": {
+      "label": "Bed",
+      "image": "14-9.png",
+      "color": "#c6bda7"
+    },
+    "bench": {
+      "label": "Bench",
+      "image": "3-8.png",
+      "color": "#cbac89"
     }
   }
 }

@@ -69,9 +69,9 @@ func cutPlace(s string) (thing, place string) {
 			if who, ok := strings.CutSuffix(t, " sitting at the table"); ok {
 				t = who + " (at the table)" // Sitting with others at the second table.
 			}
-			for _, state := range []string{" sitting", " lying still", " crouching"} {
+			for _, state := range []string{" sitting", " lying still", " crouching", ", laid out"} {
 				if who, ok := strings.CutSuffix(t, state); ok {
-					t = who + " (" + strings.TrimPrefix(state, " ") + ")"
+					t = who + " (" + strings.TrimLeft(state, ", ") + ")"
 				}
 			}
 			return t, strings.TrimPrefix(p, " ")
