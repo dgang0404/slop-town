@@ -82,3 +82,27 @@ Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab85
 ### Merge notes
 
 Most of the rule is in `internal/simulation/hobby_practice.go`. The two additions in `outings.go` offer practice after the ordinary townsfolk and street-cast turns. There are no edits to `world.go` or `coordinator.go`. The SQLite dump adds 13 rows to `pattern` and one to `command_hint`, all in the final inserts of `internal/storage/lexicon/action_wording.sql`. The database was edited in place. Its other rows match the branch base.
+
+## Step 3 — sharing a hobby
+
+Someone who saw another person practise can ask about it: “I saw you practising painting.” The answer is that they like it, with no skill number. Music only heard, with nobody in view, is not something you can ask about. If the witness shares that interest, they can also invite them to join in a little later, in the same place. The time is drawn from the seed, 20 to 89 minutes on.
+
+Either person can turn an invitation down. Warm, outgoing people agree more often. Townsfolk who agree sometimes find something else to do, and careful people miss less often. The player misses by not being there. If both are there, the session counts for each of them, under the same hourly limit as practising alone. If the player is there and the other person is not, they waited. If the player is not there, they are not told. An invitation left unanswered through the day lapses.
+
+The same rules hold for anyone. An empty share still loads: a save from before this step, or a person given from outside. A bad kind does not.
+
+In play, the lines sit at the end of the menu, so they don't renumber the others. When someone asks the player, or invites them, the player hears it and can say yes or no.
+
+### Checks
+
+The village tests cover asking after a sighting, not asking again the same day, an invitation a warm neighbour accepts, a meeting kept and one missed, and a meeting the player was not at, which they are not told about. Across 40 days a prickly introvert joined less often than a warm outgoing person, and both sometimes declined. Across 40 meetings a careless person missed more often than a careful one. The player always meant to come. A more curious witness spoke about a hobby they had seen more often, and not every day.
+
+Replayed all 16 printouts from their original scripts. None changed.
+
+Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+`go test -timeout=45m ./...` passed, with `GOMAXPROCS=2 GOGC=350`. The simulation package took about 28 minutes.
+
+### Merge notes
+
+The rule is in `internal/simulation/hobby_share.go`. `outings.go` calls it after the evening practice, and resolves a meeting at the start of the townsfolk turn. `world.go` stores the share on the person and checks it on load. `coordinator.go` adds the line the player hears. The SQLite dump adds 10 rows to `pattern`, in the insert before `hobby-command-note` in `internal/storage/lexicon/action_wording.sql`. The database was edited in place.

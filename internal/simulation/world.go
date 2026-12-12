@@ -57,8 +57,9 @@ const (
 )
 
 type SpatialEntity struct {
-	Hobbies              []Hobby `json:",omitempty"` // Their interests, with private skill (hobbies.go).
-	RequestedItem        string  `json:",omitempty"` // Tool named on a workroom supply order.
+	Hobbies              []Hobby    `json:",omitempty"` // Their interests, with private skill (hobbies.go).
+	Share                HobbyShare `json:",omitzero"`  // An open hobby question, or a meeting (hobby_share.go).
+	RequestedItem        string     `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
 	PlayerRole           string `json:",omitempty"` // How the opening describes their situation, from the catalog.
@@ -922,6 +923,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validHobbies(id, e); err != nil { // hobbies.go
+			return err
+		}
+		if err := b.validHobbyShare(id, e); err != nil { // hobby_share.go
 			return err
 		}
 		if err := b.validVisitWarmth(id, e); err != nil { // visit_warmth.go

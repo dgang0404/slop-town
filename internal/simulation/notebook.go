@@ -155,6 +155,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.hearFight(*event)    // fight.go
 		b.hearArrest(*event)   // arrest.go
 		b.noteTalk(*event)     // connected_beats.go
+		b.noteHobbyShare(*event)
 	}
 	b.witnessGoodTurn(*event) // reputation.go
 	b.struck(*event)          // fight.go
