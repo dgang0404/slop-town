@@ -456,6 +456,23 @@ Printouts: every printout was replayed, and all replay exactly. None runs long e
 
 Checks: the full `go test -timeout=45m ./...` passed (simulation 2308 s, slower while a long town ran beside it).
 
+#### Story pulls: goal stages pull toward people's own goals (12 December 2026)
+
+The owner chose this after the three-week run (12 December 2026): a stage only a goal can reach, such as As You Like It's “A place among them”, should pull too.
+
+What was built (`goal_pull.go`, `pull.go`):
+- **Toward their own goal.** A goal stage gives each person still hoping a want toward an ordinary action that serves their own goal:
+  - someone hoping to be well liked goes to see someone who doesn't like them yet, someone they like themselves first;
+  - someone hoping to be trusted by the whole street goes to see a townsperson who doesn't trust them yet.
+  The want works like the others: a seeded rest, a weak start, growth, never above three in four, followed more by the warm and less by the introverted. The player reads it as “You find yourself wondering how Wei is getting on.”
+- **Love and learning pull nobody.** Partners are only set when a town is made, and nothing makes two people a couple later. Intellect grows only by reading and some work, and townsfolk don't go and read. So neither goal could follow from a visit, and for most townsfolk neither can come true at all.
+
+Measured on the same town (seed 7) for three weeks: from day 11 the goal stage pulled 1 to 3 hopefuls a day, growing as it should, but no goal came true. The best any hopeful to be liked managed was one person liking them, of the three needed. Trust faded from four townsfolk to none by day 10, and that goal needs all 18. A visit is a talk, and a talk warms the one who is thanked, not the one who came, while liking fades a step every 12 hours. So the pull sends people, but a visit doesn't yet make anyone like or trust them. That is for the owner to decide (see below).
+
+Tests: `TestGoalStagesPullTowardOwnGoals` checks that “A place among them” pulls toward goals, that the hopeful to be liked or trusted is pulled toward someone who doesn't like or trust them yet, and that love and learning pull nobody. `TestTheTownsPullGrowsSlowly` now expects Much Ado's “Trust mended” to pull toward goals.
+
+Printouts: every printout was replayed, and all replay exactly. Checks: the pull tests passed. The full suite wasn't run, since nothing saved changed.
+
 ### The journal and the book read badly (owner notes, 11 December 2026)
 
 Reading the large town's first day, the owner asked what the journal is, and found parts of it incoherent:

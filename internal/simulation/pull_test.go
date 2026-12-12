@@ -36,10 +36,11 @@ func TestTheTownsPullGrowsSlowly(t *testing.T) {
 	if late.Strength != pullCap {
 		t.Fatal("the pull isn't capped at three in four:", late.Strength)
 	}
-	// A stage reached only by a goal pulls nobody, nor does a play told out.
-	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "the-tempest", Reached: []int64{1, reached}, Kinds: []string{BeatPlace, BeatMet}}}}
-	if p, ok := b.townPull(day + 200); ok {
-		t.Fatal("a goal pulled:", p)
+	// A stage reached by a goal pulls toward people's own goals
+	// (goal_pull.go); a play told out pulls nobody.
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "much-ado", Reached: []int64{1, 2}, Kinds: []string{BeatRumor, BeatLieFound}}}}
+	if p, ok := b.townPull(day + 200); !ok || !slices.Equal(p.Wants, []string{pullGoal}) {
+		t.Fatal("“Trust mended” doesn't pull toward goals:", p)
 	}
 	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "much-ado", Reached: []int64{1, 2, reached}, Kinds: []string{BeatRumor, BeatLieFound, BeatGoal}}}}
 	if p, ok := b.townPull(day + 200); ok {
@@ -169,4 +170,55 @@ func TestThePlayerFeelsTheTownsPull(t *testing.T) {
 		t.Fatal("doesn't restore:", err)
 	}
 	t.Log(felt)
+}
+
+// A stage only a goal can reach pulls each person still hoping toward their
+// own goal: the hopeful to be liked, toward someone who doesn't like them
+// yet; the hopeful to be trusted, toward a townsperson who doesn't trust
+// them yet. Love and learning pull nobody.
+func TestGoalStagesPullTowardOwnGoals(t *testing.T) {
+	c := townOf(t, 5, TownTown, 0, nil)
+	b := c.town
+	const reached = 10 * 24 * 60
+	day := townDay(reached) + 200
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "as-you-like-it", Reached: []int64{1, 2, reached}, Kinds: []string{BeatPlace, BeatMet, BeatLetIn}}}}
+	pull, ok := b.townPull(day)
+	if !ok || !slices.Equal(pull.Wants, []string{pullGoal}) {
+		t.Fatal("“A place among them” doesn't pull toward goals:", pull, ok)
+	}
+	ids := b.townsfolkIDs()
+	setGoal := func(id, goal string) {
+		e := b.Entities[id]
+		e.Goal, e.GoalMet = goal, 0
+		b.Entities[id] = e
+	}
+	counts := map[string]int{}
+	for i, id := range ids {
+		goal := []string{goalLiked, goalTrusted, goalLove, goalLearned}[i%4]
+		setGoal(id, goal)
+		want, who := b.pulled(id, day)
+		if who == "" {
+			continue
+		}
+		if want != pullGoal {
+			t.Fatal(id, "pulled toward", want)
+		}
+		switch goal {
+		case goalLiked:
+			if b.likes(who, id) {
+				t.Fatal(id, "pulled toward someone who already likes them")
+			}
+		case goalTrusted:
+			if b.trusts(who, id) || !b.isTownsfolk(who) {
+				t.Fatal(id, "pulled toward someone who already trusts them, or no townsperson")
+			}
+		default:
+			t.Fatal(id, "pulled by a goal with no pull:", goal)
+		}
+		counts[goal]++
+	}
+	if counts[goalLiked]+counts[goalTrusted] == 0 {
+		t.Fatal("nobody hoping to be liked or trusted was pulled")
+	}
+	t.Log(counts)
 }

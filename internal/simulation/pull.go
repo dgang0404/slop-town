@@ -16,9 +16,11 @@ import (
 //     see its witness, to ask.
 //   - A confrontation: someone who found out a lie goes to see the liar.
 //   - A welcome (being let in): someone fond of another goes to visit them.
+//   - A goal coming true: someone still hoping goes to see someone, for
+//     the sake of their own goal (goal_pull.go).
 //
-// Other stages, such as a death, a goal or the truth named, never pull: a
-// pull leads only to what people could already do.
+// Other stages, such as a death or the truth named, never pull: a pull
+// leads only to what people could already do.
 //
 // The want is an outing to a person (seek.go), offered beside the day's
 // other outings; the person still chooses by what presses most, by their
@@ -58,6 +60,7 @@ var pullsFor = map[string]string{
 	BeatLieFound: pullCheck,
 	BeatConfront: pullConfront,
 	BeatLetIn:    pullVisit,
+	BeatGoal:     pullGoal, // Toward their own goal (goal_pull.go).
 }
 
 // TownPull is the pull the town's story gives now.
@@ -118,7 +121,7 @@ func (b *Town) pullChance(id, want string, strength int) int {
 		suits, against = b.curious(id), b.setInWays(id)
 	case pullConfront:
 		suits, against = b.prickly(id), b.easygoing(id)
-	case pullVisit:
+	case pullVisit, pullGoal:
 		suits, against = b.warm(id), introvert
 	}
 	switch {
@@ -208,7 +211,7 @@ func (b *Town) pullLine(actor, want, who string) string {
 		return ""
 	case pullConfront:
 		return b.fillPhrase("story-pull-confront", "You find yourself thinking about the lie "+vars["who"]+" told you.", vars)
-	case pullVisit:
+	case pullVisit, pullGoal:
 		return b.fillPhrase("story-pull-visit", "You find yourself wondering how "+vars["who"]+" is getting on.", vars)
 	}
 	return ""
@@ -263,6 +266,8 @@ func (b *Town) pullTargets(id, want string) []string {
 				add(claim.Subject)
 			}
 		}
+	case pullGoal:
+		return b.goalPullTargets(id)
 	case pullVisit:
 		for other := range b.Entities[id].Affection {
 			if b.likes(id, other) && !b.isFamily(id, other) && other != b.Entities[id].Partner {
