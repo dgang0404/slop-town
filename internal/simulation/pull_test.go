@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"slices"
+	"testing"
+)
+
+// The town's story pulls only after a stage has had room to breathe, starts
+// weak, grows each day, and never goes above three in four.
+func TestTheTownsPullGrowsSlowly(t *testing.T) {
+	c := townOf(t, 4, TownTown, 0, nil)
+	b := c.town
+	const reached = 10 * 24 * 60 // A tick on day 11.
+	day := townDay(reached)
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "as-you-like-it", Reached: []int64{1, reached}, Kinds: []string{BeatPlace, BeatMet}}}}
+	if _, ok := b.townPull(day + 1); ok {
+		t.Fatal("a pull the day after the stage was reached")
+	}
+	first, ok := b.townPull(day + pullRestMax)
+	if !ok {
+		t.Fatal("no pull after the rest")
+	}
+	if first.Play != "as-you-like-it" || first.Stage != 2 || !slices.Equal(first.Wants, []string{pullVisit}) {
+		t.Fatal("the wrong want for “A welcome”:", first)
+	}
+	if first.Strength < pullStartMin || first.Strength > pullStartMax+pullGrowthMax*(pullRestMax-pullRestMin) {
+		t.Fatal("the pull didn't start weak:", first.Strength)
+	}
+	next, _ := b.townPull(day + pullRestMax + 1)
+	if next.Strength <= first.Strength {
+		t.Fatal("the pull didn't grow:", first.Strength, next.Strength)
+	}
+	late, _ := b.townPull(day + 200)
+	if late.Strength != pullCap {
+		t.Fatal("the pull isn't capped at three in four:", late.Strength)
+	}
+	// A stage reached only by a goal pulls nobody, nor does a play told out.
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "the-tempest", Reached: []int64{1, reached}, Kinds: []string{BeatPlace, BeatMet}}}}
+	if p, ok := b.townPull(day + 200); ok {
+		t.Fatal("a goal pulled:", p)
+	}
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "much-ado", Reached: []int64{1, 2, reached}, Kinds: []string{BeatRumor, BeatLieFound, BeatGoal}}}}
+	if p, ok := b.townPull(day + 200); ok {
+		t.Fatal("a play told out pulled:", p)
+	}
+	// Nobody follows a pull more than three times in four, and a pull
+	// against someone's nature is followed less.
+	for _, id := range b.townsfolkIDs() {
+		for _, want := range []string{pullTell, pullCheck, pullConfront, pullVisit} {
+			if n := b.pullChance(id, want, pullCap); n > pullCap || n < pullCap/2 {
+				t.Fatal("a pull's chance out of bounds:", id, want, n)
+			}
+		}
+	}
+}
+
+// Townsfolk the town's story pulls toward a visit go to see someone they
+// like, some and not all of them, and a stage that asks for the same people
+// pulls only toward them.
+func TestPulledTownsfolkSeekWhomTheyLike(t *testing.T) {
+	c := townOf(t, 5, TownTown, 0, nil)
+	b := c.town
+	const reached = 10 * 24 * 60
+	day := townDay(reached) + 200
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "as-you-like-it", Reached: []int64{1, reached}, Kinds: []string{BeatPlace, BeatMet}}}}
+	ids := b.townsfolkIDs()
+	for i, id := range ids { // Everyone likes the next one along.
+		e := b.Entities[id]
+		e.Affection = map[string]int{ids[(i+1)%len(ids)]: likedLevel}
+		b.Entities[id] = e
+	}
+	pulled := 0
+	for _, id := range ids {
+		who := b.pulledToSeek(id, day)
+		if who == "" {
+			continue
+		}
+		if !b.likes(id, who) {
+			t.Fatal(id, "pulled toward someone they don't like:", who)
+		}
+		pulled++
+	}
+	if pulled == 0 || pulled == len(ids) {
+		t.Fatal("pulled", pulled, "of", len(ids), "; want some and not all")
+	}
+	// Twelfth Night's “Fond of someone” is with the same person as “A new face”.
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "twelfth-night", Reached: []int64{1, reached}, Kinds: []string{BeatPlace, BeatMet}, With: []string{ids[0], ids[1]}}}}
+	for _, id := range ids {
+		if who := b.pulledToSeek(id, day); who != "" && id != ids[0] && id != ids[1] && who != ids[0] && who != ids[1] {
+			t.Fatal(id, "pulled toward", who, "outside the stage's pair")
+		}
+	}
+	// The want is an outing beside the others; some choose it.
+	seeks := 0
+	for d := day; d < day+10; d++ {
+		for _, id := range ids {
+			if who := b.pulledToSeek(id, d); who != "" && b.chooseOuting(id, (d-1)*24*60+10*60) == seekPrefix+who {
+				seeks++
+			}
+		}
+	}
+	if seeks == 0 {
+		t.Fatal("nobody chose the outing the story pulled them toward")
+	}
+	t.Log(pulled, len(ids), seeks)
+}
+
+func (b *Town) townsfolkIDs() []string {
+	var ids []string
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		ids = append(ids, b.TownsfolkID(n))
+	}
+	return ids
+}

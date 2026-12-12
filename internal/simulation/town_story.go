@@ -24,8 +24,8 @@ import (
 //     front (the owner's decision, 11 December 2026). On a tie, the one
 //     gone furthest, then the one that got there first, then the list's
 //     order. The stage after the last one reached is the one it waits for.
-//   - Nothing pulls yet. Step 3 reads the stage waited for. For now the
-//     story is only kept, saved with the town, and shown by `sloptown
+//   - The stage waited for pulls townsfolk toward actions that reach it
+//     (pull.go). The story is saved with the town, and shown by `sloptown
 //     beats` for developers.
 
 // TownStory is how far the town's days have gone into each play.

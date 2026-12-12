@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -323,6 +324,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if friend := b.friendToSeek(id, townDay(tick)); friend != "" {
 		options = append(options, option{seekPrefix + friend, []string{needCompany, needCompany}}) // Someone in particular (seek.go).
+	}
+	if who := b.pulledToSeek(id, townDay(tick)); who != "" && !slices.ContainsFunc(options, func(o option) bool { return o.place == seekPrefix+who }) {
+		options = append(options, option{seekPrefix + who, []string{needCompany, needCompany}}) // The town's story pulls (pull.go).
 	}
 	stay := needSolitude
 	for _, other := range b.homeOf(id).household() {

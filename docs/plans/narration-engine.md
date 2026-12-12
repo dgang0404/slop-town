@@ -410,6 +410,29 @@ Printouts: every printout was replayed, and all replay exactly. No seeker finds 
 
 Checks: the first full `go test ./...` failed in 18 mystery-town tests with “invalid last talk”, the seeker recorded talking to themselves; after the fix above, the full run passed (simulation 1570 s), and every printout still replays exactly. The smoke fixture isn't touched by this step.
 
+#### Story pulls step 3: pulls as wants (12 December 2026)
+
+What was built (`pull.go`, `outings.go`):
+- **What a stage pulls toward.** The stage the town's play waits for names the moments that reach it, and four of them have an ordinary action behind them:
+  - a rumour told: someone with a rumour to pass on goes to see a friend they'd tell it to;
+  - a lie found out: someone with an unchecked rumour goes to see its witness;
+  - a confrontation: someone who found out a lie goes to see the liar;
+  - being let in: someone goes to visit a person they like.
+  Other stages pull nobody: a death, a goal, the truth named, and a private feeling, which the town doesn't count.
+- **A want, not an order.** The want is an outing to that person (seek.go), offered beside the day's other outings. The person still picks the outing by what presses most, may miss whom they went to see, and once there talks by the usual rules (step 2).
+- **How strong.** Nothing pulls until a stage has stood a seeded 2 to 4 days. Then the pull starts at a seeded 5 to 15 in a hundred and grows a seeded 5 to 12 each day, never above three in four. The ranges are drawn per town and stage.
+- **By nature.** A want that suits someone is followed a quarter more often: the outgoing telling a rumour, the curious checking one, the prickly confronting, the warm visiting. One that goes against them is followed half as often: the introverted telling or visiting, someone set in their ways checking, the easygoing confronting. It's still never above three in four, and the seed decides each day.
+- **The same people.** A stage that asks for the same person as the one before (Twelfth Night's “Fond of someone”) pulls only toward, or from, the two people in it.
+- **Not yet.** The player feels no pull (step 4), and the strengths show nowhere (step 5). No new content version: a sized town feels the pull from its next turn.
+
+Found playing a town (seed 7) for ten days: the story stopped at Twelfth Night's “A new face”, met by the player and one townsperson. From day 5 the pull grew from 13 to 28, but only toward those two, and in that town no one fitted it, so nobody was pulled. On day 9, As You Like It reached “A welcome” without help and became the town's play. It then waits for a goal, which never pulls. Whether a stuck stage like that should give way to the next play with a pull the town can follow is for the owner to decide. Step 5's numbers would help judge it.
+
+Tests: `TestTheTownsPullGrowsSlowly` checks the rest, the weak start, the daily growth, the cap, that a goal or a finished play pulls nobody, and the chance by nature. `TestPulledTownsfolkSeekWhomTheyLike` checks that some townsfolk but not all are pulled toward someone they like, that the same-person rule holds, and that some choose the outing.
+
+Printouts: every printout was replayed, and all replay exactly. None runs long enough for a pull to start.
+
+Checks: the first full `go test ./...` hit go test's default ten-minute limit partway through the simulation tests; run again with `-timeout=45m`, as the phase 0 script does, it passed (simulation 1362 s). The smoke fixture isn't touched by this step.
+
 ### The journal and the book read badly (owner notes, 11 December 2026)
 
 Reading the large town's first day, the owner asked what the journal is, and found parts of it incoherent:
