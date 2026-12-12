@@ -57,7 +57,8 @@ const (
 )
 
 type SpatialEntity struct {
-	RequestedItem        string `json:",omitempty"` // Tool named on a workroom supply order.
+	Hobbies              []Hobby `json:",omitempty"` // Their interests, with private skill (hobbies.go).
+	RequestedItem        string  `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
 	PlayerRole           string `json:",omitempty"` // How the opening describes their situation, from the catalog.
@@ -527,6 +528,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	}
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
+		b.seedHobbies()
 	}
 	return b, err
 }
@@ -915,6 +917,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validPullFelt(id, e); err != nil { // pull.go
+			return err
+		}
+		if err := b.validHobbies(id, e); err != nil { // hobbies.go
 			return err
 		}
 		if err := b.validDayMark(id, e); err != nil { // practice_counts.go
