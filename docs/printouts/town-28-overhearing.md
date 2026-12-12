@@ -4,7 +4,7 @@
 
 The player tries waiting for a confidence. It was played again at the old-save clean-up (11 December 2026), at version 269. The street now has a police station, and Ana Kim, the wife of the man who dies, is its constable.
 
-After Pablo Kim is found, the bookseller Leila Kowalski gives an alibi naming Ana: “I was at home all evening. Ask Ana Kim. She saw me there.” The player waits outside the home of Leila's sweetheart, Leopold Fischer, which on the longer street is up past the food stand, out of sight of the bookshop's door. Leopold comes by twice and Oskar Dubois once, but no confession comes. The player goes home. The next morning the copper kettle lies by the body; Pablo has “a round bruise at the shoulder, and another at the jaw”, and the round-bellied kettle has a fresh dent. Maya Kim comes into view and goes again while the player waits. Once the bookshop opens, the player goes in and names Leila, already at work there. **Solved by the weapon matching the wound.** Word goes to the station, and within the hour Ana Kim takes Leila Kowalski away to the police station. The book is told after Hamlet.
+After Pablo Kim is found, the bookseller Leila Kowalski gives an alibi naming Ana: “I was at home all evening. Ask Ana Kim. She saw me there.” The player waits outside the home of Leila's sweetheart, Leopold Fischer, which on the longer street is up past the food stand, out of sight of the bookshop's door. During the wait, Ana carries her husband home to be laid out: “Ana Kim carries Pablo Kim home, to be laid out.” ([food and sleep, step 13](../plans/food-and-sleep.md)). Leopold comes by twice, but no confession comes. The player goes home. The next morning the copper kettle lies in the street where Pablo fell. The player knocks at the Kims' door, and Noah Kim lets them in: “You see Pablo Kim, laid out in the bedroom.” Pablo has “a round bruise at the shoulder, and another at the jaw”, and out in the street the round-bellied kettle has a fresh dent. Maya Kim comes into view and goes again while the player waits. Once the bookshop opens, the player goes in and names Leila, already at work there. **Solved by the weapon matching the wound.** Word goes to the station, and within the hour Ana Kim takes Leila Kowalski away to the police station. The book is told after Hamlet.
 
 Background: a culprit's way of handling fear is drawn from the seed, and trusting a sweetheart doesn't guarantee a confession. Leila doesn't confide; fearing the player after being asked about last night, they leave the kettle at the far end of the street that night, where the player finds it. This playthrough doesn't demonstrate a successful overhearing; it shows the wait coming to nothing.
 
@@ -275,6 +275,15 @@ y  aa              ? ? ?
 > wait until evening
 
 You wait.
+Ana Kim comes back into view, to the south.
+Ana Kim carries Pablo Kim home, to be laid out. You stop waiting.
+  • Beside you: Ana Kim.
+  • Pablo Kim goes out of sight.
+
+> wait until evening
+
+You wait.
+Ana Kim goes out of sight.
   • To the north: the chef and the salesperson.
 You stop waiting. Leopold Fischer passes close by.
   • Familiar face: Leopold Fischer (walking out with Leila Kowalski, a nonbinary person).
@@ -287,32 +296,24 @@ Leopold Fischer goes out of sight.
 Leopold Fischer comes back into view, to the south.
 You stop waiting. Leopold Fischer passes close by.
 
-> wait until evening
-
-You wait.
-Leopold Fischer goes out of sight.
-You notice Oskar Dubois to the south, a familiar face.
-You stop waiting. Oskar Dubois passes close by.
-
 > wait 10
 
 You wait.
-  • To the north: the chef and the salesperson.
-Oskar Dubois goes out of sight.
+Leopold Fischer goes out of sight.
 
 > look
 You are on the street.
 You're hungry.
   • To the northwest: the clerk (at the table), the guest (at the table), and the dry mint planter.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
-  • To the south: the open wooden food stand, the open laying coop, and Pablo Kim (lying still).
+  • To the south: the open wooden food stand and the open laying coop.
   • To the southeast: the closed door of the florist's.
   • To the north: the chef, the salesperson, and the street phone.
   • To the southwest: the closed door of number 3.
   • In the wooden food stand: the carrot.
   • To the east: the closed Kim door.
   • To the west: the closed Fischer door.
-  • Familiar faces: the clerk, the guest, the chef, the salesperson, and Pablo Kim (the florist at the florist's).
+  • Familiar faces: the clerk, the guest, the chef, and the salesperson.
 
 aa .               ? ? ?
 .  .               # ? ?
@@ -323,15 +324,14 @@ y  aa              ? ? ?
 ?  c*              ? ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
-?  a               ? ? ?
+?  .               ? ? ?
 
 > story
-The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street.
+The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all morning on the street.
 
 > go home
 
 You head home.
-  • Inside the confectionery: Oskar Dubois.
 You head home to your house. You are in your living room.
 
 > sleep
@@ -339,11 +339,11 @@ You head home to your house. You are in your living room.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street.
-You wake up, having barely slept.
+Looking back on the day: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all morning on the street.
+You wake up. You slept badly.
 
 > time
-Day 2 of spring, year 1, 23:19 (night).
+Day 2 of spring, year 1, 21:33 (late evening).
 
 > wait until morning
 
@@ -358,43 +358,58 @@ Day 3 of spring, year 1, 8:00 (morning).
 You go out onto the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • In the confectionery doorway: the chef and the salesperson.
-  • To the south: Pablo Kim (lying still) and a copper kettle.
+  • To the south: a copper kettle.
+
+> walk to the fischer door
+
+You walk toward the Fischer door.
+You reach the Fischer door.
+
+> walk to the kim door
+You are already within reach of the Kim door.
+
+> knock on the kim door
+
+You knock on the Kim door. Noah Kim opens the door and lets you in. You are in Pablo Kim's home, at 2 Marmalade Row. You see Pablo Kim, laid out in the bedroom.
+  • To the south: a painting, a closed pantry, Noah Kim, Maya Kim, and Samuel Kim.
+  • To the southeast: an armchair.
+  • Noah Kim's eyes have brightened.
+  • Samuel Kim has a far-off look.
+  • Familiar faces: Maya Kim (Pablo Kim's child) and Samuel Kim (Pablo Kim's child).
 
 > walk to pablo kim
 
 You walk toward Pablo Kim.
-You reach Pablo Kim.
-  • To the southwest: the closed door of number 11.
-  • To the southeast: the closed door of number 12.
+You reach Pablo Kim. You are in Pablo Kim's home, at 2 Marmalade Row.
+  • To the southeast: a lamp.
 
 > look
-You are on the street.
-You're hungry. You're irritable.
-  • To the southwest: the closed door of number 11.
-  • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
-  • To the north: the open wooden food stand, the open laying coop, and the street phone.
-  • To the west: the closed door of number 9.
-  • To the northwest: the closed door of the bookshop.
-  • To the northeast: the closed door of the police station.
-  • To the southeast: the closed door of number 12.
-  • In the wooden food stand: the carrot.
-  • To the south: Pablo Kim (lying still) and the copper kettle.
+You are in Pablo Kim's home, at 2 Marmalade Row.
+You're hungry.
+  • To the east: Pablo Kim (laid out).
+  • To the southeast: the lamp.
   • Familiar face: Pablo Kim (the florist at the florist's).
 
-? .               ? ? ?
-? .               ? ? ?
-? .               ? ? ?
-? T               ? ? ?
-? .               ? ? ?
-? .               ? ? ?
-? c*              ? ? ?
-+ **************c + ? ?
-+ @               # ? ?
-+ a*              + ? ?
+. . . @ a
+. ? # . .
+? ? ? . .
+? ? ? . *
 
 > examine pablo kim
 
-You find Pablo Kim lying still. They aren't breathing. There's a round bruise at the shoulder, and another at the jaw.
+You find Pablo Kim laid out. They aren't breathing. There's a round bruise at the shoulder, and another at the jaw.
+
+> go out
+
+You go out onto the street.
+  • To the northwest: the clerk (at the table) and the guest (at the table).
+
+> walk to the copper kettle
+
+You walk toward the copper kettle.
+You reach the copper kettle.
+  • To the southwest: the closed door of number 11.
+  • To the southeast: the closed door of number 12.
 
 > examine the copper kettle
 
@@ -407,20 +422,18 @@ You take the copper kettle.
 > wait 60
 
 You wait.
-You notice Maya Kim to the north, a familiar face (Pablo Kim's child).
-Maya Kim goes out of sight.
 Maya Kim comes back into view, to the north.
+You stop waiting. Maya Kim passes close by.
+
+> wait 60
+
+You wait.
 Maya Kim goes out of sight.
   • To the north: the chef and the salesperson.
 
 > wait 60
 
 You wait.
-
-> wait 60
-
-You wait.
-  • To the north: the chef and the salesperson.
 
 > go into the bookshop
 
@@ -431,7 +444,7 @@ You go into the bookshop.
 
 > look
 You are in the bookshop.
-You're hungry. You're irritable.
+You're hungry.
   • To the east: the counter.
   • Beside you: Leila Kowalski and the flat iron.
   • You carry the copper kettle.
@@ -447,7 +460,7 @@ You're hungry. You're irritable.
 You tell Leila Kowalski, “It was you, on the street, with the copper kettle.” It all fits at last. Leila Kowalski did it, in the street at the far end of Marmalade Row, with the copper kettle, because they had never forgiven Pablo Kim for an old quarrel. The town breathes out, and remembers Pablo Kim kindly.
 
 > story
-The day so far: I found the copper kettle, and it bore the mark of what had been done. Nothing happened all morning on the street. I worked out it was Leila Kowalski, and said so.
+The day so far: Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. I worked out it was Leila Kowalski, and said so.
 
 > book
 The Book of a Life
@@ -462,13 +475,13 @@ Chapter 2 — A death · Questions · The conscience caught
 “The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. Nothing happened all afternoon on the street. Nothing happened all night at home.
+Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all morning on the street. Nothing happened all night at home.
 
 Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
 Day 3 of spring, year 1, so far
-I found the copper kettle, and it bore the mark of what had been done. Nothing happened all morning on the street. I worked out it was Leila Kowalski, and said so.
+Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. I worked out it was Leila Kowalski, and said so.
 
 > wait 30
 
@@ -485,7 +498,7 @@ Ana Kim takes Leila Kowalski away to the police station. You stop waiting.
 You wait.
 
 > story
-The day so far: I found the copper kettle, and it bore the mark of what had been done. Nothing happened all morning on the street. I worked out it was Leila Kowalski, and said so. I saw Leila Kowalski taken away.
+The day so far: Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. I worked out it was Leila Kowalski, and said so. I saw Leila Kowalski taken away.
 
 > quit
 ```

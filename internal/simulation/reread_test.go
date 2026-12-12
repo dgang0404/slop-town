@@ -17,7 +17,11 @@ func TestTheStreetCrimeIsAtTheFarEnd(t *testing.T) {
 			continue
 		}
 		street++
-		if b.Entities[b.Mystery.Victim].Placement.Cell != b.streetEnd() || !strings.HasPrefix(b.crimePlace(), "the street at the far end of ") {
+		fell := b.Entities[b.Mystery.Victim].Placement.Cell
+		if b.Mystery.FellAt != (CellPosition{}) {
+			fell = b.Mystery.FellAt // Carried home since (laying_out.go).
+		}
+		if fell != b.streetEnd() || !strings.HasPrefix(b.crimePlace(), "the street at the far end of ") {
 			t.Fatal(seed, "the body lies at", b.crimePlace())
 		}
 	}

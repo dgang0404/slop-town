@@ -65,6 +65,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.answerCallout(id, e, tick, act); ok {
 		return effect // To a shout for help (alarm.go).
 	}
+	if effect, ok := b.bearTurn(id, e, tick, act); ok {
+		return effect // For the dead (laying_out.go).
+	}
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
@@ -98,6 +101,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		if e.VisitedDay < day && until != 0 && minute >= start && tick < until && b.sized() {
 			return act(Proposal{Action: ActionGoOut}) // Late for work, but going: a shop that opens before the story starts (staff.go).
 		}
+		if until != 0 && e.VisitedDay == day && tick < e.VisitUntil && b.sized() {
+			return act(Proposal{Action: ActionGoOut}) // Called away from work, and back to it.
+		}
 		return spatialEffect{}
 	case there && e.VisitedDay < day:
 		// Arriving: a visitor stays a while from now; a worker until closing.
@@ -116,6 +122,8 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return act(Proposal{Action: ActionGoOut}) // Out of the shop first, then home.
 	case e.VisitedDay < day && canGo:
 		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: place}})
+	case until != 0 && e.VisitedDay == day && tick < e.VisitUntil:
+		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: place}}) // Called away from work, and back to it.
 	}
 	return act(Proposal{Action: ActionGoHome})
 }

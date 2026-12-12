@@ -9,7 +9,7 @@ var discoveryBearings = []string{
 
 func defaultDiscoveryLabels(name string) []string {
 	return []string{name, "closed " + name, "open " + name, name + " sitting", name + " crouching",
-		"dry " + name, "damp " + name, name + newLeavesLabel, name + clippedStemsLabel, name + " lying still"}
+		"dry " + name, "damp " + name, name + newLeavesLabel, name + clippedStemsLabel, name + " lying still", name + ", laid out"}
 }
 
 func (b *Town) discoveryLabelCandidates(name string) []string {
@@ -21,11 +21,12 @@ func (b *Town) discoveryLabelCandidates(name string) []string {
 	sitting := b.fillPhrase("visible-label-sitting", name+" sitting", map[string]string{"name": name})
 	crouching := b.fillPhrase("visible-label-crouching", name+" crouching", map[string]string{"name": name})
 	lying := b.fillPhrase("visible-label-lying-still", name+" lying still", map[string]string{"name": name})
+	laidOut := b.fillPhrase("visible-label-laid-out", name+", laid out", map[string]string{"name": name}) // laying_out.go
 	dry, _, _ := b.plantConditionAppearance(soilDry, name)
 	damp, _, _ := b.plantConditionAppearance(soilDamp, name)
 	leaves, _, _ := b.plantConditionAppearance(newLeaves, name)
 	clipped, _, _ := b.plantConditionAppearance(clippedStems, name)
-	return []string{name, closed, open, sitting, crouching, dry, damp, leaves, clipped, lying}
+	return []string{name, closed, open, sitting, crouching, dry, damp, leaves, clipped, lying, laidOut}
 }
 
 type discoveryLocationParse struct {

@@ -52,6 +52,7 @@ const (
 	BeatCondoledBy = "condoled-by" // Was offered sympathy.
 	BeatTaken      = "taken"       // Was taken to the cell by an officer (arrest.go).
 	BeatSawTaken   = "saw-taken"   // Saw an officer take someone away (arrest.go).
+	BeatSawCarried = "saw-carried" // Saw the dead carried home (laying_out.go).
 )
 
 // Beat is one moment a character's story could be about.
@@ -146,6 +147,12 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 				return n.Action == SightArrest && n.SourceSequence == e.Sequence
 			}):
 				add(BeatSawTaken, p.Target)
+			}
+		case BodyCarried:
+			if b.sized() && slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
+				return n.Action == SightCarried && n.SourceSequence == e.Sequence
+			}) {
+				add(BeatSawCarried, p.Target)
 			}
 		case "body_found":
 			if b.Entities[actor].Kind == Actor && e.ActorID != actor && !knewDead[e.ActorID] {

@@ -159,6 +159,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.witnessGoodTurn(*event) // reputation.go
 	b.struck(*event)          // fight.go
 	b.takenAway(*event)       // arrest.go
+	b.carried(*event)         // laying_out.go
 	b.refused(*event)         // rewind.go
 	b.endMystery(*event)      // mystery_law.go
 	b.taught(*event)          // master.go
@@ -590,6 +591,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 			case SightArrest:
 				if err := b.validArrestSighting(owner, e); err != nil {
+					return err
+				}
+			case SightCarried:
+				if err := b.validCarriedSighting(owner, e); err != nil {
 					return err
 				}
 			case SightForms:

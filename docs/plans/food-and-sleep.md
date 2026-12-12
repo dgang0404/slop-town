@@ -60,6 +60,11 @@ Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and c
 
 Owner decisions of 11 December 2026, from re-recording the printouts:
 - **Callers find the bereaved wherever they are.** Callers used to go only to the bereaved's home, so someone grieving who went to work was never called on (town-15-calling). Callers should find them at work, in a park or wherever they are. Built with step 12.
+- **The dead (step 13), the owner's answers of 11 December 2026.**
+  - **The officer and the family carry the body home.** An officer comes when a body is found, looks it over, and carries it home with the family's help, within a couple of hours. It can still be examined at home, so the mystery's clue on the body isn't lost.
+  - **A graveyard.** The funeral is held at a graveyard on the street, where the grave stays afterwards. Only towns with death in them get one.
+  - **Nothing fixed from the sandbox (the owner, 11 December 2026).** In general, nothing should be fixed if it dates from early development in the bakery sandbox, which the game is past. Timings and routines come from seeded ranges, or vary by person. Leftovers found along the way are listed for the owner rather than all changed at once. One so far: a seeker looks for someone at the bakery when they're neither at work nor at home (step 12).
+  - **Nothing on a fixed day.** Three days felt tight and forced, for the funeral and for the trail going cold. The funeral should come naturally, on a day drawn from a range, and the culprit's reckoning shouldn't run to a fixed three days either.
 - **Seeing someone arrested is a moment of the story,** for the one taken and for whoever sees it (town-28-overhearing). A small fix, to be made alongside step 8.
 
 After food and sleep: [story pulls](narration-engine.md), [hobbies and play](hobbies-and-play.md) and [the terminal](terminal.md), in an order for the owner to choose.
@@ -450,3 +455,29 @@ Printouts: every printout was replayed. Seven changed, and their changes were re
 
 
 Checks: the full `go test ./...` passed (simulation 2044.6 s). The smoke check printed the expected hash on both runs. Every printout replays exactly as recorded here.
+
+## Step 13, first part — laying out the dead (11 December 2026)
+
+Step 13 comes in three parts, by the owner's answers above: laying out the dead, then the graveyard, then the funeral on a day from a range, with the culprit's reckoning no longer on a fixed third day.
+
+What was built (`laying_out.go`):
+- **An officer comes for the body.** Once a body is found, word reaches the law. After a while drawn from the seed, between twenty minutes and two and a half hours, the first officer who is up and free sets out. It's never the culprit.
+- **Carried home, or laid out where it lies.** A body in the street is carried home, with the help of a grown-up of the family who is at home and up. A body at home is looked over at the door and laid out where it is. Either way it's laid out at home, washed and dressed, in the corner farthest from the door. The officer goes back to their day.
+- **Still a clue.** At home the dead show as “Pablo Kim, laid out”. Anyone let in can walk up and examine them, and the harm on the body is still found: “You find Pablo Kim laid out. They aren't breathing. There's a round bruise at the shoulder, and another at the jaw.” Where it happened is still told as before. The square where the body lay in the street is kept (`FellAt`) for the telling and for accusing.
+- **Seen and remembered.** Anyone close enough who sees it remembers it, and it stops their wait: “Ana Kim carries Pablo Kim home, to be laid out.” It's told on as news (“I saw Ana Kim carry Pablo Kim home”), kept in the journal, and goes into the day's story: “I saw Pablo Kim carried home.” The tile view's squares show the state `laid_out`.
+- **Back to work.** A worker called away from work before closing, by a body or a shout for help, now goes back to it rather than home for the day (`outings.go`). Found while tracing the calling printout: the constable carried his husband home before the station opened, then sat at home all day.
+- **Saved:** the mystery keeps `Bearer`, `LaidOut` and `FellAt`, checked when a town loads.
+- **Not yet.** People paying their respects beyond being let in, the graveyard, and the funeral are the next two parts. Callers on the bereaved already find them at home, where the dead now lie.
+- **A sandbox leftover, for the owner.** The body is always found at seven in the morning (`foundMinute`), whoever is about. Someone actually coming across it would fit the rule about fixed times.
+
+Tests:
+- `TestTheDeadAreLaidOut` plays twelve mystery towns to the body being found. In each, the officer is due within the range, and the body is laid out at home no earlier. It shows as laid out, where it happened is told the same, where it fell is kept only for the street, any sighting is valid, and the town restores. Both kinds are seen: carried in off the street, and laid out at home.
+
+Printouts: every printout was replayed. Two changed, and their changes were read:
+- **Calling on the bereaved:** Arjun was found at seven, and Ivan, the constable and his husband, has carried him home by a quarter to eight. The player comes out at eight to an empty street, so the script's “walk to arjun walsh” is gone. Ivan goes back to the station, and the day goes on as before: the player's condolence, and Ingrid Castillo's call.
+- **Overhearing:** during the player's wait outside the Fischer door, Ana Kim carries her husband home, and the story keeps it. Oskar Dubois no longer passes. The next morning the script has the player knock at the Kims' door and be let in by Noah Kim, examine Pablo laid out, then go out to the kettle, still lying where he fell. The accusation and the arrest are as before.
+- The other thirteen replay exactly. The base game has no death, so it doesn't change.
+- `TestTheStreetCrimeIsAtTheFarEnd` now checks where a street body fell, since by nine it may have been carried home.
+
+Checks: the full `go test ./...` ran with one failure, `TestTheStreetCrimeIsAtTheFarEnd`, fixed as above and passing on its own run with the laying-out test. The smoke check printed the expected hash on both runs. Every printout replays exactly as recorded here.
+

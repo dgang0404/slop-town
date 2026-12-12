@@ -229,6 +229,9 @@ func (b *Town) crimePlace() string {
 		return b.crimePlaceAtHome(b.pronounPossessive(b.Mystery.Victim), b.Address(b.Mystery.Victim))
 	}
 	at := b.Entities[b.Mystery.Victim].Placement.Cell
+	if b.Mystery.FellAt != (CellPosition{}) {
+		at = b.Mystery.FellAt // Carried home since (laying_out.go).
+	}
 	if at == b.streetEnd() && b.sized() {
 		return b.crimePlaceStreetFarEnd(street) // Not by the door of whoever lives there (reread.go).
 	}

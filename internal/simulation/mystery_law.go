@@ -43,6 +43,7 @@ func (b *Town) mysteryLaw(tick int64) {
 	if !b.mysteryLawOn() || !b.Mystery.Found {
 		return
 	}
+	b.sendBearer(tick) // For the body (laying_out.go).
 	m := b.Mystery
 	culprit := m.Culprit
 	switch {
@@ -153,6 +154,9 @@ func (b *Town) validMysteryLaw() bool {
 		return true
 	}
 	if !b.sized() && (m.Outcome != "" || m.OwningUp || m.FoundTick != 0) {
+		return false
+	}
+	if !b.validLayingOut() {
 		return false
 	}
 	switch m.Outcome {

@@ -56,6 +56,7 @@ const (
 	StateCrouching  = "crouching"
 	StateAsleep     = "asleep"
 	StateLyingStill = "lying_still"
+	StateLaidOut    = "laid_out"
 	StateWorking    = "working"
 	StateCutOff     = "disconnected"
 )
@@ -147,6 +148,8 @@ func (b *Town) seenState(e SpatialEntity) string {
 		return StateWorking
 	case Actor:
 		switch {
+		case e.Dead && b.deadLaidOut():
+			return StateLaidOut // laying_out.go
 		case e.Dead:
 			return StateLyingStill
 		case e.Asleep && b.nightOn():

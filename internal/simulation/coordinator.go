@@ -514,6 +514,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.arrestSeenMessage(e)
 				}
 			}
+			if e.Kind == BodyCarried && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightCarried }) {
+				result.Message += "\n" + nextTown.carriedSeenMessage(e) // laying_out.go
+			}
 			if e.Kind == "forms_practised" && e.ActorID != actorID && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightForms }) {
 				result.Message += "\n" + nextTown.formsSeenMessage(e) // master.go
 			}
