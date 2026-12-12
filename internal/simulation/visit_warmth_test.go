@@ -4,7 +4,7 @@ package simulation
 import "testing"
 
 // A visit warms the one visited, by their nature and the seed, at most once
-// a day for each visitor; the warm warm more readily than the prickly. A talk
+// each half hour for each visitor, so a long visit counts for more. A talk
 // that isn't a visit warms nobody this way.
 func TestAVisitWarmsTheVisited(t *testing.T) {
 	c := townOf(t, 8, TownTown, 0, nil)
@@ -26,7 +26,7 @@ func TestAVisitWarmsTheVisited(t *testing.T) {
 		e.Outing, e.OutingDay, e.VisitedDay, e.VisitUntil = seekPrefix+listener, day, day, tick+60
 		b.Entities[speaker] = e
 		b.visitWarmth(talk)
-		if b.Entities[listener].VisitWarmed[speaker] != day {
+		if b.Entities[listener].VisitWarmed[speaker] != tick {
 			t.Fatal("the visit wasn't marked", listener)
 		}
 		tried++
@@ -36,7 +36,13 @@ func TestAVisitWarmsTheVisited(t *testing.T) {
 		}
 		b.visitWarmth(talk)
 		if b.Entities[listener].Affection[speaker] != after {
-			t.Fatal("warmed twice in a day", listener)
+			t.Fatal("warmed twice in a half hour", listener)
+		}
+		later := talk // Half an hour on, still keeping company: another chance.
+		later.Tick += visitWarmEvery
+		b.visitWarmth(later)
+		if b.Entities[listener].VisitWarmed[speaker] != later.Tick {
+			t.Fatal("no new chance half an hour on", listener)
 		}
 		b.Entities[speaker] = original
 	}

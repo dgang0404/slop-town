@@ -636,3 +636,15 @@ Someone who keeps pace with the walking player is no longer told as “takes a s
 - **Walks don't retell what's unchanged** (version 223, `QuietWalks`). The terminal remembers each thing as last seen, and a walk doesn't list again something that comes back into view in the same spot and state. People are always told. [Details](depth.md#saves-reopen-after-passing-on-an-overheard-check-in-walks-dont-retell-whats-unchanged-version-223-8-december-2026)
 - **An alibi is its own story line** (version 226, `BeatAlibi`): “{Who} told me where they'd been that night.”, not “told me something about someone else”. The hint under a short menu names the person as they'd be typed (“talk to the clerk”, “talk to Lina Rossi”). [Details](depth.md#last-night-ends-at-600-things-indoors-lie-on-the-floor-an-alibi-is-its-own-beat-versions-224-to-226-8-december-2026)
 - **The workplace by its own name** (version 227, `Workplace`): a confectionery is never “the bakery”. **Grief's voice** (version 228): a mourner's small-talk replies are plain or brief, without a smile or wave. [Details](depth.md#the-other-printouts-played-again-apostrophes-the-workplaces-own-name-griefs-voice-versions-227-and-228-8-december-2026)
+
+#### Story pulls: a long visit counts for more (12 December 2026)
+
+The owner's decision: each half hour of a visit has its own chance to warm the one visited, instead of once a day (`visit_warmth.go`). `VisitWarmed` now keeps the tick each visitor last tried.
+
+Three weeks on seed 7 gave the same result as before: no goal met, and the best hopeful to be well liked was liked by one person. A six-day trace showed why:
+- **Hopefuls barely visit.** Only two townsfolk hope to be well liked. The pull fits both, but by nature their chance was 14 to 45 in 100, and in six days neither went looking for anyone or talked with anyone. Liking toward them fell 19 steps and rose none.
+- **The whole town drifts apart.** Pairs where one likes the other fell from 35 to 27 in six days, and trusting pairs from 28 to 21. The town had 68 conversations in six days, and ordinary talk warms nobody: only a thank-you, being drawn in, or a visit does. Fading takes away more than this town life builds.
+
+So goals can't come true until everyday life builds liking as well as fading takes it away. The choice of how is waiting on the owner.
+
+Checks: `TestAVisitWarmsTheVisited`, `TestFriendshipsHoldAndWatchfulness` and `TestSympathyForTheGrieving` pass, and every printout replays exactly.

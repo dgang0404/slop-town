@@ -3,10 +3,12 @@ package simulation
 
 import "fmt"
 
-// A visit warms the one visited (story pulls; the owner's decision of 12
-// December 2026). Someone who comes to find you and talks with you is
-// liked a step more for it, at most once a day for each visitor. It's the
-// same for the player and the townsfolk. A visit is a talk while:
+// A visit warms the one visited (story pulls; the owner's decisions of 12
+// December 2026). Someone who comes to find you and talks with you may be
+// liked a step more for it, and a visit that lasts counts for more: each
+// half hour of talk has its own chance, so a long afternoon can build two or
+// three steps where a quick hello builds one at most. It's the same for the
+// player and the townsfolk. A visit is a talk while:
 //   - the speaker came out looking for the listener and found them (seek.go);
 //   - or the speaker is a guest in the listener's home.
 //
@@ -18,6 +20,7 @@ import "fmt"
 const (
 	visitWarmMin, visitWarmMax = 50, 80 // In a hundred: someone's readiness to warm to a visitor.
 	visitWarmWarm              = 20     // What a warm person adds.
+	visitWarmEvery             = 30     // Minutes: each half hour of a visit has its own chance.
 )
 
 // visiting reports whether this talk is the speaker visiting the listener.
@@ -29,7 +32,8 @@ func (b *Town) visiting(speaker, listener string, tick int64) bool {
 	return home != nil && b.homeAt(b.Entities[speaker].Placement.Cell) == home && b.homeOf(speaker) != home
 }
 
-// visitWarmth warms the one visited, if they're ready to, once a day.
+// visitWarmth warms the one visited, if they're ready to, at most once each
+// half hour for each visitor.
 func (b *Town) visitWarmth(e Event) {
 	speaker, listener := e.ActorID, e.Payload.Target
 	if !b.sized() || speaker == listener || b.Entities[listener].Kind != Actor || !b.visiting(speaker, listener, e.Tick) {
@@ -38,9 +42,8 @@ func (b *Town) visitWarmth(e Event) {
 	if b.hasGrief() && b.mourns(listener) != "" && b.griefWay(listener) == griefRaw {
 		return // Raw grief isn't warmed yet (grief.go, manners.go).
 	}
-	day := townDay(e.Tick)
 	them := b.Entities[listener]
-	if them.VisitWarmed[speaker] >= day {
+	if last, ok := them.VisitWarmed[speaker]; ok && e.Tick-last < visitWarmEvery && e.Tick >= last {
 		return
 	}
 	readiness := visitWarmMin + int(seededSample(b.Seed, "visit/warm/"+listener, 0)%(visitWarmMax-visitWarmMin+1))
@@ -50,14 +53,14 @@ func (b *Town) visitWarmth(e Event) {
 	case b.prickly(listener):
 		readiness /= 2
 	}
-	them.VisitWarmed = setDay(them.VisitWarmed, speaker, day)
+	them.VisitWarmed = setDay(them.VisitWarmed, speaker, max(e.Tick, 1))
 	b.Entities[listener] = them
-	if int(seededSample(b.Seed, "visit/warm/"+listener+"/"+speaker, uint64(day))%100) < readiness {
+	if int(seededSample(b.Seed, "visit/warm/"+listener+"/"+speaker, uint64(e.Tick/visitWarmEvery))%100) < readiness {
 		b.warmTo(listener, speaker)
 	}
 }
 
-// setDay returns a copy of days with who's day set.
+// setDay returns a copy of days with who's entry set.
 func setDay(days map[string]int64, who string, day int64) map[string]int64 {
 	next := make(map[string]int64, len(days)+1)
 	for k, v := range days {
@@ -75,8 +78,8 @@ func (b *Town) validVisitWarmth(id string, e SpatialEntity) error {
 	if !b.sized() || e.Kind != Actor {
 		return fmt.Errorf("invalid visit warmth for %q", id)
 	}
-	for other, day := range e.VisitWarmed {
-		if other == id || b.Entities[other].Kind != Actor || day < 1 {
+	for other, tick := range e.VisitWarmed { // The tick each visitor last tried.
+		if other == id || b.Entities[other].Kind != Actor || tick < 1 {
 			return fmt.Errorf("invalid visit warmth for %q", id)
 		}
 	}
