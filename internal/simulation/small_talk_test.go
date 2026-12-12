@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"testing"
+)
+
+// Townsfolk free in the same place stop for a word with people they know,
+// or meet a stranger, and the same two don't chat again for hours. Coworkers
+// and near neighbours know each other without an introduction.
+func TestTownsfolkMakeSmallTalk(t *testing.T) {
+	c := townOf(t, 7, TownTown, 0, nil)
+	b := c.town
+	var neighbours, coworkers bool
+	for i := 1; i <= b.townsfolkCount(); i++ {
+		for j := i + 1; j <= b.townsfolkCount(); j++ {
+			a, o := b.TownsfolkID(i), b.TownsfolkID(j)
+			h, g := b.homeOf(a), b.homeOf(o)
+			if h != g && h.Outside.FloorID == g.Outside.FloorID && max(h.Number-g.Number, g.Number-h.Number) <= smallTalkNeighbours {
+				neighbours = neighbours || b.knowsForTalk(a, o)
+			}
+			if w := b.workplaceOf(a); w != nil && w == b.workplaceOf(o) {
+				coworkers = coworkers || b.knowsForTalk(a, o)
+			}
+		}
+	}
+	if !neighbours || !coworkers {
+		t.Fatal("near neighbours or coworkers don't know each other", neighbours, coworkers)
+	}
+	talks, meetings := 0, 0
+	last := map[string]int64{}
+	for minute := range 24 * 60 {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("t-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+	}
+	b = c.town
+	for _, e := range c.History() {
+		if !b.isTownsfolk(e.ActorID) || !b.isTownsfolk(e.Payload.Target) {
+			continue
+		}
+		switch e.Kind {
+		case "actors_conversed":
+			talks++
+			pair := min(e.ActorID, e.Payload.Target) + "|" + max(e.ActorID, e.Payload.Target)
+			if at, ok := last[pair]; ok && e.Tick-at < smallTalkGapMin {
+				t.Fatal("the same two chatted again too soon", pair, at, e.Tick)
+			}
+			last[pair] = e.Tick
+		case "actor_introduced":
+			meetings++
+		}
+	}
+	if talks == 0 || meetings == 0 {
+		t.Fatal("talks", talks, "meetings", meetings)
+	}
+	marked := 0
+	for k := 1; k <= b.townsfolkCount(); k++ {
+		marked += len(b.Entities[b.TownsfolkID(k)].SmallTalked)
+	}
+	if marked == 0 {
+		t.Fatal("no small talk marked")
+	}
+	data, err := b.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
+		t.Fatal("doesn't restore:", err)
+	}
+	t.Log("talks", talks, "meetings", meetings)
+}

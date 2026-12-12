@@ -192,6 +192,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
+			effect = b.smallTalk(primary.Scope, id, clock.Tick(), effect) // small_talk.go
 		}
 		if effect.kind == "" {
 			continue

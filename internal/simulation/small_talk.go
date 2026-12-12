@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"strings"
+)
+
+// Small talk (story pulls; the owner's decision of 12 December 2026).
+// Townsfolk who are free in the same place, a shop, a workplace in a quiet
+// moment or the street, may stop for a word with someone they know. Before
+// this they worked, shopped and walked past each other without a word, so
+// friendly talk (chat_warmth.go) had nothing to warm and every friendship
+// drained away.
+//
+// Each free minute out of the house with someone they could talk to near,
+// someone may start a chat, by their nature and the seed: an outgoing person
+// more often, an introvert less, though still now and then. They talk with someone they know within talking
+// reach (sound reaches them; listen.go), who is free too, walking over to
+// them first if they aren't beside them. The same two
+// don't chat again for a seeded four to eight hours. What they say is what
+// two people who know each other say (pairConversation in resident.go).
+//
+// Townsfolk start the story knowing nobody but the player, so small talk is
+// also how they meet: a stranger standing right beside them may get an
+// introduction instead, at half the chance. They know without one the people
+// they work with, their near neighbours (a house or two along the same
+// street), family, and anyone they have feelings for, liking or trust.
+// Townsfolk don't start small talk with the player yet.
+const (
+	smallTalkReach                   = 3              // Squares, as sound goes: within talking reach.
+	smallTalkGoOver                  = 3              // Minutes someone keeps going over to chat before giving it up.
+	smallTalkNeighbours              = 2              // House numbers apart on the same street: near neighbours.
+	smallTalkGapMin, smallTalkGapMax = 4 * 60, 8 * 60 // Minutes before the same two chat again.
+)
+
+// smallTalkChance is how likely, in a thousand, this person is to start a
+// chat in a free minute with someone near: seeded for each person, and by
+// how outgoing they are.
+func (b *Town) smallTalkChance(id string) int {
+	chance := 50 + int(seededSample(b.Seed, "smalltalk/chance/"+id, 0)%51) // 50 to 100.
+	switch e := b.Entities[id]; {
+	case e.Outgoing >= outgoingLevel:
+		chance += chance / 2
+	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel:
+		chance /= 2
+	}
+	return chance
+}
+
+// smallTalkFree reports whether this person could stop for a word now.
+func (b *Town) smallTalkFree(id string, tick int64) bool {
+	e := b.Entities[id]
+	return b.isTownsfolk(id) && e.aware() && e.HeldUntil == 0 && !b.residentBusy(id, tick) && e.PausedUntil <= tick &&
+		!b.atHome(e.Placement.Cell) && !strings.HasPrefix(e.Outing, seekPrefix)
+}
+
+// smallTalk is a townsperson with nothing else to do this minute starting a
+// chat, perhaps, or going over to the one they meant to chat with.
+func (b *Town) smallTalk(scope Scope, id string, tick int64, planned spatialEffect) spatialEffect {
+	if planned.kind != "" || !b.sized() || !b.smallTalkFree(id, tick) {
+		return planned
+	}
+	e := b.Entities[id]
+	at := e.Placement.Cell
+	if other, since := e.SmallTalkWith, e.SmallTalkSince; other != "" {
+		e.SmallTalkWith, e.SmallTalkSince = "", 0
+		b.Entities[id] = e
+		if tick-since <= smallTalkGoOver && b.smallTalkFree(other, tick) && b.soundReaches(at, b.Entities[other].Placement.Cell, smallTalkReach) {
+			return b.goOverToChat(scope, id, other, tick, since)
+		}
+	}
+	var near, strangers []string
+	for k := 1; k <= b.townsfolkCount(); k++ {
+		other := b.TownsfolkID(k)
+		if other == id || !b.smallTalkFree(other, tick) || !b.soundReaches(at, b.Entities[other].Placement.Cell, smallTalkReach) {
+			continue
+		}
+		if !b.knowsForTalk(id, other) {
+			strangers = append(strangers, other)
+			continue
+		}
+		if last, ok := e.SmallTalked[other]; ok && tick-last < b.smallTalkGap(id, other, tick) {
+			continue
+		}
+		near = append(near, other)
+	}
+	if len(near) == 0 && len(strangers) == 0 || int(seededSample(b.Seed, "smalltalk/start/"+id, uint64(tick))%1000) >= b.smallTalkChance(id) {
+		return planned
+	}
+	if len(near) == 0 {
+		if seededSample(b.Seed, "smalltalk/meet/"+id, uint64(tick))%2 != 0 {
+			return planned // Half the chance, for a stranger.
+		}
+		near = strangers
+	}
+	other := near[seededSample(b.Seed, "smalltalk/who/"+id, uint64(tick))%uint64(len(near))]
+	return b.goOverToChat(scope, id, other, tick, tick)
+}
+
+// goOverToChat is a step toward the one they mean to chat with, or, once
+// beside them, the chat itself: an introduction, if they've never met.
+func (b *Town) goOverToChat(scope Scope, id, other string, tick, since int64) spatialEffect {
+	e := b.Entities[id]
+	if theirs := b.Entities[other].Placement.Cell; !inReach(e.Placement.Cell, theirs) {
+		e.SmallTalkWith, e.SmallTalkSince = other, max(since, 1)
+		if effect, ok := b.walkUpTo(id, e, theirs); ok {
+			return effect
+		}
+		return spatialEffect{}
+	}
+	if !b.knowsForTalk(id, other) {
+		effect, failure := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionIntroduce, Args: ActionArgs{Target: other}})
+		if failure != nil {
+			return spatialEffect{}
+		}
+		return effect
+	}
+	me, them := b.Entities[id], b.Entities[other]
+	marked := func(e SpatialEntity, who string) SpatialEntity {
+		e.SmallTalked = setDay(e.SmallTalked, who, max(tick, 1))
+		return e
+	}
+	b.Entities[id], b.Entities[other] = marked(me, other), marked(them, id)
+	talk := b.pairConversation(Event{Scope: scope, Tick: tick}, id, other)
+	if talk.kind == "" || talk.entityID != id || talk.payload.Target != other {
+		b.Entities[id], b.Entities[other] = me, them
+		return spatialEffect{} // Only what they say themselves, on their own turn.
+	}
+	return talk
+}
+
+// knowsForTalk reports whether these two know each other well enough to
+// chat: one was introduced to the other, or has feelings for them, or
+// they're family, work together or live a house or two apart.
+func (b *Town) knowsForTalk(id, other string) bool {
+	if b.recognizes(id, other) || b.recognizes(other, id) || b.isFamily(id, other) {
+		return true
+	}
+	if w := b.workplaceOf(id); w != nil && w == b.workplaceOf(other) {
+		return true
+	}
+	if h, o := b.homeOf(id), b.homeOf(other); h != nil && o != nil && h.Number > 0 && o.Number > 0 &&
+		h.Outside.FloorID == o.Outside.FloorID && max(h.Number-o.Number, o.Number-h.Number) <= smallTalkNeighbours {
+		return true
+	}
+	me, them := b.Entities[id], b.Entities[other]
+	return me.Affection[other] > 0 || them.Affection[id] > 0 || me.Trust[other] > 0 || them.Trust[id] > 0
+}
+
+// smallTalkGap is how long, by the seed, before these two chat again.
+func (b *Town) smallTalkGap(id, other string, tick int64) int64 {
+	a, z := min(id, other), max(id, other)
+	return int64(smallTalkGapMin) + int64(seededSample(b.Seed, "smalltalk/gap/"+a+"/"+z, uint64(townDay(tick)))%(smallTalkGapMax-smallTalkGapMin+1))
+}
+
+// validSmallTalk checks the marks: only in a sized town, only townsfolk.
+func (b *Town) validSmallTalk(id string, e SpatialEntity) error {
+	if len(e.SmallTalked) == 0 && e.SmallTalkWith == "" && e.SmallTalkSince == 0 {
+		return nil
+	}
+	if !b.sized() || !b.isTownsfolk(id) {
+		return fmt.Errorf("invalid small talk for %q", id)
+	}
+	for other, tick := range e.SmallTalked {
+		if other == id || !b.isTownsfolk(other) || tick < 1 {
+			return fmt.Errorf("invalid small talk for %q", id)
+		}
+	}
+	if e.SmallTalkWith == id || e.SmallTalkWith != "" && (!b.isTownsfolk(e.SmallTalkWith) || e.SmallTalkSince < 0) || e.SmallTalkWith == "" && e.SmallTalkSince != 0 {
+		return fmt.Errorf("invalid small talk for %q", id)
+	}
+	return nil
+}
