@@ -156,3 +156,50 @@ func TestCameToSeeSaysWhy(t *testing.T) {
 		t.Fatal("asked again for a favour the player has heard")
 	}
 }
+
+// A townsperson who finds the townsperson they came to see talks with them,
+// by the rules two people at work together keep, and not over and over.
+func TestSeekersTalkWithWhomTheySought(t *testing.T) {
+	talks, kinds := 0, map[string]bool{}
+	for seed := range int64(8) {
+		c := townOf(t, seed, TownTown, 0, nil)
+		seen := len(c.History())
+		last := map[[2]string]int64{}
+		for minute := range 14 * 60 {
+			if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("s-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+				t.Fatal(seed, minute, r)
+			}
+			history := c.History()
+			for _, e := range history[seen:] {
+				if e.Kind != "actors_conversed" || !c.town.isTownsfolk(e.ActorID) || !c.town.isTownsfolk(e.Payload.Target) {
+					continue
+				}
+				if e.ActorID == e.Payload.Target {
+					t.Fatal(seed, "someone talked to themselves", e.ActorID)
+				}
+				pair := [2]string{min(e.ActorID, e.Payload.Target), max(e.ActorID, e.Payload.Target)}
+				if !c.town.cameToSee(pair[0], pair[1], e.Tick) && !c.town.cameToSee(pair[1], pair[0], e.Tick) {
+					continue
+				}
+				if before, ok := last[pair]; ok && e.Tick-before < 30 {
+					t.Fatal(seed, "the same two talk again within the half hour", pair, before, e.Tick)
+				}
+				last[pair] = e.Tick
+				talks++
+				kinds[e.Payload.Dialogue.Statement.Intent] = true
+			}
+			seen = len(history)
+		}
+		data, err := c.town.Snapshot()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := RestoreTown(data, "town", c.clock); err != nil {
+			t.Fatal(seed, "doesn't restore:", err)
+		}
+	}
+	if talks == 0 {
+		t.Fatal("no seeker talked with whom they sought")
+	}
+	t.Log(talks, kinds)
+}

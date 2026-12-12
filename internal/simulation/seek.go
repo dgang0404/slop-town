@@ -233,6 +233,9 @@ func (b *Town) seekOuting(scope Scope, id string, e SpatialEntity, target string
 				return effect, true // Keeping company.
 			}
 		}
+		if talk := b.talkWithSought(scope, id, target, tick); talk.kind != "" {
+			return talk, true
+		}
 		return spatialEffect{}, true
 	}
 	if b.ClockMinute(tick) >= b.outingStart(id, day)+2*outingWindow+60 {
@@ -257,9 +260,30 @@ func (b *Town) seekOuting(scope Scope, id string, e SpatialEntity, target string
 			return spatialEffect{kind: CameToSee, payload: EventPayload{Target: target, Body: words, Verdict: why}, entityID: id, entity: e, message: words}, true
 		}
 		b.Entities[id] = e
+		if talk := b.talkWithSought(scope, id, target, tick); talk.kind != "" {
+			return talk, true
+		}
 		return spatialEffect{}, true
 	}
 	return effect, true
+}
+
+// talkWithSought is a townsperson talking with the townsperson they came to
+// see, once within reach (story pulls, step 2): by the same rules as two
+// people at work together, a rumour checked or corrected, a lie confronted,
+// a rumour passed on, news told, what's on their mind, or how they are. Not
+// again within the half hour. It's the seeker's turn, so only what the
+// seeker says is said.
+func (b *Town) talkWithSought(scope Scope, id, target string, tick int64) spatialEffect {
+	other := b.Entities[target]
+	if !b.isTownsfolk(target) || !other.aware() || other.Dead || !inReach(b.Entities[id].Placement.Cell, other.Placement.Cell) {
+		return spatialEffect{}
+	}
+	talk := b.pairConversation(Event{Scope: scope, Tick: tick}, id, target) // They know each other: the seeker likes them.
+	if talk.entityID != id || talk.payload.Target != target {
+		return spatialEffect{} // Only what the seeker says, on their own turn.
+	}
+	return talk
 }
 
 // cameToSeeWords is what someone says on finding the person they came to

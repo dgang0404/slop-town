@@ -453,6 +453,13 @@ func (b *Town) coworkerConversation(primary Event, speaker, listener string) spa
 			return spatialEffect{}
 		}
 	}
+	return b.pairConversation(primary, speaker, listener)
+}
+
+// pairConversation is what two people who know each other say when they
+// talk: a rumour checked or corrected, a lie confronted, a rumour passed on,
+// news, what's on their mind, or how they are. Not again within the round.
+func (b *Town) pairConversation(primary Event, speaker, listener string) spatialEffect {
 	if b.recentConversation(speaker, listener, primary.Tick) || b.recentConversation(listener, speaker, primary.Tick) {
 		return spatialEffect{}
 	}

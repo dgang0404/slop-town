@@ -395,6 +395,21 @@ Tests: `TestTheTownsStory` plays a plain village (no tragedy begins) and two mys
 
 Checks: the full `go test ./...` passed (simulation 1545 s). The smoke check printed the expected hash on both runs, unchanged. Every printout replays exactly as recorded, so none were re-recorded: the town's story shows only in `sloptown beats`.
 
+#### Story pulls step 2: townsfolk talk among themselves (11 December 2026)
+
+What was built (`seek.go`, `resident.go`):
+- **A friend found, a talk.** A townsperson who goes to find someone they like (food and sleep, step 12) used to reach them and say nothing. Now, once within reach, they talk, by the rules two people at work together already keep (`pairConversation`, split out of the coworkers' talk): a rumour checked or corrected, a lie confronted, a rumour passed on, news told, what's on their mind, or how they are. While they keep each other company they may talk again, but not within the half hour.
+- **Knowing each other.** Townsfolk don't introduce themselves to each other, so the coworkers' check that they recognise each other always failed between townsfolk. The seeker only goes to someone they like, so the talk doesn't ask for an introduction.
+- **Only the seeker's own lines.** It's the seeker's turn, so the talk is only what the seeker says. The first full run caught the other way round: when the friend had the first thing to say, such as correcting a rumour, it was recorded as the seeker talking to themselves, and the town wouldn't load. The same goes for callers on the bereaved, who find them the same way.
+- **Rare, as seeking is.** Seeking a friend is seeded, from 5 to 25 days in 100 by how outgoing someone is, so in eight town-days the test saw four talks, all asking how the other was. Step 3's pulls will give people more reasons to go.
+- **Not yet.** Two friends meeting by chance on the street don't stop to talk, and a remark about the eggs isn't one of the things said.
+
+Tests: `TestSeekersTalkWithWhomTheySought` plays eight towns for a day: seekers talk with whom they sought, nobody talks to themselves, the same two never again within the half hour, and each town restores.
+
+Printouts: every printout was replayed, and all replay exactly. No seeker finds a townsperson in any of them, so nothing there changed.
+
+Checks: the first full `go test ./...` failed in 18 mystery-town tests with “invalid last talk”, the seeker recorded talking to themselves; after the fix above, the full run passed (simulation 1570 s), and every printout still replays exactly. The smoke fixture isn't touched by this step.
+
 ### The journal and the book read badly (owner notes, 11 December 2026)
 
 Reading the large town's first day, the owner asked what the journal is, and found parts of it incoherent:
