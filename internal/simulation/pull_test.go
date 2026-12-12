@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -221,4 +222,46 @@ func TestGoalStagesPullTowardOwnGoals(t *testing.T) {
 		t.Fatal("nobody hoping to be liked or trusted was pulled")
 	}
 	t.Log(counts)
+}
+
+// Developer tools show the pull: resting, pulling with everyone it fits and
+// whether they follow today, a stage nothing pulls toward, and a play told
+// out. None of it is in the player's view.
+func TestThePullsNumbersForDevelopers(t *testing.T) {
+	c := townOf(t, 5, TownTown, 0, nil)
+	b := c.town
+	const reached = 10 * 24 * 60
+	at := func(day int64) int64 { return (day-1)*24*60 + 12*60 - dayStartMinute }
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "as-you-like-it", Reached: []int64{1, reached}, Kinds: []string{BeatPlace, BeatMet}}}}
+	if lines := b.TownPullLines(at(townDay(reached) + 1)); len(lines) != 1 || !strings.Contains(lines[0], "rests until day") {
+		t.Fatal("resting:", lines)
+	}
+	ids := b.townsfolkIDs()
+	for i, id := range ids {
+		e := b.Entities[id]
+		e.Affection = map[string]int{ids[(i+1)%len(ids)]: likedLevel}
+		b.Entities[id] = e
+	}
+	lines := b.TownPullLines(at(townDay(reached) + 200))
+	if len(lines) < 2 || !strings.Contains(lines[0], "Pull: toward visit for \"A welcome\", 75 in 100") {
+		t.Fatal("pulling:", lines)
+	}
+	follows := 0
+	for _, l := range lines[1:] {
+		if strings.HasSuffix(l, "follows today") {
+			follows++
+		}
+	}
+	if !strings.Contains(lines[0], fmt.Sprintf("%d of %d fitting follow today", follows, len(lines)-1)) {
+		t.Fatal("the count doesn't match:", lines[0], follows)
+	}
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "much-ado", Reached: []int64{1, 2, reached}, Kinds: []string{BeatRumor, BeatLieFound, BeatGoal}}}}
+	if lines := b.TownPullLines(at(townDay(reached) + 200)); len(lines) != 1 || lines[0] != "Pull: none; the play is told out" {
+		t.Fatal("told out:", lines)
+	}
+	view, err := c.Observe("town/player")
+	if err != nil || strings.Contains(view.Text, "in 100") {
+		t.Fatal("the pull's numbers in the player's view", err)
+	}
+	t.Log(lines)
 }

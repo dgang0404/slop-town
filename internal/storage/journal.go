@@ -67,7 +67,7 @@ func TownChronicle(path string, scope simulation.Scope) ([]simulation.ChronicleD
 // developer tools (narration engine, steps 1 and 2).
 func TownBeats(path string, scope simulation.Scope, actor string) ([]string, error) {
 	var lines []string
-	err := withTownEvents(path, scope, func(b *simulation.Town, _ int64, visit func(func(simulation.Event) error) error) error {
+	err := withTownEvents(path, scope, func(b *simulation.Town, tick int64, visit func(func(simulation.Event) error) error) error {
 		if b.Entities[actor].Kind != simulation.Actor {
 			return fmt.Errorf("no saved actor %q", actor)
 		}
@@ -76,6 +76,7 @@ func TownBeats(path string, scope simulation.Scope, actor string) ([]string, err
 			return err
 		}
 		lines = append(lines, b.TownStoryLines()...)
+		lines = append(lines, b.TownPullLines(tick)...) // How strong the pull is, for developers (pull_lines.go).
 		if play != "" {
 			lines = append(lines, "Play: "+play)
 		}

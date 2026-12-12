@@ -508,6 +508,26 @@ Tried next: the goal pull going back first to people already warming to the seek
 
 Checks: the first full `go test -timeout=45m ./...` ran out of time in the 300-seed mystery check, while two three-week towns ran beside it. Timed alone, that check took 1257 s with this change and 1182 s without. Run again with nothing beside it, the full suite passed (simulation 2386 s).
 
+#### Story pulls step 5: the numbers, for developers (12 December 2026)
+
+What was built (`pull_lines.go`, `pull.go`, `internal/storage/journal.go`):
+- **The pull today.** `sloptown beats -db …` now prints, under the town's play, one of:
+  - “Pull: toward visit for "A welcome", 75 in 100 today (rested 3 days; started at 5, growing 11 a day, at most 75); 9 of 14 fitting follow today”, with “only with …” when the stage asks for the same two people;
+  - “Pull: none yet; "Fond of someone" rests until day 5”;
+  - “Pull: none; nothing pulls toward …”, naming the moments the stage needs;
+  - “Pull: none; the play is told out”.
+- **Everyone it fits.** Under a pull, a line for each townsperson it fits, and the player: the want, whom it would send them to see and from how many, their chance in 100 by nature, and whether they follow it today: “Kwame Blackwood: visit, to Ingrid Mensah (one of 1), 37 in 100, follows today”.
+- **Hidden in play.** None of this is in the player's view. The player only reads their pull as a thought (step 4).
+- **Shared with play.** The lines use the same rule the townsfolk and the player follow (`pullFits`), so what they show is what happens.
+
+Tried on a saved game (seed 7): the beats tool printed the town's play and “Pull: none yet; "Fond of someone" rests until day 5”.
+
+Tests: `TestThePullsNumbersForDevelopers` checks a resting stage, a pull with everyone it fits (the count of those following matches the lines), a play told out, and that the player's view holds no numbers.
+
+Printouts: every printout was replayed, and all replay exactly; nothing in play changed.
+
+Checks: the full suite above passed with this step in it.
+
 Tests: `TestSeekersTryTheHomeByCloseness` (over 200 days, a stranger went on 68 times and a friend 179; never from the home itself; never twice a day). `TestSeekingLooksWhereSomeoneIsLikely` now allows going on to the home. `TestSeekersTalkWithWhomTheySought` caught the repeated question.
 
 Printouts: every printout was replayed, and all replay exactly. The smoke check printed the expected hash on both runs, unchanged.

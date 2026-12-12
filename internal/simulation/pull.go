@@ -92,20 +92,27 @@ func (b *Town) townPull(day int64) (TownPull, bool) {
 	if len(wants) == 0 {
 		return TownPull{}, false
 	}
-	key := fmt.Sprint(play.ID, "/", next)
 	waited := day - townDay(progress.Reached[next-1])
-	rest := int64(pullRestMin) + int64(seededSample(b.Seed, "pull/rest/"+key, 0)%(pullRestMax-pullRestMin+1))
+	rest, start, growth := b.pullPace(play.ID, next)
 	if waited < rest {
 		return TownPull{}, false
 	}
-	start := pullStartMin + int(seededSample(b.Seed, "pull/start/"+key, 0)%(pullStartMax-pullStartMin+1))
-	growth := pullGrowthMin + int(seededSample(b.Seed, "pull/growth/"+key, 0)%(pullGrowthMax-pullGrowthMin+1))
 	strength := min(pullCap, start+growth*int(waited-rest))
 	pull := TownPull{Play: play.ID, Stage: next, Wants: wants, Strength: strength}
 	if stage.Same {
 		pull.With = progress.With
 	}
 	return pull, true
+}
+
+// pullPace is a stage's seeded pace: the days it rests before pulling, the
+// first day's strength, and what it gains each day.
+func (b *Town) pullPace(play string, stage int) (rest int64, start, growth int) {
+	key := fmt.Sprint(play, "/", stage)
+	rest = int64(pullRestMin) + int64(seededSample(b.Seed, "pull/rest/"+key, 0)%(pullRestMax-pullRestMin+1))
+	start = pullStartMin + int(seededSample(b.Seed, "pull/start/"+key, 0)%(pullStartMax-pullStartMin+1))
+	growth = pullGrowthMin + int(seededSample(b.Seed, "pull/growth/"+key, 0)%(pullGrowthMax-pullGrowthMin+1))
+	return rest, start, growth
 }
 
 // pullChance is how likely this person is to follow a want today, in a
@@ -151,6 +158,27 @@ func (b *Town) pulled(id string, day int64) (want, who string) {
 	if !ok {
 		return "", ""
 	}
+	for _, d := range b.pullFits(id, day, pull) {
+		if d.follows {
+			return d.want, d.who
+		}
+	}
+	return "", ""
+}
+
+// pullFit is one want the town's pull gives someone today: whom it would
+// take them to see, their chance by nature, and whether they follow it.
+type pullFit struct {
+	want, who string
+	targets   int
+	chance    int
+	follows   bool
+}
+
+// pullFits are the wants this person fits today, in the stage's order; they
+// follow the first they choose to.
+func (b *Town) pullFits(id string, day int64, pull TownPull) []pullFit {
+	var fits []pullFit
 	for _, want := range pull.Wants {
 		targets := b.pullTargets(id, want)
 		if len(pull.With) > 0 && !slices.Contains(pull.With, id) {
@@ -159,12 +187,12 @@ func (b *Town) pulled(id string, day int64) (want, who string) {
 		if len(targets) == 0 {
 			continue
 		}
-		if int(seededSample(b.Seed, "pull/follow/"+want+"/"+id, uint64(day))%100) >= b.pullChance(id, want, pull.Strength) {
-			continue // Not today: they don't feel like it.
-		}
-		return want, targets[seededSample(b.Seed, "pull/who/"+want+"/"+id, uint64(day))%uint64(len(targets))]
+		chance := b.pullChance(id, want, pull.Strength)
+		fits = append(fits, pullFit{want: want, targets: len(targets), chance: chance,
+			who:     targets[seededSample(b.Seed, "pull/who/"+want+"/"+id, uint64(day))%uint64(len(targets))],
+			follows: int(seededSample(b.Seed, "pull/follow/"+want+"/"+id, uint64(day))%100) < chance})
 	}
-	return "", ""
+	return fits
 }
 
 // The player's pull (story pulls, step 4). The player feels the town's
