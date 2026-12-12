@@ -63,3 +63,40 @@ func TestSleepEndsAQuietStretch(t *testing.T) {
 	}
 
 }
+
+// A long quiet stretch after a morning out is told by its parts, not as
+// “the day” (the large town's first day: the café and the tailor's, then
+// home). A stretch from the start of the story is still a day.
+func TestQuietAfterAMorningOutIsntTheDay(t *testing.T) {
+	b := townWith(t, 1, TownTown, 0, -1, nil).town
+	a, _ := unrelated(t, b)
+	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
+	at := func(hour, minute int64) int64 { return (hour-7)*60 + minute } // Tick 0 is 7:00.
+	parts := func(events []Event) (got []string) {
+		story, err := b.Story(player, visitOf(events))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range story {
+			if m.Quiet {
+				got = append(got, m.Part)
+			}
+		}
+		return got
+	}
+	out := []Event{
+		{Sequence: 1, Tick: 0, Kind: "actor_waited", ActorID: player},
+		{Sequence: 2, Tick: at(9, 13), Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: a}},
+		{Sequence: 3, Tick: at(20, 6), Kind: "actor_waited", ActorID: player},
+	}
+	if got := parts(out); len(got) != 2 || got[0] != QuietAfternoon || got[1] != QuietEvening {
+		t.Fatal("9:13 to 20:06 after a talk should be the afternoon and the evening:", got)
+	}
+	home := []Event{
+		{Sequence: 1, Tick: 0, Kind: "actor_waited", ActorID: player},
+		{Sequence: 2, Tick: at(20, 6), Kind: "actor_waited", ActorID: player},
+	}
+	if got := parts(home); len(got) != 1 || got[0] != QuietDay {
+		t.Fatal("7:00 to 20:06 from the start should be the day:", got)
+	}
+}
