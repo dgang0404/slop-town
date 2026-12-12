@@ -91,6 +91,12 @@ func TestTownsfolk(t *testing.T) {
 			continue // The generated worker's personal traits are drawn using their individual ID.
 		}
 		sized := withoutSizedTownExtras(b.Entities[id])
+		if e.Kind == Actor {
+			if len(e.Hobbies) != 0 || len(sized.Hobbies) == 0 {
+				t.Fatal("hobbies belong to actors in sized towns", id)
+			}
+			sized.Hobbies = nil
+		}
 		sized.Values = nil // In a sized town, the four hold values, like everyone (values.go).
 		sized.Goal = ""    // And in a sized town a life goal (goals.go).
 		sized.Fighting = 0 // And in a sized town a fighting stat (master.go).

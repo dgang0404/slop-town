@@ -1390,3 +1390,10 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('tasks','list what people have asked you for'),
  ('quit','leave the game'),
  ('cancel','back out of this choice');
+
+INSERT INTO pattern VALUES
+ ('hobby-yo-yo','You enjoy playing with a yo-yo.'),
+ ('hobby-music','You enjoy playing music.'),
+ ('hobby-dancing','You enjoy dancing.'),
+ ('hobby-whittling','You enjoy whittling.'),
+ ('hobby-painting','You enjoy painting.');

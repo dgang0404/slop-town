@@ -18,6 +18,7 @@ func (c *Coordinator) Observe(actorID string) (Observation, error) {
 
 // Scene carries live presentation details separately from the versioned observation in a receipt.
 type Scene struct {
+	Hobbies []string // The observing character’s own interests, without skill levels.
 	Observation
 	MailBook      ContactBook
 	PhoneBook     ContactBook
@@ -164,6 +165,9 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Observation = view
 	scene.HomeStory = s.Town.HomeStory(actorID)
 	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
+	for _, h := range s.Town.Entities[actorID].Hobbies {
+		scene.Hobbies = append(scene.Hobbies, s.Town.phrase("hobby-"+h.Kind, h.Kind))
+	}
 	scene.Tasks = s.Town.OpenTasks(actorID)
 	scene.DoneTasks = s.Town.DoneTasks(actorID)
 	if s.Town.MinuteClock {

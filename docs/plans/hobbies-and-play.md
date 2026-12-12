@@ -1,6 +1,6 @@
 # Hobbies and play
 
-Status: owner notes, 11 December 2026. Not planned in detail yet; it comes after [food and sleep](food-and-sleep.md).
+The owner recorded these notes on 11 December 2026. This plan follows [food and sleep](food-and-sleep.md).
 
 ## Why
 
@@ -21,3 +21,38 @@ The rules of the [master design](../design/Slop_Town_Master_Design_Revised_v7.do
 - hobbies and skill vary by person, drawn from the seed and their nature;
 - the rules live in `internal/simulation`;
 - they work for people given from outside as well as seeded ones.
+
+## Steps
+
+1. Give each person in a sized town one to three hobbies and a starting skill in each. Type `hobbies` to recall your own interests. Keep the skill levels in the save.
+2. Practise where you are. When someone has spare time, they may work on one of their interests. The player can choose the same activity. Nearby people may see dancing or hear music. Draw the length of practice and the amount learned from seeded ranges.
+3. Let people share a hobby. Someone who saw you practise can ask about it or invite you to join in. Either person can turn down an invitation or miss the meeting.
+4. Let a specialist perform or compete when an opportunity comes along. What witnesses notice depends on the performance and what they can perceive. Draw preparation time and the size of the occasion from seeded ranges.
+5. Try a small card game at a table. Players and townsfolk take turns under the same rules. A hand stays private until its owner plays or shows a card.
+6. Try a short sporting contest in text. Choose the first sport after trying a few exchanges in play. Draw the length of a contest from a seeded range.
+
+## Step 1 — remembering your hobbies
+
+### What was built
+
+The five starting interests are yo-yo, music, dancing, whittling and painting. A person's nature leans the draw. For example, someone outgoing is more likely to take up dancing, and someone careful is more likely to take up whittling. The seed can outweigh either lean. Each person gets one to three distinct interests. Each interest starts with a private skill from 1 to 10, drawn using the seed and that trait.
+
+`internal/simulation/hobbies.go` takes a seed, a stable person ID and the supplied person. It needs no street, workplace or role. Generation uses it for every actor in a sized town after their nature is set. Each hobby and skill stays on the saved entity. Loading checks the count, the kinds, uniqueness and skill bounds. A sized save from before this step lacks that required actor data.
+
+In terminal play, type `hobbies` to recall your own interests without spending a turn. The terminal reads the acting character's scene. The seed-42 player says “You enjoy painting.” and “You enjoy playing music.” Practice starts in step 2.
+
+### Tests
+
+The hobby tests play a village turn, compare every actor's saved interests and skills after restore, and check each character's own scene. Invalid, missing and repeated hobbies fail to load. Across 64 seeds, an independently supplied person draws all three possible hobby counts. Changing their nature while holding the seed and identity fixed changes both preferences and starting skill.
+
+### Printouts
+
+Replayed and read the seed-42 base-game printout. All 864 lines matched. The new command shows interests only when requested.
+
+### Checks
+
+The focused simulation tests passed. The first full run found one comparison that expected the unsized clerk and sized clerk to have identical hobbies. The comparison now checks the intended difference and still compares the other fields. The final `go test -timeout=45m ./...` passed. The simulation package took 24 minutes 20 seconds. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+### Merge notes
+
+The five new `pattern` IDs are `hobby-yo-yo`, `hobby-music`, `hobby-dancing`, `hobby-whittling` and `hobby-painting`. Their complete insert is at the end of `internal/storage/lexicon/action_wording.sql`. Comparing the SQLite dumps with the branch base found exactly these five added rows. The only phrase registration is beside `seekPhraseIDs`. Outing selection has no hobby hook.

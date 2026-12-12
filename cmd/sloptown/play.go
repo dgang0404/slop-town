@@ -169,6 +169,16 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			continue
 		}
+		if line == "hobbies" {
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			if len(scene.Hobbies) > 0 {
+				fmt.Fprintln(out, strings.Join(scene.Hobbies, "\n"))
+				continue
+			}
+		}
 		if line == "tasks" || line == "quests" {
 			// Tasks take no game time: the requests the player remembers hearing.
 			scene, err := s.observe()
