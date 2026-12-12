@@ -143,7 +143,7 @@ func (b *Town) outingPlan(id string, day int64) (place string, start, until int6
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
-		if start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.isStation(bz) {
+		if start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.townKept(bz) {
 			places = append(places, bz.FloorID) // Nobody calls at the station for the company (law.go).
 		}
 	}
@@ -181,6 +181,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		effect, handled := b.mysteryTurn(primary.Scope, id, clock.Tick()) // The mystery comes first (crime.go).
 		if !handled && b.Entities[id].PausedUntil > clock.Tick() {
 			continue // Stopped to talk.
+		}
+		if !handled {
+			effect, handled = b.funeralTurn(primary.Scope, id, clock.Tick()) // To the funeral (funeral.go).
 		}
 		if !handled {
 			effect, handled = b.callingTurn(primary.Scope, id, clock.Tick()) // Calling on the bereaved (grief.go).
@@ -311,7 +314,7 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if k := b.kindOf(bz); start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.isStation(bz) {
+		if k := b.kindOf(bz); start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.townKept(bz) {
 			options = append(options, option{bz.FloorID, []string{needCompany}})
 		}
 	}

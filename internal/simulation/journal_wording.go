@@ -40,6 +40,9 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 	case SightCarried:
 		who, whom := b.personName(s.Actor.Ref), b.personName(s.Target.Ref) // laying_out.go
 		return b.fillPhrase("journal-saw-carried", "I saw "+who+" carry "+whom+" home.", map[string]string{"who": who, "whom": whom})
+	case SightBurial:
+		whom := b.personName(s.Target.Ref) // funeral.go
+		return b.fillPhrase("journal-saw-laid-to-rest", "I saw "+whom+" laid to rest.", map[string]string{"whom": whom})
 	case SightForms:
 		who := b.personName(s.Actor.Ref) // master.go
 		return b.fillPhrase("journal-saw-forms", "I saw "+who+" practising forms in the street.", map[string]string{"who": who})

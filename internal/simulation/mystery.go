@@ -150,6 +150,9 @@ type Mystery struct {
 	Bearer  string       `json:",omitempty"` // The officer on their way for the body.
 	LaidOut int64        `json:",omitempty"` // When the body was laid out at home.
 	FellAt  CellPosition `json:",omitzero"`  // Where a body carried home off the street had lain.
+	// The funeral (funeral.go).
+	FuneralTick int64 `json:",omitempty"` // When it starts, settled at the laying-out.
+	Buried      int64 `json:",omitempty"` // When the dead were laid to rest.
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.
@@ -199,7 +202,7 @@ func (b *Town) addMystery() error {
 		}
 	}
 	for _, bz := range b.Businesses {
-		if !b.isStation(&bz) { // Not under the law's nose (law.go).
+		if !b.townKept(&bz) { // Not under the law's nose (law.go), nor in the graveyard.
 			spots = append(spots, Placement{Cell: bz.Entry})
 		}
 	}

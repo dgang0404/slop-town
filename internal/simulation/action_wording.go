@@ -356,6 +356,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 			ids = append(ids, sleepLengthPhraseIDs...)
 			ids = append(ids, seekPhraseIDs...)
 			ids = append(ids, layingOutPhraseIDs...)
+			ids = append(ids, funeralPhraseIDs...)
 		}
 	}
 	if b.sized() {

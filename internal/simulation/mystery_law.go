@@ -10,13 +10,12 @@ import "slices"
 //   - Named rightly. Word goes to the station, and the officers come for the
 //     culprit wherever they are, by day or as soon as an officer is up, and
 //     hold them for good.
-//   - Never named. Three days after the body is found, the culprit's nature
-//     decides it. The careful and the warm, with a seeded nudge, can't live
+//   - Never named. A few days after the funeral (funeral.go), the culprit's
+//     nature decides it. The careful and the warm, with a seeded nudge, can't live
 //     with it: they walk to the station and own up, and are held for good.
 //     The rest get away with it, and the mod's “escaped” line tells it.
 //   - A wrong last guess still lets the culprit get away, as before.
 const (
-	ownUpAfter  = 3 * minutesPerDay // From the body being found.
 	heldForGood = int64(1) << 40    // Minutes: longer than any story.
 
 	outcomeTaken   = "taken"    // Named, and taken away.
@@ -59,7 +58,7 @@ func (b *Town) mysteryLaw(tick int64) {
 			b.Callouts = append(slices.Clip(b.Callouts), Callout{Officer: id, Caller: m.Solved, At: b.Entities[culprit].Placement.Cell,
 				Since: tick, Offender: culprit, Victim: m.Victim, Harm: mostHurt, ForGood: true})
 		}
-	case !m.over() && !m.OwningUp && tick-m.FoundTick >= ownUpAfter && b.ClockMinute(tick) >= 9*60:
+	case !m.over() && !m.OwningUp && tick >= b.reckoningTick() && b.ClockMinute(tick) >= 9*60: // A few days after the funeral (funeral.go).
 		next := *m
 		e := b.Entities[culprit]
 		if e.Careful+e.Warm+int(seededSample(b.Seed, "mystery/own-up", 0)%5) >= 12 {
@@ -156,7 +155,7 @@ func (b *Town) validMysteryLaw() bool {
 	if !b.sized() && (m.Outcome != "" || m.OwningUp || m.FoundTick != 0) {
 		return false
 	}
-	if !b.validLayingOut() {
+	if !b.validLayingOut() || !b.validFuneral() {
 		return false
 	}
 	switch m.Outcome {

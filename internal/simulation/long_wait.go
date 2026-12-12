@@ -111,7 +111,7 @@ func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
 	if b.sized() && (entry.Action == SightAttack || entry.Action == ActionListen && (entry.Sound == Scuffle || entry.Sound == ShoutForHelp)) {
 		return true // A fight, or a shout for help (fight.go).
 	}
-	if b.sized() && (entry.Action == SightArrest || entry.Action == SightCarried) {
+	if b.sized() && (entry.Action == SightArrest || entry.Action == SightCarried || entry.Action == SightBurial) {
 		return true // Someone taken away, in sight (arrest.go; step 11 of food-and-sleep.md).
 	}
 	if entry.Confessed != "" || entry.Sympathy != "" {

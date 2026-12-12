@@ -4,7 +4,7 @@
 
 The player tries waiting for a confidence. It was played again at the old-save clean-up (11 December 2026), at version 269. The street now has a police station, and Ana Kim, the wife of the man who dies, is its constable.
 
-After Pablo Kim is found, the bookseller Leila Kowalski gives an alibi naming Ana: “I was at home all evening. Ask Ana Kim. She saw me there.” The player waits outside the home of Leila's sweetheart, Leopold Fischer, which on the longer street is up past the food stand, out of sight of the bookshop's door. During the wait, Ana carries her husband home to be laid out: “Ana Kim carries Pablo Kim home, to be laid out.” ([food and sleep, step 13](../plans/food-and-sleep.md)). Leopold comes by twice, but no confession comes. The player goes home. The next morning the copper kettle lies in the street where Pablo fell. The player knocks at the Kims' door, and Noah Kim lets them in: “You see Pablo Kim, laid out in the bedroom.” Pablo has “a round bruise at the shoulder, and another at the jaw”, and out in the street the round-bellied kettle has a fresh dent. Maya Kim comes into view and goes again while the player waits. Once the bookshop opens, the player goes in and names Leila, already at work there. **Solved by the weapon matching the wound.** Word goes to the station, and within the hour Ana Kim takes Leila Kowalski away to the police station. The book is told after Hamlet.
+After Pablo Kim is found, the bookseller Leila Kowalski gives an alibi naming Ana: “I was at home all evening. Ask Ana Kim. She saw me there.” The player waits outside the home of Leila's sweetheart, Leopold Fischer, which on the longer street is up past the food stand, out of sight of the bookshop's door. During the wait, Ana carries her husband home to be laid out: “Ana Kim carries Pablo Kim home, to be laid out.” ([food and sleep, step 13](../plans/food-and-sleep.md)). Leopold, the street's sexton since it gained its graveyard, is at work at the far end, and Oskar Dubois comes by twice, but no confession comes. The player goes home. The next morning the copper kettle lies in the street where Pablo fell. The player knocks at the Kims' door, and Noah Kim lets them in: “You see Pablo Kim, laid out in the bedroom.” Pablo has “a round bruise at the shoulder, and another at the jaw”, and out in the street the round-bellied kettle has a fresh dent. Maya Kim comes into view and goes again while the player waits. Once the bookshop opens, the player goes in and names Leila, already at work there. **Solved by the weapon matching the wound.** Word goes to the station, and within the hour Ana Kim takes Leila Kowalski away to the police station. The book is told after Hamlet.
 
 Background: a culprit's way of handling fear is drawn from the seed, and trusting a sweetheart doesn't guarantee a confession. Leila doesn't confide; fearing the player after being asked about last night, they leave the kettle at the far end of the street that night, where the player finds it. This playthrough doesn't demonstrate a successful overhearing; it shows the wait coming to nothing.
 
@@ -19,9 +19,9 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 A look at your town (seed 28)
   Present day. An ordinary village, where everyone knows the baker's hours.
-  A village of 12 people on Marmalade Row, with the confectionery, a florist's, a bookshop and a police station.
+  A village of 12 people on Marmalade Row, with the confectionery, a florist's, a bookshop, a police station and a graveyard.
   Marmalade Row follows an old drovers' road, and still bends where the cattle once did.
-  The confectionery has stood here for a hundred and twenty years; the florist's opened seven years ago, the bookshop sixty-five and the police station a hundred and seven.
+  The confectionery has stood here for a hundred and twenty years; the florist's opened seven years ago, the bookshop sixty-five, the police station a hundred and seven and the graveyard sixty-six.
   Oskar Dubois: lives at 6 Marmalade Row.
   Leila Kowalski: the bookseller at the bookshop, walking out with Leopold Fischer, a man, lives at 5 Marmalade Row.
   Ana Kim: the police constable at the police station, married to Pablo Kim, a nonbinary person, lives at 2 Marmalade Row.
@@ -49,6 +49,7 @@ y  @               + ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
 ?  .               ? ? ?
+?  .               ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -73,6 +74,7 @@ y  @               + ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
 ?  .               ? ? ?
+?  .               ? ? ?
 
 > wait until evening
 
@@ -83,6 +85,8 @@ You notice Leila Kowalski to the south, a familiar face (the bookseller at the b
 Leila Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
 You notice Ana Kim to the south, a familiar face (the police constable at the police station).
 Ana Kim goes out of sight.
+You notice Leopold Fischer to the south, a familiar face (the sexton at the graveyard).
+Leopold Fischer goes out of sight.
 The chef has a small smile at the corners of their mouth.
 You notice Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
 You stop waiting. Noah Kim passes close by. The painted door is now open.
@@ -148,6 +152,7 @@ y  @                /aa * T
 ?  c*               ?   ? ?
 ?  **************ca ?   ? ?
 ?  .                ?   ? ?
+?  .                ?   ? ?
 ?  a                ?   ? ?
 
 > wait 60
@@ -195,7 +200,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.” As Leila Kowalski says it, their eyes flick away from yours.
+You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -237,6 +242,7 @@ aa .                ? ? ?
 +  c*               + ? ?
 +  @**************c + ? ?
 +  .                # ? ?
+?  .                ? ? ?
 ?  a                ? ? ?
 
 > walk to the street phone
@@ -270,13 +276,14 @@ y  aa              ? ? ?
 ?  c*              ? ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
+?  .               ? ? ?
 ?  a               ? ? ?
 
 > wait until evening
 
 You wait.
 Ana Kim comes back into view, to the south.
-Ana Kim carries Pablo Kim home, to be laid out. You stop waiting.
+Ana Kim carries Pablo Kim home, to be laid out. Word goes round: Pablo Kim's funeral is to be at the graveyard tomorrow, at one in the afternoon. You stop waiting.
   • Beside you: Ana Kim.
   • Pablo Kim goes out of sight.
 
@@ -285,21 +292,21 @@ Ana Kim carries Pablo Kim home, to be laid out. You stop waiting.
 You wait.
 Ana Kim goes out of sight.
   • To the north: the chef and the salesperson.
-You stop waiting. Leopold Fischer passes close by.
-  • Familiar face: Leopold Fischer (walking out with Leila Kowalski, a nonbinary person).
+You notice Oskar Dubois to the south, a familiar face.
+You stop waiting. Oskar Dubois passes close by.
 
 > wait until evening
 
 You wait.
-Leopold Fischer goes out of sight.
   • To the north: the chef and the salesperson.
-Leopold Fischer comes back into view, to the south.
-You stop waiting. Leopold Fischer passes close by.
+Oskar Dubois goes out of sight.
+Oskar Dubois comes back into view, to the north.
+You stop waiting. Oskar Dubois passes close by.
 
 > wait 10
 
 You wait.
-Leopold Fischer goes out of sight.
+Oskar Dubois goes out of sight.
 
 > look
 You are on the street.
@@ -325,9 +332,10 @@ y  aa              ? ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
 ?  .               ? ? ?
+?  .               ? ? ?
 
 > story
-The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all morning on the street.
+The day so far: Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
 
 > go home
 
@@ -339,11 +347,11 @@ You head home to your house. You are in your living room.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all morning on the street.
+Looking back on the day: Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
 You wake up. You slept badly.
 
 > time
-Day 2 of spring, year 1, 21:33 (late evening).
+Day 2 of spring, year 1, 23:56 (night).
 
 > wait until morning
 
@@ -407,9 +415,10 @@ You go out onto the street.
 > walk to the copper kettle
 
 You walk toward the copper kettle.
-You reach the copper kettle.
   • To the southwest: the closed door of number 11.
   • To the southeast: the closed door of number 12.
+You reach the copper kettle.
+  • To the southwest: a closed graveyard gate.
 
 > examine the copper kettle
 
@@ -471,13 +480,13 @@ Chapter 1 — The story begins
 Day 1 of spring, year 1
 Nothing happened all night at home.
 
-Chapter 2 — A death · Questions · The conscience caught
-“The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
+Chapter 2 — A death · Questions
+“Though this be madness, yet there is method in't.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all morning on the street. Nothing happened all night at home.
+Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street. Nothing happened all night at home.
 
-Chapter 3 — The truth named
+Chapter 3 — The conscience caught · The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
 Day 3 of spring, year 1, so far

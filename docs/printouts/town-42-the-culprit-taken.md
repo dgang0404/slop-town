@@ -5,7 +5,7 @@
 The mystery's outcomes with the law ([law and combat, step 5](../plans/law-and-combat.md)), at version 267. It's the village of 10 on Honeysuckle Row with the murder mystery pack, on easy and in the tidy layout. It was played live, a command at a time.
 
 **What happened.**
-- **The first evening.** The player waits on the street. At 20:44 they see Lina Rossi fall at the far end of the street, with Caspian Osei beside her: "Lina Rossi is now lying still. Caspian Osei moves farther away."
+- **The first evening.** The player waits on the street. At 20:45 they see Lina Rossi, the village's sexton, fall at the far end of the street, with Caspian Osei beside her: "Lina Rossi is now lying still. Caspian Osei moves farther away."
 - **The next morning,** word spreads that Lina has been found. The player goes into the greengrocer's, where Caspian works, and names them: on the street, with the marble bookend. It all fits, and the pack's line tells why.
 - **The law comes.** A few minutes later Julia Achterberg, the village's police constable, walks in and takes Caspian away to the police station. The player sees it happen, so they're not told the news as well: anyone who didn't see it hears "Word goes round: Caspian Osei has been taken away to the police station for Lina Rossi's death."
 - **At the station,** Caspian is in the cell, to be held for good. Julia greets the player with "Oh. It's you. Good."
@@ -24,9 +24,9 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 A look at your town (seed 42)
   Present day. A working village, busy on weekdays and slow on Sundays.
-  A village of 10 people on Honeysuckle Row, with the bakery, a bookshop, a greengrocer's and a police station.
+  A village of 10 people on Honeysuckle Row, with the bakery, a bookshop, a greengrocer's, a police station and a graveyard.
   Honeysuckle Row grew up around a chapel that became a library, then a chapel again.
-  The bakery has stood here for seventy years; the bookshop opened twenty-four years ago, the greengrocer's twelve and the police station twenty-one.
+  The bakery has stood here for seventy years; the bookshop opened twenty-four years ago, the greengrocer's twelve, the police station twenty-one and the graveyard sixteen.
   Kenji Moreau: walking out with Julia Achterberg, a man, lives at 5 Honeysuckle Row.
   Luis Moreau: lives at 2 Honeysuckle Row.
   Julia Achterberg: the police constable at the police station, walking out with Kenji Moreau, a man, lives at 8 Honeysuckle Row.
@@ -54,6 +54,7 @@ aa a             ? ? ?
 ?  .             ? ? ?
 ?  .             ? ? ?
 ?  .             ? ? ?
+?  .             ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -67,10 +68,12 @@ You wait.
   • You notice the baker inside the bakery, a familiar face.
   • You notice Caspian Osei to the south, a familiar face (the greengrocer at the greengrocer's).
 Caspian Osei goes out of sight.
+You notice Lina Rossi to the south, a familiar face (the sexton at the graveyard).
 You notice Kenji Moreau to the south, a familiar face (walking out with Julia Achterberg, a man).
 Kenji Moreau moves slowly through a set of practised forms, striking at the air, turning, and striking again.
   • You notice Julia Achterberg to the south, a familiar face (the police constable at the police station).
 Julia Achterberg goes out of sight.
+Lina Rossi goes out of sight.
 It is morning now. The painted door is now open.
   • Beside you: the baker and the porter.
 
@@ -79,23 +82,14 @@ It is morning now. The painted door is now open.
 You wait.
 The baker is smiling.
 Kenji Moreau goes out of sight.
-You notice Lina Rossi to the south, a familiar face.
-You stop waiting. Lina Rossi passes close by.
-  • Inside the bakery: the baker and the porter.
-
-> wait until evening
-
-You wait.
 Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
 You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).
 Imani Kowalski goes out of sight.
-Lina Rossi goes out of sight.
 Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
 You notice Luis Moreau to the south, a familiar face.
 You stop waiting. Luis Moreau passes close by.
-  • Beside you: the baker and the porter.
 
 > wait until evening
 
@@ -105,6 +99,7 @@ Caspian Osei comes back into view, to the south.
 Caspian Osei goes out of sight.
 It is evening now.
   • Inside the bakery: the baker and the porter.
+  • Lina Rossi comes back into view, to the south.
   • Imani Kowalski comes back into view, to the south.
 
 > time
@@ -114,6 +109,7 @@ Day 1 of spring, year 1, 17:00 (evening).
 
 You wait.
 Imani Kowalski goes out of sight.
+Lina Rossi goes out of sight.
 Julia Achterberg comes back into view, to the south.
 Julia Achterberg goes out of sight.
 The baker sits down. The porter sits down. The baker moves farther away. The porter moves farther away.
@@ -122,7 +118,7 @@ Caspian Osei comes back into view, to the south.
 You stop waiting. Lina Rossi is now lying still. Caspian Osei moves farther away.
 
 > time
-Day 1 of spring, year 1, 20:44 (late evening).
+Day 1 of spring, year 1, 20:45 (late evening).
 
 > wait until morning
 
@@ -245,10 +241,10 @@ I was on the street. I saw a bakery phone inside the bakery. I saw the clerk sit
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
+I saw Lina Rossi to the south.
+I waited.
 I saw Kenji Moreau to the south.
 I saw Kenji Moreau practising forms in the street. I saw Julia Achterberg to the south.
-I waited a while.
-I saw Lina Rossi to the south.
 I waited a while.
 I saw Imani Kowalski to the south.
 I waited a while.

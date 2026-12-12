@@ -56,7 +56,7 @@ Next (the owner, 10 December 2026): [the big town](big-town.md), then [law and c
 10. ~~**Sleep length.**~~ Naps of 1 to 4 hours, grogginess after more than 10, exhaustion after a day awake. Built 11 December 2026.
 11. ~~**Waits.**~~ Ended by someone coming up, and passers-by caught by perception with the choice to keep waiting. Built 11 December 2026, except what someone who comes up does next, which waits for step 12.
 12. ~~**Seeking someone out.**~~ Townsfolk come to the player and to each other, wherever they're likely to be. Built 11 December 2026.
-13. **The dead.** Laying-out, then a funeral.
+13. ~~**The dead.**~~ Laying-out, the graveyard, then a funeral on a day from a range. Built 11 December 2026.
 
 Owner decisions of 11 December 2026, from re-recording the printouts:
 - **Callers find the bereaved wherever they are.** Callers used to go only to the bereaved's home, so someone grieving who went to work was never called on (town-15-calling). Callers should find them at work, in a park or wherever they are. Built with step 12.
@@ -481,3 +481,50 @@ Printouts: every printout was replayed. Two changed, and their changes were read
 
 Checks: the full `go test ./...` ran with one failure, `TestTheStreetCrimeIsAtTheFarEnd`, fixed as above and passing on its own run with the laying-out test. The smoke check printed the expected hash on both runs. Every printout replays exactly as recorded here.
 
+## Step 13, second part — the graveyard (11 December 2026)
+
+What was built (`graveyard.go`):
+- **At the far end of the street.** A town with death in it has a graveyard, on a row of its own past every home, with its gate on the west side and the next number up. It's added after everyone's homes, the street cast's flats included, so no home, shop or address moves for it. A body at the quiet far end of the street now lies by the graveyard gate.
+- **Kept by a sexton.** The graveyard is a place like a shop: open from eight to five, its gate locked at night. It first kept seven to eight, and the full run caught it: a sexton at work until eight, the victim among them, missed the mystery's evening, and one seed's crime never came to light. Day hours leave the evening to the mystery, as the station's do. Its keeper is a grown-up with no work of their own, the first the seed picks, so nobody's job changes either: “Leopold Fischer: the sexton at the graveyard”. A town with nobody free has no graveyard; over thirty seeds that was one tiny village of seven, with two grown-ups.
+- **Not a place for company.** Like the station, nobody chooses it for an outing, the mystery never hides a weapon there, and it takes on no helpers. The town's opening line lists it: “…a bookshop, a police station and a graveyard.”
+- **Only with death in it.** The base game has no death and no graveyard, so the base game and the smoke hash don't change. `TestModsStack`, which checks that the mystery pack changes nothing the town is made of, now sets the graveyard aside first: its place on the list, its gate and its row.
+- **First tried, and dropped:** taking the sexton before the shops took on theirs, and giving the graveyard a plot among the homes. That reshuffled jobs and addresses in every mystery town: in seed 28 the culprit stopped being the bookseller. Neither felt right for a place added to a town that already stands.
+- **For part 3.** The sexton can be the one who dies (Lina Rossi in the culprit-taken printout), and a graveyard with nobody living to keep it stays shut. The funeral has to allow for that, and for the tiny village with no graveyard at all.
+
+Tests:
+- `TestTheGraveyard` checks that a town without death has none. In six villages and six towns with the mystery pack, it checks the graveyard, its sexton and their career, the gate on the street at its far end with no home past it, the gate locked at eleven at night and open at noon, that nobody's outing goes there, that the town validates, and that it's named among the town's places. A town goes without only if it has three grown-ups or fewer.
+
+Printouts (before part 3, and recorded with it): every printout was replayed. The four mystery printouts changed, and their changes were read:
+- **Each town's opening** names its graveyard and how long it has stood. A grown-up who had no work now walks to the graveyard in the morning: Anouk Castillo, Leopold Fischer, and in the culprit-taken village Lina Rossi, the victim.
+- **Overhearing:** with Leopold at work, Oskar Dubois passes the player's wait twice in his place. Leila no longer flinches at the question, so “the conscience caught” comes a chapter later, where it was before step 12. The summary says so.
+- **Talking:** the walk to the body passes the graveyard gate. The chef looks up sharply before giving news of the knock, and the salesperson says “Hello again.”
+- **The culprit taken:** the first wait now runs to the evening, so a redundant “wait until evening” is gone from the script. Lina falls at 20:45, a minute later; the summary says so.
+- **Calling** only gains the graveyard and its sexton passing.
+- The other eleven replay exactly.
+
+## Step 13, third part — the funeral (11 December 2026)
+
+Parts 2 and 3 were built together and are committed together: the funeral was under way when part 2's full run found the graveyard's hours wrong.
+
+What was built (`funeral.go`):
+- **A day from a range.** When the dead are laid out, the funeral is settled for one to three days on, at an hour from ten to three, both drawn from the seed, and word goes round at once: “Word goes round: Pablo Kim's funeral is to be at the graveyard tomorrow, at one in the afternoon.”
+- **The body brought to the graveyard.** An hour and a half before, the sexton walks to the family's door and brings the body back: “Leopold Fischer brings Pablo Kim into the graveyard.” If the sexton is dead, the culprit, or not up, an officer does it. The graveyard opens for a funeral whether anyone living keeps it or not.
+- **Mourners gather.** The family, anyone who was fond of the dead, and the sexton go, from forty minutes before, and stay. They come from work or home as they are, as the player sees in the funeral printout: Ana from the station, the children from home.
+- **Laid to rest.** Forty-five minutes after the start, the sexton, or else one of the family, says a few words: “Leopold Fischer says a few words, and Pablo Kim is laid to rest.” The body is seen no more. The grave stays, an ordinary thing in the graveyard anyone can examine: “fresh earth, and a new headstone that reads “Pablo Kim””. Whoever is there remembers it, it stops their wait, and it goes in their story: “I saw Pablo Kim laid to rest.” Anyone who wasn't there hears “Word goes round: Pablo Kim has been laid to rest.”
+- **No graveyard.** The tiny village without one holds the funeral at home, for the family, and the dead are taken away to be buried.
+- **The trail goes cold after the funeral.** Never named, the culprit's reckoning no longer comes three days after the body is found. It comes one to three days after the burial, drawn from the seed, or a week after the body was found if there was never a burial.
+- **Saved:** the mystery keeps `FuneralTick` and `Buried`, and the grave is an entity of its own, all checked when a town loads.
+- **Not yet.** Mourners don't speak to each other at the graveside, and nobody visits the grave afterwards.
+
+Tests:
+- `TestTheFuneral` plays three mystery towns through to the burial. It checks the funeral's day and hour are in range, that word of it goes round, that the body was brought to the graveyard before the burial and buried no sooner than forty-five minutes after the start, the grave, that the buried are seen no more, that one of the family was there, that the reckoning falls a few days after, and that the town restores.
+- `TestUnnamedCulprit` now sets the body found a week ago, never buried, for the reckoning.
+- `TestEverySeedIsSolvable` and `TestEveryRoadSolvesItsShare` pass again with the graveyard on day hours.
+
+Printouts: every printout was replayed, and a new one was played live:
+- **[The funeral](../printouts/town-28-the-funeral.md),** seed 28: Pablo carried home, word of the funeral, the sexton bringing him into the graveyard, his family gathering, and the burial. Three things found while playing were fixed before it was recorded: the funeral's day told a day too late, a grave “on the floor”, and the body seen “carried to the graveyard” by someone already in it.
+- **Calling** and **overhearing** now give word of the funeral as the body is laid out: Arjun's the day after tomorrow at ten, Pablo's tomorrow at one. With day hours, the sexton reaches work a little later in all four mystery printouts, so who is seen passing shifts a line or two.
+- The other eleven replay exactly.
+
+
+Checks for parts 2 and 3: the full `go test ./...` passed (simulation 1591.6 s). The smoke check printed the expected hash on both runs. Every printout replays exactly as recorded here, the new funeral printout included.

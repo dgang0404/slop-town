@@ -90,6 +90,9 @@ func (b *Town) kindOf(bz *Business) BusinessKind {
 	if b.isStation(bz) {
 		return b.lawKind() // law.go
 	}
+	if b.isGraveyard(bz) {
+		return graveyardKind // graveyard.go
+	}
 	return BusinessKind{}
 }
 
@@ -139,6 +142,9 @@ func (b *Town) workplaceOf(id string) *Business {
 
 // openAt reports whether a business is open at this tick.
 func (b *Town) openAt(bz *Business, tick int64) bool {
+	if b.isGraveyard(bz) && b.funeralOn(tick) {
+		return true // Open for the funeral, kept or not (funeral.go).
+	}
 	if !slices.ContainsFunc(staffOf(bz), func(id string) bool { return !b.Entities[id].Dead }) {
 		return false // Nobody to open it (death.go).
 	}
@@ -285,6 +291,9 @@ func (b *Town) validBusinesses() error {
 	if b.station() != nil {
 		most++ // The station besides (law.go).
 	}
+	if b.graveyard() != nil {
+		most++ // And the graveyard (graveyard.go).
+	}
 	if !b.sized() || b.Town == "" || len(b.Businesses) > most {
 		return fmt.Errorf("invalid businesses")
 	}
@@ -318,6 +327,9 @@ func (b *Town) validBusinesses() error {
 		return err
 	}
 	if err := b.validLaw(workers); err != nil {
+		return err
+	}
+	if err := b.validGraveyard(); err != nil {
 		return err
 	}
 	return b.validHands()

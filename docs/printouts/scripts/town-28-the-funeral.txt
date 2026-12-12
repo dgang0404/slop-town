@@ -1,0 +1,28 @@
+look
+wait until evening
+go home
+sleep
+wait until morning
+time
+wait until evening
+sleep
+wait until morning
+time
+wait until noon
+time
+go out
+go into the graveyard
+look
+wait 30
+wait 30
+wait 30
+wait 30
+look
+wait 30
+wait 30
+wait 30
+look
+walk to the grave of pablo kim
+examine the grave of pablo kim
+story
+quit

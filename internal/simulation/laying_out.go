@@ -38,6 +38,15 @@ func (b *Town) deadLaidOut() bool { return b.Mystery != nil && b.Mystery.LaidOut
 
 // sendBearer picks an officer, once the time comes, to fetch the body.
 func (b *Town) sendBearer(tick int64) {
+	m := b.Mystery
+	if b.layingOutOn() && m.LaidOut != 0 && m.Buried == 0 && m.Bearer == "" && b.graveyard() != nil && !b.atGraveyard() && tick >= m.FuneralTick-fetchBefore {
+		if id := b.fetchBearer(); id != "" {
+			next := *m
+			next.Bearer = id // To bring the body to the graveyard (funeral.go).
+			b.Mystery = &next
+		}
+		return
+	}
 	if !b.layingOutOn() || !b.Mystery.Found || b.Mystery.LaidOut != 0 || b.Mystery.Bearer != "" || tick < b.bearerDue() || b.homeOf(b.Mystery.Victim) == nil {
 		return
 	}
@@ -56,13 +65,15 @@ func (b *Town) sendBearer(tick int64) {
 // bearTurn is the officer's walk to the body, and carrying it home.
 func (b *Town) bearTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	m := b.Mystery
-	if m == nil || m.Bearer != id || m.LaidOut != 0 {
+	if m == nil || m.Bearer != id {
 		return spatialEffect{}, false
 	}
 	home := b.homeOf(m.Victim)
 	at, there := e.Placement.Cell, b.Entities[m.Victim].Placement.Cell
 	atHome := b.homeAt(there) == home
 	switch {
+	case m.LaidOut != 0 && at == home.Outside:
+		return b.carryToGraveyard(id, e), true // For the funeral (funeral.go).
 	case atHome && at == home.Outside, !atHome && at.FloorID == there.FloorID && inReach(at, there):
 		return b.carryHome(id, e, home, atHome), true
 	case b.businessAt(at) != nil || b.atHome(at):
@@ -131,6 +142,7 @@ func (b *Town) carried(event Event) {
 	from := b.Entities[victim].Placement.Cell
 	next := *b.Mystery
 	next.Bearer, next.LaidOut = "", event.Tick
+	next.FuneralTick = b.funeralTickFor(event.Tick) // funeral.go
 	if event.Payload.Verdict != carriedFromHome {
 		next.FellAt = from // Where it happened, for the telling (crime.go).
 	}
@@ -194,11 +206,15 @@ func (b *Town) validLayingOut() bool {
 	if m == nil {
 		return true
 	}
-	if m.Bearer != "" && (!m.Found || m.LaidOut != 0 || b.station() == nil || !slices.Contains(staffOf(b.station()), m.Bearer)) {
+	if m.Bearer != "" && (!m.Found || m.Buried != 0 || b.Entities[m.Bearer].Kind != Actor ||
+		!(b.station() != nil && slices.Contains(staffOf(b.station()), m.Bearer) || b.graveyard() != nil && b.graveyard().Worker == m.Bearer)) {
 		return false
 	}
-	if m.LaidOut != 0 && (!m.Found || m.LaidOut < m.FoundTick || b.homeOf(m.Victim) == nil || b.homeAt(b.Entities[m.Victim].Placement.Cell) != b.homeOf(m.Victim)) {
+	if m.LaidOut != 0 && (!m.Found || m.LaidOut < m.FoundTick || b.homeOf(m.Victim) == nil) {
 		return false
+	}
+	if at := b.Entities[m.Victim].Placement.Cell; m.LaidOut != 0 && b.homeAt(at) != b.homeOf(m.Victim) && (b.graveyard() == nil || at.FloorID != b.graveyard().FloorID) {
+		return false // At home, or brought to the graveyard (funeral.go).
 	}
 	return m.FellAt == (CellPosition{}) || m.LaidOut != 0 && m.Place == PlaceStreet
 }

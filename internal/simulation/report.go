@@ -8,7 +8,7 @@ import (
 
 func (e NotebookEntry) isObservation() bool {
 	switch e.Action {
-	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall, SightKindness, SightAttack, SightArrest, SightCarried:
+	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial:
 		return true
 	}
 	return false
@@ -58,6 +58,9 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	}
 	if fact.Action == SightCarried {
 		return b.carriedPhrase(fact, me, you) // laying_out.go
+	}
+	if fact.Action == SightBurial {
+		return b.burialPhrase(fact) // funeral.go
 	}
 	if fact.Action == SightFall {
 		// “Alma Delacroix fall, with Wei Vasquez beside them” (fear.go).

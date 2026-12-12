@@ -160,6 +160,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.struck(*event)          // fight.go
 	b.takenAway(*event)       // arrest.go
 	b.carried(*event)         // laying_out.go
+	b.toGraveyard(*event)     // funeral.go
+	b.buriedApply(*event)     // funeral.go
 	b.refused(*event)         // rewind.go
 	b.endMystery(*event)      // mystery_law.go
 	b.taught(*event)          // master.go
@@ -595,6 +597,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 			case SightCarried:
 				if err := b.validCarriedSighting(owner, e); err != nil {
+					return err
+				}
+			case SightBurial:
+				if err := b.validBurialSighting(owner, e); err != nil {
 					return err
 				}
 			case SightForms:

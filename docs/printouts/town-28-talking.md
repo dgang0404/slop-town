@@ -21,9 +21,9 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 A look at your town (seed 28)
   Present day. An ordinary village, where everyone knows the baker's hours.
-  A village of 12 people on Marmalade Row, with the confectionery, a florist's, a bookshop and a police station.
+  A village of 12 people on Marmalade Row, with the confectionery, a florist's, a bookshop, a police station and a graveyard.
   Marmalade Row follows an old drovers' road, and still bends where the cattle once did.
-  The confectionery has stood here for a hundred and twenty years; the florist's opened seven years ago, the bookshop sixty-five and the police station a hundred and seven.
+  The confectionery has stood here for a hundred and twenty years; the florist's opened seven years ago, the bookshop sixty-five, the police station a hundred and seven and the graveyard sixty-six.
   Oskar Dubois: lives at 6 Marmalade Row.
   Leila Kowalski: the bookseller at the bookshop, walking out with Leopold Fischer, a man, lives at 5 Marmalade Row.
   Ana Kim: the police constable at the police station, married to Pablo Kim, a nonbinary person, lives at 2 Marmalade Row.
@@ -51,6 +51,7 @@ y  @               + ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
 ?  .               ? ? ?
+?  .               ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -75,6 +76,7 @@ y  @               + ? ?
 ?  **************c ? ? ?
 ?  .               ? ? ?
 ?  .               ? ? ?
+?  .               ? ? ?
 
 > wait until evening
 
@@ -85,6 +87,8 @@ You notice Leila Kowalski to the south, a familiar face (the bookseller at the b
 Leila Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
 You notice Ana Kim to the south, a familiar face (the police constable at the police station).
 Ana Kim goes out of sight.
+You notice Leopold Fischer to the south, a familiar face (the sexton at the graveyard).
+Leopold Fischer goes out of sight.
 The chef has a small smile at the corners of their mouth.
 You notice Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
 You stop waiting. Noah Kim passes close by. The painted door is now open.
@@ -139,9 +143,10 @@ You walk toward Pablo Kim.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed door of the police station.
   • To the southwest: the closed door of number 9.
-You reach Pablo Kim.
   • To the southwest: the closed door of number 11.
   • To the southeast: the closed door of number 12.
+You reach Pablo Kim.
+  • To the southwest: a closed graveyard gate.
 
 > walk to the kim door
 You can't see that from here.
@@ -149,13 +154,12 @@ You can't see that from here.
 > look
 You are on the street.
 You're hungry.
-  • To the southwest: the closed door of number 11.
+  • To the west: the closed door of number 11.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the north: the open wooden food stand, the open laying coop, and the street phone.
-  • To the west: the closed door of number 9.
-  • To the northwest: the closed door of the bookshop.
-  • To the northeast: the closed door of the police station.
-  • To the southeast: the closed door of number 12.
+  • To the northwest: the closed door of number 9.
+  • To the southwest: the closed graveyard gate.
+  • To the east: the closed door of number 12.
   • In the wooden food stand: the carrot.
   • To the south: Pablo Kim (lying still).
   • Familiar face: Pablo Kim (the florist at the florist's).
@@ -167,9 +171,10 @@ You're hungry.
 ? .               ? ? ?
 ? .               ? ? ?
 ? c*              ? ? ?
-+ **************c + ? ?
-+ @               # ? ?
-+ a               + ? ?
+? **************c ? ? ?
++ .               # ? ?
++ @               + ? ?
++ a               # ? ?
 
 > walk to the street phone
 
@@ -384,6 +389,7 @@ y . / @aa* T
 ? ? ? ?    ?
 ? ? ? ?    ?
 ? ? ? ?    ?
+? ? ? ?    ?
 
 > talk to the chef
 What do you say?
@@ -404,7 +410,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The chef replies, “Oh. It's you. Good. Have you heard? At 8:12, I heard a knock.”
+You say, “Hello.” The chef looks up sharply. “Oh. It's you. Good. Have you heard? At 8:14, I heard a knock.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
@@ -434,7 +440,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The salesperson replies, “Oh. It's you. Good.”
+You say, “Hello.” The salesperson replies, “Hello again.”
 What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?

@@ -514,6 +514,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.arrestSeenMessage(e)
 				}
 			}
+			if e.Kind == BodyBuried && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightBurial }) {
+				result.Message += "\n" + nextTown.buriedSeenMessage(e) // funeral.go
+			}
+			if e.Kind == BodyToGraveyard && e.ActorID != actorID && scene.hasTarget(e.ActorID) {
+				result.Message += "\n" + nextTown.toGraveyardSeenMessage(e) // funeral.go
+			}
 			if e.Kind == BodyCarried && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightCarried }) {
 				result.Message += "\n" + nextTown.carriedSeenMessage(e) // laying_out.go
 			}
@@ -532,6 +538,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
 				result.TalkWith, result.TalkAbout = e.ActorID, cameAbout(e.Payload.Verdict)
 			}
+		}
+		if news := nextTown.funeralNews(town, actorID); news != "" {
+			result.Message += "\n" + news // After what was seen (funeral.go).
 		}
 		if line := nextTown.dutyCall(town, actorID); line != "" {
 			interrupted = true

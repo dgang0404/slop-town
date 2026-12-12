@@ -54,8 +54,9 @@ func TestNamedCulpritTaken(t *testing.T) {
 	}
 }
 
-// Never named, three days after the body is found, the culprit owns up or
-// gets away, by their nature. Each ending is told, and nobody can accuse
+// Never named, a while after the funeral, or a week after the body was
+// found if it was never buried, the culprit owns up or gets away, by their
+// nature. Each ending is told, and nobody can accuse
 // anyone after.
 func TestUnnamedCulprit(t *testing.T) {
 	for _, owns := range []bool{true, false} {
@@ -69,7 +70,7 @@ func TestUnnamedCulprit(t *testing.T) {
 		}
 		b.Entities[m.Culprit] = e
 		found := *b.Mystery
-		found.FoundTick = b.now - ownUpAfter // Three days on.
+		found.FoundTick = b.now - reckonUnburied*minutesPerDay // Never buried: a week on (funeral.go).
 		b.Mystery = &found
 		told := waitFor(t, c, "law-decide-", minutesPerDay, func() bool { return c.town.Mystery.OwningUp || c.town.Mystery.Outcome != "" })
 		b = c.town

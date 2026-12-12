@@ -17,9 +17,9 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 A look at your town (seed 15)
   Present day. A village a little off the main road, where most faces are known by sight.
-  A village of 9 people on Willowbank Street, with the bakeshop, a sweet shop, a hardware shop and a police station.
+  A village of 9 people on Willowbank Street, with the bakeshop, a sweet shop, a hardware shop, a police station and a graveyard.
   Willowbank Street was built for the quarry workers, and the stone in its walls came from up the hill.
-  The bakeshop has stood here for ninety years; the sweet shop opened fifty-two years ago, the hardware shop fifteen and the police station three.
+  The bakeshop has stood here for ninety years; the sweet shop opened fifty-two years ago, the hardware shop fifteen, the police station three and the graveyard eighty-three.
   Ivan and Arjun Walsh married four years ago.
   Arjun Walsh: married to Ivan Walsh, a trans man, lives at 5 Willowbank Street.
   Ivan Walsh: the police constable at the police station, married to Arjun Walsh, a nonbinary person, lives at 5 Willowbank Street.
@@ -47,6 +47,7 @@ y  @            + ? ?
 ?  .            ? ? ?
 ?  .            ? ? ?
 ?  .            ? ? ?
+?  .            ? ? ?
 Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
@@ -70,6 +71,7 @@ y  @            + ? ?
 ?  .            ? ? ?
 ?  .            ? ? ?
 ?  .            ? ? ?
+?  .            ? ? ?
 
 > wait until evening
 
@@ -77,8 +79,10 @@ You wait.
   • Inside the bakeshop: a bakeshop phone and a prep bench.
   • You notice the cook inside the bakeshop, a familiar face.
 You notice Arjun Walsh to the south, a familiar face (married to Ivan Walsh, a trans man).
+You notice Anouk Castillo to the south, a familiar face (the sexton at the graveyard).
 You stop waiting. Arjun Walsh passes close by. The painted door is now open.
   • Beside you: the cook and the steward.
+  • Anouk Castillo moves farther away.
 
 > go home
 
@@ -103,6 +107,7 @@ Day 1 of spring, year 1, 15:43 (afternoon).
 
 You wait.
 Word spreads along the street like a chill: Arjun Walsh has been found in the street at the far end of Willowbank Street, lying still.
+Word goes round: Arjun Walsh's funeral is to be at the graveyard the day after tomorrow, at ten in the morning.
 It is morning now.
 
 > time
@@ -134,6 +139,7 @@ y  @            /aa * T
 .  T            #   ? .
 +  c*           ?   ? ?
 ?  ***********c ?   ? ?
+?  .            ?   ? ?
 ?  .            ?   ? ?
 ?  .            ?   ? ?
 ?  .            ?   ? ?

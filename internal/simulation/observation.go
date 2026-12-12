@@ -545,6 +545,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 // PositionOf has already validated this chain. Each enclosing lid must be
 // open, and only the observer can inspect their own inventory.
 func (b *Town) contentsVisible(id, actorID string) bool {
+	if b.buriedBody(id) {
+		return false // In the grave, or taken away (funeral.go).
+	}
 	for holder := b.Entities[id].Placement.HolderID; holder != ""; holder = b.Entities[holder].Placement.HolderID {
 		if holder == actorID {
 			return true

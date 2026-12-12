@@ -60,7 +60,7 @@ func (b *Town) streetRows() int {
 	if len(b.SideStreets) > 0 {
 		return mainStreetRows // The rest stand on side streets (side_streets.go).
 	}
-	return (len(b.Homes) + len(b.Businesses) + 1) / 2
+	return (len(b.Homes) + len(b.Businesses) - b.graveyardRows() + 1) / 2 // The graveyard has a row of its own (graveyard.go).
 }
 
 // plot is one place a home can stand: its door's square and its number.
@@ -71,7 +71,7 @@ type plot struct {
 
 // plots are the places homes can stand on the main street, in house-number
 // order, junctions to side streets included.
-func (b *Town) plots() []plot { return mainPlots(b.FloorID, b.streetRows()) }
+func (b *Town) plots() []plot { return mainPlots(b.FloorID, b.streetRows()+b.graveyardRows()) }
 
 // mainPlots are the plots of a main street this many rows long.
 func mainPlots(floor string, rows int) []plot {
@@ -167,7 +167,12 @@ func (b *Town) addStreet() {
 }
 
 // businessDoorName is how a business's front door reads: “door of the bookshop”.
-func (b *Town) businessDoorName(bz *Business) string { return "door of the " + b.shopName(bz) }
+func (b *Town) businessDoorName(bz *Business) string {
+	if b.isGraveyard(bz) {
+		return "graveyard gate" // graveyard.go
+	}
+	return "door of the " + b.shopName(bz)
+}
 
 // homeBehind is the home whose front door this is, if it is one.
 func (b *Town) homeBehind(door string) (*Home, bool) {
@@ -210,7 +215,7 @@ func (b *Town) Address(id string) string {
 }
 
 func (b *Town) validStreet() error {
-	if len(b.Cells) != roomHeight+b.streetRows() {
+	if len(b.Cells) != roomHeight+b.streetRows()+b.graveyardRows() {
 		return fmt.Errorf("invalid floor plan size")
 	}
 	for _, row := range b.Cells {

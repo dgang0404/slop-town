@@ -80,6 +80,27 @@ func withoutQuestWiring(m map[string]any) {
 	delete(things, "town/keepsake")
 }
 
+// withoutGraveyard drops the graveyard a town with death in it adds at the
+// far end of its street: its place on the list, its gate and its row.
+func withoutGraveyard(m map[string]any) {
+	list, _ := m["businesses"].([]any)
+	var kept []any
+	for _, x := range list {
+		bz, _ := x.(map[string]any)
+		if bz["Kind"] != "graveyard" {
+			kept = append(kept, x)
+			continue
+		}
+		if things, ok := m["things"].(map[string]any); ok {
+			delete(things, bz["Door"].(string))
+		}
+		if cells, ok := m["cells"].([]any); ok && len(cells) > 0 {
+			m["cells"] = cells[:len(cells)-1]
+		}
+	}
+	m["businesses"] = kept
+}
+
 // firstDifference names the first field where two towns differ, or "".
 func firstDifference(path string, a, b any) string {
 	switch x := a.(type) {
@@ -120,8 +141,9 @@ func firstDifference(path string, a, b any) string {
 
 // The base game, the mystery alone, the magic alone, and both together, on
 // the same seeds. Each mod adds only its own things:
-//   - The mystery changes nothing the town is made of: take away the
-//     mystery and its weapons, and the town is the same, whether it was
+//   - The mystery changes nothing the town is made of but its graveyard:
+//     take away the mystery, its weapons and the graveyard at the far end
+//     of the street, and the town is the same, whether it was
 //     added to the base game or to the magic town.
 //   - The magic town is the base game's town with the magic's lists: no
 //     mystery, no death, and every name, street, business and keepsake from
@@ -145,12 +167,14 @@ func TestModsStack(t *testing.T) {
 		baseMap, mysteryMap := townMakeup(t, base), townMakeup(t, mystery)
 		withoutQuestWiring(baseMap)
 		withoutQuestWiring(mysteryMap)
+		withoutGraveyard(mysteryMap)
 		if d := firstDifference("town", baseMap, mysteryMap); d != "" {
 			t.Fatal(seed, "the mystery changed the base town at", d)
 		}
 		magicMap, bothMap := townMakeup(t, magicTown), townMakeup(t, both)
 		withoutQuestWiring(magicMap)
 		withoutQuestWiring(bothMap)
+		withoutGraveyard(bothMap)
 		if d := firstDifference("town", magicMap, bothMap); d != "" {
 			t.Fatal(seed, "the mystery changed the magic town at", d)
 		}
