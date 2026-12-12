@@ -56,6 +56,8 @@ The same CC0 pack supplies two sideways figures for `lying_still` and `laid_out`
 
 **Request for the simulation agent.** A perceived place kind on the square view would let the viewer select graveyard ground across changes in location wording. A gate detail and a grave detail would likewise support renamed objects. The current viewer uses only the player's observations for these choices.
 
+*Answered on main (11 December 2026):* `SquareView.place` gives the place's kind (`street`, `home`, a business's kind such as `graveyard`, or `inside`), and the details `gate` and `grave` mark the graveyard's gate and a grave. The viewer can switch to them in its next pass.
+
 ## Action and art checks
 
 Played the seed-28 mystery village in Chromium. The salesperson replied to “Hello.” and the conversation menu refreshed. Walk to reached the clerk in two steps. From the opening street, Go into reached the confectionery in three steps and Go home reached the living room in three. Tested the seeker's preferred reply against live dialogue choices using an injected seeker result. A browser fixture checked automatic menu opening and all six new art cases, including that unseen ground stays dark.

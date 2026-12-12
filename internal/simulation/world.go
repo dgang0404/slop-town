@@ -264,6 +264,7 @@ type Town struct {
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
 	FirstSeen         map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
 	Mystery           *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
+	TownStory         *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell          CellPosition                `json:",omitempty"`
 	Phrases           map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities          map[string]SpatialEntity
@@ -746,6 +747,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {
+		return err
+	}
+	if err := b.validTownStory(); err != nil {
 		return err
 	}
 	if _, ok := savedDifficulty(b.Difficulty); !ok || b.Difficulty == Medium {

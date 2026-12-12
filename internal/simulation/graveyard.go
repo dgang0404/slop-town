@@ -65,7 +65,9 @@ func (b *Town) graveyard() *Business {
 	return nil
 }
 
-func (b *Town) isGraveyard(bz *Business) bool { return bz.Kind == graveyardKind.ID && b.allows(ThemeDeath) }
+func (b *Town) isGraveyard(bz *Business) bool {
+	return bz.Kind == graveyardKind.ID && b.allows(ThemeDeath)
+}
 
 // townKept reports whether a place is one the town keeps, the law's
 // station or the graveyard, rather than a shop: nobody goes there for

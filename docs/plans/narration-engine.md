@@ -369,6 +369,32 @@ How it would work:
 - **The player can shift the town.** The town's play is chosen from what happened, including what the player did. A rumour the player starts tilts the town toward Much Ado, and people start to feel pulled toward finding out the truth.
 - **Hidden numbers.** How strong each pull is shows only in developer tools.
 
+#### Story pulls: the steps (planned 11 December 2026)
+
+Food and sleep is done, and the owner chose story pulls next (11 December 2026). The rules above are the owner's. The steps:
+1. **The town's story.** The simulation keeps one story for the whole town as things happen: the play the town's days most resemble, the stages reached and when, and the stage it's waiting for. It's built from town-wide moments (people meeting, a rumour told, a lie found out, a death, a welcome, a goal reached), counted once however many saw them, and saved with the town. A developer tool shows it. Nothing pulls yet.
+2. **Townsfolk talk among themselves.** A pull may only lead to what people could already do, and townsfolk rarely start a conversation of their own today: they talk when the player does, at the second table, when a culprit confides, and when calling on the bereaved. When a townsperson who sought someone out finds them (step 12 of [food and sleep](food-and-sleep.md)), or two who like each other meet, they talk: news passed on, a rumour told on, a lie confronted, a remark about the eggs. Each by their own nature and the seed, by the same rules as the player's talk.
+3. **Pulls as wants.** Each stage names the ordinary actions that would reach it. Townsfolk whose situation fits get a want toward one: someone who likes gossip to tell a rumour on, someone lied to to confront the liar, someone fond of another to visit them. A stage lasts a few days before any pull starts; then the pull starts weak and grows each day the stage isn't reached, never above three in four. Each person still chooses by their own nature and the seed.
+4. **The player's pull.** The player reads their own pull as a line of narration, such as “You find yourself thinking about what Wei told you”, and chooses whether to follow it. What the player does counts toward the town's story like anyone's.
+5. **The numbers, for developers.** How strong each pull is shows only in developer tools, so the balance can be tuned.
+
+#### Story pulls step 1: the town's story (11 December 2026)
+
+What was built (`internal/simulation/town_story.go`):
+- **Town-wide moments.** Each turn, the simulation takes the moments others could see or hear of from that turn's events and new notebook entries: someone going into a place, two people meeting, someone let in, a rumour or alibi told, a lie found out, a face slipping, a confrontation or confession, a confidence, condolences, a death found, a goal coming true, the truth named. Private feelings aren't counted. A rumour heard by five people counts once.
+- **Every play at once.** Each play the town allows goes on as its stages' moments come, in order, as a character's does, with “the same person” meaning one of the two people in the stage before. The tragedies only wake in a town with death.
+- **The town's play** is the one whose stages were reached by the weightiest moments, by the story's weights (story.go); on a tie, the one gone furthest, then the one that got there first. The next stage is the one it waits for.
+- **Saved** with the town as `TownStory`, checked when a town loads, and only in sized towns. Nothing pulls yet.
+- **For developers.** `sloptown beats -db …` now opens with the town's play and the others it has begun: “Town's play: Twelfth Night, stage 2 of 4, "A new face", since day 2 of spring, 15:05; waiting for "Fond of someone"”, then “Also: Hamlet, stage 1 of 4, "A death"” and the rest.
+
+Found trying it on the funeral game: the comedies open with going into a place, which happens in the first minutes, and reach “A new face” as soon as the player introduces themselves. Ranked by stages, the murder town's play came out as Twelfth Night, with Hamlet a stage behind, though the death is what the town's days are about. The owner chose ranking by weight (11 December 2026): each play keeps the kind of moment that reached each stage, and the moments' weights are added (a death 6, meeting 3, going somewhere 2). The funeral game now reads “Town's play: Hamlet, stage 1 of 4, "A death", since day 2 of spring, 7:00, weight 6; waiting for "Questions"”, with Twelfth Night, As You Like It and The Tempest at weight 5.
+
+For the viewer (asked for in the [tile-view plan](tile-view.md)): the square view now says what kind of place the character is in (`place`: street, home, a business's kind such as graveyard, or inside), and marks the graveyard's gate and a grave with the details `gate` and `grave`, so the viewer needn't read the wording. `TestSquaresNameThePlace` checks them.
+
+Tests: `TestTheTownsStory` plays a plain village (no tragedy begins) and two mystery towns (the death starts Hamlet when the body is found; the town's play is the weightiest; the story is saved and restores; an unknown play is refused).
+
+Checks: the full `go test ./...` passed (simulation 1545 s). The smoke check printed the expected hash on both runs, unchanged. Every printout replays exactly as recorded, so none were re-recorded: the town's story shows only in `sloptown beats`.
+
 ### The journal and the book read badly (owner notes, 11 December 2026)
 
 Reading the large town's first day, the owner asked what the journal is, and found parts of it incoherent:

@@ -16,7 +16,7 @@ import "slices"
 //     The rest get away with it, and the mod's “escaped” line tells it.
 //   - A wrong last guess still lets the culprit get away, as before.
 const (
-	heldForGood = int64(1) << 40    // Minutes: longer than any story.
+	heldForGood = int64(1) << 40 // Minutes: longer than any story.
 
 	outcomeTaken   = "taken"    // Named, and taken away.
 	outcomeOwnedUp = "owned_up" // Gave themselves up.

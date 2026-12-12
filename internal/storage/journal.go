@@ -75,6 +75,7 @@ func TownBeats(path string, scope simulation.Scope, actor string) ([]string, err
 		if err != nil {
 			return err
 		}
+		lines = append(lines, b.TownStoryLines()...)
 		if play != "" {
 			lines = append(lines, "Play: "+play)
 		}

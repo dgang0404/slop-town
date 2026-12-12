@@ -417,6 +417,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		var slipped []string
 		events, slipped = nextTown.noticeSlips(events, actorID) // slips.go
 		nextTown.advanceGrowth(events)
+		nextTown.followTownStory(town, events) // town_story.go
 		if nextTown.firstSights() && len(nextTown.FirstSeen[actorID]) == 0 {
 			// The view before a first turn was seen too (first_sight.go).
 			if before, err := town.observe(scope, actorID, nil); err == nil {

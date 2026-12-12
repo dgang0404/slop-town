@@ -18,6 +18,7 @@ import "fmt"
 // item, so a client can always draw them.
 type SquareView struct {
 	Floor   string             `json:"floor"`
+	Place   string             `json:"place,omitempty"` // The kind of place the character is in: a Place word, or a business's kind.
 	You     CellPosition       `json:"you"`
 	Squares [][]ObservedSquare `json:"squares"` // Rows, north to south; squares west to east.
 	Carried []ObservedThing    `json:"carried,omitempty"`
@@ -63,10 +64,17 @@ const (
 
 // The more particular things a client may draw apart.
 const (
-	DetailYou  = "you"
-	DetailFood = "food"
-	DetailEgg  = "egg"
+	DetailYou   = "you"
+	DetailFood  = "food"
+	DetailEgg   = "egg"
+	DetailGate  = "gate"  // The graveyard's gate (graveyard.go).
+	DetailGrave = "grave" // A grave in the graveyard (funeral.go).
 )
+
+// A place indoors that is neither a home nor a business, such as the bakery
+// of a small test town. The street and a home are PlaceStreet and PlaceHome
+// (mystery.go).
+const PlaceInside = "inside"
 
 // Squares is what this character sees, square by square.
 func (c *Coordinator) Squares(actorID string) (SquareView, error) {
@@ -84,7 +92,23 @@ func (b *Town) Squares(scope Scope, actorID string) (SquareView, error) {
 	me := b.Entities[actorID] // The character, on their own square.
 	here := &seen.Squares[seen.You.Y][seen.You.X]
 	here.Things = append([]ObservedThing{{Ref: actorID, Name: me.Name, Kind: string(Actor), Detail: DetailYou, State: b.seenState(me)}}, here.Things...)
+	seen.Place = b.placeKind(me.Placement.Cell)
 	return seen, nil
+}
+
+// placeKind is the kind of place a square is in, as a client may draw it:
+// the street, a home, or a business by its kind, the graveyard included.
+func (b *Town) placeKind(at CellPosition) string {
+	switch {
+	case b.inPlace(at, b.StreetID):
+		return PlaceStreet
+	case b.homeOn(at.FloorID) != nil, b.Home != nil && b.Home.FloorID == at.FloorID:
+		return PlaceHome
+	}
+	if bz := b.businessOn(at.FloorID); bz != nil {
+		return bz.Kind
+	}
+	return PlaceInside
 }
 
 // groundOf lays out the character's floor: walls and floor in sight, and
@@ -121,6 +145,12 @@ func (v *SquareView) add(b *Town, actorID, id string, e SpatialEntity, at CellPo
 		thing.Detail = DetailEgg
 	case e.Food:
 		thing.Detail = DetailFood
+	case id == b.graveID():
+		thing.Detail = DetailGrave
+	case e.Kind == Door:
+		if g := b.graveyard(); g != nil && g.Door == id {
+			thing.Detail = DetailGate
+		}
 	}
 	if e.Placement.HolderID == actorID {
 		v.Carried = append(v.Carried, thing)
