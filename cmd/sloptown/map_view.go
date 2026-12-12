@@ -7,6 +7,8 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os/exec"
+	"runtime"
 	"sync"
 	"time"
 
@@ -128,4 +130,22 @@ func serveMap(s *townSession, scope simulation.Scope, out io.Writer) (string, er
 	server := &http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: view.Local(host, view.Handler(src, scope, &turns))}
 	go server.Serve(ln)
 	return "http://" + host, nil
+}
+
+// openBrowser opens the map in the player's web browser, without waiting.
+func openBrowser(address string) error {
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "darwin":
+		cmd = exec.Command("open", address)
+	case "windows":
+		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", address)
+	default:
+		cmd = exec.Command("xdg-open", address)
+	}
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go cmd.Wait() // Not left behind as a zombie.
+	return nil
 }

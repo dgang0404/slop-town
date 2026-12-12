@@ -89,7 +89,7 @@ To play one line at a time, start a session from the repository root.
 go run ./cmd/sloptown town -play -seed 42
 ```
 
-To see the same game as a map too, add `-view` and open the address it prints in a web browser. The map follows what you type, and you can walk and talk on the map as well. Turns taken there are printed in the terminal like typed ones.
+To see the same game as a map too, add `-view`. The map opens in your web browser; if it doesn't, open the address it prints. The map follows what you type, and you can walk and talk on the map as well. Turns taken there are printed in the terminal like typed ones.
 
 Try these commands when the street appears.
 

@@ -252,7 +252,12 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "The map couldn't start:", err)
 			return 1
 		}
-		fmt.Fprintf(stdout, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can walk and talk there too.\n", address)
+		file, isFile := terminalFile(stdout)
+		if isFile && isatty.IsTerminal(file.Fd()) && !*echo && openBrowser(address) == nil {
+			fmt.Fprintf(stdout, "The map of your game is opening in your web browser. It follows what you do here, and you can walk and talk there too. If it doesn't appear, open %s.\n", address)
+		} else {
+			fmt.Fprintf(stdout, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can walk and talk there too.\n", address)
+		}
 	}
 	if *play {
 		// The turns below write here too, so the townsfolk's names read as names everywhere.
