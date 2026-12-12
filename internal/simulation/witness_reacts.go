@@ -29,7 +29,7 @@ func (b *Town) coolTo(id, toward string) {
 		next = nil
 	}
 	e.Affection = next
-	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStep())
+	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStepOf(id))
 	b.Entities[id] = e
 }
 

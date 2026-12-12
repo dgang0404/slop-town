@@ -62,7 +62,7 @@ func (b *Town) givePerception() {
 // perception, or their seeded aptitude before perceptionVersion.
 func (b *Town) noticing(id string) int {
 	if e := b.Entities[id]; b.ContentVersion >= perceptionVersion && e.Perception > 0 {
-		return max(2*e.Perception-b.dulled(id), 1) // Groggy or exhausted, duller (sleep_length.go).
+		return max(2*(e.Perception+b.guard(id))-b.dulled(id), 1) // Groggy or exhausted, duller (sleep_length.go).
 	}
 	return perceptionAptitude(b.Seed, id)
 }
@@ -70,7 +70,7 @@ func (b *Town) noticing(id string) int {
 // spotsHidden reports whether an observer at one cell sees past the cover of
 // someone crouching at another.
 func (b *Town) spotsHidden(observer string, at, hidden CellPosition) bool {
-	return b.ContentVersion >= perceptionVersion && b.Entities[observer].Perception >= sharpEyesLevel &&
+	return b.ContentVersion >= perceptionVersion && b.Entities[observer].Perception+b.guard(observer) >= sharpEyesLevel &&
 		at.FloorID == hidden.FloorID && manhattanDistance(at, hidden) <= sharpEyesReach
 }
 

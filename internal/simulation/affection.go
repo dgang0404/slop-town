@@ -38,7 +38,7 @@ func (b *Town) warmTo(id, toward string) {
 	if b.holds(id, valueFamily) && b.isFamily(id, toward) && e.Affection[toward] < maxAffection {
 		e.Affection = stepUp(e.Affection, toward) // Someone who values family (values.go).
 	}
-	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStep())
+	e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, toward, b.affectionStepOf(id))
 	b.Entities[id] = e
 }
 
@@ -77,6 +77,7 @@ func (b *Town) advanceAffection(events []Event) {
 		if e.Kind != "actors_conversed" {
 			continue
 		}
+		b.visitWarmth(e) // visit_warmth.go
 		x := e.Payload.Dialogue
 		if x.Statement.Intent == drawInIntent {
 			b.warmTo(e.Payload.Target, e.ActorID)

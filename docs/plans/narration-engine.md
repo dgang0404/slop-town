@@ -473,6 +473,27 @@ Tests: `TestGoalStagesPullTowardOwnGoals` checks that “A place among them” p
 
 Printouts: every printout was replayed, and all replay exactly. Checks: the pull tests passed. The full suite wasn't run, since nothing saved changed.
 
+#### Story pulls: friendships that hold, and watchfulness (12 December 2026)
+
+The owner approved three changes after the measurement above, and added a fourth (12 December 2026):
+- **A visit warms the one visited** (`visit_warmth.go`). A talk while visiting someone, either having come out to find them or as a guest in their home, may make them like the visitor a step more, at most once a day for each visitor. It's up to the one visited: their readiness is a seeded 50 to 80 in a hundred, 20 more if they're warm, halved if they're prickly. The same goes for the player. The day each visitor last tried is saved (`VisitWarmed`).
+- **Liking fades more slowly.** In a sized town a step of liking lasts a seeded one to two days for each person, instead of half a day (`affectionStepOf` in `fading.go`). Trust still fades a step a day.
+- **Trusted by most of the street.** The goal now comes true when a seeded half to two thirds of the living townsfolk trust someone, not every one of them (`trustedShare` in `goals.go`). The words for the goal are unchanged.
+- **Watchfulness** (the owner's addition). Prickly people warm to others slowly, so they get a strength: they're on their guard, and notice, hear and spot someone hiding as if a level sharper, so they're harder to sneak past. Warm people are trusting, and notice as if a level duller (`guard` in `trait_effects.go`). Each end of warmth now has a strength and a cost.
+
+Measured again on the same town (seed 7) for three weeks: no goal came true, and the numbers matched the run before. Tracing it showed why. Of 13 outings that goal pulls sent people on, only one found whom they went to see. In the afternoon the seeker looks for someone off work at the bakery, “where the town gathers” (food and sleep, step 12), but in this town people spend their afternoons at home or a neighbour's. So the seeker finds nobody, gives up, and goes home, and the new rules hardly get a chance. The one pair that met daily had a prickly listener, whose readiness of 27 the seed's rolls never met, which is the rule working. Where a seeker looks is the owner's decision from step 12, so changing it waits for them.
+
+Tests: `TestAVisitWarmsTheVisited` (a talk that isn't a visit warms nobody this way; a visit is marked, warms some and not all, never twice a day; the town restores) and `TestFriendshipsHoldAndWatchfulness` (liking fades a day or two a step, varying by person; watchfulness follows warmth; most of the street is enough, fewer isn't). `TestPerceptionStarts` now expects warmth to shift noticing.
+
+Printouts: every printout was replayed. Three changed, each in who passes by during a wait and when: the funeral, the master and joining the law. Each still ends as before: the funeral as it did, the lesson on the second morning, and the player taken on by the police with nobody to arrest. They were recorded again from their unchanged scripts, and the master's summary now says Julia has gone indoors by about 8:35. Every printout now replays exactly. The smoke check printed the expected hash on both runs, unchanged.
+
+Checks: the first full `go test -timeout=45m ./...` failed in three tests:
+- `TestSympathyForTheGrieving`: a condolence call is a visit, and it warmed someone in raw grief, whom sympathy never warms. Now a visit doesn't warm raw grief either.
+- `TestTheJournalLooksBack`: the merged journal fix (the look-back by parts of the day) split a quiet stretch running past midnight, leaving a piece of it in the next day's look-back. Now only a stretch within one day is split.
+- `TestFamilyBonds` expected a family's liking to cool to its floor within three days, and a couple living apart to cool too. With liking lasting a day or two a step, and visits warming it, the test now checks that the floor holds.
+
+After these, every printout still replays exactly, and the full run passed (simulation 1520 s).
+
 ### The journal and the book read badly (owner notes, 11 December 2026)
 
 Reading the large town's first day, the owner asked what the journal is, and found parts of it incoherent:

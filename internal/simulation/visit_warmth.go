@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "fmt"
+
+// A visit warms the one visited (story pulls; the owner's decision of 12
+// December 2026). Someone who comes to find you and talks with you is
+// liked a step more for it, at most once a day for each visitor. It's the
+// same for the player and the townsfolk. A visit is a talk while:
+//   - the speaker came out looking for the listener and found them (seek.go);
+//   - or the speaker is a guest in the listener's home.
+//
+// Whether it warms them is up to the one visited, by their nature and the
+// seed: each person's readiness is a seeded 50 to 80 in a hundred; a warm
+// person's is higher by 20, and a prickly person's is halved. Someone worn
+// out by people warms to nobody (affection.go), nor does someone in raw
+// grief (grief.go).
+const (
+	visitWarmMin, visitWarmMax = 50, 80 // In a hundred: someone's readiness to warm to a visitor.
+	visitWarmWarm              = 20     // What a warm person adds.
+)
+
+// visiting reports whether this talk is the speaker visiting the listener.
+func (b *Town) visiting(speaker, listener string, tick int64) bool {
+	if b.cameToSee(speaker, listener, tick) {
+		return true
+	}
+	home := b.homeOf(listener)
+	return home != nil && b.homeAt(b.Entities[speaker].Placement.Cell) == home && b.homeOf(speaker) != home
+}
+
+// visitWarmth warms the one visited, if they're ready to, once a day.
+func (b *Town) visitWarmth(e Event) {
+	speaker, listener := e.ActorID, e.Payload.Target
+	if !b.sized() || speaker == listener || b.Entities[listener].Kind != Actor || !b.visiting(speaker, listener, e.Tick) {
+		return
+	}
+	if b.hasGrief() && b.mourns(listener) != "" && b.griefWay(listener) == griefRaw {
+		return // Raw grief isn't warmed yet (grief.go, manners.go).
+	}
+	day := townDay(e.Tick)
+	them := b.Entities[listener]
+	if them.VisitWarmed[speaker] >= day {
+		return
+	}
+	readiness := visitWarmMin + int(seededSample(b.Seed, "visit/warm/"+listener, 0)%(visitWarmMax-visitWarmMin+1))
+	switch {
+	case b.warm(listener):
+		readiness += visitWarmWarm
+	case b.prickly(listener):
+		readiness /= 2
+	}
+	them.VisitWarmed = setDay(them.VisitWarmed, speaker, day)
+	b.Entities[listener] = them
+	if int(seededSample(b.Seed, "visit/warm/"+listener+"/"+speaker, uint64(day))%100) < readiness {
+		b.warmTo(listener, speaker)
+	}
+}
+
+// setDay returns a copy of days with who's day set.
+func setDay(days map[string]int64, who string, day int64) map[string]int64 {
+	next := make(map[string]int64, len(days)+1)
+	for k, v := range days {
+		next[k] = v
+	}
+	next[who] = day
+	return next
+}
+
+// validVisitWarmth checks the marks: only in a sized town, only people.
+func (b *Town) validVisitWarmth(id string, e SpatialEntity) error {
+	if len(e.VisitWarmed) == 0 {
+		return nil
+	}
+	if !b.sized() || e.Kind != Actor {
+		return fmt.Errorf("invalid visit warmth for %q", id)
+	}
+	for other, day := range e.VisitWarmed {
+		if other == id || b.Entities[other].Kind != Actor || day < 1 {
+			return fmt.Errorf("invalid visit warmth for %q", id)
+		}
+	}
+	return nil
+}

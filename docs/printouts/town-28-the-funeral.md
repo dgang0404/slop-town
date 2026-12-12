@@ -209,12 +209,10 @@ You stop waiting. Ana Kim passes close by.
 > wait 30
 
 You wait.
-You stop waiting. Maya Kim passes close by.
-  • Noah Kim comes back into view, here.
-  • Noah Kim's face is set hard.
+You stop waiting. Noah Kim passes close by. Noah Kim's face is set hard.
+  • You notice Maya Kim here, a familiar face (Pablo Kim's child).
   • You notice Samuel Kim here, a familiar face (Pablo Kim's child).
   • Samuel Kim has a far-off look.
-  • Familiar face: Maya Kim (Pablo Kim's child).
 
 > look
 You are in the graveyard.

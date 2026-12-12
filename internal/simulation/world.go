@@ -204,6 +204,7 @@ type SpatialEntity struct {
 	Exhausted            bool             `json:",omitempty"` // A whole day awake: tires sooner, slower, misses what's said. Hidden but felt (sleep_length.go).
 	SoughtDay            int64            `json:",omitempty"` // The day they last gave up looking for someone (seek.go).
 	PullFeltDay          int64            `json:",omitempty"` // The day the player last felt the town's story pull (pull.go).
+	VisitWarmed          map[string]int64 `json:",omitempty"` // The day each visitor last warmed this person, or tried to (visit_warmth.go).
 	DayStart             dayMark          `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
@@ -922,6 +923,9 @@ func (b *Town) Validate() error {
 		if err := b.validHobbies(id, e); err != nil { // hobbies.go
 			return err
 		}
+		if err := b.validVisitWarmth(id, e); err != nil { // visit_warmth.go
+			return err
+		}
 		if err := b.validDayMark(id, e); err != nil { // practice_counts.go
 			return err
 		}
@@ -1057,7 +1061,7 @@ func (b *Town) Validate() error {
 		if err := b.validPlaces(id, e); err != nil {
 			return err
 		}
-		if !b.validFade(e) {
+		if !b.validFade(id, e) {
 			return fmt.Errorf("invalid fading relationship for %q", id)
 		}
 		if !b.validateGroupFeelings(id, e) {

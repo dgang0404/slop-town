@@ -12,7 +12,8 @@ import (
 // town's list of goals they haven't already reached:
 //   - Finding someone to love: they have a partner.
 //   - Being well liked: three people like them.
-//   - Being trusted by the whole street: every townsperson trusts them.
+//   - Being trusted by the whole street: most townsfolk trust them, a
+//     seeded half to two thirds.
 //   - Becoming learned: their intellect reaches 9.
 //
 // A pack can change the list, and add goals of its own; a goal the game has
@@ -157,23 +158,33 @@ func (b *Town) reached(id, goal string) bool {
 		}
 		return n >= wellLikedBy
 	case goalTrusted:
-		any := false
+		others, trusting := 0, 0
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			other := b.TownsfolkID(n)
 			if other == id || b.Entities[other].Dead {
 				continue
 			}
-			if !b.trusts(other, id) {
-				return false
+			others++
+			if b.trusts(other, id) {
+				trusting++
 			}
-			any = true
 		}
-		return any
+		return others > 0 && trusting*100 >= others*b.trustedShare(id)
 	case goalLearned:
 		return e.Intellect >= learnedLevel
 	}
 	return false
 }
+
+// trustedShare is how much of the street, in a hundred, must trust someone
+// for them to count as trusted by it: a seeded half to two thirds each (the
+// owner's decision of 12 December 2026; every townsperson at once never
+// came true).
+func (b *Town) trustedShare(id string) int {
+	return trustedShareMin + int(seededSample(b.Seed, "goal/trusted-share/"+id, 0)%(trustedShareMax-trustedShareMin+1))
+}
+
+const trustedShareMin, trustedShareMax = 50, 67
 
 // addGoals gives each grown-up, and the player, a goal in a new town.
 func (b *Town) addGoals() {

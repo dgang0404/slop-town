@@ -16,7 +16,7 @@ func TestPerceptionStarts(t *testing.T) {
 			t.Fatal(level, got)
 		}
 		for _, id := range []string{"town/baker", "town/porter", "town/guest", "town/clerk"} {
-			if got, from := b.Entities[id].Perception, max(perceptionAptitude(b.Seed, id)/2, 1); got != from || b.noticing(id) != 2*got {
+			if got, from := b.Entities[id].Perception, max(perceptionAptitude(b.Seed, id)/2, 1); got != from || b.noticing(id) != max(2*(got+b.guard(id)), 1) { // Warmth shifts watchfulness (trait_effects.go).
 				t.Fatal(level, id, got, from)
 			}
 		}

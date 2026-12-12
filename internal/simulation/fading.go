@@ -8,7 +8,8 @@ import "maps"
 // timer. Any change to the level, up or down, starts it again, and when it
 // runs out the level moves a step toward zero. Distrust fades the same way as
 // trust, so a lie is slowly forgiven if nothing else goes wrong. Trust fades
-// more slowly than affection. Both rates are placeholders to tune.
+// a step a day; liking half a day, or in a sized town a seeded one to two
+// days for each person. Both rates are placeholders to tune.
 
 // affectionStep is how long a step of affection lasts: half a day on town time.
 func (b *Town) affectionStep() int {
@@ -17,6 +18,21 @@ func (b *Town) affectionStep() int {
 	}
 	return 12
 }
+
+// affectionStepOf is how long a step of this person's liking lasts. In a
+// sized town, a seeded one to two days each (story pulls, the owner's
+// decision of 12 December 2026: a friendship should hold between visits);
+// elsewhere, as before. Never shorter than affectionStep, so timers set by
+// the old rule stay good.
+func (b *Town) affectionStepOf(id string) int {
+	step := b.affectionStep()
+	if !b.sized() || step != 12*60 {
+		return step
+	}
+	return likingFadeMin + int(seededSample(b.Seed, "fade/liking/"+id, 0)%uint64(likingFadeMax-likingFadeMin+1))
+}
+
+const likingFadeMin, likingFadeMax = 24 * 60, 48 * 60 // Minutes a step of liking lasts in a sized town.
 
 // trustStep is how long a step of trust or distrust lasts: a day on town time.
 func (b *Town) trustStep() int {
@@ -88,7 +104,7 @@ func (b *Town) fadeRelationships() {
 		if e.AffectionFade == nil && e.TrustFade == nil {
 			continue
 		}
-		e.Affection, e.AffectionFade = fadeLevels(e.Affection, e.AffectionFade, b.affectionStep())
+		e.Affection, e.AffectionFade = fadeLevels(e.Affection, e.AffectionFade, b.affectionStepOf(id))
 		e.Trust, e.TrustFade = fadeLevels(e.Trust, e.TrustFade, b.trustStep())
 		b.Entities[id] = e
 	}
@@ -96,7 +112,7 @@ func (b *Town) fadeRelationships() {
 }
 
 // validFade checks that every level has a running timer and every timer a level.
-func (b *Town) validFade(e SpatialEntity) bool {
+func (b *Town) validFade(id string, e SpatialEntity) bool {
 	check := func(levels, timers map[string]int, step int) bool {
 		if timers == nil {
 			return b.ContentVersion < fadeVersion || levels == nil
@@ -111,5 +127,5 @@ func (b *Town) validFade(e SpatialEntity) bool {
 		}
 		return true
 	}
-	return check(e.Affection, e.AffectionFade, b.affectionStep()) && check(e.Trust, e.TrustFade, b.trustStep())
+	return check(e.Affection, e.AffectionFade, b.affectionStepOf(id)) && check(e.Trust, e.TrustFade, b.trustStep())
 }

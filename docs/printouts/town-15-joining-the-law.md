@@ -81,7 +81,20 @@ You wait.
   • You notice the cook inside the bakeshop, a familiar face.
 You notice Amara Popescu to the south, a familiar face (married to Wren Popescu, a man).
 You notice Arjun Chowdhury to the south, a familiar face (Pablo Chowdhury's child).
-You notice Clara Murphy to the south, a familiar face (the police constable at the police station).
+You stop waiting. Arjun Chowdhury passes close by. The painted door is now open.
+  • Beside you: the cook and the steward.
+  • You notice Clara Murphy to the south, a familiar face (the police constable at the police station).
+  • Inside the bakeshop: Amara Popescu.
+
+> time
+Day 1 of spring, year 1, 7:39 (early morning).
+
+> go into the police station
+The police station is closed.
+
+> wait 30
+
+You wait.
 You notice Ivan Garcia to the south, a familiar face (the police constable at the police station). Ivan Garcia has a small smile at the corners of their mouth.
 You notice Ottilie Garcia to the south, a familiar face (the shopkeeper at the hardware shop). Ottilie Garcia's eyes have brightened.
   • Ivan Garcia goes out of sight.
@@ -90,16 +103,12 @@ Ivan Garcia comes back into view, to the south. Ivan Garcia has a small smile at
 Ottilie Garcia goes out of sight.
 You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
 Ingrid Castillo moves slowly through a set of practised forms, striking at the air, turning, and striking again.
-You stop waiting. Amara Popescu passes close by. The painted door is now open.
-  • Beside you: the cook and the steward.
+You stop waiting. Amara Popescu passes close by.
   • Inside the bakeshop: Arjun Chowdhury.
   • In the bakeshop doorway: Amara Popescu.
 
 > time
 Day 1 of spring, year 1, 7:52 (early morning).
-
-> go into the police station
-The police station is closed.
 
 > wait 30
 
@@ -110,9 +119,6 @@ You stop waiting. Arjun Chowdhury passes close by.
   • Inside the bakeshop: the cook and the steward.
   • Ivan Garcia moves farther away.
   • In the bakeshop doorway: Arjun Chowdhury.
-
-> time
-Day 1 of spring, year 1, 8:10 (morning).
 
 > wait 30
 
@@ -125,27 +131,17 @@ Ivan Garcia moves farther away.
 
 You wait.
 You notice Ravi Chowdhury to the south, a familiar face (married to Pablo Chowdhury, a trans woman). Ravi Chowdhury is smiling.
-You notice Mei Farah to the south, a familiar face.
-  • Beside you: the cook and the steward.
-  • Ravi Chowdhury draws closer.
-  • Mei Farah goes out of sight.
-
-> wait 30
-
-You wait.
-You notice Kai Garcia to the south, a familiar face (Ottilie Garcia's child). Kai Garcia's eyes have brightened.
-Ravi Chowdhury goes out of sight.
-Kai Garcia goes out of sight.
+You stop waiting. Ravi Chowdhury passes close by. Ivan Garcia draws closer.
 
 > time
-Day 1 of spring, year 1, 9:40 (morning).
+Day 1 of spring, year 1, 8:50 (morning).
 
 > go into the police station
 
 You walk toward the police station.
   • Inside the bakeshop: a closed chest.
   • To the southeast: the closed Farah door.
-  • Ivan Garcia draws closer.
+  • To the north: Ravi Chowdhury.
   • To the southeast: the closed door of the police station.
   • To the southwest: the closed Garcia door.
   • To the southwest: the closed door of the sweet shop.
@@ -170,7 +166,7 @@ Clara Murphy takes you through the drill: how to hold someone who struggles, how
 You wait.
 
 > time
-Day 1 of spring, year 1, 10:16 (morning).
+Day 1 of spring, year 1, 9:26 (morning).
 
 > train with clara murphy
 “One drill a shift,” says Clara Murphy. “Tomorrow.”
@@ -203,12 +199,6 @@ I saw Ingrid Castillo to the south.
 I saw Ingrid Castillo practising forms in the street.
 I waited a while.
 I saw Ravi Chowdhury to the south.
-I waited a while.
-I saw Mei Farah to the south.
-I waited a while.
-I heard the cook check in on the steward. She said she felt fine.
-I waited a while.
-I saw Kai Garcia to the south.
 I waited a while.
 I walked toward the police station. I saw a closed chest inside the bakeshop. I saw the closed Farah door to the southeast.
 I walked toward the police station. I saw the closed door of the police station to the southeast. I saw the closed Garcia door to the southwest.

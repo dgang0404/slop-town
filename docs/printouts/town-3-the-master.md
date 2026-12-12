@@ -7,7 +7,7 @@ The martial-arts master ([law and combat, step 6, first part](../plans/law-and-c
 **What happened.**
 - **The first morning.** The player waits on the street. At about 7:40 they see Julia Murphy step out and move "slowly through a set of practised forms, striking at the air, turning, and striking again." Nobody has said anything about Julia, and nothing marks them out.
 - **Asking too soon.** The player walks over and asks for a lesson: "train with julia murphy". Julia is still at the forms: "“Not now,” says Julia Murphy. “I'm busy.”" The player asks twice more while Julia finishes, with the same answer.
-- **Missing Julia.** By 8:30 Julia has gone indoors. The player knocks at the Murphys' and is let in by Sven, the town's police constable, with Julia right beside them. The player doesn't notice and leaves, so the chance is missed for the day.
+- **Missing Julia.** By about 8:35 Julia has gone indoors. The player knocks at the Murphys' and is let in by Sven, the town's police constable, with Julia right beside them. The player doesn't notice and leaves, so the chance is missed for the day.
 - **The second morning.** The player reaches Julia on the street just after the forms and asks again. Julia is warm by nature and knows the player, so teaches them: "Julia Murphy shows you how to stand, and how to put your weight behind a blow." The lesson takes half an hour, then Julia goes home.
 - **Once a day.** The player knocks again and asks for another lesson: "“Once a day is plenty,” says Julia Murphy. “Come back tomorrow.”"
 - **The journal** remembers seeing the forms, and tells the lesson in the player's own voice: "Julia Murphy showed me how to stand, and how to put my weight behind a blow."
@@ -139,8 +139,8 @@ Day 1 of spring, year 1, 7:46 (early morning).
 
 You wait.
 Lucia Johansson goes out of sight.
-You stop waiting. Alma Zielinski passes close by.
-  • Familiar face: Alma Zielinski (the police constable at the police station).
+You notice Alma Zielinski here, a familiar face (the police constable at the police station).
+Alma Zielinski goes out of sight.
 
 > walk to julia murphy
 You are already within reach of Julia Murphy.
@@ -149,12 +149,7 @@ You are already within reach of Julia Murphy.
 “Not now,” says Julia Murphy. “I'm busy.”
 
 > time
-Day 1 of spring, year 1, 7:50 (early morning).
-
-> wait 10
-
-You wait.
-Alma Zielinski goes out of sight.
+Day 1 of spring, year 1, 7:56 (early morning).
 
 > wait 10
 
@@ -169,8 +164,12 @@ You wait.
 
 You wait.
 
+> wait 10
+
+You wait.
+
 > time
-Day 1 of spring, year 1, 8:30 (morning).
+Day 1 of spring, year 1, 8:36 (morning).
 
 > walk to julia murphy
 You can't see that from here.
@@ -223,13 +222,14 @@ You knock on the Murphy door. Sven Murphy opens the door and lets you in. You ar
 
 You go out onto the street.
   • To the northwest: the clerk (at the table) and the guest (at the table).
+  • Beside you: Aisha Sato.
+  • Aisha Sato is smiling.
+  • Familiar face: Aisha Sato (married to Ravi Sato, a man).
 
 > go home
 
-You head home.
+You head home. You hear a knock. Aisha Sato knocks on the Murphy door.
   • Inside the bakeshop: the cook and the steward.
-  • You notice Aisha Sato to the south, a familiar face (married to Ravi Sato, a man).
-  • Aisha Sato is smiling.
 You head home to your house. You are in your living room.
   • To the south: the photograph and the closed pantry.
   • To the southeast: the sofa.
@@ -350,15 +350,16 @@ I saw the closed door of the greengrocer's to the southwest. I saw the closed do
 Chapter 2 — Home shores
 
 I was in Sven Murphy's home, at 8 Crumpet Street. I knocked on the Murphy door. I saw Sven Murphy to the east. I saw a closed cupboard to the southeast. I saw a photograph to the southeast. I saw a settee to the south.
-I was on the street. I went out onto the street.
+I was on the street. I went out onto the street. I saw Aisha Sato here.
+I headed home. I saw Aisha Sato knock on the Murphy door.
 I headed home.
 I headed home.
 I headed home.
 I headed home.
-I headed home. I saw Aisha Sato to the south.
 I was in my living room. I headed home to my house. I saw the photograph to the south. I saw the sofa to the southeast. I saw the closed pantry to the south. I saw the closed wardrobe in my bedroom.
 I waited a while.
 I felt cooped up.
+I waited a while.
 I wanted some company.
 I waited a while.
 Looking back on the day: I went to 8 Crumpet Street for the first time. Sven Murphy welcomed me into her home. The night passed gently at home.
