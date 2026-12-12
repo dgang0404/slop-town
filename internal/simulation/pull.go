@@ -36,8 +36,8 @@ import (
 //     visiting) is followed a quarter more often; one that goes against it
 //     (the introverted, the set in their ways, the easygoing) half as often.
 //     Never above three in four.
-//   - In sized towns only, as the town's story is. The player's own pull is
-//     step 4.
+//   - In sized towns only, as the town's story is. The player feels it
+//     too, by the same rule, as a line of narration (below).
 const (
 	pullTell     = "tell"     // Pass a rumour on to a friend.
 	pullCheck    = "check"    // Ask a rumour's witness.
@@ -131,12 +131,22 @@ func (b *Town) pullChance(id, want string, strength int) int {
 }
 
 // pulledToSeek is whom the town's story pulls this townsperson to go and
-// see today, or "": the first want they fit and choose to follow, by their
-// nature and the seed.
+// see today, or "".
 func (b *Town) pulledToSeek(id string, day int64) string {
-	pull, ok := b.townPull(day)
-	if !ok || !b.isTownsfolk(id) {
+	if !b.isTownsfolk(id) {
 		return ""
+	}
+	_, who := b.pulled(id, day)
+	return who
+}
+
+// pulled is the want the town's story gives this person today and whom it
+// leads to, or "": the first want they fit and choose to follow, by their
+// nature and the seed. The same rule for the player and the townsfolk.
+func (b *Town) pulled(id string, day int64) (want, who string) {
+	pull, ok := b.townPull(day)
+	if !ok {
+		return "", ""
 	}
 	for _, want := range pull.Wants {
 		targets := b.pullTargets(id, want)
@@ -149,9 +159,72 @@ func (b *Town) pulledToSeek(id string, day int64) string {
 		if int(seededSample(b.Seed, "pull/follow/"+want+"/"+id, uint64(day))%100) >= b.pullChance(id, want, pull.Strength) {
 			continue // Not today: they don't feel like it.
 		}
-		return targets[seededSample(b.Seed, "pull/who/"+want+"/"+id, uint64(day))%uint64(len(targets))]
+		return want, targets[seededSample(b.Seed, "pull/who/"+want+"/"+id, uint64(day))%uint64(len(targets))]
+	}
+	return "", ""
+}
+
+// The player's pull (story pulls, step 4). The player feels the town's
+// story by the same rule as anyone, and reads it as a line of narration
+// once a day, from six in the morning: “You find yourself thinking about
+// what Wei told you.” It names a thought, never a task, and the player
+// chooses whether to follow it. How strong it is never shows.
+const pullFeltFrom = 6 * 60 // The pull is felt from six in the morning.
+
+// feelStoryPull is the line the player reads as the town's story pulls
+// them, once a day, or "". It marks the day felt.
+func (b *Town) feelStoryPull(actor string, tick int64) string {
+	e := b.Entities[actor]
+	day := townDay(tick)
+	if actor != b.playerID() || !b.sized() || e.PullFeltDay >= day || e.Asleep || b.ClockMinute(tick) < pullFeltFrom {
+		return ""
+	}
+	want, who := b.pulled(actor, day)
+	if want == "" {
+		return ""
+	}
+	line := b.pullLine(actor, want, who)
+	if line == "" {
+		return ""
+	}
+	e.PullFeltDay = day
+	b.Entities[actor] = e
+	return line
+}
+
+// pullLine words a want as a thought, from what the player knows.
+func (b *Town) pullLine(actor, want, who string) string {
+	vars := map[string]string{"who": b.called(who)}
+	switch want {
+	case pullTell:
+		return b.fillPhrase("story-pull-tell", "You find yourself wanting to tell "+vars["who"]+" what you heard.", vars)
+	case pullCheck:
+		for _, r := range slices.Backward(b.openRumors(actor)) {
+			if r.Witness == who && r.Subject != "" {
+				vars["teller"] = b.called(r.Subject)
+				return b.fillPhrase("story-pull-check", "You find yourself thinking about what "+vars["teller"]+" told you.", vars)
+			}
+		}
+		return ""
+	case pullConfront:
+		return b.fillPhrase("story-pull-confront", "You find yourself thinking about the lie "+vars["who"]+" told you.", vars)
+	case pullVisit:
+		return b.fillPhrase("story-pull-visit", "You find yourself wondering how "+vars["who"]+" is getting on.", vars)
 	}
 	return ""
+}
+
+var storyPullPhraseIDs = []string{"story-pull-tell", "story-pull-check", "story-pull-confront", "story-pull-visit"}
+
+// validPullFelt checks the mark: only the player, in a sized town.
+func (b *Town) validPullFelt(id string, e SpatialEntity) error {
+	if e.PullFeltDay == 0 {
+		return nil
+	}
+	if !b.sized() || id != b.playerID() || e.PullFeltDay < 0 {
+		return fmt.Errorf("invalid story pull for %q", id)
+	}
+	return nil
 }
 
 // pullTargets are the people this want could take this townsperson to see,

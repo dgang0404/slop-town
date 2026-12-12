@@ -233,6 +233,9 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 				fmt.Fprintln(stdout, text) // Memory in the telling (recap.go).
 			}
 		}
+		if turn.StoryPull != "" {
+			fmt.Fprintln(stdout, turn.StoryPull) // The town's story pulling the player (pull.go).
+		}
 		return turn.Result, nil
 	}
 	if *play {

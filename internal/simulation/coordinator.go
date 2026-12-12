@@ -122,6 +122,7 @@ type Result struct {
 	Remembered     []RecapLine `json:"remembered,omitempty"` // Memories the player recalled on seeing someone (remember.go).
 	TalkWith       string      `json:"talk_with,omitempty"`  // Someone who came to see the actor and is waiting for an answer (seek.go).
 	TalkAbout      SpeechLine  `json:"talk_about,omitzero"`  // The line that answers why they came.
+	StoryPull      string      `json:"story_pull,omitempty"` // How the town's story pulls the player today, felt once a day (pull.go).
 }
 
 // Event is a developer-facing record. ParentID points to an earlier event
@@ -454,6 +455,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		result.Remembered = nextTown.recallOnMeeting(actorID, scene, next.Tick()) // remember.go
+		result.StoryPull = nextTown.feelStoryPull(actorID, next.Tick())           // pull.go
 		nextTown.noteVoice(actorID, next.Tick())                                  // voice.go
 		for _, liar := range slipped {
 			message += "\n" + nextTown.slipLine(liar) // A liar's face slipping, seen (slips.go).

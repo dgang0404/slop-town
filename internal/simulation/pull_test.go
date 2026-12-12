@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -112,4 +113,60 @@ func (b *Town) townsfolkIDs() []string {
 		ids = append(ids, b.TownsfolkID(n))
 	}
 	return ids
+}
+
+// The player feels the town's story by the same rule as anyone: on some
+// days and not others, once a day, from the morning, as a thought.
+func TestThePlayerFeelsTheTownsPull(t *testing.T) {
+	c := townOf(t, 6, TownTown, 0, nil)
+	b := c.town
+	const reached = 10 * 24 * 60
+	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "as-you-like-it", Reached: []int64{1, reached}, Kinds: []string{BeatPlace, BeatMet}}}}
+	player := b.playerID()
+	e := b.Entities[player]
+	affection := e.Affection
+	e.Affection = map[string]int{}
+	for _, id := range b.townsfolkIDs()[:3] {
+		e.Affection[id] = likedLevel
+	}
+	b.Entities[player] = e
+	felt := 0
+	from := townDay(reached) + 100
+	for day := from; day < from+20; day++ {
+		morning := (day-1)*24*60 + 7*60 - dayStartMinute
+		if line := b.feelStoryPull(player, (day-1)*24*60+5*60-dayStartMinute); line != "" {
+			t.Fatal("felt before six in the morning:", line)
+		}
+		line := b.feelStoryPull(player, morning)
+		if line == "" {
+			continue
+		}
+		felt++
+		if !strings.HasPrefix(line, "You find yourself wondering how ") {
+			t.Fatal("not a thought about a visit:", line)
+		}
+		if again := b.feelStoryPull(player, morning+60); again != "" {
+			t.Fatal("felt twice in a day:", again)
+		}
+		if b.feelStoryPull(b.townsfolkIDs()[0], morning) != "" {
+			t.Fatal("a townsperson read a line of narration")
+		}
+	}
+	if felt == 0 || felt == 20 {
+		t.Fatal("felt on", felt, "of 20 days; want some and not all")
+	}
+	e = b.Entities[player]
+	e.Affection = affection // Set by hand above, without its fading (affection.go).
+	b.Entities[player] = e
+	if b.Entities[player].PullFeltDay == 0 {
+		t.Fatal("the day felt wasn't marked")
+	}
+	data, err := b.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
+		t.Fatal("doesn't restore:", err)
+	}
+	t.Log(felt)
 }

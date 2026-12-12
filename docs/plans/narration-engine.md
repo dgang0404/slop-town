@@ -427,11 +427,34 @@ What was built (`pull.go`, `outings.go`):
 
 Found playing a town (seed 7) for ten days: the story stopped at Twelfth Night's “A new face”, met by the player and one townsperson. From day 5 the pull grew from 13 to 28, but only toward those two, and in that town no one fitted it, so nobody was pulled. On day 9, As You Like It reached “A welcome” without help and became the town's play. It then waits for a goal, which never pulls. Whether a stuck stage like that should give way to the next play with a pull the town can follow is for the owner to decide. Step 5's numbers would help judge it.
 
+Played on to three weeks, at the owner's suggestion (12 December 2026): nothing more happened. As You Like It waited from day 9 to day 22 for “A place among them”, and no townsperson reached their goal in all three weeks, so a stage that only a goal can reach may never come. More time doesn't help.
+
 Tests: `TestTheTownsPullGrowsSlowly` checks the rest, the weak start, the daily growth, the cap, that a goal or a finished play pulls nobody, and the chance by nature. `TestPulledTownsfolkSeekWhomTheyLike` checks that some townsfolk but not all are pulled toward someone they like, that the same-person rule holds, and that some choose the outing.
 
 Printouts: every printout was replayed, and all replay exactly. None runs long enough for a pull to start.
 
 Checks: the first full `go test ./...` hit go test's default ten-minute limit partway through the simulation tests; run again with `-timeout=45m`, as the phase 0 script does, it passed (simulation 1362 s). The smoke fixture isn't touched by this step.
+
+#### Story pulls step 4: the player's pull (12 December 2026)
+
+What was built (`pull.go`, `coordinator.go`, `cmd/sloptown/town.go`):
+- **The same rule as anyone.** The player is pulled by the same wants, strengths and nature as the townsfolk (step 3), toward people they know: a rumour to tell a friend, a rumour to check, a liar to confront, or someone liked to visit.
+- **A line of narration, once a day.** On the first turn from six in the morning when the pull is felt, the terminal prints a thought under the turn:
+  - “You find yourself wanting to tell Wei what you heard.”
+  - “You find yourself thinking about what Wei told you.”
+  - “You find yourself thinking about the lie Wei told you.”
+  - “You find yourself wondering how Wei is getting on.”
+  It's a thought, never a task, and the player chooses whether to follow it. The wording is in the phrase table (`story-pull-*`), so a pack can change it. The day it was felt is saved with the player (`PullFeltDay`), so it isn't said twice.
+- **What the player does counts.** The player's own moments already count toward the town's story like anyone's (step 1), so nothing changed there.
+- **Not yet.** The journal doesn't keep the line: the journal is told later from saved events, and the pull depends on the town as it was that morning. How strong a pull is still shows nowhere (step 5).
+
+Found playing the seed-42 village in the terminal for two weeks of waiting: no line came. A player who only waits meets nobody, comes to like nobody and hears no rumours, so no want fits them. That's the rule working: a pull needs something in the player's own life to lean on.
+
+Tests: `TestThePlayerFeelsTheTownsPull` checks that the player feels the pull on some days and not all, not before six, once a day, as a thought about a visit; that a townsperson never reads a line; and that the mark is saved and restores.
+
+Printouts: every printout was replayed, and all replay exactly. None runs long enough for a pull to start. The smoke check printed the expected hash on both runs, unchanged.
+
+Checks: the full `go test -timeout=45m ./...` passed (simulation 2308 s, slower while a long town ran beside it).
 
 ### The journal and the book read badly (owner notes, 11 December 2026)
 
