@@ -185,6 +185,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	b.stopToTalk(primary, clock.Tick())                        // Someone spoken to stops a while (talk_pause.go).
 	faces := b.noticeRegulars(clock.Tick())                    // Faces seen at the same place (regulars.go).
 	b.fadeDrawn(clock.Tick())                                  // courtship.go
+	b.spendTimeTogether(clock.Tick())                          // trust_earned.go
 	events, err := b.applyFaces(primary, events, clock, faces) // faces_met.go
 	if err != nil {
 		return nil, nil, err

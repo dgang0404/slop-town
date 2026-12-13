@@ -794,7 +794,7 @@ The owner's decisions:
 
 Three weeks on seed 7:
 - Liking outside families rose to 9–10 pairs; trusting pairs ended at 37, and steps of trust at 333.
-- **Still no account outside a family checked out.** Shows and games are rare in this town: on most days nobody noted one, and never more than four notes in a day among about 200 people. So the rule works (`TestAGameBothPlayedChecksOut`), but there's too little for it to work on.
+- **Still no account outside a family checked out.** Shows and games are rare in this town: on most days nobody noted one, and never more than four notes in a day among the town's 18 townsfolk. So the rule works (`TestAGameBothPlayedChecksOut`), but there's too little for it to work on.
 
 Next: what people see of each other where they meet, such as who was at the café this morning. That's needed before trust can grow between friends. It's for the owner to decide, because it adds a note for each person seen, each day.
 
@@ -813,11 +813,34 @@ What it costs and does, on seed 7:
 - In four days there were 92 face events and 106 notes, 80 of them about people outside the family; 13 were seen by two or more at once. A save was 352 KB, with 14,798 events in all.
 - Over three weeks, **one** account outside a family checked out, against none before. Trust overall was unchanged: 37 trusting pairs, 336 steps.
 
-Why so little: people out and about rarely see someone they know by name at the same moment as a friend does. Outside families, townsfolk talk 5 to 10 times a day in a town of about 200, and most of the town are strangers to each other. Trust between friends needs either more of the town to come to know each other, or trust built another way, such as time spent together or help given. That's for the owner to choose.
+Why so little: people out and about rarely see someone they know by name at the same moment as a friend does. Outside families, the town's 18 townsfolk talk 5 to 10 times a day, and friends are seldom at the same place at the same moment as a third person they both know. Trust between friends needs either more of the town to come to know each other, or trust built another way, such as time spent together or help given. That's for the owner to choose.
 
 Checks: `go test -p 1 -timeout=60m ./...` passed. Printouts: town-28-overhearing was recorded again. The new events change each event's place in the record, and Leila Kowalski's slip is rolled on that, so it comes back. All the others replay unchanged, and the smoke hash is unchanged. `TestFacesSeenWherePeopleMeet` checks:
 - every face is noted by those who saw it and know the person;
 - no face is noted twice in a day;
 - some faces are seen by two at once;
 - the save restores.
+
+#### Story pulls: trust earned by time together and help given (13 December 2026)
+
+The owner's decision: trust also grows from time spent together and from help given, not only from a word that checks out (`trust_earned.go`).
+- **Time together.** Every 15 minutes, two people out and about who know each other and are within talking reach add the time to their count for the day. Once a person's own seeded threshold is reached, they trust the other a step more, once a day for each pair. The threshold is one to three hours; an hour longer for the watchful and an hour shorter for the warm, but never under 15 minutes. Time alone lifts trust only up to trusted; past that, it takes words that check out, or deeds.
+- **Help given.** Whoever is helped, by someone bringing what they asked for or lending a hand at their work, trusts the helper a step more. Watchers already thought better of the helper (`reputation.go`).
+- **The player.** The player counts like anyone. Their time near people they know earns trust both ways, and so does help they give or get.
+
+Correction to the entries above: the town on seed 7 that these three-week runs use has 18 townsfolk, not about 200. The medium "town" size is small; "large" is 150 to 200.
+
+Three weeks on seed 7 (18 townsfolk):
+- Trusting pairs ended at 41 and steps of trust at 367, against 37 and 336 before. Two accounts outside a family checked out, on day 19.
+- Only about three steps a day come from time together. At most five of the 18 are out of their homes at any one time, so there's little time together to count.
+- **The trusted goal is still out of reach.** It needs a seeded half to two thirds of the town to trust the hopeful (`trustedShare` in `goals.go`), which is 9 to 12 people here, and the best hopeful had four all three weeks. Whether that share is right is the owner's call; it's a placeholder.
+
+Checks: `TestTrustEarnedByTimeAndHelp` (in a large town, so there are real strangers) checks that:
+- two who know each other earn a step each after their own time;
+- strangers earn none;
+- time stops at trusted, while the other person keeps rising the next day;
+- help earns a step;
+- the save restores.
+
+Every printout replays unchanged, the smoke hash is unchanged, and `go test -p 1 -timeout=60m ./...` passed.
 
