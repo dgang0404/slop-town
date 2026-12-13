@@ -1558,3 +1558,5 @@ INSERT INTO pattern VALUES
  ('observed-game-pair','{who} and {other}'),
  ('observed-game','{named} playing {what}'),
  ('observed-game-played','played {what} with {named}');
+
+INSERT INTO pattern VALUES ('observed-face','{who} out and about');

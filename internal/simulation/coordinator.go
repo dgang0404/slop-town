@@ -186,6 +186,7 @@ type EventPayload struct {
 	Bridge            *BridgeTable   `json:",omitempty"` // A game of bridge after this step (bridge.go).
 	Occasion          *HobbyOccasion `json:",omitempty"` // A performance after this step (hobby_show.go).
 	Football          *Kickabout     `json:",omitempty"` // A kickabout after this step (football.go).
+	Viewers           string         `json:",omitempty"` // Who saw this person where they met and knows them, space-separated (faces_met.go).
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 	Verdict           string         `json:",omitempty"` // How an accusation turned out (accuse.go).
 	Victim            string         `json:",omitempty"` // Who was hurt in a fight someone was taken away for (arrest.go).

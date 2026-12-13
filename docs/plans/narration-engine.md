@@ -802,3 +802,22 @@ Printouts: town-28-talking was recorded again: one of the family chats again soo
 
 Checks: the full suite found 17 tests failing. In 16 of them, a save with a game in it wouldn't restore, because the save checker didn't know the new notes; it now checks that a game note names other people and not the owner. The other, `TestTownsfolkMakeSmallTalk`, now allows a second chat within the gap when it's “Did you see that?”. All 17 pass when rerun on their own, and every other package passed. The next full run comes with the next step.
 
+#### Story pulls: faces seen where people meet (13 December 2026)
+
+The owner's decision: out and about, people note who they see where they meet (`faces_met.go`).
+- **What's noted.** The 15-minute sweep that finds regulars (`regulars.go`) also gives each person seen, once a day, a "face seen" event. Everyone at that place who saw them and knows them by name notes it. Strangers aren't noted, since they couldn't be named.
+- **What's said.** A face is worth mentioning only to someone the speaker saw there in the same sweep: "I saw Wei Bianchi out and about", from the lexicon. When it's told to someone who was there, it checks out, as any sight does.
+- **The player.** The player doesn't note faces yet, because their own view already lists the familiar faces around them. If the player's talk should offer these too, that's a later step.
+
+What it costs and does, on seed 7:
+- In four days there were 92 face events and 106 notes, 80 of them about people outside the family; 13 were seen by two or more at once. A save was 352 KB, with 14,798 events in all.
+- Over three weeks, **one** account outside a family checked out, against none before. Trust overall was unchanged: 37 trusting pairs, 336 steps.
+
+Why so little: people out and about rarely see someone they know by name at the same moment as a friend does. Outside families, townsfolk talk 5 to 10 times a day in a town of about 200, and most of the town are strangers to each other. Trust between friends needs either more of the town to come to know each other, or trust built another way, such as time spent together or help given. That's for the owner to choose.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed. Printouts: town-28-overhearing was recorded again. The new events change each event's place in the record, and Leila Kowalski's slip is rolled on that, so it comes back. All the others replay unchanged, and the smoke hash is unchanged. `TestFacesSeenWherePeopleMeet` checks:
+- every face is noted by those who saw it and know the person;
+- no face is noted twice in a day;
+- some faces are seen by two at once;
+- the save restores.
+
