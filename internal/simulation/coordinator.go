@@ -389,7 +389,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			return reject("resolution_failed", "The action could not be completed."), nil
 		}
 		nextTown.rememberDeed(town, clock, lastSequence, actorID, p, *action) // rewind.go
-		residents, heard, err := nextTown.advanceResidents(&next, *action)
+		residents, heard, err := nextTown.advanceResidents(&next, *action, nextTown.chatListener(actorID, p, next.Tick()))
 		if err != nil {
 			return reject("resolution_failed", "The resident could not finish the turn."), nil
 		}
@@ -541,10 +541,14 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // alarm.go
 			}
-			if e.Kind == CameToSee && e.Payload.Target == actorID {
+			if e.Payload.Target == actorID && (e.Kind == CameToSee || e.Kind == "actors_conversed" && e.Payload.Verdict == seekForChat) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
 				result.TalkWith, result.TalkAbout = e.ActorID, cameAbout(e.Payload.Verdict)
+				if e.Payload.Dialogue.Open {
+					result.TalkAbout, _ = nextTown.respondLine(actorID, e.ActorID)
+				}
+				continue
 			}
 			if e.Kind == "hobby_shared" && e.Payload.Body != "" && (e.ActorID == actorID || e.Payload.Target == actorID) {
 				interrupted = true
@@ -591,7 +595,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		for _, e := range residents {
 			if e.Kind == "actor_introduced" && e.Payload.Target == actorID {
 				interrupted = true
-				result.Message += "\nThe " + nextTown.Entities[e.ActorID].Name + " introduces themselves to you."
+				if e.Payload.Body != "" {
+					result.Message += "\n" + e.Payload.Body
+					result.TalkWith, result.TalkAbout = e.ActorID, greetingLine
+				} else {
+					result.Message += "\nThe " + nextTown.Entities[e.ActorID].Name + " introduces themselves to you."
+				}
 			}
 		}
 		result.SelectedTarget = p.Observed.Target

@@ -28,7 +28,7 @@ import (
 // street), family, and anyone they have feelings for, liking or trust.
 // At home they chat with the people they live with, which keeps family
 // liking and trust from fading (the owner's decision, 12 December 2026).
-// Townsfolk don't start small talk with the player yet.
+// A player free to listen gets the same draw, then chooses their own reply.
 const (
 	smallTalkReach                   = 3              // Squares, as sound goes: within talking reach.
 	smallTalkGoOver                  = 3              // Minutes someone keeps going over to chat before giving it up.
@@ -70,23 +70,30 @@ func (b *Town) talkSpot(id, other string) bool {
 
 // smallTalk is a townsperson with nothing else to do this minute starting a
 // chat, perhaps, or going over to the one they meant to chat with.
-func (b *Town) smallTalk(scope Scope, id string, tick int64, planned spatialEffect) spatialEffect {
+func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned spatialEffect) spatialEffect {
 	if planned.kind != "" || !b.sized() || !b.smallTalkFree(id, tick) {
 		return planned
 	}
 	e := b.Entities[id]
-	at := e.Placement.Cell
 	if other, since := e.SmallTalkWith, e.SmallTalkSince; other != "" {
 		e.SmallTalkWith, e.SmallTalkSince = "", 0
 		b.Entities[id] = e
-		if tick-since <= smallTalkGoOver && b.smallTalkFree(other, tick) && b.talkSpot(id, other) && b.soundReaches(at, b.Entities[other].Placement.Cell, smallTalkReach) {
+		if tick-since <= smallTalkGoOver && b.chatWithinReach(scope, id, other, listener, tick) {
 			return b.goOverToChat(scope, id, other, tick, since)
 		}
 	}
+	// The draw is keyed by person and minute. Check it before looking around.
+	if int(seededSample(b.Seed, "smalltalk/start/"+id, uint64(tick))%1000) >= b.smallTalkChance(id) {
+		return planned
+	}
 	var near, strangers []string
-	for k := 1; k <= b.townsfolkCount(); k++ {
-		other := b.TownsfolkID(k)
-		if other == id || !b.smallTalkFree(other, tick) || !b.talkSpot(id, other) || !b.soundReaches(at, b.Entities[other].Placement.Cell, smallTalkReach) {
+	// Slot zero is the player, when free. The rest are the usual townsfolk.
+	for k := 0; k <= b.townsfolkCount(); k++ {
+		other := listener
+		if k != 0 {
+			other = b.TownsfolkID(k)
+		}
+		if other == "" || other == id || !b.chatWithinReach(scope, id, other, listener, tick) {
 			continue
 		}
 		if !b.knowsForTalk(id, other) {
@@ -98,7 +105,7 @@ func (b *Town) smallTalk(scope Scope, id string, tick int64, planned spatialEffe
 		}
 		near = append(near, other)
 	}
-	if len(near) == 0 && len(strangers) == 0 || int(seededSample(b.Seed, "smalltalk/start/"+id, uint64(tick))%1000) >= b.smallTalkChance(id) {
+	if len(near) == 0 && len(strangers) == 0 {
 		return planned
 	}
 	if len(near) == 0 {
@@ -122,6 +129,9 @@ func (b *Town) goOverToChat(scope Scope, id, other string, tick, since int64) sp
 			return effect
 		}
 		return spatialEffect{}
+	}
+	if other == b.playerID() {
+		return b.openPlayerChat(scope, id, other, tick)
 	}
 	if !b.knowsForTalk(id, other) {
 		effect, failure := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionIntroduce, Args: ActionArgs{Target: other}})
@@ -169,20 +179,22 @@ func (b *Town) smallTalkGap(id, other string, tick int64) int64 {
 	return int64(smallTalkGapMin) + int64(seededSample(b.Seed, "smalltalk/gap/"+a+"/"+z, uint64(townDay(tick)))%(smallTalkGapMax-smallTalkGapMin+1))
 }
 
-// validSmallTalk checks the marks: only in a sized town, only townsfolk.
+// validSmallTalk allows both sides to remember a chat. Only townsfolk set out.
 func (b *Town) validSmallTalk(id string, e SpatialEntity) error {
 	if len(e.SmallTalked) == 0 && e.SmallTalkWith == "" && e.SmallTalkSince == 0 {
 		return nil
 	}
-	if !b.sized() || !b.isTownsfolk(id) {
+	player := b.playerID()
+	listener := func(who string) bool { return who == player || b.isTownsfolk(who) }
+	if !b.sized() || !listener(id) || id == player && e.SmallTalkWith != "" {
 		return fmt.Errorf("invalid small talk for %q", id)
 	}
 	for other, tick := range e.SmallTalked {
-		if other == id || !b.isTownsfolk(other) || tick < 1 {
+		if other == id || !listener(other) || tick < 1 {
 			return fmt.Errorf("invalid small talk for %q", id)
 		}
 	}
-	if e.SmallTalkWith == id || e.SmallTalkWith != "" && (!b.isTownsfolk(e.SmallTalkWith) || e.SmallTalkSince < 0) || e.SmallTalkWith == "" && e.SmallTalkSince != 0 {
+	if e.SmallTalkWith == id || e.SmallTalkWith != "" && (!listener(e.SmallTalkWith) || e.SmallTalkSince < 0) || e.SmallTalkWith == "" && e.SmallTalkSince != 0 {
 		return fmt.Errorf("invalid small talk for %q", id)
 	}
 	return nil

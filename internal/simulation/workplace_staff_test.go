@@ -70,7 +70,7 @@ func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	if !slices.Equal(reopened.Staff, b.Staff) {
 		t.Fatal("lost workplace roster")
 	}
-	events, _, err := reopened.advanceResidents(c.clock, Event{Scope: scope, ActorID: "town/player"})
+	events, _, err := reopened.advanceResidents(c.clock, Event{Scope: scope, ActorID: "town/player"}, "")
 	if err != nil {
 		t.Fatal(err)
 	}

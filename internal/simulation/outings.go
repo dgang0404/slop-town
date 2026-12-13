@@ -90,6 +90,11 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.hobbyTrip(id, e, tick, act); ok {
 		return effect // An evening out for a hobby (hobby_trip.go).
 	}
+	// Stepping away from the end of a walk to chat shouldn't send them
+	// home before they can speak. Small talk checks the listener again.
+	if e.SmallTalkWith != "" && e.SmallTalkWith == b.playerID() && tick-e.SmallTalkSince <= smallTalkGoOver && tick < e.VisitUntil {
+		return spatialEffect{}
+	}
 	at := e.Placement.Cell
 	if b.hasNeeds() && (!b.worksShifts(id) || b.offWork(id, day)) { // Or a day off (days_off.go).
 		return b.neededOuting(scope, id, e, tick, act) // Chosen by need (needs.go).
@@ -172,7 +177,7 @@ func (b *Town) placeOpen(place string, tick int64) bool {
 }
 
 // advanceTownsfolk lets each townsperson take their turn, in order.
-func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSound, clock *Timeline) ([]Event, []heardSound, error) {
+func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSound, clock *Timeline, listener string) ([]Event, []heardSound, error) {
 	if !b.sized() {
 		return events, heard, nil
 	}
@@ -190,6 +195,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	b.fadeDrawn(clock.Tick()) // courtship.go
 	events, err = b.applyHobbyMeetings(primary, events, clock)
 	if err != nil {
 		return nil, nil, err
@@ -205,6 +211,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	}
 	for _, action := range events[before:] {
 		heard = b.soundsDuringAction(heard, primary, action)
+	}
+	if listener != "" && b.addressed(listener, events) {
+		listener = ""
 	}
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
@@ -230,11 +239,11 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			if effect.kind == "" {
 				effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
 			}
-			effect = b.readingTurn(id, clock.Tick(), effect)              // reading.go
-			effect = b.smallTalk(primary.Scope, id, clock.Tick(), effect) // small_talk.go
-			effect = b.euchreTurn(id, clock.Tick(), effect)               // cards_gather.go
-			effect = b.footballTurn(id, clock.Tick(), effect)             // football.go
-			effect = b.courtshipTurn(id, clock.Tick(), effect)            // courtship.go
+			effect = b.readingTurn(id, clock.Tick(), effect)                        // reading.go
+			effect = b.smallTalk(primary.Scope, id, listener, clock.Tick(), effect) // small_talk.go
+			effect = b.euchreTurn(id, clock.Tick(), effect)                         // cards_gather.go
+			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
+			effect = b.courtshipTurn(id, clock.Tick(), effect)                      // courtship.go
 		}
 		if effect.kind == "" {
 			continue
@@ -245,6 +254,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		heard = b.soundsDuringAction(heard, primary, action)
 		events = append(events, action)
+		if listener != "" && b.addressed(listener, events[len(events)-1:]) {
+			listener = "" // Only one opening at a time.
+		}
 	}
 	for _, id := range b.castIDs() { // The street cast's own day (cast_homes.go).
 		if id == primary.ActorID || b.Entities[id].PausedUntil > clock.Tick() {

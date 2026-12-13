@@ -848,3 +848,21 @@ Every printout replays unchanged, the smoke hash is unchanged, and `go test -p 1
 
 The owner's decision: the trusted goal comes true when a seeded quarter to a third of the living townsfolk trust someone, not half to two thirds (`trustedShare` in `goals.go`). The goal's words are unchanged. `TestFriendshipsHoldAndWatchfulness` and the goal tests pass, and every printout replays unchanged. It hasn't yet been measured over three weeks. The owner now wants towns of 150 or more for the real game, so the next measure should be a large town, not the 18 of seed 7.
 
+
+
+#### Townsfolk start a conversation with the player (13 December 2026)
+
+In a sized town, a free townsperson can walk over to the player for a word. In `small_talk.go` the player is an optional listener in the same seeded draw, including the same test for who knows whom and the half chance of an introduction to a stranger. The save checks allow a player as a listener and remember the time on both sides. The one hook in `goOverToChat` calls `openPlayerChat` in `player_chat.go` so the player chooses their own reply.
+
+- Both must be in sight and within talking distance. Each step checks again. A walker can finish approaching before heading home. The same pair leave a seeded four to eight hours between openings. Other speakers give the player five minutes. Someone drawn to the player lingers twice as long and still leaves asking to walk out to the player.
+- A single step, a plain wait or a short action can leave time for a chat. Travel, counted waits (including their last minute), waits until a time, longer tasks and conversations stay clear of new openings, as do sleep and custody. Passers-by can still interrupt a wait as before.
+- A stranger introduces themselves. A familiar face can mention seeing the player practise a hobby, offer news they can actually tell, ask how the player is doing or say hello. The usual numbered menu puts the relevant reply first. A check-in stays open until answered. The player can also say something else, cancel or walk away.
+- The draw uses the existing regulars test. Only townsfolk currently accumulate mutual days at a place. Repeated visits alone cannot yet make the player a regular. The regulars, faces and trust rules belong to the separate work on main.
+
+Checks after merging main through `2256501` (faces seen where people meet)
+
+- In the seed 42 village on easy, after going into the bakery and waiting one minute at a time, Lina Rossi came over on wait 91. In a resumed terminal session, Down, Down, Up and Enter chose “Hello.” Leaving for the street worked from the next prompt. In a large town on the same seed, ten walks eleven steps south and back on Honeysuckle Row drew no unsolicited chats in 220 steps.
+- Replayed all 18 printouts from their scripts and read `town-42-base-game` through. All matched exactly, including the updated `town-28-overhearing` from main. None needed recording again.
+- The README smoke command `./sloptown -seed 42` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5` twice.
+- The first three-week courtship run (seed 7) found no couple among the six hopefuls. Each plain wait made the player available for company. The test now uses counted waits to measure courtship among townsfolk over the same three weeks. Nora Lopez and Mei Cohen found each other on day 17. The success condition and courtship rules are unchanged.
+- Ran the packages serially with `go test -p 1 -timeout=90m`. The run stopped during the 300-seed check. Resumed the 128 simulation tests without a recorded pass, including the corrected courtship test, then ran the remaining packages. All 1,035 top-level simulation tests had a passing result across the two runs, checked against `go test -list`. All other packages passed or had no tests. `go vet -p 1 ./...` passed.
