@@ -157,6 +157,10 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			lines = append(lines, n.narrLine("hobby-seen", "You see {who} practising {hobby}.", map[string]string{"who": personName(event.Actor.Name), "hobby": kind}))
 			continue
 		}
+		if event.Action == simulation.ActionStudy && n.town != nil {
+			lines = append(lines, n.town.ReadingSightLine(event.Actor.Ref))
+			continue
+		}
 		switch event.Action {
 		case simulation.SightHandMovement:
 			phrase := event.HandMovementPhrase()

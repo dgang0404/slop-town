@@ -63,6 +63,9 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 	case SightKindness:
 		who, whom := b.personName(s.Actor.Ref), b.personName(s.Target.Ref) // reputation.go
 		return b.fillPhrase("journal-saw-help", "I saw "+who+" help "+whom+".", map[string]string{"who": who, "whom": whom})
+	case ActionStudy:
+		who = b.personName(s.Actor.Ref) // reading.go
+		return b.fillPhrase("journal-saw-reading", "I saw "+who+" reading.", map[string]string{"who": who})
 	case ActionRest:
 		return b.fillPhrase("journal-saw-rest", "I saw "+who+" sit down.", map[string]string{"who": who})
 	case SightFall:

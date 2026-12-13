@@ -1520,6 +1520,23 @@ INSERT INTO pattern VALUES ('football-command-note','kick a ball about, when peo
 INSERT INTO command_hint(prefix,hint) SELECT 'football',body FROM pattern WHERE id='football-command-note';
 
 INSERT INTO pattern VALUES
+ ('reading-begin','You settle down to read.'),
+ ('reading-seen-home','You see {who} reading by the window.'),
+ ('reading-seen','You see {who} reading.'),
+ ('journal-saw-reading','I saw {who} reading.'),
+ ('observed-reading','{who} reading'),
+ ('fail-read-where','There''s nowhere to read here.'),
+ ('fail-read-now','You can''t settle to read just now.'),
+ ('long-keep-reading','You keep reading.'),
+ ('long-finish-reading','You finish reading.'),
+ ('long-stop-reading','You stop reading.'),
+ ('reading-mention','I''ve been reading a good book.'),
+ ('reading-mention-reply','I''d like to hear about it sometime.');
+
+INSERT INTO pattern VALUES ('reading-command-note','settle down to read, at home or where there are books');
+INSERT INTO command_hint(prefix,hint) SELECT 'study',body FROM pattern WHERE id='reading-command-note';
+
+INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');

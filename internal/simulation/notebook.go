@@ -472,6 +472,8 @@ func (b *Town) recordWitnesses(event Event) {
 			b.appendSighting(entry.Target, entry)
 		}
 		return
+	case "studied":
+		entry.Action = ActionStudy // reading.go
 	case "hobby_practised":
 		entry.Action = hobbyAction(event.Payload.Body)
 		if entry.Action.Hobby() == "music" {
@@ -519,7 +521,7 @@ func (b *Town) recordWitnesses(event Event) {
 			(entry.Container != "" && !view.hasTarget(entry.Container)) {
 			continue
 		}
-		if entry.Action.Hobby() != "" && b.sawPracticeLately(id, entry) {
+		if (entry.Action.Hobby() != "" || entry.Action == ActionStudy) && b.sawPracticeLately(id, entry) {
 			continue // Still at it: seen once (hobby_trip.go).
 		}
 		b.appendSighting(id, entry)
@@ -648,7 +650,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if err := b.validBurialSighting(owner, e); err != nil {
 					return err
 				}
-			case hobbyAction("painting"), hobbyAction("yo-yo"), hobbyAction("dancing"), hobbyAction("whittling"), SightForms:
+			case hobbyAction("painting"), hobbyAction("yo-yo"), hobbyAction("dancing"), hobbyAction("whittling"), SightForms, ActionStudy:
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid forms sighting for %q at sequence %d", owner, e.SourceSequence)
 				}

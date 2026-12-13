@@ -157,5 +157,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.footballOffered(actorID) {
 		add(ActionFootball, ActionArgs{}) // football.go. Last, so it does not renumber the others.
 	}
+	if b.sized() && b.readingSpot(actorID, b.Entities[actorID]) && b.readingFree(actorID) {
+		add(ActionStudy, ActionArgs{}) // reading.go. Last, so it does not renumber the others.
+	}
 	return options, nil
 }

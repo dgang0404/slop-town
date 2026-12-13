@@ -161,6 +161,8 @@ type SpatialEntity struct {
 	Intellect            int              `json:",omitempty"` // How well this actor reads and works things out, 1 to 10. Hidden.
 	IntellectPractice    int              `json:",omitempty"` // Sessions of study toward the next level.
 	IntellectTick        int64            `json:",omitempty"` // Last session of study, on town time.
+	Study                int              `json:",omitempty"` // Minutes of reading counted toward the next step of intellect. Hidden.
+	ReadingFrom          int64            `json:",omitempty"` // The tick this sitting down to read began, while it lasts.
 	ReadingLevel         int              `json:",omitempty"` // The intellect it takes to read this item, if it has writing.
 	Charm                int              `json:",omitempty"` // This actor's way with people, 1 to 10. Hidden.
 	CharmPractice        int              `json:",omitempty"` // Sessions of friendly conversation toward the next level.
@@ -1082,6 +1084,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validIntellect(id, e); err != nil {
+			return err
+		}
+		if err := b.validStudy(id, e); err != nil {
 			return err
 		}
 		if err := b.validCharm(id, e); err != nil {

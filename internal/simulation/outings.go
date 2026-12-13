@@ -223,6 +223,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			if effect.kind == "" {
 				effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
 			}
+			effect = b.readingTurn(id, clock.Tick(), effect)              // reading.go
 			effect = b.smallTalk(primary.Scope, id, clock.Tick(), effect) // small_talk.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)               // cards_gather.go
 			effect = b.footballTurn(id, clock.Tick(), effect)             // football.go

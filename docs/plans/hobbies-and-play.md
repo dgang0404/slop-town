@@ -227,3 +227,24 @@ Replayed every printout that has a `go run` command, from its original script. S
 
 The new `pattern` rows are `football-start`, `football-ask`, `football-no`, `football-refused`, `football-join`, `football-without`, `football-pass`, `football-keep`, `football-tackle`, `football-shoot`, `football-goal`, `football-save`, `football-wide`, `football-end`, `football-level`, `football-hear`, `fail-football` and `football-command-note`, plus the `football` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the kickabout and the football skill and checks them on load. `outings.go` starts a townsfolk game after euchre, and resolves a due exchange at the start of the minute. Hobby trips, days off, small talk, performances and euchre stay in that chain.
 
+## Step 9 — reading and study
+
+The hope of becoming learned needs intellect at 9, and nothing in the game raised it except reading a book you already held. Now someone with free time can settle down to read: at home, inside a library or a bookshop the town has, or at the spot of a hobby trip. The player types `read` or `study`. Townsfolk do it on their own. A curious person sits down more often and for less time. Someone set in their ways sits down less often and stays longer. A person whose hope is to become learned sits down much more often.
+
+A sitting lasts a seeded while. The minutes that count build a hidden tally, and every so often intellect takes one step. Later steps take longer. A careful reader adds a steady share every time. An easygoing one adds little, then a burst. The words never give a number. A sitting cut short still counts the minutes already spent. Someone close enough sees the reader, and at home it is by the window. The same sight rules and short repeat limit as practising apply. Someone who has been studying may mention a book in conversation; that line comes last, so it does not renumber the others.
+
+The same rules apply to the player and to townsfolk. The tally and a sitting in progress save and restore. A negative tally, or a sitting with no busy reading, does not load.
+
+### Checks
+
+A careful hour stays modest. An easygoing hour sometimes bursts past that, and neither nature gains nothing. Across the street a curious person sits down more often than someone set in their ways. A hopeful sits down much more often still. A curious reader flits and someone set in their ways stays. Later steps of intellect take longer. A sitting begins without a step of intellect. Someone on the spot sees reading by the window, once, and a second sighting within the short span is not news. The journal says reading and not a number. Filling the tally raises intellect one step, and not two. The street is not a place to settle down. The save restores. A bad tally does not load.
+
+Measured on seed 7 (`TownTown`) over three weeks: five people hoped to become learned, three of them reached intellect 9 or more, and the other two rose (5→7 and 7→8). Intellect moved for thirteen of eighteen people. Three casual readers newly reached the goal. A hopeful who keeps at it can arrive; a casual reader usually does not.
+
+Vet passed. `go test -timeout=45m` passed with `GOMAXPROCS=2 GOGC=350` for each package. The simulation package took 28 minutes. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed every printout that has a `go run` command, from its original script. Sixteen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) gained one line in the bookshop: “You see Aisha Delacroix reading.” [town-28-overhearing.md](../printouts/town-28-overhearing.md) moved again: a sitting elsewhere changes the place of each event in the record, so Leila Kowalski's face no longer slips and the conscience-caught heading opens chapter 3. Both days still read, so those transcripts were written out again from the same scripts.
+
+The new `pattern` rows are `reading-begin`, `reading-seen-home`, `reading-seen`, `journal-saw-reading`, `observed-reading`, `fail-read-where`, `fail-read-now`, `long-keep-reading`, `long-finish-reading`, `long-stop-reading`, `reading-mention`, `reading-mention-reply` and `reading-command-note`, plus the `study` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the tally and a sitting in progress and checks them on load. `outings.go` has one extra hook after a performance: `readingTurn`. A sitting cut short by arrest, death, or another command still counts.
+
+

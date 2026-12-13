@@ -211,6 +211,9 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	for _, choice := range b.showLines(view.ObserverID, listener) {
 		choices = append(choices, choice) // Answering a contest comes after that (hobby_show.go).
 	}
+	for _, choice := range b.readingLines(view.ObserverID, listener) {
+		choices = append(choices, choice) // A book, from a good reader (reading.go).
+	}
 	return choices
 }
 
@@ -518,6 +521,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply, x.Statement = b.likeReply(listener, line.Topic), line // follow_up.go
 	case thingIntent:
 		x.Reply, x.Statement = b.thingReply(speaker, listener), line // follow_up_thing.go
+	case mentionBook:
+		x.Reply, x.Statement = b.phrase("reading-mention-reply", "I'd like to hear about it sometime."), line // reading.go
 	case mindIntent:
 		x.Reply, x.Recalled, x.RecalledAt = b.mindReply(listener)
 	case breadIntent:

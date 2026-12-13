@@ -96,6 +96,9 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 	message := b.longKeepMessage(action)
 	if actor.BusyUntil == b.now {
 		message = b.longFinishMessage(action)
+		if action == ActionStudy {
+			b.finishStudy(actorID, &actor, b.now) // reading.go
+		}
 		switch action {
 		case ActionSleep:
 			message = b.groggyWakeWords(actor, b.now, b.wakeWords(actor)) // How the night went (sleep_quality.go, sleep_length.go).
@@ -112,11 +115,16 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, asked int, tick int64, addressed bool) (busy, more bool, stop string) {
 	was := before.Entities[actorID]
 	actor := b.Entities[actorID]
+	if action != ActionStudy && was.BusyWith == ActionStudy && was.ReadingFrom > 0 && tick > was.ReadingFrom {
+		b.finishStudy(actorID, &actor, tick) // A sitting cut short still counts (reading.go).
+		actor.BusyWith, actor.BusyUntil, actor.ReadingFrom = "", 0, 0
+	}
 	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
 	switch minutes := b.actionMinutes(actorID, action, asked); {
 	case busy:
 	case action.Hobby() != "": // Its seeded duration was recorded when practice began.
 	case action == ActionPerform: // Preparation was recorded when the chance was taken (hobby_show.go).
+	case action == ActionStudy: // The sitting's length was recorded when it began (reading.go).
 	case minutes > 0:
 		actor.BusyWith, actor.BusyUntil = action, tick+minutes-1
 	default:
@@ -153,7 +161,10 @@ func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 		return
 	}
 	actor := b.Entities[id]
-	actor.BusyWith, actor.BusyUntil = "", 0
+	if actor.BusyWith == ActionStudy && actor.ReadingFrom != 0 {
+		b.finishStudy(id, &actor, tick)
+	}
+	actor.BusyWith, actor.BusyUntil, actor.ReadingFrom = "", 0, 0
 	if minutes := b.actionMinutes(id, action, 0); minutes > 0 {
 		actor.BusyWith, actor.BusyUntil = action, tick+minutes-1
 	}

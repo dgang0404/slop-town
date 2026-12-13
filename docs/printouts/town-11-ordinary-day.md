@@ -14,6 +14,8 @@ Reading this day turned up three fixes:
 Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken up in the [food and sleep plan](../plans/food-and-sleep.md):
 - The day's talk isn't a moment of the story, so the book tells a sociable day as quiet stretches: “Nothing happened all morning on the street.”, on a morning of eating, two talks and the coop.
 
+**Recorded again on 13 December 2026** from the same commands, after reading and study: Aisha Delacroix is reading in the bookshop when the player goes in.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
@@ -395,7 +397,7 @@ You go out onto the street.
 
 > go into the bookshop
 
-You go into the bookshop.
+You go into the bookshop. You see Aisha Delacroix reading.
   • To the east: a table.
   • Beside you: Aisha Delacroix.
 
