@@ -185,6 +185,7 @@ type EventPayload struct {
 	Euchre            *EuchreTable   `json:",omitempty"` // A card game after this step, when one is being played (cards.go).
 	Bridge            *BridgeTable   `json:",omitempty"` // A game of bridge after this step (bridge.go).
 	Occasion          *HobbyOccasion `json:",omitempty"` // A performance after this step (hobby_show.go).
+	Football          *Kickabout     `json:",omitempty"` // A kickabout after this step (football.go).
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 	Verdict           string         `json:",omitempty"` // How an accusation turned out (accuse.go).
 	Victim            string         `json:",omitempty"` // Who was hurt in a fight someone was taken away for (arrest.go).
@@ -562,6 +563,14 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					interrupted = true
 				}
 				result.Message += "\n" + line // A game watched, or a fourth asked (cards_gather.go).
+			}
+			if e.Kind == "football_played" {
+				if e.Payload.Football != nil && e.Payload.Football.Asked == actorID {
+					interrupted = true
+				}
+				if line := nextTown.footballHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+					result.Message += "\n" + line // A kickabout, seen or heard (football.go).
+				}
 			}
 			if e.Kind == "actors_conversed" && e.Payload.Target == actorID {
 				switch e.Payload.Dialogue.Statement.Intent {

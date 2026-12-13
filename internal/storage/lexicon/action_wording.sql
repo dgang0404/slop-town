@@ -1498,6 +1498,28 @@ INSERT INTO pattern VALUES ('perform-command-note','perform, when a chance comes
 INSERT INTO command_hint(prefix,hint) SELECT 'perform',body FROM pattern WHERE id='perform-command-note';
 
 INSERT INTO pattern VALUES
+ ('football-start','{name} kicks a ball about with {who}.'),
+ ('football-ask','Shall we kick a ball about?'),
+ ('football-no','Not this time.'),
+ ('football-refused','{name} says, “Not this time.”'),
+ ('football-join','{name} joins the game.'),
+ ('football-without','The game goes on without you.'),
+ ('football-pass','{name} passes to {other}.'),
+ ('football-keep','{name} keeps the ball.'),
+ ('football-tackle','{other} tackles {name}.'),
+ ('football-shoot','{name} shoots.'),
+ ('football-goal','The ball goes in.'),
+ ('football-save','{other} keeps it out.'),
+ ('football-wide','The shot goes wide.'),
+ ('football-end','The game ends with {who} ahead, {score}.'),
+ ('football-level','The game ends level.'),
+ ('football-hear','You hear shouts and a ball.'),
+ ('fail-football','Nobody here is free for a game.');
+
+INSERT INTO pattern VALUES ('football-command-note','kick a ball about, when people nearby are free');
+INSERT INTO command_hint(prefix,hint) SELECT 'football',body FROM pattern WHERE id='football-command-note';
+
+INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');

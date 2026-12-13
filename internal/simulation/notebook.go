@@ -81,6 +81,13 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	if event.Payload.Occasion != nil {
 		b.installOccasion(event.Payload.Occasion, event.Tick) // hobby_show.go
 	}
+	if event.Payload.Football != nil {
+		b.installFootball(event.Payload.Football, event.Tick) // football.go
+		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
+			effect.entityID = event.ActorID
+			effect.entity = b.Entities[event.ActorID]
+		}
+	}
 	firstMeeting := event.Kind == "actor_introduced" && !b.recognizes(event.Payload.Target, event.ActorID)
 	placesItem := event.Kind == "item_put" || event.Kind == "item_dropped"
 	if event.Kind == "item_taken_discreetly" {

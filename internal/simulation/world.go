@@ -62,6 +62,9 @@ type SpatialEntity struct {
 	CardsSkill           int        `json:",omitempty"` // Private skill at cards, from games finished (cards.go).
 	CardsSessions        int        `json:",omitempty"`
 	CardsTick            int64      `json:",omitempty"`
+	FootballSkill        int        `json:",omitempty"` // Private skill at a kickabout, from games finished (football.go).
+	FootballSessions     int        `json:",omitempty"`
+	FootballTick         int64      `json:",omitempty"`
 	RequestedItem        string     `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
@@ -281,6 +284,7 @@ type Town struct {
 	ShowDay           int64                       `json:",omitempty"` // The town day a performance was last started.
 	ShowOffer         string                      `json:",omitempty"` // A hobby the player can perform just now.
 	ShowUntil         int64                       `json:",omitempty"` // The last tick that offer lasts.
+	Football          *Kickabout                  `json:",omitempty"` // A kickabout, if one is being played (football.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
@@ -948,6 +952,9 @@ func (b *Town) Validate() error {
 		if err := b.validCardsSkill(id, e); err != nil { // cards.go
 			return err
 		}
+		if err := b.validFootballSkill(id, e); err != nil { // football.go
+			return err
+		}
 		if err := b.validVisitWarmth(id, e); err != nil { // visit_warmth.go
 			return err
 		}
@@ -1142,6 +1149,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validOccasion(); err != nil { // hobby_show.go
+		return err
+	}
+	if err := b.validFootball(); err != nil { // football.go
 		return err
 	}
 	return nil
