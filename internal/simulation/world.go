@@ -209,6 +209,8 @@ type SpatialEntity struct {
 	VisitWarmed          map[string]int64 `json:",omitempty"` // The tick each visitor last warmed this person, or tried to (visit_warmth.go).
 	ChatWarmed           map[string]int64 `json:",omitempty"` // The day each speaker's friendly talk last reached this person (chat_warmth.go).
 	SmallTalked          map[string]int64 `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
+	SeenDays             map[string]int   `json:",omitempty"` // Days they've shared a place with each townsperson (regulars.go).
+	SeenLast             map[string]int64 `json:",omitempty"` // The last such day.
 	SecondOutDay         int64            `json:",omitempty"` // The free day they last went out a second time (days_off.go).
 	TripDay              int64            `json:",omitempty"` // The evening they last decided on a hobby trip (hobby_trip.go).
 	TripKind             string           `json:",omitempty"` // The hobby they're out for this evening, if any.
@@ -949,6 +951,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validDaysOff(id, e); err != nil { // days_off.go
+			return err
+		}
+		if err := b.validRegulars(id, e); err != nil { // regulars.go
 			return err
 		}
 		if err := b.validDayMark(id, e); err != nil { // practice_counts.go

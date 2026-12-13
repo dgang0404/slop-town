@@ -183,6 +183,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	defer func() { b.now = saved }()
 	b.wakeUp(clock.Tick())              // Those whose night is over wake (night.go).
 	b.stopToTalk(primary, clock.Tick()) // Someone spoken to stops a while (talk_pause.go).
+	b.noticeRegulars(clock.Tick())      // Faces seen at the same place (regulars.go).
 	events, err := b.applyHobbyMeetings(primary, events, clock)
 	if err != nil {
 		return nil, nil, err
