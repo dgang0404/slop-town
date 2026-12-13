@@ -4,8 +4,8 @@ package simulation
 import "testing"
 
 // Friendly talk keeps a friendship going: it renews the listener's liking so
-// it doesn't fade that day, and now and then warms them a step, once a day
-// for each pair. An unfriendly talk does neither.
+// it doesn't fade that day, and often warms them a step, once a day for each
+// pair. An unfriendly talk does neither.
 func TestFriendlyTalkWarmsToo(t *testing.T) {
 	c := townOf(t, 8, TownTown, 0, nil)
 	b := c.town
@@ -45,8 +45,8 @@ func TestFriendlyTalkWarmsToo(t *testing.T) {
 			}
 		}
 	}
-	if warmed == 0 || warmed*3 > tried {
-		t.Fatal("warmed", warmed, "of", tried, "; want a small share")
+	if warmed*5 < tried || warmed*4 > tried*3 {
+		t.Fatal("warmed", warmed, "of", tried, "; want about a third to a half")
 	}
 	data, err := b.Snapshot()
 	if err != nil {

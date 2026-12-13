@@ -24,6 +24,8 @@ This is the third time it was played. The first time, at version 260, found five
 3. **Walks are still long.** A walk through the morning crowd still lists everyone noticed for the first time: ten people on the way to the café. The terminal now folds a run of notices. A printout keeps the full list under one heading.
 4. **Townsfolk chat now.** Since townsfolk make small talk (12 December 2026), the journal notes what the player overheard: "I heard Luis Moreau check in on Wei Bianchi. They said they felt fine." Small talk doesn't stop a wait. Recorded again from the same script.
 
+**Recorded again on 12 December 2026**, after families began to chat at home: one passing look (Ama Featherstone's eyes brightening) is gone.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
@@ -174,7 +176,6 @@ Enter a number, or type cancel or another command to move on.
 You go out onto the street. Oluwaseun Farah's eyes have brightened.
   • Familiar face: Oluwaseun Farah (Arjun Farah's child).
 You notice Anouk Sato here, a familiar face (the blacksmith at the smithy).
-Ama Featherstone's eyes have brightened.
   • Familiar face: Ama Featherstone (Rosa Featherstone's child).
 On the way you notice 13 people.
   • Wei Bianchi to the north, a familiar face (the waiter at the café).

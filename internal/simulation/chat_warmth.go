@@ -13,8 +13,9 @@ import (
 //   - a friendly talk renews whatever liking and trust the listener already
 //     has for the speaker, so they don't fade that day (fading.go); trust is
 //     still built only by deeds;
-//   - and it has a small chance, by the listener's nature and the seed, to
-//     warm them a step.
+//   - and it has a chance, by the listener's nature and the seed, to warm
+//     them a step: a seeded 30 to 50 in 100, more if they're warm, half if
+//     they're prickly.
 //
 // Once a day for each speaker and listener. A visit is stronger and is
 // handled by visit_warmth.go instead. Not every talk is friendly: a
@@ -22,7 +23,7 @@ import (
 // a rumor, or questions about a crime warm nobody. Someone in raw grief or
 // worn out by people isn't warmed (affection.go). Same for the player.
 const (
-	chatWarmMin, chatWarmMax = 10, 25 // In a hundred: someone's readiness to warm to a friendly talk.
+	chatWarmMin, chatWarmMax = 30, 50 // In a hundred: someone's readiness to warm to a friendly talk (10 to 25 until the owner's decision of 12 December 2026).
 	chatWarmWarm             = 10     // What a warm person adds.
 )
 

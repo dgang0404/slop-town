@@ -709,3 +709,20 @@ Printouts recorded again (with hobby trips and days off together):
 Every other printout replays exactly. The seed-28 overhearing printout matches its committed form again.
 
 Checks: `go test -timeout=45m ./...` passed after two tests were taught days off (a helper on their day off doesn't come in; a free day's afternoon outing brings a second homecoming and a longer visit). The smoke hash is unchanged. All printouts replayed.
+
+#### Story pulls: family talk at home and warmer friendly talk (12 December 2026)
+
+The owner's decision, after the three-week measurement above:
+- **Family talk at home** (`small_talk.go`): small talk now also happens at home between people who live there, both at home. A guest in someone's home is still a visit, not small talk (`talkSpot`).
+- **Warmer friendly talk** (`chat_warmth.go`): a friendly talk warms the listener a seeded 30 to 50 times in 100, up from 10 to 25. It is still more if they're warm and half if they're prickly.
+
+In one day on seed 7, talks among townsfolk rose from 4 to 66, and 34 of those were family at home. Over three weeks on seed 7, there were 38 to 70 talks a day. Liking held at 26 to 31 pairs, against 26 before. Trust held at 25 to 33 pairs, where before it fell to 0 by day 13. Still no goal was met. The best hopefuls stay at 4 trusting them and 1 or 2 liking them: the people they live with. Being trusted needs half to two thirds of the street. Townsfolk still meet few people outside their home, so the next question is how acquaintance spreads beyond family and neighbours.
+
+Printouts recorded again:
+- town-28-overhearing: Leila Kowalski no longer slips when asked what she saw, because a slip is rolled on each event's place in the record. The "conscience caught" heading moves to chapter 3.
+- town-28-talking: people on the last map moved.
+- town-42-a-fight: one journal line about Luis Kowalski is gone.
+- town-42-large-first-day: one passing look is gone.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed (simulation 2054 s), run one package at a time because the machine was short of memory. The smoke hash is unchanged, and all printouts replayed.
+

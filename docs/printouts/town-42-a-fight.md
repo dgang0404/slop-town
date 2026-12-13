@@ -19,6 +19,8 @@ Rolls and wounds ([law and combat, step 2](../plans/law-and-combat.md)), and the
 
 **Recorded again on 12 December 2026** from the same commands, after days off came in: Luis Kowalski has the day off and stays longer at the bakery, where the journal hears him check in on Imani Kowalski. The constable still comes.
 
+**Recorded again on 12 December 2026**, after families began to chat at home: the journal no longer hears Luis Kowalski check in on Imani Kowalski.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-a-fight.txt](scripts/town-42-a-fight.txt). To play it again:
 
 ```
@@ -302,8 +304,6 @@ I was in the bakery doorway. I walked toward the bakery.
 Chapter 2 — A familiar town
 
 I was in the bakery. I went into the bakery.
-I waited a while.
-I heard Luis Kowalski check in on Imani Kowalski. He said he felt fine.
 I waited a while.
 I saw Oskar Haddad outside on the street.
 I waited a while.
