@@ -272,6 +272,11 @@ type Town struct {
 	Note              *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
 	Euchre            *EuchreTable                `json:",omitempty"` // A card game at a table, if one is being played (cards.go).
+	Bridge            *BridgeTable                `json:",omitempty"` // A game of bridge at a table, if one is being played (bridge.go).
+	Occasion          *HobbyOccasion              `json:",omitempty"` // A performance being prepared, if one is (hobby_show.go).
+	ShowDay           int64                       `json:",omitempty"` // The town day a performance was last started.
+	ShowOffer         string                      `json:",omitempty"` // A hobby the player can perform just now.
+	ShowUntil         int64                       `json:",omitempty"` // The last tick that offer lasts.
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
@@ -1121,6 +1126,12 @@ func (b *Town) Validate() error {
 		}
 	}
 	if err := b.validEuchre(); err != nil { // cards.go
+		return err
+	}
+	if err := b.validBridge(); err != nil { // bridge_play.go
+		return err
+	}
+	if err := b.validOccasion(); err != nil { // hobby_show.go
 		return err
 	}
 	return nil

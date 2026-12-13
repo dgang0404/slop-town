@@ -149,6 +149,16 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-knead-args", "Kneading takes no arguments.")
 		}
 		return b.knead(actor, view)
+	case ActionPerform:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-perform", "There isn't a chance for that just now.")
+		}
+		return b.planPerform(view.ObserverID) // hobby_show.go
+	case ActionBridge:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-bridge", "There is no table free for cards.")
+		}
+		return b.planBridge(view.ObserverID, args.Body) // bridge_play.go
 	case ActionCards:
 		if args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-euchre", "There is no table free for cards.")

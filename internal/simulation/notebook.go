@@ -71,6 +71,16 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			effect.entity = b.Entities[event.ActorID]
 		}
 	}
+	if event.Payload.Bridge != nil {
+		b.installBridge(event.Payload.Bridge, event.Tick) // bridge_play.go
+		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
+			effect.entityID = event.ActorID
+			effect.entity = b.Entities[event.ActorID]
+		}
+	}
+	if event.Payload.Occasion != nil {
+		b.installOccasion(event.Payload.Occasion, event.Tick) // hobby_show.go
+	}
 	firstMeeting := event.Kind == "actor_introduced" && !b.recognizes(event.Payload.Target, event.ActorID)
 	placesItem := event.Kind == "item_put" || event.Kind == "item_dropped"
 	if event.Kind == "item_taken_discreetly" {
@@ -158,6 +168,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		event.ActorID = event.Payload.Euchre.Speaker // The person at the table who spoke (cards.go).
 		event.Payload.Target = event.Payload.Euchre.SpokenTo
 	}
+	if event.Kind == "actors_conversed" && event.Payload.Bridge != nil && event.Payload.Bridge.Speaker != "" {
+		event.ActorID = event.Payload.Bridge.Speaker // The person at the table who spoke (bridge_play.go).
+		event.Payload.Target = event.Payload.Bridge.SpokenTo
+	}
 	if event.Kind == "actors_conversed" {
 		b.takeOnWork(*event)   // After the speaker's own effect (lend_a_hand.go).
 		b.noteMention(*event)  // follow_up.go
@@ -167,6 +181,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.hearArrest(*event)   // arrest.go
 		b.noteTalk(*event)     // connected_beats.go
 		b.noteHobbyShare(*event)
+		b.noteHobbyShow(*event) // hobby_show.go
 	}
 	b.witnessGoodTurn(*event) // reputation.go
 	b.struck(*event)          // fight.go
@@ -455,6 +470,9 @@ func (b *Town) recordWitnesses(event Event) {
 		if entry.Action.Hobby() == "music" {
 			return
 		} // Earshot is sampled separately.
+	case "hobby_shown":
+		b.noteShowWitnesses(event) // hobby_show.go
+		return
 	case "actor_rested":
 		if b.Entities[event.ActorID].Seated {
 			return // Only sitting down is observable.
@@ -623,6 +641,11 @@ func (b *Town) validateNotebooks(tick int64) error {
 			case hobbyAction("painting"), hobbyAction("yo-yo"), hobbyAction("dancing"), hobbyAction("whittling"), SightForms:
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid forms sighting for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case performAction("painting"), performAction("yo-yo"), performAction("dancing"), performAction("whittling"), performAction("music"):
+				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
+					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
+					return fmt.Errorf("invalid performance sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightFall:
 				if !b.sized() || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {

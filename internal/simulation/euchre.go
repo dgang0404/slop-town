@@ -113,7 +113,10 @@ func suitWord(suit string) string {
 }
 
 func cardWord(card string) string {
-	rank := map[string]string{"9": "nine", "T": "ten", "J": "jack", "Q": "queen", "K": "king", "A": "ace"}[cardRank(card)]
+	rank := map[string]string{
+		"2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight",
+		"9": "nine", "T": "ten", "J": "jack", "Q": "queen", "K": "king", "A": "ace",
+	}[cardRank(card)]
 	if rank == "" {
 		return card
 	}

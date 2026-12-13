@@ -14,6 +14,14 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 	if b.namesInReports() && s.Actor.Ref != "" {
 		who = b.theName(s.Actor.Ref) // report_names.go
 	}
+	if kind := performKind(s.Action); kind != "" {
+		doing := showDoing(kind)
+		if s.Target.Ref != "" {
+			other := b.theName(s.Target.Ref)
+			return b.fillPhrase("perform-saw-two", "I saw "+who+" and "+other+" "+doing+".", map[string]string{"who": who, "other": other, "doing": doing})
+		}
+		return b.fillPhrase("perform-saw", "I saw "+who+" "+doing+".", map[string]string{"who": who, "doing": doing})
+	}
 	if kind := s.Action.Hobby(); kind != "" {
 		return b.fillPhrase("journal-saw-hobby", "I saw "+who+" practising "+kind+".", map[string]string{"who": who, "hobby": kind})
 	}

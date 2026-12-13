@@ -29,7 +29,13 @@ The rules of the [master design](../design/Slop_Town_Master_Design_Revised_v7.do
 3. Let people share a hobby. Someone who saw you practise can ask about it or invite you to join in. Either person can turn down an invitation or miss the meeting.
 4. Let a specialist perform or compete when an opportunity comes along. What witnesses notice depends on the performance and what they can perceive. Draw preparation time and the size of the occasion from seeded ranges.
 5. Try a small card game at a table. Players and townsfolk take turns under the same rules. A hand stays private until its owner plays or shows a card.
-6. Try a short sporting contest in text. Choose the first sport after trying a few exchanges in play. Draw the length of a contest from a seeded range.
+6. Try a short sporting contest in text. Choose the first sport after trying a few exchanges in play.
+
+## Sports, a proposal
+
+The notes above already name football, American football, baseball and tennis, and leave how any of them would work in words still open. This is a proposal only. Nothing here is built.
+
+One sport at a time. A contest is a few exchanges told in sentences, such as a kick, a pitch or a serve, not a diagram and not a running scoreboard. People who are free and know each other can start one in a place the town already has: a park, a yard, or a quiet stretch of street. The player can be asked to join, or can stand and watch. What they hear depends on how near they are. A contest lasts a seeded while, a few exchanges or a whole short match, and then people go back to their day. The same choices apply to everyone. Skill stays hidden. Talk during it is ordinary friendly talk, so time together can warm a friendship the way a game of cards does. Which of the four sports to try first stays open until a few exchanges have been played. Football is the nearest to try, because it needs only a ball and an open space. Draw the length of a contest from a seeded range.
 
 ## Step 1 — remembering your hobbies
 
@@ -154,3 +160,47 @@ Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab85
 Replayed all 17 printouts that have a `go run` command, from their original scripts. None changed, so none was written out again. `village-ordinary-play.md` has no such command.
 
 The new `pattern` rows are `euchre-sit`, `euchre-fourth`, `euchre-alone-out`, `euchre-hand`, `euchre-win` and `euchre-says`. They were inserted into `words.sqlite3` in place. `outings.go` gained one call, `euchreTurn`, after small talk. The saved flags live on the euchre table, which already loads, and the invitation is checked with the rest of that table. No new field was added in `world.go`.
+
+## Step 7 — bridge at the same table
+
+Type `bridge` at a table where three people nearby are free. Each one says yes or no the same way they would for euchre. Three yeses sit you down. One game at a time: bridge is not offered during euchre, and euchre is not offered during bridge.
+
+The deal, the auction and the score live in `internal/simulation/bridge.go`. Four seats, two partnerships, the 52-card deck. A call is pass, double, redouble, or a higher bid. Four passes deals again. Three passes after a bid settles the contract. The first of that side to name the strain plays it, and their partner is the dummy. The lead is the seat to the declarer's left. The dummy's cards are named after that first card, and not before. An opponent's hand is never named.
+
+The sitting lasts until one side has 100 points from contracts it made. Until then nobody is vulnerable, as in a rubber. Overtricks and penalties are kept apart from those points. A finished game practises cards for everyone at the table, the same private skill as euchre. Cards stay a skill, not a hobby.
+
+Someone careful opens on a stronger hand than someone easygoing. Curiosity opens a little more readily, and being set in one's ways a little less. A low intellect misses a sound bid more often than a high one, and a high intellect still misses sometimes. Play follows suit. The same hand offers two people the same cards.
+
+Once the cards are being played, someone may say the same friendly line as at euchre, so a friendship can warm by the ordinary rule for chat. Townsfolk still start euchre on their own. They do not start bridge yet. The sports proposal above is not built.
+
+### Checks
+
+A legal auction names the declarer, and a trick has to follow suit. A doubled contract, a game at 100, and a doubled penalty score as a non-vulnerable rubber. The same hand offers the same plays. A careful person opens less readily than an easygoing one, and a low intellect misses more often than a high one; neither end is certain. The player's message does not name a hidden card, and it names the dummy only after the opening lead. A game can finish, and cards skill is then at least 1. A hand in the auction saves and restores, and a duplicate card does not load. Someone can refuse. Euchre and bridge do not run at once. A void is not treated as a balanced hand, and the bidder's partner is the one who can redouble.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 23 minutes 29 seconds. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed all 17 printouts that have a `go run` command, from their original scripts. None changed, so none was written out again.
+
+The new `pattern` rows are `bridge-offer`, `bridge-pass`, `bridge-double`, `bridge-redouble`, `bridge-bid`, `bridge-play`, `bridge-nothing`, `fail-bridge` and `bridge-command-note`, plus the `bridge` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the table and checks it on load. `outings.go` was not changed.
+
+## Step 4 — a specialist performs
+
+Someone whose skill in a hobby is 7 or more can be asked to perform it, or to compete with someone who shares it. The chance comes once, on a seeded minute between 3 and 5 in the afternoon. Curiosity makes it more likely and being set in one's ways makes it less likely, and both still sometimes do the other. The player is offered it for half an hour and can let it pass. Townsfolk take it or leave it on the minute. Type `perform` when the chance is there. The words do not give the skill.
+
+Getting ready takes 10 to 55 minutes, drawn from the seed. A careful person tends toward the long end and an easygoing person toward the short one, and the two ranges overlap. The gathering is close by, a little further, or wide, again from the seed. An outgoing person leans toward the wide one and an introvert toward the close one, and either can still draw the other end. The performance itself lasts 8 to 20 minutes.
+
+If someone else with that hobby is in the same place, it may be a contest. They can refuse. A careful person who agreed usually stays, and an easygoing one more often finds something else to do. The player means to come, and misses only by not being there. If the other person does not come, whoever waited is told, and nobody else sees a performance. There is no winner and no skill number.
+
+A witness sees it only from close enough, and only if they can see the person. A wide gathering carries further than a close one. Music is also heard within earshot, and someone who only hears it is not told who played. The performance counts as practice for whoever was there, under the same hourly limit as practising alone.
+
+The sports proposal above is not built.
+
+### Checks
+
+A careful person prepares longer and stays more often than an easygoing one, and neither end is certain. An outgoing person's gathering runs larger than an introvert's, and an introvert still draws both the close one and the wide one. A curious person takes the chance more often than someone set in their ways, and neither always nor never. Skill of 6 is not offered the chance. A performance in progress saves and restores, and a bad hobby does not load. Someone close enough sees the dancing, and someone further off does not. Music is heard nearby and not from far away. The player's line says what they are doing and not a skill. A cold person and a warm one both sometimes join a contest and sometimes refuse.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 18 minutes 10 seconds. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed all 17 printouts that have a `go run` command, from their original scripts. Sixteen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) gained one line while waiting until evening: “You see the guest dancing.” The day still reads, so that transcript was written out again from the same script.
+
+The new `pattern` rows are `perform-ready`, `perform-did`, `perform-with`, `perform-missed`, `perform-ask`, `perform-yes`, `perform-no`, `perform-yes-reply`, `perform-no-reply`, `perform-saw`, `perform-saw-two`, `perform-see`, `perform-see-two`, `observed-show`, `observed-show-two`, `fail-perform`, `long-keep-preparing`, `long-finish-preparing`, `long-stop-preparing` and `perform-command-note`, plus the `perform` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the occasion, the day's chance, and the player's offer, and checks them on load. `outings.go` offers the chance after a hobby meeting, and starts a performance that has come due at the beginning of the minute.

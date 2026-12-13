@@ -38,6 +38,9 @@ type euchreChoice struct{ Token, Label string }
 
 func (b *Town) planCards(id, body string) (spatialEffect, *actionFailure) {
 	body = strings.TrimSpace(strings.ToLower(body))
+	if b.Bridge != nil {
+		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-euchre-bridge", "A game of bridge is already going.")}
+	}
 	if b.Euchre != nil {
 		return b.continueEuchre(id, body)
 	}
@@ -845,6 +848,9 @@ func (b *Town) discardCard(g *EuchreTable, seat int) string {
 }
 
 func (b *Town) cardsOffered(id string) bool {
+	if b.Bridge != nil {
+		return false
+	}
 	if b.Euchre != nil {
 		if b.Euchre.Phase == "ask" {
 			return b.Euchre.Asked == id

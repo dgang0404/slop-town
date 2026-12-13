@@ -1461,6 +1461,43 @@ INSERT INTO pattern VALUES ('euchre-command-note','offer a game of euchre, or ta
 INSERT INTO command_hint(prefix,hint) SELECT 'euchre',body FROM pattern WHERE id='euchre-command-note';
 
 INSERT INTO pattern VALUES
+ ('bridge-offer','Shall we play a hand of bridge?'),
+ ('bridge-pass','I''ll pass.'),
+ ('bridge-double','Double.'),
+ ('bridge-redouble','Redouble.'),
+ ('bridge-bid','{bid}.'),
+ ('bridge-play','Play the {card}.'),
+ ('bridge-nothing','Say nothing.'),
+ ('fail-bridge','There is no table free for cards.');
+
+INSERT INTO pattern VALUES ('bridge-command-note','offer a game of bridge, or take your turn');
+INSERT INTO command_hint(prefix,hint) SELECT 'bridge',body FROM pattern WHERE id='bridge-command-note';
+
+INSERT INTO pattern VALUES
+ ('perform-ready','You get ready to spend a while {doing}.'),
+ ('perform-did','You spend a while {doing}.'),
+ ('perform-with','You spend a while {doing} with {who}.'),
+ ('perform-missed','You were ready, but {who} didn''t come.'),
+ ('perform-ask','Will you spend a while {doing} with me?'),
+ ('perform-yes','Yes, I''ll be there.'),
+ ('perform-no','Not this time.'),
+ ('perform-yes-reply','Good. I''ll see you there.'),
+ ('perform-no-reply','Another time, then.'),
+ ('perform-saw','I saw {who} {doing}.'),
+ ('perform-saw-two','I saw {who} and {other} {doing}.'),
+ ('perform-see','You see {who} {doing}.'),
+ ('perform-see-two','You see {who} and {other} {doing}.'),
+ ('observed-show','{who} {doing}'),
+ ('observed-show-two','{who} and {other} {doing}'),
+ ('fail-perform','There isn''t a chance for that just now.'),
+ ('long-keep-preparing','You keep preparing.'),
+ ('long-finish-preparing','You finish preparing.'),
+ ('long-stop-preparing','You stop preparing.');
+
+INSERT INTO pattern VALUES ('perform-command-note','perform, when a chance comes along');
+INSERT INTO command_hint(prefix,hint) SELECT 'perform',body FROM pattern WHERE id='perform-command-note';
+
+INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');

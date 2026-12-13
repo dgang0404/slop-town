@@ -178,6 +178,14 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	before := len(events)
+	events, err = b.applyOccasion(primary, events, clock) // hobby_show.go
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, action := range events[before:] {
+		heard = b.soundsDuringAction(heard, primary, action)
+	}
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		if id == primary.ActorID {
@@ -198,6 +206,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 			if effect.kind == "" {
 				effect = b.hobbyShareTurn(id, clock.Tick()) // A hobby meeting kept first (hobby_share.go).
+			}
+			if effect.kind == "" {
+				effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
 			}
 			effect = b.smallTalk(primary.Scope, id, clock.Tick(), effect) // small_talk.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)               // cards_gather.go
@@ -220,6 +231,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 		if effect.kind == "" {
 			effect = b.hobbyShareTurn(id, clock.Tick())
+		}
+		if effect.kind == "" {
+			effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
 		}
 		if effect.kind == "" {
 			continue

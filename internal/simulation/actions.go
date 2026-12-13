@@ -65,6 +65,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.cardsOffered(actorID) {
 		add(ActionCards, ActionArgs{}) // cards.go
 	}
+	if b.bridgeOffered(actorID) {
+		add(ActionBridge, ActionArgs{}) // bridge_play.go
+	}
 	offer(ActionSleep, ActionArgs{})
 	offer(ActionNap, ActionArgs{}) // sleep_length.go
 	for _, target := range view.Targets {
@@ -147,6 +150,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	if b.Entities[actorID].HiddenBehind != "" {
 		offer(ActionEmerge, ActionArgs{})
+	}
+	if b.performOffered(actorID) {
+		add(ActionPerform, ActionArgs{}) // hobby_show.go. Last, so it does not renumber the others.
 	}
 	return options, nil
 }
