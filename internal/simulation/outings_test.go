@@ -40,9 +40,12 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 	}
 	// In a sized town, each chooses their outing by need (needs.go):
 	// everyone who chose the bakery went in, and everyone who went out came home.
-	chose, outings := 0, 0
+	chose, outings, seconds := 0, 0, 0
 	for n := 1; n <= homes; n++ {
 		id := b.TownsfolkID(n)
+		if c.town.Entities[id].SecondOutDay > 0 {
+			seconds++ // A free day's afternoon outing, home again too (days_off.go).
+		}
 		switch c.town.Entities[id].Outing {
 		case b.InteriorID:
 			chose++
@@ -55,7 +58,7 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 		}
 	}
 	// The master's morning forms can take them out and home once more (master.go).
-	if chose == 0 || len(inside) != chose || kinds["actor_went_home"] < chose+outings || kinds["actor_went_home"] > chose+outings+kinds["forms_practised"] || kinds["actor_moved"] == 0 {
+	if chose == 0 || len(inside) != chose || kinds["actor_went_home"] < chose+outings || kinds["actor_went_home"] > chose+outings+seconds+kinds["forms_practised"] || kinds["actor_moved"] == 0 {
 		t.Fatal(len(inside), chose, outings, kinds)
 	}
 	noticed := 0
@@ -80,7 +83,11 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 	for n := 1; n <= homes; n++ {
 		id := b.TownsfolkID(n)
 		start, stay := b.outingStart(id, 1), b.visitLength(id, 1)
-		if start < outingEarliest || start > outingLatest || stay < shortestVisit || stay > longestVisit || b.outingStart(id, 2) == start && b.outingStart(id, 3) == start {
+		longest := int64(longestVisit)
+		if b.dayOff(id, 1) {
+			longest = dayOutVisitMax // A free day's longer visits (days_off.go).
+		}
+		if start < outingEarliest || start > outingLatest || stay < shortestVisit || stay > longest || b.outingStart(id, 2) == start && b.outingStart(id, 3) == start {
 			t.Fatal(id, start, stay)
 		}
 		starts[start] = true

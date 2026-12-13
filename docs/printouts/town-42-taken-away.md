@@ -15,6 +15,8 @@ The law comes ([law and combat, step 3](../plans/law-and-combat.md)). It was rec
 - Julia is "smiling" while locking the player up: an officer's mood shows on their face whatever they're doing.
 - The journal says Julia took the player away, but not that it was from the player's own door.
 
+**Recorded again on 12 December 2026** from the same commands, after days off came in: Marcus Haddad goes by in place of Luis Kowalski, who has the day off, so the wait runs on to the afternoon.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-taken-away.txt](scripts/town-42-taken-away.txt). To play it again:
 
 ```
@@ -158,8 +160,9 @@ Nadia Adeyemi goes out of sight.
 You notice Marcus Haddad to the north, a familiar face (married to Oskar Haddad, a nonbinary person).
 Luis Kowalski goes out of sight.
 Marcus Haddad goes out of sight.
-Luis Kowalski comes back into view, to the north.
-You stop waiting. Luis Kowalski passes close by.
+Marcus Haddad comes back into view, to the north.
+Marcus Haddad goes out of sight.
+It is afternoon now.
   • To the north: Caspian Achterberg.
 
 > journal

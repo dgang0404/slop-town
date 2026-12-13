@@ -76,7 +76,8 @@ func (b *Town) condoleLine(speaker, listener string) (SpeechLine, string) {
 
 // outgoingNews is what an outgoing listener tells a greeter unasked: the
 // latest thing they saw in the last day that the greeter hasn't had from
-// them and that isn't about the greeter.
+// them and that isn't about the greeter. Someone in mourning comes back to
+// the one they lost: the latest thing they saw of them, if anything.
 func (b *Town) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
 	if !b.hasManners() || b.Entities[listener].Outgoing < outgoingLevel || b.keepsToThemselves(listener, speaker) {
 		return NotebookEntry{}, false
@@ -88,6 +89,9 @@ func (b *Town) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
 		}
 	}
 	notes := b.Notebooks[listener]
+	var latest NotebookEntry
+	found := false
+	lost := b.mourns(listener)
 	for i := len(notes) - 1; i >= 0; i-- {
 		f := notes[i]
 		if f.Tick < b.now-minutesPerDay {
@@ -96,9 +100,14 @@ func (b *Town) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
 		if f.Reported != 0 || told[f.SourceSequence] || !f.isObservation() || f.Subject == speaker || f.Target == speaker || b.chore(f) {
 			continue
 		}
-		return f, true
+		if lost == "" || f.Subject == lost {
+			return f, true
+		}
+		if !found {
+			latest, found = f, true
+		}
 	}
-	return NotebookEntry{}, false
+	return latest, found
 }
 
 // greetWithNews adds an outgoing listener's news to their greeting.

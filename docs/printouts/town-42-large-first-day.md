@@ -7,9 +7,9 @@ The first printout of a big town ([big-town plan, step 5](../plans/big-town.md))
 This is the third time it was played. The first time, at version 260, found five problems. The waits stopped every few minutes, walks were told square by square, the street went unnamed, door names could repeat and the journal was long-winded. Version 261 fixed them, and the second play found and fixed "go home" from inside a shop. It was played a third time at the old-save clean-up (11 December 2026), at version 269. Since the police station came, several jobs have changed hands: Elena Zielinski is now the optician and Clara Morales a newsagent, so the player talks with whoever works at the café and the tailor's that morning.
 
 **What happened.**
-- **Morning.** The player, Oskar Novak, starts by the bakery at 7:00. They walk to the café, from Honeysuckle Row onto Hollyhock Lane. The walk names only the people noticed on the way, most of them heading to work. In the café, Wei Bianchi, one of the waiters, has heard the baker check in on the porter: "She said she felt fine."
+- **Morning.** The player, Oskar Novak, starts by the bakery at 7:00. They walk to the café, from Honeysuckle Row onto Hollyhock Lane. The walk names only the people noticed on the way, most of them heading to work. The café is empty when they arrive: since days off came in (12 December 2026), its waiter Wei Bianchi has this day off, and the script now only looks around.
 - **Waiting.** The player waits in the café until 9:00. The hour's wait runs through without stopping.
-- **The tailor's.** The player walks straight from the café to the tailor's, stepping out of the café first. Four tailors are on shift there. Sven Patel is "Doing all right, thank you."
+- **The tailor's.** The player walks straight from the café to the tailor's, stepping out of the café first. Three tailors are on shift there, as Sven Patel has the day off. Esther Chowdhury is "Doing all right, thank you."
 - **Home.** The player goes home straight from the tailor's, through the morning crowd.
 - **Evening and night.** They wait until late evening, then sleep, and wake at five past four.
 - **The journal** tells the day in about forty lines.
@@ -102,22 +102,48 @@ aa a                 ? ? ?
 > go into the café
 
 You walk toward the café.
-On the way you notice 10 people.
-  • Wei Bianchi to the south, a familiar face (the waiter at the café).
-  • Soraya Reyes to the south, a familiar face (the carpenter at the carpenter's workshop).
+On the way you notice 7 people.
   • the baker to the north, a familiar face.
   • Mei Lopez to the south, a familiar face (an apprentice at the bakery).
   • Xiomara Achterberg to the south, a familiar face (a shop assistant at the bakery).
   • Hana Osei to the south, a familiar face (the newsagent at the newsagent's).
   • Hassan Bianchi to the south, a familiar face (a shop assistant at the bakery).
   • Tomas Mensah to the southwest, a familiar face (the blacksmith at the smithy).
-  • Luis Moreau to the east, a familiar face (the waiter at the café).
   • Clara Morales to the east, a familiar face (the newsagent at the newsagent's).
 You go into the café.
   • To the east: a shelf.
-  • Beside you: Wei Bianchi.
 
-> talk to Wei Bianchi
+> look
+You are in the café.
+  • To the east: the shelf.
+
+? # # ? ?
+# @ * . #
+# . . . #
+? # # # ?
+
+> wait until morning
+
+You wait.
+It is morning now.
+
+> wait 60
+
+You wait.
+
+> time
+Day 1 of spring, year 1, 9:00 (morning).
+
+> go into the tailor's
+
+You go out onto the street.
+  • Familiar faces: Esther Chowdhury (the tailor at the tailor's), Priya Popescu (the tailor at the tailor's), and Elena Zielinski (the optician at the optician's).
+You go into the tailor's.
+  • To the east: a shelf.
+  • Beside you: Esther Chowdhury, Thaddeus Farah, and Priya Popescu.
+  • Familiar face: Thaddeus Farah (the tailor at the tailor's).
+
+> talk to Esther Chowdhury
 What do you say?
   1. Hello.
   2. How are you holding up?
@@ -133,88 +159,45 @@ What do you say?
   12. Isn't it odd, a cow laying a meatball egg?
 Enter a number, or type cancel or another command to move on.
 
-> 3
-
-You ask, “What have you seen around here?” Wei Bianchi replies, “I heard the baker check in on the porter. She said she felt fine.”
-What do you say?
-  1. How are you holding up?
-  2. Is there anything I can help you with?
-  3. So you heard the baker check in on the porter?
-Type “talk to Wei Bianchi” for everything you could say.
-Enter a number, or type cancel or another command to move on.
-
-> cancel
-Cancelled.
-
-> wait until morning
-
-You wait.
-Luis Moreau comes back into view, here.
-It is morning now.
-
-> wait 60
-
-You wait.
-
-> time
-Day 1 of spring, year 1, 9:00 (morning).
-
-> go into the tailor's
-
-You go out onto the street.
-  • Familiar faces: Sven Patel (the tailor at the tailor's), Esther Chowdhury (the tailor at the tailor's), Priya Popescu (the tailor at the tailor's), and Elena Zielinski (the optician at the optician's).
-You go into the tailor's.
-  • To the east: a shelf.
-  • Beside you: Sven Patel, Esther Chowdhury, Thaddeus Farah, and Priya Popescu.
-  • Familiar face: Thaddeus Farah (the tailor at the tailor's).
-
-> talk to Sven Patel
-What do you say?
-  1. Hello.
-  2. How are you holding up?
-  3. What have you seen around here?
-  4. Is there anything I can help you with?
-  5. Wei Bianchi told me they heard the baker check in on the porter. She said she felt fine.
-  6. Have you had a chance to talk with anyone lately?
-  7. What have you heard from other people?
-  8. What sounds have you heard lately?
-  9. You can write to me at Box 1, Town Post.
-  10. You can reach me on 101 at the street phone.
-  11. Make up: “The clerk told me he saw you sit down.”
-  12. Isn't it odd, a cow laying a meatball egg?
-Enter a number, or type cancel or another command to move on.
-
 > 2
 
-You ask, “How are you holding up?” Sven Patel replies, “Doing all right, thank you.”
+You ask, “How are you holding up?” Esther Chowdhury nods. “Doing all right, thank you.”
 What do you say?
   1. What have you seen around here?
   2. Is there anything I can help you with?
-  3. Wei Bianchi told me they heard the baker check in on the porter. She said she felt fine.
-Type “talk to Sven Patel” for everything you could say.
+  3. Have you had a chance to talk with anyone lately?
+Type “talk to Esther Chowdhury” for everything you could say.
 Enter a number, or type cancel or another command to move on.
 
 > go home
 
 You go out onto the street. Oluwaseun Farah's eyes have brightened.
-  • Familiar faces: Oluwaseun Farah (Arjun Farah's child) and Rahul Lindqvist (the police constable at the police station).
-You notice Oluwaseun Tanaka here, a familiar face (the confectioner at the sweet shop).
+  • Familiar face: Oluwaseun Farah (Arjun Farah's child).
+You notice Anouk Sato here, a familiar face (the blacksmith at the smithy).
 Ama Featherstone's eyes have brightened.
   • Familiar face: Ama Featherstone (Rosa Featherstone's child).
-On the way you notice 4 people.
+On the way you notice 13 people.
+  • Wei Bianchi to the north, a familiar face (the waiter at the café).
   • Ruth Dubois to the north, a familiar face (walking out with Maya Osei, a woman).
+  • Nora Featherstone to the north, a familiar face (the postmaster at the post office).
+  • Soraya Reyes to the north, a familiar face (the carpenter at the carpenter's workshop).
+  • Ruth Reyes to the north, a familiar face (the locksmith at the locksmith's).
   • Kenji Moreau to the north, a familiar face.
   • Alma Farah to the east, a familiar face (married to Saffron Farah, a nonbinary person).
   • Nadia Lindqvist to the north, a familiar face (married to Esther Lindqvist, a nonbinary person).
-Nadia Lindqvist is smiling.
-On the way you notice 6 people.
   • Zara Bianchi to the south, a familiar face (the curator at the museum).
   • Dev Shah to the north, a familiar face.
   • Aisha Mensah to the south, a familiar face (the curator at the museum).
   • Kofi Kaur to the south, a familiar face (the confectioner at the sweet shop).
-  • Caspian Osei to the south, a familiar face (the curator at the museum).
+  • Esther Lindqvist to the north, a familiar face (the bookseller at the bookshop).
+Hassan Bianchi's eyes have brightened.
+On the way you notice 6 people.
+  • Pablo Sato inside the bakery, a familiar face (the postmaster at the post office).
+  • Pablo Nakamura inside the bakery, a familiar face (the postmaster at the post office).
+  • Rahul Lindqvist to the south, a familiar face (the police constable at the police station).
+  • Oluwaseun Bianchi inside the bakery, a familiar face (the bookseller at the bookshop).
+  • Diego Farah inside the bakery, a familiar face (Alma Farah's child).
   • Sven Achterberg to the south, a familiar face (the curator at the museum).
-Nadia Lindqvist is smiling. Hassan Bianchi's eyes have brightened.
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.
   • To the southeast: the armchair.
@@ -245,36 +228,32 @@ My journal
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
 “The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1
-I was on Honeysuckle Row. I walked toward the café. I saw the clerk sitting at the table to the southwest. I saw the guest sitting at the table to the southwest. I saw the porter here. I saw Wei Bianchi to the south. I saw Soraya Reyes to the south.
+I was on Honeysuckle Row. I walked toward the café. I saw the clerk sitting at the table to the southwest. I saw the guest sitting at the table to the southwest. I saw the porter here.
 I saw the baker to the north.
 I heard the baker check in on the porter. She said she felt fine. I heard “after closing.” I don't know who spoke.
 I saw Mei Lopez to the south.
 I saw Xiomara Achterberg to the south. I saw Hana Osei to the south.
 I saw Hassan Bianchi to the south.
 I saw Tomas Mensah to the southwest.
-I saw Luis Moreau to the east.
 I saw Clara Morales to the east.
 
 Chapter 2 — A familiar town
 
 I was in the café. I went into the café. I saw a shelf to the east.
-I asked Wei Bianchi, “What have you seen around here?” Wei Bianchi replied, “I heard the baker check in on the porter. She said she felt fine.”
 I waited a while.
-I heard Luis Moreau check in on Wei Bianchi. They said they felt fine.
-I waited a while.
-I was on Hollyhock Lane. I went out onto the street. I saw Sven Patel to the west. I saw Esther Chowdhury to the west. I saw Priya Popescu to the west. I saw Elena Zielinski here.
+I was on Hollyhock Lane. I went out onto the street. I saw Esther Chowdhury to the west. I saw Priya Popescu to the west. I saw Elena Zielinski here.
 I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw Thaddeus Farah here.
-I asked Sven Patel, “How are you holding up?” Sven Patel replied, “Doing all right, thank you.” I heard Esther Chowdhury check in on Priya Popescu. They said they felt fine.
-I was on Hollyhock Lane. I went out onto the street. I saw Oluwaseun Farah to the east. I saw Rahul Lindqvist to the east.
-I saw Oluwaseun Tanaka here.
+I asked Esther Chowdhury, “How are you holding up?” Esther Chowdhury replied, “Doing all right, thank you.”
+I was on Hollyhock Lane. I went out onto the street. I saw Oluwaseun Farah to the east.
+I saw Anouk Sato here.
 I was on Honeysuckle Row. I saw Ama Featherstone to the northeast.
-I saw Ruth Dubois to the north. I saw Kenji Moreau to the north. I saw Alma Farah to the east. I saw Nadia Lindqvist to the north.
+I saw Wei Bianchi to the north. I saw Ruth Dubois to the north. I saw Nora Featherstone to the north. I saw Soraya Reyes to the north. I saw Ruth Reyes to the north. I saw Kenji Moreau to the north. I saw Alma Farah to the east. I saw Nadia Lindqvist to the north.
 I saw Zara Bianchi to the south.
 I saw Dev Shah to the north.
 I saw Aisha Mensah to the south.
 I saw Kofi Kaur to the south.
-I saw Caspian Osei to the south.
-I saw Sven Achterberg to the south.
+I saw Esther Lindqvist to the north.
+I saw Pablo Sato inside the bakery. I saw Pablo Nakamura inside the bakery. I saw Rahul Lindqvist to the south. I saw Oluwaseun Bianchi inside the bakery. I saw Diego Farah inside the bakery. I saw Sven Achterberg to the south.
 I was in my living room. I headed home to my house. I saw the picture to the south. I saw the armchair to the southeast. I saw the closed pantry to the south. I saw the closed wardrobe in my bedroom.
 I waited a while.
 I wanted some company.
