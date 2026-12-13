@@ -20,8 +20,9 @@ func (b *Town) affectionStep() int {
 }
 
 // affectionStepOf is how long a step of this person's liking lasts. In a
-// sized town, a seeded one to two days each (story pulls, the owner's
-// decision of 12 December 2026: a friendship should hold between visits);
+// sized town, a seeded four to eight days each (story pulls, the owner's
+// decisions of 12 December 2026: a friendship should hold between visits,
+// and between meetings every few days; one to two days was too short);
 // elsewhere, as before. Never shorter than affectionStep, so timers set by
 // the old rule stay good.
 func (b *Town) affectionStepOf(id string) int {
@@ -32,7 +33,7 @@ func (b *Town) affectionStepOf(id string) int {
 	return likingFadeMin + int(seededSample(b.Seed, "fade/liking/"+id, 0)%uint64(likingFadeMax-likingFadeMin+1))
 }
 
-const likingFadeMin, likingFadeMax = 24 * 60, 48 * 60 // Minutes a step of liking lasts in a sized town.
+const likingFadeMin, likingFadeMax = 4 * 24 * 60, 8 * 24 * 60 // Minutes a step of liking lasts in a sized town.
 
 // trustStep is how long a step of trust or distrust lasts: a day on town time.
 func (b *Town) trustStep() int {

@@ -79,3 +79,19 @@ The page, its art and its handler moved from `cmd/slopview` to `internal/view`, 
 Checks: every printout replays exactly. `TestTheMapFollowsTheTerminal` plays a turn on the map, checks it's printed in the terminal, then plays a typed turn and checks the map's count follows. The viewer's own tests passed in `internal/view`. On a large saved town (seed 42), the page answered in under 0.1 s, a turn from the page took about 0.3 s, and the terminal printed it with the usual narration.
 
 Not yet: the Walk to list names each egg separately, so the large town's coop fills it with eggs. A list grouped by name, and showing the page's clock and the player's own state, would read better. After the owner first tried it and saw only the terminal, the map opens in the web browser by itself when the game is played in a real terminal (`xdg-open`, `open`, or the Windows equivalent). With `-echo`, or when output goes to a file, it only prints the address.
+
+## A small map of the town (13 December 2026)
+
+The owner asked for a small map of the town beside the tile map, so the player can see where they are in town. It's the "Town" panel at the top of the right-hand column.
+
+- **What it shows.** The town as a resident knows it: the streets, the workplace, every business (hover over one for its name), the houses, with only the player's own marked, and where the player is. Indoors, "you" is shown at the door of the place they're in. Nobody else is shown, and nothing says who lives in the other houses: those are things to find out by looking.
+- **Who owns what.** The simulation builds the plan as data, `TownPlan` in `internal/simulation/town_plan.go`: rows of street and indoor squares, named places, street names, and the character's spot. `internal/view` sends it with every view, and `view.js` draws it as a small SVG.
+- **Side streets.** Each side street is a floor of its own, and two can open a row apart. So the plan stretches the main street to give each side street three rows of its own: a sketch of how the streets join, not a survey. Houses and shops are marked at their front doors, so the two sides of a street stay apart.
+
+Checks:
+- `TestTheTownPlan` (simulation) checks that every place is on a street square, only the player's home is named, and the player is on the plan, for a town and a large town.
+- `TestTheTownPlanOnThePage` (view) checks that the page's plan is the character's own, for a large town on seed 42: 11 shops named, 97 houses and one home of the player's.
+- `go vet ./...` passed, and the view and terminal tests passed.
+- The large town on seed 42 was played with `-view` and screenshotted in headless Chrome, at the bakery and after `go into the café`. The marker moved to the café's door on its side street.
+- The terminal's output doesn't change, so the printouts don't need replaying.
+

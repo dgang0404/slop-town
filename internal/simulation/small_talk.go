@@ -145,9 +145,10 @@ func (b *Town) goOverToChat(scope Scope, id, other string, tick, since int64) sp
 
 // knowsForTalk reports whether these two know each other well enough to
 // chat: one was introduced to the other, or has feelings for them, or
-// they're family, work together or live a house or two apart.
+// they're family, work together, live a house or two apart, or are
+// regulars at the same place (regulars.go).
 func (b *Town) knowsForTalk(id, other string) bool {
-	if b.recognizes(id, other) || b.recognizes(other, id) || b.isFamily(id, other) {
+	if b.recognizes(id, other) || b.recognizes(other, id) || b.isFamily(id, other) || b.regulars(id, other) {
 		return true
 	}
 	if w := b.workplaceOf(id); w != nil && w == b.workplaceOf(other) {

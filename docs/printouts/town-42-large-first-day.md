@@ -26,6 +26,8 @@ This is the third time it was played. The first time, at version 260, found five
 
 **Recorded again on 12 December 2026**, after families began to chat at home: one passing look (Ama Featherstone's eyes brightening) is gone.
 
+**Recorded again on 13 December 2026**, after friends began to seek each other out: a few people the player used to pass on the way home are elsewhere, out seeing friends.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
@@ -175,14 +177,11 @@ Enter a number, or type cancel or another command to move on.
 
 You go out onto the street. Oluwaseun Farah's eyes have brightened.
   • Familiar face: Oluwaseun Farah (Arjun Farah's child).
-You notice Anouk Sato here, a familiar face (the blacksmith at the smithy).
   • Familiar face: Ama Featherstone (Rosa Featherstone's child).
-On the way you notice 13 people.
+On the way you notice 16 people.
   • Wei Bianchi to the north, a familiar face (the waiter at the café).
   • Ruth Dubois to the north, a familiar face (walking out with Maya Osei, a woman).
-  • Nora Featherstone to the north, a familiar face (the postmaster at the post office).
   • Soraya Reyes to the north, a familiar face (the carpenter at the carpenter's workshop).
-  • Ruth Reyes to the north, a familiar face (the locksmith at the locksmith's).
   • Kenji Moreau to the north, a familiar face.
   • Alma Farah to the east, a familiar face (married to Saffron Farah, a nonbinary person).
   • Nadia Lindqvist to the north, a familiar face (married to Esther Lindqvist, a nonbinary person).
@@ -191,9 +190,6 @@ On the way you notice 13 people.
   • Aisha Mensah to the south, a familiar face (the curator at the museum).
   • Kofi Kaur to the south, a familiar face (the confectioner at the sweet shop).
   • Esther Lindqvist to the north, a familiar face (the bookseller at the bookshop).
-Hassan Bianchi's eyes have brightened.
-On the way you notice 6 people.
-  • Pablo Sato inside the bakery, a familiar face (the postmaster at the post office).
   • Pablo Nakamura inside the bakery, a familiar face (the postmaster at the post office).
   • Rahul Lindqvist to the south, a familiar face (the police constable at the police station).
   • Oluwaseun Bianchi inside the bakery, a familiar face (the bookseller at the bookshop).
@@ -246,15 +242,14 @@ I was on Hollyhock Lane. I went out onto the street. I saw Esther Chowdhury to t
 I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw Thaddeus Farah here.
 I asked Esther Chowdhury, “How are you holding up?” Esther Chowdhury replied, “Doing all right, thank you.”
 I was on Hollyhock Lane. I went out onto the street. I saw Oluwaseun Farah to the east.
-I saw Anouk Sato here.
 I was on Honeysuckle Row. I saw Ama Featherstone to the northeast.
-I saw Wei Bianchi to the north. I saw Ruth Dubois to the north. I saw Nora Featherstone to the north. I saw Soraya Reyes to the north. I saw Ruth Reyes to the north. I saw Kenji Moreau to the north. I saw Alma Farah to the east. I saw Nadia Lindqvist to the north.
+I saw Wei Bianchi to the north. I saw Ruth Dubois to the north. I saw Soraya Reyes to the north. I saw Kenji Moreau to the north. I saw Alma Farah to the east. I saw Nadia Lindqvist to the north.
 I saw Zara Bianchi to the south.
 I saw Dev Shah to the north.
 I saw Aisha Mensah to the south.
 I saw Kofi Kaur to the south.
 I saw Esther Lindqvist to the north.
-I saw Pablo Sato inside the bakery. I saw Pablo Nakamura inside the bakery. I saw Rahul Lindqvist to the south. I saw Oluwaseun Bianchi inside the bakery. I saw Diego Farah inside the bakery. I saw Sven Achterberg to the south.
+I saw Pablo Nakamura inside the bakery. I saw Rahul Lindqvist to the south. I saw Oluwaseun Bianchi inside the bakery. I saw Diego Farah inside the bakery. I saw Sven Achterberg to the south.
 I was in my living room. I headed home to my house. I saw the picture to the south. I saw the armchair to the southeast. I saw the closed pantry to the south. I saw the closed wardrobe in my bedroom.
 I waited a while.
 I wanted some company.

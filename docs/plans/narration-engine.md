@@ -726,3 +726,46 @@ Printouts recorded again:
 
 Checks: `go test -p 1 -timeout=60m ./...` passed (simulation 2054 s), run one package at a time because the machine was short of memory. The smoke hash is unchanged, and all printouts replayed.
 
+#### Story pulls: regulars (12 December 2026)
+
+The owner's decision (`regulars.go`). Every 15 minutes, each townsperson out of doors or in a shop notes who shares their place within a short chat's reach, once a day each. After a seeded 2 to 4 such days for the pair, both ways, they're regulars:
+- they know each other well enough to chat without an introduction (`knowsForTalk`);
+- a friendly talk with a regular warms 10 in 100 more readily.
+
+Homes don't count. In a city of 339 townsfolk, the looks around took a quarter of a second over six game hours.
+
+Four days on seed 7: 11 regular pairs, 8 of whom had no other way of knowing each other. Over three weeks on seed 7, regulars grew to 106 of the 153 pairs. Talks, liking (29 to 31 pairs) and trust (25 to 33) stayed almost exactly as they were without regulars, and still no goal was met. Strangers could already be introduced, so knowing more faces didn't bring more talk. Most talk is now family at home, because townsfolk are out only about one waking minute in seven. Outside the home, a pair meets every few days, but a step of liking fades in one to two days, so liking for someone outside the home rarely gets past one or two steps. The fade rate, not the number of acquaintances, is what holds goals back. That question is for the owner.
+
+All printouts replay exactly, unchanged.
+
+#### Story pulls: slower fading of liking (12 December 2026)
+
+The owner's decision: in a sized town a step of liking lasts a seeded 4 to 8 days, up from 1 to 2 (`fading.go`).
+
+Three weeks on seed 7 with regulars and the slower fade: liking held at 33 to 39 pairs, against 26 to 31. Trust held at 24 to 33. Still no goal was met. Liking between people of different families fell from 7 pairs to 2 over the three weeks. A trace of six days showed why:
+- 308 talks within families and only 56 outside them, among 42 pairs, most of which talked only once;
+- 26 steps of warming outside families, leaving 19 pairs at one step, 21 at two and 5 at three or more.
+
+People from different homes meet about once a week, so liking for someone outside the family climbs one or two steps and stops. The next lever is how often friends meet, not how fast liking fades.
+
+Checks for regulars and the slower fade: `go test -p 1 -timeout=60m ./...` passed (simulation 1669 s). The smoke hash is unchanged, and all printouts replay exactly.
+
+#### Story pulls: friends seek each other out (13 December 2026)
+
+The owner's decision (`fondToSeek` in `seek.go`). In a sized town, anyone a townsperson is fond of outside the family, a step of liking or more, may be the one they set out to find that day. The fonder they are, the likelier. How many days that happens is a seeded chance by nature: 40 in 100 for the outgoing, 25 for those in between and 12 for introverts. On a free day the chance doubles, to at most 80. They go where the friend is likely to be, and may miss them, as before. Until now only someone already liked, at level 3, was sought, and outside families almost nobody got there.
+
+Three weeks on seed 7 with everything so far:
+- 5 to 9 townsfolk a day went out to find a friend;
+- talks outside families rose from about 8 a day to 6 to 11, while family talk fell;
+- liking held at 34 to 41 pairs, and liking outside families rose from 6 to 7 pairs to 9;
+- **the first goal came true**: one hopeful became well liked on day 19.
+
+Trust fell, from 30 pairs to 13, because people out seeing friends spend less time chatting at home with family. That's the next thing to look at.
+
+Printouts recorded again:
+- town-15-calling: on his last afternoon Arjun Walsh knocks on Clara Murphy's door instead of passing the player, so the player's wait until evening runs to evening and they sleep at night. The write-up was changed to match.
+- town-15-joining-the-law: Ravi Chowdhury knocks on a door instead of passing by.
+- town-42-a-fight and town-42-large-first-day: a few people the player used to pass are out seeing friends.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed except for two tests, which were taught that someone looking for a friend can go into the bakery or a shop: `TestTownsfolkVisitTheTown` and `TestADayAtWork`. Both pass on their own. The smoke hash is unchanged, and all printouts replay.
+

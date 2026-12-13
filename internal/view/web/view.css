@@ -71,3 +71,23 @@ dialog::backdrop { background: #09110ed9 }
 #conversation:not(:empty), #stop { margin-top: 12px }
 #conversation button { text-align: left }
 #status { white-space: pre-line }
+
+/* The small map of the town. */
+#minimap-field { max-height: 320px; overflow: auto; background: #111a17; padding: 10px; display: flex; justify-content: center }
+#minimap { flex: none }
+.plan-street { fill: #5c685e }
+.plan-street-name { fill: #6b786d }
+.plan-inside { fill: #6e5a3a }
+.plan-house { fill: #a39276 }
+.plan-yours { fill: none; stroke: var(--amber); stroke-width: 1.5 }
+.plan-shop { fill: #6fc3c9; stroke: #19221f; stroke-width: .5 }
+.plan-you { fill: var(--amber); stroke: #fff; stroke-width: 1; animation: plan-pulse 1.6s ease-in-out infinite }
+@keyframes plan-pulse { 50% { opacity: .55 } }
+@media (prefers-reduced-motion: reduce) { .plan-you { animation: none } }
+.minimap-key { padding: 10px 20px 14px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px }
+.key { display: inline-block; width: 10px; height: 10px; margin-left: 6px }
+.key:first-child { margin-left: 0 }
+.key.you { background: var(--amber); border-radius: 50% }
+.key.shop { background: #6fc3c9; border-radius: 50% }
+.key.yours { border: 1.5px solid var(--amber) }
+.key.house { background: #a39276; width: 7px; height: 7px }

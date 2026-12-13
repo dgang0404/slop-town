@@ -60,6 +60,9 @@ func (b *Town) chatWarmth(e Event) {
 	case b.prickly(listener):
 		readiness /= 2
 	}
+	if b.regulars(listener, speaker) {
+		readiness += regularWarm // A familiar face (regulars.go).
+	}
 	if int(seededSample(b.Seed, "chat/warm/"+listener+"/"+speaker, uint64(day))%100) < readiness {
 		b.warmTo(listener, speaker)
 	}
