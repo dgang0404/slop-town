@@ -7,7 +7,7 @@ import (
 )
 
 func (e NotebookEntry) isObservation() bool {
-	if performKind(e.Action) != "" || sharedGame(e.Action) {
+	if performKind(e.Action) != "" || sharedGame(e.Action) || e.Action == SightFace {
 		return true // Shows and games, which those who were there share (shared_events.go).
 	}
 	switch e.Action {
@@ -95,6 +95,9 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	}
 	if sharedGame(fact.Action) {
 		return b.gameAct(fact, who, teller) // shared_events.go
+	}
+	if fact.Action == SightFace {
+		return b.fillPhrase("observed-face", who+" out and about", map[string]string{"who": who}) // faces_met.go
 	}
 	if kind := performKind(fact.Action); kind != "" {
 		doing := showDoing(kind)
@@ -387,6 +390,9 @@ func (b *Town) residentReport(scope Scope, speaker, listener string) spatialEffe
 		fact := entries[i]
 		if !fact.isObservation() || fact.Subject == listener || told[fact.SourceSequence] {
 			continue
+		}
+		if fact.Action == SightFace && !b.sawThemThen(speaker, listener, fact.Tick) {
+			continue // A face is news only to someone who was there too (faces_met.go).
 		}
 		view, err := b.Observe(scope, speaker)
 		if err != nil {

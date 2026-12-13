@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // NotebookEntry records firsthand observations and reports received in conversation.
@@ -483,6 +484,11 @@ func (b *Town) recordWitnesses(event Event) {
 	case "hobby_shown":
 		b.noteShowWitnesses(event) // hobby_show.go
 		return
+	case faceSeenKind:
+		for _, viewer := range strings.Fields(event.Payload.Viewers) {
+			b.appendSighting(viewer, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Action: SightFace})
+		}
+		return
 	case "actor_rested":
 		if b.Entities[event.ActorID].Seated {
 			return // Only sitting down is observable.
@@ -659,6 +665,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
 					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
 					return fmt.Errorf("invalid performance sighting for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case SightFace:
+				if !b.sized() || !b.isTownsfolk(e.Subject) || e.Target != "" {
+					return fmt.Errorf("invalid face sighting for %q at sequence %d", owner, e.SourceSequence) // faces_met.go
 				}
 			case ActionCards, ActionFootball:
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
