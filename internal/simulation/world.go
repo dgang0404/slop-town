@@ -58,6 +58,9 @@ const (
 
 type SpatialEntity struct {
 	Hobbies              []Hobby `json:",omitempty"` // Their interests, with private skill (hobbies.go).
+	CardsSkill           int     `json:",omitempty"` // Private skill at cards, from games finished (cards.go).
+	CardsSessions        int     `json:",omitempty"`
+	CardsTick            int64   `json:",omitempty"`
 	RequestedItem        string  `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
@@ -263,6 +266,7 @@ type Town struct {
 	Sworn             []string                    `json:",omitempty"` // Who has joined the law since the town was made (join_law.go).
 	Note              *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
+	Euchre            *EuchreTable                `json:",omitempty"` // A card game at a table, if one is being played (cards.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
@@ -924,6 +928,9 @@ func (b *Town) Validate() error {
 		if err := b.validHobbies(id, e); err != nil { // hobbies.go
 			return err
 		}
+		if err := b.validCardsSkill(id, e); err != nil { // cards.go
+			return err
+		}
 		if err := b.validVisitWarmth(id, e); err != nil { // visit_warmth.go
 			return err
 		}
@@ -1098,6 +1105,9 @@ func (b *Town) Validate() error {
 			e.Strides < 0 || e.Strides >= b.stridesPerLevel() || (e.Strides != 0 && (e.Kind != Actor || e.Fatigue == fatigueLimit)) {
 			return fmt.Errorf("invalid fatigue for %q", id)
 		}
+	}
+	if err := b.validEuchre(); err != nil { // cards.go
+		return err
 	}
 	return nil
 }

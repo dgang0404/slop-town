@@ -82,3 +82,29 @@ Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab85
 ### Merge notes
 
 Most of the rule is in `internal/simulation/hobby_practice.go`. The two additions in `outings.go` offer practice after the ordinary townsfolk and street-cast turns. There are no edits to `world.go` or `coordinator.go`. The SQLite dump adds 13 rows to `pattern` and one to `command_hint`, all in the final inserts of `internal/storage/lexicon/action_wording.sql`. The database was edited in place. Its other rows match the branch base.
+
+## Step 5 — euchre at a table
+
+### What was built
+
+People can play euchre at a table the town already has. The player stands at the bakery's second table, with three people free nearby, and offers a game. Each person says yes or no from how warm and outgoing they are. Townsfolk do not start a game on their own yet.
+
+Four players, two partnerships, the 24 cards from nine to ace, trump from the turned card and then by naming, the bowers, going alone, five tricks, and points to 10. If everyone passes both rounds, the dealer has to name a suit, so the hand is played. The same choices for the player and for everyone else. A careful person orders up only with more trump. A curious person goes alone more often. A higher intellect, or a higher hidden cards skill, makes a better card more likely. Shuffles and deals come from the seed.
+
+The cards skill is not a sixth hobby. Adding one would change which interests people are dealt, and the evening practice code is left as it is. The skill stays hidden. A finished game sets it to one, then it grows the way other skills do.
+
+A hand stays hidden until its owner plays a card or the card is turned up. The player sees their own hand, the turned card, and the cards on the table. A developer view can list every hand.
+
+Between plays, anyone at the table may say a short line. Everyone can say the plain ones. Intellect of 7 or more can mention a suit someone has shown out of, or that the other side has played a lot of trump. Charm of 7 or more can say “Lucky again.” after their own side has taken a trick, or draw a quiet player in. Coordination of 7 or more deals with a quick riffle. The line the player chooses, or one remark from the table, is an ordinary conversation with a friendly intent, so talk at the table counts the way other friendly talk does.
+
+The seats, the turns, the private hands and the talk are in `internal/simulation/cards.go`. Euchre's own rules are in `internal/simulation/euchre.go`. Bridge can be a later file on the same table: it would deal its own deck, bid, and score, and keep these seats, hands, turns and talk.
+
+### Checks
+
+A full hand stays legal, including following suit and the left bower. Scoring covers a march, a made bid, going alone, and a euchre. The same hand gives two people the same choices. Talk lines open from intellect, charm and coordination, and only from cards that have actually been seen. A game in progress saves and restores, and a repeated card does not load. The player's lines never name a hidden card. One game, played through, finishes and leaves a cards skill.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 26 minutes 7 seconds. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed all 16 printouts that have a `go run` command. Each transcript matched. `village-ordinary-play.md` has no such command. A new one, [town-42-euchre.md](../printouts/town-42-euchre.md), is one full game with talk, written after playing. Oskar and Lina Rossi play the clerk and the guest. The other side wins, 6 to 10.
+
+The new `pattern` rows are `euchre-offer`, `euchre-yes`, `euchre-no`, `euchre-lead`, `euchre-trick`, `euchre-out`, `euchre-heavy`, `euchre-lucky`, `euchre-draw`, `euchre-riffle`, `euchre-pass`, `euchre-order`, `euchre-alone`, `euchre-name`, `euchre-nothing`, `euchre-play`, `euchre-discard`, `fail-euchre` and `euchre-command-note`. The command note is also a `command_hint` for `euchre`. They were inserted into `words.sqlite3` in place. `cmd/sloptown/play.go` gained the help sentence, the `euchre` command, and the action name. `world.go` gained the hidden cards skill, the saved table, and the two checks that load them.

@@ -182,6 +182,7 @@ type EventPayload struct {
 	Goal              string         `json:",omitempty"` // The life goal that came true (goals.go).
 	Batch             int            `json:",omitempty"` // How a batch of bread turned out (work_outcomes.go).
 	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
+	Euchre            *EuchreTable   `json:",omitempty"` // A card game after this step, when one is being played (cards.go).
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 	Verdict           string         `json:",omitempty"` // How an accusation turned out (accuse.go).
 	Victim            string         `json:",omitempty"` // Who was hurt in a fight someone was taken away for (arrest.go).

@@ -308,6 +308,21 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			n.lastTold = told // A step that told nothing leaves the last one's lines as the last told.
 		}
 	}
+	if cmd.Action == simulation.ActionCards && strings.TrimSpace(turn.Message) != "" {
+		// A hand is a list, not one paragraph: the score, the trick, your
+		// cards and the numbered lines each stay on their own line.
+		if !continuing {
+			fmt.Fprintln(out)
+		}
+		fmt.Fprintln(out, strings.TrimSpace(turn.Message))
+		said := map[string]bool{}
+		for line := range strings.SplitSeq(turn.Message, "\n") {
+			said[strings.TrimSpace(line)] = true
+		}
+		lines = slices.DeleteFunc(lines, func(line string) bool {
+			return said[strings.TrimSpace(ansi.ReplaceAllString(line, ""))]
+		})
+	}
 	if len(lines) != 0 {
 		if !continuing {
 			fmt.Fprintln(out)

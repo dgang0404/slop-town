@@ -64,6 +64,13 @@ type NotebookEntry struct {
 // becomes visible on placement, before anyone else can act on the same tick.
 // A qualifying discreet take records the actor's practice on its event.
 func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline) error {
+	if event.Payload.Euchre != nil {
+		b.installEuchre(event.Payload.Euchre, event.Tick) // cards.go
+		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
+			effect.entityID = event.ActorID
+			effect.entity = b.Entities[event.ActorID]
+		}
+	}
 	firstMeeting := event.Kind == "actor_introduced" && !b.recognizes(event.Payload.Target, event.ActorID)
 	placesItem := event.Kind == "item_put" || event.Kind == "item_dropped"
 	if event.Kind == "item_taken_discreetly" {
@@ -147,6 +154,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.thankForWork(*event) // lend_a_hand.go
 	}
 	b.Entities[effect.entityID] = effect.entity
+	if event.Kind == "actors_conversed" && event.Payload.Euchre != nil && event.Payload.Euchre.Speaker != "" {
+		event.ActorID = event.Payload.Euchre.Speaker // The person at the table who spoke (cards.go).
+		event.Payload.Target = event.Payload.Euchre.SpokenTo
+	}
 	if event.Kind == "actors_conversed" {
 		b.takeOnWork(*event)   // After the speaker's own effect (lend_a_hand.go).
 		b.noteMention(*event)  // follow_up.go

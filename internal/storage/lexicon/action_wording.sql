@@ -1420,6 +1420,29 @@ INSERT INTO pattern VALUES ('hobby-command-note','spend time on one of your inte
 INSERT INTO command_hint(prefix,hint) SELECT 'practise',body FROM pattern WHERE id='hobby-command-note';
 
 INSERT INTO pattern VALUES
+ ('euchre-offer','Shall we play a hand of euchre?'),
+ ('euchre-yes','Yes, deal me in.'),
+ ('euchre-no','Not just now.'),
+ ('euchre-lead','Your lead.'),
+ ('euchre-trick','Nice trick.'),
+ ('euchre-out','{name} is out of {suit}.'),
+ ('euchre-heavy','{suit} look heavy over there.'),
+ ('euchre-lucky','Lucky again.'),
+ ('euchre-draw','Come on, {name}, your turn.'),
+ ('euchre-riffle','{name} deals with a quick riffle.'),
+ ('euchre-pass','I''ll pass.'),
+ ('euchre-order','Pick it up.'),
+ ('euchre-alone','I''ll go alone.'),
+ ('euchre-name','Make it {suit}.'),
+ ('euchre-nothing','Say nothing.'),
+ ('euchre-play','Play the {card}.'),
+ ('euchre-discard','Discard the {card}.'),
+ ('fail-euchre','There is no table free for cards.');
+
+INSERT INTO pattern VALUES ('euchre-command-note','offer a game of euchre, or take your turn');
+INSERT INTO command_hint(prefix,hint) SELECT 'euchre',body FROM pattern WHERE id='euchre-command-note';
+
+INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');
