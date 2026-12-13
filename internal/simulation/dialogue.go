@@ -208,6 +208,12 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		// Asking about a hobby, or answering an invitation, comes last too (hobby_share.go).
 		choices = append(choices, choice)
 	}
+	for _, choice := range b.showLines(view.ObserverID, listener) {
+		choices = append(choices, choice) // Answering a contest comes after that (hobby_show.go).
+	}
+	for _, choice := range b.readingLines(view.ObserverID, listener) {
+		choices = append(choices, choice) // A book, from a good reader (reading.go).
+	}
 	return choices
 }
 
@@ -503,6 +509,10 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply, x.Statement = b.hobbyYesReply(listener, speaker), line
 	case hobbyNoIntent:
 		x.Reply, x.Statement = b.hobbyNoReply(), line
+	case showYesIntent:
+		x.Reply, x.Statement = b.phrase("perform-yes-reply", "Good. I'll see you there."), line
+	case showNoIntent:
+		x.Reply, x.Statement = b.phrase("perform-no-reply", "Another time, then."), line
 	case helpIntent:
 		x.Reply, x.Request = b.helpReply(speaker, listener)
 	case workIntent:
@@ -511,6 +521,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply, x.Statement = b.likeReply(listener, line.Topic), line // follow_up.go
 	case thingIntent:
 		x.Reply, x.Statement = b.thingReply(speaker, listener), line // follow_up_thing.go
+	case mentionBook:
+		x.Reply, x.Statement = b.phrase("reading-mention-reply", "I'd like to hear about it sometime."), line // reading.go
 	case mindIntent:
 		x.Reply, x.Recalled, x.RecalledAt = b.mindReply(listener)
 	case breadIntent:

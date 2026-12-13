@@ -166,7 +166,10 @@ func (b *Town) takenAway(event Event) {
 		o := b.Entities[offender]
 		o.Placement = Placement{Cell: event.Payload.Destination}
 		o.HeldUntil = event.Tick + event.Payload.Delta
-		o.Seated, o.HiddenBehind, o.BusyWith, o.BusyUntil = false, "", "", 0
+		if o.BusyWith == ActionStudy && o.ReadingFrom != 0 {
+			b.finishStudy(offender, &o, event.Tick) // Count the sitting cut short (reading.go).
+		}
+		o.Seated, o.HiddenBehind, o.BusyWith, o.BusyUntil, o.ReadingFrom = false, "", "", 0, 0
 		b.Entities[offender] = o
 	}
 	// In a sized town, those beside the arrest see it before the

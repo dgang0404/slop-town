@@ -70,6 +70,9 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if perception, err := storage.TownPerception(*path, scope, *actor); err == nil && perception > 0 {
 			fmt.Fprintf(stdout, "Perception: %d of 10.\n", perception)
 		}
+		if hands, err := storage.TownCardHands(*path, scope, *actor); err == nil && hands != "" {
+			fmt.Fprintln(stdout, hands)
+		}
 		if fighting, master, err := storage.TownFighting(*path, scope, *actor); err == nil && fighting > 0 {
 			fmt.Fprintf(stdout, "Fighting: %d of 10.\n", fighting)
 			if master {

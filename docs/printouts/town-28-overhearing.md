@@ -12,6 +12,10 @@ From food and sleep step 8 (11 December 2026), seeing an arrest is a moment of t
 
 **Recorded again on 12 December 2026** from the same commands, after families began to chat at home: Leila Kowalski no longer slips when asked what she saw. A slip is rolled on each event's place in the record, so more talk elsewhere changes it. The "conscience caught" heading now opens chapter 3 instead of closing chapter 2. Samuel and Maya Kim are now in their living room together when the player calls.
 
+**Recorded again on 13 December 2026** from the same commands, after a kickabout can start on its own. A game elsewhere adds an event, and a slip is rolled on each event's place in the record, so Leila Kowalski's face slips again when she gives her alibi. The "conscience caught" heading closes chapter 2 once more.
+
+**Recorded again on 13 December 2026** from the same commands, after reading and study: a sitting elsewhere changes the place of each event in the record, so Leila Kowalski's face no longer slips when she gives her alibi, and the conscience-caught heading opens chapter 3 again.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-28-overhearing.txt](scripts/town-28-overhearing.txt). To play it again:
 
 ```

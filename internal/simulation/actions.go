@@ -62,6 +62,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, h := range b.Entities[actorID].Hobbies {
 		offer(hobbyAction(h.Kind), ActionArgs{})
 	}
+	if b.cardsOffered(actorID) {
+		add(ActionCards, ActionArgs{}) // cards.go
+	}
+	if b.bridgeOffered(actorID) {
+		add(ActionBridge, ActionArgs{}) // bridge_play.go
+	}
 	offer(ActionSleep, ActionArgs{})
 	offer(ActionNap, ActionArgs{}) // sleep_length.go
 	for _, target := range view.Targets {
@@ -144,6 +150,15 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	if b.Entities[actorID].HiddenBehind != "" {
 		offer(ActionEmerge, ActionArgs{})
+	}
+	if b.performOffered(actorID) {
+		add(ActionPerform, ActionArgs{}) // hobby_show.go. Last, so it does not renumber the others.
+	}
+	if b.footballOffered(actorID) {
+		add(ActionFootball, ActionArgs{}) // football.go. Last, so it does not renumber the others.
+	}
+	if b.sized() && b.readingSpot(actorID, b.Entities[actorID]) && b.readingFree(actorID) {
+		add(ActionStudy, ActionArgs{}) // reading.go. Last, so it does not renumber the others.
 	}
 	return options, nil
 }

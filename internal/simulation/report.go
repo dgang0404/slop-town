@@ -47,6 +47,9 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	if fact.Action == ActionRest {
 		return b.fillPhrase("observed-rest", who+" sit down", map[string]string{"who": who})
 	}
+	if fact.Action == ActionStudy {
+		return b.fillPhrase("observed-reading", who+" reading", map[string]string{"who": who}) // reading.go
+	}
 	if fact.Action == SightKindness {
 		return b.helpPhrase(fact, me, you) // reputation.go
 	}
@@ -86,6 +89,14 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	}
 	if fact.Action == SightExpression {
 		return b.observedExpressionPhrase(who, fact.Expression)
+	}
+	if kind := performKind(fact.Action); kind != "" {
+		doing := showDoing(kind)
+		if fact.Target != "" {
+			other := b.theName(fact.Target)
+			return b.fillPhrase("observed-show-two", who+" and "+other+" "+doing, map[string]string{"who": who, "other": other, "doing": doing})
+		}
+		return b.fillPhrase("observed-show", who+" "+doing, map[string]string{"who": who, "doing": doing})
 	}
 	if kind := fact.Action.Hobby(); kind != "" {
 		return b.fillPhrase("observed-hobby", who+" practise "+kind, map[string]string{"who": who, "hobby": kind})

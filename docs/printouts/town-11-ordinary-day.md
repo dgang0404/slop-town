@@ -4,7 +4,7 @@
 
 The base game with no mod, on a town that isn't the seed-42 village. The workplace is a confectionery, and the street also has a bookshop, a sweet shop and a police station. Nobody dies and nobody asks for anything. It was played at version 240 to read the everyday wording on its own, replayed at version 244, when eating came in, to eat the apple for breakfast, at version 245, when the laying coop came in, to take a bacon egg for lunch, and at version 253 for the street cast's nights. It was played again at the old-save clean-up (11 December 2026), at version 269: since the police station came, Oluwaseun Chowdhury is its constable and Ama Lindqvist keeps the sweet shop.
 
-The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket and eats it, walks over to the laying coop and examines it (“two pot pie eggs, a bacon egg, a sausage egg, …, a hen, a pig and a sheep dozing in the straw behind it”) and takes a bacon egg, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they crack open the bacon egg for lunch and go into the sweet shop to ask Ama Lindqvist how he's holding up (“Doing all right, thank you. Keeping busy!”), and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” (“Nothing comes to mind.”) and whether it isn't odd, a pig laying a ham egg (“I don't mind a bit. Saves on the cooking.”). From the bookshop's door the mint planter is out of sight on the longer street, so they walk back past the table to it, find it damp, and wait out the afternoon. By evening it's putting out new leaves. They go home late in the evening, sleep and wake in the small hours. Out on the street at six past four, the table is empty: the clerk and the guest, like the chef and the salesperson, have flats on the street and are home in bed. The player goes back to bed, wakes at a quarter past twelve, hungry, and finds the clerk and the guest back at the table.
+The player, Ravi Nakamura, asks the salesperson how they're holding up, takes the apple from the food basket and eats it, walks over to the laying coop and examines it (“two pot pie eggs, a bacon egg, a sausage egg, …, a hen, a pig and a sheep dozing in the straw behind it”) and takes a bacon egg, looks into the confectionery and waters the dry mint planter. At the table they offer the clerk a hand (“Not right now, thanks.”) and ask the guest how they're holding up. The guest doesn't answer straight away. After waiting until noon they crack open the bacon egg for lunch and go into the sweet shop to ask Ama Lindqvist how he's holding up (“Doing all right, thank you. Keeping busy!”), and into the bookshop to ask Aisha Delacroix, “What have you seen around here?” (“Nothing comes to mind.”) and whether it isn't odd, a pig laying a ham egg (“I don't mind a bit. Saves on the cooking.”). From the bookshop's door the mint planter is out of sight on the longer street, so they walk back past the table to it, find it damp, and wait out the afternoon. While they wait until evening they see the guest dancing. By evening the planter is putting out new leaves. They go home late in the evening, sleep and wake in the small hours. Out on the street at six past four, the table is empty: the clerk and the guest, like the chef and the salesperson, have flats on the street and are home in bed. The player goes back to bed, wakes at a quarter past twelve, hungry, and finds the clerk and the guest back at the table.
 
 Reading this day turned up three fixes:
 - **Version 238:** a long wait or walk no longer repeats, on its next step, a line it has just told. Before, the workers pottering in the doorway were placed “To the south” twice in a row, and Aisha Delacroix “drew closer” twice.
@@ -13,6 +13,8 @@ Reading this day turned up three fixes:
 
 Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken up in the [food and sleep plan](../plans/food-and-sleep.md):
 - The day's talk isn't a moment of the story, so the book tells a sociable day as quiet stretches: “Nothing happened all morning on the street.”, on a morning of eating, two talks and the coop.
+
+**Recorded again on 13 December 2026** from the same commands, after reading and study: Aisha Delacroix is reading in the bookshop when the player goes in.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
@@ -395,7 +397,7 @@ You go out onto the street.
 
 > go into the bookshop
 
-You go into the bookshop.
+You go into the bookshop. You see Aisha Delacroix reading.
   • To the east: a table.
   • Beside you: Aisha Delacroix.
 
@@ -529,6 +531,7 @@ The day so far: Nothing happened all morning on the street.
 > wait until evening
 
 You wait.
+You see the guest dancing.
 It is evening now. The mint planter is now putting out new leaves.
   • Inside the confectionery: the chef and the salesperson.
   • Aisha Delacroix comes back into view, to the south.
