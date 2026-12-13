@@ -769,3 +769,36 @@ Printouts recorded again:
 
 Checks: `go test -p 1 -timeout=60m ./...` passed except for two tests, which were taught that someone looking for a friend can go into the bakery or a shop: `TestTownsfolkVisitTheTown` and `TestADayAtWork`. Both pass on their own. The smoke hash is unchanged, and all printouts replay.
 
+#### Story pulls: trust fades more slowly (13 December 2026)
+
+Why trust fell from 30 pairs to 13 once friends went looking for each other: trust grows only when someone tells you about something you saw or heard yourself, and each step faded after a day. Over three weeks on seed 7 every account that checked out was within a family, at home, before friends went looking and after. Taking people out of the house cut talk at home from about 40 a day to 25, so family trust ebbed faster. It was already ebbing before, from 292 steps of trust to 199.
+
+The owner's decision: trust fades as liking does, a seeded four to eight days a step for each person, apart from their liking (`trustStepOf` in `fading.go`). Distrust fades the same way, so a lie is forgiven more slowly too. The starting family bonds keep their first timer of a day, as liking's do.
+
+Three weeks on seed 7 again:
+- trusting pairs went from 29 to 38, against 29 to 13 before the change;
+- steps of trust went from 286 to 324, against 286 to 105;
+- liking was unchanged, and the well-liked goal still came true, on day 18.
+
+Still open: no account outside a family checks out, because friends pass on what they saw apart. So the trusted goal can't come true outside a household; the best hopeful has four trusting them all three weeks. Letting a word check out between people who were at the same place is the next thing to consider.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed, every printout replays unchanged, and the smoke hash is unchanged. `TestFriendshipsHoldAndWatchfulness` now also checks the trust range, that it varies, and that it's set apart from liking.
+
+#### Story pulls: shared events, and “Did you see that?” (13 December 2026)
+
+Why no word checked out outside a family: in six days on seed 7, friends passed on 27 accounts. All were small doings by others, a door or someone sitting down, a median of 7½ hours old, and seen apart. Townsfolk out and about noted only 34 sights of people outside their family in two days, so friends at the café had nothing in common to tell.
+
+The owner's decisions:
+- **Shared events** (`shared_events.go`). A game of cards or a kickabout played to the end is noted by everyone who played and everyone who could see a player. A show was already noted by those who watched it (`hobby_show.go`). Shows and games can now be passed on like any other sight. A watcher says "I saw Hana and Ravi playing cards"; someone who played says "I played cards with Hana and Ravi", from the lexicon. When it's told to someone else who was there, it checks out and trust grows. Seen again through its last few turns, the same game is noted once.
+- **“Did you see that?”** (`sawTogether` in `small_talk.go`). Two people who chatted and are still within talking reach may chat again sooner than the usual gap: after each person's seeded quarter to three quarters of an hour, if they've seen something since that they haven't mentioned, and within three hours of the chat. What they pass on is chosen as always: the latest sight.
+
+Three weeks on seed 7:
+- Liking outside families rose to 9–10 pairs; trusting pairs ended at 37, and steps of trust at 333.
+- **Still no account outside a family checked out.** Shows and games are rare in this town: on most days nobody noted one, and never more than four notes in a day among about 200 people. So the rule works (`TestAGameBothPlayedChecksOut`), but there's too little for it to work on.
+
+Next: what people see of each other where they meet, such as who was at the café this morning. That's needed before trust can grow between friends. It's for the owner to decide, because it adds a note for each person seen, each day.
+
+Printouts: town-28-talking was recorded again: one of the family chats again sooner, so Noah Kim is already beside the player when the script asks to talk to him. All the others replay unchanged, and the smoke hash is unchanged.
+
+Checks: the full suite found 17 tests failing. In 16 of them, a save with a game in it wouldn't restore, because the save checker didn't know the new notes; it now checks that a game note names other people and not the owner. The other, `TestTownsfolkMakeSmallTalk`, now allows a second chat within the gap when it's “Did you see that?”. All 17 pass when rerun on their own, and every other package passed. The next full run comes with the next step.
+

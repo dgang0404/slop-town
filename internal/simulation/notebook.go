@@ -410,6 +410,7 @@ func (b *Town) overhearCheckIn(event Event, heard NotebookEntry) {
 
 func (b *Town) recordWitnesses(event Event) {
 	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target}
+	b.noteGameWitnesses(event) // A game played to the end (shared_events.go).
 	switch event.Kind {
 	case "actors_conversed", "call_answered":
 		x := event.Payload.Dialogue
@@ -665,6 +666,11 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
 					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
 					return fmt.Errorf("invalid performance sighting for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case ActionCards, ActionFootball:
+				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
+					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
+					return fmt.Errorf("invalid game sighting for %q at sequence %d", owner, e.SourceSequence) // shared_events.go
 				}
 			case SightFall:
 				if !b.sized() || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {

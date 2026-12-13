@@ -14,6 +14,8 @@ The day's story keeps only the first of the four words of sympathy: “Word came
 
 **Recorded again on 12 December 2026** from the same commands, after families began to chat at home: only the people on the last map have moved.
 
+**Recorded again on 13 December 2026** from the same commands, after shared events and “Did you see that?” ([narration plan](../plans/narration-engine.md)): one of the family chats again sooner at home, so Noah Kim is already beside the player when the script asks to talk to him, and the script's “walk to Noah Kim” finds the player already there.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
 ```
@@ -210,16 +212,27 @@ You're hungry.
   • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), and Samuel Kim (Pablo Kim's child).
 
 @a    . . . .
-a     . # ? ?
-*a    * # ? ?
+aa    . # ? ?
+*     * # ? ?
 ****c . ? ? ?
 
 > talk to noah kim
-They're too far away to talk to. Walk over to them first.
+What do you say?
+  1. Hard news about Pablo.
+  2. Hello.
+  3. How are you holding up?
+  4. What have you seen around here?
+  5. What did you see last night?
+  6. Is there anything I can help you with?
+  7. What's been on your mind lately?
+  8. I'm sorry if I upset you.
+  9. Have you had a chance to talk with anyone lately?
+  10. What have you heard from other people?
+  11. What sounds have you heard lately?
+Enter a number, or type cancel or another command to move on.
 
 > walk to noah kim
-
-You reach Noah Kim. Noah Kim looks up and sees it's you.
+You are already within reach of Noah Kim.
 
 > talk to noah kim
 What do you say?

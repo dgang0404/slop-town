@@ -1553,3 +1553,8 @@ INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');
+
+INSERT INTO pattern VALUES
+ ('observed-game-pair','{who} and {other}'),
+ ('observed-game','{named} playing {what}'),
+ ('observed-game-played','played {what} with {named}');

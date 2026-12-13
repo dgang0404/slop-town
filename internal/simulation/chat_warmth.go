@@ -50,7 +50,7 @@ func (b *Town) chatWarmth(e Event) {
 		them.AffectionFade = b.renewed(them.AffectionFade, them.Affection, speaker, b.affectionStepOf(listener))
 	}
 	if them.Trust[speaker] > 0 && them.TrustFade[speaker] > 0 {
-		them.TrustFade = b.renewed(them.TrustFade, them.Trust, speaker, b.trustStep()) // Keeping in touch keeps trust; deeds build it.
+		them.TrustFade = b.renewed(them.TrustFade, them.Trust, speaker, b.trustStepOf(listener)) // Keeping in touch keeps trust; deeds build it.
 	}
 	b.Entities[listener] = them
 	readiness := chatWarmMin + int(seededSample(b.Seed, "chat/warm/"+listener, 0)%(chatWarmMax-chatWarmMin+1))
