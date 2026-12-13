@@ -121,3 +121,7 @@ In Chrome, a browser command read the clock, a grouped Walk to targeted an obser
 
 `go test ./internal/view/` and `go vet` passed.
 
+
+## No banner while playing (13 December 2026)
+
+The owner's decision: the game's name isn't shown on the page while playing. "Slop Town" stays as the browser tab's title. The top bar keeps just the clock and a smaller Art credits button, which gives the panels about 40 pixels more. Checked in headless Chrome at 1300 and 420 pixels wide; `go test ./internal/view/` passed.
