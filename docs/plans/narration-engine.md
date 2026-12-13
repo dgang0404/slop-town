@@ -769,3 +769,17 @@ Printouts recorded again:
 
 Checks: `go test -p 1 -timeout=60m ./...` passed except for two tests, which were taught that someone looking for a friend can go into the bakery or a shop: `TestTownsfolkVisitTheTown` and `TestADayAtWork`. Both pass on their own. The smoke hash is unchanged, and all printouts replay.
 
+#### Story pulls: trust fades more slowly (13 December 2026)
+
+Why trust fell from 30 pairs to 13 once friends went looking for each other: trust grows only when someone tells you about something you saw or heard yourself, and each step faded after a day. Over three weeks on seed 7 every account that checked out was within a family, at home, before friends went looking and after. Taking people out of the house cut talk at home from about 40 a day to 25, so family trust ebbed faster. It was already ebbing before, from 292 steps of trust to 199.
+
+The owner's decision: trust fades as liking does, a seeded four to eight days a step for each person, apart from their liking (`trustStepOf` in `fading.go`). Distrust fades the same way, so a lie is forgiven more slowly too. The starting family bonds keep their first timer of a day, as liking's do.
+
+Three weeks on seed 7 again:
+- trusting pairs went from 29 to 38, against 29 to 13 before the change;
+- steps of trust went from 286 to 324, against 286 to 105;
+- liking was unchanged, and the well-liked goal still came true, on day 18.
+
+Still open: no account outside a family checks out, because friends pass on what they saw apart. So the trusted goal can't come true outside a household; the best hopeful has four trusting them all three weeks. Letting a word check out between people who were at the same place is the next thing to consider.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed, every printout replays unchanged, and the smoke hash is unchanged. `TestFriendshipsHoldAndWatchfulness` now also checks the trust range, that it varies, and that it's set apart from liking.
