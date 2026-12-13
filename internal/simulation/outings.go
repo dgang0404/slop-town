@@ -184,6 +184,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	b.wakeUp(clock.Tick())                                     // Those whose night is over wake (night.go).
 	b.stopToTalk(primary, clock.Tick())                        // Someone spoken to stops a while (talk_pause.go).
 	faces := b.noticeRegulars(clock.Tick())                    // Faces seen at the same place (regulars.go).
+	b.fadeDrawn(clock.Tick())                                  // courtship.go
 	events, err := b.applyFaces(primary, events, clock, faces) // faces_met.go
 	if err != nil {
 		return nil, nil, err
@@ -232,6 +233,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.smallTalk(primary.Scope, id, clock.Tick(), effect) // small_talk.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)               // cards_gather.go
 			effect = b.footballTurn(id, clock.Tick(), effect)             // football.go
+			effect = b.courtshipTurn(id, clock.Tick(), effect)            // courtship.go
 		}
 		if effect.kind == "" {
 			continue

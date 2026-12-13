@@ -323,11 +323,12 @@ func (b *Town) validFamilies() error {
 		if e.Partner == "" && !e.Married && len(e.Parents) == 0 {
 			continue
 		}
-		if !b.sized() || !b.isTownsfolk(id) {
+		if !b.sized() || (!b.isTownsfolk(id) && id != b.playerID()) {
 			return fmt.Errorf("invalid family for %q", id)
 		}
 		p := b.Entities[e.Partner]
-		if e.Partner != "" && (!b.isTownsfolk(e.Partner) || p.Partner != id || p.Married != e.Married || len(e.Parents) > 0) {
+		ok := e.Partner != "" && (b.isTownsfolk(e.Partner) || e.Partner == b.playerID())
+		if e.Partner != "" && (!ok || p.Partner != id || p.Married != e.Married || len(e.Parents) > 0) {
 			return fmt.Errorf("invalid partner for %q", id)
 		}
 		if e.Married && e.Partner == "" {

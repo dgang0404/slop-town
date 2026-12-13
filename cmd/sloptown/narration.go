@@ -161,6 +161,10 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			lines = append(lines, n.town.ReadingSightLine(event.Actor.Ref))
 			continue
 		}
+		if event.Action == simulation.ActionWalkOut && n.town != nil {
+			lines = append(lines, n.town.WalkOutSightLine(event.Actor.Ref, event.Target.Ref))
+			continue
+		}
 		switch event.Action {
 		case simulation.SightHandMovement:
 			phrase := event.HandMovementPhrase()

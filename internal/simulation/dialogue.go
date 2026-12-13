@@ -214,6 +214,9 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	for _, choice := range b.readingLines(view.ObserverID, listener) {
 		choices = append(choices, choice) // A book, from a good reader (reading.go).
 	}
+	for _, choice := range b.walkOutLines(view.ObserverID, listener) {
+		choices = append(choices, choice) // courtship.go
+	}
 	return choices
 }
 
@@ -439,6 +442,10 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 		}
 		if line.Intent == confrontIntent {
 			return b.confront(view, listener, line)
+		}
+		if line.Intent == walkOutIntent {
+			p := Proposal{Scope: view.Scope, Action: ActionWalkOut, Args: ActionArgs{Target: listener, Said: choice.Words}}
+			return b.planWalkOut(view, b.Entities[view.ObserverID], p)
 		}
 		if line.Intent == "pick_up" {
 			return b.pickUpCheckIn(view, listener, choice)

@@ -249,7 +249,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if b.ContentVersion < questVersion {
 			return spatialEffect{}, b.actionUnavailable("fail-nothing-to-use", "There's nothing to use here.")
 		}
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest, ActionWalkOut:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -284,6 +284,10 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionArrest {
 		return b.arrestBy(view, actor, args.Target) // join_law.go
+	}
+	if action == ActionWalkOut {
+		p.Args.Target = args.Target
+		return b.planWalkOut(view, actor, p) // courtship.go
 	}
 	if action == ActionGive {
 		return b.give(view.ObserverID, actor, args.Target, args.Container)

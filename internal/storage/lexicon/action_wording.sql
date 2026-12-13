@@ -1537,6 +1537,19 @@ INSERT INTO pattern VALUES ('reading-command-note','settle down to read, at home
 INSERT INTO command_hint(prefix,hint) SELECT 'study',body FROM pattern WHERE id='reading-command-note';
 
 INSERT INTO pattern VALUES
+ ('walk-out-ask','Would you walk out with me?'),
+ ('walk-out-yes','Yes. I''d like that.'),
+ ('walk-out-no','I don''t think so.'),
+ ('walk-out-did','{who} and {other} start walking out together.'),
+ ('walk-out-seen','You see {who} and {other} walking out together.'),
+ ('walk-out-journal','I saw {who} and {other} walking out together.'),
+ ('observed-walk-out','{who} and {other} walking out together'),
+ ('fail-walk-out','There''s nobody here to walk out with.');
+
+INSERT INTO pattern VALUES ('walk-out-command-note','ask someone to walk out together');
+INSERT INTO command_hint(prefix,hint) SELECT 'walk out',body FROM pattern WHERE id='walk-out-command-note';
+
+INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');

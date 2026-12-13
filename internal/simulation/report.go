@@ -53,6 +53,10 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	if fact.Action == ActionStudy {
 		return b.fillPhrase("observed-reading", who+" reading", map[string]string{"who": who}) // reading.go
 	}
+	if fact.Action == ActionWalkOut {
+		other := b.personName(fact.Target)
+		return b.fillPhrase("observed-walk-out", who+" and "+other+" walking out together", map[string]string{"who": who, "other": other})
+	}
 	if fact.Action == SightKindness {
 		return b.helpPhrase(fact, me, you) // reputation.go
 	}

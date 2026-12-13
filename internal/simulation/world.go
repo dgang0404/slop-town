@@ -228,6 +228,11 @@ type SpatialEntity struct {
 	DayStart             dayMark          `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
+	DrawnTo              map[string]int   `json:",omitempty"` // Hidden closeness toward someone, 1 to 10 (courtship.go).
+	DrawnDay             map[string]int64 `json:",omitempty"` // The last day that feeling grew.
+	DrawnMet             map[string]int64 `json:",omitempty"` // The last day they met this person.
+	DrawnFade            map[string]int64 `json:",omitempty"` // The last day that feeling cooled.
+	WalkedDay            int64            `json:",omitempty"` // The day they started walking out in play. Zero for a couple the seed made.
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
 	Gone                 bool             `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
 	Food                 bool             `json:",omitempty"` // Something to eat (eating.go).
@@ -1066,6 +1071,9 @@ func (b *Town) Validate() error {
 		}
 		if !b.validAffection(id, e) {
 			return fmt.Errorf("invalid affection for %q", id)
+		}
+		if err := b.validDrawn(id, e); err != nil {
+			return err
 		}
 		if err := b.validHalfWarm(id, e); err != nil {
 			return err

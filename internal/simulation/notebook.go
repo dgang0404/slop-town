@@ -474,6 +474,8 @@ func (b *Town) recordWitnesses(event Event) {
 			b.appendSighting(entry.Target, entry)
 		}
 		return
+	case "walked_out":
+		entry.Action = ActionWalkOut // courtship.go
 	case "studied":
 		entry.Action = ActionStudy // reading.go
 	case "hobby_practised":
@@ -519,7 +521,7 @@ func (b *Town) recordWitnesses(event Event) {
 		return
 	}
 	for id, e := range b.Entities {
-		if !e.aware() || id == event.ActorID {
+		if !e.aware() || id == event.ActorID || (entry.Action == ActionWalkOut && id == entry.Target) {
 			continue
 		}
 		view, err := b.sightOf(event.Scope, id)
@@ -660,6 +662,11 @@ func (b *Town) validateNotebooks(tick int64) error {
 			case hobbyAction("painting"), hobbyAction("yo-yo"), hobbyAction("dancing"), hobbyAction("whittling"), SightForms, ActionStudy:
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid forms sighting for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case ActionWalkOut:
+				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target == "" || e.Target == owner ||
+					b.Entities[e.Target].Kind != Actor {
+					return fmt.Errorf("invalid walking-out sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case performAction("painting"), performAction("yo-yo"), performAction("dancing"), performAction("whittling"), performAction("music"):
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
