@@ -17,6 +17,10 @@ Rolls and wounds ([law and combat, step 2](../plans/law-and-combat.md)), and the
 
 **Still to fix.** The player has no way yet to see how hurt they still are after the fight.
 
+**Recorded again on 12 December 2026** from the same commands, after days off came in: Luis Kowalski has the day off and stays longer at the bakery, where the journal hears him check in on Imani Kowalski. The constable still comes.
+
+**Recorded again on 12 December 2026**, after families began to chat at home: the journal no longer hears Luis Kowalski check in on Imani Kowalski.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-a-fight.txt](scripts/town-42-a-fight.txt). To play it again:
 
 ```
@@ -227,8 +231,6 @@ You stop waiting. Marcus Haddad passes close by.
 You wait.
 Luis Kowalski goes out of sight.
 Marcus Haddad goes out of sight.
-Luis Kowalski comes back into view, in the bakery doorway.
-Luis Kowalski goes out of sight.
 Marcus Haddad comes back into view, in the bakery doorway.
 Marcus Haddad goes out of sight.
   • In the bakery doorway: the baker and the porter.
@@ -240,6 +242,7 @@ You stop waiting. Imani Kowalski passes close by.
 > go into the bakery
 
 You walk toward the bakery.
+  • Inside the bakery: Luis Kowalski.
 You reach the bakery doorway.
   • Outside on the street: Imani Kowalski.
 You enter the bakery.
@@ -250,6 +253,7 @@ You enter the bakery.
 You wait.
 Imani Kowalski goes out of sight.
 You notice Oskar Haddad outside on the street, a familiar face (married to Marcus Haddad, a trans woman).
+Luis Kowalski goes out of sight.
 Oskar Haddad goes out of sight.
 You don't feel so low any more.
 You stop waiting. You catch a few words nearby, but not who said them.

@@ -12,6 +12,8 @@ The confectionery's chef, who isn't grieving, offers news of a knock (the player
 
 The day's story keeps only the first of the four words of sympathy: “Word came that Pablo Kim had died. Noah Kim let me into their home. I told Noah Kim I was sorry for their loss.”
 
+**Recorded again on 12 December 2026** from the same commands, after families began to chat at home: only the people on the last map have moved.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
 ```
@@ -208,8 +210,8 @@ You're hungry.
   • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), and Samuel Kim (Pablo Kim's child).
 
 @a    . . . .
-.     . # ? ?
-*aa   * # ? ?
+a     . # ? ?
+*a    * # ? ?
 ****c . ? ? ?
 
 > talk to noah kim

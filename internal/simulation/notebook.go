@@ -512,6 +512,9 @@ func (b *Town) recordWitnesses(event Event) {
 			(entry.Container != "" && !view.hasTarget(entry.Container)) {
 			continue
 		}
+		if entry.Action.Hobby() != "" && b.sawPracticeLately(id, entry) {
+			continue // Still at it: seen once (hobby_trip.go).
+		}
 		b.appendSighting(id, entry)
 	}
 }

@@ -679,3 +679,50 @@ Printouts: town-42-large-first-day changed (two overheard chats in the look-back
 Checks: `TestTownsfolkMakeSmallTalk` (a day on seed 7: four chats and two meetings among townsfolk, no pair again within four hours, the save restores) and the talk, visit, wait and grief tests pass. The full `go test -timeout=45m ./...` passed (simulation 1669 s). The three-week measurement is running and goes in the next entry.
 
 Three weeks on seed 7 with small talk: townsfolk had 2 to 7 chats a day among themselves and about one introduction a day. Liking pairs still settled at 26 from day 8 (the family floor), trusting pairs fell from 26 to 2 between days 7 and 10 and reached 0, and no goal was met. The best hopeful to be well liked had one person liking them. Townsfolk still go on only one outing a day and spend about two-thirds of their waking time at home, so they rarely share a place long enough to talk. The owner's idea is the next step: small trips in town for hobbies, and days off. The steep fall in trust around days 8 to 10 needs a look of its own.
+
+#### Story pulls: hobby trips in town (12 December 2026)
+
+The owner's idea: small trips in town to do hobbies, never out of town (`hobby_trip.go`).
+- **When.** On each evening, at a seeded time from 17:00 to 19:30, a townsperson at home with nothing else on may go out. The chance is seeded per person at about 14 to 70 in 100, and is higher for the curious and the outgoing. Nobody goes while on shift, still on the day's outing, or grieving. Until a mystery's crime has happened, its victim and culprit keep to its plan instead.
+- **Where.** Each hobby has its own spot in town, in front of one business and picked by the seed, so people who share a hobby gather in the same place.
+- **What.** They stay a seeded 45 to 120 minutes, now and then practising, with free moments between for small talk. They are home by 21:00.
+- **Seen once.** Someone who saw a person start practising a hobby doesn't note it again while they keep at it, within two hours. Before this, each new session printed "You see Caspian Osei practising yo-yo." again.
+- **Grief remembers.** A mourner who greets someone with what they saw last night now comes back to the one they lost first. Busier evenings had pushed "At 19:19, I saw Pablo go out." out of the seed-28 witness's greeting.
+
+Four days on seed 7: 7 of 18 townsfolk went out on an evening, all reached their spot, and the dancers shared theirs three or four at a time. Townsfolk talks rose to 5 to 12 a day. Townsfolk were still at home for 88% of their waking minutes, so the day's routine is the larger gap. Days off are the next step.
+
+Three weeks on seed 7 with trips: townsfolk talks of 6 to 14 a day, but liking still settled at 26 pairs and trust reached 0 by day 13. No goal was met.
+
+#### Story pulls: days off (12 December 2026)
+
+The owner's request (`days_off.go`): everyone in a sized town has one or two free days in each seven, picked by the seed, so not everyone has the same days.
+- **Off work.** On a free day, a worker doesn't go to work and plans the day by their needs like anyone else, as long as someone else at their place is working that day. So the police station always has a constable on, and a place's only worker keeps working until the town has a week with a quiet Sunday. A first try let both constables take day 1 off, and nobody stopped the fight in town-42-a-fight. The law always wins, so this rule fixes that.
+- **A day out.** On a free day anyone, worker or not, goes out a second time in the afternoon (setting off between 13:00 and 16:30, seeded), once back from the first outing. Their visits last a seeded 60 to 150 minutes, not the errand's 10 to 30.
+
+Four days on seed 7 with trips and days off: three or four townsfolk went out a second time each day, and talks among townsfolk rose to 9 to 18 a day. The share of waking minutes spent at home only fell from 88% to 86%, because ordinary days are still one errand of 10 to 30 minutes and only 2 of the 18 townsfolk have jobs (5 are children). The friendship numbers are the next question for the owner. Liking counts from level 3. A friendly talk warms someone 10 to 25 times in 100, and a step fades in one to two days, so a pair has to talk most days to climb. Family trust starts high and fades a step a day, while small talk doesn't happen at home, so nothing renews it. That is the steep fall around days 8 to 10.
+
+Printouts recorded again (with hobby trips and days off together):
+- town-42-base-game, town-42-magic and town-42-the-culprit-taken: two townsfolk practising nearby in the evening, seen once each, and Luis Moreau on his day off staying longer at the bakery;
+- town-42-a-fight and town-42-taken-away: Luis Kowalski on his day off;
+- town-42-large-first-day: with a changed script. Its café waiter and one tailor now have day 1 off, so the old script asked after people who weren't there. The player now looks around the empty café and talks with Esther Chowdhury at the tailor's.
+
+Every other printout replays exactly. The seed-28 overhearing printout matches its committed form again.
+
+Checks: `go test -timeout=45m ./...` passed after two tests were taught days off (a helper on their day off doesn't come in; a free day's afternoon outing brings a second homecoming and a longer visit). The smoke hash is unchanged. All printouts replayed.
+
+#### Story pulls: family talk at home and warmer friendly talk (12 December 2026)
+
+The owner's decision, after the three-week measurement above:
+- **Family talk at home** (`small_talk.go`): small talk now also happens at home between people who live there, both at home. A guest in someone's home is still a visit, not small talk (`talkSpot`).
+- **Warmer friendly talk** (`chat_warmth.go`): a friendly talk warms the listener a seeded 30 to 50 times in 100, up from 10 to 25. It is still more if they're warm and half if they're prickly.
+
+In one day on seed 7, talks among townsfolk rose from 4 to 66, and 34 of those were family at home. Over three weeks on seed 7, there were 38 to 70 talks a day. Liking held at 26 to 31 pairs, against 26 before. Trust held at 25 to 33 pairs, where before it fell to 0 by day 13. Still no goal was met. The best hopefuls stay at 4 trusting them and 1 or 2 liking them: the people they live with. Being trusted needs half to two thirds of the street. Townsfolk still meet few people outside their home, so the next question is how acquaintance spreads beyond family and neighbours.
+
+Printouts recorded again:
+- town-28-overhearing: Leila Kowalski no longer slips when asked what she saw, because a slip is rolled on each event's place in the record. The "conscience caught" heading moves to chapter 3.
+- town-28-talking: people on the last map moved.
+- town-42-a-fight: one journal line about Luis Kowalski is gone.
+- town-42-large-first-day: one passing look is gone.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed (simulation 2054 s), run one package at a time because the machine was short of memory. The smoke hash is unchanged, and all printouts replayed.
+

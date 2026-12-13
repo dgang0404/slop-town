@@ -15,6 +15,8 @@ The mystery's outcomes with the law ([law and combat, step 5](../plans/law-and-c
 
 **Recorded again at version 268** from the same commands. The only change is the town's martial-arts master, Kenji Moreau, practising forms in the street in the morning, and the journal remembering it ([the master](town-3-the-master.md)).
 
+**Recorded again on 12 December 2026** from the same commands, after hobby trips and days off came in. Luis Moreau, on his day off, stays longer at the bakery. Also, in the evening Kenji Moreau comes into view to practise dancing, and the journal notes it.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-the-culprit-taken.txt](scripts/town-42-the-culprit-taken.txt). To play it again:
 
 ```
@@ -97,8 +99,9 @@ You wait.
 Luis Moreau goes out of sight.
 Caspian Osei comes back into view, to the south.
 Caspian Osei goes out of sight.
+Luis Moreau comes back into view, to the south.
 It is evening now.
-  • Inside the bakery: the baker and the porter.
+  • Inside the bakery: the baker, the porter, and Luis Moreau.
   • Lina Rossi comes back into view, to the south.
   • Imani Kowalski comes back into view, to the south.
 
@@ -113,6 +116,10 @@ Lina Rossi goes out of sight.
 Julia Achterberg comes back into view, to the south.
 Julia Achterberg goes out of sight.
 The baker sits down. The porter sits down. The baker moves farther away. The porter moves farther away.
+Luis Moreau goes out of sight.
+Kenji Moreau comes back into view, to the south.
+You see Kenji Moreau practising dancing.
+Kenji Moreau goes out of sight.
 Lina Rossi comes back into view, to the south.
 Caspian Osei comes back into view, to the south.
 You stop waiting. Lina Rossi is now lying still. Caspian Osei moves farther away.
@@ -261,6 +268,8 @@ I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
 I saw the baker sit down. I saw the porter sit down.
+I waited a while.
+I saw Kenji Moreau practising dancing.
 I waited a while.
 I saw Lina Rossi fall, with Caspian Osei beside her.
 I waited a while.

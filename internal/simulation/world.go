@@ -212,6 +212,10 @@ type SpatialEntity struct {
 	VisitWarmed          map[string]int64 `json:",omitempty"` // The tick each visitor last warmed this person, or tried to (visit_warmth.go).
 	ChatWarmed           map[string]int64 `json:",omitempty"` // The day each speaker's friendly talk last reached this person (chat_warmth.go).
 	SmallTalked          map[string]int64 `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
+	SecondOutDay         int64            `json:",omitempty"` // The free day they last went out a second time (days_off.go).
+	TripDay              int64            `json:",omitempty"` // The evening they last decided on a hobby trip (hobby_trip.go).
+	TripKind             string           `json:",omitempty"` // The hobby they're out for this evening, if any.
+	TripUntil            int64            `json:",omitempty"` // When they leave the spot; zero on the way there.
 	SmallTalkWith        string           `json:",omitempty"` // Whom they're going over to chat with (small_talk.go).
 	SmallTalkSince       int64            `json:",omitempty"` // When they set off to chat with SmallTalkWith.
 	DayStart             dayMark          `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).
@@ -951,6 +955,12 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validSmallTalk(id, e); err != nil { // small_talk.go
+			return err
+		}
+		if err := b.validHobbyTrip(id, e); err != nil { // hobby_trip.go
+			return err
+		}
+		if err := b.validDaysOff(id, e); err != nil { // days_off.go
 			return err
 		}
 		if err := b.validDayMark(id, e); err != nil { // practice_counts.go

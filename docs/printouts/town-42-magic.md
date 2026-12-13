@@ -6,7 +6,9 @@ Seed 42 with the hedge magic mod, a pack of words and lists with no rules of its
 
 It was played again at the old-save clean-up (11 December 2026), at version 269, with the same commands as [the base game alone](town-42-base-game.md), names changed. The town does the same things, told in the pack's folksy voice: the porter's “Fair to middling, and glad of it.” for “Doing all right, thank you.”, and Rowan Popescu pats the player's arm: “Bless you, no.” Kenji Moreau practises his forms in the morning, as in the base game. **Nobody dies. This quiet day is told after Twelfth Night (the base game's, after As You Like It: which play fits a quiet day is seeded).**
 
-This is one of [the printouts of mods stacking](README.md). Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
+This is one of [the printouts of mods stacking](README.md). **Recorded again on 12 December 2026** from the same commands, after hobby trips and days off came in. Luis Moreau has the day off and spends longer at the bakery. Also, during the wait until late evening, two townsfolk come into view to the south to practise yo-yo and dancing, and go again.
+
+Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
 ```
 go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -mod hedge-magic -seed 42 < docs/printouts/scripts/town-42-magic.txt
@@ -494,18 +496,17 @@ You go out onto the street.
 You wait.
 You notice Anwen Popescu here, a familiar face.
 Anwen Popescu goes out of sight.
-Anwen Popescu comes back into view, to the north.
-You stop waiting. Anwen Popescu passes close by.
+It is afternoon now.
 
 > time
-Day 1 of spring, year 1, 12:18 (around noon).
+Day 1 of spring, year 1, 13:00 (afternoon).
 
 > walk to the mint planter
 
 You walk toward the mint planter.
-  • To the south: Anwen Popescu.
+  • To the north: the baker and the porter.
 You reach the mint planter.
-  • Inside the bakery: the baker and the porter.
+  • Inside the bakery: Anwen Popescu.
 
 > examine the mint planter
 
@@ -514,11 +515,12 @@ You find the mint planter putting out new leaves, a brass watering spout over th
 > wait an hour
 
 You wait.
-  • Beside you: the baker and the porter.
+  • Inside the bakery: the baker and the porter.
 
 > examine the mint planter
 
 You find the mint planter putting out new leaves, a brass watering spout over the soil.
+  • In the bakery doorway: Anwen Popescu.
 
 > what can I do here?
 Available actions
@@ -537,7 +539,6 @@ Available actions
   walk to the clerk // walk over there
   examine the clerk // take a closer look
   examine the painted door // take a closer look
-  close the painted door // close it
   knock on the painted door // knock and see who answers
   walk to the hamburger egg // walk over there
   examine the hamburger egg // take a closer look
@@ -557,19 +558,18 @@ Available actions
   examine the door of the greengrocer's // take a closer look
   examine the mint planter // take a closer look
   harvest the mint planter // pick what has grown
+  walk to the baker // walk over there
   examine the baker // take a closer look
-  greet the baker // say hello
-  talk to the baker // choose something to say
-  give my number to the baker // let them phone you
+  walk to the porter // walk over there
   examine the porter // take a closer look
-  greet the porter // say hello
-  talk to the porter // choose something to say
-  give my number to the porter // let them phone you
   walk to the prep bench // walk over there
   examine the prep bench // take a closer look
   walk to the carrot // walk over there
   examine the carrot // take a closer look
   examine the street phone // take a closer look
+  examine Anwen Popescu // take a closer look
+  greet Anwen Popescu // say hello
+  talk to Anwen Popescu // choose something to say
   call the warden's lodge // phone them
   wait // let a little time pass
   rest // sit down and get your breath back
@@ -579,6 +579,7 @@ Available actions
 > harvest the mint planter
 
 You harvest a mint sprig from the mint planter. The mint planter is now cut back to short stems.
+  • Beside you: Anwen Popescu.
 
 > walk to the clerk
 
@@ -588,6 +589,7 @@ You reach the clerk. The clerk looks up and sees it's you.
 > give the mint sprig to the clerk
 
 You give the mint sprig to the clerk. The clerk smiles and hands you the silver locket. You carry the silver locket.
+  • To the south: Anwen Popescu.
 
 > tasks
 Nobody is waiting on you for anything now.
@@ -597,6 +599,7 @@ What you've done for people
 > examine the silver locket
 
 You find the silver locket in hand.
+  • Anwen Popescu goes out of sight.
 
 > look
 You are on the street.
@@ -607,13 +610,13 @@ You are on the street.
   • You carry the silver locket.
   • To the southwest: the closed door of the greengrocer's.
   • To the northwest: the mint planter with clipped stems.
-  • To the north: the baker, the porter, and the street phone.
   • In the painted food basket: the carrot.
+  • To the north: the street phone.
   • To the southeast: the closed Popescu door at number 2.
-  • Familiar faces: the clerk, the guest, the baker, and the porter.
+  • Familiar faces: the clerk and the guest.
 
 .  .             # ? ?
-y  aa            ? ? ?
+y  .             ? ? ?
 .  T             # ? ?
 aa @             # ? ?
 +  c*            + ? ?
@@ -706,11 +709,14 @@ Cancelled.
 
 You wait.
 Yuki Thistlewood goes out of sight.
-It is evening now.
-  • Ruth Castillo comes back into view, to the south.
+You stop waiting. Anwen Popescu passes close by.
 
 > wait until evening
-It is already evening.
+
+You wait.
+Anwen Popescu goes out of sight.
+It is evening now.
+  • Ruth Castillo comes back into view, to the south.
 
 > wait until evening
 It is already evening.
@@ -727,7 +733,15 @@ You wait.
   • To the north: the baker and the porter.
 Ruth Castillo goes out of sight.
 Malik Rahman comes back into view, to the south.
+Anwen Popescu comes back into view, to the north.
 Malik Rahman goes out of sight.
+Anwen Popescu goes out of sight.
+Yuki Thistlewood comes back into view, to the south.
+  • Kenji Moreau comes back into view, to the south.
+You see Yuki Thistlewood practising yo-yo.
+You see Kenji Moreau practising dancing.
+Kenji Moreau goes out of sight.
+Yuki Thistlewood goes out of sight.
 It is late evening now. The mint planter is now putting out new leaves.
 
 > time

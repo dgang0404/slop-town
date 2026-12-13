@@ -93,6 +93,12 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			if start >= dayStartMinute+12*60 {
 				continue // An evening shift the test doesn't reach.
 			}
+			if b.offWork(id, 1) {
+				if onShift[id] > 0 {
+					t.Fatal(id, "came to work on their day off")
+				}
+				continue // Their day off (days_off.go).
+			}
 			if want := min(end, dayStartMinute+12*60) - start - 60; int64(onShift[id]) < want-30 || offShift[id] > 0 {
 				t.Fatal(id, "worked", onShift[id], "of", want, "minutes of their shift, and", offShift[id], "outside it")
 			}

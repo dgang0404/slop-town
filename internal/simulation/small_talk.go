@@ -26,6 +26,8 @@ import (
 // introduction instead, at half the chance. They know without one the people
 // they work with, their near neighbours (a house or two along the same
 // street), family, and anyone they have feelings for, liking or trust.
+// At home they chat with the people they live with, which keeps family
+// liking and trust from fading (the owner's decision, 12 December 2026).
 // Townsfolk don't start small talk with the player yet.
 const (
 	smallTalkReach                   = 3              // Squares, as sound goes: within talking reach.
@@ -52,7 +54,18 @@ func (b *Town) smallTalkChance(id string) int {
 func (b *Town) smallTalkFree(id string, tick int64) bool {
 	e := b.Entities[id]
 	return b.isTownsfolk(id) && e.aware() && e.HeldUntil == 0 && !b.residentBusy(id, tick) && e.PausedUntil <= tick &&
-		!b.atHome(e.Placement.Cell) && !strings.HasPrefix(e.Outing, seekPrefix)
+		!strings.HasPrefix(e.Outing, seekPrefix)
+}
+
+// talkSpot reports whether these two are where they could chat: both out of
+// doors or in a shop, or both at home in the home they share. A guest in
+// someone's home is a visit instead (visit_warmth.go).
+func (b *Town) talkSpot(id, other string) bool {
+	mine, theirs := b.homeAt(b.Entities[id].Placement.Cell), b.homeAt(b.Entities[other].Placement.Cell)
+	if mine == nil && theirs == nil {
+		return true
+	}
+	return mine != nil && mine == theirs && mine.livesIn(id) && mine.livesIn(other)
 }
 
 // smallTalk is a townsperson with nothing else to do this minute starting a
@@ -66,14 +79,14 @@ func (b *Town) smallTalk(scope Scope, id string, tick int64, planned spatialEffe
 	if other, since := e.SmallTalkWith, e.SmallTalkSince; other != "" {
 		e.SmallTalkWith, e.SmallTalkSince = "", 0
 		b.Entities[id] = e
-		if tick-since <= smallTalkGoOver && b.smallTalkFree(other, tick) && b.soundReaches(at, b.Entities[other].Placement.Cell, smallTalkReach) {
+		if tick-since <= smallTalkGoOver && b.smallTalkFree(other, tick) && b.talkSpot(id, other) && b.soundReaches(at, b.Entities[other].Placement.Cell, smallTalkReach) {
 			return b.goOverToChat(scope, id, other, tick, since)
 		}
 	}
 	var near, strangers []string
 	for k := 1; k <= b.townsfolkCount(); k++ {
 		other := b.TownsfolkID(k)
-		if other == id || !b.smallTalkFree(other, tick) || !b.soundReaches(at, b.Entities[other].Placement.Cell, smallTalkReach) {
+		if other == id || !b.smallTalkFree(other, tick) || !b.talkSpot(id, other) || !b.soundReaches(at, b.Entities[other].Placement.Cell, smallTalkReach) {
 			continue
 		}
 		if !b.knowsForTalk(id, other) {

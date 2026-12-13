@@ -32,11 +32,17 @@ const (
 
 // outingStart is the minute of the day this townsperson means to set off.
 func (b *Town) outingStart(id string, day int64) int64 {
+	if b.sized() && b.Entities[id].SecondOutDay == day {
+		return b.secondOutStart(id, day) // A free day's afternoon outing (days_off.go).
+	}
 	return outingEarliest + int64(seededSample(b.Seed, "outing/start/"+id, uint64(day))%uint64(outingLatest-outingEarliest+1))
 }
 
 // visitLength is how many minutes this townsperson stays in the bakery.
 func (b *Town) visitLength(id string, day int64) int64 {
+	if b.dayOff(id, day) {
+		return int64(dayOutVisitMin) + int64(seededSample(b.Seed, "dayoff/stay/"+id, uint64(day))%(dayOutVisitMax-dayOutVisitMin+1)) // Time to spend (days_off.go).
+	}
 	return shortestVisit + int64(seededSample(b.Seed, "outing/stay/"+id, uint64(day))%uint64(longestVisit-shortestVisit+1))
 }
 
@@ -81,8 +87,11 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.formsTurn(id, e, tick, act); ok {
 		return effect // The master's morning forms (master.go).
 	}
+	if effect, ok := b.hobbyTrip(id, e, tick, act); ok {
+		return effect // An evening out for a hobby (hobby_trip.go).
+	}
 	at := e.Placement.Cell
-	if b.hasNeeds() && !b.worksShifts(id) {
+	if b.hasNeeds() && (!b.worksShifts(id) || b.offWork(id, day)) { // Or a day off (days_off.go).
 		return b.neededOuting(scope, id, e, tick, act) // Chosen by need (needs.go).
 	}
 	if effect, ok := b.patrol(id, e, tick, act); ok {
@@ -282,6 +291,10 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 	place := ""
 	if e.OutingDay == day {
 		place = e.Outing
+	}
+	if next, ok := b.secondOuting(id, e, tick); ok {
+		e, place, start = next, "", b.outingStart(id, day) // A free day: out again (days_off.go).
+		b.Entities[id] = e
 	}
 	if b.homeAt(at) == b.homeOf(id) {
 		if e.VisitedDay >= day || minute < start || minute >= start+outingWindow {

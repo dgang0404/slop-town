@@ -71,3 +71,55 @@ func TestTownsfolkMakeSmallTalk(t *testing.T) {
 	}
 	t.Log("talks", talks, "meetings", meetings)
 }
+
+// At home, people chat with those they live with, and never with a guest.
+func TestFamiliesTalkAtHome(t *testing.T) {
+	c := townOf(t, 7, TownTown, 0, nil)
+	b := c.town
+	var home *Home
+	for i := range b.Homes {
+		if len(b.Homes[i].household()) >= 2 {
+			home = &b.Homes[i]
+			break
+		}
+	}
+	if home == nil {
+		t.Skip("no shared home in this town")
+	}
+	a, o := home.household()[0], home.household()[1]
+	if !b.talkSpot(a, o) {
+		t.Fatal("two who live together, both at home, can't chat", a, o, b.Entities[a].Placement.Cell, b.Entities[o].Placement.Cell)
+	}
+	for k := 1; k <= b.townsfolkCount(); k++ {
+		guest := b.TownsfolkID(k)
+		if home.livesIn(guest) {
+			continue
+		}
+		e := b.Entities[guest]
+		saved := e
+		e.Placement.Cell = b.Entities[a].Placement.Cell
+		b.Entities[guest] = e
+		if b.talkSpot(a, guest) {
+			t.Fatal("small talk with a guest at home", guest)
+		}
+		b.Entities[guest] = saved
+		break
+	}
+	talks := 0
+	for minute := range 24 * 60 {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("h-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		b = c.town
+		h := c.History()
+		if e := h[len(h)-1]; e.Kind == "actors_conversed" {
+			if at := b.homeAt(b.Entities[e.ActorID].Placement.Cell); at != nil && at.livesIn(e.ActorID) && at.livesIn(e.Payload.Target) {
+				talks++
+			}
+		}
+	}
+	if talks == 0 {
+		t.Fatal("nobody chatted at home with those they live with")
+	}
+	t.Log("talks at home", talks)
+}

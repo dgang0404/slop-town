@@ -1,13 +1,11 @@
 look
 go into the café
-talk to Wei Bianchi
-3
-cancel
+look
 wait until morning
 wait 60
 time
 go into the tailor's
-talk to Sven Patel
+talk to Esther Chowdhury
 2
 go home
 wait until late evening
