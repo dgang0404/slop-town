@@ -78,6 +78,7 @@ func (b *Town) advanceAffection(events []Event) {
 			continue
 		}
 		b.visitWarmth(e) // visit_warmth.go
+		b.chatWarmth(e)  // chat_warmth.go
 		x := e.Payload.Dialogue
 		if x.Statement.Intent == drawInIntent {
 			b.warmTo(e.Payload.Target, e.ActorID)

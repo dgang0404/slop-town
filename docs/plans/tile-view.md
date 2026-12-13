@@ -6,15 +6,15 @@ Run `go run ./cmd/slopview -seed 42` from the repository root and open the local
 
 [The Go command](../../cmd/slopview/main.go) starts the same easy, second-table village and content catalog as the terminal example. It binds the player to the in-memory coordinator, reads the initial observation with `Observe`, and submits version 1 proposals for movement, waiting, travel and speech. Retrying a turn after a lost response uses the same request ID.
 
-[The page](../../cmd/slopview/web/) draws the rows from `Coordinator.Squares(player)`. Unseen squares are dark. Visible floor uses paving and visible walls use brick. Things share their observed square, including the contents of open containers. Carried things stay off the map. The player is marked by the actor detail `you`. The Around you panel reads the observation text.
+[The page](../../internal/view/web/) draws the rows from `Coordinator.Squares(player)`. Unseen squares are dark. Visible floor uses paving and visible walls use brick. Things share their observed square, including the contents of open containers. Carried things stay off the map. The player is marked by the actor detail `you`. The Around you panel reads the observation text.
 
 A browser page keeps keyboard and touch controls in one client and works with a free, open-source browser such as Chromium. Go serves the embedded page and art on loopback using its BSD-licensed standard library. There is no graphics dependency to install and play works offline. [Go licence](https://go.dev/LICENSE) · [Chromium licence](https://chromium.googlesource.com/chromium/src/+/HEAD/LICENSE)
 
 ## Art
 
-Kenney's 1-Bit Pack 1.1 supplies the tiles. Its enclosed licence was checked on 11 December 2026 and dedicates the art to the public domain under CC0 1.0. The pack directory holds the 16 × 16 crops, the licence as supplied and the download record. The page's Art credits button shows the bundled credits. [Pack and source record](../../cmd/slopview/assets/tiles/kenney-1bit/SOURCE.md) · [Credits](../../cmd/slopview/assets/credits.txt)
+Kenney's 1-Bit Pack 1.1 supplies the tiles. Its enclosed licence was checked on 11 December 2026 and dedicates the art to the public domain under CC0 1.0. The pack directory holds the 16 × 16 crops, the licence as supplied and the download record. The page's Art credits button shows the bundled credits. [Pack and source record](../../internal/view/assets/tiles/kenney-1bit/SOURCE.md) · [Credits](../../internal/view/assets/credits.txt)
 
-To replace the pack, put the new PNGs and their licence and source note in their own folder under `cmd/slopview/assets/tiles/`. Update the directory, image names, labels and tints in the tileset, update the credits, and rebuild. The page uses each PNG's alpha channel for its silhouette. [Tileset](../../cmd/slopview/assets/tileset.json)
+To replace the pack, put the new PNGs and their licence and source note in their own folder under `internal/view/assets/tiles/`. Update the directory, image names, labels and tints in the tileset, update the credits, and rebuild. The page uses each PNG's alpha channel for its silhouette. [Tileset](../../internal/view/assets/tileset.json)
 
 ## Checks on 11 December 2026
 
@@ -52,7 +52,7 @@ The Actions panel refreshes after each turn. A journey submits one step at a tim
 
 ## Graveyard art
 
-The same CC0 pack supplies two sideways figures for `lying_still` and `laid_out`, open and closed gate tiles, a headstone and grass. The gate and grave use their observed kinds and names. The viewer draws outdoor ground when the player's location line reads “You are in the graveyard.” Unseen squares remain dark. [Crop coordinates and transformations](../../cmd/slopview/assets/tiles/kenney-1bit/SOURCE.md)
+The same CC0 pack supplies two sideways figures for `lying_still` and `laid_out`, open and closed gate tiles, a headstone and grass. The gate and grave use their observed kinds and names. The viewer draws outdoor ground when the player's location line reads “You are in the graveyard.” Unseen squares remain dark. [Crop coordinates and transformations](../../internal/view/assets/tiles/kenney-1bit/SOURCE.md)
 
 **Request for the simulation agent.** A perceived place kind on the square view would let the viewer select graveyard ground across changes in location wording. A gate detail and a grave detail would likewise support renamed objects. The current viewer uses only the player's observations for these choices.
 
@@ -65,3 +65,17 @@ Played the seed-28 mystery village in Chromium. The salesperson replied to “He
 Replayed and read the seed-42 base game (864 lines) and seed-28 funeral (247 lines). Both matched their recorded output. The funeral showed the graveyard arrival, the body laid out, burial and the named grave. Vet, the command tests and both passes of `sh scripts/check-smoke.sh` succeeded.
 
 Saved games are outside this first slice.
+
+## The map beside the terminal (12 December 2026)
+
+The owner asked for the art to be part of the terminal game, not a second game. `sloptown town -play -view` now plays one game in two windows:
+- **One game.** The terminal starts as usual, with any town size, difficulty, save or mod. It also serves the map page for that same game, on 127.0.0.1, port 8042 if it's free, otherwise any free port. It prints the address before the first command.
+- **The map follows the terminal.** The page asks once a second whether a turn was played, and redraws when one was.
+- **The terminal records the map.** A turn taken on the page is played through the terminal and printed there like a typed one, headed by what the page did: `> go home (on the map)`. The scrollback stays the whole record.
+- **One turn at a time.** The page and the terminal share one lock, so a turn from each never interleaves. A look and its map always come from the same moment.
+
+The page, its art and its handler moved from `cmd/slopview` to `internal/view`, so the terminal and the stand-alone viewer share them. The stand-alone viewer (`go run ./cmd/slopview`) still starts its own village as before. The page reads a saved town once a turn.
+
+Checks: every printout replays exactly. `TestTheMapFollowsTheTerminal` plays a turn on the map, checks it's printed in the terminal, then plays a typed turn and checks the map's count follows. The viewer's own tests passed in `internal/view`. On a large saved town (seed 42), the page answered in under 0.1 s, a turn from the page took about 0.3 s, and the terminal printed it with the usual narration.
+
+Not yet: the Walk to list names each egg separately, so the large town's coop fills it with eggs. A list grouped by name, and showing the page's clock and the player's own state, would read better. After the owner first tried it and saw only the terminal, the map opens in the web browser by itself when the game is played in a real terminal (`xdg-open`, `open`, or the Windows equivalent). With `-echo`, or when output goes to a file, it only prints the address.

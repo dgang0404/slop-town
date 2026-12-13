@@ -121,6 +121,9 @@ func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
 		(entry.Target == "" || b.isTownsperson(entry.Target) && entry.Target != actorID) {
 		return false // The bakery's own people chatting among themselves don't stop a wait; the journal keeps it (talk_pause.go).
 	}
+	if b.sized() && b.isTownsfolk(entry.Subject) && entry.Subject != actorID && b.isTownsfolk(entry.Target) && entry.Target != actorID {
+		return false // Nor do townsfolk making small talk (small_talk.go).
+	}
 	return (entry.Overheard || entry.Aside || entry.Fragment || entry.Heard) && !entry.Murmur && !entry.Missed && !entry.Elsewhere
 }
 

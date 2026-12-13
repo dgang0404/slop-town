@@ -57,11 +57,12 @@ const (
 )
 
 type SpatialEntity struct {
-	Hobbies              []Hobby `json:",omitempty"` // Their interests, with private skill (hobbies.go).
-	CardsSkill           int     `json:",omitempty"` // Private skill at cards, from games finished (cards.go).
-	CardsSessions        int     `json:",omitempty"`
-	CardsTick            int64   `json:",omitempty"`
-	RequestedItem        string  `json:",omitempty"` // Tool named on a workroom supply order.
+	Hobbies              []Hobby    `json:",omitempty"` // Their interests, with private skill (hobbies.go).
+	Share                HobbyShare `json:",omitzero"`  // An open hobby question, or a meeting (hobby_share.go).
+	CardsSkill           int        `json:",omitempty"` // Private skill at cards, from games finished (cards.go).
+	CardsSessions        int        `json:",omitempty"`
+	CardsTick            int64      `json:",omitempty"`
+	RequestedItem        string     `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
 	PlayerRole           string `json:",omitempty"` // How the opening describes their situation, from the catalog.
@@ -208,7 +209,11 @@ type SpatialEntity struct {
 	SoughtDay            int64            `json:",omitempty"` // The day they last gave up looking for someone (seek.go).
 	SeekHomeDay          int64            `json:",omitempty"` // The day they last went on to look for someone at home (seek.go).
 	PullFeltDay          int64            `json:",omitempty"` // The day the player last felt the town's story pull (pull.go).
-	VisitWarmed          map[string]int64 `json:",omitempty"` // The day each visitor last warmed this person, or tried to (visit_warmth.go).
+	VisitWarmed          map[string]int64 `json:",omitempty"` // The tick each visitor last warmed this person, or tried to (visit_warmth.go).
+	ChatWarmed           map[string]int64 `json:",omitempty"` // The day each speaker's friendly talk last reached this person (chat_warmth.go).
+	SmallTalked          map[string]int64 `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
+	SmallTalkWith        string           `json:",omitempty"` // Whom they're going over to chat with (small_talk.go).
+	SmallTalkSince       int64            `json:",omitempty"` // When they set off to chat with SmallTalkWith.
 	DayStart             dayMark          `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
@@ -928,10 +933,19 @@ func (b *Town) Validate() error {
 		if err := b.validHobbies(id, e); err != nil { // hobbies.go
 			return err
 		}
+		if err := b.validHobbyShare(id, e); err != nil { // hobby_share.go
+			return err
+		}
 		if err := b.validCardsSkill(id, e); err != nil { // cards.go
 			return err
 		}
 		if err := b.validVisitWarmth(id, e); err != nil { // visit_warmth.go
+			return err
+		}
+		if err := b.validChatWarmth(id, e); err != nil { // chat_warmth.go
+			return err
+		}
+		if err := b.validSmallTalk(id, e); err != nil { // small_talk.go
 			return err
 		}
 		if err := b.validDayMark(id, e); err != nil { // practice_counts.go

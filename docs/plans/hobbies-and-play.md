@@ -108,3 +108,27 @@ Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. Th
 Replayed all 16 printouts that have a `go run` command. Each transcript matched. `village-ordinary-play.md` has no such command. A new one, [town-42-euchre.md](../printouts/town-42-euchre.md), is one full game with talk, written after playing. Oskar and Lina Rossi play the clerk and the guest. The other side wins, 6 to 10.
 
 The new `pattern` rows are `euchre-offer`, `euchre-yes`, `euchre-no`, `euchre-lead`, `euchre-trick`, `euchre-out`, `euchre-heavy`, `euchre-lucky`, `euchre-draw`, `euchre-riffle`, `euchre-pass`, `euchre-order`, `euchre-alone`, `euchre-name`, `euchre-nothing`, `euchre-play`, `euchre-discard`, `fail-euchre` and `euchre-command-note`. The command note is also a `command_hint` for `euchre`. They were inserted into `words.sqlite3` in place. `cmd/sloptown/play.go` gained the help sentence, the `euchre` command, and the action name. `world.go` gained the hidden cards skill, the saved table, and the two checks that load them.
+
+## Step 3 — sharing a hobby
+
+Someone who saw another person practise can ask about it: “I saw you practising painting.” The answer is that they like it, with no skill number. Music only heard, with nobody in view, is not something you can ask about. If the witness shares that interest, they can also invite them to join in a little later, in the same place. The time is drawn from the seed, 20 to 89 minutes on.
+
+Either person can turn an invitation down. Warm, outgoing people agree more often. Townsfolk who agree sometimes find something else to do, and careful people miss less often. The player misses by not being there. If both are there, the session counts for each of them, under the same hourly limit as practising alone. If the player is there and the other person is not, they waited. If the player is not there, they are not told. An invitation left unanswered through the day lapses.
+
+The same rules hold for anyone. An empty share still loads: a save from before this step, or a person given from outside. A bad kind does not.
+
+In play, the lines sit at the end of the menu, so they don't renumber the others. When someone asks the player, or invites them, the player hears it and can say yes or no.
+
+### Checks
+
+The village tests cover asking after a sighting, not asking again the same day, an invitation a warm neighbour accepts, a meeting kept and one missed, and a meeting the player was not at, which they are not told about. Across 40 days a prickly introvert joined less often than a warm outgoing person, and both sometimes declined. Across 40 meetings a careless person missed more often than a careful one. The player always meant to come. A more curious witness spoke about a hobby they had seen more often, and not every day.
+
+Replayed all 16 printouts from their original scripts. None changed.
+
+Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+`go test -timeout=45m ./...` passed, with `GOMAXPROCS=2 GOGC=350`. The simulation package took about 28 minutes.
+
+### Merge notes
+
+The rule is in `internal/simulation/hobby_share.go`. `outings.go` calls it after the evening practice, and resolves a meeting at the start of the townsfolk turn. `world.go` stores the share on the person and checks it on load. `coordinator.go` adds the line the player hears. The SQLite dump adds 10 rows to `pattern`, in the insert before `hobby-command-note` in `internal/storage/lexicon/action_wording.sql`. The database was edited in place.

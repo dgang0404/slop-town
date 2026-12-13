@@ -5,6 +5,7 @@ const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"
 let tileset;
 let busy = true;
 let pending = null;
+let turns = 0; // The game's turn count when last drawn, to notice turns played elsewhere.
 
 async function request(path, options) {
   const response = await fetch(path, options);
@@ -151,7 +152,7 @@ function showConversation(option) {
   for (const choice of option.lines) {
     const button = document.createElement("button");
     button.textContent = choice.Words;
-    button.onclick = () => startTurn("speak", option.target, choice.Line);
+    button.onclick = () => startTurn("speak", option.target, choice.Line, "say “" + choice.Words + "” to " + option.label);
     menu.append(button);
   }
   const close = document.createElement("button");
@@ -170,7 +171,7 @@ function drawActions(view) {
     if (key === "go_home") {
       const button = document.createElement("button");
       button.textContent = title;
-      button.onclick = () => startTurn(key);
+      button.onclick = () => startTurn(key, undefined, undefined, "go home");
       panel.append(button);
       continue;
     }
@@ -183,7 +184,7 @@ function drawActions(view) {
       const choice = choices[Number(select.value)];
       select.value = "";
       if (key === "speak") showConversation(choice);
-      else startTurn(key, choice.target);
+      else startTurn(key, choice.target, undefined, (key === "approach" ? "walk to " : "go into ") + choice.label);
     };
     panel.append(select);
   }
@@ -193,8 +194,8 @@ function drawActions(view) {
 let stopWalking = false;
 el("stop").onclick = () => { stopWalking = true; };
 
-function startTurn(key, target, line) {
-  if (!busy && !pending) submit({id:crypto.randomUUID(), key, target, line});
+function startTurn(key, target, line, label) {
+  if (!busy && !pending) submit({id:crypto.randomUUID(), key, target, line, label});
 }
 
 async function submit(turn) {
@@ -213,6 +214,7 @@ async function submit(turn) {
         throw new Error((await response.text()).trim());
       }
       const view = await response.json();
+      turns = view.turns;
       draw(view);
       drawActions(view);
       el("status").textContent = view.message || "";
@@ -230,7 +232,22 @@ async function submit(turn) {
 }
 
 function act(key) {
-  if (!busy && !pending) submit({id:crypto.randomUUID(), key});
+  if (!busy && !pending) submit({id:crypto.randomUUID(), key, label: key === "wait" ? "wait" : "walk " + key});
+}
+
+// Follow turns played elsewhere, such as in the terminal this page was opened from.
+async function follow() {
+  if (busy || pending) return;
+  try {
+    const now = await (await request("/turns")).json();
+    if (now === turns || busy || pending) return;
+    const view = await (await request("/view")).json();
+    turns = view.turns;
+    draw(view);
+    drawActions(view);
+  } catch (err) {
+    el("status").textContent = "Lost touch with the game. " + err.message;
+  }
 }
 
 controls.addEventListener("click", event => {
@@ -262,9 +279,11 @@ try {
     item.append(sprite(key), tile.label);
     el("legend").append(item);
   }
+  turns = first.turns;
   draw(first);
   drawActions(first);
   busy = false;
+  setInterval(follow, 1000);
 } catch (err) {
   el("status").textContent = "Could not load the town. Reload to try again. " + err.message;
 }

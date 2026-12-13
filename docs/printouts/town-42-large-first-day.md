@@ -22,6 +22,7 @@ This is the third time it was played. The first time, at version 260, found five
 1. **The day's look-back is wrong.** The book said "The day passed quietly at home", though the morning was spent at the café and the tailor's. Fixed 12 December 2026: it now tells the afternoon and the evening, and the transcript below shows it. It still doesn't name the café or the tailor's.
 2. **Bullets come and go.** In the tidy layout, some lines of a long walk have a bullet and others don't.
 3. **Walks are still long.** A walk through the morning crowd still lists everyone noticed for the first time: ten people on the way to the café. The terminal now folds a run of notices. A printout keeps the full list under one heading.
+4. **Townsfolk chat now.** Since townsfolk make small talk (12 December 2026), the journal notes what the player overheard: "I heard Luis Moreau check in on Wei Bianchi. They said they felt fine." Small talk doesn't stop a wait. Recorded again from the same script.
 
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
@@ -213,7 +214,7 @@ On the way you notice 6 people.
   • Kofi Kaur to the south, a familiar face (the confectioner at the sweet shop).
   • Caspian Osei to the south, a familiar face (the curator at the museum).
   • Sven Achterberg to the south, a familiar face (the curator at the museum).
-Nadia Lindqvist is smiling.
+Nadia Lindqvist is smiling. Hassan Bianchi's eyes have brightened.
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.
   • To the southeast: the armchair.
@@ -259,9 +260,11 @@ Chapter 2 — A familiar town
 I was in the café. I went into the café. I saw a shelf to the east.
 I asked Wei Bianchi, “What have you seen around here?” Wei Bianchi replied, “I heard the baker check in on the porter. She said she felt fine.”
 I waited a while.
+I heard Luis Moreau check in on Wei Bianchi. They said they felt fine.
+I waited a while.
 I was on Hollyhock Lane. I went out onto the street. I saw Sven Patel to the west. I saw Esther Chowdhury to the west. I saw Priya Popescu to the west. I saw Elena Zielinski here.
 I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw Thaddeus Farah here.
-I asked Sven Patel, “How are you holding up?” Sven Patel replied, “Doing all right, thank you.”
+I asked Sven Patel, “How are you holding up?” Sven Patel replied, “Doing all right, thank you.” I heard Esther Chowdhury check in on Priya Popescu. They said they felt fine.
 I was on Hollyhock Lane. I went out onto the street. I saw Oluwaseun Farah to the east. I saw Rahul Lindqvist to the east.
 I saw Oluwaseun Tanaka here.
 I was on Honeysuckle Row. I saw Ama Featherstone to the northeast.

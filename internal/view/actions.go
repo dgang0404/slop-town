@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package main
+package view
 
 import (
 	"net/url"
@@ -17,8 +17,8 @@ type control struct {
 
 // The menu names come from AvailableActions. Bind people and things to the
 // references in this player's observation, including names shared by two things.
-func offeredControls(c *simulation.Coordinator, obs simulation.Observation) ([]control, error) {
-	options, err := c.AvailableActions(player)
+func offeredControls(src Source, obs simulation.Observation) ([]control, error) {
+	options, err := src.Actions()
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +43,7 @@ func offeredControls(c *simulation.Coordinator, obs simulation.Observation) ([]c
 			for _, t := range obs.MatchingTargets(o.Args.Target) {
 				action := control{Key: o.Action, Target: t.Ref, Label: t.Name}
 				if o.Action == simulation.ActionSpeak {
-					action.Lines, err = c.DialogueChoices(player, t.Ref)
+					action.Lines, err = src.Dialogue(t.Ref)
 					if err != nil {
 						return nil, err
 					}

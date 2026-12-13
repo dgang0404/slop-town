@@ -648,3 +648,34 @@ Three weeks on seed 7 gave the same result as before: no goal met, and the best 
 So goals can't come true until everyday life builds liking as well as fading takes it away. The choice of how is waiting on the owner.
 
 Checks: `TestAVisitWarmsTheVisited`, `TestFriendshipsHoldAndWatchfulness` and `TestSympathyForTheGrieving` pass, and every printout replays exactly.
+
+#### Story pulls: friendly talk warms too (12 December 2026)
+
+The owner's decision: ordinary friendly talk can warm the listener (`chat_warmth.go`). Once a day for each speaker and listener, a friendly talk:
+- renews the listener's liking for the speaker, so it doesn't fade that day (fading.go says liking fades "when nothing renews" it);
+- and has a seeded 10 to 25 in 100 chance (20 to 35 if warm, half if prickly) to warm them a step.
+
+A visit stays stronger and is handled by `visit_warmth.go` instead. Confronting, complaining, correcting, cutting in, a curt answer, a rumor, and questions about a crime are not friendly. Someone in raw grief or worn out by people isn't warmed. `ChatWarmed` keeps the day of each speaker's last friendly talk.
+
+Three weeks on seed 7 still met no goal. Liking pairs settled at 26 from day 8, trusting pairs fell from 28 to 0 by day 10, and the best hopeful to be well liked had one person liking them. A four-day trace found why: the 18 townsfolk had only 4 conversations with each other, all between the same two people. The other 42 were the clerk with a guest and two people from the cast. Townsfolk work, shop, eat and walk past each other, but almost never talk, so there's little for friendly talk to warm, and nothing in daily life builds trust. The next step, townsfolk talking with each other, waits on the owner.
+
+Checks: `TestFriendlyTalkWarmsToo` (6 of 54 friendly talks warmed someone, every one renewed, an unfriendly talk did neither), the visit and family tests pass, and every printout replays exactly.
+
+#### Story pulls: townsfolk make small talk (12 December 2026)
+
+The owner's decision: townsfolk free in the same place may stop for a short chat (`small_talk.go`).
+- **When.** In each free minute out of the house with someone they could talk to within talking reach, a townsperson may start a chat. The chance is seeded at 50 to 100 in 1000 a minute, half again for an outgoing person and half for an introvert. If the other person isn't beside them, they walk over first and give up after three minutes. The same two don't chat again for a seeded four to eight hours. What they say is what two acquaintances say (`pairConversation`), and only what the starter says on their own turn counts.
+- **Who they know.** Townsfolk start out knowing nobody but the player, so near neighbours (a house or two apart on the same street), coworkers, family, and anyone they already have liking or trust for count as known. A stranger may get an introduction instead, at half the chance. Townsfolk don't start small talk with the player yet.
+- **Trust.** A friendly talk now renews trust as well as liking, so trust holds between people who keep in touch. Only deeds build it.
+- **What the player sees.** Townsfolk small talk is heard and kept, but like the bakery's people chatting, it doesn't stop a wait (`long_wait.go`). The day's look-back notes it: "I heard Luis Moreau check in on Wei Bianchi. They said they felt fine."
+
+Found on the way:
+- Before small talk, townsfolk were free and near someone about 100 minutes a day across the whole town, and about two-thirds of their waking time was spent at home.
+- No two townsfolk had ever met, and only adjacent people can talk, hence the walking over and the acquaintance rule.
+- A chat could come back as the other person speaking, which put a talk to oneself into the save. The same guard as seekers' talk fixes it.
+
+Printouts: town-42-large-first-day changed (two overheard chats in the look-back, one more brightened face) and was recorded again from its unchanged script. Every other printout replays exactly.
+
+Checks: `TestTownsfolkMakeSmallTalk` (a day on seed 7: four chats and two meetings among townsfolk, no pair again within four hours, the save restores) and the talk, visit, wait and grief tests pass. The full `go test -timeout=45m ./...` passed (simulation 1669 s). The three-week measurement is running and goes in the next entry.
+
+Three weeks on seed 7 with small talk: townsfolk had 2 to 7 chats a day among themselves and about one introduction a day. Liking pairs still settled at 26 from day 8 (the family floor), trusting pairs fell from 26 to 2 between days 7 and 10 and reached 0, and no goal was met. The best hopeful to be well liked had one person liking them. Townsfolk still go on only one outing a day and spend about two-thirds of their waking time at home, so they rarely share a place long enough to talk. The owner's idea is the next step: small trips in town for hobbies, and days off. The steep fall in trust around days 8 to 10 needs a look of its own.

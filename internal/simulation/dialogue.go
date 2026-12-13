@@ -204,6 +204,10 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		// Remarking on the eggs comes very last, so it never renumbers a line (egg_talk.go).
 		choices = append(choices, DialogueChoice{EggLine, b.eggWords(view.ObserverID)})
 	}
+	for _, choice := range b.hobbyLines(view.ObserverID, listener) {
+		// Asking about a hobby, or answering an invitation, comes last too (hobby_share.go).
+		choices = append(choices, choice)
+	}
 	return choices
 }
 
@@ -486,6 +490,19 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		return x
 	}
 	switch line.Intent {
+	case hobbyAskIntent:
+		x.Reply, x.Statement = b.hobbyAskReply(), line // hobby_share.go
+	case hobbyInviteIntent:
+		x.Statement = line
+		if b.acceptsHobby(listener, speaker, line.Topic) {
+			x.Reply = b.hobbyYesReply(speaker, listener)
+		} else {
+			x.Reply = b.hobbyNoReply()
+		}
+	case hobbyYesIntent:
+		x.Reply, x.Statement = b.hobbyYesReply(listener, speaker), line
+	case hobbyNoIntent:
+		x.Reply, x.Statement = b.hobbyNoReply(), line
 	case helpIntent:
 		x.Reply, x.Request = b.helpReply(speaker, listener)
 	case workIntent:
