@@ -272,6 +272,55 @@ function drawActions(view) {
     panel.append(select);
   }
   showConversation(options.find(o => o.key === "speak" && o.target === view.listener));
+  drawDoSomething();
+}
+
+// "Do something…": the terminal's menu tree as drop-downs, one for each
+// level, so everything that can be done is a choice away without a long
+// list (the owner's request, 13 December 2026).
+let doSomethingDrawn = 0;
+async function drawDoSomething() {
+  if (gameEnded) return;
+  const drawing = ++doSomethingDrawn;
+  let tree;
+  try {
+    tree = await (await request("/menu")).json();
+  } catch (err) {
+    return; // No terminal to ask.
+  }
+  if (drawing !== doSomethingDrawn) return; // A later turn draws its own.
+  const box = document.createElement("div");
+  box.className = "do-something";
+  el("do-something")?.remove();
+  box.id = "do-something";
+  const level = (items, title, depth) => {
+    for (const later of [...box.children].slice(depth)) later.remove();
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", title);
+    select.add(new Option(title, ""));
+    items.forEach((item, i) => select.add(new Option(item.label, String(i))));
+    select.onchange = () => {
+      const item = items[Number(select.value)];
+      if (!item) return;
+      if (item.items) {
+        const kind = item.label.replace(/…$/, "");
+        const prompt = {Go: "Where to?", People: "Who?", Things: "Which thing?", "Your time": "What to do?", "Journal and more": "Which?"}[kind] ?? "What to do with " + kind + "?";
+        level(item.items, prompt, depth + 1);
+        box.children[depth + 1].focus();
+        return;
+      }
+      select.value = "";
+      for (const later of [...box.children].slice(1)) later.remove();
+      if (busy || pending) {
+        el("status").textContent = "One moment: the last turn is still going.";
+        return;
+      }
+      request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(item.value)}).catch(() => {});
+    };
+    box.append(select);
+  };
+  level(tree, "Do something…", 0);
+  el("actions").append(box);
 }
 
 let stopWalking = false;
@@ -401,15 +450,41 @@ let historyAt = 0, draft = "";
 // terminal, and Enter sends the one shown; Esc goes back to typing. With no
 // choices to offer, they step through the commands sent before
 // (docs/plans/terminal.md, step 2).
-let menu = null, menuAt = -1;
-function stopBrowsing() { menu = null; menuAt = -1; }
+// The menu is a tree, as in the terminal: Enter on a kind ("People…")
+// opens it, "back" or Esc goes up a level, and Enter on a command sends it.
+// Where the player is in it is said aloud to a screen reader.
+let menu = null, menuAt = -1, menuUp = [];
+function stopBrowsing() { menu = null; menuAt = -1; menuUp = []; }
+function sayChoice(input) {
+  input.value = menu[menuAt].label;
+  el("menu-say").textContent = `${menu[menuAt].label}, ${menuAt + 1} of ${menu.length}`;
+}
+function openChoice(input) {
+  const choice = menu && menu[menuAt];
+  if (!choice || input.value !== choice.label) return false;
+  if (choice.items) {
+    menuUp.push([menu, menuAt]);
+    menu = [...choice.items, {label: "back"}];
+    menuAt = 0;
+  } else if (choice.label === "back" && !choice.value && menuUp.length) {
+    [menu, menuAt] = menuUp.pop();
+  } else return false;
+  sayChoice(input);
+  return true;
+}
 el("command").oninput = stopBrowsing;
 el("command").onkeydown = async event => {
   const input = event.target;
   if (event.key === "Escape" && menu) {
     event.preventDefault();
+    if (menuUp.length) {
+      [menu, menuAt] = menuUp.pop();
+      sayChoice(input);
+      return;
+    }
     input.value = draft;
     stopBrowsing();
+    el("menu-say").textContent = "Back to typing.";
     return;
   }
   if (!["ArrowUp","ArrowDown"].includes(event.key)) return;
@@ -426,7 +501,7 @@ el("command").onkeydown = async event => {
   }
   if (menu.length) {
     menuAt = menuAt < 0 ? 0 : (menuAt + (down ? 1 : menu.length - 1)) % menu.length;
-    input.value = menu[menuAt].label;
+    sayChoice(input);
     return;
   }
   stopBrowsing();
@@ -438,8 +513,10 @@ el("command").onkeydown = async event => {
 el("command-form").onsubmit = async event => {
   event.preventDefault();
   const input = el("command");
+  if (openChoice(input)) return; // Opened a kind, or went back up.
   const line = menu && menuAt >= 0 && input.value === menu[menuAt].label ? menu[menuAt].value : input.value; // A browsed choice sends its command.
   stopBrowsing();
+  el("menu-say").textContent = ""; // The reply comes in the transcript, which is read out as it arrives.
   if (input.readOnly || !line.trim()) return;
   input.readOnly = true;
   try {

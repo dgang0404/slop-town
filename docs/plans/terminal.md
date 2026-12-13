@@ -121,3 +121,23 @@ From the owner's test:
 
 Checked in headless Chrome at both widths: after `quit` on the page, no requests at all in the next ten seconds.
 
+
+## Menus in levels, for two keys and a screen reader (13 December 2026)
+
+The owner's request: the whole game should be playable with two keys to flip through choices and Enter, by a player who may be using a screen reader. In a big town the full list of what can be done runs off the screen, so the menus now come in levels.
+
+- **The terminal.** Up and Down at the prompt start with look, then the kinds: Go…, People…, Things…, Your time…, Other… and Journal and more…. Enter opens a kind. People and things each open to what can be done with them (walk to, examine, talk to…). Every level below the top ends with "back", and Esc also goes up a level; at the top, Esc goes back to typing. Enter on a command sends it. A kind with one choice is that choice. Conversations keep their numbered list as before. `actionTree` in `action_groups.go` builds the tree from the same grouping as `actions`; `editLine` in `keyboard.go` keeps the levels above the open one.
+- **The page's terminal box.** `/menu` now carries the tree. Up, Down, Enter and Esc work as in the terminal. A hidden live region tells a screen reader where the player is, such as "People…, 3 of 7". The transcript is already a log region, so replies are read as they arrive.
+- **The Actions panel.** A "Do something…" drop-down offers the same kinds. Picking one adds a drop-down for that level ("Who?", "Which thing?", "Where to?"), and picking a command sends it. The Walk to, Go into, Go home and Talk controls stay as they were.
+
+### Checks
+
+- `TestBrowseSubMenus` (cmd/sloptown) checks that a kind opens, that "back" and Esc go up a level, and that only Up, Down and Enter are needed.
+- In headless Chrome on the large town, seed 42, at 1300 and 420 pixels wide:
+  - Down, Down, Enter opened Go… to "go north, 1 of 5".
+  - Esc went back to "Go…, 2 of 7".
+  - Your time… then "wait" sent the turn.
+  - "Do something…" opened Things… to the bakery phone, the painted door and the eggs.
+  - The page fits the window at both widths.
+- `go vet`, `go test ./internal/view/ ./cmd/sloptown/` and every printout replay passed; scripts type their commands, so no transcript changed.
+- Not tried with a real screen reader. The terminal redraws the browsed choice on one line, and some screen readers may not announce that. The page's live region is the surer route until it's tried.

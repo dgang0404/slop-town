@@ -114,3 +114,5 @@ dialog::backdrop { background: #09110ed9 }
   header { padding: 2px 0 }
   #clock { font-size: 13px }
 }
+.for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } /* Said to a screen reader, not shown. */
+.do-something { display: flex; flex-direction: column; gap: 6px }

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -55,6 +56,11 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 	var choices []menuChoice
 	var scene *simulation.Scene
 	index := -1
+	type level struct {
+		choices []menuChoice
+		index   int
+	}
+	var up []level // The lists above the open one (action_groups.go).
 	width := 0
 	for {
 		shown := string(draft)
@@ -97,6 +103,17 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 		}
 		switch ev.Key {
 		case keyboard.KeyEnter, keyboard.KeyCtrlJ:
+			if index >= 0 && choices[index].items != nil {
+				up = append(up, level{choices, index}) // Open it.
+				choices = append(slices.Clip(choices[index].items), menuChoice{label: menuBack})
+				index = 0
+				continue
+			}
+			if index >= 0 && choices[index].label == menuBack && choices[index].value == "" && len(up) > 0 {
+				last := up[len(up)-1]
+				up, choices, index = up[:len(up)-1], last.choices, last.index
+				continue
+			}
 			if events != nil {
 				fmt.Fprintf(out, "\r%s\r", strings.Repeat(" ", size+2))
 			} else {
@@ -114,6 +131,7 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 				continue
 			}
 			if index < 0 {
+				up = nil
 				var err error
 				choices, scene, err = menu()
 				if err != nil {
@@ -126,12 +144,12 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 				if repeat {
 					// Offer numbers without disclosing the saved answer. The last
 					// number extends the list as the player scrolls.
-					choices = append(choices, menuChoice{"1", "1"})
+					choices = append(choices, menuChoice{label: "1", value: "1"})
 					index = 1
 				}
 			} else if repeat && ev.Key == keyboard.KeyArrowDown && index == len(choices)-1 {
 				n := strconv.Itoa(len(choices))
-				choices = append(choices, menuChoice{n, n})
+				choices = append(choices, menuChoice{label: n, value: n})
 				index++
 			} else if ev.Key == keyboard.KeyArrowDown {
 				index = (index + 1) % len(choices)
@@ -139,6 +157,11 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 				index = (index + len(choices) - 1) % len(choices)
 			}
 		case keyboard.KeyEsc:
+			if len(up) > 0 { // Back up a level; at the top, back to typing.
+				last := up[len(up)-1]
+				up, choices, index = up[:len(up)-1], last.choices, last.index
+				continue
+			}
 			index = -1
 		case keyboard.KeyBackspace, keyboard.KeyBackspace2:
 			index = -1

@@ -192,3 +192,75 @@ func showActions(out io.Writer, groups []actionGroup, every []string, which stri
 	fmt.Fprintf(out, "Type actions all for every command in full, or open a group: %s.\n", strings.Join(keys, ", "))
 	return true
 }
+
+// The Up and Down menu as a tree (the owner's request, 13 December 2026: the
+// whole game playable with two keys to flip through choices and Enter, by a
+// player who can't see the screen, and in a big town the full list ran off
+// it). The top lists the kinds of thing to do; Enter opens one. People and
+// things each open to what can be done with them, and every list after the
+// top ends with "back". A kind with one choice is that choice.
+const menuBack = "back"
+
+func actionTree(options []simulation.ActionOption, scene simulation.Scene) []menuChoice {
+	type target struct {
+		shown   string
+		person  bool
+		choices []menuChoice
+	}
+	kinds := map[string][]menuChoice{}
+	targets := map[string]*target{}
+	var order []string
+	for _, option := range options {
+		if option.Action != simulation.ActionPost && option.Action != simulation.ActionCall && option.Args.Target != "" && len(scene.MatchingTargets(option.Args.Target)) == 0 ||
+			option.Args.Container != "" && len(scene.MatchingTargets(option.Args.Container)) == 0 {
+			continue
+		}
+		command := workplaceCommand(actionCommand(option), scene.Workplace)
+		choice := menuChoice{label: noted(command, scene.Difficulty, scene.WorkBench), value: command}
+		name := option.Args.Target
+		switch {
+		case going(option.Action):
+			kinds["going"] = append(kinds["going"], choice)
+			continue
+		case name == "" && option.Args.Container == "":
+			kinds["your time"] = append(kinds["your time"], choice)
+			continue
+		}
+		_, shown, ok := splitCommand(command, name)
+		if !ok || option.Args.Container != "" || option.Action == simulation.ActionCall || option.Action == simulation.ActionPost {
+			kinds["other"] = append(kinds["other"], choice)
+			continue
+		}
+		t := targets[name]
+		if t == nil {
+			t = &target{shown: shown, person: personIn(scene, name)}
+			targets[name] = t
+			order = append(order, name)
+		}
+		t.person = t.person || personal(option.Action)
+		t.choices = append(t.choices, choice)
+	}
+	for _, name := range order {
+		t := targets[name]
+		key := "things"
+		if t.person {
+			key = "people"
+		}
+		kinds[key] = append(kinds[key], submenu(t.shown, t.choices))
+	}
+	var top []menuChoice
+	for _, k := range []struct{ key, title string }{{"going", "Go"}, {"people", "People"}, {"things", "Things"}, {"your time", "Your time"}, {"other", "Other"}} {
+		if len(kinds[k.key]) > 0 {
+			top = append(top, submenu(k.title, kinds[k.key]))
+		}
+	}
+	return top
+}
+
+// submenu is a choice that opens to these, or the one choice itself.
+func submenu(title string, choices []menuChoice) menuChoice {
+	if len(choices) == 1 && choices[0].items == nil {
+		return choices[0]
+	}
+	return menuChoice{label: title + "…", items: choices}
+}

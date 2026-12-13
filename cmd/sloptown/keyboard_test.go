@@ -16,7 +16,7 @@ import (
 func TestBrowseWalkAndRestoreDraft(t *testing.T) {
 	scene := &simulation.Scene{}
 	menu := func() ([]menuChoice, *simulation.Scene, error) {
-		return []menuChoice{{"walk to the crate", "walk to the crate"}, {"rest", "rest"}}, scene, nil
+		return []menuChoice{{label: "walk to the crate", value: "walk to the crate"}, {label: "rest", value: "rest"}}, scene, nil
 	}
 	for _, tc := range []struct {
 		keys     []keyboard.Key
@@ -37,6 +37,37 @@ func TestBrowseWalkAndRestoreDraft(t *testing.T) {
 		line, selected, err := keyLine(keys, io.Discard, menu, false)
 		if err != nil || line != tc.want || (selected == scene) != tc.selected {
 			t.Fatal(line, selected, err)
+		}
+	}
+}
+
+// The menu opens in levels: Enter opens a kind, "back" or Esc goes up a
+// level, and Enter on a command sends it. Only Up, Down and Enter are needed.
+func TestBrowseSubMenus(t *testing.T) {
+	scene := &simulation.Scene{}
+	menu := func() ([]menuChoice, *simulation.Scene, error) {
+		return []menuChoice{
+			{label: "look", value: "look"},
+			{label: "Go…", items: []menuChoice{{label: "go north", value: "go north"}, {label: "go home", value: "go home"}}},
+			{label: "Things…", items: []menuChoice{{label: "the crate…", items: []menuChoice{{label: "walk to the crate", value: "walk to the crate"}, {label: "examine the crate", value: "examine the crate"}}}}},
+		}, scene, nil
+	}
+	down, up, enter, esc := keyboard.KeyArrowDown, keyboard.KeyArrowUp, keyboard.KeyEnter, keyboard.KeyEsc
+	for _, tc := range []struct {
+		keys []keyboard.Key
+		want string
+	}{
+		{[]keyboard.Key{down, down, enter, down, enter}, "go home"},                                          // Go… → go home.
+		{[]keyboard.Key{down, down, enter, up, enter, down, enter, enter, down, enter}, "examine the crate"}, // Go… → back, Things… → the crate… → examine.
+		{[]keyboard.Key{down, down, down, enter, enter, esc, esc, up, up, enter}, "look"},                    // Into the crate, Esc twice back to Things…, then up to look.
+	} {
+		keys := make(chan keyboard.KeyEvent, 16)
+		for _, k := range tc.keys {
+			keys <- keyboard.KeyEvent{Key: k}
+		}
+		close(keys)
+		if line, _, err := keyLine(keys, io.Discard, menu, false); err != nil || line != tc.want {
+			t.Fatal(tc.keys, line, err)
 		}
 	}
 }

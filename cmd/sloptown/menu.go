@@ -9,22 +9,25 @@ import (
 	"github.com/dgang0404/slop-town/internal/view"
 )
 
-type menuChoice struct{ label, value string }
+type menuChoice struct {
+	label, value string
+	items        []menuChoice // A choice that opens to more (action_groups.go).
+}
 type menuSource func() ([]menuChoice, *simulation.Scene, error)
 type readMenuLine func(menuSource, bool, <-chan time.Time) (string, *simulation.Scene, error)
 
 func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, error) {
 	var choices []menuChoice
-	leads := menuChoice{leadsCommand, leadsCommand}
+	leads := menuChoice{label: leadsCommand, value: leadsCommand}
 	if question := cmd.question(); question != nil {
 		for i, option := range question.options {
 			n := strconv.Itoa(i + 1)
-			choices = append(choices, menuChoice{n + ". " + option.label, n})
+			choices = append(choices, menuChoice{label: n + ". " + option.label, value: n})
 		}
 		if question == &cmd.speech && question.repeatNumber == 0 {
 			choices = append(choices, leads)
 		}
-		return append(choices, menuChoice{"cancel", "cancel"}), nil, nil
+		return append(choices, menuChoice{label: "cancel", value: "cancel"}), nil, nil
 	}
 	scene, err := s.observe()
 	if err != nil {
@@ -34,32 +37,20 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 	if err != nil {
 		return nil, nil, err
 	}
-	var directions []menuChoice
-	for _, option := range options {
-		if option.Action != simulation.ActionPost && option.Action != simulation.ActionCall && option.Args.Target != "" && len(scene.MatchingTargets(option.Args.Target)) == 0 ||
-			option.Args.Container != "" && len(scene.MatchingTargets(option.Args.Container)) == 0 {
-			continue
-		}
-		command := workplaceCommand(actionCommand(option), scene.Workplace)
-		choice := menuChoice{command, command}
-		if option.Action == simulation.ActionMove {
-			directions = append(directions, choice)
-		} else {
-			choices = append(choices, choice)
-		}
-	}
-	choices = append(choices, directions...)
-	choices = append(choices, menuChoice{"look", "look"}, menuChoice{"calendar", "calendar"}, menuChoice{"journal", "journal"},
-		menuChoice{peopleCommand, peopleCommand}, menuChoice{"journal accounts", "journal accounts"}, leads, menuChoice{firstSightingsCommand, firstSightingsCommand}, menuChoice{lastSightingsCommand, lastSightingsCommand},
-		menuChoice{"export journal", "export journal"}, menuChoice{"export illustrated journal", "export illustrated journal"})
 	setting := "narration story"
 	if s.narrator.style == "story" {
 		setting = "narration brief"
 	}
-	choices = append(choices, menuChoice{setting, setting}, menuChoice{"quit", "quit"})
-	for i := range choices {
-		choices[i].label = noted(choices[i].label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
+	var more []menuChoice
+	for _, c := range []menuChoice{{label: "calendar", value: "calendar"}, {label: "journal", value: "journal"}, {label: peopleCommand, value: peopleCommand},
+		{label: "journal accounts", value: "journal accounts"}, leads, {label: firstSightingsCommand, value: firstSightingsCommand}, {label: lastSightingsCommand, value: lastSightingsCommand},
+		{label: "export journal", value: "export journal"}, {label: "export illustrated journal", value: "export illustrated journal"}, {label: setting, value: setting}, {label: "help", value: "help"}, {label: "quit", value: "quit"}} {
+		c.label = noted(c.label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
+		more = append(more, c)
 	}
+	look := menuChoice{label: noted("look", scene.Difficulty, scene.WorkBench), value: "look"}
+	choices = append([]menuChoice{look}, actionTree(options, scene)...)
+	choices = append(choices, menuChoice{label: "Journal and more…", items: more})
 	return choices, &scene, nil
 }
 
@@ -72,9 +63,16 @@ func menuItems(menu menuSource) []view.MenuItem {
 	if err != nil {
 		return nil
 	}
+	return asMenuItems(choices)
+}
+
+func asMenuItems(choices []menuChoice) []view.MenuItem {
 	items := make([]view.MenuItem, len(choices))
 	for i, c := range choices {
 		items[i] = view.MenuItem{Label: c.label, Value: c.value}
+		if c.items != nil {
+			items[i].Items = asMenuItems(c.items)
+		}
 	}
 	return items
 }
