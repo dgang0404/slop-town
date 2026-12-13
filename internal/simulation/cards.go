@@ -12,8 +12,8 @@ import (
 // Cards at a table (hobbies and play, step 5). The seats, the turns and the
 // talk live here, so a later game such as bridge can add its own rules and
 // use this table. Euchre's rules are in euchre.go. A hand stays hidden until
-// its owner plays it or it is turned face up. Townsfolk starting a game on
-// their own waits for a later step.
+// its owner plays it or it is turned face up. Townsfolk sit down on their
+// own in cards_gather.go, and a watcher never sees a hand.
 //
 // Cards are a separate skill from the five hobbies. Adding a hobby kind would
 // change who is dealt which interests, and the evening practice file is left
@@ -31,6 +31,7 @@ var euchrePhraseIDs = []string{
 	"euchre-out", "euchre-heavy", "euchre-lucky", "euchre-draw", "euchre-riffle",
 	"euchre-pass", "euchre-order", "euchre-alone", "euchre-name", "euchre-nothing",
 	"euchre-play", "euchre-discard", "fail-euchre",
+	"euchre-sit", "euchre-fourth", "euchre-alone-out", "euchre-hand", "euchre-win", "euchre-says",
 }
 
 type euchreChoice struct{ Token, Label string }
@@ -150,6 +151,9 @@ func (b *Town) offerEuchre(id string) (spatialEffect, *actionFailure) {
 
 func (b *Town) continueEuchre(id, body string) (spatialEffect, *actionFailure) {
 	g := b.Euchre
+	if g.Phase == "ask" {
+		return b.answerFourth(id, body)
+	}
 	if g.seatOf(id) < 0 || (b.Entities[id].Placement.Cell != g.Cell && !inReach(b.Entities[id].Placement.Cell, g.Cell)) {
 		left := g.clone()
 		left.Phase = "left"
@@ -253,8 +257,13 @@ func (r *euchreRun) step(seat int, token string) bool {
 		r.log = append(r.log, line)
 	}
 	if r.g.Phase == "deal" {
-		r.g.deal(r.b.Seed)
-		r.dealt()
+		if r.g.OneHand {
+			r.g.Phase = "over"
+			r.g.Practice = true
+		} else {
+			r.g.deal(r.b.Seed)
+			r.dealt()
+		}
 	}
 	return true
 }
@@ -837,6 +846,9 @@ func (b *Town) discardCard(g *EuchreTable, seat int) string {
 
 func (b *Town) cardsOffered(id string) bool {
 	if b.Euchre != nil {
+		if b.Euchre.Phase == "ask" {
+			return b.Euchre.Asked == id
+		}
 		return b.Euchre.seatOf(id) >= 0
 	}
 	_, _, ok := b.cardTable(id)
@@ -880,41 +892,34 @@ func (b *Town) installEuchre(g *EuchreTable, tick int64) {
 		b.clearEuchre(saved, saved.Practice, tick)
 		return
 	}
-	if b.Euchre == nil {
-		b.pullUpTo(saved, tick)
-	} else {
-		b.holdEuchre(saved, tick)
-	}
+	b.pullUpTo(saved, tick)
 	b.Euchre = saved
 }
 
 func (b *Town) pullUpTo(g *EuchreTable, tick int64) {
 	for i, id := range g.Seats {
+		if id == "" {
+			continue
+		}
 		e := b.Entities[id]
 		e.Placement.Cell = g.Cell
 		if !g.WasSeated[i] && e.Fatigue == 0 && e.Strides == 0 {
 			e.Seated = true
 		}
-		if b.isTownsfolk(id) {
+		// A game the townsfolk started is stepped on their own turn, so a
+		// pause would skip the only hook that plays the cards.
+		if b.isTownsfolk(id) && !g.TownGame {
 			e.PausedUntil = tick + 240
 		}
 		b.Entities[id] = e
 	}
 }
 
-func (b *Town) holdEuchre(g *EuchreTable, tick int64) {
-	for _, id := range g.Seats {
-		if !b.isTownsfolk(id) {
-			continue
-		}
-		e := b.Entities[id]
-		e.PausedUntil = tick + 240
-		b.Entities[id] = e
-	}
-}
-
 func (b *Town) clearEuchre(g *EuchreTable, practice bool, tick int64) {
 	for i, id := range g.Seats {
+		if id == "" {
+			continue
+		}
 		e := b.Entities[id]
 		if b.isTownsfolk(id) && e.PausedUntil > tick {
 			e.PausedUntil = 0
@@ -951,7 +956,12 @@ func (b *Town) validEuchre() error {
 	}
 	switch g.Phase {
 	case "order", "name", "discard", "play", "deal":
+	case "ask":
+		return b.validEuchreAsk(g)
 	default:
+		return fmt.Errorf("invalid euchre")
+	}
+	if g.Asked != "" || g.AskUntil < 0 {
 		return fmt.Errorf("invalid euchre")
 	}
 	seen := map[string]bool{}
@@ -992,6 +1002,36 @@ func (b *Town) validEuchre() error {
 	}
 	if g.Score[0] < 0 || g.Score[1] < 0 || g.Score[0] > 13 || g.Score[1] > 13 {
 		return fmt.Errorf("invalid euchre score")
+	}
+	return nil
+}
+
+func (b *Town) validEuchreAsk(g *EuchreTable) error {
+	if g.Asked == "" || b.Entities[g.Asked].Kind != Actor || g.AskUntil <= 0 {
+		return fmt.Errorf("invalid euchre")
+	}
+	n := 0
+	seen := map[string]bool{}
+	for _, id := range g.Seats {
+		if id == "" {
+			continue
+		}
+		if b.Entities[id].Kind != Actor || id == g.Asked || seen[id] {
+			return fmt.Errorf("invalid euchre seats")
+		}
+		seen[id] = true
+		n++
+	}
+	if n != 3 {
+		return fmt.Errorf("invalid euchre seats")
+	}
+	for _, hand := range g.Hands {
+		if len(hand) > 0 {
+			return fmt.Errorf("invalid euchre cards")
+		}
+	}
+	if g.Kitty != "" || len(g.Trick) > 0 {
+		return fmt.Errorf("invalid euchre cards")
 	}
 	return nil
 }

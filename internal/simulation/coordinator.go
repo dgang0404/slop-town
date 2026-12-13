@@ -546,6 +546,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // A hobby kept, or missed (hobby_share.go).
 			}
+			if line := nextTown.euchreHeard(actorID, e); line != "" {
+				if e.Payload.Euchre != nil && e.Payload.Euchre.Asked == actorID {
+					interrupted = true
+				}
+				result.Message += "\n" + line // A game watched, or a fourth asked (cards_gather.go).
+			}
 			if e.Kind == "actors_conversed" && e.Payload.Target == actorID {
 				switch e.Payload.Dialogue.Statement.Intent {
 				case hobbyAskIntent, hobbyInviteIntent:

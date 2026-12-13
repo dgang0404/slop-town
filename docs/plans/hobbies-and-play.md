@@ -132,3 +132,25 @@ Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab85
 ### Merge notes
 
 The rule is in `internal/simulation/hobby_share.go`. `outings.go` calls it after the evening practice, and resolves a meeting at the start of the townsfolk turn. `world.go` stores the share on the person and checks it on load. `coordinator.go` adds the line the player hears. The SQLite dump adds 10 rows to `pattern`, in the insert before `hobby-command-note` in `internal/storage/lexicon/action_wording.sql`. The database was edited in place.
+
+## Step 6 — townsfolk play cards
+
+Townsfolk who are free at the same time, and who know each other, can sit down to euchre at a table the town already has. That is the bakery's second table, or a table in a home when they are visiting. Whoever starts asks the others. Each says yes or no the same way they would if the player had offered. Outgoing people and curious people start a game more often. An introvert, or someone set in their ways, starts one less often, and still sometimes. A careful person usually stops after one hand. An easygoing person usually plays on until someone reaches ten. Either can still choose the other. Then they go back to their day.
+
+They use the same choices as the player. Someone watching hears a line when they sit down, one moment from the table, and who won. They never see a hand. If only three people will play, and the player is close and is known to them, the player is asked to make a fourth, and can say yes or no.
+
+Talk at the table is ordinary friendly talk, so a friendship warms by the same rule as any other chat.
+
+Bridge is the next card game. It can deal, bid and score in its own file, and keep these seats, hands, turns and talk.
+
+### Checks
+
+Townsfolk start a game and finish it, and someone can refuse. A watcher hears the short lines and not a hidden card. The player can be asked to take the fourth seat, and can decline. Four people who play together like each other more afterwards, by the ordinary rule for friendly talk. A game in progress, including an unanswered invitation, saves and restores. Outgoing and curious people try more often than an introvert who is set in their ways, and a careful person stops after one hand more often than an easygoing one. Both ends still sometimes do the other.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 26 minutes 26 seconds.
+
+Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed all 17 printouts that have a `go run` command, from their original scripts. None changed, so none was written out again. `village-ordinary-play.md` has no such command.
+
+The new `pattern` rows are `euchre-sit`, `euchre-fourth`, `euchre-alone-out`, `euchre-hand`, `euchre-win` and `euchre-says`. They were inserted into `words.sqlite3` in place. `outings.go` gained one call, `euchreTurn`, after small talk. The saved flags live on the euchre table, which already loads, and the invitation is checked with the rest of that table. No new field was added in `world.go`.

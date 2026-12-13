@@ -42,7 +42,12 @@ type EuchreTable struct {
 	AwardSide int    // Which partnership received Award. Not kept once the next hand is dealt.
 	Speaker   string // Who spoke this step. Cleared before the game is saved.
 	SpokenTo  string
-	Practice  bool // The game just ended, so the hand counts as practice.
+	Practice  bool   // The game just ended, so the hand counts as practice.
+	TownGame  bool   // Townsfolk sat down on their own. The player may be watching, or filling a seat.
+	OneHand   bool   // They agreed to one hand, then back to the day. Otherwise they play to ten.
+	Noted     bool   // The watchers have already heard one moment from this game.
+	Asked     string // The person asked to make a fourth. Empty once they answer, or when nobody was asked.
+	AskUntil  int64  // The minute an unanswered invitation lapses.
 }
 
 func (g *EuchreTable) clone() *EuchreTable {

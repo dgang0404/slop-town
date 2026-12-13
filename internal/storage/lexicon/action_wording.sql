@@ -1449,7 +1449,13 @@ INSERT INTO pattern VALUES
  ('euchre-nothing','Say nothing.'),
  ('euchre-play','Play the {card}.'),
  ('euchre-discard','Discard the {card}.'),
- ('fail-euchre','There is no table free for cards.');
+ ('fail-euchre','There is no table free for cards.'),
+ ('euchre-sit','{names} sit down to euchre.'),
+ ('euchre-fourth','We need a fourth. Will you play?'),
+ ('euchre-alone-out','{name} goes alone.'),
+ ('euchre-hand','{names} take the hand.'),
+ ('euchre-win','{names} win, {score} to {other}.'),
+ ('euchre-says','{name} says, “{line}”');
 
 INSERT INTO pattern VALUES ('euchre-command-note','offer a game of euchre, or take your turn');
 INSERT INTO command_hint(prefix,hint) SELECT 'euchre',body FROM pattern WHERE id='euchre-command-note';
