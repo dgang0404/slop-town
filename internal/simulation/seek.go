@@ -297,6 +297,8 @@ func (b *Town) seekOuting(scope Scope, id string, e SpatialEntity, target string
 		}
 		return effect, true
 	case seekFound:
+		b.growClose(id, target, day) // courtship.go
+		e = b.Entities[id]
 		e.VisitedDay, e.VisitUntil = day, tick+b.visitLength(id, day)
 		if !b.isTownsfolk(target) && b.Entities[target].aware() {
 			words, why := b.cameToSeeWords(scope, id, target)

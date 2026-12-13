@@ -64,6 +64,9 @@ func (b *Town) noticeRegulars(tick int64) {
 			}
 			e.SeenDays, e.SeenLast = days, last
 			b.Entities[id] = e
+			for _, other := range seen {
+				b.growClose(id, other, day) // courtship.go
+			}
 		}
 	}
 }

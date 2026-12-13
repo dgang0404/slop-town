@@ -108,6 +108,7 @@ func (b *Town) smallTalk(scope Scope, id string, tick int64, planned spatialEffe
 		near = strangers
 	}
 	other := near[seededSample(b.Seed, "smalltalk/who/"+id, uint64(tick))%uint64(len(near))]
+	b.growClose(id, other, townDay(tick)) // courtship.go
 	return b.goOverToChat(scope, id, other, tick, tick)
 }
 
