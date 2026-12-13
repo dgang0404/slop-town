@@ -17,6 +17,8 @@ Joining the law ([law and combat, step 6, second part](../plans/law-and-combat.m
 
 **Found while playing.** Two lines were first worded around the station rather than the job ("You're not of the police station.", "You're one of the police station's own already."), and the journal said "to keep the hours of eight till six". They were reworded, and the script replayed; nothing else changed.
 
+**Recorded again on 13 December 2026** from the same commands, after friends began to seek each other out: Ravi Chowdhury knocks on a door instead of passing by, so the morning wait runs twenty minutes longer.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-15-joining-the-law.txt](scripts/town-15-joining-the-law.txt). To play it again:
 
 ```
@@ -131,17 +133,24 @@ Ivan Garcia moves farther away.
 
 You wait.
 You notice Ravi Chowdhury to the south, a familiar face (married to Pablo Chowdhury, a trans woman). Ravi Chowdhury is smiling.
-You stop waiting. Ravi Chowdhury passes close by. Ivan Garcia draws closer.
+You hear a knock.
+  • Ravi Chowdhury goes out of sight.
+You notice Mei Farah to the south, a familiar face.
+Ravi Chowdhury comes back into view, to the south. Ravi Chowdhury is smiling.
+Ravi Chowdhury goes out of sight.
+  • Beside you: the cook and the steward.
+  • Mei Farah moves farther away.
 
 > time
-Day 1 of spring, year 1, 8:50 (morning).
+Day 1 of spring, year 1, 9:10 (morning).
 
 > go into the police station
 
 You walk toward the police station.
   • Inside the bakeshop: a closed chest.
   • To the southeast: the closed Farah door.
-  • To the north: Ravi Chowdhury.
+You notice Kai Garcia to the south, a familiar face (Ottilie Garcia's child).
+Kai Garcia's eyes have brightened.
   • To the southeast: the closed door of the police station.
   • To the southwest: the closed Garcia door.
   • To the southwest: the closed door of the sweet shop.
@@ -166,7 +175,7 @@ Clara Murphy takes you through the drill: how to hold someone who struggles, how
 You wait.
 
 > time
-Day 1 of spring, year 1, 9:26 (morning).
+Day 1 of spring, year 1, 9:46 (morning).
 
 > train with clara murphy
 “One drill a shift,” says Clara Murphy. “Tomorrow.”
@@ -200,7 +209,11 @@ I saw Ingrid Castillo practising forms in the street.
 I waited a while.
 I saw Ravi Chowdhury to the south.
 I waited a while.
-I walked toward the police station. I saw a closed chest inside the bakeshop. I saw the closed Farah door to the southeast.
+I heard a knock.
+I waited a while.
+I saw Mei Farah to the south.
+I waited a while.
+I walked toward the police station. I saw a closed chest inside the bakeshop. I saw the closed Farah door to the southeast. I saw Kai Garcia to the south.
 I walked toward the police station. I saw the closed door of the police station to the southeast. I saw the closed Garcia door to the southwest.
 I walked toward the police station. I saw the closed door of the sweet shop to the southwest. I saw the closed Popescu door at number 6 to the southeast.
 

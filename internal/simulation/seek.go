@@ -223,6 +223,9 @@ func cameAbout(why string) SpeechLine {
 // friendToSeek is someone this townsperson likes and means to seek out
 // today, or "": rarely, by their nature and the seed, at most one a day.
 func (b *Town) friendToSeek(id string, day int64) string {
+	if b.sized() {
+		return b.fondToSeek(id, day)
+	}
 	e := b.Entities[id]
 	chance := uint64(seekMiddling)
 	switch {
@@ -391,3 +394,55 @@ func (b *Town) hasNewsFor(scope Scope, id, target string) bool {
 
 var seekPhraseIDs = []string{"seek-favour-shy", "seek-favour", "seek-news-warm", "seek-news-outgoing", "seek-news-shy", "seek-news",
 	"seek-chat-warm", "seek-chat-outgoing", "seek-chat-shy", "seek-chat", "seek-greet-back"}
+
+// Friends seek each other out (the owner's decision, 13 December 2026). In
+// a sized town, people from different homes met about once a week, so a
+// fondness never grew into liking. Now anyone a townsperson is fond of
+// outside the family, a step of liking or more, may be the one they go to
+// find, the fonder the likelier, and more days than before: a seeded chance
+// by their nature, doubled on a free day (days_off.go). They go where that
+// person is likely to be, and may miss them, as before.
+const (
+	fondSeekOutgoing  = 40 // In a hundred, on an ordinary day.
+	fondSeekMiddling  = 25
+	fondSeekIntrovert = 12
+	fondSeekMost      = 80 // The most, on a free day.
+)
+
+// fondToSeek is someone this townsperson is fond of and means to seek out
+// today, or "".
+func (b *Town) fondToSeek(id string, day int64) string {
+	e := b.Entities[id]
+	chance := fondSeekMiddling
+	switch {
+	case e.Outgoing >= outgoingLevel:
+		chance = fondSeekOutgoing
+	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel:
+		chance = fondSeekIntrovert
+	}
+	if b.dayOff(id, day) {
+		chance = min(2*chance, fondSeekMost)
+	}
+	if int(seededSample(b.Seed, "seek/day/"+id, uint64(day))%100) >= chance {
+		return ""
+	}
+	var fond []string
+	weight := 0
+	for other, level := range e.Affection {
+		if level > 0 && other != id && other != e.Partner && !b.Entities[other].Dead && b.Entities[other].Kind == Actor && !b.isFamily(id, other) {
+			fond = append(fond, other)
+			weight += level
+		}
+	}
+	if weight == 0 {
+		return ""
+	}
+	slices.Sort(fond)
+	pick := int(seededSample(b.Seed, "seek/who/"+id, uint64(day)) % uint64(weight))
+	for _, other := range fond {
+		if pick -= e.Affection[other]; pick < 0 {
+			return other
+		}
+	}
+	return ""
+}

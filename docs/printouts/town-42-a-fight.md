@@ -21,6 +21,8 @@ Rolls and wounds ([law and combat, step 2](../plans/law-and-combat.md)), and the
 
 **Recorded again on 12 December 2026**, after families began to chat at home: the journal no longer hears Luis Kowalski check in on Imani Kowalski.
 
+**Recorded again on 13 December 2026**, after friends began to seek each other out: Oskar Haddad no longer passes in the street.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-a-fight.txt](scripts/town-42-a-fight.txt). To play it again:
 
 ```
@@ -252,9 +254,7 @@ You enter the bakery.
 
 You wait.
 Imani Kowalski goes out of sight.
-You notice Oskar Haddad outside on the street, a familiar face (married to Marcus Haddad, a trans woman).
 Luis Kowalski goes out of sight.
-Oskar Haddad goes out of sight.
 You don't feel so low any more.
 You stop waiting. You catch a few words nearby, but not who said them.
 
@@ -304,8 +304,6 @@ I was in the bakery doorway. I walked toward the bakery.
 Chapter 2 — A familiar town
 
 I was in the bakery. I went into the bakery.
-I waited a while.
-I saw Oskar Haddad outside on the street.
 I waited a while.
 I heard “after closing.” I don't know who spoke.
 

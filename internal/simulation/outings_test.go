@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -40,7 +41,7 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 	}
 	// In a sized town, each chooses their outing by need (needs.go):
 	// everyone who chose the bakery went in, and everyone who went out came home.
-	chose, outings, seconds := 0, 0, 0
+	chose, outings, seconds, looked := 0, 0, 0, 0
 	for n := 1; n <= homes; n++ {
 		id := b.TownsfolkID(n)
 		if c.town.Entities[id].SecondOutDay > 0 {
@@ -55,10 +56,13 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 		case outingHome:
 		default:
 			outings++
+			if strings.HasPrefix(c.town.Entities[id].Outing, seekPrefix) && inside[id] {
+				looked++ // Looking for a friend at the bakery, where the town gathers (seek.go).
+			}
 		}
 	}
 	// The master's morning forms can take them out and home once more (master.go).
-	if chose == 0 || len(inside) != chose || kinds["actor_went_home"] < chose+outings || kinds["actor_went_home"] > chose+outings+seconds+kinds["forms_practised"] || kinds["actor_moved"] == 0 {
+	if chose == 0 || len(inside) != chose+looked || kinds["actor_went_home"] < chose+outings || kinds["actor_went_home"] > chose+outings+seconds+kinds["forms_practised"] || kinds["actor_moved"] == 0 {
 		t.Fatal(len(inside), chose, outings, kinds)
 	}
 	noticed := 0
