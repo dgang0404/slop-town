@@ -844,3 +844,7 @@ Checks: `TestTrustEarnedByTimeAndHelp` (in a large town, so there are real stran
 
 Every printout replays unchanged, the smoke hash is unchanged, and `go test -p 1 -timeout=60m ./...` passed.
 
+#### Story pulls: trusted by a quarter to a third (13 December 2026)
+
+The owner's decision: the trusted goal comes true when a seeded quarter to a third of the living townsfolk trust someone, not half to two thirds (`trustedShare` in `goals.go`). The goal's words are unchanged. `TestFriendshipsHoldAndWatchfulness` and the goal tests pass, and every printout replays unchanged. It hasn't yet been measured over three weeks. The owner now wants towns of 150 or more for the real game, so the next measure should be a large town, not the 18 of seed 7.
+

@@ -62,7 +62,7 @@ func TestAVisitWarmsTheVisited(t *testing.T) {
 // Liking and trust each fade a seeded four to eight days a step in a sized
 // town, each person apart; prickly
 // people are on their guard and warm people trusting; most of the street,
-// a seeded half to two thirds, is enough to be trusted by it.
+// a seeded quarter to third, is enough to be trusted by it.
 func TestFriendshipsHoldAndWatchfulness(t *testing.T) {
 	b := townOf(t, 9, TownTown, 0, nil).town
 	steps, trustSteps, apart := map[int]bool{}, map[int]bool{}, false
