@@ -26,6 +26,8 @@ var bundled embed.FS
 type Source interface {
 	Observe() (simulation.Observation, error)
 	Squares() (simulation.SquareView, error)
+	// TownPlan is the town as the character knows it, for the small map.
+	TownPlan() (simulation.TownPlan, error)
 	Actions() ([]simulation.ActionOption, error)
 	Dialogue(listener string) ([]simulation.DialogueChoice, error)
 	// Submit plays one turn. Label is how the page names it, such as "walk north".
@@ -36,12 +38,13 @@ type Source interface {
 
 type page struct {
 	simulation.SquareView
-	Text     string    `json:"text"`
-	Options  []control `json:"options"`
-	Message  string    `json:"message,omitempty"`
-	Continue bool      `json:"continue,omitempty"`
-	Listener string    `json:"listener,omitempty"`
-	Turns    int64     `json:"turns"`
+	Text     string              `json:"text"`
+	Options  []control           `json:"options"`
+	Message  string              `json:"message,omitempty"`
+	Continue bool                `json:"continue,omitempty"`
+	Listener string              `json:"listener,omitempty"`
+	Turns    int64               `json:"turns"`
+	Plan     simulation.TownPlan `json:"plan"`
 }
 
 func writeView(w http.ResponseWriter, src Source, result simulation.Result, listener string) {
@@ -53,6 +56,11 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	squares, err := src.Squares()
 	if err != nil {
 		http.Error(w, "Could not read your map.", 500)
+		return
+	}
+	plan, err := src.TownPlan()
+	if err != nil {
+		http.Error(w, "Could not read the town's map.", 500)
 		return
 	}
 	options, err := offeredControls(src, obs)
@@ -76,7 +84,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 		}
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(page{SquareView: squares, Text: obs.Text, Options: options, Message: result.Message, Continue: result.ContinueWalk, Listener: listener, Turns: src.Turns()})
+	json.NewEncoder(w).Encode(page{SquareView: squares, Text: obs.Text, Options: options, Message: result.Message, Continue: result.ContinueWalk, Listener: listener, Turns: src.Turns(), Plan: plan})
 }
 
 // Handler serves the page, its art, the view and turns. Every read and turn
@@ -177,6 +185,7 @@ type Coordinator struct {
 
 func (c *Coordinator) Observe() (simulation.Observation, error) { return c.C.Observe(c.Player) }
 func (c *Coordinator) Squares() (simulation.SquareView, error)  { return c.C.Squares(c.Player) }
+func (c *Coordinator) TownPlan() (simulation.TownPlan, error)   { return c.C.TownPlan(c.Player) }
 func (c *Coordinator) Actions() ([]simulation.ActionOption, error) {
 	return c.C.AvailableActions(c.Player)
 }

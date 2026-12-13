@@ -66,6 +66,14 @@ func (m mapSource) Squares() (simulation.SquareView, error) {
 	return b.Squares(m.scope, m.player)
 }
 
+func (m mapSource) TownPlan() (simulation.TownPlan, error) {
+	b, err := m.live()
+	if err != nil {
+		return simulation.TownPlan{}, err
+	}
+	return b.TownPlan(m.player)
+}
+
 func (m mapSource) Actions() ([]simulation.ActionOption, error) {
 	b, err := m.live()
 	if err != nil {

@@ -110,7 +110,60 @@ function groupEggs(lines) {
 const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const listFormat = new Intl.ListFormat("en-US", {type: "conjunction"});
 
+// The small map of the town: the streets and places a resident knows, and
+// where the character is (simulation.TownPlan). Hover over a place for its name.
+const svgNS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, title) {
+  const node = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (title) {
+    const t = document.createElementNS(svgNS, "title");
+    t.textContent = title;
+    node.append(t);
+  }
+  return node;
+}
+function drawPlan(plan) {
+  const map = el("minimap");
+  if (!plan || !plan.rows || !plan.rows.length) {
+    el("minimap-field").hidden = true;
+    return;
+  }
+  el("minimap-field").hidden = false;
+  const cell = Math.max(3, Math.min(14, Math.floor(300 / Math.max(plan.width, plan.height))));
+  map.setAttribute("viewBox", `0 0 ${plan.width * cell} ${plan.height * cell}`);
+  map.setAttribute("width", plan.width * cell);
+  map.setAttribute("height", plan.height * cell);
+  const nodes = [];
+  plan.rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] === " ") continue;
+      nodes.push(svg("rect", {x: x * cell, y: y * cell, width: cell, height: cell, class: row[x] === "#" ? "plan-inside" : "plan-street"}));
+    }
+  });
+  for (const s of plan.streets || []) {
+    nodes.push(svg("rect", {x: s.x * cell, y: s.y * cell, width: cell, height: cell, class: "plan-street-name"}, s.name));
+  }
+  const order = {home: 0, "your home": 1, business: 2, workplace: 2};
+  for (const p of [...(plan.places || [])].sort((a, b) => order[a.kind] - order[b.kind])) {
+    const cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2;
+    if (p.kind === "home") nodes.push(svg("rect", {x: p.x * cell + cell * .2, y: p.y * cell + cell * .2, width: cell * .6, height: cell * .6, class: "plan-house"}));
+    else if (p.kind === "your home") nodes.push(svg("rect", {x: p.x * cell + cell * .1, y: p.y * cell + cell * .1, width: cell * .8, height: cell * .8, class: "plan-yours"}, p.name));
+    else nodes.push(svg("circle", {cx, cy, r: Math.max(2, cell * .45), class: "plan-shop"}, p.name));
+  }
+  if (plan.you && plan.you.x >= 0) {
+    nodes.push(svg("circle", {cx: plan.you.x * cell + cell / 2, cy: plan.you.y * cell + cell / 2, r: Math.max(2.5, cell * .55), class: "plan-you"}, "you"));
+  }
+  map.replaceChildren(...nodes);
+  const you = map.querySelector(".plan-you"), field = el("minimap-field");
+  if (you && field.scrollHeight > field.clientHeight) {
+    const top = plan.you.y * cell - field.clientHeight / 2;
+    field.scrollTop = Math.max(0, top);
+  }
+}
+
 function draw(view) {
+  drawPlan(view.plan);
   const graveyard = view.text.split("\n", 1)[0] === "You are in the graveyard.";
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");

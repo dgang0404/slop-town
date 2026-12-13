@@ -130,3 +130,47 @@ func TestSeekerPreferredReply(t *testing.T) {
 	}
 	t.Fatal("expected a listener with multiple choices")
 }
+
+// The page carries the town's plan as the character knows it: the streets,
+// the shops by name, the houses with only the character's own named, and the
+// character, but nobody else.
+func TestTheTownPlanOnThePage(t *testing.T) {
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	setup := simulation.TownSetup{
+		SecondTable: true, MinuteClock: true, Town: simulation.TownLarge, Difficulty: simulation.Easy,
+		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
+		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
+		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
+	}
+	c, err := setup.NewCoordinator(scope, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	Handler(&Coordinator{C: c, Player: player}, scope, &sync.Mutex{}).ServeHTTP(w, httptest.NewRequest("GET", "/view", nil))
+	var got page
+	if err := json.NewDecoder(w.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	want, err := c.TownPlan(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.Plan, want) || len(got.Plan.Rows) == 0 || got.Plan.You.X < 0 {
+		t.Fatal("the page's plan isn't the character's", got.Plan.You)
+	}
+	kinds, names := map[string]int{}, []string{}
+	for _, p := range got.Plan.Places {
+		kinds[p.Kind]++
+		if p.Kind == "business" {
+			names = append(names, p.Name)
+		}
+		if p.Kind == "home" && p.Name != "" {
+			t.Fatal("a neighbour's house is named", p)
+		}
+	}
+	if kinds["your home"] != 1 || kinds["business"] < 2 {
+		t.Fatal(kinds)
+	}
+	t.Log(got.Plan.Width, "by", got.Plan.Height, kinds, names)
+}
