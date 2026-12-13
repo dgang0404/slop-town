@@ -152,6 +152,14 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			for {
 				select {
 				case event := <-events:
+					if event.Menu != nil {
+						var menu menuSource
+						if !s.typeInFull {
+							menu = func() ([]menuChoice, *simulation.Scene, error) { return s.menu(cmd) }
+						}
+						event.Menu <- menuItems(menu) // The page's Up and Down (docs/plans/terminal.md, step 2).
+						continue
+					}
 					if event.Serve != nil {
 						event.Serve()
 						continue
@@ -289,9 +297,27 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		case "quit", "exit":
 			return nil
 		case "help", "?":
+			if n := cmd.question(); n != nil {
+				cmd.fullPrompt(out, n) // How to answer the open question, which stays open.
+				continue
+			}
 			fmt.Fprintln(out, townHelp)
 			if s.words != (gameWords{}) {
 				fmt.Fprintln(out, s.words.help()) // This game's everyday words (words.go).
+			}
+			continue
+		case "actions all", "actions going", "actions people", "actions things", "actions your time", "actions other":
+			options, err := s.available()
+			if err != nil {
+				return err
+			}
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			groups, every := groupActions(options, scene)
+			if !showActions(out, groups, every, strings.TrimPrefix(line, "actions ")) {
+				fmt.Fprintln(out, "There's nothing of that kind to do here.")
 			}
 			continue
 		case "actions", "what can i do here", "what can i do here?":
@@ -307,10 +333,8 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			if err != nil {
 				return err
 			}
-			fmt.Fprintln(out, "Available actions")
-			for _, option := range options {
-				fmt.Fprintln(out, "  "+noted(workplaceCommand(actionCommand(option), scene.Workplace), scene.Difficulty, scene.WorkBench))
-			}
+			groups, every := groupActions(options, scene)
+			showActions(out, groups, every, "") // Grouped (action_groups.go).
 			continue
 		case "journal accounts", leadsCommand:
 			accounts, err := s.accounts()

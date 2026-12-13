@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view"
 )
 
 type menuChoice struct{ label, value string }
@@ -60,4 +61,20 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		choices[i].label = noted(choices[i].label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
 	}
 	return choices, &scene, nil
+}
+
+// menuItems is the menu as the page's terminal box offers it.
+func menuItems(menu menuSource) []view.MenuItem {
+	if menu == nil {
+		return nil
+	}
+	choices, _, err := menu()
+	if err != nil {
+		return nil
+	}
+	items := make([]view.MenuItem, len(choices))
+	for i, c := range choices {
+		items[i] = view.MenuItem{Label: c.label, Value: c.value}
+	}
+	return items
 }

@@ -3,14 +3,32 @@ const el = id => document.getElementById(id);
 const controls = document.querySelector(".pad");
 const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", " ":"wait"};
 let tileset;
+let gameEnded = false;
+let wake = () => {}; // Cuts short the pause between looks at the game.
 let busy = true;
 let pending = null;
 let turns = 0; // The game's turn count when last drawn, to notice turns played elsewhere.
 
 async function request(path, options) {
   const response = await fetch(path, options);
-  if (!response.ok) throw new Error((await response.text()).trim() || "Could not read your view.");
+  if (!response.ok) {
+    const err = new Error((await response.text()).trim() || "Could not read your view.");
+    err.status = response.status;
+    if (response.status === 410) endGame("The game has ended. Start a new game in the terminal, then reload this page.");
+    throw err;
+  }
   return response;
+}
+
+// The game is over: say so plainly, stop asking the game for anything, and
+// turn the controls off. Reloading starts over with whatever game is running.
+function endGame(message) {
+  if (gameEnded) return;
+  gameEnded = true;
+  el("status").textContent = message;
+  el("reconnect").hidden = true;
+  wake();
+  for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #actions > *, #conversation button")) item.disabled = true;
 }
 
 function sprite(key) {
@@ -311,7 +329,7 @@ async function follow() {
     draw(view);
     drawActions(view);
   } catch (err) {
-    lostTouch(err);
+    if (err.status !== 410) lostTouch(err);
     return;
   }
   inTouch();
@@ -323,8 +341,9 @@ async function follow() {
 let failures = 0;
 function lostTouch(err) {
   failures++;
-  el("status").textContent = "The game isn't answering. It may have been closed in the terminal. " +
-    (failures >= givingUp ? "Start it again, then press Reconnect." : "Trying again…");
+  el("status").textContent = failures >= givingUp
+    ? "The game has stopped: its terminal was probably closed. Start the game again, then press Reconnect."
+    : "The game isn't answering. Trying again…";
   el("reconnect").hidden = failures < givingUp;
 }
 function inTouch() {
@@ -365,7 +384,7 @@ document.querySelector(".sections").onclick = event => {
   if (main.dataset.panel === "maps") centerPlayer();
 };
 
-let transcriptEnd = 0, gameEnded = false;
+let transcriptEnd = 0;
 async function readTerminal() {
   const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
   const log = el("scrollback");
@@ -378,16 +397,49 @@ async function readTerminal() {
 
 const history = [];
 let historyAt = 0, draft = "";
-el("command").onkeydown = event => {
-  if (!["ArrowUp","ArrowDown"].includes(event.key) || !history.length) return;
+// Up and Down browse the choices the game offers at its prompt now, as in the
+// terminal, and Enter sends the one shown; Esc goes back to typing. With no
+// choices to offer, they step through the commands sent before
+// (docs/plans/terminal.md, step 2).
+let menu = null, menuAt = -1;
+function stopBrowsing() { menu = null; menuAt = -1; }
+el("command").oninput = stopBrowsing;
+el("command").onkeydown = async event => {
+  const input = event.target;
+  if (event.key === "Escape" && menu) {
+    event.preventDefault();
+    input.value = draft;
+    stopBrowsing();
+    return;
+  }
+  if (!["ArrowUp","ArrowDown"].includes(event.key)) return;
   event.preventDefault();
-  if (historyAt === history.length) draft = event.target.value;
-  historyAt = Math.max(0, Math.min(history.length, historyAt + (event.key === "ArrowUp" ? -1 : 1)));
-  event.target.value = history[historyAt] ?? draft;
+  const down = event.key === "ArrowDown";
+  if (!menu) {
+    draft = input.value;
+    try {
+      menu = await (await request("/menu")).json();
+    } catch (err) {
+      menu = [];
+    }
+    menuAt = -1;
+  }
+  if (menu.length) {
+    menuAt = menuAt < 0 ? 0 : (menuAt + (down ? 1 : menu.length - 1)) % menu.length;
+    input.value = menu[menuAt].label;
+    return;
+  }
+  stopBrowsing();
+  if (!history.length) return;
+  if (historyAt === history.length) draft = input.value;
+  historyAt = Math.max(0, Math.min(history.length, historyAt + (down ? 1 : -1)));
+  input.value = history[historyAt] ?? draft;
 };
 el("command-form").onsubmit = async event => {
   event.preventDefault();
-  const input = el("command"), line = input.value;
+  const input = el("command");
+  const line = menu && menuAt >= 0 && input.value === menu[menuAt].label ? menu[menuAt].value : input.value; // A browsed choice sends its command.
+  stopBrowsing();
   if (input.readOnly || !line.trim()) return;
   input.readOnly = true;
   try {
@@ -396,10 +448,9 @@ el("command-form").onsubmit = async event => {
     historyAt = history.length;
     input.value = draft = "";
     if (/^(quit|exit)\.?$/i.test(line.trim())) {
-      gameEnded = true;
       el("scrollback").append(document.createTextNode("\n> " + line + "\nGame ended.\n"));
       el("scrollback").scrollTop = el("scrollback").scrollHeight;
-      for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #actions > *, #conversation button")) item.disabled = true;
+      endGame("You left the game. Start a new one in the terminal, then reload this page.");
     }
     el("command-error").textContent = "";
   } catch (err) {
@@ -435,7 +486,6 @@ try {
   drawActions(first);
   busy = false;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
-  let wake = () => {};
   while (!gameEnded) {
     await new Promise(resolve => { wake = resolve; setTimeout(resolve, pause()); });
     if (gameEnded) break;
@@ -447,7 +497,7 @@ try {
         await readTerminal();
         el("command-error").textContent = "";
       } catch (err) {
-        lostTouch(err);
+        if (err.status !== 410) lostTouch(err);
         continue;
       }
     }

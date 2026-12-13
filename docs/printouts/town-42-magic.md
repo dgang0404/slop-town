@@ -8,6 +8,8 @@ It was played again at the old-save clean-up (11 December 2026), at version 269,
 
 This is one of [the printouts of mods stacking](README.md). **Recorded again on 12 December 2026** from the same commands, after hobby trips and days off came in. Luis Moreau has the day off and spends longer at the bakery. Also, during the wait until late evening, two townsfolk come into view to the south to practise yo-yo and dancing, and go again.
 
+**Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
 ```
@@ -52,47 +54,17 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > what can I do here?
 Available actions
-  go north // walk one square north
-  go south // walk one square south
-  go west // walk one square west
-  go home // walk back to where you live
-  go into the bakery // walk there, opening doors on the way
-  go into the greengrocer's // walk there, opening doors on the way
-  practise painting // spend time on one of your interests
-  practise music // spend time on one of your interests
-  walk to the clerk // walk over there
-  examine the clerk // take a closer look
-  examine the painted door // take a closer look
-  open the painted door // open it
-  knock on the painted door // knock and see who answers
-  walk to the hamburger egg // walk over there
-  examine the hamburger egg // take a closer look
-  walk to the meatball egg // walk over there
-  examine the meatball egg // take a closer look
-  walk to the ham egg // walk over there
-  examine the ham egg // take a closer look
-  walk to the lamb chop egg // walk over there
-  examine the lamb chop egg // take a closer look
-  walk to the painted food basket // walk over there
-  examine the painted food basket // take a closer look
-  walk to the guest // walk over there
-  examine the guest // take a closer look
-  walk to the laying coop // walk over there
-  examine the laying coop // take a closer look
-  walk to the door of the greengrocer's // walk over there
-  examine the door of the greengrocer's // take a closer look
-  examine the mint planter // take a closer look
-  water the mint planter // water the plant
-  walk to the porter // walk over there
-  examine the porter // take a closer look
-  walk to the carrot // walk over there
-  examine the carrot // take a closer look
-  examine the street phone // take a closer look
-  call the warden's lodge // phone them
-  wait // let a little time pass
-  rest // sit down and get your breath back
-  listen // spend a moment just listening
-  search // look around the room for small things
+  Going: go north, go south, go west, go home, go into the bakery, go into the greengrocer's
+  People
+    walk to, examine: the clerk, the guest, the porter
+  Things
+    examine, open, knock on: the painted door
+    walk to, examine: the hamburger egg, the meatball egg, the ham egg, the lamb chop egg, the painted food basket, the laying coop, the door of the greengrocer's, the carrot
+    examine, water: the mint planter
+    examine: the street phone
+  Your time: practise painting, practise music, wait, rest, listen, search
+  Other: call the warden's lodge
+Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other.
 
 > walk to the porter
 
@@ -118,22 +90,16 @@ Enter a number, or type cancel or another command to move on.
 > 2
 
 You ask if there's anything you can help with. The porter replies, “Bless you, no. Not today.”
-What do you say?
   1. How are you holding up?
   2. Have you had a chance to talk with anyone lately?
   3. Could I lend a hand with the work?
-Type “talk to the porter” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You ask how she's holding up. The porter nods. “Fair to middling, and glad of it.”
-What do you say?
   1. Have you had a chance to talk with anyone lately?
   2. What have you heard from other people?
   3. Could I lend a hand with the work?
-Type “talk to the porter” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > go into the bakery
 
@@ -166,34 +132,17 @@ y aa / @* T
 
 > what can I do here?
 Available actions
-  go north // walk one square north
-  go east // walk one square east
-  go south // walk one square south
-  go west // walk one square west
-  go home // walk back to where you live
-  go out to the street // walk out, opening doors on the way
-  practise painting // spend time on one of your interests
-  practise music // spend time on one of your interests
-  examine the bakery phone // take a closer look
-  examine the painted door // take a closer look
-  close the painted door // close it
-  knock on the painted door // knock and see who answers
-  walk to the mint planter // walk over there
-  examine the mint planter // take a closer look
-  examine the cupboard // take a closer look
-  open the cupboard // open it
-  hide behind the cupboard // crouch out of sight
-  walk to the baker // walk over there
-  examine the baker // take a closer look
-  walk to the porter // walk over there
-  examine the porter // take a closer look
-  examine the prep bench // take a closer look
-  call the warden's lodge // phone them
-  wait // let a little time pass
-  rest // sit down and get your breath back
-  listen // spend a moment just listening
-  search // look around the room for small things
-  knead the dough // work dough at the prep bench
+  Going: go north, go east, go south, go west, go home, go out to the street
+  People
+    walk to, examine: the baker, the porter
+  Things
+    examine: the bakery phone, the prep bench
+    examine, close, knock on: the painted door
+    walk to, examine: the mint planter
+    examine, open, hide behind: the cupboard
+  Your time: practise painting, practise music, wait, rest, listen, search, knead the dough
+  Other: call the warden's lodge
+Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other.
 
 > open the cupboard
 
@@ -260,12 +209,9 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You ask if there's anything you can help with. The clerk replies, “If you could bring me a mint sprig, I'd give you my old silver locket. I hardly use it.”
-What do you say?
   1. How are you holding up?
   2. So you heard the baker check in on the porter?
   3. I checked in on the porter. She said she felt fine.
-Type “talk to the clerk” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > hi guest
 
@@ -290,22 +236,16 @@ Enter a number, or type cancel or another command to move on.
 > 2
 
 You ask, “How are you holding up?” The guest doesn't answer straight away.
-What do you say?
   1. Is there anything I can help you with?
   2. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
   3. I checked in on the porter. She said she felt fine.
-Type “talk to the guest” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You ask if there's anything you can help with. The guest replies, “Bless you, no. Not today.”
-What do you say?
   1. What have you seen around here?
   2. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
   3. I checked in on the porter. She said she felt fine.
-Type “talk to the guest” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > wait until noon
 
@@ -365,22 +305,16 @@ Enter a number, or type cancel or another command to move on.
 > 5
 
 You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Rowan Popescu replies, “Hm. These things pass.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. I checked in on the porter. She said she felt fine.
-Type “talk to Rowan Popescu” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You ask if there's anything you can help with. Rowan Popescu pats your arm. “Bless you, no. Not today.”
-What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. I checked in on the porter. She said she felt fine.
-Type “talk to Rowan Popescu” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -455,32 +389,23 @@ Enter a number, or type cancel or another command to move on.
 > 5
 
 You say, “The clerk told me he heard the baker check in on the porter. She said she was having a hard time.” Yuki Thistlewood replies, “Hm. These things pass.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. I checked in on the porter. She said she felt fine.
-Type “talk to Yuki Thistlewood” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You ask if there's anything you can help with. Yuki Thistlewood replies, “No, thanks.”
-What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. I checked in on the porter. She said she felt fine.
-Type “talk to Yuki Thistlewood” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You ask how they're holding up. Yuki Thistlewood replies, “Not so good, to be honest. It's been a hard day.”
-What do you say?
   1. What have you seen around here?
   2. Have you had a chance to talk with anyone lately?
   3. What have you heard from other people?
-Type “talk to Yuki Thistlewood” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -524,57 +449,18 @@ You find the mint planter putting out new leaves, a brass watering spout over th
 
 > what can I do here?
 Available actions
-  go north // walk one square north
-  go east // walk one square east
-  go south // walk one square south
-  go west // walk one square west
-  enter the bakery // step inside through the open door
-  go home // walk back to where you live
-  go into the bakery // walk there, opening doors on the way
-  go into the greengrocer's // walk there, opening doors on the way
-  practise painting // spend time on one of your interests
-  practise music // spend time on one of your interests
-  walk to the bakery phone // walk over there
-  examine the bakery phone // take a closer look
-  walk to the clerk // walk over there
-  examine the clerk // take a closer look
-  examine the painted door // take a closer look
-  knock on the painted door // knock and see who answers
-  walk to the hamburger egg // walk over there
-  examine the hamburger egg // take a closer look
-  walk to the meatball egg // walk over there
-  examine the meatball egg // take a closer look
-  walk to the ham egg // walk over there
-  examine the ham egg // take a closer look
-  walk to the lamb chop egg // walk over there
-  examine the lamb chop egg // take a closer look
-  walk to the painted food basket // walk over there
-  examine the painted food basket // take a closer look
-  walk to the guest // walk over there
-  examine the guest // take a closer look
-  walk to the laying coop // walk over there
-  examine the laying coop // take a closer look
-  walk to the door of the greengrocer's // walk over there
-  examine the door of the greengrocer's // take a closer look
-  examine the mint planter // take a closer look
-  harvest the mint planter // pick what has grown
-  walk to the baker // walk over there
-  examine the baker // take a closer look
-  walk to the porter // walk over there
-  examine the porter // take a closer look
-  walk to the prep bench // walk over there
-  examine the prep bench // take a closer look
-  walk to the carrot // walk over there
-  examine the carrot // take a closer look
-  examine the street phone // take a closer look
-  examine Anwen Popescu // take a closer look
-  greet Anwen Popescu // say hello
-  talk to Anwen Popescu // choose something to say
-  call the warden's lodge // phone them
-  wait // let a little time pass
-  rest // sit down and get your breath back
-  listen // spend a moment just listening
-  search // look around the room for small things
+  Going: go north, go east, go south, go west, enter the bakery, go home, go into the bakery, go into the greengrocer's
+  People
+    walk to, examine: the clerk, the guest, the baker, the porter
+    examine, greet, talk to: Anwen Popescu
+  Things
+    walk to, examine: the bakery phone, the hamburger egg, the meatball egg, the ham egg, the lamb chop egg, the painted food basket, the laying coop, the door of the greengrocer's, the prep bench, the carrot
+    examine, knock on: the painted door
+    examine, harvest: the mint planter
+    examine: the street phone
+  Your time: practise painting, practise music, wait, rest, listen, search
+  Other: call the warden's lodge
+Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other.
 
 > harvest the mint planter
 
@@ -646,12 +532,9 @@ Enter a number, or type cancel or another command to move on.
 > 2
 
 You ask, “How are you holding up?” The clerk doesn't answer straight away.
-What do you say?
   1. What have you seen around here?
   2. Is there anything I can help you with?
   3. I checked in on Yuki Thistlewood. They said they were having a hard time.
-Type “talk to the clerk” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -685,22 +568,16 @@ Enter a number, or type cancel or another command to move on.
 > 5
 
 You say, “I saw the clerk smile.” Yuki Thistlewood replies, “Thanks for telling me.” You feel a small glow of pleasure. You're in good spirits.
-What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. Is there anything I can help you with?
-Type “talk to Yuki Thistlewood” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You ask, “What have you seen around here?” Yuki Thistlewood replies, “Not a whisper, I'm afraid.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. Have you had a chance to talk with anyone lately?
-Type “talk to Yuki Thistlewood” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -874,12 +751,9 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You ask if there's anything you can help with. The clerk replies, “Not any more. Thank you again for the mint sprig.” You feel a small glow of pleasure. You're in good spirits.
-What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. Have you had a chance to talk with anyone lately?
-Type “talk to the clerk” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.

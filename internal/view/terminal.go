@@ -26,6 +26,14 @@ type TerminalInput struct {
 	Command   string
 	DrawsLine bool
 	Serve     func()
+	Menu      chan<- []MenuItem // Asks for the choices Up and Down browse at the prompt now (docs/plans/terminal.md, step 2).
+}
+
+// MenuItem is one choice the terminal's Up and Down offer: how it reads, and
+// the command it sends.
+type MenuItem struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
 }
 
 func NewTerminal() *Terminal {
@@ -84,6 +92,21 @@ func (t *Terminal) handler(game http.Handler) http.Handler {
 		case <-r.Context().Done():
 		case <-t.Done:
 			http.Error(w, "The game has ended.", 410)
+		}
+	})
+	mux.HandleFunc("GET /menu", func(w http.ResponseWriter, r *http.Request) {
+		reply := make(chan []MenuItem, 1)
+		select {
+		case t.Input <- TerminalInput{Menu: reply}:
+			items := <-reply
+			if items == nil {
+				items = []MenuItem{}
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(items)
+		case <-r.Context().Done():
+		case <-t.Done:
+			http.Error(w, "The game has ended.", http.StatusGone)
 		}
 	})
 	for _, route := range []string{"GET /view", "GET /turns", "POST /turn"} {

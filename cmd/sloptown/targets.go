@@ -21,6 +21,7 @@ type promptChoice struct {
 	number       int
 	repeatNumber int
 	more         string // How to see every line, when these are only the few that fit best.
+	told         bool   // The conversation's how-to was already given: follow-ups show only the choices (docs/plans/terminal.md, step 4).
 }
 
 // Both nouns come from the same actor view. An answer selects the reference
@@ -187,6 +188,23 @@ func (cmd *townCommand) question() *promptChoice {
 }
 
 func (cmd *townCommand) prompt(out io.Writer, n *promptChoice) {
+	if n == &cmd.speech && n.told {
+		// A follow-up: the reply above, then the choices, with nothing between
+		// (docs/plans/terminal.md, step 4). ? or help shows the how-to again.
+		for i, t := range n.options {
+			fmt.Fprintf(out, "  %d. %s\n", i+1, t.label)
+		}
+		return
+	}
+	if n == &cmd.speech {
+		n.told = true
+	}
+	cmd.fullPrompt(out, n)
+}
+
+// fullPrompt is the question, the choices and how to answer: on entering a
+// conversation, and when the player asks with ? or help.
+func (cmd *townCommand) fullPrompt(out io.Writer, n *promptChoice) {
 	if n.repeatNumber > 0 {
 		fmt.Fprintf(out, "Repeat your original choice number for %s, or type cancel.\n", n.phrase)
 		return
@@ -303,6 +321,7 @@ func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 	}
 	// After something is said, the few lines that fit best (short_menu.go).
 	next.said = append(slices.Clone(last.said), last.Args.Speech)
+	next.speech.told = last.speech.told // The same conversation: its how-to was given.
 	if town := sessionTown(s); town != nil {
 		choices := make([]simulation.DialogueChoice, len(next.speech.options))
 		for i, o := range next.speech.options {

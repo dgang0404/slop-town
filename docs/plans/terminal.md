@@ -47,3 +47,77 @@ Replayed all 16 scripts. Only `town-42-large-first-day.md` changed. Read the new
 In a pseudo-terminal the café walk printed the numbered hint. Typing `sights 1` after arriving opened the list from Wei Bianchi through Clara Morales. The tests also cover reopening an older list, a single sighting, an interruption, an invalid number and redirected output. Comparing the SQLite dumps with the branch base found just the three added pattern rows.
 
 `go test ./cmd/sloptown/` passed. In the full suite every other package passed, and the simulation reached its 45-minute limit during the 300-seed mystery check. Its first 850 tests completed. Ran the interrupted test and all 125 following it together; all passed in 14 minutes 27 seconds.
+
+## Step 2 — Up, Down and Enter (13 December 2026)
+
+In a real terminal this was already in place: the key reader in `keyboard.go` lets Up and Down step through the choices for the prompt, the conversation's numbered lines or every command offered here, with Enter to send and Esc to go back to typing. Typing still works. This step brings the same choices to the terminal box on the page:
+- The page asks `GET /menu`, and the game's loop answers between keystrokes with the choices its own Up and Down would offer now (`menuItems` in `menu.go`, the `Menu` request in `internal/view/terminal.go`).
+- In the box, Up and Down step through them, Enter sends the command of the one shown, Esc puts back what was typed, and typing ends the browsing.
+- Where the game offers no choices, as on the hardest levels where every command is typed in full, Up and Down step through the commands sent before, as they did.
+
+### Checks
+
+- `TestTheTerminalMenuForThePage` (view) checks that `/menu` carries the loop's choices, and that a finished game answers "The game has ended."
+- In headless Chrome on the large town, seed 42, Down once showed "go home", and twice "practise painting", at 1300 and at 420 pixels wide.
+- The terminal's own arrow keys weren't changed, and weren't tried again in a pseudo-terminal.
+
+## Step 3 — the action list in groups (13 December 2026)
+
+`actions` and "What can I do here?" now give a line for each group (`action_groups.go`): Going, People, Things, Your time and Other.
+- Under People and Things, everything that takes the same commands shares a line, such as "walk to, examine: the hamburger egg, the meatball egg, …".
+- `actions all` lists every command in full, in the game's own order, with the easy level's notes, as `actions` did before.
+- `actions people`, `actions things`, `actions going`, `actions your time` and `actions other` open one group.
+- The Up and Down menu still offers every command.
+
+In the village on seed 42 the list went from 41 lines to 11.
+
+Who counts as a person comes from what the scene already gives the terminal: the town's people by name, the people the character knew before the story, and faces with a familiar look or an expression. A stranger seen at a distance, with no look yet, can land among Things. A `Person` mark on each seen thing in the simulation's scene would settle it. It isn't added here, because this work keeps out of `internal/simulation`.
+
+### Checks
+
+`TestGroupedActionsAndShortFollowUps` checks:
+- the grouped list is short, with the people and the eggs where they belong;
+- `actions things` holds the egg commands and not the porter's;
+- `actions all` holds both.
+
+The tests that read the full list (action discovery, the clarification, dialogue and journal tests) now type `actions all`.
+
+## Step 4 — shorter conversation prompts (13 December 2026)
+
+A conversation's first menu keeps "What do you say?", the choices, "Type “talk to …” for everything you could say." and "Enter a number, or type cancel or another command to move on." The menus that follow a reply show only the numbered choices, straight under the reply. `?` or `help` while a menu is open shows the question and how to answer again, and the conversation stays open (`told` on the menu, `fullPrompt` in `targets.go`).
+
+In the base game, the porter's three follow-ups used to repeat five lines of instructions each:
+
+```
+You ask if there's anything you can help with. The porter replies, “Not right now, thanks.”
+What do you say?
+  1. How are you holding up?
+  2. Have you had a chance to talk with anyone lately?
+  3. Could I lend a hand with the work?
+Type “talk to the porter” for everything you could say.
+Enter a number, or type cancel or another command to move on.
+```
+
+Now they read:
+
+```
+You ask if there's anything you can help with. The porter replies, “Not right now, thanks.”
+  1. How are you holding up?
+  2. Have you had a chance to talk with anyone lately?
+  3. Could I lend a hand with the work?
+```
+
+### Checks
+
+`TestGroupedActionsAndShortFollowUps` checks that the how-to is given on entering the conversation and on `?`, and not after a reply.
+
+Ten printouts were recorded again from their scripts: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-a-fight, town-42-base-game, town-42-large-first-day, town-42-magic, town-42-shout-for-help and town-42-the-constable. In each, the only lines that changed are the prompt lines and the action list. Every printout then replayed exactly. The smoke hash is unchanged.
+
+## When the game ends (13 December 2026)
+
+From the owner's test:
+- When the game ends by `quit` on the page, or answers "The game has ended." (HTTP 410) after a `quit` typed in the terminal, the page says so plainly, turns its controls off and stops asking the game for anything.
+- When the game stops because its terminal was closed, the page says it isn't answering and looks again after 1, 2, 4, 8 and 15 seconds. After six failures it says "The game has stopped: its terminal was probably closed. Start the game again, then press Reconnect." and waits for the button.
+
+Checked in headless Chrome at both widths: after `quit` on the page, no requests at all in the next ten seconds.
+

@@ -69,6 +69,10 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 	waitKey:
 		select {
 		case event := <-events:
+			if event.Menu != nil {
+				event.Menu <- menuItems(menu) // The page's Up and Down browse the same choices.
+				goto waitKey
+			}
 			if event.Serve != nil && !event.DrawsLine {
 				event.Serve()
 				goto waitKey

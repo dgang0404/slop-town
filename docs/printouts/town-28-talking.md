@@ -14,6 +14,8 @@ The day's story keeps only the first of the four words of sympathy: “Word came
 
 **Recorded again on 12 December 2026** from the same commands, after families began to chat at home: only the people on the last map have moved.
 
+**Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
 ```
@@ -239,12 +241,9 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “Hard news about Pablo.” Noah Kim replies, “Sorry doesn't bring them back.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. I'm sorry if I upset you.
-Type “talk to Noah Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > talk to noah kim
 What do you say?
@@ -264,22 +263,16 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “Hello.” Noah Kim glances up. “Mm. Hello.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. I'm sorry if I upset you.
-Type “talk to Noah Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You ask if there's anything you can help with. Noah Kim doesn't look up. “No. I've got it.”
-What do you say?
   1. How are you holding up?
   2. What's been on your mind lately?
   3. I'm sorry if I upset you.
-Type “talk to Noah Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -305,22 +298,16 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “Hard news about Pablo.” Maya Kim replies, “It means a lot. I keep setting a place for them.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to Maya Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You ask how they're holding up. Maya Kim replies, “Not so good, to be honest. It's been a hard day.”
-What do you say?
   1. What have you seen around here?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to Maya Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -346,12 +333,9 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “Hard news about Pablo.” Samuel Kim replies, “I know. I can't say much yet.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to Samuel Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -413,12 +397,9 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “Hello.” The chef looks up sharply. “Oh. It's you. Good. Have you heard? At 8:14, I heard a knock.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. Could I lend a hand with the work?
-Type “talk to the chef” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -443,12 +424,9 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “Hello.” The salesperson replies, “Hello again.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. Could I lend a hand with the work?
-Type “talk to the salesperson” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -487,12 +465,9 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “Hard news about Pablo.” Ana Kim replies, “Sorry doesn't bring them back.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to Ana Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > talk to ana kim
 What do you say?
@@ -512,12 +487,9 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “Hello.” Ana Kim replies, “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to Ana Kim” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.

@@ -15,6 +15,8 @@ The first printout of the town's law ([law and combat, step 1](../plans/law-and-
 
 **Recorded again at version 268** from the same commands. The only change is the town's martial-arts master, Imani Kowalski, practising forms in the street in the morning, and the journal remembering it ([the master](town-3-the-master.md)).
 
+**Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-the-constable.txt](scripts/town-42-the-constable.txt). To play it again:
 
 ```
@@ -148,12 +150,9 @@ Enter a number, or type cancel or another command to move on.
 > 3
 
 You ask, “What have you seen around here?” Julia Achterberg replies, “I saw Caspian close the cupboard.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. You saw Caspian Achterberg close the cupboard?
-Type “talk to Julia Achterberg” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > go out
 
@@ -189,12 +188,9 @@ Enter a number, or type cancel or another command to move on.
 > 3
 
 You ask, “What have you seen around here?” Lina Rossi shrugs. “Nothing comes to mind.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. Julia Achterberg told me they saw Caspian Achterberg close the cupboard.
-Type “talk to Lina Rossi” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > wait until noon
 

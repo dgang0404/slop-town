@@ -3,6 +3,7 @@ package view
 
 import (
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"strings"
@@ -195,4 +196,28 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 		t.Fatal(kinds)
 	}
 	t.Log(got.Plan.Width, "by", got.Plan.Height, kinds, names)
+}
+
+// The page's terminal box asks for the choices Up and Down browse at the
+// prompt, which the game's loop answers between keystrokes; once the game is
+// over, it says so plainly instead (docs/plans/terminal.md, step 2).
+func TestTheTerminalMenuForThePage(t *testing.T) {
+	term := NewTerminal()
+	handler := term.handler(http.NotFoundHandler())
+	go func() {
+		ask := <-term.Input
+		ask.Menu <- []MenuItem{{Label: "look", Value: "look"}, {Label: "1. Hello.", Value: "1"}}
+	}()
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, httptest.NewRequest("GET", "/menu", nil))
+	var items []MenuItem
+	if err := json.NewDecoder(w.Body).Decode(&items); err != nil || w.Code != 200 || len(items) != 2 || items[1].Value != "1" {
+		t.Fatal(w.Code, items, err)
+	}
+	close(term.Done)
+	w = httptest.NewRecorder()
+	handler.ServeHTTP(w, httptest.NewRequest("GET", "/menu", nil))
+	if w.Code != http.StatusGone || !strings.Contains(w.Body.String(), "ended") {
+		t.Fatal("a finished game still answers:", w.Code, w.Body.String())
+	}
 }
