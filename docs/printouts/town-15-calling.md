@@ -4,9 +4,11 @@
 
 Grief and sympathy differ by person. On the first evening Arjun Walsh is killed at the far end of Willowbank Street. It was played again at the old-save clean-up (11 December 2026), at version 269. Since the street gained its police station, Arjun's husband, Ivan Walsh, is its constable, and that changes the day.
 
-The player wakes in the afternoon and waits for the morning. Arjun was found at seven, and by the time the player comes out at eight, Ivan has carried him home to be laid out ([food and sleep, step 13](../plans/food-and-sleep.md)), so the street is empty. Ivan isn't at home: he's at work in the police station, and "looks tired, and keeps busy". The player goes in and tells him, "I heard about Arjun. I'm sorry." He answers in his own way of grieving, "I'm keeping busy. It helps.", and the player stays the day with him there. The story keeps it: "Word came that Arjun Walsh had died. I told Ivan Walsh I was sorry for his loss."
+The player waits until evening, sleeps, and waits for the morning. Arjun was found at seven, and by the time the player comes out at eight, Ivan has carried him home to be laid out ([food and sleep, step 13](../plans/food-and-sleep.md)), so the street is empty. Ivan isn't at home: he's at work in the police station, and "looks tired, and keeps busy". The player goes in and tells him, "I heard about Arjun. I'm sorry." He answers in his own way of grieving, "I'm keeping busy. It helps.", and the player stays the day with him there. The story keeps it: "Word came that Arjun Walsh had died. I told Ivan Walsh I was sorry for his loss."
 
 **Ingrid calls at the station.** The day after a death, some townsfolk call on the bereaved, drawn from the seed, between ten and four. Since the owner's decision of 11 December 2026, callers find the bereaved wherever they're likely to be ([food and sleep, step 12](../plans/food-and-sleep.md)). Ivan is on shift, so Ingrid Castillo looks for him at the police station and finds him there. The player's wait stops for it: "You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry about Arjun.” Ivan Walsh answers, “There's a lot to see to. But it's kind of you.”" The story keeps it: "I heard Ingrid Castillo offer sympathy."
+
+**Recorded again on 13 December 2026** from the same commands, after friends began to seek each other out. On his last afternoon Arjun Walsh knocks on Clara Murphy's door, so he no longer passes the player and stops the wait. The player now waits until evening, sleeps, and wakes after one in the morning before waiting for the morning. Everything from the morning on is as before.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
@@ -80,9 +82,23 @@ You wait.
   • You notice the cook inside the bakeshop, a familiar face.
 You notice Arjun Walsh to the south, a familiar face (married to Ivan Walsh, a trans man).
 You notice Anouk Castillo to the south, a familiar face (the sexton at the graveyard).
-You stop waiting. Arjun Walsh passes close by. The painted door is now open.
-  • Beside you: the cook and the steward.
-  • Anouk Castillo moves farther away.
+You hear a knock. Arjun Walsh knocks on the Murphy door.
+  • Arjun Walsh goes out of sight.
+You notice Ivan Walsh to the south, a familiar face (the police constable at the police station).
+Ivan Walsh goes out of sight.
+You notice Clara Murphy to the south, a familiar face (the shopkeeper at the hardware shop).
+  • Anouk Castillo goes out of sight.
+Clara Murphy goes out of sight.
+Arjun Walsh comes back into view, to the south.
+Arjun Walsh moves slowly through a set of practised forms, striking at the air, turning, and striking again.
+The cook is smiling.
+Arjun Walsh goes out of sight.
+You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
+Ingrid Castillo goes out of sight.
+It is evening now. The painted door is now open.
+  • Inside the bakeshop: the steward.
+  • Anouk Castillo comes back into view, to the south.
+  • Clara Murphy comes back into view, to the south.
 
 > go home
 
@@ -98,10 +114,11 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the lamp.
 You lie down and go to sleep.
-You wake up, having barely slept.
+Looking back on the day: Nothing happened all day.
+You wake up. You slept badly.
 
 > time
-Day 1 of spring, year 1, 15:43 (afternoon).
+Day 2 of spring, year 1, 1:06 (night).
 
 > wait until morning
 
@@ -121,7 +138,7 @@ You go out onto the street.
 
 > look
 You are on the street.
-You're hungry. You're irritable.
+You're hungry.
   • Inside the bakeshop: the bakeshop phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.
@@ -159,7 +176,6 @@ You go into the police station.
   • To the east: a shelf.
   • Beside you: a station phone and Ivan Walsh.
   • Ivan Walsh looks tired, and keeps busy.
-  • Familiar face: Ivan Walsh (the police constable at the police station).
 
 > talk to ivan walsh
 What do you say?
@@ -193,7 +209,6 @@ Cancelled.
 
 You wait.
 You stop waiting. Ingrid Castillo passes close by.
-  • Familiar face: Ingrid Castillo (the confectioner at the sweet shop).
 
 > wait until evening
 

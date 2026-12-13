@@ -104,17 +104,19 @@ func TestADayAtWork(t *testing.T) {
 	}
 	// In a sized town, each chooses their outing by need (needs.go):
 	// everyone who chose the bakery or a shop went in.
-	chose := 0
+	chose, looked := 0, 0
 	for n := 1; n <= c.town.townsfolkCount(); n++ {
 		id := c.town.TownsfolkID(n)
-		if o := c.town.Entities[id].Outing; o == b.InteriorID || c.town.businessOn(o) != nil {
+		if o := c.town.Entities[id].Outing; strings.HasPrefix(o, seekPrefix) && visited[id] {
+			looked++ // Looking for a friend where they're likely to be (seek.go).
+		} else if o == b.InteriorID || c.town.businessOn(o) != nil {
 			chose++
 			if !visited[id] {
 				t.Fatal(id, "chose", o, "but never went in")
 			}
 		}
 	}
-	if chose == 0 || len(visited) != chose {
+	if chose == 0 || len(visited) != chose+looked {
 		t.Fatal(len(visited), "went in, but", chose, "chose to")
 	}
 	inShops := false

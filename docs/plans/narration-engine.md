@@ -750,3 +750,22 @@ People from different homes meet about once a week, so liking for someone outsid
 
 Checks for regulars and the slower fade: `go test -p 1 -timeout=60m ./...` passed (simulation 1669 s). The smoke hash is unchanged, and all printouts replay exactly.
 
+#### Story pulls: friends seek each other out (13 December 2026)
+
+The owner's decision (`fondToSeek` in `seek.go`). In a sized town, anyone a townsperson is fond of outside the family, a step of liking or more, may be the one they set out to find that day. The fonder they are, the likelier. How many days that happens is a seeded chance by nature: 40 in 100 for the outgoing, 25 for those in between and 12 for introverts. On a free day the chance doubles, to at most 80. They go where the friend is likely to be, and may miss them, as before. Until now only someone already liked, at level 3, was sought, and outside families almost nobody got there.
+
+Three weeks on seed 7 with everything so far:
+- 5 to 9 townsfolk a day went out to find a friend;
+- talks outside families rose from about 8 a day to 6 to 11, while family talk fell;
+- liking held at 34 to 41 pairs, and liking outside families rose from 6 to 7 pairs to 9;
+- **the first goal came true**: one hopeful became well liked on day 19.
+
+Trust fell, from 30 pairs to 13, because people out seeing friends spend less time chatting at home with family. That's the next thing to look at.
+
+Printouts recorded again:
+- town-15-calling: on his last afternoon Arjun Walsh knocks on Clara Murphy's door instead of passing the player, so the player's wait until evening runs to evening and they sleep at night. The write-up was changed to match.
+- town-15-joining-the-law: Ravi Chowdhury knocks on a door instead of passing by.
+- town-42-a-fight and town-42-large-first-day: a few people the player used to pass are out seeing friends.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed except for two tests, which were taught that someone looking for a friend can go into the bakery or a shop: `TestTownsfolkVisitTheTown` and `TestADayAtWork`. Both pass on their own. The smoke hash is unchanged, and all printouts replay.
+
