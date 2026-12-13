@@ -113,3 +113,11 @@ Also tested a TTY with operating-system echo and no controlling terminal for the
 In Chrome, a browser command read the clock, a grouped Walk to targeted an observed egg, and a numbered dialogue choice got a reply from the porter. The standalone village identified its single street by name and Space on the focused south button walked south. The seed-42 README smoke command produced the expected hash twice. All 882 lines of the base-game replay matched the recorded printout byte for byte.
 
 `go vet ./...` passed. The view and terminal tests passed with `go test -timeout=45m ./internal/view/ ./cmd/sloptown/ ./cmd/slopview/`. The standalone command has no Go tests and was also checked live in Chrome.
+
+### Two fixes while the page agent was on a break (13 December 2026)
+
+- **A stopped game flooded the console.** When the game was closed in the terminal, the page went on asking for `/turns` and `/terminal` every 0.7 seconds, and the browser logged thousands of failed requests. Now it says once that the game isn't answering, then looks again after 1, 2, 4, 8 and 15 seconds. After six failures it stops and shows a Reconnect button. Tested with headless Chrome by stopping the game under an open page: 5 requests in the next 25 seconds, where there had been about 70, and the message showed.
+- **The Actions menus stuck on a choice.** A menu choice made while a turn was still going, or after one had failed, was ignored but stayed shown (for example "prep bench"). Each menu now goes back to its title at once and says why nothing happened. Tested by choosing from "Walk to…" on the live page: the menu showed its title again.
+
+`go test ./internal/view/` and `go vet` passed.
+

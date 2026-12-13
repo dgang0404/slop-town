@@ -240,9 +240,14 @@ function drawActions(view) {
     select.add(new Option(title + "…", ""));
     choices.forEach((o,i) => select.add(new Option(o.count > 1 ? o.label + " ×" + o.count : o.label, String(i))));
     select.onchange = () => {
-      if (!select.value || busy || pending) return;
-      const choice = choices[Number(select.value)];
-      select.value = "";
+      const picked = select.value;
+      select.value = ""; // Back to its title, whether or not the turn can go now.
+      if (!picked) return;
+      if (busy || pending) {
+        el("status").textContent = pending && !busy ? "The last turn didn't go through: retry it first." : "One moment: the last turn is still going.";
+        return;
+      }
+      const choice = choices[Number(picked)];
       if (key === "speak") showConversation(choice);
       else startTurn(key, choice.target, undefined, (key === "approach" ? "walk to " : "go into ") + choice.label);
     };
@@ -306,8 +311,30 @@ async function follow() {
     draw(view);
     drawActions(view);
   } catch (err) {
-    el("status").textContent = "Lost touch with the game. " + err.message;
+    lostTouch(err);
+    return;
   }
+  inTouch();
+}
+
+// When the game stops, closed or quit in the terminal, every look fails.
+// Say so once, look again less and less often, and after a while stop and
+// offer a button, instead of asking twice a second for ever.
+let failures = 0;
+function lostTouch(err) {
+  failures++;
+  el("status").textContent = "The game isn't answering. It may have been closed in the terminal. " +
+    (failures >= givingUp ? "Start it again, then press Reconnect." : "Trying again…");
+  el("reconnect").hidden = failures < givingUp;
+}
+function inTouch() {
+  if (failures) el("status").textContent = "";
+  failures = 0;
+  el("reconnect").hidden = true;
+}
+const givingUp = 6;
+function pause() { // 0.7 seconds while in touch; then 1, 2, 4, 8 and 15.
+  return failures ? Math.min(15000, 1000 * 2 ** (failures - 1)) : 700;
 }
 
 controls.addEventListener("click", event => {
@@ -407,10 +434,23 @@ try {
   draw(first);
   drawActions(first);
   busy = false;
+  el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
+  let wake = () => {};
   while (!gameEnded) {
-    await new Promise(resolve => setTimeout(resolve, 700));
+    await new Promise(resolve => { wake = resolve; setTimeout(resolve, pause()); });
     if (gameEnded) break;
-    if (first.terminal) await readTerminal().catch(err => { el("command-error").textContent = err.message; });
+    if (failures >= givingUp) {
+      await new Promise(resolve => { wake = resolve; }); // Until Reconnect is pressed.
+    }
+    if (first.terminal) {
+      try {
+        await readTerminal();
+        el("command-error").textContent = "";
+      } catch (err) {
+        lostTouch(err);
+        continue;
+      }
+    }
     await follow();
   }
 } catch (err) {
