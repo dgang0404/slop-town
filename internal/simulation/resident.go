@@ -8,7 +8,7 @@ import (
 
 // Workers take at most one spatial action in this fixed order, after the
 // primary actor. A break decision is logged immediately before its effect.
-func (b *Town) advanceResidents(clock *Timeline, primary Event) ([]Event, []heardSound, error) {
+func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string) ([]Event, []heardSound, error) {
 	if b.ContentVersion < residentContentVersion {
 		return nil, nil, nil
 	}
@@ -103,7 +103,7 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event) ([]Event, []hear
 		}
 	}
 	// The townsfolk come and go after everyone else (outings.go).
-	return b.advanceTownsfolk(primary, events, heard, clock)
+	return b.advanceTownsfolk(primary, events, heard, clock, listener)
 }
 
 // Workers know the route between the shopfront and the prep area. Each leg

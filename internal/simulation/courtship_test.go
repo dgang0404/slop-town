@@ -241,7 +241,12 @@ func TestCourtshipOverThreeWeeks(t *testing.T) {
 	if hopefuls == 0 {
 		t.Fatal("seed 7 has no one hoping to find love")
 	}
-	waitMinutes(t, c, 21*minutesPerDay, "love-weeks")
+	// Measure courtship among townsfolk. A plain wait each minute now
+	// offers the player as company, so pass the time with long waits.
+	for left := 21 * minutesPerDay; left > 0; {
+		_, turns := longWait(t, c, player, ActionArgs{Minutes: min(left, maxWaitMinutes)})
+		left -= turns
+	}
 	b = c.town
 	found, days := 0, []int64{}
 	for _, p := range people {
