@@ -95,3 +95,21 @@ Checks:
 - The large town on seed 42 was played with `-view` and screenshotted in headless Chrome, at the bakery and after `go into the café`. The marker moved to the café's door on its side street.
 - The terminal's output doesn't change, so the printouts don't need replaying.
 
+
+## Page tidy-ups
+
+The shared game now has a browser command line and scrollback beside the tile map, Town map and actions. Text entered there goes through the running terminal's input loop, including commands that take no time and numbered answers to questions. Completed commands and game narration from both windows appear in the transcript. Up and Down recall commands typed in the browser. Reloading the page picks up recent scrollback.
+
+The desktop layout uses the available window height. On a phone, Maps, Actions and Terminal switch panels while keeping the command draft. The full browser command line is part of `sloptown town -play -view`. The standalone village uses the same maps, clock and actions. The small map's accessible name includes the character's observed location, including the street name when known. Space activates a focused button, and typing or recalling a command leaves the movement shortcuts idle.
+
+Walk to shows each observed name once, with a count and the first observed reference. The terminal bridge passes that reference through to the game. The clock uses the same clock and time-of-day fields as the player's `time` command and stays hidden when the scene supplies neither.
+
+The terminal input loop services a page turn between keystrokes and redraws the current draft or highlighted menu choice after the narration. The town preview hands its opening command to play separately so the interactive editor can keep using the terminal. Checked this on a controlling pseudo-terminal with a partial `time` command, a highlighted arrow-menu choice and a browser `help` command during typing.
+
+Played the seed-42 large town with `-play -town large -second-table -seed 42 -view`. This revision requires `-second-table` for a sized town. Checked the page in Chrome at 1500 × 770 and at widths of 699, 375 and 320 pixels. The page stayed within each viewport, and the narrow panels were reachable. The opening coop's 161 eggs occupied ten Walk to choices. The clock read 7:00 in the early morning, advanced to 7:01 after a wait, and the Town map identified Honeysuckle Row.
+
+Also tested a TTY with operating-system echo and no controlling terminal for the arrow-key editor. In that mode the browser shows its turns immediately and the physical terminal prints the queued narration after Enter. The two halves of a typed command stayed together.
+
+In Chrome, a browser command read the clock, a grouped Walk to targeted an observed egg, and a numbered dialogue choice got a reply from the porter. The standalone village identified its single street by name and Space on the focused south button walked south. The seed-42 README smoke command produced the expected hash twice. All 882 lines of the base-game replay matched the recorded printout byte for byte.
+
+`go vet ./...` passed. The view and terminal tests passed with `go test -timeout=45m ./internal/view/ ./cmd/sloptown/ ./cmd/slopview/`. The standalone command has no Go tests and was also checked live in Chrome.

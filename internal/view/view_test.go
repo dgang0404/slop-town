@@ -25,8 +25,6 @@ func newVillage(scope simulation.Scope, seed int64) (*simulation.Coordinator, er
 	return setup.NewCoordinator(scope, seed)
 }
 
-
-
 // Compare the HTTP surface with an independent coordinator, including replay
 // of a turn whose response the client may have lost.
 func TestVillageViewAndTurns(t *testing.T) {
@@ -56,6 +54,10 @@ func TestVillageViewAndTurns(t *testing.T) {
 		squares, err := reference.Squares(player)
 		if err != nil {
 			t.Fatal(err)
+		}
+		scene, err := reference.Scene(player)
+		if err != nil || got.Clock != scene.Clock || got.TimeOfDay != scene.TimeOfDay {
+			t.Fatalf("page clock %q %q, scene %q %q (%v)", got.Clock, got.TimeOfDay, scene.Clock, scene.TimeOfDay, err)
 		}
 		if !reflect.DeepEqual(got.SquareView, squares) || got.Text != want.Text {
 			t.Fatalf("%s %s did not match the player's observation", method, path)
@@ -158,6 +160,26 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got.Plan, want) || len(got.Plan.Rows) == 0 || got.Plan.You.X < 0 {
 		t.Fatal("the page's plan isn't the character's", got.Plan.You)
+	}
+	obs, err := c.Observe(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	grouped := false
+	for _, option := range got.Options {
+		if option.Key != simulation.ActionApproach {
+			continue
+		}
+		targets := obs.MatchingTargets(option.Label)
+		if seen[option.Label] || len(targets) == 0 || len(targets) != option.Count || option.Target != targets[0].Ref {
+			t.Fatalf("walk choice %v does not represent the observed targets %v", option, targets)
+		}
+		grouped = grouped || option.Count > 1
+		seen[option.Label] = true
+	}
+	if !grouped {
+		t.Fatal("expected a grouped walk in the large town")
 	}
 	kinds, names := map[string]int{}, []string{}
 	for _, p := range got.Plan.Places {

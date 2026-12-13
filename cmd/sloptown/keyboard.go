@@ -13,12 +13,13 @@ import (
 	"unicode"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view"
 	"github.com/eiannone/keyboard"
 	"github.com/mattn/go-isatty"
 )
 
 // Redirected input/output keeps the line protocol used by scripts.
-func keyboardReader(in io.Reader, out io.Writer) (readMenuLine, func()) {
+func keyboardReader(in io.Reader, out io.Writer, web *mapOutput) (readMenuLine, func()) {
 	input, ok := in.(*os.File)
 	output, okOut := terminalFile(out)
 	if !ok || !okOut || !isatty.IsTerminal(input.Fd()) || !isatty.IsTerminal(output.Fd()) {
@@ -28,8 +29,14 @@ func keyboardReader(in io.Reader, out io.Writer) (readMenuLine, func()) {
 	if err != nil {
 		return nil, nil
 	}
+	var draft []rune
+	var events <-chan view.TerminalInput
+	if web != nil {
+		out = output
+		events = web.Input
+	}
 	return func(menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
-		return keyLineUntil(keys, out, menu, repeat, timeout)
+		return editLine(keys, out, menu, repeat, timeout, events, &draft)
 	}, func() { keyboard.Close() }
 }
 
@@ -39,7 +46,12 @@ func keyLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repe
 
 // keyLineUntil reads one line, or gives up with errTimedOut when timeout fires.
 func keyLineUntil(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
-	var draft []rune
+	return editLine(keys, out, menu, repeat, timeout, nil, new([]rune))
+}
+
+func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time, events <-chan view.TerminalInput, saved *[]rune) (string, *simulation.Scene, error) {
+	draft := *saved
+	*saved = nil
 	var choices []menuChoice
 	var scene *simulation.Scene
 	index := -1
@@ -54,7 +66,20 @@ func keyLineUntil(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource,
 		width = size
 		var ev keyboard.KeyEvent
 		var ok bool
+	waitKey:
 		select {
+		case event := <-events:
+			if event.Serve != nil && !event.DrawsLine {
+				event.Serve()
+				goto waitKey
+			}
+			fmt.Fprintf(out, "\r%s\r", strings.Repeat(" ", size+2))
+			if event.Serve != nil {
+				event.Serve()
+				continue // Redraw the draft or selected menu label after the narration.
+			}
+			*saved = draft
+			return event.Command, nil, nil
 		case ev, ok = <-keys:
 		case <-timeout:
 			fmt.Fprintln(out)
@@ -68,7 +93,11 @@ func keyLineUntil(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource,
 		}
 		switch ev.Key {
 		case keyboard.KeyEnter, keyboard.KeyCtrlJ:
-			fmt.Fprintln(out)
+			if events != nil {
+				fmt.Fprintf(out, "\r%s\r", strings.Repeat(" ", size+2))
+			} else {
+				fmt.Fprintln(out)
+			}
 			if index >= 0 {
 				return choices[index].value, scene, nil
 			}
@@ -77,6 +106,9 @@ func keyLineUntil(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource,
 			fmt.Fprintln(out)
 			return "", nil, io.EOF
 		case keyboard.KeyArrowUp, keyboard.KeyArrowDown:
+			if menu == nil {
+				continue
+			}
 			if index < 0 {
 				var err error
 				choices, scene, err = menu()

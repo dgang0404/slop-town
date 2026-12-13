@@ -123,13 +123,14 @@ function svg(tag, attrs, title) {
   }
   return node;
 }
-function drawPlan(plan) {
+function drawPlan(plan, location) {
   const map = el("minimap");
   if (!plan || !plan.rows || !plan.rows.length) {
     el("minimap-field").hidden = true;
     return;
   }
   el("minimap-field").hidden = false;
+  map.setAttribute("aria-label", ["Town map.", location].filter(Boolean).join(" "));
   const cell = Math.max(3, Math.min(14, Math.floor(300 / Math.max(plan.width, plan.height))));
   map.setAttribute("viewBox", `0 0 ${plan.width * cell} ${plan.height * cell}`);
   map.setAttribute("width", plan.width * cell);
@@ -155,16 +156,28 @@ function drawPlan(plan) {
     nodes.push(svg("circle", {cx: plan.you.x * cell + cell / 2, cy: plan.you.y * cell + cell / 2, r: Math.max(2.5, cell * .55), class: "plan-you"}, "you"));
   }
   map.replaceChildren(...nodes);
-  const you = map.querySelector(".plan-you"), field = el("minimap-field");
-  if (you && field.scrollHeight > field.clientHeight) {
-    const top = plan.you.y * cell - field.clientHeight / 2;
-    field.scrollTop = Math.max(0, top);
+
+}
+
+function centerPlayer() {
+  const field = el("field");
+  const player = field.querySelector(".player");
+  if (player) {
+    const outer = field.getBoundingClientRect(), inner = player.getBoundingClientRect();
+    if (inner.top < outer.top || inner.bottom > outer.bottom) field.scrollTop += inner.top - outer.top - (field.clientHeight - inner.height) / 2;
+    if (inner.left < outer.left || inner.right > outer.right) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
   }
 }
 
 function draw(view) {
-  drawPlan(view.plan);
-  const graveyard = view.text.split("\n", 1)[0] === "You are in the graveyard.";
+  const location = view.text.split("\n", 1)[0];
+  // A village observation may just say "the street". Its plan names that one street.
+  const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";
+  drawPlan(view.plan, street ? "You are on " + street + "." : location);
+  const clock = el("clock");
+  clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
+  clock.hidden = !clock.textContent;
+  const graveyard = location === "You are in the graveyard.";
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
@@ -173,13 +186,7 @@ function draw(view) {
     return row;
   });
   el("map").replaceChildren(...rows);
-  const field = el("field");
-  const player = field.querySelector(".player");
-  if (player) {
-    const outer = field.getBoundingClientRect(), inner = player.getBoundingClientRect();
-    if (inner.top < outer.top || inner.bottom > outer.bottom) field.scrollTop += inner.top - outer.top - (field.clientHeight - inner.height) / 2;
-    if (inner.left < outer.left || inner.right > outer.right) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
-  }
+  centerPlayer();
   const paragraphs = [];
   const lines = groupEggs(view.text.split("\n").filter(Boolean));
   for (let i = 0; i < lines.length;) {
@@ -231,7 +238,7 @@ function drawActions(view) {
     const select = document.createElement("select");
     select.setAttribute("aria-label",title);
     select.add(new Option(title + "…", ""));
-    choices.forEach((o,i) => select.add(new Option(o.label, String(i))));
+    choices.forEach((o,i) => select.add(new Option(o.count > 1 ? o.label + " ×" + o.count : o.label, String(i))));
     select.onchange = () => {
       if (!select.value || busy || pending) return;
       const choice = choices[Number(select.value)];
@@ -309,14 +316,72 @@ controls.addEventListener("click", event => {
 });
 el("retry").onclick = () => { if (pending) submit(pending); };
 document.addEventListener("keydown", event => {
-  if (event.target.closest("select") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key === " " && event.target.closest("button:not([data-key]),summary")) return;
+  if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === " " && event.target.closest("button,summary")) return;
   if (Object.hasOwn(keys,event.key)) {
     event.preventDefault();
     if (!event.repeat) act(keys[event.key]);
   }
 });
 el("show-credits").onclick = () => el("credits").showModal();
+
+const main = document.querySelector("main");
+document.querySelector(".sections").onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  main.dataset.panel = button.getAttribute("aria-controls");
+  for (const tab of button.parentElement.children) tab.setAttribute("aria-pressed", String(tab === button));
+  if (main.dataset.panel === "terminal") {
+    el("scrollback").scrollTop = el("scrollback").scrollHeight;
+    el("command").focus();
+  }
+  if (main.dataset.panel === "maps") centerPlayer();
+};
+
+let transcriptEnd = 0, gameEnded = false;
+async function readTerminal() {
+  const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
+  const log = el("scrollback");
+  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 5;
+  if (chunk.reset) log.replaceChildren();
+  if (chunk.text) log.append(document.createTextNode(chunk.text));
+  if (!transcriptEnd || atEnd) log.scrollTop = log.scrollHeight;
+  transcriptEnd = chunk.end;
+}
+
+const history = [];
+let historyAt = 0, draft = "";
+el("command").onkeydown = event => {
+  if (!["ArrowUp","ArrowDown"].includes(event.key) || !history.length) return;
+  event.preventDefault();
+  if (historyAt === history.length) draft = event.target.value;
+  historyAt = Math.max(0, Math.min(history.length, historyAt + (event.key === "ArrowUp" ? -1 : 1)));
+  event.target.value = history[historyAt] ?? draft;
+};
+el("command-form").onsubmit = async event => {
+  event.preventDefault();
+  const input = el("command"), line = input.value;
+  if (input.readOnly || !line.trim()) return;
+  input.readOnly = true;
+  try {
+    await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(line)});
+    history.push(line);
+    historyAt = history.length;
+    input.value = draft = "";
+    if (/^(quit|exit)\.?$/i.test(line.trim())) {
+      gameEnded = true;
+      el("scrollback").append(document.createTextNode("\n> " + line + "\nGame ended.\n"));
+      el("scrollback").scrollTop = el("scrollback").scrollHeight;
+      for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #actions > *, #conversation button")) item.disabled = true;
+    }
+    el("command-error").textContent = "";
+  } catch (err) {
+    el("command-error").textContent = err.message;
+  } finally {
+    input.readOnly = false;
+    input.focus();
+  }
+};
 
 try {
   const [config, credits, first] = await Promise.all([
@@ -333,10 +398,21 @@ try {
     el("legend").append(item);
   }
   turns = first.turns;
+  if (first.terminal) {
+    el("terminal").hidden = false;
+    document.querySelector('[aria-controls="terminal"]').hidden = false;
+    document.querySelector("main").classList.add("with-terminal");
+    await readTerminal();
+  }
   draw(first);
   drawActions(first);
   busy = false;
-  setInterval(follow, 1000);
+  while (!gameEnded) {
+    await new Promise(resolve => setTimeout(resolve, 700));
+    if (gameEnded) break;
+    if (first.terminal) await readTerminal().catch(err => { el("command-error").textContent = err.message; });
+    await follow();
+  }
 } catch (err) {
   el("status").textContent = "Could not load the town. Reload to try again. " + err.message;
 }

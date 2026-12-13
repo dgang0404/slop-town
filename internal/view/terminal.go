@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package view
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+	"unicode"
+)
+
+// Terminal joins the browser to the running game's input loop. The loop
+// services map requests between keystrokes, while it owns the current scene.
+type Terminal struct {
+	Input chan TerminalInput
+	Done  chan struct{}
+	mu    sync.Mutex
+	log   []byte
+	end   int64
+}
+
+type TerminalInput struct {
+	Command   string
+	DrawsLine bool
+	Serve     func()
+}
+
+func NewTerminal() *Terminal {
+	return &Terminal{Input: make(chan TerminalInput), Done: make(chan struct{})}
+}
+
+// Only game output goes into scrollback. The physical editor draws separately.
+var ansiStyle = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+
+func (t *Terminal) Write(p []byte) (int, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	plain := ansiStyle.ReplaceAll(p, nil)
+	t.log = append(t.log, plain...)
+	t.end += int64(len(plain))
+	const limit = 256 << 10
+	if len(t.log) > limit {
+		start := len(t.log) - limit/2
+		if i := bytes.IndexByte(t.log[start:], '\n'); i >= 0 && start+i+1 < len(t.log) {
+			start += i + 1
+		}
+		t.log = append([]byte(nil), t.log[start:]...)
+	}
+	return len(p), nil
+}
+
+func (t *Terminal) handler(game http.Handler) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("/", game)
+	mux.HandleFunc("GET /terminal", func(w http.ResponseWriter, r *http.Request) {
+		after, _ := strconv.ParseInt(r.URL.Query().Get("after"), 10, 64)
+		t.mu.Lock()
+		start := t.end - int64(len(t.log))
+		reset := after < start || after > t.end
+		if reset {
+			after = start
+		}
+		text, end := string(t.log[after-start:]), t.end
+		t.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(struct {
+			Text  string `json:"text"`
+			End   int64  `json:"end"`
+			Reset bool   `json:"reset"`
+		}{text, end, reset})
+	})
+	mux.HandleFunc("POST /command", func(w http.ResponseWriter, r *http.Request) {
+		var line string
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&line); err != nil || strings.TrimSpace(line) == "" || strings.IndexFunc(line, unicode.IsControl) >= 0 {
+			http.Error(w, "Enter one game command.", 400)
+			return
+		}
+		select {
+		case t.Input <- TerminalInput{Command: line}:
+			w.WriteHeader(http.StatusAccepted)
+		case <-r.Context().Done():
+		case <-t.Done:
+			http.Error(w, "The game has ended.", 410)
+		}
+	})
+	for _, route := range []string{"GET /view", "GET /turns", "POST /turn"} {
+		mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
+			done := make(chan struct{})
+			select {
+			case t.Input <- TerminalInput{DrawsLine: r.Method == "POST", Serve: func() { defer close(done); game.ServeHTTP(w, r) }}:
+				<-done
+			case <-r.Context().Done():
+			case <-t.Done:
+				http.Error(w, "The game has ended.", 410)
+			}
+		})
+	}
+	return mux
+}
