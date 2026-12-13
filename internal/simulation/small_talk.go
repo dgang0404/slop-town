@@ -93,7 +93,7 @@ func (b *Town) smallTalk(scope Scope, id string, tick int64, planned spatialEffe
 			strangers = append(strangers, other)
 			continue
 		}
-		if last, ok := e.SmallTalked[other]; ok && tick-last < b.smallTalkGap(id, other, tick) {
+		if last, ok := e.SmallTalked[other]; ok && tick-last < b.smallTalkGap(id, other, tick) && !b.sawTogether(id, other, last, tick) {
 			continue
 		}
 		near = append(near, other)
@@ -185,4 +185,36 @@ func (b *Town) validSmallTalk(id string, e SpatialEntity) error {
 		return fmt.Errorf("invalid small talk for %q", id)
 	}
 	return nil
+}
+
+// “Did you see that?” (the owner's decision, 13 December 2026). Two people
+// who chatted and are still within talking reach have been in the same place
+// since, so either may speak again sooner, when they have seen something
+// since then that they haven't mentioned. They pass on their latest sight as
+// always (report.go), which is now one from while they were together, and if
+// the other saw it too, it checks out (trust.go). Nobody is credited with what
+// they didn't see. How soon, a seeded quarter to three quarters of an hour,
+// is each person's own; after about a visit's length it no longer counts as
+// being together, and the usual gap applies.
+const (
+	togetherMin, togetherMax = 15, 45 // Minutes after a chat before “Did you see that?”
+	togetherFor              = 3 * 60 // Minutes since the chat that still count as one meeting.
+)
+
+// sawTogether reports whether id has something new to mention to other,
+// seen since their chat at last while the two stayed in the same place.
+func (b *Town) sawTogether(id, other string, last, tick int64) bool {
+	if !b.sized() || tick-last > togetherFor {
+		return false
+	}
+	if tick-last < int64(togetherMin)+int64(seededSample(b.Seed, "smalltalk/together/"+id, 0)%(togetherMax-togetherMin+1)) {
+		return false
+	}
+	entries := b.Notebooks[id]
+	for i := len(entries) - 1; i >= 0 && entries[i].Tick > last; i-- {
+		if f := entries[i]; f.isObservation() && f.Subject != other && f.Target != other {
+			return true
+		}
+	}
+	return false
 }

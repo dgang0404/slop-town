@@ -7,6 +7,9 @@ import (
 )
 
 func (e NotebookEntry) isObservation() bool {
+	if performKind(e.Action) != "" || sharedGame(e.Action) {
+		return true // Shows and games, which those who were there share (shared_events.go).
+	}
 	switch e.Action {
 	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial:
 		return true
@@ -90,6 +93,9 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	if fact.Action == SightExpression {
 		return b.observedExpressionPhrase(who, fact.Expression)
 	}
+	if sharedGame(fact.Action) {
+		return b.gameAct(fact, who, teller) // shared_events.go
+	}
 	if kind := performKind(fact.Action); kind != "" {
 		doing := showDoing(kind)
 		if fact.Target != "" {
@@ -158,6 +164,9 @@ func (b *Town) observedExpressionPhrase(who, kind string) string {
 }
 
 func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
+	if sharedGame(fact.Action) && fact.Joined {
+		return b.observedAct(fact, me, you)
+	}
 	if fact.Action == ActionListen {
 		return b.witnessedPerceivedClause("perceived-heard-prefix", "heard ", b.soundPhrase(fact.Sound))
 	}
@@ -166,6 +175,9 @@ func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
 
 // perceivedActTold is perceivedAct in the words of teller, who saw it.
 func (b *Town) perceivedActTold(fact NotebookEntry, teller, you string) string {
+	if sharedGame(fact.Action) && fact.Joined {
+		return b.observedActBy(fact, "", you, teller) // "played cards with …", not "saw …".
+	}
 	if fact.Action == ActionListen {
 		return b.perceivedAct(fact, "", you)
 	}

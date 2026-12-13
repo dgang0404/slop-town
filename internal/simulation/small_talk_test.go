@@ -44,7 +44,8 @@ func TestTownsfolkMakeSmallTalk(t *testing.T) {
 		case "actors_conversed":
 			talks++
 			pair := min(e.ActorID, e.Payload.Target) + "|" + max(e.ActorID, e.Payload.Target)
-			if at, ok := last[pair]; ok && e.Tick-at < smallTalkGapMin {
+			// Sooner only for “Did you see that?”: still together, and at least a quarter of an hour on.
+			if at, ok := last[pair]; ok && e.Tick-at < smallTalkGapMin && (e.Tick-at < togetherMin || e.Tick-at > togetherFor) {
 				t.Fatal("the same two chatted again too soon", pair, at, e.Tick)
 			}
 			last[pair] = e.Tick
