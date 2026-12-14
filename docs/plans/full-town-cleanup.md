@@ -61,6 +61,26 @@ Each step keeps the full suite and the printouts passing, and records what it re
 6. **Words swept** for the bakery and the first cast: setting lines, openings and phrase text are read for anything that assumes one workplace, and made into slots ([richer words](richer-words.md)).
 7. **Tests and printouts moved to the full town:** large towns and several seeds and settings, not one seed's bakery. The old printouts are retired once new ones cover what they showed.
 
+## Results
+
+### Step 1, first look: what the tests need (14 December 2026)
+
+- **How many tests still build a practice game:** 110 places in 55 test files make the practice bakery, about 500 tests. The commonest setups are `{PreviousPracticeStaff, Practice}` (40) and `{Practice}` (20).
+- **Tried in a scratch copy:** every one of those setups was switched to a village (the same flags, plus the minute clock and the second table), and the tests in those files were run.
+  - 58 of 498 passed unchanged. The village runs them fine: 498 tests in 11 seconds.
+  - 440 failed. 348 of them fail at their first action with "Invalid acting character": they act as `town/customer` or another of the practice bakery's people, who aren't in a village.
+  - Most of the rest put people on particular bakery squares or check what the baker said at the second table.
+- **What this means:** these tests check real rules (attention, overhearing, splitting a conversation, fear, trust), but they set the rules up through the first bakery's people and furniture. Switching the town under them doesn't work. Each one needs its scene built another way.
+- **The way proposed:** the simulation gets what [AGENTS.md](../../AGENTS.md) already asks for, **people and places given from outside**:
+  - a small public way to put given people (with their traits and stats) into given places (a room, a table, a street) in any town;
+  - the same way a game embedding Slop Town would use it ([end goal](end-goal.md)).
+  
+  The tests then build their scenes with it, in an ordinary full town, by role and place instead of by `town/baker`. This replaces the practice bakery for tests and gives the embedding its first real use.
+- **The order this gives step 1:**
+  1. the given-people-and-places way, with its own tests;
+  2. the tests moved onto it, file by file, a few files a commit, each keeping the suite green;
+  3. then the practice games and their version checks go.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.
