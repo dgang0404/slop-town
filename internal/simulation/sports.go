@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"darts", "skittles", "chess"}
+var sportNames = []string{"darts", "skittles", "chess", "draughts"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -79,7 +79,7 @@ func (b *Town) validContests() error {
 		if !b.sized() || !SportName(name) || name != g.Name || g.Done || g.Quit || g.Started < 0 || g.Round < 0 || g.Turn < 0 || g.Turn > 1 || g.Players[g.Turn] == "" || g.Players[0] == "" || g.Players[0] == b.playerID() && g.Turn != 0 || !g.validPosition() {
 			return fmt.Errorf("invalid contest %s", name)
 		}
-		if name == "chess" && !b.sameTable(g.Players[0], g.Players[1]) {
+		if boardGame(name) && !b.sameTable(g.Players[0], g.Players[1]) {
 			return fmt.Errorf("no shared table")
 		}
 		for i, id := range g.Players {
@@ -95,7 +95,7 @@ func (b *Town) validContests() error {
 	return nil
 }
 func (g Contest) validPosition() bool {
-	if g.Name == "chess" {
+	if boardGame(g.Name) {
 		return g.validBoardGame()
 	}
 	if g.Page != 0 || len(g.Moves) != 0 {
@@ -123,7 +123,7 @@ func (g Contest) validPosition() bool {
 func (b *Town) sportPlace(id, name string) bool {
 	at := b.Entities[id].Placement.Cell
 	switch name {
-	case "chess":
+	case "chess", "draughts":
 		_, _, ok := b.gameTable(id)
 		return ok
 	case "darts", "skittles":
@@ -152,19 +152,19 @@ func (b *Town) sportOffered(id, name string) bool {
 	if !b.sized() || busy || !b.sportFree(id, name, b.now) {
 		return false
 	}
-	return name != "chess" || b.tableFree(id, name)
+	return !boardGame(name) || b.tableFree(id, name)
 }
 func (b *Town) sportPartner(id, name string, t int64) string {
 	view, err := b.sightOf(Scope{b.WorldID, "sport"}, id)
 	if err != nil {
 		return ""
 	}
-	if name == "chess" && !b.tableFree(id, name) {
+	if boardGame(name) && !b.tableFree(id, name) {
 		return ""
 	}
 	var others []string
 	for other, e := range b.Entities {
-		if name == "chess" && (e.Kind != Actor || !view.hasTarget(other) || !b.sameTable(id, other)) {
+		if boardGame(name) && (e.Kind != Actor || !view.hasTarget(other) || !b.sameTable(id, other)) {
 			continue
 		}
 		if id != other && other != b.playerID() && e.Kind == Actor && e.Placement.Cell.FloorID == b.Entities[id].Placement.Cell.FloorID && b.sportFree(other, name, t) && view.hasTarget(other) && b.acceptsFootball(other, t) {
@@ -181,7 +181,7 @@ func sportError() *actionFailure {
 	return &actionFailure{code: "action_unavailable", message: "That play isn't available here."}
 }
 func (g Contest) choices() []string {
-	if g.Name == "chess" {
+	if boardGame(g.Name) {
 		return g.boardChoices()
 	}
 	switch g.Name {
@@ -202,6 +202,8 @@ func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
 	}
 	switch name {
+	case "draughts":
+		line += " " + b.phrase("sport-draughts", "You play black. Jump when you can and finish the whole sequence.")
 	case "chess":
 		line += " " + b.phrase("sport-chess", "You play white. Choose a move or ask for the position.")
 	case "skittles":
@@ -227,7 +229,7 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 			return spatialEffect{}, sportError()
 		}
 		other := b.sportPartner(id, name, b.now)
-		if name == "chess" && other == "" {
+		if boardGame(name) && other == "" {
 			return spatialEffect{kind: "sport_declined", message: "Nobody takes up the offer of " + name + ".", entityID: id, entity: b.Entities[id]}, nil
 		}
 		g, line = b.startContest(id, other, name, b.now)
@@ -267,7 +269,7 @@ func (b *Town) playContest(g *Contest, move string) string {
 	g.Round++
 	var line string
 	switch g.Name {
-	case "chess":
+	case "chess", "draughts":
 		line = b.boardTurn(g, move, id, skill, salt)
 	case "skittles":
 		line = b.skittleHand(g, id, who, move, skill, salt)

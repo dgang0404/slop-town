@@ -329,3 +329,11 @@ The player has white. The first five legal moves favour captures, checks and cen
 On large seed 42 I went south twice, played the guest, read the position and turned the pages. The game ended in a draw after 74 turns. Tests counted 8,902 legal sequences through three half-moves and checked castling, en passant, promotion, mate and an invalid move. The first suite caught a helper staying at work for 55 extra minutes to play. Checking the shift roster fixed it. The initial changes to who passed the bakery disappeared and the full rerun passed.
 
 Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
+
+## Step 15 — English draughts
+
+Black starts. Captures are compulsory, each complete jump sequence is one numbered choice, and reaching the back row ends a jump and crowns the man. Kings can move either way. A blocked side loses. Repetition and forty moves each with no captures or advancing men are automatic draws. Intellect and practice influence the choice between legal moves.
+
+On large seed 42 I played the guest, asked for the position, checked both pages and won on my 23rd move. The double jump from b4 through d6 to f8 crowned a man. Tests cover the opening, compulsory multiple jumps, crowning and rejecting a backwards move by a man.
+
+Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
