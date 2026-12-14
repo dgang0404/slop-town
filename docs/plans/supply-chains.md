@@ -202,3 +202,14 @@ A break now gives rise to a task, by the quest rules (`supply_chains.go`, `quest
 
 Not yet: townsfolk taking on these requests themselves (they don't look for work yet), and the supplier asking someone to carry for a missing carrier. Both wait for the same change to the quest rules.
 
+### Streamlining (14 December 2026)
+
+A link now gets steadier and quicker by the same rules for anyone, worked out from what has already happened, so nothing new is saved (`supply_chains.go`).
+- **Help counts.** Each earlier day someone fetched a business's delivery for its keeper (a request done) takes 3 in a hundred off that link's chance of a bad day, down to 2 in a hundred at least. On seed 42, ten helps took the museum's link from 51 bad days in 400 to 5.
+- **A better way.** After a seeded two to four helps, the people on the link find a better way, and the delivery sets off a seeded 15 to 45 minutes sooner, never before it could. On the first day of it, the keeper, asked what's up, says "The {goods} from {place} come sooner now. {helper} lent a hand, and it got everyone thinking." They don't tell the helper, who knows, and they say it only on that day.
+- **Another pair of hands.** A link that went wrong on a seeded two or three of the last seven days takes on another carrier from the supplier's people. When the usual carrier is held up or off work, the other takes the delivery at the usual time. On seed 42 the first such day is day 88, at the carpenter's.
+
+`TestSupplyChainsStreamline` checks all three. The rest of streamlining in the plan, a shorter route, a second coop or a bigger crate, waits for the egg chain itself.
+
+Next, by the owner's order: money ([money](money.md)), then chains as data, bread and letters, then farming.
+

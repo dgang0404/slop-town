@@ -12,6 +12,8 @@ This is one of [the printouts of mods stacking](README.md). **Recorded again on 
 
 **Recorded again on 13 December 2026** from the same script. The Going list now includes the sports field.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
 ```
@@ -32,6 +34,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The pavements of Moonwell Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: a closed painted door.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
@@ -70,7 +73,7 @@ Type actions all for every command in full, or open a group: actions going, acti
 
 > walk to the porter
 
-You reach the porter. The porter looks up and sees it's you. The painted door is now open.
+You reach the porter. The porter looks up and sees it's you. The pavements of Moonwell Row are still wet, and hold the sky in long grey strips. The painted door is now open.
   • Inside the bakery: a closed cupboard.
   • Beside you: the porter.
   • You notice Yuki Thistlewood to the south, a familiar face (the greengrocer at the greengrocer's).
@@ -258,10 +261,11 @@ Kenji Moreau moves slowly through a set of practised forms, striking at the air,
 Malik Rahman goes out of sight.
 Kenji Moreau goes out of sight.
 You notice Rowan Popescu to the south, a familiar face.
-You stop waiting. Rowan Popescu passes close by.
+You stop waiting. Rowan Popescu passes close by. A bright, rinsed morning. The gutters on Moonwell Row are still running from the night.
 
 > look
 You are on the street.
+A bright, rinsed morning. The gutters on Moonwell Row are still running from the night.
   • To the west: the clerk (at the table) and the guest (at the table).
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
   • To the south: the open painted food basket, the open laying coop, and Rowan Popescu.
@@ -335,7 +339,7 @@ Rowan Popescu goes out of sight.
   • The baker is smiling.
 You notice Ruth Castillo to the south, a familiar face (the charm-maker at the charm shop).
 Ruth Castillo goes out of sight.
-It is around noon now.
+It is around noon now. Moonwell Row smells of warm stone and somebody's lunch. The window boxes are green again, all at once.
 
 > walk to the mint planter
 
@@ -423,7 +427,7 @@ You go out onto the street.
 You wait.
 You notice Anwen Popescu here, a familiar face.
 Anwen Popescu goes out of sight.
-It is afternoon now.
+It is afternoon now. Cloud as flat and white as a sheet of paper. Everything on Moonwell Row looks drawn in pencil.
 
 > time
 Day 1 of spring, year 1, 13:00 (afternoon).
@@ -491,6 +495,7 @@ You find the silver locket in hand.
 
 > look
 You are on the street.
+Cloud as flat and white as a sheet of paper. Everything on Moonwell Row looks drawn in pencil.
   • To the west: the clerk (at the table) and the guest (at the table).
   • The clerk is smiling.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
@@ -545,7 +550,7 @@ Cancelled.
 
 You wait.
   • To the north: the baker and the porter.
-You stop waiting. Yuki Thistlewood passes close by.
+You stop waiting. Yuki Thistlewood passes close by. Afternoon light, gold along the upper windows of Moonwell Row, already gone from the doorways.
 
 > hi yuki thistlewood
 
@@ -594,7 +599,7 @@ You stop waiting. Anwen Popescu passes close by.
 
 You wait.
 Anwen Popescu goes out of sight.
-It is evening now.
+It is evening now. The last of the light catches a weathervane above Moonwell Row and lets it go.
   • Ruth Castillo comes back into view, to the south.
 
 > wait until evening
@@ -621,7 +626,7 @@ You see Yuki Thistlewood practising yo-yo.
 You see Kenji Moreau practising dancing.
 Kenji Moreau goes out of sight.
 Yuki Thistlewood goes out of sight.
-It is late evening now. The mint planter is now putting out new leaves.
+It is late evening now. Stars over Moonwell Row, more than you'd think, now the shops are dark. The mint planter is now putting out new leaves.
 
 > time
 Day 1 of spring, year 1, 20:00 (late evening).
@@ -672,13 +677,13 @@ Day 2 of spring, year 1, 8:00 (morning).
 
 > go out
 
-You go out onto the street.
+You go out onto the street. Cloud as flat and white as a sheet of paper. Everything on Moonwell Row looks drawn in pencil.
   • To the southwest: the guest (at the table).
   • In the bakery doorway: the baker and the porter.
 
 > look
 You are on the street.
-You're hungry.
+Cloud as flat and white as a sheet of paper. Everything on Moonwell Row looks drawn in pencil. You're hungry.
   • Inside the bakery: the bakery phone and the prep bench.
   • To the east: the open painted door.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.

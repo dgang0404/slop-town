@@ -18,6 +18,8 @@ The day's story keeps only the first of the four words of sympathy: “Word came
 
 **Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
 ```
@@ -38,6 +40,7 @@ A look at your town (seed 28)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The street lamps on Marmalade Row are still on, though the sky behind the roofs has gone the colour of weak tea.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
@@ -63,6 +66,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > look
 You are on the street.
+The street lamps on Marmalade Row are still on, though the sky behind the roofs has gone the colour of weak tea.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
@@ -97,7 +101,7 @@ You notice Leopold Fischer to the south, a familiar face (the sexton at the grav
 Leopold Fischer goes out of sight.
 The chef has a small smile at the corners of their mouth.
 You notice Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
-You stop waiting. Noah Kim passes close by. The painted door is now open.
+You stop waiting. Noah Kim passes close by. Cloud as flat and white as a sheet of paper. Everything on Marmalade Row looks drawn in pencil. The painted door is now open.
   • Inside the confectionery: the salesperson.
   • Leila Kowalski moves farther away.
 
@@ -131,7 +135,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 
 > go out
 
-You go out onto the street.
+You go out onto the street. Rain, light and patient. Umbrellas come out along Marmalade Row one by one, as if someone gave a signal.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • In the confectionery doorway: the chef and the salesperson.
   • To the south: Pablo Kim (lying still) and Leila Kowalski.
@@ -159,7 +163,7 @@ You can't see that from here.
 
 > look
 You are on the street.
-You're hungry.
+Rain, light and patient. Umbrellas come out along Marmalade Row one by one, as if someone gave a signal. You're hungry.
   • To the west: the closed door of number 11.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the north: the open wooden food stand, the open laying coop, and the street phone.

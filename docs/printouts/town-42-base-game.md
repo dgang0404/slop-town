@@ -23,6 +23,8 @@ Found while playing, not yet fixed:
 
 **Recorded again on 13 December 2026** from the same script. The Going list now includes the sports field. A longer game of cricket changes who passes the bakery later in the day and the following morning. The conversations and the mint errand play out as before.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
 ```
@@ -44,6 +46,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on Honeysuckle Row.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed Jensen door.
   • To the east: a closed painted door.
   • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
@@ -88,7 +91,7 @@ Type actions all for every command in full, or open a group: actions going, acti
 
 > walk to the porter
 
-You reach the porter. The porter looks up and sees it's you. The painted door is now open.
+You reach the porter. The porter looks up and sees it's you. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. The painted door is now open.
   • Inside the bakery: a closed cupboard.
   • Beside you: the porter.
 
@@ -214,6 +217,7 @@ You ask if there's anything you can help with. The clerk waves it off. “Not ri
 
 > look
 You are on Honeysuckle Row.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the west: the clerk (at the table) and the guest (at the table).
   • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
   • To the south: the open painted food basket, the open laying coop, and Hassan Bianchi.
@@ -342,13 +346,14 @@ While you wait, you notice 55 people.
 Ama Featherstone's eyes have brightened.
   • To the north: Hassan Bianchi carrying a basket of bread.
   • To the south: Ivan Delacroix carrying a parcel of books.
-It is around noon now. Bartholomew Kim draws closer.
+It is around noon now. The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats. Bartholomew Kim draws closer.
   • To the south: Pablo Nakamura.
   • Soraya Reyes moves farther away.
   • Ana Blackwood draws closer.
 
 > look
 You are on Honeysuckle Row.
+The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats.
   • To the west: the clerk (at the table) and the guest (at the table).
   • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
   • To the south: the open painted food basket, the open laying coop, Mira Osei, Samuel Garcia, Mei Rossi, Pablo Nakamura, Soraya Reyes, and Ana Blackwood.
@@ -404,6 +409,7 @@ On the way you notice 6 people.
   • Felipe Johansson to the southwest, a familiar face.
   • Leopold Yilmaz to the south, a familiar face (the newsagent at the newsagent's).
   • Lucia Thistlewood to the northeast, a familiar face (walking out with Mei Lopez, a woman).
+The sun is high, and the shadows on Hollyhock Lane have gone small and close, like cats.
   • Familiar face: Malik Kim (Kwame Kim's child).
 You go into the café.
   • To the east: a shelf.
@@ -485,14 +491,14 @@ While you wait, you notice 17 people.
   • Oluwaseun Tanaka to the west, a familiar face (the confectioner at the sweet shop).
   • To the west: Jonas Garcia carrying a box of nails.
   • Familiar face: Jonas Garcia (the blacksmith at the smithy).
-It is afternoon now. Oluwaseun Tanaka moves farther away.
+It is afternoon now. A long grey afternoon. Lights have come on early along Hollyhock Lane. Oluwaseun Tanaka moves farther away.
 
 > time
 Day 1 of spring, year 1, 13:00 (afternoon).
 
 > travel to the bakery
 
-You make your way there.
+You make your way there. Cloud as flat and white as a sheet of paper. Everything on Honeysuckle Row looks drawn in pencil. Someone's blossom has come down like confetti after a wedding nobody saw.
   • Familiar faces: Ahmed Featherstone (Rosa Featherstone's child) and Lucia Reyes (Clara Reyes's child).
 On the way you notice 4 people.
   • Noah Lindqvist to the north, a familiar face.
@@ -661,7 +667,7 @@ While you wait, you notice 50 people.
   • Aisha Mensah comes back into view, to the south.
   • Noah Bianchi comes back into view, to the south.
   • To the north: the baker and the porter.
-It is evening now.
+It is evening now. Dusk on Honeysuckle Row. One by one the windows turn yellow.
   • To the south: Wei Bianchi, Malik Castillo, Pablo Nakamura, and Mei Haddad.
   • Tomas Abebe moves farther away.
   • Lucia Reyes moves farther away.
@@ -714,7 +720,7 @@ While you wait, you notice 36 people.
   • Kai Lindqvist comes back into view, to the south.
   • Anouk Sato to the south, a familiar face (the blacksmith at the smithy).
   • Mira Sato comes back into view, to the south.
-It is late evening now. The mint planter is now putting out new leaves.
+It is late evening now. Stars over Honeysuckle Row, more than you'd think, now the shops are dark. The mint planter is now putting out new leaves.
 
 > go home
 
@@ -753,7 +759,7 @@ It is morning now.
 
 > go out
 
-You go out onto the street.
+You go out onto the street. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the south: the guest and Leila Garcia.
   • In the bakery doorway: the baker and the porter.
   • Inside the bakery: Kai Sato, Xiomara Achterberg, Fatima Garcia, and Hassan Bianchi.
@@ -763,7 +769,7 @@ You go out onto the street.
 
 > look
 You are on Honeysuckle Row.
-You're hungry.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. You're hungry.
   • Inside the bakery: the bakery phone, the prep bench, Kai Sato, Xiomara Achterberg, Fatima Garcia, and Hassan Bianchi.
   • To the east: the open painted door.
   • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
@@ -879,7 +885,7 @@ While you wait, you notice 58 people.
   • To the southwest: the clerk.
   • To the north: Mei Lopez carrying a basket of bread.
   • To the north: Kofi Kaur carrying a jar of sweets.
-It is around noon now.
+It is around noon now. Even at noon the fog keeps Honeysuckle Row small. The shops come out of it one at a time, like answers. Someone's blossom has come down like confetti after a wedding nobody saw.
   • To the north: Mira Bianchi.
   • To the south: Ottilie Featherstone, Hana Osei, and Kai Lindqvist.
   • Dev Shah draws closer.

@@ -225,3 +225,94 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 	}
 	t.Fatal("no held-up delivery in 60 seeds")
 }
+
+// TestSupplyChainsStreamline checks the plan's step 4 in a large town: help
+// given on earlier days makes a link's bad days rarer, and after enough of
+// it a better way brings deliveries sooner, which the keeper mentions once,
+// not to the helper; and a link that keeps going wrong takes on another
+// pair of hands, who carry at the usual time when the carrier is held up.
+func TestSupplyChainsStreamline(t *testing.T) {
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
+	chains := b.supplyChainsOn(1)
+	if len(chains) == 0 {
+		t.Fatal("no chains")
+	}
+	bad := func(bz *Business) int {
+		n := 0
+		for day := int64(20); day < 420; day++ {
+			if b.breakOn(bz, day) != "" {
+				n++
+			}
+		}
+		return n
+	}
+	ch := chains[0]
+	floor, keeper := ch.customer.FloorID, ch.customer.Worker
+	before := bad(ch.customer)
+	helped := func(days int64) {
+		b.Quests = nil
+		for day := int64(1); day <= days; day++ {
+			b.Quests = append(b.Quests, Quest{ID: deliveryRequestID(floor, day), Giver: keeper, Want: deliveryWant + ch.goods,
+				Day: day, From: ch.supplier.floor, Told: []string{"town/player"}, DoneBy: "town/player"})
+		}
+	}
+	helped(10)
+	after := bad(ch.customer)
+	t.Logf("%s: %d bad days in 400 before help, %d after", ch.customer.Kind, before, after)
+	if after >= before {
+		t.Fatal("help didn't make the link steadier")
+	}
+
+	// A better way: from the day after the helps that find it, sooner.
+	helped(0)
+	plain := b.supplyChainsOn(30)
+	helped(betterWayMost)
+	sooner := b.supplyChainsOn(30)
+	earlier := false
+	for i := range plain {
+		if sooner[i].customer.FloorID == floor {
+			if sooner[i].expected > plain[i].expected {
+				t.Fatal("a better way came later")
+			}
+			earlier = earlier || sooner[i].expected < plain[i].expected
+		}
+	}
+	if !earlier {
+		t.Fatal("a better way didn't bring it sooner")
+	}
+	first := int64(0)
+	for day := int64(2); day <= betterWayMost+1; day++ {
+		if b.betterWay(floor, day) && !b.betterWay(floor, day-1) {
+			first = day
+		}
+	}
+	other := ch.customer.Helpers
+	if len(other) == 0 {
+		other = []string{ch.supplier.carriers[0]}
+	}
+	if words, ok := b.betterWayWords(keeper, other[0], first); !ok || !strings.Contains(words, "sooner") {
+		t.Fatalf("the keeper doesn't mention the better way on day %d: %q", first, words)
+	}
+	if _, ok := b.betterWayWords(keeper, "town/player", first); ok {
+		t.Fatal("the keeper told the helper about their own help")
+	}
+	if _, ok := b.betterWayWords(keeper, other[0], first+1); ok {
+		t.Fatal("the keeper mentions the better way every day")
+	}
+
+	// Another pair of hands, on a held-up day after a bad week.
+	b.Quests = nil
+	for day := int64(8); day < 2000; day++ {
+		for _, c := range b.supplyChainsOn(day) {
+			if !b.extraHands(c.customer, day) || b.breakOn(c.customer, day) != breakLate || len(c.supplier.carriers) < 2 {
+				continue
+			}
+			if c.broken != "" || c.minute != c.expected {
+				continue // No other pair of hands on shift then: allowed.
+			}
+			t.Logf("day %d: %s's %s brought by another pair of hands, %s", day, c.supplier.kind, c.goods, b.Entities[c.carrier].Name)
+			return
+		}
+	}
+	t.Fatal("no link took on another pair of hands")
+}

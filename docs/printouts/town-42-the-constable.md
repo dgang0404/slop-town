@@ -17,6 +17,8 @@ The first printout of the town's law ([law and combat, step 1](../plans/law-and-
 
 **Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-the-constable.txt](scripts/town-42-the-constable.txt). To play it again:
 
 ```
@@ -38,6 +40,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed Haddad door.
   • To the east: a closed painted door.
   • In the laying coop: two hamburger eggs, three meatball eggs, two steak eggs, a bacon egg, five ham eggs, a pork chop egg, and four lamb chop eggs.
@@ -63,6 +66,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > look
 You are on the street.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed Haddad door.
   • To the east: a closed painted door.
   • In the laying coop: two hamburger eggs, three meatball eggs, two steak eggs, a bacon egg, five ham eggs, a pork chop egg, and four lamb chop eggs.
@@ -86,7 +90,7 @@ aa a                 ? ? ?
 
 > call the police station
 
-The police station's phone rings and rings. Nobody answers.
+The police station's phone rings and rings. Nobody answers. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • Inside the bakery: a bakery phone and a prep bench.
   • The painted door is now open.
   • You notice the baker inside the bakery, a familiar face.
@@ -104,7 +108,7 @@ Julia Achterberg goes out of sight.
 You notice Caspian Achterberg to the south, a familiar face (the police constable at the police station). Caspian Achterberg has a small smile at the corners of their mouth.
 Caspian Achterberg goes out of sight.
 Caspian Achterberg comes back into view, to the south. Caspian Achterberg has a small smile at the corners of their mouth.
-It is morning now.
+It is morning now. Sun along Honeysuckle Row, low enough to come in under the shop awnings.
   • Beside you: the baker and the porter.
 
 > call the police station

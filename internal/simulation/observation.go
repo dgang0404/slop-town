@@ -24,6 +24,7 @@ type Scene struct {
 	PhoneBook     ContactBook
 	UnreadLetters int
 	ActionTarget  string // Resolved object of the observer's action. Empty on a look.
+	tick          int64  // The timeline's time it was seen at.
 	Date          TownDate
 	TimeOfDay     string           // A rough time of day on the minute clock, such as “early morning”.
 	Clock         string           // The time on the minute clock, as “3:40”, or "".
@@ -60,6 +61,7 @@ type ObserverDetail struct {
 	Mood                             PerceptionKind // In good spirits or low, if so.
 	Need                             PerceptionKind // A strong need felt, if any (needs.go).
 	Cover                            string         // Reference to the cover the observer is using.
+	Sky                              string         `json:",omitempty"` // Out of doors, the light and weather (weather.go).
 }
 
 // VisibleDetail describes a target in the observer's field of view.
@@ -156,7 +158,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	if s.Clock == nil {
 		return Scene{}, errors.New("scene requires a timeline")
 	}
-	scene := Scene{Details: make(map[string]VisibleDetail), Date: s.Town.dateAt(s.Clock.Tick()), TimeOfDay: s.Town.timeOfDay(s.Clock.Tick()), Difficulty: s.Town.difficulty()}
+	scene := Scene{Details: make(map[string]VisibleDetail), Date: s.Town.dateAt(s.Clock.Tick()), TimeOfDay: s.Town.timeOfDay(s.Clock.Tick()), Difficulty: s.Town.difficulty(), tick: s.Clock.Tick()}
 	if s.Town.MinuteClock {
 		m := s.Town.ClockMinute(s.Clock.Tick())
 		scene.Clock = fmt.Sprintf("%d:%02d", m/60, m%60)
@@ -364,6 +366,11 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	case actor.ReliefTurns > 0:
 		self.Feeling = LingeringRelief
 	}
+	now := b.now
+	if scene != nil && scene.tick > 0 {
+		now = scene.tick // A scene is seen at the timeline's time.
+	}
+	self.Sky = b.skyLine(at, now)
 	lines := []string{b.perceptionDescription(self.Place)}
 	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {
 		shop := b.shopName(bz)
@@ -379,6 +386,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			fallback := "You are in " + who + "'s home, at " + address + "."
 			lines[0] = b.fillPhrase("scene-in-home", fallback, map[string]string{"who": who, "address": address})
 		}
+	}
+	if self.Sky != "" {
+		lines = append(lines, self.Sky)
 	}
 	if actor.HiddenBehind != "" {
 		self.Cover = actor.HiddenBehind

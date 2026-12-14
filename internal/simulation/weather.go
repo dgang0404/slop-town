@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+)
+
+// The day's weather and light (docs/plans/richer-words.md, step 1). Out of
+// doors a character sees the sky: one line, from hand-written fragments
+// picked by the seed, for the part of the day, the weather and the street.
+// The terminal says it on stepping out and when the hour or the weather
+// turns, and look says it again.
+//
+// The weather is worked out from the seed, the season and the time, so it
+// needs no saving. It holds for a seeded two to five hours at a time, drawn
+// from what the season makes likely: no snow in summer, frost only on cold
+// mornings. Once a day on each street, a line for the season follows.
+//
+// Weather changes nothing else yet: people don't stay in for rain. Packs can
+// add fragments for their own world.
+
+// weatherKinds, by season: how many in twelve each kind comes up.
+var weatherKinds = map[string][]struct {
+	kind   string
+	chance int
+}{
+	"spring": {{"clear", 4}, {"cloud", 3}, {"rain", 3}, {"wind", 1}, {"fog", 1}},
+	"summer": {{"clear", 7}, {"cloud", 2}, {"rain", 2}, {"wind", 1}},
+	"autumn": {{"clear", 2}, {"cloud", 3}, {"rain", 3}, {"wind", 2}, {"fog", 2}},
+	"winter": {{"clear", 3}, {"cloud", 3}, {"rain", 2}, {"fog", 1}, {"snow", 2}, {"wind", 1}},
+}
+
+const (
+	weatherLeast, weatherMost = 2, 5 // Hours a spell of weather lasts.
+)
+
+// dayParts are the parts of the day, from timeOfDay. One of them, picked by
+// the seed for each street and day, brings a line for the season.
+var dayParts = []string{"early morning", "morning", "around noon", "afternoon", "evening", "late evening", "night"}
+
+// skyFragment is one hand-written line of light and weather: the parts of
+// the day and kinds of weather it fits. Its words are in the word list.
+type skyFragment struct {
+	id       string
+	parts    []string // From timeOfDay.
+	weathers []string // Empty for any.
+}
+
+var skyFragments = []skyFragment{
+	{"sky-lamps-still-on", []string{"early morning"}, []string{"clear", "cloud"}},
+	{"sky-first-light", []string{"early morning"}, []string{"clear", "cloud", "wind"}},
+	{"sky-mist-low", []string{"early morning", "morning"}, []string{"fog"}},
+	{"sky-frost-salt", []string{"early morning"}, []string{"frost"}},
+	{"sky-frost-sun", []string{"morning"}, []string{"frost"}},
+	{"sky-wet-pavements", []string{"early morning", "morning"}, []string{"rain", "cloud"}},
+	{"sky-sun-under-awnings", []string{"morning"}, []string{"clear"}},
+	{"sky-rinsed-morning", []string{"morning"}, []string{"clear"}},
+	{"sky-wind-with-bite", []string{"morning", "afternoon"}, []string{"wind"}},
+	{"sky-drawn-in-pencil", []string{"morning", "around noon", "afternoon"}, []string{"cloud"}},
+	{"sky-umbrellas", []string{"morning", "around noon", "afternoon"}, []string{"rain"}},
+	{"sky-small-shadows", []string{"around noon"}, []string{"clear"}},
+	{"sky-warm-stone", []string{"around noon"}, []string{"clear", "cloud"}},
+	{"sky-held-breath", []string{"around noon", "afternoon"}, []string{"cloud"}},
+	{"sky-noon-wind", []string{"around noon"}, []string{"wind"}},
+	{"sky-noon-fog", []string{"around noon"}, []string{"fog"}},
+	{"sky-shower-steams", []string{"around noon", "afternoon"}, []string{"rain"}},
+	{"sky-gold-upper-windows", []string{"afternoon"}, []string{"clear"}},
+	{"sky-leaves-in-gutter", []string{"afternoon"}, []string{"wind"}},
+	{"sky-lights-on-early", []string{"afternoon"}, []string{"cloud", "rain", "fog"}},
+	{"sky-thin-sun", []string{"afternoon"}, []string{"clear", "wind"}},
+	{"sky-dusk-windows", []string{"evening"}, []string{"clear", "cloud", "wind"}},
+	{"sky-weathervane", []string{"evening"}, []string{"clear"}},
+	{"sky-chimney-air", []string{"evening", "late evening"}, []string{"clear", "cloud", "frost"}},
+	{"sky-rain-halos", []string{"evening", "late evening", "night"}, []string{"rain"}},
+	{"sky-television", []string{"late evening", "night"}, []string{"clear", "cloud", "wind"}},
+	{"sky-stars", []string{"late evening", "night"}, []string{"clear", "frost"}},
+	{"sky-fog-takes-street", []string{"evening", "late evening", "night"}, []string{"fog"}},
+	{"sky-cold-night-carries", []string{"night"}, []string{"clear", "frost"}},
+	{"sky-snow-falling", []string{"morning", "around noon", "afternoon", "evening"}, []string{"snow"}},
+	{"sky-snow-quiet", []string{"early morning", "late evening", "night"}, []string{"snow"}},
+}
+
+var seasonFragments = map[string][]string{
+	"spring": {"sky-spring-confetti", "sky-spring-window-boxes"},
+	"summer": {"sky-summer-swifts", "sky-summer-soft-tar"},
+	"autumn": {"sky-autumn-conkers", "sky-autumn-leaves"},
+	"winter": {"sky-winter-breath", "sky-winter-bakery-window"},
+}
+
+func skyPhraseIDs() []string {
+	var ids []string
+	for _, f := range skyFragments {
+		ids = append(ids, f.id)
+	}
+	for _, season := range []string{"spring", "summer", "autumn", "winter"} {
+		ids = append(ids, seasonFragments[season]...)
+	}
+	return ids
+}
+
+// hasSky reports whether this town has weather to see.
+func (b *Town) hasSky() bool { return b.sized() && b.MinuteClock }
+
+// weatherAt is the weather at this tick: the spell it falls in, drawn from
+// the season. A clear spell before ten on a cold morning is frost.
+func (b *Town) weatherAt(tick int64) string {
+	day, minute := minuteClockDay(tick)
+	season := calendarDay(day).Season
+	// Spells run end to end from midnight, each a seeded length.
+	start, spell := int64(0), uint64(0)
+	for {
+		hours := weatherLeast + int64(seededSample(b.Seed, fmt.Sprintf("weather/length/%d", day), spell)%(weatherMost-weatherLeast+1))
+		if minute < start+hours*60 {
+			break
+		}
+		start += hours * 60
+		spell++
+	}
+	kinds, total := weatherKinds[season], 0
+	for _, k := range kinds {
+		total += k.chance
+	}
+	pick := int(seededSample(b.Seed, fmt.Sprintf("weather/kind/%d", day), spell) % uint64(total))
+	kind := kinds[len(kinds)-1].kind
+	for _, k := range kinds {
+		if pick < k.chance {
+			kind = k.kind
+			break
+		}
+		pick -= k.chance
+	}
+	if kind == "clear" && minute < 10*60 && (season == "autumn" || season == "winter") {
+		return "frost"
+	}
+	return kind
+}
+
+// skyLine is what someone out of doors sees of the sky on this street now,
+// or "" indoors or where there's no fragment for it.
+func (b *Town) skyLine(at CellPosition, tick int64) string {
+	if !b.hasSky() || !b.inPlace(at, b.StreetID) && b.sideStreetOn(at.FloorID) == nil {
+		return ""
+	}
+	part, weather := b.timeOfDay(tick), b.weatherAt(tick)
+	var fits []string
+	for _, f := range skyFragments {
+		if slices.Contains(f.parts, part) && (len(f.weathers) == 0 || slices.Contains(f.weathers, weather)) {
+			fits = append(fits, f.id)
+		}
+	}
+	if len(fits) == 0 {
+		return ""
+	}
+	day, _ := minuteClockDay(tick)
+	street := b.streetNameOn(at)
+	key := fmt.Sprintf("sky/%d/%s/%s/%s", day, part, weather, street)
+	vars := map[string]string{"street": street}
+	line := b.fillPhrase(fits[seededSample(b.Seed, key, 0)%uint64(len(fits))], "", vars)
+	daily := fmt.Sprintf("sky/season/%d/%s", day, street)
+	if seasonal := seasonFragments[calendarDay(day).Season]; len(seasonal) > 0 && dayParts[seededSample(b.Seed, daily, 0)%uint64(len(dayParts))] == part {
+		line += " " + b.fillPhrase(seasonal[seededSample(b.Seed, daily, 1)%uint64(len(seasonal))], "", vars)
+	}
+	return line
+}

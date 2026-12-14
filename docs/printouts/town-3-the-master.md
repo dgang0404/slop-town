@@ -14,6 +14,8 @@ The martial-arts master ([law and combat, step 6, first part](../plans/law-and-c
 
 **Not shown.** Nothing announces what the lesson did. The player's fighting rose by a practice session, and their strength too, hidden as every stat is. The refusals for a master who doesn't know or like the player well enough, or distrusts them, and for a pupil who has learned all the master knows, are checked by tests.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-3-the-master.txt](scripts/town-3-the-master.txt). To play it again:
 
 ```
@@ -35,6 +37,7 @@ A look at your town (seed 3)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The street lamps on Crumpet Street are still on, though the sky behind the roofs has gone the colour of weak tea.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
   • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
@@ -68,7 +71,7 @@ You wait.
   • You notice the cook inside the bakeshop, a familiar face.
   • You notice Arjun Blackwood to the south, a familiar face (the greengrocer at the greengrocer's).
 Arjun Blackwood goes out of sight.
-The painted door is now open.
+The street lamps on Crumpet Street are still on, though the sky behind the roofs has gone the colour of weak tea. The painted door is now open.
   • Beside you: the cook and the steward.
 
 > wait 20
@@ -104,6 +107,7 @@ You stop waiting. Lucia Johansson passes close by.
 
 > look
 You are on the street.
+The street lamps on Crumpet Street are still on, though the sky behind the roofs has gone the colour of weak tea.
   • To the northwest: the clerk (at the table), the guest (at the table), and the closed door of number 3.
   • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
   • To the south: the open wooden food basket, the open laying coop, and Julia Murphy.
@@ -155,6 +159,7 @@ Day 1 of spring, year 1, 7:56 (early morning).
 
 You wait.
 Julia Murphy goes out of sight.
+A bright, rinsed morning. The gutters on Crumpet Street are still running from the night.
 
 > wait 10
 
@@ -179,6 +184,7 @@ You can't see that from here.
 
 > look
 You are on the street.
+A bright, rinsed morning. The gutters on Crumpet Street are still running from the night.
   • To the northwest: the clerk (at the table), the guest (at the table), and the closed door of number 3.
   • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
   • To the south: the open wooden food basket and the open laying coop.
@@ -250,7 +256,7 @@ Day 2 of spring, year 1, 8:00 (morning).
 
 > go out
 
-You go out onto the street.
+You go out onto the street. The pavements of Crumpet Street are still wet, and hold the sky in long grey strips.
   • To the northwest: the guest (at the table).
   • In the bakeshop doorway: the cook and the steward.
   • To the south: Julia Murphy.
@@ -285,7 +291,7 @@ You need a door within reach to knock on.
 
 > look
 You are on the street.
-You're hungry. You're exhausted.
+The pavements of Crumpet Street are still wet, and hold the sky in long grey strips. You're hungry. You're exhausted.
   • In the laying coop: a nugget egg, a pot pie egg, three sausage eggs, a ham egg, a pork chop egg, four roast duck eggs, and four duck pancake eggs.
   • To the south: the open wooden food basket and the open laying coop.
   • To the northwest: the guest (at the table) and the closed door of number 3.
@@ -330,7 +336,7 @@ Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
 “There is nothing either good or bad, but thinking makes it so.” — Hamlet, Act 2, Scene 2
 You find yourself longing to understand more than you do.
-I was on the street. I saw a bakeshop phone inside the bakeshop. I saw the clerk sitting at the table to the northwest. I saw an open painted door to the east. I saw a nugget egg in the laying coop. I saw a pot pie egg in the laying coop. I saw three sausage eggs in the laying coop. I saw a ham egg in the laying coop. I saw a pork chop egg in the laying coop. I saw four roast duck eggs in the laying coop. I saw four duck pancake eggs in the laying coop. I saw an open wooden food basket to the south. I saw the guest sitting at the table to the northwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the cook inside the bakeshop. I saw the steward here. I saw a prep bench inside the bakeshop. I saw a carrot in the wooden food basket. I saw a street phone to the south. I saw Arjun Blackwood to the south. I saw the closed Moreau door to the southwest.
+I was on the street. The street lamps on Crumpet Street are still on, though the sky behind the roofs has gone the colour of weak tea. I saw a bakeshop phone inside the bakeshop. I saw the clerk sitting at the table to the northwest. I saw an open painted door to the east. I saw a nugget egg in the laying coop. I saw a pot pie egg in the laying coop. I saw three sausage eggs in the laying coop. I saw a ham egg in the laying coop. I saw a pork chop egg in the laying coop. I saw four roast duck eggs in the laying coop. I saw four duck pancake eggs in the laying coop. I saw an open wooden food basket to the south. I saw the guest sitting at the table to the northwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the cook inside the bakeshop. I saw the steward here. I saw a prep bench inside the bakeshop. I saw a carrot in the wooden food basket. I saw a street phone to the south. I saw Arjun Blackwood to the south. I saw the closed Moreau door to the southwest.
 I waited a while.
 I heard the cook check in on the steward. He said he felt fine. I heard the guest speak from the other table.
 I waited a while.
@@ -345,12 +351,14 @@ I saw Lucia Johansson to the north.
 I waited a while.
 I saw Alma Zielinski here.
 I waited a while.
+A bright, rinsed morning. The gutters on Crumpet Street are still running from the night.
+I waited a while.
 I saw the closed door of the greengrocer's to the southwest. I saw the closed door of the police station to the southeast.
 
 Chapter 2 — Home shores
 
 I was in Sven Murphy's home, at 8 Crumpet Street. I knocked on the Murphy door. I saw Sven Murphy to the east. I saw a closed cupboard to the southeast. I saw a photograph to the southeast. I saw a settee to the south.
-I was on the street. I went out onto the street. I saw Aisha Sato here.
+I was on the street. I went out onto the street. A bright, rinsed morning. The gutters on Crumpet Street are still running from the night. I saw Aisha Sato here.
 I headed home. I saw Aisha Sato knock on the Murphy door.
 I headed home.
 I headed home.
@@ -371,7 +379,7 @@ You find yourself longing to understand more than you do.
 I waited a while.
 I was hungry. I was exhausted.
 I waited a while.
-I was on the street. I went out onto the street.
+I was on the street. I went out onto the street. The pavements of Crumpet Street are still wet, and hold the sky in long grey strips.
 I walked toward Julia Murphy.
 I reached Julia Murphy.
 Julia Murphy showed me how to stand, and how to put my weight behind a blow. We went over the same few moves together, again and again.

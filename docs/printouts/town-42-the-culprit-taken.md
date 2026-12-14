@@ -17,6 +17,8 @@ The mystery's outcomes with the law ([law and combat, step 5](../plans/law-and-c
 
 **Recorded again on 12 December 2026** from the same commands, after hobby trips and days off came in. Luis Moreau, on his day off, stays longer at the bakery. Also, in the evening Kenji Moreau comes into view to practise dancing, and the journal notes it.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-the-culprit-taken.txt](scripts/town-42-the-culprit-taken.txt). To play it again:
 
 ```
@@ -37,6 +39,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: a closed painted door.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
@@ -76,7 +79,7 @@ Kenji Moreau moves slowly through a set of practised forms, striking at the air,
   • You notice Julia Achterberg to the south, a familiar face (the police constable at the police station).
 Julia Achterberg goes out of sight.
 Lina Rossi goes out of sight.
-It is morning now. The painted door is now open.
+It is morning now. Sun along Honeysuckle Row, low enough to come in under the shop awnings. The painted door is now open.
   • Beside you: the baker and the porter.
 
 > wait until evening
@@ -91,7 +94,7 @@ Imani Kowalski goes out of sight.
 Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
 You notice Luis Moreau to the south, a familiar face.
-You stop waiting. Luis Moreau passes close by.
+You stop waiting. Luis Moreau passes close by. The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats.
 
 > wait until evening
 
@@ -100,7 +103,7 @@ Luis Moreau goes out of sight.
 Caspian Osei comes back into view, to the south.
 Caspian Osei goes out of sight.
 Luis Moreau comes back into view, to the south.
-It is evening now.
+It is evening now. Dusk on Honeysuckle Row. One by one the windows turn yellow.
   • Inside the bakery: the baker, the porter, and Luis Moreau.
   • Lina Rossi comes back into view, to the south.
   • Imani Kowalski comes back into view, to the south.
@@ -122,7 +125,7 @@ You see Kenji Moreau practising dancing.
 Kenji Moreau goes out of sight.
 Lina Rossi comes back into view, to the south.
 Caspian Osei comes back into view, to the south.
-You stop waiting. Lina Rossi is now lying still. Caspian Osei moves farther away.
+You stop waiting. Stars over Honeysuckle Row, more than you'd think, now the shops are dark. Lina Rossi is now lying still. Caspian Osei moves farther away.
 
 > time
 Day 1 of spring, year 1, 20:45 (late evening).
@@ -147,7 +150,7 @@ Julia Achterberg goes out of sight.
   • To the south: the guest.
 The guest sits down.
   • To the southwest: the guest.
-It is morning now. The baker is now standing. The porter is now standing.
+It is morning now. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. The baker is now standing. The porter is now standing.
 
 > time
 Day 2 of spring, year 1, 8:00 (morning).
@@ -244,7 +247,7 @@ My journal
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
 “By the pricking of my thumbs, something wicked this way comes.” — Macbeth, Act 4, Scene 1
-I was on the street. I saw a bakery phone inside the bakery. I saw the clerk sitting at the table to the southwest. I saw an open painted door to the east. I saw a hamburger egg in the laying coop. I saw two meatball eggs in the laying coop. I saw five ham eggs in the laying coop. I saw four lamb chop eggs in the laying coop. I saw an open painted food basket to the south. I saw the guest sitting at the table to the southwest. I saw an open laying coop to the south. I saw the closed door of the greengrocer's to the southwest. I saw a dry mint planter to the west. I saw the baker inside the bakery. I saw the porter to the south. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw Caspian Osei to the south.
+I was on the street. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. I saw a bakery phone inside the bakery. I saw the clerk sitting at the table to the southwest. I saw an open painted door to the east. I saw a hamburger egg in the laying coop. I saw two meatball eggs in the laying coop. I saw five ham eggs in the laying coop. I saw four lamb chop eggs in the laying coop. I saw an open painted food basket to the south. I saw the guest sitting at the table to the southwest. I saw an open laying coop to the south. I saw the closed door of the greengrocer's to the southwest. I saw a dry mint planter to the west. I saw the baker inside the bakery. I saw the porter to the south. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw Caspian Osei to the south.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
@@ -253,17 +256,29 @@ I waited.
 I saw Kenji Moreau to the south.
 I saw Kenji Moreau practising forms in the street. I saw Julia Achterberg to the south.
 I waited a while.
+Sun along Honeysuckle Row, low enough to come in under the shop awnings.
+I waited a while.
 I saw Imani Kowalski to the south.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
+I waited a while.
+The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
 I saw Luis Moreau to the south.
 I waited a while.
-I heard the baker check in on the porter. She said she felt fine.
+Honeysuckle Row smells of warm stone and somebody's lunch.
+I waited a while.
+Cloud as flat and white as a sheet of paper. Everything on Honeysuckle Row looks drawn in pencil. Someone's blossom has come down like confetti after a wedding nobody saw.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
+I waited a while.
+Afternoon light, gold along the upper windows of Honeysuckle Row, already gone from the doorways. Someone's blossom has come down like confetti after a wedding nobody saw.
+I waited a while.
+I heard the baker check in on the porter. She said she felt fine.
+I waited a while.
+Dusk on Honeysuckle Row. One by one the windows turn yellow.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
@@ -271,7 +286,11 @@ I saw the baker sit down. I saw the porter sit down.
 I waited a while.
 I saw Kenji Moreau practising dancing.
 I waited a while.
+Stars over Honeysuckle Row, more than you'd think, now the shops are dark.
+I waited a while.
 I saw Lina Rossi fall, with Caspian Osei beside her.
+I waited a while.
+Honeysuckle Row at night: the lamps, the quiet, and a television laughing somewhere behind a curtain.
 I waited a while.
 I waited a while.
 I waited a while.
@@ -283,6 +302,10 @@ Chapter 2 — Day 2 of spring, year 1
 I waited.
 I waited a while.
 I waited a while.
+A clear, cold night. Every sound on Honeysuckle Row carries: a door, a dog, a bicycle bell.
+I waited a while.
+First light on Honeysuckle Row. Every window still dark but one.
+I waited a while.
 I saw the porter sit down.
 I waited.
 I saw the baker sit down.
@@ -293,6 +316,7 @@ I saw Kenji Moreau practising forms in the street.
 I waited a while.
 I saw the guest sit down.
 I waited a while.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
 I walked toward the greengrocer's. I saw a closed cupboard inside the bakery.
 I walked toward the greengrocer's. I saw the closed Moreau door at number 2 to the southeast.
 I walked toward the greengrocer's. I saw the closed door of the bookshop to the southwest. I saw the closed Osei door to the southeast.
@@ -304,7 +328,7 @@ I told Caspian Osei, “It was you, on the street, with the marble bookend.”
 I waited a while.
 I saw Julia Achterberg take Caspian Osei away.
 I waited a while.
-I was on the street. I went out onto the street.
+I was on the street. I went out onto the street. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
 I walked toward the police station. I saw the closed Rossi door to the southeast. I saw the closed Moreau door at number 5 to the southwest.
 I walked toward the police station. I saw the closed door of number 7 to the southwest. I saw the closed Achterberg door to the southeast.
 I walked toward the police station. I saw the closed door of the police station to the southwest. I saw the closed Kowalski door to the southeast.

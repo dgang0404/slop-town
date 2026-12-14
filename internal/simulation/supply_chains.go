@@ -26,6 +26,22 @@ import (
 // handed over by the time either place closes, or the carrier's shift ends,
 // is taken back out of the world.
 //
+// Streamlining (the plan's step 4). A link gets steadier and quicker the
+// same way for anyone, from what has already happened, so it needs no
+// saving of its own:
+//   - Help counts. Each earlier day someone fetched a business's delivery
+//     for its keeper (a request done, quests.go) makes its bad days rarer:
+//     the chance falls by helpSteadies in a hundred for each, never below
+//     breakFloor.
+//   - A better way. After a seeded two to four such helps, the people on
+//     the link find a better way: the delivery sets off a seeded quarter to
+//     three quarters of an hour sooner, never before it could. On the first
+//     day of it, the keeper mentions it, and who helped.
+//   - Another pair of hands. A link that went wrong on a seeded two or
+//     three of the last seven days takes on another carrier from the
+//     supplier's people: when today's carrier is held up or off work, the
+//     other takes it at the usual time instead.
+//
 // Breaks (the plan's step 2). Each chain has its own chance of a bad day, a
 // seeded 5 to 20 in a hundred, and on a bad day the seed picks what goes
 // wrong, on one of the three links:
@@ -42,7 +58,7 @@ import (
 // brings a dropped delivery to someone working there has it taken in, by the
 // same rule as the carrier.
 
-var supplyChainPhraseIDs = []string{"chain-ran-short", "chain-never-came", "chain-not-yet", "chain-waiting",
+var supplyChainPhraseIDs = []string{"chain-ran-short", "chain-never-came", "chain-not-yet", "chain-waiting", "chain-better-way",
 	"help-ask-chain", "task-open-chain", "task-done-chain"}
 
 // deliveryWant starts the want of a request for a delivery that hasn't come;
@@ -116,9 +132,16 @@ const (
 	breakShort, breakLate   = "short", "late"
 	breakDropped            = "dropped"
 	missedLeast, missedMost = 30, 60 // Minutes overdue before a business notices: seeded for each.
-	deliveryAfterOpen       = 30     // Minutes after both places open before a delivery sets off.
-	deliveryBeforeEnd       = 90     // Minutes before either closes, or the carrier's shift ends, by when it has set off.
-	deliveryShiftLead       = 15     // Minutes into the carrier's shift before they set off.
+	helpSteadies            = 3      // In a hundred, off a link's chance of a bad day, for each earlier help.
+	breakFloor              = 2      // The least chance of a bad day, however steady.
+	betterWayLeast          = 2      // Helps before a better way is found: seeded for each link,
+	betterWayMost           = 4      // up to this many.
+	soonerLeast, soonerMost = 15, 45 // Minutes sooner, once it is.
+	handsLeast, handsMost   = 2, 3   // Bad days in the last week before another pair of hands.
+	handsWeek               = 7
+	deliveryAfterOpen       = 30 // Minutes after both places open before a delivery sets off.
+	deliveryBeforeEnd       = 90 // Minutes before either closes, or the carrier's shift ends, by when it has set off.
+	deliveryShiftLead       = 15 // Minutes into the carrier's shift before they set off.
 )
 
 // Delivery is a delivery under way: what is carried, by whom, to which
@@ -163,6 +186,7 @@ type supplyChain struct {
 // breakOn is what goes wrong with this business's supply today, if anything.
 func (b *Town) breakOn(bz *Business, day int64) string {
 	chance := breakLeast + int(seededSample(b.Seed, "chain/reliability/"+bz.FloorID, 0)%(breakMost-breakLeast+1))
+	chance = max(breakFloor, chance-helpSteadies*b.helpsWith(bz.FloorID, day)) // Steadier for the help it's had.
 	if int(seededSample(b.Seed, "chain/break/"+bz.FloorID, uint64(day))%100) >= chance {
 		return ""
 	}
@@ -233,6 +257,8 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 			lo, end = max(lo, int64(sk.Opens*60+deliveryAfterOpen)), min(end, int64(sk.Closes*60))
 		}
 		first := seededSample(b.Seed, "chain/carrier/"+bz.FloorID, uint64(day))
+		broken, hands := b.breakOn(bz, day), b.extraHands(bz, day)
+		var chain *supplyChain
 		for n := range len(from.carriers) {
 			carrier := from.carriers[(first+uint64(n))%uint64(len(from.carriers))]
 			_, _, start, stop, ok := b.workShiftOf(carrier)
@@ -243,14 +269,34 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 			if latest <= earliest {
 				continue // Not on shift while both are open.
 			}
-			minute := earliest + int64(seededSample(b.Seed, "chain/when/"+bz.FloorID, uint64(day))%uint64(latest-earliest))
-			broken, expected := b.breakOn(bz, day), minute
-			if broken == breakLate {
-				minute += lateLeast + int64(seededSample(b.Seed, "chain/late/"+bz.FloorID, uint64(day))%(lateMost-lateLeast+1))
+			if chain != nil && b.offWork(carrier, day) {
+				continue // The other pair of hands has to be at work.
 			}
-			chains = append(chains, supplyChain{customer: bz, supplier: from, goods: goods,
-				carrier: carrier, minute: minute, until: min(end, stop), expected: expected, broken: broken})
-			break
+			minute := earliest + int64(seededSample(b.Seed, "chain/when/"+bz.FloorID, uint64(day))%uint64(latest-earliest))
+			if b.betterWay(bz.FloorID, day) {
+				minute = max(earliest, minute-soonerLeast-int64(seededSample(b.Seed, "chain/sooner/"+bz.FloorID, 0)%(soonerMost-soonerLeast+1)))
+			}
+			c := supplyChain{customer: bz, supplier: from, goods: goods, carrier: carrier, minute: minute,
+				until: min(end, stop), expected: minute, broken: broken}
+			if chain != nil {
+				at := max(earliest, chain.expected) // Another pair of hands, at the usual time.
+				if at >= latest {
+					continue
+				}
+				c.minute, c.expected, c.broken = at, chain.expected, ""
+				chain = &c
+				break
+			}
+			if broken == breakLate {
+				c.minute += lateLeast + int64(seededSample(b.Seed, "chain/late/"+bz.FloorID, uint64(day))%(lateMost-lateLeast+1))
+			}
+			chain = &c
+			if !hands || broken != breakLate && !b.offWork(carrier, day) {
+				break
+			}
+		}
+		if chain != nil {
+			chains = append(chains, *chain)
 		}
 	}
 	return chains
@@ -449,6 +495,62 @@ func (b *Town) setAside(c supplyChain, id string, tick, minute int64) bool {
 		return true
 	}
 	return false
+}
+
+// helpsWith counts the days before this one that someone fetched this
+// business's delivery for its keeper.
+func (b *Town) helpsWith(floor string, day int64) int {
+	n := 0
+	for _, q := range b.Quests {
+		if q.From != "" && q.DoneBy != "" && q.Day < day && q.ID == deliveryRequestID(floor, q.Day) {
+			n++
+		}
+	}
+	return n
+}
+
+// betterWay reports whether the people on this business's link have found
+// a better way by this day.
+func (b *Town) betterWay(floor string, day int64) bool {
+	need := betterWayLeast + int(seededSample(b.Seed, "chain/better-way/"+floor, 0)%(betterWayMost-betterWayLeast+1))
+	return b.helpsWith(floor, day) >= need
+}
+
+// extraHands reports whether this business's link has taken on another pair
+// of hands: it went wrong on enough of the last week's days.
+func (b *Town) extraHands(bz *Business, day int64) bool {
+	need := handsLeast + int(seededSample(b.Seed, "chain/hands/"+bz.FloorID, 0)%(handsMost-handsLeast+1))
+	bad := 0
+	for d := max(1, day-handsWeek); d < day; d++ {
+		if b.breakOn(bz, d) != "" {
+			bad++
+		}
+	}
+	return bad >= need
+}
+
+// betterWayWords is what the keeper says on the first day of a better way,
+// asked what's up: that it comes sooner now, and who helped. Not to the
+// helper, who knows.
+func (b *Town) betterWayWords(id, speaker string, day int64) (string, bool) {
+	for _, c := range b.supplyChainsOn(day) {
+		floor := c.customer.FloorID
+		if c.customer.Worker != id || !b.betterWay(floor, day) || b.betterWay(floor, day-1) {
+			continue
+		}
+		helper := ""
+		for _, q := range b.Quests {
+			if q.From != "" && q.DoneBy != "" && q.Day < day && q.ID == deliveryRequestID(floor, q.Day) {
+				helper = q.DoneBy
+			}
+		}
+		if helper == "" || helper == speaker {
+			continue
+		}
+		vars := map[string]string{"goods": c.goods, "place": b.placeName(c.supplier.floor), "helper": b.theName(helper)}
+		return b.fillPhrase("chain-better-way", "The {goods} from {place} come sooner now. {helper} lent a hand, and it got everyone thinking.", vars), true
+	}
+	return "", false
 }
 
 // noticedAt is the minute a business notices its delivery is overdue: a

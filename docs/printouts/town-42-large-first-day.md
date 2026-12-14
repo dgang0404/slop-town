@@ -30,6 +30,8 @@ This is the third time it was played. The first time, at version 260, found five
 
 **Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
@@ -51,6 +53,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on Honeysuckle Row.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed Jensen door.
   • To the east: a closed painted door.
   • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
@@ -80,6 +83,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > look
 You are on Honeysuckle Row.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed Jensen door.
   • To the east: a closed painted door.
   • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
@@ -107,7 +111,7 @@ aa a                 ? ? ?
 
 > go into the café
 
-You walk toward the café.
+You walk toward the café. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
 On the way you notice 7 people.
   • the baker to the north, a familiar face.
   • Mei Lopez to the south, a familiar face (an apprentice at the bakery).
@@ -116,6 +120,7 @@ On the way you notice 7 people.
   • Hassan Bianchi to the south, a familiar face (a shop assistant at the bakery).
   • Tomas Mensah to the southwest, a familiar face (the blacksmith at the smithy).
   • Clara Morales to the east, a familiar face (the newsagent at the newsagent's).
+The pavements of Hollyhock Lane are still wet, and hold the sky in long grey strips. The window boxes are green again, all at once.
 You go into the café.
   • To the east: a shelf.
 
@@ -142,7 +147,7 @@ Day 1 of spring, year 1, 9:00 (morning).
 
 > go into the tailor's
 
-You go out onto the street.
+You go out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings.
   • Familiar faces: Esther Chowdhury (the tailor at the tailor's), Priya Popescu (the tailor at the tailor's), and Elena Zielinski (the optician at the optician's).
 You go into the tailor's.
   • To the east: a shelf.
@@ -176,6 +181,7 @@ You ask, “How are you holding up?” Esther Chowdhury nods. “Doing all right
 
 You go out onto the street. Oluwaseun Farah's eyes have brightened.
   • Familiar face: Oluwaseun Farah (Arjun Farah's child).
+Sun along Honeysuckle Row, low enough to come in under the shop awnings.
   • Familiar face: Ama Featherstone (Rosa Featherstone's child).
 On the way you notice 16 people.
   • Wei Bianchi to the north, a familiar face (the waiter at the café).
@@ -224,7 +230,7 @@ My journal
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
 “The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1
-I was on Honeysuckle Row. I walked toward the café. I saw the clerk sitting at the table to the southwest. I saw the guest sitting at the table to the southwest. I saw the porter here.
+I was on Honeysuckle Row. I walked toward the café. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. I saw the clerk sitting at the table to the southwest. I saw the guest sitting at the table to the southwest. I saw the porter here.
 I saw the baker to the north.
 I heard the baker check in on the porter. She said she felt fine. I heard “after closing.” I don't know who spoke.
 I saw Mei Lopez to the south.
@@ -232,16 +238,17 @@ I saw Xiomara Achterberg to the south. I saw Hana Osei to the south.
 I saw Hassan Bianchi to the south.
 I saw Tomas Mensah to the southwest.
 I saw Clara Morales to the east.
+I was on Hollyhock Lane. The pavements of Hollyhock Lane are still wet, and hold the sky in long grey strips. The window boxes are green again, all at once.
 
 Chapter 2 — A familiar town
 
 I was in the café. I went into the café. I saw a shelf to the east.
 I waited a while.
-I was on Hollyhock Lane. I went out onto the street. I saw Esther Chowdhury to the west. I saw Priya Popescu to the west. I saw Elena Zielinski here.
+I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings. I saw Esther Chowdhury to the west. I saw Priya Popescu to the west. I saw Elena Zielinski here.
 I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw Thaddeus Farah here.
 I asked Esther Chowdhury, “How are you holding up?” Esther Chowdhury replied, “Doing all right, thank you.”
-I was on Hollyhock Lane. I went out onto the street. I saw Oluwaseun Farah to the east.
-I was on Honeysuckle Row. I saw Ama Featherstone to the northeast.
+I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings. I saw Oluwaseun Farah to the east.
+I was on Honeysuckle Row. Sun along Honeysuckle Row, low enough to come in under the shop awnings. I saw Ama Featherstone to the northeast.
 I saw Wei Bianchi to the north. I saw Ruth Dubois to the north. I saw Soraya Reyes to the north. I saw Kenji Moreau to the north. I saw Alma Farah to the east. I saw Nadia Lindqvist to the north.
 I saw Zara Bianchi to the south.
 I saw Dev Shah to the north.

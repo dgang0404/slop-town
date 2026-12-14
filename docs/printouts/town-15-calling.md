@@ -12,6 +12,8 @@ The player waits until evening, sleeps, and waits for the morning. Arjun was fou
 
 **Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
 ```
@@ -33,6 +35,7 @@ A look at your town (seed 15)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The pavements of Willowbank Street are still wet, and hold the sky in long grey strips.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
   • In the laying coop: a nugget egg, two wing eggs, a hamburger egg, a meatball egg, a steak egg, a meatloaf egg, a turkey leg egg, and three roast turkey eggs.
@@ -57,6 +60,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > look
 You are on the street.
+The pavements of Willowbank Street are still wet, and hold the sky in long grey strips.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
   • In the laying coop: a nugget egg, two wing eggs, a hamburger egg, a meatball egg, a steak egg, a meatloaf egg, a turkey leg egg, and three roast turkey eggs.
@@ -97,7 +101,7 @@ The cook is smiling.
 Arjun Walsh goes out of sight.
 You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
 Ingrid Castillo goes out of sight.
-It is evening now. The painted door is now open.
+It is evening now. The last of the light catches a weathervane above Willowbank Street and lets it go. The painted door is now open.
   • Inside the bakeshop: the steward.
   • Anouk Castillo comes back into view, to the south.
   • Clara Murphy comes back into view, to the south.
@@ -134,13 +138,13 @@ Day 2 of spring, year 1, 8:00 (morning).
 
 > go out
 
-You go out onto the street.
+You go out onto the street. Rain, light and patient. Umbrellas come out along Willowbank Street one by one, as if someone gave a signal. The window boxes are green again, all at once.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • In the bakeshop doorway: the cook and the steward.
 
 > look
 You are on the street.
-You're hungry.
+Rain, light and patient. Umbrellas come out along Willowbank Street one by one, as if someone gave a signal. The window boxes are green again, all at once. You're hungry.
   • Inside the bakeshop: the bakeshop phone and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open painted door.

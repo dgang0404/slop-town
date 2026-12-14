@@ -6,6 +6,8 @@ Oskar Novak walks over to the bakery's second table, where the clerk and the gue
 
 The queen of clubs is turned up. Oskar and Lina play against the clerk and the guest. Everyone passes, and the guest names hearts. Between the cards they talk: “Your lead.”, “Nice trick.”, “Lucky again.”, “Hearts look heavy over there.”, and who is out of a suit. Hands run on to ten points. The other side makes most of them. Oskar's side euchres them once and makes a few of their own. On the last hand, diamonds trump, the other side euchres Oskar and Lina. **The game ends 6 to 10.**
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-42-euchre.txt](scripts/town-42-euchre.txt). To play it again:
 
 ```
@@ -26,6 +28,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed door of the greengrocer's.
   • To the east: a closed painted door.
   • In the laying coop: a hamburger egg, two meatball eggs, five ham eggs, and four lamb chop eggs.
@@ -50,7 +53,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > walk to the clerk
 
-You walk toward the clerk. The painted door is now open.
+You walk toward the clerk. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. The painted door is now open.
   • Inside the bakery: a closed cupboard.
   • Beside you: the porter.
 You notice Caspian Osei to the south, a familiar face (the greengrocer at the greengrocer's).
@@ -97,6 +100,7 @@ The clerk says, “Not just now.”
 > wait 15
 
 You wait.
+Sun along Honeysuckle Row, low enough to come in under the shop awnings.
 
 > euchre
 

@@ -723,6 +723,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		if line.Topic == "news" {
 			if words, ok := b.shortageWords(listener); ok {
 				x.Reply, x.ReplySource = words, 0 // A delivery that didn't come comes first (supply_chains.go).
+			} else if words, ok := b.betterWayWords(listener, speaker, townDay(b.now)); ok {
+				x.Reply, x.ReplySource = words, 0
 			}
 		}
 	}

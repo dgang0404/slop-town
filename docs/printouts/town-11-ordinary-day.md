@@ -22,6 +22,8 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 
 **Recorded again on 13 December 2026** from the same script. The Going list now includes the sports field.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
@@ -41,6 +43,7 @@ A look at your town (seed 11)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The pavements of Teacup Lane are still wet, and hold the sky in long grey strips.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed wooden door.
   • In the laying coop: two pot pie eggs, a bacon egg, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
@@ -80,7 +83,7 @@ Type actions all for every command in full, or open a group: actions going, acti
 
 > hi salesperson
 
-You say, “Hi.” The salesperson replies, “Good to see you again.”
+You say, “Hi.” The salesperson replies, “Good to see you again.” The pavements of Teacup Lane are still wet, and hold the sky in long grey strips.
 
 > talk to the salesperson
 What do you say?
@@ -261,7 +264,7 @@ You notice Aisha Delacroix to the south, a familiar face (the bookseller at the 
 Aisha Delacroix goes out of sight.
   • To the south: the chef and the salesperson.
   • The chef's eyes have brightened.
-It is around noon now.
+It is around noon now. Rain, light and patient. Umbrellas come out along Teacup Lane one by one, as if someone gave a signal. Someone's blossom has come down like confetti after a wedding nobody saw.
 
 > eat the bacon egg
 
@@ -269,6 +272,7 @@ You crack open the bacon egg and eat the rashers of bacon inside.
 
 > look
 You are on the street.
+Rain, light and patient. Umbrellas come out along Teacup Lane one by one, as if someone gave a signal. Someone's blossom has come down like confetti after a wedding nobody saw.
   • To the west: the clerk (at the table) and the guest (at the table).
   • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
   • To the south: the open wooden food basket, the open laying coop, and the street phone.
@@ -428,7 +432,7 @@ You go out onto the street.
 > wait until afternoon
 
 You wait.
-It is afternoon now.
+It is afternoon now. Thin sun between the chimneys, and long blue shadows across Teacup Lane.
 
 > places
 Places you've been
@@ -437,6 +441,7 @@ Type travel to NAME to fast travel to a place's entrance from anywhere.
 
 > look
 You are on the street.
+Thin sun between the chimneys, and long blue shadows across Teacup Lane.
   • To the northwest: the clerk (at the table), the guest (at the table), and the closed door of the police station.
   • To the southeast: the closed door of number 8.
   • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
@@ -480,13 +485,13 @@ The day so far: Nothing happened all morning on the street.
 
 You wait.
 You see the guest dancing.
-It is evening now. The mint planter is now putting out new leaves.
+It is evening now. The last of the light catches a weathervane above Teacup Lane and lets it go. The mint planter is now putting out new leaves.
   • Inside the confectionery: the chef and the salesperson.
   • Aisha Delacroix comes back into view, to the south.
 
 > look
 You are on the street.
-You'd like some time to yourself.
+The last of the light catches a weathervane above Teacup Lane and lets it go. You'd like some time to yourself.
   • Inside the confectionery: the confectionery phone, the chef, the salesperson, and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open wooden door.
@@ -515,7 +520,7 @@ Ama Lindqvist comes back into view, to the south.
 Oluwaseun Chowdhury goes out of sight.
 The chef sits down. The salesperson sits down. The chef moves farther away. The salesperson moves farther away.
   • Ama Lindqvist goes out of sight.
-It is late evening now.
+It is late evening now. Fog has come in and taken the end of Teacup Lane away. Your footsteps sound close.
 
 > go home
 
@@ -539,11 +544,11 @@ Day 2 of spring, year 1, 4:06 (night).
 
 > go out
 
-You go out onto the street.
+You go out onto the street. Stars over Teacup Lane, more than you'd think, now the shops are dark.
 
 > look
 You are on the street.
-You'd like some company.
+Stars over Teacup Lane, more than you'd think, now the shops are dark. You'd like some company.
   • Inside the confectionery: the confectionery phone and the prep bench.
   • To the east: the open wooden door.
   • In the laying coop: two pot pie eggs, a sausage egg, a ham egg, a pork chop egg, two lamb chop eggs, and a lamb stew egg.
@@ -577,7 +582,7 @@ Day 2 of spring, year 1, 12:13 (around noon).
 
 > go out
 
-You go out onto the street.
+You go out onto the street. The wind has the washing out straight on every line behind Teacup Lane, and a hat in the road.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • In the laying coop: a drumstick egg.
   • Inside the confectionery: the chef and the salesperson.
@@ -587,7 +592,7 @@ It is already around noon.
 
 > look
 You are on the street.
-You're hungry. You're irritable.
+The wind has the washing out straight on every line behind Teacup Lane, and a hat in the road. You're hungry. You're irritable.
   • Inside the confectionery: the confectionery phone, the chef, the salesperson, and the prep bench.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: the open wooden door.

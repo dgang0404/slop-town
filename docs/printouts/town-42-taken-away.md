@@ -17,6 +17,8 @@ The law comes ([law and combat, step 3](../plans/law-and-combat.md)). It was rec
 
 **Recorded again on 12 December 2026** from the same commands, after days off came in: Marcus Haddad goes by in place of Luis Kowalski, who has the day off, so the wait runs on to the afternoon.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-taken-away.txt](scripts/town-42-taken-away.txt). To play it again:
 
 ```
@@ -38,6 +40,7 @@ A look at your town (seed 42)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the southwest: the clerk (at the table), the guest (at the table), and the closed Haddad door.
   • To the east: a closed painted door.
   • In the laying coop: two hamburger eggs, three meatball eggs, two steak eggs, a bacon egg, five ham eggs, a pork chop egg, and four lamb chop eggs.
@@ -75,7 +78,7 @@ Julia Achterberg goes out of sight.
 You notice Caspian Achterberg to the south, a familiar face (the police constable at the police station). Caspian Achterberg has a small smile at the corners of their mouth.
 Caspian Achterberg goes out of sight.
 Caspian Achterberg comes back into view, to the south. Caspian Achterberg has a small smile at the corners of their mouth.
-It is morning now. The painted door is now open.
+It is morning now. Sun along Honeysuckle Row, low enough to come in under the shop awnings. The painted door is now open.
   • Beside you: the baker and the porter.
 
 > wait 40
@@ -132,7 +135,7 @@ Julia Achterberg hurries up to you. “What's the trouble?” You've nothing to 
 > wait until afternoon
 
 You wait.
-An officer unlocks the cell. You're free to go, and step out onto the street. You stop waiting. You step onto the street.
+An officer unlocks the cell. You're free to go, and step out onto the street. You stop waiting. You step onto the street. The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats.
   • To the southeast: the closed door of the greengrocer's.
   • To the west: the closed door of the police station.
   • To the north: the baker, the porter, and Nadia Adeyemi.
@@ -162,7 +165,7 @@ Luis Kowalski goes out of sight.
 Marcus Haddad goes out of sight.
 Marcus Haddad comes back into view, to the north.
 Marcus Haddad goes out of sight.
-It is afternoon now.
+It is afternoon now. Cloud as flat and white as a sheet of paper. Everything on Honeysuckle Row looks drawn in pencil. Someone's blossom has come down like confetti after a wedding nobody saw.
   • To the north: Caspian Achterberg.
 
 > journal
@@ -171,7 +174,7 @@ My journal
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
 “The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1
-I was on the street. I saw a bakery phone inside the bakery. I saw the clerk sitting at the table to the southwest. I saw an open painted door to the east. I saw two hamburger eggs in the laying coop. I saw three meatball eggs in the laying coop. I saw two steak eggs in the laying coop. I saw a bacon egg in the laying coop. I saw five ham eggs in the laying coop. I saw a pork chop egg in the laying coop. I saw four lamb chop eggs in the laying coop. I saw an open painted food basket to the south. I saw the guest sitting at the table to the southwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the baker inside the bakery. I saw the porter to the south. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw the closed Haddad door to the southwest. I saw Kenji Moreau to the south.
+I was on the street. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. I saw a bakery phone inside the bakery. I saw the clerk sitting at the table to the southwest. I saw an open painted door to the east. I saw two hamburger eggs in the laying coop. I saw three meatball eggs in the laying coop. I saw two steak eggs in the laying coop. I saw a bacon egg in the laying coop. I saw five ham eggs in the laying coop. I saw a pork chop egg in the laying coop. I saw four lamb chop eggs in the laying coop. I saw an open painted food basket to the south. I saw the guest sitting at the table to the southwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the baker inside the bakery. I saw the porter to the south. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw the closed Haddad door to the southwest. I saw Kenji Moreau to the south.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
@@ -181,6 +184,8 @@ I waited a while.
 I saw Julia Achterberg to the south.
 I waited a while.
 I saw Caspian Achterberg to the south.
+I waited a while.
+Sun along Honeysuckle Row, low enough to come in under the shop awnings.
 I waited a while.
 I saw Lina Rossi to the south.
 I waited a while.
@@ -194,12 +199,15 @@ I shouted for help.
 I waited.
 Julia Achterberg asked me, “What's the trouble?” I replied, “Nothing, as it turns out.”
 I waited a while.
-I was on the street. An officer let me out of the cell. I saw the closed door of the greengrocer's to the southeast. I saw the closed door of the police station to the west. I saw the closed Rossi door to the northeast. I saw the closed Bianchi door to the southwest. I saw the closed Achterberg door to the east. I saw Nadia Adeyemi to the north. I saw the closed Morales door to the northwest.
+I was on the street. An officer let me out of the cell. The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats. I saw the closed door of the greengrocer's to the southeast. I saw the closed door of the police station to the west. I saw the closed Rossi door to the northeast. I saw the closed Bianchi door to the southwest. I saw the closed Achterberg door to the east. I saw Nadia Adeyemi to the north. I saw the closed Morales door to the northwest.
 I waited a while.
 I saw Luis Kowalski to the south.
 I waited a while.
+Honeysuckle Row smells of warm stone and somebody's lunch.
+I waited a while.
 I saw Marcus Haddad to the north.
 I waited a while.
+Cloud as flat and white as a sheet of paper. Everything on Honeysuckle Row looks drawn in pencil. Someone's blossom has come down like confetti after a wedding nobody saw.
 
 > quit
 ```

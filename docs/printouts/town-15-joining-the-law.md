@@ -19,6 +19,8 @@ Joining the law ([law and combat, step 6, second part](../plans/law-and-combat.m
 
 **Recorded again on 13 December 2026** from the same commands, after friends began to seek each other out: Ravi Chowdhury knocks on a door instead of passing by, so the morning wait runs twenty minutes longer.
 
+**Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-15-joining-the-law.txt](scripts/town-15-joining-the-law.txt). To play it again:
 
 ```
@@ -40,6 +42,7 @@ A look at your town (seed 15)
 Type regenerate to draw another town, or any command to begin in this one.
 
 You are on the street.
+The pavements of Willowbank Street are still wet, and hold the sky in long grey strips.
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • To the east: a closed painted door.
   • In the laying coop: two nugget eggs, three drumstick eggs, three wing eggs, a pot pie egg, two hamburger eggs, a meatball egg, two steak eggs, two meatloaf eggs, three turkey leg eggs, and four roast turkey eggs.
@@ -83,7 +86,7 @@ You wait.
   • You notice the cook inside the bakeshop, a familiar face.
 You notice Amara Popescu to the south, a familiar face (married to Wren Popescu, a man).
 You notice Arjun Chowdhury to the south, a familiar face (Pablo Chowdhury's child).
-You stop waiting. Arjun Chowdhury passes close by. The painted door is now open.
+You stop waiting. Arjun Chowdhury passes close by. The pavements of Willowbank Street are still wet, and hold the sky in long grey strips. The painted door is now open.
   • Beside you: the cook and the steward.
   • You notice Clara Murphy to the south, a familiar face (the police constable at the police station).
   • Inside the bakeshop: Amara Popescu.
@@ -192,7 +195,7 @@ My journal
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
 “Better three hours too soon than a minute too late.” — The Merry Wives of Windsor, Act 2, Scene 2
-I was on the street. I saw a bakeshop phone inside the bakeshop. I saw the clerk sitting at the table to the northwest. I saw an open painted door to the east. I saw two nugget eggs in the laying coop. I saw three drumstick eggs in the laying coop. I saw three wing eggs in the laying coop. I saw a pot pie egg in the laying coop. I saw two hamburger eggs in the laying coop. I saw a meatball egg in the laying coop. I saw two steak eggs in the laying coop. I saw two meatloaf eggs in the laying coop. I saw three turkey leg eggs in the laying coop. I saw four roast turkey eggs in the laying coop. I saw an open painted food stand to the south. I saw the guest sitting at the table to the northwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the cook inside the bakeshop. I saw the steward here. I saw a prep bench inside the bakeshop. I saw a pear in the painted food stand. I saw a street phone to the south. I saw the closed Murphy door to the southwest.
+I was on the street. The pavements of Willowbank Street are still wet, and hold the sky in long grey strips. I saw a bakeshop phone inside the bakeshop. I saw the clerk sitting at the table to the northwest. I saw an open painted door to the east. I saw two nugget eggs in the laying coop. I saw three drumstick eggs in the laying coop. I saw three wing eggs in the laying coop. I saw a pot pie egg in the laying coop. I saw two hamburger eggs in the laying coop. I saw a meatball egg in the laying coop. I saw two steak eggs in the laying coop. I saw two meatloaf eggs in the laying coop. I saw three turkey leg eggs in the laying coop. I saw four roast turkey eggs in the laying coop. I saw an open painted food stand to the south. I saw the guest sitting at the table to the northwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the cook inside the bakeshop. I saw the steward here. I saw a prep bench inside the bakeshop. I saw a pear in the painted food stand. I saw a street phone to the south. I saw the closed Murphy door to the southwest.
 I waited a while.
 I heard the cook check in on the steward. She said she felt fine.
 I waited a while.

@@ -46,4 +46,43 @@ The rule throughout is that hand-written fragments give the beauty and the seed 
 4. Things to read: plaques, poems and books in passages.
 5. People in the moment.
 
+6. The sun's place in the sky (owner request, 14 December 2026), below.
+
+### The sun (owner request, 14 December 2026)
+
+The weather so far only colours the words. The sun gets a place in the sky that matters, the same for everyone:
+- **Where it is.** The sun rises, climbs and sets by the time of day and the time of year: low and short in winter, high and long in summer. Each street and each house faces a seeded way, so the town knows which side of a street is in shade and which rooms get the sun, and when.
+- **Shade for keeping out of sight.** The shady side of a street, a doorway out of the low sun, or dusk, makes someone harder to notice, for the player and the townsfolk alike. It helps with being discreet and hiding ([law and combat](law-and-combat.md)), told in words ("the shade of the east side"), never numbers. Bright noon on the sunny side does the opposite.
+- **Good windows for house plants.** Homes get pot plants on their sills, from a seeded list. A plant in a sunny window thrives; one in a dark room or a north window grows slowly and needs moving. Townsfolk keep theirs by their nature, and can say which window gets the morning sun. It uses the planters' growth rules already in the game.
+- **In the words.** Long shadows in the evening, sun through a window across the floor, a street half in shade: the light lines from step 1 follow the sun's place.
+- **Weather counts.** Cloud, rain and fog take the shade away; the harsh weather pack can make the sun itself a danger ([mods](mods.md)).
+
 Each step is played in a large town, with a printout read through, both for how it reads and for how much it adds to a busy turn.
+
+## Results
+
+### The day's weather and light (14 December 2026)
+
+Step 1 is built (`internal/simulation/weather.go`).
+- **Weather.** It's worked out from the seed, the season and the time, so nothing is saved. Spells of a seeded two to five hours run end to end from midnight. Each draws a kind from what the season makes likely:
+  - spring: mostly clear, cloud and rain;
+  - summer: mostly clear;
+  - autumn: cloud, rain, wind and fog;
+  - winter: snow among the rest.
+
+  A clear spell before ten on an autumn or winter morning is frost. Over the first year of seed 42, all seven kinds came up, with 128 changes.
+- **The line.** Out of doors, the seed picks one of 31 hand-written lines that fit the part of the day and the weather, for each street and spell, from the first batch ([first batch](richer-words-first-batch.md)), with the street's name in it. Once a day on each street, at a seeded part of the day, a line for the season follows; there are two for each season. The line is in the observation (`Sky`), so `look` gives it after "You are on …".
+- **When it's told.** The terminal tells it on stepping out, and when the hour or the weather turns. During a long wait it holds back and tells only the line at the end: "It is evening now. Dusk on Honeysuckle Row. One by one the windows turn yellow." It never tells the same line twice running.
+- **Not yet.** Weather changes nothing else: people don't stay in for rain or carry umbrellas because of it, and it isn't said indoors through a window.
+
+`TestWeatherAndLight` plays a year of seed 42's weather. It checks:
+- no snow out of winter, and no frost after ten or in the warm seasons;
+- the weather changes;
+- every part of the day has a line for every weather it can have;
+- every line names its street and is filled in;
+- there is none indoors.
+
+Played live on seed 42 from 7:00 to night: wet pavements at seven, sun under the awnings by eight, then dusk and the television behind a curtain at night.
+
+Checks (14 December 2026, with streamlining): the full suite passed (simulation 3142s), and the smoke hash was unchanged. Every printout was replayed. The 18 that changed differ only by the sky lines, in the terminal and the journal, and were read and recorded again: town-42-base-game, town-42-large-first-day, town-11-ordinary-day, town-3-the-master, town-15-calling, town-15-joining-the-law, town-28-overhearing, town-28-talking, town-28-the-funeral, town-42-a-fight, town-42-euchre, town-42-football, town-42-magic, town-42-shout-for-help, town-42-taken-away, town-42-the-constable, town-42-the-culprit-taken and town-42-turning-back-time. Still rough: the journal keeps the sky lines in the present tense ("The sun is high…") among past-tense entries.
+
