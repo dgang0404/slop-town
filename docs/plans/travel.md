@@ -70,7 +70,7 @@ The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) 
 
 ## A map of the whole town, with fast travel from it (owner request, 14 December 2026)
 
-"The mini map of the whole town should have some tags, and we should be able to use fast travel from the mini map." Not built yet.
+"The mini map of the whole town should have some tags, and we should be able to use fast travel from the mini map." First part built 14 December 2026, see below.
 
 - **The town map.** A `town map` command, and "Town map" in the Up/Down + Enter menu. It draws a small map of the town: its streets as lines, the side streets off the main one, and the sports field.
 - **Only what the character knows.** Places the player has been through carry numbers, with their names listed underneath, like the name tags on the local map ([terminal](terminal.md)). For example: "1 the bakery · 2 home · 3 the post office · 4 the field". Streets the player hasn't walked are left faint or blank. A `★` marks where the player is.
@@ -82,3 +82,27 @@ The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) 
   On hard and above the map is still there to read, without travel.
 - **Mouse, if on.** Hovering a number shows the place's name, at no cost. Clicking it asks "Travel to the post office?", so a stray click can't spend the player's time.
 - **Read aloud.** The list under the map says it all in words, so a screen reader needs nothing from the drawing.
+
+### The town map, first part (14 December 2026)
+
+- **`town map`** lists the town's streets: the main one first, then each side street "off it". Each street shows the numbered places the player has been into, and where the player is: "Honeysuckle Row (you're here): 1 home: your house · 2 the bakery".
+  - The streets are signposted, so everyone knows them.
+  - Places come only from where the player has been (`town_map.go`).
+- **`travel to 2`, or `travel to the post office`,** fast travels there on easy and medium.
+- **Fast travel now knows every place the player has been into,** not only home, the workplace and its workroom: shops, the post office, the station.
+- **Arriving says the place,** "You arrive outside the post office." Before, it always said "the bakery", even when the workplace was a confectionery.
+- **The person numbers leave travel alone.** "travel to 2" is the map's place 2, not the second person in view.
+- `TestTownMap`:
+  - a shop the player went into is on the map, numbered, on its street, and marked as where they are;
+  - fast travel takes them back to its door;
+  - the save restores.
+  
+  `TestCommandsByMapTag` checks that travel's numbers aren't read as people.
+
+Not yet:
+- "Town map" in the Up/Down + Enter menu;
+- a drawn map rather than a list;
+- the field;
+- mouse hover.
+
+The town plan (`town_plan.go`) already gives a client such as the web view a drawn plan of the streets and every shop sign, so a drawn terminal version can come from it.

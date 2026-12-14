@@ -60,8 +60,8 @@ func TestThePreview(t *testing.T) {
 // opening still holds: a quarrel still felt, or a marriage.
 func TestASettingFromAPack(t *testing.T) {
 	content, err := ComposeContent([]Pack{{Ref: PackRef{ID: "folk", Version: 1}, Settings: &ListEdit[SettingLine]{Mode: "replace", Entries: []SettingLine{
-		{"charms", settingWorld, "Present day, with a little folk magic. A {place} of charms."},
-		{"well", settingOrigin, "{street} grew up around a wishing well."},
+		{"charms", settingWorld, "Present day, with a little folk magic. A {place} of charms.", nil, nil},
+		{"well", settingOrigin, "{street} grew up around a wishing well.", nil, nil},
 	}}}})
 	if err != nil {
 		t.Fatal(err)
@@ -71,7 +71,7 @@ func TestASettingFromAPack(t *testing.T) {
 	if lines[0] != "Present day, with a little folk magic. A village of charms." || lines[2] != b.StreetName()+" grew up around a wishing well." {
 		t.Fatal(lines)
 	}
-	if _, err := ComposeContent([]Pack{{Ref: PackRef{ID: "bad", Version: 1}, Settings: &ListEdit[SettingLine]{Entries: []SettingLine{{"odd", "weather", "Rain."}}}}}); err == nil {
+	if _, err := ComposeContent([]Pack{{Ref: PackRef{ID: "bad", Version: 1}, Settings: &ListEdit[SettingLine]{Entries: []SettingLine{{"odd", "weather", "Rain.", nil, nil}}}}}); err == nil {
 		t.Fatal("a setting line of no known kind was accepted")
 	}
 	ties := 0

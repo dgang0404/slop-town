@@ -19,5 +19,8 @@ with tarfile.open(sys.argv[1]) as source, sqlite3.connect(sys.argv[2]) as db:
     db.executescript((root / 'action_wording.sql').read_text())
     db.executescript((root / 'player_identity.sql').read_text())
     db.executescript((root / 'identity.sql').read_text())
+    db.executescript((root / 'bugs.sql').read_text())
+    db.executescript((root / 'settings.sql').read_text())
+    db.executescript((root / 'roles.sql').read_text())
     db.execute("CREATE TABLE attribution(notice TEXT)")
     db.execute("INSERT INTO attribution VALUES (?)", ((root/'LICENSE-WordNet').read_text(),))

@@ -1,6 +1,6 @@
 # The word catalog's tables
 
-The word catalog (`internal/storage/lexicon/words.sqlite3`) is the read-only database every new town is made from: its words, phrases, businesses, jobs, wares and creatures. The save is a separate database ([how a save fits together](README.md)). This diagram is generated from the catalog's own schema (14 December 2026): every table, its columns (`PK` marks the primary key) and its declared foreign keys. Tables with no line to another stand alone; the simulation joins some of them by matching kinds in code (for example `shop_ware.kind`, `street_business.kind` and the supply links in `supply_chains.go`).
+The word catalog (`internal/storage/lexicon/words.sqlite3`) is the read-only database every new town is made from: its words, phrases, businesses, settings, jobs, wares and creatures. The save is a separate database ([how a save fits together](README.md)). This diagram is generated from the catalog's own schema by `scripts/catalog-erd.py`: every table, its columns (`PK` marks the primary key) and its declared foreign keys. Tables with no line to another stand alone. The simulation joins some of them by matching kinds in code, for example `shop_ware.kind` and the supply links in `supply_chains.go`.
 
 ```mermaid
 erDiagram
@@ -34,6 +34,15 @@ erDiagram
         TEXT prefix PK
         TEXT hint
     }
+    flavour_place {
+        TEXT flavour PK
+        INTEGER list_order PK
+        TEXT kind
+    }
+    flavour_setting {
+        TEXT flavour PK
+        TEXT setting PK
+    }
     job_experience {
         TEXT workplace PK
         TEXT role PK
@@ -64,6 +73,19 @@ erDiagram
         TEXT label
         TEXT phrase
     }
+    place_in_setting {
+        TEXT setting PK
+        TEXT kind PK
+        TEXT name
+        TEXT job_name
+    }
+    place_role {
+        TEXT kind PK
+        INTEGER list_order PK
+        TEXT role
+        INTEGER least
+        INTEGER most
+    }
     player_role {
         TEXT id PK
         TEXT label
@@ -92,6 +114,13 @@ erDiagram
         TEXT subtle_pattern
         TEXT quiet_pattern
     }
+    setting {
+        TEXT id PK
+        TEXT era
+        TEXT name
+        INTEGER oldest_least
+        INTEGER oldest_most
+    }
     shop_ware {
         TEXT kind PK
         INTEGER list_order PK
@@ -114,6 +143,10 @@ erDiagram
     task_practice {
         TEXT action PK
         TEXT stat PK
+    }
+    town_flavour {
+        TEXT id PK
+        TEXT name
     }
     word {
         TEXT pos PK
@@ -152,8 +185,15 @@ erDiagram
     }
     work_task ||--o{ business_task : "action"
     word ||--o{ choice : "pos"
+    street_business ||--o{ flavour_place : "kind"
+    town_flavour ||--o{ flavour_place : "id"
+    setting ||--o{ flavour_setting : "id"
+    town_flavour ||--o{ flavour_setting : "id"
     workplace_job ||--o{ job_experience : "workplace"
     word ||--o{ law_office : "pos"
+    street_business ||--o{ place_in_setting : "kind"
+    setting ||--o{ place_in_setting : "id"
+    street_business ||--o{ place_role : "kind"
     word ||--o{ room_fixture : "pos"
     street_business ||--o{ shop_ware : "kind"
     word ||--o{ street_business : "pos"
@@ -164,4 +204,4 @@ erDiagram
     word ||--o{ workplace_staff : "pos"
 ```
 
-24 tables, 12 declared relationships.
+30 tables, 19 declared relationships.

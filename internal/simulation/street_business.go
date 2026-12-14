@@ -16,7 +16,7 @@ func catalogBusinessKinds(rows []catalog.StreetBusiness) []BusinessKind {
 	return kinds
 }
 
-func (setup TownSetup) streetBusinessKinds() ([]BusinessKind, error) {
+func (setup TownSetup) streetBusinessKinds(b *Town) ([]BusinessKind, error) {
 	if setup.Content != nil && len(setup.Content.Businesses) > 0 && !slices.Equal(setup.Content.Businesses, businessKinds) {
 		return setup.Content.Businesses, nil
 	}
@@ -29,6 +29,9 @@ func (setup TownSetup) streetBusinessKinds() ([]BusinessKind, error) {
 			return nil, fmt.Errorf("missing street businesses")
 		}
 		kinds := catalogBusinessKinds(rows)
+		if kinds, err = b.inSetting(setup, kinds); err != nil { // setting_era.go
+			return nil, err
+		}
 		if !setup.bigTown() && len(kinds) > smallTownBusinesses {
 			kinds = kinds[:smallTownBusinesses] // A smaller town keeps to the catalog's first ten (staff.go).
 		}
@@ -49,12 +52,17 @@ func (b *Town) applyStreetBusinesses(setup TownSetup) error {
 	if setup.Town == "" || setup.LegacyRoom {
 		return nil
 	}
-	kinds, err := setup.streetBusinessKinds()
+	kinds, err := setup.streetBusinessKinds(b)
 	if err != nil {
 		return err
 	}
 	if setup.Wares != nil {
 		if b.CatalogWares, err = setup.Wares(); err != nil { // What they sell (shops.go).
+			return err
+		}
+	}
+	if setup.PlaceRoles != nil && setup.Content == nil {
+		if b.PlaceRoles, err = setup.PlaceRoles(); err != nil { // roles.go
 			return err
 		}
 	}

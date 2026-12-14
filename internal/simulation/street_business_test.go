@@ -24,9 +24,18 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 			t.Fatal(i, rows[i], k)
 		}
 	}
+	settings, err := lexicon.Settings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A place from the catalog, under its own words or the setting's (setting_era.go).
 	fromCatalog := func(k BusinessKind) bool {
 		return slices.ContainsFunc(rows, func(row catalog.StreetBusiness) bool {
 			return row.ID == k.ID && row.Name == k.Name && row.Job == k.Job
+		}) || slices.ContainsFunc(settings, func(s catalog.Setting) bool {
+			return slices.ContainsFunc(s.Places, func(p catalog.SettingPlace) bool {
+				return p.Kind == k.ID && p.Name == k.Name && p.Job == k.Job
+			})
 		})
 	}
 	if c := townWith(t, 42, TownTown, 0, -1, nil); !restores(t, c.town, c) {

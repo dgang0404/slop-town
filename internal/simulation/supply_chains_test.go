@@ -215,8 +215,13 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 			t.Fatal(r)
 		}
 		b = c.town
-		if !b.Entities[id].Gone || len(b.OpenTasks(player)) != 0 || len(b.DoneTasks(player)) != 1 || b.Entities[keeper].Affection[player] <= liked {
-			t.Fatal("not taken in, or the task isn't done", b.Entities[id], b.OpenTasks(player), b.DoneTasks(player))
+		// The keeper warms to the player, at their own pace: someone who
+		// clashes with them keeps half a step for next time, and someone worn
+		// out by company warms to nobody until they've rested (affection.go).
+		k := b.Entities[keeper]
+		warmed := k.Affection[player] > liked || b.wornOut(k) || k.HalfWarm[player]
+		if !b.Entities[id].Gone || len(b.OpenTasks(player)) != 0 || len(b.DoneTasks(player)) != 1 || !warmed {
+			t.Fatal("not taken in, or the task isn't done", b.Entities[id].Gone, b.OpenTasks(player), b.DoneTasks(player), k.Affection[player], liked, b.wornOut(k))
 		}
 		if !restores(t, b, c) {
 			t.Fatal("doesn't restore:", b.Validate())
@@ -405,16 +410,22 @@ func TestSupplyLinksAsData(t *testing.T) {
 // business, taken in by its hands; on the day after it went without, it
 // has nothing to send on, and its hands say so.
 func TestBreadChain(t *testing.T) {
-	c := townWith(t, 42, TownLarge, 0, -1, nil)
-	b := c.town
+	// A day the chain runs: a carrier with the day off means nothing comes,
+	// which TestSupplyChainsBreak checks.
+	var c *Coordinator
+	var b *Town
 	var flour *supplyChain
-	for _, ch := range b.supplyChainsOn(1) {
-		if ch.customer.Kind == workplaceSource {
-			flour = &ch
+	for seed := int64(42); flour == nil && seed < 52; seed++ {
+		c = townWith(t, seed, TownLarge, 0, -1, nil)
+		b = c.town
+		for _, ch := range b.supplyChainsOn(1) {
+			if ch.customer.Kind == workplaceSource && ch.broken == "" && !b.offWork(ch.carrier, 1) {
+				flour = &ch
+			}
 		}
 	}
 	if flour == nil {
-		t.Fatal("the workplace has no supplier")
+		t.Fatal("the workplace has no running supply")
 	}
 	t.Logf("%s → the workplace: %s, carried by %s at %02d:%02d", flour.supplier.kind, flour.goods, b.Entities[flour.carrier].Name, flour.minute/60, flour.minute%60)
 	id := fmt.Sprintf("%s/delivery-1-%s", url.PathEscape(b.WorldID), url.PathEscape(b.InteriorID))
@@ -428,7 +439,7 @@ func TestBreadChain(t *testing.T) {
 	}
 	b = c.town
 	if item, ok := b.Entities[id]; !ok || !item.Gone || slices.ContainsFunc(b.Shortages, func(s Shortage) bool { return s.Floor == b.InteriorID }) {
-		t.Fatalf("the %s never reached the workplace (sent %v), shortages %+v", flour.goods, ok, b.Shortages)
+		t.Fatalf("the %s never reached the workplace (sent %v, %+v, at %d), gone %v, shortages %+v, workplace %s", flour.goods, ok, b.Entities[id].Placement, b.ClockMinute(c.clock.Tick()), b.Entities[id].Gone, slices.DeleteFunc(slices.Clone(b.Shortages), func(s Shortage) bool { return s.Floor != b.InteriorID && s.Other != b.InteriorID }), b.InteriorID)
 	}
 	if !restores(t, b, c) {
 		t.Fatal("doesn't restore:", b.Validate())

@@ -264,12 +264,17 @@ type Town struct {
 	WorldID              string
 	FloorID              string
 	StreetID             string
-	BusinessDuty         *catalog.Duty          `json:",omitempty"`
-	WorkJobs             map[string]catalog.Job `json:",omitempty"`
-	Staff                []catalog.StaffPost    `json:",omitempty"`
-	CatalogBusinesses    []BusinessKind         `json:",omitempty"` // Street places and jobs from the catalog.
-	CatalogWares         []catalog.Ware         `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
-	Bugs                 []TownBug              `json:",omitempty"` // The town's own creatures (bugs.go).
+	BusinessDuty         *catalog.Duty                  `json:",omitempty"`
+	WorkJobs             map[string]catalog.Job         `json:",omitempty"`
+	Staff                []catalog.StaffPost            `json:",omitempty"`
+	CatalogBusinesses    []BusinessKind                 `json:",omitempty"` // Street places and jobs from the catalog.
+	CatalogWares         []catalog.Ware                 `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
+	Bugs                 []TownBug                      `json:",omitempty"` // The town's own creatures (bugs.go).
+	Setting              string                         `json:",omitempty"` // The era the seed picked, from the catalog (setting_era.go).
+	SettingYears         [2]int                         `json:",omitzero"`  // How long its oldest place has stood: least and most years (setting_era.go).
+	Flavour              string                         `json:",omitempty"` // What kind of town it is in its setting, such as a harbour (setting_era.go).
+	FlavourPlaces        []string                       `json:",omitempty"` // The flavour's places, sure to be among the town's.
+	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).
 	InteriorID           string
 	InteriorKind         string `json:",omitempty"`
 	WorkplaceGoods       string `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
@@ -356,6 +361,8 @@ type TownSetup struct {
 	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                          `json:"-"`
 	Wares               func() ([]catalog.Ware, error)                                    `json:"-"`
 	Bugs                func() ([]catalog.Bug, []string, error)                           `json:"-"`
+	Settings            func() ([]catalog.Setting, error)                                 `json:"-"`
+	PlaceRoles          func() (map[string][]catalog.PlaceRole, error)                    `json:"-"`
 	LawOffices          func() ([]catalog.LawOffice, error)                               `json:"-"`
 	Resident            bool
 	Practice            bool // Includes both workers in a bakery with use-based endurance.
@@ -513,6 +520,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.ContentVersion = latestContentVersion
 		b.addHands() // staff.go
 		b.addHelpers()
+		b.assignRoles() // roles.go
 		if err := b.addBusinessRoomFixtures(setup, clock); err != nil {
 			return nil, err
 		}

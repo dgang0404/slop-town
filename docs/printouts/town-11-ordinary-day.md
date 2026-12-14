@@ -28,6 +28,8 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 
 **Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
 
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
@@ -35,10 +37,10 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 ```
 A look at your town (seed 11)
-  Present day. An ordinary village, where everyone knows the baker's hours.
+  The nineteen-twenties. A village of gas lamps and new wireless sets, where everyone knows the baker's hours.
   A village of 7 people on Teacup Lane, with the confectionery, a bookshop, a sweet shop and a police station.
-  Teacup Lane runs beside a canal nobody uses any more, and the old towpath is everyone's shortcut.
-  The confectionery has stood here for a hundred and twenty years; the bookshop opened sixty-nine years ago, the sweet shop forty-seven and the police station a hundred and seventeen.
+  Teacup Lane runs down to the quay, and every door smells a little of salt and tar.
+  The confectionery has stood here for seventy-five years; the bookshop opened twenty-nine years ago, the sweet shop two and the police station seventeen.
   Aisha Delacroix: the bookseller at the bookshop, lives at 2 Teacup Lane.
   Oluwaseun Chowdhury: the police constable at the police station, lives at 4 Teacup Lane.
   Ama Lindqvist: the confectioner at the sweet shop, lives at 1 Teacup Lane.
@@ -447,6 +449,8 @@ It is afternoon now. Thin sun between the chimneys, and long blue shadows across
 
 > places
 Places you've been
+  the bookshop
+  the sweet shop
   the confectionery
 Type travel to NAME to fast travel to a place's entrance from anywhere.
 

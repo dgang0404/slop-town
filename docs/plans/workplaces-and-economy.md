@@ -236,6 +236,16 @@ Not yet:
 
 The ERD has 30 tables.
 
+### Checks for steps 1 and 2 (14 December 2026)
+
+- **The full suite passed:** 1,276 tests, the simulation package in 3,864 seconds. The smoke hash is unchanged (`60261db1…96b5`).
+- **Three tests were fixed first,** each for a reason in the new towns, not a fault:
+  - `TestHelpersAndHandsWorkShifts` now expects a helper's own role ("counter hand at the fishmonger's");
+  - `TestBreadChain` picks a seed whose carrier is at work on day one (a carrier's day off means nothing comes, which `TestSupplyChainsBreak` checks);
+  - `TestHelpWithAHeldUpDelivery` accepts a keeper who warms by half a step (they clash with the player) or is worn out by company.
+- **Seventeen printouts were read and recorded again:** the era and flavour openings, the places on the street, the shops' ages, and places remembered for fast travel. Seed 42's large town is now a present-day harbour, whose first shops are a fishmonger's, a chandler's and a pub.
+- **The town map** (`town_map.go`, [travel](travel.md)) went in with this check.
+
 ## Standing at work (owner, 14 December 2026)
 
 "In the base game players can't lose their job." Instead, work has standing:

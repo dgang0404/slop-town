@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"testing"
 )
@@ -19,8 +20,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		helpers += len(bz.Helpers)
-		for _, id := range bz.Helpers {
-			if b.workplaceOf(id) != bz || b.Career(id) != b.Career(bz.Worker) || b.homeOf(id) == nil {
+		for _, id := range bz.Helpers { // Each with their own role at the place (roles.go).
+			if b.workplaceOf(id) != bz || b.Career(id) != cmp.Or(roleOf(bz, id), b.kindOf(bz).Job)+" at the "+b.kindOf(bz).Name || b.homeOf(id) == nil {
 				t.Fatal(id, b.Career(id))
 			}
 		}

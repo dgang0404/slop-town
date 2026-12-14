@@ -18,6 +18,8 @@ The martial-arts master ([law and combat, step 6, first part](../plans/law-and-c
 
 **Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
 
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-3-the-master.txt](scripts/town-3-the-master.txt). To play it again:
 
 ```
@@ -26,14 +28,14 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 
 ```
 A look at your town (seed 3)
-  Present day. An ordinary town, where everyone knows the baker's hours.
-  A town of 13 people on Crumpet Street, with the bakeshop, a cobbler's, a greengrocer's and a police station.
-  Crumpet Street grew when the railway came, and stayed when it went.
-  The bakeshop has stood here for forty years; the cobbler's opened thirty-two years ago, the greengrocer's thirty-three and the police station twenty-four.
+  Years from now. A green town of rooftop gardens and solar tiles, where news travels from doorstep to doorstep.
+  A town of 13 people on Crumpet Street, with the bakeshop, a cobbler's, a market garden stall and a police station.
+  Crumpet Street is a row of workshops with homes above them, and something is always being made.
+  The bakeshop has stood here for thirty-five years; the cobbler's opened twenty-three years ago, the market garden stall thirty and the police station three.
   Oluwaseun and Alma Zielinski married three years ago.
   Sara Moreau: lives at 1 Crumpet Street.
   Aisha Sato: married to Ravi Sato, a man, lives at 6 Crumpet Street.
-  Arjun Blackwood: the greengrocer at the greengrocer's, walking out with Lucia Johansson, a woman, lives at 7 Crumpet Street.
+  Arjun Blackwood: the grower at the market garden stall, walking out with Lucia Johansson, a woman, lives at 7 Crumpet Street.
   You are Lina Torres, a visitor. You are a nonbinary person.
   You've lived here a while, and know most faces. You find yourself longing to understand more than you do.
 Type regenerate to draw another town, or any command to begin in this one.
@@ -72,7 +74,7 @@ Day 1 of spring, year 1, 7:00 (early morning).
 You wait.
   • Inside the bakeshop: a bakeshop phone and a prep bench.
   • You notice the cook inside the bakeshop, a familiar face.
-  • You notice Arjun Blackwood to the south, a familiar face (the greengrocer at the greengrocer's).
+  • You notice Arjun Blackwood to the south, a familiar face (the grower at the market garden stall).
 Arjun Blackwood goes out of sight.
 The street lamps on Crumpet Street are still on, though the sky behind the roofs has gone the colour of weak tea. The painted door is now open.
   • Beside you: the cook and the steward.
@@ -216,7 +218,7 @@ Who's who: 1 the clerk and the guest, sitting at the table
 
 > s
 
-  • To the southwest: the closed door of the greengrocer's.
+  • To the southwest: the closed door of the market garden stall.
   • To the southeast: the closed door of the police station.
 
 > knock on the murphy door
@@ -358,7 +360,7 @@ I saw Alma Zielinski here.
 I waited a while.
 A bright, rinsed morning. The gutters on Crumpet Street are still running from the night.
 I waited a while.
-I saw the closed door of the greengrocer's to the southwest. I saw the closed door of the police station to the southeast.
+I saw the closed door of the market garden stall to the southwest. I saw the closed door of the police station to the southeast.
 
 Chapter 2 — Kindness from strangers
 
