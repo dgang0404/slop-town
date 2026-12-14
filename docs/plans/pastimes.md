@@ -146,6 +146,42 @@ A real-time game in the terminal, one where you bat a ball or steer, can't be pl
   - the colony: sim pods;
   - after the floods: a salvaged machine hall.
 
+## Every game, task and job touches the whole person (owner, 14 December 2026)
+
+"This mini game stuff should affect the outgoing and introverted-ness and mood and other stats. All games and tasks and jobs should be integrated with everything else."
+
+No pastime, task or job is a side room. Each one goes through the same shared systems as everything else ([mods work together](mods.md)), for the player and townsfolk alike, and none shows a number:
+
+- **Social energy (introverted and outgoing):** the existing emotional endurance ([emotional endurance](../../internal/simulation/emotional_endurance.go)) counts games like company:
+  - a solo game (the worm machine, patience, a jigsaw, the maze) recharges an introverted person and slowly drains an outgoing one;
+  - a busy arcade, a card table or a match drains the introverted and lifts the outgoing;
+  - two-player games and spectators sit in between.
+  - **Strengths at both ends:** the introverted focus longer alone; the outgoing play better with a crowd watching.
+- **Mood:** winning, a new high score, a good hand or a fun evening lifts it; a losing streak, a bad beat or being knocked off the top lowers it.
+  - How much, and how long it lasts, is seeded per person and leaned by their nature, as every feeling is.
+  - A sore loser and a good sport are both real.
+- **Tiredness and hunger:** long sessions tire, and so do physical games and jobs ([food and sleep](food-and-sleep.md)). Someone worn out plays and works worse.
+- **Stats and skills:** what a game uses, it trains, slowly and with a ceiling, like any practice:
+  - quick machines train coordination;
+  - puzzles, cards and chess train intellect;
+  - spotting games and the maze train perception;
+  - strength games (the hammer, the tug of war) train strength;
+  - games in company train charm a little.
+  
+  Each game also keeps its own hidden skill. The same goes for jobs: a baker's hands get stronger and a clerk's mind sharper.
+- **Relationships:** playing together counts as time together; friendly rivalry can warm or sour a pair, by nature; helping someone win, or beating them graciously, builds trust.
+- **Money and standing:** stakes, prizes, wages and tips go through the same money; the top of a high-score table or employee of the week is a little standing ([workplaces](workplaces-and-economy.md)).
+- **Memory and talk:** a great game, a terrible shift or a famous score goes in the notebook as something seen or done, is told and overheard, and can make the paper ([town news](town-news.md)).
+- **Time and place:** everything takes game time at a place, so someone at the arcade isn't at work, and a missed shift because of a long session has its own consequences.
+
+**How it's built:** each pastime, task and job, when added, declares in data what it touches (social energy, mood, tiredness, which stat, which skill, money) and by how much as seeded ranges, and the shared rules apply it. Nothing hard-codes its own effects, so a pack's new game or job joins in the same way.
+
+**Test, for every pastime and job:**
+- an introverted and an outgoing townsperson playing the same game in company come out with opposite social energy;
+- a win lifts mood and a loss lowers it;
+- the stat it trains moves with practice;
+- the same holds for the player.
+
 ## The places
 
 ### Skittle alley (full game)

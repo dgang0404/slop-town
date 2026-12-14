@@ -14,6 +14,19 @@ Owner request, 14 December 2026: "we need more than two workplaces, as many as w
   - The save has 9 ([how a save fits together](../architecture/README.md)).
   - Both will grow with this plan and with the shared systems agreed for mods ([mods work together](mods.md)): materials and condition, recipes, chains with several inputs, and skills.
 
+## Jobs touch the whole person (owner, 14 December 2026)
+
+Every job and task goes through the same shared systems as the pastimes ([pastimes](pastimes.md), "Every game, task and job touches the whole person"):
+- **social energy:** a busy counter drains the introverted and lifts the outgoing; quiet back-room work does the opposite;
+- **mood:** from how the day went;
+- **tiredness and hunger;**
+- **the stats it trains:** strength for the porter, intellect for the clerk, charm at the counter;
+- **relationships with colleagues and customers;**
+- **money and standing at work;**
+- **memories and talk.**
+
+Each job declares what it touches in data, as seeded ranges.
+
 ## What it would be
 
 1. **Setting as reference data.** New catalog tables:
