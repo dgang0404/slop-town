@@ -91,6 +91,21 @@ This replaces the arcade pack below. The real-time arcade is in the base game.
       - **By ear:** your footsteps echo differently near walls; a bell rings from the way out, louder as you near it; doors creak from their own side. Each step's view is also told in a line ("A corridor ahead; a door on the left"), so it can be played with two buttons and a screen reader.
       - **By roll:** "let my character play" settles it by perception and coordination.
     - **In a pack, a first-person shooter of our own:** the same engine and maze with something to fight, for the combat or arcade packs, with our own monsters and art, never anyone else's. This is for the owner to decide, as it's the violence the base arcade leaves out.
+  - **High scores, and talk around them** (owner, 14 December 2026: "the arcades should record players' and NPCs' high scores in all mini games; there should be player-to-player and NPC-to-NPC talk in and around it").
+    - **Every machine and every short play keeps a table** of its best scores: the worm, the corridors, the crane, the coconut shy and the rest.
+      - Who set each one, the player or a townsperson, is kept by name with the day.
+      - A score played by roll ("let my character play") counts the same as one played by hand.
+      - The table is something anyone at the machine can read, so it's seen, not hidden.
+      - It's saved with the town, and a seeded few are already set at a new game by townsfolk who play.
+    - **Townsfolk play for real,** by their nature and skill, and their scores come from the same rules as the player's, so a keen regular climbs the table over weeks.
+    - **Talk in and around the arcade,** by the town's usual rules for who hears what:
+      - townsfolk talk to each other about it: a new top score, a rival, a machine that's "rigged", who was in last night;
+      - they talk to the player the same way, and the player can talk to them: boast, congratulate, ask for a tip, challenge someone to beat a score;
+      - being knocked off the top stings or spurs someone on, by their nature;
+      - holding the top spot is a little standing among the regulars;
+      - word gets about as hearsay, so someone who's never been in may have heard of the town's best;
+      - a big score can make the paper ([town news](town-news.md)).
+    - **Players on a server** (after single player) see the same tables, and talk to each other at the machines as they would anywhere, each seeing only their own character's view.
   - **Two-player machines in multiplayer** (owner, 14 December 2026): table tennis for two, and brick wall taken in turns or side by side, can be played by two players at the same machine on a server, as well as against a townsperson. It follows the multiplayer plan's rule that each player sees only their own character's view; the machine's screen is something both can see (multiplayer comes after single player, on the owner's own server).
   - **Left out on purpose:**
     - falling-block puzzles and maze-chase games, whose best-known versions are guarded by their owners closely enough that even a look-alike is a risk;
