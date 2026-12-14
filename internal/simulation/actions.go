@@ -157,6 +157,24 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.footballOffered(actorID) {
 		add(ActionFootball, ActionArgs{}) // football.go. Last, so it does not renumber the others.
 	}
+	if b.fieldOffered(actorID) {
+		add(ActionGoField, ActionArgs{}) // cricket.go
+	}
+	if words := b.pokerMenu(actorID); len(words) > 0 {
+		for _, word := range words {
+			add(ActionPoker, ActionArgs{Body: word}) // holdem.go
+		}
+	} else if b.pokerOffered(actorID) {
+		add(ActionPoker, ActionArgs{})
+	}
+	if b.cricketOffered(actorID) {
+		if b.Cricket != nil && b.Cricket.Phase == "ask" && b.Cricket.Asked == actorID {
+			add(ActionCricket, ActionArgs{Body: "yes"}) // cricket.go. Up and down can accept or refuse.
+			add(ActionCricket, ActionArgs{Body: "no"})
+		} else {
+			add(ActionCricket, ActionArgs{})
+		}
+	}
 	if b.sized() && b.readingSpot(actorID, b.Entities[actorID]) && b.readingFree(actorID) {
 		add(ActionStudy, ActionArgs{}) // reading.go. Last, so it does not renumber the others.
 	}

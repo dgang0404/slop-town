@@ -54,6 +54,7 @@ func (b *Town) givePerception() {
 		} else if b.experiencedAt(id, "perception") {
 			e.Perception = min(maxPerception, e.Perception+1)
 		}
+		e.Perception = b.leanStat(id, "perception", e.Perception) // Other careers, from the seed (career_lean.go).
 		b.Entities[id] = e
 	}
 }

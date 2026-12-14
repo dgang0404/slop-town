@@ -247,4 +247,24 @@ Replayed every printout that has a `go run` command, from its original script. S
 
 The new `pattern` rows are `reading-begin`, `reading-seen-home`, `reading-seen`, `journal-saw-reading`, `observed-reading`, `fail-read-where`, `fail-read-now`, `long-keep-reading`, `long-finish-reading`, `long-stop-reading`, `reading-mention`, `reading-mention-reply` and `reading-command-note`, plus the `study` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the tally and a sitting in progress and checks them on load. `outings.go` has one extra hook after a performance: `readingTurn`. A sitting cut short by arrest, death, or another command still counts.
 
+## Step 10 — a hand of poker
+
+A real hand at a table the town already has. Two to six people. A deck of fifty-two. Two cards each, kept hidden, then three shared cards, then one, then one. One stake, and only what someone can spare. Each adult in a sized town has a little set aside, from the seed. A stake is refused when it would leave them without enough for the day, so a hand cannot spend them out. The words never give that number. A later pack can lower the floor. This one does not.
+
+The player types `poker` at a free table where someone else can spare a stake. The choices are check, bet what you can spare, call and fold. Each is a numbered line, and each is its own menu command (`poker check`, `poker bet`, `poker call`, `poker fold`), so Up, Down and Enter are enough. The cards are named in words: “Your cards: the king of hearts, the seven of clubs.” The shared cards are read out in full each time. A hand stays hidden until the showdown, and the showdown names the hand (“a pair of kings”), not the cards still hidden from a watcher. Someone within earshot who is not at the table hears “You hear a game of cards.”
+
+Intellect and a hidden cards skill change how often someone bets, calls or folds. A high intellect still misses. A low one sometimes calls with nothing. From intellect 7, someone may remark on a pair that is actually on the table. From charm 7, someone may say “Lucky again.” at the end. That is the talk. Finishing a hand practises the cards skill, the same one euchre and bridge use.
+
+Townsfolk can start a hand when the player is not at the table, so a game of euchre the player is waiting on is left alone. The same rules apply to the player and to everyone else. A hand in progress saves and restores. A bad hand, or a purse spent below the reserve, does not load.
+
+## Step 11 — cricket on the sports field
+
+The sports field is the open ground at the far end of the street, the same place a kickabout already uses. It is not a new row of the map and not a new resident. `go to the field` walks there, one step at a time, and sits on the Going line. A kickabout at that end is named as the field: “On the sports field, Oskar Novak kicks a ball about with Kenji Moreau.” A kickabout outside a shop is unchanged.
+
+Cricket is only played there. The player types `cricket` to start or join, and `cricket no` to turn an invitation down. When someone asks, the menu offers `cricket yes` and `cricket no`, so Up, Down and Enter are enough. A game is four to eight balls and lasts 20 to 60 minutes. Each ball is one sentence: a bowl, a block, a run, four, six, bowled, or a catch. The score is said once, at the end. There is no diagram.
+
+A careful batter usually blocks. An easygoing one usually swings. Either can still do the other. Coordination helps keep the ball. Strength helps a boundary. A hidden cricket skill rises when a game finishes, and the game counts once that day as friendly talk. The words never give a skill. Someone close enough hears who bowled and who batted. Further off, within earshot, there is only “You hear a bat and a ball.”
+
+Townsfolk start a game in the evening or on a day off, and only when they are already on the field, at about half the chance of a kickabout. Anyone asked can say no. Someone who is not there misses it. The same rules apply to the player and to townsfolk. A game in progress saves and restores. A bad phase, or the same person on both sides, does not load.
+
 

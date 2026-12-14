@@ -209,6 +209,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	events, err = b.applyCricket(primary, events, clock) // cricket.go
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, action := range events[before:] {
 		heard = b.soundsDuringAction(heard, primary, action)
 	}
@@ -242,7 +246,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.readingTurn(id, clock.Tick(), effect)                        // reading.go
 			effect = b.smallTalk(primary.Scope, id, listener, clock.Tick(), effect) // small_talk.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)                         // cards_gather.go
+			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
 			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
+			effect = b.cricketTurn(id, clock.Tick(), effect)                        // cricket.go
 			effect = b.courtshipTurn(id, clock.Tick(), effect)                      // courtship.go
 		}
 		if effect.kind == "" {
@@ -271,6 +277,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
 		}
 		effect = b.footballTurn(id, clock.Tick(), effect) // football.go
+		effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
 		if effect.kind == "" {
 			continue
 		}

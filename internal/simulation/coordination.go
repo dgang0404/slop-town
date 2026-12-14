@@ -56,6 +56,7 @@ func (b *Town) giveCoordination() {
 		default:
 			e.Coordination = 2 + int(seededSample(b.Seed, "coordination/"+id, 0)%7) // 2 to 8.
 		}
+		e.Coordination = b.leanStat(id, "coordination", e.Coordination) // Other careers, from the seed (career_lean.go).
 		b.Entities[id] = e
 	}
 }

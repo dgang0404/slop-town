@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestPokerHandsRank(t *testing.T) {
+	pair := pokerBest([]string{"KH", "KD", "2C", "5S", "9H"})
+	high := pokerBest([]string{"AH", "KD", "2C", "5S", "9H"})
+	two := pokerBest([]string{"KH", "KD", "5C", "5S", "9H"})
+	trips := pokerBest([]string{"7H", "7D", "7C", "5S", "9H"})
+	straight := pokerBest([]string{"5H", "6D", "7C", "8S", "9H"})
+	wheel := pokerBest([]string{"AH", "2D", "3C", "4S", "5H"})
+	flush := pokerBest([]string{"2H", "5H", "7H", "9H", "KH"})
+	full := pokerBest([]string{"KH", "KD", "KC", "5S", "5H"})
+	four := pokerBest([]string{"7H", "7D", "7C", "7S", "9H"})
+	straightFlush := pokerBest([]string{"5H", "6H", "7H", "8H", "9H"})
+	order := []pokerScore{high, pair, two, trips, wheel, straight, flush, full, four, straightFlush}
+	for i := 1; i < len(order); i++ {
+		if !pokerBeats(order[i], order[i-1]) {
+			t.Fatal("rank", order[i].name, order[i-1].name)
+		}
+	}
+	if wheel.cat != 4 || straightFlush.cat != 8 || !strings.Contains(pair.name, "kings") {
+		t.Fatal(wheel, straightFlush, pair.name)
+	}
+	best := pokerBest([]string{"AS", "KS", "2H", "2D", "2C", "9S", "3S"})
+	if best.cat < 1 {
+		t.Fatal("seven cards", best)
+	}
+}
+
+func TestCareerLeanIsSeededAndBakersStay(t *testing.T) {
+	var sawZero, sawExtra bool
+	for seed := int64(1); seed <= 40 && (!sawZero || !sawExtra); seed++ {
+		b := townWith(t, seed, TownVillage, 0, -1, nil).town
+		for id, e := range b.Entities {
+			if id == b.playerID() || b.careerJob(id) != "bookseller" {
+				continue
+			}
+			base := 2 + int(seededSample(b.Seed, "intellect/"+id, 0)%7)
+			extra := int(seededSample(b.Seed, "lean/intellect/"+id, 0) % 3)
+			want := base
+			if extra > 0 && base < 8 {
+				want = base + extra
+				if want > 8 {
+					want = 8
+				}
+			}
+			if e.Intellect != want {
+				t.Fatal(seed, id, e.Intellect, want)
+			}
+			if extra == 0 || base >= 8 {
+				sawZero = true
+			} else {
+				sawExtra = true
+			}
+		}
+	}
+	if !sawZero || !sawExtra {
+		t.Fatal("seed never varied the bookseller's lean", sawZero, sawExtra)
+	}
+	b := townOf(t, 42, TownVillage, 0, nil).town
+	for id, e := range b.Entities {
+		if !b.experiencedAt(id, "intellect") {
+			continue
+		}
+		band := 4 + int(seededSample(b.Seed, "intellect/"+id, 0)%4)
+		if e.Intellect != band {
+			t.Fatal("catalog band moved", id, e.Intellect, band)
+		}
+	}
+}
+
+func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
+	c := townOf(t, 42, TownVillage, 0, nil)
+	b := c.town
+	player := b.playerID()
+	var other string
+	for id, e := range b.Entities {
+		if id != player && e.Kind == Actor && !b.isChild(id) && b.canStake(id) {
+			other = id
+			break
+		}
+	}
+	if other == "" {
+		t.Fatal("nobody can spare a stake")
+	}
+	for id, e := range b.Entities {
+		if e.Kind == Actor && !b.isChild(id) && (e.Spare < spareReserve || e.Spare > spareReserve+8) {
+			t.Fatal("purse", id, e.Spare)
+		}
+	}
+	withTraits(b, other, func(e *SpatialEntity) {
+		e.Warm, e.Outgoing = 10, 10
+		e.Spare = spareReserve + 4
+	})
+	withTraits(b, player, func(e *SpatialEntity) { e.Spare = spareReserve + 4 })
+	at := b.Entities[other].Placement.Cell
+	moveTo(b, player, Placement{Cell: at})
+	// Put a table under them if the square has none in reach.
+	if _, _, ok := b.cardTable(player); !ok {
+		t.Skip("this village start has no table in reach of that person")
+	}
+	before := b.Entities[player].Spare
+	effect, fail := b.planPoker(player, "")
+	if fail != nil || effect.payload.Poker == nil {
+		t.Fatal(fail, effect.message)
+	}
+	g := effect.payload.Poker
+	if g.seatOf(player) < 0 || strings.Contains(effect.message, cardWord(g.Hole[g.seatOf(other)][0])) {
+		t.Fatal("the other hand is on the page", effect.message)
+	}
+	for i := range g.Purse {
+		if g.Purse[i] < spareReserve {
+			t.Fatal("reserve", i, g.Purse[i])
+		}
+	}
+	b.installPoker(g, b.now)
+	if b.Entities[player].Spare >= before {
+		t.Fatal("the ante did not leave the purse", before, b.Entities[player].Spare)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("a hand doesn't restore")
+	}
+	for range 12 {
+		if b.Poker == nil || b.Poker.Phase == "over" {
+			break
+		}
+		seat := b.Poker.seatOf(player)
+		body := "check"
+		if b.Poker.Turn == seat {
+			choices := b.pokerChoices(b.Poker, seat)
+			body = choices[0].Token
+		}
+		effect, fail = b.planPoker(player, body)
+		if fail != nil {
+			t.Fatal(fail.message)
+		}
+		b.installPoker(effect.payload.Poker, b.now)
+	}
+	if b.Entities[player].Spare < spareReserve || b.Entities[other].Spare < spareReserve {
+		t.Fatal("someone was spent out", b.Entities[player].Spare, b.Entities[other].Spare)
+	}
+}
+
+func TestCricketFollowsNature(t *testing.T) {
+	b := townOf(t, 4, TownVillage, 0, nil).town
+	id := b.TownsfolkID(1)
+	swings := func(careful int) int {
+		withTraits(b, id, func(e *SpatialEntity) { e.Careful = careful })
+		n := 0
+		for salt := uint64(1); salt <= 40; salt++ {
+			if b.cricketSwings(id, salt) {
+				n++
+			}
+		}
+		return n
+	}
+	if swings(9) >= swings(2) {
+		t.Fatal("a careful batter swings as often as an easygoing one")
+	}
+	kept := func(coord int) int {
+		withTraits(b, id, func(e *SpatialEntity) { e.Coordination, e.CricketSkill = coord, 0 })
+		n := 0
+		for salt := uint64(1); salt <= 40; salt++ {
+			if b.cricketKept(id, salt) {
+				n++
+			}
+		}
+		return n
+	}
+	if kept(1) >= kept(10) || kept(1) == 0 || kept(10) == 40 {
+		t.Fatal("block", kept(1), kept(10))
+	}
+	fours := func(strength int) int {
+		withTraits(b, id, func(e *SpatialEntity) { e.Strength, e.CricketSkill = strength, 0 })
+		n := 0
+		for salt := uint64(1); salt <= 40; salt++ {
+			if b.cricketBoundary(id, salt) {
+				n++
+			}
+		}
+		return n
+	}
+	if fours(1) >= fours(10) {
+		t.Fatal("boundary", fours(1), fours(10))
+	}
+}

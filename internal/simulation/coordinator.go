@@ -186,6 +186,8 @@ type EventPayload struct {
 	Bridge            *BridgeTable   `json:",omitempty"` // A game of bridge after this step (bridge.go).
 	Occasion          *HobbyOccasion `json:",omitempty"` // A performance after this step (hobby_show.go).
 	Football          *Kickabout     `json:",omitempty"` // A kickabout after this step (football.go).
+	Cricket           *CricketMatch  `json:",omitempty"` // A game of cricket after this step (cricket.go).
+	Poker             *HoldemTable   `json:",omitempty"` // A hand of poker after this step (holdem.go).
 	Viewers           string         `json:",omitempty"` // Who saw this person where they met and knows them, space-separated (faces_met.go).
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 	Verdict           string         `json:",omitempty"` // How an accusation turned out (accuse.go).
@@ -576,6 +578,17 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				if line := nextTown.footballHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 					result.Message += "\n" + line // A kickabout, seen or heard (football.go).
 				}
+			}
+			if e.Kind == "cricket_played" {
+				if e.Payload.Cricket != nil && e.Payload.Cricket.Asked == actorID {
+					interrupted = true
+				}
+				if line := nextTown.cricketHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+					result.Message += "\n" + line
+				}
+			}
+			if line := nextTown.pokerHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
 			}
 			if e.Kind == "actors_conversed" && e.Payload.Target == actorID {
 				switch e.Payload.Dialogue.Statement.Intent {

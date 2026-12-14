@@ -158,7 +158,7 @@ func (b *Town) footballFree(id string, tick int64) bool {
 	if b.onShift(id) {
 		return false
 	}
-	if b.Euchre != nil && b.Euchre.seatOf(id) >= 0 || b.Bridge != nil && b.Bridge.seatOf(id) >= 0 {
+	if b.Euchre != nil && b.Euchre.seatOf(id) >= 0 || b.Bridge != nil && b.Bridge.seatOf(id) >= 0 || b.inPoker(id) || b.inCricket(id) {
 		return false
 	}
 	return true
@@ -460,9 +460,9 @@ func (b *Town) offerFootball(id string, tick int64) (spatialEffect, *actionFailu
 	b.beginFootball(g, tick)
 	var lines []string
 	lines = append(lines, refused...)
-	lines = append(lines, b.fillPhrase("football-start", "{name} kicks a ball about with {who}.", map[string]string{
+	lines = append(lines, b.onTheField(b.footballPlace(spot), b.fillPhrase("football-start", "{name} kicks a ball about with {who}.", map[string]string{
 		"name": b.theName(id), "who": b.footballNames(yes),
-	}))
+	})))
 	return b.footballEffect(id, g, strings.Join(lines, "\n")), nil
 }
 
@@ -600,9 +600,9 @@ func (b *Town) gatherFootball(id string, tick int64) spatialEffect {
 		return spatialEffect{}
 	}
 	b.beginFootball(g, tick)
-	line := b.fillPhrase("football-start", "{name} kicks a ball about with {who}.", map[string]string{
+	line := b.onTheField(b.footballPlace(spot), b.fillPhrase("football-start", "{name} kicks a ball about with {who}.", map[string]string{
 		"name": b.theName(id), "who": b.footballNames(yes),
-	})
+	}))
 	return b.footballEffect(id, g, line)
 }
 
