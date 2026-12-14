@@ -264,7 +264,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if b.ContentVersion < questVersion {
 			return spatialEffect{}, b.actionUnavailable("fail-nothing-to-use", "There's nothing to use here.")
 		}
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest, ActionWalkOut:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest, ActionWalkOut, ActionBuy:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -293,6 +293,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionAccuse {
 		return b.accuse(view, actor, args) // A mystery's ending (accuse.go).
+	}
+	if action == ActionBuy {
+		return b.buy(view.ObserverID, actor, args.Target) // shops.go
+	}
+	if (action == ActionTake || action == ActionDiscreetTake) && b.Entities[args.Target].ForSale != "" {
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-take-for-sale", "That's for sale. Buy it instead.")
 	}
 	if action == ActionAttack {
 		return b.attack(view, actor, args.Target) // fight.go

@@ -1,0 +1,380 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"maps"
+	"net/url"
+	"slices"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+)
+
+// Shops (docs/plans/money.md, step 2). In a town with money, each street
+// business sells what the catalog lists for its kind (the shop_ware table),
+// as real things on its counter:
+//   - Stock. Each morning, at opening, a shop puts out a seeded two to four
+//     of each of its wares, made or kept itself. Each delivery it takes in
+//     adds a seeded one to three more of each. What's left at closing stays
+//     for tomorrow, up to a seeded shelf's worth.
+//   - Prices. Each ware's price is drawn by the seed from its range, once
+//     for the town. On a day its delivery didn't come, a shop puts its
+//     prices up by a seeded tenth to three tenths.
+//   - Buying. "buy NAME" in an open shop, with someone working there, pays
+//     the shop and puts the thing in the buyer's hands. A shop that has
+//     sold out of something has none to sell. Taking something that's for
+//     sale without paying is refused: the law isn't watching shops yet.
+//   - Townsfolk buy too. Someone who spends an outing in a shop may buy
+//     something they can afford, keeping some money back; it goes home with
+//     them and out of the story.
+//   - A delivery is a sale. A shop that takes in its delivery pays its
+//     supplier for it.
+//   - Looking. In a shop, look says what's for sale and for how much.
+//
+// Money only goes round: from the shops as wages, back to them in sales,
+// and between them for deliveries.
+
+// ActionBuy buys something for sale within the shop.
+const ActionBuy ActionKind = "buy"
+
+const (
+	stockLeast, stockMost       = 2, 4   // Of each ware put out at opening.
+	restockLeast, restockMost   = 1, 3   // Of each ware a delivery adds.
+	shelfMost                   = 8      // Of each ware a shop keeps at most.
+	waresOnATile                = 3      // The most wares the map shows on the counter's square.
+	dearerLeast, dearerMost     = 10, 30 // In a hundred, on a day without its delivery.
+	shopperBuysIn               = 3      // Townsfolk in a shop buy one time in this many.
+	shopperKeeps                = 20     // What a shopper keeps back.
+	deliveryLeast, deliveryMost = 20, 60 // What a shop pays its supplier for a delivery.
+)
+
+var shopPhraseIDs = []string{"shop-for-sale", "shop-bought", "fail-not-for-sale", "fail-nobody-to-pay", "fail-too-dear", "fail-take-for-sale", "shop-on-the-town"}
+
+// waresOf is what this business sells.
+func (b *Town) waresOf(bz *Business) []catalog.Ware {
+	if bz == nil || !b.hasMoney() {
+		return nil
+	}
+	var wares []catalog.Ware
+	for _, w := range b.CatalogWares {
+		if w.Kind == bz.Kind {
+			wares = append(wares, w)
+		}
+	}
+	return wares
+}
+
+// priceOf is what a ware costs at this shop today.
+func (b *Town) priceOf(bz *Business, name string, day int64) int64 {
+	for _, w := range b.waresOf(bz) {
+		if w.Name != name {
+			continue
+		}
+		price := w.Least + int64(seededSample(b.Seed, "shop/price/"+bz.FloorID+"/"+name, 0)%uint64(w.Most-w.Least+1))
+		if slices.ContainsFunc(b.Shortages, func(s Shortage) bool { return s.Floor == bz.FloorID && s.Day == day && !s.Short }) {
+			up := dearerLeast + int64(seededSample(b.Seed, "shop/dearer/"+bz.FloorID, uint64(day))%(dearerMost-dearerLeast+1))
+			price += max(1, price*up/100)
+		}
+		return price
+	}
+	return 0
+}
+
+// shopOpen reports whether a business is open at this tick.
+func (b *Town) shopOpen(bz *Business, tick int64) bool {
+	k, minute := b.kindOf(bz), b.ClockMinute(tick)
+	return minute >= int64(k.Opens*60) && minute < int64(k.Closes*60)
+}
+
+// counterOf is where a shop's wares are put out.
+func (b *Town) counterOf(bz *Business) CellPosition {
+	if counter, ok := b.Entities[bz.FloorID+"/counter"]; ok {
+		return counter.Placement.Cell
+	}
+	return bz.Entry
+}
+
+// stockOf is what a shop has for sale now, by ware, as entity IDs.
+func (b *Town) stockOf(bz *Business) map[string][]string {
+	stock := map[string][]string{}
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+		if e := b.Entities[id]; e.ForSale == bz.FloorID && !e.Gone && e.Placement.HolderID == "" {
+			stock[e.Name] = append(stock[e.Name], id)
+		}
+	}
+	return stock
+}
+
+// putOut adds up to n of a ware to a shop's counter, as far as its shelf holds.
+func (b *Town) putOut(bz *Business, w catalog.Ware, n int) {
+	have := len(b.stockOf(bz)[w.Name])
+	for range min(n, shelfMost-have) {
+		b.WaresMade++
+		id := fmt.Sprintf("%s/ware-%d", url.PathEscape(b.WorldID), b.WaresMade)
+		b.Entities[id] = SpatialEntity{Name: w.Name, Kind: Item, Portable: true, Food: w.Food && b.eats(), ForSale: bz.FloorID,
+			Placement: Placement{Cell: b.counterOf(bz)}}
+	}
+}
+
+// shopRounds puts out each shop's stock at opening and lets townsfolk in
+// the shops buy. Called each minute (changes.go).
+func (b *Town) shopRounds(tick int64) {
+	if !b.hasMoney() {
+		return
+	}
+	day, minute := townDay(tick), b.ClockMinute(tick)
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if minute != int64(b.kindOf(bz).Opens*60) {
+			continue
+		}
+		for _, w := range b.waresOf(bz) {
+			b.putOut(bz, w, stockLeast+int(seededSample(b.Seed, "shop/stock/"+bz.FloorID+"/"+w.Name, uint64(day))%(stockMost-stockLeast+1)))
+		}
+	}
+	b.shoppersBuy(tick)
+}
+
+// restock adds a delivery's worth to a shop, and the shop pays its supplier.
+func (b *Town) restock(bz *Business, day int64) {
+	if !b.hasMoney() {
+		return
+	}
+	for _, w := range b.waresOf(bz) {
+		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))
+	}
+	from, _, ok := b.supplierOf(bz)
+	if !ok {
+		return
+	}
+	fund := &b.WorkplaceMoney
+	if s := b.businessOn(from.floor); s != nil {
+		fund = &s.Money
+	}
+	price := min(bz.Money, deliveryLeast+int64(seededSample(b.Seed, "shop/delivery-price/"+bz.FloorID, 0)%(deliveryMost-deliveryLeast+1)))
+	bz.Money -= price
+	*fund += price
+}
+
+// shoppersBuy lets townsfolk who are in an open shop, off work, buy
+// something now and then: the seed decides, once for each visit.
+func (b *Town) shoppersBuy(tick int64) {
+	day := townDay(tick)
+	open := map[string]*Business{}
+	for i := range b.Businesses {
+		if bz := &b.Businesses[i]; b.shopOpen(bz, tick) {
+			open[bz.FloorID] = bz
+		}
+	}
+	people, stocks := map[string][]string{}, map[string]map[string][]string{}
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) { // One pass over the town.
+		e := b.Entities[id]
+		switch {
+		case e.Kind == Actor && e.Placement.HolderID == "" && open[e.Placement.Cell.FloorID] != nil:
+			people[e.Placement.Cell.FloorID] = append(people[e.Placement.Cell.FloorID], id)
+		case e.ForSale != "" && !e.Gone && e.Placement.HolderID == "" && open[e.ForSale] != nil:
+			if stocks[e.ForSale] == nil {
+				stocks[e.ForSale] = map[string][]string{}
+			}
+			stocks[e.ForSale][e.Name] = append(stocks[e.ForSale][e.Name], id)
+		}
+	}
+	for _, floor := range slices.Sorted(maps.Keys(people)) {
+		bz, stock := open[floor], stocks[floor]
+		if len(stock) == 0 {
+			continue
+		}
+		names := slices.Sorted(maps.Keys(stock))
+		for _, id := range people[floor] {
+			e := b.Entities[id]
+			if id == b.playerID() || worksAt(bz, id) || !e.aware() || e.Dead || b.ShoppedDay[id] == day+1 {
+				continue
+			}
+			b.shopped(id, day)
+			if e.Hungry && b.feed(id, &e, bz, stock, names, tick) {
+				continue // A free meal, eaten there.
+			}
+			if seededSample(b.Seed, "shop/buys/"+id, uint64(day))%shopperBuysIn != 0 {
+				continue
+			}
+			name := names[seededSample(b.Seed, "shop/what/"+id, uint64(day))%uint64(len(names))]
+			price := b.priceOf(bz, name, day)
+			if e.Money-price < shopperKeeps || len(stock[name]) == 0 {
+				continue
+			}
+			item := stock[name][0]
+			stock[name] = stock[name][1:]
+			e.Money -= price
+			bz.Money += price
+			b.Entities[id] = e
+			sold := b.Entities[item]
+			sold.ForSale = ""
+			b.Entities[item] = sold
+			b.makeGone(item) // Taken home, and out of the story.
+		}
+	}
+}
+
+// shopped notes that someone has been in a shop today, so the seed decides
+// once a day whether they buy.
+func (b *Town) shopped(id string, day int64) {
+	if b.ShoppedDay == nil {
+		b.ShoppedDay = map[string]int64{}
+	}
+	b.ShoppedDay[id] = day + 1
+}
+
+// peopleOn is everyone on a floor. Not for every minute: it looks at everyone.
+func (b *Town) peopleOn(floor string) []string {
+	var ids []string
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+		if e := b.Entities[id]; e.Kind == Actor && e.Placement.HolderID == "" && e.Placement.Cell.FloorID == floor {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
+// staffedNow reports whether someone working at the shop is on its floor.
+func (b *Town) staffedNow(bz *Business) bool {
+	return slices.ContainsFunc(b.peopleOn(bz.FloorID), func(id string) bool {
+		return worksAt(bz, id) && b.Entities[id].aware() && !b.Entities[id].Dead
+	})
+}
+
+// buy plans buying something for sale in the shop the actor is in.
+func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
+	item := b.Entities[itemID]
+	bz := b.businessOn(item.ForSale)
+	if item.Kind != Item || bz == nil || item.Placement.HolderID != "" || actor.Placement.Cell.FloorID != bz.FloorID {
+		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-for-sale", "That isn't for sale here.")
+	}
+	if !b.staffedNow(bz) { // Open, with someone to pay: its door is locked to customers otherwise.
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-nobody-to-pay", "There's nobody here to pay.")
+	}
+	price := b.priceOf(bz, item.Name, townDay(b.now))
+	if b.freeMeal(actorID, actor, bz, item, price, townDay(b.now)) {
+		if failure := b.canCarry(actorID, item, true); failure != nil {
+			return spatialEffect{}, failure
+		}
+		item.ForSale, item.Placement = "", Placement{HolderID: actorID}
+		message := b.fillPhrase("shop-on-the-town", "The {item} is on the town: you haven't the money, and nobody here goes hungry.", map[string]string{"item": item.Name})
+		return spatialEffect{kind: "item_bought", payload: EventPayload{Target: itemID, HolderID: actorID, Shop: bz.FloorID},
+			message: message, entityID: itemID, entity: item}, nil
+	}
+	if actor.Money < price {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase("fail-too-dear", "The {item} is {price}, and you have only {money}.",
+			map[string]string{"item": item.Name, "price": b.amount(price), "money": b.amount(actor.Money)})}
+	}
+	if failure := b.canCarry(actorID, item, true); failure != nil {
+		return spatialEffect{}, failure
+	}
+	item.ForSale, item.Placement = "", Placement{HolderID: actorID}
+	message := b.fillPhrase("shop-bought", "You buy the {item} for {price}.", map[string]string{"item": item.Name, "price": b.amount(price)})
+	return spatialEffect{kind: "item_bought", payload: EventPayload{Target: itemID, HolderID: actorID, Delta: price, Shop: bz.FloorID},
+		message: message, entityID: itemID, entity: item}, nil
+}
+
+// freeMealKinds are the shops that give a meal to someone who can't pay.
+var freeMealKinds = []string{"cafe", "tea-room", "greengrocer", "butcher", "fishmonger"}
+
+// freeMeal reports whether this food comes free: nobody goes hungry in the
+// base game (docs/plans/money.md, step 4). Someone who can't afford a meal
+// at a shop that sells meals is given one, once a day, on the town.
+func (b *Town) freeMeal(id string, e SpatialEntity, bz *Business, item SpatialEntity, price, day int64) bool {
+	return item.Food && e.Money < price && slices.Contains(freeMealKinds, bz.Kind) && b.FedDay[id] != day+1
+}
+
+// feed gives a hungry townsperson who can't pay a meal on the town, eaten
+// there and then. It reports whether they were fed.
+func (b *Town) feed(id string, e *SpatialEntity, bz *Business, stock map[string][]string, names []string, tick int64) bool {
+	for _, name := range names {
+		if len(stock[name]) == 0 {
+			continue
+		}
+		item := b.Entities[stock[name][0]]
+		if !b.freeMeal(id, *e, bz, item, b.priceOf(bz, name, townDay(tick)), townDay(tick)) {
+			continue
+		}
+		eaten := stock[name][0]
+		stock[name] = stock[name][1:]
+		item.ForSale = ""
+		b.Entities[eaten] = item
+		b.makeGone(eaten)
+		e.AteBy, e.Hungry = tick+1, false
+		b.Entities[id] = *e
+		if b.FedDay == nil {
+			b.FedDay = map[string]int64{}
+		}
+		b.FedDay[id] = townDay(tick) + 1
+		return true
+	}
+	return false
+}
+
+// settleSale moves the money for something bought, once the purchase is done.
+func (b *Town) settleSale(event Event) {
+	bz := b.businessOn(event.Payload.Shop)
+	buyer := b.Entities[event.ActorID]
+	if bz != nil && event.Payload.Delta == 0 { // A free meal (freeMeal).
+		if b.FedDay == nil {
+			b.FedDay = map[string]int64{}
+		}
+		b.FedDay[event.ActorID] = townDay(event.Tick) + 1
+		return
+	}
+	if bz == nil || buyer.Money < event.Payload.Delta {
+		return
+	}
+	buyer.Money -= event.Payload.Delta
+	bz.Money += event.Payload.Delta
+	b.Entities[event.ActorID] = buyer
+}
+
+// forSaleWords is what look says in a shop: what's for sale, and for how much.
+func (b *Town) forSaleWords(at CellPosition, tick int64) string {
+	bz := b.businessAt(at)
+	if bz == nil || !b.hasMoney() || !b.shopOpen(bz, tick) {
+		return ""
+	}
+	stock, day := b.stockOf(bz), townDay(tick)
+	var parts []string
+	for _, w := range b.waresOf(bz) {
+		if len(stock[w.Name]) > 0 {
+			parts = append(parts, indefinite(w.Name)+" "+w.Name+", "+b.amount(b.priceOf(bz, w.Name, day)))
+		}
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return b.fillPhrase("shop-for-sale", "For sale here: {wares}.", map[string]string{"wares": strings.Join(parts, "; ")})
+}
+
+// isForSaleLine reports whether a scene line is forSaleWords's.
+func (b *Town) isForSaleLine(line string) bool {
+	if !b.hasMoney() || line == "" {
+		return false
+	}
+	head, tail, _ := strings.Cut(b.phrase("shop-for-sale", "For sale here: {wares}."), "{wares}")
+	return strings.HasPrefix(line, head) && strings.HasSuffix(line, tail)
+}
+
+func (b *Town) validShops() error {
+	for id, day := range b.FedDay {
+		if b.Entities[id].Kind != Actor || day < 1 || !b.hasMoney() {
+			return fmt.Errorf("invalid free meal for %q", id)
+		}
+	}
+	for id, e := range b.Entities {
+		if e.ForSale == "" {
+			continue
+		}
+		bz := b.businessOn(e.ForSale)
+		if !b.hasMoney() || bz == nil || e.Kind != Item || e.Gone || e.Placement.HolderID != "" || e.Placement.Cell.FloorID != bz.FloorID ||
+			!slices.ContainsFunc(b.waresOf(bz), func(w catalog.Ware) bool { return w.Name == e.Name }) {
+			return fmt.Errorf("invalid ware %q", id)
+		}
+	}
+	return nil
+}

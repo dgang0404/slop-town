@@ -80,3 +80,7 @@ Not yet: buying and selling (step 2), so for now money only moves as wages and b
 - Food someone can't afford at a café, tea room, greengrocer's, butcher's or fishmonger's is given free, "on the town", once a day each: "The {item} is on the town: you haven't the money, and nobody here goes hungry." A hungry townsperson without the money who is in such a shop is fed there the same way.
 - `TestShopsAndSales` now also checks, at eleven on seed 42, that a player with no money gets one free meal and not a second the same day, with the town's total unchanged. Passed.
 - The shelter waits for the new public buildings ([the council and the hospital](council-and-care.md)); loans and debts are still to come.
+
+### Checks for steps 1, 2 and 4's free meals (14 December 2026)
+
+With townsfolk lending a hand ([supply chains](supply-chains.md)), checked together: the full suite passed (simulation 2370s), and the smoke hash was unchanged. Every printout was replayed; four changed, only by the shops' wares and prices, and were read and recorded again: town-11-ordinary-day, town-28-overhearing, town-42-large-first-day and town-42-the-culprit-taken. Fixed after reading them: "scarfs" is now "scarves"; the map shows at most three wares on a counter's square, not one each; and the prices stay out of the journal. One test that compares a small town's people with a bigger town's now allows for the purse.

@@ -358,6 +358,9 @@ func (m *journalMemory) observe(b *Town, v Observation, page int) (place Journal
 	place = b.personalObservation(location)
 	var self, descriptions []string
 	for line := range strings.SplitSeq(details, "\n") {
+		if b.isForSaleLine(line) {
+			continue // Prices are for the moment, not the journal (shops.go).
+		}
 		if strings.HasPrefix(line, "You see the ") || strings.HasPrefix(line, "You carry the ") ||
 			strings.HasPrefix(line, "You see a ") || strings.HasPrefix(line, "You see an ") { // A first sight (first_sight.go).
 			descriptions = append(descriptions, line)

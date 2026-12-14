@@ -24,6 +24,8 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026** from the same commands, after shops were added ([money](../plans/money.md), step 2): an open shop's wares are on its counter, counted ("three bags of apples"), and `look` there says what's for sale and the prices. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
@@ -296,19 +298,20 @@ You walk toward the sweet shop.
   • To the southeast: the closed door of number 8.
   • To the southwest: the closed door of number 7.
 You go into the sweet shop.
-  • To the east: a table.
+  • To the east: a table, four bags of sweets, two bars of toffee, and four sticks of rock.
   • Beside you: Ama Lindqvist.
 
 > look
 You are in the sweet shop.
-  • To the east: the table.
+For sale here: a bag of sweets, 1 bobbin; a bar of toffee, 2 bobbins; a stick of rock, 3 bobbins.
+  • To the east: a table, four bags of sweets, two bars of toffee, and four sticks of rock.
   • Beside you: Ama Lindqvist.
   • Familiar face: Ama Lindqvist (the confectioner at the sweet shop).
 
-? #  # ? ?
-# @a * . #
-# .  . . #
-? #  # # ?
+? #  #   ? ?
+# @a *** . #
+# .  .   . #
+? #  #   # ?
 
 > hi ama lindqvist
 
@@ -356,19 +359,20 @@ You go out onto the street.
 > go into the bookshop
 
 You go into the bookshop. You see Aisha Delacroix reading.
-  • To the east: a table.
+  • To the east: a table, four novels, two books of poems, and two guidebooks.
   • Beside you: Aisha Delacroix.
 
 > look
 You are in the bookshop.
-  • To the east: the table.
+For sale here: a novel, 16 bobbins; a book of poems, 6 bobbins; a guidebook, 7 bobbins.
+  • To the east: a table, four novels, two books of poems, and two guidebooks.
   • Beside you: Aisha Delacroix.
   • Familiar face: Aisha Delacroix (the bookseller at the bookshop).
 
-? #  # ? ?
-# @a * . #
-# .  . . #
-? #  # # ?
+? #  #   ? ?
+# @a *** . #
+# .  .   . #
+? #  #   # ?
 
 > hi aisha delacroix
 

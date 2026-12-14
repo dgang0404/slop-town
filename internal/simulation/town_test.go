@@ -101,6 +101,7 @@ func TestTownsfolk(t *testing.T) {
 		sized.Goal = ""    // And in a sized town a life goal (goals.go).
 		sized.Fighting = 0 // And in a sized town a fighting stat (master.go).
 		sized.Spare = 0    // Only adults in a sized town have a poker reserve (holdem.go).
+		sized.Money = 0    // And in a town with money, a purse (money.go).
 		if e.Kind == Actor && id != "town/player" && !reflect.DeepEqual(e, sized) {
 			t.Fatal("a bigger town changed", id)
 		}

@@ -162,6 +162,7 @@ type EventPayload struct {
 	Destination       CellPosition   `json:",omitzero"`
 	Target            string         `json:",omitempty"`
 	HolderID          string         `json:",omitempty"`
+	Shop              string         `json:",omitempty"` // The shop something was bought at (shops.go).
 	ItemID            string         `json:",omitempty"` // The cutting produced when Target is harvested.
 	Address           string         `json:",omitempty"`
 	Body              string         `json:",omitempty"`

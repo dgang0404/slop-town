@@ -68,6 +68,7 @@ type Business struct {
 	Number  int
 	Worker  string
 	Helpers []string `json:",omitempty"` // Who else works there, in a big town (staff.go).
+	Money   int64    `json:",omitempty"` // Its money, for wages and supplies (money.go).
 }
 
 func (b *Town) businessList() []BusinessKind {

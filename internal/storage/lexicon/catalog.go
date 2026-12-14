@@ -35,6 +35,7 @@ type wordIndex struct {
 	identities       []catalog.CastIdentity
 	attractions      []string
 	streetBusinesses []catalog.StreetBusiness
+	wares            []catalog.Ware
 	lawOffices       []catalog.LawOffice
 	hands            map[string][]catalog.HandRole // Each workplace's extra roles for a big town's hands.
 }
@@ -244,6 +245,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readStreetBusinesses(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readWares(ctx, conn); err != nil {
 		return nil, err
 	}
 	if err := c.readHands(ctx, conn); err != nil {
@@ -601,6 +605,31 @@ func (c *wordIndex) readHands(ctx context.Context, conn *sql.Conn) error {
 		c.hands[workplace] = append(c.hands[workplace], hand)
 	}
 	return rows.Err()
+}
+
+func (c *wordIndex) readWares(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT kind,name,least,most,food FROM shop_ware ORDER BY kind,list_order")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var row catalog.Ware
+		if err := rows.Scan(&row.Kind, &row.Name, &row.Least, &row.Most, &row.Food); err != nil {
+			return err
+		}
+		c.wares = append(c.wares, row)
+	}
+	return rows.Err()
+}
+
+// Wares are what each kind of street business sells.
+func Wares() ([]catalog.Ware, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	return slices.Clone(c.wares), nil
 }
 
 // StreetBusinesses are the catalog places a sized town may put on its street.

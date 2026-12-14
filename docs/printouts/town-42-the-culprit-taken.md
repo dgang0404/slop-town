@@ -19,6 +19,8 @@ The mystery's outcomes with the law ([law and combat, step 5](../plans/law-and-c
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026** from the same commands, after shops were added ([money](../plans/money.md), step 2): an open shop's wares are on its counter, counted ("three bags of apples"), and `look` there says what's for sale and the prices. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-the-culprit-taken.txt](scripts/town-42-the-culprit-taken.txt). To play it again:
 
 ```
@@ -164,20 +166,20 @@ You walk toward the greengrocer's.
   • To the southwest: the closed door of the bookshop.
   • To the southeast: the closed Osei door.
 You go into the greengrocer's.
-  • To the east: a shelf.
+  • To the east: a shelf, three bags of apples, three bunches of carrots, and three punnets of strawberries.
   • Beside you: Caspian Osei and a flat iron.
 
 > look
 You are in the greengrocer's.
-You're hungry. You're exhausted.
-  • To the east: the shelf.
+For sale here: a bag of apples, 2 chits; a bunch of carrots, 2 chits; a punnet of strawberries, 3 chits. You're hungry. You're exhausted.
+  • To the east: a shelf, three bags of apples, three bunches of carrots, and three punnets of strawberries.
   • Beside you: Caspian Osei and the flat iron.
   • Familiar face: Caspian Osei (the greengrocer at the greengrocer's).
 
-? #   # ? ?
-# @a* * . #
-# .   . . #
-? #   # # ?
+? #   #   ? ?
+# @a* *** . #
+# .   .   . #
+? #   #   # ?
 
 > time
 Day 2 of spring, year 1, 8:04 (morning).
@@ -323,7 +325,7 @@ I walked toward the greengrocer's. I saw the closed door of the bookshop to the 
 
 Chapter 3 — A familiar town
 
-I was in the greengrocer's. I went into the greengrocer's. I saw a shelf to the east. I saw a flat iron here.
+I was in the greengrocer's. I went into the greengrocer's. I saw a shelf to the east. I saw three bags of apples to the east. I saw three bunches of carrots to the east. I saw three punnets of strawberries to the east. I saw a flat iron here.
 I told Caspian Osei, “It was you, on the street, with the marble bookend.”
 I waited a while.
 I saw Julia Achterberg take Caspian Osei away.

@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"maps"
+	"net/url"
+	"slices"
+	"strconv"
+)
+
+// Money (docs/plans/money.md, step 1; owner decisions of 13 December 2026:
+// a whole town economy, exact amounts when counted, a currency picked by the
+// seed from a list). In a sized town on the minute clock:
+//   - The currency. The seed picks one from a list packs can add to or
+//     replace. No real currency is on it.
+//   - Who holds it. Every adult starts with a purse from the seed; a child
+//     has a little pocket money. Each business, and the bakery, starts with
+//     money of its own for wages and supplies. Nothing is made from nothing
+//     after that.
+//   - Wages. At the end of a shift, whoever worked it is paid by their
+//     business: a day's wage for that job there, from the seed. A business
+//     that can't pay in full pays what it has. Nobody is paid for a day off.
+//   - Counting. Each person knows exactly what they have; the player counts
+//     it with "count money", which takes no game time. Others' money stays
+//     hidden.
+//
+// Buying and selling come next (step 2); until then money only moves as
+// wages. Nobody goes hungry or homeless for want of it in the base game.
+
+// Currency is one a town can use, as its single and plural names.
+type Currency struct {
+	ID   string `json:"id"`
+	One  string `json:"one"`
+	Many string `json:"many"`
+}
+
+var currencies = []Currency{
+	{"tally", "tally", "tallies"},
+	{"bobbin", "bobbin", "bobbins"},
+	{"thimble", "thimble", "thimbles"},
+	{"pip", "pip", "pips"},
+	{"chit", "chit", "chits"},
+	{"acorn", "acorn", "acorns"},
+}
+
+const (
+	purseLeast, purseMost   = 40, 240    // An adult's starting purse.
+	pocketLeast, pocketMost = 0, 12      // A child's pocket money.
+	fundLeast, fundMost     = 3000, 8000 // A business's money to start with.
+	wageLeast, wageMost     = 30, 70     // A day's wage, for each job at each place.
+	workplaceFund           = "workplace"
+)
+
+var moneyPhraseIDs = []string{"money-count", "money-count-none"}
+
+// hasMoney reports whether this town keeps money.
+func (b *Town) hasMoney() bool { return b.sized() && b.MinuteClock }
+
+func (b *Town) currencyList() []Currency {
+	if b.Content != nil && len(b.Content.Currencies) > 0 {
+		return b.Content.Currencies
+	}
+	return currencies
+}
+
+// currency is the town's, picked by the seed.
+func (b *Town) currency() Currency {
+	list := b.currencyList()
+	return list[seededSample(b.Seed, "currency", 0)%uint64(len(list))]
+}
+
+// amount says a sum in the town's currency: "1 tally", "47 tallies".
+func (b *Town) amount(n int64) string {
+	c := b.currency()
+	if n == 1 {
+		return "1 " + c.One
+	}
+	return strconv.FormatInt(n, 10) + " " + c.Many
+}
+
+// giveMoney gives a new town its purses and the businesses their funds.
+func (b *Town) giveMoney() {
+	if !b.hasMoney() {
+		return
+	}
+	for id, e := range b.Entities {
+		if e.Kind != Actor {
+			continue
+		}
+		least, most := int64(purseLeast), int64(purseMost)
+		if b.isChild(id) {
+			least, most = pocketLeast, pocketMost
+		}
+		e.Money = least + int64(seededSample(b.Seed, "money/purse/"+id, 0)%uint64(most-least+1))
+		b.Entities[id] = e
+	}
+	for i := range b.Businesses {
+		b.Businesses[i].Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+b.Businesses[i].FloorID, 0)%(fundMost-fundLeast+1))
+	}
+	b.WorkplaceMoney = fundLeast + int64(seededSample(b.Seed, "money/fund/"+workplaceFund, 0)%(fundMost-fundLeast+1))
+}
+
+// wageOf is a day's wage for this person's job at this place.
+func (b *Town) wageOf(place, id string) int64 {
+	job := b.role(id)
+	if job == "" {
+		if h := b.handOf(id); h != nil {
+			job = h.Role
+		}
+	}
+	return wageLeast + int64(seededSample(b.Seed, "money/wage/"+place+"/"+job, 0)%(wageMost-wageLeast+1))
+}
+
+// payWages pays everyone whose shift ends this minute and who worked today.
+func (b *Town) payWages(tick int64) {
+	if !b.hasMoney() {
+		return
+	}
+	day, minute := townDay(tick), b.ClockMinute(tick)
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+		e := b.Entities[id]
+		if e.Kind != Actor || e.Dead || id == b.playerID() {
+			continue
+		}
+		place, _, _, end, ok := b.workShiftOf(id)
+		if !ok || end != minute || b.offWork(id, day) {
+			continue
+		}
+		fund := &b.WorkplaceMoney
+		if bz := b.businessOn(place); bz != nil {
+			fund = &bz.Money
+		}
+		b.pay(id, fund, b.wageOf(place, id))
+	}
+	if minute == closingMinute {
+		prefix := url.PathEscape(b.WorldID) + "/"
+		for _, post := range b.staffPosts() { // The bakery's own staff, at closing.
+			if id := prefix + post.LocalID(); b.Entities[id].Kind == Actor && !b.Entities[id].Dead && !b.offWork(id, day) {
+				b.pay(id, &b.WorkplaceMoney, b.wageOf(b.InteriorID, id))
+			}
+		}
+	}
+}
+
+// pay moves a wage from a fund to someone, as much of it as the fund holds.
+func (b *Town) pay(id string, fund *int64, wage int64) {
+	pay := min(wage, *fund)
+	if pay <= 0 {
+		return
+	}
+	*fund -= pay
+	e := b.Entities[id]
+	e.Money += pay
+	b.Entities[id] = e
+}
+
+// MoneyWords is what someone knows they have, counted: the exact amount.
+func (b *Town) MoneyWords(id string) string {
+	if !b.hasMoney() {
+		return ""
+	}
+	n := b.Entities[id].Money
+	if n == 0 {
+		return b.fillPhrase("money-count-none", "You count your money. You have no {currency} at all.", map[string]string{"currency": b.currency().Many})
+	}
+	return b.fillPhrase("money-count", "You count your money: {amount}.", map[string]string{"amount": b.amount(n)})
+}
+
+func (b *Town) validMoney() error {
+	for id, e := range b.Entities {
+		if e.Money < 0 || e.Money != 0 && (!b.hasMoney() || e.Kind != Actor) {
+			return fmt.Errorf("invalid money for %q", id)
+		}
+	}
+	for _, bz := range b.Businesses {
+		if bz.Money < 0 || bz.Money != 0 && !b.hasMoney() {
+			return fmt.Errorf("invalid money at %q", bz.FloorID)
+		}
+	}
+	if b.WorkplaceMoney < 0 || b.WorkplaceMoney != 0 && !b.hasMoney() {
+		return fmt.Errorf("invalid money at the workplace")
+	}
+	return nil
+}

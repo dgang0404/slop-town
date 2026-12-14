@@ -69,6 +69,8 @@ type SpatialEntity struct {
 	CricketSessions      int        `json:",omitempty"`
 	CricketTick          int64      `json:",omitempty"`
 	Spare                int        `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
+	Money                int64      `json:",omitempty"` // What this person has, in the town's currency (money.go).
+	ForSale              string     `json:",omitempty"` // The shop whose counter it's on, for sale (shops.go).
 	RequestedItem        string     `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
@@ -263,6 +265,7 @@ type Town struct {
 	WorkJobs          map[string]catalog.Job `json:",omitempty"`
 	Staff             []catalog.StaffPost    `json:",omitempty"`
 	CatalogBusinesses []BusinessKind         `json:",omitempty"` // Street places and jobs from the catalog.
+	CatalogWares      []catalog.Ware         `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
 	InteriorID        string
 	InteriorKind      string `json:",omitempty"`
 	WorkplaceGoods    string `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
@@ -278,6 +281,10 @@ type Town struct {
 	Homes             []Home                  `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
 	Street            string                  `json:",omitempty"` // The ID of the street's name, from the street names list.
 	Businesses        []Business              `json:",omitempty"` // The town's businesses besides the bakery.
+	WorkplaceMoney    int64                   `json:",omitempty"` // The bakery's own money (money.go).
+	WaresMade         int64                   `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
+	ShoppedDay        map[string]int64        `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
+	FedDay            map[string]int64        `json:",omitempty"` // The day after someone's last free meal (shops.go).
 	kindCache         map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
 	kindCacheKey      kindCacheKey
 	phraseUse         map[phraseKey]bool          // Whether each phrase applies at this version (action_wording.go); not saved.
@@ -341,6 +348,7 @@ type TownSetup struct {
 	PlayerRoleAbilities func(string) ([]catalog.RoleAbilityDelta, error)                  `json:"-"`
 	CastIdentity        func(func(string) uint64) (catalog.CastIdentity, error)           `json:"-"`
 	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                          `json:"-"`
+	Wares               func() ([]catalog.Ware, error)                                    `json:"-"`
 	LawOffices          func() ([]catalog.LawOffice, error)                               `json:"-"`
 	Resident            bool
 	Practice            bool // Includes both workers in a bakery with use-based endurance.
@@ -549,6 +557,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.giveCoordination()
 		b.givePerception()
 		b.giveSpare()    // holdem.go
+		b.giveMoney()    // money.go
 		b.giveFighting() // master.go
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err
@@ -795,6 +804,12 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {
+		return err
+	}
+	if err := b.validShops(); err != nil { // shops.go
+		return err
+	}
+	if err := b.validMoney(); err != nil { // money.go
 		return err
 	}
 	if err := b.validDeliveries(); err != nil { // supply_chains.go

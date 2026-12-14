@@ -151,9 +151,10 @@ type Delivery struct {
 	Carrier string
 	To      string // The business's floor.
 	Until   int64
-	DropAt  int64 `json:",omitempty"` // On a bad day, the tick from when the carrier drops it in the street.
-	Dropped bool  `json:",omitempty"` // It was dropped, and lies where it fell or is in someone else's hands.
-	Waiting bool  `json:",omitempty"` // Set aside at the supplier for a carrier who's late or off: anyone may take it.
+	DropAt  int64  `json:",omitempty"` // On a bad day, the tick from when the carrier drops it in the street.
+	Dropped bool   `json:",omitempty"` // It was dropped, and lies where it fell or is in someone else's hands.
+	Waiting bool   `json:",omitempty"` // Set aside at the supplier for a carrier who's late or off: anyone may take it.
+	Helper  string `json:",omitempty"` // A townsperson who offered to fetch it (chain_helpers.go).
 }
 
 // Shortage is a business that went without its delivery today, or a
@@ -316,6 +317,7 @@ func (b *Town) supplyRounds(tick int64) {
 	b.dropDeliveryRequests(func(q Quest) bool { return q.Day < day }) // Yesterday's are over.
 	kept := b.Deliveries[:0]
 	for _, d := range b.Deliveries {
+		b.pickedUpByHelper(&d) // chain_helpers.go
 		item := b.Entities[d.Item]
 		holder := item.Placement.HolderID
 		if d.Waiting && holder == "" {
@@ -336,7 +338,8 @@ func (b *Town) supplyRounds(tick int64) {
 		}
 		switch {
 		case takenIn:
-			b.makeGone(d.Item) // Taken in by whoever works there, and into the day's work.
+			b.makeGone(d.Item)                 // Taken in by whoever works there, and into the day's work.
+			b.restock(b.businessOn(d.To), day) // And onto the counter, paid for (shops.go).
 			b.dropDeliveryRequest(d.To, day)
 		case tick <= d.Until:
 			kept = append(kept, d)
@@ -365,6 +368,9 @@ func (b *Town) supplyRounds(tick int64) {
 			sent = b.setAside(c, id, tick, minute) // The carrier is late or off: it waits to go.
 		}
 		waiting := slices.IndexFunc(b.Deliveries, func(d Delivery) bool { return d.Item == id && d.Waiting })
+		if waiting >= 0 {
+			b.lendHands(&b.Deliveries[waiting], day) // chain_helpers.go
+		}
 		if c.broken == breakShort && minute == c.minute {
 			// The source ran short: its people know from when it would have gone.
 			b.Shortages = append(b.Shortages, Shortage{Floor: c.supplier.floor, Day: day, Goods: c.goods, Other: c.customer.FloorID, Short: true})
@@ -377,7 +383,7 @@ func (b *Town) supplyRounds(tick int64) {
 		}
 		// It sets off once the carrier is at work from its time, while
 		// there's still time to get there.
-		if sent && waiting < 0 || c.broken == breakShort || minute < c.minute || minute >= c.until-deliveryBeforeEnd {
+		if sent && waiting < 0 || waiting >= 0 && b.Deliveries[waiting].Helper != "" || c.broken == breakShort || minute < c.minute || minute >= c.until-deliveryBeforeEnd {
 			continue
 		}
 		e := b.Entities[c.carrier]
@@ -424,7 +430,11 @@ func (b *Town) deliveryTurn(id string, e SpatialEntity, act func(Proposal) spati
 		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: d.To}}), true
 	}
 	bz := b.businessOn(d.To)
-	for _, worker := range staffOf(bz) {
+	staff := staffOf(bz)
+	if d.Helper == id { // A helper takes it to the keeper who asked, if they're there (chain_helpers.go).
+		staff = append([]string{bz.Worker}, staff...)
+	}
+	for _, worker := range staff {
 		w := b.Entities[worker]
 		if !w.aware() || w.Dead || w.Placement.Cell.FloorID != d.To || w.Placement.HolderID != "" {
 			continue
@@ -452,9 +462,9 @@ func (b *Town) validDeliveries() error {
 	for _, d := range b.Deliveries {
 		item, carrier := b.Entities[d.Item], b.Entities[d.Carrier]
 		carried := !d.Dropped && carrier.Carrying == d.Item && item.Placement.HolderID == d.Carrier
-		waits := d.Waiting && !d.Dropped && item.Placement.HolderID == "" && carrier.Carrying != d.Item
+		waits := d.Waiting && !d.Dropped && (item.Placement.HolderID == "" || item.Placement.HolderID == d.Helper) && carrier.Carrying != d.Item
 		if item.Kind != Item || item.Gone || carrier.Kind != Actor || carried == (d.Dropped || d.Waiting) || d.Waiting && !waits ||
-			b.businessOn(d.To) == nil || seen[d.Item] || carried && seen[d.Carrier] {
+			b.businessOn(d.To) == nil || seen[d.Item] || carried && seen[d.Carrier] || d.Helper != "" && b.Entities[d.Helper].Kind != Actor {
 			return fmt.Errorf("delivery %q", d.Item)
 		}
 		seen[d.Item] = true

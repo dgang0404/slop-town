@@ -41,6 +41,9 @@ func townCatalog(setup TownSetup) TownSetup {
 	if setup.StreetBusinesses == nil {
 		setup.StreetBusinesses = lexicon.StreetBusinesses
 	}
+	if setup.Wares == nil {
+		setup.Wares = lexicon.Wares
+	}
 	return setup
 }
 

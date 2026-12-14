@@ -22,6 +22,8 @@ From food and sleep step 8 (11 December 2026), seeing an arrest is a moment of t
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026** from the same commands, after shops were added ([money](../plans/money.md), step 2): an open shop's wares are on its counter, counted ("three bags of apples"), and `look` there says what's for sale and the prices. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-28-overhearing.txt](scripts/town-28-overhearing.txt). To play it again:
 
 ```
@@ -193,7 +195,7 @@ You walk toward the bookshop.
   • To the southeast: the closed door of the police station.
   • To the southwest: the closed door of number 9.
 You go into the bookshop.
-  • To the east: a counter.
+  • To the east: a counter, six novels, five books of poems, and six guidebooks.
   • Beside you: Leila Kowalski and a flat iron.
 
 > talk to leila kowalski
@@ -464,19 +466,20 @@ You walk toward the bookshop.
   • To the northwest: the clerk (at the table) and the guest (at the table).
 You go into the bookshop.
   • Beside you: Leila Kowalski.
+  • To the east: two novels, three books of poems, and two guidebooks.
 
 > look
 You are in the bookshop.
-You're hungry.
-  • To the east: the counter.
+For sale here: a novel, 13 acorns; a book of poems, 11 acorns; a guidebook, 8 acorns. You're hungry.
+  • To the east: a counter, eight novels, eight books of poems, and eight guidebooks.
   • Beside you: Leila Kowalski and the flat iron.
   • You carry the copper kettle.
   • Familiar face: Leila Kowalski (the bookseller at the bookshop).
 
-? #   # ? ?
-# @a* * . #
-# .   . . #
-? #   # # ?
+? #   #   ? ?
+# @a* *** . #
+# .   .   . #
+? #   #   # ?
 
 > accuse leila kowalski on the street with the copper kettle
 

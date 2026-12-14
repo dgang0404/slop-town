@@ -32,6 +32,8 @@ This is the third time it was played. The first time, at version 260, found five
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026** from the same commands, after shops were added ([money](../plans/money.md), step 2): an open shop's wares are on its counter, counted ("three bags of apples"), and `look` there says what's for sale and the prices. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
@@ -150,7 +152,7 @@ Day 1 of spring, year 1, 9:00 (morning).
 You go out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings.
   • Familiar faces: Esther Chowdhury (the tailor at the tailor's), Priya Popescu (the tailor at the tailor's), and Elena Zielinski (the optician at the optician's).
 You go into the tailor's.
-  • To the east: a shelf.
+  • To the east: a shelf, three woollen scarves, and three pairs of gloves.
   • Beside you: Esther Chowdhury, Thaddeus Farah, and Priya Popescu.
   • Familiar face: Thaddeus Farah (the tailor at the tailor's).
 
@@ -245,7 +247,7 @@ Chapter 2 — A familiar town
 I was in the café. I went into the café. I saw a shelf to the east.
 I waited a while.
 I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings. I saw Esther Chowdhury to the west. I saw Priya Popescu to the west. I saw Elena Zielinski here.
-I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw Thaddeus Farah here.
+I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw Thaddeus Farah here. I saw three woollen scarves to the east. I saw three pairs of gloves to the east.
 I asked Esther Chowdhury, “How are you holding up?” Esther Chowdhury replied, “Doing all right, thank you.”
 I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings. I saw Oluwaseun Farah to the east.
 I was on Honeysuckle Row. Sun along Honeysuckle Row, low enough to come in under the shop awnings. I saw Ama Featherstone to the northeast.

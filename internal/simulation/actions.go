@@ -107,6 +107,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 				offer(ActionHide, args)
 			}
 		case Item:
+			if b.Entities[target.Ref].ForSale != "" {
+				offer(ActionBuy, args) // shops.go
+				continue
+			}
 			if b.eats() {
 				offer(ActionEat, args) // eating.go
 			}

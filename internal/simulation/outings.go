@@ -96,6 +96,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return spatialEffect{}
 	}
 	at := e.Placement.Cell
+	if effect, ok := b.fetchTurn(id, e, act); ok {
+		return effect // Fetching a held-up delivery for a keeper (chain_helpers.go).
+	}
 	if b.hasNeeds() && (!b.worksShifts(id) || b.offWork(id, day)) { // Or a day off (days_off.go).
 		return b.neededOuting(scope, id, e, tick, act) // Chosen by need (needs.go).
 	}

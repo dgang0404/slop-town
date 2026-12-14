@@ -25,6 +25,7 @@ type Scene struct {
 	UnreadLetters int
 	ActionTarget  string // Resolved object of the observer's action. Empty on a look.
 	tick          int64  // The timeline's time it was seen at.
+	Purse         string // The observer's money, counted, or "" without money (money.go).
 	Date          TownDate
 	TimeOfDay     string           // A rough time of day on the minute clock, such as “early morning”.
 	Clock         string           // The time on the minute clock, as “3:40”, or "".
@@ -62,6 +63,7 @@ type ObserverDetail struct {
 	Need                             PerceptionKind // A strong need felt, if any (needs.go).
 	Cover                            string         // Reference to the cover the observer is using.
 	Sky                              string         `json:",omitempty"` // Out of doors, the light and weather (weather.go).
+	ForSale                          string         `json:",omitempty"` // In an open shop, what's for sale and the prices (shops.go).
 }
 
 // VisibleDetail describes a target in the observer's field of view.
@@ -171,6 +173,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 		scene.Hobbies = append(scene.Hobbies, s.Town.phrase("hobby-"+h.Kind, h.Kind))
 	}
 	scene.Tasks = s.Town.OpenTasks(actorID)
+	scene.Purse = s.Town.MoneyWords(actorID)
 	scene.DoneTasks = s.Town.DoneTasks(actorID)
 	if s.Town.MinuteClock {
 		today := townDay(s.Clock.Tick())
@@ -390,6 +393,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if self.Sky != "" {
 		lines = append(lines, self.Sky)
 	}
+	if self.ForSale = b.forSaleWords(at, now); self.ForSale != "" {
+		lines = append(lines, self.ForSale) // shops.go
+	}
 	if actor.HiddenBehind != "" {
 		self.Cover = actor.HiddenBehind
 		lines = append(lines, b.crouchingBehindPrefix()+b.Entities[self.Cover].Name+".")
@@ -538,6 +544,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		tile := &tiles[pos.Y][pos.X]
 		if b.sized() && strings.Count(*tile, glyph) >= mostOnATile {
 			continue // A big town's coop holds a hundred eggs: the map shows a pile, not each one (staff.go).
+		}
+		if b.Entities[id].ForSale != "" && strings.Count(*tile, glyph) >= waresOnATile {
+			continue // A shop's counter: a small pile on the map (shops.go).
 		}
 		*tile = strings.TrimPrefix(*tile, ".") + glyph
 	}

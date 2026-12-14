@@ -60,3 +60,12 @@ type StreetBusiness struct {
 	ID, Name, Job string
 	Opens, Closes int
 }
+
+// Ware is something a kind of street business sells (money step 2): its
+// name, the range its price is drawn from, and whether it's to eat or drink.
+type Ware struct {
+	Kind        string `json:"kind"`
+	Name        string `json:"name"`
+	Least, Most int64
+	Food        bool `json:",omitempty"`
+}

@@ -22,7 +22,12 @@ func CountWord(n int) string {
 
 // Plural is a thing's name for more than one: “nugget egg” to “nugget eggs”.
 func Plural(name string) string {
+	if head, rest, ok := strings.Cut(name, " of "); ok && head != "" {
+		return Plural(head) + " of " + rest // “bags of apples”, not “bag of appleses”.
+	}
 	switch {
+	case strings.HasSuffix(name, "scarf"):
+		return name[:len(name)-1] + "ves" // “scarves”.
 	case strings.HasSuffix(name, "s"), strings.HasSuffix(name, "x"), strings.HasSuffix(name, "ch"), strings.HasSuffix(name, "sh"):
 		return name + "es"
 	case strings.HasSuffix(name, "y") && !strings.HasSuffix(name, "ey") && !strings.HasSuffix(name, "ay") && !strings.HasSuffix(name, "oy"):

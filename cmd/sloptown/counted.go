@@ -13,7 +13,7 @@ import (
 // see five bacon eggs in the laying coop.”, and in its journal “I saw five
 // bacon eggs in the laying coop.”, not the same sentence five times. A
 // single thing among counted ones in the same place is “a nugget egg”.
-var alikePattern = regexp.MustCompile(`^(You see|I saw) (?:the|an?) ([a-z ]+?) (in (?:the|your) [^.]+)\.$`)
+var alikePattern = regexp.MustCompile(`^(You see|I saw) (?:the|an?) ([a-z -]+?) (in (?:the|your) [^.]+|to the [a-z]+|beside you)\.$`)
 
 // countAlike collapses identical sightings in lines, keeping the first's place.
 func countAlike(lines []string, town *simulation.Town) []string {

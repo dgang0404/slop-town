@@ -48,6 +48,9 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		c.label = noted(c.label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
 		more = append(more, c)
 	}
+	if scene.Purse != "" {
+		more = append([]menuChoice{{label: "count money", value: "count money"}}, more...)
+	}
 	look := menuChoice{label: noted("look", scene.Difficulty, scene.WorkBench), value: "look"}
 	choices = append([]menuChoice{look}, actionTree(options, scene)...)
 	choices = append(choices, menuChoice{label: "Journal and more…", items: more})
