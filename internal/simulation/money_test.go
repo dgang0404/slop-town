@@ -95,16 +95,7 @@ func TestMoneyAndWages(t *testing.T) {
 // sees what's for sale; and the save restores.
 func TestShopsAndSales(t *testing.T) {
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
-	total := func(b *Town) int64 {
-		n := b.WorkplaceMoney
-		for _, e := range b.Entities {
-			n += e.Money
-		}
-		for _, bz := range b.Businesses {
-			n += bz.Money
-		}
-		return n
-	}
+	total := func(b *Town) int64 { return b.moneyTotal() }
 	start := total(c.town)
 	const player = "town/player"
 	wait := func(from, to int) {

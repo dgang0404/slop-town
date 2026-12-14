@@ -80,12 +80,24 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 	player := b.playerID()
 	other := "town/guest" // A seated adult at the second table.
 	for id, e := range b.Entities {
-		if e.Kind == Actor && !b.isChild(id) && (e.Spare < spareReserve || e.Spare > spareReserve+8) {
-			t.Fatal("purse", id, e.Spare)
+		if e.Spare != 0 {
+			t.Fatal("an allowance in a town with money", id, e.Spare) // Stakes come from money (money.go).
 		}
 	}
-	withTraits(b, other, func(e *SpatialEntity) { e.Spare = spareReserve + 4 })
-	withTraits(b, player, func(e *SpatialEntity) { e.Spare = spareReserve + 4 })
+	stake, reserve := b.pokerStake(), b.pokerReserve()
+	withTraits(b, other, func(e *SpatialEntity) { e.Money = int64(reserve + 4*stake) })
+	withTraits(b, player, func(e *SpatialEntity) { e.Money = int64(reserve + 4*stake) })
+	total := func() int64 {
+		n := int64(0)
+		for _, e := range b.Entities {
+			n += e.Money
+		}
+		if b.Poker != nil {
+			n += int64(b.Poker.Pot)
+		}
+		return n
+	}
+	start := total()
 	at := b.Entities[other].Placement.Cell
 	moveTo(b, player, Placement{Cell: at})
 
@@ -95,7 +107,7 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 	for b.now < 100 && !b.acceptsEuchre(other) {
 		b.now++
 	}
-	before := b.Entities[player].Spare
+	before := b.Entities[player].Money
 	effect, fail := b.planPoker(player, "")
 	if fail != nil || effect.payload.Poker == nil {
 		t.Fatal(fail, effect.message)
@@ -105,13 +117,13 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 		t.Fatal("the other hand is on the page", effect.message)
 	}
 	for i := range g.Purse {
-		if g.Purse[i] < spareReserve {
+		if g.Purse[i] < reserve || g.Stake != stake {
 			t.Fatal("reserve", i, g.Purse[i])
 		}
 	}
 	b.installPoker(g, b.now)
-	if b.Entities[player].Spare >= before {
-		t.Fatal("the ante did not leave the purse", before, b.Entities[player].Spare)
+	if b.Entities[player].Money != before-int64(stake) || total() != start {
+		t.Fatal("the ante did not leave the purse for the pot", before, b.Entities[player].Money)
 	}
 	if data, err := b.Snapshot(); err != nil {
 		t.Fatal(err)
@@ -137,8 +149,11 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 	if b.Poker != nil {
 		t.Fatal("hand did not finish")
 	}
-	if b.Entities[player].Spare < spareReserve || b.Entities[other].Spare < spareReserve {
-		t.Fatal("someone was spent out", b.Entities[player].Spare, b.Entities[other].Spare)
+	if b.Entities[player].Money < int64(reserve) || b.Entities[other].Money < int64(reserve) {
+		t.Fatal("someone was spent out", b.Entities[player].Money, b.Entities[other].Money)
+	}
+	if total() != start {
+		t.Fatal("the hand made or lost money", start, total())
 	}
 }
 

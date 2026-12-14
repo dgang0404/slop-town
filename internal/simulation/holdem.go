@@ -52,6 +52,8 @@ type HoldemTable struct {
 	Purse    []int // What each seat still has, including the reserve. Applied when the hand is saved.
 	Street   int
 	Owed     int // 0, or one stake someone has bet this street.
+	Stake    int `json:",omitempty"` // The one bet, for this hand (pokerStakes).
+	Reserve  int `json:",omitempty"` // What each player keeps back, for this hand (pokerReserves).
 	Turn     int
 	Phase    string // bet, over
 	Public   string // What a watcher may hear. Empty on an ordinary betting step.
@@ -78,15 +80,30 @@ func (g *HoldemTable) clone() *HoldemTable {
 }
 
 func (g *HoldemTable) canPay(seat int) bool {
-	return g != nil && seat >= 0 && seat < len(g.Purse) && g.Purse[seat]-spareStake >= spareReserve
+	return g != nil && seat >= 0 && seat < len(g.Purse) && g.Purse[seat]-g.stake() >= g.reserve()
+}
+
+// stake and reserve are this hand's, or the allowance's in a town without money.
+func (g *HoldemTable) stake() int {
+	if g.Stake > 0 {
+		return g.Stake
+	}
+	return spareStake
+}
+
+func (g *HoldemTable) reserve() int {
+	if g.Stake > 0 {
+		return g.Reserve
+	}
+	return spareReserve
 }
 
 func (g *HoldemTable) pay(seat int) bool {
 	if !g.canPay(seat) {
 		return false
 	}
-	g.Purse[seat] -= spareStake
-	g.Pot += spareStake
+	g.Purse[seat] -= g.stake()
+	g.Pot += g.stake()
 	return true
 }
 
@@ -112,11 +129,48 @@ func (b *Town) inPoker(id string) bool {
 }
 
 func (b *Town) canStake(id string) bool {
+	if b.hasMoney() {
+		return b.Entities[id].Money-int64(b.pokerStake()) >= int64(b.pokerReserve()) // money.go
+	}
 	return b.Entities[id].Spare-spareStake >= spareReserve
 }
 
+// Poker for money (docs/plans/money.md, step 3). In a town with money,
+// stakes are paid from each player's own money and winnings go back to it.
+// The stake, and the reserve nobody can bet, are the town's: seeded picks
+// from these lists. A pack may lower the reserve (a later step).
+var (
+	pokerStakes   = []int{1, 2, 3, 5}
+	pokerReserves = []int{15, 20, 25, 30}
+)
+
+func (b *Town) pokerStake() int {
+	return pokerStakes[seededSample(b.Seed, "poker/stake", 0)%uint64(len(pokerStakes))]
+}
+
+func (b *Town) pokerReserve() int {
+	return pokerReserves[seededSample(b.Seed, "poker/reserve", 0)%uint64(len(pokerReserves))]
+}
+
+// pokerFunds is what someone has to play with: their money, or in a town
+// without money, the old allowance.
+func (b *Town) pokerFunds(id string) int {
+	if b.hasMoney() {
+		return int(b.Entities[id].Money)
+	}
+	return b.Entities[id].Spare
+}
+
+func (b *Town) setPokerFunds(e *SpatialEntity, n int) {
+	if b.hasMoney() {
+		e.Money = int64(n)
+		return
+	}
+	e.Spare = n
+}
+
 func (b *Town) giveSpare() {
-	if !b.sized() {
+	if !b.sized() || b.hasMoney() {
 		return
 	}
 	for id, e := range b.Entities {
@@ -140,7 +194,7 @@ func (b *Town) awardPot(g *HoldemTable, seats []int) {
 		if i == 0 {
 			g.Purse[seat] += left
 		}
-		if g.Purse[seat] > spareMost {
+		if g.Stake == 0 && g.Purse[seat] > spareMost {
 			g.Purse[seat] = spareMost
 		}
 	}
@@ -268,8 +322,11 @@ func (b *Town) offerPoker(id string) (spatialEffect, *actionFailure) {
 	g.Folded = make([]bool, len(g.Seats))
 	g.Paid = make([]bool, len(g.Seats))
 	g.Purse = make([]int, len(g.Seats))
+	if b.hasMoney() {
+		g.Stake, g.Reserve = b.pokerStake(), b.pokerReserve()
+	}
 	for i, seat := range g.Seats {
-		g.Purse[i] = b.Entities[seat].Spare
+		g.Purse[i] = b.pokerFunds(seat)
 		if !g.pay(i) {
 			return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("poker-spare", "You haven't enough to spare, and you still have enough for the day.")}
 		}
@@ -354,7 +411,7 @@ func (b *Town) pokerAct(g *HoldemTable, seat int, token string, you bool) string
 		if g.Owed != 0 || !g.pay(seat) {
 			return ""
 		}
-		g.Owed = spareStake
+		g.Owed = g.stake()
 		for i := range g.Paid {
 			g.Paid[i] = g.Folded[i]
 		}
@@ -662,7 +719,7 @@ func (b *Town) installPoker(g *HoldemTable, tick int64) {
 		for i, id := range saved.Seats {
 			e := b.Entities[id]
 			if i < len(saved.Purse) {
-				e.Spare = saved.Purse[i]
+				b.setPokerFunds(&e, saved.Purse[i])
 			}
 			if b.isTownsfolk(id) && !saved.TownGame && e.PausedUntil > tick {
 				e.PausedUntil = tick
@@ -676,7 +733,7 @@ func (b *Town) installPoker(g *HoldemTable, tick int64) {
 		e := b.Entities[id]
 		e.Placement.Cell = saved.Cell
 		if i < len(saved.Purse) {
-			e.Spare = saved.Purse[i]
+			b.setPokerFunds(&e, saved.Purse[i])
 		}
 		if b.isTownsfolk(id) && !saved.TownGame {
 			e.PausedUntil = tick + 40
@@ -719,11 +776,13 @@ func (b *Town) validPoker() error {
 			return fmt.Errorf("invalid poker")
 		}
 		seen[id] = true
-		if b.Entities[id].Spare < spareReserve || g.Purse[i] != b.Entities[id].Spare {
+		// With money, someone may spend below the reserve during a hand, on
+		// bread, say: then they just can't bet again (canPay).
+		if g.Stake == 0 && b.pokerFunds(id) < g.reserve() || g.Purse[i] != b.pokerFunds(id) {
 			return fmt.Errorf("invalid poker stake for %q", id)
 		}
 	}
-	if g.Street < 0 || g.Street > 3 || g.Pot < 0 || g.Owed < 0 || g.Owed > spareStake || g.Turn < 0 || g.Turn >= len(g.Seats) {
+	if g.Street < 0 || g.Street > 3 || g.Pot < 0 || g.Owed < 0 || g.Owed > g.stake() || g.Stake < 0 || (g.Stake > 0) != b.hasMoney() || g.Turn < 0 || g.Turn >= len(g.Seats) {
 		return fmt.Errorf("invalid poker")
 	}
 	return nil
@@ -733,7 +792,7 @@ func (b *Town) validSpare(id string, e SpatialEntity) error {
 	if e.Spare == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Spare < 0 || e.Spare > spareMost {
+	if e.Kind != Actor || e.Spare < 0 || e.Spare > spareMost || b.hasMoney() {
 		return fmt.Errorf("invalid spare for %q", id)
 	}
 	return nil

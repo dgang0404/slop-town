@@ -208,6 +208,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			e.Money -= price
 			bz.Money += price
 			b.Entities[id] = e
+			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
 			sold.ForSale = ""
 			b.Entities[item] = sold
@@ -330,6 +331,7 @@ func (b *Town) settleSale(event Event) {
 	buyer.Money -= event.Payload.Delta
 	bz.Money += event.Payload.Delta
 	b.Entities[event.ActorID] = buyer
+	b.keepPokerPurse(event.ActorID, -event.Payload.Delta)
 }
 
 // forSaleWords is what look says in a shop: what's for sale, and for how much.

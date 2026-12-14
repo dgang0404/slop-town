@@ -84,3 +84,13 @@ Not yet: buying and selling (step 2), so for now money only moves as wages and b
 ### Checks for steps 1, 2 and 4's free meals (14 December 2026)
 
 With townsfolk lending a hand ([supply chains](supply-chains.md)), checked together: the full suite passed (simulation 2370s), and the smoke hash was unchanged. Every printout was replayed; four changed, only by the shops' wares and prices, and were read and recorded again: town-11-ordinary-day, town-28-overhearing, town-42-large-first-day and town-42-the-culprit-taken. Fixed after reading them: "scarfs" is now "scarves"; the map shows at most three wares on a counter's square, not one each; and the prices stay out of the journal. One test that compares a small town's people with a bigger town's now allows for the purse.
+
+### Step 3: poker for money (14 December 2026)
+
+Following the hand-over in [hobbies and play](hobbies-and-play.md), step 10. In a town with money, poker is played with each player's own money; the old hidden allowance (`Spare`) is kept only for towns without money, and refused in a town with it.
+- The stake and the reserve nobody can bet are the town's, seeded picks from lists (stakes 1, 2, 3 or 5; reserves 15, 20, 25 or 30), and saved with each hand.
+- Money that changes during a hand (wages, buying something) keeps the table's purse in step. Someone who spends below their reserve mid-hand just can't bet again.
+- The pot counts as town money while a hand is on, so the town's total never changes (`moneyTotal`).
+- `TestPokerKeepsAReserveAndHidesCards` now plays for money: the ante leaves the purse for the pot, nobody bets into their reserve, and the hand neither makes nor loses money. `TestShopsAndSales` counts the pot.
+- Played on seed 42 (stake 2): 136 chits; ante, bet and call of 2 each; won with a straight; 142 chits. Narration still speaks of "what you can spare"; `count money` gives the exact amount.
+- Every printout replayed the same, the smoke hash was unchanged, and the full suite passed (simulation 2542s).

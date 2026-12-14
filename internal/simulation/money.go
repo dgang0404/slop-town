@@ -153,6 +153,35 @@ func (b *Town) pay(id string, fund *int64, wage int64) {
 	e := b.Entities[id]
 	e.Money += pay
 	b.Entities[id] = e
+	b.keepPokerPurse(id, pay)
+}
+
+// moneyTotal is all the money in town: people's, businesses', and any on a
+// poker table. It never changes: money only goes round.
+func (b *Town) moneyTotal() int64 {
+	n := b.WorkplaceMoney
+	for _, e := range b.Entities {
+		n += e.Money
+	}
+	for _, bz := range b.Businesses {
+		n += bz.Money
+	}
+	if b.Poker != nil {
+		n += int64(b.Poker.Pot)
+	}
+	return n
+}
+
+// keepPokerPurse keeps a hand of poker's purse in step with someone's money
+// when it changes during the hand (holdem.go).
+func (b *Town) keepPokerPurse(id string, delta int64) {
+	seat := b.Poker.seatOf(id)
+	if seat < 0 || delta == 0 || !b.hasMoney() {
+		return
+	}
+	g := b.Poker.clone()
+	g.Purse[seat] += int(delta)
+	b.Poker = g
 }
 
 // MoneyWords is what someone knows they have, counted: the exact amount.
