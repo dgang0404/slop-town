@@ -51,6 +51,7 @@ func (b *Town) townChanges(tick int64) {
 	b.supplyRounds(tick) // supply_chains.go
 	b.payWages(tick)     // money.go
 	b.shopRounds(tick)   // shops.go
+	b.loanRounds(tick)   // loans.go
 	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= errandsMorning {
 		b.ErrandsDay = today
 		b.morningErrands(today)

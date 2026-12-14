@@ -182,6 +182,12 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "item_given":
 		b.Entities[effect.entityID] = effect.entity // The thing changes hands before the reward does.
 		b.completeQuest(*event)
+	case "money_lent":
+		b.lend(event.Payload.Target, event.ActorID, event.Payload.Delta, event.Tick) // loans.go
+		effect.entity = b.Entities[event.ActorID]
+	case "money_repaid":
+		b.paidBack(event.ActorID, event.Payload.Target, event.Payload.Delta, event.Tick) // loans.go
+		effect.entity = b.Entities[event.ActorID]
 	case "item_bought":
 		b.Entities[effect.entityID] = effect.entity
 		b.settleSale(*event) // shops.go

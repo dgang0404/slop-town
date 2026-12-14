@@ -326,6 +326,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 		ids = append(ids, skyPhraseIDs()...)
 		ids = append(ids, moneyPhraseIDs...)
 		ids = append(ids, shopPhraseIDs...)
+		ids = append(ids, loanPhraseIDs...)
 	}
 	if b.sized() {
 		ids = append(ids, heardSympathyPhraseIDs...)

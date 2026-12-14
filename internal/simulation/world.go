@@ -285,6 +285,7 @@ type Town struct {
 	WaresMade         int64                   `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
 	ShoppedDay        map[string]int64        `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
 	FedDay            map[string]int64        `json:",omitempty"` // The day after someone's last free meal (shops.go).
+	Debts             []Debt                  `json:",omitempty"` // Money lent and not yet paid back (loans.go).
 	kindCache         map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
 	kindCacheKey      kindCacheKey
 	phraseUse         map[phraseKey]bool          // Whether each phrase applies at this version (action_wording.go); not saved.
@@ -804,6 +805,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {
+		return err
+	}
+	if err := b.validDebts(); err != nil { // loans.go
 		return err
 	}
 	if err := b.validShops(); err != nil { // shops.go

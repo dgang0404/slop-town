@@ -174,6 +174,9 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	}
 	scene.Tasks = s.Town.OpenTasks(actorID)
 	scene.Purse = s.Town.MoneyWords(actorID)
+	if debts := s.Town.DebtWords(actorID); scene.Purse != "" && len(debts) > 0 {
+		scene.Purse += " " + strings.Join(debts, " ") // loans.go
+	}
 	scene.DoneTasks = s.Town.DoneTasks(actorID)
 	if s.Town.MinuteClock {
 		today := townDay(s.Clock.Tick())

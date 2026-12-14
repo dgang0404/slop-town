@@ -81,6 +81,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			offer(ActionWater, args)
 			offer(ActionHarvest, args)
 		case Actor:
+			if b.hasMoney() {
+				offer(ActionBorrow, args) // loans.go: only when running short, and asked of anyone in reach.
+				offer(ActionRepay, args)
+			}
 			if b.sized() && b.familiarGreeting(actorID, target.Ref) {
 				offer(ActionGreet, args)
 			}

@@ -94,3 +94,14 @@ Following the hand-over in [hobbies and play](hobbies-and-play.md), step 10. In 
 - `TestPokerKeepsAReserveAndHidesCards` now plays for money: the ante leaves the purse for the pot, nobody bets into their reserve, and the hand neither makes nor loses money. `TestShopsAndSales` counts the pot.
 - Played on seed 42 (stake 2): 136 chits; ante, bet and call of 2 each; won with a straight; 142 chits. Narration still speaks of "what you can spare"; `count money` gives the exact amount.
 - Every printout replayed the same, the smoke hash was unchanged, and the full suite passed (simulation 2542s).
+
+### Step 4, second part: loans (14 December 2026)
+
+`loans.go`. The same rules for the player and the townsfolk:
+- **Asking.** Only someone running short (under the 20 a shopper keeps back) can ask, face to face: `borrow from NAME`, offered in the menu only then. The amount is the town's, a seeded pick from 10, 15, 20 or 25.
+- **Lending.** The person asked lends if they like or trust the asker, don't distrust them, can spare it and still keep 20, and aren't already owed by them. Otherwise: "I'm sorry, I can't just now."
+- **Paying back.** `pay back NAME`, face to face, as much as you have until it's paid. Paid in full by its due day (a seeded 5 to 9 days), the lender trusts you a step more. Not paid by then, a step less, once; it stays owed.
+- **Townsfolk** running short who are in a shop with someone who'd lend ask them; one who owes and has money to spare pays back when face to face with their lender.
+- **Counting money** says what you owe and what you're owed.
+- `TestLoans` (seed 42, village): not short, no asking; a friend lends; part payment, then full, trusted a step more; a stranger says no; a late loan costs trust once; a townsperson borrows and pays back; the town's money never changes; the save restores. Passed.
+- Checks: the full suite passed (simulation 2535s), every printout replayed the same, and the smoke hash was unchanged.

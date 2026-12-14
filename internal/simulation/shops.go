@@ -192,6 +192,9 @@ func (b *Town) shoppersBuy(tick int64) {
 				continue
 			}
 			b.shopped(id, day)
+			if b.askForLoan(id, people[floor], tick) { // loans.go
+				e = b.Entities[id]
+			}
 			if e.Hungry && b.feed(id, &e, bz, stock, names, tick) {
 				continue // A free meal, eaten there.
 			}
