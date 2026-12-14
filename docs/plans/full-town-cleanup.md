@@ -81,6 +81,15 @@ Each step keeps the full suite and the printouts passing, and records what it re
   2. the tests moved onto it, file by file, a few files a commit, each keeping the suite green;
   3. then the practice games and their version checks go.
 
+### Step 1, the design: people and places given from outside (14 December 2026)
+
+- **`TownSetup.Given`:** a list of given places and people, added to any town after the seed has made it, so a town still comes from its seed and the given things sit in it.
+  - **A given place:** an ID, a kind (a room, a shop floor, a yard), a size, its furniture by catalog kind (a table, a bench, a counter, a door), and where its door opens: onto a street the town has, or into another given place. A test's "bakery with a second table around the corner" becomes two given rooms joined by a doorway, made from data rather than from the old practice game.
+  - **A given person:** an ID, a name, pronouns, a role, and optionally fixed traits, stats and mood. The rest are seeded as for anyone, so a given person is a whole person. They start at a given place and spot (by a table, behind the counter, at the door), and work there if a role says so.
+- **Same rules:** given people are townsfolk to every rule; the town treats a given place as any other place, and saves and reloads both. Validation refuses a given person on a square that isn't free, or a door to a street that isn't there.
+- **The embedding uses the same thing:** a game carrying Slop Town in it gives its own people and places this way ([end goal](end-goal.md)).
+- **Tests move to it** by building the scene they need: the people they act as and the furniture they use. They find everyone else by role and place.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.
