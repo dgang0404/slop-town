@@ -313,3 +313,11 @@ Start on 301 and finish on exactly zero. Going past zero costs the visit of up t
 On large seed 8, Down and Enter took me to the pub on Hazelnut Street after 11. Priya Nguyen played. I won in four visits with a single two. Tests cover practice for both players, score variation, restoring the position and rejecting duplicate players and invalid scores. A town can currently have only one game of the same sport running at once.
 
 Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
+
+## Step 13 — nine-pin skittles
+
+At the pub, each player gets six hands of three balls. A cleared frame goes back up for the remaining balls. A hard roll trades accuracy for power. Strength, coordination and practice matter. Townsfolk choose by temperament and seed. As in darts, someone without a willing opponent can practise alone.
+
+On large seed 8 I used both numbered rolls and beat Mateo Patel 47 to 31. Tests cover both game lengths, resuming between hands and impossible scores.
+
+Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.

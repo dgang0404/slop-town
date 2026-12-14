@@ -1709,3 +1709,6 @@ INSERT INTO pattern VALUES ('recap-beat-item_eaten','I had something to eat.');
 INSERT INTO pattern VALUES ('sport-darts','Start at 301 and reach zero exactly. A bust wipes out this visit.');
 INSERT INTO pattern VALUES ('darts-command-note','play friendly 301 at the pub');
 INSERT INTO command_hint(prefix,hint) VALUES ('darts','play friendly 301 at the pub');
+INSERT INTO pattern VALUES ('sport-skittles','Six hands of three balls each. Clear all nine pins and they go back up. Most pins wins.');
+INSERT INTO pattern VALUES ('skittles-command-note','play nine-pin skittles at the pub');
+INSERT INTO command_hint(prefix,hint) VALUES ('skittles','play nine-pin skittles at the pub');

@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"darts"}
+var sportNames = []string{"darts", "skittles"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -78,7 +78,7 @@ func (b *Town) validContests() error {
 			return fmt.Errorf("invalid contest %s", name)
 		}
 		for i, id := range g.Players {
-			if id == "" && name == "darts" && i == 1 {
+			if id == "" && (name == "darts" || name == "skittles") && i == 1 {
 				continue
 			}
 			if !b.IsSomeone(id) || used[id] || !b.sportPlace(id, name) || i == 1 && id == b.playerID() {
@@ -91,6 +91,8 @@ func (b *Town) validContests() error {
 }
 func (g Contest) validPosition() bool {
 	switch g.Name {
+	case "skittles":
+		return g.validSkittles()
 	case "darts":
 		for _, v := range g.Score {
 			if v < 1 || v > 301 {
@@ -110,7 +112,7 @@ func (g Contest) validPosition() bool {
 func (b *Town) sportPlace(id, name string) bool {
 	at := b.Entities[id].Placement.Cell
 	switch name {
-	case "darts":
+	case "darts", "skittles":
 		bz := b.businessAt(at)
 		return bz != nil && bz.Kind == "pub" || b.atWork(at) && b.workplaceKind() == "pub"
 	}
@@ -145,6 +147,8 @@ func sportError() *actionFailure {
 }
 func (g Contest) choices() []string {
 	switch g.Name {
+	case "skittles":
+		return []string{"roll straight", "roll hard", "leave game"}
 	case "darts":
 		return []string{"aim for the treble", "aim for the single", "leave game"}
 	}
@@ -152,14 +156,16 @@ func (g Contest) choices() []string {
 }
 func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 	g := Contest{Name: name, Started: t, Players: [2]string{id, other}}
-	line := "You practise darts alone."
+	line := "You practise " + name + " alone."
 	if id != b.playerID() {
-		line = capitalized(b.theName(id)) + " practises darts alone."
+		line = capitalized(b.theName(id)) + " practises " + name + " alone."
 	}
 	if other != "" {
 		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
 	}
 	switch name {
+	case "skittles":
+		line += " " + b.phrase("sport-skittles", "Six hands of three balls each. Clear all nine pins and they go back up. Most pins wins.")
 	case "darts":
 		g.Score = [2]int{301, 301}
 		line += " " + b.phrase("sport-darts", "Start at 301 and reach zero exactly. A bust wipes out this visit.")
@@ -216,6 +222,8 @@ func (b *Town) playContest(g *Contest, move string) string {
 	g.Round++
 	var line string
 	switch g.Name {
+	case "skittles":
+		line = b.skittleHand(g, id, who, move, skill, salt)
 	case "darts":
 		line = b.dartVisit(g, id, who, move, skill, salt)
 	}
@@ -253,7 +261,7 @@ func (b *Town) advanceContests(primary Event, events []Event, clock *Timeline) (
 					continue
 				}
 				other := b.sportPartner(id, name, t)
-				if other == "" && name != "darts" {
+				if other == "" && name != "darts" && name != "skittles" {
 					continue
 				}
 				g, line = b.startContest(id, other, name, t)
