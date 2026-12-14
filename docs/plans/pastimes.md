@@ -60,6 +60,32 @@ This replaces the arcade pack below. The real-time arcade is in the base game.
   - or with "let my character play", which settles it by a roll and opens no window. This also keeps the arcade playable with two buttons and a screen reader.
   
   Each machine keeps its high-score table, and townsfolk play by roll.
+- **The machines in the seed mix** (owner, 14 December 2026: "a bunch, but nothing crazy, simple games").
+  - **We write each one ourselves**, as a simple game in a genre nobody owns. A genre and its rules are free; a particular game's name, art, sounds, levels and look aren't. So each has its own look, fitting Slop Town, and a seeded name from a list, never another game's name.
+  - Each arcade has a seeded handful (four to six) of these, fitting its era.
+  - **The list:**
+
+    | Machine | How it plays | Eras | By hand with a screen reader |
+    | --- | --- | --- | --- |
+    | Garden worm | A worm grows as it eats, and mustn't bite its own tail or the wall. | fifties on | Yes: turns are called out, and it can run a step per key press. |
+    | Drifting rocks | A little craft turns and fires in a field of drifting rocks that break into smaller ones; the edges wrap round. Drawn as filled rocks and our own craft, not outlines. | present day, colony | No: autoplay. |
+    | Brick wall | A bat keeps a ball in play to knock out a wall of bricks. | fifties on | No: autoplay. |
+    | Table tennis for two | Bat and ball against a townsperson at the machine, or against the machine. | fifties on | No: autoplay. |
+    | Gentle landing | Bring a lander down slowly on a flat spot before the fuel runs out. | fifties on, colony | Yes: height, speed and fuel are read out each step, and it waits for a key. |
+    | Duck crossing | Get a duck across a busy lane and a river of logs to the pond. | present day, garden town | Yes, one step at a time. |
+    | Bop the moles | Moles pop up; bop them before they duck. | all | Yes: each mole squeaks from its own side. |
+    | Copy the tune | Lights and notes play in a growing order; play them back. | all | Yes: it's played by ear. |
+    | Bagatelle | Pins, cups and a sprung ball, the old parlour game the pinball table grew from. Traditional, nobody's. | twenties on | Yes: where the ball lands is told. |
+    | Racing horses | Wind-up tin horses race. Roll balls into holes to move yours on. | twenties, fifties | Yes: the race is called like a commentator. |
+    | The crane | Steer a claw over the prizes and drop it. | fifties on | Yes: what's under the claw is told. |
+    | Fortune machine | A coin, and a seeded card with a vague fortune. Not a game, but every arcade has one. | twenties on | Yes. |
+
+  - **Left out on purpose:**
+    - falling-block puzzles and maze-chase games, whose best-known versions are guarded by their owners closely enough that even a look-alike is a risk;
+    - anything violent beyond bopping moles;
+    - anything not simple.
+  - Each machine has autoplay, a seeded high-score table and its own seeded name, so "the worm machine at the arcade" can be called something different in every town.
+  - Open-source games by others can join the list only if code and art are GPL-compatible and they're as simple as these ([decision 0004](../decisions/0004-free-and-open-content.md)).
 - **Music while the window is open:**
   - a seeded pick of a classical work, played as MIDI;
   - the works themselves are long out of copyright, but a MIDI file is a new recording of one and has its own licence, so the files must be CC0, public domain, or openly licensed (CC BY or CC BY-SA, credited), or made by us from public-domain scores;
