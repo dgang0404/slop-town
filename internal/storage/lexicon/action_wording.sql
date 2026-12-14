@@ -1712,3 +1712,6 @@ INSERT INTO command_hint(prefix,hint) VALUES ('darts','play friendly 301 at the 
 INSERT INTO pattern VALUES ('sport-skittles','Six hands of three balls each. Clear all nine pins and they go back up. Most pins wins.');
 INSERT INTO pattern VALUES ('skittles-command-note','play nine-pin skittles at the pub');
 INSERT INTO command_hint(prefix,hint) VALUES ('skittles','play nine-pin skittles at the pub');
+INSERT INTO pattern VALUES ('sport-chess','You play white. Choose a move or ask for the position.');
+INSERT INTO pattern VALUES ('chess-command-note','play chess at a free table');
+INSERT INTO command_hint(prefix,hint) VALUES ('chess','play chess at a free table');

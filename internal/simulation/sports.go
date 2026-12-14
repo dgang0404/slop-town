@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"darts", "skittles"}
+var sportNames = []string{"darts", "skittles", "chess"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -23,6 +23,8 @@ type Contest struct {
 	Turn, Round int
 	Score       [2]int
 	Done, Quit  bool
+	Moves       []string `json:",omitempty"`
+	Page        int      `json:",omitempty"`
 }
 
 func (b *Town) playingSport(id string) string {
@@ -77,6 +79,9 @@ func (b *Town) validContests() error {
 		if !b.sized() || !SportName(name) || name != g.Name || g.Done || g.Quit || g.Started < 0 || g.Round < 0 || g.Turn < 0 || g.Turn > 1 || g.Players[g.Turn] == "" || g.Players[0] == "" || g.Players[0] == b.playerID() && g.Turn != 0 || !g.validPosition() {
 			return fmt.Errorf("invalid contest %s", name)
 		}
+		if name == "chess" && !b.sameTable(g.Players[0], g.Players[1]) {
+			return fmt.Errorf("no shared table")
+		}
 		for i, id := range g.Players {
 			if id == "" && (name == "darts" || name == "skittles") && i == 1 {
 				continue
@@ -90,6 +95,12 @@ func (b *Town) validContests() error {
 	return nil
 }
 func (g Contest) validPosition() bool {
+	if g.Name == "chess" {
+		return g.validBoardGame()
+	}
+	if g.Page != 0 || len(g.Moves) != 0 {
+		return false
+	}
 	switch g.Name {
 	case "skittles":
 		return g.validSkittles()
@@ -112,26 +123,50 @@ func (g Contest) validPosition() bool {
 func (b *Town) sportPlace(id, name string) bool {
 	at := b.Entities[id].Placement.Cell
 	switch name {
+	case "chess":
+		_, _, ok := b.gameTable(id)
+		return ok
 	case "darts", "skittles":
 		bz := b.businessAt(at)
 		return bz != nil && bz.Kind == "pub" || b.atWork(at) && b.workplaceKind() == "pub"
 	}
 	return false
 }
+
+// Catalog workers and the helpers on the town roster have different
+// schedules. Leave time to get to a shift and let staff leave their post.
+func (b *Town) sportDuty(id string, t int64) bool {
+	place, _, start, end, ok := b.workShiftOf(id)
+	if !ok || b.offWork(id, townDay(t)) {
+		return false
+	}
+	at := b.Entities[id].Placement.Cell
+	minute := b.ClockMinute(t)
+	return at.FloorID == place || b.inPlace(at, place) || minute >= start-60 && minute < end
+}
 func (b *Town) sportFree(id, name string, t int64) bool {
-	return b.sportPlace(id, name) && !b.inFootball(id) && b.footballFree(id, t)
+	return b.sportPlace(id, name) && !b.sportDuty(id, t) && !b.inFootball(id) && b.footballFree(id, t)
 }
 func (b *Town) sportOffered(id, name string) bool {
 	_, busy := b.Contests[name]
-	return b.sized() && !busy && b.sportFree(id, name, b.now)
+	if !b.sized() || busy || !b.sportFree(id, name, b.now) {
+		return false
+	}
+	return name != "chess" || b.tableFree(id, name)
 }
 func (b *Town) sportPartner(id, name string, t int64) string {
 	view, err := b.sightOf(Scope{b.WorldID, "sport"}, id)
 	if err != nil {
 		return ""
 	}
+	if name == "chess" && !b.tableFree(id, name) {
+		return ""
+	}
 	var others []string
 	for other, e := range b.Entities {
+		if name == "chess" && (e.Kind != Actor || !view.hasTarget(other) || !b.sameTable(id, other)) {
+			continue
+		}
 		if id != other && other != b.playerID() && e.Kind == Actor && e.Placement.Cell.FloorID == b.Entities[id].Placement.Cell.FloorID && b.sportFree(other, name, t) && view.hasTarget(other) && b.acceptsFootball(other, t) {
 			others = append(others, other)
 		}
@@ -146,6 +181,9 @@ func sportError() *actionFailure {
 	return &actionFailure{code: "action_unavailable", message: "That play isn't available here."}
 }
 func (g Contest) choices() []string {
+	if g.Name == "chess" {
+		return g.boardChoices()
+	}
 	switch g.Name {
 	case "skittles":
 		return []string{"roll straight", "roll hard", "leave game"}
@@ -164,6 +202,8 @@ func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
 	}
 	switch name {
+	case "chess":
+		line += " " + b.phrase("sport-chess", "You play white. Choose a move or ask for the position.")
 	case "skittles":
 		line += " " + b.phrase("sport-skittles", "Six hands of three balls each. Clear all nine pins and they go back up. Most pins wins.")
 	case "darts":
@@ -187,6 +227,9 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 			return spatialEffect{}, sportError()
 		}
 		other := b.sportPartner(id, name, b.now)
+		if name == "chess" && other == "" {
+			return spatialEffect{kind: "sport_declined", message: "Nobody takes up the offer of " + name + ".", entityID: id, entity: b.Entities[id]}, nil
+		}
 		g, line = b.startContest(id, other, name, b.now)
 	} else {
 		if g.Players[0] != id || g.Turn != 0 || !slices.Contains(g.choices(), move) {
@@ -195,6 +238,8 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 		if move == "leave game" {
 			g.Done, g.Quit = true, true
 			line = "You leave the game."
+		} else if move == "position" || move == "more moves…" || move == "first moves" {
+			line = g.browse(move)
 		} else {
 			line = b.playContest(&g, move)
 			if !g.Done && g.Turn == 1 {
@@ -222,6 +267,8 @@ func (b *Town) playContest(g *Contest, move string) string {
 	g.Round++
 	var line string
 	switch g.Name {
+	case "chess":
+		line = b.boardTurn(g, move, id, skill, salt)
 	case "skittles":
 		line = b.skittleHand(g, id, who, move, skill, salt)
 	case "darts":
@@ -243,11 +290,12 @@ func (b *Town) advanceContests(primary Event, events []Event, clock *Timeline) (
 		g, playing := b.Contests[name]
 		var line string
 		if playing {
-			if g.Players[0] == b.playerID() {
-				if b.sportPlace(g.Players[0], name) && b.Entities[g.Players[0]].aware() && (g.Players[1] == "" || b.sportPlace(g.Players[1], name) && b.Entities[g.Players[1]].aware()) {
-					continue
-				}
+			if slices.ContainsFunc(g.Players[:], func(id string) bool {
+				return id != "" && (!b.sportPlace(id, name) || !b.Entities[id].aware() || b.sportDuty(id, t))
+			}) {
 				g.Done, g.Quit = true, true
+			} else if g.Players[0] == b.playerID() {
+				continue
 			} else {
 				line = b.playContest(&g, "")
 			}
@@ -257,7 +305,8 @@ func (b *Town) advanceContests(primary Event, events []Event, clock *Timeline) (
 			}
 			for n := 1; n <= b.townsfolkCount(); n++ {
 				id := b.TownsfolkID(n)
-				if int(seededSample(b.Seed, name+"/start/"+id, uint64(t))%1000) >= b.footballGatherChance(id) || !b.sportPlace(id, name) || !b.footballTime(id, t) || !b.sportFree(id, name, t) {
+				sample := int(seededSample(b.Seed, name+"/start/"+id, uint64(t)) % 1000)
+				if sample >= 36 || !b.footballTime(id, t) || sample >= b.footballGatherChance(id) || !b.sportFree(id, name, t) {
 					continue
 				}
 				other := b.sportPartner(id, name, t)

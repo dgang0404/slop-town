@@ -321,3 +321,11 @@ At the pub, each player gets six hands of three balls. A cleared frame goes back
 On large seed 8 I used both numbered rolls and beat Mateo Patel 47 to 31. Tests cover both game lengths, resuming between hands and impossible scores.
 
 Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
+
+## Step 14 — chess at a table
+
+The player has white. The first five legal moves favour captures, checks and central squares. More moves and first moves turn the pages. Position names the pieces and squares. Both sides use the same rules. The computer’s choice depends on intellect, practice and the seed. Draws by threefold repetition or fifty moves without a pawn move or capture are automatic. The move record is checked from the opening when loading.
+
+On large seed 42 I went south twice, played the guest, read the position and turned the pages. The game ended in a draw after 74 turns. Tests counted 8,902 legal sequences through three half-moves and checked castling, en passant, promotion, mate and an invalid move. The first suite caught a helper staying at work for 55 extra minutes to play. Checking the shift roster fixed it. The initial changes to who passed the bakery disappeared and the full rerun passed.
+
+Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.

@@ -51,6 +51,13 @@ func (b *Town) planCards(id, body string) (spatialEffect, *actionFailure) {
 }
 
 func (b *Town) cardTable(id string) (CellPosition, string, bool) {
+	cell, place, ok := b.gameTable(id)
+	if ok && b.boardInUse(cell) {
+		return CellPosition{}, "", false
+	}
+	return cell, place, ok
+}
+func (b *Town) gameTable(id string) (CellPosition, string, bool) {
 	here := b.Entities[id].Placement.Cell
 	guestID := url.PathEscape(b.WorldID) + "/guest"
 	if guest := b.Entities[guestID]; guest.Kind == Actor && b.atTheTable(guest) && (here == guest.Placement.Cell || inReach(here, guest.Placement.Cell)) {
