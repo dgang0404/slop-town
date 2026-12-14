@@ -1,0 +1,145 @@
+# Getting ready for players: the new-game menu, speed, modding, release
+
+The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap.md) G1 to G7), worked out in detail. None is built.
+
+## G1. One new-game menu
+
+**Why:** a new game's choices keep growing: size, setting, flavour, difficulty, season length, job or applying, vegan-only, autoplay, packs and bundles. Most are command-line flags a player never sees.
+
+**What it is (`cmd/sloptown`, new-game screen):**
+- **Shown before a new town is made.** It's a list of choices, one per line, played with Up/Down + Enter and read by a screen reader.
+- **Each choice shows its current pick,** and Enter opens its options:
+  - every choice has "Let the seed choose" first, and that's the default;
+  - a choice the seed made is shown as "seed's choice";
+  - the player can see the seed's pick without fixing it.
+- **The choices:**
+  1. the seed: a number, or "a new one";
+  2. town size: village, town, large, or a number of people;
+  3. setting: the eras and future settings, then a flavour within it;
+  4. difficulty;
+  5. how long a season lasts;
+  6. your job: a job the town has, the seed's pick, or "none, I'll apply";
+  7. food: everything, or a vegan-only town;
+  8. play games: by hand, let my character play, or ask each time;
+  9. packs and bundles, ticked or not (the arts pack ticked by default);
+  10. sound and animations.
+- **The preview** (the existing new-game preview, `preview.go`) shows what the seed made before the player commits: a few lines of the town's story, some of its people, the player's own life.
+- **"Start"** makes the town. The flags stay, for scripts, tests and servers, and set the same choices.
+- **A server** shows the same menu to its owner once, and players joining get the server's town.
+
+**Steps:**
+1. The menu with the choices that exist now.
+2. Each new choice joins it as its feature is built.
+
+**Test:** every choice reached by Up/Down + Enter; each pick gives the same town as the matching flags.
+
+## G2. Speed at full size
+
+**Why:**
+- The largest towns have 250 to 420 people, and up to 150,000 later.
+- On timed hard levels, lag costs the player time.
+- Towns are meant to run for years.
+
+**What it is:**
+- **A turn-time budget:**
+  - measured on the largest town over a played day, as the slowest turn and the average;
+  - written in [test speed](test-speed.md);
+  - a test fails when a turn passes the budget by a margin.
+- **Profile first, then fix** what the profile shows. The last profile found most time in building scenes for people who didn't need them.
+- **Over years:**
+  - the save size is measured at each year's end in the long-run test ([town calendar](town-calendar.md));
+  - old events are folded into summaries once the save passes a size.
+- **Later, for the city:** people far from any player act in summary (a day at a time) rather than minute by minute. That's [big town](big-town.md)'s plan, and the budget tells us when it's needed.
+
+**Steps:**
+1. Measure and set the budget.
+2. Profile and fix the worst.
+3. The budget test.
+4. Event folding, before the long-run test.
+
+## G3. A modder's guide
+
+**Why:** the end goal is a game others mod ([end goal](end-goal.md)).
+
+**What it is (`docs/modding.md`, new):** a step-by-step guide that builds one small example pack from nothing. The pack ships with the game as a working example (`packs/example`). The guide goes:
+1. a pack's folder and manifest, its name and version;
+2. adding words: phrases, richer-word lists, a setting's names;
+3. adding a place: a street business, its roles, its wares, which settings have it;
+4. adding a supply chain link;
+5. adding a material, a kind of thing and a recipe, after [materials](materials.md);
+6. adding a skill and a how-to, after [mentors](mentors.md);
+7. sources, licences and credits;
+8. checking it with `packcheck`, and what each error means;
+9. bundling it with others, and how packs meet through the shared systems ([mods](mods.md), "Mods work together").
+
+Each step has the exact files, written plainly, and what the player will see.
+
+**Kept true:** a test builds the example pack and plays a short game with it, so the guide can't go stale.
+
+## G4. Licence checks in packcheck
+
+**Why:** [decision 0004](../decisions/0004-free-and-open-content.md) says every pack lists its sources and licences, and NC, ND or unlicensed material is refused. Nothing checks this yet.
+
+**What it is:**
+- **The manifest gains `sources`:** for each file or table, its source, its licence (from a fixed list: CC0, public domain, CC BY 4.0, CC BY-SA 4.0, MIT, BSD, Apache 2.0, GPL-3.0, the WordNet licence, OFL), and the credit to show.
+- **packcheck refuses a pack** whose material has no source, a licence not on the list, or an NC or ND licence. It names the file and says what to do.
+- **The game gathers every pack's credits** into one list, `credits` in the game and a file in every copy, with the base game's own (WordNet, the art in the web view, the music).
+- **The base game passes its own check,** so the rule holds for us too.
+
+**Steps:**
+1. Sources in the manifest, and the check.
+2. The base game's sources listed.
+3. The credits list in the game.
+
+## G5. Building for release
+
+**Why:** a free, open-source release in a store ([end goal](end-goal.md)).
+
+**What it is:**
+- **Builds for Linux, Windows and macOS,** each a single download with the word catalog, the art, the music and the example pack inside. Nothing is fetched at first run.
+- **A check on a clean machine** (a fresh container or virtual machine for each system):
+  - the game starts with no network;
+  - a new game plays a day;
+  - a save reloads;
+  - the screen reader text is present.
+- **A version number and release notes** from the plans' results.
+- **The licence and credits** in every copy.
+- The store page and its text are the owner's to write and choose.
+
+**Steps:**
+1. Reproducible builds.
+2. The clean-machine check.
+3. Packaging per system.
+
+## G6. Other languages
+
+**Why:** the words are already in the catalog, which is the hard part.
+
+**What it is:**
+- **The rule now:** no new English written in Go. Every word the player sees comes from the catalog. The [full-town clean-up](full-town-cleanup.md) is removing the hard-coded wording that remains.
+- **Later, a language pack** is the same phrases and word lists in another language, with its own grammar helpers (plurals, articles, gender) where it needs them. The simulation doesn't change.
+- **A test lists any player-facing English left in Go,** and the list should shrink to nothing.
+
+**Steps:**
+1. The test that lists it.
+2. The clean-up empties the list.
+3. Later, one language pack as the example.
+
+## G7. Error reports the player can send
+
+**Why:** players will find bugs. A short report saves guessing.
+
+**What it is:**
+- **When the game hits an error,** it says so plainly and writes a short report next to the save. The report holds:
+  - the game's version;
+  - the seed and settings;
+  - the packs;
+  - the last twenty commands;
+  - the error.
+- **Nothing personal is in it:** no names, paths or machine details beyond the system type.
+- **The player chooses** whether to attach it to an issue. The game never sends anything itself; it runs offline.
+- **The report replays:** `sloptown replay REPORT` plays the same commands on the same seed, so the bug can be seen.
+
+**Steps:**
+1. The report on error.
+2. Replay from a report.

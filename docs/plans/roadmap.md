@@ -93,7 +93,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 
 ## Gaps found 14 December 2026
 
-Found when checking the roadmap. None of these had a plan yet. Each is placed where it fits.
+Found when checking the roadmap. Each is worked out in detail in [getting ready for players](release-and-tools.md), and placed here where it fits.
 
 | # | Item | Why | Where it goes |
 | --- | --- | --- | --- |
