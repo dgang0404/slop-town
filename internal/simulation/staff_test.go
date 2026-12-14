@@ -49,17 +49,32 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 	onShift, offShift, atPost := map[string]int{}, map[string]int{}, map[string]int{}
+	delivering := map[string]bool{} // Out with a delivery, or on the way back.
 	for minute := range 12 * 60 {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
 		now := c.town
 		clock := now.ClockMinute(c.clock.Tick())
+		// away reports whether someone is out with a delivery, or on their
+		// way back from one, which is work too.
+		away := func(id string, in bool) bool {
+			if now.Entities[id].Carrying != "" {
+				delivering[id] = true
+			} else if in {
+				delivering[id] = false
+			}
+			return delivering[id]
+		}
 		for i := range now.Businesses {
 			bz := &now.Businesses[i]
 			for _, id := range bz.Helpers {
 				start, end := now.shiftOf(bz, id)
 				in := now.Entities[id].Placement.Cell.FloorID == bz.FloorID
+				if away(id, in) {
+					onShift[id]++ // Out with a delivery, and back (supply_chains.go).
+					continue
+				}
 				switch {
 				case in && clock >= start+60 && clock < end:
 					onShift[id]++
@@ -72,6 +87,11 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			h := &now.Hands[i]
 			start, end := now.handShift(h)
 			in := now.inPlace(now.Entities[h.ID].Placement.Cell, now.InteriorID)
+			if away(h.ID, in) {
+				onShift[h.ID]++ // Out with a delivery, and back (supply_chains.go).
+				atPost[h.ID]++
+				continue
+			}
 			if post, ok := now.handPost(h); ok && now.Entities[h.ID].Placement.Cell == post && clock >= start+60 && clock < end {
 				atPost[h.ID]++
 			}

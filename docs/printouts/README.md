@@ -1,5 +1,9 @@
 # Printouts
 
+## The base game in a large town (13 December 2026)
+
+New games are now large towns of 150 to 200 people, so [the base game](town-42-base-game.md) was played again live in seed 42's large town of 159. The village and town sizes stay for the other printouts and for tests. Playing it led to quieter waits and movement on a busy street; that printout lists those changes, and what it found still to fix.
+
 ## The old-save clean-up (11 December 2026)
 
 Every printout now replays on version 269. Eight that no longer matched their scripts were played again live, with the same aims. Most had stopped matching when every town gained a police station at version 262, which gave some people new jobs:

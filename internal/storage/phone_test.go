@@ -53,7 +53,7 @@ func TestMissedAndAnsweredCallsAcrossRestart(t *testing.T) {
 	}
 	rang := checkpointAtHead(t, path, scope)
 	play(path, street, "")
-	out = play(path, street+"look\nactions\n", "")
+	out = play(path, street+"look\nactions all\n", "")
 	if !strings.Contains(out, "  call the porter\n") || strings.Contains(out, "  talk to the porter\n") {
 		t.Fatal("offscreen contact", out)
 	}
@@ -103,7 +103,7 @@ func TestDirectNumberOfferKeepsItsIdentityOnRetry(t *testing.T) {
 	play := newAcceptancePlayer(t, "give")
 	met := strings.Repeat("wait\n", 4)
 	offer := met + "give my number to porter\ncancel\n"
-	if out := play(path, met+"actions\n", ""); !strings.Contains(out, "  give my number to the porter\n") {
+	if out := play(path, met+"actions all\n", ""); !strings.Contains(out, "  give my number to the porter\n") {
 		t.Fatal("crowded conversation lost the direct offer", out)
 	}
 	out := play(path, offer, "")

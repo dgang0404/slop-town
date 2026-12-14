@@ -72,7 +72,9 @@ type townSession struct {
 	// above, or 0. clear wipes an interactive terminal when time runs out.
 	responseLimit time.Duration
 	// typeInFull is set from hard up, unless the level is kinda: no
-	// one-letter shortcuts and no arrow-key menu.
+	// one-letter shortcuts. The arrow-key menu stays at every level, so the
+	// game can be played with a screen reader and two keys (the owner's
+	// decision of 13 December 2026).
 	typeInFull bool
 	clear      func()
 	act        func(townCommand) (simulation.Result, error)
@@ -88,20 +90,16 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	var last string
 	var readKeys readMenuLine
 	var closeKeys func()
-	if !s.typeInFull || s.web != nil {
-		readKeys, closeKeys = keyboardReader(in, out, s.web)
-	}
+	readKeys, closeKeys = keyboardReader(in, out, s.web)
 	if readKeys != nil {
 		defer closeKeys()
-		if !s.typeInFull {
-			hintOut := out
-			if s.web != nil {
-				if f, ok := terminalFile(out); ok {
-					hintOut = f
-				}
+		hintOut := out
+		if s.web != nil {
+			if f, ok := terminalFile(out); ok {
+				hintOut = f
 			}
-			fmt.Fprintln(hintOut, "Up/Down: browse · Enter: choose · Esc: return to typing")
 		}
+		fmt.Fprintln(hintOut, "Up/Down: browse · Enter: choose · Esc: return to typing")
 	}
 	lines := bufio.NewScanner(in)
 	// With a time limit, lines arrive on a channel so a prompt can run out.
@@ -133,10 +131,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		} else if readKeys != nil {
 			var err error
 			question := cmd.question()
-			var menu menuSource
-			if !s.typeInFull {
-				menu = func() ([]menuChoice, *simulation.Scene, error) { return s.menu(cmd) }
-			}
+			menu := menuSource(func() ([]menuChoice, *simulation.Scene, error) { return s.menu(cmd) })
 			input, selectedScene, err = readKeys(menu, question != nil && question.repeatNumber > 0, timeout)
 			if errors.Is(err, io.EOF) {
 				return nil
@@ -153,10 +148,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				select {
 				case event := <-events:
 					if event.Menu != nil {
-						var menu menuSource
-						if !s.typeInFull {
-							menu = func() ([]menuChoice, *simulation.Scene, error) { return s.menu(cmd) }
-						}
+						menu := menuSource(func() ([]menuChoice, *simulation.Scene, error) { return s.menu(cmd) })
 						event.Menu <- menuItems(menu) // The page's Up and Down (docs/plans/terminal.md, step 2).
 						continue
 					}

@@ -8,6 +8,7 @@ var sceneAppearancePhraseIDs = []string{
 	"visible-label-sitting", "visible-label-crouching", "visible-label-lying-still",
 	"visible-state-sitting", "visible-state-crouching", "visible-state-lying-still", "visible-state-standing",
 	"visible-state-telephone-disconnected", "visible-state-telephone-working",
+	"visible-label-carrying", "visible-state-carrying",
 }
 
 func (b *Town) catalogEntityAppearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
@@ -56,6 +57,12 @@ func (b *Town) catalogEntityAppearance(e SpatialEntity, regrowth bool) (label, g
 		if e.Seated {
 			label = b.fillPhrase("visible-label-sitting", name+" sitting", map[string]string{"name": name})
 			return label, "a", b.phrase("visible-state-sitting", "sitting")
+		}
+		if load := b.Entities[e.Carrying]; e.Carrying != "" && !load.Gone {
+			// A delivery in hand (supply_chains.go).
+			what := indefinite(load.Name) + " " + load.Name
+			label = b.fillPhrase("visible-label-carrying", name+" carrying "+what, map[string]string{"name": name, "thing": what})
+			return label, "a", b.fillPhrase("visible-state-carrying", "carrying "+what, map[string]string{"thing": what})
 		}
 		return name, "a", b.phrase("visible-state-standing", "standing")
 	default:

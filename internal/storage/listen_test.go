@@ -33,7 +33,7 @@ func TestListeningAcrossRollbackAndReplay(t *testing.T) {
 	play(path, walk, "")
 	before := checkpointAtHead(t, path, s)
 	town, history := townBytes(t, path, s), inspectScope(t, path, s)
-	if out := play(path, "look\nactions\nlisten baker\njournal\n", ""); !strings.Contains(out, "  listen\n") || !strings.Contains(out, "Type listen to spend one turn here.") {
+	if out := play(path, "look\nactions all\nlisten baker\njournal\n", ""); !strings.Contains(out, "  listen\n") || !strings.Contains(out, "Type listen to spend one turn here.") {
 		t.Fatal(out)
 	}
 	execSQL(t, path, "CREATE TRIGGER fail_listen BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted listen'); END")

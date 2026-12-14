@@ -232,8 +232,14 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// and where you end up (long_wait.go). A look tells the rest.
 	brief := n.town.WalksBriefly() && turn.ContinueWalk && cmd.Action != simulation.ActionWait && cmd.Action != simulation.ActionRest && !talking
 	var held []string
-	var noticed map[string]bool
+	var shifts []shift // People drawing closer or moving away this turn.
+	var noticed, attached map[string]bool
+	var passers map[string]string // On a long wait, who each notice is about.
+	// On a long wait, the people who pass are gathered like those passed on
+	// a walk, so a busy street doesn't give each its own line (walk_notices.go).
+	waitingOn := n.notices != nil && cmd.Action == simulation.ActionWait && (cmd.continuation || turn.ContinueWalk)
 	for _, obj := range current.Targets {
+		passing := -1 // Where this person's notice is in lines, if they're passing on a long wait.
 		if cmd.Action == simulation.ActionHarvest && obj.Ref == turn.SelectedTarget {
 			continue // The harvest sentence already introduces the sprig.
 		}
@@ -258,11 +264,22 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 			if !brief || strings.HasPrefix(detail, "You notice ") || obj.Ref == arrival.Ref || explained[obj.Ref].Action != "" {
 				lines = append(lines, detail)
-				if n.notices != nil && isPerson(now.State) && strings.HasPrefix(detail, "You notice ") && (cmd.continuation || turn.ContinueWalk) && walkingAction(cmd.Action) {
+				if isPerson(now.State) && (strings.Contains(detail, "draws closer") || strings.Contains(detail, "moves farther away")) {
+					shifts = append(shifts, shift{line: len(lines) - 1, near: strings.Contains(detail, "draws closer") && squaredDistance(current.Self.Cell, now.Cell) <= crowdNear})
+				}
+				walking := (cmd.continuation || turn.ContinueWalk) && walkingAction(cmd.Action)
+				if n.notices != nil && isPerson(now.State) && (strings.HasPrefix(detail, "You notice ") && walking || waitingOn && (strings.HasPrefix(detail, "You notice ") || strings.Contains(detail, " comes back into view, "))) {
 					if noticed == nil {
 						noticed = make(map[string]bool)
 					}
 					noticed[detail] = true
+					if waitingOn {
+						passing = len(lines) - 1
+						if passers == nil {
+							passers = map[string]string{}
+						}
+						passers[detail] = obj.Ref
+					}
 				}
 			}
 		}
@@ -277,7 +294,27 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			!(strings.HasSuffix(now.Expression, " is smiling.") && strings.Contains(turn.Message, "The "+obj.Name+" smiles")) {
 			// “The porter smiles and hands you the mirror” already shows the smile.
 			lines = append(lines, n.mark(now.Expression))
+			if passing >= 0 { // Kept with the passer-by's notice if they're gathered in a list.
+				if attached == nil {
+					attached = map[string]bool{}
+				}
+				attached[lines[len(lines)-1]] = true
+			}
 		}
+	}
+	if len(shifts) > crowdShifts {
+		// In a crowd, only those coming near are told (look tells the rest).
+		drop := map[int]bool{}
+		for _, s := range shifts {
+			drop[s.line] = !s.near
+		}
+		kept := lines[:0]
+		for i, line := range lines {
+			if !drop[i] {
+				kept = append(kept, line)
+			}
+		}
+		lines = kept
 	}
 	if len(revealed) > 0 {
 		// Opening a container is a single action. Keep the discovery beside its cause.
@@ -344,7 +381,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		}
 		lines = countAlike(lines, n.town) // counted.go
 		if n.notices != nil {
-			n.notices.write(out, lines, noticed, n.dim)
+			n.notices.write(out, lines, noticed, attached, passers, waitingOn, n.dim)
 		} else if n.pretty {
 			fmt.Fprintln(out, tidy(lines, n.dim))
 		} else {
@@ -419,6 +456,16 @@ func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string
 	}
 	return lines
 }
+
+// A person drawing closer or moving away, told on a turn. When more than
+// crowdShifts move at once, as on a busy street, only those coming within
+// crowdNear (squared squares, about three) are told.
+type shift struct {
+	line int
+	near bool
+}
+
+const crowdShifts, crowdNear = 3, 9
 
 func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simulation.Scene, explained simulation.WitnessedAction, reached bool) string {
 	now := scene.Details[obj.Ref]

@@ -32,7 +32,7 @@ func TestDiscreetTakeSurvivesRollbackAndRetelling(t *testing.T) {
 	play(path, prelude, "")
 	before := checkpointAtHead(t, path, scope)
 	town, history := townBytes(t, path, scope), inspectScope(t, path, scope)
-	if out := play(path, "look\nactions\njournal\n", ""); !strings.Contains(out, "discreetly take the "+utensil) {
+	if out := play(path, "look\nactions all\njournal\n", ""); !strings.Contains(out, "discreetly take the "+utensil) {
 		t.Fatal(out)
 	}
 	execSQL(t, path, "CREATE TRIGGER fail_pickup BEFORE INSERT ON request_receipt BEGIN SELECT RAISE(FAIL,'interrupted discreet pickup'); END")

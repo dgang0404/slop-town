@@ -25,6 +25,7 @@ Everything below is exactly what the player's terminal showed: each command the 
 ```
 go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -seed 11 < docs/printouts/scripts/town-11-ordinary-day.txt
 ```
+```
 A look at your town (seed 11)
   Present day. An ordinary village, where everyone knows the baker's hours.
   A village of 7 people on Teacup Lane, with the confectionery, a bookshop, a sweet shop and a police station.

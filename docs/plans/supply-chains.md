@@ -1,0 +1,159 @@
+# Supply chains
+
+Status: a design for the owner to agree, written 13 December 2026. Nothing is built yet.
+
+## What the owner wants
+
+The owner's idea, 13 December 2026:
+- The food eggs reach people through a **supply chain of three parts**. There are always three, and what they are is procedural, drawn by the seed.
+- A chain can be **interrupted**, and it can be **streamlined**. That should make the town feel alive and different each game.
+- In the end the same three-part chain should reach **other goods, tasks, quests and other parts of Slop Town**, perhaps through the workers that businesses already have.
+
+## Why
+
+Today one laying coop on the main street fills itself each morning with enough eggs for the whole town ([food and sleep](food-and-sleep.md), step 2). In a large town of 159 that is 171 eggs in ten kinds, appearing from nowhere at six o'clock. It works, but nobody does anything to bring it about, nothing can go wrong with it, and there's nothing to notice, talk about or help with.
+
+A chain gives people:
+- work worth doing;
+- things to see and talk about ("the grocer's out of eggs again");
+- small troubles that become optional tasks, found by asking, never announced ([quests](quests.md)).
+
+## The shape
+
+Every chain has three links:
+
+1. **Source**: where the thing comes from. For eggs, that's a coop with its keeper.
+2. **Carry**: getting it from the source to where people get it. For eggs, a carter or porter takes the crates round.
+3. **Hand out**: where people get it. For eggs, that's a shop that stocks them, or a stand on the street, and then larders at home.
+
+Every good has three links, but each town's links are its own, drawn by the seed from the pack's lists:
+- **Where.** Each source has a place: a coop behind a house, a small farm at the end of a side street, or a hen-house in a yard. Each hand-out has a place too: the grocer's, the corner shop, or the street stand.
+- **Who.** Each link is a job held by townsfolk, usually helpers and hands at existing businesses (`staff.go`), so a big town has several people on each link. The same person can't hold two links of one chain.
+- **When.** The source is ready by a seeded hour, within a range. The carry runs in a seeded window after that. The hand-out opens with its shop's hours.
+- **How much.** Each source yields a seeded amount within a range, and the town's sources together cover the town, with a seeded margin over or under. A lean town is possible; a starving one isn't, unless a mod makes it so.
+
+The chain lives in the simulation (`internal/simulation`), as places, jobs and things that move. It reasons about places (this coop, this shop, the street between them) rather than squares, so an integration can give its own farms and shops.
+
+## Interrupted
+
+Any link can break for a time. Each kind of break is a seeded chance, with seeded lengths:
+- **The source.** The keeper is ill, grieving or off for the day; the animals lay less in a cold snap; or a coop is left open and something gets at it.
+- **The carry.** The carter is late or off, a crate is dropped, or a crate goes missing. A theft is the law's business ([law and combat](law-and-combat.md)); with no witness it stays a mystery.
+- **The hand-out.** The shop is shut for the day or runs out early.
+
+A break is felt down the line. Shelves run short, larders fill less, and some people go without breakfast; hunger already has its rules ([food and sleep](food-and-sleep.md), step 6). People notice and say so in their own words: the shopkeeper who's waiting, the keeper whose hens are off laying. What they say passes on like any other account. Nothing announces it; the player finds out by being there, by asking or by hearing it from someone.
+
+A break mends itself in time: the keeper comes back and the carter turns up the next day. So doing nothing is always allowed.
+
+## Streamlined
+
+A link can also get better, by anyone, with the same rules for the player and townsfolk:
+- **Lending a hand.** Anyone can offer to carry a crate or help at the coop. Today's "Could I lend a hand with the work?" leads into it.
+- **Another pair of hands.** A link that keeps breaking can take on another worker, as businesses already take on helpers.
+- **A better way.** A shorter route, a second coop or a bigger crate. Each one is seeded, has a cost or a wait, and is discovered by people who work the link, or by the player who helps there often.
+
+A streamlined link is steadier and quicker. That is felt the same way: fuller shelves, people going without less often, and a good word for whoever helped ([trust earned](narration-engine.md) already counts help given).
+
+## Tasks and quests from chains
+
+A break is where optional tasks come from. These are tasks a person asks for only when it's true for them:
+- the grocer, short of eggs, asks someone they trust to fetch a crate from the coop on Kettle Street;
+- the keeper, who is unwell, asks a neighbour to see to the hens;
+- the carter asks for an extra pair of hands on a long round.
+
+Each one uses the quest rules: asked, remembered in the character's own words, never tracked by the game, and missable. Townsfolk can take them on too, once they look for work.
+
+## Other chains
+
+The same three links can carry other things, each defined in a pack as data: source, carry, hand-out, with the places and jobs to draw from. A few examples:
+
+| Good | Source | Carry | Hand out |
+|---|---|---|---|
+| Food eggs | coop and keeper | carter | grocer's or stand |
+| Bread | mill (flour) | carter | bakery |
+| Books | the post (parcels) | postmaster's round | bookshop or library |
+| Letters | writer | postmaster's round | the post box at home |
+| Mint and herbs | planters and gardens | whoever picks | the café or the table |
+
+Not everything needs a chain. A pack decides which goods have one. A town can also be given its chains from outside, by an integration, like its people and places.
+
+## Chains beyond goods
+
+The owner asked, 13 December 2026, where else the three links could go. Most of the town's work, and much of its life, already has three parts. Each one below can break, be smoothed out, and give rise to tasks, by the same rules as the eggs.
+
+**Jobs.** Every job becomes a link in some chain, so work has a reason and a next person who depends on it:
+- the tailor: cloth arrives, the tailor sews, the clothes are fetched;
+- the blacksmith: iron and coal arrive, the smith works, a tool is mended for a carpenter or a locksmith;
+- the café: eggs and bread from their chains, the cook, the waiter;
+- the optician, the vet and the confectioner work the same way.
+
+A worker whose link upstream breaks has a slow day and says so. A worker who helps the next link along earns that person's trust.
+
+**The law** ([law and combat](law-and-combat.md)): something is seen, the constable is told, then the constable takes action. A witness who keeps quiet breaks the first link, a constable off duty breaks the second, and a crowded cell breaks the third. Anyone can be the go-between for a report.
+
+**News and talk**: something happens, someone tells it, and it reaches whoever hears. That is how accounts already pass on ([narration engine](narration-engine.md)). The newsagent's paper could be a second chain for the same news: what happened, the newsagent who writes it up, and the paper bought or read aloud.
+
+**Care**: someone falls ill, someone notices, and the doctor or the pharmacy helps. Townsfolk who check in on each other (the baker and the porter) are the middle link today.
+
+**Learning**: the library's books, a teacher (the schoolteacher or the martial-arts master), and a learner. Practice and lessons already exist ([hobbies and play](hobbies-and-play.md)).
+
+**Hobbies and games**: a game needs someone to organise it, players who turn up, and a place to play. A football game falls through when nobody organises it, and it runs better once a regular takes it on.
+
+**Funerals and the bereaved**: a death, the sexton and the graveyard, and the mourners and callers. This answers the open question of who calls on the bereaved: the chain says who's next.
+
+**Quests from any chain.** A break anywhere is a place where a person might ask for help. That gives the base game a supply of small, believable tasks, all optional, without writing each one by hand. Mods add their own chains as data, and their own breaks: a mystery mod's missing crate, a magic mod's charm shop running short of moonwater.
+
+## What the player sees
+
+The player sees only what their character observes:
+- the keeper at the coop in the morning;
+- the carter's barrow going down the street;
+- a shelf that's full or empty;
+- what people say.
+
+The developer tools can show every chain, its links and its breaks, for balancing ([balance tool](big-town.md), step 4).
+
+## Steps
+
+1. **The egg chain, plain.** Coops with keepers on side streets, a carter's round, and eggs handed out at a shop and the street stand. Larders fill from what people take home, not by magic. The old coop on the main street becomes the stand. No breaks yet; the balance tool checks nobody goes hungry over a week in a large town.
+2. **Breaks.** Seeded breaks on each link; what people notice and say about them; going without when a break bites.
+3. **Help and tasks.** Lending a hand on a link, and the tasks a break gives rise to, by the quest rules.
+4. **Streamlining.** Extra hands, better ways, and their effects.
+5. **Chains as data.** The three links defined in packs; bread and letters as the next two chains; chains given from outside.
+6. **Chains beyond goods.** Jobs first, since every worker already has a place and hours; then the law, care and games, one at a time, each played in a large town.
+
+Each step keeps the small towns working for tests, and is played in a large town with a printout read through.
+
+## Questions for the owner
+
+- **Where it goes in the order.** The plan order is law and combat, then the old-save clean-up, then food and sleep. Should this come with food and sleep, or before the law work?
+- **The coop on the main street.** Should it go, become the stand at the end of the chain, or stay as a free source alongside the chain?
+- **How hard a break bites.** Should a break leave some people hungry for a day, or only make them grumble, with food still found somewhere? This could follow the difficulty, as homes do.
+- **Money.** Shops handing things out raises the question of paying. Is food free in the base game, or does it wait for the economy?
+- **Animals.** The coop's animals are part of its description now. Should keepers tend animals of their own, or does that come later?
+
+## Results
+
+### Jobs, the first chain (13 December 2026)
+
+The owner chose jobs as the first chain. In a big town, one with businesses that have helpers (more than 24 people), businesses now supply each other (`supply_chains.go`):
+- **Source.** For each business, the seed picks one supplier in town from the kinds that could supply it: 48 links between kinds, such as the brewery's ale for the pub, the smithy's nails for the carpenter, the bindery's books for the library, and the sweet shop's sweets for the newsagent. The town's own workplace sends what its bench turns out (a basket of bread, or of cake) to the café, the tea room, the pub and the school. A business with no supplier in town gets none yet.
+- **Carry.** Each day the seed picks one of the supplier's helpers, or one of the bakery's hands, who is on shift while both places are open. From a seeded time, once they're at work, a delivery sets off in their hands. They walk it there, up to someone who works at the business, and hand it over, then go back to work.
+- **Hand out.** Once someone who works there has taken it, it goes into the day's work and out of the world.
+- **Seen, not announced.** Anyone who sees a carrier sees what they carry: “To the north: Hassan Bianchi carrying a basket of bread.” The words are catalog phrases (`visible-label-carrying`, `visible-state-carrying`).
+- **Nothing breaks yet.** A delivery not handed over by the time either place closes, or the carrier's shift ends, is taken back out of the world. Breaks are step 2.
+- **Saved.** The chain is worked out from the seed and the businesses each day; only the deliveries under way are saved, with the carrier's load (`Deliveries`, `Carrying`).
+
+In seed 42's large town of 159, seven businesses have a supplier. On the first day, five deliveries set off and all five were handed over: the bakery's bread to the school and the café, books from the bookshop to the library, sweets to the newsagent, and nails and key blanks from the smithy. Two didn't set off because their carriers weren't at work in time.
+
+Villages and towns of 24 or fewer have no chains, so their printouts are unchanged. [The base game](../printouts/town-42-base-game.md), played in the large town, was recorded again: the player now sees three carriers pass during the waits.
+
+`TestBusinessesSupplyEachOther` checks:
+- that a village has no chains;
+- that a large town has several, each carried by someone who works at its source;
+- that deliveries set off during a working day, stay in their carrier's hands until handed over, and are handed over before their time runs out;
+- that the save restores.
+
+`TestHelpersAndHandsWorkShifts` now counts a helper or hand who is out with a delivery, or walking back from one, as at work. The full `go test -p 1 ./...` run also found eight storage tests that typed `actions` and expected every command in full, which the folded lists merged from the menu work no longer give; they now type `actions all`. With those, the full suite passes.
+
+Still to come, from the steps above: breaks, then help and tasks, then streamlining, then chains as pack data. The links are a Go list for now (`supplyLinks`); moving them to the catalog is step 5.
