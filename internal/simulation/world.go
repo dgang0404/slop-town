@@ -310,6 +310,8 @@ type Town struct {
 	ShowUntil         int64                       `json:",omitempty"` // The last tick that offer lasts.
 	Football          *Kickabout                  `json:",omitempty"` // A kickabout, if one is being played (football.go).
 	Cricket           *CricketMatch               `json:",omitempty"` // A game of cricket on the sports field (cricket.go).
+	Contests          map[string]Contest          `json:",omitempty"`
+	SportSkills       map[string]map[string]int   `json:",omitempty"`
 	Poker             *HoldemTable                `json:",omitempty"` // A hand of poker at a table (holdem.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
@@ -1216,6 +1218,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validCricket(); err != nil { // cricket.go
+		return err
+	}
+	if err := b.validContests(); err != nil {
 		return err
 	}
 	if err := b.validPoker(); err != nil { // holdem.go

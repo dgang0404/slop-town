@@ -1706,3 +1706,6 @@ INSERT INTO pattern VALUES ('recap-beat-plant_watered','I watered a plant.');
 INSERT INTO pattern VALUES ('recap-beat-plant_harvested','I gathered a sprig.');
 INSERT INTO pattern VALUES ('recap-beat-item_given','I gave {who} a gift.');
 INSERT INTO pattern VALUES ('recap-beat-item_eaten','I had something to eat.');
+INSERT INTO pattern VALUES ('sport-darts','Start at 301 and reach zero exactly. A bust wipes out this visit.');
+INSERT INTO pattern VALUES ('darts-command-note','play friendly 301 at the pub');
+INSERT INTO command_hint(prefix,hint) VALUES ('darts','play friendly 301 at the pub');

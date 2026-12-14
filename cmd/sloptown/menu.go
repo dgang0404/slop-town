@@ -3,6 +3,7 @@ package main
 
 import (
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -36,6 +37,13 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 	options, err := s.available()
 	if err != nil {
 		return nil, nil, err
+	}
+	if len(options) > 0 && options[0].Action == simulation.ActionSport && strings.Contains(options[0].Args.Body, " ") {
+		for i, o := range options {
+			_, label, _ := strings.Cut(o.Args.Body, " ")
+			choices = append(choices, menuChoice{label: strconv.Itoa(i+1) + ". " + label, value: o.Args.Body})
+		}
+		return choices, &scene, nil
 	}
 	setting := "narration story"
 	if s.narrator.style == "story" {

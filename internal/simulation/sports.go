@@ -1,0 +1,276 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+)
+
+const ActionSport ActionKind = "sport"
+
+var sportNames = []string{"darts"}
+
+func SportName(name string) bool { return slices.Contains(sportNames, name) }
+
+// Contest is the position after one choice. Event positions are immutable.
+// A human plays seat zero. In a town game both seats choose by nature and seed.
+type Contest struct {
+	Name        string
+	Players     [2]string
+	Started     int64
+	Turn, Round int
+	Score       [2]int
+	Done, Quit  bool
+}
+
+func (b *Town) playingSport(id string) string {
+	for name, g := range b.Contests {
+		if id != "" && (g.Players[0] == id || g.Players[1] == id) {
+			return name
+		}
+	}
+	return ""
+}
+func (b *Town) installContest(g Contest) {
+	b.Contests = maps.Clone(b.Contests)
+	if !g.Done {
+		if b.Contests == nil {
+			b.Contests = map[string]Contest{}
+		}
+		b.Contests[g.Name] = g
+		return
+	}
+	delete(b.Contests, g.Name)
+	if g.Quit {
+		return
+	}
+	b.SportSkills = maps.Clone(b.SportSkills)
+	if b.SportSkills == nil {
+		b.SportSkills = map[string]map[string]int{}
+	}
+	levels := maps.Clone(b.SportSkills[g.Name])
+	if levels == nil {
+		levels = map[string]int{}
+	}
+	for _, id := range g.Players {
+		if id != "" {
+			levels[id] = min(10, levels[id]+1)
+		}
+	}
+	b.SportSkills[g.Name] = levels
+}
+func (b *Town) validContests() error {
+	for name, levels := range b.SportSkills {
+		if !b.sized() || !SportName(name) {
+			return fmt.Errorf("invalid sport skill")
+		}
+		for id, n := range levels {
+			if !b.IsSomeone(id) || n < 1 || n > 10 {
+				return fmt.Errorf("invalid %s skill", name)
+			}
+		}
+	}
+	used := map[string]bool{}
+	for name, g := range b.Contests {
+		if !b.sized() || !SportName(name) || name != g.Name || g.Done || g.Quit || g.Started < 0 || g.Round < 0 || g.Turn < 0 || g.Turn > 1 || g.Players[g.Turn] == "" || g.Players[0] == "" || g.Players[0] == b.playerID() && g.Turn != 0 || !g.validPosition() {
+			return fmt.Errorf("invalid contest %s", name)
+		}
+		for i, id := range g.Players {
+			if id == "" && name == "darts" && i == 1 {
+				continue
+			}
+			if !b.IsSomeone(id) || used[id] || !b.sportPlace(id, name) || i == 1 && id == b.playerID() {
+				return fmt.Errorf("invalid %s player", name)
+			}
+			used[id] = true
+		}
+	}
+	return nil
+}
+func (g Contest) validPosition() bool {
+	switch g.Name {
+	case "darts":
+		for _, v := range g.Score {
+			if v < 1 || v > 301 {
+				return false
+			}
+		}
+		if g.Round == 0 && g.Score != [2]int{301, 301} {
+			return false
+		}
+		if g.Players[1] == "" {
+			return g.Score[1] == 301 && g.Turn == 0
+		}
+		return g.Turn == g.Round%2
+	}
+	return false
+}
+func (b *Town) sportPlace(id, name string) bool {
+	at := b.Entities[id].Placement.Cell
+	switch name {
+	case "darts":
+		bz := b.businessAt(at)
+		return bz != nil && bz.Kind == "pub" || b.atWork(at) && b.workplaceKind() == "pub"
+	}
+	return false
+}
+func (b *Town) sportFree(id, name string, t int64) bool {
+	return b.sportPlace(id, name) && !b.inFootball(id) && b.footballFree(id, t)
+}
+func (b *Town) sportOffered(id, name string) bool {
+	_, busy := b.Contests[name]
+	return b.sized() && !busy && b.sportFree(id, name, b.now)
+}
+func (b *Town) sportPartner(id, name string, t int64) string {
+	view, err := b.sightOf(Scope{b.WorldID, "sport"}, id)
+	if err != nil {
+		return ""
+	}
+	var others []string
+	for other, e := range b.Entities {
+		if id != other && other != b.playerID() && e.Kind == Actor && e.Placement.Cell.FloorID == b.Entities[id].Placement.Cell.FloorID && b.sportFree(other, name, t) && view.hasTarget(other) && b.acceptsFootball(other, t) {
+			others = append(others, other)
+		}
+	}
+	slices.Sort(others)
+	if len(others) == 0 {
+		return ""
+	}
+	return others[seededSample(b.Seed, name+"/partner/"+id, uint64(t))%uint64(len(others))]
+}
+func sportError() *actionFailure {
+	return &actionFailure{code: "action_unavailable", message: "That play isn't available here."}
+}
+func (g Contest) choices() []string {
+	switch g.Name {
+	case "darts":
+		return []string{"aim for the treble", "aim for the single", "leave game"}
+	}
+	return nil
+}
+func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
+	g := Contest{Name: name, Started: t, Players: [2]string{id, other}}
+	line := "You practise darts alone."
+	if id != b.playerID() {
+		line = capitalized(b.theName(id)) + " practises darts alone."
+	}
+	if other != "" {
+		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
+	}
+	switch name {
+	case "darts":
+		g.Score = [2]int{301, 301}
+		line += " " + b.phrase("sport-darts", "Start at 301 and reach zero exactly. A bust wipes out this visit.")
+	}
+	return g, line
+}
+func sportEffect(g Contest, id, line string) spatialEffect {
+	return spatialEffect{kind: "sport_played", entityID: id, payload: EventPayload{Contest: &g, Body: line}, message: line}
+}
+func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
+	name, move, _ := strings.Cut(body, " ")
+	if !SportName(name) || !b.sized() {
+		return spatialEffect{}, sportError()
+	}
+	g, active := b.Contests[name]
+	var line string
+	if !active {
+		if move != "" || !b.sportOffered(id, name) {
+			return spatialEffect{}, sportError()
+		}
+		other := b.sportPartner(id, name, b.now)
+		g, line = b.startContest(id, other, name, b.now)
+	} else {
+		if g.Players[0] != id || g.Turn != 0 || !slices.Contains(g.choices(), move) {
+			return spatialEffect{}, sportError()
+		}
+		if move == "leave game" {
+			g.Done, g.Quit = true, true
+			line = "You leave the game."
+		} else {
+			line = b.playContest(&g, move)
+			if !g.Done && g.Turn == 1 {
+				line += "\n" + b.playContest(&g, "")
+			}
+		}
+	}
+	if !g.Done {
+		for i, m := range g.choices() {
+			line += fmt.Sprintf("\n%d. %s", i+1, m)
+		}
+	}
+	effect := sportEffect(g, id, line)
+	effect.entity = b.Entities[id]
+	return effect, nil
+}
+func (b *Town) playContest(g *Contest, move string) string {
+	id := g.Players[g.Turn]
+	who := capitalized(b.theName(id))
+	if id == b.playerID() {
+		who = "You"
+	}
+	skill := b.SportSkills[g.Name][id]
+	salt := uint64(g.Started)*1000003 + uint64(g.Round)*8
+	g.Round++
+	var line string
+	switch g.Name {
+	case "darts":
+		line = b.dartVisit(g, id, who, move, skill, salt)
+	}
+	if g.Players[1] != "" {
+		g.Turn = 1 - g.Turn
+	}
+	return line
+}
+
+// A town game advances once per minute, independent of who takes the next turn.
+func (b *Town) advanceContests(primary Event, events []Event, clock *Timeline) ([]Event, error) {
+	if !b.sized() {
+		return events, nil
+	}
+	t := clock.Tick()
+	for _, name := range sportNames {
+		g, playing := b.Contests[name]
+		var line string
+		if playing {
+			if g.Players[0] == b.playerID() {
+				if b.sportPlace(g.Players[0], name) && b.Entities[g.Players[0]].aware() && (g.Players[1] == "" || b.sportPlace(g.Players[1], name) && b.Entities[g.Players[1]].aware()) {
+					continue
+				}
+				g.Done, g.Quit = true, true
+			} else {
+				line = b.playContest(&g, "")
+			}
+		} else {
+			if t%5 != 0 {
+				continue
+			}
+			for n := 1; n <= b.townsfolkCount(); n++ {
+				id := b.TownsfolkID(n)
+				if int(seededSample(b.Seed, name+"/start/"+id, uint64(t))%1000) >= b.footballGatherChance(id) || !b.sportPlace(id, name) || !b.footballTime(id, t) || !b.sportFree(id, name, t) {
+					continue
+				}
+				other := b.sportPartner(id, name, t)
+				if other == "" && name != "darts" {
+					continue
+				}
+				g, line = b.startContest(id, other, name, t)
+				break
+			}
+			if g.Name == "" {
+				continue
+			}
+		}
+		id := g.Players[0]
+		effect := sportEffect(g, id, line)
+		effect.entity = b.Entities[id]
+		event := primary.child(primary.Sequence+uint64(len(events))+1, id, "spatial", effect.kind, effect.payload)
+		if err := b.applySpatial(&event, effect, clock); err != nil {
+			return nil, err
+		}
+		events = append(events, event)
+	}
+	return events, nil
+}

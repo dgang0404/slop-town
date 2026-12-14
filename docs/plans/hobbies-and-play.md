@@ -305,3 +305,11 @@ Each one should:
 - fit the era (the gym and entertainment plan's era rule).
 
 **Order.** The questions are which ones first, and whether courts, a green and a swimming pool join the town's places. Suggested: the ones that need no new place come first (darts and skittles at the pub, chess, children's street games, athletics and rugby on the field), then courts and a green, then water.
+
+## Step 12 — friendly darts at the pub
+
+Start on 301 and finish on exactly zero. Going past zero costs the visit of up to three throws. Coordination, perception and practice affect accuracy. Townsfolk choose their own games and targets. No money changes hands. The menu checks opening hours at the current time and includes destinations the character can see or remembers.
+
+On large seed 8, Down and Enter took me to the pub on Hazelnut Street after 11. Priya Nguyen played. I won in four visits with a single two. Tests cover practice for both players, score variation, restoring the position and rejecting duplicate players and invalid scores. A town can currently have only one game of the same sport running at once.
+
+Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.

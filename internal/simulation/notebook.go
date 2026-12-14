@@ -96,6 +96,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			effect.entity = b.Entities[event.ActorID]
 		}
 	}
+	if game := event.Payload.Contest; game != nil {
+		b.installContest(*game)
+	}
 	if event.Payload.Poker != nil {
 		b.installPoker(event.Payload.Poker, event.Tick) // holdem.go
 		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {

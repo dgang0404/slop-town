@@ -40,6 +40,11 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	if b.Mystery != nil && b.Mystery.FearTick > clock.Tick() {
 		return nil, fmt.Errorf("fear onset is in the future")
 	}
+	for _, game := range b.Contests {
+		if game.Started > clock.Tick() {
+			return nil, fmt.Errorf("game starts in the future")
+		}
+	}
 	if err := b.Validate(); err != nil {
 		return nil, err
 	}

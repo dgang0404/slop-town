@@ -189,11 +189,11 @@ func OpenTownSceneWithSetup(path string, scope simulation.Scope, seed int64, act
 
 // BakeryActions reads the current committed scene, including actions by other sessions.
 func TownActions(path string, scope simulation.Scope, actor string) ([]simulation.ActionOption, error) {
-	town, err := readTown(path, scope)
+	state, err := readTownState(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	return town.AvailableActions(scope, actor)
+	return state.Town.AvailableActionsAt(scope, actor, state.Clock.Tick())
 }
 
 // BakeryNotebook is a developer read of the selected actor's saved sightings.
@@ -579,21 +579,26 @@ func ReadTown(path string, scope simulation.Scope) (*simulation.Town, error) {
 }
 
 func readTown(path string, scope simulation.Scope) (*simulation.Town, error) {
+	state, err := readTownState(path, scope)
+	return state.Town, err
+}
+
+func readTownState(path string, scope simulation.Scope) (timelineState, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {
-		return nil, err
+		return timelineState{}, err
 	}
 	defer db.Close()
 	tx, err := db.Begin()
 	if err != nil {
-		return nil, err
+		return timelineState{}, err
 	}
 	defer tx.Rollback()
 	state, err := committedState(tx, scope, 4)
 	if err != nil {
-		return nil, err
+		return timelineState{}, err
 	}
-	return state.Town, nil
+	return state, nil
 }
 
 // BakeryReceipt looks up one committed request when resuming an explicit batch.

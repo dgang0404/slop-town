@@ -188,6 +188,7 @@ type EventPayload struct {
 	Occasion          *HobbyOccasion `json:",omitempty"` // A performance after this step (hobby_show.go).
 	Football          *Kickabout     `json:",omitempty"` // A kickabout after this step (football.go).
 	Cricket           *CricketMatch  `json:",omitempty"` // A game of cricket after this step (cricket.go).
+	Contest           *Contest       `json:",omitempty"`
 	Poker             *HoldemTable   `json:",omitempty"` // A hand of poker after this step (holdem.go).
 	Viewers           string         `json:",omitempty"` // Who saw this person where they met and knows them, space-separated (faces_met.go).
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
