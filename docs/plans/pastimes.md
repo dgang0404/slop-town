@@ -38,6 +38,11 @@ This plan says, for each place where people go to enjoy themselves, what happens
   - the game still takes its time in the town (a frame of skittles takes its minutes);
   - the player isn't asked anything along the way, so it's quick to play through. That's what a speed run wants.
 - **Practice still counts.** A rolled game grows the skill as a played one does, so nobody is punished for choosing it, and nobody gets more for it.
+- **No game window when the character plays.** It's the character playing, not the person, so the window doesn't open. The game is told in the story's words, as anything else the character does is, and the screen stays as it was. Switching to "let my character play" in the middle of a game closes the window.
+- **Easy to reach in game:**
+  - the choice is on the game's own menu, first or second line, with every game;
+  - the setting is one line on the main menu's settings, not buried;
+  - a short command works anywhere, `autoplay on` / `autoplay off`, and says which way it's now set.
 - **It's a setting as well as a choice:** `play games: by hand / let my character play / ask each time`, set at a new game ([new-game menu](roadmap.md), G1) and changeable any time. On hard, the setting is allowed too. It's about how to play, not how hard the game is.
 
 ## Why the arcade isn't real-time in the base game
@@ -185,6 +190,7 @@ Each is one branch with its own tests. The rules are tested like the card games:
 "We might need a mini game window in the UI, because we have chess and card games and all of this … we can probably use free art. The window shouldn't take up space on the screen when a mini game isn't being played. There should be an animation when it comes on the screen, and the screen reformats to fit it."
 
 - **One window for every full game and short play:** cards, chess, draughts, dominoes, bingo cards, the skittle diamond, the bowls green, the billiard table, the arcade machines and their high-score tables.
+- **Only when the person plays.** A game the character plays by roll opens no window ("Playing any game as a roll").
 - **Hidden when no game is on,** taking no space. When a game starts, it slides in with a short animation, and the rest of the screen (story, map, who's who) reflows to make room. When the game ends it slides away and the screen takes its room back.
 - **In the terminal:**
   - the window is a pane drawn with box characters, sized to the terminal;
