@@ -23,6 +23,7 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
   8. play games: by hand, let my character play, or ask each time;
   9. packs and bundles, ticked or not (the arts pack ticked by default);
   10. sound and animations.
+  11. **later, only once the web view has people drawn** (owner, 14 December 2026, and "I don't want to get distracted with art"): your look, from a seeded set of four sprites fitting the era, or "let the seed choose". Not before the art exists. Any art must be openly licensed ([decision 0004](../decisions/0004-free-and-open-content.md)).
 - **The preview** (the existing new-game preview, `preview.go`) shows what the seed made before the player commits: a few lines of the town's story, some of its people, the player's own life.
 - **"Start"** makes the town. The flags stay, for scripts, tests and servers, and set the same choices.
 - **A server** shows the same menu to its owner once, and players joining get the server's town.
