@@ -10,6 +10,7 @@ import (
 // Drawing someone into the talk makes them like you a little more. It is
 // one-way, and once they like you, having you at the table makes them readier.
 func TestDrawingSomeoneInWarmsThem(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 42)
 	if c.town.ContentVersion != latestTableVersion {
@@ -74,6 +75,7 @@ func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 
 // A reply that thanks the speaker makes them like the one who replied.
 func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	b := feelingsTown(t, 42).town
 	thanked := Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: guest, Dialogue: Exchange{Reply: "Thanks for telling me."}}}
@@ -104,6 +106,7 @@ func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 }
 
 func TestSavedAffectionIsChecked(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	for _, tc := range []struct {

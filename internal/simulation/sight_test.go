@@ -10,6 +10,7 @@ import (
 // for every character and every entity, turn after turn, across towns where
 // people walk, hide, open doors, sit at tables and go home.
 func TestSightMatchesTheScene(t *testing.T) {
+	t.Parallel()
 	checks := 0
 	for _, setup := range []TownSetup{
 		townCatalog(TownSetup{Practice: true}),

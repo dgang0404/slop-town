@@ -9,6 +9,7 @@ import (
 )
 
 func TestKneadPhrasesSeed42(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	if !c.town.sized() || c.town.Phrases["knead-dense"] == "" || c.town.Phrases["long-finish-kneading"] == "" {
 		t.Fatal("missing saved action phrases", c.town.ContentVersion, c.town.Phrases)

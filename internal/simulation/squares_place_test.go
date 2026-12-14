@@ -9,6 +9,7 @@ import (
 // The square view says what kind of place the character is in, and marks
 // the graveyard's gate and a grave, so a client needn't read the wording.
 func TestSquaresNameThePlace(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(6) {
 		c := mysteryTown(t, seed)
 		b := c.town

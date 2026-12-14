@@ -24,6 +24,7 @@ func waitUntil(t *testing.T, c *Coordinator, name string, done func() bool) bool
 // Nobody asked, the culprit keeps the weapon at home; and an older town's
 // culprit fears nobody.
 func TestNoFearUnasked(t *testing.T) {
+	t.Parallel()
 	c, found := untilFound(t, 1)
 	if !found {
 		t.Skip("no crime in seed 1")
@@ -59,6 +60,7 @@ func nearerTheEnd(c *Coordinator) {
 // culprit if they saw them too, tells it when asked about last night, and
 // it's a moment of their story.
 func TestSeeingTheFall(t *testing.T) {
+	t.Parallel()
 	saw := 0
 	for seed := range int64(30) {
 		c := mysteryTown(t, seed)
@@ -107,6 +109,7 @@ func TestSeeingTheFall(t *testing.T) {
 }
 
 func TestBrokenFearIsRejected(t *testing.T) {
+	t.Parallel()
 	c, found := untilFound(t, 1)
 	if !found {
 		t.Skip("no crime in seed 1")

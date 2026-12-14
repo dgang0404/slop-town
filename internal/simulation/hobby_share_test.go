@@ -19,6 +19,7 @@ func remember(b *Town, id string, entry NotebookEntry) {
 }
 
 func TestAskOrInviteAfterPractice(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	neighbour := b.TownsfolkID(1)
@@ -81,6 +82,7 @@ func TestAskOrInviteAfterPractice(t *testing.T) {
 }
 
 func TestAHobbyMeetingCanBeMissed(t *testing.T) {
+	t.Parallel()
 	meet := func(playerComes, neighbourComes bool) (Result, *Town, string) {
 		t.Helper()
 		c := townOf(t, 42, TownVillage, 0, nil)
@@ -144,6 +146,7 @@ func TestAHobbyMeetingCanBeMissed(t *testing.T) {
 }
 
 func TestHobbyInvitationsFollowNature(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -220,6 +223,7 @@ func TestHobbyInvitationsFollowNature(t *testing.T) {
 }
 
 func TestHobbyShareRestores(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	neighbour := b.TownsfolkID(1)

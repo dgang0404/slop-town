@@ -7,6 +7,7 @@ import "testing"
 // without being told; others' conversations don't, and older towns keep
 // the whole stretch.
 func TestTalkEndsAQuietStretch(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, _ := unrelated(t, b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
@@ -39,6 +40,7 @@ func TestTalkEndsAQuietStretch(t *testing.T) {
 
 // From version 237 lying down to sleep ends a quiet stretch, untold.
 func TestSleepEndsAQuietStretch(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
 	events := []Event{
@@ -68,6 +70,7 @@ func TestSleepEndsAQuietStretch(t *testing.T) {
 // “the day” (the large town's first day: the café and the tailor's, then
 // home). A stretch from the start of the story is still a day.
 func TestQuietAfterAMorningOutIsntTheDay(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, _ := unrelated(t, b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })

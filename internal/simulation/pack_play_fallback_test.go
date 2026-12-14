@@ -5,6 +5,7 @@ import "testing"
 
 // Pack-only play stages and lines use JSON text when SQLite has no optional row.
 func TestPackOnlyPlayStageUsesJSONFallback(t *testing.T) {
+	t.Parallel()
 	packPlay := Play{
 		ID: "pack-proof-play", Name: "Pack Proof", Themes: []string{ThemeDeath},
 		Stages: []Stage{{Title: "Pack-only stage", Beats: []string{BeatMet}, Lines: []Epigraph{

@@ -35,6 +35,7 @@ type Scene struct {
 	HomeHost      string           // Whose place the observer stays in, if it isn't their own.
 	Places        []string         // Places the observer has been into, for fast travel.
 	TownMap       *TownMap         // The town's streets and the places on them the observer knows (town_map.go).
+	Game          *GameBoard       // The card game the observer is seated at, as they see it (game_board.go).
 	FastTravel    bool             // Whether this level allows fast travel.
 	Tasks         []string         // Requests the observer has heard and not yet done.
 	DoneTasks     []string         // Requests the observer brought what was asked for (everyday.go).
@@ -171,6 +172,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.HomeStory = s.Town.HomeStory(actorID)
 	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
 	scene.TownMap = s.Town.townMap(actorID) // town_map.go
+	scene.Game = s.Town.gameBoard(actorID)  // game_board.go
 	for _, h := range s.Town.Entities[actorID].Hobbies {
 		scene.Hobbies = append(scene.Hobbies, s.Town.phrase("hobby-"+h.Kind, h.Kind))
 	}

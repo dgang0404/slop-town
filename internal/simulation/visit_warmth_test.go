@@ -7,6 +7,7 @@ import "testing"
 // each half hour for each visitor, so a long visit counts for more. A talk
 // that isn't a visit warms nobody this way.
 func TestAVisitWarmsTheVisited(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 8, TownTown, 0, nil)
 	b := c.town
 	ids := b.townsfolkIDs()
@@ -64,6 +65,7 @@ func TestAVisitWarmsTheVisited(t *testing.T) {
 // people are on their guard and warm people trusting; most of the street,
 // a seeded quarter to third, is enough to be trusted by it.
 func TestFriendshipsHoldAndWatchfulness(t *testing.T) {
+	t.Parallel()
 	b := townOf(t, 9, TownTown, 0, nil).town
 	steps, trustSteps, apart := map[int]bool{}, map[int]bool{}, false
 	for _, id := range b.townsfolkIDs() {

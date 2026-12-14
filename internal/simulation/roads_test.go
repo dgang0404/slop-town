@@ -184,6 +184,7 @@ func untilFoundIn(t *testing.T, c *Coordinator) (*Coordinator, bool) {
 }
 
 func TestEveryRoadSolvesItsShare(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("the road check plays each town three times")
 	}

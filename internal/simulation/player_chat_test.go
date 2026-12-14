@@ -11,6 +11,7 @@ import (
 // Leave a stranger at the end of their walk. They get the ordinary seeded
 // chance to say hello, and the player can take a different turn instead.
 func TestTownspersonOpensPlayerChat(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	b := c.town
 	var id string
@@ -61,6 +62,7 @@ func TestTownspersonOpensPlayerChat(t *testing.T) {
 }
 
 func TestPlayerChatOpportunity(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	b := c.town
 	wait := Proposal{Action: ActionWait}
@@ -115,6 +117,7 @@ func TestPlayerChatOpportunity(t *testing.T) {
 // A familiar face approaches from farther down the street. The player can
 // answer the actual question, and only their own next command does so.
 func TestAnswerPlayerCheckIn(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	b := c.town
 	id := b.TownsfolkID(1)

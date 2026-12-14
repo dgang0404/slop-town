@@ -8,6 +8,7 @@ import (
 )
 
 func TestHarvestAtThePlanter(t *testing.T) {
+	t.Parallel()
 	const planter, player, baker, porter = "town/mint", "town/player", "town/baker", "town/porter"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

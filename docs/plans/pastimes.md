@@ -80,6 +80,7 @@ This replaces the arcade pack below. The real-time arcade is in the base game.
     | The crane | Steer a claw over the prizes and drop it. | fifties on | Yes: what's under the claw is told. |
     | Fortune machine | A coin, and a seeded card with a vague fortune. Not a game, but every arcade has one. | twenties on | Yes. |
 
+  - **Two-player machines in multiplayer** (owner, 14 December 2026): table tennis for two, and brick wall taken in turns or side by side, can be played by two players at the same machine on a server, as well as against a townsperson. It follows the multiplayer plan's rule that each player sees only their own character's view; the machine's screen is something both can see (multiplayer comes after single player, on the owner's own server).
   - **Left out on purpose:**
     - falling-block puzzles and maze-chase games, whose best-known versions are guarded by their owners closely enough that even a look-alike is a risk;
     - anything violent beyond bopping moles;
@@ -256,3 +257,40 @@ Each is one branch with its own tests. The rules are tested like the card games:
   - the animation can be turned off (`animations off`), and is off by default when the terminal says motion should be reduced;
   - Up/Down + Enter work the same with it open or closed.
 - **The simulation stays out of it.** The game's state is already an observation (hands, board, scores) that the character can see. The window only draws that observation, as the map draws the street (`cmd/sloptown` and the client, not `internal/simulation`).
+
+## Built: the game window and letting the character play, for the card games (14 December 2026)
+
+**The game window:**
+- **The simulation** (`game_board.go`) gives a client the card game the character is seated at, as they see it: the seats, whose turn it is, who folded, their own hand, the cards face up, a bridge dummy once shown, the pot, trumps and the score.
+  - Nobody else's hand is included, and someone watching gets no board.
+  - `TestGameBoardShowsOnlyWhatTheCharacterSees` checks this.
+- **In the terminal** (`cmd/sloptown/game_window.go`):
+  - sitting down to poker, euchre or bridge prints "The poker table opens.", then a framed board after each turn that changes it: seats with ▸ for whose turn, "Your hand: A♠ 10♦", the cards on the table, the pot;
+  - "The game window closes." is printed when the game ends;
+  - in a real terminal it draws in a line at a time, and `animations off` (or `SLOPTOWN_ANIMATIONS=off`) stops that;
+  - `TestGameWindowText` checks the frame.
+- **In the web view:**
+  - a card-table panel slides in and the map and actions columns shrink to make room; it slides away when the game ends;
+  - cards are drawn as cards, with labels a screen reader reads ("ace of spades"), and the page announces the window opening and closing;
+  - with reduced motion asked for, there's no animation.
+
+**Letting the character play** (`autoplay.go`):
+- Every card game's numbered lines end with "Let my character play." It's last, so the numbers players know don't move, and it's on the arrow-key menu for poker.
+- Choosing it plays the rest of the hand with the character's turns chosen by the townsfolk's own rules (intellect, cards skill, the seed). It's told in a seeded line and how the hand ended.
+- `autoplay on` has the character play every game, starting at the deal. `autoplay off` gives the cards back.
+- No game window opens while the character plays, and one that's open closes.
+- `TestLetMyCharacterPlay` checks that:
+  - it's the last line and on the menu;
+  - the hand plays out;
+  - no money is made or lost, and the reserve is kept.
+
+**A bug found on the way:** in every town, the player's next poker command after the deal failed with "invalid walking route". Being pulled up to a card table moved the player without counting the step. Coming up to the table is now a step walked, for poker, euchre and bridge (`toTable`, cards.go).
+
+**Played live:** seed 42, large, easy. A hand of poker by hand, with the window opening, updating and closing. A hand by "Let my character play". A hand with `autoplay on`, which opened no window.
+
+**Still to do:**
+- the window for later games (draughts, skittles);
+- the arcade machines;
+- the music.
+
+**Checked (14 December 2026):** the full suite passed, with an unchanged smoke hash. The euchre printout was read and recorded again: "Let my character play." ends every menu, and the window opens with the first hand, draws the board each turn and closes after the last line.

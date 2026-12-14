@@ -18,6 +18,7 @@ func eggsIn(b *Town, holder string) int {
 }
 
 func TestTheCoopLaysEachMorning(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	coop := b.coopID()
@@ -59,6 +60,7 @@ func TestTheCoopLaysEachMorning(t *testing.T) {
 }
 
 func TestEatingAnEggCracksItOpen(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion}
 	if got := b.eatLine(SpatialEntity{Name: "bacon egg", Egg: "pig"}); got != "You crack open the bacon egg and eat the rashers of bacon inside." {
 		t.Fatal(got)
@@ -72,6 +74,7 @@ func TestEatingAnEggCracksItOpen(t *testing.T) {
 }
 
 func TestCountWords(t *testing.T) {
+	t.Parallel()
 	for in, want := range map[string]string{"bacon egg": "bacon eggs", "box": "boxes", "berry": "berries", "key": "keys"} {
 		if Plural(in) != want {
 			t.Fatal(in, Plural(in))
@@ -85,6 +88,7 @@ func TestCountWords(t *testing.T) {
 // In a sized town, each town's coop keeps its own three animals, and
 // their eggs hold many dishes, each named for what's inside.
 func TestManyKindsOfEgg(t *testing.T) {
+	t.Parallel()
 	names, coops := map[string]bool{}, map[string]bool{}
 	for seed := range int64(6) {
 		b := townWith(t, seed, TownVillage, 0, -1, nil).town

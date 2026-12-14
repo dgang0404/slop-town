@@ -12,6 +12,7 @@ import (
 // A shop the player has been into goes on the town map, numbered on its
 // street, and fast travel takes them back to its door (town_map.go).
 func TestTownMap(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c, err := townCatalog(TownSetup{Difficulty: Easy, Practice: true, SecondTable: true, MinuteClock: true, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns,
 		PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,

@@ -35,6 +35,7 @@ func familyTown(t *testing.T) *Coordinator {
 // The seed makes households: some live alone, some date, some are married,
 // some have children. Families share a home and a family name.
 func TestFamiliesFromTheSeed(t *testing.T) {
+	t.Parallel()
 	kinds := map[string]int{}
 	for seed := range int64(30) {
 		b := townWith(t, seed, TownTown, 0, -1, nil).town
@@ -93,6 +94,7 @@ func TestFamiliesFromTheSeed(t *testing.T) {
 // family's affection fades no further than fond, and anyone else's fades as
 // it always has.
 func TestFamilyBonds(t *testing.T) {
+	t.Parallel()
 	c := familyTown(t)
 	b := c.town
 	var spouse, child, date string
@@ -140,6 +142,7 @@ func TestFamilyBonds(t *testing.T) {
 
 // A tampered family is rejected.
 func TestBrokenFamilyIsRejected(t *testing.T) {
+	t.Parallel()
 	find := func(b *Town, ok func(SpatialEntity) bool) string {
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			if ok(b.Entities[b.TownsfolkID(n)]) {

@@ -11,6 +11,7 @@ import (
 // Beside the table on seed 42, the player cuts in each time the table talks.
 // A seeded roll weighted by readiness decides each one, and both outcomes come up.
 func TestCuttingInOnTheTable(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
@@ -92,6 +93,7 @@ func TestCuttingInOnTheTable(t *testing.T) {
 // Cutting in is only on offer just after the table spoke, outside an
 // introverted moment, and in version 43 towns.
 func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
@@ -174,6 +176,7 @@ func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 
 // An irritated speaker is a step harder to cut in on.
 func TestIrritationHoldsTheFloor(t *testing.T) {
+	t.Parallel()
 	const player, clerk = "town/player", "town/clerk"
 	c := feelingsTown(t, 42)
 	b := c.town

@@ -25,6 +25,7 @@ func talkOvers(t *testing.T, b *Town, player string, ticks int64) (n int) {
 // A calm table never talks over the player. Once the guest is irritated, or
 // someone there is at 8 or more, it can.
 func TestWhoTalksOverThePlayer(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -59,6 +60,7 @@ func TestWhoTalksOverThePlayer(t *testing.T) {
 // On seed 42 the player cuts in on the guest at 7:05, which irritates them.
 // Asking the table afterwards, the guest soon talks over the player.
 func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
@@ -114,6 +116,7 @@ func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 // A player at 6 or more who is talked over is irritated, which they feel and
 // the table can see.
 func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)

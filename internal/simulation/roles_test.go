@@ -12,6 +12,7 @@ import (
 // A large town's helpers each have a role from the catalog, and say so when
 // asked what they do (roles.go).
 func TestPlaceRoles(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	b := c.town
 	roles, helpers := map[string]int{}, 0

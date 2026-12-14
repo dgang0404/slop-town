@@ -12,6 +12,7 @@ import (
 // furthest wins, and on a tie the one the character's hope names; a stage that
 // asks for the same person waits for them; tragedies need their theme.
 func TestRecognisingAPlay(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, o := unrelated(t, b)
 	beat := func(tick int64, kind, with, feeling string) Beat {
@@ -61,6 +62,7 @@ func TestRecognisingAPlay(t *testing.T) {
 // Solving a mystery follows Hamlet to the end: a death, questions, the
 // conscience caught, the truth named. The journal opens a chapter for each.
 func TestTheMysteryIsHamlet(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found {
@@ -106,6 +108,7 @@ func TestTheMysteryIsHamlet(t *testing.T) {
 // After a stage is reached, the day's line comes from the play on some days,
 // and never before that stage's day is over.
 func TestThePlayOpensTheDays(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	for i := range 40 {
 		if c.town.inPlace(c.town.Entities[player].Placement.Cell, c.town.InteriorID) {
@@ -145,6 +148,7 @@ func TestThePlayOpensTheDays(t *testing.T) {
 
 // A pack can add a play; broken plays are rejected.
 func TestPacksAndBrokenPlays(t *testing.T) {
+	t.Parallel()
 	romeo := Play{ID: "midsummer", Name: "A Midsummer Night's Dream", Themes: []string{ThemeDeath}, Stages: []Stage{
 		{Title: "Crossed paths", Beats: []string{BeatMet}},
 		{Title: "Feelings astray", Beats: []string{"felt:" + feelIrritated}, Same: true},
@@ -179,6 +183,7 @@ func TestPacksAndBrokenPlays(t *testing.T) {
 // them and then their death follows the lovers' tragedy; a death of anyone
 // else doesn't part them.
 func TestRomeoAndJuliet(t *testing.T) {
+	t.Parallel()
 	b := mysteryTown(t, 0).town
 	a, o := unrelated(t, b)
 	romeo := plays[slices.IndexFunc(plays, func(p Play) bool { return p.ID == "romeo-and-juliet" })]

@@ -10,6 +10,7 @@ import (
 // Charm and intellect make a lie slip less often; at twenty between them it
 // never does.
 func TestTellingALieWell(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	liar := b.TownsfolkID(1)
 	count := func(charm, intellect int) int {
@@ -31,6 +32,7 @@ func TestTellingALieWell(t *testing.T) {
 // A slip is seen by someone sharp-eyed enough, and more easily by someone who
 // knows or likes the liar.
 func TestSpottingASlip(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, liar := unrelated(t, b)
 	withTraits(b, a, func(e *SpatialEntity) { e.Perception, e.Affection, e.AffectionFade, e.KnownBefore = 5, nil, nil, nil })
@@ -56,6 +58,7 @@ func TestSpottingASlip(t *testing.T) {
 // away: it is told, kept in the notebook and journal, and costs them a step
 // of the player's trust. A culprit who lies perfectly never slips.
 func TestTheCulpritsFaceSlips(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found {
@@ -113,6 +116,7 @@ func TestTheCulpritsFaceSlips(t *testing.T) {
 
 // A glance away in an older town is rejected.
 func TestOldTownsDontSlip(t *testing.T) {
+	t.Parallel()
 	old := feelingsTown(t, 42).town
 	if old.Notebooks == nil {
 		old.Notebooks = map[string][]NotebookEntry{}

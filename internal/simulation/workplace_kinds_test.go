@@ -9,6 +9,7 @@ import (
 )
 
 func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
+	t.Parallel()
 	kinds := map[string]bool{}
 	for seed := range int64(24) {
 		b := townWith(t, seed, TownVillage, 0, -1, nil).town
@@ -41,6 +42,7 @@ func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
 }
 
 func TestEveryStartStillHasReachableFood(t *testing.T) {
+	t.Parallel()
 	prefix := "town/"
 	for seed := range int64(24) {
 		for _, size := range []string{TownVillage, TownTown} {

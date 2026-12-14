@@ -8,6 +8,7 @@ import (
 )
 
 func TestMintGrowsOnTownTime(t *testing.T) {
+	t.Parallel()
 	const mint, player, baker = "town/mint", "town/player", "town/baker"
 	scope := Scope{"town", "main"}
 	for _, seed := range []int64{42, 43, 44} {
@@ -88,6 +89,7 @@ func TestMintGrowsOnTownTime(t *testing.T) {
 }
 
 func TestRestorePlantGrowth(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestJournalProsePhrasesSeed42(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	if !c.town.sized() || c.town.Phrases["journal-wait"] == "" {
 		t.Fatal("missing journal prose phrases", c.town.ContentVersion)

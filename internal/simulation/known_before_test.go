@@ -18,6 +18,7 @@ func townOn(t *testing.T, level string, secondTable bool) *Coordinator {
 // On easy the player has a history in town: everyone knows them, and they
 // know everyone, without any introductions.
 func TestOnEasyEveryoneKnowsThePlayer(t *testing.T) {
+	t.Parallel()
 	const player, baker, guest = "town/player", "town/baker", "town/guest"
 	c := townOn(t, Easy, true)
 	b := c.town
@@ -55,6 +56,7 @@ func TestOnEasyEveryoneKnowsThePlayer(t *testing.T) {
 // On medium the workers know the player and the player knows them; the
 // guest and the clerk are strangers.
 func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	b := townOn(t, Medium, true).town
 	workers := []string{"town/baker", "town/porter"}
@@ -76,6 +78,7 @@ func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
 // From hard up the player starts as a stranger, except on super hard to the
 // resident whose basement they stay in.
 func TestFromHardThePlayerIsAStranger(t *testing.T) {
+	t.Parallel()
 	for _, level := range []string{Hard, SuperHard, SuperDuperDuperDuperHard} {
 		b := townOn(t, level, true).town
 		host := ""
@@ -98,6 +101,7 @@ func TestFromHardThePlayerIsAStranger(t *testing.T) {
 
 // A history is only valid with the people the level allows, and only with actors.
 func TestHistoryIsValidated(t *testing.T) {
+	t.Parallel()
 	b := townOn(t, Hard, false).town
 	p := b.Entities["town/player"]
 	p.KnownBefore = []string{"town/baker"}

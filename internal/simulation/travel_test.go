@@ -24,6 +24,7 @@ func trip(t *testing.T, c *Coordinator, label string, target string) []Result {
 // From the street, one trip opens the bakery door, crosses the doorway and
 // goes in; another goes back out to the street. Each step is a turn.
 func TestGoIntoTheTownInOneCommand(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true, Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
@@ -59,6 +60,7 @@ func TestGoIntoTheTownInOneCommand(t *testing.T) {
 // Someone speaking to the traveller pauses the trip; otherwise it goes on
 // until it arrives.
 func TestATripPausesWhenSomeoneSpeaks(t *testing.T) {
+	t.Parallel()
 	c, _ := (TownSetup{Practice: true, Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	b := c.town
 	p := Proposal{Action: ActionGoInto, Args: ActionArgs{Target: b.InteriorID}}

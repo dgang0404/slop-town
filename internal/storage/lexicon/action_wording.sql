@@ -1810,3 +1810,10 @@ INSERT INTO pattern VALUES ('recap-beat-plant_watered','I watered a plant.');
 INSERT INTO pattern VALUES ('recap-beat-plant_harvested','I gathered a sprig.');
 INSERT INTO pattern VALUES ('recap-beat-item_given','I gave {who} a gift.');
 INSERT INTO pattern VALUES ('recap-beat-item_eaten','I had something to eat.');
+
+-- Letting the character play a card game (autoplay.go).
+INSERT INTO pattern VALUES
+ ('game-auto-choice','Let my character play.'),
+ ('game-auto-1','You play on instinct.'),
+ ('game-auto-2','You stop thinking it over and let your hands play.'),
+ ('game-auto-3','You play the way you always do, by feel.');

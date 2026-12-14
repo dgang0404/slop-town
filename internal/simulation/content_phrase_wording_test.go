@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestPackEpigraphPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"murder", 1}, Epigraphs: &ListEdit[Epigraph]{
 		Mode:    ListAdd,
 		Entries: []Epigraph{{"murder-most-foul", "Murder most foul, as in the best it is.", "Hamlet, Act 1, Scene 5"}},
@@ -31,6 +32,7 @@ func TestPackEpigraphPhrasesLoadFromCatalog(t *testing.T) {
 }
 
 func TestPackGoalPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"hedge", 1}, Goals: &ListEdit[Goal]{
 		Entries: []Goal{{
 			ID: "old-charms", Name: "learning the old charms",

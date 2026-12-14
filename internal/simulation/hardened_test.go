@@ -6,6 +6,7 @@ import "testing"
 // In a town with death, each death heard of lowers mood a step less than the
 // last, from each person's own first fall (death_hits.go), three times at most; a town without death never hardens anyone.
 func TestHardenedByTragedy(t *testing.T) {
+	t.Parallel()
 	c := mysteryTown(t, 1)
 	b := c.town
 	a, o := unrelated(t, b)

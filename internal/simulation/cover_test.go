@@ -8,6 +8,7 @@ import (
 )
 
 func TestCrateScreensAResidentFromOneSide(t *testing.T) {
+	t.Parallel()
 	const player, baker, customer = "town/player", "town/baker", "town/customer"
 	const crate, door, spoon = "town/object-1", "town/door", "town/object-2"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
@@ -84,6 +85,7 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 }
 
 func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
+	t.Parallel()
 	const player, crate = "town/player", "town/object-1"
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
@@ -119,6 +121,7 @@ func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
 }
 
 func TestRestoreChecksCover(t *testing.T) {
+	t.Parallel()
 	const player, crate, spoon = "town/player", "town/object-1", "town/object-2"
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {

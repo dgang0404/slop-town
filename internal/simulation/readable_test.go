@@ -10,6 +10,7 @@ import (
 // Front doors carry the family's name, with the number when two households
 // share it.
 func TestDoorsCarryTheFamilyName(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(10) {
 		b := townWith(t, seed, TownTown, 0, -1, nil).town
 		names := map[string]bool{}
@@ -36,6 +37,7 @@ func TestDoorsCarryTheFamilyName(t *testing.T) {
 // A wait stops for someone who comes close, new in view or walking up, not
 // for someone appearing far down the street.
 func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	someone := b.TownsfolkID(1)

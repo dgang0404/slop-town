@@ -11,6 +11,7 @@ import (
 // A shout for help is heard within earshot, and an officer who hears it
 // comes and asks what the trouble is; then they go back to their day.
 func TestShoutForHelp(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	for minute := range 2*60 + 20 { // To 9:20, the station open and its officers about.

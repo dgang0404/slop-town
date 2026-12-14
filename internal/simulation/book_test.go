@@ -10,6 +10,7 @@ import (
 // Hamlet's stages as chapters, each day told in a few lines, the last day so
 // far; the same game makes the same book.
 func TestTheBookOfAMystery(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found {
@@ -56,6 +57,7 @@ func TestTheBookOfAMystery(t *testing.T) {
 
 // A town without the narrator has no book.
 func TestNoBookWithoutTheNarrator(t *testing.T) {
+	t.Parallel()
 	old := feelingsTown(t, 42)
 	if book, err := old.BookOf(player); err != nil || len(book.Chapters) != 0 {
 		t.Fatal(book, err)

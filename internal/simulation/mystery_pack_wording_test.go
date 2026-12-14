@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestMysteryPackPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := mysteryTown(t, 42).town
 	if !b.sized() || b.Phrases["weapon-harm-rolling-pin"] == "" || b.Phrases["motive-debt"] == "" {
 		t.Fatal("missing mystery pack phrases", b.ContentVersion)

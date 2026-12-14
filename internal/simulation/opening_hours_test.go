@@ -9,6 +9,7 @@ import (
 // The bakery closes at 18:00 on town time. The workers sit in the back until
 // it opens at 7:00, and nobody checks in overnight.
 func TestTheTownKeepsOpeningHours(t *testing.T) {
+	t.Parallel()
 	const closing, opening = 660, minutesPerDay // 18:00 on day one, 7:00 on day two.
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -84,6 +85,7 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 // On town time a knead counts as practice only once the dough from the last
 // counted knead has had an hour to rise.
 func TestKneadsCountOnceAnHour(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

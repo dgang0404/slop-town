@@ -44,6 +44,7 @@ func tellClerk(t *testing.T, c *Coordinator) {
 // From version 37 outgoing level is a chance. The same seeded roll decides each
 // time, so the clerk usually answers first but sometimes lets the guest speak.
 func TestSpeakingUpIsASeededChance(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
 	if c.town.ContentVersion != latestTableVersion || c.town.Entities[clerk].Outgoing != 7 {
@@ -92,6 +93,7 @@ func TestSpeakingUpIsASeededChance(t *testing.T) {
 
 // Two towns from the same seed that take the same steps hear the same answers.
 func TestSpeakingUpIsTheSameForTheSameHistory(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	run := func() []string {
 		c := secondTableTown(t, true)

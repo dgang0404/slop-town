@@ -8,6 +8,7 @@ import (
 )
 
 func TestReliefDuringResidentsBreaks(t *testing.T) {
+	t.Parallel()
 	for _, leave := range []bool{false, true} {
 		c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
@@ -51,6 +52,7 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 }
 
 func TestReliefFromPlayersOwnRest(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
@@ -81,6 +83,7 @@ func TestReliefFromPlayersOwnRest(t *testing.T) {
 }
 
 func TestRestoreInvalidRelief(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

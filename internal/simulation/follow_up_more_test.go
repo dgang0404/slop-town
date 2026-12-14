@@ -9,6 +9,7 @@ import (
 // The dead are asked about in the past, and a lie or a wedding can be asked
 // about too.
 func TestFollowingTheThreadFurther(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	guest, lina := "town/guest", b.TownsfolkID(1)

@@ -43,6 +43,7 @@ func solvedTown(t *testing.T) *Coordinator {
 // Right on all three, the mystery is solved: the mod's line tells it, the
 // chronicle records it, and nobody can accuse anyone after.
 func TestAccusingRightly(t *testing.T) {
+	t.Parallel()
 	c := solvedTown(t)
 	m := *c.town.Mystery
 	weapon := c.town.Entities[m.Weapon].Name
@@ -67,6 +68,7 @@ func TestAccusingRightly(t *testing.T) {
 // Wrong, the accused trusts the accuser less; on hard, the second wrong guess
 // lets the culprit get away. Right person in the wrong place is still wrong.
 func TestAccusingWrongly(t *testing.T) {
+	t.Parallel()
 	c := solvedTown(t)
 	m := *c.town.Mystery
 	weapon := c.town.Entities[m.Weapon].Name
@@ -107,6 +109,7 @@ func TestAccusingWrongly(t *testing.T) {
 // Nobody can accuse before the body is found, from across the street, or
 // with something that isn't in town.
 func TestAccusingNeedsACause(t *testing.T) {
+	t.Parallel()
 	early := mysteryTown(t, 0)
 	m := *early.town.Mystery
 	weapon := early.town.Entities[m.Weapon].Name
@@ -133,6 +136,7 @@ func TestAccusingNeedsACause(t *testing.T) {
 
 // The difficulty sets the wrong guesses; tampering is rejected.
 func TestAccusationRules(t *testing.T) {
+	t.Parallel()
 	for level, want := range map[string]int{Easy: 0, Medium: 3, "": 3, Hard: 2, "kinda-hard": 2, SuperHard: 1, SuperDuperDuperDuperHard: 1} {
 		if got := WrongGuesses(level); got != want {
 			t.Fatal(level, got, want)

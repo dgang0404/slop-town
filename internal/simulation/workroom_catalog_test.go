@@ -8,6 +8,7 @@ import (
 )
 
 func TestWorkroomUsesCatalogStartingRoom(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Workroom: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

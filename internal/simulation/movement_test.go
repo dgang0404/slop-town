@@ -39,6 +39,7 @@ func submitUnchanged(t *testing.T, c *Coordinator, actor string, p Proposal) Res
 }
 
 func TestTownDoorWalk(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		seed int64
 		row  int
@@ -115,6 +116,7 @@ func TestTownDoorWalk(t *testing.T) {
 }
 
 func TestTownMovementLimits(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	const actor = "town/player"
 	// From (1,0) the north edge, east wall and diagonally adjacent door are all unreachable.
@@ -153,6 +155,7 @@ func TestTownMovementLimits(t *testing.T) {
 }
 
 func TestTownResidentAtDoor(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	const resident = "town/baker"
 	c.town.Entities[resident] = c.town.Entities["town/player"]

@@ -9,6 +9,7 @@ import (
 // Searching a room may turn up smaller details across it, by perception,
 // never for certain, and keeps what it finds.
 func TestSearchingARoomFindsSmallerDetails(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	seat, picture := b.Home.FloorID+"/seat", b.Home.FloorID+"/living-wall"

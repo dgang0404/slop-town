@@ -11,6 +11,7 @@ import (
 // and whether it's the first of its kind; a kept feeling is told with the
 // beat it was about, not again.
 func TestWeighingBeats(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, o := unrelated(t, b)
 	victim := b.TownsfolkID(3)
@@ -59,6 +60,7 @@ func TestWeighingBeats(t *testing.T) {
 // Three hours or more without a beat fold into one quiet moment: which part
 // of the day, and where the character spent most of it.
 func TestQuietStretches(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, _ := unrelated(t, b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
@@ -107,6 +109,7 @@ func TestQuietStretches(t *testing.T) {
 // In a played village, the story is in order, every quiet stretch is three
 // hours or more, and the same game tells the same story.
 func TestAPlayedStory(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	waitMinutes(t, c, minutesPerDay, "day")
 	story, err := c.StoryOf(player)
@@ -141,6 +144,7 @@ func TestAPlayedStory(t *testing.T) {
 // A goal saved before goals had touches encodes as it did, so saves made then
 // still load as canonical.
 func TestOldGoalsStayCanonical(t *testing.T) {
+	t.Parallel()
 	data, err := json.Marshal(Goal{ID: "x", Name: "x", Hope: "a", Pull: "b", Done: "c"})
 	if err != nil || strings.Contains(string(data), "Touches") {
 		t.Fatal(string(data), err)
@@ -148,6 +152,7 @@ func TestOldGoalsStayCanonical(t *testing.T) {
 }
 
 func TestBusyMorningRecallsOnlyPersonalEvents(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownLarge, 0, -1, nil).town
 	b.Notebooks = make(map[string][]NotebookEntry)
 	me, friend, other := b.playerID(), b.TownsfolkID(1), b.TownsfolkID(2)

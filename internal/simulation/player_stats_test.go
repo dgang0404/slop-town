@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestSizedTownDrawsPlayerStatsFromTheSeed(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	player := b.Entities[b.playerID()]
 	if player.Strength == startingStrength(b.Difficulty) && player.Intellect == startingIntellect(b.Difficulty) {

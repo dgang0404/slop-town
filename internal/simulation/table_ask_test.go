@@ -8,6 +8,7 @@ import (
 )
 
 func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
+	t.Parallel()
 	const player, clerk = "town/player", "town/clerk"
 	c := secondTableTown(t, true)
 	ask := func(id string, line SpeechLine) Result {
@@ -119,6 +120,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 }
 
 func TestNoTableInAnOrdinaryTown(t *testing.T) {
+	t.Parallel()
 	c := secondTableTown(t, false)
 	if choices, err := c.TableChoices("town/player"); err != nil || choices != nil {
 		t.Fatal(choices, err)

@@ -13,6 +13,7 @@ import (
 // nothing indoors; those who love bugs look on the field, the creeped-out never; and the
 // save restores (bugs.go).
 func TestLookingForBugs(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	b := c.town
 	if n := len(b.Bugs); n < bugsLeast || n > bugsMost {

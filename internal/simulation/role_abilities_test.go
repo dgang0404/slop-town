@@ -8,6 +8,7 @@ import (
 )
 
 func TestPlayerRoleNudgesStartingAbilities(t *testing.T) {
+	t.Parallel()
 	roles := map[string]bool{}
 	for seed := int64(1); seed <= 24; seed++ {
 		b := townWith(t, seed, TownVillage, 0, -1, nil).town

@@ -11,6 +11,7 @@ import (
 // Grief and sympathy differ by person: the ways of grieving lean on nature
 // but aren't fixed by it, and the words of sympathy come from the speaker.
 func TestGriefDiffersByPerson(t *testing.T) {
+	t.Parallel()
 	ways := map[string]int{}
 	words := map[string]bool{}
 	type lean struct{ way, of int }
@@ -58,6 +59,7 @@ func TestGriefDiffersByPerson(t *testing.T) {
 // of sympathy once each, are answered in the bereaved's own way, and go on
 // with their day. Both remember it.
 func TestTownsfolkCallOnTheBereaved(t *testing.T) {
+	t.Parallel()
 	called, replies := 0, map[string]bool{}
 	for seed := range int64(8) {
 		c, found := untilFound(t, seed)

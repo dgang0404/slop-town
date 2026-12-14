@@ -13,6 +13,7 @@ import (
 // further than the officer's own level, hears of fights, and takes in
 // whoever started one.
 func TestJoinLaw(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	turn := 0

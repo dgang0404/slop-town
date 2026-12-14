@@ -13,6 +13,7 @@ import (
 // part of the day has a line for every weather it can have, a street's line
 // names that street, and indoors there is none.
 func TestWeatherAndLight(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownLarge, 0, -1, nil).town
 	street := b.Entities[b.playerID()].Placement.Cell
 	if !b.inPlace(street, b.StreetID) {

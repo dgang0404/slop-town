@@ -11,6 +11,7 @@ import (
 // Everyone starts with a coordination: the player's from the difficulty, the
 // baker's deft from shaping dough, the others' from the seed.
 func TestCoordinationStarts(t *testing.T) {
+	t.Parallel()
 	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
 		b := tableTown(t, level).town
 		if got := b.Entities["town/player"].Coordination; got != want {
@@ -30,6 +31,7 @@ func TestCoordinationStarts(t *testing.T) {
 // Deft hands are harder to spot taking something discreetly, and clumsy ones
 // easier; older towns are unaffected.
 func TestCoordinationHidesADiscreetTake(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	for coordination, want := range map[int]int{1: -8, 5: 0, 7: 4, 10: 10} {
 		if got := b.stealthShift(SpatialEntity{Coordination: coordination}); got != want {
@@ -44,6 +46,7 @@ func TestCoordinationHidesADiscreetTake(t *testing.T) {
 
 // From coordination 7 the spoon goes down without its clatter; below, it clatters.
 func TestDeftHandsSetThingsDownQuietly(t *testing.T) {
+	t.Parallel()
 	for coordination, quiet := range map[int]bool{deftLevel - 1: false, deftLevel: true} {
 		c := crateTown(t, 5)
 		withTraits(c.town, "town/player", func(e *SpatialEntity) { e.Coordination = coordination })
@@ -70,6 +73,7 @@ func TestDeftHandsSetThingsDownQuietly(t *testing.T) {
 // Fine work, such as a discreet take, is practice, at most one session an
 // hour; four raise coordination a level.
 func TestFineWorkTrainsCoordination(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := crateTown(t, 5)
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Coordination = 5 })
@@ -101,6 +105,7 @@ func TestFineWorkTrainsCoordination(t *testing.T) {
 
 // The keepsake shows coordination after charm, and a broken one is rejected.
 func TestBrokenCoordinationIsRejected(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, "Charm: 4 of 10.\nCoordination: 4 of 10.\n") {
 		t.Fatal(reading)
@@ -124,6 +129,7 @@ func TestBrokenCoordinationIsRejected(t *testing.T) {
 // Kneading practises coordination as well as strength, for anyone; older
 // towns trained only strength.
 func TestKneadingTrainsCoordination(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	bench := b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"].Placement.Cell

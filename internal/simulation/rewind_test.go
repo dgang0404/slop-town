@@ -39,6 +39,7 @@ func fightUntilTaken(t *testing.T, c *Coordinator, submit func(ActionKind, Actio
 // keeps their experience and a note that counts, and the keepsake differs
 // each time. Refusing means serving the time.
 func TestTurnBackTime(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	turn := 0

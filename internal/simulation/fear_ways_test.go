@@ -10,6 +10,7 @@ import (
 )
 
 func TestFearWaysDifferByPerson(t *testing.T) {
+	t.Parallel()
 	modes, tell, shut := map[string]bool{}, map[bool]bool{}, map[bool]bool{}
 	var calm, nervous []int
 	for seed := range int64(100) {
@@ -36,6 +37,7 @@ func TestFearWaysDifferByPerson(t *testing.T) {
 }
 
 func TestFearDisposalUsesTheFirstEncounterAndNight(t *testing.T) {
+	t.Parallel()
 	const culprit = "town/guest"
 	first := int64(minutesPerDay + 2*60) // Day two, 9:00.
 	night := first + 13*60
@@ -90,6 +92,7 @@ func TestFearDisposalUsesTheFirstEncounterAndNight(t *testing.T) {
 }
 
 func TestFearOnsetIsSharedAndSurvivesRestart(t *testing.T) {
+	t.Parallel()
 	c, found := untilFound(t, 1)
 	if !found {
 		t.Fatal("no crime")
@@ -142,6 +145,7 @@ func TestFearOnsetIsSharedAndSurvivesRestart(t *testing.T) {
 }
 
 func TestFearDoorsQuietAndConfiding(t *testing.T) {
+	t.Parallel()
 	seen, tells := map[bool]bool{}, map[bool]bool{}
 	for seed := int64(0); seed < 100 && (len(seen) < 2 || len(tells) < 2); seed++ {
 		c, err := (TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"town", "main"}, seed)

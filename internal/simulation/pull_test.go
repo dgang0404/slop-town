@@ -11,6 +11,7 @@ import (
 // The town's story pulls only after a stage has had room to breathe, starts
 // weak, grows each day, and never goes above three in four.
 func TestTheTownsPullGrowsSlowly(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 4, TownTown, 0, nil)
 	b := c.town
 	const reached = 10 * 24 * 60 // A tick on day 11.
@@ -62,6 +63,7 @@ func TestTheTownsPullGrowsSlowly(t *testing.T) {
 // like, some and not all of them, and a stage that asks for the same people
 // pulls only toward them.
 func TestPulledTownsfolkSeekWhomTheyLike(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 5, TownTown, 0, nil)
 	b := c.town
 	const reached = 10 * 24 * 60
@@ -120,6 +122,7 @@ func (b *Town) townsfolkIDs() []string {
 // The player feels the town's story by the same rule as anyone: on some
 // days and not others, once a day, from the morning, as a thought.
 func TestThePlayerFeelsTheTownsPull(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 6, TownTown, 0, nil)
 	b := c.town
 	const reached = 10 * 24 * 60
@@ -178,6 +181,7 @@ func TestThePlayerFeelsTheTownsPull(t *testing.T) {
 // yet; the hopeful to be trusted, toward a townsperson who doesn't trust
 // them yet. Love and learning pull nobody.
 func TestGoalStagesPullTowardOwnGoals(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 5, TownTown, 0, nil)
 	b := c.town
 	const reached = 10 * 24 * 60
@@ -228,6 +232,7 @@ func TestGoalStagesPullTowardOwnGoals(t *testing.T) {
 // whether they follow today, a stage nothing pulls toward, and a play told
 // out. None of it is in the player's view.
 func TestThePullsNumbersForDevelopers(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 5, TownTown, 0, nil)
 	b := c.town
 	const reached = 10 * 24 * 60

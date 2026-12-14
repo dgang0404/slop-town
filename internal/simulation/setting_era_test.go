@@ -14,6 +14,7 @@ import (
 // places that setting has open on its streets, under its names
 // (setting_era.go).
 func TestSettingEras(t *testing.T) {
+	t.Parallel()
 	settings, err := lexicon.Settings()
 	if err != nil {
 		t.Fatal(err)

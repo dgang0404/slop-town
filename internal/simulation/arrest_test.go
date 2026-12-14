@@ -12,6 +12,7 @@ import (
 // whoever started it, and they're held in the cell for a time that follows
 // the harm done, then let out onto the street.
 func TestTheLawComes(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	turn := 0
@@ -90,6 +91,7 @@ func TestTheLawComes(t *testing.T) {
 // Townsfolk are taken away by the same rules, and whoever sees it trusts
 // them less and tells it on.
 func TestTakenAwaySeen(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	b := c.town
 	officers := staffOf(b.station())

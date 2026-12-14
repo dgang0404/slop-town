@@ -17,6 +17,7 @@ func intents(choices []DialogueChoice) map[string]int {
 // The player starts in the middle of the scale, where the table offers its
 // ordinary questions. Older towns keep a player without a level.
 func TestThePlayerStartsMidScale(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -58,6 +59,7 @@ func mustObserve(t *testing.T, b *Town, id string) Observation {
 // with one person, who answers just the player. Nobody else answers first and
 // there is no silence to be embarrassed by.
 func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 18)
 	walkTo(t, c, South, South)
@@ -122,6 +124,7 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 // quietest person in by name. They answer for themselves and are pleased to
 // be included.
 func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)

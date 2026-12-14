@@ -11,6 +11,7 @@ import (
 // wake fed; the player, who hasn't eaten, is hungry after a day awake and
 // feels it, weaker, until they eat.
 func TestHungerOnceADay(t *testing.T) {
+	t.Parallel()
 	var c *Coordinator
 	skipper := ""
 	for seed := range int64(20) {

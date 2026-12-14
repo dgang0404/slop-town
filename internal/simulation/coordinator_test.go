@@ -19,6 +19,7 @@ func fixtureCommand(t *testing.T, scope Scope) (*Coordinator, Proposal) {
 }
 
 func TestCommandEventOrder(t *testing.T) {
+	t.Parallel()
 	scope := Scope{"world/1", "main"}
 	var first []Event
 	for run := 0; run < 2; run++ {
@@ -68,6 +69,7 @@ func TestCommandEventOrder(t *testing.T) {
 }
 
 func TestScopedCommandRetry(t *testing.T) {
+	t.Parallel()
 	c, p := fixtureCommand(t, Scope{"a/b", "c"})
 	first := c.Submit("player", p)
 	if first.Status != "accepted" || c.Submit("resident", p).Status != "accepted" {
@@ -93,6 +95,7 @@ func TestScopedCommandRetry(t *testing.T) {
 }
 
 func TestCommandRejections(t *testing.T) {
+	t.Parallel()
 	c, p := fixtureCommand(t, Scope{"world", "main"})
 	for _, tc := range []struct {
 		field string
@@ -140,6 +143,7 @@ func TestCommandRejections(t *testing.T) {
 }
 
 func TestConcurrentCommandRetry(t *testing.T) {
+	t.Parallel()
 	c, p := fixtureCommand(t, Scope{"world", "main"})
 	const count = 12
 	start := make(chan struct{})

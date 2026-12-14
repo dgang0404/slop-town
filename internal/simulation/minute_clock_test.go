@@ -8,6 +8,7 @@ import (
 )
 
 func TestMinuteClockDaysStartAtSeven(t *testing.T) {
+	t.Parallel()
 	b := &Town{MinuteClock: true}
 	for _, tc := range []struct {
 		tick      int64
@@ -50,6 +51,7 @@ func TestMinuteClockDaysStartAtSeven(t *testing.T) {
 
 // A day's worth of turns fits before midnight, and the save keeps the clock.
 func TestAMinuteClockTownHoldsADay(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	for _, setup := range []TownSetup{{MinuteClock: true}, {Practice: true, MinuteClock: true}, {SecondTable: true, MinuteClock: true}} {
 		c, err := setup.NewCoordinator(Scope{"town", "main"}, 42)
@@ -103,6 +105,7 @@ func TestAMinuteClockTownHoldsADay(t *testing.T) {
 
 // Waiting until after midnight reaches day two and the night.
 func TestTheMinuteClockReachesTheNextDay(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c, err := (TownSetup{MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

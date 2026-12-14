@@ -8,6 +8,7 @@ import (
 )
 
 func TestFacesDifferByPersonAndStartingNature(t *testing.T) {
+	t.Parallel()
 	seen := map[string]map[string]bool{flushed: {}, setJaw: {}, smiling: {}}
 	careful, other, carefulHidden, otherHidden := 0, 0, 0, 0
 	for seed := range int64(100) {
@@ -44,6 +45,7 @@ func TestFacesDifferByPersonAndStartingNature(t *testing.T) {
 }
 
 func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
+	t.Parallel()
 	const guest = "town/guest"
 	for _, feeling := range []string{flushed, setJaw, smiling} {
 		for _, hidden := range []bool{false, true} {
@@ -117,6 +119,7 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 }
 
 func TestFaceWaysSurviveDriftAndRestore(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
 	b := c.town
 	for _, id := range []string{player, "town/guest"} {
@@ -138,6 +141,7 @@ func TestFaceWaysSurviveDriftAndRestore(t *testing.T) {
 }
 
 func TestPersonalExpressionReportsHaveCompleteWords(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, 0, nil).town
 	for _, forms := range personalExpressions {
 		for _, form := range forms {
@@ -155,6 +159,7 @@ func TestPersonalExpressionReportsHaveCompleteWords(t *testing.T) {
 
 // Another visible feeling must not give away concealed irritation.
 func TestApologyDoesNotRevealIrritationBehindAnotherFace(t *testing.T) {
+	t.Parallel()
 	const guest = "town/guest"
 	for seed := int64(0); seed < 100; seed++ {
 		c := townWith(t, seed, TownVillage, 0, 0, nil)
@@ -180,6 +185,7 @@ func TestApologyDoesNotRevealIrritationBehindAnotherFace(t *testing.T) {
 }
 
 func TestPersonalFacesAreForOtherObservers(t *testing.T) {
+	t.Parallel()
 	for seed := int64(0); seed < 100; seed++ {
 		c := townWith(t, seed, TownVillage, 0, 0, nil)
 		b := c.town

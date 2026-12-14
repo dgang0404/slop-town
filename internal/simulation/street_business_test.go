@@ -12,6 +12,7 @@ import (
 // Street jobs in a new sized town come from catalog places, not the leftover
 // Go list, and a pack can still name a place of its own.
 func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
+	t.Parallel()
 	rows, err := lexicon.StreetBusinesses()
 	if err != nil {
 		t.Fatal(err)

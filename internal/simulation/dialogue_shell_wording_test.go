@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestDialogueShellPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["dialogue-say-reply"] == "" || b.Phrases["dialogue-table-ask-reply"] == "" {
 		t.Fatal("missing dialogue shell phrases", b.ContentVersion)

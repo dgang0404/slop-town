@@ -12,6 +12,7 @@ import (
 // different kind, with its own worker and a numbered door on the street; the
 // player can choose how many instead.
 func TestBusinessesOnTheStreet(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(20) {
 		v := townWith(t, seed, TownVillage, 0, -1, nil).town
 		if n := shopCount(v); n < 1 || n > 2 {
@@ -60,6 +61,7 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 // goes home; everyone else spends their outing in the bakery or an open
 // business, as the seed picks.
 func TestADayAtWork(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	b := c.town
 	atWork := map[string]int{}
@@ -136,6 +138,7 @@ func TestADayAtWork(t *testing.T) {
 // The player goes into an open business by the same command as the bakery,
 // meets whoever works there, and goes out again; out of hours it's closed.
 func TestGoingIntoABusiness(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townWith(t, 42, TownCustom, 9, 1, nil)
 	b := c.town
@@ -178,6 +181,7 @@ func TestGoingIntoABusiness(t *testing.T) {
 
 // A pack can change the businesses; a bad one, or a tampered town, is rejected.
 func TestBrokenBusinessIsRejected(t *testing.T) {
+	t.Parallel()
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"shops", 1}, Businesses: &ListEdit[BusinessKind]{Mode: ListReplace, Entries: []BusinessKind{{"forge", "forge", "smith", 7, 15}}}}})
 	if err != nil {
 		t.Fatal(err)

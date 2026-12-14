@@ -6,6 +6,7 @@ import "testing"
 // A remembered favour keeps what was brought and why it was asked for, and
 // is told that way.
 func TestFavoursAreRememberedSpecifically(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	giver := b.TownsfolkID(1)

@@ -9,6 +9,7 @@ import (
 // Someone in grief answers small talk in the plain or brief words, with no
 // gesture; before version 228 a mourner could be chatty or warm.
 func TestGriefMutesBrightVoices(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found {

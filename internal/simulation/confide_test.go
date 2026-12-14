@@ -11,6 +11,7 @@ import (
 // a culprit telling their confidant, hears the words, and the wait stops.
 // Someone seen close by keeps the culprit quiet.
 func TestOverhearingAConfidence(t *testing.T) {
+	t.Parallel()
 	c, found := untilFound(t, 0)
 	if !found {
 		t.Skip()
@@ -43,6 +44,7 @@ func TestOverhearingAConfidence(t *testing.T) {
 // inside come through; elsewhere on the street, or deep inside, they don't.
 // And a confidence heard counts in Hamlet's questions and conscience.
 func TestListeningAtTheDoor(t *testing.T) {
+	t.Parallel()
 	c := mysteryTown(t, 0)
 	b := c.town
 	h := b.Homes[0]

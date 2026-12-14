@@ -7,6 +7,7 @@ import (
 )
 
 func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	const streetID = "town/street-spoon"
 	spoon := c.town.Entities[spoonID]
@@ -52,6 +53,7 @@ func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
 }
 
 func TestLastSeenSpoonFollowsTheObserver(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	const baker = "town/baker"
 	c.town.Entities[baker] = SpatialEntity{Name: "baker", Kind: Actor, Placement: c.town.Entities[crateID].Placement}
@@ -93,6 +95,7 @@ func TestLastSeenSpoonFollowsTheObserver(t *testing.T) {
 }
 
 func TestDiscoveryReadsOnlyTheRecordedLocation(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, text string
 		location   DiscoveryLocation
@@ -115,6 +118,7 @@ func TestDiscoveryReadsOnlyTheRecordedLocation(t *testing.T) {
 }
 
 func TestUnpairedDescriptionsLeaveLocationsUnspecified(t *testing.T) {
+	t.Parallel()
 	memory := journalMemory{latest: make(map[string]recordedSighting)}
 	view := Observation{
 		Targets: []ObservedTarget{{Ref: "town/one", Name: "spoon"}, {Ref: "town/two", Name: "spoon"}},

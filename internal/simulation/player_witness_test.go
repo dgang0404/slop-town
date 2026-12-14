@@ -21,6 +21,7 @@ func namingThePlayer(c *Coordinator) (named, passed []Event) {
 // A resident can now name the player in a made-up rumor. Nobody can ask the
 // player. On seed 2 the clerk tells the guest at 7:35 that the player saw them sit down.
 func TestResidentsNameThePlayer(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 2)
 	c.town.ContentVersion = workerOutgoingVersion // Before a curious baker heard farther.
@@ -55,6 +56,7 @@ func TestResidentsNameThePlayer(t *testing.T) {
 // and trusts the teller less, by the same rule as any named witness. It isn't
 // a lead for them to follow up.
 func TestThePlayerHearsTheirNameInARumor(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := rumorDay(t, 7, latestTableVersion)
 	named, _ := namingThePlayer(c)

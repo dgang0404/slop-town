@@ -13,6 +13,7 @@ func specialist(b *Town, id, kind string, skill int) {
 }
 
 func TestShowLeansFollowNature(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 4, TownVillage, 0, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -67,6 +68,7 @@ func TestShowLeansFollowNature(t *testing.T) {
 }
 
 func TestAShowIsSeenByDistanceAndHearing(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	b.now = tickAt(1, 16*60)
@@ -114,6 +116,7 @@ func TestAShowIsSeenByDistanceAndHearing(t *testing.T) {
 }
 
 func TestPerformSavesAndARivalCanMiss(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 9, TownVillage, 0, nil)
 	b := c.town
 	specialist(b, player, "music", showSkill-1)
@@ -155,6 +158,7 @@ func TestPerformSavesAndARivalCanMiss(t *testing.T) {
 }
 
 func TestARivalCanRefuseTheContest(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 3, TownVillage, 0, nil)
 	b := c.town
 	lead, rival := player, b.TownsfolkID(1)

@@ -5,6 +5,7 @@ import "testing"
 
 // A retold memory brings back its feeling by the person and the memory.
 func TestRecalledFeelingsDifferByPersonAndMemory(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() {
 		t.Fatal("version", b.ContentVersion)

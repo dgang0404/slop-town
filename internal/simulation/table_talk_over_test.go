@@ -18,6 +18,7 @@ func tableTalkOvers(c *Coordinator) []Event {
 
 // Residents at the table talk over each other only while irritated.
 func TestOnlyTheIrritatedTalkOverAtTheTable(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -69,6 +70,7 @@ func irritatedDay(t *testing.T, version int, seed int64) (*Coordinator, map[int6
 // back and forth until closing. Each time, the one who talks over lets off
 // steam and the other is irritated in turn.
 func TestIrritationPassesAroundTheTable(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	c, irritated := irritatedDay(t, tableTalkOverVersion, 42)
 	over := tableTalkOvers(c)
@@ -104,6 +106,7 @@ func TestIrritationPassesAroundTheTable(t *testing.T) {
 // On seed 1 the clerk is introverted, so being talked over embarrasses them
 // instead, and the irritation goes no further.
 func TestAnIntrovertTalkedOverIsEmbarrassed(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 1)
 	g := c.town.Entities[guest]
@@ -129,6 +132,7 @@ func TestAnIntrovertTalkedOverIsEmbarrassed(t *testing.T) {
 // On seed 42 the guest (7) isn't irritated when the clerk talks over them at
 // 13:35, so the table settles instead of bickering until closing.
 func TestTheTableSettles(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	c, irritated := irritatedDay(t, calmerTalkOverVersion, 42)
 	over := tableTalkOvers(c)

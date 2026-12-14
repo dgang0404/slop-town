@@ -25,6 +25,7 @@ func waitFor(t *testing.T, c *Coordinator, tag string, minutes int, done func() 
 // Named rightly, the culprit is taken away and held for good. Those who see
 // it remember it, and the rest of the town hears of it.
 func TestNamedCulpritTaken(t *testing.T) {
+	t.Parallel()
 	c := solvedTown(t)
 	if c.town.station() == nil {
 		t.Fatal("a mystery town with no law")
@@ -59,6 +60,7 @@ func TestNamedCulpritTaken(t *testing.T) {
 // nature. Each ending is told, and nobody can accuse
 // anyone after.
 func TestUnnamedCulprit(t *testing.T) {
+	t.Parallel()
 	for _, owns := range []bool{true, false} {
 		c := solvedTown(t)
 		b := c.town

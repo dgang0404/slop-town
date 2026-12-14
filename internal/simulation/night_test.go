@@ -10,6 +10,7 @@ import (
 // Everyone goes home to sleep at their own time, sees nothing while asleep,
 // and is up again in the morning.
 func TestEveryoneSleepsAtTheirOwnTime(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 2, TownVillage, 0, -1, nil)
 	bedtimes := map[int64]bool{}
 	asleep := map[string]bool{}
@@ -75,6 +76,7 @@ func TestEveryoneSleepsAtTheirOwnTime(t *testing.T) {
 // A knock or a thud wakes a light sleeper, never a heavy one, and a quieter
 // sound wakes nobody.
 func TestALoudSoundWakesALightSleeper(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 2, TownVillage, 0, -1, nil).town
 	light, heavy := 0, 0
 	for n := 1; n <= b.townsfolkCount(); n++ {

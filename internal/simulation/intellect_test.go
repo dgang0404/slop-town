@@ -12,6 +12,7 @@ import (
 // baker's with some head for baking, the others' from the seed. The crate
 // holds a recipe book.
 func TestIntellectStarts(t *testing.T) {
+	t.Parallel()
 	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
 		b := tableTown(t, level).town
 		if got := b.Entities["town/player"].Intellect; got != want {
@@ -34,6 +35,7 @@ func TestIntellectStarts(t *testing.T) {
 // Reading the book takes the intellect it was written for, and reading is
 // study, at most one session an hour; four sessions raise intellect a level.
 func TestReadingTrainsIntellect(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := crateTown(t, 5)
 	if r := take(c, "town/book", "take-book"); r.Status != "accepted" {
@@ -76,6 +78,7 @@ func TestReadingTrainsIntellect(t *testing.T) {
 // From intellect 6 the thoughtful question opens, and the answer is how the
 // other person has been feeling.
 func TestTheThoughtfulQuestion(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c, _ := questTown(t, "wooden-spoon")
 	b := c.town
@@ -112,6 +115,7 @@ func TestTheThoughtfulQuestion(t *testing.T) {
 
 // A quick learner picks up kneading in one session instead of two.
 func TestQuickLearnersLearnFaster(t *testing.T) {
+	t.Parallel()
 	for intellect, want := range map[int]int{quickLearnerLevel - 1: 0, quickLearnerLevel: 1} {
 		c := feelingsTown(t, 42)
 		b := c.town
@@ -130,6 +134,7 @@ func TestQuickLearnersLearnFaster(t *testing.T) {
 // The keepsake shows intellect after strength, and a save with an impossible
 // intellect or reading level is rejected.
 func TestBrokenIntellectIsRejected(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.HasPrefix(reading, "Strength: 4 of 10.\nIntellect: 4 of 10.\n") {
 		t.Fatal(reading)

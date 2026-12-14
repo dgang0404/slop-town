@@ -8,6 +8,7 @@ import (
 )
 
 func TestDiscreetTakeWitnesses(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
 	const crate, spoon = "town/object-1", "town/object-2"
 	for _, taker := range []string{player, baker} {
@@ -86,6 +87,7 @@ func TestDiscreetTakeWitnesses(t *testing.T) {
 }
 
 func TestDiscreetTakeAtTheDoorway(t *testing.T) {
+	t.Parallel()
 	const baker, crate, spoon, witness = "town/baker", "town/object-1", "town/object-2", "town/cobbler"
 	for _, actorAtDoor := range []bool{true, false} {
 		c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -127,6 +129,7 @@ func TestDiscreetTakeAtTheDoorway(t *testing.T) {
 }
 
 func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
+	t.Parallel()
 	const baker, player, porter = "town/baker", "town/player", "town/porter"
 	const doorID, spoon = "town/door", "town/object-2"
 	for _, tc := range []struct {
@@ -185,6 +188,7 @@ func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
 }
 
 func TestDiscreetTakeNeedsAnAvailableItemAndNewPracticeTimeline(t *testing.T) {
+	t.Parallel()
 	const player, spoon, crate = "town/player", "town/object-2", "town/object-1"
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 4)
 	if err != nil {

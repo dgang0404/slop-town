@@ -24,6 +24,7 @@ func firstUnattached(b *Town) string {
 }
 
 func TestCourtshipGrowsOneWay(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 7, TownTown, 0, -1, nil)
 	b := c.town
 	a := firstUnattached(b)
@@ -85,6 +86,7 @@ func TestCourtshipGrowsOneWay(t *testing.T) {
 }
 
 func TestWalkOutIsAChoiceSeenAndSaved(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 7, TownTown, 0, -1, nil)
 	b := c.town
 	other := firstUnattached(b)
@@ -181,6 +183,7 @@ func TestWalkOutIsAChoiceSeenAndSaved(t *testing.T) {
 }
 
 func TestNewCouplesCanDrift(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 7, TownTown, 0, -1, nil)
 	b := c.town
 	a, other := firstUnattached(b), ""
@@ -217,6 +220,7 @@ func TestNewCouplesCanDrift(t *testing.T) {
 }
 
 func TestCourtshipOverThreeWeeks(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 7, TownTown, 0, -1, nil)
 	b := c.town
 	type start struct {

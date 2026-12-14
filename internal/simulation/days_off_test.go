@@ -10,6 +10,7 @@ import (
 // free day a worker with colleagues stays off work, anyone goes out again in
 // the afternoon, and visits last longer. A place's only worker keeps working.
 func TestDaysOff(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	b := c.town
 	days := map[int64]int{}

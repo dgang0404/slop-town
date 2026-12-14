@@ -15,6 +15,7 @@ import (
 // it's for and handed to someone who works there, then leaves the world.
 // Villages have no chains.
 func TestBusinessesSupplyEachOther(t *testing.T) {
+	t.Parallel()
 	if b := townOf(t, 42, TownVillage, 0, nil).town; b.hasSupplyChains() || len(b.supplyChainsOn(1)) != 0 {
 		t.Fatal("a village has supply chains")
 	}
@@ -70,6 +71,7 @@ func TestBusinessesSupplyEachOther(t *testing.T) {
 // that it never came. A dropped delivery brought in by someone else is
 // taken in like any other.
 func TestSupplyChainsBreak(t *testing.T) {
+	t.Parallel()
 	found := map[string]bool{}
 	for seed := int64(1); seed <= 60 && len(found) < 3; seed++ {
 		c := townWith(t, seed, TownLarge, 0, -1, nil)
@@ -161,6 +163,7 @@ func TestSupplyChainsBreak(t *testing.T) {
 // supplier and gives it to the keeper, who is pleased and takes it in; the
 // carrier, when they come, has nothing to carry.
 func TestHelpWithAHeldUpDelivery(t *testing.T) {
+	t.Parallel()
 	for seed := int64(1); seed <= 60; seed++ {
 		c := townWith(t, seed, TownLarge, 0, -1, nil)
 		var chain supplyChain
@@ -237,6 +240,7 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 // not to the helper; and a link that keeps going wrong takes on another
 // pair of hands, who carry at the usual time when the carrier is held up.
 func TestSupplyChainsStreamline(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownLarge, 0, -1, nil).town
 	chains := b.supplyChainsOn(1)
 	if len(chains) == 0 {
@@ -327,6 +331,7 @@ func TestSupplyChainsStreamline(t *testing.T) {
 // they are, fetch it from the supplier and hand it over, and are thanked
 // as the player would be (chain_helpers.go). The save restores.
 func TestTownsfolkLendAHand(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	const player = "town/player"
 	offered, done := map[string]bool{}, 0
@@ -363,6 +368,7 @@ func TestTownsfolkLendAHand(t *testing.T) {
 // (the plan's step 5), the base list passes its own checks, and a bad link
 // is turned away.
 func TestSupplyLinksAsData(t *testing.T) {
+	t.Parallel()
 	if err := checkList("supply_links", supplyLinks, func(l SupplyLink) string { return l.ID }, validSupplyLink); err != nil {
 		t.Fatal("the base links:", err)
 	}
@@ -410,6 +416,7 @@ func TestSupplyLinksAsData(t *testing.T) {
 // business, taken in by its hands; on the day after it went without, it
 // has nothing to send on, and its hands say so.
 func TestBreadChain(t *testing.T) {
+	t.Parallel()
 	// A day the chain runs: a carrier with the day off means nothing comes,
 	// which TestSupplyChainsBreak checks.
 	var c *Coordinator

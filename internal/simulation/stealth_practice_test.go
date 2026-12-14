@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
+	t.Parallel()
 	const baker, player, spoon, door = "town/baker", "town/player", "town/object-2", "town/door"
 	container := stealthPractice{Container: true}
 	both := stealthPractice{Floor: true, Container: true}
@@ -61,6 +62,7 @@ func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
 }
 
 func TestRestoreRejectsStealthPracticeOnItemsAndOldActors(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		id      string
 		version int

@@ -26,6 +26,7 @@ func correctionLine(t *testing.T, c *Coordinator, listener string) (DialogueChoi
 // player tells the guest it isn't true. The guest takes it as the witness's
 // answer: the rumor is settled, and they trust the clerk two steps less.
 func TestThePlayerSetsTheRecordStraight(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 24)
 	walkTo(t, c, South, South)
@@ -65,6 +66,7 @@ func TestThePlayerSetsTheRecordStraight(t *testing.T) {
 // Someone told only that the rumor was untrue after they'd settled it says
 // so, and their trust doesn't drop twice.
 func TestCorrectingASettledRumor(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 24)
 	walkTo(t, c, South, South)
@@ -89,6 +91,7 @@ func TestCorrectingASettledRumor(t *testing.T) {
 
 // Before version 55 a rumor naming the player can't be corrected.
 func TestNoCorrectionsBeforeTheirVersion(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 24)
 	c.town.ContentVersion = playerWitnessVersion
 	walkTo(t, c, South, South)
@@ -101,6 +104,7 @@ func TestNoCorrectionsBeforeTheirVersion(t *testing.T) {
 // A correction memory must point at a rumor naming its owner, told to the
 // person they corrected.
 func TestCorrectionMemoryIsValidated(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 24)
 	walkTo(t, c, South, South)

@@ -7,6 +7,7 @@ import (
 )
 
 func TestResidentKnocksOnEitherDoor(t *testing.T) {
+	t.Parallel()
 	const player, baker = "town/player", "town/baker"
 	const front, office = "town/door", "town/office-door"
 	for _, tc := range []struct {
@@ -92,6 +93,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 }
 
 func TestKnockRequiresAReachableDoorAndCurrentRules(t *testing.T) {
+	t.Parallel()
 	const player, door = "town/player", "town/door"
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {

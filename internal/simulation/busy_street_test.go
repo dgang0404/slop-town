@@ -9,6 +9,7 @@ import (
 // In a town of several streets a look names the street, every front door's
 // name is its own, and from inside a shop “go home” steps out first.
 func TestBusyStreetWalks(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	b := c.town
 	if !b.WalksBriefly() {

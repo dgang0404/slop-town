@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestSettingLinesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, 0, nil).town
 	if !b.sized() || b.Phrases["setting-everyday-hours"] == "" {
 		t.Fatal("setting phrases")

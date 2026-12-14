@@ -11,6 +11,7 @@ import (
 // seeded roll for the turn, weighted by outgoing level, decides who does, and
 // retellings follow whoever actually spoke.
 func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
 	if c.town.ContentVersion != latestTableVersion {
@@ -71,6 +72,7 @@ func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 }
 
 func TestOpeningTheTableFollowsOutgoing(t *testing.T) {
+	t.Parallel()
 	outgoing, introvert := 0, 0
 	for tick := int64(1); tick <= 2000; tick++ {
 		if opensTable(42, tick, 9, 1) {
@@ -88,6 +90,7 @@ func TestOpeningTheTableFollowsOutgoing(t *testing.T) {
 
 // A version 37 town keeps the guest opening every time.
 func TestTheGuestOpensInOlderTowns(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := secondTableTown(t, true)
 	c.town.ContentVersion = speakUpChanceVersion

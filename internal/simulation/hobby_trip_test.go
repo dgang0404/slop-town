@@ -9,6 +9,7 @@ import (
 // On an evening some townsfolk go out to their hobby's spot in town, the
 // same spot for everyone who shares it, stay a while, and are home by nine.
 func TestHobbyTripsInTown(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	went, arrived := map[string]bool{}, map[string]bool{}
 	for minute := range 24 * 60 {

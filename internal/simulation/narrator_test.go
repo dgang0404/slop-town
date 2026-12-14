@@ -23,6 +23,7 @@ func historyVisit(c *Coordinator) func(func(Event) error) error {
 // together: nobody leaves a place they didn't go into, or goes home without
 // having set off.
 func TestTheChronicle(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	waitMinutes(t, c, 2*minutesPerDay, "days")
 	b := c.town
@@ -93,6 +94,7 @@ func TestTheChronicle(t *testing.T) {
 // The town's changes are recorded as events: flour used up, a sprig wilting,
 // requests made and dropped.
 func TestChangesAreRecorded(t *testing.T) {
+	t.Parallel()
 	c := changingTown(t)
 	waitMinutes(t, c, 1, "start")
 	c.town.Entities["town/mint/sprig-1"] = SpatialEntity{Kind: Item, Name: "mint sprig", Portable: true, PickedTick: c.clock.Tick(),
@@ -122,6 +124,7 @@ func TestChangesAreRecorded(t *testing.T) {
 // Today's bakery has no day's line and records no town changes, and a pack
 // can change the lines.
 func TestNarratorOnlyInATownThatHasOne(t *testing.T) {
+	t.Parallel()
 	plain := crateTown(t, 5)
 	waitMinutes(t, plain, minutesPerDay, "plain")
 	if plain.town.DayOpening(1) != "" {

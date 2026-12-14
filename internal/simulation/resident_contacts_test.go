@@ -10,6 +10,7 @@ import (
 )
 
 func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
+	t.Parallel()
 	setup := townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Difficulty: SuperHard, Town: TownCustom, Population: 12,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
@@ -81,6 +82,7 @@ func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
 }
 
 func TestRequestFromNamedResident(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		b := townOf(t, seed, TownCustom, 12, nil).town
 		q := &b.Quests[0]
@@ -106,6 +108,7 @@ func TestRequestFromNamedResident(t *testing.T) {
 }
 
 func TestKeepsakeLeavesRoomForAssignedItem(t *testing.T) {
+	t.Parallel()
 	b := mysteryTown(t, 129).town
 	m := b.Mystery
 	if b.canCarry(m.Culprit, b.Entities[m.Weapon], false) != nil {

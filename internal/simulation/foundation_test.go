@@ -10,6 +10,7 @@ import (
 
 // Bringing someone what they asked for is a moment of both stories.
 func TestAnErrandIsTold(t *testing.T) {
+	t.Parallel()
 	const guest = "town/guest"
 	c, item := questTown(t, "wooden-spoon")
 	askForHelp(t, c, player, guest, "ask-guest")
@@ -33,6 +34,7 @@ func TestAnErrandIsTold(t *testing.T) {
 // coming right up to them, and the wait says who. A stranger still stops it
 // within three squares.
 func TestWaitsPassPeopleYouKnow(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	if !b.sized() {
@@ -86,6 +88,7 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 // A day's meetings share one of the recap's places, so
 // meeting many people doesn't crowd out an errand done the same day.
 func TestMeetingsShareOnePlace(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	var story []StoryMoment
@@ -109,6 +112,7 @@ func TestMeetingsShareOnePlace(t *testing.T) {
 // A town's bakery has a prep bench where the baker works,
 // and kneading is offered and works beside it.
 func TestThePrepBench(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	bench := b.Entities["town/prep-bench"]
@@ -140,6 +144,7 @@ func TestThePrepBench(t *testing.T) {
 // In a sized town, someone you've introduced yourself to already knows
 // you, and tasks remember what you brought people.
 func TestGreetingAgainAndDoneErrands(t *testing.T) {
+	t.Parallel()
 	const guest = "town/guest"
 	c, item := questTown(t, "wooden-spoon")
 	c.town.ContentVersion = latestContentVersion

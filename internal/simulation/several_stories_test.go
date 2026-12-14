@@ -12,6 +12,7 @@ import (
 // a moment counts in the story of everyone in it; each part has its own
 // play; and the save restores (town_story.go).
 func TestSeveralStories(t *testing.T) {
+	t.Parallel()
 	if b := townOf(t, 42, TownVillage, 0, nil).town; b.storyCount() != 1 {
 		t.Fatalf("a village keeps %d stories", b.storyCount())
 	}

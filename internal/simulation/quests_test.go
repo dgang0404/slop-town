@@ -11,6 +11,7 @@ import (
 // Every new town has the mirror quest: a resident chosen by the seed keeps the
 // mirror out of sight and wants something a new town can supply.
 func TestEveryTownHasTheMirrorQuest(t *testing.T) {
+	t.Parallel()
 	givers, wants, kinds := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for seed := range int64(24) {
 		b := feelingsTown(t, seed).town
@@ -97,6 +98,7 @@ func askForHelp(t *testing.T, c *Coordinator, actor, listener, request string) s
 // Asking the resident who keeps the mirror tells you what they want; bringing
 // it and giving it to them earns the mirror, which shows your own numbers.
 func TestTheMirrorQuest(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	for _, want := range []string{"wooden-spoon", "mint-sprig"} {
 		c, item := questTown(t, want)
@@ -163,6 +165,7 @@ func TestTheMirrorQuest(t *testing.T) {
 // Giving the thing without having been asked is a gift, and the resident keeps
 // their mirror. Only a mirror can be used, and only by whoever carries it.
 func TestQuestNeedsTheRequest(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c, item := questTown(t, "wooden-spoon")
 	if r := c.Submit(player, spatialProposal(c, "use-mirror", ActionUse, ActionArgs{Target: keepsakeID})); r.Status == "accepted" {
@@ -187,6 +190,7 @@ func TestQuestNeedsTheRequest(t *testing.T) {
 // The same rules hold for residents: the clerk can ask, bring the thing and
 // earn the mirror.
 func TestResidentsCanDoTheQuest(t *testing.T) {
+	t.Parallel()
 	const clerk, guest = "town/clerk", "town/guest"
 	c, item := questTown(t, "wooden-spoon")
 	moveTo(c.town, item, Placement{HolderID: clerk})
@@ -211,6 +215,7 @@ func TestResidentsCanDoTheQuest(t *testing.T) {
 
 // A save that breaks the quest is rejected.
 func TestBrokenQuestsAreRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
 		"unknown want":     func(b *Town) { b.Quests[0].Want = "golden-egg" },
 		"lost reward":      func(b *Town) { moveTo(b, keepsakeID, Placement{HolderID: "town/player"}) },
@@ -231,6 +236,7 @@ func TestBrokenQuestsAreRejected(t *testing.T) {
 // however worn out by people they are (the owner's check, 30 November 2026):
 // personality changes how they talk, never whether they do their job.
 func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	routine := func(outgoing int, wornOut bool) []string {
 		c := feelingsTown(t, 42)
@@ -275,6 +281,7 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 // Each keepsake shows its owner themselves in its own way, and a save with an
 // unknown kind is rejected. Towns from before keepsakeVersion keep the mirror.
 func TestKeepsakesVary(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	for _, kind := range keepsakes {
 		c := feelingsTown(t, 42)

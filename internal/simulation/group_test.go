@@ -8,6 +8,7 @@ import (
 )
 
 func TestFreshTownCheckInIsOverheard(t *testing.T) {
+	t.Parallel()
 	scope := Scope{"town", "main"}
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
@@ -38,6 +39,7 @@ func TestFreshTownCheckInIsOverheard(t *testing.T) {
 }
 
 func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
+	t.Parallel()
 	scope := Scope{"town", "main"}
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
@@ -96,6 +98,7 @@ func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
 }
 
 func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
+	t.Parallel()
 	scope := Scope{"town", "main"}
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
@@ -212,6 +215,7 @@ func TestParticipantConfirmsWhatTheBystanderHeard(t *testing.T) {
 }
 
 func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
+	t.Parallel()
 	scope := Scope{"town", "main"}
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
@@ -372,6 +376,7 @@ func TestBystanderAnswersBeforeThePersonAsked(t *testing.T) {
 }
 
 func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
+	t.Parallel()
 	scope := Scope{"town", "main"}
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(scope, 42)
 	if err != nil {
@@ -502,6 +507,7 @@ func TestUnheardAnswerLeavesTheQuestionOpen(t *testing.T) {
 }
 
 func TestOverlappingStartIsMissed(t *testing.T) {
+	t.Parallel()
 	c := separateCircle(t, true, false)
 	const baker, porter, player, customer = "town/baker", "town/porter", "town/player", "town/customer"
 	playerJournal, err := c.Journal(player)
@@ -532,6 +538,7 @@ func TestOverlappingStartIsMissed(t *testing.T) {
 }
 
 func TestSeparateCircleSpeaksDuringTheSameTurn(t *testing.T) {
+	t.Parallel()
 	c := separateCircle(t, false, false)
 	const baker, porter, player = "town/baker", "town/porter", "town/player"
 	playerJournal, err := c.Journal(player)
@@ -559,6 +566,7 @@ func TestSeparateCircleSpeaksDuringTheSameTurn(t *testing.T) {
 }
 
 func TestRestedListenerAnswersBothCircles(t *testing.T) {
+	t.Parallel()
 	c := separateCircle(t, false, true)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	pages, err := c.Journal(guest)
@@ -595,6 +603,7 @@ func TestRestedListenerAnswersBothCircles(t *testing.T) {
 }
 
 func TestNoonWeighsOnTheBaker(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, false)
 	const baker, porter = "town/baker", "town/porter"
 	if c.town.Entities[porter].Occupied || !c.town.Entities[baker].Occupied {
@@ -606,6 +615,7 @@ func TestNoonWeighsOnTheBaker(t *testing.T) {
 }
 
 func TestNoonMakesTheBakerMiss(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	if c.town.Entities[porter].Occupied || !c.town.Entities[baker].Occupied {
@@ -678,6 +688,7 @@ func TestNoonMakesTheBakerMiss(t *testing.T) {
 }
 
 func TestNoonDrawsTheBakersAttention(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	const guestFocus = "town/guest"
@@ -738,6 +749,7 @@ func TestNoonDrawsTheBakersAttention(t *testing.T) {
 }
 
 func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	if c.town.Entities[baker].Attention != guest {
@@ -807,6 +819,7 @@ func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 }
 
 func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare, clerk = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/clerk"
 	if c.town.Entities[guest].Attention != baker || c.town.Entities[baker].Attention != guest {
@@ -880,6 +893,7 @@ func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 }
 
 func TestReleasedAttentionSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := releasedBringerHearsTheCircle(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -915,6 +929,7 @@ func TestReleasedAttentionSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheHeardLine(t *testing.T) {
+	t.Parallel()
 	c := releasedBringerHearsTheCircle(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -932,6 +947,7 @@ func TestBothRepeatTheHeardLine(t *testing.T) {
 }
 
 func TestRepeatedLineSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := releasedBringerHearsTheCircle(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	raw, err := c.town.Snapshot()
@@ -962,6 +978,7 @@ func TestRepeatedLineSurvivesReopen(t *testing.T) {
 }
 
 func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
+	t.Parallel()
 	c, heard, station := attentionDrawnBack(t)
 	const baker, player = "town/baker", "town/player"
 	for _, id := range []string{baker, player} {
@@ -985,6 +1002,7 @@ func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
 }
 
 func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := fadedFreshAnswerHearsTheCircle(t)
 	const baker = "town/baker"
 	before, err := c.Journal(baker)
@@ -1015,6 +1033,7 @@ func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
 }
 
 func TestFadedBringerRepeatsTheHeardLine(t *testing.T) {
+	t.Parallel()
 	c := fadedBringerHearsTheCircle(t)
 	if r := askFadedBringer(c, "ask-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
@@ -1022,6 +1041,7 @@ func TestFadedBringerRepeatsTheHeardLine(t *testing.T) {
 }
 
 func TestFadedBringerReplySurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := fadedBringerHearsTheCircle(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1042,6 +1062,7 @@ func TestFadedBringerReplySurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnBringerSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsTheBringerBack(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -1078,6 +1099,7 @@ func TestDrawnBringerSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnBringerSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsTheBringerBack(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -1095,6 +1117,7 @@ func TestDrawnBringerSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnBringerRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsTheBringerBack(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1125,6 +1148,7 @@ func TestDrawnBringerRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -1141,6 +1165,7 @@ func TestBothRepeatTheLineAfterTheMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1170,6 +1195,7 @@ func TestRepeatedLineAfterTheMissSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAgainSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAgain(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -1187,6 +1213,7 @@ func TestDrawnAgainSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAgainRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAgain(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1217,6 +1244,7 @@ func TestDrawnAgainRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheSecondMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheSecondMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -1233,6 +1261,7 @@ func TestBothRepeatTheLineAfterTheSecondMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheSecondMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheSecondMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1262,6 +1291,7 @@ func TestRepeatedLineAfterTheSecondMissSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOnceMore(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -1279,6 +1309,7 @@ func TestDrawnOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOnceMoreRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOnceMore(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1309,6 +1340,7 @@ func TestDrawnOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheLatestMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheLatestMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -1325,6 +1357,7 @@ func TestBothRepeatTheLineAfterTheLatestMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheLatestMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheLatestMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1354,6 +1387,7 @@ func TestRepeatedLineAfterTheLatestMissSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnYetAgainSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackYetAgain(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -1371,6 +1405,7 @@ func TestDrawnYetAgainSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnYetAgainRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackYetAgain(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1401,6 +1436,7 @@ func TestDrawnYetAgainRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheFurtherMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheFurtherMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -1417,6 +1453,7 @@ func TestBothRepeatTheLineAfterTheFurtherMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheFurtherMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheFurtherMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -1446,11 +1483,13 @@ func TestRepeatedLineAfterTheFurtherMissSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -1488,6 +1527,7 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t 
 }
 
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -1506,6 +1546,7 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(
 }
 
 func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -1537,6 +1578,7 @@ func TestDrawnYetOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t
 }
 
 func TestNextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -1608,6 +1650,7 @@ func nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t
 }
 
 func TestHeardCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -1645,6 +1688,7 @@ func TestHeardCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurv
 }
 
 func TestBothRepeatTheLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -1662,6 +1706,7 @@ func TestBothRepeatTheLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMi
 }
 
 func TestRepeatedLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -1692,11 +1737,13 @@ func TestRepeatedLineAfterTheYetOverAndOverAgainAfreshOnceMoreOverAndOverMissSur
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -1734,6 +1781,7 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t 
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -1752,6 +1800,7 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -1783,6 +1832,7 @@ func TestDrawnOnceMoreOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t
 }
 
 func TestNextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -1854,6 +1904,7 @@ func nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t
 }
 
 func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -1891,6 +1942,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurv
 }
 
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -1908,6 +1960,7 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMi
 }
 
 func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -1938,11 +1991,13 @@ func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshOnceMoreOverAndOverMissSur
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -1980,6 +2035,7 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -1998,6 +2054,7 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testi
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -2029,6 +2086,7 @@ func TestDrawnOverAndOverAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testin
 }
 
 func TestNextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -2100,6 +2158,7 @@ func nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t *testin
 }
 
 func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -2137,6 +2196,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReop
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -2154,6 +2214,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMiss(t *te
 }
 
 func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -2184,11 +2245,13 @@ func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreOverAndOverMissSurvivesReo
 }
 
 func TestFreshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -2226,6 +2289,7 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitSurvivesReopen(t *testing
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -2244,6 +2308,7 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testi
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -2275,6 +2340,7 @@ func TestDrawnAfreshOverAndOverOnceMoreOverAndOverRepliesSurviveReopen(t *testin
 }
 
 func TestNextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -2346,6 +2412,7 @@ func nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t *testin
 }
 
 func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -2383,11 +2450,13 @@ func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreOverAndOverMissSurvivesReop
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -2425,6 +2494,7 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *te
 }
 
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -2443,6 +2513,7 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *
 }
 
 func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -2474,6 +2545,7 @@ func TestDrawnOverAndOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *t
 }
 
 func TestNextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -2545,6 +2617,7 @@ func nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *t
 }
 
 func TestHeardCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -2582,6 +2655,7 @@ func TestHeardCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvive
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -2599,6 +2673,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMiss(
 }
 
 func TestRepeatedLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -2629,11 +2704,13 @@ func TestRepeatedLineAfterTheOverAndOverAgainAfreshOnceMoreOverAndOverMissSurviv
 }
 
 func TestFreshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -2671,6 +2748,7 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testin
 }
 
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -2689,6 +2767,7 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *test
 }
 
 func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -2720,6 +2799,7 @@ func TestDrawnAllOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testi
 }
 
 func TestNextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -2791,6 +2871,7 @@ func nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testi
 }
 
 func TestHeardCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -2828,6 +2909,7 @@ func TestHeardCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReo
 }
 
 func TestBothRepeatTheLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -2845,6 +2927,7 @@ func TestBothRepeatTheLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMiss(t *t
 }
 
 func TestRepeatedLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -2875,11 +2958,13 @@ func TestRepeatedLineAfterTheAllOverAgainAfreshOnceMoreOverAndOverMissSurvivesRe
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -2917,6 +3002,7 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T
 }
 
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -2935,6 +3021,7 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing
 }
 
 func TestDrawnOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -2966,6 +3053,7 @@ func TestDrawnOverAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.
 }
 
 func TestNextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -3037,6 +3125,7 @@ func nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.
 }
 
 func TestHeardCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -3074,6 +3163,7 @@ func TestHeardCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen
 }
 
 func TestBothRepeatTheLineAfterTheOverAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -3091,6 +3181,7 @@ func TestBothRepeatTheLineAfterTheOverAgainAfreshOnceMoreOverAndOverMiss(t *test
 }
 
 func TestRepeatedLineAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -3121,11 +3212,13 @@ func TestRepeatedLineAfterTheOverAgainAfreshOnceMoreOverAndOverMissSurvivesReope
 }
 
 func TestFreshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -3163,6 +3256,7 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -3181,6 +3275,7 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) 
 }
 
 func TestDrawnAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAgainAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -3212,6 +3307,7 @@ func TestDrawnAgainAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -3283,6 +3379,7 @@ func nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *
 }
 
 func TestHeardCircleAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -3320,6 +3417,7 @@ func TestHeardCircleAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 }
 
 func TestBothRepeatTheLineAfterTheAgainAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -3337,6 +3435,7 @@ func TestBothRepeatTheLineAfterTheAgainAfreshOnceMoreOverAndOverMiss(t *testing.
 }
 
 func TestRepeatedLineAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAgainAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -3367,11 +3466,13 @@ func TestRepeatedLineAfterTheAgainAfreshOnceMoreOverAndOverMissSurvivesReopen(t 
 }
 
 func TestFreshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -3409,6 +3510,7 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) 
 }
 
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -3427,6 +3529,7 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T
 }
 
 func TestDrawnFreshlyAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackFreshlyAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -3458,6 +3561,7 @@ func TestDrawnFreshlyAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T)
 }
 
 func TestNextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -3529,6 +3633,7 @@ func nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T)
 }
 
 func TestHeardCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -3566,6 +3671,7 @@ func TestHeardCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t
 }
 
 func TestBothRepeatTheLineAfterTheFreshlyAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -3583,6 +3689,7 @@ func TestBothRepeatTheLineAfterTheFreshlyAfreshOnceMoreOverAndOverMiss(t *testin
 }
 
 func TestRepeatedLineAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheFreshlyAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -3613,11 +3720,13 @@ func TestRepeatedLineAfterTheFreshlyAfreshOnceMoreOverAndOverMissSurvivesReopen(
 }
 
 func TestFreshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAnewAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -3655,6 +3764,7 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAnewAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -3673,6 +3783,7 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAnewAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -3704,6 +3815,7 @@ func TestDrawnAnewAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -3775,6 +3887,7 @@ func nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *C
 }
 
 func TestHeardCircleAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -3812,6 +3925,7 @@ func TestHeardCircleAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *t
 }
 
 func TestBothRepeatTheLineAfterTheAnewAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -3829,6 +3943,7 @@ func TestBothRepeatTheLineAfterTheAnewAfreshOnceMoreOverAndOverMiss(t *testing.T
 }
 
 func TestRepeatedLineAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAnewAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -3859,11 +3974,13 @@ func TestRepeatedLineAfterTheAnewAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 }
 
 func TestFreshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnStillAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -3901,6 +4018,7 @@ func TestDrawnStillAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnStillAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -3919,6 +4037,7 @@ func TestDrawnStillAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) 
 }
 
 func TestDrawnStillAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -3950,6 +4069,7 @@ func TestDrawnStillAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -4021,6 +4141,7 @@ func nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *
 }
 
 func TestHeardCircleAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -4058,6 +4179,7 @@ func TestHeardCircleAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *
 }
 
 func TestBothRepeatTheLineAfterTheStillAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -4075,6 +4197,7 @@ func TestBothRepeatTheLineAfterTheStillAfreshOnceMoreOverAndOverMiss(t *testing.
 }
 
 func TestRepeatedLineAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheStillAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -4105,11 +4228,13 @@ func TestRepeatedLineAfterTheStillAfreshOnceMoreOverAndOverMissSurvivesReopen(t 
 }
 
 func TestFreshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnYetAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -4147,6 +4272,7 @@ func TestDrawnYetAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnYetAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -4165,6 +4291,7 @@ func TestDrawnYetAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnYetAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -4196,6 +4323,7 @@ func TestDrawnYetAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -4267,6 +4395,7 @@ func nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Co
 }
 
 func TestHeardCircleAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -4304,6 +4433,7 @@ func TestHeardCircleAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *te
 }
 
 func TestBothRepeatTheLineAfterTheYetAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -4321,6 +4451,7 @@ func TestBothRepeatTheLineAfterTheYetAfreshOnceMoreOverAndOverMiss(t *testing.T)
 }
 
 func TestRepeatedLineAfterTheYetAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -5396,11 +5527,13 @@ func freshAnswerDrawsAttentionBackStillAfreshOnceMoreOverAndOver(t *testing.T) *
 }
 
 func TestFreshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
 }
 
 func TestDrawnAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -5438,6 +5571,7 @@ func TestDrawnAfreshOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -5456,6 +5590,7 @@ func TestDrawnAfreshOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -5487,6 +5622,7 @@ func TestDrawnAfreshOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -5558,6 +5694,7 @@ func nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -5595,6 +5732,7 @@ func TestHeardCircleAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheAfreshOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -5612,6 +5750,7 @@ func TestBothRepeatTheLineAfterTheAfreshOnceMoreOverAndOverMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheAfreshOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAfreshOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -5832,11 +5971,13 @@ func freshAnswerDrawsAttentionBackAfreshOnceMoreOverAndOver(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -5874,6 +6015,7 @@ func TestDrawnOverAndOverAfreshOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -5892,6 +6034,7 @@ func TestDrawnOverAndOverAfreshOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAfreshOnceMoreRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t)
 	raw, err := c.town.Snapshot()
@@ -5923,6 +6066,7 @@ func TestDrawnOverAndOverAfreshOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
 }
@@ -5994,6 +6138,7 @@ func nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -6031,6 +6176,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -6048,6 +6194,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshOnceMoreMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverAfreshOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshOnceMoreMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -6173,11 +6320,13 @@ func freshAnswerDrawsAttentionBackOverAndOverAfreshOnceMore(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
 }
 
 func TestDrawnOnceMoreAfreshOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -6215,6 +6364,7 @@ func TestDrawnOnceMoreAfreshOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOnceMoreAfreshOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -6233,6 +6383,7 @@ func TestDrawnOnceMoreAfreshOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOnceMoreAfreshOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -6264,6 +6415,7 @@ func TestDrawnOnceMoreAfreshOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
 }
@@ -6335,6 +6487,7 @@ func nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -6372,6 +6525,7 @@ func TestHeardCircleAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheOnceMoreAfreshOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -6389,6 +6543,7 @@ func TestBothRepeatTheLineAfterTheOnceMoreAfreshOverAndOverMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOnceMoreAfreshOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreAfreshOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -6514,11 +6669,13 @@ func freshAnswerDrawsAttentionBackOnceMoreAfreshOverAndOver(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -6556,6 +6713,7 @@ func TestDrawnAfreshOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -6574,6 +6732,7 @@ func TestDrawnAfreshOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAfreshOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t)
 	raw, err := c.town.Snapshot()
@@ -6605,6 +6764,7 @@ func TestDrawnAfreshOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
 }
@@ -6676,6 +6836,7 @@ func nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -6713,6 +6874,7 @@ func TestHeardCircleAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheAfreshOverAndOverOnceMoreMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -6730,6 +6892,7 @@ func TestBothRepeatTheLineAfterTheAfreshOverAndOverOnceMoreMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheAfreshOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAfreshOverAndOverOnceMoreMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -6855,11 +7018,13 @@ func freshAnswerDrawsAttentionBackAfreshOverAndOverOnceMore(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
 }
 
 func TestDrawnOverAndOverOnceMoreAfreshSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -6897,6 +7062,7 @@ func TestDrawnOverAndOverOnceMoreAfreshSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverOnceMoreAfreshSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -6915,6 +7081,7 @@ func TestDrawnOverAndOverOnceMoreAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverOnceMoreAfreshRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t)
 	raw, err := c.town.Snapshot()
@@ -6946,6 +7113,7 @@ func TestDrawnOverAndOverOnceMoreAfreshRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
 }
@@ -7017,6 +7185,7 @@ func nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -7054,6 +7223,7 @@ func TestHeardCircleAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreAfreshMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -7071,6 +7241,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreAfreshMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverOnceMoreAfreshMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreAfreshMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -7196,11 +7367,13 @@ func freshAnswerDrawsAttentionBackOverAndOverOnceMoreAfresh(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -7238,6 +7411,7 @@ func TestDrawnOnceMoreOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -7256,6 +7430,7 @@ func TestDrawnOnceMoreOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOnceMoreOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t)
 	raw, err := c.town.Snapshot()
@@ -7287,6 +7462,7 @@ func TestDrawnOnceMoreOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
 }
@@ -7358,6 +7534,7 @@ func nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t *testing.T) *Coord
 }
 
 func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -7395,6 +7572,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testi
 }
 
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -7412,6 +7590,7 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverAfreshMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOnceMoreOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverAfreshMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -7537,11 +7716,13 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOverAfresh(t *testing.T) *Coord
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAfresh(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
 }
 
 func TestDrawnOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -7579,6 +7760,7 @@ func TestDrawnOverAndOverAfreshSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -7597,6 +7779,7 @@ func TestDrawnOverAndOverAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAfresh(t)
 	raw, err := c.town.Snapshot()
@@ -7628,6 +7811,7 @@ func TestDrawnOverAndOverAfreshRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverAfreshMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
 }
@@ -7699,6 +7883,7 @@ func nextCircleAfterTheOverAndOverAfreshMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -7736,6 +7921,7 @@ func TestHeardCircleAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAfreshMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -7753,6 +7939,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAfreshMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverAfreshMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAfreshMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -7878,6 +8065,7 @@ func freshAnswerDrawsAttentionBackOverAndOverAfresh(t *testing.T) *Coordinator {
 }
 
 func TestFreshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
 }
@@ -7978,6 +8166,7 @@ func freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t *testing.T) *Coordina
 }
 
 func TestDrawnYetOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -8015,6 +8204,7 @@ func TestDrawnYetOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnYetOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -8033,6 +8223,7 @@ func TestDrawnYetOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnYetOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackYetOverAndOverOnceMore(t)
 	raw, err := c.town.Snapshot()
@@ -8064,6 +8255,7 @@ func TestDrawnYetOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
 }
@@ -8135,6 +8327,7 @@ func nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordina
 }
 
 func TestHeardCircleAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -8172,6 +8365,7 @@ func TestHeardCircleAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.
 }
 
 func TestBothRepeatTheLineAfterTheYetOverAndOverOnceMoreMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -8189,6 +8383,7 @@ func TestBothRepeatTheLineAfterTheYetOverAndOverOnceMoreMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheYetOverAndOverOnceMoreMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -8219,6 +8414,7 @@ func TestRepeatedLineAfterTheYetOverAndOverOnceMoreMissSurvivesReopen(t *testing
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverOnceMore(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
 }
@@ -8319,6 +8515,7 @@ func freshAnswerDrawsAttentionBackOverAndOverOnceMore(t *testing.T) *Coordinator
 }
 
 func TestDrawnOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -8356,6 +8553,7 @@ func TestDrawnOverAndOverOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -8374,6 +8572,7 @@ func TestDrawnOverAndOverOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverOnceMore(t)
 	raw, err := c.town.Snapshot()
@@ -8405,6 +8604,7 @@ func TestDrawnOverAndOverOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
 }
@@ -8476,6 +8676,7 @@ func nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t *testing.T) *Coordinator
 }
 
 func TestHeardCircleAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -8513,6 +8714,7 @@ func TestHeardCircleAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) 
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -8530,6 +8732,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverOnceMoreMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverOnceMoreMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -8560,6 +8763,7 @@ func TestRepeatedLineAfterTheOverAndOverOnceMoreMissSurvivesReopen(t *testing.T)
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMoreOverAndOver(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
 }
@@ -8660,6 +8864,7 @@ func freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t *testing.T) *Coordinator
 }
 
 func TestDrawnOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -8697,6 +8902,7 @@ func TestDrawnOnceMoreOverAndOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -8715,6 +8921,7 @@ func TestDrawnOnceMoreOverAndOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOnceMoreOverAndOver(t)
 	raw, err := c.town.Snapshot()
@@ -8746,6 +8953,7 @@ func TestDrawnOnceMoreOverAndOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
 }
@@ -8817,6 +9025,7 @@ func nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t *testing.T) *Coordinator
 }
 
 func TestHeardCircleAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -8854,6 +9063,7 @@ func TestHeardCircleAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) 
 }
 
 func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -8871,6 +9081,7 @@ func TestBothRepeatTheLineAfterTheOnceMoreOverAndOverMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOnceMoreOverAndOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -8901,6 +9112,7 @@ func TestRepeatedLineAfterTheOnceMoreOverAndOverMissSurvivesReopen(t *testing.T)
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAndOverAgain(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackOverAndOverAgain(t)
 }
@@ -9001,6 +9213,7 @@ func freshAnswerDrawsAttentionBackOverAndOverAgain(t *testing.T) *Coordinator {
 }
 
 func TestDrawnOverAndOverAgainSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -9038,6 +9251,7 @@ func TestDrawnOverAndOverAgainSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -9056,6 +9270,7 @@ func TestDrawnOverAndOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAndOverAgainRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAndOverAgain(t)
 	raw, err := c.town.Snapshot()
@@ -9087,6 +9302,7 @@ func TestDrawnOverAndOverAgainRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAndOverAgainMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
 }
@@ -9158,6 +9374,7 @@ func nextCircleAfterTheOverAndOverAgainMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -9195,6 +9412,7 @@ func TestHeardCircleAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheOverAndOverAgainMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -9212,6 +9430,7 @@ func TestBothRepeatTheLineAfterTheOverAndOverAgainMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAndOverAgainMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -9242,6 +9461,7 @@ func TestRepeatedLineAfterTheOverAndOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackAllOverAgain(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	freshAnswerDrawsAttentionBackAllOverAgain(t)
 }
@@ -9342,6 +9562,7 @@ func freshAnswerDrawsAttentionBackAllOverAgain(t *testing.T) *Coordinator {
 }
 
 func TestDrawnAllOverAgainSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -9379,6 +9600,7 @@ func TestDrawnAllOverAgainSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestDrawnAllOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -9397,6 +9619,7 @@ func TestDrawnAllOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAllOverAgainRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAllOverAgain(t)
 	raw, err := c.town.Snapshot()
@@ -9428,6 +9651,7 @@ func TestDrawnAllOverAgainRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAllOverAgainMissIsHeard(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	nextCircleAfterTheAllOverAgainMissIsHeard(t)
 }
@@ -9499,6 +9723,7 @@ func nextCircleAfterTheAllOverAgainMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -9536,6 +9761,7 @@ func TestHeardCircleAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheAllOverAgainMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -9553,6 +9779,7 @@ func TestBothRepeatTheLineAfterTheAllOverAgainMiss(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAllOverAgainMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -9583,6 +9810,7 @@ func TestRepeatedLineAfterTheAllOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestRepeatedLineAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
 	raw, err := c.town.Snapshot()
@@ -9613,6 +9841,7 @@ func TestRepeatedLineAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheAnewOnceMoreMiss(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
@@ -9630,6 +9859,7 @@ func TestBothRepeatTheLineAfterTheAnewOnceMoreMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -9667,6 +9897,7 @@ func TestHeardCircleAfterTheAnewOnceMoreMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAnewOnceMoreMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheAnewOnceMoreMissIsHeard(t)
 }
 
@@ -9737,6 +9968,7 @@ func nextCircleAfterTheAnewOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnAnewOnceMoreRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
 	raw, err := c.town.Snapshot()
@@ -9768,6 +10000,7 @@ func TestDrawnAnewOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnAnewOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -9785,6 +10018,7 @@ func TestDrawnAnewOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAnewOnceMoreSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackAnewOnceMore(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -9822,6 +10056,7 @@ func TestDrawnAnewOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackAnewOnceMore(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackAnewOnceMore(t)
 }
 
@@ -9921,6 +10156,7 @@ func freshAnswerDrawsAttentionBackAnewOnceMore(t *testing.T) *Coordinator {
 }
 
 func TestRepeatedLineAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheOverAgainMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -9950,6 +10186,7 @@ func TestRepeatedLineAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheOverAgainMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheOverAgainMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -9966,6 +10203,7 @@ func TestBothRepeatTheLineAfterTheOverAgainMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := nextCircleAfterTheOverAgainMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
@@ -10003,6 +10241,7 @@ func TestHeardCircleAfterTheOverAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverAgainMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheOverAgainMissIsHeard(t)
 }
 
@@ -10073,6 +10312,7 @@ func nextCircleAfterTheOverAgainMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnOverAgainRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := freshAnswerDrawsAttentionBackOverAgain(t)
 	raw, err := c.town.Snapshot()
@@ -10104,6 +10344,7 @@ func TestDrawnOverAgainRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOverAgain(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -10121,6 +10362,7 @@ func TestDrawnOverAgainSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverAgainSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOverAgain(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -10157,6 +10399,7 @@ func TestDrawnOverAgainSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackOverAgain(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackOverAgain(t)
 }
 
@@ -10256,6 +10499,7 @@ func freshAnswerDrawsAttentionBackOverAgain(t *testing.T) *Coordinator {
 }
 
 func TestRepeatedLineAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheFreshlyMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -10285,6 +10529,7 @@ func TestRepeatedLineAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheFreshlyMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheFreshlyMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -10301,6 +10546,7 @@ func TestBothRepeatTheLineAfterTheFreshlyMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheFreshlyMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -10337,6 +10583,7 @@ func TestHeardCircleAfterTheFreshlyMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheFreshlyMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheFreshlyMissIsHeard(t)
 }
 
@@ -10407,6 +10654,7 @@ func nextCircleAfterTheFreshlyMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnFreshlyRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackFreshly(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -10437,6 +10685,7 @@ func TestDrawnFreshlyRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnFreshlySplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackFreshly(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -10454,6 +10703,7 @@ func TestDrawnFreshlySplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnFreshlySplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackFreshly(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -10490,6 +10740,7 @@ func TestDrawnFreshlySplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackFreshly(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackFreshly(t)
 }
 
@@ -10589,6 +10840,7 @@ func freshAnswerDrawsAttentionBackFreshly(t *testing.T) *Coordinator {
 }
 
 func TestRepeatedLineAfterTheStillMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheStillMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -10618,6 +10870,7 @@ func TestRepeatedLineAfterTheStillMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheStillMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheStillMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -10634,6 +10887,7 @@ func TestBothRepeatTheLineAfterTheStillMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheStillMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheStillMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -10670,6 +10924,7 @@ func TestHeardCircleAfterTheStillMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheStillMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheStillMissIsHeard(t)
 }
 
@@ -10740,6 +10995,7 @@ func nextCircleAfterTheStillMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnStillRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackStill(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -10770,6 +11026,7 @@ func TestDrawnStillRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnStillSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackStill(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -10787,6 +11044,7 @@ func TestDrawnStillSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnStillSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackStill(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -10823,6 +11081,7 @@ func TestDrawnStillSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackStill(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackStill(t)
 }
 
@@ -10922,6 +11181,7 @@ func freshAnswerDrawsAttentionBackStill(t *testing.T) *Coordinator {
 }
 
 func TestRepeatedLineAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheYetOnceMoreMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -10951,6 +11211,7 @@ func TestRepeatedLineAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheYetOnceMoreMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheYetOnceMoreMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -10967,6 +11228,7 @@ func TestBothRepeatTheLineAfterTheYetOnceMoreMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheYetOnceMoreMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -11003,6 +11265,7 @@ func TestHeardCircleAfterTheYetOnceMoreMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheYetOnceMoreMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheYetOnceMoreMissIsHeard(t)
 }
 
@@ -11073,6 +11336,7 @@ func nextCircleAfterTheYetOnceMoreMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnYetOnceMoreRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackYetOnceMore(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -11103,6 +11367,7 @@ func TestDrawnYetOnceMoreRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnYetOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackYetOnceMore(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -11120,6 +11385,7 @@ func TestDrawnYetOnceMoreSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnYetOnceMoreSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackYetOnceMore(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -11156,6 +11422,7 @@ func TestDrawnYetOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackYetOnceMore(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackYetOnceMore(t)
 }
 
@@ -11255,6 +11522,7 @@ func freshAnswerDrawsAttentionBackYetOnceMore(t *testing.T) *Coordinator {
 }
 
 func TestRepeatedLineAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheOnceAgainMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -11284,6 +11552,7 @@ func TestRepeatedLineAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheOnceAgainMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheOnceAgainMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -11300,6 +11569,7 @@ func TestBothRepeatTheLineAfterTheOnceAgainMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheOnceAgainMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -11336,6 +11606,7 @@ func TestHeardCircleAfterTheOnceAgainMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOnceAgainMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheOnceAgainMissIsHeard(t)
 }
 
@@ -11406,6 +11677,7 @@ func nextCircleAfterTheOnceAgainMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnOnceAgainRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOnceAgain(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -11436,6 +11708,7 @@ func TestDrawnOnceAgainRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnOnceAgainSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOnceAgain(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -11453,6 +11726,7 @@ func TestDrawnOnceAgainSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOnceAgainSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOnceAgain(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -11489,6 +11763,7 @@ func TestDrawnOnceAgainSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceAgain(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackOnceAgain(t)
 }
 
@@ -11588,6 +11863,7 @@ func freshAnswerDrawsAttentionBackOnceAgain(t *testing.T) *Coordinator {
 }
 
 func TestRepeatedLineAfterTheOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheOverMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -11617,6 +11893,7 @@ func TestRepeatedLineAfterTheOverMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheOverMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheOverMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -11633,6 +11910,7 @@ func TestBothRepeatTheLineAfterTheOverMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheOverMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheOverMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -11669,6 +11947,7 @@ func TestHeardCircleAfterTheOverMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheOverMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheOverMissIsHeard(t)
 }
 
@@ -11739,6 +12018,7 @@ func nextCircleAfterTheOverMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnOverRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOver(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -11769,6 +12049,7 @@ func TestDrawnOverRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnOverSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOver(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -11786,6 +12067,7 @@ func TestDrawnOverSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnOverSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOver(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -11822,6 +12104,7 @@ func TestDrawnOverSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackOver(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackOver(t)
 }
 
@@ -11921,6 +12204,7 @@ func freshAnswerDrawsAttentionBackOver(t *testing.T) *Coordinator {
 }
 
 func TestRepeatedLineAfterTheAfreshMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheAfreshMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -11950,6 +12234,7 @@ func TestRepeatedLineAfterTheAfreshMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheAfreshMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheAfreshMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -11966,6 +12251,7 @@ func TestBothRepeatTheLineAfterTheAfreshMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheAfreshMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheAfreshMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -12002,6 +12288,7 @@ func TestHeardCircleAfterTheAfreshMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAfreshMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheAfreshMissIsHeard(t)
 }
 
@@ -12072,6 +12359,7 @@ func nextCircleAfterTheAfreshMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnAfreshRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAfresh(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -12102,6 +12390,7 @@ func TestDrawnAfreshRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnAfreshSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAfresh(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -12119,6 +12408,7 @@ func TestDrawnAfreshSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAfreshSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAfresh(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -12155,6 +12445,7 @@ func TestDrawnAfreshSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackAfresh(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackAfresh(t)
 }
 
@@ -12254,6 +12545,7 @@ func freshAnswerDrawsAttentionBackAfresh(t *testing.T) *Coordinator {
 }
 
 func TestRepeatedLineAfterTheAnewMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheAnewMissIsHeard(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -12283,6 +12575,7 @@ func TestRepeatedLineAfterTheAnewMissSurvivesReopen(t *testing.T) {
 }
 
 func TestBothRepeatTheLineAfterTheAnewMiss(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheAnewMissIsHeard(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -12299,6 +12592,7 @@ func TestBothRepeatTheLineAfterTheAnewMiss(t *testing.T) {
 }
 
 func TestHeardCircleAfterTheAnewMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheAnewMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -12335,6 +12629,7 @@ func TestHeardCircleAfterTheAnewMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheAnewMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheAnewMissIsHeard(t)
 }
 
@@ -12405,6 +12700,7 @@ func nextCircleAfterTheAnewMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnAnewRepliesSurviveReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAnew(t)
 	raw, err := c.town.Snapshot()
 	if err != nil {
@@ -12435,6 +12731,7 @@ func TestDrawnAnewRepliesSurviveReopen(t *testing.T) {
 }
 
 func TestDrawnAnewSplitIsWhatTheyRepeat(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAnew(t)
 	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
 	ask := func(id, name string) Result {
@@ -12452,6 +12749,7 @@ func TestDrawnAnewSplitIsWhatTheyRepeat(t *testing.T) {
 }
 
 func TestDrawnAnewSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAnew(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -12488,6 +12786,7 @@ func TestDrawnAnewSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackAnew(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackAnew(t)
 }
 
@@ -12587,6 +12886,7 @@ func freshAnswerDrawsAttentionBackAnew(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheFurtherMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheFurtherMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -12623,6 +12923,7 @@ func TestHeardCircleAfterTheFurtherMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheFurtherMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheFurtherMissIsHeard(t)
 }
 
@@ -12693,6 +12994,7 @@ func nextCircleAfterTheFurtherMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnYetAgainSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackYetAgain(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -12729,6 +13031,7 @@ func TestDrawnYetAgainSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackYetAgain(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackYetAgain(t)
 }
 
@@ -12828,6 +13131,7 @@ func freshAnswerDrawsAttentionBackYetAgain(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheLatestMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheLatestMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -12864,6 +13168,7 @@ func TestHeardCircleAfterTheLatestMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheLatestMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheLatestMissIsHeard(t)
 }
 
@@ -12934,6 +13239,7 @@ func nextCircleAfterTheLatestMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnOnceMoreSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackOnceMore(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -12970,6 +13276,7 @@ func TestDrawnOnceMoreSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackOnceMore(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackOnceMore(t)
 }
 
@@ -13069,6 +13376,7 @@ func freshAnswerDrawsAttentionBackOnceMore(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheSecondMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheSecondMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -13105,6 +13413,7 @@ func TestHeardCircleAfterTheSecondMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheSecondMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheSecondMissIsHeard(t)
 }
 
@@ -13175,6 +13484,7 @@ func nextCircleAfterTheSecondMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestDrawnAgainSplitSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := freshAnswerDrawsAttentionBackAgain(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -13211,6 +13521,7 @@ func TestDrawnAgainSplitSurvivesReopen(t *testing.T) {
 }
 
 func TestFreshAnswerDrawsAttentionBackAgain(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsAttentionBackAgain(t)
 }
 
@@ -13310,6 +13621,7 @@ func freshAnswerDrawsAttentionBackAgain(t *testing.T) *Coordinator {
 }
 
 func TestHeardCircleAfterTheMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextCircleAfterTheMissIsHeard(t)
 	const baker, guest = "town/baker", "town/guest"
 	beforeGuest, err := c.Journal(guest)
@@ -13346,6 +13658,7 @@ func TestHeardCircleAfterTheMissSurvivesReopen(t *testing.T) {
 }
 
 func TestNextCircleAfterTheMissIsHeard(t *testing.T) {
+	t.Parallel()
 	nextCircleAfterTheMissIsHeard(t)
 }
 
@@ -13416,6 +13729,7 @@ func nextCircleAfterTheMissIsHeard(t *testing.T) *Coordinator {
 }
 
 func TestFreshAnswerDrawsTheBringerBack(t *testing.T) {
+	t.Parallel()
 	freshAnswerDrawsTheBringerBack(t)
 }
 
@@ -13523,6 +13837,7 @@ func askFadedBringer(c *Coordinator, name string) Result {
 }
 
 func TestFadedBringerSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := fadedBringerHearsTheCircle(t)
 	const guest = "town/guest"
 	before, err := c.Journal(guest)
@@ -13553,6 +13868,7 @@ func TestFadedBringerSurvivesReopen(t *testing.T) {
 }
 
 func TestFadedBringerHearsTheCircle(t *testing.T) {
+	t.Parallel()
 	fadedBringerHearsTheCircle(t)
 }
 
@@ -13575,6 +13891,7 @@ func fadedBringerHearsTheCircle(t *testing.T) *Coordinator {
 }
 
 func TestFadedFreshAnswerReleasesAttention(t *testing.T) {
+	t.Parallel()
 	fadedFreshAnswerHearsTheCircle(t)
 }
 
@@ -13615,6 +13932,7 @@ func fadedFreshAnswerHearsTheCircle(t *testing.T) *Coordinator {
 }
 
 func TestFreshHeavyAnswerDrawsAttentionBack(t *testing.T) {
+	t.Parallel()
 	c, heard, station := attentionDrawnBack(t)
 	finishDrawnAside(t, c, heard, station)
 	pages, err := c.Journal("town/baker")
@@ -13725,6 +14043,7 @@ func finishDrawnAside(t *testing.T, c *Coordinator, heard, station Placement) {
 }
 
 func TestRoutineAnswerReleasesTheBringer(t *testing.T) {
+	t.Parallel()
 	releasedBringerHearsTheCircle(t)
 }
 
@@ -13810,6 +14129,7 @@ func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 }
 
 func TestUnrestoredMissSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := weightLiftedAfterTheMiss(t)
 	const baker, customer = "town/baker", "town/customer"
 	before, err := c.Journal(baker)
@@ -13844,6 +14164,7 @@ func TestUnrestoredMissSurvivesReopen(t *testing.T) {
 }
 
 func TestRoutineAskerStillHearsTheCheckIn(t *testing.T) {
+	t.Parallel()
 	c := weightLiftedAfterTheMiss(t)
 	const baker, player = "town/baker", "town/player"
 	who := c.town.Entities[baker]
@@ -13865,6 +14186,7 @@ func TestRoutineAskerStillHearsTheCheckIn(t *testing.T) {
 }
 
 func TestHeardLineIsWhatGetsRepeated(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	const baker, customer = "town/baker", "town/customer"
 	who := c.town.Entities[baker]
@@ -13884,6 +14206,7 @@ func TestHeardLineIsWhatGetsRepeated(t *testing.T) {
 }
 
 func TestRoutineAskerDoesNotHearTheOtherCircle(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	const baker, player = "town/baker", "town/player"
 	who := c.town.Entities[baker]
@@ -13905,6 +14228,7 @@ func TestRoutineAskerDoesNotHearTheOtherCircle(t *testing.T) {
 }
 
 func TestSplitAccountSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	const baker, player, customer = "town/baker", "town/player", "town/customer"
 	before, err := c.Journal(baker)
@@ -13950,6 +14274,7 @@ func TestSplitAccountSurvivesReopen(t *testing.T) {
 }
 
 func TestYieldedListenerHearsThatTheyLetThemGoFirst(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	const baker, neighbor = "town/baker", "town/neighbor"
 	who := c.town.Entities[baker]
@@ -13971,6 +14296,7 @@ func TestYieldedListenerHearsThatTheyLetThemGoFirst(t *testing.T) {
 }
 
 func TestYieldSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	const baker, neighbor = "town/baker", "town/neighbor"
 	before, err := c.Journal(baker)
@@ -14010,6 +14336,7 @@ func TestYieldSurvivesReopen(t *testing.T) {
 }
 
 func TestOutsiderHearsTheYield(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	const baker, spare = "town/baker", "town/spare"
 	who := c.town.Entities[baker]
@@ -14031,6 +14358,7 @@ func TestOutsiderHearsTheYield(t *testing.T) {
 }
 
 func TestCheckInReplyLeavesTheOutsiderAccount(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	const baker, player, spare = "town/baker", "town/player", "town/spare"
 	who := c.town.Entities[baker]
@@ -14060,6 +14388,7 @@ func TestCheckInReplyLeavesTheOutsiderAccount(t *testing.T) {
 }
 
 func TestCheckInThenOutsiderSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	const baker, player, spare = "town/baker", "town/player", "town/spare"
 	before, err := c.Journal(baker)
@@ -14107,6 +14436,7 @@ func TestCheckInThenOutsiderSurvivesReopen(t *testing.T) {
 }
 
 func TestNextWordsGetThroughAfterTheLift(t *testing.T) {
+	t.Parallel()
 	c := nextWordsAfterTheLift(t)
 	pages, err := c.Journal("town/baker")
 	if err != nil {
@@ -14189,6 +14519,7 @@ func nextWordsAfterTheLift(t *testing.T) *Coordinator {
 }
 
 func TestLiftedWeightLeavesTheMiss(t *testing.T) {
+	t.Parallel()
 	c := weightLiftedAfterTheMiss(t)
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
@@ -14268,6 +14599,7 @@ func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 }
 
 func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	if !c.town.Entities[baker].Occupied {
@@ -14340,6 +14672,7 @@ func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 }
 
 func TestResidentAnswersBothCircles(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, false)
 	const baker, porter, customer = "town/baker", "town/porter", "town/customer"
 	var said []string
@@ -14380,6 +14713,7 @@ func TestResidentAnswersBothCircles(t *testing.T) {
 }
 
 func TestResidentAsksToRepeatOverlap(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, true, false, false)
 	const baker, porter, customer = "town/baker", "town/porter", "town/customer"
 	var said []string
@@ -14422,6 +14756,7 @@ func TestResidentAsksToRepeatOverlap(t *testing.T) {
 }
 
 func TestHeavyAnswerMissesTheOtherCircle(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, true, false)
 	const baker, porter, customer, calm = "town/baker", "town/porter", "town/customer", "town/calm"
 	var said []string
@@ -14456,6 +14791,7 @@ func TestHeavyAnswerMissesTheOtherCircle(t *testing.T) {
 }
 
 func TestHeavyAnswerEases(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, true, true)
 	const baker, porter, spare = "town/baker", "town/porter", "town/spare"
 	if c.town.Entities[porter].Occupied {
@@ -14509,6 +14845,7 @@ func TestHeavyAnswerEases(t *testing.T) {
 }
 
 func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, guest, spare = "town/baker", "town/porter", "town/guest", "town/spare"
 	if !c.town.Entities[guest].Occupied || c.town.Entities[porter].Occupied {
@@ -14560,6 +14897,7 @@ func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
 }
 
 func TestHeavyNewsOccupiesTheListener(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	if !c.town.Entities[baker].Occupied || c.town.Entities[porter].Occupied {
@@ -14626,6 +14964,7 @@ func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 }
 
 func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	if !c.town.Entities[baker].Occupied {
@@ -14698,6 +15037,7 @@ func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 }
 
 func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	if !c.town.Entities[baker].Occupied {
@@ -14772,6 +15112,7 @@ func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 }
 
 func TestHeavyFeelingFades(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	if !c.town.Entities[baker].Occupied {
@@ -14852,6 +15193,7 @@ func TestHeavyFeelingFades(t *testing.T) {
 }
 
 func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
 	if !c.town.Entities[baker].Occupied {
@@ -14960,6 +15302,7 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 }
 
 func TestHeavyNewsStaysWithTheAsker(t *testing.T) {
+	t.Parallel()
 	c := residentBetween(t, false, false, true)
 	const baker, player, spare = "town/baker", "town/player", "town/spare"
 	heardNews := false
@@ -15122,6 +15465,7 @@ func residentBetween(t *testing.T, overlap, weighted, spare bool) *Coordinator {
 }
 
 func TestSpeechBeyondEarshotStaysMissing(t *testing.T) {
+	t.Parallel()
 	c := separateCircleFar(t, false, false, true, false, false, false)
 	const porter, customer, zeal = "town/porter", "town/customer", "town/zeal"
 	nearJournal, err := c.Journal(porter)
@@ -15145,6 +15489,7 @@ func TestSpeechBeyondEarshotStaysMissing(t *testing.T) {
 }
 
 func TestMissedLineSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := separateCircleFar(t, false, false, false, true, false, false)
 	const zeal, baker = "town/zeal", "town/baker"
 	before, err := c.Journal(zeal)
@@ -15183,6 +15528,7 @@ func separateCircle(t *testing.T, neighborSeated, between bool) *Coordinator {
 }
 
 func TestAttentionSwitchLeavesTheMiss(t *testing.T) {
+	t.Parallel()
 	c := separateCircleFar(t, false, false, false, true, false, false)
 	const porter, customer, zeal = "town/porter", "town/customer", "town/zeal"
 	nearJournal, err := c.Journal(porter)
@@ -15209,6 +15555,7 @@ func TestAttentionSwitchLeavesTheMiss(t *testing.T) {
 }
 
 func TestFragmentHidesTheSpeaker(t *testing.T) {
+	t.Parallel()
 	c := separateCircleFar(t, false, false, false, false, true, false)
 	const baker, visitor = "town/baker", "town/visitor"
 	pages, err := c.Journal(visitor)
@@ -15231,6 +15578,7 @@ func TestFragmentHidesTheSpeaker(t *testing.T) {
 }
 
 func TestMurmurIsNotWords(t *testing.T) {
+	t.Parallel()
 	c := separateCircleFar(t, false, false, false, false, false, true)
 	const baker, listener = "town/baker", "town/murmur"
 	pages, err := c.Journal(listener)
@@ -15253,6 +15601,7 @@ func TestMurmurIsNotWords(t *testing.T) {
 }
 
 func TestFragmentRetellingKeepsTheSpeakerUnknown(t *testing.T) {
+	t.Parallel()
 	c := separateCircleFar(t, false, false, false, false, true, false)
 	const visitor, clerk = "town/visitor", "town/clerk"
 	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: c.town.Entities[visitor].Placement}
@@ -15292,6 +15641,7 @@ func TestFragmentRetellingKeepsTheSpeakerUnknown(t *testing.T) {
 }
 
 func TestResidentKeepsTheCircleTheyJoined(t *testing.T) {
+	t.Parallel()
 	c := separateCircleFar(t, false, false, false, false, true, false)
 	const baker, porter, clerk = "town/baker", "town/porter", "town/clerk"
 	spot := c.town.Entities[baker].Placement
@@ -15317,6 +15667,7 @@ func TestResidentKeepsTheCircleTheyJoined(t *testing.T) {
 }
 
 func TestFragmentSurvivesReopen(t *testing.T) {
+	t.Parallel()
 	c := separateCircleFar(t, false, false, false, false, true, false)
 	const visitor, clerk = "town/visitor", "town/clerk"
 	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: c.town.Entities[visitor].Placement}

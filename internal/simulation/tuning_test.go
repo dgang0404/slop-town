@@ -7,6 +7,7 @@ import "testing"
 // rising from 5 to 10 takes 35 sessions where it took 20. Older towns keep
 // four sessions a level, so their saves replay the same.
 func TestHigherLevelsTakeLonger(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	total := 0
 	for level := 5; level < maxStat; level++ {

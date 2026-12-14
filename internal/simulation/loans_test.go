@@ -12,6 +12,7 @@ import (
 // costs trust once; townsfolk borrow and pay back by the same rules; the
 // town's money never changes, and the save restores (loans.go).
 func TestLoans(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	player, friend := b.playerID(), "town/guest"

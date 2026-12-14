@@ -9,6 +9,7 @@ import (
 // The people on the map carry numbers, nearest first, and the observation
 // names each one as the player sees them (map_tags.go).
 func TestMapTags(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	b := c.town
 	view, err := b.Observe(c.scope, player)

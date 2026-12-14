@@ -10,6 +10,7 @@ import (
 )
 
 func TestPracticeInAVillage(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	me := b.Entities[player]
@@ -73,6 +74,7 @@ func TestPracticeInAVillage(t *testing.T) {
 }
 
 func TestLearningAHobby(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	e := b.Entities[player]
@@ -112,6 +114,7 @@ func TestLearningAHobby(t *testing.T) {
 }
 
 func TestSpareEvenings(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	id := b.TownsfolkID(1)

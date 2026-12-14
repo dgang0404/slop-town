@@ -10,6 +10,7 @@ import (
 // after a turn, what was seen is “the”, and only what comes newly into view
 // is “a”.
 func TestAThingFirstSeen(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 11, TownVillage, 0, -1, nil)
 	player := c.town.playerID()
 	scene, err := c.Scene(player)

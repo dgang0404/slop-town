@@ -9,6 +9,7 @@ import (
 // one, once a day for each person; nobody else does, and memories from before
 // the story, people out of view and older towns bring nothing.
 func TestMemoryInTheTelling(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	a, o := unrelated(t, b)
@@ -57,6 +58,7 @@ func TestMemoryInTheTelling(t *testing.T) {
 
 // A turn tells the memory once, when the person it's about is in view.
 func TestATurnRemembers(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	view, _ := c.town.Observe(c.scope, player)
 	var someone string

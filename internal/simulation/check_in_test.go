@@ -9,6 +9,7 @@ import (
 )
 
 func TestResidentCheckInDuringWork(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -75,6 +76,7 @@ func TestResidentCheckInDuringWork(t *testing.T) {
 }
 
 func TestResidentCheckInRequiresBothWorkers(t *testing.T) {
+	t.Parallel()
 	const baker, porter = "town/baker", "town/porter"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

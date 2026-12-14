@@ -11,6 +11,7 @@ import (
 // workplace has hands, grown-ups who live in town. Each helper comes in for their own shift and goes home
 // after it; a town of the town size has none.
 func TestHelpersAndHandsWorkShifts(t *testing.T) {
+	t.Parallel()
 	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil || small.Hands != nil {
 		t.Fatal("helpers or hands in a small town")
 	}

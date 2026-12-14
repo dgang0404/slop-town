@@ -9,6 +9,7 @@ import (
 // After someone tells a memory about another person, you can ask what that
 // person is like, and they answer from their own view.
 func TestFollowingTheThreadOfAMemory(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	guest, lina := "town/guest", b.TownsfolkID(1)

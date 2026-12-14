@@ -30,6 +30,7 @@ func townWith(t *testing.T, seed int64, size string, population, businesses int,
 // The player's choice reads as a village, a town, a large town, a city or a
 // number of residents.
 func TestParseTown(t *testing.T) {
+	t.Parallel()
 	for choice, want := range map[string][2]any{"": {"", 0}, "village": {TownVillage, 0}, "town": {TownTown, 0}, "7": {TownCustom, 7}, "100": {TownCustom, 100}, "large": {TownLarge, 0}, "city": {TownCity, 0}, "420": {TownCustom, 420}} {
 		if size, n, err := ParseTown(choice); err != nil || size != want[0] || n != want[1] {
 			t.Fatal(choice, size, n, err)
@@ -45,6 +46,7 @@ func TestParseTown(t *testing.T) {
 // A village has 7 to 12 residents and a town 13 to 24, the four included;
 // the seed picks how many, and a custom town has exactly what was chosen.
 func TestTownSizes(t *testing.T) {
+	t.Parallel()
 	seen := map[int]bool{}
 	for seed := range int64(40) {
 		v := townOf(t, seed, TownVillage, 0, nil).town
@@ -79,6 +81,7 @@ func TestTownSizes(t *testing.T) {
 // Every townsperson has a name of their own, a home of their own, and every
 // trait and stat by the same rules as everyone else. The four are unchanged.
 func TestTownsfolk(t *testing.T) {
+	t.Parallel()
 	plain := feelingsTown(t, 42).town
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.town
@@ -141,6 +144,7 @@ func TestTownsfolk(t *testing.T) {
 // Before they set off (7:30 at the earliest), at home on their own floor plans, the townsfolk see and hear nothing of the
 // bakery, and play goes on as before.
 func TestTownsfolkStayHome(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	for i := range 30 {
 		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
@@ -167,6 +171,7 @@ func TestTownsfolkStayHome(t *testing.T) {
 
 // A pack can change the name lists, and a list too short for the town fails.
 func TestTownNamesFromPacks(t *testing.T) {
+	t.Parallel()
 	pack := Pack{Ref: PackRef{"names", 1},
 		GivenNames:  &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"ada", "Ada"}, {"bo", "Bo"}, {"cy", "Cy"}}},
 		FamilyNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"stone", "Stone"}, {"brook", "Brook"}}},
@@ -192,6 +197,7 @@ func TestTownNamesFromPacks(t *testing.T) {
 
 // A tampered town is rejected.
 func TestBrokenTownIsRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
 		"population": func(b *Town) { b.Population++ },
 		"no size":    func(b *Town) { b.Town = "" },

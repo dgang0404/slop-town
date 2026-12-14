@@ -9,6 +9,7 @@ import (
 // Morning requests come from people's needs: those tied to work or home ask
 // first, someone at work asks for lunch from the stand, and each says why.
 func TestRequestsComeFromNeeds(t *testing.T) {
+	t.Parallel()
 	reasons, lunches := map[string]int{}, 0
 	for seed := range int64(8) {
 		c := villageAt(t, Easy, seed)

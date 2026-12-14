@@ -8,6 +8,7 @@ import (
 )
 
 func TestPracticeTownUsesCatalogByDefault(t *testing.T) {
+	t.Parallel()
 	b, err := townCatalog(TownSetup{Practice: true}).Generate("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
@@ -18,6 +19,7 @@ func TestPracticeTownUsesCatalogByDefault(t *testing.T) {
 }
 
 func TestBareTownUsesCatalogStartingRoom(t *testing.T) {
+	t.Parallel()
 	b, err := (TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}).Generate("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)

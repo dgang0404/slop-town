@@ -2,6 +2,8 @@
 package simulation
 
 import (
+	"fmt"
+	"sync/atomic"
 	"testing"
 )
 
@@ -9,33 +11,42 @@ import (
 // and the mystery can be solved: the harm tells the weapon, and the culprit's
 // alibi names a witness who is there to ask.
 func TestEverySeedIsSolvable(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("the tuning check plays 300 crime nights")
 	}
-	redrawn := 0
-	for seed := range int64(300) {
-		c, found := untilFound(t, seed)
-		b := c.town
-		m := b.Mystery
-		if !found || !m.Done {
-			t.Fatal(seed, "the crime never came to light", m)
+	// Each seed is its own town, so they run side by side, one per core
+	// (docs/plans/test-speed.md).
+	var redrawn atomic.Int64
+	t.Run("seeds", func(t *testing.T) {
+		for seed := range int64(300) {
+			t.Run(fmt.Sprint("seed-", seed), func(t *testing.T) {
+				t.Parallel()
+				c, found := untilFound(t, seed)
+				b := c.town
+				m := b.Mystery
+				if !found || !m.Done {
+					t.Fatal(seed, "the crime never came to light", m)
+				}
+				if why := b.Unsolvable(); why != "" {
+					t.Fatal(seed, why)
+				}
+				if w := b.alibiWitness(player); !b.Entities[w].aware() && !b.Entities[w].Asleep { // Asleep, they can be asked once they wake (night.go).
+					t.Fatal(seed, "the alibi's witness can't be asked")
+				}
+				if m.Draw > 0 {
+					redrawn.Add(1)
+				}
+			})
 		}
-		if why := b.Unsolvable(); why != "" {
-			t.Fatal(seed, why)
-		}
-		if w := b.alibiWitness(player); !b.Entities[w].aware() && !b.Entities[w].Asleep { // Asleep, they can be asked once they wake (night.go).
-			t.Fatal(seed, "the alibi's witness can't be asked")
-		}
-		if m.Draw > 0 {
-			redrawn++
-		}
-	}
-	t.Log(redrawn, "of 300 seeds drew again")
+	})
+	t.Log(redrawn.Load(), "of 300 seeds drew again")
 }
 
 // A draw that can't be solved is drawn again: with two weapons that leave the
 // same harm, the murder weapon is always the third, whose harm tells it.
 func TestAnUnsolvableDrawIsDrawnAgain(t *testing.T) {
+	t.Parallel()
 	p := mysteryPack()
 	p.Weapons = &ListEdit[Weapon]{Entries: []Weapon{
 		{"rolling-pin", "rolling pin", "a bruise at the temple", "a smear of flour on its handle", ""},

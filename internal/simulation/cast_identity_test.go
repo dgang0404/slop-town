@@ -7,6 +7,7 @@ import (
 )
 
 func TestCastIdentityIsItsOwnDraw(t *testing.T) {
+	t.Parallel()
 	labels := map[string]bool{}
 	attractions := map[string]bool{}
 	var transPronouns, theyNotNonbinary bool

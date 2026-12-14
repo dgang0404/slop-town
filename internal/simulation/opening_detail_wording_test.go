@@ -7,6 +7,7 @@ import (
 )
 
 func TestTownAgesUseCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["setting-town-workplace-age"] == "" {
 		t.Fatal("opening detail phrases")
@@ -18,6 +19,7 @@ func TestTownAgesUseCatalog(t *testing.T) {
 }
 
 func TestLastingTiePhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if b.Phrases["setting-lasting-quarrel"] == "" || b.Phrases["setting-lasting-married"] == "" {
 		t.Fatal("missing lasting tie phrases")
@@ -31,6 +33,7 @@ func TestLastingTiePhrasesLoadFromCatalog(t *testing.T) {
 }
 
 func TestMysteryNarrationFromCatalog(t *testing.T) {
+	t.Parallel()
 	lists, err := ComposeContent([]Pack{mysteryPack()})
 	if err != nil {
 		t.Fatal(err)

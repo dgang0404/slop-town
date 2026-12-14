@@ -23,6 +23,7 @@ func followUpChoice(t *testing.T, c *Coordinator, speaker, listener, intent stri
 // After a memory, you can ask about what happened as well as about the
 // person, and each question closes once asked.
 func TestFollowingTheThreadToWhatHappened(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	guest, lina := "town/guest", b.TownsfolkID(1)

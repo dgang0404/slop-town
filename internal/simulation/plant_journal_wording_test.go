@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestPlantJournalPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["journal-plant-new-leaves"] == "" {
 		t.Fatal("missing plant journal phrases", b.ContentVersion)

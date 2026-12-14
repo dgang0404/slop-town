@@ -12,6 +12,7 @@ import (
 // shares the event, and a face is mentioned only to someone who was there
 // too (faces_met.go).
 func TestFacesSeenWherePeopleMeet(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	for minute := range 14 * 60 {
 		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("f-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {

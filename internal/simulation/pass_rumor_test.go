@@ -32,6 +32,7 @@ func lieToTheGuest(t *testing.T, seed int64, witness string) *Coordinator {
 // the clerk. On seed 99 the porter is not in earshot, so repeating it does not
 // cost the guest their trust.
 func TestRumorsArePassedOn(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk, porter = "town/player", "town/guest", "town/clerk", "town/porter"
 	c := lieToTheGuest(t, 99, porter)
 	waitUntilTick(t, c, 60)
@@ -90,6 +91,7 @@ func TestRumorsArePassedOn(t *testing.T) {
 // with the witness. If it was untrue, the player is trusted a step less, not
 // two, because they only repeated it.
 func TestThePlayerPassesARumorOn(t *testing.T) {
+	t.Parallel()
 	const player, guest, baker, porter, clerk = "town/player", "town/guest", "town/baker", "town/porter", "town/clerk"
 	b := feelingsTown(t, 42).town
 	b.Notebooks = map[string][]NotebookEntry{
@@ -138,6 +140,7 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 
 // Nobody passes on a rumor about someone they like.
 func TestRumorsAboutFriendsStop(t *testing.T) {
+	t.Parallel()
 	const guest, clerk, baker, porter = "town/guest", "town/clerk", "town/baker", "town/porter"
 	b := feelingsTown(t, 42).town
 	b.ContentVersion = workerOutgoingVersion // Before the porter, set in their ways, stopped passing rumors on at all.
@@ -164,6 +167,7 @@ func TestRumorsAboutFriendsStop(t *testing.T) {
 }
 
 func TestSavedPassedRumorsAreChecked(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk, baker = "town/player", "town/guest", "town/clerk", "town/baker"
 	c := feelingsTown(t, 42)
 	waitUntilTick(t, c, 2)

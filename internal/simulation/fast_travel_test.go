@@ -35,6 +35,7 @@ func walkHome(t *testing.T, c *Coordinator) {
 // command. On easy it covers two squares a turn, so it takes less time than
 // on medium.
 func TestFastTravelToPlacesYouveBeen(t *testing.T) {
+	t.Parallel()
 	turns := map[string]int64{}
 	for _, level := range []string{Easy, Medium} {
 		c, err := townCatalog(TownSetup{Workroom: true, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -79,6 +80,7 @@ func TestFastTravelToPlacesYouveBeen(t *testing.T) {
 // There is no fast travel from hard up, residents never fast travel, and
 // older towns without a home keep no places.
 func TestFastTravelOnlyForPlayersOnEasyAndMedium(t *testing.T) {
+	t.Parallel()
 	for _, level := range []string{Hard, SuperHard} {
 		c := townOn(t, level, false)
 		trip(t, c, "in", "town/bakery")

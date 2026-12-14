@@ -10,6 +10,7 @@ import (
 // The player's perception comes from the difficulty; residents start from
 // their old seeded aptitude, halved, so they notice what they did.
 func TestPerceptionStarts(t *testing.T) {
+	t.Parallel()
 	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
 		b := tableTown(t, level).town
 		if got := b.Entities["town/player"].Perception; got != want {
@@ -29,6 +30,7 @@ func TestPerceptionStarts(t *testing.T) {
 
 // From perception 7 sounds carry a square farther.
 func TestKeenEarsHearFarther(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	const listener = "town/player"
 	at := b.Entities[listener].Placement.Cell
@@ -58,6 +60,7 @@ func TestKeenEarsHearFarther(t *testing.T) {
 // From perception 8 someone hiding close by, the cover between, is seen;
 // farther off, or with duller eyes, they stay hidden.
 func TestSharpEyesSpotTheHidden(t *testing.T) {
+	t.Parallel()
 	const player, porter = "town/player", "town/porter"
 	c := crateTown(t, 5)
 	b := c.town
@@ -105,6 +108,7 @@ func TestSharpEyesSpotTheHidden(t *testing.T) {
 
 // Listening and examining are practice, at most one session an hour.
 func TestLookingCloselyTrainsPerception(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := crateTown(t, 5)
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Perception = 5 })
@@ -136,6 +140,7 @@ func TestLookingCloselyTrainsPerception(t *testing.T) {
 
 // The keepsake shows perception after coordination, and a broken one is rejected.
 func TestBrokenPerceptionIsRejected(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, "Coordination: 4 of 10.\nPerception: 4 of 10.\n") {
 		t.Fatal(reading)

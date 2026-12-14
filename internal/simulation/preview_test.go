@@ -12,6 +12,7 @@ import (
 // in the town's past (owner request, 2 December 2026). Regenerating draws a
 // fixed next seed.
 func TestThePreview(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	lines := c.Preview()
@@ -59,6 +60,7 @@ func TestThePreview(t *testing.T) {
 // A pack's setting replaces the base game's, and a lasting tie told in the
 // opening still holds: a quarrel still felt, or a marriage.
 func TestASettingFromAPack(t *testing.T) {
+	t.Parallel()
 	content, err := ComposeContent([]Pack{{Ref: PackRef{ID: "folk", Version: 1}, Settings: &ListEdit[SettingLine]{Mode: "replace", Entries: []SettingLine{
 		{"charms", settingWorld, "Present day, with a little folk magic. A {place} of charms.", nil, nil},
 		{"well", settingOrigin, "{street} grew up around a wishing well.", nil, nil},

@@ -8,6 +8,7 @@ import (
 // Coworkers may ask what's on each other's mind and follow the thread, by
 // the same speech rules as the player.
 func TestResidentsFollowTheThread(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	a, o := "town/"+b.staffPosts()[0].LocalID(), "town/"+b.staffPosts()[1].LocalID()
@@ -54,6 +55,7 @@ func TestResidentsFollowTheThread(t *testing.T) {
 
 // The two at the second table follow the thread too.
 func TestTheTableFollowsTheThread(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	guest, clerk, lina := "town/guest", "town/clerk", b.TownsfolkID(1)

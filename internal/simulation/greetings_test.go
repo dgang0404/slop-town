@@ -8,6 +8,7 @@ import (
 )
 
 func TestFamiliarGreetingsAreConversation(t *testing.T) {
+	t.Parallel()
 	c, err := townCatalog(TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
@@ -51,6 +52,7 @@ func TestFamiliarGreetingsAreConversation(t *testing.T) {
 }
 
 func TestGreetingsDoNotForceReciprocalIntroductions(t *testing.T) {
+	t.Parallel()
 	const guest = "town/guest"
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
 	for i, request := range []string{"first", "again"} {
@@ -84,6 +86,7 @@ func TestGreetingsDoNotForceReciprocalIntroductions(t *testing.T) {
 }
 
 func TestGreetingsValidateVisibleReachableActors(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
 	for _, args := range []ActionArgs{
 		{}, {Target: "town/door"}, {Target: "absent"},
@@ -102,6 +105,7 @@ func TestGreetingsValidateVisibleReachableActors(t *testing.T) {
 }
 
 func TestQuickGreetingDoesNotChooseSympathy(t *testing.T) {
+	t.Parallel()
 	c, found := untilFound(t, 28)
 	if !found {
 		t.Fatal("no bereaved household")
@@ -123,6 +127,7 @@ func TestQuickGreetingDoesNotChooseSympathy(t *testing.T) {
 }
 
 func TestCompanionsGreetWithoutIntroducingThemselves(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
 	const guest, clerk = "town/guest", "town/clerk"
 	if c.town.recognizes(guest, clerk) || !c.town.familiar(guest, clerk) {

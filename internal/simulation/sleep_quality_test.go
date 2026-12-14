@@ -10,6 +10,7 @@ import (
 // Sleep quality comes from the day: a good day sleeps 4 or 5, a bad one 1
 // or 2, an even one 2 to 4, and a 5 or a 1 only after a good or bad day.
 func TestSleepQualityFromTheDay(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -91,6 +92,7 @@ func TestSleepQualityFromTheDay(t *testing.T) {
 
 // The player and the townsfolk sleep by the same rules, and the player feels it.
 func TestEveryoneSleepsWellOrBadly(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	for minute := range minutesPerDay { // A day and a night, without eating.
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("s-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {

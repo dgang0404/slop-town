@@ -11,6 +11,7 @@ import (
 // at home early, late or in mourning, otherwise at the bakery. Someone
 // found there is walked up to; someone who isn't there is missed.
 func TestSeekingLooksWhereSomeoneIsLikely(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	var worker, idle string
@@ -84,6 +85,7 @@ func TestSeekingLooksWhereSomeoneIsLikely(t *testing.T) {
 // Someone who likes the player seeks them out: their walking up doesn't
 // stop the player's wait, their words do, and they say why they came.
 func TestSomeoneComesToSeeThePlayer(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	var seeker string
@@ -137,6 +139,7 @@ func TestSomeoneComesToSeeThePlayer(t *testing.T) {
 // yet, news if they have any, or else just to see how you are. Each reason
 // puts its own answer first.
 func TestCameToSeeSaysWhy(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	var seeker string
@@ -168,6 +171,7 @@ func TestCameToSeeSaysWhy(t *testing.T) {
 // A townsperson who finds the townsperson they came to see talks with them,
 // by the rules two people at work together keep, and not over and over.
 func TestSeekersTalkWithWhomTheySought(t *testing.T) {
+	t.Parallel()
 	talks, kinds := 0, map[string]bool{}
 	for seed := range int64(8) {
 		c := townOf(t, seed, TownTown, 0, nil)
@@ -215,6 +219,7 @@ func TestSeekersTalkWithWhomTheySought(t *testing.T) {
 // A seeker who didn't find someone where they looked goes on to their home
 // by a roll, likelier the closer the two are, at most once a day.
 func TestSeekersTryTheHomeByCloseness(t *testing.T) {
+	t.Parallel()
 	b := townOf(t, 3, TownTown, 0, nil).town
 	seeker, target := b.TownsfolkID(1), b.TownsfolkID(2)
 	if b.homeOf(seeker) == b.homeOf(target) {

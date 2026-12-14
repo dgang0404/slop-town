@@ -13,6 +13,7 @@ import (
 // The one hit thinks less of the attacker and reacts by nature; those who
 // see it think less of them too.
 func TestFight(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	if woundWord(0) != "" || woundWord(1) != "bruised" || woundWord(3) != "hurt" || woundWord(downAt) != "down" {
 		t.Fatal("wound words")
@@ -104,6 +105,7 @@ func TestFight(t *testing.T) {
 // Someone who sees a blow land remembers it, thinks less of whoever struck,
 // and tells it on as “X hit Y”.
 func TestFightSeen(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	b := c.town
 	var ids []string // Three townsfolk who aren't officers: an officer answers a fight as a shout.

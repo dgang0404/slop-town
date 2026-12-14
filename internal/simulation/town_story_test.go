@@ -10,6 +10,7 @@ import (
 // happen and saved with it. A death in a mystery town brings a tragedy in;
 // the town's play is the weightiest; and the story restores.
 func TestTheTownsStory(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 3, TownVillage, 0, nil)
 	waitFor(t, c, "plain-", 3*60, func() bool { return false })
 	if c.town.TownStory == nil || len(c.town.TownStory.Plays) == 0 {

@@ -8,6 +8,7 @@ import (
 
 // Looking closer may find a smaller detail, by perception, never for certain.
 func TestLookingCloserFindsSmallerDetails(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	seat := b.Home.FloorID + "/seat"

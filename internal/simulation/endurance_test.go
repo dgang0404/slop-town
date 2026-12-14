@@ -8,6 +8,7 @@ import (
 )
 
 func TestWalkingPractice(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
@@ -65,6 +66,7 @@ func TestWalkingPractice(t *testing.T) {
 }
 
 func TestInvalidWalkingPractice(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

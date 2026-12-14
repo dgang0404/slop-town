@@ -24,6 +24,7 @@ func unrelated(t *testing.T, b *Town) (string, string) {
 // A strong feeling is kept as a memory and its notebook entry keeps it; a
 // faint one isn't; something stronger pushes out the faintest of eight.
 func TestFeelingsAreKept(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	a, o := unrelated(t, b)
@@ -77,6 +78,7 @@ func TestFeelingsAreKept(t *testing.T) {
 // Asked what's on their mind, someone with nothing pressing tells their
 // strongest memory, and its feeling comes back a step.
 func TestTalkingBringsItBack(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	a, o := unrelated(t, b)
@@ -106,6 +108,7 @@ func TestTalkingBringsItBack(t *testing.T) {
 
 // A memory kept for a week nudges who someone is, once.
 func TestMemoriesShapePeople(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	a, o := unrelated(t, b)
@@ -140,6 +143,7 @@ func TestMemoriesShapePeople(t *testing.T) {
 
 // Broken memories are rejected.
 func TestBrokenMemoriesAreRejected(t *testing.T) {
+	t.Parallel()
 	good := func(b *Town) KeptMemory {
 		return KeptMemory{Sequence: 5, Tick: 5, Kind: memoryHelp, About: b.TownsfolkID(2), Feeling: feelPleased, Strength: 2}
 	}

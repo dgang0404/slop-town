@@ -11,6 +11,7 @@ import (
 // Asked about last night in the morning, someone who saw nothing in the night
 // doesn't tell what they've seen since 6:00 as if it were last night.
 func TestLastNightEndsAtSix(t *testing.T) {
+	t.Parallel()
 	checked := 0
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
@@ -48,6 +49,7 @@ func TestLastNightEndsAtSix(t *testing.T) {
 
 // Something lying indoors is on the floor; on the street, on the ground.
 func TestIndoorFloor(t *testing.T) {
+	t.Parallel()
 	b := mysteryTown(t, 0).town
 	street, indoor := CellPosition{}, CellPosition{}
 	for y, row := range b.Cells {
@@ -77,6 +79,7 @@ func TestIndoorFloor(t *testing.T) {
 // A culprit's alibi is a beat of its own in the hearer's story, and still
 // counts for Hamlet's questions; before version 226 it was a rumor.
 func TestAlibiBeat(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found || !c.town.Entities[c.town.Mystery.Culprit].aware() || c.town.alibiWitness("town/player") == "" {

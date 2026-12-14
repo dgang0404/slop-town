@@ -10,6 +10,7 @@ import (
 // the bottom, the brisk often keep going, and grief shows in each person's
 // own way, or not at all (owner request, 2 December 2026).
 func TestADeathHitsEachPersonDifferently(t *testing.T) {
+	t.Parallel()
 	homeSteps := map[int]int{}
 	mixedHome, faces, hidden, mourners := 0, map[string]bool{}, 0, 0
 	for seed := range int64(12) {

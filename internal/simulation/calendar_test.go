@@ -8,6 +8,7 @@ import (
 )
 
 func TestTownDateBoundaries(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		tick int64
 		want TownDate
@@ -29,6 +30,7 @@ func TestTownDateBoundaries(t *testing.T) {
 }
 
 func TestACharacterCanMissWholeDays(t *testing.T) {
+	t.Parallel()
 	const player, visitor = "town/player", "town/visitor"
 	c, err := (TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

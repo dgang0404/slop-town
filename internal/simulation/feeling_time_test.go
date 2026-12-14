@@ -8,6 +8,7 @@ import (
 
 // On town time relief after a tiring walk lasts about an hour, not three minutes.
 func TestReliefLastsAboutAnHour(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -66,6 +67,7 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 // A heavy answer weighs on someone for about four hours on town time, and a
 // save can hold that much but no more. Heavy answers come with the second table.
 func TestAHeavyAnswerFadesOverHours(t *testing.T) {
+	t.Parallel()
 	const baker = "town/baker"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -113,6 +115,7 @@ func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 // Readiness is outgoing level moved by feelings. At the second table a weighed-down
 // person is one step less ready to speak. Older towns use outgoing level alone.
 func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
 	b := c.town

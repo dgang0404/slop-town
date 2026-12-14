@@ -12,6 +12,7 @@ import (
 // people say so. Elsewhere letters take three hours, as before
 // (post_round.go).
 func TestPostRound(t *testing.T) {
+	t.Parallel()
 	small := townOf(t, 42, TownVillage, 0, nil).town
 	if small.postOffice() != nil || small.letterArrives(letter{Tick: 100}) != 100+small.mailDelay() {
 		t.Fatal("a village has post rounds")

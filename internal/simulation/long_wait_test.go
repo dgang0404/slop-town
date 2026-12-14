@@ -29,6 +29,7 @@ func longWait(t *testing.T, c *Coordinator, actor string, args ActionArgs) (Resu
 }
 
 func TestLongWaitsAreChecked(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	minute, err := (TownSetup{MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -59,6 +60,7 @@ func TestLongWaitsAreChecked(t *testing.T) {
 
 // In a quiet town a wait runs its full length, one turn per minute.
 func TestALongWaitRunsItsLength(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c, err := (TownSetup{MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -94,6 +96,7 @@ func TestALongWaitRunsItsLength(t *testing.T) {
 // Something the character notices ends the wait early: here the workers
 // introducing themselves and their check-in heard from the doorway.
 func TestNoticingSomethingEndsALongWait(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c, err := (TownSetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

@@ -6,6 +6,7 @@ import "testing"
 // From version 232 a quiet stretch under a day that crosses into another
 // part of the day is named for the part it mostly fills; before, “day”.
 func TestQuietStretchMostlyFills(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion, MinuteClock: true}
 	at := func(hour, minute int64) int64 { return (hour-7)*60 + minute } // Tick 0 is 7:00.
 	if got := b.dayPart(at(8, 7), at(13, 11)); got != QuietMorning {
@@ -22,6 +23,7 @@ func TestQuietStretchMostlyFills(t *testing.T) {
 
 // Sympathy someone overheard is a beat of their story from version 232.
 func TestHeardSympathyIsABeat(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion, Notebooks: map[string][]NotebookEntry{
 		"town/player": {{SourceSequence: 9, Aside: true, Sympathy: "town/arjun"}},
 	}}

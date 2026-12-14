@@ -10,6 +10,7 @@ import (
 // Anyone may ask a worker on shift for work, knead at the bench for them and
 // be thanked, once a day. The reward is thanks and the practice, not pay.
 func TestLendingAHandAtWork(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	prefix := url.PathEscape(b.WorldID) + "/"
@@ -82,6 +83,7 @@ func TestLendingAHandAtWork(t *testing.T) {
 // Lending a hand asks for the stats the task uses. Someone short in strength
 // or coordination is turned down kindly, and nothing changes hands.
 func TestLendingAHandNeedsTheStatsForTheTask(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	prefix := url.PathEscape(b.WorldID) + "/"

@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestTableSocialPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["complaint-body"] == "" || b.Phrases["table-talk-question"] == "" {
 		t.Fatal("missing table social phrases", b.ContentVersion)

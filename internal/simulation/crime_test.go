@@ -19,6 +19,7 @@ func awayFromIt(c *Coordinator) {
 // trace on the weapon, the weapon back at the culprit's home; and the next
 // morning the body is found and the town hears the mod's line.
 func TestTheCrime(t *testing.T) {
+	t.Parallel()
 	happened := 0
 	for seed := range int64(12) {
 		c := mysteryTown(t, seed)
@@ -75,6 +76,7 @@ func TestTheCrime(t *testing.T) {
 // Nobody close by may see it: with the player beside the victim all evening,
 // the culprit tries again the next evening.
 func TestNotWhileWatched(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c := mysteryTown(t, seed)
 		m := *c.town.Mystery
@@ -104,6 +106,7 @@ func TestNotWhileWatched(t *testing.T) {
 
 // A tampered crime is rejected.
 func TestBrokenCrimeIsRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
 		"dead, not done": func(b *Town) { withTraits(b, b.Mystery.Victim, func(e *SpatialEntity) { e.Dead = true }) },
 		"done, not dead": func(b *Town) { b.Mystery.Done, b.Mystery.CrimeTick = true, b.Mystery.Evening },

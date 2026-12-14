@@ -52,6 +52,7 @@ func deadVisitorTown(t *testing.T) *Coordinator {
 // Only a town made with a pack that switches on the death theme can have a
 // dead character, and for now only someone who doesn't live in town.
 func TestDeathIsModOnly(t *testing.T) {
+	t.Parallel()
 	c := deadVisitorTown(t)
 	if !restores(t, c.town, c) {
 		t.Fatal("a town with a dead visitor doesn't restore")
@@ -95,6 +96,7 @@ func TestDeathIsModOnly(t *testing.T) {
 // The dead are seen lying still and found not breathing; they don't act,
 // perceive or remember, and can't be talked to or handed anything.
 func TestTheDeadLieStill(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := deadVisitorTown(t)
 	b := c.town
@@ -146,6 +148,7 @@ func TestTheDeadLieStill(t *testing.T) {
 // stays shut, a request they had out is dropped, and everyone else goes
 // about their day.
 func TestTheTownCarriesOn(t *testing.T) {
+	t.Parallel()
 	lists, err := ComposeContent([]Pack{deathPack()})
 	if err != nil {
 		t.Fatal(err)

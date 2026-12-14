@@ -7,6 +7,7 @@ import (
 )
 
 func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter, other = "town/player", "town/baker", "town/porter", "town/other"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

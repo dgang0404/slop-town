@@ -25,6 +25,7 @@ func currentView(t *testing.T, c *Coordinator, actor string) Observation {
 }
 
 func TestJournalReadsPersonalPerceptionsFromVersionOne(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	memory := journalMemory{latest: make(map[string]recordedSighting)}
 	spoon := ObservedTarget{Ref: spoonID, Name: "wooden spoon"}
@@ -48,6 +49,7 @@ func TestJournalReadsPersonalPerceptionsFromVersionOne(t *testing.T) {
 }
 
 func TestMatchingTargets(t *testing.T) {
+	t.Parallel()
 	wood := ObservedTarget{Ref: "wood", Name: "polished Wooden Spoon"}
 	metal := ObservedTarget{Ref: "metal", Name: "metal spoon"}
 	plain := ObservedTarget{Ref: "plain", Name: "spoon"}
@@ -66,6 +68,7 @@ func TestMatchingTargets(t *testing.T) {
 }
 
 func TestNamedActionKeepsObservedReference(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	const other = "town/other-spoon"
 	spoon := c.town.Entities[spoonID]
@@ -100,6 +103,7 @@ func TestNamedActionKeepsObservedReference(t *testing.T) {
 }
 
 func TestTownObservationWalkthrough(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		seed int64
 		row  int
@@ -166,6 +170,7 @@ func TestTownObservationWalkthrough(t *testing.T) {
 }
 
 func TestTownObservationIsActorScoped(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	const bakerID = "town/baker"
 	c.town.Entities[bakerID] = SpatialEntity{Name: "baker", Kind: Actor, Placement: Placement{Cell: CellPosition{c.town.FloorID, 3, 1}}}
@@ -191,6 +196,7 @@ func TestTownObservationIsActorScoped(t *testing.T) {
 }
 
 func TestTownActionsAreActorScoped(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	const baker = "town/baker"
 	b := c.town
@@ -231,6 +237,7 @@ func TestTownActionsAreActorScoped(t *testing.T) {
 }
 
 func TestTownObservationSightLines(t *testing.T) {
+	t.Parallel()
 	opaque := make(cellMask, roomHeight)
 	for y := range opaque {
 		opaque[y] = make([]bool, roomWidth)

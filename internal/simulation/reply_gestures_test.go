@@ -5,6 +5,7 @@ import "testing"
 
 // Replies in a voice come with a gesture, as often as the person's nature has it.
 func TestReplyGestures(t *testing.T) {
+	t.Parallel()
 	b := villageAt(t, Easy, 42).town
 	porter := "town/" + b.staffPosts()[1].LocalID()
 	count := func(outgoing int, voice string) int {

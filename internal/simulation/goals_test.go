@@ -9,6 +9,7 @@ import (
 // Every grown-up and the player hope for something they haven't reached;
 // children don't yet; every goal turns up across towns.
 func TestGoalsAreDrawn(t *testing.T) {
+	t.Parallel()
 	seen := map[string]bool{}
 	for seed := range int64(10) {
 		c := townWith(t, seed, TownTown, 0, -1, nil)
@@ -38,6 +39,7 @@ func TestGoalsAreDrawn(t *testing.T) {
 
 // A goal leans on a need, and is told as a hope.
 func TestGoalsColourNeedsAndTalk(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = goalLove })
@@ -62,6 +64,7 @@ func TestGoalsColourNeedsAndTalk(t *testing.T) {
 
 // A goal that comes true is an event, a joy and a kept memory, once.
 func TestAGoalComesTrue(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	a, _ := unrelated(t, b)
@@ -101,6 +104,7 @@ func TestAGoalComesTrue(t *testing.T) {
 // goal's story on some days, until it comes true; days already told stay as
 // they were.
 func TestThePlayerFeelsThePull(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = goalLove })
 	pulls, shaped := 0, 0
@@ -148,6 +152,7 @@ func TestThePlayerFeelsThePull(t *testing.T) {
 // A pack can add a goal the game has no rule for; it never comes true.
 // Broken goals are rejected.
 func TestPacksAndBrokenGoals(t *testing.T) {
+	t.Parallel()
 	shop := Goal{"own-shop", "opening a shop of their own", needWork, "I'd like a shop of my own.", "You find yourself looking at empty shopfronts.", "I opened my own shop.", nil, nil, ""}
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"shops", 1}, Goals: &ListEdit[Goal]{Entries: []Goal{shop}}}})
 	if err != nil {

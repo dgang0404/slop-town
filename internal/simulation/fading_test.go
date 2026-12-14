@@ -12,6 +12,7 @@ func runFade(b *Town, turns int) {
 // Liking someone fades a step every half day on town time unless something
 // renews it. Any change starts the timer again.
 func TestAffectionFades(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	c := feelingsTown(t, 1)
 	b := c.town
@@ -50,6 +51,7 @@ func TestAffectionFades(t *testing.T) {
 // Trust fades a step a day, and distrust fades back toward nothing the same
 // way, so a lie is slowly forgiven.
 func TestTrustAndDistrustFade(t *testing.T) {
+	t.Parallel()
 	const guest, clerk, porter = "town/guest", "town/clerk", "town/porter"
 	c := feelingsTown(t, 1)
 	b := c.town
@@ -80,6 +82,7 @@ func TestTrustAndDistrustFade(t *testing.T) {
 
 // Before version 57 nothing fades and there are no timers.
 func TestNoFadingBeforeItsVersion(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	c := feelingsTown(t, 1)
 	b := c.town
@@ -94,6 +97,7 @@ func TestNoFadingBeforeItsVersion(t *testing.T) {
 
 // A level without a timer, or a timer without a level, is rejected.
 func TestFadingIsValidated(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	for name, change := range map[string]func(*SpatialEntity){
 		"level without timer": func(e *SpatialEntity) { e.Affection = map[string]int{clerk: 1} },

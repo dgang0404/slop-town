@@ -7,6 +7,7 @@ import (
 )
 
 func TestSpeechUsesSavedPronouns(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	b.ContentVersion = latestContentVersion
@@ -39,6 +40,7 @@ func TestSpeechUsesSavedPronouns(t *testing.T) {
 }
 
 func TestASizedTownSpeaksInItsSavedPronouns(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	baker := b.firstBakingWorker()
@@ -56,6 +58,7 @@ func TestASizedTownSpeaksInItsSavedPronouns(t *testing.T) {
 }
 
 func TestNarrationUsesSavedPronouns(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	const baker, porter = "town/baker", "town/porter"

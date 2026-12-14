@@ -20,6 +20,7 @@ func makeTown(t *testing.T, world string, timeline *Timeline) *Town {
 }
 
 func TestTownReferenceLayouts(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		seed int64
 		row  int
@@ -72,6 +73,7 @@ func TestTownReferenceLayouts(t *testing.T) {
 }
 
 func TestTownStreamIsolation(t *testing.T) {
+	t.Parallel()
 	clean, busy := NewTimeline(42), NewTimeline(42)
 	draw(t, busy, "weather")
 	a, b := makeTown(t, "one/two", clean), makeTown(t, "one/two", busy)
@@ -99,6 +101,7 @@ func TestTownStreamIsolation(t *testing.T) {
 }
 
 func TestTownEffectivePosition(t *testing.T) {
+	t.Parallel()
 	b := makeTown(t, "town", NewTimeline(42))
 	spoon := b.Entities["town/spoon"]
 	spoon.Placement = Placement{HolderID: "town/player"}
@@ -113,6 +116,7 @@ func TestTownEffectivePosition(t *testing.T) {
 }
 
 func TestTownInvalidPlacements(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, entity string
 		parent       Placement
@@ -139,6 +143,7 @@ func TestTownInvalidPlacements(t *testing.T) {
 }
 
 func TestTownInvalidReferences(t *testing.T) {
+	t.Parallel()
 	for _, id := range []string{"elsewhere/spoon", "town/", "town/ground", "town/street", "town/bakery"} {
 		b := makeTown(t, "town", NewTimeline(42))
 		b.Entities[id] = b.Entities["town/spoon"]

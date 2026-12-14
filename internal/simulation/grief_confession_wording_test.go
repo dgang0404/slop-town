@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestGriefConfessionPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["sympathy-heard"] == "" {
 		t.Fatal("missing grief confession phrases", b.ContentVersion)

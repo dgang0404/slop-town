@@ -9,6 +9,7 @@ import (
 )
 
 func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
+	t.Parallel()
 	const player, porter, baker = "town/player", "town/porter", "town/baker"
 	const street, shop = "town/street-phone", "town/bakery-phone"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)

@@ -9,6 +9,7 @@ import (
 // The staff and the second table have flats on the street. They go home
 // to sleep, wake, eat, and are back at work or at their table by noon.
 func TestTheStreetCastGoHome(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 2, TownVillage, 0, -1, nil)
 	b := c.town
 	cast := b.castIDs()
