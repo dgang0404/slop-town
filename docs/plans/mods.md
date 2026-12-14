@@ -36,7 +36,7 @@ A town with magic in it. A player on super hard needs a magical reason to be sta
 
 *Started 2 December 2026 as [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists only: magical basement reasons in place of the base ones, its own street names, names added to the base lists, an apothecary and a charm shop, two keepsakes, a hope to learn the old charms, lines from The Tempest and A Midsummer Night's Dream, and A Midsummer Night's Dream as a story shape. Magic that does something needs rules, and a plan of its own first.*
 
-### A fishing and trapping pack
+### A hunting and fishing pack
 
 The owner asked for a hunting and fishing pack on 14 December 2026, then settled on fishing and trapping. It's a pack, not the base game. Not designed in detail or built.
 - **Places.** Woods, a river, a lake or the shore at the edge of town, drawn by the seed like the rest of the town, and fitting its era.
@@ -48,6 +48,23 @@ The owner asked for a hunting and fishing pack on 14 December 2026, then settled
 - **Same rules for everyone.** Townsfolk fish and trap by their nature and the seed, and tell of the one that got away.
 
 Owner's answers (14 December 2026): **fishing and trapping only**, no hunting with weapons; and it comes **after the other packs** in the order below.
+
+**Changed later the same day (owner, 14 December 2026):** hunting is back in the pack. "The fishing should have tons of salt and freshwater fish that could be seeded from. There could probably be like 20 ungulates from the seed you can hunt. This can be in the mini game window." So it's again a hunting and fishing pack, still not the base game.
+
+- **Fish, lots of them, from open lists:**
+  - a large list of real freshwater and saltwater species, with their scientific names, the waters they live in (river, lake, pond, estuary, shore, open sea), size range, seasons and a short fact;
+  - drawn from open sources: Wikidata (CC0) and GBIF (CC0 and CC BY), never from sources marked NC ([decision 0004](../decisions/0004-free-and-open-content.md)), with each entry's source recorded, as for the bug pack ([bug collecting](bug-collecting.md));
+  - each town's waters get a seeded few dozen that fit its climate and setting: a harbour town has sea fish off the quay and freshwater fish in the river, an inland town only freshwater ones.
+- **About twenty ungulates to hunt, from the seed:**
+  - from a longer list of real hoofed animals (deer of several kinds, elk, moose, wild boar, wild goats and sheep, chamois, ibex and others), each with its scientific name, habitat, size, seasons and habits, from the same open sources;
+  - the seed picks around twenty that fit the town's land and climate (woods, hills, moor, mountains), some common, some rare;
+  - the colony and other future settings have their own made-up beasts from the pack's own lists.
+- **In the game window,** like the card games ([pastimes](pastimes.md)), each a simple game that's easy to follow by ear:
+  - **Fishing:** cast, wait and listen for a bite, strike on the cue, then reel in and give line by turns as the fish pulls. The window shows the water, the line's tension and what's landed.
+  - **Stalking:** move toward the animal with the wind in your face, stop when it lifts its head, and choose when to take the shot. The window shows the ground, the wind and how wary the animal is.
+  - Every cue is also a line of words, so both work with a screen reader and two keys.
+  - **"Let my character play"** works here as everywhere: a roll on the character's skill, patience, perception and coordination, and no window.
+- **Same rules as before:** seasons and licences kept by the law, a day that can come home empty, the catch going through a supply chain to the fishmonger, the game dealer or the inn, and townsfolk who fish and hunt by their nature. The base game's coop eggs stay the base game's meat ([food](food-and-sleep.md)); this pack adds game and fish only when it's on.
 
 ### A harsh weather pack
 
