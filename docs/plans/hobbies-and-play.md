@@ -257,7 +257,9 @@ Intellect and a hidden cards skill change how often someone bets, calls or folds
 
 Townsfolk can start a hand when the player is not at the table, so a game of euchre the player is waiting on is left alone. The same rules apply to the player and to everyone else. A hand in progress saves and restores. A bad hand, or a purse spent below the reserve, does not load.
 
-**For the owner** — Should poker stakes stay an abstract spare amount, become real owned items, or wait for money? The hidden `Spare` amount stays as it was until that decision.
+**Poker stakes and money (owner’s decision, 13 December 2026).** Keep the hidden `Spare` amount until step 3 of the money plan (`docs/plans/money.md`). The agent working on money will then use each player’s own money for stakes and winnings. Everyone keeps a reserve they cannot bet in the base game. A pack may lower it.
+
+In `internal/simulation/holdem.go`, replace the starting allowance in `giveSpare` and connect `canStake`, the table’s `Purse` and `installPoker` to the same balances used in shops. Check that saving and reopening a hand counts each stake once and that paying out the pot preserves the total. Ordinary narration uses words. Counting your own money gives the exact amount.
 
 **Checks on 13 December 2026.** In a large seed 42 town on easy, the player walked south twice and used the Your time menu. The clerk and guest declined the first hand. The clerk joined the second. Using the arrows and Enter, Oskar checked, called and won with a straight. Separate hands covered bet, fold and answering by number. The terminal named only Oskar’s own cards and the public board. No purse balance or skill appeared. The shuffle now varies by turn, and a spectator needs sight of the speaker for the public account.
 
