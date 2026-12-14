@@ -16,6 +16,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage"
+	"github.com/dgang0404/slop-town/internal/view"
 )
 
 // runTown shows the actor view after each committed action.
@@ -138,7 +139,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	requestID := func() string { return *batch + "/" + strconv.Itoa(request) }
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		if *seed, stdin, err = chooseTown(setup, scope, *seed, stdin, stdout, *echo); err != nil { // The new-game screen (preview.go).
+		if *seed, stdin, session.firstLine, err = chooseTown(setup, scope, *seed, stdin, stdout, *echo); err != nil { // The new-game screen (preview.go).
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
@@ -202,6 +203,11 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
+	physicalOutput := stdout
+	if *play && *mapView {
+		session.web = &mapOutput{Terminal: view.NewTerminal(), physical: stdout}
+		stdout = session.web
+	}
 	session.showScene(stdout, scene)
 	session.words = wordsFor(scene.WordDraw)
 	session.words.QuickGreetings = scene.QuickGreetings
@@ -234,6 +240,9 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		// A rejected action has no receipt. Its correction takes the same slot
 		// so retrying the transcript cannot insert an extra action before it.
 		request++
+		if session.web != nil && !turn.Repeated {
+			scene.Clock, scene.TimeOfDay = turn.Scene.Clock, turn.Scene.TimeOfDay
+		}
 		if session.narrator != nil {
 			session.narrator.write(stdout, cmd, turn)
 		} else if turn.Repeated {
@@ -260,16 +269,17 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return turn.Result, nil
 	}
 	if *play && *mapView {
-		address, err := serveMap(&session, scope, stdout)
+		address, err := serveMap(&session, scope, stdout, &scene)
 		if err != nil {
 			fmt.Fprintln(stderr, "The map couldn't start:", err)
 			return 1
 		}
+		defer session.stopMap()
 		file, isFile := terminalFile(stdout)
 		if isFile && isatty.IsTerminal(file.Fd()) && !*echo && openBrowser(address) == nil {
-			fmt.Fprintf(stdout, "The map of your game is opening in your web browser. It follows what you do here, and you can walk and talk there too. If it doesn't appear, open %s.\n", address)
+			fmt.Fprintf(physicalOutput, "The map of your game is opening in your web browser. It follows what you do here, and you can walk and talk there too. If it doesn't appear, open %s.\n", address)
 		} else {
-			fmt.Fprintf(stdout, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can walk and talk there too.\n", address)
+			fmt.Fprintf(physicalOutput, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can walk and talk there too.\n", address)
 		}
 	}
 	if *play {

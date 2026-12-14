@@ -9,24 +9,32 @@
   --amber: #ffcf80;
 }
 * { box-sizing: border-box }
-body { margin: 0 auto; max-width: 1120px; padding: 24px clamp(16px, 4vw, 52px) 40px }
+body { margin: 0 auto; max-width: 1800px; height: 100dvh; display: flex; flex-direction: column; padding: 0 clamp(12px, 2vw, 30px) 14px }
 header, .heading { display: flex; align-items: center; justify-content: space-between }
-header { padding: 0 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 24px }
-h1, h2, p { margin: 0 }
-h1, h2 { font-family: "Old Standard TT", Georgia, serif; font-weight: normal }
-h1 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -.04em }
-h2 { font-size: 26px }
+header { flex: none; padding: 4px 0; gap: 8px; min-height: 28px } /* The game's name is the tab's title, not a banner. */
+#show-credits { padding: 3px 10px; font-size: 13px; color: var(--muted); background: none; border-color: #4a574d }
+h2, p { margin: 0 }
+h2 { font-family: "Old Standard TT", Georgia, serif; font-weight: normal }
+h2 { font-size: 22px }
+#clock { color: var(--amber); font-variant-numeric: tabular-nums }
 button, summary { cursor: pointer }
 button { font: inherit; color: inherit; background: #323f37; border: 1px solid #617063; border-radius: 5px; padding: 8px 14px }
 button:hover { background: #465448 }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px }
-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 18px; align-items: start }
+[hidden] { display: none !important }
+.sections { display: none }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); gap: 12px }
+main.with-terminal { grid-template-columns: minmax(0, 1fr) minmax(210px, .7fr) minmax(0, 1.35fr) }
+#maps { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(135px, 34%); gap: 10px }
+.tiles, .minimap { display: flex; flex-direction: column; min-height: 0 }
+.tiles details { max-height: 42%; overflow: auto }
+#field { flex: 1; min-height: 0 }
 .panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
-.heading, .controls, .scene { padding: 18px 20px }
+.heading, .controls, .scene { padding: 10px 14px }
 .heading span { font: 14px monospace; color: var(--muted) }
-#field { overflow: auto; max-height: 70vh; background: #111a17; padding: 18px; scrollbar-color: #536258 #19221f }
+#field { overflow: auto; background: #111a17; padding: 10px; scrollbar-color: #536258 #19221f }
 #field:focus-visible { outline-offset: -3px }
-#map { width: max-content; margin: auto; background: #1a2420; --cell: clamp(40px, 5vw, 52px) }
+#map { width: max-content; margin: auto; background: #1a2420; --cell: clamp(32px, 3.6vw, 46px) }
 .row { display: flex }
 .cell { flex: none; width: var(--cell); height: var(--cell); border: 1px solid #39463c; padding: 3px; background: #303d33; display: grid; grid-auto-rows: minmax(0, 1fr); place-items: center; gap: 1px; overflow: hidden }
 .cell.fog { border-color: #222d28; background: #222d28 }
@@ -36,45 +44,39 @@ main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); 
 .chip { container-type: inline-size; position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0 }
 .sprite { display: inline-block; width: 100%; height: 100%; max-width: 32px; max-height: 32px; min-width: 0; min-height: 0; mask: var(--image) center / contain no-repeat; background: var(--tint); image-rendering: pixelated }
 .count { position: absolute; bottom: 0; right: 0; font: bold clamp(4px, 48cqi, 10px)/1.1 monospace; background: #18211d; color: #fff; border-radius: 2px; padding: 0 .05em }
-details { padding: 14px 20px; color: var(--muted) }
+details { padding: 9px 14px; color: var(--muted) }
 #legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 10px; margin-top: 16px }
 .legend-item { display: flex; align-items: center; gap: 8px; font-size: 14px }
 .legend-item .sprite { flex: none; width: 22px; height: 22px }
 .legend-item.fog .sprite { background: #19221f; mask: none }
-aside { display: grid; gap: 18px }
+aside { min-width: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin }
+aside > .panel { flex: none }
+#play > .scene:last-child { display: flex; flex-direction: column; flex: 1 0 140px }
+#observation { min-height: 0 }
+
 .controls p { margin-top: 12px; color: var(--muted); font-size: 14px }
 #status:empty { display: none }
-.pad { display: grid; grid-template-columns: repeat(3,50px); grid-template-rows: repeat(3,40px); gap: 4px; justify-content: center; margin-top: 16px }
+.pad { display: grid; grid-template-columns: repeat(3,46px); grid-template-rows: repeat(3,34px); gap: 4px; justify-content: center; margin-top: 8px }
 .pad button { padding: 0; font: 21px monospace }
 .pad [data-key="north"], .pad [data-key="south"] { grid-column: 2 }
 .pad [data-key="west"] { grid-column: 1 }
 .pad [data-key="wait"] { font: 14px system-ui; color: var(--amber) }
-.scene h2 { margin-bottom: 14px }
-#observation { max-height: 48vh; overflow-y: auto; line-height: 1.55; color: #d3d8cb; font-size: 15px }
+.scene h2 { margin-bottom: 8px }
+#observation {  overflow-y: auto; line-height: 1.55; color: #d3d8cb; font-size: 15px }
 #observation p + p { margin-top: 7px }
 dialog { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 8px; max-width: 92vw }
 dialog::backdrop { background: #09110ed9 }
 #credit-text { white-space: pre-line; overflow-wrap: anywhere; margin: 16px 0 }
-@media (max-width: 700px) {
-  body { padding-top: 12px }
-  header { margin-bottom: 12px; padding-bottom: 10px }
-  main { grid-template-columns: 1fr; gap: 12px }
-  #field { max-height: 52vh }
-  .controls { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px }
-  .pad { grid-column: 2; grid-row: 1 / span 2; margin: 0 }
-  .controls p { margin: 0 }
-}
-
-#actions, #conversation { display: grid; gap: 8px }
+#actions, #conversation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px }
 #actions label { display: grid; gap: 4px }
 #actions select { font: inherit; width: 100%; padding: 6px }
 #conversation:not(:empty), #stop { margin-top: 12px }
-#conversation button { text-align: left }
+#conversation button { text-align: left; overflow-wrap: anywhere }
 #status { white-space: pre-line }
 
 /* The small map of the town. */
-#minimap-field { max-height: 320px; overflow: auto; background: #111a17; padding: 10px; display: flex; justify-content: center }
-#minimap { flex: none }
+#minimap-field { flex: 1; min-height: 0; background: #111a17; padding: 4px }
+#minimap { display: block; width: 100%; height: 100% }
 .plan-street { fill: #5c685e }
 .plan-street-name { fill: #6b786d }
 .plan-inside { fill: #6e5a3a }
@@ -84,10 +86,33 @@ dialog::backdrop { background: #09110ed9 }
 .plan-you { fill: var(--amber); stroke: #fff; stroke-width: 1; animation: plan-pulse 1.6s ease-in-out infinite }
 @keyframes plan-pulse { 50% { opacity: .55 } }
 @media (prefers-reduced-motion: reduce) { .plan-you { animation: none } }
-.minimap-key { padding: 10px 20px 14px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px }
+.minimap-key { padding: 6px 12px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px }
 .key { display: inline-block; width: 10px; height: 10px; margin-left: 6px }
 .key:first-child { margin-left: 0 }
 .key.you { background: var(--amber); border-radius: 50% }
 .key.shop { background: #6fc3c9; border-radius: 50% }
 .key.yours { border: 1.5px solid var(--amber) }
 .key.house { background: #a39276; width: 7px; height: 7px }
+
+#terminal { min-height: 0; display: flex; flex-direction: column }
+#scrollback { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 12px 14px; background: #111a17; color: #e2e6d9; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.45 "IBM Plex Mono", monospace; scrollbar-width: thin }
+#scrollback:focus-visible { outline-offset: -3px }
+#command-form { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--line) }
+#command-form span { color: var(--amber); font: bold 18px monospace }
+#command { flex: 1; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: #19221f; color: inherit; font: 16px monospace }
+#command-error:not(:empty) { padding: 0 12px 8px; color: var(--amber) }
+@media (max-width: 900px) {
+  .sections { display: flex; gap: 6px; margin-bottom: 10px }
+  .sections button { flex: 1; padding: 6px 10px }
+  .sections [aria-pressed="true"] { color: var(--amber); border-color: var(--amber) }
+  main, main.with-terminal { display: flex; flex-direction: column }
+  main > * { flex: 1; min-height: 0 }
+  main:not([data-panel="maps"]) #maps,
+  main:not([data-panel="play"]) #play,
+  main:not([data-panel="terminal"]) #terminal { display: none }
+  #maps { grid-template-rows: minmax(0, 1fr) minmax(100px, 32%) }
+  header { padding: 2px 0 }
+  #clock { font-size: 13px }
+}
+.for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } /* Said to a screen reader, not shown. */
+.do-something { display: flex; flex-direction: column; gap: 6px }

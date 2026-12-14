@@ -10,6 +10,8 @@ The player waits until evening, sleeps, and waits for the morning. Arjun was fou
 
 **Recorded again on 13 December 2026** from the same commands, after friends began to seek each other out. On his last afternoon Arjun Walsh knocks on Clara Murphy's door, so he no longer passes the player and stops the wait. The player now waits until evening, sleeps, and wakes after one in the morning before waiting for the morning. Everything from the morning on is as before.
 
+**Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
 ```
@@ -195,12 +197,9 @@ Enter a number, or type cancel or another command to move on.
 > 1
 
 You say, “I heard about Arjun. I'm sorry.” Ivan Walsh replies, “I'm keeping busy. It helps.”
-What do you say?
   1. How are you holding up?
   2. I won't keep you. Take care.
   3. Is there anything I can help you with?
-Type “talk to Ivan Walsh” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.

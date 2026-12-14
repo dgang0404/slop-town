@@ -47,3 +47,117 @@ Replayed all 16 scripts. Only `town-42-large-first-day.md` changed. Read the new
 In a pseudo-terminal the café walk printed the numbered hint. Typing `sights 1` after arriving opened the list from Wei Bianchi through Clara Morales. The tests also cover reopening an older list, a single sighting, an interruption, an invalid number and redirected output. Comparing the SQLite dumps with the branch base found just the three added pattern rows.
 
 `go test ./cmd/sloptown/` passed. In the full suite every other package passed, and the simulation reached its 45-minute limit during the 300-seed mystery check. Its first 850 tests completed. Ran the interrupted test and all 125 following it together; all passed in 14 minutes 27 seconds.
+
+## Step 2 — Up, Down and Enter (13 December 2026)
+
+In a real terminal this was already in place: the key reader in `keyboard.go` lets Up and Down step through the choices for the prompt, the conversation's numbered lines or every command offered here, with Enter to send and Esc to go back to typing. Typing still works. This step brings the same choices to the terminal box on the page:
+- The page asks `GET /menu`, and the game's loop answers between keystrokes with the choices its own Up and Down would offer now (`menuItems` in `menu.go`, the `Menu` request in `internal/view/terminal.go`).
+- In the box, Up and Down step through them, Enter sends the command of the one shown, Esc puts back what was typed, and typing ends the browsing.
+- Where the game offers no choices, as on the hardest levels where every command is typed in full, Up and Down step through the commands sent before, as they did.
+
+### Checks
+
+- `TestTheTerminalMenuForThePage` (view) checks that `/menu` carries the loop's choices, and that a finished game answers "The game has ended."
+- In headless Chrome on the large town, seed 42, Down once showed "go home", and twice "practise painting", at 1300 and at 420 pixels wide.
+- The terminal's own arrow keys weren't changed, and weren't tried again in a pseudo-terminal.
+
+## Step 3 — the action list in groups (13 December 2026)
+
+`actions` and "What can I do here?" now give a line for each group (`action_groups.go`): Going, People, Things, Your time and Other.
+- Under People and Things, everything that takes the same commands shares a line, such as "walk to, examine: the hamburger egg, the meatball egg, …".
+- `actions all` lists every command in full, in the game's own order, with the easy level's notes, as `actions` did before.
+- `actions people`, `actions things`, `actions going`, `actions your time` and `actions other` open one group.
+- The Up and Down menu still offers every command.
+
+In the village on seed 42 the list went from 41 lines to 11.
+
+Who counts as a person comes from what the scene already gives the terminal: the town's people by name, the people the character knew before the story, and faces with a familiar look or an expression. A stranger seen at a distance, with no look yet, can land among Things. A `Person` mark on each seen thing in the simulation's scene would settle it. It isn't added here, because this work keeps out of `internal/simulation`.
+
+### Checks
+
+`TestGroupedActionsAndShortFollowUps` checks:
+- the grouped list is short, with the people and the eggs where they belong;
+- `actions things` holds the egg commands and not the porter's;
+- `actions all` holds both.
+
+The tests that read the full list (action discovery, the clarification, dialogue and journal tests) now type `actions all`.
+
+## Step 4 — shorter conversation prompts (13 December 2026)
+
+A conversation's first menu keeps "What do you say?", the choices, "Type “talk to …” for everything you could say." and "Enter a number, or type cancel or another command to move on." The menus that follow a reply show only the numbered choices, straight under the reply. `?` or `help` while a menu is open shows the question and how to answer again, and the conversation stays open (`told` on the menu, `fullPrompt` in `targets.go`).
+
+In the base game, the porter's three follow-ups used to repeat five lines of instructions each:
+
+```
+You ask if there's anything you can help with. The porter replies, “Not right now, thanks.”
+What do you say?
+  1. How are you holding up?
+  2. Have you had a chance to talk with anyone lately?
+  3. Could I lend a hand with the work?
+Type “talk to the porter” for everything you could say.
+Enter a number, or type cancel or another command to move on.
+```
+
+Now they read:
+
+```
+You ask if there's anything you can help with. The porter replies, “Not right now, thanks.”
+  1. How are you holding up?
+  2. Have you had a chance to talk with anyone lately?
+  3. Could I lend a hand with the work?
+```
+
+### Checks
+
+`TestGroupedActionsAndShortFollowUps` checks that the how-to is given on entering the conversation and on `?`, and not after a reply.
+
+Ten printouts were recorded again from their scripts: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-a-fight, town-42-base-game, town-42-large-first-day, town-42-magic, town-42-shout-for-help and town-42-the-constable. In each, the only lines that changed are the prompt lines and the action list. Every printout then replayed exactly. The smoke hash is unchanged.
+
+## When the game ends (13 December 2026)
+
+From the owner's test:
+- When the game ends by `quit` on the page, or answers "The game has ended." (HTTP 410) after a `quit` typed in the terminal, the page says so plainly, turns its controls off and stops asking the game for anything.
+- When the game stops because its terminal was closed, the page says it isn't answering and looks again after 1, 2, 4, 8 and 15 seconds. After six failures it says "The game has stopped: its terminal was probably closed. Start the game again, then press Reconnect." and waits for the button.
+
+Checked in headless Chrome at both widths: after `quit` on the page, no requests at all in the next ten seconds.
+
+
+## Menus in levels, for two keys and a screen reader (13 December 2026)
+
+The owner's request: the whole game should be playable with two keys to flip through choices and Enter, by a player who may be using a screen reader. In a big town the full list of what can be done runs off the screen, so the menus now come in levels.
+
+- **The terminal.** Up and Down at the prompt start with look, then the kinds: Go…, People…, Things…, Your time…, Other… and Journal and more…. Enter opens a kind. People and things each open to what can be done with them (walk to, examine, talk to…). Every level below the top ends with "back", and Esc also goes up a level; at the top, Esc goes back to typing. Enter on a command sends it. A kind with one choice is that choice. Conversations keep their numbered list as before. `actionTree` in `action_groups.go` builds the tree from the same grouping as `actions`; `editLine` in `keyboard.go` keeps the levels above the open one.
+- **The page's terminal box.** `/menu` now carries the tree. Up, Down, Enter and Esc work as in the terminal. A hidden live region tells a screen reader where the player is, such as "People…, 3 of 7". The transcript is already a log region, so replies are read as they arrive.
+- **The Actions panel.** A "Do something…" drop-down offers the same kinds. Picking one adds a drop-down for that level ("Who?", "Which thing?", "Where to?"), and picking a command sends it. The Walk to, Go into, Go home and Talk controls stay as they were.
+
+### Checks
+
+- `TestBrowseSubMenus` (cmd/sloptown) checks that a kind opens, that "back" and Esc go up a level, and that only Up, Down and Enter are needed.
+- In headless Chrome on the large town, seed 42, at 1300 and 420 pixels wide:
+  - Down, Down, Enter opened Go… to "go north, 1 of 5".
+  - Esc went back to "Go…, 2 of 7".
+  - Your time… then "wait" sent the turn.
+  - "Do something…" opened Things… to the bakery phone, the painted door and the eggs.
+  - The page fits the window at both widths.
+- `go vet`, `go test ./internal/view/ ./cmd/sloptown/` and every printout replay passed; scripts type their commands, so no transcript changed.
+- Not tried with a real screen reader. The terminal redraws the browsed choice on one line, and some screen readers may not announce that. The page's live region is the surer route until it's tried.
+
+## Long lists fold (13 December 2026)
+
+A large town's laying coop holds many kinds of egg, and a busy street has many people in sight. "What can I do here?" was already grouped by what you want to do, but the egg line still named every kind, and the arrow-key menu and the page's drop-downs still offered each kind and each person as its own entry.
+
+More than a handful folds. Five is a handful: five names can be heard in one breath, and the seed-42 village has fewer egg kinds than that and only the clerk, the guest and the porter at the door, so that list is unchanged. Six or more of the same sort become one entry:
+
+- The eggs in one place become "the eggs in the laying coop…". `actions eggs` opens it to one line a kind ("walk to, examine: the bacon egg"). In the arrow-key menu and the "Do something…" drop-downs, that entry opens to the kinds, and each kind opens to walk to and examine. The drop-down asks "Which egg?".
+- Six or more people become "the people here…". `actions people` opens it to one line a person. The menu and the drop-downs open that entry to the names, and the drop-down asks "Who?".
+- A typed command is unchanged: "examine the bacon egg" still works, and `actions all` still lists every command.
+
+Read aloud, the large town on seed 42 at the bakery door is: Going, three people by name, the door, the basket and the coop and the carrot and one house door, the planter, the phone, then "the eggs in the laying coop…", then your time, then the police station. That is one phrase for the eggs instead of ten kinds. Opening the eggs is ten short lines, one kind each. The three people at the door stay named, because three is not a long list.
+
+### Checks
+
+`TestLongActionListsFold` plays the large town and checks the egg entry, that opening it names the bacon egg, and that typing "examine the bacon egg" still works. `TestFoldAfterAHandful` checks that six people fold and five stay listed, in the text list and in the menu tree. `TestGroupedActionsAndShortFollowUps` still passes, so the seed-42 village list is unchanged.
+
+`go test -p 1 ./cmd/sloptown ./internal/view` passed, with `GOTMPDIR` under the home directory. The view package had nothing new to fail: the page reads the same menu tree.
+
+Every printout with a `go run` command was replayed. Seventeen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) asks what can be done on Teacup Lane, which has seven kinds of egg, so that list now has "the eggs in the laying coop…" and was recorded again from the same script. [town-42-base-game.md](../printouts/town-42-base-game.md) matched as it stands; it is still the village script. [town-42-large-first-day.md](../printouts/town-42-large-first-day.md) does not ask for the action list, so it matched too. The list read above is that same large town, seed 42, at the bakery door.

@@ -18,6 +18,8 @@ From food and sleep step 8 (11 December 2026), seeing an arrest is a moment of t
 
 **Recorded again on 13 December 2026** from the same commands, after townsfolk began noting the faces they know where they meet ([narration plan](../plans/narration-engine.md)). The new events change each event's place in the record, and Leila Kowalski's slip is rolled on that, so it comes back: her eyes flick away when she answers, the day's story says she couldn't look the player in the eye, and “The conscience caught” heads chapter 2 again.
 
+**Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-28-overhearing.txt](scripts/town-28-overhearing.txt). To play it again:
 
 ```
@@ -209,12 +211,9 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.” As Leila Kowalski says it, their eyes flick away from yours.
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to Leila Kowalski” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.

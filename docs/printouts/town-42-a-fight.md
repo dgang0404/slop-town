@@ -23,6 +23,8 @@ Rolls and wounds ([law and combat, step 2](../plans/law-and-combat.md)), and the
 
 **Recorded again on 13 December 2026**, after friends began to seek each other out: Oskar Haddad no longer passes in the street.
 
+**Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-a-fight.txt](scripts/town-42-a-fight.txt). To play it again:
 
 ```
@@ -168,12 +170,9 @@ Enter a number, or type cancel or another command to move on.
 > 3
 
 You ask, “What have you seen around here?” The baker replies, “I saw Imani Kowalski practise his forms.”
-What do you say?
   1. Is there anything I can help you with?
   2. You saw Imani Kowalski practise his forms?
   3. Could I lend a hand with the work?
-Type “talk to the baker” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > talk to the baker
 What do you say?
@@ -195,12 +194,9 @@ Enter a number, or type cancel or another command to move on.
 > 9
 
 You ask what sounds he's heard lately. The baker replies, “I heard a scuffle.”
-What do you say?
   1. Is there anything I can help you with?
   2. You heard a scuffle?
   3. Could I lend a hand with the work?
-Type “talk to the baker” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > walk to lina rossi
 You can't see that from here.

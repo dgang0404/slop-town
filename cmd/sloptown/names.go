@@ -38,6 +38,9 @@ func terminalFile(out io.Writer) (*os.File, bool) {
 	if p, ok := out.(properNames); ok {
 		out = p.Writer
 	}
+	if m, ok := out.(*mapOutput); ok {
+		out = m.physical
+	}
 	f, ok := out.(*os.File)
 	return f, ok
 }

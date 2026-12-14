@@ -32,14 +32,14 @@ func newGame(path string) bool {
 
 // chooseTown shows the preview and lets the player draw another town until
 // they begin. It returns the seed to make the town with, and what's left of
-// the input, the first command included.
-func chooseTown(setup simulation.TownSetup, scope simulation.Scope, seed int64, in io.Reader, out io.Writer, echo bool) (int64, io.Reader, error) {
+// the input, with the first command returned separately.
+func chooseTown(setup simulation.TownSetup, scope simulation.Scope, seed int64, in io.Reader, out io.Writer, echo bool) (int64, io.Reader, string, error) {
 	r := bufio.NewReader(in)
 	regenerate := !simulation.NoTakeBacks(setup.Difficulty)
 	for {
 		c, err := setup.NewCoordinator(scope, seed)
 		if err != nil {
-			return seed, r, err
+			return seed, in, "", err
 		}
 		fmt.Fprintf(out, "A look at your town (seed %d)\n", seed)
 		for _, line := range c.Preview() {
@@ -48,13 +48,18 @@ func chooseTown(setup simulation.TownSetup, scope simulation.Scope, seed int64, 
 		if !regenerate {
 			fmt.Fprintln(out, "There's no drawing another town at this difficulty: this is the one you get.")
 			fmt.Fprintln(out)
-			return seed, r, nil
+			return seed, in, "", nil
 		}
 		fmt.Fprintln(out, "Type regenerate to draw another town, or any command to begin in this one.")
 		fmt.Fprintln(out)
 		line, err := r.ReadString('\n')
 		if strings.TrimSpace(line) != regenerateWord || err != nil && line == "" {
-			return seed, io.MultiReader(strings.NewReader(line), r), nil
+			// A terminal in canonical mode reads a line at a time. Give play
+			// the original file so its keyboard editor can take over.
+			if r.Buffered() == 0 {
+				return seed, in, line, nil
+			}
+			return seed, r, line, nil
 		}
 		if echo {
 			fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.

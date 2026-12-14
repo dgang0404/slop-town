@@ -12,6 +12,7 @@ type control struct {
 	Key    simulation.ActionKind       `json:"key"`
 	Target string                      `json:"target,omitempty"`
 	Label  string                      `json:"label"`
+	Count  int                         `json:"count,omitempty"`
 	Lines  []simulation.DialogueChoice `json:"lines,omitempty"`
 }
 
@@ -39,17 +40,22 @@ func offeredControls(src Source, obs simulation.Observation) ([]control, error) 
 			// Same named-place spelling accepted by the terminal's go-into command.
 			dest := strings.NewReplacer(" ", "-", "'", "", "’", "").Replace(o.Args.Target)
 			controls = append(controls, control{Key: o.Action, Target: url.PathEscape(obs.WorldID) + "/" + dest, Label: o.Args.Target})
-		case simulation.ActionApproach, simulation.ActionSpeak:
+		case simulation.ActionApproach:
+			// AvailableActions offers each observed name once. Keep a real
+			// reference for the walk, in the observation's stable order.
+			targets := obs.MatchingTargets(o.Args.Target)
+			if len(targets) > 0 {
+				controls = append(controls, control{Key: o.Action, Target: targets[0].Ref, Label: targets[0].Name, Count: len(targets)})
+			}
+		case simulation.ActionSpeak:
 			for _, t := range obs.MatchingTargets(o.Args.Target) {
 				action := control{Key: o.Action, Target: t.Ref, Label: t.Name}
-				if o.Action == simulation.ActionSpeak {
-					action.Lines, err = src.Dialogue(t.Ref)
-					if err != nil {
-						return nil, err
-					}
-					if len(action.Lines) == 0 {
-						continue
-					}
+				action.Lines, err = src.Dialogue(t.Ref)
+				if err != nil {
+					return nil, err
+				}
+				if len(action.Lines) == 0 {
+					continue
 				}
 				controls = append(controls, action)
 			}

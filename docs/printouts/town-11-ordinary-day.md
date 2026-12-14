@@ -16,12 +16,15 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 
 **Recorded again on 13 December 2026** from the same commands, after reading and study: Aisha Delacroix is reading in the bookshop when the player goes in.
 
+**Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
+
+**Recorded again on 13 December 2026** from the same commands, after long lists fold ([terminal plan](../plans/terminal.md)): the seven kinds of egg in the laying coop are one entry, “the eggs in the laying coop…”, which `actions eggs` opens. The rest of the day is unchanged.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
 go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -seed 11 < docs/printouts/scripts/town-11-ordinary-day.txt
 ```
-
 ```
 A look at your town (seed 11)
   Present day. An ordinary village, where everyone knows the baker's hours.
@@ -59,55 +62,19 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > what can I do here?
 Available actions
-  go north // walk one square north
-  go south // walk one square south
-  go west // walk one square west
-  go home // walk back to where you live
-  go into the confectionery // walk there, opening doors on the way
-  practise yo-yo // spend time on one of your interests
-  practise painting // spend time on one of your interests
-  walk to the clerk // walk over there
-  examine the clerk // take a closer look
-  examine the wooden door // take a closer look
-  open the wooden door // open it
-  knock on the wooden door // knock and see who answers
-  walk to the pot pie egg // walk over there
-  examine the pot pie egg // take a closer look
-  walk to the bacon egg // walk over there
-  examine the bacon egg // take a closer look
-  walk to the sausage egg // walk over there
-  examine the sausage egg // take a closer look
-  walk to the ham egg // walk over there
-  examine the ham egg // take a closer look
-  walk to the pork chop egg // walk over there
-  examine the pork chop egg // take a closer look
-  walk to the lamb chop egg // walk over there
-  examine the lamb chop egg // take a closer look
-  walk to the lamb stew egg // walk over there
-  examine the lamb stew egg // take a closer look
-  walk to the wooden food basket // walk over there
-  examine the wooden food basket // take a closer look
-  walk to the guest // walk over there
-  examine the guest // take a closer look
-  walk to the laying coop // walk over there
-  examine the laying coop // take a closer look
-  examine the mint planter // take a closer look
-  water the mint planter // water the plant
-  examine the salesperson // take a closer look
-  greet the salesperson // say hello
-  talk to the salesperson // choose something to say
-  ask the salesperson for their number // ask for their phone number
-  give my number to the salesperson // let them phone you
-  walk to the apple // walk over there
-  examine the apple // take a closer look
-  examine the street phone // take a closer look
-  walk to the Lindqvist door // walk over there
-  examine the Lindqvist door // take a closer look
-  call the police station // phone them
-  wait // let a little time pass
-  rest // sit down and get your breath back
-  listen // spend a moment just listening
-  search // look around the room for small things
+  Going: go north, go south, go west, go home, go into the confectionery
+  People
+    walk to, examine: the clerk, the guest
+    examine, greet, talk to, give my number to: the salesperson
+  Things
+    examine, open, knock on: the wooden door
+    walk to, examine: the wooden food basket, the laying coop, the apple, the Lindqvist door
+    examine, water: the mint planter
+    examine: the street phone
+    the eggs in the laying coop…
+  Your time: practise yo-yo, practise painting, wait, rest, listen, search
+  Other: ask the salesperson for their number, call the police station
+Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other, actions eggs.
 
 > hi salesperson
 
@@ -133,12 +100,9 @@ Enter a number, or type cancel or another command to move on.
 > 2
 
 You ask how they're holding up. The salesperson nods. “Doing all right, thank you.”
-What do you say?
   1. I won't keep you. Take care.
   2. Is there anything I can help you with?
   3. Could I lend a hand with the work?
-Type “talk to the salesperson” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -238,12 +202,9 @@ Enter a number, or type cancel or another command to move on.
 > 6
 
 You ask if there's anything you can help with. The clerk smiles. “Not right now, thanks.”
-What do you say?
   1. How are you holding up?
   2. I won't keep you. Take care.
   3. What's been on your mind lately?
-Type “talk to the clerk” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -274,12 +235,9 @@ Enter a number, or type cancel or another command to move on.
 > 2
 
 You ask, “How are you holding up?” The guest doesn't answer straight away.
-What do you say?
   1. I won't keep you. Take care.
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to the guest” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -369,22 +327,16 @@ Enter a number, or type cancel or another command to move on.
 > 2
 
 You ask how he's holding up. Ama Lindqvist nods. “Doing all right, thank you. Keeping busy!”
-What do you say?
   1. I won't keep you. Take care.
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to Ama Lindqvist” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 1
 
 You say, “I won't keep you. Take care.” Ama Lindqvist replies, “You too.”
-What do you say?
   1. What have you seen around here?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
-Type “talk to Ama Lindqvist” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -435,12 +387,9 @@ Enter a number, or type cancel or another command to move on.
 > 3
 
 You ask, “What have you seen around here?” Aisha Delacroix shrugs. “Nothing comes to mind.”
-What do you say?
   1. How are you holding up?
   2. I won't keep you. Take care.
   3. Is there anything I can help you with?
-Type “talk to Aisha Delacroix” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > talk to aisha delacroix
 What do you say?
@@ -461,12 +410,9 @@ Enter a number, or type cancel or another command to move on.
 > 12
 
 You ask, “Isn't it odd, a pig laying a ham egg?” Aisha Delacroix replies, “I don't mind a bit. Saves on the cooking.”
-What do you say?
   1. How are you holding up?
   2. I won't keep you. Take care.
   3. Is there anything I can help you with?
-Type “talk to Aisha Delacroix” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.

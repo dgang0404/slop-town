@@ -3,14 +3,32 @@ const el = id => document.getElementById(id);
 const controls = document.querySelector(".pad");
 const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", " ":"wait"};
 let tileset;
+let gameEnded = false;
+let wake = () => {}; // Cuts short the pause between looks at the game.
 let busy = true;
 let pending = null;
 let turns = 0; // The game's turn count when last drawn, to notice turns played elsewhere.
 
 async function request(path, options) {
   const response = await fetch(path, options);
-  if (!response.ok) throw new Error((await response.text()).trim() || "Could not read your view.");
+  if (!response.ok) {
+    const err = new Error((await response.text()).trim() || "Could not read your view.");
+    err.status = response.status;
+    if (response.status === 410) endGame("The game has ended. Start a new game in the terminal, then reload this page.");
+    throw err;
+  }
   return response;
+}
+
+// The game is over: say so plainly, stop asking the game for anything, and
+// turn the controls off. Reloading starts over with whatever game is running.
+function endGame(message) {
+  if (gameEnded) return;
+  gameEnded = true;
+  el("status").textContent = message;
+  el("reconnect").hidden = true;
+  wake();
+  for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #actions > *, #conversation button")) item.disabled = true;
 }
 
 function sprite(key) {
@@ -123,13 +141,14 @@ function svg(tag, attrs, title) {
   }
   return node;
 }
-function drawPlan(plan) {
+function drawPlan(plan, location) {
   const map = el("minimap");
   if (!plan || !plan.rows || !plan.rows.length) {
     el("minimap-field").hidden = true;
     return;
   }
   el("minimap-field").hidden = false;
+  map.setAttribute("aria-label", ["Town map.", location].filter(Boolean).join(" "));
   const cell = Math.max(3, Math.min(14, Math.floor(300 / Math.max(plan.width, plan.height))));
   map.setAttribute("viewBox", `0 0 ${plan.width * cell} ${plan.height * cell}`);
   map.setAttribute("width", plan.width * cell);
@@ -155,16 +174,28 @@ function drawPlan(plan) {
     nodes.push(svg("circle", {cx: plan.you.x * cell + cell / 2, cy: plan.you.y * cell + cell / 2, r: Math.max(2.5, cell * .55), class: "plan-you"}, "you"));
   }
   map.replaceChildren(...nodes);
-  const you = map.querySelector(".plan-you"), field = el("minimap-field");
-  if (you && field.scrollHeight > field.clientHeight) {
-    const top = plan.you.y * cell - field.clientHeight / 2;
-    field.scrollTop = Math.max(0, top);
+
+}
+
+function centerPlayer() {
+  const field = el("field");
+  const player = field.querySelector(".player");
+  if (player) {
+    const outer = field.getBoundingClientRect(), inner = player.getBoundingClientRect();
+    if (inner.top < outer.top || inner.bottom > outer.bottom) field.scrollTop += inner.top - outer.top - (field.clientHeight - inner.height) / 2;
+    if (inner.left < outer.left || inner.right > outer.right) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
   }
 }
 
 function draw(view) {
-  drawPlan(view.plan);
-  const graveyard = view.text.split("\n", 1)[0] === "You are in the graveyard.";
+  const location = view.text.split("\n", 1)[0];
+  // A village observation may just say "the street". Its plan names that one street.
+  const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";
+  drawPlan(view.plan, street ? "You are on " + street + "." : location);
+  const clock = el("clock");
+  clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
+  clock.hidden = !clock.textContent;
+  const graveyard = location === "You are in the graveyard.";
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
@@ -173,13 +204,7 @@ function draw(view) {
     return row;
   });
   el("map").replaceChildren(...rows);
-  const field = el("field");
-  const player = field.querySelector(".player");
-  if (player) {
-    const outer = field.getBoundingClientRect(), inner = player.getBoundingClientRect();
-    if (inner.top < outer.top || inner.bottom > outer.bottom) field.scrollTop += inner.top - outer.top - (field.clientHeight - inner.height) / 2;
-    if (inner.left < outer.left || inner.right > outer.right) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
-  }
+  centerPlayer();
   const paragraphs = [];
   const lines = groupEggs(view.text.split("\n").filter(Boolean));
   for (let i = 0; i < lines.length;) {
@@ -231,17 +256,73 @@ function drawActions(view) {
     const select = document.createElement("select");
     select.setAttribute("aria-label",title);
     select.add(new Option(title + "…", ""));
-    choices.forEach((o,i) => select.add(new Option(o.label, String(i))));
+    choices.forEach((o,i) => select.add(new Option(o.count > 1 ? o.label + " ×" + o.count : o.label, String(i))));
     select.onchange = () => {
-      if (!select.value || busy || pending) return;
-      const choice = choices[Number(select.value)];
-      select.value = "";
+      const picked = select.value;
+      select.value = ""; // Back to its title, whether or not the turn can go now.
+      if (!picked) return;
+      if (busy || pending) {
+        el("status").textContent = pending && !busy ? "The last turn didn't go through: retry it first." : "One moment: the last turn is still going.";
+        return;
+      }
+      const choice = choices[Number(picked)];
       if (key === "speak") showConversation(choice);
       else startTurn(key, choice.target, undefined, (key === "approach" ? "walk to " : "go into ") + choice.label);
     };
     panel.append(select);
   }
   showConversation(options.find(o => o.key === "speak" && o.target === view.listener));
+  drawDoSomething();
+}
+
+// "Do something…": the terminal's menu tree as drop-downs, one for each
+// level, so everything that can be done is a choice away without a long
+// list (the owner's request, 13 December 2026).
+let doSomethingDrawn = 0;
+async function drawDoSomething() {
+  if (gameEnded) return;
+  const drawing = ++doSomethingDrawn;
+  let tree;
+  try {
+    tree = await (await request("/menu")).json();
+  } catch (err) {
+    return; // No terminal to ask.
+  }
+  if (drawing !== doSomethingDrawn) return; // A later turn draws its own.
+  const box = document.createElement("div");
+  box.className = "do-something";
+  el("do-something")?.remove();
+  box.id = "do-something";
+  const level = (items, title, depth) => {
+    for (const later of [...box.children].slice(depth)) later.remove();
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", title);
+    select.add(new Option(title, ""));
+    items.forEach((item, i) => select.add(new Option(item.label, String(i))));
+    select.onchange = () => {
+      const item = items[Number(select.value)];
+      if (!item) return;
+      if (item.items) {
+        const kind = item.label.replace(/…$/, "");
+        const named = {Go: "Where to?", People: "Who?", "the people here": "Who?", Things: "Which thing?", "Your time": "What to do?", Other: "What to do?", "Journal and more": "Which?"};
+        let prompt = named[kind] ?? "What to do with " + kind + "?";
+        if (kind.startsWith("the eggs in ")) prompt = "Which egg?";
+        level(item.items, prompt, depth + 1);
+        box.children[depth + 1].focus();
+        return;
+      }
+      select.value = "";
+      for (const later of [...box.children].slice(1)) later.remove();
+      if (busy || pending) {
+        el("status").textContent = "One moment: the last turn is still going.";
+        return;
+      }
+      request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(item.value)}).catch(() => {});
+    };
+    box.append(select);
+  };
+  level(tree, "Do something…", 0);
+  el("actions").append(box);
 }
 
 let stopWalking = false;
@@ -299,8 +380,31 @@ async function follow() {
     draw(view);
     drawActions(view);
   } catch (err) {
-    el("status").textContent = "Lost touch with the game. " + err.message;
+    if (err.status !== 410) lostTouch(err);
+    return;
   }
+  inTouch();
+}
+
+// When the game stops, closed or quit in the terminal, every look fails.
+// Say so once, look again less and less often, and after a while stop and
+// offer a button, instead of asking twice a second for ever.
+let failures = 0;
+function lostTouch(err) {
+  failures++;
+  el("status").textContent = failures >= givingUp
+    ? "The game has stopped: its terminal was probably closed. Start the game again, then press Reconnect."
+    : "The game isn't answering. Trying again…";
+  el("reconnect").hidden = failures < givingUp;
+}
+function inTouch() {
+  if (failures) el("status").textContent = "";
+  failures = 0;
+  el("reconnect").hidden = true;
+}
+const givingUp = 6;
+function pause() { // 0.7 seconds while in touch; then 1, 2, 4, 8 and 15.
+  return failures ? Math.min(15000, 1000 * 2 ** (failures - 1)) : 700;
 }
 
 controls.addEventListener("click", event => {
@@ -309,14 +413,132 @@ controls.addEventListener("click", event => {
 });
 el("retry").onclick = () => { if (pending) submit(pending); };
 document.addEventListener("keydown", event => {
-  if (event.target.closest("select") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key === " " && event.target.closest("button:not([data-key]),summary")) return;
+  if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === " " && event.target.closest("button,summary")) return;
   if (Object.hasOwn(keys,event.key)) {
     event.preventDefault();
     if (!event.repeat) act(keys[event.key]);
   }
 });
 el("show-credits").onclick = () => el("credits").showModal();
+
+const main = document.querySelector("main");
+document.querySelector(".sections").onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  main.dataset.panel = button.getAttribute("aria-controls");
+  for (const tab of button.parentElement.children) tab.setAttribute("aria-pressed", String(tab === button));
+  if (main.dataset.panel === "terminal") {
+    el("scrollback").scrollTop = el("scrollback").scrollHeight;
+    el("command").focus();
+  }
+  if (main.dataset.panel === "maps") centerPlayer();
+};
+
+let transcriptEnd = 0;
+async function readTerminal() {
+  const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
+  const log = el("scrollback");
+  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 5;
+  if (chunk.reset) log.replaceChildren();
+  if (chunk.text) log.append(document.createTextNode(chunk.text));
+  if (!transcriptEnd || atEnd) log.scrollTop = log.scrollHeight;
+  transcriptEnd = chunk.end;
+}
+
+const history = [];
+let historyAt = 0, draft = "";
+// Up and Down browse the choices the game offers at its prompt now, as in the
+// terminal, and Enter sends the one shown; Esc goes back to typing. With no
+// choices to offer, they step through the commands sent before
+// (docs/plans/terminal.md, step 2).
+// The menu is a tree, as in the terminal: Enter on a kind ("People…")
+// opens it, "back" or Esc goes up a level, and Enter on a command sends it.
+// Where the player is in it is said aloud to a screen reader.
+let menu = null, menuAt = -1, menuUp = [];
+function stopBrowsing() { menu = null; menuAt = -1; menuUp = []; }
+function sayChoice(input) {
+  input.value = menu[menuAt].label;
+  el("menu-say").textContent = `${menu[menuAt].label}, ${menuAt + 1} of ${menu.length}`;
+}
+function openChoice(input) {
+  const choice = menu && menu[menuAt];
+  if (!choice || input.value !== choice.label) return false;
+  if (choice.items) {
+    menuUp.push([menu, menuAt]);
+    menu = [...choice.items, {label: "back"}];
+    menuAt = 0;
+  } else if (choice.label === "back" && !choice.value && menuUp.length) {
+    [menu, menuAt] = menuUp.pop();
+  } else return false;
+  sayChoice(input);
+  return true;
+}
+el("command").oninput = stopBrowsing;
+el("command").onkeydown = async event => {
+  const input = event.target;
+  if (event.key === "Escape" && menu) {
+    event.preventDefault();
+    if (menuUp.length) {
+      [menu, menuAt] = menuUp.pop();
+      sayChoice(input);
+      return;
+    }
+    input.value = draft;
+    stopBrowsing();
+    el("menu-say").textContent = "Back to typing.";
+    return;
+  }
+  if (!["ArrowUp","ArrowDown"].includes(event.key)) return;
+  event.preventDefault();
+  const down = event.key === "ArrowDown";
+  if (!menu) {
+    draft = input.value;
+    try {
+      menu = await (await request("/menu")).json();
+    } catch (err) {
+      menu = [];
+    }
+    menuAt = -1;
+  }
+  if (menu.length) {
+    menuAt = menuAt < 0 ? 0 : (menuAt + (down ? 1 : menu.length - 1)) % menu.length;
+    sayChoice(input);
+    return;
+  }
+  stopBrowsing();
+  if (!history.length) return;
+  if (historyAt === history.length) draft = input.value;
+  historyAt = Math.max(0, Math.min(history.length, historyAt + (down ? 1 : -1)));
+  input.value = history[historyAt] ?? draft;
+};
+el("command-form").onsubmit = async event => {
+  event.preventDefault();
+  const input = el("command");
+  if (openChoice(input)) return; // Opened a kind, or went back up.
+  const line = menu && menuAt >= 0 && input.value === menu[menuAt].label ? menu[menuAt].value : input.value; // A browsed choice sends its command.
+  stopBrowsing();
+  el("menu-say").textContent = ""; // The reply comes in the transcript, which is read out as it arrives.
+  if (input.readOnly || !line.trim()) return;
+  input.readOnly = true;
+  try {
+    await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(line)});
+    history.push(line);
+    historyAt = history.length;
+    input.value = draft = "";
+    if (/^(quit|exit)\.?$/i.test(line.trim())) {
+      el("scrollback").append(document.createTextNode("\n> " + line + "\nGame ended.\n"));
+      el("scrollback").scrollTop = el("scrollback").scrollHeight;
+      endGame("You left the game. Start a new one in the terminal, then reload this page.");
+    }
+    el("command-error").textContent = "";
+  } catch (err) {
+    el("command-error").textContent = err.message;
+  } finally {
+    input.readOnly = false;
+    input.focus();
+  }
+};
 
 try {
   const [config, credits, first] = await Promise.all([
@@ -333,10 +555,33 @@ try {
     el("legend").append(item);
   }
   turns = first.turns;
+  if (first.terminal) {
+    el("terminal").hidden = false;
+    document.querySelector('[aria-controls="terminal"]').hidden = false;
+    document.querySelector("main").classList.add("with-terminal");
+    await readTerminal();
+  }
   draw(first);
   drawActions(first);
   busy = false;
-  setInterval(follow, 1000);
+  el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
+  while (!gameEnded) {
+    await new Promise(resolve => { wake = resolve; setTimeout(resolve, pause()); });
+    if (gameEnded) break;
+    if (failures >= givingUp) {
+      await new Promise(resolve => { wake = resolve; }); // Until Reconnect is pressed.
+    }
+    if (first.terminal) {
+      try {
+        await readTerminal();
+        el("command-error").textContent = "";
+      } catch (err) {
+        if (err.status !== 410) lostTouch(err);
+        continue;
+      }
+    }
+    await follow();
+  }
 } catch (err) {
   el("status").textContent = "Could not load the town. Reload to try again. " + err.message;
 }

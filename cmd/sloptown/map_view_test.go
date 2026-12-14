@@ -74,6 +74,30 @@ func TestTheMapFollowsTheTerminal(t *testing.T) {
 	}
 	io.WriteString(typed, "wait\n")
 	wait("the typed turn", func() bool { return turnsNow() == 2 })
+	// A free-form web command is read by the same prompt. Reading the
+	// clock spends no turn, and the reply is in the browser scrollback.
+	r, err = http.Post(base+"/command", "application/json", strings.NewReader(`"time"`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	if r.StatusCode != http.StatusAccepted {
+		t.Fatal("command:", r.Status)
+	}
+	wait("the browser clock reply", func() bool { return strings.Contains(out.String(), "7:02") })
+	if turnsNow() != 2 {
+		t.Fatal("reading the clock spent a turn")
+	}
+	r, err = http.Get(base + "/terminal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var transcript struct{ Text string }
+	err = json.NewDecoder(r.Body).Decode(&transcript)
+	r.Body.Close()
+	if err != nil || !strings.Contains(transcript.Text, "> time\n") || !strings.Contains(transcript.Text, "7:02") {
+		t.Fatalf("missing command or reply in scrollback: %v %s", err, transcript.Text)
+	}
 	typed.Close()
 	if code := <-done; code != 0 {
 		t.Fatal("exit", code, diag)

@@ -5,4 +5,4 @@ package main
 
 import "io"
 
-func keyboardReader(io.Reader, io.Writer) (readMenuLine, func()) { return nil, nil }
+func keyboardReader(io.Reader, io.Writer, *mapOutput) (readMenuLine, func()) { return nil, nil }

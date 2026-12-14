@@ -24,7 +24,7 @@ var bundled embed.FS
 // Source is the game the page shows and plays: one player's view of it, and
 // a way to submit their turns.
 type Source interface {
-	Observe() (simulation.Observation, error)
+	Scene() (simulation.Scene, error)
 	Squares() (simulation.SquareView, error)
 	// TownPlan is the town as the character knows it, for the small map.
 	TownPlan() (simulation.TownPlan, error)
@@ -38,17 +38,20 @@ type Source interface {
 
 type page struct {
 	simulation.SquareView
-	Text     string              `json:"text"`
-	Options  []control           `json:"options"`
-	Message  string              `json:"message,omitempty"`
-	Continue bool                `json:"continue,omitempty"`
-	Listener string              `json:"listener,omitempty"`
-	Turns    int64               `json:"turns"`
-	Plan     simulation.TownPlan `json:"plan"`
+	Terminal  bool                `json:"terminal,omitempty"`
+	Clock     string              `json:"clock,omitempty"`
+	TimeOfDay string              `json:"time_of_day,omitempty"`
+	Text      string              `json:"text"`
+	Options   []control           `json:"options"`
+	Message   string              `json:"message,omitempty"`
+	Continue  bool                `json:"continue,omitempty"`
+	Listener  string              `json:"listener,omitempty"`
+	Turns     int64               `json:"turns"`
+	Plan      simulation.TownPlan `json:"plan"`
 }
 
 func writeView(w http.ResponseWriter, src Source, result simulation.Result, listener string) {
-	obs, err := src.Observe()
+	scene, err := src.Scene()
 	if err != nil {
 		http.Error(w, "Could not read your view.", 500)
 		return
@@ -63,7 +66,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 		http.Error(w, "Could not read the town's map.", 500)
 		return
 	}
-	options, err := offeredControls(src, obs)
+	options, err := offeredControls(src, scene.Observation)
 	if err != nil {
 		http.Error(w, "Could not read your choices.", 500)
 		return
@@ -84,7 +87,12 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 		}
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(page{SquareView: squares, Text: obs.Text, Options: options, Message: result.Message, Continue: result.ContinueWalk, Listener: listener, Turns: src.Turns(), Plan: plan})
+	_, terminal := src.(interface{ Terminal() *Terminal })
+	json.NewEncoder(w).Encode(page{
+		SquareView: squares, Text: scene.Text, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
+		Options: options, Message: result.Message, Continue: result.ContinueWalk,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal,
+	})
 }
 
 // Handler serves the page, its art, the view and turns. Every read and turn
@@ -148,7 +156,11 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 		}
 		writeView(w, src, result, listener)
 	})
-	return http.NewCrossOriginProtection().Handler(mux)
+	var handler http.Handler = mux
+	if src, ok := src.(interface{ Terminal() *Terminal }); ok {
+		handler = src.Terminal().handler(mux)
+	}
+	return http.NewCrossOriginProtection().Handler(handler)
 }
 
 // cleanLabel keeps the page's name for a turn short and printable.
@@ -183,9 +195,17 @@ type Coordinator struct {
 	turns  int64
 }
 
-func (c *Coordinator) Observe() (simulation.Observation, error) { return c.C.Observe(c.Player) }
-func (c *Coordinator) Squares() (simulation.SquareView, error)  { return c.C.Squares(c.Player) }
-func (c *Coordinator) TownPlan() (simulation.TownPlan, error)   { return c.C.TownPlan(c.Player) }
+func (c *Coordinator) Scene() (simulation.Scene, error) {
+	scene, err := c.C.Scene(c.Player)
+	if err != nil {
+		return scene, err
+	}
+	// Keep the fresh look used by the tile labels and approach references.
+	scene.Observation, err = c.C.Observe(c.Player)
+	return scene, err
+}
+func (c *Coordinator) Squares() (simulation.SquareView, error) { return c.C.Squares(c.Player) }
+func (c *Coordinator) TownPlan() (simulation.TownPlan, error)  { return c.C.TownPlan(c.Player) }
 func (c *Coordinator) Actions() ([]simulation.ActionOption, error) {
 	return c.C.AvailableActions(c.Player)
 }

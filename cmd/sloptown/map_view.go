@@ -2,6 +2,8 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -23,14 +25,38 @@ import (
 
 const mapPort = 8042 // Tried first, so the address stays the same between games; any free port if it's taken.
 
+// When a TTY supplies its own line echo, the game cannot see its draft.
+// Keep browser output live and release the physical copy after Enter.
+type mapOutput struct {
+	*view.Terminal
+	physical io.Writer
+	hold     bool
+	pending  bytes.Buffer
+}
+
+func (o *mapOutput) Write(p []byte) (int, error) {
+	o.Terminal.Write(p)
+	if o.hold {
+		return o.pending.Write(p)
+	}
+	return o.physical.Write(p)
+}
+
+func (o *mapOutput) flush() {
+	o.hold = false
+	o.pending.WriteTo(o.physical)
+}
+
 type mapSource struct {
-	scope  simulation.Scope
-	player string
-	town   func() *simulation.Town
-	act    func(townCommand) (simulation.Result, error) // Without the lock: the page's handler holds it.
-	out    io.Writer
-	turns  *int64
-	read   *mapRead // The town as last read, for the turn it was read on: a save is read once a turn.
+	scope    simulation.Scope
+	terminal *view.Terminal
+	scene    *simulation.Scene
+	player   string
+	town     func() *simulation.Town
+	act      func(townCommand) (simulation.Result, error) // Called on the terminal input loop.
+	out      io.Writer
+	turns    *int64
+	read     *mapRead // The town as last read, for the turn it was read on: a save is read once a turn.
 }
 
 type mapRead struct {
@@ -50,12 +76,15 @@ func (m mapSource) live() (*simulation.Town, error) {
 	return b, nil
 }
 
-func (m mapSource) Observe() (simulation.Observation, error) {
+func (m mapSource) Terminal() *view.Terminal { return m.terminal }
+
+func (m mapSource) Scene() (simulation.Scene, error) {
 	b, err := m.live()
 	if err != nil {
-		return simulation.Observation{}, err
+		return simulation.Scene{}, err
 	}
-	return b.Observe(m.scope, m.player)
+	obs, err := b.Observe(m.scope, m.player)
+	return simulation.Scene{Observation: obs, Clock: m.scene.Clock, TimeOfDay: m.scene.TimeOfDay}, err
 }
 
 func (m mapSource) Squares() (simulation.SquareView, error) {
@@ -93,7 +122,7 @@ func (m mapSource) Dialogue(listener string) ([]simulation.DialogueChoice, error
 // Submit plays the page's turn through the terminal, so it's narrated there.
 func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result {
 	fmt.Fprintf(m.out, "\n> %s (on the map)\n", label)
-	result, err := m.act(townCommand{Proposal: p})
+	result, err := m.act(townCommand{Proposal: p, target: promptChoice{ref: p.Args.Target}})
 	if err != nil {
 		return simulation.Result{Status: "rejected", Message: err.Error()}
 	}
@@ -107,20 +136,11 @@ func (m mapSource) Turns() int64 { return *m.turns }
 
 // serveMap starts the page for this game and wraps act so the page and the
 // terminal take turns one at a time. It returns the page's address.
-func serveMap(s *townSession, scope simulation.Scope, out io.Writer) (string, error) {
+func serveMap(s *townSession, scope simulation.Scope, out io.Writer, scene *simulation.Scene) (string, error) {
 	var turns sync.Mutex
 	count := new(int64)
 	inner := s.act
 	s.act = func(cmd townCommand) (simulation.Result, error) {
-		turns.Lock()
-		defer turns.Unlock()
-		result, err := inner(cmd)
-		if err == nil && result.Status == "accepted" {
-			*count++
-		}
-		return result, err
-	}
-	counted := func(cmd townCommand) (simulation.Result, error) { // Under the page's lock already.
 		result, err := inner(cmd)
 		if err == nil && result.Status == "accepted" {
 			*count++
@@ -134,8 +154,16 @@ func serveMap(s *townSession, scope simulation.Scope, out io.Writer) (string, er
 		}
 	}
 	host := ln.Addr().String()
-	src := mapSource{scope: scope, player: s.player, town: s.liveTown, act: counted, out: out, turns: count, read: &mapRead{}}
-	server := &http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: view.Local(host, view.Handler(src, scope, &turns))}
+	src := mapSource{scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, town: s.liveTown, act: s.act, out: out, turns: count, read: &mapRead{}}
+	server := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 30 * time.Second, Handler: view.Local(host, view.Handler(src, scope, &turns))}
+	s.stopMap = func() {
+		close(s.web.Done)
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		if err := server.Shutdown(ctx); err != nil {
+			server.Close()
+		}
+	}
 	go server.Serve(ln)
 	return "http://" + host, nil
 }

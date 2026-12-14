@@ -31,7 +31,7 @@ func TestDialogueAcrossVisits(t *testing.T) {
 	const opening = "talk to the baker\n"
 	const report = "The porter introduced themselves to me."
 	const question = "So the porter introduced themselves to you?"
-	first := play(waits+"actions\n"+opening+"99\ncancel\n", "arrival")
+	first := play(waits+"actions all\n"+opening+"99\ncancel\n", "arrival")
 	if !strings.Contains(first, "talk to the baker") || !strings.Contains(first, "Enter a number") ||
 		strings.Contains(first, report) || strings.Contains(first, question) {
 		t.Fatal(first)

@@ -17,6 +17,8 @@ Found while playing, not yet fixed:
 - **Going home.** "You head home." comes twice, the second time as "You head home to your house."
 - **The journal** (not shown here) gets a line for every person seen, and a few slips: "I made your way there.", "You give the mint sprig to the clerk.", "I saw the Oluwaseun Farah".
 
+**Recorded again on 13 December 2026** from the same commands, after the menu work was merged ([terminal plan](../plans/terminal.md)): “What can I do here?” now groups what can be done, with the ten kinds of egg folded into “the eggs in the laying coop…”, and a reply no longer repeats “What do you say?” and the hints under its short menu.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
 ```
@@ -67,58 +69,18 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > what can I do here?
 Available actions
-  go north // walk one square north
-  go south // walk one square south
-  go west // walk one square west
-  go home // walk back to where you live
-  go into the bakery // walk there, opening doors on the way
-  practise painting // spend time on one of your interests
-  practise music // spend time on one of your interests
-  walk to the clerk // walk over there
-  examine the clerk // take a closer look
-  examine the painted door // take a closer look
-  open the painted door // open it
-  knock on the painted door // knock and see who answers
-  walk to the hamburger egg // walk over there
-  examine the hamburger egg // take a closer look
-  walk to the ham egg // walk over there
-  examine the ham egg // take a closer look
-  walk to the pork chop egg // walk over there
-  examine the pork chop egg // take a closer look
-  walk to the lamb chop egg // walk over there
-  examine the lamb chop egg // take a closer look
-  walk to the lamb stew egg // walk over there
-  examine the lamb stew egg // take a closer look
-  walk to the meatball egg // walk over there
-  examine the meatball egg // take a closer look
-  walk to the steak egg // walk over there
-  examine the steak egg // take a closer look
-  walk to the meatloaf egg // walk over there
-  examine the meatloaf egg // take a closer look
-  walk to the bacon egg // walk over there
-  examine the bacon egg // take a closer look
-  walk to the sausage egg // walk over there
-  examine the sausage egg // take a closer look
-  walk to the painted food basket // walk over there
-  examine the painted food basket // take a closer look
-  walk to the guest // walk over there
-  examine the guest // take a closer look
-  walk to the laying coop // walk over there
-  examine the laying coop // take a closer look
-  examine the mint planter // take a closer look
-  water the mint planter // water the plant
-  walk to the porter // walk over there
-  examine the porter // take a closer look
-  walk to the carrot // walk over there
-  examine the carrot // take a closer look
-  examine the street phone // take a closer look
-  walk to the Jensen door // walk over there
-  examine the Jensen door // take a closer look
-  call the police station // phone them
-  wait // let a little time pass
-  rest // sit down and get your breath back
-  listen // spend a moment just listening
-  search // look around the room for small things
+  Going: go north, go south, go west, go home, go into the bakery
+  People
+    walk to, examine: the clerk, the guest, the porter
+  Things
+    examine, open, knock on: the painted door
+    walk to, examine: the painted food basket, the laying coop, the carrot, the Jensen door
+    examine, water: the mint planter
+    examine: the street phone
+    the eggs in the laying coop…
+  Your time: practise painting, practise music, wait, rest, listen, search
+  Other: call the police station
+Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other, actions eggs.
 
 > walk to the porter
 
@@ -143,12 +105,9 @@ Enter a number, or type cancel or another command to move on.
 > 2
 
 You ask if there's anything you can help with. The porter replies, “Not right now, thanks.”
-What do you say?
   1. How are you holding up?
   2. Have you had a chance to talk with anyone lately?
   3. Could I lend a hand with the work?
-Type “talk to the porter” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > go into the bakery
 
@@ -238,22 +197,16 @@ Enter a number, or type cancel or another command to move on.
 > 6
 
 You ask what he's heard from other people. The clerk replies, “I haven't heard a firsthand account I can pass on.”
-What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. Is there anything I can help you with?
-Type “talk to the clerk” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 3
 
 You ask if there's anything you can help with. The clerk waves it off. “Not right now, thanks. Ask me again another time!”
-What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. Have you had a chance to talk with anyone lately?
-Type “talk to the clerk” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > look
 You are on Honeysuckle Row.
@@ -307,22 +260,16 @@ Enter a number, or type cancel or another command to move on.
 > 12
 
 You ask, “Isn't it odd, a cow laying a meatball egg?” Hassan Bianchi replies, “Odd or not, they're lovely. I could eat one now.”
-What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. Is there anything I can help you with?
-Type “talk to Hassan Bianchi” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You ask, “What have you seen around here?” Hassan Bianchi replies, “Nothing comes to mind.”
-What do you say?
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. Have you had a chance to talk with anyone lately?
-Type “talk to Hassan Bianchi” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -490,22 +437,16 @@ Enter a number, or type cancel or another command to move on.
 > 4
 
 You ask if there's anything you can help with. Mira Murphy smiles. “Not right now, thanks.”
-What do you say?
   1. How are you holding up?
   2. What have you seen around here?
   3. Have you had a chance to talk with anyone lately?
-Type “talk to Mira Murphy” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > 2
 
 You ask, “What have you seen around here?” Mira Murphy replies, “I saw Emeka Nakamura out and about.”
-What do you say?
   1. How are you holding up?
   2. You saw Emeka Nakamura out and about?
   3. Have you had a chance to talk with anyone lately?
-Type “talk to Mira Murphy” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.
@@ -646,12 +587,9 @@ Enter a number, or type cancel or another command to move on.
 > 3
 
 You ask, “What have you seen around here?” The clerk replies, “I heard the baker check in on the porter. She said she was having a hard time.”
-What do you say?
   1. Is there anything I can help you with?
   2. So you heard the baker check in on the porter?
   3. Mira Murphy told me they saw Emeka Nakamura out and about.
-Type “talk to the clerk” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > cancel
 Cancelled.

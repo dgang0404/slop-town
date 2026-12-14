@@ -73,7 +73,7 @@ func TestTownPlaySession(t *testing.T) {
 		return out.String()
 	}
 	// A fresh session can recover from syntax errors and rejected proposals.
-	street := play("errors", "help\nlook\nWhat can I do here?\nactions\nflap\neast\nopen the cupboard\nopen the spatula\nquit\n")
+	street := play("errors", "help\nlook\nWhat can I do here?\nactions all\nflap\neast\nopen the cupboard\nopen the spatula\nquit\n")
 	if !strings.Contains(street, "I don't understand") || !strings.Contains(street, "You can't move there") ||
 		strings.Count(street, "You can't reach that target.") != 2 || strings.Contains(street, "crate") || strings.Contains(street, "spoon") {
 		t.Fatalf("unexpected response from the street: %s", street)
@@ -82,7 +82,7 @@ func TestTownPlaySession(t *testing.T) {
 	if err != nil || cp.Tick != 0 || cp.Sequence != 0 {
 		t.Fatalf("queries or rejected input advanced the save: %+v, %v", cp, err)
 	}
-	play("pickup", "east\n OPEN   the painted door.\r\nGO East\ne\nopen the cupboard\nactions\npick up the spatula\n")
+	play("pickup", "east\n OPEN   the painted door.\r\nGO East\ne\nopen the cupboard\nactions all\npick up the spatula\n")
 	// Canonically equivalent phrases use the existing receipts across sessions.
 	retry := play("pickup", "east\nopen painted door\nwalk east\nmove east\nopen cupboard\nget spatula\n")
 	if strings.Count(retry, "already completed") != 5 {
@@ -109,7 +109,7 @@ func TestBakerTerminalSession(t *testing.T) {
 		}
 		return out.String()
 	}
-	start := run("look\nactions\neast\n", "-resident", "-play")
+	start := run("look\nactions all\neast\n", "-resident", "-play")
 	var profile, diag bytes.Buffer
 	if code := runActorInspection("profile", []string{"-db", path, "-actor", "town/baker"}, &profile, &diag); code != 0 || !strings.Contains(profile.String(), "40% chance of resting in place") {
 		t.Fatalf("inspect profile: exit %d, %s, %s", code, profile.String(), diag.String())
@@ -169,7 +169,7 @@ func TestTownActionDiscovery(t *testing.T) {
 			}
 			var input strings.Builder
 			for _, s := range steps {
-				input.WriteString(s.input + "\nWhat  CAN I do here?\n")
+				input.WriteString(s.input + "\nACTIONS  all\n")
 			}
 			run := func(lines string) string {
 				t.Helper()
@@ -191,7 +191,7 @@ func TestTownActionDiscovery(t *testing.T) {
 				}
 			}
 			if mode == "sqlite" {
-				reopened := run("actions\n")
+				reopened := run("actions all\n")
 				if !strings.HasSuffix(reopened, "Available actions\n"+menus[len(menus)-1]) {
 					t.Fatalf("reopened street offered different actions: %s", reopened)
 				}

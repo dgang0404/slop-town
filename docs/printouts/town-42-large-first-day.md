@@ -28,6 +28,8 @@ This is the third time it was played. The first time, at version 260, found five
 
 **Recorded again on 13 December 2026**, after friends began to seek each other out: a few people the player used to pass on the way home are elsewhere, out seeing friends.
 
+**Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
@@ -166,12 +168,9 @@ Enter a number, or type cancel or another command to move on.
 > 2
 
 You ask, “How are you holding up?” Esther Chowdhury nods. “Doing all right, thank you.”
-What do you say?
   1. What have you seen around here?
   2. Is there anything I can help you with?
   3. Have you had a chance to talk with anyone lately?
-Type “talk to Esther Chowdhury” for everything you could say.
-Enter a number, or type cancel or another command to move on.
 
 > go home
 

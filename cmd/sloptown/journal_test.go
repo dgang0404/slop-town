@@ -56,7 +56,7 @@ func TestJournalAcrossVisits(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	args := []string{"-db", path, "-batch", "visit"}
-	if got := journalVisit(t, "look\nactions\nopen cupboard\njournal\nquit\n", args...); got != empty {
+	if got := journalVisit(t, "look\nactions all\nopen cupboard\njournal\nquit\n", args...); got != empty {
 		t.Fatal(got)
 	}
 	if _, err := storage.SaveCheckpoint(path, scope); err != nil {
