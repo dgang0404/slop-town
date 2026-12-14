@@ -11,17 +11,15 @@ Three things were fixed while playing it, in the terminal (`cmd/sloptown`), and 
 - **People coming and going.** When more than three people draw closer or move away in one turn, only those coming within about three squares are told. `look` tells the rest.
 - **New games.** `town -play` with no size and none of the practice options now makes a large town; `-town bakery` gives the practice bakery as before.
 
-Found while playing, not yet fixed:
-- **The story.** At five in the afternoon, "story" says only "The morning passed quietly on the street", after the bakery, the café, talk and the mint. The next day it says "Nothing much has happened today."
-- **The laying coop.** One coop on the main street holds 171 eggs in ten kinds for the whole town, so the street lists each kind.
-- **Going home.** "You head home." comes twice, the second time as "You head home to your house."
-- **The journal** (not shown here) gets a line for every person seen, and a few slips: "I made your way there.", "You give the mint sprig to the clerk.", "I saw the Oluwaseun Farah".
+One issue remains. The laying coop on the main street holds 171 eggs in ten kinds for the whole town.
 
 **Recorded again on 13 December 2026** from the same commands, after the menu work was merged ([terminal plan](../plans/terminal.md)): “What can I do here?” now groups what can be done, with the ten kinds of egg folded into “the eggs in the laying coop…”, and a reply no longer repeats “What do you say?” and the hints under its short menu.
 
 **Recorded again on 13 December 2026** from the same commands, after the first supply chain came in ([supply chains](../plans/supply-chains.md)): businesses supply each other, and their helpers and the bakery's hands carry the deliveries down the street. Waiting on Honeysuckle Row, the player sees “Hassan Bianchi carrying a basket of bread” (for the school), “Ivan Delacroix carrying a parcel of books” (for the library) and “Jonas Garcia carrying a box of nails” (for the carpenter). The carriers' walks change a few of who passes.
 
 **Recorded again on 13 December 2026** from the same script. The Going list now includes the sports field. A longer game of cricket changes who passes the bakery later in the day and the following morning. The conversations and the mint errand play out as before.
+
+**Recorded again on 14 December 2026** from the same script. The day’s story now remembers the four conversations, harvest and gift, and the next morning’s breakfast. Going home gives one announcement on arrival.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -671,7 +669,7 @@ It is evening now.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: The morning passed quietly on the street.
+The day so far: I spoke with the porter. I spoke with the clerk. I spoke with Hassan Bianchi. I spoke with Mira Murphy. I gathered a sprig. I gave the clerk a gift.
 
 > wait until late evening
 
@@ -717,8 +715,6 @@ While you wait, you notice 36 people.
 It is late evening now. The mint planter is now putting out new leaves.
 
 > go home
-
-You head home.
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.
   • To the southeast: the armchair.
@@ -740,7 +736,7 @@ C . ? ? ?
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: The morning passed quietly on the street. The evening passed quietly on the street.
+Looking back on the day: I spoke with the porter. I spoke with the clerk. I spoke with Hassan Bianchi. I spoke with Mira Murphy. I gathered a sprig. I gave the clerk a gift. The evening passed quietly on the street.
 You wake up. You slept well.
 
 > time
@@ -887,5 +883,5 @@ It is around noon now.
   • To the southwest: Ivan Garcia.
 
 > story
-Nothing much has happened today.
+The day so far: I had something to eat.
 ```

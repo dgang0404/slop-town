@@ -1630,3 +1630,12 @@ INSERT INTO pattern VALUES ('cricket-command-note','play a little cricket on the
 INSERT INTO command_hint(prefix,hint) SELECT 'cricket',body FROM pattern WHERE id='cricket-command-note';
 INSERT INTO pattern VALUES ('field-command-note','walk to the sports field at the end of the street');
 INSERT INTO command_hint(prefix,hint) SELECT 'go to the field',body FROM pattern WHERE id='field-command-note';
+
+INSERT INTO pattern VALUES ('journal-outcome-verb-give','I gave{tail}');
+INSERT INTO pattern VALUES ('journal-passers','I noticed {count} people in passing.');
+INSERT INTO pattern VALUES ('recap-beat-talked','I spoke with {who}.');
+INSERT INTO pattern VALUES ('recap-beat-noticed','I noticed {who} nearby.');
+INSERT INTO pattern VALUES ('recap-beat-plant_watered','I watered a plant.');
+INSERT INTO pattern VALUES ('recap-beat-plant_harvested','I gathered a sprig.');
+INSERT INTO pattern VALUES ('recap-beat-item_given','I gave {who} a gift.');
+INSERT INTO pattern VALUES ('recap-beat-item_eaten','I had something to eat.');

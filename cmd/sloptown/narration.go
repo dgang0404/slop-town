@@ -67,6 +67,12 @@ func (n *turnNarrator) mark(detail string) string {
 	return detail
 }
 
+// The first step out of a shop has its own message, which we keep.
+func homeStep(town *simulation.Town, action simulation.ActionKind, walking bool, message string) bool {
+	return action == simulation.ActionGoHome && walking && town.WalksBriefly() &&
+		message == town.FillPhrase("spatial-head-home-walking", "You head home.", nil)
+}
+
 func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Turn) {
 	if turn.Repeated {
 		if !cmd.continuation {
@@ -88,11 +94,14 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	}
 	message, news, _ := strings.Cut(message, "\n")
 	continuing := cmd.continuation && n.walking
+	// A long walk home announces itself on arrival. Suppress both the
+	// opening and the otherwise empty turn's fallback to the same message.
+	headingHome := homeStep(n.town, cmd.Action, turn.ContinueWalk, message)
 	var lines []string
 	if arrival.Ref != "" {
 		lines = append(lines, n.narrLine("narr-walk-arrival", "You reach the "+n.mark(arrival.Name)+".",
 			map[string]string{"object": n.mark(arrival.Name)}))
-	} else if !continuing {
+	} else if !continuing && !headingHome {
 		if opening := n.actionOpening(cmd, target, current, message); opening != "" {
 			lines = append(lines, opening)
 		} else if cmd.Action == simulation.ActionWait && turn.ContinueWalk && n.town.OpensWaits() && strings.HasPrefix(message, "You wait") {
@@ -336,7 +345,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		// Going home or out leaves the whole place behind, so there is nothing to lose sight of one by one.
 		lines = append(lines, n.lostFromView(current, explained)...)
 	}
-	if len(lines) == 0 && !continuing {
+	if len(lines) == 0 && !continuing && !headingHome {
 		if cmd.Action == simulation.ActionMove {
 			lines = append(lines, n.narrLine("narr-one-step", "One step {direction}.",
 				map[string]string{"direction": n.mark(string(cmd.Args.Direction))}))

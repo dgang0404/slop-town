@@ -73,9 +73,43 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 	}
 	var stays []stay
 	var talks []int64 // When they spoke with someone, which isn't quiet (talk_breaks.go).
+	// Everyday moments rank behind weightier beats. Count each occurrence
+	// against quiet time, but tell each kind (and conversation partner) once a day.
+	var everyday []StoryMoment
+	type occurrence struct {
+		day       int64
+		kind, who string
+	}
+	told := map[occurrence]bool{}
+	note := func(t int64, kind, who string) {
+		talks = append(talks, t)
+		key := occurrence{townDay(t), kind, who}
+		if !told[key] {
+			told[key] = true
+			weight := 2
+			if kind == "noticed" || kind == "plant_watered" {
+				weight = 1
+			}
+			everyday = append(everyday, StoryMoment{Beat: Beat{Tick: t, Kind: kind, With: who}, Weight: weight, Mattered: true})
+		}
+	}
+	busy := b.sized() && b.bigTown()
+	if busy {
+		for _, n := range b.Notebooks[actor] {
+			if n.Subject != actor && n.Reported == 0 && n.isObservation() && n.Action != ActionMove && b.IsSomeone(n.Subject) {
+				note(n.Tick, "noticed", n.Subject)
+			}
+		}
+	}
 	first, last := int64(-1), int64(-1)
 	err = visit(func(e Event) error {
-		if b.endsQuiet(actor, e) {
+		if busy && e.Kind == "actors_conversed" && b.endsQuiet(actor, e) {
+			other := e.ActorID
+			if other == actor {
+				other = e.Payload.Target
+			}
+			note(e.Tick, "talked", other)
+		} else if b.endsQuiet(actor, e) {
 			talks = append(talks, e.Tick)
 		}
 		if e.ActorID != actor {
@@ -85,6 +119,16 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 			first = e.Tick
 		}
 		last = e.Tick
+		if busy {
+			switch e.Kind {
+			case "plant_watered", "plant_harvested", "item_eaten":
+				note(e.Tick, e.Kind, "")
+			case "item_given":
+				if e.Payload.Errand == "" && e.Payload.Reward == "" {
+					note(e.Tick, e.Kind, e.Payload.HolderID)
+				}
+			}
+		}
 		if place := b.cellPlace(e.Payload.Destination); place != "" {
 			stays = append(stays, stay{e.Tick, place})
 		}
@@ -172,7 +216,7 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 	}
 	var out []StoryMoment
 	at := first
-	for _, m := range withTalks(moments, talks, last) {
+	for _, m := range withTalks(append(moments, everyday...), talks, last) {
 		if m.Beat.Tick-at >= quietGap {
 			out = append(out, b.quietMoments(at, m.Beat.Tick, at > first, placeAt)...)
 		}

@@ -182,3 +182,25 @@ func TestJournalLeadsDateTheFirstTelling(t *testing.T) {
 		t.Fatal(out.String())
 	}
 }
+
+func TestBusyJournalKeepsEncountersAndIndexes(t *testing.T) {
+	town := &simulation.Town{ContentVersion: 261, SideStreets: []simulation.SideStreet{{}}, Entities: map[string]simulation.SpatialEntity{}}
+	entries := make([]simulation.JournalEntry, 4)
+	for i, id := range []string{"a", "b", "c", "d", "e", "f"} {
+		town.Entities[id] = simulation.SpatialEntity{Kind: simulation.Actor}
+		d := simulation.Discovery{Target: simulation.ObservedTarget{Ref: id, Name: id}, Label: id, Location: simulation.LocationHere}
+		entries[i/2].FirstSeen = append(entries[i/2].FirstSeen, d)
+	}
+	entries[1].Conversation.WithRef = "a"
+	entries[1].Witnessed = []simulation.WitnessedAction{{Actor: simulation.ObservedTarget{Ref: "b"}, Action: simulation.ActionOpen}}
+	entries[1].Action = simulation.ActionGoHome
+	folded, counts := passingFaces(entries, town)
+	if len(folded) != 4 || folded["a"] || folded["b"] || counts[1] != 2 || counts[2] != 2 || len(entries[1].FirstSeen) != 2 {
+		t.Fatal(folded, counts)
+	}
+	for in, want := range map[string]string{"You make your way there.": "I made my way there.", "You give the book to the porter.": "I gave the book to the porter."} {
+		if got := simulation.JournalRemembered(town, in); got != want {
+			t.Errorf("%s: %s", in, got)
+		}
+	}
+}
