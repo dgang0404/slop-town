@@ -36,6 +36,19 @@ A town with magic in it. A player on super hard needs a magical reason to be sta
 
 *Started 2 December 2026 as [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists only: magical basement reasons in place of the base ones, its own street names, names added to the base lists, an apothecary and a charm shop, two keepsakes, a hope to learn the old charms, lines from The Tempest and A Midsummer Night's Dream, and A Midsummer Night's Dream as a story shape. Magic that does something needs rules, and a plan of its own first.*
 
+### A fishing and trapping pack
+
+The owner asked for a hunting and fishing pack on 14 December 2026, then settled on fishing and trapping. It's a pack, not the base game. Not designed in detail or built.
+- **Places.** Woods, a river, a lake or the shore at the edge of town, drawn by the seed like the rest of the town, and fitting its era.
+- **Skills.** Fishing and trapping are skills that grow with practice, like the hobbies' games ([hobbies and play](hobbies-and-play.md)). Patience, perception and coordination help; how keen someone is comes from their nature.
+- **A supply chain.** The catch goes through three links like any other good ([supply chains](supply-chains.md)): the angler or trapper, a carrier, then the fishmonger, the butcher's or the inn's kitchen. Food from it joins [food and sleep](food-and-sleep.md), and is bought and sold with [money](money.md).
+- **Seasons and luck.** What's about comes from the season, the weather and the seed. A day can come home with nothing.
+- **Tackle and kit.** Rods, nets, bait and the like, bought from a shop the pack brings, and worn out with use.
+- **The law.** Licences, seasons and places that are off limits, kept by the town's law ([law and combat](law-and-combat.md)); poaching is a crime with or without a witness.
+- **Same rules for everyone.** Townsfolk fish and trap by their nature and the seed, and tell of the one that got away.
+
+Owner's answers (14 December 2026): **fishing and trapping only**, no hunting with weapons; and it comes **after the other packs** in the order below.
+
 ### Careers, skills and adventures
 
 Mods are also where the game can grow in new narrative directions: careers, skills, tasks, and quests and adventures. These build on the use-based skills and professions already planned ([learnable skills](phase-5.md#planned-mechanic--professions-and-learnable-skills)), and on the first [quest](quests.md), whose list of wants has stable IDs a mod can add to.
