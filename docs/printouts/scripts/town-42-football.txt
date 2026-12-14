@@ -1,0 +1,14 @@
+south
+south
+south
+south
+wait 37
+football
+wait 10
+wait 10
+wait 10
+wait 10
+wait 10
+wait 10
+wait 10
+quit

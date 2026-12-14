@@ -365,6 +365,31 @@ Tests:
 
 The `go test ./...` suite (internal/simulation 151 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+### Story pull: couples forming (13 December 2026)
+
+Finding someone to love still meant having a partner, and a partner was only ever set when the town was made. Two unattached adults can now grow close in play, the same way for the player and the townsfolk. It is a story pull, not a plot: nobody is paired off, and a missed chance is a missed chance.
+
+- **Drawn to.** A hidden, one-way feeling, like liking and trust. It grows when two unattached grown-ups keep meeting: at a regular spot, on a friend-seeking trip, or on a hobby trip. Family does not count. Children do not. Someone already walking out or married does not. Nothing is said. Walking out is a choice once both are drawn enough; liking makes a yes more likely, but is not required. **Owner:** whether a yes should wait on liking as well. The placeholder is a crush from meetings, because on seed 7 the people someone grew close to were never the people they already liked.
+- **Pace.** Each person has a seeded readiness. A careful person grows slower and more surely, and rarely toward someone who does not like them back. An easygoing person grows faster and sometimes misjudges. Someone hoping to find love grows more readily. Later steps take longer.
+- **Walking out.** It is a choice. The player types `walk out with NAME`, in reach, in their own words if they add them. Townsfolk ask only when they are together and free, by need and nature, and the other person can say no. Both have to be drawn enough. A yes sets them as a couple who date and live apart, as couples at town-making do. A no is the end of that ask; they can still grow close later.
+- **Drifting.** A couple who started walking out in play, and are not married, can drift apart if they stop meeting for a seeded while and the feeling has gone. Seeded couples and marriages are left as they are. **Owner:** whether marriages, moving in, or seeded couples splitting belong in play at all. This step does not do those.
+- **What is seen.** Someone close enough sees two people walking out together. There are no numbers, meters or hints. A good reader of the town only notices the pair, not why.
+- **Owner:** how drawn two people must be before either will ask, and how quickly a crush cools, are placeholders to tune. So is how long a new couple can go without meeting before they drift. Growing close currently starts from meetings, not from a liking bar.
+
+Trust, fading and friendly-talk warmth are left alone. Regulars, seeking, and small talk each get one call into this rule. Daily cooling and townsfolk asking live in the outings loop, not in those files.
+
+### Checks
+
+A careful person grows close more slowly than an easygoing one, and neither grows nothing. The feeling is one-way. Asking someone who is not drawn is a no, not a pairing. Two people who say yes start walking out, live apart, and that save restores. Someone close enough sees them; the couple do not note themselves. The line has no numbers. A couple who started walking out in play, and have stopped meeting, can drift. A couple the seed made does not.
+
+Measured on seed 7 (`TownTown`) over three weeks: six people hoped to find someone to love. Two of them, Nora Lopez and Mei Cohen, started walking out together on day 17. The other four were still hoping. Clerk and chef already liked someone they live or work with and grew no crush toward anyone free. A hopeful can arrive; most do not.
+
+Vet passed. `go test -p 1 -timeout=45m` with `GOMAXPROCS=2 GOGC=350` for each package. The simulation package took about 40 minutes. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed every printout that has a `go run` command, from its original script. All eighteen matched. The talk-menu ask only appears once someone is drawn enough, so everyday talk is not renumbered.
+
+The new `pattern` rows are `walk-out-ask`, `walk-out-yes`, `walk-out-no`, `walk-out-did`, `walk-out-seen`, `walk-out-journal`, `observed-walk-out`, `fail-walk-out` and `walk-out-command-note`, plus the `walk out` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the hidden closeness maps and the day a couple started walking out in play, and checks them on load. A player may be someone's partner. `outings.go` cools the feeling each day and lets townsfolk ask after football. Trust, fading and chat warmth were not changed.
+
 ## Owner decisions (1 December 2026)
 
 1. **The player's needs and desires.** The player has needs, desires and a life goal like everyone, felt as feelings and pulls, never shown as numbers or a checklist. They guide the narrator (step 7).

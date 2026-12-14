@@ -29,7 +29,13 @@ The rules of the [master design](../design/Slop_Town_Master_Design_Revised_v7.do
 3. Let people share a hobby. Someone who saw you practise can ask about it or invite you to join in. Either person can turn down an invitation or miss the meeting.
 4. Let a specialist perform or compete when an opportunity comes along. What witnesses notice depends on the performance and what they can perceive. Draw preparation time and the size of the occasion from seeded ranges.
 5. Try a small card game at a table. Players and townsfolk take turns under the same rules. A hand stays private until its owner plays or shows a card.
-6. Try a short sporting contest in text. Choose the first sport after trying a few exchanges in play. Draw the length of a contest from a seeded range.
+6. Try a short sporting contest in text. Choose the first sport after trying a few exchanges in play.
+
+## Sports, a proposal
+
+The notes above already name football, American football, baseball and tennis, and leave how any of them would work in words still open. Football, as a kickabout, is step 8. The other three are still only this proposal.
+
+One sport at a time. A contest is a few exchanges told in sentences, such as a kick, a pitch or a serve, not a diagram and not a running scoreboard. People who are free and know each other can start one in a place the town already has: a park, a yard, or a quiet stretch of street. The player can be asked to join, or can stand and watch. What they hear depends on how near they are. A contest lasts a seeded while, a few exchanges or a whole short match, and then people go back to their day. The same choices apply to everyone. Skill stays hidden. Talk during it is ordinary friendly talk, so time together can warm a friendship the way a game of cards does. Football was the first one tried, because it needs only a ball and an open space. American football, baseball and tennis stay open. Draw the length of a contest from a seeded range.
 
 ## Step 1 — remembering your hobbies
 
@@ -83,6 +89,32 @@ Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab85
 
 Most of the rule is in `internal/simulation/hobby_practice.go`. The two additions in `outings.go` offer practice after the ordinary townsfolk and street-cast turns. There are no edits to `world.go` or `coordinator.go`. The SQLite dump adds 13 rows to `pattern` and one to `command_hint`, all in the final inserts of `internal/storage/lexicon/action_wording.sql`. The database was edited in place. Its other rows match the branch base.
 
+## Step 5 — euchre at a table
+
+### What was built
+
+People can play euchre at a table the town already has. The player stands at the bakery's second table, with three people free nearby, and offers a game. Each person says yes or no from how warm and outgoing they are. Townsfolk do not start a game on their own yet.
+
+Four players, two partnerships, the 24 cards from nine to ace, trump from the turned card and then by naming, the bowers, going alone, five tricks, and points to 10. If everyone passes both rounds, the dealer has to name a suit, so the hand is played. The same choices for the player and for everyone else. A careful person orders up only with more trump. A curious person goes alone more often. A higher intellect, or a higher hidden cards skill, makes a better card more likely. Shuffles and deals come from the seed.
+
+The cards skill is not a sixth hobby. Adding one would change which interests people are dealt, and the evening practice code is left as it is. The skill stays hidden. A finished game sets it to one, then it grows the way other skills do.
+
+A hand stays hidden until its owner plays a card or the card is turned up. The player sees their own hand, the turned card, and the cards on the table. A developer view can list every hand.
+
+Between plays, anyone at the table may say a short line. Everyone can say the plain ones. Intellect of 7 or more can mention a suit someone has shown out of, or that the other side has played a lot of trump. Charm of 7 or more can say “Lucky again.” after their own side has taken a trick, or draw a quiet player in. Coordination of 7 or more deals with a quick riffle. The line the player chooses, or one remark from the table, is an ordinary conversation with a friendly intent, so talk at the table counts the way other friendly talk does.
+
+The seats, the turns, the private hands and the talk are in `internal/simulation/cards.go`. Euchre's own rules are in `internal/simulation/euchre.go`. Bridge can be a later file on the same table: it would deal its own deck, bid, and score, and keep these seats, hands, turns and talk.
+
+### Checks
+
+A full hand stays legal, including following suit and the left bower. Scoring covers a march, a made bid, going alone, and a euchre. The same hand gives two people the same choices. Talk lines open from intellect, charm and coordination, and only from cards that have actually been seen. A game in progress saves and restores, and a repeated card does not load. The player's lines never name a hidden card. One game, played through, finishes and leaves a cards skill.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 26 minutes 7 seconds. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed all 16 printouts that have a `go run` command. Each transcript matched. `village-ordinary-play.md` has no such command. A new one, [town-42-euchre.md](../printouts/town-42-euchre.md), is one full game with talk, written after playing. Oskar and Lina Rossi play the clerk and the guest. The other side wins, 6 to 10.
+
+The new `pattern` rows are `euchre-offer`, `euchre-yes`, `euchre-no`, `euchre-lead`, `euchre-trick`, `euchre-out`, `euchre-heavy`, `euchre-lucky`, `euchre-draw`, `euchre-riffle`, `euchre-pass`, `euchre-order`, `euchre-alone`, `euchre-name`, `euchre-nothing`, `euchre-play`, `euchre-discard`, `fail-euchre` and `euchre-command-note`. The command note is also a `command_hint` for `euchre`. They were inserted into `words.sqlite3` in place. `cmd/sloptown/play.go` gained the help sentence, the `euchre` command, and the action name. `world.go` gained the hidden cards skill, the saved table, and the two checks that load them.
+
 ## Step 3 — sharing a hobby
 
 Someone who saw another person practise can ask about it: “I saw you practising painting.” The answer is that they like it, with no skill number. Music only heard, with nobody in view, is not something you can ask about. If the witness shares that interest, they can also invite them to join in a little later, in the same place. The time is drawn from the seed, 20 to 89 minutes on.
@@ -106,3 +138,113 @@ Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab85
 ### Merge notes
 
 The rule is in `internal/simulation/hobby_share.go`. `outings.go` calls it after the evening practice, and resolves a meeting at the start of the townsfolk turn. `world.go` stores the share on the person and checks it on load. `coordinator.go` adds the line the player hears. The SQLite dump adds 10 rows to `pattern`, in the insert before `hobby-command-note` in `internal/storage/lexicon/action_wording.sql`. The database was edited in place.
+
+## Step 6 — townsfolk play cards
+
+Townsfolk who are free at the same time, and who know each other, can sit down to euchre at a table the town already has. That is the bakery's second table, or a table in a home when they are visiting. Whoever starts asks the others. Each says yes or no the same way they would if the player had offered. Outgoing people and curious people start a game more often. An introvert, or someone set in their ways, starts one less often, and still sometimes. A careful person usually stops after one hand. An easygoing person usually plays on until someone reaches ten. Either can still choose the other. Then they go back to their day.
+
+They use the same choices as the player. Someone watching hears a line when they sit down, one moment from the table, and who won. They never see a hand. If only three people will play, and the player is close and is known to them, the player is asked to make a fourth, and can say yes or no.
+
+Talk at the table is ordinary friendly talk, so a friendship warms by the same rule as any other chat.
+
+Bridge is the next card game. It can deal, bid and score in its own file, and keep these seats, hands, turns and talk.
+
+### Checks
+
+Townsfolk start a game and finish it, and someone can refuse. A watcher hears the short lines and not a hidden card. The player can be asked to take the fourth seat, and can decline. Four people who play together like each other more afterwards, by the ordinary rule for friendly talk. A game in progress, including an unanswered invitation, saves and restores. Outgoing and curious people try more often than an introvert who is set in their ways, and a careful person stops after one hand more often than an easygoing one. Both ends still sometimes do the other.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 26 minutes 26 seconds.
+
+Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed all 17 printouts that have a `go run` command, from their original scripts. None changed, so none was written out again. `village-ordinary-play.md` has no such command.
+
+The new `pattern` rows are `euchre-sit`, `euchre-fourth`, `euchre-alone-out`, `euchre-hand`, `euchre-win` and `euchre-says`. They were inserted into `words.sqlite3` in place. `outings.go` gained one call, `euchreTurn`, after small talk. The saved flags live on the euchre table, which already loads, and the invitation is checked with the rest of that table. No new field was added in `world.go`.
+
+## Step 7 — bridge at the same table
+
+Type `bridge` at a table where three people nearby are free. Each one says yes or no the same way they would for euchre. Three yeses sit you down. One game at a time: bridge is not offered during euchre, and euchre is not offered during bridge.
+
+The deal, the auction and the score live in `internal/simulation/bridge.go`. Four seats, two partnerships, the 52-card deck. A call is pass, double, redouble, or a higher bid. Four passes deals again. Three passes after a bid settles the contract. The first of that side to name the strain plays it, and their partner is the dummy. The lead is the seat to the declarer's left. The dummy's cards are named after that first card, and not before. An opponent's hand is never named.
+
+The sitting lasts until one side has 100 points from contracts it made. Until then nobody is vulnerable, as in a rubber. Overtricks and penalties are kept apart from those points. A finished game practises cards for everyone at the table, the same private skill as euchre. Cards stay a skill, not a hobby.
+
+Someone careful opens on a stronger hand than someone easygoing. Curiosity opens a little more readily, and being set in one's ways a little less. A low intellect misses a sound bid more often than a high one, and a high intellect still misses sometimes. Play follows suit. The same hand offers two people the same cards.
+
+Once the cards are being played, someone may say the same friendly line as at euchre, so a friendship can warm by the ordinary rule for chat. Townsfolk still start euchre on their own. They do not start bridge yet. The sports proposal above is not built.
+
+### Checks
+
+A legal auction names the declarer, and a trick has to follow suit. A doubled contract, a game at 100, and a doubled penalty score as a non-vulnerable rubber. The same hand offers the same plays. A careful person opens less readily than an easygoing one, and a low intellect misses more often than a high one; neither end is certain. The player's message does not name a hidden card, and it names the dummy only after the opening lead. A game can finish, and cards skill is then at least 1. A hand in the auction saves and restores, and a duplicate card does not load. Someone can refuse. Euchre and bridge do not run at once. A void is not treated as a balanced hand, and the bidder's partner is the one who can redouble.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 23 minutes 29 seconds. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed all 17 printouts that have a `go run` command, from their original scripts. None changed, so none was written out again.
+
+The new `pattern` rows are `bridge-offer`, `bridge-pass`, `bridge-double`, `bridge-redouble`, `bridge-bid`, `bridge-play`, `bridge-nothing`, `fail-bridge` and `bridge-command-note`, plus the `bridge` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the table and checks it on load. `outings.go` was not changed.
+
+## Step 4 — a specialist performs
+
+Someone whose skill in a hobby is 7 or more can be asked to perform it, or to compete with someone who shares it. The chance comes once, on a seeded minute between 3 and 5 in the afternoon. Curiosity makes it more likely and being set in one's ways makes it less likely, and both still sometimes do the other. The player is offered it for half an hour and can let it pass. Townsfolk take it or leave it on the minute. Type `perform` when the chance is there. The words do not give the skill.
+
+Getting ready takes 10 to 55 minutes, drawn from the seed. A careful person tends toward the long end and an easygoing person toward the short one, and the two ranges overlap. The gathering is close by, a little further, or wide, again from the seed. An outgoing person leans toward the wide one and an introvert toward the close one, and either can still draw the other end. The performance itself lasts 8 to 20 minutes.
+
+If someone else with that hobby is in the same place, it may be a contest. They can refuse. A careful person who agreed usually stays, and an easygoing one more often finds something else to do. The player means to come, and misses only by not being there. If the other person does not come, whoever waited is told, and nobody else sees a performance. There is no winner and no skill number.
+
+A witness sees it only from close enough, and only if they can see the person. A wide gathering carries further than a close one. Music is also heard within earshot, and someone who only hears it is not told who played. The performance counts as practice for whoever was there, under the same hourly limit as practising alone.
+
+The sports proposal above is not built.
+
+### Checks
+
+A careful person prepares longer and stays more often than an easygoing one, and neither end is certain. An outgoing person's gathering runs larger than an introvert's, and an introvert still draws both the close one and the wide one. A curious person takes the chance more often than someone set in their ways, and neither always nor never. Skill of 6 is not offered the chance. A performance in progress saves and restores, and a bad hobby does not load. Someone close enough sees the dancing, and someone further off does not. Music is heard nearby and not from far away. The player's line says what they are doing and not a skill. A cold person and a warm one both sometimes join a contest and sometimes refuse.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 18 minutes 10 seconds. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed all 17 printouts that have a `go run` command, from their original scripts. Sixteen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) gained one line while waiting until evening: “You see the guest dancing.” The day still reads, so that transcript was written out again from the same script.
+
+The new `pattern` rows are `perform-ready`, `perform-did`, `perform-with`, `perform-missed`, `perform-ask`, `perform-yes`, `perform-no`, `perform-yes-reply`, `perform-no-reply`, `perform-saw`, `perform-saw-two`, `perform-see`, `perform-see-two`, `observed-show`, `observed-show-two`, `fail-perform`, `long-keep-preparing`, `long-finish-preparing`, `long-stop-preparing` and `perform-command-note`, plus the `perform` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the occasion, the day's chance, and the player's offer, and checks them on load. `outings.go` offers the chance after a hobby meeting, and starts a performance that has come due at the beginning of the minute.
+
+## Step 8 — a game of football
+
+A kickabout, not a league. A few people who know each other can start one at the end of the street or outside a business. Townsfolk start one on their own, in the evening or on a day off, when they are free and someone they know is there. The player types `football` to start or join, and `football no` to turn an invitation down. Anyone asked can say no. Someone who is not there misses it.
+
+A game lasts 20 to 60 minutes and is three to six exchanges, drawn from the seed. Each exchange is one sentence: a pass, keeping the ball, a tackle, or a shot that goes in, is kept out, or goes wide. There is no diagram and no running score. The score is said once, at the end, or the game is called level. A careful person usually passes, or keeps the ball when there is nobody to pass to. An easygoing person usually shoots. Either can still do the other. How it goes depends on coordination, strength, a hidden football skill and the seed. The words never give a number. There is no separate agility on the character.
+
+Someone close enough to see a player hears who did what. Further off, within earshot, there are only shouts and a ball, and no name. A finished game practises the football skill for everyone who played, and counts once that day as friendly talk, so they can warm to each other.
+
+The same rules apply to the player and to townsfolk. A game in progress saves and restores. A bad phase, or the same person on both sides, does not load.
+
+### Checks
+
+A careful person shoots less often than an easygoing one, and neither end is certain. A low coordination completes fewer passes than a high one, and a low strength scores fewer shots, and neither end is certain. A curious person tries to get a game up more often than someone set in their ways, and the quieter one still sometimes does. A morning that is not a day off is not when townsfolk start one. An evening is, and so is a morning on a day off. A cold, careful, introverted person and a warm, easygoing, outgoing one both sometimes join and sometimes refuse, and the warm one joins more often. The length stays inside 20 to 60 minutes and three to six exchanges, and both ends of those ranges show up. Someone on the spot sees who played. Someone a little further off hears shouts and a ball, and not a name. Someone elsewhere hears nothing. A game runs to the end, the line does not say a skill, both players' football skill rises, and the two warm to each other for the day. The game saves and restores. A bad phase and a duplicated player do not load.
+
+Played and read: [town-42-football.md](../printouts/town-42-football.md). Oskar walks south, waits, and kicks a ball about with Kenji Moreau. They tackle, one of them keeps the ball, both shoot wide, and the game ends level. No skill number. The last shot, the level result, and Kenji's forms practice share one line, because that minute's news is joined. It still reads.
+
+Vet passed. `go test -timeout=45m ./...` passed with `GOMAXPROCS=2 GOGC=350`. The simulation package took 41 minutes 35 seconds. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed every printout that has a `go run` command, from its original script. Seventeen matched, including the new kickabout. The same script matched at the merge, before football. [town-28-overhearing.md](../printouts/town-28-overhearing.md) then changed: a game the player does not see adds an event, and a slip is rolled on each event's place in the record, so Leila Kowalski's face slips again when she gives her alibi and the conscience-caught heading closes chapter 2. The commands are the same and the day still reads, so that transcript was written out again from the same script.
+
+The new `pattern` rows are `football-start`, `football-ask`, `football-no`, `football-refused`, `football-join`, `football-without`, `football-pass`, `football-keep`, `football-tackle`, `football-shoot`, `football-goal`, `football-save`, `football-wide`, `football-end`, `football-level`, `football-hear`, `fail-football` and `football-command-note`, plus the `football` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the kickabout and the football skill and checks them on load. `outings.go` starts a townsfolk game after euchre, and resolves a due exchange at the start of the minute. Hobby trips, days off, small talk, performances and euchre stay in that chain.
+
+## Step 9 — reading and study
+
+The hope of becoming learned needs intellect at 9, and nothing in the game raised it except reading a book you already held. Now someone with free time can settle down to read: at home, inside a library or a bookshop the town has, or at the spot of a hobby trip. The player types `read` or `study`. Townsfolk do it on their own. A curious person sits down more often and for less time. Someone set in their ways sits down less often and stays longer. A person whose hope is to become learned sits down much more often.
+
+A sitting lasts a seeded while. The minutes that count build a hidden tally, and every so often intellect takes one step. Later steps take longer. A careful reader adds a steady share every time. An easygoing one adds little, then a burst. The words never give a number. A sitting cut short still counts the minutes already spent. Someone close enough sees the reader, and at home it is by the window. The same sight rules and short repeat limit as practising apply. Someone who has been studying may mention a book in conversation; that line comes last, so it does not renumber the others.
+
+The same rules apply to the player and to townsfolk. The tally and a sitting in progress save and restore. A negative tally, or a sitting with no busy reading, does not load.
+
+### Checks
+
+A careful hour stays modest. An easygoing hour sometimes bursts past that, and neither nature gains nothing. Across the street a curious person sits down more often than someone set in their ways. A hopeful sits down much more often still. A curious reader flits and someone set in their ways stays. Later steps of intellect take longer. A sitting begins without a step of intellect. Someone on the spot sees reading by the window, once, and a second sighting within the short span is not news. The journal says reading and not a number. Filling the tally raises intellect one step, and not two. The street is not a place to settle down. The save restores. A bad tally does not load.
+
+Measured on seed 7 (`TownTown`) over three weeks: five people hoped to become learned, three of them reached intellect 9 or more, and the other two rose (5→7 and 7→8). Intellect moved for thirteen of eighteen people. Three casual readers newly reached the goal. A hopeful who keeps at it can arrive; a casual reader usually does not.
+
+Vet passed. `go test -timeout=45m` passed with `GOMAXPROCS=2 GOGC=350` for each package. The simulation package took 28 minutes. Both smoke runs printed `seed=42 sha256=60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+Replayed every printout that has a `go run` command, from its original script. Sixteen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) gained one line in the bookshop: “You see Aisha Delacroix reading.” [town-28-overhearing.md](../printouts/town-28-overhearing.md) moved again: a sitting elsewhere changes the place of each event in the record, so Leila Kowalski's face no longer slips and the conscience-caught heading opens chapter 3. Both days still read, so those transcripts were written out again from the same scripts.
+
+The new `pattern` rows are `reading-begin`, `reading-seen-home`, `reading-seen`, `journal-saw-reading`, `observed-reading`, `fail-read-where`, `fail-read-now`, `long-keep-reading`, `long-finish-reading`, `long-stop-reading`, `reading-mention`, `reading-mention-reply` and `reading-command-note`, plus the `study` command hint. They were inserted into `words.sqlite3` in place. `world.go` stores the tally and a sitting in progress and checks them on load. `outings.go` has one extra hook after a performance: `readingTurn`. A sitting cut short by arrest, death, or another command still counts.
+
+

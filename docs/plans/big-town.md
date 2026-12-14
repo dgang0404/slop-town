@@ -264,3 +264,22 @@ That is still faster than real time at 1000, but the cost grows with the square 
 
 Still to fix, from the second play: in the tidy layout some lines of a long walk have bullets and others don't.
 
+### What bigger towns cost now (13 December 2026)
+
+The owner's request: 18 people is hardly a town. Real games should have 150 at the least, and as many as a decent server can run, possibly thousands. The village and town sizes stay for development and tests.
+
+Measured with `sloptown measure -sizes 150,420,1000 -minutes 120 -saved-minutes 30`, seed 42, one core, over two busy morning hours from 7:00:
+
+| People | Per game minute | Slowest minute | Memory | Save per game hour |
+|---|---|---|---|---|
+| 150 | 35 ms | 0.16 s | 9 MB | 3 MB |
+| 420 | 0.64 s | 2.3 s | 21 MB | 8 MB |
+| 1,000 | 5.8 s | 44 s | 48 MB | 19 MB |
+
+Memory is no limit. Time grows far faster than the number of people: 2.8 times the people cost 18 times the time. A CPU profile of 30 minutes in a city of 339 on seed 42 shows:
+- 37% in `recordWitnesses`, mostly `sightOf` and `opaqueCells`: every event checks every person in town for line of sight;
+- 24% in `smallTalk`: each person scans every townsperson each minute, via `talkSpot`, `smallTalkFree` and `homeAt`;
+- 13% in `breakfast`.
+
+Next, the speed work: check only those who could possibly see or hear, index who is where, then level of detail. No behaviour may change. The top size is set from the table that work produces.
+

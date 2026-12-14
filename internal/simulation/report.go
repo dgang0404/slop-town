@@ -7,6 +7,9 @@ import (
 )
 
 func (e NotebookEntry) isObservation() bool {
+	if performKind(e.Action) != "" || sharedGame(e.Action) || e.Action == SightFace {
+		return true // Shows and games, which those who were there share (shared_events.go).
+	}
 	switch e.Action {
 	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial:
 		return true
@@ -47,6 +50,13 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	if fact.Action == ActionRest {
 		return b.fillPhrase("observed-rest", who+" sit down", map[string]string{"who": who})
 	}
+	if fact.Action == ActionStudy {
+		return b.fillPhrase("observed-reading", who+" reading", map[string]string{"who": who}) // reading.go
+	}
+	if fact.Action == ActionWalkOut {
+		other := b.personName(fact.Target)
+		return b.fillPhrase("observed-walk-out", who+" and "+other+" walking out together", map[string]string{"who": who, "other": other})
+	}
 	if fact.Action == SightKindness {
 		return b.helpPhrase(fact, me, you) // reputation.go
 	}
@@ -86,6 +96,20 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	}
 	if fact.Action == SightExpression {
 		return b.observedExpressionPhrase(who, fact.Expression)
+	}
+	if sharedGame(fact.Action) {
+		return b.gameAct(fact, who, teller) // shared_events.go
+	}
+	if fact.Action == SightFace {
+		return b.fillPhrase("observed-face", who+" out and about", map[string]string{"who": who}) // faces_met.go
+	}
+	if kind := performKind(fact.Action); kind != "" {
+		doing := showDoing(kind)
+		if fact.Target != "" {
+			other := b.theName(fact.Target)
+			return b.fillPhrase("observed-show-two", who+" and "+other+" "+doing, map[string]string{"who": who, "other": other, "doing": doing})
+		}
+		return b.fillPhrase("observed-show", who+" "+doing, map[string]string{"who": who, "doing": doing})
 	}
 	if kind := fact.Action.Hobby(); kind != "" {
 		return b.fillPhrase("observed-hobby", who+" practise "+kind, map[string]string{"who": who, "hobby": kind})
@@ -147,6 +171,9 @@ func (b *Town) observedExpressionPhrase(who, kind string) string {
 }
 
 func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
+	if sharedGame(fact.Action) && fact.Joined {
+		return b.observedAct(fact, me, you)
+	}
 	if fact.Action == ActionListen {
 		return b.witnessedPerceivedClause("perceived-heard-prefix", "heard ", b.soundPhrase(fact.Sound))
 	}
@@ -155,6 +182,9 @@ func (b *Town) perceivedAct(fact NotebookEntry, me, you string) string {
 
 // perceivedActTold is perceivedAct in the words of teller, who saw it.
 func (b *Town) perceivedActTold(fact NotebookEntry, teller, you string) string {
+	if sharedGame(fact.Action) && fact.Joined {
+		return b.observedActBy(fact, "", you, teller) // "played cards with …", not "saw …".
+	}
 	if fact.Action == ActionListen {
 		return b.perceivedAct(fact, "", you)
 	}
@@ -364,6 +394,9 @@ func (b *Town) residentReport(scope Scope, speaker, listener string) spatialEffe
 		fact := entries[i]
 		if !fact.isObservation() || fact.Subject == listener || told[fact.SourceSequence] {
 			continue
+		}
+		if fact.Action == SightFace && !b.sawThemThen(speaker, listener, fact.Tick) {
+			continue // A face is news only to someone who was there too (faces_met.go).
 		}
 		view, err := b.Observe(scope, speaker)
 		if err != nil {

@@ -12,6 +12,12 @@ From food and sleep step 8 (11 December 2026), seeing an arrest is a moment of t
 
 **Recorded again on 12 December 2026** from the same commands, after families began to chat at home: Leila Kowalski no longer slips when asked what she saw. A slip is rolled on each event's place in the record, so more talk elsewhere changes it. The "conscience caught" heading now opens chapter 3 instead of closing chapter 2. Samuel and Maya Kim are now in their living room together when the player calls.
 
+**Recorded again on 13 December 2026** from the same commands, after a kickabout can start on its own. A game elsewhere adds an event, and a slip is rolled on each event's place in the record, so Leila Kowalski's face slips again when she gives her alibi. The "conscience caught" heading closes chapter 2 once more.
+
+**Recorded again on 13 December 2026** from the same commands, after reading and study: a sitting elsewhere changes the place of each event in the record, so Leila Kowalski's face no longer slips when she gives her alibi, and the conscience-caught heading opens chapter 3 again.
+
+**Recorded again on 13 December 2026** from the same commands, after townsfolk began noting the faces they know where they meet ([narration plan](../plans/narration-engine.md)). The new events change each event's place in the record, and Leila Kowalski's slip is rolled on that, so it comes back: her eyes flick away when she answers, the day's story says she couldn't look the player in the eye, and “The conscience caught” heads chapter 2 again.
+
 **Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-28-overhearing.txt](scripts/town-28-overhearing.txt). To play it again:
@@ -204,7 +210,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.”
+You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.” As Leila Kowalski says it, their eyes flick away from yours.
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
@@ -336,7 +342,7 @@ y  aa              ? ? ?
 ?  .               ? ? ?
 
 > story
-The day so far: Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
+The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
 
 > go home
 
@@ -348,7 +354,7 @@ You head home to your house. You are in your living room.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
+Looking back on the day: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
 You wake up. You slept badly.
 
 > time
@@ -484,13 +490,13 @@ Chapter 1 — The story begins
 Day 1 of spring, year 1
 Nothing happened all night at home.
 
-Chapter 2 — A death · Questions
-“Though this be madness, yet there is method in't.” — Hamlet, Act 2, Scene 2
+Chapter 2 — A death · Questions · The conscience caught
+“The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
 
 Day 2 of spring, year 1
-Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street. Nothing happened all night at home.
+Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all afternoon on the street. Nothing happened all night at home.
 
-Chapter 3 — The conscience caught · The truth named
+Chapter 3 — The truth named
 “The rest is silence.” — Hamlet, Act 5, Scene 2
 
 Day 3 of spring, year 1, so far

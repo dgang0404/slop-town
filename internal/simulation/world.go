@@ -59,6 +59,12 @@ const (
 type SpatialEntity struct {
 	Hobbies              []Hobby    `json:",omitempty"` // Their interests, with private skill (hobbies.go).
 	Share                HobbyShare `json:",omitzero"`  // An open hobby question, or a meeting (hobby_share.go).
+	CardsSkill           int        `json:",omitempty"` // Private skill at cards, from games finished (cards.go).
+	CardsSessions        int        `json:",omitempty"`
+	CardsTick            int64      `json:",omitempty"`
+	FootballSkill        int        `json:",omitempty"` // Private skill at a kickabout, from games finished (football.go).
+	FootballSessions     int        `json:",omitempty"`
+	FootballTick         int64      `json:",omitempty"`
 	RequestedItem        string     `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
@@ -155,6 +161,8 @@ type SpatialEntity struct {
 	Intellect            int              `json:",omitempty"` // How well this actor reads and works things out, 1 to 10. Hidden.
 	IntellectPractice    int              `json:",omitempty"` // Sessions of study toward the next level.
 	IntellectTick        int64            `json:",omitempty"` // Last session of study, on town time.
+	Study                int              `json:",omitempty"` // Minutes of reading counted toward the next step of intellect. Hidden.
+	ReadingFrom          int64            `json:",omitempty"` // The tick this sitting down to read began, while it lasts.
 	ReadingLevel         int              `json:",omitempty"` // The intellect it takes to read this item, if it has writing.
 	Charm                int              `json:",omitempty"` // This actor's way with people, 1 to 10. Hidden.
 	CharmPractice        int              `json:",omitempty"` // Sessions of friendly conversation toward the next level.
@@ -211,6 +219,8 @@ type SpatialEntity struct {
 	SmallTalked          map[string]int64 `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
 	SeenDays             map[string]int   `json:",omitempty"` // Days they've shared a place with each townsperson (regulars.go).
 	SeenLast             map[string]int64 `json:",omitempty"` // The last such day.
+	Together             map[string]int   `json:",omitempty"` // Minutes near each person today, or -1 once today's trust is taken (trust_earned.go).
+	TogetherOn           int64            `json:",omitempty"` // The day those minutes are for.
 	SecondOutDay         int64            `json:",omitempty"` // The free day they last went out a second time (days_off.go).
 	TripDay              int64            `json:",omitempty"` // The evening they last decided on a hobby trip (hobby_trip.go).
 	TripKind             string           `json:",omitempty"` // The hobby they're out for this evening, if any.
@@ -220,6 +230,11 @@ type SpatialEntity struct {
 	DayStart             dayMark          `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).
 	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
 	Married              bool             `json:",omitempty"`
+	DrawnTo              map[string]int   `json:",omitempty"` // Hidden closeness toward someone, 1 to 10 (courtship.go).
+	DrawnDay             map[string]int64 `json:",omitempty"` // The last day that feeling grew.
+	DrawnMet             map[string]int64 `json:",omitempty"` // The last day they met this person.
+	DrawnFade            map[string]int64 `json:",omitempty"` // The last day that feeling cooled.
+	WalkedDay            int64            `json:",omitempty"` // The day they started walking out in play. Zero for a couple the seed made.
 	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
 	Gone                 bool             `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
 	Food                 bool             `json:",omitempty"` // Something to eat (eating.go).
@@ -274,6 +289,13 @@ type Town struct {
 	Sworn             []string                    `json:",omitempty"` // Who has joined the law since the town was made (join_law.go).
 	Note              *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
 	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
+	Euchre            *EuchreTable                `json:",omitempty"` // A card game at a table, if one is being played (cards.go).
+	Bridge            *BridgeTable                `json:",omitempty"` // A game of bridge at a table, if one is being played (bridge.go).
+	Occasion          *HobbyOccasion              `json:",omitempty"` // A performance being prepared, if one is (hobby_show.go).
+	ShowDay           int64                       `json:",omitempty"` // The town day a performance was last started.
+	ShowOffer         string                      `json:",omitempty"` // A hobby the player can perform just now.
+	ShowUntil         int64                       `json:",omitempty"` // The last tick that offer lasts.
+	Football          *Kickabout                  `json:",omitempty"` // A kickabout, if one is being played (football.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
@@ -938,6 +960,12 @@ func (b *Town) Validate() error {
 		if err := b.validHobbyShare(id, e); err != nil { // hobby_share.go
 			return err
 		}
+		if err := b.validCardsSkill(id, e); err != nil { // cards.go
+			return err
+		}
+		if err := b.validFootballSkill(id, e); err != nil { // football.go
+			return err
+		}
 		if err := b.validVisitWarmth(id, e); err != nil { // visit_warmth.go
 			return err
 		}
@@ -954,6 +982,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validRegulars(id, e); err != nil { // regulars.go
+			return err
+		}
+		if err := b.validTogether(id, e); err != nil { // trust_earned.go
 			return err
 		}
 		if err := b.validDayMark(id, e); err != nil { // practice_counts.go
@@ -1046,6 +1077,9 @@ func (b *Town) Validate() error {
 		if !b.validAffection(id, e) {
 			return fmt.Errorf("invalid affection for %q", id)
 		}
+		if err := b.validDrawn(id, e); err != nil {
+			return err
+		}
 		if err := b.validHalfWarm(id, e); err != nil {
 			return err
 		}
@@ -1068,6 +1102,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validIntellect(id, e); err != nil {
+			return err
+		}
+		if err := b.validStudy(id, e); err != nil {
 			return err
 		}
 		if err := b.validCharm(id, e); err != nil {
@@ -1127,6 +1164,18 @@ func (b *Town) Validate() error {
 			e.Strides < 0 || e.Strides >= b.stridesPerLevel() || (e.Strides != 0 && (e.Kind != Actor || e.Fatigue == fatigueLimit)) {
 			return fmt.Errorf("invalid fatigue for %q", id)
 		}
+	}
+	if err := b.validEuchre(); err != nil { // cards.go
+		return err
+	}
+	if err := b.validBridge(); err != nil { // bridge_play.go
+		return err
+	}
+	if err := b.validOccasion(); err != nil { // hobby_show.go
+		return err
+	}
+	if err := b.validFootball(); err != nil { // football.go
+		return err
 	}
 	return nil
 }

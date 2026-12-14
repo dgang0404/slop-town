@@ -161,6 +161,8 @@ func (s State) turnBack(scope Scope, lastSequence uint64, actorID string, p Prop
 	}
 	keep(&me.Strength, &me.StrengthPractice, &me.StrengthTick, now.Strength, now.StrengthPractice, now.StrengthTick)
 	keep(&me.Intellect, &me.IntellectPractice, &me.IntellectTick, now.Intellect, now.IntellectPractice, now.IntellectTick)
+	me.Study = now.Study // reading.go: counted minutes of study travel with the player.
+	me.ReadingFrom = 0
 	keep(&me.Charm, &me.CharmPractice, &me.CharmTick, now.Charm, now.CharmPractice, now.CharmTick)
 	keep(&me.Coordination, &me.CoordinationPractice, &me.CoordinationTick, now.Coordination, now.CoordinationPractice, now.CoordinationTick)
 	keep(&me.Perception, &me.PerceptionPractice, &me.PerceptionTick, now.Perception, now.PerceptionPractice, now.PerceptionTick)

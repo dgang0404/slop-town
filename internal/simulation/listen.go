@@ -24,6 +24,11 @@ func (b *Town) soundsDuringAction(heard []heardSound, primary, event Event) []he
 			return heard
 		}
 		sound, source, reach = Music, b.Entities[event.ActorID].Placement.Cell, 4
+	case "hobby_shown":
+		if event.Payload.Body != "music" || event.Payload.Verdict != "shown" {
+			return heard
+		}
+		sound, source, reach = Music, b.Entities[event.ActorID].Placement.Cell, showEarshot(int(event.Payload.Value))
 	case "door_knocked":
 		sound, source, reach = Knock, b.Entities[event.Payload.Target].Placement.Cell, 4
 	case "crime_committed":

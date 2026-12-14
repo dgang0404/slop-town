@@ -59,18 +59,25 @@ func TestAVisitWarmsTheVisited(t *testing.T) {
 	t.Log(warmed, tried)
 }
 
-// Liking fades a seeded one to two days a step in a sized town; prickly
+// Liking and trust each fade a seeded four to eight days a step in a sized
+// town, each person apart; prickly
 // people are on their guard and warm people trusting; most of the street,
-// a seeded half to two thirds, is enough to be trusted by it.
+// a seeded quarter to third, is enough to be trusted by it.
 func TestFriendshipsHoldAndWatchfulness(t *testing.T) {
 	b := townOf(t, 9, TownTown, 0, nil).town
-	steps := map[int]bool{}
+	steps, trustSteps, apart := map[int]bool{}, map[int]bool{}, false
 	for _, id := range b.townsfolkIDs() {
 		step := b.affectionStepOf(id)
 		if step < likingFadeMin || step > likingFadeMax {
-			t.Fatal("liking fades outside a day or two:", id, step)
+			t.Fatal("liking fades outside four to eight days:", id, step)
 		}
 		steps[step] = true
+		trust := b.trustStepOf(id)
+		if trust < trustFadeMin || trust > trustFadeMax {
+			t.Fatal("trust fades outside four to eight days:", id, trust)
+		}
+		trustSteps[trust] = true
+		apart = apart || trust != step
 		if share := b.trustedShare(id); share < trustedShareMin || share > trustedShareMax {
 			t.Fatal("trusted share out of range:", id, share)
 		}
@@ -79,8 +86,8 @@ func TestFriendshipsHoldAndWatchfulness(t *testing.T) {
 			t.Fatal("watchfulness doesn't follow warmth:", id, g)
 		}
 	}
-	if len(steps) < 2 {
-		t.Fatal("everyone's liking fades alike")
+	if len(steps) < 2 || len(trustSteps) < 2 || !apart {
+		t.Fatal("everyone's liking or trust fades alike, or trust with liking")
 	}
 	// Trusted by most of the street.
 	id := b.townsfolkIDs()[0]

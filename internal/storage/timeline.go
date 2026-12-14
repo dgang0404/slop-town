@@ -512,6 +512,18 @@ func TownIntellect(path string, scope simulation.Scope, actor string) (int, erro
 	return town.IntellectOf(actor), nil
 }
 
+// TownCardHands lists every hand in a saved card game, for developer tools.
+func TownCardHands(path string, scope simulation.Scope, actor string) (string, error) {
+	town, err := readTown(path, scope)
+	if err != nil {
+		return "", err
+	}
+	if town == nil || town.Entities[actor].Kind != simulation.Actor {
+		return "", fmt.Errorf("no saved actor %q", actor)
+	}
+	return town.DeveloperEuchre(), nil
+}
+
 // BakeryCharm returns a saved character's charm for developer tools.
 func TownCharm(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)

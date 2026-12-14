@@ -157,6 +157,14 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			lines = append(lines, n.narrLine("hobby-seen", "You see {who} practising {hobby}.", map[string]string{"who": personName(event.Actor.Name), "hobby": kind}))
 			continue
 		}
+		if event.Action == simulation.ActionStudy && n.town != nil {
+			lines = append(lines, n.town.ReadingSightLine(event.Actor.Ref))
+			continue
+		}
+		if event.Action == simulation.ActionWalkOut && n.town != nil {
+			lines = append(lines, n.town.WalkOutSightLine(event.Actor.Ref, event.Target.Ref))
+			continue
+		}
 		switch event.Action {
 		case simulation.SightHandMovement:
 			phrase := event.HandMovementPhrase()
@@ -307,6 +315,21 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		if len(told) > 0 || !continuing {
 			n.lastTold = told // A step that told nothing leaves the last one's lines as the last told.
 		}
+	}
+	if (cmd.Action == simulation.ActionCards || cmd.Action == simulation.ActionBridge || cmd.Action == simulation.ActionFootball) && strings.TrimSpace(turn.Message) != "" {
+		// A hand is a list, not one paragraph: the score, the trick, your
+		// cards and the numbered lines each stay on their own line.
+		if !continuing {
+			fmt.Fprintln(out)
+		}
+		fmt.Fprintln(out, strings.TrimSpace(turn.Message))
+		said := map[string]bool{}
+		for line := range strings.SplitSeq(turn.Message, "\n") {
+			said[strings.TrimSpace(line)] = true
+		}
+		lines = slices.DeleteFunc(lines, func(line string) bool {
+			return said[strings.TrimSpace(ansi.ReplaceAllString(line, ""))]
+		})
 	}
 	if len(lines) != 0 {
 		if !continuing {

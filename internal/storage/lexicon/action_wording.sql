@@ -635,6 +635,9 @@ The {name} replies, “{reply}”'),
  ('seek-news-outgoing','{name} comes up to you. “Oh, good, I found you! I''ve news.”'),
  ('seek-news-shy','{name} comes up to you. “Oh, hello. I heard something you might want to know.”'),
  ('seek-news','{name} comes up to you. “There you are. Have you heard the latest?”'),
+ ('chat-hello','{name} comes over. “{words}”'),
+ ('chat-introduce','{name} comes over. “Hello, I’m {name}.”'),
+ ('chat-news','{name} comes over. “Have you heard what happened?”'),
  ('seek-chat','{name} comes up to you. “There you are. Thought I''d see how you were.”'),
  ('seek-chat-shy','{name} comes up to you. “Oh, hello. I thought I might find you here.”'),
  ('seek-chat-outgoing','{name} comes up to you. “Oh, good, I found you! How are things?”'),
@@ -1432,6 +1435,131 @@ INSERT INTO pattern VALUES ('hobby-command-note','spend time on one of your inte
 INSERT INTO command_hint(prefix,hint) SELECT 'practise',body FROM pattern WHERE id='hobby-command-note';
 
 INSERT INTO pattern VALUES
+ ('euchre-offer','Shall we play a hand of euchre?'),
+ ('euchre-yes','Yes, deal me in.'),
+ ('euchre-no','Not just now.'),
+ ('euchre-lead','Your lead.'),
+ ('euchre-trick','Nice trick.'),
+ ('euchre-out','{name} is out of {suit}.'),
+ ('euchre-heavy','{suit} look heavy over there.'),
+ ('euchre-lucky','Lucky again.'),
+ ('euchre-draw','Come on, {name}, your turn.'),
+ ('euchre-riffle','{name} deals with a quick riffle.'),
+ ('euchre-pass','I''ll pass.'),
+ ('euchre-order','Pick it up.'),
+ ('euchre-alone','I''ll go alone.'),
+ ('euchre-name','Make it {suit}.'),
+ ('euchre-nothing','Say nothing.'),
+ ('euchre-play','Play the {card}.'),
+ ('euchre-discard','Discard the {card}.'),
+ ('fail-euchre','There is no table free for cards.'),
+ ('euchre-sit','{names} sit down to euchre.'),
+ ('euchre-fourth','We need a fourth. Will you play?'),
+ ('euchre-alone-out','{name} goes alone.'),
+ ('euchre-hand','{names} take the hand.'),
+ ('euchre-win','{names} win, {score} to {other}.'),
+ ('euchre-says','{name} says, “{line}”');
+
+INSERT INTO pattern VALUES ('euchre-command-note','offer a game of euchre, or take your turn');
+INSERT INTO command_hint(prefix,hint) SELECT 'euchre',body FROM pattern WHERE id='euchre-command-note';
+
+INSERT INTO pattern VALUES
+ ('bridge-offer','Shall we play a hand of bridge?'),
+ ('bridge-pass','I''ll pass.'),
+ ('bridge-double','Double.'),
+ ('bridge-redouble','Redouble.'),
+ ('bridge-bid','{bid}.'),
+ ('bridge-play','Play the {card}.'),
+ ('bridge-nothing','Say nothing.'),
+ ('fail-bridge','There is no table free for cards.');
+
+INSERT INTO pattern VALUES ('bridge-command-note','offer a game of bridge, or take your turn');
+INSERT INTO command_hint(prefix,hint) SELECT 'bridge',body FROM pattern WHERE id='bridge-command-note';
+
+INSERT INTO pattern VALUES
+ ('perform-ready','You get ready to spend a while {doing}.'),
+ ('perform-did','You spend a while {doing}.'),
+ ('perform-with','You spend a while {doing} with {who}.'),
+ ('perform-missed','You were ready, but {who} didn''t come.'),
+ ('perform-ask','Will you spend a while {doing} with me?'),
+ ('perform-yes','Yes, I''ll be there.'),
+ ('perform-no','Not this time.'),
+ ('perform-yes-reply','Good. I''ll see you there.'),
+ ('perform-no-reply','Another time, then.'),
+ ('perform-saw','I saw {who} {doing}.'),
+ ('perform-saw-two','I saw {who} and {other} {doing}.'),
+ ('perform-see','You see {who} {doing}.'),
+ ('perform-see-two','You see {who} and {other} {doing}.'),
+ ('observed-show','{who} {doing}'),
+ ('observed-show-two','{who} and {other} {doing}'),
+ ('fail-perform','There isn''t a chance for that just now.'),
+ ('long-keep-preparing','You keep preparing.'),
+ ('long-finish-preparing','You finish preparing.'),
+ ('long-stop-preparing','You stop preparing.');
+
+INSERT INTO pattern VALUES ('perform-command-note','perform, when a chance comes along');
+INSERT INTO command_hint(prefix,hint) SELECT 'perform',body FROM pattern WHERE id='perform-command-note';
+
+INSERT INTO pattern VALUES
+ ('football-start','{name} kicks a ball about with {who}.'),
+ ('football-ask','Shall we kick a ball about?'),
+ ('football-no','Not this time.'),
+ ('football-refused','{name} says, “Not this time.”'),
+ ('football-join','{name} joins the game.'),
+ ('football-without','The game goes on without you.'),
+ ('football-pass','{name} passes to {other}.'),
+ ('football-keep','{name} keeps the ball.'),
+ ('football-tackle','{other} tackles {name}.'),
+ ('football-shoot','{name} shoots.'),
+ ('football-goal','The ball goes in.'),
+ ('football-save','{other} keeps it out.'),
+ ('football-wide','The shot goes wide.'),
+ ('football-end','The game ends with {who} ahead, {score}.'),
+ ('football-level','The game ends level.'),
+ ('football-hear','You hear shouts and a ball.'),
+ ('fail-football','Nobody here is free for a game.');
+
+INSERT INTO pattern VALUES ('football-command-note','kick a ball about, when people nearby are free');
+INSERT INTO command_hint(prefix,hint) SELECT 'football',body FROM pattern WHERE id='football-command-note';
+
+INSERT INTO pattern VALUES
+ ('reading-begin','You settle down to read.'),
+ ('reading-seen-home','You see {who} reading by the window.'),
+ ('reading-seen','You see {who} reading.'),
+ ('journal-saw-reading','I saw {who} reading.'),
+ ('observed-reading','{who} reading'),
+ ('fail-read-where','There''s nowhere to read here.'),
+ ('fail-read-now','You can''t settle to read just now.'),
+ ('long-keep-reading','You keep reading.'),
+ ('long-finish-reading','You finish reading.'),
+ ('long-stop-reading','You stop reading.'),
+ ('reading-mention','I''ve been reading a good book.'),
+ ('reading-mention-reply','I''d like to hear about it sometime.');
+
+INSERT INTO pattern VALUES ('reading-command-note','settle down to read, at home or where there are books');
+INSERT INTO command_hint(prefix,hint) SELECT 'study',body FROM pattern WHERE id='reading-command-note';
+
+INSERT INTO pattern VALUES
+ ('walk-out-ask','Would you walk out with me?'),
+ ('walk-out-yes','Yes. I''d like that.'),
+ ('walk-out-no','I don''t think so.'),
+ ('walk-out-did','{who} and {other} start walking out together.'),
+ ('walk-out-seen','You see {who} and {other} walking out together.'),
+ ('walk-out-journal','I saw {who} and {other} walking out together.'),
+ ('observed-walk-out','{who} and {other} walking out together'),
+ ('fail-walk-out','There''s nobody here to walk out with.');
+
+INSERT INTO pattern VALUES ('walk-out-command-note','ask someone to walk out together');
+INSERT INTO command_hint(prefix,hint) SELECT 'walk out',body FROM pattern WHERE id='walk-out-command-note';
+
+INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');
+
+INSERT INTO pattern VALUES
+ ('observed-game-pair','{who} and {other}'),
+ ('observed-game','{named} playing {what}'),
+ ('observed-game-played','played {what} with {named}');
+
+INSERT INTO pattern VALUES ('observed-face','{who} out and about');

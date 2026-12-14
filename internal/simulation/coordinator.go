@@ -182,6 +182,11 @@ type EventPayload struct {
 	Goal              string         `json:",omitempty"` // The life goal that came true (goals.go).
 	Batch             int            `json:",omitempty"` // How a batch of bread turned out (work_outcomes.go).
 	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
+	Euchre            *EuchreTable   `json:",omitempty"` // A card game after this step, when one is being played (cards.go).
+	Bridge            *BridgeTable   `json:",omitempty"` // A game of bridge after this step (bridge.go).
+	Occasion          *HobbyOccasion `json:",omitempty"` // A performance after this step (hobby_show.go).
+	Football          *Kickabout     `json:",omitempty"` // A kickabout after this step (football.go).
+	Viewers           string         `json:",omitempty"` // Who saw this person where they met and knows them, space-separated (faces_met.go).
 	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 	Verdict           string         `json:",omitempty"` // How an accusation turned out (accuse.go).
 	Victim            string         `json:",omitempty"` // Who was hurt in a fight someone was taken away for (arrest.go).
@@ -384,7 +389,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			return reject("resolution_failed", "The action could not be completed."), nil
 		}
 		nextTown.rememberDeed(town, clock, lastSequence, actorID, p, *action) // rewind.go
-		residents, heard, err := nextTown.advanceResidents(&next, *action)
+		residents, heard, err := nextTown.advanceResidents(&next, *action, nextTown.chatListener(actorID, p, next.Tick()))
 		if err != nil {
 			return reject("resolution_failed", "The resident could not finish the turn."), nil
 		}
@@ -536,20 +541,47 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // alarm.go
 			}
-			if e.Kind == CameToSee && e.Payload.Target == actorID {
+			if e.Payload.Target == actorID && (e.Kind == CameToSee || e.Kind == "actors_conversed" && e.Payload.Verdict == seekForChat) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
 				result.TalkWith, result.TalkAbout = e.ActorID, cameAbout(e.Payload.Verdict)
+				if e.Payload.Dialogue.Open {
+					result.TalkAbout, _ = nextTown.respondLine(actorID, e.ActorID)
+				}
+				continue
 			}
 			if e.Kind == "hobby_shared" && e.Payload.Body != "" && (e.ActorID == actorID || e.Payload.Target == actorID) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // A hobby kept, or missed (hobby_share.go).
 			}
+			if (e.Kind == "hobby_shown" || e.Kind == "hobby_missed") && e.Payload.Body != "" && (e.ActorID == actorID || e.Payload.Target == actorID) {
+				interrupted = true
+				result.Message += "\n" + e.Payload.Body // A performance kept, or missed (hobby_show.go).
+			}
+			if e.Kind == "hobby_shown" && e.ActorID != actorID && e.Payload.Target != actorID {
+				if line := nextTown.showSeenLine(actorID, e); line != "" {
+					result.Message += "\n" + line
+				}
+			}
+			if line := nextTown.euchreHeard(actorID, e); line != "" {
+				if e.Payload.Euchre != nil && e.Payload.Euchre.Asked == actorID {
+					interrupted = true
+				}
+				result.Message += "\n" + line // A game watched, or a fourth asked (cards_gather.go).
+			}
+			if e.Kind == "football_played" {
+				if e.Payload.Football != nil && e.Payload.Football.Asked == actorID {
+					interrupted = true
+				}
+				if line := nextTown.footballHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+					result.Message += "\n" + line // A kickabout, seen or heard (football.go).
+				}
+			}
 			if e.Kind == "actors_conversed" && e.Payload.Target == actorID {
 				switch e.Payload.Dialogue.Statement.Intent {
-				case hobbyAskIntent, hobbyInviteIntent:
+				case hobbyAskIntent, hobbyInviteIntent, showAskIntent:
 					interrupted = true
-					result.Message += "\n" + nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go).
+					result.Message += "\n" + nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go, hobby_show.go).
 				}
 			}
 		}
@@ -563,7 +595,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		for _, e := range residents {
 			if e.Kind == "actor_introduced" && e.Payload.Target == actorID {
 				interrupted = true
-				result.Message += "\nThe " + nextTown.Entities[e.ActorID].Name + " introduces themselves to you."
+				if e.Payload.Body != "" {
+					result.Message += "\n" + e.Payload.Body
+					result.TalkWith, result.TalkAbout = e.ActorID, greetingLine
+				} else {
+					result.Message += "\nThe " + nextTown.Entities[e.ActorID].Name + " introduces themselves to you."
+				}
 			}
 		}
 		result.SelectedTarget = p.Observed.Target

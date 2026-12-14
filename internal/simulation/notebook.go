@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // NotebookEntry records firsthand observations and reports received in conversation.
@@ -64,6 +65,30 @@ type NotebookEntry struct {
 // becomes visible on placement, before anyone else can act on the same tick.
 // A qualifying discreet take records the actor's practice on its event.
 func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline) error {
+	if event.Payload.Euchre != nil {
+		b.installEuchre(event.Payload.Euchre, event.Tick) // cards.go
+		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
+			effect.entityID = event.ActorID
+			effect.entity = b.Entities[event.ActorID]
+		}
+	}
+	if event.Payload.Bridge != nil {
+		b.installBridge(event.Payload.Bridge, event.Tick) // bridge_play.go
+		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
+			effect.entityID = event.ActorID
+			effect.entity = b.Entities[event.ActorID]
+		}
+	}
+	if event.Payload.Occasion != nil {
+		b.installOccasion(event.Payload.Occasion, event.Tick) // hobby_show.go
+	}
+	if event.Payload.Football != nil {
+		b.installFootball(event.Payload.Football, event.Tick) // football.go
+		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
+			effect.entityID = event.ActorID
+			effect.entity = b.Entities[event.ActorID]
+		}
+	}
 	firstMeeting := event.Kind == "actor_introduced" && !b.recognizes(event.Payload.Target, event.ActorID)
 	placesItem := event.Kind == "item_put" || event.Kind == "item_dropped"
 	if event.Kind == "item_taken_discreetly" {
@@ -147,6 +172,14 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.thankForWork(*event) // lend_a_hand.go
 	}
 	b.Entities[effect.entityID] = effect.entity
+	if event.Kind == "actors_conversed" && event.Payload.Euchre != nil && event.Payload.Euchre.Speaker != "" {
+		event.ActorID = event.Payload.Euchre.Speaker // The person at the table who spoke (cards.go).
+		event.Payload.Target = event.Payload.Euchre.SpokenTo
+	}
+	if event.Kind == "actors_conversed" && event.Payload.Bridge != nil && event.Payload.Bridge.Speaker != "" {
+		event.ActorID = event.Payload.Bridge.Speaker // The person at the table who spoke (bridge_play.go).
+		event.Payload.Target = event.Payload.Bridge.SpokenTo
+	}
 	if event.Kind == "actors_conversed" {
 		b.takeOnWork(*event)   // After the speaker's own effect (lend_a_hand.go).
 		b.noteMention(*event)  // follow_up.go
@@ -156,8 +189,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.hearArrest(*event)   // arrest.go
 		b.noteTalk(*event)     // connected_beats.go
 		b.noteHobbyShare(*event)
+		b.noteHobbyShow(*event) // hobby_show.go
 	}
 	b.witnessGoodTurn(*event) // reputation.go
+	b.trustHelper(*event)     // trust_earned.go
 	b.struck(*event)          // fight.go
 	b.takenAway(*event)       // arrest.go
 	b.carried(*event)         // laying_out.go
@@ -377,6 +412,7 @@ func (b *Town) overhearCheckIn(event Event, heard NotebookEntry) {
 
 func (b *Town) recordWitnesses(event Event) {
 	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target}
+	b.noteGameWitnesses(event) // A game played to the end (shared_events.go).
 	switch event.Kind {
 	case "actors_conversed", "call_answered":
 		x := event.Payload.Dialogue
@@ -439,11 +475,23 @@ func (b *Town) recordWitnesses(event Event) {
 			b.appendSighting(entry.Target, entry)
 		}
 		return
+	case "walked_out":
+		entry.Action = ActionWalkOut // courtship.go
+	case "studied":
+		entry.Action = ActionStudy // reading.go
 	case "hobby_practised":
 		entry.Action = hobbyAction(event.Payload.Body)
 		if entry.Action.Hobby() == "music" {
 			return
 		} // Earshot is sampled separately.
+	case "hobby_shown":
+		b.noteShowWitnesses(event) // hobby_show.go
+		return
+	case faceSeenKind:
+		for _, viewer := range strings.Fields(event.Payload.Viewers) {
+			b.appendSighting(viewer, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Action: SightFace})
+		}
+		return
 	case "actor_rested":
 		if b.Entities[event.ActorID].Seated {
 			return // Only sitting down is observable.
@@ -474,7 +522,7 @@ func (b *Town) recordWitnesses(event Event) {
 		return
 	}
 	for id, e := range b.Entities {
-		if !e.aware() || id == event.ActorID {
+		if !e.aware() || id == event.ActorID || (entry.Action == ActionWalkOut && id == entry.Target) {
 			continue
 		}
 		view, err := b.sightOf(event.Scope, id)
@@ -483,7 +531,7 @@ func (b *Town) recordWitnesses(event Event) {
 			(entry.Container != "" && !view.hasTarget(entry.Container)) {
 			continue
 		}
-		if entry.Action.Hobby() != "" && b.sawPracticeLately(id, entry) {
+		if (entry.Action.Hobby() != "" || entry.Action == ActionStudy) && b.sawPracticeLately(id, entry) {
 			continue // Still at it: seen once (hobby_trip.go).
 		}
 		b.appendSighting(id, entry)
@@ -612,9 +660,28 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if err := b.validBurialSighting(owner, e); err != nil {
 					return err
 				}
-			case hobbyAction("painting"), hobbyAction("yo-yo"), hobbyAction("dancing"), hobbyAction("whittling"), SightForms:
+			case hobbyAction("painting"), hobbyAction("yo-yo"), hobbyAction("dancing"), hobbyAction("whittling"), SightForms, ActionStudy:
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid forms sighting for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case ActionWalkOut:
+				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target == "" || e.Target == owner ||
+					b.Entities[e.Target].Kind != Actor {
+					return fmt.Errorf("invalid walking-out sighting for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case performAction("painting"), performAction("yo-yo"), performAction("dancing"), performAction("whittling"), performAction("music"):
+				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
+					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
+					return fmt.Errorf("invalid performance sighting for %q at sequence %d", owner, e.SourceSequence)
+				}
+			case SightFace:
+				if !b.sized() || !b.isTownsfolk(e.Subject) || e.Target != "" {
+					return fmt.Errorf("invalid face sighting for %q at sequence %d", owner, e.SourceSequence) // faces_met.go
+				}
+			case ActionCards, ActionFootball:
+				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
+					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
+					return fmt.Errorf("invalid game sighting for %q at sequence %d", owner, e.SourceSequence) // shared_events.go
 				}
 			case SightFall:
 				if !b.sized() || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {

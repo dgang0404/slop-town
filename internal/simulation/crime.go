@@ -188,7 +188,10 @@ func (b *Town) commitCrime(event Event) {
 	weapon := b.Entities[m.Weapon]
 	kind, _ := b.weaponKind(weapon)
 	v := b.Entities[m.Victim]
-	v.Dead, v.Seated, v.HiddenBehind, v.BusyWith, v.BusyUntil = true, false, "", "", 0
+	if v.BusyWith == ActionStudy && v.ReadingFrom != 0 {
+		b.finishStudy(m.Victim, &v, event.Tick) // Count the sitting cut short (reading.go).
+	}
+	v.Dead, v.Seated, v.HiddenBehind, v.BusyWith, v.BusyUntil, v.ReadingFrom = true, false, "", "", 0, 0
 	v.CloseDetail = b.weaponHarmText(kind)
 	b.Entities[m.Victim] = v
 	weapon.CloseDetail = b.weaponTraceText(kind)

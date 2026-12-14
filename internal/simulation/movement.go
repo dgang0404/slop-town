@@ -149,6 +149,31 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-knead-args", "Kneading takes no arguments.")
 		}
 		return b.knead(actor, view)
+	case ActionStudy:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-read-now", "You can't settle to read just now.")
+		}
+		return b.planStudy(view.ObserverID) // reading.go
+	case ActionFootball:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-football", "Nobody here is free for a game.")
+		}
+		return b.planFootball(view.ObserverID, args.Body) // football.go
+	case ActionPerform:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-perform", "There isn't a chance for that just now.")
+		}
+		return b.planPerform(view.ObserverID) // hobby_show.go
+	case ActionBridge:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-bridge", "There is no table free for cards.")
+		}
+		return b.planBridge(view.ObserverID, args.Body) // bridge_play.go
+	case ActionCards:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-euchre", "There is no table free for cards.")
+		}
+		return b.planCards(view.ObserverID, args.Body) // cards.go
 	case ActionAskTable:
 		if p.ByName || args != (ActionArgs{Speech: args.Speech}) {
 			return spatialEffect{}, b.invalidRequest("fail-ask-table-args", "Choose a line to say to the table.")
@@ -224,7 +249,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if b.ContentVersion < questVersion {
 			return spatialEffect{}, b.actionUnavailable("fail-nothing-to-use", "There's nothing to use here.")
 		}
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest, ActionWalkOut:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -259,6 +284,10 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionArrest {
 		return b.arrestBy(view, actor, args.Target) // join_law.go
+	}
+	if action == ActionWalkOut {
+		p.Args.Target = args.Target
+		return b.planWalkOut(view, actor, p) // courtship.go
 	}
 	if action == ActionGive {
 		return b.give(view.ObserverID, actor, args.Target, args.Container)

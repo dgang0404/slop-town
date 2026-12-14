@@ -27,11 +27,13 @@ const (
 )
 
 // noticeRegulars has each townsperson out and about note who shares their
-// place this minute, once a day each.
-func (b *Town) noticeRegulars(tick int64) {
+// place this minute, once a day each. It returns, for each face seen, who
+// saw it and knows them by name (faces_met.go).
+func (b *Town) noticeRegulars(tick int64) map[string][]string {
 	if !b.sized() || tick%regularEvery != 0 {
-		return
+		return nil
 	}
+	faces := map[string][]string{}
 	day := townDay(tick)
 	byPlace := map[string][]string{}
 	for n := 1; n <= b.townsfolkCount(); n++ {
@@ -54,6 +56,11 @@ func (b *Town) noticeRegulars(tick int64) {
 			if len(seen) == 0 {
 				continue
 			}
+			for _, other := range seen {
+				if b.knowsForTalk(id, other) {
+					faces[other] = append(faces[other], id)
+				}
+			}
 			days, last := maps.Clone(e.SeenDays), maps.Clone(e.SeenLast) // Replaced, not changed.
 			if days == nil {
 				days, last = map[string]int{}, map[string]int64{}
@@ -64,8 +71,12 @@ func (b *Town) noticeRegulars(tick int64) {
 			}
 			e.SeenDays, e.SeenLast = days, last
 			b.Entities[id] = e
+			for _, other := range seen {
+				b.growClose(id, other, day) // courtship.go
+			}
 		}
 	}
+	return faces
 }
 
 // regulars reports whether these two have shared a place on enough days to

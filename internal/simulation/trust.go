@@ -31,7 +31,7 @@ func (b *Town) trustMore(id, toward string) {
 			e.Trust = nil
 		}
 	}
-	e.TrustFade = b.renewed(e.TrustFade, e.Trust, toward, b.trustStep())
+	e.TrustFade = b.renewed(e.TrustFade, e.Trust, toward, b.trustStepOf(id))
 	b.Entities[id] = e
 }
 
@@ -155,7 +155,7 @@ func (b *Town) trustLess(id, toward string, steps int) {
 		next = nil
 	}
 	e.Trust = next
-	e.TrustFade = b.renewed(e.TrustFade, e.Trust, toward, b.trustStep())
+	e.TrustFade = b.renewed(e.TrustFade, e.Trust, toward, b.trustStepOf(id))
 	b.Entities[id] = e
 }
 

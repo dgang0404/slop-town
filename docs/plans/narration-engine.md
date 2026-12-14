@@ -769,3 +769,100 @@ Printouts recorded again:
 
 Checks: `go test -p 1 -timeout=60m ./...` passed except for two tests, which were taught that someone looking for a friend can go into the bakery or a shop: `TestTownsfolkVisitTheTown` and `TestADayAtWork`. Both pass on their own. The smoke hash is unchanged, and all printouts replay.
 
+#### Story pulls: trust fades more slowly (13 December 2026)
+
+Why trust fell from 30 pairs to 13 once friends went looking for each other: trust grows only when someone tells you about something you saw or heard yourself, and each step faded after a day. Over three weeks on seed 7 every account that checked out was within a family, at home, before friends went looking and after. Taking people out of the house cut talk at home from about 40 a day to 25, so family trust ebbed faster. It was already ebbing before, from 292 steps of trust to 199.
+
+The owner's decision: trust fades as liking does, a seeded four to eight days a step for each person, apart from their liking (`trustStepOf` in `fading.go`). Distrust fades the same way, so a lie is forgiven more slowly too. The starting family bonds keep their first timer of a day, as liking's do.
+
+Three weeks on seed 7 again:
+- trusting pairs went from 29 to 38, against 29 to 13 before the change;
+- steps of trust went from 286 to 324, against 286 to 105;
+- liking was unchanged, and the well-liked goal still came true, on day 18.
+
+Still open: no account outside a family checks out, because friends pass on what they saw apart. So the trusted goal can't come true outside a household; the best hopeful has four trusting them all three weeks. Letting a word check out between people who were at the same place is the next thing to consider.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed, every printout replays unchanged, and the smoke hash is unchanged. `TestFriendshipsHoldAndWatchfulness` now also checks the trust range, that it varies, and that it's set apart from liking.
+
+#### Story pulls: shared events, and “Did you see that?” (13 December 2026)
+
+Why no word checked out outside a family: in six days on seed 7, friends passed on 27 accounts. All were small doings by others, a door or someone sitting down, a median of 7½ hours old, and seen apart. Townsfolk out and about noted only 34 sights of people outside their family in two days, so friends at the café had nothing in common to tell.
+
+The owner's decisions:
+- **Shared events** (`shared_events.go`). A game of cards or a kickabout played to the end is noted by everyone who played and everyone who could see a player. A show was already noted by those who watched it (`hobby_show.go`). Shows and games can now be passed on like any other sight. A watcher says "I saw Hana and Ravi playing cards"; someone who played says "I played cards with Hana and Ravi", from the lexicon. When it's told to someone else who was there, it checks out and trust grows. Seen again through its last few turns, the same game is noted once.
+- **“Did you see that?”** (`sawTogether` in `small_talk.go`). Two people who chatted and are still within talking reach may chat again sooner than the usual gap: after each person's seeded quarter to three quarters of an hour, if they've seen something since that they haven't mentioned, and within three hours of the chat. What they pass on is chosen as always: the latest sight.
+
+Three weeks on seed 7:
+- Liking outside families rose to 9–10 pairs; trusting pairs ended at 37, and steps of trust at 333.
+- **Still no account outside a family checked out.** Shows and games are rare in this town: on most days nobody noted one, and never more than four notes in a day among the town's 18 townsfolk. So the rule works (`TestAGameBothPlayedChecksOut`), but there's too little for it to work on.
+
+Next: what people see of each other where they meet, such as who was at the café this morning. That's needed before trust can grow between friends. It's for the owner to decide, because it adds a note for each person seen, each day.
+
+Printouts: town-28-talking was recorded again: one of the family chats again sooner, so Noah Kim is already beside the player when the script asks to talk to him. All the others replay unchanged, and the smoke hash is unchanged.
+
+Checks: the full suite found 17 tests failing. In 16 of them, a save with a game in it wouldn't restore, because the save checker didn't know the new notes; it now checks that a game note names other people and not the owner. The other, `TestTownsfolkMakeSmallTalk`, now allows a second chat within the gap when it's “Did you see that?”. All 17 pass when rerun on their own, and every other package passed. The next full run comes with the next step.
+
+#### Story pulls: faces seen where people meet (13 December 2026)
+
+The owner's decision: out and about, people note who they see where they meet (`faces_met.go`).
+- **What's noted.** The 15-minute sweep that finds regulars (`regulars.go`) also gives each person seen, once a day, a "face seen" event. Everyone at that place who saw them and knows them by name notes it. Strangers aren't noted, since they couldn't be named.
+- **What's said.** A face is worth mentioning only to someone the speaker saw there in the same sweep: "I saw Wei Bianchi out and about", from the lexicon. When it's told to someone who was there, it checks out, as any sight does.
+- **The player.** The player doesn't note faces yet, because their own view already lists the familiar faces around them. If the player's talk should offer these too, that's a later step.
+
+What it costs and does, on seed 7:
+- In four days there were 92 face events and 106 notes, 80 of them about people outside the family; 13 were seen by two or more at once. A save was 352 KB, with 14,798 events in all.
+- Over three weeks, **one** account outside a family checked out, against none before. Trust overall was unchanged: 37 trusting pairs, 336 steps.
+
+Why so little: people out and about rarely see someone they know by name at the same moment as a friend does. Outside families, the town's 18 townsfolk talk 5 to 10 times a day, and friends are seldom at the same place at the same moment as a third person they both know. Trust between friends needs either more of the town to come to know each other, or trust built another way, such as time spent together or help given. That's for the owner to choose.
+
+Checks: `go test -p 1 -timeout=60m ./...` passed. Printouts: town-28-overhearing was recorded again. The new events change each event's place in the record, and Leila Kowalski's slip is rolled on that, so it comes back. All the others replay unchanged, and the smoke hash is unchanged. `TestFacesSeenWherePeopleMeet` checks:
+- every face is noted by those who saw it and know the person;
+- no face is noted twice in a day;
+- some faces are seen by two at once;
+- the save restores.
+
+#### Story pulls: trust earned by time together and help given (13 December 2026)
+
+The owner's decision: trust also grows from time spent together and from help given, not only from a word that checks out (`trust_earned.go`).
+- **Time together.** Every 15 minutes, two people out and about who know each other and are within talking reach add the time to their count for the day. Once a person's own seeded threshold is reached, they trust the other a step more, once a day for each pair. The threshold is one to three hours; an hour longer for the watchful and an hour shorter for the warm, but never under 15 minutes. Time alone lifts trust only up to trusted; past that, it takes words that check out, or deeds.
+- **Help given.** Whoever is helped, by someone bringing what they asked for or lending a hand at their work, trusts the helper a step more. Watchers already thought better of the helper (`reputation.go`).
+- **The player.** The player counts like anyone. Their time near people they know earns trust both ways, and so does help they give or get.
+
+Correction to the entries above: the town on seed 7 that these three-week runs use has 18 townsfolk, not about 200. The medium "town" size is small; "large" is 150 to 200.
+
+Three weeks on seed 7 (18 townsfolk):
+- Trusting pairs ended at 41 and steps of trust at 367, against 37 and 336 before. Two accounts outside a family checked out, on day 19.
+- Only about three steps a day come from time together. At most five of the 18 are out of their homes at any one time, so there's little time together to count.
+- **The trusted goal is still out of reach.** It needs a seeded half to two thirds of the town to trust the hopeful (`trustedShare` in `goals.go`), which is 9 to 12 people here, and the best hopeful had four all three weeks. Whether that share is right is the owner's call; it's a placeholder.
+
+Checks: `TestTrustEarnedByTimeAndHelp` (in a large town, so there are real strangers) checks that:
+- two who know each other earn a step each after their own time;
+- strangers earn none;
+- time stops at trusted, while the other person keeps rising the next day;
+- help earns a step;
+- the save restores.
+
+Every printout replays unchanged, the smoke hash is unchanged, and `go test -p 1 -timeout=60m ./...` passed.
+
+#### Story pulls: trusted by a quarter to a third (13 December 2026)
+
+The owner's decision: the trusted goal comes true when a seeded quarter to a third of the living townsfolk trust someone, not half to two thirds (`trustedShare` in `goals.go`). The goal's words are unchanged. `TestFriendshipsHoldAndWatchfulness` and the goal tests pass, and every printout replays unchanged. It hasn't yet been measured over three weeks. The owner now wants towns of 150 or more for the real game, so the next measure should be a large town, not the 18 of seed 7.
+
+
+
+#### Townsfolk start a conversation with the player (13 December 2026)
+
+In a sized town, a free townsperson can walk over to the player for a word. In `small_talk.go` the player is an optional listener in the same seeded draw, including the same test for who knows whom and the half chance of an introduction to a stranger. The save checks allow a player as a listener and remember the time on both sides. The one hook in `goOverToChat` calls `openPlayerChat` in `player_chat.go` so the player chooses their own reply.
+
+- Both must be in sight and within talking distance. Each step checks again. A walker can finish approaching before heading home. The same pair leave a seeded four to eight hours between openings. Other speakers give the player five minutes. Someone drawn to the player lingers twice as long and still leaves asking to walk out to the player.
+- A single step, a plain wait or a short action can leave time for a chat. Travel, counted waits (including their last minute), waits until a time, longer tasks and conversations stay clear of new openings, as do sleep and custody. Passers-by can still interrupt a wait as before.
+- A stranger introduces themselves. A familiar face can mention seeing the player practise a hobby, offer news they can actually tell, ask how the player is doing or say hello. The usual numbered menu puts the relevant reply first. A check-in stays open until answered. The player can also say something else, cancel or walk away.
+- The draw uses the existing regulars test. Only townsfolk currently accumulate mutual days at a place. Repeated visits alone cannot yet make the player a regular. The regulars, faces and trust rules belong to the separate work on main.
+
+Checks after merging main through `2256501` (faces seen where people meet)
+
+- In the seed 42 village on easy, after going into the bakery and waiting one minute at a time, Lina Rossi came over on wait 91. In a resumed terminal session, Down, Down, Up and Enter chose “Hello.” Leaving for the street worked from the next prompt. In a large town on the same seed, ten walks eleven steps south and back on Honeysuckle Row drew no unsolicited chats in 220 steps.
+- Replayed all 18 printouts from their scripts and read `town-42-base-game` through. All matched exactly, including the updated `town-28-overhearing` from main. None needed recording again.
+- The README smoke command `./sloptown -seed 42` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5` twice.
+- The first three-week courtship run (seed 7) found no couple among the six hopefuls. Each plain wait made the player available for company. The test now uses counted waits to measure courtship among townsfolk over the same three weeks. Nora Lopez and Mei Cohen found each other on day 17. The success condition and courtship rules are unchanged.
+- Ran the packages serially with `go test -p 1 -timeout=90m`. The run stopped during the 300-seed check. Resumed the 128 simulation tests without a recorded pass, including the corrected courtship test, then ran the remaining packages. All 1,035 top-level simulation tests had a passing result across the two runs, checked against `go test -list`. All other packages passed or had no tests. `go vet -p 1 ./...` passed.
