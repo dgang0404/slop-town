@@ -1,6 +1,6 @@
 # A gym and a place for an evening out
 
-Status: the owner's idea, recorded 13 December 2026. Not designed in detail or built. It sits with the other new places ([clothes and furniture](clothes-and-furniture.md)), after the supply-chain steps the owner has ordered ([supply chains](supply-chains.md)).
+Status: the owner's idea, recorded 13 December 2026. Films and plays are worked out in detail below ("Watching a film or a play, in detail"). Not built. It sits with the other new places ([clothes and furniture](clothes-and-furniture.md)), after the supply-chain steps the owner has ordered ([supply chains](supply-chains.md)).
 
 ## The owner's idea
 
@@ -25,7 +25,7 @@ Status: the owner's idea, recorded 13 December 2026. Not designed in detail or b
 
 - **Era in the base game.** Answered (14 December 2026): the seed picks the era, present, historical or future, from the catalog's settings, each with its own places and names ([workplaces and the economy](workplaces-and-economy.md)).
 - **Paying.** Answered: the owner decided the game needs money ([money](money.md)); tickets and gym sessions are paid for.
-- **Shows the player can watch.** Is a showing a line or two of what it was like, or something longer, like the hobbies' games?
+- ~~**Shows the player can watch.**~~ Answered (14 December 2026): more involved, its own thing, unfolding as you watch.
 
 ## Steps
 
@@ -38,3 +38,74 @@ Each step works in small towns for tests and is played in a large town with a pr
 ## The owner's answers (14 December 2026)
 
 - **Watching a film or a play:** more involved than a line or two, its own thing, like the sports. You don't play it, but it unfolds as you watch.
+
+## Watching a film or a play, in detail (14 December 2026)
+
+"More involved than a line or two, its own thing, like the sports. You don't play it, but it unfolds as you watch."
+
+### Where the stories come from
+
+- **The narration engine's story shapes.** The plays the narration engine already knows (`plays.go`), and all of Shakespeare's as they come (themes and shapes only, never quoted lines), give each showing its shape:
+  - a stranger arrives;
+  - lovers kept apart;
+  - a rise and fall;
+  - mistaken identity;
+  - a wrong put right.
+  
+  So a film and the town's own story are told by the same engine, and a film can echo what has been happening in town.
+- **Seeded, never real titles:**
+  - each showing has a seeded title, its characters' names and a setting, from word lists by genre and era;
+  - the genres by era: a silent comedy or melodrama in the twenties, a western, a romance or a creature feature in the fifties, a thriller or a family film today, a holo-drama in the colony, a players' barn show after the floods, an open-air pageant in the garden town;
+  - never a real film's or play's name.
+- **The programme as data:**
+  - `show_genre` (genre, eras, shapes it uses, mood it leaves);
+  - `show_words` (genre, slot, word): the title parts, the stock characters, the places;
+  - a pack adds genres.
+
+### At the showing
+
+- **Getting in:**
+  - a ticket at the door or booth, paid for ([money](money.md));
+  - the showings are on seeded evenings and matinées, by the place's hours and the week ([town calendar](town-calendar.md));
+  - the programme changes each week, and the paper lists it ([town news](town-news.md)).
+- **It unfolds as you watch:**
+  - a showing is four to six scenes over its running time (a film about an hour and a half, a play longer with an interval);
+  - each scene is one to three sentences told at its moment, between which the time passes as a wait would, so the town goes on outside;
+  - you can watch, whisper to whoever you came with, eat what you brought, doze if tired, or leave.
+- **Each scene is a beat of its shape:** the arrival, the first meeting, the trouble, the turn, the end. It's told in richer words, by genre.
+- **People react, and you see it:**
+  - those around you laugh, gasp, cry or fidget by their nature and mood;
+  - a seeded scene moves someone more, because it's close to their own life (a lost love, a death);
+  - so you learn something about the people you came with.
+- **The interval** (in a play): people stretch, talk, buy something, and the talk is about the show so far.
+- **Afterwards:**
+  - the show is something everyone who went has seen: they can talk about it, agree or not, and it's remembered;
+  - mood is lifted, or a sad film leaves someone thoughtful, by a seeded amount per person;
+  - going together counts as time spent together, and a courtship can turn on a night out.
+- **Let my character play** applies: "watch it through" tells the whole show in three lines, for a quick evening ([pastimes](pastimes.md)).
+- **In the web view and the terminal:** no game window. It's the story's words, scene by scene, as anything else is.
+
+### The people of the place
+
+- The cinema has an usher, someone in the booth or at the projector, and someone selling sweets.
+- The theatre has players, a stage manager and a box office. The players are townsfolk with an acting hobby or job, so you may see someone you know on the stage. Their skill shows in how the play goes.
+- An evening's takings and its crowd follow the town: a wet evening brings more, a town day fewer.
+
+### Townsfolk go too
+
+Townsfolk go to shows by nature, by having someone to go with, by what's on (genres they like, seeded), and by money. A showing has an audience the player can see, and people talk in town about what they saw.
+
+### Steps
+
+1. **Places by era:** the cinema, theatre, music hall or barn as street businesses with roles and settings (see [workplaces](workplaces-and-economy.md)).
+2. **The programme:** genres, seeded titles and showings by week, from story shapes.
+   - Test: every setting gets showings that fit its era, titles never repeat within a season, and no title matches a list of real ones kept in the test.
+3. **Watching:** scenes over time, reactions, whispering, leaving.
+   - Test: a showing takes its running time; each scene is told once; reactions differ by nature; the same seed gives the same show.
+4. **Afterwards:** the talk, the memory, the mood, the time together.
+   - Test: those who went can talk about it and those who didn't can't, except by hearsay.
+5. **Townsfolk audiences, and the players on stage.**
+
+### The gym, briefly (unchanged)
+
+As above, in "The shape": training is practice for strength and coordination at a seeded pace, it tires people and makes them hungry, and the regulars come to know each other.
