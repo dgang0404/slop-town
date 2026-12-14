@@ -79,7 +79,17 @@ This replaces the arcade pack below. The real-time arcade is in the base game.
     | Racing horses | Wind-up tin horses race. Roll balls into holes to move yours on. | twenties, fifties | Yes: the race is called like a commentator. |
     | The crane | Steer a claw over the prizes and drop it. | fifties on | Yes: what's under the claw is told. |
     | Fortune machine | A coin, and a seeded card with a vague fortune. Not a game, but every arcade has one. | twenties on | Yes. |
+    | The long corridors | A first-person walk through a seeded maze: keys, doors, treasures and the way out (below). | fifties on, colony | Yes: played by ear, each step told. |
 
+  - **A first-person machine** (owner, 14 December 2026: "it'd be cool to have a first-person mini game").
+    - **Why not a famous one:** the best-known first-person game of the early nineties had its engine's code released under the GPL, but its levels, art, sounds and music were never freed. Free replacement data made by others exists, but shipping it would be a look-alike of one particular game, which the rules above leave out. So it's our own.
+    - **In the base game, "The long corridors":**
+      - a first-person walk through a seeded maze of rooms, drawn in the game window as simple shaded walls (a ray-cast view, our own code), with a seeded look fitting the era: brick cellars, a ship's decks, the colony's corridors;
+      - you find keys, open doors, collect a seeded few treasures, and reach the way out before the lamp runs low;
+      - something wanders the corridors (a caretaker, a lost dog, a maintenance robot), and being caught sends you back a room. There's no shooting in the base game.
+      - **By ear:** your footsteps echo differently near walls; a bell rings from the way out, louder as you near it; doors creak from their own side. Each step's view is also told in a line ("A corridor ahead; a door on the left"), so it can be played with two buttons and a screen reader.
+      - **By roll:** "let my character play" settles it by perception and coordination.
+    - **In a pack, a first-person shooter of our own:** the same engine and maze with something to fight, for the combat or arcade packs, with our own monsters and art, never anyone else's. This is for the owner to decide, as it's the violence the base arcade leaves out.
   - **Two-player machines in multiplayer** (owner, 14 December 2026): table tennis for two, and brick wall taken in turns or side by side, can be played by two players at the same machine on a server, as well as against a townsperson. It follows the multiplayer plan's rule that each player sees only their own character's view; the machine's screen is something both can see (multiplayer comes after single player, on the owner's own server).
   - **Left out on purpose:**
     - falling-block puzzles and maze-chase games, whose best-known versions are guarded by their owners closely enough that even a look-alike is a risk;
