@@ -4,6 +4,8 @@ The owner's decisions of 9 December 2026. Food, hunger and sleep are part of the
 
 The same rules apply to the player and to every townsperson. Nothing here is shown as a number. The player learns how they slept, or that they're hungry, from how it feels and what it does.
 
+The food eggs may later reach people through a three-part supply chain instead of one coop that fills itself; see [supply chains](supply-chains.md), a design for the owner to agree (13 December 2026).
+
 ## Decisions
 
 - **Food is easy in the foundation.** The base game's food is the Wholesome Whimsy supply from [Phase 6](phase-6.md#base-game-food-and-community-realism-mods). Healthy livestock lay food eggs: a cow's egg holds a hamburger, a chicken's holds chicken nuggets, a pig's holds bacon. Food is easy to get and replenishes well.
