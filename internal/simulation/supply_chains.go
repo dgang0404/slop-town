@@ -22,10 +22,27 @@ import (
 //     and it goes into the day's work.
 //
 // The links are worked out from the seed and the town's businesses each day,
-// so they need no saving; the deliveries under way are saved. Nothing goes
-// wrong yet: breaks come at the plan's step 2. A delivery not handed over by
-// the time either place closes, or the carrier's shift ends, is taken back
-// out of the world.
+// so they need no saving; the deliveries under way are saved. A delivery not
+// handed over by the time either place closes, or the carrier's shift ends,
+// is taken back out of the world.
+//
+// Breaks (the plan's step 2). Each chain has its own chance of a bad day, a
+// seeded 5 to 20 in a hundred, and on a bad day the seed picks what goes
+// wrong, on one of the three links:
+//   - The source runs short: nothing is sent.
+//   - The carrier is held up, setting off a seeded one to two and a half
+//     hours late, and may not get there in time.
+//   - The carrier drops the delivery in the street on the way, and goes back
+//     to work. It lies where it fell for anyone to pick up, until the day's
+//     time for it is over.
+// A carrier who isn't at work also means nothing comes. Whatever the cause,
+// the business that went without knows only that it didn't come, and its
+// workers say so when asked what's up; the supplier's people know when they
+// ran short. Tomorrow is another day: every break mends itself. Anyone who
+// brings a dropped delivery to someone working there has it taken in, by the
+// same rule as the carrier.
+
+var supplyChainPhraseIDs = []string{"chain-ran-short", "chain-never-came", "chain-not-yet"}
 
 // supplyLink is a business, one that can supply it, and what comes.
 type supplyLink struct{ customer, supplier, goods string }
@@ -88,9 +105,15 @@ var supplyLinks = []supplyLink{
 const workplaceSource = "workplace"
 
 const (
-	deliveryAfterOpen = 30 // Minutes after both places open before a delivery sets off.
-	deliveryBeforeEnd = 90 // Minutes before either closes, or the carrier's shift ends, by when it has set off.
-	deliveryShiftLead = 15 // Minutes into the carrier's shift before they set off.
+	breakLeast, breakMost   = 5, 20   // A chain's chance of a bad day, in a hundred: seeded for each chain.
+	lateLeast, lateMost     = 60, 150 // Minutes a held-up carrier sets off late.
+	dropLeast, dropMost     = 2, 8    // Minutes out with it before a delivery that's going to be dropped is.
+	breakShort, breakLate   = "short", "late"
+	breakDropped            = "dropped"
+	missedLeast, missedMost = 30, 60 // Minutes overdue before a business notices: seeded for each.
+	deliveryAfterOpen       = 30     // Minutes after both places open before a delivery sets off.
+	deliveryBeforeEnd       = 90     // Minutes before either closes, or the carrier's shift ends, by when it has set off.
+	deliveryShiftLead       = 15     // Minutes into the carrier's shift before they set off.
 )
 
 // Delivery is a delivery under way: what is carried, by whom, to which
@@ -100,6 +123,18 @@ type Delivery struct {
 	Carrier string
 	To      string // The business's floor.
 	Until   int64
+	DropAt  int64 `json:",omitempty"` // On a bad day, the tick from when the carrier drops it in the street.
+	Dropped bool  `json:",omitempty"` // It was dropped, and lies where it fell or is in someone else's hands.
+}
+
+// Shortage is a business that went without its delivery today, or a
+// supplier that ran short.
+type Shortage struct {
+	Floor string // The business that went without, or the supplier that ran short.
+	Day   int64
+	Goods string
+	Other string // The supplier it should have come from, or the business it was for.
+	Short bool   `json:",omitempty"` // The supplier ran short; its own people know why.
 }
 
 // supplySource is where a delivery comes from: a business, or the town's
@@ -109,12 +144,23 @@ type supplySource struct {
 	carriers    []string
 }
 
-// supplyChain is one business's supplier, and today's carrier and time.
+// supplyChain is one business's supplier, and today's carrier, time and break.
 type supplyChain struct {
 	customer       *Business
 	supplier       supplySource
 	goods, carrier string
-	minute, until  int64 // Minutes of the day: setting off, and the last for handing over.
+	minute, until  int64  // Minutes of the day: setting off, and the last for handing over.
+	expected       int64  // The minute it would have set off on a good day, as the business knows it.
+	broken         string // What goes wrong today, if anything.
+}
+
+// breakOn is what goes wrong with this business's supply today, if anything.
+func (b *Town) breakOn(bz *Business, day int64) string {
+	chance := breakLeast + int(seededSample(b.Seed, "chain/reliability/"+bz.FloorID, 0)%(breakMost-breakLeast+1))
+	if int(seededSample(b.Seed, "chain/break/"+bz.FloorID, uint64(day))%100) >= chance {
+		return ""
+	}
+	return []string{breakShort, breakLate, breakDropped}[seededSample(b.Seed, "chain/break-kind/"+bz.FloorID, uint64(day))%3]
 }
 
 // hasSupplyChains reports whether this town's businesses supply each other:
@@ -192,8 +238,12 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 				continue // Not on shift while both are open.
 			}
 			minute := earliest + int64(seededSample(b.Seed, "chain/when/"+bz.FloorID, uint64(day))%uint64(latest-earliest))
+			broken, expected := b.breakOn(bz, day), minute
+			if broken == breakLate {
+				minute += lateLeast + int64(seededSample(b.Seed, "chain/late/"+bz.FloorID, uint64(day))%(lateMost-lateLeast+1))
+			}
 			chains = append(chains, supplyChain{customer: bz, supplier: from, goods: goods,
-				carrier: carrier, minute: minute, until: min(end, stop)})
+				carrier: carrier, minute: minute, until: min(end, stop), expected: expected, broken: broken})
 			break
 		}
 	}
@@ -207,18 +257,32 @@ func (b *Town) supplyRounds(tick int64) {
 		return
 	}
 	day, minute := townDay(tick), b.ClockMinute(tick)
+	b.Shortages = slices.DeleteFunc(b.Shortages, func(s Shortage) bool { return s.Day < day }) // Yesterday's are over.
+	if len(b.Shortages) == 0 {
+		b.Shortages = nil
+	}
 	kept := b.Deliveries[:0]
 	for _, d := range b.Deliveries {
-		if tick <= d.Until && b.Entities[d.Item].Placement.HolderID == d.Carrier {
-			kept = append(kept, d)
-			continue
+		item := b.Entities[d.Item]
+		holder := item.Placement.HolderID
+		takenIn := holder != "" && holder != d.Carrier && worksAt(b.businessOn(d.To), holder)
+		if holder != d.Carrier {
+			b.unload(d.Carrier, d.Item) // Handed over, or dropped.
+			d.Dropped = d.Dropped || !takenIn
 		}
-		// Taken in by whoever works there, and into the day's work; or not
-		// handed over in time, and taken back.
-		b.makeGone(d.Item)
-		if e := b.Entities[d.Carrier]; e.Carrying == d.Item {
-			e.Carrying = ""
-			b.Entities[d.Carrier] = e
+		switch {
+		case takenIn:
+			b.makeGone(d.Item) // Taken in by whoever works there, and into the day's work.
+		case tick <= d.Until:
+			kept = append(kept, d)
+		default:
+			// Not handed over in time. In the carrier's hands or lying in the
+			// street, it's taken back; picked up by someone else, it's theirs.
+			b.unload(d.Carrier, d.Item)
+			if holder == d.Carrier || holder == "" {
+				b.makeGone(d.Item)
+			}
+			b.wentWithout(d.To, item.Name, day)
 		}
 	}
 	b.Deliveries = kept
@@ -226,13 +290,21 @@ func (b *Town) supplyRounds(tick int64) {
 		b.Deliveries = nil
 	}
 	for _, c := range b.supplyChainsOn(day) {
-		// It sets off once the carrier is at work from its time, while
-		// there's still time to get there.
-		if minute < c.minute || minute >= c.until-deliveryBeforeEnd {
+		id := fmt.Sprintf("%s/delivery-%d-%s", url.PathEscape(b.WorldID), day, url.PathEscape(c.customer.FloorID))
+		_, sent := b.Entities[id]
+		if c.broken == breakShort && minute == c.minute {
+			// The source ran short: its people know from when it would have gone.
+			b.Shortages = append(b.Shortages, Shortage{Floor: c.supplier.floor, Day: day, Goods: c.goods, Other: c.customer.FloorID, Short: true})
+		}
+		if !sent && minute == c.until-deliveryBeforeEnd {
+			// Never set off: the source ran short, or the carrier wasn't at
+			// work, or was held up too long.
+			b.wentWithout(c.customer.FloorID, c.goods, day)
 			continue
 		}
-		id := fmt.Sprintf("%s/delivery-%d-%s", url.PathEscape(b.WorldID), day, url.PathEscape(c.customer.FloorID))
-		if _, sent := b.Entities[id]; sent {
+		// It sets off once the carrier is at work from its time, while
+		// there's still time to get there.
+		if sent || c.broken == breakShort || minute < c.minute || minute >= c.until-deliveryBeforeEnd {
 			continue
 		}
 		e := b.Entities[c.carrier]
@@ -243,8 +315,11 @@ func (b *Town) supplyRounds(tick int64) {
 		b.Entities[id] = SpatialEntity{Name: c.goods, Kind: Item, Portable: true, Placement: Placement{HolderID: c.carrier}}
 		e.Carrying = id
 		b.Entities[c.carrier] = e
-		b.Deliveries = append(b.Deliveries, Delivery{Item: id, Carrier: c.carrier, To: c.customer.FloorID,
-			Until: tick + c.until - minute})
+		d := Delivery{Item: id, Carrier: c.carrier, To: c.customer.FloorID, Until: tick + c.until - minute}
+		if c.broken == breakDropped {
+			d.DropAt = tick + dropLeast + int64(seededSample(b.Seed, "chain/drop/"+c.customer.FloorID, uint64(day))%(dropMost-dropLeast+1))
+		}
+		b.Deliveries = append(b.Deliveries, d)
 	}
 }
 
@@ -260,6 +335,9 @@ func (b *Town) deliveryTurn(id string, e SpatialEntity, act func(Proposal) spati
 		return spatialEffect{}, false
 	}
 	at := e.Placement.Cell
+	if d.DropAt > 0 && b.now >= d.DropAt && (b.inPlace(at, b.StreetID) || b.sideStreetOn(at.FloorID) != nil) {
+		return act(Proposal{Action: ActionDrop, Args: ActionArgs{Target: d.Item}}), true // A bad day: it slips (supply_chains.go).
+	}
 	if at.FloorID != d.To {
 		if b.homeAt(at) != nil || b.businessAt(at) != nil {
 			return act(Proposal{Action: ActionGoOut}), true
@@ -294,10 +372,81 @@ func (b *Town) validDeliveries() error {
 	seen := map[string]bool{}
 	for _, d := range b.Deliveries {
 		item, carrier := b.Entities[d.Item], b.Entities[d.Carrier]
-		if item.Kind != Item || item.Gone || carrier.Kind != Actor || carrier.Carrying != d.Item || b.businessOn(d.To) == nil || seen[d.Item] || seen[d.Carrier] {
+		carried := !d.Dropped && carrier.Carrying == d.Item && item.Placement.HolderID == d.Carrier
+		if item.Kind != Item || item.Gone || carrier.Kind != Actor || carried == d.Dropped || b.businessOn(d.To) == nil || seen[d.Item] || seen[d.Carrier] {
 			return fmt.Errorf("delivery %q", d.Item)
 		}
 		seen[d.Item], seen[d.Carrier] = true, true
 	}
+	for _, s := range b.Shortages {
+		if s.Floor == "" || s.Goods == "" || s.Other == "" {
+			return fmt.Errorf("shortage at %q", s.Floor)
+		}
+	}
 	return nil
+}
+
+// unload takes a delivery off its carrier, once it has left their hands.
+func (b *Town) unload(carrier, item string) {
+	if e := b.Entities[carrier]; e.Carrying == item {
+		e.Carrying = ""
+		b.Entities[carrier] = e
+	}
+}
+
+// wentWithout records that a business's delivery didn't come today.
+func (b *Town) wentWithout(floor, goods string, day int64) {
+	from := ""
+	if bz := b.businessOn(floor); bz != nil {
+		if s, _, ok := b.supplierOf(bz); ok {
+			from = s.floor
+		}
+	}
+	if from == "" || slices.ContainsFunc(b.Shortages, func(s Shortage) bool { return s.Floor == floor && !s.Short }) {
+		return
+	}
+	b.Shortages = append(b.Shortages, Shortage{Floor: floor, Day: day, Goods: goods, Other: from})
+}
+
+// shortageWords is what someone who works at a business says, asked what's
+// up, when today's delivery didn't come or they had none to send. A business
+// notices a delivery is overdue a seeded half hour to an hour after it would
+// have come on a good day.
+func (b *Town) shortageWords(id string) (string, bool) {
+	day := townDay(b.now)
+	for _, s := range b.Shortages {
+		if s.Day != day || !b.worksOn(id, s.Floor) {
+			continue
+		}
+		vars := map[string]string{"goods": s.Goods, "place": b.placeName(s.Other)}
+		if s.Short {
+			return b.fillPhrase("chain-ran-short", "We ran short today. There was no "+s.Goods+" to send "+vars["place"]+".", vars), true
+		}
+		return b.fillPhrase("chain-never-came", "The "+s.Goods+" from "+vars["place"]+" never came today.", vars), true
+	}
+	minute := b.ClockMinute(b.now)
+	for _, c := range b.supplyChainsOn(day) {
+		if !worksAt(c.customer, id) {
+			continue
+		}
+		grace := missedLeast + int64(seededSample(b.Seed, "chain/missed/"+c.customer.FloorID, 0)%(missedMost-missedLeast+1))
+		item, sent := b.Entities[fmt.Sprintf("%s/delivery-%d-%s", url.PathEscape(b.WorldID), day, url.PathEscape(c.customer.FloorID))]
+		if minute < c.expected+grace || sent && item.Gone { // Not due yet, or taken in.
+			continue
+		}
+		vars := map[string]string{"goods": c.goods, "place": b.placeName(c.supplier.floor)}
+		return b.fillPhrase("chain-not-yet", "The "+c.goods+" from "+vars["place"]+" hasn't come yet today.", vars), true
+	}
+	return "", false
+}
+
+// worksOn reports whether someone works at this business, or at the town's
+// own workplace.
+func (b *Town) worksOn(id, floor string) bool {
+	if floor == b.InteriorID {
+		r := b.role(id) // The bakery's own staff and hands; not those at the table.
+		return b.handOf(id) != nil || r != "" && !slices.Contains(tableRoles, r)
+	}
+	bz := b.businessOn(floor)
+	return bz != nil && worksAt(bz, id)
 }
