@@ -78,6 +78,38 @@ Packs add fragments and images, so a hedge-magic pack's dreams are full of its o
   - loving dreams: they remember more, keep them longer, and are warmed by hearing others' dreams;
   - not caring: they wake steady, whatever the night brought.
 
+### Remembering, by the seed, from never to never forgetting (owner, 14 December 2026)
+
+"Some people maybe never have a dream they can remember, and some people have dreams they can never forget. It's all from a seed, even the player. But the dream person can help you dream if you don't dream, or if you want to have a memorable, vivid dream, and take advantage of nightmares."
+
+- **Dream recall is a seeded trait per person, the player too,** across the whole range:
+  - at one end, someone who never remembers a dream: they wake each morning with nothing, and say so if asked;
+  - at the other, someone who remembers vividly, for whom now and then a dream is unforgettable: kept for life like a big memory, told for years, maybe the start of a hope or a fear;
+  - most people are in between.
+  
+  The remembering chance in "Remembering and forgetting" above is scaled by it, and an unforgettable dream skips the fading.
+- **Dreamwork, a skill like any other,** grows by practice:
+  - keeping dreams in the journal;
+  - telling them;
+  - trying the dream person's ways (below).
+  
+  It moves someone's recall up a little over time, never past a seeded ceiling, so a never-rememberer can learn to catch a dream now and then.
+- **The dream person:**
+  - a townsperson the seed picks who loves dreams and has high dreamwork;
+  - their role fits the setting: the apothecary, a fortune teller at the fair, a retired nurse, an old neighbour, the colony's sleep tech;
+  - in a big town there may be two.
+  - **On easy and medium, they're known:** the default mentor can point you to them.
+  - **On hard, you find them,** by hearing people talk about dreams.
+- **What the dream person can do,** asked in talk, by the same rules as [mentors](mentors.md) (they help if they like you well enough):
+  - **Help you dream at all:** they teach a way of waking slowly and holding still. Practising it raises your dreamwork, so you remember more often.
+  - **A vivid night:** a calming tea from the apothecary, a quiet evening, an early night. The next night's dream is likelier, longer (up to four sentences) and likelier to stick. Seeded per person: it doesn't always work.
+  - **Taking advantage of nightmares:**
+    - they help you sit with a nightmare you remember and turn its image over;
+    - with them, a nightmare's riddle is told a little more plainly: not the answer, but which of your own memories it came from ("It's the night you couldn't sleep, isn't it? The door banging…");
+    - this stays fair: it only points back at something you already knew, never at anything new.
+  - **Townsfolk ask them too.** A dream-lover visits the dream person, and someone troubled by nightmares may go for help.
+- **The same for the player:** the player's recall is seeded at a new game. A player who never remembers can change that with practice and the dream person's help, or leave it. Not dreaming is a quiet strength: those nights are always peaceful.
+
 ### Telling dreams
 
 - **Anyone who remembers a dream can tell it:** the player with `tell NAME your dream`, townsfolk by their own choice in talk.
@@ -95,6 +127,8 @@ Packs add fragments and images, so a hedge-magic pack's dreams are full of its o
    - Test: across a hundred nights in a town, everyone dreams sometimes and not always; no two dreams match; every slot is filled from the dreamer's own knowledge.
 2. **Nightmares and their riddles.**
    - Test: a nightmare's image always comes from something the dreamer knew; nightmares follow bad nights and frights more often; nobody dreams the culprit's name.
-3. **Feeling about dreams, and telling them.**
+3. **Recall from never to unforgettable, dreamwork, and the dream person:** learning to remember, a vivid night, sitting with a nightmare.
+   - Test: recall spans the whole range across a town; an unforgettable dream never fades; practice raises recall up to its ceiling; the dream person's help with a nightmare points only to the dreamer's own memory.
+4. **Feeling about dreams, and telling them.**
    - Test: dream-lovers remember more and are warmed by being told; someone who doesn't care wakes steady after a nightmare.
-4. **Asking and overhearing.** Played live in a mystery town, reading the base-game printout.
+5. **Asking and overhearing.** Played live in a mystery town, reading the base-game printout.
