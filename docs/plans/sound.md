@@ -37,3 +37,10 @@ Ownership: what can be heard, and how loud, is the simulation's (`internal/simul
 4. **The town's own sounds.** The seeded bell or clock, transport fitting the era, animals; and the harsh weather pack's storms.
 
 Each step is played on seed 42 in a large town, listening at dawn, midday, evening and night, and in rain.
+
+## Music in the game window (owner, 14 December 2026)
+
+While the game window is open, a seeded classical work plays as MIDI ([pastimes](pastimes.md)).
+- **MIDI files must be openly licensed in their own right** (CC0, public domain, CC BY or CC BY-SA), or made by us from public-domain scores. The work being old isn't enough.
+- **Pieces are listed as data,** with composer, title, file, licence, credit, and mood tags (lively for the arcade, calm for cards and chess). A pack can add pieces.
+- **Controls:** `music off` and a volume control, quiet under a screen reader.

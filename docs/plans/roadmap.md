@@ -66,6 +66,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | C3 | One free action per turn on hard and above | [difficulty](difficulty.md) | ready now |
 | C4 | A drawn town map, the field on it | [travel](travel.md) | after C1 |
 | C5 | Mouse: hover looks, click examines, `mouse off` | [terminal](terminal.md), step 3 | after C2 |
+| C5c | The arcade in the base game: open-source games in the game window, by hand or by roll, high scores; seeded classical MIDI while the window is open | [pastimes](pastimes.md), [sound](sound.md) | after C5b and the first sound work |
 | C5b | The game window: hidden until a game starts, slides in and the screen reflows, free art in the client, animation can be turned off | [pastimes](pastimes.md), "The game window" | before D4b's first full game; the card games can use it at once |
 | C6 | Choosing a font | [terminal](terminal.md) | anytime |
 

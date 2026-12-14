@@ -45,7 +45,31 @@ This plan says, for each place where people go to enjoy themselves, what happens
   - a short command works anywhere, `autoplay on` / `autoplay off`, and says which way it's now set.
 - **It's a setting as well as a choice:** `play games: by hand / let my character play / ask each time`, set at a new game ([new-game menu](roadmap.md), G1) and changeable any time. On hard, the setting is allowed too. It's about how to play, not how hard the game is.
 
-## Why the arcade isn't real-time in the base game
+## The arcade in the base game, and music in the game window (owner, 14 December 2026)
+
+"For the arcade games in the Slop Town game window, let's use any game that is open source, and have this in the base, foundational game. The music the arcade plays when the game window is open will come from a seed: it should play a MIDI file of a classical work that is open source."
+
+This replaces the arcade pack below. The real-time arcade is in the base game.
+- **Any open-source game, played in the game window.**
+  - The arcade's machines run real games whose code is under a licence that fits the game's: GPL-3.0, or GPL-compatible permissive licences ([decision 0004](../decisions/0004-free-and-open-content.md)).
+  - Their art and sounds must be open too, or replaced with our own.
+  - Each is checked and credited before it goes in. The docs name them by kind (a snake game, a falling-blocks game), not by any other game's name.
+  - Our own games in free genres count too.
+- **Played two ways:**
+  - by hand in the game window;
+  - or with "let my character play", which settles it by a roll and opens no window. This also keeps the arcade playable with two buttons and a screen reader.
+  
+  Each machine keeps its high-score table, and townsfolk play by roll.
+- **Music while the window is open:**
+  - a seeded pick of a classical work, played as MIDI;
+  - the works themselves are long out of copyright, but a MIDI file is a new recording of one and has its own licence, so the files must be CC0, public domain, or openly licensed (CC BY or CC BY-SA, credited), or made by us from public-domain scores;
+  - the pick is seeded per machine and per visit, so the same machine has its own few favourites;
+  - it stops when the window closes;
+  - it plays through the game's sound settings ([sound](sound.md)): `music off`, a volume, and quiet enough not to talk over a screen reader;
+  - with sound off, nothing plays and nothing is lost.
+- **The same music for the other games' windows:** cards and chess can have their own seeded calmer pieces. This is set in the same list of works, tagged by mood.
+
+
 
 A real-time game in the terminal, one where you bat a ball or steer, can't be played with two buttons and a screen reader. That breaks the game's own rule. So:
 - **In the base game, arcade machines are short plays:**
@@ -181,7 +205,7 @@ A real-time game in the terminal, one where you bat a ball or steer, can't be pl
 4. The fairground week: rides, stalls, its own people.
 5. Dance hall, boating lake, pier, swimming baths.
 6. Billiards, chess, the observatory, the gallery, evening classes.
-7. The arcade pack, real-time, after everything above.
+7. The arcade's real-time open-source games and the game window's music, once the window and sound are in.
 
 Each is one branch with its own tests. The rules are tested like the card games: scoring, turns and saving mid-game. Townsfolk play without the player. Each has a printout played live.
 
