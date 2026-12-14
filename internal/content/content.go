@@ -150,6 +150,7 @@ type lists struct {
 	Epigraphs        *simulation.ListEdit[simulation.Epigraph]      `json:"epigraphs"`
 	Settings         *simulation.ListEdit[simulation.SettingLine]   `json:"setting"`
 	Currencies       *simulation.ListEdit[simulation.Currency]      `json:"currencies"`
+	SupplyLinks      *simulation.ListEdit[simulation.SupplyLink]    `json:"supply_links"`
 	Weapons          *simulation.ListEdit[simulation.Weapon]        `json:"weapons"`
 	Motives          *simulation.ListEdit[simulation.Motive]        `json:"motives"`
 	MysteryNarration *simulation.ListEdit[simulation.NarrationLine] `json:"mystery_narration"`
@@ -203,6 +204,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		p.GivenNames, p.FamilyNames, p.StreetNames, p.Businesses, p.Epigraphs = l.GivenNames, l.FamilyNames, l.StreetNames, l.Businesses, l.Epigraphs
 		p.Weapons, p.Motives, p.MysteryNarration, p.Values, p.Goals, p.Plays = l.Weapons, l.Motives, l.MysteryNarration, l.Values, l.Goals, l.Plays
 		p.Settings, p.Voice, p.Laws, p.Currencies = l.Settings, l.Voice, l.Laws, l.Currencies
+		p.SupplyLinks = l.SupplyLinks
 	}
 	return m, p, nil
 }
@@ -382,7 +384,7 @@ func changedLists(p simulation.Pack) []string {
 	for name, set := range map[string]bool{
 		"basement_reasons": p.BasementReasons != nil, "quest_wants": p.QuestWants != nil, "keepsakes": p.Keepsakes != nil,
 		"given_names": p.GivenNames != nil, "family_names": p.FamilyNames != nil, "street_names": p.StreetNames != nil,
-		"businesses": p.Businesses != nil, "laws": p.Laws != nil, "epigraphs": p.Epigraphs != nil, "setting": p.Settings != nil, "currencies": p.Currencies != nil,
+		"businesses": p.Businesses != nil, "laws": p.Laws != nil, "epigraphs": p.Epigraphs != nil, "setting": p.Settings != nil, "currencies": p.Currencies != nil, "supply_links": p.SupplyLinks != nil,
 		"weapons": p.Weapons != nil, "motives": p.Motives != nil, "mystery_narration": p.MysteryNarration != nil,
 		"values": p.Values != nil, "goals": p.Goals != nil, "plays": p.Plays != nil,
 	} {

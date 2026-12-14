@@ -353,3 +353,50 @@ func TestTownsfolkLendAHand(t *testing.T) {
 		t.Fatal("doesn't restore:", c.town.Validate())
 	}
 }
+
+// TestSupplyLinksAsData: a pack's list of links decides who supplies whom
+// (the plan's step 5), the base list passes its own checks, and a bad link
+// is turned away.
+func TestSupplyLinksAsData(t *testing.T) {
+	if err := checkList("supply_links", supplyLinks, func(l SupplyLink) string { return l.ID }, validSupplyLink); err != nil {
+		t.Fatal("the base links:", err)
+	}
+	base := townWith(t, 42, TownLarge, 0, -1, nil).town
+	chains := base.supplyChainsOn(1)
+	if len(chains) == 0 {
+		t.Fatal("no chains to start from")
+	}
+	// Turn the first chain round: its customer now supplies its supplier.
+	from, to := chains[0].customer, base.businessOn(chains[0].supplier.floor)
+	if to == nil || len(from.Helpers) == 0 {
+		t.Skip("the first chain isn't between two businesses with helpers")
+	}
+	link := SupplyLink{ID: "turned-round", Customer: to.Kind, Supplier: from.Kind, Goods: "crate of oddments"}
+	lists, err := ComposeContent([]Pack{{Ref: PackRef{"links", 1}, SupplyLinks: &ListEdit[SupplyLink]{Mode: ListReplace, Entries: []SupplyLink{link}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := townWith(t, 42, TownLarge, 0, -1, lists)
+	got := c.town.supplyChainsOn(1)
+	if len(got) == 0 {
+		t.Fatal("the pack's link made no chain")
+	}
+	for _, ch := range got {
+		if ch.customer.Kind != to.Kind || ch.supplier.kind != from.Kind || ch.goods != "crate of oddments" {
+			t.Fatalf("a chain not in the pack: %s → %s, %s", ch.supplier.kind, ch.customer.Kind, ch.goods)
+		}
+	}
+	if !restores(t, c.town, c) {
+		t.Fatal("doesn't restore:", c.town.Validate())
+	}
+	for _, bad := range []SupplyLink{
+		{ID: "no-goods", Customer: "pub", Supplier: "brewery"},
+		{ID: "itself", Customer: "pub", Supplier: "pub", Goods: "cask"},
+		{ID: "braces", Customer: "pub", Supplier: "brewery", Goods: "{cask}"},
+		{ID: "workplace-goods", Customer: "pub", Supplier: workplaceSource, Goods: "loaf"},
+	} {
+		if _, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, SupplyLinks: &ListEdit[SupplyLink]{Entries: []SupplyLink{bad}}}}); err == nil {
+			t.Fatal("a bad link was let in:", bad.ID)
+		}
+	}
+}

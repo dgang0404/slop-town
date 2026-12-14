@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"slices"
+	"strings"
 )
 
 // Supply chains, the first one: jobs (docs/plans/supply-chains.md; the
@@ -65,60 +66,69 @@ var supplyChainPhraseIDs = []string{"chain-ran-short", "chain-never-came", "chai
 // the goods follow.
 const deliveryWant = "delivery:"
 
-// supplyLink is a business, one that can supply it, and what comes.
-type supplyLink struct{ customer, supplier, goods string }
+// SupplyLink is a kind of business, a kind that can supply it, and what
+// comes: one chain's three links as data. The carry is the supplier's own
+// helpers, or the workplace's hands. A pack's list adds to these or replaces
+// them (content.go), and a town given its content from outside has its own.
+type SupplyLink struct {
+	ID       string `json:"id"`
+	Customer string `json:"customer"` // The kind of business supplied.
+	Supplier string `json:"supplier"` // The kind that supplies it, or "workplace" for the town's own.
+	Goods    string `json:"goods"`    // What comes; empty from the workplace, which sends what its bench turns out.
+}
 
-// supplyLinks are the base game's links between kinds of business.
-var supplyLinks = []supplyLink{
-	{"pub", "brewery", "cask of ale"},
-	{"cafe", "pottery", "crate of cups"},
-	{"tea-room", "pottery", "crate of teacups"},
-	{"tea-room", "greengrocer", "basket of fruit"},
-	{"cafe", "greengrocer", "basket of vegetables"},
-	{"cafe", "butcher", "parcel of sausages"},
-	{"tailor", "haberdasher", "bolt of cloth"},
-	{"milliner", "haberdasher", "roll of ribbon"},
-	{"upholsterer", "haberdasher", "bolt of cloth"},
-	{"bookshop", "bindery", "parcel of books"},
-	{"library", "bindery", "parcel of books"},
-	{"bindery", "print-shop", "stack of printed sheets"},
-	{"newsagent", "print-shop", "bundle of newspapers"},
-	{"stationer", "print-shop", "box of notepaper"},
-	{"school", "stationer", "box of exercise books"},
-	{"post-office", "stationer", "box of envelopes"},
-	{"carpenter", "smithy", "box of nails"},
-	{"locksmith", "smithy", "box of key blanks"},
-	{"cobbler", "smithy", "box of tacks"},
-	{"hardware-shop", "smithy", "crate of tools"},
-	{"toyshop", "carpenter", "crate of wooden toys"},
-	{"surgery", "pharmacy", "box of medicines"},
-	{"vet", "pharmacy", "box of medicines"},
-	{"museum", "photographer", "box of photographs"},
-	{"jeweller", "watchmaker", "box of clock parts"},
-	{"sweet-shop", "chandler", "sack of sugar"},
-	{"library", "bookshop", "parcel of books"},
-	{"school", "bookshop", "box of schoolbooks"},
-	{"newsagent", "sweet-shop", "jar of sweets"},
-	{"optician", "watchmaker", "box of lenses"},
-	{"museum", "carpenter", "crate of display stands"},
-	{"upholsterer", "carpenter", "chair frame"},
-	{"pub", "fishmonger", "basket of fish"},
-	{"cafe", "florist", "bunch of flowers"},
-	{"tea-room", "florist", "bunch of flowers"},
-	{"jeweller", "pawnshop", "box of old rings"},
-	{"barber", "pharmacy", "jar of hair tonic"},
-	{"pharmacy", "chandler", "box of soap"},
-	{"hardware-shop", "chandler", "box of candles"},
-	{"milliner", "florist", "box of silk flowers"},
-	{"pawnshop", "watchmaker", "box of pocket watches"},
-	{"bank", "stationer", "box of ledgers"},
-	{"tailor", "cobbler", "box of buttons"},
-	{"vet", "greengrocer", "sack of carrots"},
+// supplyLinks are the base game's links between kinds of business. Their
+// order is the seed's: a supplier is picked by its place in the list.
+var supplyLinks = []SupplyLink{
+	{"pub-from-brewery", "pub", "brewery", "cask of ale"},
+	{"cafe-from-pottery", "cafe", "pottery", "crate of cups"},
+	{"tea-room-from-pottery", "tea-room", "pottery", "crate of teacups"},
+	{"tea-room-from-greengrocer", "tea-room", "greengrocer", "basket of fruit"},
+	{"cafe-from-greengrocer", "cafe", "greengrocer", "basket of vegetables"},
+	{"cafe-from-butcher", "cafe", "butcher", "parcel of sausages"},
+	{"tailor-from-haberdasher", "tailor", "haberdasher", "bolt of cloth"},
+	{"milliner-from-haberdasher", "milliner", "haberdasher", "roll of ribbon"},
+	{"upholsterer-from-haberdasher", "upholsterer", "haberdasher", "bolt of cloth"},
+	{"bookshop-from-bindery", "bookshop", "bindery", "parcel of books"},
+	{"library-from-bindery", "library", "bindery", "parcel of books"},
+	{"bindery-from-print-shop", "bindery", "print-shop", "stack of printed sheets"},
+	{"newsagent-from-print-shop", "newsagent", "print-shop", "bundle of newspapers"},
+	{"stationer-from-print-shop", "stationer", "print-shop", "box of notepaper"},
+	{"school-from-stationer", "school", "stationer", "box of exercise books"},
+	{"post-office-from-stationer", "post-office", "stationer", "box of envelopes"},
+	{"carpenter-from-smithy", "carpenter", "smithy", "box of nails"},
+	{"locksmith-from-smithy", "locksmith", "smithy", "box of key blanks"},
+	{"cobbler-from-smithy", "cobbler", "smithy", "box of tacks"},
+	{"hardware-shop-from-smithy", "hardware-shop", "smithy", "crate of tools"},
+	{"toyshop-from-carpenter", "toyshop", "carpenter", "crate of wooden toys"},
+	{"surgery-from-pharmacy", "surgery", "pharmacy", "box of medicines"},
+	{"vet-from-pharmacy", "vet", "pharmacy", "box of medicines"},
+	{"museum-from-photographer", "museum", "photographer", "box of photographs"},
+	{"jeweller-from-watchmaker", "jeweller", "watchmaker", "box of clock parts"},
+	{"sweet-shop-from-chandler", "sweet-shop", "chandler", "sack of sugar"},
+	{"library-from-bookshop", "library", "bookshop", "parcel of books"},
+	{"school-from-bookshop", "school", "bookshop", "box of schoolbooks"},
+	{"newsagent-from-sweet-shop", "newsagent", "sweet-shop", "jar of sweets"},
+	{"optician-from-watchmaker", "optician", "watchmaker", "box of lenses"},
+	{"museum-from-carpenter", "museum", "carpenter", "crate of display stands"},
+	{"upholsterer-from-carpenter", "upholsterer", "carpenter", "chair frame"},
+	{"pub-from-fishmonger", "pub", "fishmonger", "basket of fish"},
+	{"cafe-from-florist", "cafe", "florist", "bunch of flowers"},
+	{"tea-room-from-florist", "tea-room", "florist", "bunch of flowers"},
+	{"jeweller-from-pawnshop", "jeweller", "pawnshop", "box of old rings"},
+	{"barber-from-pharmacy", "barber", "pharmacy", "jar of hair tonic"},
+	{"pharmacy-from-chandler", "pharmacy", "chandler", "box of soap"},
+	{"hardware-shop-from-chandler", "hardware-shop", "chandler", "box of candles"},
+	{"milliner-from-florist", "milliner", "florist", "box of silk flowers"},
+	{"pawnshop-from-watchmaker", "pawnshop", "watchmaker", "box of pocket watches"},
+	{"bank-from-stationer", "bank", "stationer", "box of ledgers"},
+	{"tailor-from-cobbler", "tailor", "cobbler", "box of buttons"},
+	{"vet-from-greengrocer", "vet", "greengrocer", "sack of carrots"},
 	// The town's own workplace sends what its bench turns out (workplace_goods.go).
-	{"cafe", workplaceSource, ""},
-	{"tea-room", workplaceSource, ""},
-	{"pub", workplaceSource, ""},
-	{"school", workplaceSource, ""},
+	{"cafe-from-workplace", "cafe", workplaceSource, ""},
+	{"tea-room-from-workplace", "tea-room", workplaceSource, ""},
+	{"pub-from-workplace", "pub", workplaceSource, ""},
+	{"school-from-workplace", "school", workplaceSource, ""},
 }
 
 // workplaceSource stands for the town's own workplace, the bakery or its like,
@@ -208,11 +218,11 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 		goods string
 	}
 	var options []option
-	for _, l := range supplyLinks {
-		if l.customer != bz.Kind {
+	for _, l := range b.supplyLinkList() {
+		if l.Customer != bz.Kind {
 			continue
 		}
-		if l.supplier == workplaceSource {
+		if l.Supplier == workplaceSource {
 			if len(b.Hands) > 0 {
 				var hands []string
 				for _, h := range b.Hands {
@@ -227,8 +237,8 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 			continue
 		}
 		for i := range b.Businesses {
-			if s := &b.Businesses[i]; s.Kind == l.supplier && s != bz && !b.townKept(s) && len(s.Helpers) > 0 {
-				options = append(options, option{supplySource{s.FloorID, s.Kind, s.Helpers}, l.goods})
+			if s := &b.Businesses[i]; s.Kind == l.Supplier && s != bz && !b.townKept(s) && len(s.Helpers) > 0 {
+				options = append(options, option{supplySource{s.FloorID, s.Kind, s.Helpers}, l.Goods})
 			}
 		}
 	}
@@ -237,6 +247,26 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 	}
 	o := options[seededSample(b.Seed, "chain/supplier/"+bz.FloorID, 0)%uint64(len(options))]
 	return o.from, o.goods, true
+}
+
+// supplyLinkList is the town's links: its packs', or the base game's.
+func (b *Town) supplyLinkList() []SupplyLink {
+	if b.Content != nil && len(b.Content.SupplyLinks) > 0 {
+		return b.Content.SupplyLinks
+	}
+	return supplyLinks
+}
+
+// validSupplyLink checks a pack's link: kinds as IDs, and goods named
+// unless the workplace sends them.
+func validSupplyLink(l SupplyLink) bool {
+	if !ValidPackID(l.Customer) || !ValidPackID(l.Supplier) || l.Customer == l.Supplier {
+		return false
+	}
+	if l.Supplier == workplaceSource {
+		return l.Goods == ""
+	}
+	return l.Goods != "" && len(l.Goods) <= 40 && !strings.ContainsAny(l.Goods, "{}")
 }
 
 // supplyChainsOn are the day's deliveries between businesses.

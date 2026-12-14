@@ -219,3 +219,11 @@ Next, by the owner's order: money ([money](money.md)), then chains as data, brea
 Part of townsfolk doing as much as the player ([end goal](end-goal.md)). A townsperson off work who is in a shop, or passes within three squares of its door, while its keeper's request for a held-up delivery is open hears of it. Once a day the seed decides whether they offer, by how warm they are (1 in 20 for the most prickly, up to 1 in 2 for the warmest). One who offers walks to where the delivery waits at the supplier, over the streets if need be, picks it up, carries it like any carrier, and hands it to the keeper first. It counts as the keeper's errand done, with their thanks and warmth, and toward the link growing steadier. `chain_helpers.go`.
 
 `TestTownsfolkLendAHand` (seed 42, large town, the player at home): on day 6 a townsperson fetched the basket of bread for the keeper who asked, and the save restored. Passed. Found on the way: only a shop's own staff are inside it at midday, so hearing by the door matters; a helper waiting on a side street couldn't "go into" the main street, so they now walk there; and a helper gave the goods to the nearest worker rather than the keeper, so the keeper comes first.
+
+### Step 5, first part: chains as data (14 December 2026)
+
+The links between kinds of business are now a pack list, `supply_links`, like the currencies ([content packs](../content-packs.md)). Each link has an ID, the customer, the supplier (or `workplace`, the town's own bakery or its like) and the goods. A pack adds to the base game's 48, changes them or replaces them. The finished list goes in the save with the town's other lists, so a game replays the same even if the pack changes. A town given its content from outside brings its own. The base list is the same as before, in the same order, so the seed picks the same suppliers.
+
+`TestSupplyLinksAsData` (seed 42, large town): the base list passes the pack checks. A pack that replaces the list with one link, the first chain turned round, gives the town that chain and no other, and the save restores. A link with no goods, a business supplying itself, braces in the goods, or goods named for the workplace is turned away. Passed.
+
+Checks: the full suite passed (simulation 3529s), every printout replayed the same, and the smoke hash was unchanged.
