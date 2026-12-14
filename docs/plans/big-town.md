@@ -337,3 +337,7 @@ The journal groups incidental faces until the walk home ends or the date changes
 - Replayed all 18 scripted printouts. Recorded [the base game](../printouts/town-42-base-game.md) again for the two days’ recaps and single home announcement, and [the large first day](../printouts/town-42-large-first-day.md) for Esther’s conversation in the recap and book and 31 passers-by in one journal line. The other 16 matched. The village ordinary play note describes a test covered by the suite.
 - Played a large seed-42 town with Down and Enter in a pseudo-terminal. Greeted the porter, chose a numbered reply, watered the planter and waited to 12:10. The calendar, story and journal were reachable. The story recalled the porter and the watering. The journal counted 67 people in passing. Also read the two-day base-game journal.
 - Tested against the initial merge of main at 077e030. Main advanced during the checks. Its new supply-chain phrases and these eight additions need to be kept together when merging the word list.
+
+### Merged with the weather and money work (14 December 2026)
+
+Merged into main as a0f6db6, after streamlining, the weather and the money steps. The word database kept main's and took this branch's eight phrases. Every printout was replayed: all the same except town-42-base-game and town-42-large-first-day, which both sides had changed; read and recorded again from the merged code. The full suite passed on the merge (simulation 2570s), and the smoke hash was unchanged.
