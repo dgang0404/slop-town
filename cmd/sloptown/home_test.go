@@ -113,3 +113,10 @@ func TestTheBasementStory(t *testing.T) {
 		}
 	}
 }
+
+func TestLargeTownWalkHomeOnce(t *testing.T) {
+	out := playSave(t, filepath.Join(t.TempDir(), "home.sqlite"), "go home\njournal\n", "-town", "large", "-seed", "42", "-difficulty", "easy", "-second-table")
+	if strings.Count(out, "You head home") != 1 || strings.Count(out, "I headed home") != 1 {
+		t.Fatal(out)
+	}
+}

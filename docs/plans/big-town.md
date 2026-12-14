@@ -324,3 +324,16 @@ Checks:
 
 `TestSaveReopensAfterPassingOnAnOverheardCheckIn` keeps the village base game's commands in the test itself, since the printout's script changed.
 
+
+### A busy morning in the story and journal (14 December 2026)
+
+In large towns the look-back now counts conversations the character took part in, their own gardening, gifts and meals, and firsthand observations from their notebook. A gap in a busy morning no longer makes the whole morning quiet. The six main moments still favour weightier events. On seed 42 the four conversations, harvest and gift make the cut. The watering stays in the journal. The recap still calls the mint a sprig and the breakfast something to eat.
+
+The terminal offers `story` under Journal and more. A walk home announces going home once, on arrival, while keeping the step out of a shop. The journal says “I made my way there” and “I gave the mint sprig to the clerk”, drops the article before residents’ names and leaves out empty replies when a visitor’s question is cancelled.
+
+The journal groups incidental faces until the walk home ends or the date changes. People spoken to or seen acting keep their own lines. The first and last sighting indexes retain individual names and locations. The tally counts distinct incidental discoveries, so it needn't match every person who passed during a wait. The single laying coop remains a separate issue.
+
+- Passed `go vet ./...` and `GOTMPDIR=$HOME/.cache/slop-gotmp go test -p 1 -timeout=60m ./...`. The README smoke run returned `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5` twice. Checked the eight new SQLite phrases against the SQL and ran the integrity check.
+- Replayed all 18 scripted printouts. Recorded [the base game](../printouts/town-42-base-game.md) again for the two days’ recaps and single home announcement, and [the large first day](../printouts/town-42-large-first-day.md) for Esther’s conversation in the recap and book and 31 passers-by in one journal line. The other 16 matched. The village ordinary play note describes a test covered by the suite.
+- Played a large seed-42 town with Down and Enter in a pseudo-terminal. Greeted the porter, chose a numbered reply, watered the planter and waited to 12:10. The calendar, story and journal were reachable. The story recalled the porter and the watering. The journal counted 67 people in passing. Also read the two-day base-game journal.
+- Tested against the initial merge of main at 077e030. Main advanced during the checks. Its new supply-chain phrases and these eight additions need to be kept together when merging the word list.

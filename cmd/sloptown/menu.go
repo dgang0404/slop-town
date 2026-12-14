@@ -42,7 +42,7 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		setting = "narration brief"
 	}
 	var more []menuChoice
-	for _, c := range []menuChoice{{label: "calendar", value: "calendar"}, {label: "journal", value: "journal"}, {label: peopleCommand, value: peopleCommand},
+	for _, c := range []menuChoice{{label: "calendar", value: "calendar"}, {label: "story", value: "story"}, {label: "journal", value: "journal"}, {label: peopleCommand, value: peopleCommand},
 		{label: "journal accounts", value: "journal accounts"}, leads, {label: firstSightingsCommand, value: firstSightingsCommand}, {label: lastSightingsCommand, value: lastSightingsCommand},
 		{label: "export journal", value: "export journal"}, {label: "export illustrated journal", value: "export illustrated journal"}, {label: setting, value: setting}, {label: "help", value: "help"}, {label: "quit", value: "quit"}} {
 		c.label = noted(c.label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.

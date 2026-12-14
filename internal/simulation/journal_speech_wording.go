@@ -29,10 +29,11 @@ func JournalSpeechLines(b *Town, s JournalSpeech) []string {
 		for k, v := range extra {
 			openVars[k], closeVars[k] = v, v
 		}
-		return []string{
-			b.fillPhrase(openID, openFallback, openVars),
-			b.fillPhrase(closeID, closeFallback, closeVars),
+		opening := b.fillPhrase(openID, openFallback, openVars)
+		if b.sized() && closeID == "journal-i-replied" && s.Reply == "" {
+			return []string{opening} // The visitor asked, but the player moved on.
 		}
+		return []string{opening, b.fillPhrase(closeID, closeFallback, closeVars)}
 	}
 	replyWith := func() []string {
 		return pair("journal-ask-with", "I asked the "+s.With+", “"+s.Words+"”",

@@ -34,6 +34,8 @@ This is the third time it was played. The first time, at version 260, found five
 
 **Recorded again on 14 December 2026** from the same commands, after shops were added ([money](../plans/money.md), step 2): an open shop's wares are on its counter, counted ("three bags of apples"), and `look` there says what's for sale and the prices. Nothing else changed.
 
+**Recorded again on 14 December 2026**, after merging the town fixes ([big town](../plans/big-town.md)) with the weather and shops: the story now looks back on a busy morning ("I spoke with the porter…"), "You head home." comes once, and the journal groups passers-by ("I noticed 31 people in passing.") and remembers who was spoken to. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
@@ -217,7 +219,7 @@ It is late evening now.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: The afternoon passed quietly at home. The evening passed quietly at home.
+Looking back on the day: I spoke with Esther Chowdhury. The afternoon passed quietly at home. The evening passed quietly at home.
 You wake up. You slept badly.
 
 > time
@@ -232,39 +234,27 @@ My journal
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
 “The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1
-I was on Honeysuckle Row. I walked toward the café. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. I saw the clerk sitting at the table to the southwest. I saw the guest sitting at the table to the southwest. I saw the porter here.
-I saw the baker to the north.
+I was on Honeysuckle Row. I walked toward the café. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
 I heard the baker check in on the porter. She said she felt fine. I heard “after closing.” I don't know who spoke.
-I saw Mei Lopez to the south.
-I saw Xiomara Achterberg to the south. I saw Hana Osei to the south.
-I saw Hassan Bianchi to the south.
-I saw Tomas Mensah to the southwest.
-I saw Clara Morales to the east.
 I was on Hollyhock Lane. The pavements of Hollyhock Lane are still wet, and hold the sky in long grey strips. The window boxes are green again, all at once.
 
 Chapter 2 — A familiar town
 
 I was in the café. I went into the café. I saw a shelf to the east.
 I waited a while.
-I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings. I saw Esther Chowdhury to the west. I saw Priya Popescu to the west. I saw Elena Zielinski here.
-I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw Thaddeus Farah here. I saw three woollen scarves to the east. I saw three pairs of gloves to the east.
+I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings. I saw Esther Chowdhury to the west.
+I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw three woollen scarves to the east. I saw three pairs of gloves to the east.
 I asked Esther Chowdhury, “How are you holding up?” Esther Chowdhury replied, “Doing all right, thank you.”
-I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings. I saw Oluwaseun Farah to the east.
-I was on Honeysuckle Row. Sun along Honeysuckle Row, low enough to come in under the shop awnings. I saw Ama Featherstone to the northeast.
-I saw Wei Bianchi to the north. I saw Ruth Dubois to the north. I saw Soraya Reyes to the north. I saw Kenji Moreau to the north. I saw Alma Farah to the east. I saw Nadia Lindqvist to the north.
-I saw Zara Bianchi to the south.
-I saw Dev Shah to the north.
-I saw Aisha Mensah to the south.
-I saw Kofi Kaur to the south.
-I saw Esther Lindqvist to the north.
-I saw Pablo Nakamura inside the bakery. I saw Rahul Lindqvist to the south. I saw Oluwaseun Bianchi inside the bakery. I saw Diego Farah inside the bakery. I saw Sven Achterberg to the south.
+I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings.
+I was on Honeysuckle Row. Sun along Honeysuckle Row, low enough to come in under the shop awnings.
+I noticed 31 people in passing.
 I was in my living room. I headed home to my house. I saw the picture to the south. I saw the armchair to the southeast. I saw the closed pantry to the south. I saw the closed wardrobe in my bedroom.
 I waited a while.
 I wanted some company.
 I waited a while.
 I headed to bed.
 I waited a while.
-Looking back on the day: The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
+Looking back on the day: I spoke with Esther Chowdhury. The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
 
 Chapter 3 — Day 2 of spring, year 1
 
@@ -279,7 +269,7 @@ Chapter 1 — A familiar town
 “All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
-The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
+I spoke with Esther Chowdhury. The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
 
 > quit
 ```

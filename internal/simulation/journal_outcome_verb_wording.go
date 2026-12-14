@@ -53,6 +53,9 @@ func journalOutcomeVerbPhraseID(present string) string {
 }
 
 func journalRememberedVerb(b *Town, sentence string) (string, bool) {
+	if tail, ok := strings.CutPrefix(sentence, "You give "); ok && b.sized() {
+		return b.fillPhrase("journal-outcome-verb-give", "I gave "+tail, map[string]string{"tail": " " + tail}), true
+	}
 	if tail, ok := strings.CutPrefix(sentence, "You eat "); ok && b.eats() {
 		return b.fillPhrase("journal-outcome-verb-eat", "I ate "+tail, map[string]string{"tail": " " + tail}), true // eating.go
 	}
@@ -68,6 +71,9 @@ func journalRememberedVerb(b *Town, sentence string) (string, bool) {
 			continue
 		}
 		replaced := journalOwnHome.Replace(tail)
+		if b.sized() && verb.present == "make" {
+			replaced = strings.Replace(replaced, " your way", " my way", 1)
+		}
 		fallback := "I " + verb.past + replaced
 		if b.sized() {
 			return b.fillPhrase(journalOutcomeVerbPhraseID(verb.present), fallback, map[string]string{"tail": replaced}), true

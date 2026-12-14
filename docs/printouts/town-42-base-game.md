@@ -25,6 +25,8 @@ Found while playing, not yet fixed:
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026**, after merging the town fixes ([big town](../plans/big-town.md)) with the weather and shops: the story now looks back on a busy morning ("I spoke with the porter…"), "You head home." comes once, and the journal groups passers-by ("I noticed 31 people in passing.") and remembers who was spoken to. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
 ```
@@ -677,7 +679,7 @@ It is evening now. Dusk on Honeysuckle Row. One by one the windows turn yellow.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: The morning passed quietly on the street.
+The day so far: I spoke with the porter. I spoke with the clerk. I spoke with Hassan Bianchi. I spoke with Mira Murphy. I gathered a sprig. I gave the clerk a gift.
 
 > wait until late evening
 
@@ -723,8 +725,6 @@ While you wait, you notice 36 people.
 It is late evening now. Stars over Honeysuckle Row, more than you'd think, now the shops are dark. The mint planter is now putting out new leaves.
 
 > go home
-
-You head home.
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.
   • To the southeast: the armchair.
@@ -746,7 +746,7 @@ C . ? ? ?
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: The morning passed quietly on the street. The evening passed quietly on the street.
+Looking back on the day: I spoke with the porter. I spoke with the clerk. I spoke with Hassan Bianchi. I spoke with Mira Murphy. I gathered a sprig. I gave the clerk a gift. The evening passed quietly on the street.
 You wake up. You slept well.
 
 > time
@@ -893,5 +893,5 @@ It is around noon now. Even at noon the fog keeps Honeysuckle Row small. The sho
   • To the southwest: Ivan Garcia.
 
 > story
-Nothing much has happened today.
+The day so far: I had something to eat.
 ```

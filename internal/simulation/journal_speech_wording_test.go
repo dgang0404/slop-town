@@ -15,6 +15,9 @@ func TestJournalProsePhrasesSeed42(t *testing.T) {
 	if len(lines) != 2 || lines[0] != "I asked the clerk, “Hello?”" || lines[1] != "The clerk replied, “Hi.”" {
 		t.Fatal(lines)
 	}
+	if got := JournalSpeechLines(c.town, JournalSpeech{With: "clerk", Words: "Hello?", Asked: true}); len(got) != 1 || got[0] != "The clerk asked me, “Hello?”" {
+		t.Fatal(got)
+	}
 	old := &Town{ContentVersion: latestContentVersion} // Without the catalog's phrases.
 	if got := JournalSpeechLines(old, JournalSpeech{With: "clerk", Words: "Hello?", Reply: "Hi.", IStarted: true, Asked: true}); len(got) != 2 || got[0] != "I asked the clerk, “Hello?”" {
 		t.Fatal("fallback", got)

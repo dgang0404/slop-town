@@ -224,6 +224,9 @@ func JournalSightingLine(b *Town, sight Discovery, lastSeen bool) string {
 	if template == "" || (loc == LocationUnspecified && sight.Text != "") {
 		return JournalRemembered(b, sight.Text)
 	}
+	if b.sized() && b.isTownsfolk(sight.Target.Ref) {
+		template = strings.ReplaceAll(template, "the {object}", "{object}")
+	}
 	if loc == LocationContainer && sight.Landmark != "" {
 		template = strings.TrimSuffix(template, ".") + " {landmark}."
 	}

@@ -114,6 +114,50 @@ func writeJournal(dst io.Writer, entries []simulation.JournalEntry, town *simula
 	return out.Flush()
 }
 
+// Fold incidental faces only in the prose. The first and last sighting
+// indexes still read the original entries, including every name and place.
+func passingFaces(entries []simulation.JournalEntry, town *simulation.Town) (map[string]bool, map[int]int) {
+	folded, counts := map[string]bool{}, map[int]int{}
+	if !town.WalksBriefly() {
+		return folded, counts
+	}
+	for start := 0; start < len(entries); {
+		keep := map[string]bool{}
+		end := start
+		for end < len(entries) && entries[end].Date == entries[start].Date {
+			e := entries[end]
+			for _, id := range []string{e.Conversation.WithRef, e.IntroducedTo.Ref, e.ExaminedRef, e.WalkTarget, e.OutcomeTarget} {
+				keep[id] = true
+			}
+			for _, s := range e.Witnessed {
+				keep[s.Actor.Ref] = true
+			}
+			end++
+			if e.Action == simulation.ActionGoHome && !e.ContinueWalk {
+				break
+			}
+		}
+		faces := map[string]bool{}
+		last := start
+		for i := start; i < end; i++ {
+			for _, d := range entries[i].FirstSeen {
+				if id := d.Target.Ref; town.IsSomeone(id) && !d.First && !keep[id] {
+					faces[id] = true
+					last = i
+				}
+			}
+		}
+		if len(faces) > 1 {
+			for id := range faces {
+				folded[id] = true
+			}
+			counts[last] = len(faces)
+		}
+		start = end
+	}
+	return folded, counts
+}
+
 // Both editions tell the same story. The HTML edition includes the saved
 // view alongside the passage where the character first saw something.
 func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []journalChapter {
@@ -137,7 +181,8 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		}
 		quietWaits = 0
 	}
-	for _, entry := range entries {
+	folded, counts := passingFaces(entries, journalTown)
+	for i, entry := range entries {
 		newDay := entry.Date != chapters.date
 		if entry.Place.Text != "" {
 			place = entry.Place
@@ -167,6 +212,9 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		// In a town of several streets a walk is one line, however many
 		// steps it takes, and only people are noted on the way (long_wait.go).
 		brief := journalTown.WalksBriefly() && entry.Action != simulation.ActionWait && entry.Action != simulation.ActionRest
+		if homeStep(journalTown, entry.Action, entry.ContinueWalk, entry.Outcome) {
+			entry.Outcome = ""
+		}
 		if brief && walkingAs == entry.Action && entry.ContinueWalk {
 			continuation = true // The last step still says where the walk ended.
 		}
@@ -174,7 +222,8 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 		if entry.ContinueWalk {
 			continuingTo, walkingAs = entry.WalkTarget, entry.Action
 		}
-		if entry.Action == simulation.ActionWait && len(entry.Witnessed) == 0 && len(entry.Observations) == 0 && len(entry.FirstSeen) == 0 && entry.Conversation.With == "" {
+		hasSight := counts[i] > 0 || slices.ContainsFunc(entry.FirstSeen, func(d simulation.Discovery) bool { return !folded[d.Target.Ref] })
+		if entry.Action == simulation.ActionWait && len(entry.Witnessed) == 0 && len(entry.Observations) == 0 && !hasSight && entry.Conversation.With == "" {
 			quietWaits++
 			continue
 		}
@@ -185,7 +234,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 			lines = append(lines, simulation.JournalWalkArrival(journalTown, entry.WalkArrival.Name))
 		} else if entry.Outcome != "" && !continuation && entry.Action != simulation.ActionMove && entry.Action != simulation.ActionWait {
 			lines = append(lines, simulation.JournalRemembered(journalTown, entry.Outcome))
-		} else if continuation && newDay {
+		} else if continuation && newDay && entry.Outcome != "" {
 			lines = append(lines, strings.Replace(simulation.JournalRemembered(journalTown, entry.Outcome), "I walked toward ", "I continued toward ", 1))
 		}
 		if speech := entry.Conversation; speech.With != "" {
@@ -213,7 +262,7 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 			if brief && entry.ContinueWalk && !journalTown.IsSomeone(discovery.Target.Ref) {
 				continue // Passed on the way.
 			}
-			if entry.OutcomeTarget != discovery.Target.Ref {
+			if entry.OutcomeTarget != discovery.Target.Ref && !folded[discovery.Target.Ref] {
 				lines = append(lines, rememberedSighting(discovery, false, journalTown))
 			}
 		}
@@ -224,6 +273,10 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 				describedPlace = place
 			}
 			addPassage(strings.Join(countAlike(lines, journalTown), " "), entry.DiscoveryGrid) // counted.go
+		}
+		// A tally covers the whole outing, not just the last person's location.
+		if count := counts[i]; count > 0 {
+			addPassage(journalTown.FillPhrase("journal-passers", fmt.Sprintf("I noticed %d people in passing.", count), map[string]string{"count": fmt.Sprint(count)}), "")
 		}
 	}
 	flushWaits()

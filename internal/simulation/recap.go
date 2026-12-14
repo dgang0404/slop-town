@@ -37,6 +37,7 @@ func (b *Town) recaps() bool { return b.sized() && b.MinuteClock }
 // dayRecap is the recap of one town day from a character's story.
 func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLine {
 	var today []StoryMoment
+	active := map[string]bool{}
 	for _, m := range story {
 		tick := m.Beat.Tick
 		if m.Quiet {
@@ -44,6 +45,9 @@ func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLin
 		}
 		if townDay(tick) == day && (m.Quiet || m.Mattered) && !b.knownPlaceBeat(actor, m) {
 			today = append(today, m)
+			if !m.Quiet && b.sized() && b.bigTown() {
+				active[b.partOfDay(tick)] = true
+			}
 		}
 	}
 	// The weightiest beats, if there were too many, told in order: the
@@ -78,6 +82,8 @@ func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLin
 	var lines []RecapLine
 	for i, m := range today {
 		switch {
+		case m.Quiet && active[m.Part]:
+			continue // A gap within a busy morning does not describe the whole morning.
 		case m.Quiet:
 			lines = append(lines, RecapLine{Kind: RecapQuiet, Where: b.whereWords(actor, m.Place), Part: m.Part})
 		case keep[i]:
