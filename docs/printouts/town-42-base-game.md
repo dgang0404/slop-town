@@ -4,10 +4,10 @@
 
 The base game, with no mod, in a large town of 159 people: the town's routines, errands, talk and hobbies, and the narrator telling the player's story. Nobody dies. **Played again live on 13 December 2026**, when new games became large towns (the owner's decision: real games have 150 people or more). Before, this printout was the seed-42 village of 10.
 
-On the first morning the player, Oskar Novak, greets the porter, looks in the bakery's cupboard and waters the dry mint planter. A shop assistant at the bakery, Hassan Bianchi, takes the egg question in good part ("Odd or not, they're lovely. I could eat one now."). Waiting until noon on Honeysuckle Row, 54 people pass the bakery, told in one line with the list below it. The player walks to the café on Hollyhock Lane, where the waiter Mira Murphy has seen her colleague out and about. Back at the bakery the mint has new leaves by one o'clock. The player harvests a sprig and gives it to the clerk, who passes on that the baker checked in on the porter, who said she was having a hard time. Evening comes with the street still busy, then home, sleep, and the player wakes hungry, takes a bacon egg from the laying coop and eats it.
+On the first morning the player, Oskar Novak, greets the porter, looks in the bakery's cupboard and waters the dry mint planter. A shop assistant at the bakery, Hassan Bianchi, takes the egg question in good part ("Odd or not, they're lovely. I could eat one now."). Waiting until noon on Honeysuckle Row, 55 people pass the bakery, told in one line with the list below it. The player walks to the café on Hollyhock Lane, where the waiter Mira Murphy has seen her colleague out and about. Back at the bakery the mint has new leaves by one o'clock. The player harvests a sprig and gives it to the clerk, who passes on that the baker checked in on the porter, who said she was having a hard time. Evening comes with the street still busy, then home, sleep, and the player wakes hungry, takes a bacon egg from the laying coop and eats it.
 
 Three things were fixed while playing it, in the terminal (`cmd/sloptown`), and none changes any other printout:
-- **A long wait on a busy street.** It used to give each passer-by a line of their own, about fifty of them before noon. When more than eight people pass during one wait, they're now told in one line, "While you wait, you notice 54 people.", with each person listed once, where the first was noticed. Played live, only that line shows, with "Type “sights 1” for the full list". A printout shows the list.
+- **A long wait on a busy street.** It used to give each passer-by a line of their own, about fifty of them before noon. When more than eight people pass during one wait, they're now told in one line, "While you wait, you notice 55 people.", with each person listed once, where the first was noticed. Played live, only that line shows, with "Type “sights 1” for the full list". A printout shows the list.
 - **People coming and going.** When more than three people draw closer or move away in one turn, only those coming within about three squares are told. `look` tells the rest.
 - **New games.** `town -play` with no size and none of the practice options now makes a large town; `-town bakery` gives the practice bakery as before.
 
@@ -20,6 +20,8 @@ Found while playing, not yet fixed:
 **Recorded again on 13 December 2026** from the same commands, after the menu work was merged ([terminal plan](../plans/terminal.md)): “What can I do here?” now groups what can be done, with the ten kinds of egg folded into “the eggs in the laying coop…”, and a reply no longer repeats “What do you say?” and the hints under its short menu.
 
 **Recorded again on 13 December 2026** from the same commands, after the first supply chain came in ([supply chains](../plans/supply-chains.md)): businesses supply each other, and their helpers and the bakery's hands carry the deliveries down the street. Waiting on Honeysuckle Row, the player sees “Hassan Bianchi carrying a basket of bread” (for the school), “Ivan Delacroix carrying a parcel of books” (for the library) and “Jonas Garcia carrying a box of nails” (for the carpenter). The carriers' walks change a few of who passes.
+
+**Recorded again on 13 December 2026** from the same script. The Going list now includes the sports field. A longer game of cricket changes who passes the bakery later in the day and the following morning. The conversations and the mint errand play out as before.
 
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
@@ -71,7 +73,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > what can I do here?
 Available actions
-  Going: go north, go south, go west, go home, go into the bakery
+  Going: go north, go south, go west, go home, go into the bakery, go to the field
   People
     walk to, examine: the clerk, the guest, the porter
   Things
@@ -549,7 +551,8 @@ While you wait, you notice 29 people.
   • Maya Kaur to the south, a familiar face (married to Marcus Kaur, a trans woman).
   • Rahul Lindqvist comes back into view, to the south.
   • Oskar Haddad to the south, a familiar face.
-  • Inside the bakery: the baker, the porter, Julia Achterberg, Oluwaseun Bianchi, Maya Featherstone, Oluwaseun Garcia, and Ivan Garcia.
+  • Inside the bakery: the baker, the porter, Julia Achterberg, Maya Featherstone, Oluwaseun Garcia, and Ivan Garcia.
+  • To the south: Luis Moreau.
   • Isolde Reyes goes out of sight.
 
 > examine the mint planter
@@ -606,7 +609,7 @@ Cancelled.
 > wait until evening
 
 You wait.
-While you wait, you notice 52 people.
+While you wait, you notice 50 people.
   • Saffron Johansson to the south, a familiar face.
   • Wei Zielinski to the south, a familiar face (Tomas Zielinski's child).
   • Isolde Farah to the south, a familiar face (Alma Farah's child).
@@ -636,11 +639,10 @@ While you wait, you notice 52 people.
   • Aisha Featherstone to the south, a familiar face (married to Rosa Featherstone, a man).
   • Ruth Reyes comes back into view, to the south.
   • Malik Johansson to the south, a familiar face.
-  • Oluwaseun Bianchi comes back into view, to the north.
   • Emeka Delacroix to the south, a familiar face (the police constable at the police station).
-  • Oluwaseun Garcia comes back into view, to the north.
   • Wren Adeyemi to the south, a familiar face (married to Isolde Adeyemi, a nonbinary person).
   • Ivan Garcia comes back into view, to the north.
+  • Oluwaseun Garcia comes back into view, to the north.
   • Thaddeus Zielinski comes back into view, to the south.
   • Nadia Garcia to the south, a familiar face (Oluwaseun Garcia's child).
   • Isolde Lindqvist to the south, a familiar face (Nadia Lindqvist's child).
@@ -655,14 +657,15 @@ While you wait, you notice 52 people.
   • Malik Castillo to the south, a familiar face.
   • Julia Achterberg comes back into view, to the north.
   • Ottilie Lopez to the south, a familiar face.
-  • Luis Moreau comes back into view, to the south.
   • Diego Farah comes back into view, to the south.
   • Aisha Mensah comes back into view, to the south.
   • Noah Bianchi comes back into view, to the south.
   • To the north: the baker and the porter.
 It is evening now.
-  • To the south: Wei Bianchi, Malik Castillo, Pablo Nakamura, Mei Haddad, and Ottilie Lopez.
+  • To the south: Wei Bianchi, Malik Castillo, Pablo Nakamura, and Mei Haddad.
+  • Tomas Abebe moves farther away.
   • Lucia Reyes moves farther away.
+  • Sofia Abebe moves farther away.
 
 > time
 Day 1 of spring, year 1, 17:00 (evening).
@@ -692,7 +695,7 @@ While you wait, you notice 36 people.
   • Dev Lindqvist comes back into view, to the south.
   • Nadia Garcia comes back into view, to the north.
   • Oluwaseun Tanaka comes back into view, to the south.
-  • Luis Moreau comes back into view, to the north.
+  • Ottilie Lopez comes back into view, to the north.
   • Ingrid Delacroix comes back into view, to the north.
   • Daniel Reyes comes back into view, to the south.
   • Leopold Yilmaz comes back into view, to the south.
@@ -753,7 +756,7 @@ It is morning now.
 You go out onto the street.
   • To the south: the guest and Leila Garcia.
   • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: Kai Sato, Xiomara Achterberg, Isolde Farah, Fatima Garcia, and Hassan Bianchi.
+  • Inside the bakery: Kai Sato, Xiomara Achterberg, Fatima Garcia, and Hassan Bianchi.
   • Leila Garcia's eyes have brightened.
   • Fatima Garcia is smiling.
   • Hassan Bianchi's eyes have brightened.
@@ -761,7 +764,7 @@ You go out onto the street.
 > look
 You are on Honeysuckle Row.
 You're hungry.
-  • Inside the bakery: the bakery phone, the prep bench, Kai Sato, Xiomara Achterberg, Isolde Farah, Fatima Garcia, and Hassan Bianchi.
+  • Inside the bakery: the bakery phone, the prep bench, Kai Sato, Xiomara Achterberg, Fatima Garcia, and Hassan Bianchi.
   • To the east: the open painted door.
   • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
   • To the south: the open painted food basket, the guest, the open laying coop, the street phone, and Leila Garcia.
@@ -772,24 +775,24 @@ You're hungry.
   • Leila Garcia's eyes have brightened.
   • Fatima Garcia is smiling.
   • Hassan Bianchi's eyes have brightened.
-  • Familiar faces: the guest, the baker, the porter, Kai Sato, Xiomara Achterberg (a shop assistant at the bakery), Isolde Farah (Alma Farah's child), Leila Garcia (Oluwaseun Garcia's child), Fatima Garcia (Oluwaseun Garcia's child), and Hassan Bianchi (a shop assistant at the bakery).
+  • Familiar faces: the guest, the baker, the porter, Kai Sato, Xiomara Achterberg (a shop assistant at the bakery), Leila Garcia (Oluwaseun Garcia's child), Fatima Garcia (Oluwaseun Garcia's child), and Hassan Bianchi (a shop assistant at the bakery).
 
-. .                 #   ?      .
-Y @                 /aa *aaaaa T
-. T                 #   ?      .
-. .                 ?   ?      ?
-+ .                 ?   ?      ?
-? a                 ?   ?      ?
-? .                 ?   ?      ?
-? .                 ?   ?      ?
-? .                 ?   ?      ?
-? .                 ?   ?      ?
-? .                 ?   ?      ?
-? .                 ?   ?      ?
-? .                 ?   ?      ?
-? .                 ?   ?      ?
-? ****************c ?   ?      ?
-? c*a               ?   ?      ?
+. .                 #   ?     .
+Y @                 /aa *aaaa T
+. T                 #   ?     .
+. .                 ?   ?     ?
++ .                 ?   ?     ?
+? a                 ?   ?     ?
+? .                 ?   ?     ?
+? .                 ?   ?     ?
+? .                 ?   ?     ?
+? .                 ?   ?     ?
+? .                 ?   ?     ?
+? .                 ?   ?     ?
+? .                 ?   ?     ?
+? .                 ?   ?     ?
+? ****************c ?   ?     ?
+? c*a               ?   ?     ?
 
 > walk to the laying coop
 
@@ -812,9 +815,8 @@ You crack open the bacon egg and eat the rashers of bacon inside. You hear a kno
 > wait until noon
 
 You wait.
-While you wait, you notice 59 people.
+While you wait, you notice 58 people.
   • Ahmed Kim comes back into view, to the southwest. Ahmed Kim has a small smile at the corners of their mouth.
-  • Isolde Farah comes back into view, to the north.
   • Felipe Johansson comes back into view, to the southwest.
   • Fatima Cohen comes back into view, to the north.
   • Rahul Lindqvist comes back into view, to the southeast.

@@ -10,6 +10,8 @@ This is one of [the printouts of mods stacking](README.md). **Recorded again on 
 
 **Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
 
+**Recorded again on 13 December 2026** from the same script. The Going list now includes the sports field.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
 ```
@@ -54,7 +56,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > what can I do here?
 Available actions
-  Going: go north, go south, go west, go home, go into the bakery, go into the greengrocer's
+  Going: go north, go south, go west, go home, go into the bakery, go into the greengrocer's, go to the field
   People
     walk to, examine: the clerk, the guest, the porter
   Things
@@ -132,7 +134,7 @@ y aa / @* T
 
 > what can I do here?
 Available actions
-  Going: go north, go east, go south, go west, go home, go out to the street
+  Going: go north, go east, go south, go west, go home, go out to the street, go to the field
   People
     walk to, examine: the baker, the porter
   Things
@@ -449,7 +451,7 @@ You find the mint planter putting out new leaves, a brass watering spout over th
 
 > what can I do here?
 Available actions
-  Going: go north, go east, go south, go west, enter the bakery, go home, go into the bakery, go into the greengrocer's
+  Going: go north, go east, go south, go west, enter the bakery, go home, go into the bakery, go into the greengrocer's, go to the field
   People
     walk to, examine: the clerk, the guest, the baker, the porter
     examine, greet, talk to: Anwen Popescu

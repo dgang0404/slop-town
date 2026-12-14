@@ -100,6 +100,7 @@ func TestTownsfolk(t *testing.T) {
 		sized.Values = nil // In a sized town, the four hold values, like everyone (values.go).
 		sized.Goal = ""    // And in a sized town a life goal (goals.go).
 		sized.Fighting = 0 // And in a sized town a fighting stat (master.go).
+		sized.Spare = 0    // Only adults in a sized town have a poker reserve (holdem.go).
 		if e.Kind == Actor && id != "town/player" && !reflect.DeepEqual(e, sized) {
 			t.Fatal("a bigger town changed", id)
 		}

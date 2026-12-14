@@ -159,8 +159,9 @@ func pokerDeck() []string {
 
 func (b *Town) shufflePoker(g *HoldemTable) {
 	deck := pokerDeck()
+	key := fmt.Sprintf("poker/shuffle/%s/%d", g.Place, b.now)
 	for i := len(deck) - 1; i > 0; i-- {
-		j := int(seededSample(b.Seed, "poker/shuffle/"+g.Place, uint64(i)) % uint64(i+1))
+		j := int(seededSample(b.Seed, key, uint64(i)) % uint64(i+1))
 		deck[i], deck[j] = deck[j], deck[i]
 	}
 	g.Deck = deck
@@ -250,7 +251,7 @@ func (b *Town) offerPoker(id string) (spatialEffect, *actionFailure) {
 			continue
 		}
 		if !b.acceptsEuchre(other) {
-			refused = append(refused, b.fillPhrase("poker-no", "{name} says, “Not just now.”", map[string]string{"name": b.theName(other)}))
+			refused = append(refused, b.fillPhrase("poker-no", "{name} says, “Not just now.”", map[string]string{"name": capitalized(b.theName(other))}))
 			continue
 		}
 		yes = append(yes, other)
@@ -691,7 +692,7 @@ func (b *Town) pokerHeard(viewer string, e Event) string {
 		return ""
 	}
 	at := b.Entities[viewer].Placement.Cell
-	if at.FloorID == g.Cell.FloorID && manhattanDistance(at, g.Cell) <= footballSeeReach {
+	if view, err := b.sightOf(e.Scope, viewer); err == nil && b.Entities[viewer].aware() && view.hasTarget(e.ActorID) && manhattanDistance(at, g.Cell) <= footballSeeReach {
 		return g.Public
 	}
 	if b.withinEarshot(viewer, g.Cell, footballHearReach) {
@@ -708,13 +709,17 @@ func (b *Town) validPoker() error {
 	if !b.sized() || g.Phase != "bet" || len(g.Seats) < 2 || len(g.Seats) > 6 || len(g.Hole) != len(g.Seats) {
 		return fmt.Errorf("invalid poker")
 	}
+	n := len(g.Seats)
+	if len(g.Purse) != n || len(g.Folded) != n || len(g.Paid) != n {
+		return fmt.Errorf("invalid poker seats")
+	}
 	seen := map[string]bool{}
 	for i, id := range g.Seats {
 		if id == "" || seen[id] || b.Entities[id].Kind != Actor || len(g.Hole[i]) != 2 {
 			return fmt.Errorf("invalid poker")
 		}
 		seen[id] = true
-		if b.Entities[id].Spare < spareReserve {
+		if b.Entities[id].Spare < spareReserve || g.Purse[i] != b.Entities[id].Spare {
 			return fmt.Errorf("invalid poker stake for %q", id)
 		}
 	}

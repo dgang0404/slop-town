@@ -1615,7 +1615,7 @@ INSERT INTO pattern VALUES
  ('cricket-bowled','{other} is bowled.'),
  ('cricket-catch','{name} catches it.'),
  ('cricket-end','The game ends with {who} ahead, {score}.'),
- ('cricket-level','The game ends level.'),
+ ('cricket-level','The game ends level, {score} each.'),
  ('cricket-hear','You hear a bat and a ball.'),
  ('fail-cricket','Nobody here is free for a game.'),
  ('field-head','You head for the sports field.'),

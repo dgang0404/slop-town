@@ -78,31 +78,22 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	player := b.playerID()
-	var other string
-	for id, e := range b.Entities {
-		if id != player && e.Kind == Actor && !b.isChild(id) && b.canStake(id) {
-			other = id
-			break
-		}
-	}
-	if other == "" {
-		t.Fatal("nobody can spare a stake")
-	}
+	other := "town/guest" // A seated adult at the second table.
 	for id, e := range b.Entities {
 		if e.Kind == Actor && !b.isChild(id) && (e.Spare < spareReserve || e.Spare > spareReserve+8) {
 			t.Fatal("purse", id, e.Spare)
 		}
 	}
-	withTraits(b, other, func(e *SpatialEntity) {
-		e.Warm, e.Outgoing = 10, 10
-		e.Spare = spareReserve + 4
-	})
+	withTraits(b, other, func(e *SpatialEntity) { e.Spare = spareReserve + 4 })
 	withTraits(b, player, func(e *SpatialEntity) { e.Spare = spareReserve + 4 })
 	at := b.Entities[other].Placement.Cell
 	moveTo(b, player, Placement{Cell: at})
-	// Put a table under them if the square has none in reach.
+
 	if _, _, ok := b.cardTable(player); !ok {
-		t.Skip("this village start has no table in reach of that person")
+		t.Fatal("missing second table")
+	}
+	for b.now < 100 && !b.acceptsEuchre(other) {
+		b.now++
 	}
 	before := b.Entities[player].Spare
 	effect, fail := b.planPoker(player, "")
@@ -110,7 +101,7 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 		t.Fatal(fail, effect.message)
 	}
 	g := effect.payload.Poker
-	if g.seatOf(player) < 0 || strings.Contains(effect.message, cardWord(g.Hole[g.seatOf(other)][0])) {
+	if g.seatOf(player) < 0 || g.seatOf(other) < 0 || strings.Contains(effect.message, cardWord(g.Hole[g.seatOf(other)][0])) {
 		t.Fatal("the other hand is on the page", effect.message)
 	}
 	for i := range g.Purse {
@@ -122,8 +113,10 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 	if b.Entities[player].Spare >= before {
 		t.Fatal("the ante did not leave the purse", before, b.Entities[player].Spare)
 	}
-	if !restores(t, b, c) {
-		t.Fatal("a hand doesn't restore")
+	if data, err := b.Snapshot(); err != nil {
+		t.Fatal(err)
+	} else if _, err := RestoreTown(data, "town", c.clock); err != nil {
+		t.Fatal(err)
 	}
 	for range 12 {
 		if b.Poker == nil || b.Poker.Phase == "over" {
@@ -140,6 +133,9 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 			t.Fatal(fail.message)
 		}
 		b.installPoker(effect.payload.Poker, b.now)
+	}
+	if b.Poker != nil {
+		t.Fatal("hand did not finish")
 	}
 	if b.Entities[player].Spare < spareReserve || b.Entities[other].Spare < spareReserve {
 		t.Fatal("someone was spent out", b.Entities[player].Spare, b.Entities[other].Spare)
@@ -187,5 +183,55 @@ func TestCricketFollowsNature(t *testing.T) {
 	}
 	if fours(1) >= fours(10) {
 		t.Fatal("boundary", fours(1), fours(10))
+	}
+}
+
+func TestCricketSoloWicket(t *testing.T) {
+	c := townOf(t, 42, TownVillage, 0, nil)
+	b := c.town
+	g := &CricketMatch{Sides: [2][]string{{player}, {"town/guest"}}}
+	b.beginCricket(g, 1)
+	b.cricketNextBatter(g)
+	if g.Striker != "town/guest" || g.Bowler != player {
+		t.Fatal("a wicket should change ends")
+	}
+	balls := 0
+	for g.Phase == "play" && balls <= cricketBallsMax {
+		g = b.cricketBall(g, g.Next).payload.Cricket
+		balls++
+	}
+	if balls < cricketBallsMin || balls > cricketBallsMax || g.Phase != "over" {
+		t.Fatal("balls", balls)
+	}
+}
+
+// An invitation is optional. Both answers have to be offered by the menu.
+func TestCricketMenuAnswers(t *testing.T) {
+	for _, answer := range []string{"yes", "no"} {
+		c := townOf(t, 42, TownVillage, 0, nil)
+		b := c.town
+		end, _ := b.sportsField()
+		other := b.TownsfolkID(1)
+		for _, id := range []string{player, other} {
+			moveTo(b, id, Placement{Cell: end})
+		}
+		b.Cricket = &CricketMatch{Place: "field", Cell: end, Phase: "ask", Asked: player, AskUntil: 4, Sides: [2][]string{{other}, nil}}
+		options, err := c.AvailableActions(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, option := range options {
+			if option.Action == ActionCricket && option.Args.Body == answer {
+				found = true
+				r := c.Submit(player, spatialProposal(c, "reply", option.Action, option.Args))
+				if r.Status != "accepted" || c.town.inCricket(player) != (answer == "yes") || !restores(t, c.town, c) {
+					t.Fatal(answer, r.Message, c.town.Validate())
+				}
+			}
+		}
+		if !found {
+			t.Fatal("missing cricket answer", answer)
+		}
 	}
 }

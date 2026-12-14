@@ -152,6 +152,9 @@ func (b *Town) hasSpace(space string) bool {
 func (b *Town) arrivedFor(p Proposal, actorID string) bool {
 	at := b.Entities[actorID].Placement.Cell
 	p.Args.Target = b.resolveWorkplace(p.Args.Target)
+	if p.Action == ActionGoField {
+		return b.onField(actorID)
+	}
 	if p.Action == ActionGoHome {
 		return b.atHome(at)
 	}

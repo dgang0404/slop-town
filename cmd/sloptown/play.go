@@ -437,6 +437,22 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			n.number = i
 		} else {
+			// The numbers printed with a hand follow the available poker moves.
+			if n, err := strconv.Atoi(line); err == nil && n > 0 {
+				choices, err := s.available()
+				if err != nil {
+					return err
+				}
+				for _, option := range choices {
+					if option.Action == simulation.ActionPoker && option.Args.Body != "" {
+						n--
+						if n == 0 {
+							input, line = actionCommand(option), actionCommand(option)
+							break
+						}
+					}
+				}
+			}
 			action, args, err := parsePlayAction(input, line)
 			if action == simulation.ActionGreet || action == simulation.ActionSpeak && args.Speech == simulation.NewsLine {
 				args.Said = said

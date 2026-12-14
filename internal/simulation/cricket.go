@@ -227,7 +227,7 @@ func (b *Town) cricketAnswers(id string, tick int64, askPlayer bool) (yes, refus
 			continue
 		}
 		if !b.acceptsFootball(other, tick) {
-			refused = append(refused, b.fillPhrase("cricket-refused", "{name} says, “Not this time.”", map[string]string{"name": b.theName(other)}))
+			refused = append(refused, b.fillPhrase("cricket-refused", "{name} says, “Not this time.”", map[string]string{"name": capitalized(b.theName(other))}))
 			continue
 		}
 		yes = append(yes, other)
@@ -363,7 +363,7 @@ func (b *Town) cricketGatherChance(id string) int {
 func (b *Town) gatherCricket(id string, tick int64) spatialEffect {
 	player := b.playerID()
 	playerNear := b.onField(player) && b.footballFree(player, tick) && b.knowsForTalk(id, player)
-	yes, _ := b.cricketAnswers(id, tick, playerNear)
+	yes, _ := b.cricketAnswers(id, tick, true)
 	if len(yes) == 0 && !playerNear {
 		return spatialEffect{}
 	}
@@ -488,7 +488,8 @@ func (b *Town) cricketNextBatter(g *CricketMatch) {
 			return
 		}
 	}
-	g.Striker = ""
+	// With one batter on a side, a wicket hands the bat to the bowler.
+	g.Striker, g.Bowler = g.Bowler, g.Striker
 }
 
 func (b *Town) finishCricket(g *CricketMatch, tick int64, line string) spatialEffect {
@@ -503,7 +504,7 @@ func (b *Town) finishCricket(g *CricketMatch, tick int64, line string) spatialEf
 
 func (b *Town) cricketScore(g *CricketMatch) string {
 	if g.Runs[0] == g.Runs[1] {
-		return b.phrase("cricket-level", "The game ends level.")
+		return b.fillPhrase("cricket-level", "The game ends level, {score} each.", map[string]string{"score": strconv.Itoa(g.Runs[0])})
 	}
 	ahead := 0
 	if g.Runs[1] > g.Runs[0] {

@@ -20,6 +20,8 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 
 **Recorded again on 13 December 2026** from the same commands, after long lists fold ([terminal plan](../plans/terminal.md)): the seven kinds of egg in the laying coop are one entry, “the eggs in the laying coop…”, which `actions eggs` opens. The rest of the day is unchanged.
 
+**Recorded again on 13 December 2026** from the same script. The Going list now includes the sports field.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
@@ -62,7 +64,7 @@ Enter one command per line. Ask “What can I do here?” for choices, type help
 
 > what can I do here?
 Available actions
-  Going: go north, go south, go west, go home, go into the confectionery
+  Going: go north, go south, go west, go home, go into the confectionery, go to the field
   People
     walk to, examine: the clerk, the guest
     examine, greet, talk to, give my number to: the salesperson

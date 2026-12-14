@@ -257,6 +257,12 @@ Intellect and a hidden cards skill change how often someone bets, calls or folds
 
 Townsfolk can start a hand when the player is not at the table, so a game of euchre the player is waiting on is left alone. The same rules apply to the player and to everyone else. A hand in progress saves and restores. A bad hand, or a purse spent below the reserve, does not load.
 
+**For the owner** — Should poker stakes stay an abstract spare amount, become real owned items, or wait for money? The hidden `Spare` amount stays as it was until that decision.
+
+**Checks on 13 December 2026.** In a large seed 42 town on easy, the player walked south twice and used the Your time menu. The clerk and guest declined the first hand. The clerk joined the second. Using the arrows and Enter, Oskar checked, called and won with a straight. Separate hands covered bet, fold and answering by number. The terminal named only Oskar’s own cards and the public board. No purse balance or skill appeared. The shuffle now varies by turn, and a spectator needs sight of the speaker for the public account.
+
+The focused tests cover hand rankings, the reserve, private cards, restoring the hand and seeded career leans including the baker exception. The original poker test could skip the table or create an invalid outgoing level. It now uses the seated guest and waits for a willing turn.
+
 ## Step 11 — cricket on the sports field
 
 The sports field is the open ground at the far end of the street, the same place a kickabout already uses. It is not a new row of the map and not a new resident. `go to the field` walks there, one step at a time, and sits on the Going line. A kickabout at that end is named as the field: “On the sports field, Oskar Novak kicks a ball about with Kenji Moreau.” A kickabout outside a shop is unchanged.
@@ -267,4 +273,10 @@ A careful batter usually blocks. An easygoing one usually swings. Either can sti
 
 Townsfolk start a game in the evening or on a day off, and only when they are already on the field, at about half the chance of a kickabout. Anyone asked can say no. Someone who is not there misses it. The same rules apply to the player and to townsfolk. A game in progress saves and restores. A bad phase, or the same person on both sides, does not load.
 
+**Checks on 13 December 2026.** On the same seed and size, Go → go to the field now finishes the trip. Your time → cricket started a match with Clara Morales. Waiting through the menu gave five balls and a level finish, 0 each. A catch on the first ball used to end a two-person game. The two now swap roles after a wicket. A nearby player can no longer be signed up automatically. Tests cover both menu answers to an invitation, restoring play, batting choices and match length. I reviewed the spoken lines as terminal text. I did not run a screen reader.
 
+Replayed all 18 scripts in `docs/printouts`. Recorded `town-11-ordinary-day`, `town-42-magic` and `town-42-base-game` again for the field command. The large base game also has different passers-by and a changed bakery scene after cricket. The other 15 matched. The README smoke hash stayed `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5` twice.
+
+The merged word list starts with main’s database. All 1,506 pattern IDs are present and SQLite’s quick check passed. Existing syntax errors in the older SQL rows prevent executing that file in one pass, so the missing patterns were imported individually.
+
+`go vet ./...` passed. The full `GOTMPDIR=$HOME/.cache/slop-gotmp go test -p 1 -timeout=60m ./...` run had one failure. `TestTownsfolk` compared the clerk with a practice-world clerk without accounting for the sized town’s `Spare` field. Excluding that field from this comparison left every other field matching. After that test-only change, vet and all seven focused tests passed, including the comparison and both cricket invitation answers. The full suite was not repeated after the test correction.
