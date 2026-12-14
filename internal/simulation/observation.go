@@ -448,6 +448,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		}
 	}
 	slices.Sort(nearby)
+	var people []seenPerson
 	for _, id := range nearby {
 		if id == actorID {
 			continue
@@ -552,7 +553,11 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			continue // A shop's counter: a small pile on the map (shops.go).
 		}
 		*tile = strings.TrimPrefix(*tile, ".") + glyph
+		if e.Kind == Actor {
+			people = append(people, seenPerson{id: id, state: state, at: pos})
+		}
 	}
+	view.People = b.tagPeople(tiles, at, people) // map_tags.go
 	if scene != nil {
 		scene.Self = self
 		scene.MailBook = b.contactBook(actorID, ActionPost)

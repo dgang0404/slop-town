@@ -36,6 +36,8 @@ This is the third time it was played. The first time, at version 260, found five
 
 **Recorded again on 14 December 2026**, after merging the town fixes ([big town](../plans/big-town.md)) with the weather and shops: the story now looks back on a busy morning ("I spoke with the porter…"), "You head home." comes once, and the journal groups passers-by ("I noticed 31 people in passing.") and remembers who was spoken to. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
@@ -66,23 +68,24 @@ The pavements of Honeysuckle Row are still wet, and hold the sky in long grey st
   • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .                 # ? ?
-y  @                 + ? ?
-.  T                 # ? ?
-aa a                 ? ? ?
-+  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  ****************c ? ? ?
-?  c*                ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+. .                 # ? ?
+y @                 + ? ?
+. T                 # ? ?
+1 2                 ? ? ?
++ .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? ****************c ? ? ?
+? c*                ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > look
@@ -96,22 +99,23 @@ The pavements of Honeysuckle Row are still wet, and hold the sky in long grey st
   • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .                 # ? ?
-y  @                 + ? ?
-.  T                 # ? ?
-aa a                 ? ? ?
-+  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  ****************c ? ? ?
-?  c*                ? ? ?
+. .                 # ? ?
+y @                 + ? ?
+. T                 # ? ?
+1 2                 ? ? ?
++ .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? ****************c ? ? ?
+? c*                ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
 
 > go into the café
 
@@ -233,7 +237,6 @@ My journal
 
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
-“The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1
 I was on Honeysuckle Row. I walked toward the café. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
 I heard the baker check in on the porter. She said she felt fine. I heard “after closing.” I don't know who spoke.
 I was on Hollyhock Lane. The pavements of Hollyhock Lane are still wet, and hold the sky in long grey strips. The window boxes are green again, all at once.
@@ -258,7 +261,6 @@ Looking back on the day: I spoke with Esther Chowdhury. The afternoon passed qui
 
 Chapter 3 — Day 2 of spring, year 1
 
-“There is nothing either good or bad, but thinking makes it so.” — Hamlet, Act 2, Scene 2
 I waited a while.
 
 > book
@@ -266,7 +268,6 @@ The Book of a Life
 A neighbour's days in a large town of 159 on Honeysuckle Row, after As You Like It.
 
 Chapter 1 — A familiar town
-“All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
 
 Day 1 of spring, year 1
 I spoke with Esther Chowdhury. The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.

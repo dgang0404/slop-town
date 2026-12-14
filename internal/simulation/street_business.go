@@ -58,6 +58,13 @@ func (b *Town) applyStreetBusinesses(setup TownSetup) error {
 			return err
 		}
 	}
+	if setup.Bugs != nil {
+		list, details, err := setup.Bugs()
+		if err != nil {
+			return err
+		}
+		b.chooseBugs(list, details) // bugs.go
+	}
 	if setup.Content != nil {
 		b.Content.Businesses = kinds
 		return nil

@@ -157,7 +157,36 @@ With many packs, some stack better than others. Named bundles say which go toget
   - *Grown-ups only*: the grown-up pack, never in another shipped bundle.
 - **Making your own.** `newbundle ID` starts one from a template, and the [content pack guide](../content-packs.md) gets a section on bundles, so other people can make and share theirs.
 
-## Stacking (2 December 2026)
+## Mods work together (owner rule, 14 December 2026)
+
+"All the mods need to be synergistic." A mod should make others richer when they're on together, not just sit beside them. The owner's examples:
+- **Magic** helps you gain crafting abilities, helps rebuild after harsh weather, and helps with house building and crafting.
+- **Harsh weather** damages things in town: houses, shopfronts, roads and stock. That gives the **house building and construction** mod work to do, and it **disrupts the supply chains**.
+- **A house fire** mod damages a home the same way, and building, magic and neighbours' help all play into putting it right.
+- **The foodie** mod brings many three-part supply chains. One dish could need seven of them (flour, eggs, butter, herbs, fish, salt and so on), each able to break and be mended, so a storm upstream can empty a café's menu.
+
+How that works without mods knowing about each other:
+- **Mods talk through the base game's shared systems, never to each other directly.** The shared systems are:
+  - materials and the condition of things ([materials](materials.md));
+  - crafting and mending;
+  - supply chains as data ([supply chains](supply-chains.md));
+  - skills and stats;
+  - places and buildings;
+  - money;
+  - the council ([council and care](council-and-care.md));
+  - the town's story.
+  
+  A mod adds to these lists and rules. Another mod picks up what it added because it reads the same lists.
+- **So the base game needs those systems first**, general enough for mods to plug into:
+  - **Damage and condition** for buildings and things: worn, damaged, broken, burnt. Anything can cause it (weather, fire, a fight), and anything can fix it (mending, building, magic).
+  - **Crafting recipes as data**, so magic can add a way to make things and a foodie pack can add dishes.
+  - **Chains with more than one input**, so a dish waits on all its supplies.
+  - **Skills as data**, so a mod can add one, and another mod can speed it up or teach it.
+- **Agreed by the owner (14 December 2026):** the four shared systems above go in the base game. They belong with [materials](materials.md), which already plans condition, mending and crafting. Supply chains with several inputs follow on from chains as data ([supply chains](supply-chains.md)).
+- **Each mod says what it gives and what it uses:** for example, "causes damage", "mends", "adds chains", "adds recipes". Packcheck and the bundles list ([bundles](#bundles-owner-request-14-december-2026)) can then show which mods feed each other, and a bundle can be built around them.
+- **Every pair still works apart.** Harsh weather without the building mod still damages things, and they're mended the ordinary way. Magic without harsh weather still helps with crafting.
+
+
 
 The owner asked for a stacking check first: the base game, the mystery alone, the magic alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town.
 

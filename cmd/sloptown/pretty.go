@@ -5,7 +5,9 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
+	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
@@ -209,7 +211,7 @@ func tidyScene(text string, dim func(string) string) string {
 }
 
 // mapKey explains the map's symbols.
-const mapKey = "Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there."
+const mapKey = "Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there."
 
 func plural(n int, one, many string) string {
 	if n == 1 {
@@ -224,4 +226,34 @@ func lowerThe(s string) string {
 		return "the " + rest
 	}
 	return s
+}
+
+// whosWho names the numbers on the map, as the character sees them (map_tags.go):
+// "Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter".
+func whosWho(people []simulation.MapTag) string {
+	var parts []string
+	for i := 0; i < len(people); {
+		j, state := i, people[i].State
+		var names []string
+		for ; j < len(people) && people[j].Tag == people[i].Tag; j++ {
+			name := people[j].Name
+			if name != "" && unicode.IsLower(rune(name[0])) {
+				name = "the " + name // "the clerk", but "Mira Osei".
+			}
+			names = append(names, name)
+			if people[j].State != state {
+				state = ""
+			}
+		}
+		part := people[i].Tag + " " + proseList(names)
+		if state != "" {
+			part += ", " + state
+		}
+		parts = append(parts, part)
+		i = j
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return "Who's who: " + strings.Join(parts, " · ")
 }

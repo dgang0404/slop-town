@@ -25,6 +25,15 @@ import (
 //     heading; it states no fact, so it tells the player nothing they
 //     couldn't know. Packs can change the list.
 
+// quoteShakespeare is whether the narration quotes Shakespeare's lines: the
+// day's opening line, a play's line on its days, and a chapter's line in the
+// book. It doesn't (the owner, 14 December 2026): the plays give the shape
+// of people's stories, the way modern stories still carry his themes, and
+// quoted lines would read out of place and corny in an everyday town. The
+// lists stay, packs' included, for an optional Shakespearean voice if one
+// is tried later; for now none of them is shown.
+const quoteShakespeare = false
+
 // Epigraph is a line to open a day with, and where it comes from.
 type Epigraph struct{ ID, Text, Source string }
 
@@ -67,7 +76,7 @@ func (b *Town) epigraphFor(day int64) Epigraph {
 // the world's a stage…” — As You Like It, Act 2, Scene 7. Empty in a town
 // made before the narrator.
 func (b *Town) DayOpening(tick int64) string {
-	if !b.sized() || !b.MinuteClock {
+	if !quoteShakespeare || !b.sized() || !b.MinuteClock {
 		return ""
 	}
 	e := b.epigraphFor(townDay(tick))

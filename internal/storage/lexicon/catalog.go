@@ -20,6 +20,8 @@ import (
 var database []byte
 
 type wordIndex struct {
+	bugs             []catalog.Bug
+	bugDetails       []string
 	businessEntrance catalog.Duty
 	words            map[string][]string
 	patterns         map[string]string
@@ -248,6 +250,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readWares(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readBugs(ctx, conn); err != nil {
 		return nil, err
 	}
 	if err := c.readHands(ctx, conn); err != nil {
@@ -621,6 +626,47 @@ func (c *wordIndex) readWares(ctx context.Context, conn *sql.Conn) error {
 		c.wares = append(c.wares, row)
 	}
 	return rows.Err()
+}
+
+func (c *wordIndex) readBugs(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT id,kind,name,place,time,seasons,rarity,wet FROM bug ORDER BY id")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var row catalog.Bug
+		if err := rows.Scan(&row.ID, &row.Kind, &row.Name, &row.Place, &row.Time, &row.Seasons, &row.Rarity, &row.Wet); err != nil {
+			return err
+		}
+		c.bugs = append(c.bugs, row)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	words, err := conn.QueryContext(ctx, "SELECT word FROM bug_detail ORDER BY list_order")
+	if err != nil {
+		return err
+	}
+	defer words.Close()
+	for words.Next() {
+		var w string
+		if err := words.Scan(&w); err != nil {
+			return err
+		}
+		c.bugDetails = append(c.bugDetails, w)
+	}
+	return words.Err()
+}
+
+// Bugs are the creatures a town may have, and the details that set a
+// town's apart (docs/plans/bug-collecting.md).
+func Bugs() ([]catalog.Bug, []string, error) {
+	c, err := load()
+	if err != nil {
+		return nil, nil, err
+	}
+	return slices.Clone(c.bugs), slices.Clone(c.bugDetails), nil
 }
 
 // Wares are what each kind of street business sells.

@@ -138,7 +138,7 @@ func TestThePlayOpensTheDays(t *testing.T) {
 			}
 		}
 	}
-	if !stageSeen || playDays == 0 {
+	if !stageSeen || playDays != 0 { // No play's lines are quoted (narrator.go, quoteShakespeare).
 		t.Fatal("stage chapter", stageSeen, "days opened by the play", playDays)
 	}
 }
@@ -196,7 +196,7 @@ func TestRomeoAndJuliet(t *testing.T) {
 	if p, _ := townWith(t, 1, TownTown, 0, -1, nil).town.playOf(player, lovers); p.Play.ID == "romeo-and-juliet" {
 		t.Fatal("Romeo and Juliet in a town without death")
 	}
-	if len(plays) != 7 {
+	if len(plays) != 18 { // Seven, and eleven more on 14 December 2026.
 		t.Fatal(len(plays), "plays")
 	}
 }

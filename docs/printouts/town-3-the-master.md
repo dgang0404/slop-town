@@ -16,6 +16,8 @@ The martial-arts master ([law and combat, step 6, first part](../plans/law-and-c
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-3-the-master.txt](scripts/town-3-the-master.txt). To play it again:
 
 ```
@@ -47,18 +49,19 @@ The street lamps on Crumpet Street are still on, though the sky behind the roofs
   • To the southwest: the closed Moreau door.
   • Familiar faces: the clerk, the guest, and the steward.
 
-aa .                ? ? ?
-.  .                # ? ?
-y  @                + ? ?
-.  aT               # ? ?
-+  .                ? ? ?
-?  .                ? ? ?
-?  .                ? ? ?
-?  c*               ? ? ?
-?  ***************c ? ? ?
-?  .                ? ? ?
-?  .                ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+2 .                ? ? ?
+. .                # ? ?
+y @                + ? ?
+. 1T               # ? ?
++ .                ? ? ?
+? .                ? ? ?
+? .                ? ? ?
+? c*               ? ? ?
+? ***************c ? ? ?
+? .                ? ? ?
+? .                ? ? ?
+Who's who: 1 the steward · 2 the clerk and the guest, sitting at the table
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > time
@@ -121,17 +124,18 @@ The street lamps on Crumpet Street are still on, though the sky behind the roofs
   • Julia Murphy's eyes have brightened.
   • Familiar faces: the clerk, the guest, the cook, the steward, Julia Murphy (married to Sven Murphy, a trans woman), and Lucia Johansson (the cobbler at the cobbler's).
 
-aa .                ? ? ?
-.  .                ? ? ?
-?  aa               ? ? ?
-?  T                ? ? ?
-?  .                ? ? ?
-+  a                + ? ?
-+  @                + ? ?
-+  c*a              + ? ?
-?  ***************c ? ? ?
-?  .                ? ? ?
-?  .                ? ? ?
+4 .                ? ? ?
+. .                ? ? ?
+? 3                ? ? ?
+? T                ? ? ?
+? .                ? ? ?
++ 2                + ? ?
++ @                + ? ?
++ c*1              + ? ?
+? ***************c ? ? ?
+? .                ? ? ?
+? .                ? ? ?
+Who's who: 1 Julia Murphy · 2 Lucia Johansson · 3 the cook and the steward · 4 the clerk and the guest, sitting at the table
 
 > train with julia murphy
 “Not now,” says Julia Murphy. “I'm busy.”
@@ -197,17 +201,18 @@ A bright, rinsed morning. The gutters on Crumpet Street are still running from t
   • To the west: the closed Zielinski door.
   • Familiar faces: the clerk and the guest.
 
-aa .                ? ? ?
-.  .                ? ? ?
-?  .                ? ? ?
-?  T                ? ? ?
-?  .                ? ? ?
-+  .                + ? ?
-+  @                + ? ?
-+  c*               + ? ?
-?  ***************c ? ? ?
-?  .                ? ? ?
-?  .                ? ? ?
+1 .                ? ? ?
+. .                ? ? ?
+? .                ? ? ?
+? T                ? ? ?
+? .                ? ? ?
++ .                + ? ?
++ @                + ? ?
++ c*               + ? ?
+? ***************c ? ? ?
+? .                ? ? ?
+? .                ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table
 
 > s
 
@@ -304,9 +309,9 @@ The pavements of Crumpet Street are still wet, and hold the sky in long grey str
   • To the west: the closed Zielinski door.
   • Familiar faces: the guest, the cook, and the steward.
 
-a .                ? ? ?
+2 .                ? ? ?
 . .                ? ? ?
-? aa               ? ? ?
+? 1                ? ? ?
 ? T                ? ? ?
 ? .                ? ? ?
 + .                + ? ?
@@ -315,6 +320,7 @@ a .                ? ? ?
 ? ***************c ? ? ?
 ? .                ? ? ?
 ? .                ? ? ?
+Who's who: 1 the cook and the steward · 2 the guest, sitting at the table
 
 > s
 
@@ -334,7 +340,6 @@ My journal
 
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
-“There is nothing either good or bad, but thinking makes it so.” — Hamlet, Act 2, Scene 2
 You find yourself longing to understand more than you do.
 I was on the street. The street lamps on Crumpet Street are still on, though the sky behind the roofs has gone the colour of weak tea. I saw a bakeshop phone inside the bakeshop. I saw the clerk sitting at the table to the northwest. I saw an open painted door to the east. I saw a nugget egg in the laying coop. I saw a pot pie egg in the laying coop. I saw three sausage eggs in the laying coop. I saw a ham egg in the laying coop. I saw a pork chop egg in the laying coop. I saw four roast duck eggs in the laying coop. I saw four duck pancake eggs in the laying coop. I saw an open wooden food basket to the south. I saw the guest sitting at the table to the northwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the cook inside the bakeshop. I saw the steward here. I saw a prep bench inside the bakeshop. I saw a carrot in the wooden food basket. I saw a street phone to the south. I saw Arjun Blackwood to the south. I saw the closed Moreau door to the southwest.
 I waited a while.
@@ -355,7 +360,7 @@ A bright, rinsed morning. The gutters on Crumpet Street are still running from t
 I waited a while.
 I saw the closed door of the greengrocer's to the southwest. I saw the closed door of the police station to the southeast.
 
-Chapter 2 — Home shores
+Chapter 2 — Kindness from strangers
 
 I was in Sven Murphy's home, at 8 Crumpet Street. I knocked on the Murphy door. I saw Sven Murphy to the east. I saw a closed cupboard to the southeast. I saw a photograph to the southeast. I saw a settee to the south.
 I was on the street. I went out onto the street. A bright, rinsed morning. The gutters on Crumpet Street are still running from the night. I saw Aisha Sato here.
@@ -374,7 +379,6 @@ Looking back on the day: I went to 8 Crumpet Street for the first time. Sven Mur
 
 Chapter 3 — Day 2 of spring, year 1
 
-“We are such stuff as dreams are made on, and our little life is rounded with a sleep.” — The Tempest, Act 4, Scene 1
 You find yourself longing to understand more than you do.
 I waited a while.
 I was hungry. I was exhausted.

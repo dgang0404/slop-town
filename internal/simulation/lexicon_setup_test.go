@@ -43,6 +43,7 @@ func townCatalog(setup TownSetup) TownSetup {
 	}
 	if setup.Wares == nil {
 		setup.Wares = lexicon.Wares
+		setup.Bugs = lexicon.Bugs
 	}
 	return setup
 }

@@ -21,6 +21,8 @@ The mystery's outcomes with the law ([law and combat, step 5](../plans/law-and-c
 
 **Recorded again on 14 December 2026** from the same commands, after shops were added ([money](../plans/money.md), step 2): an open shop's wares are on its counter, counted ("three bags of apples"), and `look` there says what's for sale and the prices. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-the-culprit-taken.txt](scripts/town-42-the-culprit-taken.txt). To play it again:
 
 ```
@@ -50,19 +52,20 @@ The pavements of Honeysuckle Row are still wet, and hold the sky in long grey st
   • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .             # ? ?
-y  @             + ? ?
-.  T             # ? ?
-aa a             ? ? ?
-+  c*            ? ? ?
-?  ************c ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+. .             # ? ?
+y @             + ? ?
+. T             # ? ?
+1 2             ? ? ?
++ c*            ? ? ?
+? ************c ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > time
@@ -177,9 +180,10 @@ For sale here: a bag of apples, 2 chits; a bunch of carrots, 2 chits; a punnet o
   • Familiar face: Caspian Osei (the greengrocer at the greengrocer's).
 
 ? #   #   ? ?
-# @a* *** . #
+# @1* *** . #
 # .   .   . #
 ? #   #   # ?
+Who's who: 1 Caspian Osei
 
 > time
 Day 2 of spring, year 1, 8:04 (morning).
@@ -235,9 +239,10 @@ You're hungry. You're exhausted.
   • Familiar faces: Julia Achterberg (the police constable at the police station) and Caspian Osei (the greengrocer at the greengrocer's).
 
 ? #   # ? ?
-# @Ta * a #
+# @T1 * 2 #
 # .   . . #
 ? #   # # ?
+Who's who: 1 Julia Achterberg · 2 Caspian Osei
 
 > greet julia achterberg
 
@@ -248,7 +253,6 @@ My journal
 
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
-“By the pricking of my thumbs, something wicked this way comes.” — Macbeth, Act 4, Scene 1
 I was on the street. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. I saw a bakery phone inside the bakery. I saw the clerk sitting at the table to the southwest. I saw an open painted door to the east. I saw a hamburger egg in the laying coop. I saw two meatball eggs in the laying coop. I saw five ham eggs in the laying coop. I saw four lamb chop eggs in the laying coop. I saw an open painted food basket to the south. I saw the guest sitting at the table to the southwest. I saw an open laying coop to the south. I saw the closed door of the greengrocer's to the southwest. I saw a dry mint planter to the west. I saw the baker inside the bakery. I saw the porter to the south. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw Caspian Osei to the south.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
@@ -300,7 +304,6 @@ Looking back on the day: The day passed quietly. I saw Lina Rossi fall. The nigh
 
 Chapter 2 — Day 2 of spring, year 1
 
-“One touch of nature makes the whole world kin.” — Troilus and Cressida, Act 3, Scene 3
 I waited.
 I waited a while.
 I waited a while.

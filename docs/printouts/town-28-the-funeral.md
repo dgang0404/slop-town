@@ -19,6 +19,8 @@ The dead are laid out, then buried ([food and sleep, step 13](../plans/food-and-
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-the-funeral.txt](scripts/town-28-the-funeral.txt). To play it again:
 
 ```
@@ -49,18 +51,19 @@ The street lamps on Marmalade Row are still on, though the sky behind the roofs 
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .               ? ? ?
-.  .               # ? ?
-y  @               + ? ?
-.  aT              # ? ?
-+  .               ? ? ?
-?  .               ? ? ?
-?  c*              ? ? ?
-?  **************c ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+2 .               ? ? ?
+. .               # ? ?
+y @               + ? ?
+. 1T              # ? ?
++ .               ? ? ?
+? .               ? ? ?
+? c*              ? ? ?
+? **************c ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > look
@@ -75,17 +78,18 @@ The street lamps on Marmalade Row are still on, though the sky behind the roofs 
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .               ? ? ?
-.  .               # ? ?
-y  @               + ? ?
-.  aT              # ? ?
-+  .               ? ? ?
-?  .               ? ? ?
-?  c*              ? ? ?
-?  **************c ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
+2 .               ? ? ?
+. .               # ? ?
+y @               + ? ?
+. 1T              # ? ?
++ .               ? ? ?
+? .               ? ? ?
+? c*              ? ? ?
+? **************c ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
 
 > wait until evening
 
@@ -189,9 +193,10 @@ You're hungry.
   • Familiar face: Leopold Fischer (the sexton at the graveyard).
 
 ? #  # ? ?
-# @a . . #
+# @1 . . #
 # .  . . #
 ? #  # # ?
+Who's who: 1 Leopold Fischer
 
 > wait 30
 
@@ -227,10 +232,11 @@ You're hungry.
   • Samuel Kim has a far-off look.
   • Familiar faces: Pablo Kim (the florist at the florist's), Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), Ana Kim (the police constable at the police station), Leopold Fischer (the sexton at the graveyard), and Samuel Kim (Pablo Kim's child).
 
-? #      # ? ?
-# @aaaaa . a #
-# .      . . #
-? #      # # ?
+? #  # ? ?
+# @1 . 2 #
+# .  . . #
+? #  # # ?
+Who's who: 1 Noah Kim, Maya Kim, Ana Kim, Leopold Fischer, and Samuel Kim · 2 Pablo Kim, laid out
 
 > wait 30
 
@@ -256,10 +262,11 @@ You're hungry.
   • Noah Kim's face is set hard.
   • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), Ana Kim (the police constable at the police station), and Leopold Fischer (the sexton at the graveyard).
 
-? #     # ? ?
-# @aaaa . * #
-# .     . . #
-? #     # # ?
+? #  # ? ?
+# @1 . * #
+# .  . . #
+? #  # # ?
+Who's who: 1 Noah Kim, Maya Kim, Ana Kim, and Leopold Fischer
 
 > walk to the grave of pablo kim
 

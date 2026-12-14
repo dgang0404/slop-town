@@ -72,12 +72,13 @@ type TownPull struct {
 	With     []string // Who it must involve, for a stage that asks for the same person.
 }
 
-// townPull is the pull the town's story gives on this day, if any.
-func (b *Town) townPull(day int64) (TownPull, bool) {
+// townPull is the pull the story someone belongs to gives on this day, if
+// any: the town's, or in a big town, their part's (town_story.go).
+func (b *Town) townPull(id string, day int64) (TownPull, bool) {
 	if !b.sized() {
 		return TownPull{}, false
 	}
-	play, progress, ok := b.TownPlayNow()
+	play, progress, ok := b.playNow(b.playsOf(id))
 	next := len(progress.Reached)
 	if !ok || next >= len(play.Stages) {
 		return TownPull{}, false
@@ -154,7 +155,7 @@ func (b *Town) pulledToSeek(id string, day int64) string {
 // leads to, or "": the first want they fit and choose to follow, by their
 // nature and the seed. The same rule for the player and the townsfolk.
 func (b *Town) pulled(id string, day int64) (want, who string) {
-	pull, ok := b.townPull(day)
+	pull, ok := b.townPull(id, day)
 	if !ok {
 		return "", ""
 	}

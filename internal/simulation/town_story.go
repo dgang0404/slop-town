@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 )
 
 // The town's story (docs/plans/narration-engine.md, story pulls, step 1).
@@ -28,9 +29,92 @@ import (
 //     (pull.go). The story is saved with the town, and shown by `sloptown
 //     beats` for developers.
 
+// Several stories in a big town (the owner, 14 December 2026). A town
+// keeps one story for each seeded 40 to 80 of its townsfolk, never more
+// than it has streets. Each story belongs to a part of the town: the
+// streets are shared out among the stories by the seed, and a story's
+// people are those who live on its streets. A moment counts in the story
+// of everyone in it, so where people from two parts meet, both stories go
+// on, and someone can be in more than one. Each part's story picks its own
+// play and stage, and pulls its own people (pull.go); the player is pulled
+// by the story of the street they live on. A town with one story keeps it
+// in Plays, as before; with several, each part's is in Parts, in order.
+const storyPerLeast, storyPerMost = 40, 80 // Townsfolk for each story in a big town.
+
 // TownStory is how far the town's days have gone into each play.
 type TownStory struct {
-	Plays []TownPlay `json:"plays,omitempty"`
+	Plays []TownPlay   `json:"plays,omitempty"`
+	Parts [][]TownPlay `json:"parts,omitempty"` // With several stories: each part's plays, by part.
+}
+
+// storyCount is how many stories the town keeps.
+func (b *Town) storyCount() int {
+	if !b.sized() {
+		return 1
+	}
+	folk := 0
+	for id := range b.Entities {
+		if b.isTownsfolk(id) {
+			folk++
+		}
+	}
+	per := storyPerLeast + int(seededSample(b.Seed, "story/per", 0)%(storyPerMost-storyPerLeast+1))
+	return max(1, min((folk+per-1)/per, 1+len(b.SideStreets)))
+}
+
+// storyPartOf is the part of town whose story someone belongs to: the one
+// with the street they live on, or the main street's.
+func (b *Town) storyPartOf(id string, parts int) int {
+	street := b.FloorID
+	if h := b.homeOf(id); h != nil && b.sideStreetOn(h.Outside.FloorID) != nil {
+		street = h.Outside.FloorID
+	}
+	return b.storyPartOfStreet(street, parts)
+}
+
+// storyPartOfStreet is the part of town a street is in: the streets in a
+// seeded order, shared out in turn.
+func (b *Town) storyPartOfStreet(street string, parts int) int {
+	if parts <= 1 {
+		return 0
+	}
+	streets := append([]string{b.FloorID}, b.sideStreetFloors()...)
+	slices.SortStableFunc(streets, func(x, y string) int {
+		a, c := seededSample(b.Seed, "story/street/"+x, 0), seededSample(b.Seed, "story/street/"+y, 0)
+		switch {
+		case a < c:
+			return -1
+		case a > c:
+			return 1
+		}
+		return strings.Compare(x, y)
+	})
+	return max(0, slices.Index(streets, street)) % parts
+}
+
+// sideStreetFloors are the side streets' floors.
+func (b *Town) sideStreetFloors() []string {
+	var floors []string
+	for _, s := range b.SideStreets {
+		floors = append(floors, s.FloorID)
+	}
+	return floors
+}
+
+// streetNameOnFloor is a street's name, by its floor.
+func (b *Town) streetNameOnFloor(floor string) string {
+	return b.streetNameOn(CellPosition{FloorID: floor})
+}
+
+// playsOf are the plays of the story someone belongs to.
+func (b *Town) playsOf(id string) []TownPlay {
+	if b.TownStory == nil {
+		return nil
+	}
+	if len(b.TownStory.Parts) == 0 {
+		return b.TownStory.Plays
+	}
+	return b.TownStory.Parts[b.storyPartOf(id, len(b.TownStory.Parts))]
 }
 
 // TownPlay is the town's progress in one play.
@@ -60,15 +144,41 @@ func (b *Town) followTownStory(before *Town, events []Event) {
 	story := TownStory{}
 	if b.TownStory != nil {
 		story.Plays = slices.Clone(b.TownStory.Plays)
+		story.Parts = slices.Clone(b.TownStory.Parts)
 	}
+	parts := b.storyCount()
+	if parts <= 1 {
+		story.Plays = b.advancePlays(story.Plays, moments)
+		b.TownStory = &story
+		return
+	}
+	if len(story.Parts) != parts {
+		story.Parts = make([][]TownPlay, parts)
+	}
+	for part := range parts {
+		var theirs []townMoment
+		for _, m := range moments {
+			if slices.ContainsFunc(m.who, func(id string) bool { return b.storyPartOf(id, parts) == part }) {
+				theirs = append(theirs, m)
+			}
+		}
+		if len(theirs) > 0 {
+			story.Parts[part] = b.advancePlays(slices.Clone(story.Parts[part]), theirs)
+		}
+	}
+	b.TownStory = &story
+}
+
+// advancePlays takes moments into a story's plays.
+func (b *Town) advancePlays(plays []TownPlay, moments []townMoment) []TownPlay {
 	for _, play := range b.playList() {
 		if slices.ContainsFunc(play.Themes, func(t string) bool { return !b.allows(t) }) {
 			continue
 		}
-		i := slices.IndexFunc(story.Plays, func(p TownPlay) bool { return p.Play == play.ID })
+		i := slices.IndexFunc(plays, func(p TownPlay) bool { return p.Play == play.ID })
 		progress := TownPlay{Play: play.ID}
 		if i >= 0 {
-			progress = story.Plays[i]
+			progress = plays[i]
 		}
 		reached := len(progress.Reached)
 		for _, m := range moments {
@@ -89,12 +199,12 @@ func (b *Town) followTownStory(before *Town, events []Event) {
 		switch {
 		case len(progress.Reached) == reached:
 		case i >= 0:
-			story.Plays[i] = progress
+			plays[i] = progress
 		default:
-			story.Plays = append(story.Plays, progress)
+			plays = append(plays, progress)
 		}
 	}
-	b.TownStory = &story
+	return plays
 }
 
 // townMoments are the town-wide moments in this turn's events, and in the
@@ -170,21 +280,22 @@ func (b *Town) townMoments(before *Town, events []Event) []townMoment {
 	return moments
 }
 
-// TownPlayNow is the play the town's days resemble most, and the stage it
-// waits for: an index into its stages, or len(Stages) when it's told out.
-func (b *Town) TownPlayNow() (Play, TownPlay, bool) {
-	if b.TownStory == nil {
-		return Play{}, TownPlay{}, false
-	}
+// TownPlayNow is the play the town's days resemble most, for the player's
+// part of town, and the stage it waits for: an index into its stages, or
+// len(Stages) when it's told out.
+func (b *Town) TownPlayNow() (Play, TownPlay, bool) { return b.playNow(b.playsOf(b.playerID())) }
+
+// playNow is the play a story's days resemble most.
+func (b *Town) playNow(plays []TownPlay) (Play, TownPlay, bool) {
 	var best TownPlay
 	var bestPlay Play
 	found := false
 	for _, play := range b.playList() {
-		i := slices.IndexFunc(b.TownStory.Plays, func(p TownPlay) bool { return p.Play == play.ID })
+		i := slices.IndexFunc(plays, func(p TownPlay) bool { return p.Play == play.ID })
 		if i < 0 {
 			continue
 		}
-		p := b.TownStory.Plays[i]
+		p := plays[i]
 		n, m := len(p.Reached), len(best.Reached)
 		w, bw := p.weight(), best.weight()
 		if !found || w > bw || w == bw && (n > m || n == m && p.Reached[n-1] < best.Reached[m-1]) {
@@ -194,9 +305,35 @@ func (b *Town) TownPlayNow() (Play, TownPlay, bool) {
 	return bestPlay, best, found
 }
 
-// TownStoryLines describe the town's story for developer tools.
+// TownStoryLines describe the town's story for developer tools: each
+// part's, with several.
 func (b *Town) TownStoryLines() []string {
-	play, progress, ok := b.TownPlayNow()
+	if b.TownStory == nil || len(b.TownStory.Parts) == 0 {
+		var plays []TownPlay
+		if b.TownStory != nil {
+			plays = b.TownStory.Plays
+		}
+		return b.storyLines(plays)
+	}
+	var lines []string
+	for part, plays := range b.TownStory.Parts {
+		var streets []string
+		for _, s := range append([]string{b.FloorID}, b.sideStreetFloors()...) {
+			if b.storyPartOfStreet(s, len(b.TownStory.Parts)) == part {
+				streets = append(streets, b.streetNameOnFloor(s))
+			}
+		}
+		lines = append(lines, fmt.Sprintf("Story %d of %d (%s):", part+1, len(b.TownStory.Parts), strings.Join(streets, ", ")))
+		for _, line := range b.storyLines(plays) {
+			lines = append(lines, "  "+line)
+		}
+	}
+	return lines
+}
+
+// storyLines describe one story's plays.
+func (b *Town) storyLines(plays []TownPlay) []string {
+	play, progress, ok := b.playNow(plays)
 	if !ok {
 		return nil
 	}
@@ -207,7 +344,7 @@ func (b *Town) TownStoryLines() []string {
 		line += fmt.Sprintf("; waiting for %q", play.Stages[reached].Title)
 	}
 	lines := []string{line}
-	for _, p := range b.TownStory.Plays {
+	for _, p := range plays {
 		if p.Play == progress.Play {
 			continue
 		}
@@ -242,8 +379,21 @@ func (b *Town) validTownStory() error {
 	if !b.sized() {
 		return fmt.Errorf("town story in an unsized town")
 	}
+	if len(b.TownStory.Parts) > 0 && (len(b.TownStory.Plays) > 0 || len(b.TownStory.Parts) != b.storyCount()) {
+		return fmt.Errorf("invalid town stories: %d parts", len(b.TownStory.Parts))
+	}
+	for _, plays := range append([][]TownPlay{b.TownStory.Plays}, b.TownStory.Parts...) {
+		if err := b.validPlays(plays); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// validPlays checks one story's plays.
+func (b *Town) validPlays(plays []TownPlay) error {
 	seen := map[string]bool{}
-	for _, p := range b.TownStory.Plays {
+	for _, p := range plays {
 		i := slices.IndexFunc(b.playList(), func(x Play) bool { return x.ID == p.Play })
 		if i < 0 || seen[p.Play] || len(p.Reached) == 0 || len(p.Reached) > len(b.playList()[i].Stages) || len(p.With) > 2 ||
 			len(p.Kinds) != len(p.Reached) || slices.ContainsFunc(p.Kinds, func(k string) bool { _, ok := beatWeights[k]; return !ok }) {

@@ -4,6 +4,7 @@ package simulation
 import "strings"
 
 var observedVerbPhraseID = map[ActionKind]string{
+	ActionBugs:    "observed-verb-bugs", // bugs.go
 	ActionOpen:    "observed-verb-open",
 	ActionClose:   "observed-verb-close",
 	ActionKnock:   "observed-verb-knock",

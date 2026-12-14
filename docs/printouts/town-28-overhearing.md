@@ -24,6 +24,8 @@ From food and sleep step 8 (11 December 2026), seeing an arrest is a moment of t
 
 **Recorded again on 14 December 2026** from the same commands, after shops were added ([money](../plans/money.md), step 2): an open shop's wares are on its counter, counted ("three bags of apples"), and `look` there says what's for sale and the prices. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-28-overhearing.txt](scripts/town-28-overhearing.txt). To play it again:
 
 ```
@@ -54,18 +56,19 @@ The street lamps on Marmalade Row are still on, though the sky behind the roofs 
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .               ? ? ?
-.  .               # ? ?
-y  @               + ? ?
-.  aT              # ? ?
-+  .               ? ? ?
-?  .               ? ? ?
-?  c*              ? ? ?
-?  **************c ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+2 .               ? ? ?
+. .               # ? ?
+y @               + ? ?
+. 1T              # ? ?
++ .               ? ? ?
+? .               ? ? ?
+? c*              ? ? ?
+? **************c ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > look
@@ -80,17 +83,18 @@ The street lamps on Marmalade Row are still on, though the sky behind the roofs 
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .               ? ? ?
-.  .               # ? ?
-y  @               + ? ?
-.  aT              # ? ?
-+  .               ? ? ?
-?  .               ? ? ?
-?  c*              ? ? ?
-?  **************c ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
+2 .               ? ? ?
+. .               # ? ?
+y @               + ? ?
+. 1T              # ? ?
++ .               ? ? ?
+? .               ? ? ?
+? c*              ? ? ?
+? **************c ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
 
 > wait until evening
 
@@ -159,17 +163,18 @@ Rain, light and patient. Umbrellas come out along Marmalade Row one by one, as i
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, the chef, the salesperson, Pablo Kim (the florist at the florist's), and Leila Kowalski (the bookseller at the bookshop).
 
-aa .                ?   ? ?
-.  .                #   ? .
-y  @                /aa * T
-.  T                #   ? .
-+  .                ?   ? ?
-?  .                ?   ? ?
-?  c*               ?   ? ?
-?  **************ca ?   ? ?
-?  .                ?   ? ?
-?  .                ?   ? ?
-?  a                ?   ? ?
+2 .                ?  ? ?
+. .                #  ? .
+y @                /1 * T
+. T                #  ? .
++ .                ?  ? ?
+? .                ?  ? ?
+? c*               ?  ? ?
+? **************c3 ?  ? ?
+? .                ?  ? ?
+? .                ?  ? ?
+? 4                ?  ? ?
+Who's who: 1 the chef and the salesperson · 2 the clerk and the guest, sitting at the table · 3 Leila Kowalski · 4 Pablo Kim, lying still
 
 > wait 60
 
@@ -216,7 +221,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 4
 
-You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.” As Leila Kowalski says it, their eyes flick away from yours.
+You ask, “What did you see last night?” Leila Kowalski replies, “I was at home all evening. Ask Ana Kim. She saw me there.”
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?
@@ -246,17 +251,18 @@ Rain, light and patient. Umbrellas come out along Marmalade Row one by one, as i
   • To the northeast: the closed Dubois door.
   • Familiar faces: the clerk, the guest, the chef, the salesperson, and Pablo Kim (the florist at the florist's).
 
-aa .                ? ? ?
-?  .                ? ? ?
-?  aa               ? ? ?
-?  T                ? ? ?
-?  .                ? ? ?
-?  .                ? ? ?
-+  c*               + ? ?
-+  @**************c + ? ?
-+  .                # ? ?
-?  .                ? ? ?
-?  a                ? ? ?
+3 .                ? ? ?
+? .                ? ? ?
+? 2                ? ? ?
+? T                ? ? ?
+? .                ? ? ?
+? .                ? ? ?
++ c*               + ? ?
++ @**************c + ? ?
++ .                # ? ?
+? .                ? ? ?
+? 1                ? ? ?
+Who's who: 1 Pablo Kim, lying still · 2 the chef and the salesperson · 3 the clerk and the guest, sitting at the table
 
 > walk to the street phone
 
@@ -280,17 +286,18 @@ Rain, light and patient. Umbrellas come out along Marmalade Row one by one, as i
   • To the west: the closed Fischer door.
   • Familiar faces: the clerk, the guest, the chef, the salesperson, and Pablo Kim (the florist at the florist's).
 
-aa .               ? ? ?
-.  .               # ? ?
-y  aa              ? ? ?
-.  T               # ? ?
-+  @               + ? ?
-+  .               + ? ?
-?  c*              ? ? ?
-?  **************c ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-?  a               ? ? ?
+2 .               ? ? ?
+. .               # ? ?
+y 1               ? ? ?
+. T               # ? ?
++ @               + ? ?
++ .               + ? ?
+? c*              ? ? ?
+? **************c ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? 3               ? ? ?
+Who's who: 1 the chef and the salesperson · 2 the clerk and the guest, sitting at the table · 3 Pablo Kim, lying still
 
 > wait until evening
 
@@ -335,20 +342,21 @@ A long grey afternoon. Lights have come on early along Marmalade Row. You're hun
   • To the west: the closed Fischer door.
   • Familiar faces: the clerk, the guest, the chef, and the salesperson.
 
-aa .               ? ? ?
-.  .               # ? ?
-y  aa              ? ? ?
-.  T               # ? ?
-+  @               + ? ?
-+  .               + ? ?
-?  c*              ? ? ?
-?  **************c ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
+2 .               ? ? ?
+. .               # ? ?
+y 1               ? ? ?
+. T               # ? ?
++ @               + ? ?
++ .               + ? ?
+? c*              ? ? ?
+? **************c ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+Who's who: 1 the chef and the salesperson · 2 the clerk and the guest, sitting at the table
 
 > story
-The day so far: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
+The day so far: Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
 
 > go home
 
@@ -360,7 +368,7 @@ You head home to your house. You are in your living room.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
+Looking back on the day: Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street.
 You wake up. You slept badly.
 
 > time
@@ -414,10 +422,11 @@ You're hungry.
   • Samuel Kim has a far-off look.
   • Familiar faces: Pablo Kim (the florist at the florist's), Maya Kim (Pablo Kim's child), and Samuel Kim (Pablo Kim's child).
 
-.  . . @ a
-aa ? # . .
-?  ? ? . .
-?  ? ? . *
+. . . @ 1
+2 ? # . .
+? ? ? . .
+? ? ? . *
+Who's who: 1 Pablo Kim, laid out · 2 Maya Kim and Samuel Kim
 
 > examine pablo kim
 
@@ -477,9 +486,10 @@ For sale here: a novel, 13 acorns; a book of poems, 11 acorns; a guidebook, 8 ac
   • Familiar face: Leila Kowalski (the bookseller at the bookshop).
 
 ? #   #   ? ?
-# @a* *** . #
+# @1* *** . #
 # .   .   . #
 ? #   #   # ?
+Who's who: 1 Leila Kowalski
 
 > accuse leila kowalski on the street with the copper kettle
 
@@ -497,14 +507,12 @@ Chapter 1 — The story begins
 Day 1 of spring, year 1
 Nothing happened all night at home.
 
-Chapter 2 — A death · Questions · The conscience caught
-“The play's the thing wherein I'll catch the conscience of the king.” — Hamlet, Act 2, Scene 2
+Chapter 2 — A death · Questions
 
 Day 2 of spring, year 1
-Word came that Pablo Kim had died. Leila Kowalski couldn't look me in the eye. I saw Pablo Kim carried home. Nothing happened all afternoon on the street. Nothing happened all night at home.
+Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happened all afternoon on the street. Nothing happened all night at home.
 
-Chapter 3 — The truth named
-“The rest is silence.” — Hamlet, Act 5, Scene 2
+Chapter 3 — The conscience caught · The truth named
 
 Day 3 of spring, year 1, so far
 Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. I worked out it was Leila Kowalski, and said so.

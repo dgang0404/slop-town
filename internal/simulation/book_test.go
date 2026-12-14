@@ -30,7 +30,7 @@ func TestTheBookOfAMystery(t *testing.T) {
 			t.Fatal(seed, book.Play, book.Town, len(book.Chapters))
 		}
 		last := book.Chapters[len(book.Chapters)-1]
-		if !strings.HasPrefix(last.Title, "A death") || !strings.Contains(last.Line, "Hamlet") {
+		if !strings.HasPrefix(last.Title, "A death") || last.Line != "" { // No quoted lines (narrator.go).
 			t.Fatal(seed, "the last chapter:", last.Title, last.Line)
 		}
 		days := 0

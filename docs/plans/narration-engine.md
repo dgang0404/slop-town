@@ -373,6 +373,57 @@ How it would work:
 
 "One story for the town" above becomes one story per so many townsfolk. A small town keeps one; a big town runs several at once, by a ratio: one story for each seeded 40 to 80 townsfolk, so a town of 300 might have four to seven. Each story belongs to a part of the town: a street or neighbourhood, or a circle of people who know each other. Each picks its own play and its own stage. Two stories can touch when their people meet, and someone can be in more than one. The player's own story is whichever their days most resemble, and they can wander into others. Not built; it changes step 1 of the steps below.
 
+**Order (owner, 14 December 2026):** outstanding narration work comes first. So this is next, after the bread and letters chains and bug collecting step 1 are committed. Then finishing the mystery mod ([murder mystery](murder-mystery.md), step 10), then the newspaper ([town news](town-news.md)).
+
+**Built (14 December 2026)** (`town_story.go`):
+- **How many.** A sized town keeps one story for each seeded 40 to 80 townsfolk, never more than it has streets. A village or a small town keeps one, saved as before, so nothing about it changes.
+- **The parts.** The streets are put in a seeded order and shared out among the stories in turn. A story's people are those who live on its streets, and a story keeps its own plays and stages.
+- **Moments.** A moment counts in the story of everyone in it, so when people from two parts meet, both stories go on.
+- **Pulls.** Each person is pulled by their own part's story. The player is pulled by the story of the street they live on.
+- **For developers.** `sloptown beats` shows each story with its streets.
+- **Saved** as each part's plays, checked when a town loads.
+
+`TestSeveralStories` (seed 42):
+- a village keeps one story;
+- the large town keeps 3, with 61, 71 and 23 townsfolk;
+- going in somewhere started each person's own part's story and no other;
+- a meeting between two parts moved both stories on;
+- after six hours the developer lines show each story;
+- the save restored.
+
+Passed. The story and pull tests pass too.
+
+Found: after six hours all three parts were in As You Like It. The base game has only four comedies to choose from, so the parts' stories look alike. That leads to the next item.
+
+#### All of Shakespeare's plays (owner request, 14 December 2026)
+
+"We should use all of Shakespeare's works; we might need that for cities that need multiple stories." The plays are public domain. Each becomes a story shape, as the seven are now: its stages, the beats that reach each one, its quoted lines and its themes (the tragedies need death). The work:
+1. **The comedies and romances that fit today's beats**, so the parts of a big town can differ.
+2. **New beats** for the plays that need them. Crossed affections for A Midsummer Night's Dream; the town's past for The Winter's Tale; the culprit's own deed for Macbeth; a rise to office for the histories, with the council ([council and care](council-and-care.md)).
+3. **The histories and the remaining tragedies**, each under its theme.
+4. **Parts pick differently.** When two plays tie in a part of town, the seed breaks the tie for that part, so neighbouring stories lean different ways.
+
+**Order (owner, 14 December 2026):** steps 2 to 4 wait until [workplaces and the economy](workplaces-and-economy.md) is done, since it's foundation.
+
+Checks (14 December 2026), with bug collecting, several stories, the quotes taken out, the eleven new plays and the map's name tags together: the full suite passed (simulation 3741s). Three tests that expected a Shakespeare quote were changed to expect none, and pass. The smoke hash was unchanged. Eighteen printouts changed, read through and recorded again: the map numbers and "Who's who" lines, no quotes, "look for bugs" in the menu, new chapter names, and people and seeded moments moved by the new story events.
+
+**Step 1 built (14 December 2026).** Eleven more plays, from only the moments the game already tracks. Each has plain stage titles and no lines, and they go at the end of the list, so a tie still goes to the old ones:
+- The Comedy of Errors: strangers, mistaken for someone else, words at cross purposes, all made plain.
+- The Taming of the Shrew: a sharp first meeting, crossed words, a kindness, a match after all, all with the same person.
+- The Two Gentlemen of Verona: old friends, a third between them, friendship strained, friends again.
+- Love's Labour's Lost: a resolution, company after all, welcomed in, a year to wait.
+- The Merry Wives of Windsor: gossip, a face that slips, neighbours compare notes, a laugh shared.
+- All's Well That Ends Well: a hope, help given, owed thanks, ends well.
+- Measure for Measure: someone taken in, talk of it, words with the one in charge, the truth owned.
+- Pericles: far from home, kindness from strangers, hard times, found again.
+- Cymbeline: a slander, doubt, the lie unpicked, forgiven.
+- Troilus and Cressida: a promise, rumours from the other side, broken faith, bitter wisdom.
+- The Two Noble Kinsmen: two friends, fond of the same one, rivals, a hard settling.
+
+The play and story tests pass with 18 plays. In the large town on seed 42, after six hours, the three parts have begun most of the new plays. All three still lead with As You Like It, because the first hours bring the same kinds of moment everywhere: going places, meeting, being let in. Parts will lean apart as their days differ (rumours, help, lies). Step 4 (the seed breaking a part's ties) helps where they're level.
+
+ The plays give the shape: people go through the movements of the story, as modern films, plays and books still carry Shakespeare's themes. The narration doesn't quote him. Real lines would read out of place and corny in an everyday town. Direct quotes belong only to an optional Shakespearean voice for the terminal, if that's tried later. There, lines from the sonnets and plays would make sense. The owner then asked for the quotes already in the base game to be taken out (14 December 2026). The journal itself may go later; that isn't decided. Making the terminal look, work and read beautifully comes first ([the terminal](terminal.md)).
+
 #### Story pulls: the steps (planned 11 December 2026)
 
 Food and sleep is done, and the owner chose story pulls next (11 December 2026). The rules above are the owner's. The steps:

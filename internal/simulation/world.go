@@ -66,6 +66,9 @@ type SpatialEntity struct {
 	FootballSessions     int        `json:",omitempty"`
 	FootballTick         int64      `json:",omitempty"`
 	CricketSkill         int        `json:",omitempty"` // Private skill at cricket, from games finished (cricket.go).
+	BugSkill             int        `json:",omitempty"` // Private skill at finding bugs, from looking (bugs.go).
+	BugSearches          int        `json:",omitempty"`
+	BugsFound            []string   `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
 	CricketSessions      int        `json:",omitempty"`
 	CricketTick          int64      `json:",omitempty"`
 	Spare                int        `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
@@ -266,6 +269,7 @@ type Town struct {
 	Staff                []catalog.StaffPost    `json:",omitempty"`
 	CatalogBusinesses    []BusinessKind         `json:",omitempty"` // Street places and jobs from the catalog.
 	CatalogWares         []catalog.Ware         `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
+	Bugs                 []TownBug              `json:",omitempty"` // The town's own creatures (bugs.go).
 	InteriorID           string
 	InteriorKind         string `json:",omitempty"`
 	WorkplaceGoods       string `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
@@ -351,6 +355,7 @@ type TownSetup struct {
 	CastIdentity        func(func(string) uint64) (catalog.CastIdentity, error)           `json:"-"`
 	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                          `json:"-"`
 	Wares               func() ([]catalog.Ware, error)                                    `json:"-"`
+	Bugs                func() ([]catalog.Bug, []string, error)                           `json:"-"`
 	LawOffices          func() ([]catalog.LawOffice, error)                               `json:"-"`
 	Resident            bool
 	Practice            bool // Includes both workers in a bakery with use-based endurance.
@@ -806,6 +811,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {
+		return err
+	}
+	if err := b.validBugs(); err != nil { // bugs.go
 		return err
 	}
 	if err := b.validDebts(); err != nil { // loans.go

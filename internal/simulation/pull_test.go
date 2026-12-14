@@ -16,10 +16,10 @@ func TestTheTownsPullGrowsSlowly(t *testing.T) {
 	const reached = 10 * 24 * 60 // A tick on day 11.
 	day := townDay(reached)
 	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "as-you-like-it", Reached: []int64{1, reached}, Kinds: []string{BeatPlace, BeatMet}}}}
-	if _, ok := b.townPull(day + 1); ok {
+	if _, ok := b.townPull(b.playerID(), day+1); ok {
 		t.Fatal("a pull the day after the stage was reached")
 	}
-	first, ok := b.townPull(day + pullRestMax)
+	first, ok := b.townPull(b.playerID(), day+pullRestMax)
 	if !ok {
 		t.Fatal("no pull after the rest")
 	}
@@ -29,22 +29,22 @@ func TestTheTownsPullGrowsSlowly(t *testing.T) {
 	if first.Strength < pullStartMin || first.Strength > pullStartMax+pullGrowthMax*(pullRestMax-pullRestMin) {
 		t.Fatal("the pull didn't start weak:", first.Strength)
 	}
-	next, _ := b.townPull(day + pullRestMax + 1)
+	next, _ := b.townPull(b.playerID(), day+pullRestMax+1)
 	if next.Strength <= first.Strength {
 		t.Fatal("the pull didn't grow:", first.Strength, next.Strength)
 	}
-	late, _ := b.townPull(day + 200)
+	late, _ := b.townPull(b.playerID(), day+200)
 	if late.Strength != pullCap {
 		t.Fatal("the pull isn't capped at three in four:", late.Strength)
 	}
 	// A stage reached by a goal pulls toward people's own goals
 	// (goal_pull.go); a play told out pulls nobody.
 	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "much-ado", Reached: []int64{1, 2}, Kinds: []string{BeatRumor, BeatLieFound}}}}
-	if p, ok := b.townPull(day + 200); !ok || !slices.Equal(p.Wants, []string{pullGoal}) {
+	if p, ok := b.townPull(b.playerID(), day+200); !ok || !slices.Equal(p.Wants, []string{pullGoal}) {
 		t.Fatal("“Trust mended” doesn't pull toward goals:", p)
 	}
 	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "much-ado", Reached: []int64{1, 2, reached}, Kinds: []string{BeatRumor, BeatLieFound, BeatGoal}}}}
-	if p, ok := b.townPull(day + 200); ok {
+	if p, ok := b.townPull(b.playerID(), day+200); ok {
 		t.Fatal("a play told out pulled:", p)
 	}
 	// Nobody follows a pull more than three times in four, and a pull
@@ -183,7 +183,7 @@ func TestGoalStagesPullTowardOwnGoals(t *testing.T) {
 	const reached = 10 * 24 * 60
 	day := townDay(reached) + 200
 	b.TownStory = &TownStory{Plays: []TownPlay{{Play: "as-you-like-it", Reached: []int64{1, 2, reached}, Kinds: []string{BeatPlace, BeatMet, BeatLetIn}}}}
-	pull, ok := b.townPull(day)
+	pull, ok := b.townPull(b.playerID(), day)
 	if !ok || !slices.Equal(pull.Wants, []string{pullGoal}) {
 		t.Fatal("“A place among them” doesn't pull toward goals:", pull, ok)
 	}

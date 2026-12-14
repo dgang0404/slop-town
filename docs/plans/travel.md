@@ -67,3 +67,18 @@ Results:
 
 The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+
+## A map of the whole town, with fast travel from it (owner request, 14 December 2026)
+
+"The mini map of the whole town should have some tags, and we should be able to use fast travel from the mini map." Not built yet.
+
+- **The town map.** A `town map` command, and "Town map" in the Up/Down + Enter menu. It draws a small map of the town: its streets as lines, the side streets off the main one, and the sports field.
+- **Only what the character knows.** Places the player has been through carry numbers, with their names listed underneath, like the name tags on the local map ([terminal](terminal.md)). For example: "1 the bakery · 2 home · 3 the post office · 4 the field". Streets the player hasn't walked are left faint or blank. A `★` marks where the player is.
+- **Fast travel from it.** `travel to 3`, or choosing a numbered place from the map's menu, fast travels there. It follows the rules above:
+  - easy and medium only;
+  - half the walk's time on easy, the full time on medium;
+  - it can be interrupted on the way.
+  
+  On hard and above the map is still there to read, without travel.
+- **Mouse, if on.** Hovering a number shows the place's name, at no cost. Clicking it asks "Travel to the post office?", so a stray click can't spend the player's time.
+- **Read aloud.** The list under the map says it all in words, so a screen reader needs nothing from the drawing.
