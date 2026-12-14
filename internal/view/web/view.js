@@ -304,7 +304,9 @@ async function drawDoSomething() {
       if (!item) return;
       if (item.items) {
         const kind = item.label.replace(/…$/, "");
-        const prompt = {Go: "Where to?", People: "Who?", Things: "Which thing?", "Your time": "What to do?", "Journal and more": "Which?"}[kind] ?? "What to do with " + kind + "?";
+        const named = {Go: "Where to?", People: "Who?", "the people here": "Who?", Things: "Which thing?", "Your time": "What to do?", Other: "What to do?", "Journal and more": "Which?"};
+        let prompt = named[kind] ?? "What to do with " + kind + "?";
+        if (kind.startsWith("the eggs in ")) prompt = "Which egg?";
         level(item.items, prompt, depth + 1);
         box.children[depth + 1].focus();
         return;

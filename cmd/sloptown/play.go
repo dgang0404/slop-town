@@ -306,7 +306,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				fmt.Fprintln(out, s.words.help()) // This game's everyday words (words.go).
 			}
 			continue
-		case "actions all", "actions going", "actions people", "actions things", "actions your time", "actions other":
+		case "actions all", "actions going", "actions people", "actions things", "actions your time", "actions other", "actions eggs":
 			options, err := s.available()
 			if err != nil {
 				return err

@@ -18,12 +18,12 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 
 **Recorded again on 13 December 2026** from the same commands, after the terminal tidy-ups ([terminal plan](../plans/terminal.md), steps 3 and 4): `actions` now groups what can be done, with things that take the same commands on one line, and in a conversation the choices that follow a reply come straight under it, without the question and how-to lines, which show once on entering a conversation and again on `?`.
 
+**Recorded again on 13 December 2026** from the same commands, after long lists fold ([terminal plan](../plans/terminal.md)): the seven kinds of egg in the laying coop are one entry, “the eggs in the laying coop…”, which `actions eggs` opens. The rest of the day is unchanged.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
 go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -seed 11 < docs/printouts/scripts/town-11-ordinary-day.txt
-```
-
 ```
 A look at your town (seed 11)
   Present day. An ordinary village, where everyone knows the baker's hours.
@@ -67,12 +67,13 @@ Available actions
     examine, greet, talk to, give my number to: the salesperson
   Things
     examine, open, knock on: the wooden door
-    walk to, examine: the pot pie egg, the bacon egg, the sausage egg, the ham egg, the pork chop egg, the lamb chop egg, the lamb stew egg, the wooden food basket, the laying coop, the apple, the Lindqvist door
+    walk to, examine: the wooden food basket, the laying coop, the apple, the Lindqvist door
     examine, water: the mint planter
     examine: the street phone
+    the eggs in the laying coop…
   Your time: practise yo-yo, practise painting, wait, rest, listen, search
   Other: ask the salesperson for their number, call the police station
-Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other.
+Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other, actions eggs.
 
 > hi salesperson
 

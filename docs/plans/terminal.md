@@ -141,3 +141,23 @@ The owner's request: the whole game should be playable with two keys to flip thr
   - The page fits the window at both widths.
 - `go vet`, `go test ./internal/view/ ./cmd/sloptown/` and every printout replay passed; scripts type their commands, so no transcript changed.
 - Not tried with a real screen reader. The terminal redraws the browsed choice on one line, and some screen readers may not announce that. The page's live region is the surer route until it's tried.
+
+## Long lists fold (13 December 2026)
+
+A large town's laying coop holds many kinds of egg, and a busy street has many people in sight. "What can I do here?" was already grouped by what you want to do, but the egg line still named every kind, and the arrow-key menu and the page's drop-downs still offered each kind and each person as its own entry.
+
+More than a handful folds. Five is a handful: five names can be heard in one breath, and the seed-42 village has fewer egg kinds than that and only the clerk, the guest and the porter at the door, so that list is unchanged. Six or more of the same sort become one entry:
+
+- The eggs in one place become "the eggs in the laying coop…". `actions eggs` opens it to one line a kind ("walk to, examine: the bacon egg"). In the arrow-key menu and the "Do something…" drop-downs, that entry opens to the kinds, and each kind opens to walk to and examine. The drop-down asks "Which egg?".
+- Six or more people become "the people here…". `actions people` opens it to one line a person. The menu and the drop-downs open that entry to the names, and the drop-down asks "Who?".
+- A typed command is unchanged: "examine the bacon egg" still works, and `actions all` still lists every command.
+
+Read aloud, the large town on seed 42 at the bakery door is: Going, three people by name, the door, the basket and the coop and the carrot and one house door, the planter, the phone, then "the eggs in the laying coop…", then your time, then the police station. That is one phrase for the eggs instead of ten kinds. Opening the eggs is ten short lines, one kind each. The three people at the door stay named, because three is not a long list.
+
+### Checks
+
+`TestLongActionListsFold` plays the large town and checks the egg entry, that opening it names the bacon egg, and that typing "examine the bacon egg" still works. `TestFoldAfterAHandful` checks that six people fold and five stay listed, in the text list and in the menu tree. `TestGroupedActionsAndShortFollowUps` still passes, so the seed-42 village list is unchanged.
+
+`go test -p 1 ./cmd/sloptown ./internal/view` passed, with `GOTMPDIR` under the home directory. The view package had nothing new to fail: the page reads the same menu tree.
+
+Every printout with a `go run` command was replayed. Seventeen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) asks what can be done on Teacup Lane, which has seven kinds of egg, so that list now has "the eggs in the laying coop…" and was recorded again from the same script. [town-42-base-game.md](../printouts/town-42-base-game.md) matched as it stands; it is still the village script. [town-42-large-first-day.md](../printouts/town-42-large-first-day.md) does not ask for the action list, so it matched too. The list read above is that same large town, seed 42, at the bakery door.

@@ -18,10 +18,16 @@ import (
 // command in full, and "actions people" and the like open one group. The
 // Up/Down menu still offers every command.
 
+// foldAfter is a handful. A short street has fewer people than this, and fewer
+// kinds of egg, so its list stays as it is. More than that is one entry that
+// opens, which a screen reader can land on instead of a long run of names.
+const foldAfter = 5
+
 type actionGroup struct {
 	key, title string
 	lines      []string // The short lines: "walk to, examine: the clerk, the guest".
 	commands   []string // Every command in the group, in full.
+	opened     []string // When set, "actions <key>" prints these instead of every command.
 }
 
 var actionGroupKeys = []string{"going", "people", "things", "your time", "other"}
@@ -36,13 +42,9 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 		"things":    {key: "things", title: "Things"},
 		"your time": {key: "your time", title: "Your time"},
 		"other":     {key: "other", title: "Other"},
+		"eggs":      {key: "eggs", title: "The eggs"},
 	}
-	type target struct {
-		verbs  []string
-		shown  string
-		person bool
-	}
-	targets := map[string]*target{}
+	targets := map[string]*listedTarget{}
 	var order []string
 	for _, option := range options {
 		command := workplaceCommand(actionCommand(option), scene.Workplace)
@@ -67,7 +69,7 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 		}
 		t := targets[name]
 		if t == nil {
-			t = &target{shown: shown, person: personIn(scene, name)}
+			t = &listedTarget{shown: shown, person: personIn(scene, name)}
 			targets[name] = t
 			order = append(order, name)
 		}
@@ -81,13 +83,35 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 		}
 		groups[key].commands = append(groups[key].commands, full)
 	}
-	// Targets taking the same commands share a line.
+	markEggBunches(scene, targets, order)
+	// Targets taking the same commands share a line. A long run of people, or
+	// of eggs in one place, is one entry instead.
+	people := 0
+	for _, name := range order {
+		if targets[name].person {
+			people++
+		}
+	}
+	foldPeople := people > foldAfter
 	for _, key := range []string{"people", "things"} {
 		var sets []string
 		named := map[string][]string{}
+		var eggs []string
+		eggLines := map[string][]string{}
 		for _, name := range order {
 			t := targets[name]
 			if t.person != (key == "people") {
+				continue
+			}
+			if key == "people" && foldPeople {
+				groups[key].opened = append(groups[key].opened, strings.Join(t.verbs, ", ")+": "+t.shown)
+				continue
+			}
+			if t.egg != "" {
+				if _, ok := eggLines[t.egg]; !ok {
+					eggs = append(eggs, t.egg)
+				}
+				eggLines[t.egg] = append(eggLines[t.egg], strings.Join(t.verbs, ", ")+": "+t.shown)
 				continue
 			}
 			set := strings.Join(t.verbs, ", ")
@@ -96,8 +120,21 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 			}
 			named[set] = append(named[set], t.shown)
 		}
+		if foldPeople && key == "people" {
+			groups[key].lines = []string{"the people here…"}
+			continue
+		}
 		for _, set := range sets {
 			groups[key].lines = append(groups[key].lines, set+": "+strings.Join(named[set], ", "))
+		}
+		for _, title := range eggs {
+			if groups["eggs"].title == "The eggs" {
+				groups["eggs"].title = title
+			} else {
+				groups["eggs"].title = "Eggs"
+			}
+			groups["eggs"].opened = append(groups["eggs"].opened, eggLines[title]...)
+			groups[key].lines = append(groups[key].lines, title+"…")
 		}
 	}
 	// A person spoken of in the other group's commands moves them all: the
@@ -108,7 +145,72 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 			out = append(out, *g)
 		}
 	}
+	if g := groups["eggs"]; len(g.opened) > 0 {
+		out = append(out, *g)
+	}
 	return out, every
+}
+
+// markEggBunches names a long run of eggs kept in one place, so the list can
+// offer that place instead of every kind.
+// listedTarget is one thing or person the action list can name.
+type listedTarget struct {
+	verbs  []string
+	shown  string
+	person bool
+	egg    string // "the eggs in the laying coop", when this is one of a long run of eggs in one place.
+}
+
+func markEggBunches(scene simulation.Scene, targets map[string]*listedTarget, order []string) {
+	byPlace := map[string][]string{}
+	var places []string
+	for _, name := range order {
+		t := targets[name]
+		if t.person || !strings.HasSuffix(name, " egg") {
+			continue
+		}
+		place := eggPlace(scene, name)
+		if place == "" {
+			continue
+		}
+		if _, ok := byPlace[place]; !ok {
+			places = append(places, place)
+		}
+		byPlace[place] = append(byPlace[place], name)
+	}
+	for _, place := range places {
+		if len(byPlace[place]) <= foldAfter {
+			continue
+		}
+		title := "the eggs in the " + place
+		for _, name := range byPlace[place] {
+			targets[name].egg = title
+		}
+	}
+}
+
+// eggPlace is the container these eggs are in, when every one of that kind
+// the player can see is in the same place.
+func eggPlace(scene simulation.Scene, name string) string {
+	var place string
+	for _, d := range scene.Details {
+		if d.Label != name || d.Holder == "" {
+			continue
+		}
+		h := scene.Details[d.Holder]
+		if h.Label == "" {
+			continue
+		}
+		label := strings.TrimPrefix(strings.TrimPrefix(h.Label, "open "), "closed ")
+		if place == "" {
+			place = label
+			continue
+		}
+		if place != label {
+			return ""
+		}
+	}
+	return place
 }
 
 // splitCommand finds the verb and how the target reads in a command such as
@@ -168,6 +270,12 @@ func showActions(out io.Writer, groups []actionGroup, every []string, which stri
 		for _, g := range groups {
 			if g.key == which || g.key == strings.TrimSuffix(which, "s") {
 				fmt.Fprintln(out, g.title)
+				if len(g.opened) > 0 {
+					for _, l := range g.opened {
+						fmt.Fprintln(out, "  "+l)
+					}
+					return true
+				}
 				for _, c := range g.commands {
 					fmt.Fprintln(out, "  "+c)
 				}
@@ -179,6 +287,10 @@ func showActions(out io.Writer, groups []actionGroup, every []string, which stri
 	fmt.Fprintln(out, "Available actions")
 	var keys []string
 	for _, g := range groups {
+		if g.key == "eggs" {
+			keys = append(keys, "actions eggs")
+			continue
+		}
 		keys = append(keys, "actions "+g.key)
 		if g.key == "people" || g.key == "things" {
 			fmt.Fprintf(out, "  %s\n", g.title) // A line for each set of commands.
@@ -240,14 +352,50 @@ func actionTree(options []simulation.ActionOption, scene simulation.Scene) []men
 		t.person = t.person || personal(option.Action)
 		t.choices = append(t.choices, choice)
 	}
+	placeOf := map[string]string{}
+	eggCount := map[string]int{}
+	peopleN := 0
 	for _, name := range order {
 		t := targets[name]
-		key := "things"
 		if t.person {
-			key = "people"
+			peopleN++
+			continue
 		}
-		kinds[key] = append(kinds[key], submenu(t.shown, t.choices))
+		if p := eggPlace(scene, name); p != "" {
+			placeOf[name] = p
+			eggCount[p]++
+		}
 	}
+	var people, things []menuChoice
+	bunched := map[string]bool{}
+	for _, name := range order {
+		t := targets[name]
+		item := submenu(t.shown, t.choices)
+		if t.person {
+			people = append(people, item)
+			continue
+		}
+		if p := placeOf[name]; p != "" && eggCount[p] > foldAfter {
+			if !bunched[p] {
+				var eggs []menuChoice
+				for _, n := range order {
+					if placeOf[n] == p {
+						eggs = append(eggs, submenu(targets[n].shown, targets[n].choices))
+					}
+				}
+				things = append(things, submenu("the eggs in the "+p, eggs))
+				bunched[p] = true
+			}
+			continue
+		}
+		things = append(things, item)
+	}
+	if peopleN > foldAfter {
+		kinds["people"] = []menuChoice{submenu("the people here", people)}
+	} else {
+		kinds["people"] = people
+	}
+	kinds["things"] = things
 	var top []menuChoice
 	for _, k := range []struct{ key, title string }{{"going", "Go"}, {"people", "People"}, {"things", "Things"}, {"your time", "Your time"}, {"other", "Other"}} {
 		if len(kinds[k.key]) > 0 {
