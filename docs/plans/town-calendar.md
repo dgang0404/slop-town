@@ -70,7 +70,7 @@ Everything that names or counts days comes from the catalog, so a pack can chang
 | --- | --- | --- |
 | `week` | setting, position, name, quiet | The days of the week in each setting, in order. Seven in the historical and present settings, by their own names. `quiet` marks the day most places shut. A setting with no row uses the base week. |
 | `season` | setting, position, name, light_from, light_to | The four seasons, with how long the days are, for dawn and dusk. The colony's can be named for its orbit. |
-| `season_length` | id, days_least, days_most, label | The new-game choices: "a week" (7), "a fortnight" (14), "a month" (28 to 31), "a real season" (91). The seed picks inside each choice's range. |
+| `season_length` | id, days_least, days_most, label | The new-game choices: "a week" (7), "a fortnight" (14), "a month" (28 to 31), "a real season" (91, so a game year is 365 days, as life is), and longer still: "half a year" (182) and "a whole year" (365), for towns meant to live slowly for a long time. The seed picks inside each choice's range. A pack or a server can add lengths. |
 | `town_day` | id, setting, flavour, season, name, kind, words | The town's own days: a harvest supper, a regatta, Landing Day. `kind` says what it brings: market, fair, supper, service, contest. |
 | `shop_day` | kind, weekday_rule, opens, closes | Hours by day for each kind of place: "quiet day: shut", "market day: opens early". A place with no row keeps its everyday hours. |
 
@@ -107,6 +107,26 @@ Everything that names or counts days comes from the catalog, so a pack can chang
 - The new-game menu ([roadmap](roadmap.md), G1) offers season length, with "let the seed choose".
 - `calendar` (the command) shows the date, the day's name, what's on today, and anything the character knows is coming: a town day, a birthday they've been told of. It shows nothing they don't know.
 
+### Years, and thinking big (owner, 14 December 2026)
+
+"Can we do years? We don't need to think so small. I think this game will scale."
+
+- **A town counts years without end.** The year number has no limit, and nothing in the calendar, the history or the save assumes a town is young.
+- **Season length runs up to a year a season,** so on the slowest setting a game year is four real years of game days. With a real season, a game year is 365 days, and ages grow as in life.
+- **Years show in the town:**
+  - people age, children grow up and have children of their own, and a town of many years has grandparents who were children in it;
+  - shops change hands when keepers retire or die, and a shop can close and another open in its place;
+  - houses change hands as families move or end;
+  - the town's history, told in the story and the paper, grows from what really happened in it: "the winter the mill flooded, in year three".
+- **Memory over years:**
+  - people remember the big things for life (a death, a wedding, the day they met) and let the small things go;
+  - the town remembers through the paper's old copies, the graveyard and its stories;
+  - a long-past event is told as history, not as news.
+- **Built to scale:**
+  - the save folds old events into summaries, so year five isn't five times the size of year one;
+  - turn time stays within budget (roadmap G2);
+  - the long-run test runs a town headless for several game years, not one, and checks population, economy, save size and speed at each year's end.
+
 ### Steps
 
 1. **Season length as a new-game choice**, and every seven-day assumption moved onto it.
@@ -141,4 +161,4 @@ Each step is played live in a large town and the base-game printout is read.
 - **Old age:**
   - the elderly may die of old age, seeded and rare, never during the mystery's own days;
   - the funeral, the mourners and the grief are the ones the town already has.
-- **Test:** a town run for two game years keeps its population within a seeded band, with births, newcomers and deaths all occurring, and the save and turn time staying within budget (G2).
+- **Test:** a town run for five game years keeps its population within a seeded band, with births, newcomers and deaths all occurring, shops changing hands, and the save and turn time staying within budget (G2).
