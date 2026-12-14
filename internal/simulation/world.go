@@ -257,78 +257,79 @@ type SpatialEntity struct {
 // key and the SQLite column are both town. A workplace called a bakery is
 // catalog data, not this type.
 type Town struct {
-	SupplyHolder      string `json:",omitempty"`
-	WorldID           string
-	FloorID           string
-	StreetID          string
-	BusinessDuty      *catalog.Duty          `json:",omitempty"`
-	WorkJobs          map[string]catalog.Job `json:",omitempty"`
-	Staff             []catalog.StaffPost    `json:",omitempty"`
-	CatalogBusinesses []BusinessKind         `json:",omitempty"` // Street places and jobs from the catalog.
-	CatalogWares      []catalog.Ware         `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
-	InteriorID        string
-	InteriorKind      string `json:",omitempty"`
-	WorkplaceGoods    string `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
-	Seed              int64
-	GeneratorVersion  int
-	ContentVersion    int
-	Cells             [][]TownCell            // Rows north to south; bakeryHeight rows, and more for a town's street.
-	Home              *Home                   `json:",omitempty"` // The player's place to live, on a floor of its own.
-	Quests            []Quest                 `json:",omitempty"` // Residents' requests and what they give back.
-	Content           *TownContent            `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
-	Town              string                  `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
-	Population        int                     `json:",omitempty"` // How many residents live in town, the four included.
-	Homes             []Home                  `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
-	Street            string                  `json:",omitempty"` // The ID of the street's name, from the street names list.
-	Businesses        []Business              `json:",omitempty"` // The town's businesses besides the bakery.
-	WorkplaceMoney    int64                   `json:",omitempty"` // The bakery's own money (money.go).
-	WaresMade         int64                   `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
-	ShoppedDay        map[string]int64        `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
-	FedDay            map[string]int64        `json:",omitempty"` // The day after someone's last free meal (shops.go).
-	Debts             []Debt                  `json:",omitempty"` // Money lent and not yet paid back (loans.go).
-	kindCache         map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
-	kindCacheKey      kindCacheKey
-	phraseUse         map[phraseKey]bool          // Whether each phrase applies at this version (action_wording.go); not saved.
-	lawOfficers       []int                       // The townsfolk the law takes on, while a town is made (law.go).
-	handRoles         []catalog.HandRole          // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
-	Law               *catalog.LawOffice          `json:",omitempty"` // The town's law, in a sized town (law.go).
-	Callouts          []Callout                   `json:",omitempty"` // Officers on their way to a shout for help (alarm.go).
-	Fights            []Fight                     `json:",omitempty"` // Blows of the last hour (fight.go).
-	Reactions         []Reaction                  `json:",omitempty"` // What people are doing about a fight (fight.go).
-	Record            []Offence                   `json:",omitempty"` // Everyone taken away, and for what (arrest.go).
-	Deed              *Deed                       `json:",omitempty"` // The town before the player's blow, while it can still be undone (rewind.go).
-	Keepsake          string                      `json:",omitempty"` // The keepsake offering to turn time back.
-	Master            string                      `json:",omitempty"` // The martial-arts master, in a sized town (master.go).
-	Sworn             []string                    `json:",omitempty"` // Who has joined the law since the town was made (join_law.go).
-	Note              *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
-	Hands             []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
-	Euchre            *EuchreTable                `json:",omitempty"` // A card game at a table, if one is being played (cards.go).
-	Bridge            *BridgeTable                `json:",omitempty"` // A game of bridge at a table, if one is being played (bridge.go).
-	Occasion          *HobbyOccasion              `json:",omitempty"` // A performance being prepared, if one is (hobby_show.go).
-	ShowDay           int64                       `json:",omitempty"` // The town day a performance was last started.
-	ShowOffer         string                      `json:",omitempty"` // A hobby the player can perform just now.
-	ShowUntil         int64                       `json:",omitempty"` // The last tick that offer lasts.
-	Football          *Kickabout                  `json:",omitempty"` // A kickabout, if one is being played (football.go).
-	Cricket           *CricketMatch               `json:",omitempty"` // A game of cricket on the sports field (cricket.go).
-	Poker             *HoldemTable                `json:",omitempty"` // A hand of poker at a table (holdem.go).
-	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
-	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
-	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
-	Deliveries        []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
-	Shortages         []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
-	FirstSeen         map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
-	Mystery           *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
-	TownStory         *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
-	PrepCell          CellPosition                `json:",omitempty"`
-	Phrases           map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
-	Entities          map[string]SpatialEntity
-	Contacts          []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
-	Letters           []letter                   `json:",omitempty"`
-	Notebooks         map[string][]NotebookEntry `json:",omitempty"`
-	History           []PastEvent                `json:",omitempty"` // What happened before the story, oldest first (history.go).
-	MinuteClock       bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
-	ClockRules        int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
-	Difficulty        string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
+	SupplyHolder         string `json:",omitempty"`
+	WorldID              string
+	FloorID              string
+	StreetID             string
+	BusinessDuty         *catalog.Duty          `json:",omitempty"`
+	WorkJobs             map[string]catalog.Job `json:",omitempty"`
+	Staff                []catalog.StaffPost    `json:",omitempty"`
+	CatalogBusinesses    []BusinessKind         `json:",omitempty"` // Street places and jobs from the catalog.
+	CatalogWares         []catalog.Ware         `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
+	InteriorID           string
+	InteriorKind         string `json:",omitempty"`
+	WorkplaceGoods       string `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
+	Seed                 int64
+	GeneratorVersion     int
+	ContentVersion       int
+	Cells                [][]TownCell            // Rows north to south; bakeryHeight rows, and more for a town's street.
+	Home                 *Home                   `json:",omitempty"` // The player's place to live, on a floor of its own.
+	Quests               []Quest                 `json:",omitempty"` // Residents' requests and what they give back.
+	Content              *TownContent            `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Town                 string                  `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
+	Population           int                     `json:",omitempty"` // How many residents live in town, the four included.
+	Homes                []Home                  `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
+	Street               string                  `json:",omitempty"` // The ID of the street's name, from the street names list.
+	Businesses           []Business              `json:",omitempty"` // The town's businesses besides the bakery.
+	WorkplaceMoney       int64                   `json:",omitempty"` // The bakery's own money (money.go).
+	WaresMade            int64                   `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
+	ShoppedDay           map[string]int64        `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
+	FedDay               map[string]int64        `json:",omitempty"` // The day after someone's last free meal (shops.go).
+	Debts                []Debt                  `json:",omitempty"` // Money lent and not yet paid back (loans.go).
+	WorkplaceWentWithout int64                   `json:",omitempty"` // The last day the workplace's own delivery didn't come (supply_chains.go).
+	kindCache            map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
+	kindCacheKey         kindCacheKey
+	phraseUse            map[phraseKey]bool          // Whether each phrase applies at this version (action_wording.go); not saved.
+	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
+	handRoles            []catalog.HandRole          // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
+	Law                  *catalog.LawOffice          `json:",omitempty"` // The town's law, in a sized town (law.go).
+	Callouts             []Callout                   `json:",omitempty"` // Officers on their way to a shout for help (alarm.go).
+	Fights               []Fight                     `json:",omitempty"` // Blows of the last hour (fight.go).
+	Reactions            []Reaction                  `json:",omitempty"` // What people are doing about a fight (fight.go).
+	Record               []Offence                   `json:",omitempty"` // Everyone taken away, and for what (arrest.go).
+	Deed                 *Deed                       `json:",omitempty"` // The town before the player's blow, while it can still be undone (rewind.go).
+	Keepsake             string                      `json:",omitempty"` // The keepsake offering to turn time back.
+	Master               string                      `json:",omitempty"` // The martial-arts master, in a sized town (master.go).
+	Sworn                []string                    `json:",omitempty"` // Who has joined the law since the town was made (join_law.go).
+	Note                 *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
+	Hands                []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
+	Euchre               *EuchreTable                `json:",omitempty"` // A card game at a table, if one is being played (cards.go).
+	Bridge               *BridgeTable                `json:",omitempty"` // A game of bridge at a table, if one is being played (bridge.go).
+	Occasion             *HobbyOccasion              `json:",omitempty"` // A performance being prepared, if one is (hobby_show.go).
+	ShowDay              int64                       `json:",omitempty"` // The town day a performance was last started.
+	ShowOffer            string                      `json:",omitempty"` // A hobby the player can perform just now.
+	ShowUntil            int64                       `json:",omitempty"` // The last tick that offer lasts.
+	Football             *Kickabout                  `json:",omitempty"` // A kickabout, if one is being played (football.go).
+	Cricket              *CricketMatch               `json:",omitempty"` // A game of cricket on the sports field (cricket.go).
+	Poker                *HoldemTable                `json:",omitempty"` // A hand of poker at a table (holdem.go).
+	SideStreets          []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
+	ErrandsDay           int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
+	LaidDay              int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
+	Deliveries           []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
+	Shortages            []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
+	FirstSeen            map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
+	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
+	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
+	PrepCell             CellPosition                `json:",omitempty"`
+	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
+	Entities             map[string]SpatialEntity
+	Contacts             []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
+	Letters              []letter                   `json:",omitempty"`
+	Notebooks            map[string][]NotebookEntry `json:",omitempty"`
+	History              []PastEvent                `json:",omitempty"` // What happened before the story, oldest first (history.go).
+	MinuteClock          bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
+	ClockRules           int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
+	Difficulty           string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
 
 	// now is the tick of the action being resolved. It is not saved; the
 	// coordinator sets it before each turn so chance rules replay the same.

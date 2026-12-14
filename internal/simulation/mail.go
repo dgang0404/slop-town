@@ -106,7 +106,7 @@ func (b *Town) residentMail(actor string) spatialEffect {
 func (b *Town) deliverMail(events []Event) []Event {
 	turn := events[0]
 	for i, l := range b.Letters {
-		if l.Delivered || turn.Tick-l.Tick < b.mailDelay() {
+		if l.Delivered || turn.Tick < b.letterArrives(l) { // post_round.go
 			continue
 		}
 		b.Letters[i].Delivered = true
@@ -146,8 +146,8 @@ func (b *Town) validateCorrespondence(tick int64) error {
 	for _, l := range b.Letters {
 		c := seen[[2]string{l.From, l.To}]
 		if l.Post <= previous || l.Tick <= 0 || l.Tick > tick || c.Address == "" || c.Address != l.Address || c.Tick > l.Tick || c.Sequence >= l.Post ||
-			!validLetterBody(l.Body) || l.Delivered != (tick-l.Tick >= b.mailDelay()) ||
-			(l.ReadTick != 0 && (!l.Delivered || l.ReadTick-l.Tick <= b.mailDelay() || l.ReadTick > tick)) {
+			!validLetterBody(l.Body) || l.Delivered != (tick >= b.letterArrives(l)) ||
+			(l.ReadTick != 0 && (!l.Delivered || l.ReadTick <= b.letterArrives(l) || l.ReadTick > tick)) {
 			return fmt.Errorf("invalid saved letter at sequence %d", l.Post)
 		}
 		if l.ReplyTo != 0 {

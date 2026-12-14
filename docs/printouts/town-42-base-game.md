@@ -27,6 +27,8 @@ Found while playing, not yet fixed:
 
 **Recorded again on 14 December 2026**, after merging the town fixes ([big town](../plans/big-town.md)) with the weather and shops: the story now looks back on a busy morning ("I spoke with the porter…"), "You head home." comes once, and the journal groups passers-by ("I noticed 31 people in passing.") and remembers who was spoken to. Nothing else changed.
 
+**Recorded again on 14 December 2026** from the same commands, after the bread chain came in ([supply chains](../plans/supply-chains.md)): the bakery is supplied too, and on each day a blacksmith from the smithy carries “a box of baking tins” to it. Their walks change a few of who passes. Nothing else changed.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
 ```
@@ -559,8 +561,10 @@ While you wait, you notice 29 people.
   • Maya Kaur to the south, a familiar face (married to Marcus Kaur, a trans woman).
   • Rahul Lindqvist comes back into view, to the south.
   • Oskar Haddad to the south, a familiar face.
+  • To the south: Jonas Garcia carrying a box of baking tins.
   • Inside the bakery: the baker, the porter, Julia Achterberg, Maya Featherstone, Oluwaseun Garcia, and Ivan Garcia.
   • To the south: Luis Moreau.
+  • Jonas Garcia is now standing.
   • Isolde Reyes goes out of sight.
 
 > examine the mint planter
@@ -582,7 +586,7 @@ You reach the clerk. The clerk looks up and sees it's you. Oskar Haddad draws cl
 
 > give the mint sprig to the clerk
 
-You give the mint sprig to the clerk. Oskar Haddad draws closer. Oluwaseun Abebe draws closer. Maya Kaur moves farther away.
+You give the mint sprig to the clerk. Oskar Haddad draws closer.
   • Rahul Lindqvist goes out of sight.
 
 > tasks
@@ -821,7 +825,7 @@ You crack open the bacon egg and eat the rashers of bacon inside. You hear a kno
 > wait until noon
 
 You wait.
-While you wait, you notice 58 people.
+While you wait, you notice 59 people.
   • Ahmed Kim comes back into view, to the southwest. Ahmed Kim has a small smile at the corners of their mouth.
   • Felipe Johansson comes back into view, to the southwest.
   • Fatima Cohen comes back into view, to the north.
@@ -848,6 +852,7 @@ While you wait, you notice 58 people.
   • Diego Farah comes back into view, to the southeast.
   • Elena Zielinski comes back into view, to the southeast.
   • Sara Popescu to the southeast, a familiar face (the bookseller at the bookshop).
+  • Tomas Mensah comes back into view, to the north.
   • Marcus Kaur comes back into view, to the southeast.
   • Dev Moreau comes back into view, to the north.
   • Ama Featherstone comes back into view, to the southwest.
@@ -880,6 +885,7 @@ While you wait, you notice 58 people.
   • Wei Thistlewood comes back into view, to the southwest.
   • Mira Bianchi comes back into view, to the southeast.
   • Ivan Garcia comes back into view, to the southeast.
+  • To the southwest: Tomas Mensah carrying a box of baking tins.
   • To the north: the baker and the porter.
   • The baker is smiling.
   • To the southwest: the clerk.

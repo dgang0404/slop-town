@@ -400,3 +400,54 @@ func TestSupplyLinksAsData(t *testing.T) {
 		}
 	}
 }
+
+// TestBreadChain: the town's own workplace gets its flour or eggs like any
+// business, taken in by its hands; on the day after it went without, it
+// has nothing to send on, and its hands say so.
+func TestBreadChain(t *testing.T) {
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	var flour *supplyChain
+	for _, ch := range b.supplyChainsOn(1) {
+		if ch.customer.Kind == workplaceSource {
+			flour = &ch
+		}
+	}
+	if flour == nil {
+		t.Fatal("the workplace has no supplier")
+	}
+	t.Logf("%s → the workplace: %s, carried by %s at %02d:%02d", flour.supplier.kind, flour.goods, b.Entities[flour.carrier].Name, flour.minute/60, flour.minute%60)
+	id := fmt.Sprintf("%s/delivery-1-%s", url.PathEscape(b.WorldID), url.PathEscape(b.InteriorID))
+	for minute := range 12 * 60 {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("p-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		if item, ok := c.town.Entities[id]; ok && item.Gone {
+			break
+		}
+	}
+	b = c.town
+	if item, ok := b.Entities[id]; !ok || !item.Gone || slices.ContainsFunc(b.Shortages, func(s Shortage) bool { return s.Floor == b.InteriorID }) {
+		t.Fatalf("the %s never reached the workplace (sent %v), shortages %+v", flour.goods, ok, b.Shortages)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("doesn't restore:", b.Validate())
+	}
+	// Went without yesterday: nothing to send on today.
+	b.WorkplaceWentWithout = 2
+	sends := 0
+	for _, ch := range b.supplyChainsOn(3) {
+		if ch.supplier.kind == workplaceSource {
+			sends++
+			if ch.broken != breakShort {
+				t.Fatalf("the workplace sent %s to %s with nothing to make it with", ch.goods, ch.customer.Kind)
+			}
+		}
+	}
+	if sends == 0 {
+		t.Fatal("the workplace sends nothing on")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("doesn't restore:", b.Validate())
+	}
+}

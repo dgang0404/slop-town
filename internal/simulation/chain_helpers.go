@@ -34,7 +34,7 @@ func (b *Town) lendHands(d *Delivery, day int64) {
 	if i < 0 || b.Quests[i].DoneBy != "" || b.Quests[i].Dropped {
 		return
 	}
-	bz := b.businessOn(d.To)
+	bz := b.chainCustomer(d.To)
 	var near []string
 	for _, id := range b.peopleOn(bz.Entry.FloorID) {
 		if manhattanDistance(b.Entities[id].Placement.Cell, bz.Entry) <= nearDoor {

@@ -1326,6 +1326,7 @@ INSERT INTO pattern VALUES
  ('fail-no-money','You have nothing to pay with.'),
  ('money-you-owe','You owe {name} {amount}.'),
  ('money-owed-you','{name} owes you {amount}.'),
+ ('post-round-missed','The {round} post didn''t go out today. The letters will go with the next.'),
  ('fail-nobody-to-pay','There''s nobody here to pay.'),
  ('fail-too-dear','The {item} is {price}, and you have only {money}.'),
  ('fail-take-for-sale','That''s for sale. Buy it instead.'),
