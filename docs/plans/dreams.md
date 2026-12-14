@@ -1,6 +1,6 @@
 # Dreams
 
-Owner request, 14 December 2026: "npcs and players should have a chance to have a 1-4 sentence seeded dream. It's easy to forget the dream, and some npcs don't care about dreams, however others love dreams and want to hear about them." In the base game. Not built yet.
+Owner request, 14 December 2026: "npcs and players should have a chance to have a 1-4 sentence seeded dream. It's easy to forget the dream, and some npcs don't care about dreams, however others love dreams and want to hear about them." In the base game. Worked out in detail below ("The design in detail"). Not built yet.
 
 ## What it would be
 
@@ -21,3 +21,80 @@ Owner request, 14 December 2026: "npcs and players should have a chance to have 
 
 1. **Nightmares, yes.** A nightmare lowers the dreamer's mood a little. Someone who doesn't care for dreams shrugs it off sooner (their strength).
 2. **Only nightmares hint at something true, in a riddling way.** An ordinary dream is only a dream. A nightmare may carry a true thing, told slant. In a mystery town, a witness who heard the thud might dream of a door that won't stay shut, or a bookend that bleeds ink. It's never a name or a plain answer. It's a riddle the dreamer may not see the sense of, and neither may whoever they tell. The truth it hints at must be something the dreamer saw, heard or was told, so the clue stays fair.
+
+## The design in detail (14 December 2026)
+
+### What the code has now
+
+- Sleep has a quality, 1 to 5, worked out as someone lies down from their day: hunger, tiredness, upset, grief, guilt and lateness (`sleep_quality.go`). Waking is in `night.go`.
+- People's notebooks hold what they saw, heard and were told, each with its source. Their hopes are goals (`goals.go`).
+- Nobody dreams yet.
+
+### Dream-stuff as data
+
+| Table | Columns | What it holds |
+| --- | --- | --- |
+| `dream_fragment` | id, part, tone, words | A piece of a dream. `part` is opening, turn or ending. `tone` is ordinary, odd, lovely or nightmare. `words` has slots for the dreamer's own life: {place}, {person}, {thing}, {hope}, {fear}. Example: "You were back at {place}, but the doors were all on the ceiling." |
+| `dream_image` | kind, words | Images that stand in for something: for a weapon, a place, a sound, a person. Used by nightmares' riddles (below). Example: for a heavy thing, "a stone that kept getting heavier in your pocket". |
+| `dream_setting` | fragment, setting | Fragments that only fit some settings: the colony dreams of open sky, the flood town of dry land. |
+
+Packs add fragments and images, so a hedge-magic pack's dreams are full of its own strangeness.
+
+### A night's dream
+
+- **Whether there's a dream,** at waking:
+  - a seeded chance per person per night;
+  - a little likelier after a long sleep or a restless one (sleep quality 1 or 2).
+- **What kind:**
+  - a nightmare is likelier after a bad night, grief, a fright, guilt, or something seen that shook them, by the same causes sleep quality counts;
+  - otherwise the dream is ordinary, odd or lovely, by mood and seed.
+- **How it's built:**
+  - one to four sentences: an opening, up to two turns, and sometimes an ending, picked by the seed from the fitting tone;
+  - the slots are filled from the dreamer's own life: a place they know, someone they met lately or think of often, a thing from their day, a hope from their goals, a fear from what upset them.
+  
+  So two people's dreams on the same night are their own, and no two are alike.
+- **Only nightmares hint at the truth** (owner, 14 December):
+  - a nightmare may carry one true thing the dreamer saw, heard or was told: a sound in the night, a weapon, a place;
+  - it carries it as an image from `dream_image`, never as a name or a plain answer;
+  - the image comes only from the dreamer's own notebook, so it's fair;
+  - a witness who heard a thud may dream "a door that wouldn't stay shut, banging and banging";
+  - someone who saw the bookend may dream "a bookend that bled ink onto your hands".
+  
+  Whether the dreamer, or anyone they tell, makes sense of it is up to them.
+
+### Remembering and forgetting
+
+- **On waking,** they remember it or not, by a seeded chance raised by loving dreams.
+- **A remembered dream fades** over the morning: by midday it's gone, unless it's told to someone, or the player keeps it (`keep the dream`, which puts it in the journal).
+- **Nightmares** are remembered more often, and lower mood a step, a little longer for someone who loves dreams. Someone who doesn't care for dreams shrugs it off by breakfast.
+- **The player:**
+  - sees the dream once, on waking, if their character remembers it ("You dreamed that…"). Nothing is shown if they don't remember it;
+  - `dream` shows it again while it's still remembered.
+
+### How people feel about dreams
+
+- **A seeded leaning per person,** from loving dreams to not caring, leaned by nature (curious and warm people lean toward loving them).
+- **Each end has its strength:**
+  - loving dreams: they remember more, keep them longer, and are warmed by hearing others' dreams;
+  - not caring: they wake steady, whatever the night brought.
+
+### Telling dreams
+
+- **Anyone who remembers a dream can tell it:** the player with `tell NAME your dream`, townsfolk by their own choice in talk.
+- **How the listener takes it:**
+  - someone who loves dreams listens, asks a question back, may tell one of their own, and warms to the teller;
+  - someone who doesn't care says so kindly, or changes the subject;
+  - a told dream is kept by the listener for a while too, as something told.
+- **Asking:** dream-lovers ask people they're close to, "Did you dream last night?", so a remembered dream gets told.
+- **Overhearing:** a dream told aloud can be overheard, like any talk.
+- **A nightmare's riddle, told on,** passes to the listener as an image they were told, not as a clue. It's fair game for a detective to think about, and gives no answer by itself.
+
+### Steps
+
+1. **Dreams on waking:** fragments, the dreamer's own life in the slots, tones, remembering and fading.
+   - Test: across a hundred nights in a town, everyone dreams sometimes and not always; no two dreams match; every slot is filled from the dreamer's own knowledge.
+2. **Nightmares and their riddles.**
+   - Test: a nightmare's image always comes from something the dreamer knew; nightmares follow bad nights and frights more often; nobody dreams the culprit's name.
+3. **Feeling about dreams, and telling them.**
+   - Test: dream-lovers remember more and are warmed by being told; someone who doesn't care wakes steady after a nightmare.
+4. **Asking and overhearing.** Played live in a mystery town, reading the base-game printout.

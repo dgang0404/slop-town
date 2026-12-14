@@ -1,6 +1,6 @@
 # Clothes and furniture
 
-Status: the owner's idea, recorded 13 December 2026. Not designed in detail or built. It comes after the supply-chain steps the owner has ordered (streamlining, chains as data, then bread, letters and farming: [supply chains](supply-chains.md)).
+Status: the owner's idea, recorded 13 December 2026. Worked out in detail below ("The design in detail"). Not built. It comes after the supply-chain steps the owner has ordered (streamlining, chains as data, then bread, letters and farming: [supply chains](supply-chains.md)).
 
 ## The owner's idea
 
@@ -38,3 +38,86 @@ All of it is in the base game, with money:
 5. Furniture shop, furniture at home, and its effect on charm and mood.
 
 Each step works in small towns for tests and is played in a large town with a printout read through.
+
+## The design in detail (14 December 2026)
+
+Built on [materials](materials.md): every coat and chair is a thing of a kind, made of a material, with a condition and a make (rough, plain, fine). This plan adds what's particular to clothes and to furniture.
+
+### What the code has now
+
+- Homes are furnished from the catalog with seeded words: the player's home (`home_furnishings.go`) and the townsfolk's flats (version 205). The furniture can't be bought, moved or changed.
+- Charm is a hidden level from 1 to 10 with its own moments (`charm.go`). Nothing anyone owns changes it.
+- Nobody wears anything. People are described without clothes.
+
+### Clothes as data
+
+| Table | Columns | What it holds |
+| --- | --- | --- |
+| `garment_kind` | id, name, slot, size, made_of, eras, formal | Kinds of clothing: coat, jumper, dress, trousers, boots, hat, scarf, gloves, and the setting's own (a flight suit, an oilskin). `slot` is head, top, outer, legs, feet or extra, so people wear one thing per slot. `formal` from 0 to 2. |
+| `colour` | name, family, eras | Colours by family (warm, cool, earth, bright, dark) and the eras that have them. |
+| `garment_style` | id, words, eras | Cut and style in words: "long", "double-breasted", "patched at the elbows". |
+| `role_uniform` | role, slot, garment, colour | Work clothes and uniforms for the roles that have them: the police, the nurse, the porter's apron, the chef's whites. |
+| `occasion_dress` | occasion, formal, extra | What an occasion asks for: a funeral is dark and formal, a town day is bright, fancy dress for a party picks from a seeded costume list. |
+
+### Wearing and being seen
+
+- **Everyone wears one thing per slot,** chosen in the morning:
+  - by their taste (a seeded favourite colour family and style), the weather and the season (coats in winter, hats in sun), their work, and the day's occasion;
+  - townsfolk choose for themselves;
+  - the player chooses with `wear THING` and `take off THING`, or lets the character dress (`dress for the day`).
+- **What others see:**
+  - the one or two most noticeable things, in plain words: "in a long green wool coat", "in muddy boots";
+  - a uniform says the job: "in a constable's uniform";
+  - never a number.
+- **Noticing a change** (owner, 14 December, with haircuts):
+  - someone who knows you may notice new clothes or a new haircut, by how attentive they are and how close you are;
+  - a comment in talk ("New coat?"), warmer from a friend, a raised eyebrow from someone prickly;
+  - being noticed lifts mood a little, by nature.
+- **Charm from clothes:**
+  - clothes that suit the wearer add up to two points of charm while worn, never more, so who someone is still matters most;
+  - what suits someone is seeded per person: their colouring takes some colour families better, their build some styles;
+  - fine make counts more than plain, rough or worn less;
+  - worn-out clothes count for nothing, never below the person's own charm.
+- **Wear and dirt:**
+  - clothes wear with use (materials' condition rule): wool and leather last, cotton less;
+  - they get dirty from work, rain and mud, and are washed at home or at the laundry;
+  - mended by the tailor and cobbler, or replaced.
+- **The wardrobe** at home holds what isn't worn. Clothes can be given as gifts, and a gift that suits the receiver's taste warms them more.
+
+### Furniture
+
+| Table | Columns | What it holds |
+| --- | --- | --- |
+| `furniture_kind` | id, name, size, made_of, eras, room, comfort | Chair, table, bed, rug, lamp, shelf, clock, picture, and the setting's own. `room` says where it fits. `comfort` from 0 to 2. |
+| `furniture_style` | id, words, eras | Its look: "carved", "painted", "plain", "worn smooth with use". |
+
+- **Buying:**
+  - at the furniture shop, the carpenter's, the second-hand or charity shop, or made yourself ([materials](materials.md), crafting);
+  - big pieces are delivered by the shop's porter, a small supply-chain run to your door, so the delivery can be late;
+  - furniture is heavy, so carrying a chair home yourself follows the strength rule.
+- **At home:**
+  - furniture goes on the home's free squares (the existing placements);
+  - `place THING` puts it, and `move THING` moves it;
+  - old pieces can be sold, given away or kept.
+- **What it does:**
+  - **The home's charm:** visitors feel it, by the pieces' make and how well they go together (colours and styles in the same family). A visitor's liking warms a little faster in a home they find pleasant, by their own nature.
+  - **Mood:** living with things you like lifts mood a little each morning, seeded by how much someone notices their surroundings. Someone who barely notices is content anywhere, which is their strength.
+  - **Comfort:** a good bed improves sleep quality a step; a comfortable chair lets someone rest sooner.
+  - **Noticing:** visitors notice a new piece as they notice new clothes.
+- **Townsfolk too:** they buy, sell, make and arrange by their means and taste, so homes change over time, and a long-lived town's homes show their people's years.
+
+### Steps
+
+(After [materials](materials.md) steps 1 to 3.)
+
+1. **Clothes as things:** kinds, colours, styles, slots; everyone dressed by taste, weather and work; what others see.
+   - Test: everyone in a town is dressed with one thing per slot; descriptions name the noticeable pieces; a uniform shows the job.
+2. **Buying clothes** at the clothes shop, the tailor's and the cobbler's, supplied by a chain; the wardrobe; gifts.
+3. **Charm and noticing:** suits-the-wearer charm, capped at two; noticing new clothes and haircuts.
+   - Test: charm from clothes never passes two or falls below the person's own; close, attentive people notice more often.
+4. **Wear, dirt, washing and mending.**
+5. **Uniforms and occasions:** work clothes on shift, dark clothes at a funeral, fancy dress at a party.
+6. **Furniture:** buying, delivery, placing, the home's charm, mood and comfort.
+   - Test: a well-matched home warms visitors faster; a better bed improves sleep a step; someone who barely notices is unaffected.
+
+Each step is played live in a large town and the base-game printout is read.
