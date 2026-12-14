@@ -16,6 +16,30 @@ This plan says, for each place where people go to enjoy themselves, what happens
 - Everything costs what the setting charges ([money](money.md)).
 - Everything is played with Up/Down + Enter and a screen reader. A full game reads its state aloud in plain sentences ("Your ball rolls to the left of the jack, two feet short.").
 
+## Playing any game as a roll (owner, 14 December 2026)
+
+"For accessibility, all mini games can be played as a roll, so the player's character just plays, and a roll from coordination or intellect or whatever determines what happens in the mini game. Some players might want to do this for a speed run of Slop Town."
+
+- **Every full game and short play has a "Let my character play" choice:**
+  - offered at the start, and at any turn of a game already going;
+  - chess, poker, skittles, bingo and the arcade pack's real-time games all have it.
+- **How the outcome is settled:**
+  - one roll, or a short run of rolls, from the stats that fit the game and the character's hidden skill for it, with the seed;
+  - the game's own stats:
+    - chess and draughts: intellect;
+    - cards: intellect and charm;
+    - skittles, darts and billiards: coordination and strength;
+    - the arcade: coordination;
+    - bingo: luck, with attention;
+  - it uses the same rules townsfolk already play by, so a character plays exactly as a townsperson of the same stats would;
+  - a game of chance still uses its odds and the lucky item.
+- **Told in a sentence or two:** "You play steadily and take the game in thirty moves, your bishop doing most of the work." The moves aren't shown one by one unless asked.
+- **Time:**
+  - the game still takes its time in the town (a frame of skittles takes its minutes);
+  - the player isn't asked anything along the way, so it's quick to play through. That's what a speed run wants.
+- **Practice still counts.** A rolled game grows the skill as a played one does, so nobody is punished for choosing it, and nobody gets more for it.
+- **It's a setting as well as a choice:** `play games: by hand / let my character play / ask each time`, set at a new game ([new-game menu](roadmap.md), G1) and changeable any time. On hard, the setting is allowed too. It's about how to play, not how hard the game is.
+
 ## Why the arcade isn't real-time in the base game
 
 A real-time game in the terminal, one where you bat a ball or steer, can't be played with two buttons and a screen reader. That breaks the game's own rule. So:
@@ -32,7 +56,7 @@ A real-time game in the terminal, one where you bat a ball or steer, can't be pl
   - landing a craft gently;
   - a maze chase.
   
-  Mechanics aren't owned; names, art and looks are, so ours look and are named like nothing else. Each must have a "let my character play" option that falls back to the short play, so nobody is ever stuck. Old terminal games under permissive licences exist too. Any we'd bundle is checked under decision 0004 first.
+  Mechanics aren't owned; names, art and looks are, so ours look and are named like nothing else. Each has the "let my character play" choice (below), so nobody is ever stuck. Old terminal games under permissive licences exist too. Any we'd bundle is checked under decision 0004 first.
 - **Era names:**
   - the twenties: a penny arcade of wind-up machines (a fortune teller, a strength tester, the "what the butler saw" kind of peep show, made decent);
   - the fifties: amusement machines and a pinball-style table;
