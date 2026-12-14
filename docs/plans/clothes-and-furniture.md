@@ -106,6 +106,37 @@ Built on [materials](materials.md): every coat and chair is a thing of a kind, m
   - **Noticing:** visitors notice a new piece as they notice new clothes.
 - **Townsfolk too:** they buy, sell, make and arrange by their means and taste, so homes change over time, and a long-lived town's homes show their people's years.
 
+### Making things, keeping things, and too many things (owner, 14 December 2026)
+
+"Since we're having furniture and there is something about crafting, maybe we can craft decorations, clothes and furniture. And maybe hoarding is a thing in the game: NPCs and the player can become hoarders and stuff happens to you. There should be storage shelters as well."
+
+- **Crafting them,** by the crafting rule in [materials](materials.md), with a skill for each that grows by practice, or a mentor ([mentors](mentors.md)):
+  - **clothes:** sewing and knitting from cloth and yarn (a scarf first, a coat later), mending as the first step;
+  - **furniture:** woodwork from timber and nails (a stool first, a chest of drawers later), and upholstery;
+  - **decorations:** a seeded list fitting the era, such as a painted plate, a rag rug, a framed sampler, a pressed-flower picture, a paper lantern, a carved bird, a patchwork cushion.
+  - **What they're like:** what's made takes its maker's skill as its make (rough, plain or fine) and their seeded taste in colour and style. A beginner's wobbly stool is still theirs.
+  - **Uses:** things made can be kept, given, sold at the market or a shop, or entered at the town fair ([town calendar](town-calendar.md)).
+- **Decorations** count with furniture for a home's charm and its owner's mood, by how well they go together. Too many works against it (below).
+- **Keeping things, from tidy to hoarding:**
+  - a seeded leaning per person, the player too, from keeping almost nothing to keeping everything, leaned by nature (careful and sentimental people keep more);
+  - every home has room for so much, by its size and furniture (shelves, cupboards, a wardrobe hold more);
+  - someone who keeps buying, picking up, making and being given things, and lets nothing go, fills it.
+- **What happens as a home fills,** step by step, told in words and never as a number:
+  - first it's cosy, then cluttered, then crammed, then a path between piles;
+  - a cluttered home loses its charm for visitors, and some stop coming;
+  - a crammed one makes sleep worse (the bed is half covered) and things harder to find (a search can fail);
+  - at worst a pile topples (a bruise, a broken thing), a fire risk worries the neighbours, and the town talks;
+  - someone close may notice and offer to help sort it out, by their nature.
+  - **Hoarding is a slide, not a switch:** the leaning makes it likelier, and moving things on reverses it.
+  - **Each end has its strength:** a keeper always has the thing someone needs; someone who keeps nothing is light on their feet and never loses anything in a pile.
+- **Clearing out:** sorting things into keep, give, sell or throw away is a long action, easier with a friend's help. Giving things to the charity shop, selling at a car-boot or jumble sale, or skipping them all count, and townsfolk do it by the same rules.
+- **Storage places:** a seeded pick by era and setting: a rented lock-up, a storage shed on the allotments, a self-storage unit, the colony's cargo bay, a barn loft.
+  - Each rents a space of a size for a weekly price ([money](money.md)), holds things by size and weight ([materials](materials.md)), and has opening hours and a keeper.
+  - Things in storage don't fill the home, but you have to go there to use them.
+  - A hoarder may rent one, then two. The storage keeper notices.
+  - Unpaid rent piles up and the space is cleared: the town's law, never a surprise, with letters first.
+- **Same rules for everyone:** townsfolk make, keep, hoard, clear out and rent storage by their nature and the seed. A neighbour's cluttered windows are something the player can notice.
+
 ### Steps
 
 (After [materials](materials.md) steps 1 to 3.)
@@ -118,6 +149,10 @@ Built on [materials](materials.md): every coat and chair is a thing of a kind, m
 4. **Wear, dirt, washing and mending.**
 5. **Uniforms and occasions:** work clothes on shift, dark clothes at a funeral, fancy dress at a party.
 6. **Furniture:** buying, delivery, placing, the home's charm, mood and comfort.
+7. **Crafting clothes, furniture and decorations,** with a skill each.
+8. **Keeping and hoarding:** room in a home, the slide from cosy to crammed and what it does, clearing out.
+   - Test: the leaning spans the range across a town; a crammed home lowers sleep and visitors' liking; clearing out reverses it; the player is treated the same.
+9. **Storage places:** renting, using and losing a space.
    - Test: a well-matched home warms visitors faster; a better bed improves sleep a step; someone who barely notices is unaffected.
 
 Each step is played live in a large town and the base-game printout is read.
