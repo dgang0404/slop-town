@@ -70,3 +70,27 @@ Each step is played in a large town and a village, with a printout read through.
 Not yet: a journal line for a find, and what onlookers see; catching and keeping (step 2).
 
 Checks (14 December 2026), with bug collecting, several stories, the quotes taken out, the eleven new plays and the map's name tags together: the full suite passed (simulation 3741s). Three tests that expected a Shakespeare quote were changed to expect none, and pass. The smoke hash was unchanged. Eighteen printouts changed, read through and recorded again: the map numbers and "Who's who" lines, no quotes, "look for bugs" in the menu, new chapter names, and people and seeded moments moved by the new story events.
+
+## The bug collector's pack (owner request, 14 December 2026)
+
+"We should have over 10,000 bugs with the scientific names and facts in the bug mod/pack."
+- **A pack, not the base game.** The base game keeps its 43 common creatures. The pack adds more than 10,000 real species: insects, spiders, woodlice and other small creatures. Each has:
+  - its common name and scientific name, such as the seven-spot ladybird, *Coccinella septempunctata*;
+  - a fact or two;
+  - where it lives, when it's about, its seasons and how rare it is, as the base list has.
+- **Facts come from an open source, not made up.** Ten thousand facts can't be written by hand and checked one by one, and wrong facts about real animals would be worse than none. They have to come from an open data source whose licence lets the pack be shared alongside GPL-3.0. Candidates:
+  - species lists with scientific names, such as the Catalogue of Life or GBIF;
+  - encyclopedia summaries for the facts, where the licence allows.
+  
+  The pack credits its sources, as the WordNet words are credited.
+- **Fitting the place.** Species are tagged by region and habitat, so a harbour town's sea shore has sea slaters and a colony's gardens have whatever its world brings. A pack can add an imagined world's creatures in the same form.
+- **What the player sees:**
+  - the common name first, with the scientific name in the collection;
+  - a fact told on a first find, or when someone who loves bugs talks about one;
+  - a book of the collection, with how many species there are to find.
+
+**Sources (14 December 2026),** by [everything free and open](../decisions/0004-free-and-open-content.md):
+- names from the Catalogue of Life (CC BY 4.0) and Wikidata (CC0);
+- where and when from GBIF's CC0 and CC BY datasets only, with the CC BY-NC ones, such as iNaturalist's, left out;
+- facts as our own sentences built from Wikidata's statements (CC0);
+- Wikipedia summaries (CC BY-SA 4.0) only with credit, checked by hand.

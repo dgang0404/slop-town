@@ -1,0 +1,178 @@
+# Pastimes: what you actually do at the arcade, the alley and the pier
+
+Owner request, 14 December 2026: "Will the player go into the arcade and play mini games that are open source and can be played in the terminal? … Could be a sentence or two. No mini game if it's not open source and proven to be fun already."
+
+This plan says, for each place where people go to enjoy themselves, what happens there. It adds to [workplaces](workplaces-and-economy.md) ("More places and jobs"), [hobbies and play](hobbies-and-play.md) (sports and card games), [gym and entertainment](gym-and-entertainment.md) and the [casino](casino.md).
+
+## Three kinds of pastime
+
+1. **A full game.** It has real rules, is played a turn at a time with a sentence a turn through the numbered menu, and is as full as euchre or poker. It's only made a full game when its rules are **traditional and free** (folk games and sports with no owner) and **proven fun for generations**. We write the code ourselves, under GPL-3.0, from the rules. We never copy another game's code, art, name or look ([decision 0004](../decisions/0004-free-and-open-content.md)).
+2. **A short play.** It takes a sentence or two. There's one choice (careful or bold, aim left or right, who to go with), and the outcome comes from the stats that fit, a hidden skill that grows, and the seed. It takes a few minutes of game time. Most fairground stalls and arcade machines are this.
+3. **A place to be.** Being there does something: mood, meeting people, being seen, overhearing, a memory. Rides, a walk on the pier and listening to the band are this.
+
+**For everyone:**
+- Townsfolk do all three by the same rules, by nature, money and the time they have ([NPC parity](end-goal.md)).
+- Each place has its regulars, rivals and high scores, so it has a social life even when the player isn't there.
+- Everything costs what the setting charges ([money](money.md)).
+- Everything is played with Up/Down + Enter and a screen reader. A full game reads its state aloud in plain sentences ("Your ball rolls to the left of the jack, two feet short.").
+
+## Why the arcade isn't real-time in the base game
+
+A real-time game in the terminal, one where you bat a ball or steer, can't be played with two buttons and a screen reader. That breaks the game's own rule. So:
+- **In the base game, arcade machines are short plays:**
+  - you put in a coin and choose how to play (steady or daring);
+  - your score comes from a hidden arcade skill, dexterity, and the seed;
+  - every machine keeps a **high-score table with initials**, and townsfolk play too.
+  
+  The fun is the table: "Mei Lopez has had the top score on the space machine for a week." Beating a rival's score, or being beaten, is noticed and talked about.
+- **An optional arcade pack** can add real-time mini-games in the terminal, each written by us in a genre nobody owns:
+  - a snake that grows as it eats;
+  - a bat-and-ball tennis game;
+  - knocking down a wall of bricks;
+  - landing a craft gently;
+  - a maze chase.
+  
+  Mechanics aren't owned; names, art and looks are, so ours look and are named like nothing else. Each must have a "let my character play" option that falls back to the short play, so nobody is ever stuck. Old terminal games under permissive licences exist too. Any we'd bundle is checked under decision 0004 first.
+- **Era names:**
+  - the twenties: a penny arcade of wind-up machines (a fortune teller, a strength tester, the "what the butler saw" kind of peep show, made decent);
+  - the fifties: amusement machines and a pinball-style table;
+  - present day: video games;
+  - the colony: sim pods;
+  - after the floods: a salvaged machine hall.
+
+## The places
+
+### Skittle alley (full game)
+- **Rules:** nine pins stand in a diamond, and each player throws three balls a turn. Knock down all nine and they stand again. The highest score over a set number of turns wins.
+- **Choices each throw:** line (left, centre or right of the front pin) and weight (gentle, firm or hard).
+- **Outcome:** skill and strength. Too hard can miss wide; gentle and true can take the lot.
+- **Where:** at the pub or a hall. A pub team plays another pub on a set weekday ([town calendar](town-calendar.md)).
+- **Townsfolk:** have favourite lines, and boast or sulk by nature.
+
+### Bowls on the green (full game)
+- **Rules:** a jack is rolled, and each side rolls woods that curve to one side. The woods nearest the jack score.
+- **Choices:** which side to draw, and weight. Late in an end, you can aim to knock an opponent's wood away.
+- **Who plays:** older townsfolk most, by seed. It's a place for quiet talk and gossip.
+
+### Billiards, snooker and pool (full game)
+- **Rules:** the traditional rules, simplified to positions a sentence can say ("the red near the top-left pocket, the black on its spot").
+- **Choices each shot:** which ball, which pocket, soft or firm, and whether to play safe.
+- **Outcome:** skill, intellect for safety play, and how hard the angle is.
+- **Where:** a billiard hall in the twenties and fifties, a pool table in the present-day pub, a zero-g variant in the colony. That's the colony's own rule: the balls drift. We write it ourselves; it doesn't copy anything.
+
+### Bingo (full game, one that anyone can win)
+- **Rules:** the caller draws numbers from 1 to 90. Each player has a card of fifteen numbers. A line, two lines, then a full house.
+- **The caller's calls:** old rhyming nicknames for numbers, written fresh as our own lines, and seeded per caller.
+- **The skill:** listening. You have to claim, so you must say "House!" when your card is full. Miss it, or claim wrongly, and the hall laughs.
+  - On easy, the game reminds you.
+  - On hard, the numbers go by and you have to keep up. Your card is read on request.
+- **Where:** the bingo hall or the village hall, one evening a week. Townsfolk come by habit and sit in the same seats.
+
+### Dominoes, draughts and chess (full games)
+- **The rules are centuries old.** Draughts comes first, being simplest, then chess.
+- **Moves are offered as a numbered list,** so two buttons are enough:
+  - "1 Move the piece on c3 to d4";
+  - "2 Take on e5".
+- **Townsfolk play with seeded strength.** A chess club meets weekly, and the club champion can be challenged.
+- **The board is told, not drawn,** for the screen reader: "board" reads the position row by row on request.
+
+### Dance hall (short play, with a caller's dance as a full game)
+- **Asking someone to dance:**
+  - they say yes or no, by affection, nature and how they feel;
+  - dancing together counts as time together, so a courtship can start here ([inner life](inner-life.md));
+  - stepping on toes is a seeded, comic line.
+- **Dances by era:** waltz, foxtrot, swing, rock and roll, disco, and the colony's own.
+- **A caller's dance** (barn dance, ceilidh-style) is the one full game:
+  - the caller calls a figure, and you choose the right move from three;
+  - get it wrong and the set goes into a tangle, which everyone laughs at, kindly;
+  - it's a listening game, so it works with a screen reader.
+
+### The fairground (comes for a week, on seeded dates)
+- **Rides (a place to be):**
+  - the carousel, the big wheel (you can see across the town from the top: an observation), the waltzer, the ghost train;
+  - each person's stomach for rides is seeded, so some feel sick;
+  - who you ride with matters.
+- **Stalls (short plays):**
+  - **Coconut shy:** aim and throw, by strength and skill.
+  - **Ring toss** and **hook-a-duck:** mostly luck. These are games of chance, so a lucky item works here ([casino](casino.md)).
+  - **Test your strength:** strength, with townsfolk watching.
+  - **Shooting gallery with corks:** skill.
+- **Prizes** are toys and trinkets, kept as belongings. Winning one for someone is a gift.
+- **The fortune teller:** a seeded, vague fortune. It never tells the truth about the mystery, though people may think it did.
+- **The fair's people** are newcomers for the week, with names, natures and their own small stories. They leave when the fair moves on, which is the town's one way in and out ([why nobody leaves](procedural-towns.md)), and they can return next year.
+
+### Boating lake (short plays)
+- **Hiring a rowing boat:** an hour on the water with someone. Time together, a quiet place to talk where nobody overhears, ducks.
+- **A race to the island:** strength and endurance.
+- **The island:** dragonflies and pond creatures for [bug collecting](bug-collecting.md).
+- **The colony and flood-town versions:** a reservoir with pedal boats; a flooded square with salvaged punts.
+
+### The pier
+- **A walk to the end (a place to be):** sea air lifts mood, and there are gulls, which may steal your chips.
+- **Penny slots (short play):** odds as at the casino, the house at 52%, the lucky item allowed.
+- **The telescope (a place to be, with a use):** a coin lets you look along the shore. You can see who is walking on the beach far away, an observation that can matter to the mystery.
+- **The end-of-pier show:** see [gym and entertainment](gym-and-entertainment.md).
+- **Fishing off the end:** in the hunting and fishing pack only.
+
+### Bandstand (a place to be; the band is a hobby)
+- **On Sunday afternoons the band plays:** mood rises, people sit together, and children run about.
+- **Joining the band** takes an instrument and skill, by practice. The band's music is public-domain marches and tunes ([arts pack](mods.md), MIDI in [sound](sound.md)).
+
+### Swimming baths (short plays)
+- **Lengths:** endurance grows.
+- **A race:** strength, endurance and skill.
+- **Diving:** bold or careful.
+- **Era:** open-air lidos in the twenties and fifties, an indoor pool now, a recycling-water pool in the colony.
+
+### Observatory (short play, at night)
+- **On a clear night** ([town calendar](town-calendar.md) weather words), look for something.
+- **What can be seen** is real constellations and planets, named from open sky data (CC0 or public domain, under decision 0004), by season.
+- **Finding a rare sight** (a comet, a meteor shower) is remembered and talked about. Star-gazing is a hobby with its own collection, like bugs.
+
+### Art gallery (a place to be; showing is a hobby)
+- **The pictures:**
+  - public-domain paintings described in words (arts pack);
+  - townsfolk's own work, by their painting skill;
+  - and the player's own pictures, if they add them.
+- **Opening night:** people dress up, praise or criticise, and say whether the painter is in the room.
+
+### Evening classes (short plays that teach)
+- **At the village hall or college,** on a set weekday: woodwork, a language, cooking, first aid, dancing.
+- **Each class** teaches a skill faster than practising alone ([mentors](mentors.md)), and the classmates become familiar faces.
+
+### Ice-cream parlour (a place to be)
+- **Seasonal:** busy in summer and shut in winter.
+- **Flavours** are seeded per person, and buying someone their favourite is a gift that fits.
+
+## Order
+
+1. Bingo, draughts and dominoes. They need no new place, since the pub and village hall will do, and they're full games with simple rules.
+2. Skittles and bowls. Each is a full game and a team night.
+3. The arcade and its high-score tables, as short plays.
+4. The fairground week: rides, stalls, its own people.
+5. Dance hall, boating lake, pier, swimming baths.
+6. Billiards, chess, the observatory, the gallery, evening classes.
+7. The arcade pack, real-time, after everything above.
+
+Each is one branch with its own tests. The rules are tested like the card games: scoring, turns and saving mid-game. Townsfolk play without the player. Each has a printout played live.
+
+## The game window (owner, 14 December 2026)
+
+"We might need a mini game window in the UI, because we have chess and card games and all of this … we can probably use free art. The window shouldn't take up space on the screen when a mini game isn't being played. There should be an animation when it comes on the screen, and the screen reformats to fit it."
+
+- **One window for every full game and short play:** cards, chess, draughts, dominoes, bingo cards, the skittle diamond, the bowls green, the billiard table, the arcade machines and their high-score tables.
+- **Hidden when no game is on,** taking no space. When a game starts, it slides in with a short animation, and the rest of the screen (story, map, who's who) reflows to make room. When the game ends it slides away and the screen takes its room back.
+- **In the terminal:**
+  - the window is a pane drawn with box characters, sized to the terminal;
+  - the opening animation is a few frames of the frame growing to size;
+  - the board is drawn in text: card faces as short words and suit symbols, chess and draughts boards in letters with row and column labels.
+- **In the graphical client** ([decision 0003](../decisions/0003-own-graphical-client.md)): the same window with free art:
+  - card faces, chess and draughts pieces, and dominoes from CC0 or public-domain sets;
+  - CC BY sets with credit;
+  - all checked under [decision 0004](../decisions/0004-free-and-open-content.md).
+- **Accessible:**
+  - the window never replaces the words: every move is still a sentence in the story and a numbered choice;
+  - when the window opens, a screen reader hears one line ("The card table opens.");
+  - the animation can be turned off (`animations off`), and is off by default when the terminal says motion should be reduced;
+  - Up/Down + Enter work the same with it open or closed.
+- **The simulation stays out of it.** The game's state is already an observation (hands, board, scores) that the character can see. The window only draws that observation, as the map draws the street (`cmd/sloptown` and the client, not `internal/simulation`).

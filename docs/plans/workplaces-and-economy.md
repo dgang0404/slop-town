@@ -235,3 +235,111 @@ Not yet:
 - roles doing different things at work.
 
 The ERD has 30 tables.
+
+## Standing at work (owner, 14 December 2026)
+
+"In the base game players can't lose their job." Instead, work has standing:
+- **Unsatisfactory:** bad things happen to you at work: the worst shifts, the dull tasks, a talking-to from the boss, being passed over.
+- **Satisfactory:** an ordinary working life.
+- **Beyond satisfactory:** better shifts, trust with the till and the keys, a raise ([money](money.md)), and the chance to teach others ([mentors](mentors.md)).
+
+Standing moves with the choices made at work and the stats that suit the job, for townsfolk and the player alike. Nobody is fired in the base game; a pack can change that.
+
+## The florist and the apothecary: places that do something (owner, 14 December 2026)
+
+"We should have a flower shop and an apothecary shop in the base game. We already have plants and stuff like this, so it adds another layer of flavour. I feel like it's just words in a db at this point."
+
+The florist is in every setting, but today it's a name and three wares. Each should be a place with something to do. This holds for every place on the list: **a place earns its row by doing something** in town.
+
+**The florist:**
+- **Flowers from the town's own growing.** Garden plots and the planters supply it ([supply chains](supply-chains.md)), so its stock follows the season ([town calendar](town-calendar.md)) and a broken chain empties its buckets.
+- **Flowers as gifts that mean something.** Each person has seeded favourite flowers, and some have ones they dislike. Given flowers warm someone by how well they fit: their favourite, the season, the occasion. A courtship can start or end on a bunch.
+- **Flowers for occasions:** wreaths for a funeral, from the mourners ([murder mystery](murder-mystery.md)); a posy for a birthday or a town day; flowers to say sorry after a quarrel.
+- **Flowers fade.** A bunch lasts a seeded number of days in water, less without ([materials](materials.md)). Dried flowers keep.
+- **The florist's own knowledge.** The florist and their assistant can say what each flower means and who in town buys what, by the rules of what people know.
+
+**The apothecary**, added as a kind of place, called "apothecary's" in the older and garden settings and sitting beside the pharmacy or chemist's where a setting has both:
+- **Remedies from herbs grown in town:** mint from the planters, chamomile, lavender, nettle. Herbs come by supply chain from gardens and the apothecary's own beds.
+- **What they do in the base game** (no illness, which belongs to the [health pack](mods.md)):
+  - a calming tea eases being upset or irritated a little;
+  - a sleeping draught helps a restless night ([food and sleep](food-and-sleep.md));
+  - a tonic lifts low spirits after grief, slowly;
+  - each works by seeded strength per person, and doesn't work for everyone.
+- **Making remedies is a skill:** the apothecary teaches it ([mentors](mentors.md)), and the player or anyone can brew at a bench with the right herbs, like kneading.
+- **Old lore and its limits.** The apothecary's lines tell the folklore of each herb as folklore. Real-world claims about herbs come from open sources or aren't made ([decision 0004](../decisions/0004-free-and-open-content.md)). The health pack can make remedies matter for illnesses later.
+- **Ties to other systems:**
+  - [bug collecting](bug-collecting.md): its herb beds draw bees and butterflies;
+  - hedge magic (pack): a natural place for charms;
+  - [the newspaper](town-news.md): a column of the season's herbs.
+
+## More places and jobs (owner, 14 December 2026: "as many as we can think of")
+
+These add to "Places a town is still missing" and the florist and apothecary above. Each line says what the place gives the town, since a place earns its row by doing something. Each is named for its era and fits only some settings.
+
+- **Shops that make and mend:**
+  - candlemaker or chandlery workshop: candles for the dark evenings and power cuts;
+  - basket weaver: baskets that carry more ([materials](materials.md));
+  - rope and net maker, for harbour towns;
+  - glassblower: bottles for the apothecary, windows for the glazier;
+  - leatherworker and saddler: bags, belts, harness;
+  - weaver and dyer: cloth for the tailor and milliner, a chain ([supply chains](supply-chains.md));
+  - knife grinder, going door to door;
+  - bicycle shop, by era;
+  - repair shop for clocks, radios or gadgets, by era;
+  - instrument maker and music shop: instruments for the arts pack and the band.
+- **Food and drink:**
+  - cheesemonger: cheese from the dairy;
+  - deli and grocer's, chip shop or fried-food stall, by era;
+  - ice-cream parlour: busy in summer, shut in winter ([town calendar](town-calendar.md));
+  - tea and coffee merchant;
+  - cider press and orchard;
+  - honey from a beekeeper: bees from the bug-collecting hobby;
+  - street food carts and a night market in big towns;
+  - soup kitchen run by the council: nobody goes hungry ([money](money.md)).
+- **Looking after people and animals:**
+  - hairdresser's and beauty parlour, besides the barber: haircuts noticed;
+  - bathhouse and sauna;
+  - massage and physiotherapy: lifts mood and tiredness;
+  - optician's eye tests: someone who needed glasses sees further;
+  - animal shelter: pets for anyone (pets planned);
+  - stables and a farrier, in older settings;
+  - kennels and a dog walker;
+  - midwife, for births when lives move on.
+- **Learning and culture:**
+  - secondary school and college, beside the school;
+  - evening classes at the village hall: anyone learns a skill;
+  - art gallery: the player's own pictures (arts pack);
+  - bandstand and brass band;
+  - record or music shop;
+  - bookbinder: already a kind;
+  - observatory, for the star-gazers;
+  - archive or records office: the town's history and families, for the mystery.
+- **Play and pastimes:**
+  - arcade or amusement hall, by era;
+  - bowling alley or skittle alley;
+  - snooker or billiard hall;
+  - chess club, card club and bingo hall (card games);
+  - dance hall;
+  - fairground that comes for a week: a town day ([town calendar](town-calendar.md));
+  - boating lake and pier;
+  - fishing tackle shop (hunting and fishing pack).
+- **Town life:**
+  - post office sorting room;
+  - telephone exchange, with operators, in the twenties and fifties: they hear things (overhearing);
+  - lost property office;
+  - town clock keeper;
+  - pigeon fanciers' loft, carrying messages;
+  - jobbing gardener and window cleaner, going door to door and seeing inside;
+  - chimney sweep, in older settings;
+  - milk round and delivery rounds, like the post rounds;
+  - rag-and-bone collector: buys what people throw out;
+  - estate agent and letting office: moving house;
+  - insurance office and solicitor's: wills after a death, an inheritance (the mystery's motive);
+  - recruiting office and a guild hall, in the right settings;
+  - charity shop: second-hand clothes and furniture.
+- **The future settings' own:**
+  - colony: hydroponics bay, airlock crew, drone repair, a recycling plant where nothing is wasted;
+  - after the floods: salvage divers, a boat taxi, a rain-catcher works;
+  - garden town: a compost works, a tool library and a seed exchange.
+
+**How to add them:** a few at a time, by the order in step 5, each with its roles, settings and wares as data, and the behaviour that makes it worth visiting. A pack can add any of them, and add its own.

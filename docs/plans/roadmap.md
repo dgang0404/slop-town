@@ -1,0 +1,233 @@
+# Roadmap and work prompts
+
+Written 14 December 2026, from every plan and the owner's decisions to date. It sets the order and splits the work into streams that can run side by side, with a prompt for each item. The owner pastes a prompt into an agent to start that item. When an item is done, mark it here and move to the next in its stream.
+
+[Where this is going](end-goal.md) is the purpose. Each item's own plan has the detail. This page is only the order and the prompts.
+
+## Working rules (every prompt starts from these)
+
+- Read [AGENTS.md](../../AGENTS.md), [where this is going](end-goal.md), and the plan named in the prompt before coding.
+- Keep simulation rules in `internal/simulation`, storage in `internal/storage`, and display in `cmd/sloptown`.
+- Use the same rules for players and townsfolk. Players see only what their character observes.
+- No fixed tuning numbers: use seeded ranges, or data a pack can change. No new experiment flags. Never name `town/baker`, `town/porter`, `town/clerk` or `town/guest` in new code ([clearing out the early test town](full-town-cleanup.md)).
+- Everything added must be free and open ([decision 0004](../decisions/0004-free-and-open-content.md)). No other games' names in the docs.
+- **Words go in the `.sql` files under `internal/storage/lexicon/`,** and are rebuilt into `words.sqlite3`. `words.sqlite3` is binary and can't be merged, so on a merge conflict in it, take either side and apply the other branch's `.sql` changes again.
+- Run the item's tests, then the full suite (`go test ./...`), the smoke check (`scripts/check-smoke.sh`) and the printout replays. Read any printout that changes before recording it again, with a dated note.
+- Record results and anything found in the item's plan, and nowhere else. Commit on your branch, never push. The owner merges and pushes.
+- Ask the owner before changing a requirement, or adding a paid or new dependency.
+
+## Streams
+
+Work in one stream touches the same files, so it goes one item at a time. Different streams can run at once.
+
+| Stream | What it owns | Runs |
+| --- | --- | --- |
+| **A. Foundation** | the simulation's core: towns, places, people, the clock | one agent, in order |
+| **B. Words and story** | phrases, word lists, the narration engine, plays | alongside A, with care on shared files |
+| **C. Terminal** | `cmd/sloptown`: menus, maps, layout, mouse | alongside A and B |
+| **D. Games and hobbies** | sports, card games, hobbies | the other agent's current branch |
+| **E. Research and data** | open data for packs, licences, word lists | anytime, no code |
+
+## Stream A: foundation, in order
+
+| # | Item | Plan | Status |
+| --- | --- | --- | --- |
+| A1 | Faster tests | [test speed](test-speed.md) | next, once the eras check is in |
+| A2 | Clear out the early test town, steps 1 and 2: drop the practice games, one way to start | [full-town clean-up](full-town-cleanup.md) | after A1 |
+| A3 | The player's workplace from any place; the first cast become townsfolk (clean-up step 3) | [workplaces](workplaces-and-economy.md), step 3 | after A2 |
+| A4 | Clean-up steps 4 to 7: no fixed cut-offs, fixed numbers swept, words swept, tests and printouts on the full town | [full-town clean-up](full-town-cleanup.md) | after A3 |
+| A5 | Choosing a job at the start or applying; standing at work | [workplaces](workplaces-and-economy.md), step 4 | after A4 |
+| A6 | New places, one or two at a time, each with something to do: florist and apothecary first (owner, 14 December), then fire station, builder's yard, hospital, council, job centre, undertaker's, goods yard, farms and the mill, the rest of the missing list | [workplaces](workplaces-and-economy.md), step 5 | after A5 |
+| A7 | The town calendar: season length chosen at a new game, weekdays and shop hours, the town's own days, birthdays | [town calendar](town-calendar.md) | after A6, or between new places |
+| A8 | The shared systems for mods: damage and condition, crafting recipes as data, chains with several inputs, skills as data | [mods work together](mods.md), [materials](materials.md) | after A7 |
+| A9 | Finish the mystery (step 10): the body found by whoever comes across it, mourners at the graveside, visiting the grave | [murder mystery](murder-mystery.md) | after A3, can slot in anywhere after |
+| A10 | The newspaper: a small daily and a bigger Sunday paper | [town news](town-news.md) | after A9 |
+| A11 | Lives that move on: ages, births, newcomers, growing old | [town calendar](town-calendar.md) | after A10 |
+| A12 | A town that goes on for years: a small save, fading memories, the long-run test | [town calendar](town-calendar.md) | after A11 |
+| A13 | Food and sleep in the base game: rations when chains break, the make-believe coop, vegan-only towns | [food and sleep](food-and-sleep.md), [mods](mods.md) | after A8 |
+| A14 | Fighting as a choice in the moment, and townsfolk who start fights | [law and combat](law-and-combat.md) | after A5 |
+
+## Stream B: words and story
+
+| # | Item | Plan | Status |
+| --- | --- | --- | --- |
+| B1 | All of Shakespeare's plays, steps 2 to 4: new kinds of moment, the histories and tragedies, each part breaking ties its own way | [narration engine](narration-engine.md) | after A3 (the owner put workplaces first) |
+| B2 | Richer words with slots for every kind of word, synonym and antonym lists from WordNet, tagged so mods add to them; rewrite the first batch that way | [richer words](richer-words.md) | anytime; first the word-list tables, then a piece at a time |
+| B3 | Mentors: explaining how things work; a default mentor on easy, earned on hard | [mentors](mentors.md) | after B1 |
+| B4 | Dreams: seeded, easily forgotten, nightmares that hint at the truth | [dreams](dreams.md) | after A11 |
+| B5 | Greetings and the depth answers: no second introductions, handshakes, waits that show what happens, grief both ways, noticing who was there | [depth](depth.md), [narration engine](narration-engine.md) | after B2 |
+
+## Stream C: terminal
+
+| # | Item | Plan | Status |
+| --- | --- | --- | --- |
+| C1 | "Town map" and "Look closer" in the Up/Down + Enter menu | [terminal](terminal.md), [travel](travel.md) | ready now |
+| C2 | `examine 2` with a richer description, costing a turn | [terminal](terminal.md), step 2 | ready now; richer words improve it later |
+| C3 | One free action per turn on hard and above | [difficulty](difficulty.md) | ready now |
+| C4 | A drawn town map, the field on it | [travel](travel.md) | after C1 |
+| C5 | Mouse: hover looks, click examines, `mouse off` | [terminal](terminal.md), step 3 | after C2 |
+| C5b | The game window: hidden until a game starts, slides in and the screen reflows, free art in the client, animation can be turned off | [pastimes](pastimes.md), "The game window" | before D4b's first full game; the card games can use it at once |
+| C6 | Choosing a font | [terminal](terminal.md) | anytime |
+
+## Stream D: games and hobbies
+
+| # | Item | Plan | Status |
+| --- | --- | --- | --- |
+| D1 | The sports on the other agent's branch (darts and the rest) | [hobbies and play](hobbies-and-play.md) | in progress |
+| D2 | Bug collecting step 2 | [bug collecting](bug-collecting.md) | after D1 |
+| D3 | Pets and small gardens as hobbies | [supply chains](supply-chains.md) (owner's answers) | after D2 |
+| D4 | The casino: roulette, slots, the lucky item's quest | [casino](casino.md) | after A6 (the casino as a place) |
+| D4b | Pastimes, in the plan's order: bingo, draughts and dominoes; skittles and bowls; the arcade's high-score tables; the fairground week; dance hall, boating lake, pier, baths; billiards, chess, the observatory, the gallery, classes | [pastimes](pastimes.md) | after D2; bingo and draughts need no new place |
+| D5 | Films and plays to watch, the gym | [gym and entertainment](gym-and-entertainment.md) | after A6 |
+| D6 | Town places: the barber's haircut noticed, anyone shushing in the library | [town places](town-places.md) | after A6 |
+| D7 | Clothes and furniture, noticed and raising charm and mood | [clothes and furniture](clothes-and-furniture.md) | after A8 |
+
+## Stream E: research and data
+
+| # | Item | Plan | Status |
+| --- | --- | --- | --- |
+| E1 | The bug collector's pack: 10,000+ species from open data, with facts as our own sentences | [bug collecting](bug-collecting.md), [decision 0004](../decisions/0004-free-and-open-content.md) | ready now |
+| E2 | Synonym and antonym lists from WordNet for the richer words | [richer words](richer-words.md) | ready now; feeds B2 |
+| E3 | Public-domain books and sheet music for the arts pack | [mods](mods.md) | anytime |
+
+## Gaps found 14 December 2026
+
+Found when checking the roadmap. None of these had a plan yet. Each is placed where it fits.
+
+| # | Item | Why | Where it goes |
+| --- | --- | --- | --- |
+| G1 | **One new-game menu** | New-game choices keep growing: size, setting, difficulty, season length, job or applying, vegan-only, packs and bundles. Today most are command-line flags. One menu, playable with Up/Down + Enter, with "let the seed choose" for each choice. | Stream C, after A5 |
+| G2 | **Speed at full size** | 250–420 townsfolk, and timed hard mode, where lag costs the player. A turn-time budget, measured each check on the largest town, with a test that fails when turns get slow. | Stream A, with A1 |
+| G3 | **A modder's guide** | The end goal is a game others mod. A step-by-step guide that builds a small example pack: a place, words, a chain, a licence and credits, checked with packcheck. | Stream E, after A8 |
+| G4 | **Licence checks in packcheck** | Decision 0004 says packs list sources and licences, and packcheck refuses NC, ND and unlicensed material. That isn't built. | Stream E, now |
+| G5 | **Building for release** | Builds for Linux, Windows and Mac, a single download with the word catalog inside it, the credits file, and a check that a fresh copy starts with no network. | Before the store release |
+| G6 | **Other languages** | All words are already in the catalog, which is the hard part. A language pack is a set of the same phrases. Not soon, but it rules out new hard-coded English in Go, which the clean-up is removing anyway. | Later; the rule applies now |
+| G7 | **Error reports the player can send** | If the game hits an error, it writes a short report (seed, version, last commands, no personal details) that the player can choose to attach to an issue. | Before the store release |
+
+## Later
+
+- Council and care (the hospital, the socialist council, joining it).
+- Sound: generated ambience and MIDI.
+- The packs: hedge magic, harsh weather, house fire, building, the foodie pack and its vegan side, the brawler's pack, health, faith, arts, hunting and fishing, adult packs (a separate download), political.
+- Bundles, servers with their own mods, multiplayer (after single player), the store release.
+
+## Prompts
+
+Each prompt is for pasting into a fresh agent working in this repository on its own branch.
+
+**A1: faster tests.**
+> Follow the working rules in docs/plans/roadmap.md. Item A1: make the test suite faster (docs/plans/test-speed.md). The simulation package takes about an hour, with 1,060 tests run one at a time. Use the per-test timings in the newest timing report, or make one with `go test -json`. Find the slowest tests and make them smaller without losing what they check (fewer simulated days, smaller towns), and mark tests that share nothing as parallel. Check that every test still fails when the behaviour it checks is broken. Record before and after times in test-speed.md.
+
+**A2: drop the practice games.**
+> Follow the working rules in docs/plans/roadmap.md. Item A2: clearing out the early test town, steps 1 and 2 (docs/plans/full-town-cleanup.md).
+> - New games are made only as full towns, so `sized()` is always true. Remove its checks and the practice paths, and the version checks below 73.
+> - Remove the flags `-resident`, `-practice`, `-workroom`, `-generated`, `-second-table`, `-minute-clock` and `-town bakery`.
+> - Keep the phase-0 smoke fixture as the storage check the README names.
+> - Move or remove tests that only checked practice games.
+> - Check the change alters nothing in play for full towns, as the first half of the clean-up did (docs/plans/law-and-combat.md), then record the printouts again.
+
+**A3: any workplace.**
+> Follow the working rules in docs/plans/roadmap.md. Item A3: the player's workplace from any place (docs/plans/workplaces-and-economy.md, step 3; clean-up step 3).
+> - The baker, porter, clerk and guest become ordinary townsfolk, with seeded names and jobs.
+> - The player's workplace is any place in town, under its roles (place_role) and the job tables (work_task, task_practice, business_task), filled in for every kind of place. The bakery is one kind among the rest.
+> - Add the test that fails if new code names the first cast.
+
+**A4: the rest of the clean-up.**
+> Follow the working rules in docs/plans/roadmap.md. Item A4: clean-up steps 4 to 7 (docs/plans/full-town-cleanup.md).
+> - Helpers, hands and shop counts scale smoothly with town size, from seeded ranges.
+> - Sweep every constant in internal/simulation, marking each structural, pack data, or a seeded range. Keep the list in the plan.
+> - Sweep the words for anything that assumes a bakery.
+> - Move tests and printouts to large towns on several seeds and settings.
+
+**A5: jobs and standing.**
+> Follow the working rules in docs/plans/roadmap.md. Item A5 (docs/plans/workplaces-and-economy.md, step 4, and "Standing at work").
+> - At a new game, the player picks a job the town has, lets the seed pick, or starts without one and applies in play. Townsfolk apply by the same rules.
+> - Standing at work is unsatisfactory, satisfactory or beyond satisfactory, moved by choices at work and the job's stats. Nobody is fired in the base game.
+
+**A6: new places.**
+> Follow the working rules in docs/plans/roadmap.md. Item A6: new places (docs/plans/workplaces-and-economy.md, step 5, and "Places a town is still missing"). Add the next place on the list as data (street_business, place_role, place_in_setting, wares), with the behaviour it needs to do something in town. One or two places per branch. Start with the florist and the apothecary ("The florist and the apothecary" in that plan), then the fire station and the builder's yard. A place earns its row by doing something in town: what can people get, make, learn or feel there?
+
+**A7: the town calendar.**
+> Follow the working rules in docs/plans/roadmap.md. Item A7: the calendar (docs/plans/town-calendar.md).
+> - Season length becomes a new-game choice from a range, seeded when not chosen, with a year of four seasons. Move everything that assumes seven-day seasons onto it.
+> - Add named weekdays with shop hours by day, market days, the town's own days by setting and flavour, and birthdays for everyone.
+
+**A8: shared systems for mods.**
+> Follow the working rules in docs/plans/roadmap.md. Item A8 (docs/plans/mods.md, "Mods work together", and docs/plans/materials.md): damage and condition for buildings and things, crafting recipes as data, supply chains with several inputs, and skills as data. Each is a pack list, so mods add to it, and none knows about any particular mod.
+
+**A9: finish the mystery.**
+> Follow the working rules in docs/plans/roadmap.md. Item A9: murder mystery step 10 (docs/plans/murder-mystery.md).
+> - The body is found by whoever comes across it, not at a fixed minute.
+> - Mourners speak at the graveside.
+> - The grave can be visited.
+
+**A10: the newspaper.**
+> Follow the working rules in docs/plans/roadmap.md. Item A10: the town paper (docs/plans/town-news.md): a small daily and a bigger Sunday edition, printed from what people heard. It can tell the player things they haven't seen, since reading it is observing. Townsfolk read it too.
+
+**A11 and A12: lives that move on, and towns that last.**
+> Follow the working rules in docs/plans/roadmap.md. Items A11 and A12 (docs/plans/town-calendar.md).
+> - Ages that grow on birthdays, children growing up, babies, newcomers by the town's one way in, growing old and dying of old age.
+> - Then a long-run test: a town run headless for a game year or more, checking save size, turn speed, population and the economy each season. Fold old events into summaries, and let memories fade so the save stays small.
+
+**A13: food and sleep.**
+> Follow the working rules in docs/plans/roadmap.md. Item A13 (docs/plans/food-and-sleep.md, and the coop and vegan notes in docs/plans/mods.md).
+> - The council's rations when a food chain breaks: not tasty, and mood goes down.
+> - The make-believe coop, with seeded lines about its silliness.
+> - A vegan-only town as a new-game choice: plant-food eggs and vegan menus everywhere.
+
+**A14: fighting as a choice.**
+> Follow the working rules in docs/plans/roadmap.md. Item A14 (docs/plans/law-and-combat.md, "Fighting as a choice in the moment").
+> - A seeded attack line among the choices at moments that call for it.
+> - Townsfolk who sometimes start fights by nature, mood and drink.
+> - Comic wording. The law still always wins in the base game.
+
+**B1: the plays.**
+> Follow the working rules in docs/plans/roadmap.md. Item B1: All of Shakespeare's plays, steps 2 to 4 (docs/plans/narration-engine.md). Add the kinds of moment the remaining plays need, then the histories and tragedies, then each part of a big town breaking ties its own way. Themes and shapes only: no quoted lines.
+
+**B2: richer words.**
+> Follow the working rules in docs/plans/roadmap.md. Item B2: richer words (docs/plans/richer-words.md, "Slots for every kind of word" and "The words follow the mods").
+> - Add word-list tables: slot, word, kind of word, and tags for season, weather, era, mood and place. Build synonym and antonym lists from WordNet's synsets, trimmed by hand.
+> - Make phrases templates with slots for adjectives, adverbs, verbs and nouns. Packs add words to the same lists.
+> - Start with the weather and light lines, then the first batch rewritten.
+
+**B3: mentors.**
+> Follow the working rules in docs/plans/roadmap.md. Item B3: mentors (docs/plans/mentors.md): explaining how a job, task, card game or sport works. On easy there's always a default mentor; on hard, a mentor needs a good relationship. Mentoring raises charm and can raise intellect.
+
+**B4: dreams.**
+> Follow the working rules in docs/plans/roadmap.md. Item B4: dreams (docs/plans/dreams.md). Seeded dreams of one to four sentences, easily forgotten. Some people love hearing them and some don't care. Nightmares lower mood a little, and only nightmares hint at something true, as riddles, from what the dreamer knew.
+
+**B5: greetings and the depth answers.**
+> Follow the working rules in docs/plans/roadmap.md. Item B5 (docs/plans/depth.md and docs/plans/narration-engine.md, "The owner's answers").
+> - No second introductions, unless forgotten. Handshakes and personal greetings, the same between anyone.
+> - Waits that carry on but show what happens.
+> - Grief that can harden, soften or close someone off.
+> - People noticing who else was where they were.
+
+**G1: the new-game menu.**
+> Follow the working rules in docs/plans/roadmap.md. Item G1. Put every new-game choice into one menu shown before a new town is made: size, setting, difficulty, season length, job or applying, vegan-only, packs and bundles. Each choice offers "let the seed choose". Playable with Up/Down + Enter and a screen reader. The flags stay for scripts and tests. Build on the new-game preview (cmd/sloptown/preview.go, docs/plans/inner-life.md).
+
+**G2: speed at full size.**
+> Follow the working rules in docs/plans/roadmap.md. Item G2. Measure turn time on the largest town (420 townsfolk) over a played day. Profile the slowest parts and fix them. Add a test that fails when a turn passes a budget set from the measurement. Record the measurements in docs/plans/test-speed.md.
+
+**G4: licence checks in packcheck.**
+> Follow the working rules in docs/plans/roadmap.md. Item G4 (docs/decisions/0004-free-and-open-content.md). Add sources and licences to the pack manifest. packcheck refuses a pack with material that has no licence, or an NC or ND one. The game gathers every pack's credits into one attribution list the player can read.
+
+**C1 to C6: terminal.**
+> Follow the working rules in docs/plans/roadmap.md. Stream C, item C(n) (docs/plans/terminal.md, docs/plans/travel.md, docs/plans/difficulty.md). Work only in cmd/sloptown, plus any small read-only view the simulation needs. Keep everything playable with Up/Down + Enter and a screen reader. A look costs no time; an examine costs a turn.
+
+**D4b: pastimes.**
+> Follow the working rules in docs/plans/roadmap.md. Item D4b: the next pastime in the order in docs/plans/pastimes.md. A full game only where its rules are traditional and free; we write the code from the rules, never copying another game's code, name or look. Played a sentence a turn through the numbered menu, read sensibly by a screen reader. Townsfolk play it too, by the same rules, with regulars, rivals and high scores.
+
+**D2 to D7: games and hobbies.**
+> Follow the working rules in docs/plans/roadmap.md. Stream D, item D(n), in its plan. Hobbies are open to players and townsfolk alike. Card games stay pure: luck items work only on games of chance.
+
+**E1: the bug collector's pack data.**
+> Follow the working rules in docs/plans/roadmap.md. Item E1 (docs/plans/bug-collecting.md and docs/decisions/0004-free-and-open-content.md). Build a script that gathers 10,000+ small creatures from open sources:
+> - names from Catalogue of Life (CC BY 4.0) and Wikidata (CC0);
+> - habitat and season from GBIF CC0 and CC BY datasets only;
+> - facts as our own template sentences from Wikidata statements.
+>
+> Output the pack's data files with full credits. No NC, ND or unlicensed material.
+
+**E2: word lists.**
+> Follow the working rules in docs/plans/roadmap.md. Item E2: build synonym and antonym lists from WordNet's synsets for the richer words (docs/plans/richer-words.md). Output them as .sql in internal/storage/lexicon, with a list of words to trim by hand.
