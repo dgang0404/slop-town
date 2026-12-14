@@ -213,3 +213,9 @@ A link now gets steadier and quicker by the same rules for anyone, worked out fr
 
 Next, by the owner's order: money ([money](money.md)), then chains as data, bread and letters, then farming.
 
+
+### Townsfolk lend a hand (14 December 2026)
+
+Part of townsfolk doing as much as the player ([end goal](end-goal.md)). A townsperson off work who is in a shop, or passes within three squares of its door, while its keeper's request for a held-up delivery is open hears of it. Once a day the seed decides whether they offer, by how warm they are (1 in 20 for the most prickly, up to 1 in 2 for the warmest). One who offers walks to where the delivery waits at the supplier, over the streets if need be, picks it up, carries it like any carrier, and hands it to the keeper first. It counts as the keeper's errand done, with their thanks and warmth, and toward the link growing steadier. `chain_helpers.go`.
+
+`TestTownsfolkLendAHand` (seed 42, large town, the player at home): on day 6 a townsperson fetched the basket of bread for the keeper who asked, and the save restored. Passed. Found on the way: only a shop's own staff are inside it at midday, so hearing by the door matters; a helper waiting on a side street couldn't "go into" the main street, so they now walk there; and a helper gave the goods to the nearest worker rather than the keeper, so the keeper comes first.

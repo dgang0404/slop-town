@@ -371,3 +371,17 @@ Tests:
   [Terminal test](../../cmd/sloptown/town_test.go)
 
 The `go test ./...` suite (internal/simulation 141 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## Why nobody leaves (owner request, 14 December 2026)
+
+A town or city is a whole world: nobody comes or goes. The owner's ideas were an island or a great wall with a gate; the seed picks one reason from a list, fitting the era and size, and the town's words, maps and talk follow it. Not designed in detail or built. The list so far:
+- **An island**, with the sea all round and a boat that comes only on rare days, or never.
+- **A walled city** with one great gate, shut, and a gatehouse (fits a city of districts).
+- **A valley ringed by mountains**, the pass snowed in or long since fallen.
+- **An oasis** in a wide desert.
+- **A clearing in a deep forest** that nobody crosses.
+- **A town on a lake or marsh**, on causeways and stilts.
+- **A crater or canyon town**, with sheer sides and one stair.
+- **The end of the line**: a railway that stopped running, the next town too far to walk.
+
+In the base game the reason is gentle: a fact of life people are used to, talked about, sung about and sometimes wondered at, never a threat. The edge is a place: the shore, the wall, the pass, with its own seeded sky and words ([richer words](richer-words.md)). A pack can make it darker, or open the gate (travel between towns would be its own plan). Packs add to the list.

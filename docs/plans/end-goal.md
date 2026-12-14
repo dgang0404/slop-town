@@ -23,6 +23,13 @@ The owner won't build those integrations. Making Slop Town easy to bring into ot
   - What a character knows, feels, wants and decides is the part worth carrying into another game.
   - Screens, the terminal and its layout are only ways of showing it.
   - Rules stay in `internal/simulation`, which knows nothing about how it is shown.
+- **Townsfolk can do and achieve as much as the player** (owner, 14 December 2026), wherever possible. Same rules was already the rule; this goes further: anything the player can do or reach (buy, earn, learn a skill, win a game, finish an errand, take a council seat, solve a mystery, reach a life goal), a townsperson can too, by their own nature and the seed, without the player. Where a townsperson can't yet, that's a gap to close, not a design choice. An audit lists every player action and achievement and whether townsfolk do it, and the gaps are closed one at a time, starting with what changes the town most.
+  - **A first look (14 December 2026), to be confirmed in play.** Townsfolk already read and study, sit down to cards and poker, start football and cricket, perform when skilled, work toward life goals, buy in shops, call or fetch the law, post and answer letters, and fight. Likely gaps:
+    - **Solving a mystery.** Anyone can accuse, but no townsperson seems to piece the clues together and do it.
+    - **Joining the law.** Anyone can ask at the station, but townsfolk don't seem to.
+    - **Helping with errands and held-up deliveries.** Errands are done by the player; a kind or bored townsperson could take one on.
+    - **The master's lessons, and drilling** with an officer.
+    - **Each new feature** (shops, the council, the hospital, sports) ships with townsfolk doing it from the start.
 - **Time is in ticks.** The simulation counts time in ticks, a minute of town time each. An integration translates ticks into however time works in the host game.
 - **People and places can come from outside.**
   - Today every town is made from a seed.

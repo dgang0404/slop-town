@@ -369,6 +369,10 @@ How it would work:
 - **The player can shift the town.** The town's play is chosen from what happened, including what the player did. A rumour the player starts tilts the town toward Much Ado, and people start to feel pulled toward finding out the truth.
 - **Hidden numbers.** How strong each pull is shows only in developer tools.
 
+#### More than one story in a big town (owner request, 14 December 2026)
+
+"One story for the town" above becomes one story per so many townsfolk. A small town keeps one; a big town runs several at once, by a ratio: one story for each seeded 40 to 80 townsfolk, so a town of 300 might have four to seven. Each story belongs to a part of the town: a street or neighbourhood, or a circle of people who know each other. Each picks its own play and its own stage. Two stories can touch when their people meet, and someone can be in more than one. The player's own story is whichever their days most resemble, and they can wander into others. Not built; it changes step 1 of the steps below.
+
 #### Story pulls: the steps (planned 11 December 2026)
 
 Food and sleep is done, and the owner chose story pulls next (11 December 2026). The rules above are the owner's. The steps:

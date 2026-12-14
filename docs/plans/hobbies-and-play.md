@@ -282,3 +282,26 @@ Replayed all 18 scripts in `docs/printouts`. Recorded `town-11-ordinary-day`, `t
 The merged word list starts with main’s database. All 1,506 pattern IDs are present and SQLite’s quick check passed. Existing syntax errors in the older SQL rows prevent executing that file in one pass, so the missing patterns were imported individually.
 
 `go vet ./...` passed. The full `GOTMPDIR=$HOME/.cache/slop-gotmp go test -p 1 -timeout=60m ./...` run had one failure. `TestTownsfolk` compared the clerk with a practice-world clerk without accounting for the sized town’s `Spare` field. Excluding that field from this comparison left every other field matching. After that test-only change, vet and all seven focused tests passed, including the comparison and both cricket invitation answers. The full suite was not repeated after the test correction.
+
+## Every sport (owner request, 14 December 2026)
+
+The owner: "card games are way more complicated than sport. We should have every sport that isn't trademarked and is open source in the game."
+
+So the sports should be as full as the card games, and there should be many of them. A sport's name and rules are free to use; only leagues, teams, brands and branded variants are not. Nothing here names a league, team, brand or real player.
+
+Candidates, grouped by the place each needs:
+- **On the sports field:** football, cricket, rugby, rounders, hockey, athletics (running, jumping, throwing), archery.
+- **On a court:** tennis, badminton, netball, basketball, volleyball, squash.
+- **On a green or lawn:** bowls, croquet, quoits, horseshoes, golf on a short course.
+- **Indoors, at the pub, the hall or home:** darts, billiards and snooker, skittles, table tennis, chess and draughts.
+- **In the water or on the road:** swimming, rowing, cycling, and fishing in the [fishing and trapping pack](mods.md).
+- **Children's games in the street:** tag, hopscotch, skipping, marbles, hide and seek.
+- **Combat sports:** boxing, wrestling and fencing, under the [law and combat](law-and-combat.md) rules: a bout is agreed, never a fight.
+
+Each one should:
+- be played with real rules, a sentence a turn, through the numbered menu (Up/Down and Enter), and read sensibly by a screen reader;
+- grow a hidden skill with practice, drawing on the stats that fit;
+- follow the same rules for townsfolk, who play by nature and the seed, at the places and times the town has for it;
+- fit the era (the gym and entertainment plan's era rule).
+
+**Order.** The questions are which ones first, and whether courts, a green and a swimming pool join the town's places. Suggested: the ones that need no new place come first (darts and skittles at the pub, chess, children's street games, athletics and rugby on the field), then courts and a green, then water.

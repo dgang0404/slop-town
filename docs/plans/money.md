@@ -27,6 +27,7 @@ Several things are waiting on it:
 - **A whole town economy.** Not a purse and a few prices: the town's money goes round. Every business pays wages, buys its supplies and sells its goods; every household earns and spends; shortages move prices. The master design's households, ownership, employment and trade relationships all belong in it, kept lightweight and emergent.
 - **Exact amounts.** Counting your money shows the exact amount. In ordinary narration a character still speaks of it in words.
 - **The currency.** A seeded pick from a list, like every other name in the town. Packs add to the list or replace it.
+- **Money from more than jobs** (14 December 2026). Players and townsfolk can earn from their hobbies once they're good enough: a musician paid to play at the pub, a painter selling a picture, a good footballer paid to coach. Some people's jobs are other people's hobbies: a sports coach, a music teacher, a dance teacher, paid by the people they teach. People can keep gardens and trade what they grow or make, with each other or with the shops. A farmer grows for a living; someone with a garden grows for themselves and sells or swaps what's spare.
 
 - **Where in the order.** Right after streamlining in the supply chains, since chains as data, clothes, the gym and the cinema all need prices.
 - **Nobody goes hungry in the base game.** The town looks after everyone, like a good, generous society: a well-run shelter with a bed and meals for anyone without a home or money, and free meals for anyone who's short. Running out of money means fewer treats and outings, never hunger or sleeping in the street. Packs can make it harsher.
@@ -38,5 +39,44 @@ Several things are waiting on it:
 3. Poker stakes in money, with the reserve. The hand-over notes are in [hobbies and play](hobbies-and-play.md), step 10: replace `giveSpare`'s starting allowance, connect `canStake`, the table's `Purse` and `installPoker` to the same balances as the shops, check that a saved hand counts each stake once, and check that paying out the pot keeps the total.
 4. Running short: what people do about it, loans and debts, and the shelter and free meals that mean nobody goes hungry or homeless.
 5. Money for clothes, furniture, the gym and the cinema, as each is built.
+6. Earning from hobbies: paid performances, selling what you make, and teaching or coaching once skilled enough; and jobs that are hobbies, such as a sports coach or a music teacher.
+7. Gardens and trade: growing for yourself, and selling or swapping what's spare, by the same rules for everyone. Farmers grow for a living (the supply chains' farming step).
 
 Each step works in small towns for tests and is played in a large town with a printout read through.
+
+## Results
+
+### Step 1: purses, funds and wages (14 December 2026)
+
+Built in `internal/simulation/money.go`, for every sized town on the minute clock, large or small.
+- **The currency.** The seed picks one from a list: tallies, bobbins, thimbles, pips, chits or acorns. None is a real currency. A pack adds to the list or replaces it (`currencies` in its `lists.json`). Seed 42's town uses chits.
+- **Purses.** Every adult starts with a seeded 40 to 240, and every child 0 to 12, the player by the same rule. Each business and the bakery starts with a seeded 3,000 to 8,000 for wages and supplies. Nothing is made from nothing after that.
+- **Wages.** At the end of a shift, whoever worked it is paid a day's wage by their business: a seeded 30 to 70 for each job at each place. The bakery's staff are paid at closing, and its hands at the end of their shifts. A business that can't pay in full pays what it has. Nobody is paid for a day off, and the player has no wage until they have a job.
+- **Counting.** `count money` (or `money`) takes no game time and gives the exact amount: "You count your money: 136 chits." It's in the menu under "Journal and more…", first, and in `help`. Others' money stays hidden.
+- **Saved.** People's money is saved with them, a business's with the business, and the bakery's as `WorkplaceMoney`. Validation refuses negative money, or money in a town without it.
+
+`TestMoneyAndWages` checks seed 42:
+- the currency is from the list;
+- every purse and fund is in its range;
+- a day's wages pay 66 people and skip 18 who were off;
+- nobody is paid without working, and the town's total is unchanged;
+- counting gives the exact amount;
+- the save restores.
+
+Not yet: buying and selling (step 2), so for now money only moves as wages and businesses slowly pay out their funds. At a seeded 30 to 70 a head, a business's fund lasts some weeks to months before step 2 brings money back in.
+
+
+### Step 2: shops (14 December 2026)
+
+- Each street business sells the wares the catalog lists for its kind (new `shop_ware` table, 78 rows), as real things on its counter. At opening it puts out a seeded two to four of each; each delivery taken in adds one to three more, up to eight of each. Prices are a seeded pick within each ware's range, a tenth to three tenths dearer on a day its delivery didn't come.
+- `buy NAME` works in an open shop with someone working there. It is offered in the menu under Things for each ware. Taking a ware without paying is refused ("That's for sale. Buy it instead."), and carrying limits apply. Look in an open shop says what's for sale and the prices. Identical things are now counted by direction too ("four wooden tops, three kites").
+- Townsfolk in a shop off work buy something one visit in three, if they can afford it and keep 20 back. A delivery taken in is paid for: the shop pays its supplier a seeded 20–60.
+- `TestShopsAndSales` (seed 42, large town, to about four o'clock): 61 wares put out, 3 bought by townsfolk, the town's total money unchanged; the player buys, can't take one unpaid, sees the prices; the save restores. Passed.
+- Played seed 1 large: the toyshop at 9:30 showed "For sale here: a wooden top, 6 bobbins; a kite, 14 bobbins; a jigsaw puzzle, 6 bobbins."; bought the kite and the top; the third purchase was refused for full hands.
+- Rough still: townsfolk buy rarely (3 in a day across the town); the wares they buy vanish rather than going home with them.
+
+### Step 4, first part: free meals (14 December 2026)
+
+- Food someone can't afford at a café, tea room, greengrocer's, butcher's or fishmonger's is given free, "on the town", once a day each: "The {item} is on the town: you haven't the money, and nobody here goes hungry." A hungry townsperson without the money who is in such a shop is fed there the same way.
+- `TestShopsAndSales` now also checks, at eleven on seed 42, that a player with no money gets one free meal and not a second the same day, with the town's total unchanged. Passed.
+- The shelter waits for the new public buildings ([the council and the hospital](council-and-care.md)); loans and debts are still to come.

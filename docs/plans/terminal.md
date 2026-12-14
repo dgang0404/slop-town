@@ -161,3 +161,10 @@ Read aloud, the large town on seed 42 at the bakery door is: Going, three people
 `go test -p 1 ./cmd/sloptown ./internal/view` passed, with `GOTMPDIR` under the home directory. The view package had nothing new to fail: the page reads the same menu tree.
 
 Every printout with a `go run` command was replayed. Seventeen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) asks what can be done on Teacup Lane, which has seven kinds of egg, so that list now has "the eggs in the laying coop…" and was recorded again from the same script. [town-42-base-game.md](../printouts/town-42-base-game.md) matched as it stands; it is still the village script. [town-42-large-first-day.md](../printouts/town-42-large-first-day.md) does not ask for the action list, so it matched too. The list read above is that same large town, seed 42, at the bakery door.
+
+## Choosing a font (owner request, 14 December 2026)
+
+The player should be able to choose from a few free fonts. Not built.
+- **In the graphical view and the released game's window** (`cmd/slopview`, and whatever the store release opens), the game draws its own text, so it can carry its own fonts: a short list under the SIL Open Font License, shipped with the game and chosen from a menu reachable with Up, Down and Enter. For example: one designed for low vision (Atkinson Hyperlegible), one for dyslexia (OpenDyslexic), a clear monospace (such as IBM Plex Mono or JetBrains Mono) and a book face for the things to read (such as EB Garamond). Each font's licence goes with it. The choice is saved with the player's settings, not the town.
+- **In a plain terminal** the font belongs to the terminal program, not the game: no program can change it from inside. The game offers the same list there as instructions: which free fonts suit it and how to set one in the common terminals. A screen reader is unaffected either way.
+- **Size and spacing** go with the font: larger text and wider lines in the window, and the same advice for the terminal.

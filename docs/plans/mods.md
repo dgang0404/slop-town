@@ -49,6 +49,52 @@ The owner asked for a hunting and fishing pack on 14 December 2026, then settled
 
 Owner's answers (14 December 2026): **fishing and trapping only**, no hunting with weapons; and it comes **after the other packs** in the order below.
 
+### A harsh weather pack
+
+Owner request, 14 December 2026. The base game's weather is for looking at: it colours the day's words and nothing more ([richer words](richer-words.md)). A harsh weather pack makes it matter. Not designed in detail or built.
+- **Harder weather.** Storms, blizzards, heatwaves, floods and droughts join the seeded weather, with longer spells and seasons that bite, fitting the town's era and setting.
+- **It reaches people.** Cold and wet tire people sooner and can make them ill; heat makes them thirsty and slow. Warm clothes, shelter and a fire help ([clothes and furniture](clothes-and-furniture.md)). Told as states, never numbers.
+- **It reaches the town.** Snow and floods hold up deliveries and close streets, so supply chains break more often ([supply chains](supply-chains.md)); crops fail in a drought ([farming](supply-chains.md)); the hospital fills ([the hospital](council-and-care.md)).
+- **People prepare.** Townsfolk read the sky, lay in stores and check on each other by their nature and the seed, the same as the player can.
+- **Same rules for everyone**, and nobody is spared by being the player.
+
+### An arts pack
+
+Owner request, 14 December 2026. Not designed in detail or built. **On by default** (owner, 14 December 2026): a new game starts with it ticked, and the player unticks it to play without. The other packs start unticked.
+- **Old works, free to share.** Writing, poems and sheet music old enough to be in the public domain, so the town can hold good writing for real. Townsfolk own, read, quote and lend them; the library and bookshop stock them; a passage can be read in the game ([richer words](richer-words.md), step 4). Every work is checked as public domain where the game is released, with its source recorded, before it goes in.
+- **Music you can hear.** Public-domain sheet music as MIDI files, played by an instrument, a gramophone or a record player in the town. The terminal plays them through a small built-in synthesizer, or the computer's own player if it has one; with no sound, the game says what's playing. To be tried before it's promised: no new paid dependency, and it must still run offline.
+- **Playing it yourself** (owner idea, 14 December 2026). Anyone can learn an instrument, as the music hobby already lets them practise. With the pack, a piece played is heard as its MIDI, changed by how well the player plays it: the music skill and the stats that fit (coordination for the fingers, perception for the ear) and the seed. A beginner's version has wrong notes, dropped notes, an unsteady beat and stops and starts; a good player's is clean and in time, and a fine one adds feeling (louder and softer, a little give in the beat). How it went is also told in words, for a screen reader or no sound. Townsfolk play the same way: a neighbour practising through the wall gets better over the weeks, and a performance at the pub sounds as good as the player is ([hobbies and play](hobbies-and-play.md)).
+- **The player's own things.** The player can add their own pictures and sound files (.png, .jpg, .wav) to a pack folder, and they appear in the town as paintings, photographs, records, tapes or CDs, fitting the era. Each needs a few words written by the player, so a screen reader can say what the picture shows. The game never sends them anywhere.
+- **Same rules.** Townsfolk hang pictures, play records and have favourite pieces by their nature and the seed.
+
+### A faith and spirit pack
+
+Owner request, 14 December 2026: a religion, spiritual and "woo-woo" pack. Not designed in detail or built.
+- **One faith or several, by the town's size.** A small town has one; a big town can have several side by side, each with its own place of worship, gatherings and calendar of days, and townsfolk who belong, drift, doubt or belong to none.
+- **Free to use.** The faiths are made for the game from seeded parts (names, beliefs, rites, sayings, holy days, buildings fitting the era), so nothing belongs to anyone and no real faith is mocked or misrepresented. Old public-domain texts of wisdom and verse can be read in them, checked like the arts pack's works.
+- **The woo-woo.** Fortune tellers, cards read for luck, star signs, lucky charms, ghost stories, a medium in the back room: believed by some townsfolk, scoffed at by others, by their nature and the seed. It never changes the simulation's rules (the casino's luck stays the seeded item).
+- **People.** Belief is part of a person: it shapes what they do on a holy day, who they get on with and what comforts them in hard times, and it can change. Same rules for the player, who can join, visit, ask or stay away.
+- **Kind by default.** Faiths get on and help the town (the shelter, the hospital); harder edges belong in other packs.
+
+The owner's answer (14 December 2026): **real faiths**. So:
+- **Real faiths, told respectfully.** The town's faiths are drawn by the seed from real ones that fit its era and setting, one in a small town and several in a big one. They're shown as their own people would recognise them: places of worship, gatherings, holy days, kindness and ordinary doubt. Nothing mocks a faith, and no faith is shown as right or wrong.
+- **Their texts, from the public domain.** Passages are taken only from translations old enough to be free to share (for example, old English translations of scripture and sacred verse), each checked and its source recorded, like the arts pack's works.
+- **Kept light on doctrine.** People's beliefs show in what they do and say, not in the game explaining a religion. A pack can be corrected by people of that faith, and each faith's words live in its own list so they can be.
+- **Invented faiths as well, possibly.** The game could also make up a faith from seeded parts (names, beliefs, rites, sayings and holy days), as it makes up streets and people. It can do this, but it's harder to make one read as real, so it's an option for later, alongside the real ones.
+
+### A health pack
+
+Owner request, 14 December 2026: illnesses, physical and mental, with treatment, in a pack, not the base game. Not designed in detail or built.
+- **Illnesses as states.** Short ones (a cold, a stomach bug) and long ones (a heart condition, cancer), and mental ones (insomnia, low mood, anxiety), drawn by the seed and by how someone lives: sleep, food, worry and age. Told as states and in how people seem, never as numbers. A pack, so the base game keeps only its light ailments (hungry, tired).
+- **Getting help.** The doctor's surgery, the pharmacy and the hospital ([the hospital](council-and-care.md)) treat them: a visit, a diagnosis that can take more than one, medicine from the pharmacy by a supply chain, rest, a stay in hospital, or talking to someone for the mind. Treatment takes seeded time and mostly helps; some illnesses come back or can't be cured, only eased.
+- **People around them.** Friends and family notice, visit, worry and help; townsfolk talk about who's poorly. An illness changes what someone can do for a while: work, hobbies, sleep.
+- **Treated with care.** Written plainly and kindly, without making illness a joke or a puzzle to win. Serious illness and death only where the town allows death (the mystery pack's rule).
+- **Same rules for everyone.** The player can fall ill and get treatment as townsfolk do.
+
+### A political pack
+
+Owner request, 14 December 2026. The base game's town is socialist, run by a council of its own people ([the council](council-and-care.md)). A political pack adds the other forms of government, each a seeded pick for a town: a mayor and council, a monarchy, a company town, a commune, and so on, with their own ways of choosing who rules and what townsfolk can do about it. Not designed in detail or built.
+
 ### Careers, skills and adventures
 
 Mods are also where the game can grow in new narrative directions: careers, skills, tasks, and quests and adventures. These build on the use-based skills and professions already planned ([learnable skills](phase-5.md#planned-mechanic--professions-and-learnable-skills)), and on the first [quest](quests.md), whose list of wants has stable IDs a mod can add to.
@@ -88,6 +134,28 @@ Results:
 - **Existing tests.** The quest and home tests now use the exported entry types and the town's own lists. `packcheck`'s tests are unchanged, and its output line is the same.
 
 The `go test ./...` suite (internal/simulation 122 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## Adult packs are a separate download (owner decision, 14 December 2026)
+
+Every 18+ pack (the grown-up pack, and any other marked adult) never ships with the game. It's downloaded separately, from its own page with an age warning, where the store or host allows that (an age-gated store page or a release page with a clear warning). The player puts the files in the game's mods folder, and only then does the pack show up to be ticked. That's the same way anyone adds their own mod or someone else's, so it needs nothing special beyond:
+- **A mark in the pack.** A pack says it's for adults in its own file; the game shows that on the list, asks once to confirm before ticking it, and never ticks it by default or puts it in a shipped bundle.
+- **Nothing adult in the base download**: not the pack, its words or its art. packcheck refuses to bundle an adult pack into the release.
+- **Saves say so.** A save made with an adult pack names it, so a town isn't opened without it by surprise.
+
+## Bundles (owner request, 14 December 2026)
+
+With many packs, some stack better than others. Named bundles say which go together, so a player can pick one and a modder can make their own. Not designed in detail or built.
+- **A bundle is a small file:** a name, a line about what kind of town it makes, and its packs in order. It holds no content of its own. `-mod` takes a bundle's ID like a pack's, and `mods` lists bundles with their packs.
+- **Packs say how they get on.** Beside "depends on", a pack can say what it **goes well with** and what it **doesn't work with** (two governments, two harsh climates). Bundles are built from these.
+- **packcheck checks a bundle:** every pack is there and loads, the order respects dependencies, nothing it holds clashes, and a town made from it on a few seeds validates and saves. A bundle that passes can be shared.
+- **Bundles that ship with the game,** each checked on every release, for example (names to be agreed):
+  - *The base game*: the arts pack only, ticked by default; untick it for the bare base game.
+  - *A whodunit*: the murder mystery.
+  - *Hedge and hearth*: hedge magic with the mystery (already shown to stack).
+  - *A hard winter*: harsh weather with fishing and trapping.
+  - *Old town*: arts, and faith and spirit.
+  - *Grown-ups only*: the grown-up pack, never in another shipped bundle.
+- **Making your own.** `newbundle ID` starts one from a template, and the [content pack guide](../content-packs.md) gets a section on bundles, so other people can make and share theirs.
 
 ## Stacking (2 December 2026)
 

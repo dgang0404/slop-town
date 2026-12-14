@@ -530,3 +530,13 @@ Printouts: every printout was replayed, and a new one was played live:
 
 
 Checks for parts 2 and 3: the full `go test ./...` passed (simulation 1591.6 s). The smoke check printed the expected hash on both runs. Every printout replays exactly as recorded here, the new funeral printout included.
+
+## Needing the toilet (owner request, 14 December 2026)
+
+Players and townsfolk need to go, the same as eating and sleeping, in the base game and kept gentle: never described, only that someone needs to go and goes. Not designed in detail or built.
+- **When.** A while after eating and drinking, on a seeded range for each person, and on waking. Drinks (tea, ale) bring it on sooner.
+- **Where, as fits the town.** At home; at work, where workplaces have one for staff; in a café, pub or tea room for customers; and public conveniences in a town that has them. The word is a seeded pick from a list fitting the era and setting (the lavatory, the loo, the WC, the washroom, the privy). In a big town, finding one in time can matter.
+- **Putting it off.** Someone who needs to go and doesn't feels it: uncomfortable, then badly so. While it lasts they're a point less charming and a point less strong, like being hungry (hunger.go), and it shows a little in how they seem. Going puts it right at once. The base game never goes further than discomfort.
+- **The player feels it** ("You need the toilet."); nobody else can see it, though a friend might notice someone fidgeting.
+- **Townsfolk** go by the same rules, fitting it into their day; a long queue or a locked door is an ordinary small trouble.
+- **Commands.** "go to the toilet" where there is one, reachable from the menu with Up, Down and Enter.

@@ -283,6 +283,26 @@ Memory is no limit. Time grows far faster than the number of people: 2.8 times t
 
 Next, the speed work: check only those who could possibly see or hear, index who is where, then level of detail. No behaviour may change. The top size is set from the table that work produces.
 
+### Slop city: thousands, and a city of 150,000 (owner idea, 14 December 2026)
+
+The owner asked whether towns could have thousands of people, or a city of 150,000, which would need transport. Not designed in detail or built. From the table above:
+- **Thousands** look possible after the speed work already planned: only those who could see or hear an event check it, an index of who is where, and people talk only to those near them. Today 1,000 people take 5.8 s a game minute; the work must bring that well under a second.
+- **150,000** needs a different way of running the town, as cities in other simulations do: **level of detail.** Everyone keeps their own life, but only the streets near the player, and wherever something is happening, run minute by minute. Further away, a district runs its people's days in coarse steps (at work, at home, out) and catches up exactly when the player arrives or something there matters. The rules don't change, only how often they're asked. Saves keep each person's state, not every minute, and the save per game hour must shrink to match.
+- **Districts.** A city is made of districts, each like a town of today: its own streets, shops, council ward and stories ([several stories](narration-engine.md)), drawn by the seed.
+- **Transport, fitting the era.** Trams, buses, trains, a ferry or carts by the seed, with stops as places and timetables on seeded ranges ([travel](travel.md)). It fits everything else:
+  - the player and townsfolk ride the same way, can miss one, and meet people on board;
+  - drivers and conductors are jobs; fares are money ([money](money.md)); the law rides too;
+  - deliveries between districts go by it, so a late tram is a broken link in a supply chain ([supply chains](supply-chains.md));
+  - the harsh weather pack can stop it ([mods](mods.md)).
+- **The server.** A city is what the multiplayer server is for ([end goal](end-goal.md)): several players in different districts at once. Level of detail and several players fit together like this (the owner asked, 14 December 2026):
+  - **The detail follows every player.** Each player brings a bubble where the streets around them run minute by minute; players on the same street share one. Districts with nobody in them run coarse. The server's cost grows with the number of bubbles, not the city's size, which sets how many players a server can take.
+  - **Arriving.** A district a player walks into first catches up to the shared clock, then runs in full. Catching up depends only on the seed and what has happened, never on who arrives or when, so two players arriving an hour apart find the same district.
+  - **Consistent, not identical.** A coarse step can't give exactly what minute-by-minute play would have; that's the trade. It must be the same for everyone, saved, and never contradict something a player saw.
+  - **Far-off happenings.** A fight, a fire or a delivery due in a coarse district runs that spot in full for a while, player or not. Anything crossing districts (a call, a letter, a tram, news going round) goes as an event, which a coarse district takes in at its next step.
+  - **One clock.** On a server nobody skips ahead alone: the clock runs at a set pace, faster than real time, and a waiting player waits at that pace or sleeps. Single player keeps its free waits. Question for the owner: how waits should work with several players.
+
+Order: the speed work and thousands first; districts, level of detail and transport after; a city last. Small towns stay for tests.
+
 ### New games are large towns (13 December 2026)
 
 The owner's decision: real games have 150 people or more. `town -play` with no `-town` and none of the practice options (`-practice`, `-resident`, `-generated`, `-workroom`, `-second-table`, `-minute-clock=false`) now makes a new game in a large town, 150 to 200 people. `-town bakery` gives the practice bakery that used to be the default. The village and town sizes stay for development and tests, and the tests in `cmd/sloptown` keep the bakery as their default (`new_game_test.go`). The smoke command doesn't use `town`, so its hash is unchanged.
