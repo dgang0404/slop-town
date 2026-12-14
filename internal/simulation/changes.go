@@ -91,7 +91,7 @@ func (b *Town) useFlour(baker string) {
 func (b *Town) morningErrands(today int64) {
 	quests := slices.Clone(b.Quests)
 	for i := range quests {
-		if q := &quests[i]; q.isErrand() && q.DoneBy == "" && !q.Dropped && (today-q.Day >= errandDays || b.Entities[q.Giver].Dead) {
+		if q := &quests[i]; q.isErrand() && q.From == "" && q.DoneBy == "" && !q.Dropped && (today-q.Day >= errandDays || b.Entities[q.Giver].Dead) {
 			q.Dropped = true
 			b.note(q.Giver, "request_dropped", EventPayload{Errand: q.ID})
 		}
@@ -165,6 +165,9 @@ func (b *Town) validErrand(q Quest) error {
 	}
 	if q.Dropped && q.DoneBy != "" {
 		return fmt.Errorf("request %q was both done and dropped", q.ID)
+	}
+	if _, ok := strings.CutPrefix(q.Want, deliveryWant); ok != (q.From != "") || q.From != "" && q.Reason != "" {
+		return fmt.Errorf("invalid delivery request %q", q.ID)
 	}
 	return b.validRequestReason(q)
 }

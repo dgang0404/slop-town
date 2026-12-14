@@ -42,7 +42,12 @@ import (
 // brings a dropped delivery to someone working there has it taken in, by the
 // same rule as the carrier.
 
-var supplyChainPhraseIDs = []string{"chain-ran-short", "chain-never-came", "chain-not-yet"}
+var supplyChainPhraseIDs = []string{"chain-ran-short", "chain-never-came", "chain-not-yet", "chain-waiting",
+	"help-ask-chain", "task-open-chain", "task-done-chain"}
+
+// deliveryWant starts the want of a request for a delivery that hasn't come;
+// the goods follow.
+const deliveryWant = "delivery:"
 
 // supplyLink is a business, one that can supply it, and what comes.
 type supplyLink struct{ customer, supplier, goods string }
@@ -125,6 +130,7 @@ type Delivery struct {
 	Until   int64
 	DropAt  int64 `json:",omitempty"` // On a bad day, the tick from when the carrier drops it in the street.
 	Dropped bool  `json:",omitempty"` // It was dropped, and lies where it fell or is in someone else's hands.
+	Waiting bool  `json:",omitempty"` // Set aside at the supplier for a carrier who's late or off: anyone may take it.
 }
 
 // Shortage is a business that went without its delivery today, or a
@@ -261,10 +267,22 @@ func (b *Town) supplyRounds(tick int64) {
 	if len(b.Shortages) == 0 {
 		b.Shortages = nil
 	}
+	b.dropDeliveryRequests(func(q Quest) bool { return q.Day < day }) // Yesterday's are over.
 	kept := b.Deliveries[:0]
 	for _, d := range b.Deliveries {
 		item := b.Entities[d.Item]
 		holder := item.Placement.HolderID
+		if d.Waiting && holder == "" {
+			if tick <= d.Until {
+				kept = append(kept, d) // Still waiting to go.
+			} else {
+				b.makeGone(d.Item)
+				b.wentWithout(d.To, item.Name, day)
+				b.dropDeliveryRequest(d.To, day)
+			}
+			continue
+		}
+		d.Waiting = false
 		takenIn := holder != "" && holder != d.Carrier && worksAt(b.businessOn(d.To), holder)
 		if holder != d.Carrier {
 			b.unload(d.Carrier, d.Item) // Handed over, or dropped.
@@ -273,6 +291,7 @@ func (b *Town) supplyRounds(tick int64) {
 		switch {
 		case takenIn:
 			b.makeGone(d.Item) // Taken in by whoever works there, and into the day's work.
+			b.dropDeliveryRequest(d.To, day)
 		case tick <= d.Until:
 			kept = append(kept, d)
 		default:
@@ -283,6 +302,7 @@ func (b *Town) supplyRounds(tick int64) {
 				b.makeGone(d.Item)
 			}
 			b.wentWithout(d.To, item.Name, day)
+			b.dropDeliveryRequest(d.To, day)
 		}
 	}
 	b.Deliveries = kept
@@ -292,6 +312,13 @@ func (b *Town) supplyRounds(tick int64) {
 	for _, c := range b.supplyChainsOn(day) {
 		id := fmt.Sprintf("%s/delivery-%d-%s", url.PathEscape(b.WorldID), day, url.PathEscape(c.customer.FloorID))
 		_, sent := b.Entities[id]
+		if minute == b.noticedAt(c) {
+			b.askForDelivery(c, id, day)
+		}
+		if !sent && c.broken != breakShort && minute == c.expected && minute < c.until-deliveryBeforeEnd && !b.carrierFree(c, day) {
+			sent = b.setAside(c, id, tick, minute) // The carrier is late or off: it waits to go.
+		}
+		waiting := slices.IndexFunc(b.Deliveries, func(d Delivery) bool { return d.Item == id && d.Waiting })
 		if c.broken == breakShort && minute == c.minute {
 			// The source ran short: its people know from when it would have gone.
 			b.Shortages = append(b.Shortages, Shortage{Floor: c.supplier.floor, Day: day, Goods: c.goods, Other: c.customer.FloorID, Short: true})
@@ -304,15 +331,21 @@ func (b *Town) supplyRounds(tick int64) {
 		}
 		// It sets off once the carrier is at work from its time, while
 		// there's still time to get there.
-		if sent || c.broken == breakShort || minute < c.minute || minute >= c.until-deliveryBeforeEnd {
+		if sent && waiting < 0 || c.broken == breakShort || minute < c.minute || minute >= c.until-deliveryBeforeEnd {
 			continue
 		}
 		e := b.Entities[c.carrier]
 		if !e.aware() || e.Dead || e.HeldUntil > 0 || e.PausedUntil > tick || !b.seekThere(c.supplier.floor, e.Placement.Cell) || b.offWork(c.carrier, day) ||
-			slices.ContainsFunc(b.Deliveries, func(d Delivery) bool { return d.Carrier == c.carrier }) {
+			slices.ContainsFunc(b.Deliveries, func(d Delivery) bool { return d.Carrier == c.carrier && !d.Waiting }) {
 			continue // Not at work just now.
 		}
-		b.Entities[id] = SpatialEntity{Name: c.goods, Kind: Item, Portable: true, Placement: Placement{HolderID: c.carrier}}
+		item := SpatialEntity{Name: c.goods, Kind: Item, Portable: true}
+		if waiting >= 0 {
+			item = b.Entities[id] // Picked up from where it waited.
+			b.Deliveries = slices.Delete(b.Deliveries, waiting, waiting+1)
+		}
+		item.Placement = Placement{HolderID: c.carrier}
+		b.Entities[id] = item
 		e.Carrying = id
 		b.Entities[c.carrier] = e
 		d := Delivery{Item: id, Carrier: c.carrier, To: c.customer.FloorID, Until: tick + c.until - minute}
@@ -373,10 +406,15 @@ func (b *Town) validDeliveries() error {
 	for _, d := range b.Deliveries {
 		item, carrier := b.Entities[d.Item], b.Entities[d.Carrier]
 		carried := !d.Dropped && carrier.Carrying == d.Item && item.Placement.HolderID == d.Carrier
-		if item.Kind != Item || item.Gone || carrier.Kind != Actor || carried == d.Dropped || b.businessOn(d.To) == nil || seen[d.Item] || seen[d.Carrier] {
+		waits := d.Waiting && !d.Dropped && item.Placement.HolderID == "" && carrier.Carrying != d.Item
+		if item.Kind != Item || item.Gone || carrier.Kind != Actor || carried == (d.Dropped || d.Waiting) || d.Waiting && !waits ||
+			b.businessOn(d.To) == nil || seen[d.Item] || carried && seen[d.Carrier] {
 			return fmt.Errorf("delivery %q", d.Item)
 		}
-		seen[d.Item], seen[d.Carrier] = true, true
+		seen[d.Item] = true
+		if carried {
+			seen[d.Carrier] = true
+		}
 	}
 	for _, s := range b.Shortages {
 		if s.Floor == "" || s.Goods == "" || s.Other == "" {
@@ -384,6 +422,83 @@ func (b *Town) validDeliveries() error {
 		}
 	}
 	return nil
+}
+
+// carrierFree reports whether today's carrier can take the delivery at all: not
+// held up, and at work today.
+func (b *Town) carrierFree(c supplyChain, day int64) bool {
+	e := b.Entities[c.carrier]
+	return c.broken != breakLate && e.aware() && !e.Dead && !b.offWork(c.carrier, day)
+}
+
+// setAside leaves a delivery its carrier can't take yet where someone working
+// at the supplier stands, for the carrier to pick up later or anyone to take.
+// With nobody there, it isn't got ready.
+func (b *Town) setAside(c supplyChain, id string, tick, minute int64) bool {
+	staff := slices.Clone(c.supplier.carriers)
+	if bz := b.businessOn(c.supplier.floor); bz != nil && bz.FloorID == c.supplier.floor {
+		staff = append(staff, bz.Worker)
+	}
+	for _, who := range staff {
+		e := b.Entities[who]
+		if !e.aware() || e.Dead || !b.seekThere(c.supplier.floor, e.Placement.Cell) {
+			continue
+		}
+		b.Entities[id] = SpatialEntity{Name: c.goods, Kind: Item, Portable: true, Placement: Placement{Cell: e.Placement.Cell}}
+		b.Deliveries = append(b.Deliveries, Delivery{Item: id, Carrier: c.carrier, To: c.customer.FloorID, Until: tick + c.until - minute, Waiting: true})
+		return true
+	}
+	return false
+}
+
+// noticedAt is the minute a business notices its delivery is overdue: a
+// seeded half hour to an hour after it would come on a good day.
+func (b *Town) noticedAt(c supplyChain) int64 {
+	return c.expected + missedLeast + int64(seededSample(b.Seed, "chain/missed/"+c.customer.FloorID, 0)%(missedMost-missedLeast+1))
+}
+
+// deliveryRequestID is the request for a business's delivery on a day.
+func deliveryRequestID(floor string, day int64) string {
+	return fmt.Sprintf("%sdelivery-%d-%s", errandPrefix, day, url.PathEscape(floor))
+}
+
+// askForDelivery has the business's keeper, at work and noticing it hasn't
+// come, ready to ask whoever offers to help to fetch it (quests.go). They
+// don't know why it hasn't come, so they may ask for something that can't
+// be had. Someone with a request already out keeps to that one.
+func (b *Town) askForDelivery(c supplyChain, id string, day int64) {
+	keeper := c.customer.Worker
+	e := b.Entities[keeper]
+	if item, sent := b.Entities[id]; sent && item.Gone || !e.aware() || e.Dead || !b.seekThere(c.customer.FloorID, e.Placement.Cell) {
+		return
+	}
+	if _, open := b.openRequest(keeper); open {
+		return
+	}
+	q := Quest{ID: deliveryRequestID(c.customer.FloorID, day), Giver: keeper, Want: deliveryWant + c.goods, Day: day, From: c.supplier.floor}
+	if slices.ContainsFunc(b.Quests, func(o Quest) bool { return o.ID == q.ID }) {
+		return
+	}
+	b.Quests = append(slices.Clip(b.Quests), q)
+	b.note(keeper, "request_made", EventPayload{Errand: q.ID})
+}
+
+// dropDeliveryRequest drops the day's request for a business's delivery,
+// once it came some other way or the day's time for it is over.
+func (b *Town) dropDeliveryRequest(floor string, day int64) {
+	id := deliveryRequestID(floor, day)
+	b.dropDeliveryRequests(func(q Quest) bool { return q.ID == id })
+}
+
+func (b *Town) dropDeliveryRequests(which func(Quest) bool) {
+	for i, q := range b.Quests {
+		if q.From == "" || q.DoneBy != "" || q.Dropped || !which(q) {
+			continue
+		}
+		b.Quests = slices.Clone(b.Quests) // A staged turn shares the slice with the committed state.
+		b.Quests[i].Dropped = true
+		b.note(q.Giver, "request_dropped", EventPayload{Errand: q.ID})
+	}
 }
 
 // unload takes a delivery off its carrier, once it has left their hands.
@@ -424,14 +539,24 @@ func (b *Town) shortageWords(id string) (string, bool) {
 		}
 		return b.fillPhrase("chain-never-came", "The "+s.Goods+" from "+vars["place"]+" never came today.", vars), true
 	}
+	for _, d := range b.Deliveries {
+		if !d.Waiting {
+			continue
+		}
+		for _, c := range b.supplyChainsOn(day) {
+			if c.customer.FloorID == d.To && b.worksOn(id, c.supplier.floor) {
+				vars := map[string]string{"goods": c.goods, "place": b.placeName(d.To)}
+				return b.fillPhrase("chain-waiting", "The "+c.goods+" for "+vars["place"]+" is waiting to go.", vars), true
+			}
+		}
+	}
 	minute := b.ClockMinute(b.now)
 	for _, c := range b.supplyChainsOn(day) {
 		if !worksAt(c.customer, id) {
 			continue
 		}
-		grace := missedLeast + int64(seededSample(b.Seed, "chain/missed/"+c.customer.FloorID, 0)%(missedMost-missedLeast+1))
 		item, sent := b.Entities[fmt.Sprintf("%s/delivery-%d-%s", url.PathEscape(b.WorldID), day, url.PathEscape(c.customer.FloorID))]
-		if minute < c.expected+grace || sent && item.Gone { // Not due yet, or taken in.
+		if minute < b.noticedAt(c) || sent && item.Gone { // Not due yet, or taken in.
 			continue
 		}
 		vars := map[string]string{"goods": c.goods, "place": b.placeName(c.supplier.floor)}

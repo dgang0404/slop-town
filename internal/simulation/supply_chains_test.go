@@ -39,7 +39,7 @@ func TestBusinessesSupplyEachOther(t *testing.T) {
 		b := c.town
 		for _, d := range b.Deliveries {
 			until[d.Item] = d.Until
-			if b.Entities[d.Item].Placement.HolderID != d.Carrier {
+			if !d.Waiting && !d.Dropped && b.Entities[d.Item].Placement.HolderID != d.Carrier {
 				t.Fatalf("%s isn't carrying the %s", d.Carrier, b.Entities[d.Item].Name)
 			}
 		}
@@ -65,7 +65,7 @@ func TestBusinessesSupplyEachOther(t *testing.T) {
 // TestSupplyChainsBreak finds large towns whose first day has each kind of
 // break (docs/plans/supply-chains.md, step 2), plays the working day, and
 // checks it: a source that ran short sends nothing, and says so; a held-up
-// carrier sets off late; a dropped delivery lies in the street, off its
+// carrier sets off late, picking up what was set aside for them; a dropped delivery lies in the street, off its
 // carrier's hands. Each time, the business that went without knows only
 // that it never came. A dropped delivery brought in by someone else is
 // taken in like any other.
@@ -93,10 +93,10 @@ func TestSupplyChainsBreak(t *testing.T) {
 				t.Fatal(minute, r)
 			}
 			b, now := c.town, c.town.ClockMinute(c.clock.Tick())
-			if _, ok := b.Entities[id]; ok && setOff == 0 {
+			if b.Entities[id].Placement.HolderID == chain.carrier && setOff == 0 {
 				setOff = now
 			}
-			if item := b.Entities[id]; item.Kind == Item && !item.Gone && item.Placement.HolderID == "" {
+			if item := b.Entities[id]; item.Kind == Item && !item.Gone && item.Placement.HolderID == "" && setOff != 0 {
 				dropped = true
 				if b.Entities[chain.carrier].Carrying != "" {
 					t.Fatal("the carrier still has a dropped delivery")
@@ -151,4 +151,77 @@ func TestSupplyChainsBreak(t *testing.T) {
 	if !b.Entities[item].Gone || len(b.Deliveries) != 0 || len(b.Shortages) != 0 {
 		t.Fatal("a dropped delivery brought in wasn't taken in")
 	}
+}
+
+// TestHelpWithAHeldUpDelivery plays a day whose delivery is held up
+// (docs/plans/supply-chains.md, step 3). At the time it would go on a good
+// day it's set aside at the supplier, and its people say it's waiting. The
+// business's keeper, once it's overdue, asks whoever offers to help to fetch
+// it, and the player has it in their tasks. The player takes it from the
+// supplier and gives it to the keeper, who is pleased and takes it in; the
+// carrier, when they come, has nothing to carry.
+func TestHelpWithAHeldUpDelivery(t *testing.T) {
+	for seed := int64(1); seed <= 60; seed++ {
+		c := townWith(t, seed, TownLarge, 0, -1, nil)
+		var chain supplyChain
+		for _, ch := range c.town.supplyChainsOn(1) {
+			if ch.broken == breakLate && c.town.noticedAt(ch) < ch.minute && ch.minute < ch.until-deliveryBeforeEnd {
+				chain = ch
+				break
+			}
+		}
+		if chain.broken == "" {
+			continue
+		}
+		const player = "town/player"
+		keeper, id := chain.customer.Worker, "town/delivery-1-"+url.PathEscape(chain.customer.FloorID)
+		for i := 0; c.town.ClockMinute(c.clock.Tick()) <= c.town.noticedAt(chain); i++ {
+			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("w-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+				t.Fatal(r)
+			}
+		}
+		b := c.town
+		b.now = c.clock.Tick()
+		t.Logf("seed %d: %s from %s to %s, due %d, late to %d", seed, chain.goods, chain.supplier.kind, chain.customer.Kind, chain.expected, chain.minute)
+		item := b.Entities[id]
+		if item.Kind != Item || item.Placement.HolderID != "" || len(b.Deliveries) == 0 {
+			t.Skip("nobody at the supplier to set it aside") // Allowed: then nothing waits.
+		}
+		if words, ok := b.shortageWords(chain.supplier.carriers[0]); !ok || !strings.Contains(words, "waiting to go") {
+			t.Fatalf("the supplier's people don't say it's waiting: %q", words)
+		}
+		if !b.Entities[keeper].aware() {
+			t.Skip("the keeper isn't about")
+		}
+		moveTo(b, player, b.Entities[keeper].Placement)
+		reply := askForHelp(t, c, player, keeper, "ask")
+		if !strings.Contains(reply, "hasn't come. If you could fetch it") {
+			t.Fatal(reply)
+		}
+		if tasks := c.town.OpenTasks(player); len(tasks) != 1 || !strings.HasPrefix(tasks[0], "Fetch the "+chain.goods+" from") {
+			t.Fatal(tasks)
+		}
+		moveTo(c.town, player, c.town.Entities[id].Placement)
+		if r := take(c, id, "take"); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		moveTo(c.town, player, c.town.Entities[keeper].Placement)
+		liked := c.town.Entities[keeper].Affection[player]
+		r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: id, Container: keeper}))
+		if r.Status != "accepted" || !strings.Contains(r.Message, "just what I needed") {
+			t.Fatal(r)
+		}
+		if r := c.Submit(player, spatialProposal(c, "after", ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		b = c.town
+		if !b.Entities[id].Gone || len(b.OpenTasks(player)) != 0 || len(b.DoneTasks(player)) != 1 || b.Entities[keeper].Affection[player] <= liked {
+			t.Fatal("not taken in, or the task isn't done", b.Entities[id], b.OpenTasks(player), b.DoneTasks(player))
+		}
+		if !restores(t, b, c) {
+			t.Fatal("doesn't restore:", b.Validate())
+		}
+		return
+	}
+	t.Fatal("no held-up delivery in 60 seeds")
 }

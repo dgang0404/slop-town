@@ -74,6 +74,9 @@ The same three links can carry other things, each defined in a pack as data: sou
 | Books | the post (parcels) | postmaster's round | bookshop or library |
 | Letters | writer | postmaster's round | the post box at home |
 | Mint and herbs | planters and gardens | whoever picks | the café or the table |
+| Vegetables and fruit | farms at the edge of town | carter | greengrocer's |
+| Clothes | tailor's and cobbler's | carrier | clothes shop ([clothes and furniture](clothes-and-furniture.md)) |
+| Furniture | carpenter's | carrier | furniture shop, then people's homes |
 
 Not everything needs a chain. A pack decides which goods have one. A town can also be given its chains from outside, by an integration, like its people and places.
 
@@ -119,7 +122,9 @@ The developer tools can show every chain, its links and its breaks, for balancin
 2. **Breaks.** Seeded breaks on each link; what people notice and say about them; going without when a break bites.
 3. **Help and tasks.** Lending a hand on a link, and the tasks a break gives rise to, by the quest rules.
 4. **Streamlining.** Extra hands, better ways, and their effects.
+4a. **Money** (owner, 13 December 2026), right after streamlining: [money](money.md).
 5. **Chains as data.** The three links defined in packs; bread and letters as the next two chains; chains given from outside.
+5a. **Farming** (owner, 13 December 2026). The vegetables and fruit come from somewhere: farms at the edge of town, worked by farmhands, with a seeded season and harvest. Carters take the crop to the greengrocer's, and the town's baskets of fruit come from there. Farms break and are streamlined like any other source: a poor harvest, a late cart, an extra hand at harvest time.
 6. **Chains beyond goods.** Jobs first, since every worker already has a place and hours; then the law, care and games, one at a time, each played in a large town.
 
 Each step keeps the small towns working for tests, and is played in a large town with a printout read through.
@@ -129,7 +134,7 @@ Each step keeps the small towns working for tests, and is played in a large town
 - **Where it goes in the order.** The plan order is law and combat, then the old-save clean-up, then food and sleep. Should this come with food and sleep, or before the law work?
 - **The coop on the main street.** Should it go, become the stand at the end of the chain, or stay as a free source alongside the chain?
 - **How hard a break bites.** Should a break leave some people hungry for a day, or only make them grumble, with food still found somewhere? This could follow the difficulty, as homes do.
-- **Money.** Shops handing things out raises the question of paying. Is food free in the base game, or does it wait for the economy? (13 December 2026: the owner chose to keep poker stakes abstract for now, a hidden spare amount, so there is still no money; chains hand goods over without payment.)
+- **Money.** Shops handing things out raises the question of paying. Is food free in the base game, or does it wait for the economy? (13 December 2026: the owner chose to keep poker stakes abstract for now, then decided the game needs money: see [money](money.md). Until it is built, chains hand goods over without payment.)
 - **Animals.** The coop's animals are part of its description now. Should keepers tend animals of their own, or does that come later?
 
 ## Results
@@ -181,4 +186,19 @@ Every chain now has bad days (`supply_chains.go`).
 - a dropped delivery brought in by someone else is taken in.
 
 Seed 42's first two days have no breaks, so the base game printout is unchanged.
+
+### Help and tasks (13 December 2026)
+
+A break now gives rise to a task, by the quest rules (`supply_chains.go`, `quests.go`).
+- **Set aside.** When a delivery's carrier is held up, or not at work, the goods are got ready all the same at the time they'd go on a good day. They're left on the square of someone working at the supplier, and its people, asked what's up, say "The box of buttons for the tailor's is waiting to go." The carrier picks them up when they come. Anyone may take them before that. If nobody is working there to set them aside, nothing waits.
+- **Asked for.** At the minute the business notices its delivery is overdue, its keeper makes a request, if they have none out already. Asked "Is there anything I can help you with?", they say "The box of buttons from the cobbler's hasn't come. If you could fetch it, I'd be ever so grateful." The request is an ordinary errand:
+  - it's heard, not announced;
+  - it appears in `tasks` in the character's own words: "Fetch the box of buttons from the cobbler's for Mateo Lindqvist.";
+  - it's done by giving the goods to the keeper, who is pleased and warms to whoever brought them.
+- **Missable.** The keeper doesn't know why it hasn't come, so they can ask for something that can't be had: a supplier that ran short has nothing to set aside. The request is dropped once the delivery comes some other way, once the day's time for it is over, or at the end of the day.
+- **Any delivery.** A dropped delivery, picked up in the street, can be given to the keeper in the same way.
+
+`TestHelpWithAHeldUpDelivery` plays a held-up day on seed 2 (the cobbler's buttons for the tailor's). The buttons are set aside and said to be waiting. The keeper asks, and the task is listed. The player takes the buttons over and gives them; the keeper is pleased and takes them in, the task is done, and the save restores. The same day was played live on seed 2 in the terminal, and read the same way through. `TestSupplyChainsBreak` now times a held-up carrier from when they pick the goods up.
+
+Not yet: townsfolk taking on these requests themselves (they don't look for work yet), and the supplier asking someone to carry for a missing carrier. Both wait for the same change to the quest rules.
 

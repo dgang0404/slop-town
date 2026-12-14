@@ -97,11 +97,15 @@ type Quest struct {
 	Day     int64    `json:",omitempty"` // The town day a request that comes and goes was made (changes.go).
 	Dropped bool     `json:",omitempty"` // Nobody brought it in time, so it was dropped.
 	Reason  string   `json:",omitempty"` // Why they ask someone else: work or home (needful_requests.go).
+	From    string   `json:",omitempty"` // For a delivery that hasn't come, where it should come from (supply_chains.go).
 }
 
 func (b *Town) wantFor(id string) (QuestWant, bool) {
 	if id == streetFoodWant {
 		return b.streetFoodWantFor() // Only the morning's requests ask for it (needful_requests.go).
+	}
+	if goods, ok := strings.CutPrefix(id, deliveryWant); ok && goods != "" && b.sized() {
+		return QuestWant{id, goods}, true // A delivery that hasn't come (supply_chains.go).
 	}
 	wants := b.questWantList()
 	if id == "wooden-spoon" && b.SupplyHolder != "" {
@@ -180,6 +184,9 @@ func (b *Town) helpReply(speaker, listener string) (reply, quest string) {
 		return b.fillPhrase("help-done-speaker", "Not any more. Thank you again for the {item}.", vars), ""
 	case q.DoneBy != "":
 		return b.fillPhrase("help-done-other", "Not any more, thanks. Someone already brought me the {item}.", vars), ""
+	case q.From != "":
+		vars["place"] = b.placeName(q.From)
+		return b.fillPhrase("help-ask-chain", "The {item} from {place} hasn't come. If you could fetch it, I'd be ever so grateful.", vars), q.ID
 	case q.isErrand():
 		return b.fillPhrase("help-ask-errand", "If you could bring me a {item}, I'd be ever so grateful.", vars) + b.reasonWords(q), q.ID
 	case reward.Placement.HolderID != listener:
@@ -274,6 +281,10 @@ func (b *Town) completeQuest(event Event) {
 func (b *Town) formatOpenTask(q Quest) string {
 	want, _ := b.wantFor(q.Want)
 	vars := map[string]string{"giver": b.theName(q.Giver), "item": want.Item}
+	if q.From != "" {
+		vars["place"] = b.placeName(q.From)
+		return b.fillPhrase("task-open-chain", "Fetch the {item} from {place} for {giver}.", vars)
+	}
 	if q.isErrand() {
 		return b.fillPhrase("task-open-errand", "Bring {giver} a {item}.", vars)
 	}
@@ -284,6 +295,10 @@ func (b *Town) formatOpenTask(q Quest) string {
 func (b *Town) formatDoneTask(q Quest) string {
 	want, _ := b.wantFor(q.Want)
 	vars := map[string]string{"giver": b.theName(q.Giver), "item": want.Item}
+	if q.From != "" {
+		vars["place"] = b.placeName(q.From)
+		return b.fillPhrase("task-done-chain", "Fetched the {item} from {place} for {giver}.", vars)
+	}
 	if q.isErrand() {
 		return b.fillPhrase("task-done-errand", "Brought {giver} a {item}.", vars)
 	}
