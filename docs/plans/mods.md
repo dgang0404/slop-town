@@ -108,6 +108,17 @@ Owner request, 14 December 2026: illnesses, physical and mental, with treatment,
 - **Treated with care.** Written plainly and kindly, without making illness a joke or a puzzle to win. Serious illness and death only where the town allows death (the mystery pack's rule).
 - **Same rules for everyone.** The player can fall ill and get treatment as townsfolk do.
 
+### A schooling pack
+
+Owner request, 14 December 2026: "NPCs and the player should have school learning, from high school all the way to a doctorate (PhD). For 18+ you've got to be in college for a while. This could be a way players can learn facts. This will be a mod/pack." Not designed in detail or built.
+- **The ladder:** school for the young (the base game's school already teaches the children: [town calendar](town-calendar.md)), then a high school or its era's equivalent, then for grown-ups a college or university, by era and setting (a technical college, a mechanics' institute, a night school, the colony's training deck): a certificate, a diploma, a bachelor's degree, a master's, a doctorate. A seeded list of subjects fitting the era, with seeded course names.
+- **It takes time:** terms and years on the town calendar, with lectures, classes, study, coursework and exams. A degree is years of play, so it's a long goal, and it can be part-time beside a job. Exams are passed by study and skill, never by a fixed number, and can be failed and retaken.
+- **Learning facts:** classes and books teach real, openly licensed facts the player reads and can be asked about (a short question a teacher sets, answered from the menu), from public-domain textbooks and open sources ([free and open content](../decisions/0004-free-and-open-content.md)). Facts learned show in the journal, and can be talked about with others who studied the same.
+- **What it does:** study raises a skill or intelligence a little at a time ([stats](stats.md)); a qualification opens jobs that ask for it (a doctor, a teacher, a lawyer, an engineer) ([workplaces](workplaces-and-economy.md)), and teaching jobs at the college; a doctorate can mean a title people use ("Dr."). Fees or grants, by the town's money rules ([money](money.md)): in the socialist base town, free.
+- **People:** classmates become friends or rivals, tutors become [mentors](mentors.md), a study group meets in the library; social energy and mood rise and fall with term time and exams like any work.
+- **Same rules for everyone:** townsfolk go to college by their nature, the seed and their age; some finish, some leave, some go back later. The player can enrol at any age past school, as anyone can.
+- **Works with other packs** through shared systems (skills, the calendar, books), never directly: the arts pack's books on the reading list, the health pack's medicine degree for its doctors.
+
 ### A political pack
 
 Owner request, 14 December 2026. The base game's town is socialist, run by a council of its own people ([the council](council-and-care.md)). A political pack adds the other forms of government, each a seeded pick for a town: a mayor and council, a monarchy, a company town, a commune, and so on, with their own ways of choosing who rules and what townsfolk can do about it. Not designed in detail or built.
