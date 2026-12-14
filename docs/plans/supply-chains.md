@@ -77,6 +77,32 @@ The same three links can carry other things, each defined in a pack as data: sou
 
 Not everything needs a chain. A pack decides which goods have one. A town can also be given its chains from outside, by an integration, like its people and places.
 
+## Chains beyond goods
+
+The owner asked, 13 December 2026, where else the three links could go. Most of the town's work, and much of its life, already has three parts. Each one below can break, be smoothed out, and give rise to tasks, by the same rules as the eggs.
+
+**Jobs.** Every job becomes a link in some chain, so work has a reason and a next person who depends on it:
+- the tailor: cloth arrives, the tailor sews, the clothes are fetched;
+- the blacksmith: iron and coal arrive, the smith works, a tool is mended for a carpenter or a locksmith;
+- the café: eggs and bread from their chains, the cook, the waiter;
+- the optician, the vet and the confectioner work the same way.
+
+A worker whose link upstream breaks has a slow day and says so. A worker who helps the next link along earns that person's trust.
+
+**The law** ([law and combat](law-and-combat.md)): something is seen, the constable is told, then the constable takes action. A witness who keeps quiet breaks the first link, a constable off duty breaks the second, and a crowded cell breaks the third. Anyone can be the go-between for a report.
+
+**News and talk**: something happens, someone tells it, and it reaches whoever hears. That is how accounts already pass on ([narration engine](narration-engine.md)). The newsagent's paper could be a second chain for the same news: what happened, the newsagent who writes it up, and the paper bought or read aloud.
+
+**Care**: someone falls ill, someone notices, and the doctor or the pharmacy helps. Townsfolk who check in on each other (the baker and the porter) are the middle link today.
+
+**Learning**: the library's books, a teacher (the schoolteacher or the martial-arts master), and a learner. Practice and lessons already exist ([hobbies and play](hobbies-and-play.md)).
+
+**Hobbies and games**: a game needs someone to organise it, players who turn up, and a place to play. A football game falls through when nobody organises it, and it runs better once a regular takes it on.
+
+**Funerals and the bereaved**: a death, the sexton and the graveyard, and the mourners and callers. This answers the open question of who calls on the bereaved: the chain says who's next.
+
+**Quests from any chain.** A break anywhere is a place where a person might ask for help. That gives the base game a supply of small, believable tasks, all optional, without writing each one by hand. Mods add their own chains as data, and their own breaks: a mystery mod's missing crate, a magic mod's charm shop running short of moonwater.
+
 ## What the player sees
 
 The player sees only what their character observes:
@@ -94,6 +120,7 @@ The developer tools can show every chain, its links and its breaks, for balancin
 3. **Help and tasks.** Lending a hand on a link, and the tasks a break gives rise to, by the quest rules.
 4. **Streamlining.** Extra hands, better ways, and their effects.
 5. **Chains as data.** The three links defined in packs; bread and letters as the next two chains; chains given from outside.
+6. **Chains beyond goods.** Jobs first, since every worker already has a place and hours; then the law, care and games, one at a time, each played in a large town.
 
 Each step keeps the small towns working for tests, and is played in a large town with a printout read through.
 
