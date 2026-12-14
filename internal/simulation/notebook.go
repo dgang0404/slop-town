@@ -89,6 +89,20 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			effect.entity = b.Entities[event.ActorID]
 		}
 	}
+	if event.Payload.Cricket != nil {
+		b.installCricket(event.Payload.Cricket, event.Tick) // cricket.go
+		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
+			effect.entityID = event.ActorID
+			effect.entity = b.Entities[event.ActorID]
+		}
+	}
+	if event.Payload.Poker != nil {
+		b.installPoker(event.Payload.Poker, event.Tick) // holdem.go
+		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
+			effect.entityID = event.ActorID
+			effect.entity = b.Entities[event.ActorID]
+		}
+	}
 	firstMeeting := event.Kind == "actor_introduced" && !b.recognizes(event.Payload.Target, event.ActorID)
 	placesItem := event.Kind == "item_put" || event.Kind == "item_dropped"
 	if event.Kind == "item_taken_discreetly" {
@@ -678,7 +692,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if !b.sized() || !b.isTownsfolk(e.Subject) || e.Target != "" {
 					return fmt.Errorf("invalid face sighting for %q at sequence %d", owner, e.SourceSequence) // faces_met.go
 				}
-			case ActionCards, ActionFootball:
+			case ActionCards, ActionFootball, ActionCricket, ActionPoker:
 				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
 					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
 					return fmt.Errorf("invalid game sighting for %q at sequence %d", owner, e.SourceSequence) // shared_events.go

@@ -64,6 +64,7 @@ func (b *Town) giveIntellect() {
 		default:
 			e.Intellect = 2 + int(seededSample(b.Seed, "intellect/"+id, 0)%7) // 2 to 8.
 		}
+		e.Intellect = b.leanStat(id, "intellect", e.Intellect) // Other careers, from the seed (career_lean.go).
 		b.Entities[id] = e
 	}
 	if b.Entities[b.supplyHolderID()].Kind == Container {

@@ -63,6 +63,7 @@ func (b *Town) giveCharm() {
 		default:
 			e.Charm = 2 + int(seededSample(b.Seed, "charm/"+id, 0)%7) // 2 to 8.
 		}
+		e.Charm = b.leanStat(id, "charm", e.Charm) // Other careers, from the seed (career_lean.go).
 		b.Entities[id] = e
 	}
 }

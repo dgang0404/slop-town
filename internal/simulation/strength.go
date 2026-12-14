@@ -61,6 +61,7 @@ func (b *Town) giveStrength() {
 		default:
 			e.Strength = 2 + int(seededSample(b.Seed, "strength/"+id, 0)%6) // 2 to 7.
 		}
+		e.Strength = b.leanStat(id, "strength", e.Strength) // Other careers, from the seed (career_lean.go).
 		b.Entities[id] = e
 	}
 	if b.Entities[b.supplyHolderID()].Kind == Container {

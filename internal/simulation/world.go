@@ -65,6 +65,10 @@ type SpatialEntity struct {
 	FootballSkill        int        `json:",omitempty"` // Private skill at a kickabout, from games finished (football.go).
 	FootballSessions     int        `json:",omitempty"`
 	FootballTick         int64      `json:",omitempty"`
+	CricketSkill         int        `json:",omitempty"` // Private skill at cricket, from games finished (cricket.go).
+	CricketSessions      int        `json:",omitempty"`
+	CricketTick          int64      `json:",omitempty"`
+	Spare                int        `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
 	RequestedItem        string     `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
@@ -297,6 +301,8 @@ type Town struct {
 	ShowOffer         string                      `json:",omitempty"` // A hobby the player can perform just now.
 	ShowUntil         int64                       `json:",omitempty"` // The last tick that offer lasts.
 	Football          *Kickabout                  `json:",omitempty"` // A kickabout, if one is being played (football.go).
+	Cricket           *CricketMatch               `json:",omitempty"` // A game of cricket on the sports field (cricket.go).
+	Poker             *HoldemTable                `json:",omitempty"` // A hand of poker at a table (holdem.go).
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
@@ -542,6 +548,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.giveCharm()
 		b.giveCoordination()
 		b.givePerception()
+		b.giveSpare()    // holdem.go
 		b.giveFighting() // master.go
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err
@@ -972,6 +979,12 @@ func (b *Town) Validate() error {
 		if err := b.validFootballSkill(id, e); err != nil { // football.go
 			return err
 		}
+		if err := b.validCricketSkill(id, e); err != nil { // cricket.go
+			return err
+		}
+		if err := b.validSpare(id, e); err != nil { // holdem.go
+			return err
+		}
 		if err := b.validVisitWarmth(id, e); err != nil { // visit_warmth.go
 			return err
 		}
@@ -1181,6 +1194,12 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validFootball(); err != nil { // football.go
+		return err
+	}
+	if err := b.validCricket(); err != nil { // cricket.go
+		return err
+	}
+	if err := b.validPoker(); err != nil { // holdem.go
 		return err
 	}
 	return nil

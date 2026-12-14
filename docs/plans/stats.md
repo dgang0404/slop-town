@@ -356,3 +356,11 @@ Results:
 - **Existing tests.** The five stat tests and the jobs test now use the new pace in place of a fixed four sessions.
 
 The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+### A career's starting lean (13 December 2026)
+
+Baking jobs already start a little higher, from the workplace catalog: a baker's intellect is 4 to 7, and the same catalog sets the baker's and the porter's other raised bands. That is why bakers sat above everyone else. Other careers had the ordinary band, 2 to 8.
+
+A new sized town now gives every other career a lean from the seed, on the stats that job draws on. The extra is none, one point, or two, and it stops at 8. The seed can add nothing, so the work does not always show. A baker does not get a second helping on top of the catalog. A child is left alone, and so is the player's difficulty in a practice town. The words never give the number.
+
+The leans live in `internal/simulation/career_lean.go`. Street jobs, the constable, the sexton and the hands a big town hires are listed there. The bakery's own posts are absent on purpose.

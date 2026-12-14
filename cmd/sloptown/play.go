@@ -17,7 +17,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/view"
 )
 
-const townHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, keep waiting to go on with a wait that stopped early, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours, or sleep 10 to choose from 5 to 14 hours, and nap or nap 2 for a short sleep of 1 to 4 hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM to use something you carry, such as a compass, or look in a mirror. Use read NAME to read something you carry, such as a book, and eat NAME to eat food you carry. In a mystery, once the body is found, accuse NAME on the street or at home with WEAPON, face to face. Short names work. Use it for the last object you acted on. On easy and medium, n, s, e and w walk and l looks; from hard up, type every command in full unless you started on a kinda level, such as kinda-hard. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories, story for your day so far in a few lines, book for your whole story as a book, export book to save a copy, key to explain the map's symbols, or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number, or call 999 for the police station. Type shout for help, or raise the alarm, to bring an officer who hears it. Type attack NAME to start a fight. Use train with NAME to ask someone for a lesson in fighting, or practise forms in the street. At the police station, join the police to ask to join the law; on shift, arrest NAME takes in whoever started a fight, and train with an officer to drill. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies. At a table with three people free nearby, type euchre to offer a game, or bridge for a game of bridge, then a numbered line to play or to say something. When a chance comes to play music, dance, or show another interest, type perform. When people nearby are free, type football to kick a ball about, or football no to turn one down. At home, at a library or a bookshop, or out where a hobby takes people, type read or study to settle down with a book. When you want to, walk out with NAME to ask someone to walk out together."
+const townHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon on the minute clock, keep waiting to go on with a wait that stopped early, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter the bakery once its door is open. Use go into the bakery or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, and on easy and medium use travel to PLACE to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours, or sleep 10 to choose from 5 to 14 hours, and nap or nap 2 for a short sleep of 1 to 4 hours. Use examine NAME in a new practice bakery to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. In a new practice bakery, try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Use ITEM to use something you carry, such as a compass, or look in a mirror. Use read NAME to read something you carry, such as a book, and eat NAME to eat food you carry. In a mystery, once the body is found, accuse NAME on the street or at home with WEAPON, face to face. Short names work. Use it for the last object you acted on. On easy and medium, n, s, e and w walk and l looks; from hard up, type every command in full unless you started on a kinda level, such as kinda-hard. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, journal to read your memories, story for your day so far in a few lines, book for your whole story as a book, export book to save a copy, key to explain the map's symbols, or quit to leave. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number, or call 999 for the police station. Type shout for help, or raise the alarm, to bring an officer who hears it. Type attack NAME to start a fight. Use train with NAME to ask someone for a lesson in fighting, or practise forms in the street. At the police station, join the police to ask to join the law; on shift, arrest NAME takes in whoever started a fight, and train with an officer to drill. Use journal people to recall the people you have met. Add a name to read one entry. Use journal accounts to recall who told you about a sight or sound, or journal leads to see which witnesses you could ask. Use journal discoveries for first sightings or journal last seen for the latest. Add a name to search either list. Use export journal for a text copy or export illustrated journal for a book you can open in a browser. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies. At a table with three people free nearby, type euchre to offer a game, or bridge for a game of bridge, then a numbered line to play or to say something. When a chance comes to play music, dance, or show another interest, type perform. When people nearby are free, type football to kick a ball about, or football no to turn one down. Type go to the field for the sports field at the end of the street, and cricket there to play a little cricket, or cricket no to turn one down. At a table, type poker for a hand: you stake only what you can spare, and you still have enough for the day. The choices are check, bet, call and fold, by number or from the menu. At home, at a library or a bookshop, or out where a hobby takes people, type read or study to settle down with a book. When you want to, walk out with NAME to ask someone to walk out together."
 
 const peopleCommand = "journal people"
 const leadsCommand = "journal leads"
@@ -437,6 +437,22 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			n.number = i
 		} else {
+			// The numbers printed with a hand follow the available poker moves.
+			if n, err := strconv.Atoi(line); err == nil && n > 0 {
+				choices, err := s.available()
+				if err != nil {
+					return err
+				}
+				for _, option := range choices {
+					if option.Action == simulation.ActionPoker && option.Args.Body != "" {
+						n--
+						if n == 0 {
+							input, line = actionCommand(option), actionCommand(option)
+							break
+						}
+					}
+				}
+			}
 			action, args, err := parsePlayAction(input, line)
 			if action == simulation.ActionGreet || action == simulation.ActionSpeak && args.Speech == simulation.NewsLine {
 				args.Said = said
@@ -639,6 +655,18 @@ func actionCommand(option simulation.ActionOption) string {
 		return "perform"
 	case simulation.ActionFootball:
 		return "football"
+	case simulation.ActionCricket:
+		if option.Args.Body != "" {
+			return "cricket " + option.Args.Body
+		}
+		return "cricket"
+	case simulation.ActionGoField:
+		return "go to the field"
+	case simulation.ActionPoker:
+		if option.Args.Body != "" {
+			return "poker " + option.Args.Body
+		}
+		return "poker"
 	case simulation.ActionStudy:
 		return "read"
 	case simulation.ActionWalkOut:
@@ -787,6 +815,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionEmerge, args, nil
 	case "euchre", "cards":
 		return simulation.ActionCards, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "poker", "holdem", "hold'em":
+		return simulation.ActionPoker, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "cricket":
+		return simulation.ActionCricket, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "field":
+		return simulation.ActionGoField, args, nil
 	case "bridge":
 		return simulation.ActionBridge, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "perform":
@@ -914,6 +948,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		if verb != "move" && len(rest) == 1 && rest[0] == "home" {
 			return simulation.ActionGoHome, args, nil
+		}
+		if verb != "move" && len(rest) > 1 && rest[0] == "to" {
+			switch noun(rest[1:]) {
+			case "field", "sports field", "the sports field":
+				return simulation.ActionGoField, args, nil
+			}
 		}
 		if verb != "move" && len(rest) > 1 && (rest[0] == "into" || (rest[0] == "out" && rest[1] == "to")) {
 			// go into the bakery, go out to the street: a walk through the way in, in one command.

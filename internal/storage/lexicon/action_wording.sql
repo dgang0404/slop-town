@@ -1573,3 +1573,64 @@ INSERT INTO pattern VALUES
  ('observed-game-played','played {what} with {named}');
 
 INSERT INTO pattern VALUES ('observed-face','{who} out and about');
+
+INSERT INTO pattern VALUES
+ ('poker-offer','Shall we play a hand of poker?'),
+ ('poker-yes','Yes. I''ll sit.'),
+ ('poker-no','{name} says, “Not just now.”'),
+ ('poker-sit','{name} deals a hand of poker with {who}.'),
+ ('poker-check','Check.'),
+ ('poker-bet','Bet what you can spare.'),
+ ('poker-call','Call.'),
+ ('poker-fold','Fold.'),
+ ('poker-npc-check','{name} checks.'),
+ ('poker-npc-bet','{name} puts in what they can spare.'),
+ ('poker-npc-call','{name} matches it.'),
+ ('poker-npc-fold','{name} folds.'),
+ ('poker-hole','Your cards: {cards}.'),
+ ('poker-board','On the table: {cards}.'),
+ ('poker-none','Nothing is on the table yet.'),
+ ('poker-flop','The flop is {cards}.'),
+ ('poker-turncard','The turn is the {card}.'),
+ ('poker-river','The river is the {card}.'),
+ ('poker-pair','{name} says, “There''s a pair of {rank} on the table.”'),
+ ('poker-win','You take the hand, with {hand}. You still have enough for the day.'),
+ ('poker-lose','{name} takes the hand, with {hand}. You lose the stake, and you still have enough for the day.'),
+ ('poker-folds','Everyone else folds. {name} takes the stake, and still has enough for the day.'),
+ ('poker-take','{name} takes the hand, with {hand}. Everyone still has enough for the day.'),
+ ('poker-lucky','{name} says, “Lucky again.”'),
+ ('poker-see','You see a game of poker.'),
+ ('poker-hear','You hear a game of cards.'),
+ ('fail-poker','There is no table free for a hand of poker.'),
+ ('poker-spare','You haven''t enough to spare, and you still have enough for the day.');
+
+INSERT INTO pattern VALUES ('poker-command-note','play a hand of poker, staking only what you can spare');
+INSERT INTO command_hint(prefix,hint) SELECT 'poker',body FROM pattern WHERE id='poker-command-note';
+
+INSERT INTO pattern VALUES
+ ('cricket-start','On the sports field, {name} bowls to {who}.'),
+ ('cricket-ask','Shall we play a little cricket?'),
+ ('cricket-no','Not this time.'),
+ ('cricket-refused','{name} says, “Not this time.”'),
+ ('cricket-join','{name} joins the game.'),
+ ('cricket-without','The game goes on without you.'),
+ ('cricket-bowl','{name} bowls to {other}.'),
+ ('cricket-block','{other} blocks it.'),
+ ('cricket-run','{other} takes a run.'),
+ ('cricket-four','The ball runs away for four.'),
+ ('cricket-six','The ball goes for six.'),
+ ('cricket-bowled','{other} is bowled.'),
+ ('cricket-catch','{name} catches it.'),
+ ('cricket-end','The game ends with {who} ahead, {score}.'),
+ ('cricket-level','The game ends level, {score} each.'),
+ ('cricket-hear','You hear a bat and a ball.'),
+ ('fail-cricket','Nobody here is free for a game.'),
+ ('field-head','You head for the sports field.'),
+ ('field-arrive','You reach the sports field.'),
+ ('field-already','You are already on the sports field.'),
+ ('fail-field','There is no sports field here.');
+
+INSERT INTO pattern VALUES ('cricket-command-note','play a little cricket on the sports field');
+INSERT INTO command_hint(prefix,hint) SELECT 'cricket',body FROM pattern WHERE id='cricket-command-note';
+INSERT INTO pattern VALUES ('field-command-note','walk to the sports field at the end of the street');
+INSERT INTO command_hint(prefix,hint) SELECT 'go to the field',body FROM pattern WHERE id='field-command-note';

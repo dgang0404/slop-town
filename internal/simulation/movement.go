@@ -159,6 +159,21 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-football", "Nobody here is free for a game.")
 		}
 		return b.planFootball(view.ObserverID, args.Body) // football.go
+	case ActionCricket:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-cricket", "Nobody here is free for a game.")
+		}
+		return b.planCricket(view.ObserverID, args.Body) // cricket.go
+	case ActionGoField:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-field", "There is no sports field here.")
+		}
+		return b.planField(view.ObserverID, actor) // cricket.go
+	case ActionPoker:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-poker", "There is no table free for a hand of poker.")
+		}
+		return b.planPoker(view.ObserverID, args.Body) // holdem.go
 	case ActionPerform:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-perform", "There isn't a chance for that just now.")

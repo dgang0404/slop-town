@@ -28,6 +28,10 @@ func (b *Town) noteGameWitnesses(event Event) {
 		players, action = seated(p.Bridge.Seats[:]), ActionCards
 	case p.Football != nil && p.Football.Phase == "over" && p.Football.Practice:
 		players, action = append(seated(p.Football.Sides[0]), seated(p.Football.Sides[1])...), ActionFootball
+	case p.Cricket != nil && p.Cricket.Phase == "over" && p.Cricket.Practice:
+		players, action = append(seated(p.Cricket.Sides[0]), seated(p.Cricket.Sides[1])...), ActionCricket
+	case p.Poker != nil && p.Poker.Phase == "over" && p.Poker.Practice:
+		players, action = seated(p.Poker.Seats), ActionPoker
 	default:
 		return
 	}
@@ -92,14 +96,21 @@ func (b *Town) notedGameLately(id string, action ActionKind, tick int64) bool {
 	return false
 }
 
-func sharedGame(action ActionKind) bool { return action == ActionCards || action == ActionFootball }
+func sharedGame(action ActionKind) bool {
+	return action == ActionCards || action == ActionFootball || action == ActionCricket || action == ActionPoker
+}
 
 // gameAct is how a game reads when it's told: "Hana and Ravi playing cards",
 // or for someone who played, "played cards with Hana and Ravi".
 func (b *Town) gameAct(fact NotebookEntry, who, teller string) string {
 	what := "cards"
-	if fact.Action == ActionFootball {
+	switch fact.Action {
+	case ActionFootball:
 		what = "football"
+	case ActionCricket:
+		what = "cricket"
+	case ActionPoker:
+		what = "poker"
 	}
 	named := who
 	if fact.Target != "" {
