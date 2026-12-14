@@ -180,6 +180,12 @@ The player should be able to choose from a few free fonts. Not built.
 
 Checks (14 December 2026), with bug collecting, several stories, the quotes taken out, the eleven new plays and the map's name tags together: the full suite passed (simulation 3741s). Three tests that expected a Shakespeare quote were changed to expect none, and pass. The smoke hash was unchanged. Eighteen printouts changed, read through and recorded again: the map numbers and "Who's who" lines, no quotes, "look for bugs" in the menu, new chapter names, and people and seeded moments moved by the new story events.
 
+**Numbers in commands (built 14 December 2026).**
+- A map number works for a name after a word that takes a person: `examine 2`, `talk to 1`, `walk to 3`, `give bread to 2`, `attack 1`.
+- `wait 2`, `nap 2`, `call 999` and the numbered menu lines keep their numbers.
+- The number is read from what the character sees at that moment, so it costs nothing.
+- `TestCommandsByMapTag` checks both kinds.
+
 **Step 2, examining closer.** `examine 2`, or `examine the door`, spends a turn and gives a richer description of that one person or doorway, from what the character can see: how they stand, what they're wearing and doing, and how the doorway looks in this light ([richer words](richer-words.md)). On two keys, it's a "Look closer" menu listing the same numbers and doors. A plain `look` stays free.
 
 **Step 3, the mouse (optional).** Many terminals can report the mouse. With it on, resting the pointer over a number or a door on the map prints that closer look. It's only a shortcut to step 2, so nothing depends on a mouse, and the two-key menu and the typed command stay the way in for screen-reader players. It's off where the terminal can't report the mouse, and it never moves the cursor or scrolls away what's been printed.
@@ -191,3 +197,10 @@ Checks (14 December 2026), with bug collecting, several stories, the quotes take
 - **Click is an examine, and costs a turn,** as looking closely at something does. It prints the full, rich description into the scrollback to keep ([richer words](richer-words.md)). The same examine is `examine 2` or `examine the door` typed, or "Look closer" in the Up/Down + Enter menu, so blind players and two-key players have it too.
 - **Reading takes as long as you like.** The turn is spent on the examining, not the reading. On easy, and wherever the clock waits for you, you can read the description at leisure. Where the clock runs on its own (the timed hard levels), reading has the cost it would have in life.
 - **Easy to turn off:** a setting, `mouse off`, for anyone who'd rather not.
+
+## Commands added 14 December 2026
+
+- **`town map`** lists the streets and the numbered places you've been into. **`travel to 3`** fast travels to place 3 ([travel](travel.md)).
+- **`autoplay on` / `autoplay off`:** your character plays every card game for you, by their own skill, with no game window. "Let my character play." is also the last numbered line of every card game ([pastimes](pastimes.md)).
+- **`animations off` / `animations on`:** stops the game window drawing itself in a line at a time. `SLOPTOWN_ANIMATIONS=off` does the same from the start.
+- **The game window:** a framed board after each turn of a card game played by hand. It opens and closes with one line each ("The poker table opens.", "The game window closes."), so a screen reader hears it (`game_window.go`).

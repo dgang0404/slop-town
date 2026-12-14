@@ -81,6 +81,41 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 | A funeral, a wedding, a town day | Solemn, joyful or merry pieces | At the occasion |
 | At home | The player's own records (arts pack), or practising an instrument | When chosen |
 
+### The music shop, and things to play music on (owner, 14 December 2026)
+
+"There should be some kind of store where you get sheet music or records or CDs or whatever fits the era, but it's always classical MIDI unless someone has the arts mod on and people are uploading their own music that they created and own. And there could be items to play the sheet music, like an instrument, or a CD player to play the CD."
+
+- **A music shop in every town of fitting size,** named and stocked by era:
+
+  | Setting | The shop | What it sells | What plays it |
+  | --- | --- | --- | --- |
+  | The twenties | music seller's | sheet music, gramophone records | a piano, fiddle, flute; a wind-up gramophone |
+  | The fifties | music shop and record shop | sheet music, records | instruments; a record player or radiogram |
+  | Present day | music shop | sheet music, CDs, records again | instruments; a CD player, a record player |
+  | The colony | the archive kiosk | sheet music on slates, music chips | instruments; a chip player |
+  | After the floods | the swap stall | salvaged sheet music, old records | salvaged instruments; a hand-cranked player |
+  | Garden town | the music library | sheet music to borrow | instruments; a shared player at the hall |
+
+  The shop is a street business with its roles (a seller, and in a big town a tuner or repairer), wares and settings, like any other ([workplaces](workplaces-and-economy.md)).
+- **What's on them is always a classical piece from the `music` table,** played as MIDI:
+  - a record, CD or chip is a thing with a piece (or a seeded few) on it, its label in seeded words fitting the era: "a shellac record of a waltz", "a CD of piano sonatas";
+  - sheet music is a thing that holds a piece's score.
+- **Unless the arts pack is on,** and the player has added music they made and own themselves (arts pack, [mods](mods.md)):
+  - their pieces can be on records and CDs too, and in the shop if they choose;
+  - only the player's own work, with their say-so;
+  - nothing anyone else made unless it's openly licensed ([decision 0004](../decisions/0004-free-and-open-content.md)).
+- **Things to play music on:**
+  - **Instruments,** bought at the shop or made ([materials](materials.md), crafting):
+    - `play SHEET on the piano` plays the piece with the player's own skill for that instrument, wrong notes and all, getting better with practice (above, "Played by people");
+    - without sheet music, someone can only play what they've learned by heart, which grows with practice.
+  - **Players for records and CDs,** by era: gramophone, record player, CD player, chip player.
+    - `play RECORD` on one plays the piece, as recorded, so there are no wrong notes;
+    - a wind-up gramophone runs down and needs winding.
+  - Both are things with materials, condition and worth: a scratched record skips, and a worn player crackles.
+- **Who hears it:** everyone within earshot, by the hearing rules, and the words say it ("A gramophone is playing a waltz next door"). Music at home lifts the mood of those who like it, by nature. Neighbours who don't like it, at night, may knock.
+- **Townsfolk buy and play too,** by taste: a seeded liking for some moods and instruments, a few records at home, someone practising scales in the evening, the pub's piano player. A record you know someone loves is a gift that suits them.
+- **The music in the game window** (above) and the shop's stock come from the same `music` table, so a piece you hear at the arcade may be one you can buy.
+
 ### Steps
 
 1. **The music table** and a first set of openly licensed pieces, each credited.
@@ -88,5 +123,7 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 3. **The synthesizer plays MIDI** in the terminal, once the audio library is agreed.
 4. **Played by people:** skill in timing and wrong notes, heard within earshot.
 5. **Music at places and occasions:** the bandstand, the pub piano, showings, funerals.
+6. **The music shop and things to play music on:** sheet music, records and CDs by era; instruments and players; the arts pack's own music.
+   - Test: every setting's shop sells what fits it; a record plays its piece with no wrong notes; sheet music on an instrument follows the player's skill; with the arts pack off, every piece is from the `music` table.
 
 Each step keeps sound optional: with sound off, the words say what plays.
