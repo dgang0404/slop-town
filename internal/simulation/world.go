@@ -307,6 +307,7 @@ type Town struct {
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
 	Deliveries        []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
+	Shortages         []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
 	FirstSeen         map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
 	Mystery           *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	TownStory         *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).

@@ -129,7 +129,7 @@ Each step keeps the small towns working for tests, and is played in a large town
 - **Where it goes in the order.** The plan order is law and combat, then the old-save clean-up, then food and sleep. Should this come with food and sleep, or before the law work?
 - **The coop on the main street.** Should it go, become the stand at the end of the chain, or stay as a free source alongside the chain?
 - **How hard a break bites.** Should a break leave some people hungry for a day, or only make them grumble, with food still found somewhere? This could follow the difficulty, as homes do.
-- **Money.** Shops handing things out raises the question of paying. Is food free in the base game, or does it wait for the economy?
+- **Money.** Shops handing things out raises the question of paying. Is food free in the base game, or does it wait for the economy? (13 December 2026: the owner chose to keep poker stakes abstract for now, a hidden spare amount, so there is still no money; chains hand goods over without payment.)
 - **Animals.** The coop's animals are part of its description now. Should keepers tend animals of their own, or does that come later?
 
 ## Results
@@ -157,3 +157,28 @@ Villages and towns of 24 or fewer have no chains, so their printouts are unchang
 `TestHelpersAndHandsWorkShifts` now counts a helper or hand who is out with a delivery, or walking back from one, as at work. The full `go test -p 1 ./...` run also found eight storage tests that typed `actions` and expected every command in full, which the folded lists merged from the menu work no longer give; they now type `actions all`. With those, the full suite passes.
 
 Still to come, from the steps above: breaks, then help and tasks, then streamlining, then chains as pack data. The links are a Go list for now (`supplyLinks`); moving them to the catalog is step 5.
+
+### Breaks (13 December 2026)
+
+Every chain now has bad days (`supply_chains.go`).
+- **How often.** Each chain has its own chance of a bad day, a seeded 5 to 20 in a hundred, so some links are steadier than others. On a bad day the seed picks what goes wrong:
+  - **The source runs short.** Nothing is sent. Asked what's up, the supplier's people say "We ran short today. There was no box of nails to send the carpenter's workshop."
+  - **The carrier is held up.** They set off a seeded one to two and a half hours late, and may not get there before the day's time for it is over.
+  - **The carrier drops it.** A few minutes out, in the street, the delivery slips from their hands, and they go back to work. It lies where it fell, seen by anyone passing, until the day's time for it is over; then it's gone.
+
+  A carrier who isn't at work on the day also means nothing comes.
+- **Felt at the other end.** A seeded half hour to an hour after a delivery would have come on a good day, the business notices. Asked "What have you seen around here?", its people say "The crate of wooden toys from the carpenter's workshop hasn't come yet today." This comes before their other news, which asking again still gives. Once the day's time for it is over, they say it "never came today". They don't know why; only someone who saw it dropped does.
+- **Mended by anyone.** A dropped delivery is an ordinary thing in the street. Whoever picks it up and gives it to someone who works at the business has it taken in, by the same rule as the carrier. Played live on seed 1: the player found the toyshop's dropped crate outside the carpenter's workshop, carried it into the toyshop and gave it to Kofi Kowalski, who stopped saying it hadn't come. There are no thanks or trust for it yet; that's step 3.
+- **Tomorrow is another day.** Breaks last a day, and yesterday's shortages are forgotten.
+- **Saved.** Dropped deliveries stay in the list under way until their time is over, and the day's shortages are saved (`Shortages`).
+
+`TestSupplyChainsBreak` finds large towns whose first day has each kind of break (seeds 1, 2 and 6) and plays the day:
+- the short source sends nothing and knows why;
+- the held-up carrier sets off late;
+- the dropped delivery lies in the street off its carrier's hands;
+- each business that went without knows only that it never came;
+- the save restores;
+- a dropped delivery brought in by someone else is taken in.
+
+Seed 42's first two days have no breaks, so the base game printout is unchanged.
+
