@@ -135,6 +135,14 @@ Built on [materials](materials.md): every coat and chair is a thing of a kind, m
   - Things in storage don't fill the home, but you have to go there to use them.
   - A hoarder may rent one, then two. The storage keeper notices.
   - Unpaid rent piles up and the space is cleared: the town's law, never a surprise, with letters first.
+- **Clocks and watches** (owner, 14 December 2026: "it's crafting, and it ties in with hoarding and charm, hand watches and grandfather clocks in houses making them better"):
+  - **The trade:** a clockmaker's or watchmaker's in most towns, by era and setting (a clock-and-watch repairer, a horologist's, the colony's chronometer bench); staffed like any workplace, with apprentices. It mends what [materials](materials.md) sends it and makes new pieces.
+  - **What's made, a seeded list by era:** a pocket watch, a wristwatch, a carriage clock, a mantel clock, a cuckoo or bird clock, a wall clock, a grandfather (longcase) clock, an alarm clock; each from parts (case, movement, face, hands, a spring or weights), so the parts can come by a chain ([supply chains](supply-chains.md)).
+  - **A skill of its own,** clockwork, grown by practice or a mentor ([mentors](mentors.md)). A beginner starts by mending and cleaning; making a movement comes late. Fine hands (Coordination) help, and patience counts.
+  - **What a clock does in a home:** it counts with furniture for charm, by how fine it is and how it suits the room (a grandfather clock in the hall is the grand piece); its tick and chime are sounds the house has ([sound](sound.md)), soothing to some and a bother to light sleepers, by nature. A clock that's run down or wrong is noticed by the careful.
+  - **A watch is worn,** in the accessory slot ([clothes](#clothes-as-data)): a fine one adds a little charm, someone noticing may comment, and the wearer always knows the time to the minute while others say "around noon".
+  - **Keeping:** clocks and watches are a classic collection, so a keeper can end up with a wall of them, ticking out of step; it fills a home like anything else, and a run of chimes at the hour is how the neighbours know.
+  - **Worth and gifts:** an heirloom watch handed down, a clock given at a wedding or a retirement; they can be sold, pawned or stolen ([law and combat](law-and-combat.md)), and an engraving names whose it was.
 - **Same rules for everyone:** townsfolk make, keep, hoard, clear out and rent storage by their nature and the seed. A neighbour's cluttered windows are something the player can notice.
 
 ### Steps
@@ -149,7 +157,8 @@ Built on [materials](materials.md): every coat and chair is a thing of a kind, m
 4. **Wear, dirt, washing and mending.**
 5. **Uniforms and occasions:** work clothes on shift, dark clothes at a funeral, fancy dress at a party.
 6. **Furniture:** buying, delivery, placing, the home's charm, mood and comfort.
-7. **Crafting clothes, furniture and decorations,** with a skill each.
+7. **Crafting clothes, furniture and decorations,** with a skill each; then **clocks and watches** at the clockmaker's, with the clockwork skill.
+   - Test: a town's clockmaker makes and mends by skill; a grandfather clock raises a home's charm and chimes on the hour for those in earshot; a light sleeper sleeps worse beside a loud tick; a watch wearer is told the exact time.
 8. **Keeping and hoarding:** room in a home, the slide from cosy to crammed and what it does, clearing out.
    - Test: the leaning spans the range across a town; a crammed home lowers sleep and visitors' liking; clearing out reverses it; the player is treated the same.
 9. **Storage places:** renting, using and losing a space.
