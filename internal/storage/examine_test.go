@@ -22,7 +22,7 @@ func TestTownExaminationAcrossRestart(t *testing.T) {
 	play := newAcceptancePlayer(t, "examine")
 	door, holder, utensil := startingNames(t, path, scope)
 	start := checkpointAtHead(t, path, scope)
-	if out := play(path, "look\nactions\nexamine "+utensil+"\n", ""); !strings.Contains(out, "  examine the "+door+"\n") ||
+	if out := play(path, "look\nactions all\nexamine "+utensil+"\n", ""); !strings.Contains(out, "  examine the "+door+"\n") ||
 		strings.Contains(out, utensil) || !strings.Contains(out, "You can't see that here.") || checkpointAtHead(t, path, scope) != start {
 		t.Fatal(out)
 	}

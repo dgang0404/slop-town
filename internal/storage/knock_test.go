@@ -22,7 +22,7 @@ func TestTownKnockAcrossRestart(t *testing.T) {
 	play := newAcceptancePlayer(t, "knock")
 	door, _, _ := startingNames(t, path, scope)
 	start := checkpointAtHead(t, path, scope)
-	if menu := play(path, "actions\nknock on\n", ""); !strings.Contains(menu, "  knock on the "+door+"\n") || !strings.Contains(menu, "Use knock on NAME.") {
+	if menu := play(path, "actions all\nknock on\n", ""); !strings.Contains(menu, "  knock on the "+door+"\n") || !strings.Contains(menu, "Use knock on NAME.") {
 		t.Fatal(menu)
 	}
 	if checkpointAtHead(t, path, scope) != start {

@@ -243,6 +243,7 @@ type SpatialEntity struct {
 	PickedTick           int64            `json:",omitempty"` // When a sprig was picked; it wilts a day later.
 	Measures             int              `json:",omitempty"` // Measures of flour left in a sack that has been used.
 	Weapon               string           `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
+	Carrying             string           `json:",omitempty"` // A delivery this townsperson is carrying to another business (supply_chains.go).
 }
 
 // Town is the authoritative world. Cells are in row-major order and entity
@@ -299,6 +300,7 @@ type Town struct {
 	SideStreets       []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
 	ErrandsDay        int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay           int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
+	Deliveries        []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
 	FirstSeen         map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
 	Mystery           *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	TownStory         *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
@@ -785,6 +787,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {
+		return err
+	}
+	if err := b.validDeliveries(); err != nil { // supply_chains.go
 		return err
 	}
 	if err := b.validTownStory(); err != nil {

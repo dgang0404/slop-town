@@ -38,7 +38,7 @@ func TestTownCoverAcrossRestart(t *testing.T) {
 		t.Fatal(out)
 	}
 	hidden := checkpointAtHead(t, path, scope)
-	look := play(path, "look\nactions\n", "")
+	look := play(path, "look\nactions all\n", "")
 	if !strings.Contains(look, "You are crouching behind the "+holder+".") || !strings.Contains(look, "  come out\n") ||
 		strings.Contains(look, "the baker ") || strings.Contains(look, "the porter") || strings.Contains(look, "hide behind the "+holder) {
 		t.Fatal(look)

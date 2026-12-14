@@ -102,6 +102,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.patrol(id, e, tick, act); ok {
 		return effect // On the beat (law.go).
 	}
+	if effect, ok := b.deliveryTurn(id, e, act); ok {
+		return effect // Carrying a delivery to another business (supply_chains.go).
+	}
 	place, start, until := b.outingPlan(id, day)
 	there := b.inPlace(at, place) || at.FloorID == place && b.businessOn(place) != nil
 	// A worker goes before opening; a visitor only while the place is open.

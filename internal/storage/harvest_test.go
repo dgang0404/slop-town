@@ -23,7 +23,7 @@ func TestHarvestSurvivesRestartAndRetry(t *testing.T) {
 	start := checkpointAtHead(t, path, scope)
 	ready := "water mint\n" + strings.Repeat("wait\n", 6)
 	pick := ready + "harvest planter\n"
-	if out := play(path, ready+"actions\n", ""); !strings.Contains(out, "  harvest the mint planter\n") {
+	if out := play(path, ready+"actions all\n", ""); !strings.Contains(out, "  harvest the mint planter\n") {
 		t.Fatal(out)
 	}
 	leafy := checkpointAtHead(t, path, scope)

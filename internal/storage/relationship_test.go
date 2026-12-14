@@ -72,7 +72,7 @@ func TestIntroductionAcrossRestart(t *testing.T) {
 	usePracticeVersion(t, path, scope, 8)
 	run("", "checkpoint", "-world", "town")
 	play := func(script string) string { return run(script, "town", "-play", "-batch", "visit") }
-	if out := play("south\nactions\n"); !strings.Contains(out, "introduce yourself to the porter") {
+	if out := play("south\nactions all\n"); !strings.Contains(out, "introduce yourself to the porter") {
 		t.Fatal(out)
 	}
 	const intro = "south\nintroduce yourself to the porter\n"

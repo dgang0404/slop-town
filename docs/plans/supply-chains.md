@@ -134,4 +134,26 @@ Each step keeps the small towns working for tests, and is played in a large town
 
 ## Results
 
-None yet.
+### Jobs, the first chain (13 December 2026)
+
+The owner chose jobs as the first chain. In a big town, one with businesses that have helpers (more than 24 people), businesses now supply each other (`supply_chains.go`):
+- **Source.** For each business, the seed picks one supplier in town from the kinds that could supply it: 48 links between kinds, such as the brewery's ale for the pub, the smithy's nails for the carpenter, the bindery's books for the library, and the sweet shop's sweets for the newsagent. The town's own workplace sends what its bench turns out (a basket of bread, or of cake) to the café, the tea room, the pub and the school. A business with no supplier in town gets none yet.
+- **Carry.** Each day the seed picks one of the supplier's helpers, or one of the bakery's hands, who is on shift while both places are open. From a seeded time, once they're at work, a delivery sets off in their hands. They walk it there, up to someone who works at the business, and hand it over, then go back to work.
+- **Hand out.** Once someone who works there has taken it, it goes into the day's work and out of the world.
+- **Seen, not announced.** Anyone who sees a carrier sees what they carry: “To the north: Hassan Bianchi carrying a basket of bread.” The words are catalog phrases (`visible-label-carrying`, `visible-state-carrying`).
+- **Nothing breaks yet.** A delivery not handed over by the time either place closes, or the carrier's shift ends, is taken back out of the world. Breaks are step 2.
+- **Saved.** The chain is worked out from the seed and the businesses each day; only the deliveries under way are saved, with the carrier's load (`Deliveries`, `Carrying`).
+
+In seed 42's large town of 159, seven businesses have a supplier. On the first day, five deliveries set off and all five were handed over: the bakery's bread to the school and the café, books from the bookshop to the library, sweets to the newsagent, and nails and key blanks from the smithy. Two didn't set off because their carriers weren't at work in time.
+
+Villages and towns of 24 or fewer have no chains, so their printouts are unchanged. [The base game](../printouts/town-42-base-game.md), played in the large town, was recorded again: the player now sees three carriers pass during the waits.
+
+`TestBusinessesSupplyEachOther` checks:
+- that a village has no chains;
+- that a large town has several, each carried by someone who works at its source;
+- that deliveries set off during a working day, stay in their carrier's hands until handed over, and are handed over before their time runs out;
+- that the save restores.
+
+`TestHelpersAndHandsWorkShifts` now counts a helper or hand who is out with a delivery, or walking back from one, as at work. The full `go test -p 1 ./...` run also found eight storage tests that typed `actions` and expected every command in full, which the folded lists merged from the menu work no longer give; they now type `actions all`. With those, the full suite passes.
+
+Still to come, from the steps above: breaks, then help and tasks, then streamlining, then chains as pack data. The links are a Go list for now (`supplyLinks`); moving them to the catalog is step 5.

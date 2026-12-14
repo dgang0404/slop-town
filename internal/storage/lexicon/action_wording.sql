@@ -1269,6 +1269,8 @@ INSERT INTO pattern VALUES
  ('visible-label-crouching','{name} crouching'),
  ('visible-label-lying-still','{name} lying still'),
  ('visible-state-sitting','sitting'),
+ ('visible-label-carrying','{name} carrying {thing}'),
+ ('visible-state-carrying','carrying {thing}'),
  ('visible-label-at-table','{name} sitting at the table'),
  ('visible-state-at-table','sitting at the table'),
  ('visible-state-crouching','crouching'),
