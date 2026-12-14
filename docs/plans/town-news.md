@@ -33,7 +33,7 @@ Owner request, 14 December 2026: "there should be town news like a newspaper of 
 ## Questions for the owner (asked before the answers above)
 
 1. ~~Daily or weekly?~~ Answered (14 December 2026): a small daily paper and a bigger Sunday paper.
-2. Should the paper ever print something the player hasn't seen yet? It would be a way to learn of things happening across town, in big towns especially. It still holds to "only what the character observes", since reading it is observing.
+2. ~~Should the paper ever print something the player hasn't seen yet?~~ Answered below: yes. It would be a way to learn of things happening across town, in big towns especially. It still holds to "only what the character observes", since reading it is observing.
 3. ~~Where it goes in the order.~~ Answered (14 December 2026): after the mystery mod is finished.
 
 ## The owner's answers, continued (14 December 2026)
