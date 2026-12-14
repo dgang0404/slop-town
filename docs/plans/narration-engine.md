@@ -921,3 +921,7 @@ Checks after merging main through `2256501` (faces seen where people meet)
 - The README smoke command `./sloptown -seed 42` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5` twice.
 - The first three-week courtship run (seed 7) found no couple among the six hopefuls. Each plain wait made the player available for company. The test now uses counted waits to measure courtship among townsfolk over the same three weeks. Nora Lopez and Mei Cohen found each other on day 17. The success condition and courtship rules are unchanged.
 - Ran the packages serially with `go test -p 1 -timeout=90m`. The run stopped during the 300-seed check. Resumed the 128 simulation tests without a recorded pass, including the corrected courtship test, then ran the remaining packages. All 1,035 top-level simulation tests had a passing result across the two runs, checked against `go test -list`. All other packages passed or had no tests. `go vet -p 1 ./...` passed.
+
+## The owner's answers (14 December 2026)
+
+- **Noticing who else was there:** yes. People notice who else was where they were, such as who was at the café this morning, as the base for trust between friends.

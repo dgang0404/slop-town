@@ -23,7 +23,7 @@ Status: the owner's idea, recorded 13 December 2026. Not designed in detail or b
 
 ## Questions for the owner
 
-- **Era in the base game.** The base game's setting is always present day. Should the seed also pick an era in the base game (for example present day, or fifty or a hundred years ago), with its own shops and words, or should other eras come only from packs?
+- **Era in the base game.** Answered (14 December 2026): the seed picks the era, present, historical or future, from the catalog's settings, each with its own places and names ([workplaces and the economy](workplaces-and-economy.md)).
 - **Paying.** Answered: the owner decided the game needs money ([money](money.md)); tickets and gym sessions are paid for.
 - **Shows the player can watch.** Is a showing a line or two of what it was like, or something longer, like the hobbies' games?
 
@@ -34,3 +34,7 @@ Status: the owner's idea, recorded 13 December 2026. Not designed in detail or b
 3. The cinema (present day) and an older-era theatre in the word list, with seeded showings and a lift to mood.
 
 Each step works in small towns for tests and is played in a large town with a printout read through.
+
+## The owner's answers (14 December 2026)
+
+- **Watching a film or a play:** more involved than a line or two, its own thing, like the sports. You don't play it, but it unfolds as you watch.

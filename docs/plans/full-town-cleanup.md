@@ -1,0 +1,73 @@
+# Clearing out the early test town
+
+Owner request, 14 December 2026: "What else do we have that is arbitrary early development test stuff we need to get rid of? I keep seeing things like this. Can we find all the early development things and make a plan to stop doing that? We are building the full big town now."
+
+Slop Town grew from one test bakery: a baker, a porter, a clerk and a guest, a kneading bench, a second table around the corner. Then it grew a village, a town, a large town and a city on top of it. Much of that first bakery is still in the code, along with switches for turning each early experiment on and off, and fixed numbers chosen to get the first tests going. This plan finds them all and clears them out, so the full town is the only town.
+
+It finishes the **old-save clean-up** agreed in [AGENTS.md](../../AGENTS.md). Its first part was done on 11 December 2026 ([law and combat](law-and-combat.md#the-old-save-clean-up-first-part-the-code-11-december-2026)): saves from versions 73 to 268 no longer load, and 191 version checks became one, `sized()`. It left the practice games, because dropping them was the owner's decision. The owner has now decided: the full town is the only town.
+
+## What's there (inventory, 14 December 2026)
+
+1. **Switches for early experiments,** as command-line flags on `sloptown town`:
+   - `-resident`, `-practice`, `-workroom`, `-generated` and `-second-table`: each turns on a stage of the first bakery.
+   - `-minute-clock=false`: the old day of 24 turns.
+   - `-town bakery`: the bakery alone, with no town.
+   
+   A town still refuses to start without `-second-table` and the minute clock, so every real game carries flags from the first test.
+2. **The practice games, still made at old content versions:**
+   - the plain fixture, version 1;
+   - `-resident`, version 5;
+   - the practice bakeries (`-practice`, `-generated`, `-workroom`), version 32;
+   - `-second-table`, version 72.
+   
+   Keeping them alive takes about 514 `ContentVersion` checks in 63 files, and 614 `sized()` checks that tell a full town from a practice bakery. There are also the practice bakery's own paths (381 mentions of `Practice`), `LegacyRoom`, and the 24-turn day.
+3. **The first bakery's fixed cast and furniture:**
+   - `town/baker`, `town/porter`, `town/clerk` and `town/guest`;
+   - the second table, the kneading and prep benches, and the workroom;
+   - about 150 lines in 96 files.
+   
+   That's why the bakery keeps coming up as the player's workplace.
+4. **Small-town rules with fixed cut-offs:**
+   - helpers and hands only above 24 people (`townLargest`);
+   - a smaller town takes the catalog's first ten kinds of place, always the same ten, not a seeded pick (`smallTownBusinesses`);
+   - at most 3 or 8 helpers (`mostHelpers`, `mostBalancedHelpers`).
+5. **Fixed numbers:** about 420 constants in the simulation. Some are structural (a grid's size, a validation limit), but many are tuning values chosen for the first tests that should be seeded ranges by the standing rule (ranges, not fixed values). Known examples:
+   - seven-day seasons (`daysPerSeason`);
+   - letters taking three hours (`mailDelay`);
+   - every game starting at 7:00;
+   - every shop of a kind keeping the same hours (`opens`, `closes` in the catalog).
+6. **Words that assume the bakery:** "where everyone knows the baker's hours", "the bakery's ovens are the oldest thing on it", and the town's age told from the bakery's.
+7. **Tests and printouts pinned to the first bakery:** most tests and printouts use seed 42 with `-second-table`, and check the baker, the porter, the clerk and the guest by name.
+
+## How it goes
+
+Each step keeps the full suite and the printouts passing, and records what it removed in this plan.
+
+1. **Drop the practice games** (the rest of the old-save clean-up).
+   - New games are made only as full towns.
+   - `sized()` is always true, so its checks and the practice paths go, and so do the version checks below 73.
+   - Saves of the practice games stop loading.
+   - The plain fixture stays only as the storage smoke check the README and AGENTS.md name, not as a game.
+   - The printouts are recorded again. From then on, version checks stay only where a change mustn't alter a save in progress.
+2. **One way to start a game.** A new game is the full town: size, difficulty, mods, seed and season length are the choices. The experiment switches go: `-resident`, `-practice`, `-workroom`, `-generated`, `-second-table`, `-minute-clock` and `-town bakery`. The README, the smoke check and the printouts' commands are updated.
+3. **The cast and furniture become ordinary** (this is [workplaces](workplaces-and-economy.md), step 3). The baker, porter, clerk and guest become townsfolk like any other, with seeded names and jobs. The player's workplace is any place in town. The bakery is one kind of place among the rest, with its tasks in the job tables.
+4. **No fixed cut-offs.** Helpers, hands and shop counts scale smoothly with the town's size, from seeded ranges. A smaller town picks its places by seed from the setting, not the catalog's first ten.
+5. **Fixed numbers swept.** Each of the ~420 constants is marked:
+   - **structural:** it stays;
+   - **a pack's to change:** it goes in the data;
+   - **a seeded range:** it gets a least and a most.
+   
+   The sweep is done file by file, with a list kept in this plan.
+6. **Words swept** for the bakery and the first cast: setting lines, openings and phrase text are read for anything that assumes one workplace, and made into slots ([richer words](richer-words.md)).
+7. **Tests and printouts moved to the full town:** large towns and several seeds and settings, not one seed's bakery. The old printouts are retired once new ones cover what they showed.
+
+## Stopping it happening again
+
+- **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.
+- **No fixed tuning numbers.** A new number is a seeded range, or data a pack can change. A fixed constant needs a reason in its comment: structural, or a limit for validation.
+- **No new code that names the first cast.** People are found by role and place, never by `town/baker`.
+- **A check in the tests:** a test that fails if new code names `town/baker`, `town/porter`, `town/clerk` or `town/guest` outside the old tests being retired, or adds an experiment flag.
+
+## Order
+
+The owner, 14 December 2026: "do the clean-up first." It comes straight after the current workplaces step 2, before workplaces step 3, because step 3 is much smaller once the old paths are gone.

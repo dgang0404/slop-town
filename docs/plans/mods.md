@@ -164,6 +164,14 @@ With many packs, some stack better than others. Named bundles say which go toget
 - **Harsh weather** damages things in town: houses, shopfronts, roads and stock. That gives the **house building and construction** mod work to do, and it **disrupts the supply chains**.
 - **A house fire** mod damages a home the same way, and building, magic and neighbours' help all play into putting it right.
 - **The foodie** mod brings many three-part supply chains. One dish could need seven of them (flour, eggs, butter, herbs, fish, salt and so on), each able to break and be mended, so a storm upstream can empty a café's menu.
+  - **A vegan option (owner, 14 December 2026):** "this mod could be popular, because it will use the supply chains a lot." Every dish can have a vegan version, with its own chains: oat milk, beans and tofu, nut butters, aquafaba for eggs. Some townsfolk and players are vegan, seeded like any other trait, never assumed. Others are curious, or don't care. A vegan's dishes wait on their own chains, so a broken oat-milk delivery empties a vegan café's menu but not the butcher's. **Vegan-only towns (owner, 14 December 2026):** in single player the player can choose a vegan-only town at the start of a new game, and in multiplayer a server can be set up that way. Then **the whole town has only vegan food**: every shop, menu, recipe, supply chain and meal at home, for everyone in it, townsfolk included. In any other town there's always a vegan option, whatever else is on. In the base game, meat comes from the food eggs, the hamburger, bacon and nugget eggs the coop's animals lay each morning ([food and sleep](food-and-sleep.md)). Nobody is slaughtered. **The coop stays wholesome (owner, 14 December 2026):**
+  - **Make-believe on purpose.** "It doesn't really have to make full sense." The animals feel better after laying an egg.
+  - **Townsfolk and players can remark on the silliness:** a seeded line now and then from someone puzzling over where a hamburger egg comes from, or someone who's stopped asking.
+  - **In a vegan-only town** the coop's animals lay plant-food eggs and vegan eggs instead.
+  - **In any other town** the coop lays hamburger eggs and the rest, as now.
+  - **Slaughter and a butcher's supply chain are a mod,** for players who want that chain in their town. The base game has none.
+  
+  The butcher's and fishmonger's stay in the base game, selling egg meat. The non-vegan foodie pack changes them to the slaughter chain (owner, 14 December 2026).
 
 How that works without mods knowing about each other:
 - **Mods talk through the base game's shared systems, never to each other directly.** The shared systems are:
@@ -187,6 +195,15 @@ How that works without mods knowing about each other:
 - **Every pair still works apart.** Harsh weather without the building mod still damages things, and they're mended the ordinary way. Magic without harsh weather still helps with crafting.
 
 
+
+## Servers, each with its own mods (owner, 14 December 2026)
+
+"For multiplayer there could be a vegan server. There could probably be a bunch of different private and public servers, so people can have all the different mods."
+- **A server has its own packs and settings,** set by whoever runs it: the bundle it loads, its difficulty, and choices like vegan-only food. Players see what a server runs before they join.
+- **Public and private.** Anyone can run a server, public or private, invite-only for friends. Communities gather around the mixes they like: a vegan server, a harsh-weather server, a magic-and-mystery server.
+- **The same packs as single player.** A server's packs are the ones a single-player game uses, so a player can try a mix alone before finding a server for it. Packcheck and bundles ([bundles](#bundles-owner-request-14-december-2026)) tell a server's owner the mix fits together.
+
+## Stacking (2 December 2026)
 
 The owner asked for a stacking check first: the base game, the mystery alone, the magic alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town.
 

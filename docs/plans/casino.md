@@ -37,3 +37,9 @@ Status: the owner's idea, recorded 13 December 2026. Not designed in detail or b
 5. Townsfolk who play, by nature.
 
 Each step works in small towns for tests and is played in a large town with a printout read through.
+
+## The owner's answers (14 December 2026)
+
+- **Finding the lucky item:** a seeded quest or task, and rare to come by.
+- **Only the games of chance:** slot machines and roulette. The card games stay pure: "they are real games with real cards". Card games that are easy and fun to play in the terminal could be a big part of the game.
+- **Lucky for good:** once someone has the item, it stays lucky.

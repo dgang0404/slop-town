@@ -131,10 +131,10 @@ Each step keeps the small towns working for tests, and is played in a large town
 
 ## Questions for the owner
 
-- **Where it goes in the order.** The plan order is law and combat, then the old-save clean-up, then food and sleep. Should this come with food and sleep, or before the law work?
-- **The coop on the main street.** Should it go, become the stand at the end of the chain, or stay as a free source alongside the chain?
+- **Where it goes in the order.** Answered by building it: chains, money, bread and letters are done (13 and 14 December 2026).
+- **The coop on the main street.** Answered (14 December 2026): it stays, a make-believe source of food eggs. In a vegan-only town it lays plant-food eggs ([mods](mods.md)).
 - **How hard a break bites.** Should a break leave some people hungry for a day, or only make them grumble, with food still found somewhere? This could follow the difficulty, as homes do.
-- **Money.** Shops handing things out raises the question of paying. Is food free in the base game, or does it wait for the economy? (13 December 2026: the owner chose to keep poker stakes abstract for now, then decided the game needs money: see [money](money.md). Until it is built, chains hand goods over without payment.)
+- **Money.** Answered: the game has money ([money](money.md)).
 - **Animals.** The coop's animals are part of its description now. Should keepers tend animals of their own, or does that come later?
 
 ## Results
@@ -246,3 +246,9 @@ In a large town with a post office, a letter goes in three links: posted, taken 
 Not yet: the round walked in the street, with the post bag carried, and helping with a missed round.
 
 `TestBreadChain` and `TestPostRound` pass. Checks for the bread and letters chains together: the full suite passed (simulation 3770s), and the smoke hash was unchanged. The base-game printout changed, as it should: a blacksmith from the smithy carries a box of baking tins to the workplace on both days. Read through and recorded again; every other printout replayed the same.
+
+## The owner's answers (14 December 2026)
+
+- **When a food chain breaks,** the base game has the council's food rations: nobody goes hungry, but rations aren't tasty, and mood goes down. In mods and other packs, people can go hungry.
+- **Animals:** not the shopkeepers' job. Every townsperson and player can have pets and a small garden, as hobbies ([hobbies and play](hobbies-and-play.md)).
+- **The three-hands rule everywhere:** shopkeepers get their stock through the same three-part chain as the eggs. It needs to be used all over the place, for every kind of goods.
