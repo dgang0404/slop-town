@@ -20,6 +20,10 @@ import (
 
 // runTown shows the actor view after each committed action.
 // The command is `sloptown town`. `sloptown town` is the older name and does the same thing.
+// newGameTown is the size of a new game played without -town or any of the
+// practice options. Tests keep the practice bakery (main_test.go).
+var newGameTown = simulation.TownLarge
+
 func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown town", flag.ContinueOnError)
 	flags.SetOutput(stderr)
@@ -53,7 +57,13 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	})
 	var town string
 	var population int
-	flags.Func("town", fmt.Sprintf("the size of town to make a new timeline with: village, town, or a number of residents from %d to %d; needs -second-table", simulation.MinPopulation, simulation.MaxPopulation), func(choice string) error {
+	townChosen := false
+	flags.Func("town", fmt.Sprintf("the size of town to make a new timeline with: bakery, village, town, large, city, or a number of residents from %d to %d; a new game played with -play and none of the practice options is a large town", simulation.MinPopulation, simulation.MaxPopulation), func(choice string) error {
+		townChosen = true
+		if choice == "bakery" { // The practice bakery and its four residents.
+			town, population = "", 0
+			return nil
+		}
 		var err error
 		town, population, err = simulation.ParseTown(choice)
 		return err
@@ -69,7 +79,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	})
 	minuteClock := flags.Bool("minute-clock", true, "make each turn one minute of town time, starting at 7:00, when creating a new timeline; -minute-clock=false keeps the older day of 24 turns")
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table [-town village|town|large|city|N [-businesses N]]] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table] [-town bakery|village|town|large|city|N [-businesses N]] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
 		fmt.Fprintln(stderr, "sloptown town is the older name for this command.")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | knead | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
@@ -89,6 +99,9 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	if style == "" {
 		style = "brief"
+	}
+	if *play && newGameTown != "" && !townChosen && !*practice && !*resident && !*generated && !*workroom && !*secondTable && *minuteClock && newGame(*path) {
+		town, *secondTable = newGameTown, true // The owner's decision of 13 December 2026: real games are big towns.
 	}
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
 	setup := simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,

@@ -2,7 +2,6 @@
 package main
 
 import (
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -14,20 +13,11 @@ import (
 // A save opens again after the player passes on someone's account of a
 // check-in they overheard: the seed-42 base game up to telling Lina Rossi what
 // the clerk heard. Saves like this couldn't be reopened before this fix (8 December 2026).
+// The commands are the village base game's, from before it was played in a
+// large town (13 December 2026).
 func TestSaveReopensAfterPassingOnAnOverheardCheckIn(t *testing.T) {
-	data, err := os.ReadFile("../../docs/printouts/scripts/town-42-base-game.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	lines := strings.Split(string(data), "\n")
-	i := 0
-	for ; i < len(lines) && lines[i] != "talk to lina rossi"; i++ {
-	}
-	if i+1 >= len(lines) {
-		t.Fatal("the script no longer talks to Lina Rossi")
-	}
 	path := filepath.Join(t.TempDir(), "town.sqlite")
-	out := playSave(t, path, strings.Join(lines[:i+2], "\n")+"\n", "-difficulty", "easy", "-second-table", "-town", "village", "-seed", "42")
+	out := playSave(t, path, villageBaseGame, "-difficulty", "easy", "-second-table", "-town", "village", "-seed", "42")
 	if !strings.Contains(out, "The clerk told me he heard the baker check in on the porter.") {
 		t.Fatal("the script no longer passes on the clerk's account\n", out)
 	}
@@ -35,3 +25,34 @@ func TestSaveReopensAfterPassingOnAnOverheardCheckIn(t *testing.T) {
 		t.Fatal("the save didn't open again:", err)
 	}
 }
+
+const villageBaseGame = `what can I do here?
+walk to the porter
+hi porter
+what's up, porter?
+2
+1
+go into the bakery
+look
+what can I do here?
+open the cupboard
+go out to the street
+water the mint planter
+examine the mint planter
+tasks
+walk to the clerk
+talk to the table
+2
+hi clerk
+talk to the clerk
+4
+hi guest
+talk to the guest
+2
+1
+wait until noon
+look
+hi lina rossi
+talk to lina rossi
+5
+`

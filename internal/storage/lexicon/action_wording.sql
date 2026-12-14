@@ -1554,6 +1554,7 @@ INSERT INTO command_hint(prefix,hint) SELECT 'walk out',body FROM pattern WHERE 
 
 INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people.'),
+ ('terminal-wait-notices','While you wait, you notice {count} people.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');
 

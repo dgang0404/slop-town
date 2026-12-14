@@ -283,3 +283,24 @@ Memory is no limit. Time grows far faster than the number of people: 2.8 times t
 
 Next, the speed work: check only those who could possibly see or hear, index who is where, then level of detail. No behaviour may change. The top size is set from the table that work produces.
 
+### New games are large towns (13 December 2026)
+
+The owner's decision: real games have 150 people or more. `town -play` with no `-town` and none of the practice options (`-practice`, `-resident`, `-generated`, `-workroom`, `-second-table`, `-minute-clock=false`) now makes a new game in a large town, 150 to 200 people. `-town bakery` gives the practice bakery that used to be the default. The village and town sizes stay for development and tests, and the tests in `cmd/sloptown` keep the bakery as their default (`new_game_test.go`). The smoke command doesn't use `town`, so its hash is unchanged.
+
+[The base game printout](../printouts/town-42-base-game.md) was played again live in seed 42's large town of 159. Two crowd fixes in the terminal came out of it, and neither changes any other printout:
+- **Long waits.** When more than eight people pass during one wait, they're told in one line, "While you wait, you notice 54 people.", as walks already were, with each person listed once (`walk_notices.go`). Up to eight are told as before. Before, waiting from morning to noon on Honeysuckle Row gave about fifty lines of "You notice …".
+- **Movement.** When more than three people draw closer or move away in one turn, only those coming within about three squares are told (`narration.go`).
+
+Still to fix, found while playing:
+- "story" misses a whole morning out: it says "The morning passed quietly on the street" after the bakery, the café, talk and the mint.
+- One laying coop of 171 eggs serves the whole town from the main street.
+- "You head home." is told twice.
+- The journal gets a line for every person seen, and has slips: "I made your way there.", "You give the mint sprig to the clerk.", "I saw the Oluwaseun Farah".
+
+Checks:
+- `go test -p 1 ./cmd/sloptown ./internal/storage/lexicon ./internal/view` passes, including `TestNewGamesAreLargeTowns`.
+- Every printout replays.
+- The smoke hash is unchanged.
+
+`TestSaveReopensAfterPassingOnAnOverheardCheckIn` keeps the village base game's commands in the test itself, since the printout's script changed.
+
