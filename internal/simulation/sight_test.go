@@ -13,10 +13,9 @@ func TestSightMatchesTheScene(t *testing.T) {
 	t.Parallel()
 	checks := 0
 	for _, setup := range []TownSetup{
-		townCatalog(TownSetup{Practice: true}),
-		townCatalog(TownSetup{Practice: true, SecondTable: true, MinuteClock: true}),
-		townCatalog(TownSetup{Workroom: true}),
-		townCatalog(TownSetup{Practice: true, Difficulty: SuperHard}),
+		townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Town: TownVillage}),
+		townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Town: TownVillage, Difficulty: SuperHard}),
+		townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Town: TownTown}),
 	} {
 		for seed := int64(1); seed <= 4; seed++ {
 			c, err := setup.NewCoordinator(Scope{"town", "main"}, seed)

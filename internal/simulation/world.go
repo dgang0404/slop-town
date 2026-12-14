@@ -298,6 +298,9 @@ type Town struct {
 	WorkplaceWentWithout int64                   `json:",omitempty"` // The last day the workplace's own delivery didn't come (supply_chains.go).
 	kindCache            map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
 	kindCacheKey         kindCacheKey
+	doorCache            map[string][]string // The doors on each floor (observation.go); not saved.
+	doorCacheKey         kindCacheKey
+	homeIndex            map[string]int              // Where each townsperson's home is in Homes, by floor (home.go); not saved.
 	phraseUse            map[phraseKey]bool          // Whether each phrase applies at this version (action_wording.go); not saved.
 	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	handRoles            []catalog.HandRole          // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
@@ -312,6 +315,7 @@ type Town struct {
 	Sworn                []string                    `json:",omitempty"` // Who has joined the law since the town was made (join_law.go).
 	Note                 *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
 	Hands                []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
+	Given                map[string]string           `json:",omitempty"` // People given from outside, by the asker's key (given.go).
 	Euchre               *EuchreTable                `json:",omitempty"` // A card game at a table, if one is being played (cards.go).
 	Bridge               *BridgeTable                `json:",omitempty"` // A game of bridge at a table, if one is being played (bridge.go).
 	Occasion             *HobbyOccasion              `json:",omitempty"` // A performance being prepared, if one is (hobby_show.go).
@@ -389,6 +393,10 @@ type TownSetup struct {
 	LegacyRoom bool
 	// PreviousPracticeStaff reconstructs unsized practice scenarios from before saved rosters.
 	PreviousPracticeStaff bool
+
+	// Given are people asked for from outside: a test's, or a game's that
+	// carries Slop Town inside it (given.go).
+	Given []GivenPerson `json:"-"`
 }
 
 const (
@@ -598,6 +606,12 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
 		b.seedHobbies()
+		if len(setup.Given) > 0 {
+			if !b.sized() {
+				return nil, fmt.Errorf("people can be given only in a town")
+			}
+			err = b.addGiven(setup.Given) // given.go
+		}
 	}
 	return b, err
 }
@@ -766,16 +780,16 @@ func (b *Town) addWorkplaceInterior(row int) {
 // PositionOf follows the placement chain to its floor cell, checking each
 // reference. The holder's position determines the position of its contents.
 func (b *Town) PositionOf(id string) (CellPosition, error) {
-	seen := make(map[string]bool)
-	for {
+	// Holders are followed at most once per thing in town; more steps than
+	// that means a cycle. Most things are on the floor, so no map is needed.
+	for steps := 0; ; steps++ {
 		entity, ok := b.Entities[id]
 		if !ok {
 			return CellPosition{}, fmt.Errorf("unknown entity %q", id)
 		}
-		if seen[id] {
+		if steps > len(b.Entities) {
 			return CellPosition{}, fmt.Errorf("placement cycle at %q", id)
 		}
-		seen[id] = true
 		p := entity.Placement
 		if p.HolderID == "" {
 			cell := p.Cell

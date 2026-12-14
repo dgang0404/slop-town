@@ -49,7 +49,7 @@ func TestNotebookRecordsVisibleChanges(t *testing.T) {
 func TestNotebookRestoreChecksSightings(t *testing.T) {
 	t.Parallel()
 	const player, baker = "town/player", "town/baker"
-	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

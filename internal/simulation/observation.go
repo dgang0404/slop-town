@@ -273,7 +273,7 @@ func (b *Town) opaqueCells(floor string) cellMask {
 			opaque[y][x] = cell.Wall
 		}
 	}
-	for _, id := range b.idsOfKind(Door) {
+	for _, id := range b.doorsOn(floor) {
 		e := b.Entities[id]
 		if e.Kind == Door && !e.Open && e.Placement.Cell.FloorID == floor && b.isFloorCell(e.Placement.Cell) {
 			cell := e.Placement.Cell
@@ -300,9 +300,24 @@ func (b *Town) idsOfKind(kind EntityKind) []string {
 				ids = append(ids, id)
 			}
 		}
+		slices.Sort(ids) // In ID order, so a caller can rely on it (sortedActors).
 		b.kindCache[kind] = ids
 	}
 	return ids
+}
+
+// doorsOn are the doors on one floor, from the same cache as idsOfKind:
+// a door never moves, so grouping them by floor holds while the cache does.
+func (b *Town) doorsOn(floor string) []string {
+	b.idsOfKind(Door) // Renews the cache if the turn or the town has changed.
+	if b.doorCache == nil || b.doorCacheKey != b.kindCacheKey {
+		b.doorCache, b.doorCacheKey = map[string][]string{}, b.kindCacheKey
+		for _, id := range b.kindCache[Door] {
+			f := b.Entities[id].Placement.Cell.FloorID
+			b.doorCache[f] = append(b.doorCache[f], id)
+		}
+	}
+	return b.doorCache[floor]
 }
 
 type kindCacheKey struct {

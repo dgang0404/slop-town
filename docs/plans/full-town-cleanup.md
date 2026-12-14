@@ -90,6 +90,29 @@ Each step keeps the full suite and the printouts passing, and records what it re
 - **The embedding uses the same thing:** a game carrying Slop Town in it gives its own people and places this way ([end goal](end-goal.md)).
 - **Tests move to it** by building the scene they need: the people they act as and the furniture they use. They find everyone else by role and place.
 
+### Step 1, first part built: given people (14 December 2026)
+
+- **What it does** (`given.go`):
+  - `TownSetup.Given` asks for people by a key, with a name, pronouns, any of the traits (curious, careful, warm, nerves, outgoing) and where they start: the street, a kind of place in town, or home.
+  - Each takes the place of one of the seed's grown-ups who doesn't work, the seed's pick, and keeps everything else the seed gave them: their home, family, stats, hobbies.
+  - `GivenID(key)` finds them again. The keys are saved with the town.
+  - Door names follow a given surname, and the resident check accepts given traits.
+- **What it refuses:** a missing or repeated key, a name already in town, unknown pronouns or traits, a place the town hasn't got, and any given people in a practice game.
+- **Test:** `TestGivenPeople` (seed 42, village) passed. It checks that given people are townsfolk; keep their seeded rest, home and no job; start where asked; the same seed gives the same people; they act; they save and reload; and every bad request is refused.
+
+### What moving the tests will take (14 December 2026)
+
+Looking at the old tests more closely:
+- **Pinned to old versions:** 74 places in 40 test files set the town's content version back to an old number to test a rule as it was then.
+- **Hand-made people:** 154 places put hand-made people (the customer, a neighbour, the zeal) straight into the town without the seed. In a full town these are refused as acting characters, which is most of the 348 "Invalid acting character" failures.
+- **Bakery positions:** many tests also place people by the bakery's squares (the door's row, the second table).
+- **The rule:** each test is rewritten to check today's rule, not an old version's:
+  - its people come from `Given`;
+  - its places are the town's own places, found by kind;
+  - a test of a rule that's been replaced is dropped, and the rule's current test covers it.
+- **The work:** `group_test.go` alone has about 16,000 lines and most of the cases. That's many commits.
+- **Still to build before moving them:** given places, for the scenes that need two tables around a corner, plus placing a given person at a spot (by a table, seated).
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.
