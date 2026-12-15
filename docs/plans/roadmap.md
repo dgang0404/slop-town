@@ -125,7 +125,7 @@ From the master design, not to be built: the Storyteller, a director that steers
 ## Later
 
 - Sound: generated ambience and MIDI.
-- The packs: hedge magic, harsh weather, house fire, building, the foodie pack and its vegan side, the Card Room ([card room](card-room.md)), the brawler's pack, health, faith, arts, hunting and fishing, adult packs (a separate download), political.
+- The packs, in the owner's order (15 December 2026, [mods](mods.md), "The order from here"): foodie; harsh weather, house fire and building together; arts; health; faith; schooling; birdwatching; political; hunting and fishing; the Card Room ([card room](card-room.md)); the fight maze. Alongside when ready: the adults-only packs (grown-up, brawler's, expletives; a separate download) and hard life.
 - Bundles, servers with their own mods, multiplayer (after single player), the store release.
 
 ## Prompts

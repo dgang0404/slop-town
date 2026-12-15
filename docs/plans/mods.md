@@ -23,6 +23,9 @@ A town where drugs are part of how it's built. It is not the base game's whimsic
 - **Sex.** Intimacy between consenting adult characters, built on the relationship system that already exists: one-way affection and trust, and how they grow and fade (owner decision, 30 November 2026).
 - **Hard luck.** Its basement reasons can draw on these themes.
 - **Same rules.** Residents and the player are affected the same way.
+- **The owner's answers (15 December 2026):**
+  - **Intimacy is explicit** in this pack: adults-only text, between consenting adult characters only, which is one more reason it's a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)).
+  - **The base game has mild drink.** The base pub or inn serves drinks that loosen people up a little (a touch more outgoing, a merry line), never drunk and never addicted. This pack adds drunkenness, hangovers and addiction.
 
 As the Phase 6 boundary already says for realistic death and intimacy, this content belongs only in an optional mod, never in the base game.
 
@@ -74,6 +77,7 @@ Owner request, 14 December 2026. The base game's weather is for looking at: it c
 - **It reaches the town.** Snow and floods hold up deliveries and close streets, so supply chains break more often ([supply chains](supply-chains.md)); crops fail in a drought ([farming](supply-chains.md)); the hospital fills ([the hospital](council-and-care.md)).
 - **People prepare.** Townsfolk read the sky, lay in stores and check on each other by their nature and the seed, the same as the player can.
 - **Same rules for everyone**, and nobody is spared by being the player.
+- **Danger, by difficulty** (owner, 15 December 2026), as with house fire: people get ill or hurt on any difficulty, and on hard and above someone caught out in the cold, the heat or a flood can die, with grief and a funeral.
 
 ### An arts pack
 
@@ -245,6 +249,23 @@ Procedural towns and their residents come first, before every mod (owner decisio
 3. The grown-up mod: sex and drugs.
 4. Hedge magic, the second example, and a check that mods stack (owner request, 2 December 2026: “top priority”). *Built (see “Stacking” below).*
 
+**The order from here** (owner, 15 December 2026). Each pack comes once the base-game work it waits for is done:
+1. **Foodie**, with its vegan side and the non-vegan slaughter chain: after growing and recipes as data ([growing](growing.md)).
+2. **Harsh weather, house fire and building,** together, since each gives the others work: after materials, and the fire station and builder's yard.
+3. **Arts** (on by default).
+4. **Health.**
+5. **Faith and spirit.**
+6. **Schooling.**
+7. **Birdwatching.**
+8. **Political:** after the council.
+9. **Hunting and fishing.**
+10. **The Card Room:** after the casino ([card room](card-room.md)).
+11. **The first-person fight maze:** after the base arcade's maze.
+
+**Alongside, when ready:** the adults-only packs (grown-up, brawler's and expletives) and hard life. Each is ready once what it changes exists, such as fighting as a choice for the brawler's pack.
+
+**Dropped:** careers, skills and adventures (covered by the base game).
+
 ## How a mod reaches the game
 
 Built on 30 November 2026: a pack can carry a `lists.json` that changes the base game's basement reasons, keepsakes and quest wants, and `-mod PACK_DIRECTORY` starts a new save with it. The format and rules are in the [content pack guide](../content-packs.md#lists). The loader does what this plan asked:
@@ -292,6 +313,14 @@ With many packs, some stack better than others. Named bundles say which go toget
   - *A hard winter*: harsh weather with fishing and trapping.
   - *Old town*: arts, and faith and spirit.
   - *Grown-ups only*: the grown-up pack, never in another shipped bundle.
+  
+  **Proposed (15 December 2026), for the owner to name and agree:**
+  - *Storm and rebuild*: harsh weather, house fire, building and hedge magic. Disasters, and the town putting itself right.
+  - *Kitchen garden*: foodie, birdwatching and arts. Growing, cooking and quiet hobbies.
+  - *Civic life*: political, faith and spirit, schooling and health. A town that argues, believes, learns and gets ill.
+  - *The wild edge*: hunting and fishing, harsh weather and birdwatching.
+  - *Card night*: the Card Room and the murder mystery.
+  - *After dark (18+)*: grown-up, brawler's, expletives and hard life. A separate download, like every adults-only pack.
 - **Making your own.** `newbundle ID` starts one from a template, and the [content pack guide](../content-packs.md) gets a section on bundles, so other people can make and share theirs.
 
 ## Mods work together (owner rule, 14 December 2026)
