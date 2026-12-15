@@ -170,7 +170,7 @@ func (b *Town) seenState(e SpatialEntity) string {
 		}
 		return StateClosed
 	case Planter:
-		return string(e.Growth.condition(b.ContentVersion >= regrowthContentVersion))
+		return string(e.Growth.condition(true))
 	case Telephone:
 		if e.Disconnected {
 			return StateCutOff

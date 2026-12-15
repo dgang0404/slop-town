@@ -379,9 +379,6 @@ func (b *Town) footballEffect(id string, g *Kickabout, message string) spatialEf
 }
 
 func (b *Town) planFootball(id, body string) (spatialEffect, *actionFailure) {
-	if !b.sized() {
-		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-football", "Nobody here is free for a game.")}
-	}
 	body = strings.TrimSpace(strings.ToLower(body))
 	g := b.Football
 	if g != nil && g.Phase == "ask" && g.Asked == id {
@@ -409,7 +406,7 @@ func (b *Town) planFootball(id, body string) (spatialEffect, *actionFailure) {
 }
 
 func (b *Town) footballOffered(id string) bool {
-	if !b.sized() || !b.footballFree(id, b.now) {
+	if !b.footballFree(id, b.now) {
 		return false
 	}
 	g := b.Football
@@ -854,7 +851,7 @@ func (b *Town) validFootball() error {
 	if g == nil {
 		return nil
 	}
-	if !b.sized() || (g.Phase != "ask" && g.Phase != "play") || g.Cell.FloorID == "" {
+	if (g.Phase != "ask" && g.Phase != "play") || g.Cell.FloorID == "" {
 		return fmt.Errorf("invalid football")
 	}
 	ids := g.players()

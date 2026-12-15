@@ -40,7 +40,7 @@ var eggFallback = map[string][2]string{
 	"pig": {"bacon egg", "rashers of bacon"},
 }
 
-func (b *Town) laysEggs() bool { return b.sized() }
+func (b *Town) laysEggs() bool { return true }
 
 func (b *Town) eggName(kind string) string {
 	if name, _, ok := eggDish(kind); ok { // egg_kinds.go

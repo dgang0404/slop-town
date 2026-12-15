@@ -36,7 +36,7 @@ const (
 
 // townChanges runs each minute: wilting, and each morning's requests.
 func (b *Town) townChanges(tick int64) {
-	if !b.sized() || !b.MinuteClock {
+	if !b.MinuteClock {
 		return
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
@@ -68,9 +68,6 @@ func (b *Town) makeGone(id string) {
 // useFlour takes a measure of flour from the oldest sack in the crate for the
 // day's baking. An empty sack is gone.
 func (b *Town) useFlour(baker string) {
-	if !b.sized() {
-		return
-	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
 		if e.Placement.HolderID != b.supplyHolderID() || e.Name != "sack of flour" || e.Gone {
@@ -112,27 +109,14 @@ func (b *Town) morningErrands(today int64) {
 	}
 	day := uint64(today)
 	shuffle(b.Seed, "errand/askers/"+strconv.FormatUint(day, 10), askers)
-	if b.sized() {
-		if food, ok := b.streetFoodWantFor(); ok {
-			wants = append(slices.Clip(wants), food) // Lunch from the stand.
-		}
-		b.needfulErrands(today, askers, b.freshWants(wants, day)) // From real needs (needful_requests.go).
-		return
+
+	if food, ok := b.streetFoodWantFor(); ok {
+		wants = append(slices.Clip(wants), food) // Lunch from the stand.
 	}
-	n := min(int(seededSample(b.Seed, "errand/count", day)%(maxDailyErrands+1)), len(askers))
-	if b.sized() {
-		wants = b.freshWants(wants, day) // Nobody asks for what someone else is asking for (reread.go).
-		n = min(n, len(wants))
-	}
-	for i, giver := range askers[:n] {
-		want := wants[seededSample(b.Seed, "errand/want/"+giver, day)%uint64(len(wants))]
-		if b.sized() {
-			want = wants[i]
-		}
-		id := errandPrefix + strconv.FormatUint(day, 10) + "-" + strconv.Itoa(i+1)
-		b.Quests = append(b.Quests, Quest{ID: id, Giver: giver, Want: want.ID, Day: today})
-		b.note(giver, "request_made", EventPayload{Errand: id})
-	}
+	b.needfulErrands(today, askers, b.freshWants(wants, day)) // From real needs (needful_requests.go).
+	return
+
+	// Nobody asks for what someone else is asking for (reread.go).
 }
 
 // openRequest is the request this person has out, if any: their most recent
@@ -153,7 +137,7 @@ func (b *Town) validChanges(id string, e SpatialEntity) error {
 	if !e.Gone && e.PickedTick == 0 && e.Measures == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Item || e.PickedTick < 0 || e.Measures < 0 || e.Measures > flourMeasures ||
+	if e.Kind != Item || e.PickedTick < 0 || e.Measures < 0 || e.Measures > flourMeasures ||
 		(e.Measures != 0 && e.Name != "sack of flour") || (e.PickedTick != 0 && e.Name != "mint sprig") ||
 		(e.Gone && (e.Placement != Placement{} || e.Measures != 0)) {
 		return fmt.Errorf("invalid wear for %q", id)
@@ -163,7 +147,7 @@ func (b *Town) validChanges(id string, e SpatialEntity) error {
 
 // validErrand checks one of the requests that come and go.
 func (b *Town) validErrand(q Quest) error {
-	if !b.sized() || q.Reward != "" || q.Day < 1 || !b.Entities[q.Giver].aware() && !b.Entities[q.Giver].Dead && !b.Entities[q.Giver].Asleep {
+	if q.Reward != "" || q.Day < 1 || !b.Entities[q.Giver].aware() && !b.Entities[q.Giver].Dead && !b.Entities[q.Giver].Asleep {
 		return fmt.Errorf("invalid request %q", q.ID)
 	}
 	if q.Dropped && q.DoneBy != "" {

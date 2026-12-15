@@ -13,18 +13,15 @@ func (b *Town) atPrepBench(actorID string) bool {
 	if !b.isFloorCell(cell) || b.Cells[cell.Y][cell.X].SpaceID != b.InteriorID {
 		return false
 	}
-	if b.sized() {
-		return b.equipmentInReach("bench", cell)
-	}
-	if b.sized() {
-		return inReach(cell, b.PrepCell) // Beside the bench will do (everyday.go).
-	}
-	return cell == b.PrepCell
+
+	return b.equipmentInReach("bench", cell)
+
+	// Beside the bench will do (everyday.go).
 }
 
 func (b *Town) knead(actor SpatialEntity, view Observation) (spatialEffect, *actionFailure) {
 	actorID := view.ObserverID
-	if b.ContentVersion < bakingContentVersion || actor.Kind != Actor {
+	if actor.Kind != Actor {
 		return spatialEffect{}, b.actionUnavailable("fail-knead-unavailable", "You can't knead dough here.")
 	}
 	if !b.atPrepBench(actorID) {
@@ -47,9 +44,9 @@ func (b *Town) knead(actor SpatialEntity, view Observation) (spatialEffect, *act
 		}
 	}
 	b.practiseStrength(&actor, b.now) // Kneading is hard work for the arms.
-	if b.sized() {
-		b.practice(&actor.Coordination, &actor.CoordinationPractice, &actor.CoordinationTick, maxCoordination, b.now) // And shaping takes a deft hand (coordination.go).
-	}
+
+	b.practice(&actor.Coordination, &actor.CoordinationPractice, &actor.CoordinationTick, maxCoordination, b.now) // And shaping takes a deft hand (coordination.go).
+
 	worker := b.helpedWith(view, actor)
 	if worker != "" {
 		actor.HelpedDay = actor.HelpingDay
@@ -65,17 +62,12 @@ func (b *Town) knead(actor SpatialEntity, view Observation) (spatialEffect, *act
 }
 
 func (b *Town) validateBaking(id string, actor SpatialEntity) error {
-	onTownTime := b.MinuteClock && b.ClockRules >= bakingOnTownTime && b.ContentVersion >= bakingContentVersion && actor.Kind == Actor
+	onTownTime := b.MinuteClock && b.ClockRules >= bakingOnTownTime && actor.Kind == Actor
 	if actor.KneadTick < 0 || (actor.KneadTick != 0 && (!onTownTime || actor.BakingKneads == 0)) ||
 		(onTownTime && actor.BakingKneads != 0 && actor.KneadTick == 0) {
 		return fmt.Errorf("invalid knead time for %q", id)
 	}
-	if b.ContentVersion < bakingContentVersion {
-		if actor.BakingBouts != 0 || actor.BakingKneads != 0 {
-			return fmt.Errorf("unexpected baking practice for %q", id)
-		}
-		return nil
-	}
+
 	if actor.Kind != Actor {
 		if actor.BakingBouts != 0 || actor.BakingKneads != 0 {
 			return fmt.Errorf("unexpected baking practice for %q", id)

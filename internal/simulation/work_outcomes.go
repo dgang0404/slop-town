@@ -60,7 +60,7 @@ func batchQuality(e SpatialEntity) int {
 
 // workOutcomes lets each worker's day of work make something.
 func (b *Town) workOutcomes(tick int64) {
-	if b.ContentVersion < workOutcomesVersion || !b.MinuteClock {
+	if !b.MinuteClock {
 		return
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
@@ -123,14 +123,14 @@ func (b *Town) breadReply(baker string) string {
 }
 
 func (b *Town) isBaker(id string) bool {
-	if b.usesCatalogJobs() && b.ContentVersion >= workOutcomesVersion {
+	if b.usesCatalogJobs() {
 		if b.hasPracticeRoster() && !b.isStaffMember(id) {
 			return false
 		}
 		j := b.WorkJobs[b.role(id)]
 		return j.Prep.Action == "bake" || j.Front.Action == "bake"
 	}
-	return b.ContentVersion >= workOutcomesVersion && b.role(id) == "baker"
+	return b.role(id) == "baker"
 }
 
 func (b *Town) validWorkOutcomes(id string, e SpatialEntity) error {

@@ -64,9 +64,7 @@ func (b *Town) reactionsTo(e Event) []reaction {
 			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: 1, ownLine: true})
 		}
 	}
-	if !b.sized() {
-		return out
-	}
+
 	switch e.Kind {
 	case "item_given":
 		if e.Payload.Errand != "" || e.Payload.Reward != "" {
@@ -134,7 +132,7 @@ func (b *Town) react(r reaction) FeltChange {
 		return ""
 	}
 	var felt FeltChange
-	if r.kind == memoryDeath && b.sized() {
+	if r.kind == memoryDeath {
 		p.Pleased, p.PleasedFade = 0, 0 // Nobody smiles at the news of a death, even unmoved (livedin.go).
 		if home := b.homeOf(r.about); r.steps > 0 && b.eatsMeals() && p.Mood > 0 && home != nil && home.livesIn(r.who) {
 			p.Mood, p.MoodFade = 0, 0 // Living with them, good spirits from a shared breakfast don't soften it (meals.go).
@@ -149,7 +147,7 @@ func (b *Town) react(r reaction) FeltChange {
 		case feelIrritated:
 			felt = b.irritate(&p, r.who, 1)
 		case feelLow:
-			if b.ContentVersion >= moodVersion && p.Mood > -maxMood {
+			if p.Mood > -maxMood {
 				p.Mood--
 				p.MoodFade = 0
 				if p.Mood != 0 {

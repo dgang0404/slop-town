@@ -12,7 +12,7 @@ var tableSeatPhraseIDs = []string{"visible-label-at-table", "visible-state-at-ta
 
 // atTheTable reports whether this person is sitting at the second table.
 func (b *Town) atTheTable(e SpatialEntity) bool {
-	if !b.sized() || b.ContentVersion < secondTableVersion || !e.Seated || e.Kind != Actor {
+	if !e.Seated || e.Kind != Actor {
 		return false
 	}
 	guest := b.Entities[url.PathEscape(b.WorldID)+"/guest"]

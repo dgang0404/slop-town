@@ -190,10 +190,10 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Mods = s.Town.ContentPacks()
 	scene.Town, scene.Population = s.Town.TownSize()
 	scene.Street = s.Town.StreetName()
-	scene.QuickGreetings = s.Town.sized()
-	if s.Town.sized() {
-		scene.WorkBench = s.Town.prepBenchName()
-	}
+	scene.QuickGreetings = true
+
+	scene.WorkBench = s.Town.prepBenchName()
+
 	scene.WordDraw = seededSample(s.Town.Seed, "terminal/words", 0)
 	scene.Townsfolk = s.Town.townsfolkNames()
 	scene.Businesses = s.Town.BusinessNames()
@@ -382,7 +382,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	self := ObserverDetail{Cell: at, Place: b.visiblePlace(at, doorway)}
 	if actor.Seated {
 		self.Condition = SittingDown
-	} else if b.ContentVersion >= practiceContentVersion && actor.Fatigue == fatigueLimit {
+	} else if actor.Fatigue == fatigueLimit {
 		self.Condition = TiredLegs
 	}
 	switch {
@@ -401,11 +401,11 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		shop := b.shopName(bz)
 		lines[0] = b.fillPhrase("scene-in-shop", "You are in the "+shop+".", map[string]string{"shop": shop})
 	}
-	if self.Place == OnStreet && b.sized() && len(b.SideStreets) > 0 {
+	if self.Place == OnStreet && len(b.SideStreets) > 0 {
 		street := b.streetNameOn(at) // With several streets, which one (long_wait.go).
 		lines[0] = b.fillPhrase("scene-on-named-street", "You are on "+street+".", map[string]string{"street": street})
 	}
-	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) && b.sized() {
+	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) {
 		if members := home.household(); len(members) > 0 {
 			who, address := b.theName(members[0]), b.Address(members[0])
 			fallback := "You are in " + who + "'s home, at " + address + "."
@@ -483,17 +483,14 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 				continue
 			}
 		}
-		if b.ContentVersion < landmarkContentVersion && pos == at && e.Kind == Door {
-			self.Place = InWorkplaceDoorway
-			lines[0] = b.perceptionDescription(self.Place)
-		}
+
 		view.Targets = append(view.Targets, ObservedTarget{Ref: id, Name: e.Name})
 		seen.add(b, actorID, id, e, pos)
 		if e.Kind == Planter {
 			if view.Plants == nil {
 				view.Plants = make(map[string]PlantCondition)
 			}
-			view.Plants[id] = e.Growth.condition(b.ContentVersion >= regrowthContentVersion)
+			view.Plants[id] = e.Growth.condition(true)
 		}
 		if e.Placement.HolderID == actorID {
 			if scene != nil {
@@ -502,12 +499,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines = append(lines, b.sceneCarryLine(e.Name))
 			continue
 		}
-		label, glyph, state := b.spatialEntityAppearance(e, b.ContentVersion >= regrowthContentVersion)
+		label, glyph, state := b.spatialEntityAppearance(e, true)
 		location := b.relativeLocationPhrase(at, pos)
 		if holder := e.Placement.HolderID; holder != "" {
 			location = b.sceneHolderIn(b.Entities[holder].Name)
 		}
-		if b.ContentVersion >= landmarkContentVersion && e.Kind != Door {
+		if e.Kind != Door {
 			place := b.visiblePlace(pos, doorway)
 			if place != self.Place {
 				if view.Landmarks == nil {
@@ -529,7 +526,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines = append(lines, b.sceneSeeEntityLine(label, location))
 		}
 		detail := VisibleDetail{Label: label, State: state, Location: location, Holder: e.Placement.HolderID, Cell: pos, First: first}
-		if b.ContentVersion >= relationshipContentVersion && e.Kind == Actor && b.recognizes(actorID, id) {
+		if e.Kind == Actor && b.recognizes(actorID, id) {
 			name := e.Name
 			detail.Recognition = b.fillPhrase("scene-recognize-intro", "You recognize the "+name+" from their introduction.",
 				map[string]string{"name": name})
@@ -565,7 +562,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			scene.Details[id] = detail
 		}
 		tile := &tiles[pos.Y][pos.X]
-		if b.sized() && strings.Count(*tile, glyph) >= mostOnATile {
+		if strings.Count(*tile, glyph) >= mostOnATile {
 			continue // A big town's coop holds a hundred eggs: the map shows a pile, not each one (staff.go).
 		}
 		if b.Entities[id].ForSale != "" && strings.Count(*tile, glyph) >= waresOnATile {

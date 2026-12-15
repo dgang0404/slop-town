@@ -21,7 +21,7 @@ const (
 //   - Outgoing (readiness 7 or more): the whole-table questions, and drawing
 //     the quietest person in by name.
 func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
-	if b.ContentVersion < tableWaysVersion || b.Entities[actor].Outgoing == 0 {
+	if b.Entities[actor].Outgoing == 0 {
 		return slices.Clone(tableQuestions)
 	}
 	circle := append(slices.Clone(members), actor)

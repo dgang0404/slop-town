@@ -33,7 +33,7 @@ const (
 
 var mealsPhraseIDs = []string{"eat-together", "scene-landmark-others-living-room", "scene-landmark-others-bedroom"}
 
-func (b *Town) eatsMeals() bool { return b.sized() }
+func (b *Town) eatsMeals() bool { return true }
 
 // ateToday reports whether someone has eaten on this town day.
 func (b *Town) ateToday(e SpatialEntity, tick int64) bool {
@@ -193,7 +193,7 @@ func (b *Town) breakfast(id string, e SpatialEntity, tick int64, act func(Propos
 	}
 	minute := b.ClockMinute(tick)
 	larder := b.larderOn(home.FloorID)
-	if larder != "" && b.hungerOn() && (minute >= breakfastLatest || minute < b.earliestBreakfast() && b.sized()) {
+	if larder != "" && b.hungerOn() && (minute >= breakfastLatest || minute < b.earliestBreakfast()) {
 		return b.supper(id, e, tick, larder, act) // hunger.go
 	}
 	if larder == "" || minute < b.earliestBreakfast() || minute >= breakfastLatest || b.skipsBreakfast(id) {

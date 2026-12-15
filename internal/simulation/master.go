@@ -45,9 +45,6 @@ func init() {
 
 // giveFighting sets everyone's fighting in a new town, and picks the master.
 func (b *Town) giveFighting() {
-	if !b.sized() {
-		return
-	}
 	var law []string
 	if bz := b.station(); bz != nil {
 		law = staffOf(bz)
@@ -94,27 +91,21 @@ func (b *Town) FightingOf(id string) int { return b.Entities[id].Fighting }
 
 // fightingEdge is what someone's fighting adds to a blow or its defence.
 func (b *Town) fightingEdge(e SpatialEntity) int {
-	if !b.sized() {
-		return 0
-	}
 	return e.Fighting / 3
 }
 
 // fightingWeight is what someone's fighting adds to the harm of a blow.
 func (b *Town) fightingWeight(e SpatialEntity) int {
-	if !b.sized() {
-		return 0
-	}
 	return e.Fighting / 4
 }
 
 // formsTurn is the master's morning practice in the street. Anyone at their
 // forms, or teaching, keeps at it until it's done.
 func (b *Town) formsTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	if b.sized() && e.BusyWith == ActionTrain && e.BusyUntil >= tick {
+	if e.BusyWith == ActionTrain && e.BusyUntil >= tick {
 		return spatialEffect{}, true
 	}
-	if !b.sized() || id != b.Master || e.FormsDay >= townDay(tick) {
+	if id != b.Master || e.FormsDay >= townDay(tick) {
 		return spatialEffect{}, false
 	}
 	day, minute := townDay(tick), b.ClockMinute(tick)
@@ -135,9 +126,6 @@ func (b *Town) formsTurn(id string, e SpatialEntity, tick int64, act func(Propos
 // planTrain is a lesson asked of someone, or, with nobody named, practising
 // forms alone.
 func (b *Town) planTrain(view Observation, p Proposal, actor SpatialEntity) (spatialEffect, *actionFailure) {
-	if !b.sized() {
-		return spatialEffect{}, b.actionUnavailable("fail-train-unavailable", "There's nobody to learn from here.")
-	}
 	if p.Args != (ActionArgs{Target: p.Args.Target}) {
 		return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 	}
@@ -206,9 +194,6 @@ func (b *Town) likedEnoughFor(teacher SpatialEntity) int {
 // taught keeps the teacher busy for the lesson, and lets those about see the
 // forms.
 func (b *Town) taught(event Event) {
-	if !b.sized() {
-		return
-	}
 	switch event.Kind {
 	case "fighting_lesson":
 		t := b.Entities[event.Payload.Target]
@@ -244,17 +229,6 @@ func (b *Town) formsSeenMessage(e Event) string {
 }
 
 func (b *Town) validMaster() error {
-	if !b.sized() {
-		if b.Master != "" {
-			return fmt.Errorf("a master in a practice town")
-		}
-		for _, e := range b.Entities {
-			if e.Fighting != 0 || e.LessonDay != 0 || e.FormsDay != 0 {
-				return fmt.Errorf("fighting in a practice town")
-			}
-		}
-		return nil
-	}
 	if b.Master != "" && (b.Entities[b.Master].Kind != Actor || b.Entities[b.Master].Fighting < teachFrom) {
 		return fmt.Errorf("invalid master %q", b.Master)
 	}

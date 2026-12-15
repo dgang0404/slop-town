@@ -16,14 +16,14 @@ package simulation
 // knownPlaceBeat reports whether a moment is a first visit to the workplace
 // or a shop by someone who had been there before the story began.
 func (b *Town) knownPlaceBeat(actor string, m StoryMoment) bool {
-	return b.sized() && !m.Quiet && m.Beat.Kind == BeatPlace && b.homeOn(m.Beat.Place) == nil &&
+	return !m.Quiet && m.Beat.Kind == BeatPlace && b.homeOn(m.Beat.Place) == nil &&
 		(actor != b.playerID() || b.startsAsResident())
 }
 
 // residentTitle is a stage's title for a player known in town, if it has
 // one at this town's version: The Tempest's only in a sized town.
 func (b *Town) residentTitle(p Play, index int) string {
-	if p.ID == "the-tempest" && index == 0 && !b.sized() && b.Content == nil {
+	if p.ID == "the-tempest" && index == 0 && false && b.Content == nil {
 		return ""
 	}
 	return p.Stages[index].ResidentTitle

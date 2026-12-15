@@ -38,9 +38,7 @@ func (b *Town) shout(view Observation, p Proposal, actor SpatialEntity) (spatial
 	if p.ByName || p.Args != (ActionArgs{}) {
 		return spatialEffect{}, b.invalidRequest("fail-shout-args", "Shout for help takes no arguments.")
 	}
-	if !b.sized() {
-		return spatialEffect{}, b.actionUnavailable("fail-shout-unavailable", "Shouting for help is unavailable here.")
-	}
+
 	return spatialEffect{kind: "alarm_raised", payload: EventPayload{Destination: actor.Placement.Cell},
 		message: b.phrase("law-shout", "You shout for help!"), entityID: view.ObserverID, entity: actor}, nil
 }
@@ -86,7 +84,7 @@ func (b *Town) answerCallout(id string, e SpatialEntity, tick int64, act func(Pr
 	if at.FloorID == them.FloorID && inReach(at, them) {
 		b.endCallout(id)
 		name := b.theName(id)
-		if b.sized() && b.foughtNear(c.At, tick) { // There was something to shout about (fight.go).
+		if b.foughtNear(c.At, tick) { // There was something to shout about (fight.go).
 			words := b.fillPhrase("law-officer-came-fight", capitalize(name)+" hurries up to you. “What's the trouble?” You tell them about the fight. “Leave it with me,” "+name+" says.",
 				map[string]string{"name": name})
 			return spatialEffect{kind: "officer_came", payload: EventPayload{Target: c.Caller, Body: words, Verdict: "fight"}, entityID: id, entity: e, message: words}, true
@@ -143,10 +141,10 @@ func (b *Town) validCallouts() bool {
 	bz := b.station()
 	seen := map[string]bool{}
 	for _, c := range b.Callouts {
-		if c.Harm < 0 || c.Victim != "" && b.Entities[c.Victim].Kind != Actor || c.ForGood && (c.Offender == "" || !b.sized()) {
+		if c.Harm < 0 || c.Victim != "" && b.Entities[c.Victim].Kind != Actor || c.ForGood && (c.Offender == "") {
 			return false
 		}
-		if !b.sized() || bz == nil || !b.isOfficer(c.Officer) || seen[c.Officer] ||
+		if bz == nil || !b.isOfficer(c.Officer) || seen[c.Officer] ||
 			b.Entities[c.Caller].Kind != Actor || !b.isFloorCell(c.At) || c.Since < 0 {
 			return false
 		}

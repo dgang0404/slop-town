@@ -28,7 +28,7 @@ func (b *Town) affectionStep() int {
 // the old rule stay good.
 func (b *Town) affectionStepOf(id string) int {
 	step := b.affectionStep()
-	if !b.sized() || step != 12*60 {
+	if step != 12*60 {
 		return step
 	}
 	return likingFadeMin + int(seededSample(b.Seed, "fade/liking/"+id, 0)%uint64(likingFadeMax-likingFadeMin+1))
@@ -51,7 +51,7 @@ func (b *Town) trustStep() int {
 // Never shorter than trustStep, so timers set by the old rule stay good.
 func (b *Town) trustStepOf(id string) int {
 	step := b.trustStep()
-	if !b.sized() || step != 24*60 {
+	if step != 24*60 {
 		return step
 	}
 	return trustFadeMin + int(seededSample(b.Seed, "fade/trust/"+id, 0)%uint64(trustFadeMax-trustFadeMin+1))
@@ -114,9 +114,6 @@ func fadeLevels(levels, timers map[string]int, step int) (map[string]int, map[st
 
 // fadeRelationships ages everyone's affection and trust by one turn.
 func (b *Town) fadeRelationships() {
-	if b.ContentVersion < fadeVersion {
-		return
-	}
 	for id, e := range b.Entities {
 		if e.AffectionFade == nil && e.TrustFade == nil {
 			continue
@@ -132,9 +129,9 @@ func (b *Town) fadeRelationships() {
 func (b *Town) validFade(id string, e SpatialEntity) bool {
 	check := func(levels, timers map[string]int, step int) bool {
 		if timers == nil {
-			return b.ContentVersion < fadeVersion || levels == nil
+			return levels == nil
 		}
-		if b.ContentVersion < fadeVersion || len(timers) != len(levels) {
+		if len(timers) != len(levels) {
 			return false
 		}
 		for other, left := range timers {

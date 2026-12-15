@@ -26,9 +26,6 @@ func (b *Town) advanceRelief(events []Event) {
 
 // A heavy answer lingers for a few turns, then fades when nothing reinforces it.
 func (b *Town) advanceWeight() {
-	if b.ContentVersion < answerFirstVersion {
-		return
-	}
 	for id, actor := range b.Entities {
 		if actor.WeightTurns <= 0 {
 			continue

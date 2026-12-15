@@ -26,7 +26,7 @@ var followUpThingPhraseIDs = []string{
 // heardMemory is the memory this asker was just told by this listener, if any.
 func (b *Town) heardMemory(speaker, listener string) (KeptMemory, bool) {
 	e := b.Entities[speaker]
-	if !b.sized() || e.HeardFrom != listener || e.HeardDay != townDay(b.now) || e.HeardAsked {
+	if e.HeardFrom != listener || e.HeardDay != townDay(b.now) || e.HeardAsked {
 		return KeptMemory{}, false
 	}
 	return b.recalled(listener, e.HeardSeq, e.HeardAt)

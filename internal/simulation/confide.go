@@ -61,7 +61,7 @@ func (b *Town) confidant() string {
 // confiding reports whether the culprit is out to tell their confidant now.
 func (b *Town) confiding(tick int64) bool {
 	m := b.Mystery
-	if !b.sized() || m == nil || !m.Found || len(m.Feared) == 0 || m.Confided != "" || m.Solved != "" || m.Escaped {
+	if m == nil || !m.Found || len(m.Feared) == 0 || m.Confided != "" || m.Solved != "" || m.Escaped {
 		return false
 	}
 	if !b.fearWayOf(m.Culprit).confides {
@@ -158,7 +158,7 @@ func confessionWords(victim string) string {
 // anyone round a corner within a voice's carry, the words alone.
 func (b *Town) noteConfidence(event Event) {
 	m := b.Mystery
-	if !b.sized() || m == nil || event.Payload.Dialogue.Statement.Intent != confideIntent {
+	if m == nil || event.Payload.Dialogue.Statement.Intent != confideIntent {
 		return
 	}
 	next := *m
@@ -223,18 +223,11 @@ func (b *Town) throughDoor(listener string) string {
 // confessionHeard is a memory of the confidence in words: who told whom, or
 // only the words.
 func (b *Town) confessionHeard(n NotebookEntry) string {
-	if b.sized() {
-		return b.confessionHeardLine(n)
-	}
-	words := confessionWords(b.Entities[n.Confessed].Name)
-	if n.Fragment {
-		return "“" + words + "” I couldn't tell who said it."
-	}
-	return capitalize(b.theName(n.Subject)) + " told " + b.theName(n.Target) + ", “" + words + "”"
+	return b.confessionHeardLine(n)
 }
 
 func (b *Town) validConfession(owner string, n NotebookEntry) bool {
 	m := b.Mystery
-	return n.Confessed == "" || b.sized() && m != nil && n.Confessed == m.Victim && n.Action == ActionSpeak &&
+	return n.Confessed == "" || m != nil && n.Confessed == m.Victim && n.Action == ActionSpeak &&
 		owner != m.Culprit && !n.Murmur && !n.Missed && (n.Fragment || n.Subject == m.Culprit)
 }

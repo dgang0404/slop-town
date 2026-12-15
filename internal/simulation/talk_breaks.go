@@ -20,10 +20,10 @@ import (
 // endsQuiet reports whether an event is a conversation actor was part of,
 // or, in a sized town, their lying down to sleep.
 func (b *Town) endsQuiet(actor string, e Event) bool {
-	if b.sized() && e.Kind == "actor_slept" && e.ActorID == actor {
+	if e.Kind == "actor_slept" && e.ActorID == actor {
 		return true
 	}
-	return b.sized() && e.Kind == "actors_conversed" &&
+	return e.Kind == "actors_conversed" &&
 		(e.ActorID == actor || e.Payload.Target == actor)
 }
 

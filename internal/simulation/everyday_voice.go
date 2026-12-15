@@ -59,7 +59,7 @@ func ownWords(said string, question bool) string {
 // question's own words, in a sized town, if they're everyday words.
 // Anything else is left unsaid.
 func (b *Town) saidAllowed(args ActionArgs) string {
-	if !b.sized() || ownWords(args.Said, false) == "" {
+	if ownWords(args.Said, false) == "" {
 		return ""
 	}
 	if args.Speech == NewsLine || args.Speech == (SpeechLine{}) {
@@ -71,7 +71,7 @@ func (b *Town) saidAllowed(args ActionArgs) string {
 // sayOwnWords puts the speaker's own words in place of the catalog line, for
 // a greeting or a news question.
 func (b *Town) sayOwnWords(effect *spatialEffect, line SpeechLine, said string) {
-	if !b.sized() || effect.kind != "actors_conversed" || said == "" {
+	if effect.kind != "actors_conversed" || said == "" {
 		return
 	}
 	x := &effect.payload.Dialogue
@@ -128,9 +128,6 @@ func (b *Town) voiced(id, plain, speaker, asker string, tick int64) string {
 
 // voicedAs is the reply and the voice it came in ("plain" for the plain words).
 func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, string) {
-	if !b.sized() {
-		return plain, "plain"
-	}
 	e := b.Entities[speaker]
 	if e.Irritated > 0 {
 		if words := b.phrase(id+"~curt", ""); words != "" {
@@ -155,9 +152,6 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 
 // voiceReply puts a one-on-one small-talk reply in the listener's voice.
 func (b *Town) voiceReply(x *Exchange, line SpeechLine, speaker, listener string) {
-	if !b.sized() {
-		return
-	}
 	swap := func(id, plain string) {
 		if strings.HasPrefix(x.Reply, plain) {
 			words, voice := b.voicedAs(id, plain, listener, speaker, b.now)

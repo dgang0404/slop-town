@@ -13,9 +13,6 @@ func defaultDiscoveryLabels(name string) []string {
 }
 
 func (b *Town) discoveryLabelCandidates(name string) []string {
-	if !b.sized() {
-		return defaultDiscoveryLabels(name)
-	}
 	open := b.fillPhrase("visible-label-open", "open "+name, map[string]string{"name": name})
 	closed := b.fillPhrase("visible-label-closed", "closed "+name, map[string]string{"name": name})
 	sitting := b.fillPhrase("visible-label-sitting", name+" sitting", map[string]string{"name": name})
@@ -75,10 +72,7 @@ func (b *Town) validCheckInCondition(c workCondition) bool {
 	}
 	switch c {
 	case doingFine, needsSeat, resting, relieved, shaken:
-		if !b.sized() {
-			_, ok := checkInRemembered[c]
-			return ok
-		}
+
 		return true
 	default:
 		return false

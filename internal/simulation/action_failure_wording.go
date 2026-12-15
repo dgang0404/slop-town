@@ -47,10 +47,7 @@ func (b *Town) actionUnavailable(id, fallback string) *actionFailure {
 }
 
 func (b *Town) actionFail(code, id, fallback string) *actionFailure {
-	if b.sized() {
-		return &actionFailure{code, b.phrase(id, fallback)}
-	}
-	return &actionFailure{code, fallback}
+	return &actionFailure{code, b.phrase(id, fallback)}
 }
 
 func (b *Town) targetUnavailable() *actionFailure {

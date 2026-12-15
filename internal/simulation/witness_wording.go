@@ -61,7 +61,7 @@ func (b *Town) expressionMemoryPhrase(kind string) string {
 	} else if words, ok := expressionMemory[kind]; ok {
 		fallback = words
 	}
-	if b.sized() && fallback != "" {
+	if fallback != "" {
 		return b.phrase(expressionMemoryPhraseID(kind), fallback)
 	}
 	if words, ok := expressionMemory[kind]; ok {
@@ -75,15 +75,13 @@ func (b *Town) expressionMemoryPhrase(kind string) string {
 
 func (b *Town) witnessedPerceivedClause(prefixID, prefixFallback, clause string) string {
 	prefix := b.phrase(prefixID, prefixFallback)
-	if b.sized() {
-		return b.fillPhrase("witness-perceived-clause", prefix+clause, map[string]string{"prefix": prefix, "clause": clause})
-	}
-	return prefix + clause
+
+	return b.fillPhrase("witness-perceived-clause", prefix+clause, map[string]string{"prefix": prefix, "clause": clause})
 }
 
 func (b *Town) observedActionVerb(action ActionKind) string {
 	fallback := string(action)
-	if id, ok := observedVerbPhraseID[action]; ok && b.sized() {
+	if id, ok := observedVerbPhraseID[action]; ok {
 		return b.phrase(id, fallback)
 	}
 	return fallback
@@ -91,7 +89,7 @@ func (b *Town) observedActionVerb(action ActionKind) string {
 
 func (b *Town) batchQualityWord(batch int) string {
 	fallback := batchWords[batch]
-	if id, ok := batchQualityPhraseID[batch]; ok && b.sized() {
+	if id, ok := batchQualityPhraseID[batch]; ok {
 		return b.phrase(id, fallback)
 	}
 	return fallback

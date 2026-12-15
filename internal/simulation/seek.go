@@ -72,7 +72,7 @@ func (b *Town) tryTheirHome(id, target, looked string, tick int64) bool {
 	h := b.homeOf(target)
 	day := townDay(tick)
 	e := b.Entities[id]
-	if !b.sized() || h == nil || h.FloorID == looked || e.SeekHomeDay == day || b.homeOf(id) == h {
+	if h == nil || h.FloorID == looked || e.SeekHomeDay == day || b.homeOf(id) == h {
 		return false
 	}
 	chance := min(seekHomeMax, seekHomeBase+seekHomeStep*max(e.Affection[target], e.Trust[target]))
@@ -184,7 +184,7 @@ func (b *Town) validSeeking(id string, e SpatialEntity) error {
 	if e.SoughtDay == 0 && e.SeekHomeDay == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor || e.SoughtDay < 0 || e.SeekHomeDay < 0 {
+	if e.Kind != Actor || e.SoughtDay < 0 || e.SeekHomeDay < 0 {
 		return fmt.Errorf("invalid seeking for %q", id)
 	}
 	return nil
@@ -223,31 +223,7 @@ func cameAbout(why string) SpeechLine {
 // friendToSeek is someone this townsperson likes and means to seek out
 // today, or "": rarely, by their nature and the seed, at most one a day.
 func (b *Town) friendToSeek(id string, day int64) string {
-	if b.sized() {
-		return b.fondToSeek(id, day)
-	}
-	e := b.Entities[id]
-	chance := uint64(seekMiddling)
-	switch {
-	case e.Outgoing >= outgoingLevel:
-		chance = seekOutgoing
-	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel:
-		chance = seekIntrovert
-	}
-	if seededSample(b.Seed, "seek/day/"+id, uint64(day))%100 >= chance {
-		return ""
-	}
-	var liked []string
-	for other := range e.Affection {
-		if b.likes(id, other) && other != e.Partner && !b.Entities[other].Dead && b.Entities[other].Kind == Actor && !b.isFamily(id, other) {
-			liked = append(liked, other)
-		}
-	}
-	if len(liked) == 0 {
-		return ""
-	}
-	slices.Sort(liked)
-	return liked[seededSample(b.Seed, "seek/who/"+id, uint64(day))%uint64(len(liked))]
+	return b.fondToSeek(id, day)
 }
 
 // seeking is whom this townsperson is out looking for now, or "".

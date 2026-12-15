@@ -49,7 +49,7 @@ func (b *Town) fit(a, c string) int {
 // Suits describes how two people's natures meet, for developer tools.
 func (b *Town) Suits(a, c string) string {
 	switch fit := b.fit(a, c); {
-	case !b.sized():
+	case false:
 		return ""
 	case fit >= 2:
 		return "kindred"
@@ -78,9 +78,6 @@ func (b *Town) Kin(id string) (kindred, atOdds []string) {
 // warmingPace is how id's warming to toward goes: 0 for a held half step,
 // 1 as usual, 2 for kindred spirits. It updates the half step it keeps.
 func (b *Town) warmingPace(e *SpatialEntity, id, toward string) int {
-	if !b.sized() {
-		return 1
-	}
 	switch fit := b.fit(id, toward); {
 	case fit >= 2:
 		return 2
@@ -108,7 +105,7 @@ func (b *Town) warmingPace(e *SpatialEntity, id, toward string) int {
 
 func (b *Town) validHalfWarm(id string, e SpatialEntity) error {
 	for _, other := range slices.Sorted(maps.Keys(e.HalfWarm)) {
-		if !b.sized() || e.Kind != Actor || other == id || b.Entities[other].Kind != Actor || !e.HalfWarm[other] {
+		if e.Kind != Actor || other == id || b.Entities[other].Kind != Actor || !e.HalfWarm[other] {
 			return fmt.Errorf("invalid half step of warming for %q", id)
 		}
 	}

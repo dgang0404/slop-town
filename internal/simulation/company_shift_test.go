@@ -87,11 +87,6 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 	if b.readinessIn(guest, strangers) != 9 {
 		t.Fatal(b.readinessIn(guest, strangers))
 	}
-	// Version 40 towns ignore the company.
-	b.ContentVersion = groupFeelingsVersion
-	if b.readinessIn(clerk, strangers) != 4 {
-		t.Fatal(b.readinessIn(clerk, strangers))
-	}
 }
 
 // An introverted table that knows nothing goes quiet for a stranger. Once the player

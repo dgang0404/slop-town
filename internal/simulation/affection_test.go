@@ -97,12 +97,6 @@ func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 	if _, ok := b.Entities[player].Affection["town/object-1"]; ok {
 		t.Fatal("liked a crate")
 	}
-	old := fullFeelingsTown(t, 42).town
-	old.ContentVersion = calmerTalkOverVersion
-	old.advanceAffection([]Event{thanked})
-	if old.Entities[player].Affection != nil || old.likes(player, guest) {
-		t.Fatal("affection in a version 48 town")
-	}
 }
 
 func TestSavedAffectionIsChecked(t *testing.T) {

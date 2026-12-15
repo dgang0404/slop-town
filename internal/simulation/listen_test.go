@@ -91,21 +91,15 @@ func TestAResidentCanListenAroundACorner(t *testing.T) {
 	}
 }
 
-func TestListenMenuAndOldTimelines(t *testing.T) {
+func TestListenIsOnTheMenu(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, version := range []int{listenContentVersion, discreetTakeContentVersion} {
-		c.town.ContentVersion = version
-		menu, err := c.AvailableActions(player)
-		if err != nil || slices.Contains(menu, ActionOption{Action: ActionListen}) != (version == listenContentVersion) {
-			t.Fatal(version, menu, err)
-		}
-	}
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "unavailable", ActionListen, ActionArgs{})); r.Code != "action_unavailable" {
-		t.Fatal(r)
+	menu, err := c.AvailableActions(player)
+	if err != nil || !slices.Contains(menu, ActionOption{Action: ActionListen}) {
+		t.Fatal(menu, err)
 	}
 }

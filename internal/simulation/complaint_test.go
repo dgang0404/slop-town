@@ -236,8 +236,4 @@ func TestComplainingWearsOnTheListener(t *testing.T) {
 			t.Fatal(bad)
 		}
 	}
-	b.ContentVersion = affectionVersion
-	if b.validHeardComplaints(SpatialEntity{Kind: Actor, HeardComplaints: 1, HeardComplaintsFade: 1}) {
-		t.Fatal("complaints heard in a version 49 town")
-	}
 }

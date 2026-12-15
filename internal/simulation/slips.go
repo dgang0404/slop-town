@@ -61,7 +61,7 @@ func (b *Town) lieTold(e Event) (liar, listener string, ok bool) {
 // noticeSlips lets each listener to a lie this turn see the liar's face slip,
 // by the rules above. It returns the events, and who the player saw slip.
 func (b *Town) noticeSlips(events []Event, player string) ([]Event, []string) {
-	if !b.sized() || len(events) < 2 {
+	if len(events) < 2 {
 		return events, nil
 	}
 	var seen []string

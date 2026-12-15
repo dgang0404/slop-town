@@ -53,9 +53,6 @@ func StartingHobbies(seed int64, id string, person SpatialEntity) []Hobby {
 }
 
 func (b *Town) seedHobbies() {
-	if !b.sized() {
-		return
-	}
 	for id, e := range b.Entities {
 		if e.Kind == Actor && len(e.Hobbies) == 0 {
 			e.Hobbies = StartingHobbies(b.Seed, id, e)
@@ -65,7 +62,7 @@ func (b *Town) seedHobbies() {
 }
 
 func (b *Town) validHobbies(id string, e SpatialEntity) error {
-	if b.sized() && e.Kind == Actor {
+	if e.Kind == Actor {
 		if len(e.Hobbies) > 3 { // None is allowed: a save from before hobbies, or someone given from outside.
 			return fmt.Errorf("invalid hobby count for %q", id)
 		}

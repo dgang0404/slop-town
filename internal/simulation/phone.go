@@ -17,7 +17,7 @@ var OfferPhoneNumber = SpeechLine{Topic: "phone", Intent: "offer_number", Tone: 
 func (b *Town) phoneLine(person string) (number, handset string) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	role, ok := strings.CutPrefix(person, prefix)
-	if !ok || b.ContentVersion < phoneContentVersion || b.Entities[person].Kind != Actor {
+	if !ok || b.Entities[person].Kind != Actor {
 		return "", ""
 	}
 	if role == "player" {
@@ -53,9 +53,6 @@ func (b *Town) outgoingPhone(view Observation, destination string) string {
 }
 
 func (b *Town) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFailure) {
-	if b.ContentVersion < phoneContentVersion {
-		return spatialEffect{}, b.actionFail("action_unavailable", "fail-no-phone-service", "There is no telephone service here.")
-	}
 	if !validID(p.Args.Target) || p.Args != (ActionArgs{Target: p.Args.Target}) {
 		return spatialEffect{}, b.invalidRequest("fail-call-args", "Choose one person or telephone number to call.")
 	}

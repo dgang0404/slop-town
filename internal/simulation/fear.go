@@ -37,7 +37,7 @@ const disposeFrom = 22 * 60
 // culprit about last night or confront them.
 func (b *Town) noteFear(event Event) {
 	m := b.Mystery
-	if !b.sized() || m == nil || !m.Found || m.Solved != "" || m.Escaped ||
+	if m == nil || !m.Found || m.Solved != "" || m.Escaped ||
 		event.Payload.Target != m.Culprit || slices.Contains(m.Feared, event.ActorID) {
 		return
 	}
@@ -47,7 +47,7 @@ func (b *Town) noteFear(event Event) {
 		return
 	}
 	next := *m
-	if b.sized() && len(m.Feared) == 0 {
+	if len(m.Feared) == 0 {
 		next.FearTick = event.Tick
 	}
 	next.Feared = append(slices.Clone(m.Feared), event.ActorID)
@@ -57,23 +57,20 @@ func (b *Town) noteFear(event Event) {
 // fears reports whether the culprit fears this person.
 func (b *Town) fears(host, knocker string) bool {
 	m := b.Mystery
-	return b.sized() && m != nil && host == m.Culprit && slices.Contains(m.Feared, knocker)
+	return m != nil && host == m.Culprit && slices.Contains(m.Feared, knocker)
 }
 
 // disposing reports whether the culprit is out to get rid of the weapon now.
 func (b *Town) disposing(tick int64) bool {
 	m := b.Mystery
-	if !b.sized() || m == nil || !m.Found || len(m.Feared) == 0 || m.Disposed || m.Solved != "" || m.Escaped {
+	if m == nil || !m.Found || len(m.Feared) == 0 || m.Disposed || m.Solved != "" || m.Escaped {
 		return false
 	}
-	minute := b.ClockMinute(tick)
-	if b.sized() {
-		if !b.disposalReady(tick) {
-			return false
-		}
-	} else if minute < disposeFrom && minute >= foundMinute {
+
+	if !b.disposalReady(tick) {
 		return false
 	}
+
 	holder := b.Entities[m.Weapon].Placement.HolderID
 	return holder == m.Culprit || holder == "" && b.homeAt(b.Entities[m.Weapon].Placement.Cell) == b.homeOf(m.Culprit)
 }
@@ -87,7 +84,7 @@ func (b *Town) disposeTurn(scope Scope, id string, act func(Proposal) spatialEff
 	switch {
 	case !holding && b.homeAt(at) == b.homeOf(id):
 		return act(Proposal{Action: ActionTake, Args: ActionArgs{Target: m.Weapon}})
-	case b.sized() && (b.businessAt(at) != nil || !holding && b.homeAt(at) != nil):
+	case (b.businessAt(at) != nil || !holding && b.homeAt(at) != nil):
 		return act(Proposal{Action: ActionGoOut}) // Out of a shop, or someone else's home, first (confide.go).
 	case !holding:
 		return act(Proposal{Action: ActionGoHome})
@@ -113,7 +110,7 @@ func (b *Town) disposeTurn(scope Scope, id string, act func(Proposal) spatialEff
 // out on the street.
 func (b *Town) noteDisposal(event Event) {
 	m := b.Mystery
-	if !b.sized() || m == nil || event.ActorID != m.Culprit || event.Payload.Target != m.Weapon ||
+	if m == nil || event.ActorID != m.Culprit || event.Payload.Target != m.Weapon ||
 		b.homeAt(b.Entities[m.Culprit].Placement.Cell) != nil || len(m.Feared) == 0 {
 		return
 	}
@@ -126,7 +123,7 @@ func (b *Town) noteDisposal(event Event) {
 // of seeing them fall, with the culprit beside them if they can see them too.
 func (b *Town) sawFall(event Event) {
 	m := b.Mystery
-	if !b.sized() || m == nil {
+	if m == nil {
 		return
 	}
 	for _, id := range slices.Sorted(func(yield func(string) bool) {

@@ -113,10 +113,8 @@ func (b *Town) arriveBasementStairsMessage() string {
 }
 
 func (b *Town) arriveOutsideBakeryMessage() string {
-	if b.sized() { // Whatever the workplace is: a confectionery, a cookhouse.
-		return b.arriveOutsidePlaceMessage(b.placeName(b.InteriorID))
-	}
-	return b.phrase("spatial-arrive-outside-bakery", "You arrive outside the bakery.")
+	// Whatever the workplace is: a confectionery, a cookhouse.
+	return b.arriveOutsidePlaceMessage(b.placeName(b.InteriorID))
 }
 
 // arriveOutsidePlaceMessage is fast travel arriving at a place's door: "the

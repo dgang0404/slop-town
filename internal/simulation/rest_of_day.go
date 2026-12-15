@@ -15,7 +15,7 @@ package simulation
 // something in the story came before it.
 func (b *Town) quietMoments(from, to int64, after bool, placeAt func(from, to int64) string) []StoryMoment {
 	part := b.dayPart(from, to)
-	if !after || part != QuietDay || !b.sized() || !b.MinuteClock || townDay(from) != townDay(to-1) {
+	if !after || part != QuietDay || !b.MinuteClock || townDay(from) != townDay(to-1) {
 		return []StoryMoment{{Quiet: true, From: from, To: to, Part: part, Place: placeAt(from, to)}}
 	}
 	var out []StoryMoment

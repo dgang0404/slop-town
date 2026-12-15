@@ -71,9 +71,6 @@ func (b *Town) grownTownsfolk() []string {
 
 // addHistory runs a new town forward through the years before the story.
 func (b *Town) addHistory() {
-	if !b.sized() {
-		return
-	}
 	years := fewestYears + int(seededSample(b.Seed, "history/years", 0)%uint64(mostYears-fewestYears+1))
 	seasons := years * seasonsPerYear
 	var past []PastEvent
@@ -84,7 +81,7 @@ func (b *Town) addHistory() {
 		if members := h.household(); len(members) > 0 && b.isTownsfolk(members[0]) {
 			moved := seasonsPerYear + int(seededSample(b.Seed, "history/moved/"+h.FloorID, 0)%uint64(seasons-seasonsPerYear+1))
 			named := members[0]
-			if i := slices.IndexFunc(members, func(id string) bool { return !b.isChild(id) }); i >= 0 && b.sized() {
+			if i := slices.IndexFunc(members, func(id string) bool { return !b.isChild(id) }); i >= 0 {
 				named = members[i] // A household goes by a grown-up's name.
 			}
 			past = append(past, PastEvent{Season: moved, Kind: pastMoved, Actor: named, Other: h.FloorID})
@@ -98,16 +95,11 @@ func (b *Town) addHistory() {
 		if p == "" || p < id {
 			continue
 		}
-		if b.sized() {
-			past = append(past, b.familyPast(id, p, seasons, arrived)...)
-			continue
-		}
-		both := min(arrived[id], arrived[p]) // Courting once both are in town.
-		courted := both - int(seededSample(b.Seed, "history/courted/"+id, 0)%uint64(max(both, 1)))
-		past = append(past, PastEvent{Season: courted, Kind: pastCourted, Actor: id, Other: p})
-		if b.Entities[id].Married && courted > 1 {
-			past = append(past, PastEvent{Season: courted - 1 - int(seededSample(b.Seed, "history/married/"+id, 0)%uint64(courted-1)), Kind: pastMarried, Actor: id, Other: p})
-		}
+
+		past = append(past, b.familyPast(id, p, seasons, arrived)...)
+		continue
+
+		// Courting once both are in town.
 	}
 	// The seasons, oldest first: who met whom, and how it went.
 	grown := b.grownTownsfolk()
@@ -210,7 +202,7 @@ func (b *Town) validHistory() error {
 	if b.History == nil {
 		return nil
 	}
-	if !b.sized() || len(b.History) == 0 {
+	if len(b.History) == 0 {
 		return fmt.Errorf("invalid history")
 	}
 	last := mostYears*seasonsPerYear + 1

@@ -27,7 +27,7 @@ var checkInRemembered = map[workCondition]string{
 func (b *Town) conditionOf(id string) workCondition {
 	e := b.Entities[id]
 	c := e.workCondition()
-	if c == doingFine && b.sized() && b.feelsLow(e) {
+	if c == doingFine && b.feelsLow(e) {
 		return shaken
 	}
 	return c
@@ -53,11 +53,10 @@ func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actio
 		return spatialEffect{}, b.walkOverFirst(view, listener)
 	}
 	x := Exchange{Question: checkInQuestion, Condition: b.conditionOf(listener)}
-	if b.ContentVersion < conversationContentVersion {
-		// Existing explicit check-ins predate structured conversation memories.
-		words, reply := b.spokenLines(x)
-		x = Exchange{Words: words, Reply: reply}
-	} else if b.holdsCheckIn(view, listener) {
+
+	// Existing explicit check-ins predate structured conversation memories.
+
+	if b.holdsCheckIn(view, listener) {
 		// Sitting is visible. Someone who can see both people may answer before the person asked.
 		x.Condition, x.Open, x.Words = "", true, b.checkInWords()
 	}
@@ -66,7 +65,7 @@ func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actio
 }
 
 func (b *Town) holdsCheckIn(view Observation, listener string) bool {
-	if b.ContentVersion < answerFirstVersion || !b.Entities[listener].Seated {
+	if !b.Entities[listener].Seated {
 		return false
 	}
 	asker := view.ObserverID
@@ -129,7 +128,7 @@ func (b *Town) checkInAccount(e NotebookEntry, hearer string, confirm bool) stri
 }
 
 func (b *Town) earlyAnswerWords(fact NotebookEntry, owner, speaker string) (string, bool) {
-	if b.ContentVersion < answerFirstVersion || fact.Action != ActionSpeak || fact.Reported == 0 {
+	if fact.Action != ActionSpeak || fact.Reported == 0 {
 		return "", false
 	}
 	cited, ok := b.entryAt(fact.Subject, fact.Reported)
@@ -171,7 +170,7 @@ func (b *Town) ownAnswerJournal(owner string, fact NotebookEntry) string {
 }
 
 func (b *Town) keptOwnAnswer(owner string, fact NotebookEntry) bool {
-	if b.ContentVersion < answerFirstVersion || !fact.Overheard || fact.Condition == "" {
+	if !fact.Overheard || fact.Condition == "" {
 		return false
 	}
 	for _, e := range b.Notebooks[owner] {

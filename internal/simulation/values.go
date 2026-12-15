@@ -69,7 +69,7 @@ func (b *Town) valueList() []Value {
 
 // holds reports whether someone holds a value strongly enough to act on it.
 func (b *Town) holds(id, value string) bool {
-	return b.sized() && b.Entities[id].Values[value] >= heldValue
+	return b.Entities[id].Values[value] >= heldValue
 }
 
 // step is −1, 0 or +1 from the seed.
@@ -81,9 +81,6 @@ func clampValue(v int) int { return min(max(v, -maxValue), maxValue) }
 
 // addValues gives everyone in a new town their values.
 func (b *Town) addValues() {
-	if !b.sized() {
-		return
-	}
 	list := b.valueList()
 	households := map[string]map[string]int{}
 	for _, h := range b.Homes {
@@ -176,7 +173,7 @@ func (b *Town) validValues(id string, e SpatialEntity) error {
 	if e.Values == nil {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor || len(e.Values) == 0 {
+	if e.Kind != Actor || len(e.Values) == 0 {
 		return fmt.Errorf("invalid values for %q", id)
 	}
 	for v, level := range e.Values {

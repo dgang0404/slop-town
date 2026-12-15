@@ -55,7 +55,7 @@ const (
 var moneyPhraseIDs = []string{"money-count", "money-count-none"}
 
 // hasMoney reports whether this town keeps money.
-func (b *Town) hasMoney() bool { return b.sized() && b.MinuteClock }
+func (b *Town) hasMoney() bool { return b.MinuteClock }
 
 func (b *Town) currencyList() []Currency {
 	if b.Content != nil && len(b.Content.Currencies) > 0 {

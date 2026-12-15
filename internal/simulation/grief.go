@@ -31,7 +31,7 @@ import (
 //   - Offering sympathy is a moment of the story for both. Anyone else who
 //     sees them both and is within earshot hears it, as an aside, and a
 //     wait stops for it: “You hear Saffron Fischer tell Oskar Santos, …”.
-func (b *Town) hasGrief() bool { return b.sized() }
+func (b *Town) hasGrief() bool { return true }
 
 // The ways of grieving.
 const (
@@ -243,10 +243,5 @@ func (b *Town) overhearSympathy(event Event) {
 
 // sympathyHeard tells overheard sympathy: the words and the answer.
 func (b *Town) sympathyHeard(e NotebookEntry) string {
-	if b.sized() {
-		return b.sympathyHeardLine(e)
-	}
-	words := b.condoleWords(e.Subject, b.shortName(e.Sympathy))
-	return "You hear " + b.theName(e.Subject) + " tell " + b.theName(e.Target) + ", “" + words + "” " +
-		capitalized(b.theName(e.Target)) + " answers, “" + b.griefReply(e.Subject, e.Target, e.Sympathy) + "”"
+	return b.sympathyHeardLine(e)
 }

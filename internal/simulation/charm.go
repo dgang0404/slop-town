@@ -47,10 +47,6 @@ func startingCharm(difficulty string) int {
 
 // giveCharm sets everyone's starting charm in a new town.
 func (b *Town) giveCharm() {
-	if b.ContentVersion < charmVersion {
-		return
-	}
-
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
@@ -69,18 +65,15 @@ func (b *Town) giveCharm() {
 }
 
 func (b *Town) charmAtLeast(id string, level int) bool {
-	return b.ContentVersion >= charmVersion && b.Entities[id].Charm >= level
+	return b.Entities[id].Charm >= level
 }
 
 // canApologize reports whether the speaker can smooth things over with the
 // listener: charming enough, and the listener's irritation shows.
 func (b *Town) canApologize(view Observation, listener string) bool {
-	if b.sized() {
-		kind := b.expressionKindFor(listener, setJaw)
-		return b.charmAtLeast(view.ObserverID, smoothingLevel) && b.Entities[listener].Irritated > 0 &&
-			kind != "" && kind == b.visibleFaceKind(listener, b.Entities[listener])
-	}
-	return b.charmAtLeast(view.ObserverID, smoothingLevel) && b.Entities[listener].Irritated > 0 && b.sceneExpression(listener, b.Entities[listener]) != ""
+	kind := b.expressionKindFor(listener, setJaw)
+	return b.charmAtLeast(view.ObserverID, smoothingLevel) && b.Entities[listener].Irritated > 0 &&
+		kind != "" && kind == b.visibleFaceKind(listener, b.Entities[listener])
 }
 
 // smoothOver eases the listener's irritation a step after an apology.
@@ -107,7 +100,7 @@ func (b *Town) firstImpression(event Event, firstMeeting bool) {
 
 // practiseCharm counts a friendly line as practice.
 func (b *Town) practiseCharm(e *SpatialEntity, line SpeechLine) {
-	if b.ContentVersion >= charmVersion && friendlyIntents[line.Intent] {
+	if friendlyIntents[line.Intent] {
 		b.practice(&e.Charm, &e.CharmPractice, &e.CharmTick, maxCharm, b.now)
 	}
 }

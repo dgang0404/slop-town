@@ -44,7 +44,7 @@ func (actor *SpatialEntity) recoverEndurance() bool {
 }
 
 func (b *Town) validatePractice(id string, actor SpatialEntity) error {
-	if b.ContentVersion < practiceContentVersion || actor.Kind != Actor {
+	if actor.Kind != Actor {
 		if actor.EnduranceBouts != 0 || actor.WalkedCells != 0 {
 			return fmt.Errorf("unexpected endurance practice for %q", id)
 		}

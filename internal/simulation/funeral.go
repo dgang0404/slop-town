@@ -325,7 +325,7 @@ func (b *Town) reckoningTick() int64 {
 }
 
 func (b *Town) validBurialSighting(owner string, e NotebookEntry) error {
-	if !b.sized() || b.Mystery == nil || e.Target != b.Mystery.Victim || b.Entities[e.Subject].Kind != Actor || e.Target == owner {
+	if b.Mystery == nil || e.Target != b.Mystery.Victim || b.Entities[e.Subject].Kind != Actor || e.Target == owner {
 		return fmt.Errorf("invalid burial sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil

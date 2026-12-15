@@ -11,12 +11,12 @@ import "strconv"
 // without a smile or a wave. Being short with someone still shows.
 // mutedByGrief reports whether a reply voice is too bright for a mourner.
 func (b *Town) mutedByGrief(speaker, voice string) bool {
-	return b.sized() && (voice == "warm" || voice == "chatty") && (b.mourns(speaker) != "" || b.Entities[speaker].Loss.Kind == closedOff)
+	return (voice == "warm" || voice == "chatty") && (b.mourns(speaker) != "" || b.Entities[speaker].Loss.Kind == closedOff)
 }
 
 // griefStillsGesture reports whether a mourner's reply goes without a gesture.
 func (b *Town) griefStillsGesture(speaker, voice string) bool {
-	return b.sized() && voice != "curt" && (b.mourns(speaker) != "" || b.Entities[speaker].Loss.Kind == closedOff)
+	return voice != "curt" && (b.mourns(speaker) != "" || b.Entities[speaker].Loss.Kind == closedOff)
 }
 
 func (b *Town) checksInAfterLoss(speaker, listener string, tick int64) bool {

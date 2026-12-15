@@ -36,7 +36,7 @@ var (
 	ShortLine    = SpeechLine{Topic: "farewell", Intent: shortIntent, Tone: "plain"}
 )
 
-func (b *Town) hasWays() bool { return b.sized() }
+func (b *Town) hasWays() bool { return true }
 
 // A warm speaker, or one softened by loss, may offer comfort for visible distress.
 func (b *Town) canConsole(speaker, listener string) bool {

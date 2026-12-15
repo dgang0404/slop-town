@@ -32,7 +32,7 @@ type letter struct {
 
 func (b *Town) addressOf(person string) string {
 	role, ok := strings.CutPrefix(person, url.PathEscape(b.WorldID)+"/")
-	if !ok || b.ContentVersion < mailContentVersion || b.Entities[person].Kind != Actor {
+	if !ok || b.Entities[person].Kind != Actor {
 		return ""
 	}
 	if role == "player" {

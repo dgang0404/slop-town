@@ -44,7 +44,7 @@ func (b *Town) condoleReply(listener, dead string) string {
 	return b.condoleRelationReply(listener, dead)
 }
 
-func (b *Town) hasManners() bool { return b.sized() }
+func (b *Town) hasManners() bool { return true }
 
 // mourns is whose death this person grieves, or "".
 func (b *Town) mourns(id string) string {

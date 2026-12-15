@@ -29,7 +29,7 @@ const (
 	habitSkip    = "skip"
 )
 
-func (b *Town) mealHabits() bool { return b.sized() }
+func (b *Town) mealHabits() bool { return true }
 
 // earliestBreakfast is the first minute anyone eats breakfast.
 func (b *Town) earliestBreakfast() int64 {

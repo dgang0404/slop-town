@@ -19,9 +19,6 @@ type fearWay struct {
 }
 
 func (b *Town) fearWayOf(id string) fearWay {
-	if !b.sized() {
-		return fearWay{fearTonight, true, true}
-	}
 	nerves := b.startingTrait(id, "nerves")
 	warm := b.startingTrait(id, "warm")
 	careful := b.startingTrait(id, "careful")
@@ -72,7 +69,7 @@ func (b *Town) disposalReady(tick int64) bool {
 }
 
 func (b *Town) quietWith(speaker, listener string, line SpeechLine) bool {
-	if !b.sized() || !b.fears(listener, speaker) || b.fearWayOf(listener).shutsOut {
+	if !b.fears(listener, speaker) || b.fearWayOf(listener).shutsOut {
 		return false
 	}
 	// A first alibi can still be checked, and a confrontation still has its
@@ -83,7 +80,7 @@ func (b *Town) quietWith(speaker, listener string, line SpeechLine) bool {
 
 // FearWayOf describes a person's response for developer tools only.
 func (b *Town) FearWayOf(id string) []string {
-	if !b.sized() || b.Entities[id].Kind != Actor {
+	if b.Entities[id].Kind != Actor {
 		return nil
 	}
 	w := b.fearWayOf(id)

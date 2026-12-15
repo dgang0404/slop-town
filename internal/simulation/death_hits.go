@@ -21,7 +21,7 @@ package simulation
 // in a tired face kept busy, raw grief in a face set hard. Some people's
 // grief doesn't show at all: careful people's more often. Nobody remembers
 // seeing it; it's only how they look.
-func (b *Town) hasDeathHits() bool { return b.sized() }
+func (b *Town) hasDeathHits() bool { return true }
 
 // deathSteps is how many steps the news of a death lowers someone's mood.
 func (b *Town) deathSteps(id, victim string, atHome bool) int {

@@ -28,7 +28,7 @@ var courtshipPhraseIDs = []string{
 // courtshipFree reports whether this grown-up could grow close to someone.
 func (b *Town) courtshipFree(id string) bool {
 	e := b.Entities[id]
-	return b.sized() && e.Kind == Actor && !e.Dead && !b.isChild(id) && e.Partner == "" && !e.Married && len(e.Parents) == 0 &&
+	return e.Kind == Actor && !e.Dead && !b.isChild(id) && e.Partner == "" && !e.Married && len(e.Parents) == 0 &&
 		(b.isTownsfolk(id) || id == b.playerID())
 }
 
@@ -80,9 +80,6 @@ func (b *Town) growClose(id, other string, day int64) {
 // fadeDrawn lets a feeling that has not been met cool, one step after a few
 // days. Careful people hold on longer. This is its own rule, not liking's fade.
 func (b *Town) fadeDrawn(tick int64) {
-	if !b.sized() {
-		return
-	}
 	day := townDay(tick)
 	if day < 2 {
 		return
@@ -211,7 +208,7 @@ func (b *Town) WalkOutSightLine(a, c string) string {
 
 func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (spatialEffect, *actionFailure) {
 	id, other := view.ObserverID, p.Args.Target
-	if !b.sized() || other == "" || other == id {
+	if other == "" || other == id {
 		return spatialEffect{}, b.actionUnavailable("fail-walk-out", "There's nobody here to walk out with.")
 	}
 	if !view.hasTarget(other) || !inReach(actor.Placement.Cell, b.Entities[other].Placement.Cell) {
@@ -239,7 +236,7 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 }
 
 func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spatialEffect {
-	if planned.kind != "" || !b.sized() || !b.isTownsfolk(id) || !b.courtshipFree(id) {
+	if planned.kind != "" || !b.isTownsfolk(id) || !b.courtshipFree(id) {
 		return planned
 	}
 	e := b.Entities[id]
@@ -286,7 +283,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 func (b *Town) walkOutLines(speaker, listener string) []DialogueChoice {
 	// Only once someone is drawn enough. The typed command is always there;
 	// this line must not renumber everyday talk.
-	if !b.sized() || speaker == listener || !b.readyToWalkOut(speaker, listener) {
+	if speaker == listener || !b.readyToWalkOut(speaker, listener) {
 		return nil
 	}
 	return []DialogueChoice{{

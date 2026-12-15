@@ -50,7 +50,7 @@ func (b *Town) dimAt(cell CellPosition) bool {
 	if b.businessAt(cell) != nil {
 		return false
 	}
-	if b.ContentVersion < daylightContentVersion || b.cellAt(cell).SpaceID == b.StreetID {
+	if b.cellAt(cell).SpaceID == b.StreetID {
 		return false
 	}
 	door := b.Entities[url.PathEscape(b.WorldID)+"/door"]

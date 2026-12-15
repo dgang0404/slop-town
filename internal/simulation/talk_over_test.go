@@ -51,10 +51,6 @@ func TestWhoTalksOverThePlayer(t *testing.T) {
 	if b.readinessIn(clerk, []string{guest, clerk, player}) != talkOverLevel || talkOvers(t, b, player, 300) == 0 {
 		t.Fatal(b.readinessIn(clerk, []string{guest, clerk, player}))
 	}
-	b.ContentVersion = expressionsVersion
-	if talkOvers(t, b, player, 300) != 0 {
-		t.Fatal("a version 45 town talked over the player")
-	}
 }
 
 // On seed 42 the player cuts in on the guest at 7:05, which irritates them.

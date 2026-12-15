@@ -14,7 +14,7 @@ import "fmt"
 var graveyardKind = BusinessKind{ID: "graveyard", Name: "graveyard", Job: "sexton", Opens: 8, Closes: 17} // Day hours, leaving the evening to the mystery, as the station does.
 
 // wantsGraveyard reports whether a town being made gets a graveyard.
-func (b *Town) wantsGraveyard() bool { return b.sized() && b.Town != "" && b.allows(ThemeDeath) }
+func (b *Town) wantsGraveyard() bool { return b.Town != "" && b.allows(ThemeDeath) }
 
 // addGraveyard opens the graveyard at the far end of the street, on a row
 // of its own past everyone's homes, so no home or shop moves for it. Its

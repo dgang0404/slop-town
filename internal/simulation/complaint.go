@@ -27,13 +27,13 @@ const (
 
 // complains reports whether this person complains when they start the table's talk.
 func (b *Town) complains(id string) bool {
-	return b.ContentVersion >= complainVersion && b.Entities[id].Irritated > 0
+	return b.Entities[id].Irritated > 0
 }
 
 // tableComplainer is the person at the table the actor heard complain on the
 // last turn, if any.
 func (b *Town) tableComplainer(actor string, members []string) string {
-	if b.ContentVersion < complainVersion || b.now <= 1 {
+	if b.now <= 1 {
 		return ""
 	}
 	notes := b.Notebooks[actor]
@@ -61,9 +61,6 @@ func (b *Town) complaintHearReply() string {
 }
 
 func (b *Town) complaintLines(actor string, members []string) []DialogueChoice {
-	if b.ContentVersion < complainVersion {
-		return nil
-	}
 	var lines []DialogueChoice
 	if who := b.tableComplainer(actor, members); who != "" {
 		line := SpeechLine{Topic: complaintTopic, Intent: hearOutIntent, Tone: "warm", To: who}
@@ -109,9 +106,6 @@ func (b *Town) wearsOn(listener string, tick int64) bool {
 // after the other group feelings, so a worn listener's line replaces the
 // pleasure of being thanked.
 func (b *Town) advanceComplaints(events []Event) {
-	if b.ContentVersion < complainVersion {
-		return
-	}
 	for i, e := range events {
 		x := e.Payload.Dialogue
 		if e.Kind != "actors_conversed" || b.Entities[e.ActorID].Kind != Actor || b.Entities[e.Payload.Target].Kind != Actor {
@@ -176,6 +170,6 @@ func (b *Town) validHeardComplaints(e SpatialEntity) bool {
 	if e.HeardComplaints == 0 && e.HeardComplaintsFade == 0 {
 		return true
 	}
-	return e.Kind == Actor && b.ContentVersion >= complainVersion && e.HeardComplaints > 0 && e.HeardComplaints <= maxFeeling &&
+	return e.Kind == Actor && e.HeardComplaints > 0 && e.HeardComplaints <= maxFeeling &&
 		e.HeardComplaintsFade > 0 && e.HeardComplaintsFade <= b.longestStep(e, b.irritatedStep())
 }

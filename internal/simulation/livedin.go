@@ -16,5 +16,5 @@ const (
 
 // grieving reports whether someone is too low to go out today.
 func (b *Town) grieving(id string) bool {
-	return b.sized() && b.Entities[id].Mood <= -maxMood
+	return b.Entities[id].Mood <= -maxMood
 }

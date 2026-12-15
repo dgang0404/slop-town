@@ -24,11 +24,11 @@ package simulation
 const traitEffectsVersion = 61
 
 func (b *Town) traitHigh(level int) bool {
-	return b.ContentVersion >= traitEffectsVersion && level >= focusedLevel
+	return level >= focusedLevel
 }
 
 func (b *Town) traitLow(level int) bool {
-	return b.ContentVersion >= traitEffectsVersion && level != 0 && level <= calmLevel
+	return level != 0 && level <= calmLevel
 }
 
 func (b *Town) warm(id string) bool      { return b.traitHigh(b.Entities[id].Warm) }

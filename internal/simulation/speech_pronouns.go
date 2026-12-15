@@ -14,9 +14,6 @@ func (b *Town) pronounObject(id string) string {
 }
 
 func (b *Town) savedPronoun(id string, pick func(SpatialEntity) string, fallback string) string {
-	if !b.sized() {
-		return fallback
-	}
 	if got := pick(b.Entities[id]); got != "" {
 		return got
 	}
@@ -52,12 +49,5 @@ func (b *Town) pronounReflexive(id string) string {
 
 // notBreathing is “She isn't breathing” or “They aren't breathing”.
 func (b *Town) notBreathing(id string) string {
-	if b.sized() {
-		return b.notBreathingLine(id)
-	}
-	sub := b.pronounSubject(id)
-	if sub == "they" {
-		return "They aren't breathing"
-	}
-	return capitalized(sub) + " isn't breathing"
+	return b.notBreathingLine(id)
 }

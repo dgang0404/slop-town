@@ -21,7 +21,7 @@ const shortMenuSize = 3
 // ShortChoices is the short list of what to say next, given what has already
 // been said in this conversation, in the full list's order.
 func (b *Town) ShortChoices(speaker, listener string, choices []DialogueChoice, said []SpeechLine) []DialogueChoice {
-	if b == nil || !b.sized() || len(said) == 0 {
+	if b == nil || len(said) == 0 {
 		return choices
 	}
 	type ranked struct {

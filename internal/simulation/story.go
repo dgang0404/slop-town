@@ -93,7 +93,7 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 			everyday = append(everyday, StoryMoment{Beat: Beat{Tick: t, Kind: kind, With: who}, Weight: weight, Mattered: true})
 		}
 	}
-	busy := b.sized() && b.bigTown()
+	busy := b.bigTown()
 	if busy {
 		for _, n := range b.Notebooks[actor] {
 			if n.Subject != actor && n.Reported == 0 && n.isObservation() && n.Action != ActionMove && b.IsSomeone(n.Subject) {
@@ -259,10 +259,8 @@ func (b *Town) dayPart(from, to int64) string {
 	if p := part(from); p == part(to-1) {
 		return p
 	}
-	if b.sized() {
-		return b.mostlyPart(from, to, part) // heard_sympathy.go
-	}
-	return QuietDay
+
+	return b.mostlyPart(from, to, part) // heard_sympathy.go
 }
 
 // partOfDay is the part of the day a tick falls in.

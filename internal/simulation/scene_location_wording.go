@@ -65,7 +65,7 @@ func (b *Town) examineItemOnGroundState(from, to CellPosition) string {
 	if g := b.graveyard(); g != nil && to.FloorID == g.FloorID {
 		return b.fillPhrase("examine-item-on-ground", "on the ground "+location, map[string]string{"location": location}) // Out of doors (graveyard.go).
 	}
-	if b.sized() && b.isFloorCell(to) && b.cellAt(to).SpaceID != b.StreetID {
+	if b.isFloorCell(to) && b.cellAt(to).SpaceID != b.StreetID {
 		return b.fillPhrase("examine-item-on-floor", "on the floor "+location, map[string]string{"location": location}) // mystery_replay.go
 	}
 	return b.fillPhrase("examine-item-on-ground", "on the ground "+location, map[string]string{"location": location})

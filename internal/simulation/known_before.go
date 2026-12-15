@@ -37,9 +37,6 @@ func (b *Town) knownOnStart(id string) bool {
 
 // startKnown gives the player a history with the people in town their level allows.
 func (b *Town) startKnown() {
-	if b.ContentVersion < relationshipContentVersion {
-		return
-	}
 	player := url.PathEscape(b.WorldID) + "/player"
 	var everyone []string
 	for id, e := range b.Entities {

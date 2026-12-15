@@ -7,7 +7,7 @@ import "fmt"
 // abilities from the saved role. Practice towns fix every trait at the
 // middle and every stat at the difficulty.
 func (setup TownSetup) applyPlayerRoleAbilities(b *Town) error {
-	if !b.sized() || b.Town == "" || setup.PlayerRoleAbilities == nil {
+	if b.Town == "" || setup.PlayerRoleAbilities == nil {
 		return nil
 	}
 	id := b.playerID()
@@ -74,7 +74,7 @@ func clampAbility(level, max int) int {
 }
 
 func (b *Town) validatePlayerRoleAbilities() error {
-	if !b.sized() || b.Town == "" {
+	if b.Town == "" {
 		return nil
 	}
 	player := b.Entities[b.playerID()]

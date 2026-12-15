@@ -173,7 +173,7 @@ func (b *Town) openHobbyInvite(speaker, listener, kind string) {
 }
 
 func (b *Town) noteHobbyShare(event Event) {
-	if !b.sized() || event.Kind != "actors_conversed" {
+	if event.Kind != "actors_conversed" {
 		return
 	}
 	line := event.Payload.Dialogue.Statement
@@ -208,7 +208,7 @@ func (b *Town) noteHobbyShare(event Event) {
 }
 
 func (b *Town) hobbyLines(speaker, listener string) []DialogueChoice {
-	if !b.sized() || speaker == listener || !b.Entities[listener].aware() {
+	if speaker == listener || !b.Entities[listener].aware() {
 		return nil
 	}
 	s := b.Entities[speaker].Share
@@ -258,9 +258,6 @@ func (b *Town) hobbyHeardLine(event Event) string {
 // hobbyShareTurn is one townsfolk's chance, once in an afternoon or evening,
 // to speak to someone in reach whose practice they saw.
 func (b *Town) hobbyShareTurn(id string, tick int64) spatialEffect {
-	if !b.sized() {
-		return spatialEffect{}
-	}
 	e := b.Entities[id]
 	if (len(e.Hobbies) == 0 && len(b.Notebooks[id]) == 0) || !e.aware() || e.HeldUntil > 0 || b.onShift(id) || e.Share.Meet > tick || e.Share.Open {
 		return spatialEffect{}
@@ -417,9 +414,6 @@ func (b *Town) resolveHobbyMeet(a, c string, tick int64) spatialEffect {
 }
 
 func (b *Town) applyHobbyMeetings(primary Event, events []Event, clock *Timeline) ([]Event, error) {
-	if !b.sized() {
-		return events, nil
-	}
 	tick := clock.Tick()
 	b.expireHobbyAsks(tick)
 	for _, pair := range b.hobbyPairsDue(tick) {
@@ -442,7 +436,7 @@ func (b *Town) validHobbyShare(id string, e SpatialEntity) error {
 		return nil
 	}
 	placeOK := s.Place == "" || strings.HasPrefix(s.Place, "home:") || strings.HasPrefix(s.Place, "floor:")
-	if !b.sized() || e.Kind != Actor || s.Who == "" || s.Who == id || b.Entities[s.Who].Kind != Actor ||
+	if e.Kind != Actor || s.Who == "" || s.Who == id || b.Entities[s.Who].Kind != Actor ||
 		!slices.Contains(hobbyKinds[:], s.Kind) || s.Meet < 0 || s.Day < 0 || !placeOK {
 		return fmt.Errorf("invalid hobby share for %q", id)
 	}

@@ -17,7 +17,7 @@ import "maps"
 // coolTo makes id like toward a step less, never below nothing.
 func (b *Town) coolTo(id, toward string) {
 	e := b.Entities[id]
-	if b.ContentVersion < witnessReactsVersion || e.Affection[toward] == 0 {
+	if e.Affection[toward] == 0 {
 		return
 	}
 	next := maps.Clone(e.Affection)
@@ -36,7 +36,7 @@ func (b *Town) coolTo(id, toward string) {
 // witnessFindsOut is the named witness learning, by being asked, that the
 // rumor at this asker's sequence used their name for something they didn't see.
 func (b *Town) witnessFindsOut(witness string, rumor NotebookEntry) {
-	if b.ContentVersion < witnessReactsVersion || rumor.Witness != witness {
+	if rumor.Witness != witness {
 		return
 	}
 	if heard, ok := b.entryAt(witness, rumor.SourceSequence); ok && heard.Witness == witness {

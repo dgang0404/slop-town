@@ -23,9 +23,6 @@ var quietSoundPhraseIDs = []string{"listen-quiet"}
 
 // quietSounds are the quiet sounds this listener catches at this tick.
 func (b *Town) quietSounds(listener string, tick int64) []string {
-	if !b.sized() {
-		return nil
-	}
 	at := b.Entities[listener].Placement.Cell
 	var lines []string
 	for _, ref := range slices.Sorted(maps.Keys(b.Entities)) {

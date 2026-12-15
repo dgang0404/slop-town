@@ -25,7 +25,7 @@ func stepCost(level, dir int) int {
 
 // spokeUp is the experience for replying to a group while introverted.
 func (b *Town) spokeUp(id string, circle []string, answered bool) int {
-	if b.ContentVersion < growthVersion || b.Entities[id].Outgoing == 0 || b.readinessIn(id, circle) > introvertedLevel {
+	if b.Entities[id].Outgoing == 0 || b.readinessIn(id, circle) > introvertedLevel {
 		return 0
 	}
 	if answered {
@@ -37,16 +37,13 @@ func (b *Town) spokeUp(id string, circle []string, answered bool) int {
 // breaksSilence is whether the readiest introvert at a quiet table speaks up
 // anyway to say nothing comes to mind. The chance is their readiness out of ten.
 func (b *Town) breaksSilence(id string, circle []string) bool {
-	if b.ContentVersion < growthVersion {
-		return false
-	}
 	return int(seededSample(b.Seed, "break-silence/"+id, uint64(b.now))%maxOutgoing) < b.readinessIn(id, circle)
 }
 
 // lean adds experience and moves the level when it is enough.
 func (b *Town) lean(id string, points int) {
 	e := b.Entities[id]
-	if b.ContentVersion < growthVersion || e.Kind != Actor || e.Outgoing == 0 || points == 0 {
+	if e.Kind != Actor || e.Outgoing == 0 || points == 0 {
 		return
 	}
 	e.Leaning += points
@@ -70,9 +67,6 @@ func (b *Town) lean(id string, points int) {
 
 // advanceGrowth applies this turn's experience.
 func (b *Town) advanceGrowth(events []Event) {
-	if b.ContentVersion < growthVersion {
-		return
-	}
 	for _, e := range events {
 		switch e.Kind {
 		case "actors_conversed":
@@ -104,7 +98,7 @@ func (b *Town) validateGrowth(id string, e SpatialEntity, start int) error {
 	if e.Leaning == 0 && e.Grown == 0 {
 		return nil
 	}
-	if b.ContentVersion < growthVersion || e.Kind != Actor || e.Outgoing == 0 || start+e.Grown != e.Outgoing {
+	if e.Kind != Actor || e.Outgoing == 0 || start+e.Grown != e.Outgoing {
 		return fmt.Errorf("invalid growth for %q", id)
 	}
 	if (e.Leaning > 0 && (e.Outgoing == maxOutgoing || e.Leaning >= stepCost(e.Outgoing, 1))) ||

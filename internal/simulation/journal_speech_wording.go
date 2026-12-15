@@ -30,7 +30,7 @@ func JournalSpeechLines(b *Town, s JournalSpeech) []string {
 			openVars[k], closeVars[k] = v, v
 		}
 		opening := b.fillPeoplePhrase(openID, openFallback, openVars)
-		if b.sized() && closeID == "journal-i-replied" && s.Reply == "" {
+		if closeID == "journal-i-replied" && s.Reply == "" {
 			return []string{opening} // The visitor asked, but the player moved on.
 		}
 		return []string{opening, b.fillPeoplePhrase(closeID, closeFallback, closeVars)}
@@ -96,7 +96,7 @@ func JournalSpeechLines(b *Town, s JournalSpeech) []string {
 	case s.IStarted:
 		return pair("journal-said-to", "I said to the "+s.With+", “"+s.Words+"”",
 			"journal-reply-with", b.theWhoCap(s.With)+" replied, “"+s.Reply+"”", nil)
-	case s.Asked && b.sized():
+	case s.Asked:
 		return pair("journal-asked-me", b.theWhoCap(s.With)+" asked me, “"+s.Words+"”",
 			"journal-i-replied", "I replied, “"+s.Reply+"”", nil) // An officer come to a shout (alarm.go).
 	default:

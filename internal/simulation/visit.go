@@ -12,9 +12,6 @@ package simulation
 // letIn lets a knocker into a home whose door they knocked on, if someone
 // who knows them is in.
 func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
-	if !b.sized() {
-		return
-	}
 	home, ok := b.homeBehind(door)
 	if !ok || home.livesIn(knocker) {
 		return
@@ -29,7 +26,7 @@ func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 			return
 		}
 		if !b.isTownsfolk(knocker) && !b.recognizes(id, knocker) {
-			if b.sized() && b.isTownsfolk(id) {
+			if b.isTownsfolk(id) {
 				// A stranger at the door: they step out to see who it is,
 				// and stay a few minutes to talk (talk_pause.go).
 				host.Placement.Cell, host.Seated, host.HiddenBehind = home.Outside, false, ""
@@ -46,7 +43,7 @@ func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 		effect.entity = actor
 		effect.payload.Destination = home.Entry
 		effect.message += "\n" + capitalize(b.called(id)) + " opens the door and lets you in."
-		if b.sized() && b.isTownsfolk(id) {
+		if b.isTownsfolk(id) {
 			host.PausedUntil = b.now + talkPause // A host stays with the visitor they let in (depth.go).
 			b.Entities[id] = host
 		}

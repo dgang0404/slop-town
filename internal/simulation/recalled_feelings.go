@@ -16,9 +16,6 @@ import "fmt"
 // It brings back none to two steps. At none, the memory is told without
 // stirring them. Older towns bring back one step for everyone.
 func (b *Town) recallSteps(id string, m KeptMemory) int {
-	if !b.sized() {
-		return 1
-	}
 	steps := 1
 	if m.Strength >= 4 {
 		steps++

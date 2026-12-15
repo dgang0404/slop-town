@@ -153,9 +153,6 @@ func (b *Town) packListPhraseIDs() []string {
 }
 
 func (b *Town) optionalContentPhraseIDs() map[string]bool {
-	if !b.sized() {
-		return nil
-	}
 	optional := map[string]bool{}
 	for _, id := range b.contentPackPhraseIDs() {
 		optional[id] = true

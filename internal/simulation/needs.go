@@ -69,7 +69,7 @@ var needFeelings = map[string]PerceptionKind{
 	needFamily: WantFamily, needEasy: WantEase, needWork: WantWork,
 }
 
-func (b *Town) hasNeeds() bool { return b.sized() }
+func (b *Town) hasNeeds() bool { return true }
 
 // hasFamily reports whether someone has a partner or lives with anyone.
 func (b *Town) hasFamily(id string) bool {

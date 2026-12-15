@@ -31,7 +31,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	if clock == nil || b.WorldID != world || b.Seed != clock.seed || clock.draws["geography"] != 1 {
 		return nil, fmt.Errorf("bakery does not match the committed world and clock")
 	}
-	if b.GeneratorVersion >= 2 && (b.ContentVersion < phoneContentVersion || clock.draws["furnishing"] != 5) {
+	if b.GeneratorVersion >= 2 && (clock.draws["furnishing"] != 5) {
 		return nil, fmt.Errorf("invalid furnished bakery version or stream")
 	}
 	if b.Mystery != nil && b.Mystery.FearTick > clock.Tick() {
@@ -56,63 +56,62 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 			return nil, fmt.Errorf("invalid workroom supply order")
 		}
 	}
-	if b.ContentVersion >= secondTableVersion && !b.validSecondTable(prefix) {
+	if !b.validSecondTable(prefix) {
 		return nil, fmt.Errorf("missing second table")
 	}
 	starts := map[string]int{}
-	if b.ContentVersion >= outgoingVersion {
-		for _, role := range tableRoles {
-			start := seededOutgoing(seededSample(b.Seed, "confidence/"+role, 0))
-			if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown || clock.draws["confidence/"+role] != 1 {
-				return nil, fmt.Errorf("invalid outgoing level for the %s", role)
-			}
-			starts[prefix+role] = start
+
+	for _, role := range tableRoles {
+		start := seededOutgoing(seededSample(b.Seed, "confidence/"+role, 0))
+		if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown || clock.draws["confidence/"+role] != 1 {
+			return nil, fmt.Errorf("invalid outgoing level for the %s", role)
 		}
-		// The player starts in the middle of the scale from tableWaysVersion,
-		// unless a sized town drew their outgoing from the seed.
-		want := 0
-		if b.ContentVersion >= tableWaysVersion {
-			want = middleOutgoing
-			if b.sized() && b.Town != "" {
-				if start := b.Entities[prefix+"player"].OutgoingStart; start != 0 {
-					want = start
-				}
-			}
-		}
-		if b.Entities[prefix+"player"].Outgoing != want+b.Entities[prefix+"player"].Grown {
-			return nil, fmt.Errorf("invalid outgoing level for the player")
-		}
-		starts[prefix+"player"] = want
-		if b.ContentVersion >= workerOutgoingVersion {
-			for _, post := range b.staffPosts() {
-				role := post.LocalID()
-				start := b.workerOutgoing(role)
-				if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown {
-					return nil, fmt.Errorf("invalid outgoing level for the %s", role)
-				}
-				starts[prefix+role] = start
-			}
+		starts[prefix+role] = start
+	}
+	// The player starts in the middle of the scale from tableWaysVersion,
+	// unless a sized town drew their outgoing from the seed.
+	want := 0
+
+	want = middleOutgoing
+	if b.Town != "" {
+		if start := b.Entities[prefix+"player"].OutgoingStart; start != 0 {
+			want = start
 		}
 	}
+
+	if b.Entities[prefix+"player"].Outgoing != want+b.Entities[prefix+"player"].Grown {
+		return nil, fmt.Errorf("invalid outgoing level for the player")
+	}
+	starts[prefix+"player"] = want
+
+	for _, post := range b.staffPosts() {
+		role := post.LocalID()
+		start := b.workerOutgoing(role)
+		if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown {
+			return nil, fmt.Errorf("invalid outgoing level for the %s", role)
+		}
+		starts[prefix+role] = start
+	}
+
 	for id, e := range b.Entities {
 		if err := b.validateGrowth(id, e, starts[id]); err != nil {
 			return nil, err
 		}
 	}
-	if b.ContentVersion >= phoneContentVersion && (b.Entities[prefix+"street-phone"].Kind != Telephone || b.Entities[prefix+"bakery-phone"].Kind != Telephone) {
+	if b.Entities[prefix+"street-phone"].Kind != Telephone || b.Entities[prefix+"bakery-phone"].Kind != Telephone {
 		return nil, fmt.Errorf("missing telephone")
 	}
-	if b.ContentVersion >= plantContentVersion {
-		if b.Entities[prefix+"mint"].Kind != Planter {
-			return nil, fmt.Errorf("missing mint planter")
-		}
-		for id, e := range b.Entities {
-			if e.Kind == Planter && !e.Growth.valid(clock.Tick(), b.leafDelay(id), b.regrowthDelay(id), b.ContentVersion >= regrowthContentVersion) {
-				return nil, fmt.Errorf("invalid saved growth for %q", id)
-			}
+
+	if b.Entities[prefix+"mint"].Kind != Planter {
+		return nil, fmt.Errorf("missing mint planter")
+	}
+	for id, e := range b.Entities {
+		if e.Kind == Planter && !e.Growth.valid(clock.Tick(), b.leafDelay(id), b.regrowthDelay(id), true) {
+			return nil, fmt.Errorf("invalid saved growth for %q", id)
 		}
 	}
-	if b.ContentVersion >= notebookContentVersion && !b.usesCatalogJobs() {
+
+	if !b.usesCatalogJobs() {
 		porter := b.Entities[b.firstWorker("porter")]
 		if porter.Kind != Actor || !b.isFloorCell(porter.Placement.Cell) {
 			return nil, fmt.Errorf("invalid saved porter")
@@ -124,7 +123,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	if err := b.validateNotebooks(clock.Tick()); err != nil {
 		return nil, err
 	}
-	if b.ContentVersion >= residentContentVersion && !b.usesCatalogJobs() {
+	if !b.usesCatalogJobs() {
 		baker := b.Entities[b.firstWorker("baker")]
 		if baker.Kind != Actor || !b.isFloorCell(baker.Placement.Cell) {
 			return nil, fmt.Errorf("invalid saved baker")
@@ -132,11 +131,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	}
 	required := map[string]EntityKind{"player": Actor, "door": Door}
 	if b.SupplyHolder == "" {
-		if b.sized() {
-			return nil, fmt.Errorf("missing supply holder")
-		}
-		required["crate"] = Container
-		required["spoon"] = Item
+		return nil, fmt.Errorf("missing supply holder")
 	} else if b.SupplyHolder != prefix+"object-1" || b.Entities[b.SupplyHolder].Kind != Container || b.Entities[b.startingUtensilID()].Kind != Item {
 		return nil, fmt.Errorf("invalid supply holder")
 	}

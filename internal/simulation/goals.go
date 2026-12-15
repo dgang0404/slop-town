@@ -110,7 +110,7 @@ func (b *Town) goalList() []Goal {
 	return goals
 }
 
-func (b *Town) hasGoals() bool { return b.sized() }
+func (b *Town) hasGoals() bool { return true }
 
 // goalOf is someone's goal, if they have one.
 func (b *Town) goalOf(id string) (Goal, bool) {
@@ -126,7 +126,7 @@ func (b *Town) goalOf(id string) (Goal, bool) {
 }
 
 func (b *Town) catalogGoal(g Goal) Goal {
-	if !b.sized() || b.Phrases == nil {
+	if b.Phrases == nil {
 		return g
 	}
 	g.Hope = b.phrase("goal-"+g.ID+"-hope", g.Hope)

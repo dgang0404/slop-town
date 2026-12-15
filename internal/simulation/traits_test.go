@@ -80,11 +80,6 @@ func TestNervesSetHowLongFeelingsLast(t *testing.T) {
 			t.Fatal("embarrassment", nerves, got)
 		}
 	}
-	old := *b
-	old.ContentVersion = fadeVersion
-	if got := old.irritatedStepFor(SpatialEntity{Kind: Actor, Nerves: 10}); got != 6*60 {
-		t.Fatal("nerves counted before their version", got)
-	}
 }
 
 // A focused person stays irritated longer after being talked over than a

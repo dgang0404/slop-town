@@ -269,7 +269,7 @@ func (b *Town) validSideStreets(doors map[CellPosition]bool) error {
 	if len(b.SideStreets) == 0 {
 		return nil
 	}
-	if !b.sized() || b.streetRows() != mainStreetRows {
+	if b.streetRows() != mainStreetRows {
 		return fmt.Errorf("side streets in a town that doesn't need them")
 	}
 	names := map[string]bool{b.Street: true}

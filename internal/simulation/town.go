@@ -255,8 +255,7 @@ func (b *Town) validTown() error {
 		return nil
 	}
 	least, most := populationRange(b.Town)
-	if least == 0 || !b.sized() || b.Population < least || b.Population > most ||
-		(!b.sized() && len(b.Homes) != b.townsfolkCount()) {
+	if least == 0 || b.Population < least || b.Population > most {
 		return fmt.Errorf("invalid town")
 	}
 	if b.Town != TownCustom {
@@ -274,7 +273,7 @@ func (b *Town) validTown() error {
 		names[e.Name] = true
 	}
 	lives := map[string]int{}
-	for n, h := range b.Homes {
+	for _, h := range b.Homes {
 		id := h.Owner
 		kind := apartmentHome
 		cast := b.castHome(&h)
@@ -284,10 +283,6 @@ func (b *Town) validTown() error {
 			}
 		} else if (h.Post != CellPosition{}) {
 			return fmt.Errorf("invalid home for %q", id)
-		} else if !b.sized() {
-			if id != b.TownsfolkID(n+1) || len(h.Members) != 0 {
-				return fmt.Errorf("invalid home %d", n+1)
-			}
 		} else {
 			members := h.household()
 			if len(h.Members) == 1 || !slices.IsSortedFunc(members, b.byTownsfolkNumber) || members[0] != id {

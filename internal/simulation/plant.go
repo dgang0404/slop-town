@@ -55,7 +55,7 @@ func (g plantGrowth) valid(tick, leafDelay, regrowthDelay int64, regrowth bool) 
 
 func (b *Town) water(actor SpatialEntity, ref string) (spatialEffect, *actionFailure) {
 	plant := b.Entities[ref]
-	if b.ContentVersion < plantContentVersion || plant.Kind != Planter {
+	if plant.Kind != Planter {
 		return spatialEffect{}, b.targetUnavailable()
 	}
 	if !inReach(actor.Placement.Cell, plant.Placement.Cell) {
@@ -78,13 +78,13 @@ func sprigID(planter string, harvest int) string {
 
 func (b *Town) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 	plant := b.Entities[ref]
-	if b.ContentVersion < harvestContentVersion || plant.Kind != Planter {
+	if plant.Kind != Planter {
 		return spatialEffect{}, b.targetUnavailable()
 	}
 	if !inReach(b.Entities[actorID].Placement.Cell, plant.Placement.Cell) {
 		return spatialEffect{}, b.walkOverTo(ref)
 	}
-	switch plant.Growth.condition(b.ContentVersion >= regrowthContentVersion) {
+	switch plant.Growth.condition(true) {
 	case clippedStems:
 		return spatialEffect{}, b.actionFail("already_in_state", "fail-stems-only", "Only clipped stems remain.")
 	case newLeaves:
@@ -92,16 +92,14 @@ func (b *Town) harvest(actorID, ref string) (spatialEffect, *actionFailure) {
 			return spatialEffect{}, failure
 		}
 		count := plant.Growth.HarvestCount + 1
-		if b.ContentVersion >= regrowthContentVersion {
-			if count > 2 {
-				return spatialEffect{}, b.actionFail("already_in_state", "fail-stems-only", "Only clipped stems remain.")
-			}
-			plant.Growth.HarvestCount = count
-			plant.Growth.Harvested = true
-			plant.Growth.NewLeaves = false
-		} else {
-			plant.Growth.Harvested = true
+
+		if count > 2 {
+			return spatialEffect{}, b.actionFail("already_in_state", "fail-stems-only", "Only clipped stems remain.")
 		}
+		plant.Growth.HarvestCount = count
+		plant.Growth.Harvested = true
+		plant.Growth.NewLeaves = false
+
 		return spatialEffect{kind: "plant_harvested", payload: EventPayload{Target: ref, ItemID: sprigID(ref, count), HolderID: actorID},
 			entityID: ref, entity: plant, message: b.harvestMintSprigMessage(plant.Name)}, nil
 	default:
@@ -130,7 +128,7 @@ func (b *Town) advancePlants(events []Event) []Event {
 			due = append(due, unfold{id: id})
 			continue
 		}
-		if b.ContentVersion >= regrowthContentVersion && g.HarvestCount == 1 && g.HarvestTick > 0 &&
+		if g.HarvestCount == 1 && g.HarvestTick > 0 &&
 			turn.Tick-g.HarvestTick >= b.regrowthDelay(id) {
 			due = append(due, unfold{id: id, regrown: true})
 		}
@@ -197,9 +195,6 @@ func (condition PlantCondition) appearance(name string) (label, glyph, state str
 }
 
 func (b *Town) plantConditionAppearance(condition PlantCondition, name string) (label, glyph, state string) {
-	if !b.sized() {
-		return condition.appearance(name)
-	}
 	switch condition {
 	case clippedStems:
 		label = b.fillPhrase("plant-label-clipped", name+clippedStemsLabel, map[string]string{"name": name})
@@ -217,11 +212,5 @@ func (b *Town) plantConditionAppearance(condition PlantCondition, name string) (
 }
 
 func (b *Town) spatialEntityAppearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
-	if b.sized() {
-		return b.catalogEntityAppearance(e, regrowth)
-	}
-	if e.Kind == Planter {
-		return b.plantConditionAppearance(e.Growth.condition(regrowth), e.Name)
-	}
-	return appearance(e, regrowth)
+	return b.catalogEntityAppearance(e, regrowth)
 }

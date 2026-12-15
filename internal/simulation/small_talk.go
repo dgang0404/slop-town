@@ -72,7 +72,7 @@ func (b *Town) talkSpot(id, other string) bool {
 // smallTalk is a townsperson with nothing else to do this minute starting a
 // chat, perhaps, or going over to the one they meant to chat with.
 func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned spatialEffect) spatialEffect {
-	if planned.kind != "" || !b.sized() || !b.smallTalkFree(id, tick) {
+	if planned.kind != "" || !b.smallTalkFree(id, tick) {
 		return planned
 	}
 	e := b.Entities[id]
@@ -187,7 +187,7 @@ func (b *Town) validSmallTalk(id string, e SpatialEntity) error {
 	}
 	player := b.playerID()
 	listener := func(who string) bool { return who == player || b.isTownsfolk(who) }
-	if !b.sized() || !listener(id) || id == player && e.SmallTalkWith != "" {
+	if !listener(id) || id == player && e.SmallTalkWith != "" {
 		return fmt.Errorf("invalid small talk for %q", id)
 	}
 	for other, tick := range e.SmallTalked {
@@ -218,7 +218,7 @@ const (
 // sawTogether reports whether id has something new to mention to other,
 // seen since their chat at last while the two stayed in the same place.
 func (b *Town) sawTogether(id, other string, last, tick int64) bool {
-	if !b.sized() || tick-last > togetherFor {
+	if tick-last > togetherFor {
 		return false
 	}
 	if tick-last < int64(togetherMin)+int64(seededSample(b.Seed, "smalltalk/together/"+id, 0)%(togetherMax-togetherMin+1)) {

@@ -36,7 +36,7 @@ func (b *Town) visiting(speaker, listener string, tick int64) bool {
 // half hour for each visitor.
 func (b *Town) visitWarmth(e Event) {
 	speaker, listener := e.ActorID, e.Payload.Target
-	if !b.sized() || speaker == listener || b.Entities[listener].Kind != Actor || !b.visiting(speaker, listener, e.Tick) {
+	if speaker == listener || b.Entities[listener].Kind != Actor || !b.visiting(speaker, listener, e.Tick) {
 		return
 	}
 	if b.hasGrief() && b.mourns(listener) != "" && b.griefWay(listener) == griefRaw {
@@ -76,7 +76,7 @@ func (b *Town) validVisitWarmth(id string, e SpatialEntity) error {
 	if len(e.VisitWarmed) == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor {
+	if e.Kind != Actor {
 		return fmt.Errorf("invalid visit warmth for %q", id)
 	}
 	for other, tick := range e.VisitWarmed { // The tick each visitor last tried.

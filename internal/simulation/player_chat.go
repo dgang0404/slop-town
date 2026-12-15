@@ -7,7 +7,7 @@ var playerChatPhraseIDs = []string{"chat-hello", "chat-introduce", "chat-news"}
 // A walk or a timed wait is one command spread over many turns. Passers-by
 // can still stop it normally. A single step or a plain wait leaves room to talk.
 func (b *Town) chatListener(actor string, p Proposal, tick int64) string {
-	if !b.sized() || actor != b.playerID() {
+	if actor != b.playerID() {
 		return ""
 	}
 	switch p.Action {

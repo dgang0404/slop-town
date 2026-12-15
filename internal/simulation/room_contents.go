@@ -18,7 +18,7 @@ func (b *Town) ensurePrepCell() {
 }
 
 func (b *Town) addBusinessRoomFixtures(setup TownSetup, clock *Timeline) error {
-	if !b.sized() || setup.RoomFixtures == nil || clock == nil {
+	if setup.RoomFixtures == nil || clock == nil {
 		return nil
 	}
 	for i := range b.Businesses {
@@ -49,12 +49,11 @@ func (b *Town) placeRoomFixture(id string, fixture catalog.RoomFixture, cell Cel
 		return fmt.Errorf("unknown fixture entity kind %q", fixture.EntityKind)
 	}
 	e := SpatialEntity{Name: fixture.Name, Kind: kind, Placement: Placement{Cell: cell}, CloseDetail: fixture.CloseDetail}
-	if b.sized() {
-		e.SubtleDetail = fixture.Subtle
-	}
-	if b.sized() {
-		e.QuietSound = fixture.Quiet
-	}
+
+	e.SubtleDetail = fixture.Subtle
+
+	e.QuietSound = fixture.Quiet
+
 	b.Entities[id] = e
 	return nil
 }
@@ -66,11 +65,11 @@ func (b *Town) validBenchPlacement(id string, e SpatialEntity) bool {
 	if e.Placement.Cell == b.PrepCell {
 		return id == url.PathEscape(b.WorldID)+"/prep-bench"
 	}
-	if b.sized() {
-		if bz := b.businessAt(e.Placement.Cell); bz != nil {
-			return id == bz.FloorID+"/counter"
-		}
+
+	if bz := b.businessAt(e.Placement.Cell); bz != nil {
+		return id == bz.FloorID+"/counter"
 	}
+
 	return false
 }
 

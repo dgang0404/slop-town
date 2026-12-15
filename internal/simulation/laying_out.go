@@ -194,7 +194,7 @@ func (b *Town) carriedPhrase(fact NotebookEntry, me, you string) string {
 }
 
 func (b *Town) validCarriedSighting(owner string, e NotebookEntry) error {
-	if !b.sized() || b.Mystery == nil || e.Target != b.Mystery.Victim || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target == owner {
+	if b.Mystery == nil || e.Target != b.Mystery.Victim || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target == owner {
 		return fmt.Errorf("invalid carried sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil

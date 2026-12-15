@@ -42,7 +42,7 @@ func residentFurnishing(kind string) (string, map[string][2]int, bool) {
 
 func (b *Town) addHomeFurnishings(setup TownSetup, clock *Timeline) error {
 	h := b.Home
-	if h == nil || !b.sized() || setup.RoomFixtures == nil || clock == nil {
+	if h == nil || setup.RoomFixtures == nil || clock == nil {
 		return nil
 	}
 	cells, ok := homeFixtureCells[h.Kind]
@@ -54,7 +54,7 @@ func (b *Town) addHomeFurnishings(setup TownSetup, clock *Timeline) error {
 
 // addTownsfolkFurnishings furnishes every townsperson's flat.
 func (b *Town) addTownsfolkFurnishings(setup TownSetup, clock *Timeline) error {
-	if !b.sized() || setup.RoomFixtures == nil || clock == nil {
+	if setup.RoomFixtures == nil || clock == nil {
 		return nil
 	}
 	for i := range b.Homes {
@@ -95,20 +95,19 @@ func (b *Town) furnishHome(setup TownSetup, clock *Timeline, h *Home, location, 
 
 // validHomeFurnishing is whether a fixed piece belongs on a home's floor.
 func (b *Town) validHomeFurnishing(id string, e SpatialEntity) bool {
-	if b.sized() {
-		for _, h := range b.Homes {
-			_, cells, ok := residentFurnishing(h.Kind)
-			if ok && e.Placement.Cell.FloorID == h.FloorID && strings.HasPrefix(id, h.FloorID+"/") {
-				for _, at := range cells {
-					if e.Placement.Cell.X == at[0] && e.Placement.Cell.Y == at[1] {
-						return true
-					}
+	for _, h := range b.Homes {
+		_, cells, ok := residentFurnishing(h.Kind)
+		if ok && e.Placement.Cell.FloorID == h.FloorID && strings.HasPrefix(id, h.FloorID+"/") {
+			for _, at := range cells {
+				if e.Placement.Cell.X == at[0] && e.Placement.Cell.Y == at[1] {
+					return true
 				}
 			}
 		}
 	}
+
 	h := b.Home
-	if !b.sized() || h == nil || e.Placement.Cell.FloorID != h.FloorID || !strings.HasPrefix(id, h.FloorID+"/") {
+	if h == nil || e.Placement.Cell.FloorID != h.FloorID || !strings.HasPrefix(id, h.FloorID+"/") {
 		return false
 	}
 	for _, at := range homeFixtureCells[h.Kind] {

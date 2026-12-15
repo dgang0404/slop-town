@@ -40,10 +40,6 @@ func startingCoordination(difficulty string) int {
 
 // giveCoordination sets everyone's starting coordination in a new town.
 func (b *Town) giveCoordination() {
-	if b.ContentVersion < coordinationVersion {
-		return
-	}
-
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
@@ -63,7 +59,7 @@ func (b *Town) giveCoordination() {
 
 // stealthShift is how much a taker's coordination moves their stealth.
 func (b *Town) stealthShift(e SpatialEntity) int {
-	if b.ContentVersion < coordinationVersion || e.Coordination == 0 {
+	if e.Coordination == 0 {
 		return 0
 	}
 	return stealthPerLevel * (e.Coordination - middleCoordination)
@@ -71,7 +67,7 @@ func (b *Town) stealthShift(e SpatialEntity) int {
 
 // setsDownQuietly reports whether someone puts a thing down without its clatter.
 func (b *Town) setsDownQuietly(e SpatialEntity, item SpatialEntity) bool {
-	return b.ContentVersion >= coordinationVersion && e.Coordination >= deftLevel && item.DropSound != ""
+	return e.Coordination >= deftLevel && item.DropSound != ""
 }
 
 // fineWork counts a discreet take or a harvest as practice.
@@ -80,9 +76,6 @@ func (b *Town) setsDownQuietly(e SpatialEntity, item SpatialEntity) bool {
 // by the same once-an-hour rule, for anyone who kneads. Lending a hand asks
 // for both (lend_a_hand.go), so kneading alone can build up to either.
 func (b *Town) fineWork(actorID string, tick int64) {
-	if b.ContentVersion < coordinationVersion {
-		return
-	}
 	e := b.Entities[actorID]
 	b.practice(&e.Coordination, &e.CoordinationPractice, &e.CoordinationTick, maxCoordination, tick)
 	b.Entities[actorID] = e

@@ -30,7 +30,7 @@ var optionalMoments = map[string][]string{
 }
 
 func (b *Town) mysteryLawOn() bool {
-	return b.sized() && b.Mystery != nil && b.station() != nil
+	return b.Mystery != nil && b.station() != nil
 }
 
 // mysteryOver reports whether the mystery has ended any way.
@@ -152,9 +152,7 @@ func (b *Town) validMysteryLaw() bool {
 	if m == nil {
 		return true
 	}
-	if !b.sized() && (m.Outcome != "" || m.OwningUp || m.FoundTick != 0) {
-		return false
-	}
+
 	if !b.validLayingOut() || !b.validFuneral() {
 		return false
 	}

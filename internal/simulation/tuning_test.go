@@ -19,10 +19,6 @@ func TestHigherLevelsTakeLonger(t *testing.T) {
 	if total != 35 || b.sessionsFor(1) != 2 {
 		t.Fatal(total, b.sessionsFor(1))
 	}
-	b.ContentVersion = workOutcomesVersion
-	if b.sessionsFor(9) != strengthSessions {
-		t.Fatal("an older town's pace changed")
-	}
 	// A level 9 stat with eight sessions is valid, one with nine isn't.
 	b = fullFeelingsTown(t, 42).town
 	withTraits(b, "town/player", func(e *SpatialEntity) { e.Strength, e.StrengthPractice = 9, 8 })

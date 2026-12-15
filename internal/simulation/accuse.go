@@ -52,7 +52,7 @@ const (
 func (b *Town) accuse(view Observation, actor SpatialEntity, args ActionArgs) (spatialEffect, *actionFailure) {
 	m := b.Mystery
 	switch {
-	case !b.sized() || m == nil || !m.Found:
+	case m == nil || !m.Found:
 		return spatialEffect{}, b.actionUnavailable("fail-accuse-nothing", "There's nothing to accuse anyone of.")
 	case m.Solved != "" || m.Escaped || m.Outcome != "":
 		return spatialEffect{}, b.actionUnavailable("fail-accuse-ended", "It's over now.")
@@ -152,7 +152,7 @@ func (b *Town) validAccusations() error {
 	if m == nil || (m.Solved == "" && !m.Escaped && len(m.Wrong) == 0) {
 		return nil
 	}
-	if !b.sized() || !m.Found || (m.Solved != "" && m.Escaped) || (m.Solved != "" && b.Entities[m.Solved].Kind != Actor) {
+	if !m.Found || (m.Solved != "" && m.Escaped) || (m.Solved != "" && b.Entities[m.Solved].Kind != Actor) {
 		return fmt.Errorf("invalid accusation")
 	}
 	limit, spent := WrongGuesses(b.Difficulty), false
@@ -185,7 +185,7 @@ func (b *Town) motiveText() string {
 // own voice, in a sized town: “I told Caspian Osei, “It was you…””.
 func journalAccuseLine(b *Town, sentence string) (string, bool) {
 	rest, ok := strings.CutPrefix(sentence, "You tell ")
-	if !ok || !b.sized() || !strings.Contains(rest, ", “It was you, ") {
+	if !ok || !strings.Contains(rest, ", “It was you, ") {
 		return "", false
 	}
 	return "I told " + rest, true

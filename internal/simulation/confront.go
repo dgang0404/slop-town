@@ -61,7 +61,7 @@ type foundLie struct{ claim, check NotebookEntry }
 // liesToConfront are the lies the speaker found out that the listener told
 // them firsthand and that the speaker hasn't confronted them with. Oldest first.
 func (b *Town) liesToConfront(speaker, listener string) []foundLie {
-	if !b.sized() || speaker == listener {
+	if speaker == listener {
 		return nil
 	}
 	notes := b.Notebooks[speaker]
@@ -199,7 +199,7 @@ func (b *Town) validConfrontNote(owner string, e NotebookEntry) error {
 		return nil
 	}
 	_, known := confrontReplies[e.Response]
-	bad := !b.sized() || e.Action != ActionSpeak || !known || (e.Confronted != 0) == e.ConfrontedBy ||
+	bad := e.Action != ActionSpeak || !known || (e.Confronted != 0) == e.ConfrontedBy ||
 		e.Witness != "" || e.Checked != 0 || e.Reported != 0
 	if !bad && e.Confronted != 0 {
 		claim, ok := b.entryAt(owner, e.Confronted)

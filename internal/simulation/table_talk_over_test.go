@@ -40,10 +40,6 @@ func TestOnlyTheIrritatedTalkOverAtTheTable(t *testing.T) {
 	if n := count(); n == 0 || n > 300 {
 		t.Fatal(n)
 	}
-	b.ContentVersion = talkOverVersion
-	if count() != 0 {
-		t.Fatal("a version 46 town let residents talk over each other")
-	}
 }
 
 // irritatedDay runs seed 42 from 7:00 to closing with the guest irritated at

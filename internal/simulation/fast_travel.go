@@ -49,7 +49,7 @@ func (b *Town) notePlace(actorID string) {
 		place = b.InteriorID
 	case b.inPlace(at, url.PathEscape(b.WorldID)+"/workroom"):
 		place = url.PathEscape(b.WorldID) + "/workroom"
-	case b.sized() && b.businessOn(at.FloorID) != nil:
+	case b.businessOn(at.FloorID) != nil:
 		place = at.FloorID // A shop, the post office, the station (town_map.go).
 	}
 	if place == "" || slices.Contains(actor.Places, place) {
@@ -89,7 +89,7 @@ func (b *Town) placeFront(place string) (CellPosition, string, bool) {
 			}
 		}
 	}
-	if bz := b.businessOn(place); bz != nil && b.sized() {
+	if bz := b.businessOn(place); bz != nil {
 		return bz.Outside, b.arriveOutsidePlaceMessage(b.placeName(place)), true
 	}
 	return CellPosition{}, "", false

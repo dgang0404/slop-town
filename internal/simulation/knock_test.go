@@ -94,7 +94,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 	}
 }
 
-func TestKnockRequiresAReachableDoorAndCurrentRules(t *testing.T) {
+func TestKnockRequiresAReachableDoor(t *testing.T) {
 	t.Parallel()
 	const player, door = "town/player", "town/door"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 43)
@@ -124,9 +124,5 @@ func TestKnockRequiresAReachableDoorAndCurrentRules(t *testing.T) {
 	b.Entities[player] = old
 	if !hasKnock() || submitUnchanged(t, c, player, spatialProposal(c, "porter", ActionKnock, ActionArgs{Target: workerID(t, c.town, 1)})).Code != "target_unavailable" {
 		t.Fatal("expected only a nearby door to be eligible")
-	}
-	usePracticeVersion(b, coverContentVersion)
-	if hasKnock() || submitUnchanged(t, c, player, p).Code != "action_unavailable" {
-		t.Fatal("older practice timeline offered knocking")
 	}
 }

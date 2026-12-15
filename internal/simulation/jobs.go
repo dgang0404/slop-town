@@ -62,7 +62,7 @@ func (b *Town) onDutyAt(id string, tick int64) string {
 
 // workPractice lets each worker's job train the stats it uses.
 func (b *Town) workPractice(tick int64) {
-	if b.ContentVersion < jobsVersion || !b.MinuteClock {
+	if !b.MinuteClock {
 		return
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
@@ -71,18 +71,16 @@ func (b *Town) workPractice(tick int64) {
 		trains := b.assignedDuty(id, post.Role, tick).Practice
 		b.trainAtWork(id, trains, tick)
 	}
-	if b.sized() {
-		b.handsPractise(tick) // staff.go
-	}
-	if b.sized() {
-		for i := range b.Businesses {
-			shop := &b.Businesses[i]
-			for _, id := range staffOf(shop) { // Helpers too (staff.go).
-				e := b.Entities[id]
-				door := b.Entities[shop.Door]
-				if b.openAt(shop, tick) && door.Kind == Door && !door.Gone && !e.Seated && !e.Dead && e.HiddenBehind == "" && e.Fatigue < fatigueLimit && inReach(e.Placement.Cell, shop.Entry) {
-					b.trainAtWork(id, b.BusinessDuty.Practice, tick)
-				}
+
+	b.handsPractise(tick) // staff.go
+
+	for i := range b.Businesses {
+		shop := &b.Businesses[i]
+		for _, id := range staffOf(shop) { // Helpers too (staff.go).
+			e := b.Entities[id]
+			door := b.Entities[shop.Door]
+			if b.openAt(shop, tick) && door.Kind == Door && !door.Gone && !e.Seated && !e.Dead && e.HiddenBehind == "" && e.Fatigue < fatigueLimit && inReach(e.Placement.Cell, shop.Entry) {
+				b.trainAtWork(id, b.BusinessDuty.Practice, tick)
 			}
 		}
 	}

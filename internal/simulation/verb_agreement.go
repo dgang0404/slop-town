@@ -9,7 +9,7 @@ var verbAgreementPhraseIDs = []string{"check-in-state-shaken-singular"}
 
 // checkInStateOf is the remembered state worded for this grammatical subject.
 func (b *Town) checkInStateOf(c workCondition, subject string) string {
-	if c == shaken && b.sized() && !pluralVerbSubject(subject) {
+	if c == shaken && !pluralVerbSubject(subject) {
 		return b.phrase("check-in-state-shaken-singular", "was having a hard time")
 	}
 	return b.checkInStatePhrase(c)

@@ -70,7 +70,7 @@ var askAddress = SpeechLine{Topic: "mail", Intent: "ask_address", Tone: "curious
 var offerAddress = SpeechLine{Topic: "mail", Intent: "offer_address", Tone: "warm"}
 
 func (b *Town) contactChoices(actor, listener string) []DialogueChoice {
-	if b.ContentVersion < mailContentVersion || !(b.recognizes(actor, listener) || b.recognizes(listener, actor)) {
+	if !(b.recognizes(actor, listener) || b.recognizes(listener, actor)) {
 		return nil
 	}
 	var lines []DialogueChoice

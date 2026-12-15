@@ -4,7 +4,7 @@ package simulation
 // A sized town draws the player's starting stats from the seed, as residents
 // get theirs. Difficulty sets them in practice towns. Role nudges apply after.
 func (b *Town) seedsPlayerStats() bool {
-	return b.sized() && b.Town != ""
+	return b.Town != ""
 }
 
 // seedPlayerStats fills e with the player's drawn starting stats before role nudges.

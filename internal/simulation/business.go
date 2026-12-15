@@ -235,7 +235,7 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 	switch {
 	case at.FloorID == bz.FloorID:
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
-	case b.sized() && !b.outdoors(at) && b.businessAt(at) != nil && b.businessAt(at).FloorID != b.FloorID:
+	case !b.outdoors(at) && b.businessAt(at) != nil && b.businessAt(at).FloorID != b.FloorID:
 		return b.goOut(actorID, actor) // From one shop to another: out first (long_wait.go).
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
@@ -300,14 +300,14 @@ func (b *Town) validBusinesses() error {
 	if b.graveyard() != nil {
 		most++ // And the graveyard (graveyard.go).
 	}
-	if !b.sized() || b.Town == "" || len(b.Businesses) > most {
+	if b.Town == "" || len(b.Businesses) > most {
 		return fmt.Errorf("invalid businesses")
 	}
 	kinds, workers := map[string]bool{}, map[string]bool{}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
-		if k.ID == "" || (!b.sized() && kinds[k.ID]) || bz.FloorID != b.shopFloorID(i, k.ID) || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
+		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
 			return fmt.Errorf("invalid business %q", bz.Kind)
 		}
 		kinds[k.ID], workers[bz.Worker] = true, true

@@ -46,9 +46,6 @@ func init() {
 
 // readingSpot reports whether this person can settle down to read where they are.
 func (b *Town) readingSpot(id string, e SpatialEntity) bool {
-	if !b.sized() {
-		return false
-	}
 	at := e.Placement.Cell
 	if home := b.homeAt(at); home != nil && home.livesIn(id) {
 		return true
@@ -175,7 +172,7 @@ func (b *Town) finishStudy(id string, e *SpatialEntity, tick int64) {
 
 // planStudy settles the actor down to read, if this is a place for it.
 func (b *Town) planStudy(id string) (spatialEffect, *actionFailure) {
-	if !b.sized() || !b.readingSpot(id, b.Entities[id]) {
+	if !b.readingSpot(id, b.Entities[id]) {
 		return spatialEffect{}, b.actionUnavailable("fail-read-where", "There's nowhere to read here.")
 	}
 	if !b.readingFree(id) {
@@ -192,7 +189,7 @@ func (b *Town) planStudy(id string) (spatialEffect, *actionFailure) {
 // readingTurn is a townsperson with nothing else to do sitting down to read,
 // or a sitting already begun coming to its end.
 func (b *Town) readingTurn(id string, tick int64, planned spatialEffect) spatialEffect {
-	if !b.sized() || !b.isTownsfolk(id) {
+	if !b.isTownsfolk(id) {
 		return planned
 	}
 	e := b.Entities[id]
@@ -243,7 +240,7 @@ func (b *Town) ReadingSightLine(id string) string {
 // last, so it does not renumber the lines already there.
 func (b *Town) readingLines(speaker, listener string) []DialogueChoice {
 	e := b.Entities[speaker]
-	if !b.sized() || speaker == listener || e.Study == 0 && e.ReadingFrom == 0 {
+	if speaker == listener || e.Study == 0 && e.ReadingFrom == 0 {
 		return nil
 	}
 	return []DialogueChoice{{

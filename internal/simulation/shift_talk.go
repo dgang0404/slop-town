@@ -9,5 +9,5 @@ package simulation
 // “You stop waiting.” (found reading a fresh ordinary day).
 // shiftTalkTo reports whether a worker's answer to an overheard check-in may be said to its asker.
 func (b *Town) shiftTalkTo(to string) bool {
-	return !b.sized() || b.isStaffMember(to)
+	return b.isStaffMember(to)
 }

@@ -224,7 +224,7 @@ func JournalSightingLine(b *Town, sight Discovery, lastSeen bool) string {
 	if template == "" || (loc == LocationUnspecified && sight.Text != "") {
 		return JournalRemembered(b, sight.Text)
 	}
-	if b.sized() && b.isTownsfolk(sight.Target.Ref) {
+	if b.isTownsfolk(sight.Target.Ref) {
 		template = strings.ReplaceAll(template, "the {object}", "{object}")
 	}
 	if loc == LocationContainer && sight.Landmark != "" {
@@ -248,7 +248,7 @@ func JournalObservationPhrase(b *Town, kind PerceptionKind, youForm string) stri
 	if body, ok := journalPerceptionFallback[kind]; ok {
 		return b.phrase("journal-perception-"+string(kind), body)
 	}
-	if body, ok := journalFeelingFallback[kind]; ok && b.sized() {
+	if body, ok := journalFeelingFallback[kind]; ok {
 		return b.phrase("journal-perception-"+string(kind), body)
 	}
 	return JournalRemembered(b, youForm)

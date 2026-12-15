@@ -25,9 +25,6 @@ var reputationPhraseIDs = []string{"observed-help", "journal-saw-help"}
 
 // goodTurn is who did a good turn for whom in this event, if anyone did.
 func (b *Town) goodTurn(event Event) (doer, helped string) {
-	if !b.sized() {
-		return "", ""
-	}
 	switch event.Kind {
 	case "dough_kneaded":
 		return event.ActorID, event.Payload.WorkHelped
@@ -62,9 +59,6 @@ func (b *Town) witnessGoodTurn(event Event) {
 
 // hearGoodTurn lets a told good turn shape the hearer's view of the helper.
 func (b *Town) hearGoodTurn(event Event) {
-	if !b.sized() {
-		return
-	}
 	x := event.Payload.Dialogue
 	told := func(teller, hearer string, source uint64) {
 		fact, ok := b.entryAt(teller, source)
@@ -105,7 +99,7 @@ func (b *Town) helpPhrase(fact NotebookEntry, me, you string) string {
 }
 
 func (b *Town) validKindnessSighting(owner string, e NotebookEntry) error {
-	if !b.sized() || b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
+	if b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
 		return fmt.Errorf("invalid good turn sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil

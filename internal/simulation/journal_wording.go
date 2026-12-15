@@ -11,7 +11,7 @@ func JournalWitnessLine(b *Town, s WitnessedAction) string {
 
 func (b *Town) journalWitnessLine(s WitnessedAction) string {
 	who := "the " + s.Actor.Name
-	if b.namesInReports() && s.Actor.Ref != "" {
+	if b.namesInReports() && s.Actor.Ref != "" && b.Entities[s.Actor.Ref].Kind == Actor {
 		who = b.theName(s.Actor.Ref) // report_names.go
 	}
 	if kind := performKind(s.Action); kind != "" {
@@ -31,7 +31,7 @@ func (b *Town) journalWitnessLine(s WitnessedAction) string {
 		return b.fillPhrase("journal-saw-hand", "I saw "+phrase+".", map[string]string{"phrase": phrase})
 	case ActionIntroduce:
 		self := b.pronounReflexive(s.Actor.Ref)
-		if b.namesInReports() && s.Actor.Ref != "" {
+		if b.namesInReports() && s.Actor.Ref != "" && b.Entities[s.Actor.Ref].Kind == Actor {
 			return b.introducedWords(s.Actor.Ref, self, false, true) // report_names.go
 		}
 		return b.fillPhrase("journal-saw-intro", "The "+s.Actor.Name+" introduced "+self+" to me.",

@@ -12,9 +12,6 @@ var walkOverPhraseIDs = []string{"fail-walk-over-first"}
 // walkOverFirst is the failure for someone or something the actor can see
 // but can't reach from where they stand.
 func (b *Town) walkOverFirst(view Observation, ref string) *actionFailure {
-	if !b.sized() {
-		return b.targetUnavailable()
-	}
 	for _, t := range view.Targets {
 		if t.Ref != ref {
 			continue
@@ -35,7 +32,7 @@ func (b *Town) walkOverFirst(view Observation, ref string) *actionFailure {
 // walkOverTo is the same failure for a thing, not a person, chosen from what
 // the actor could see: a door, a box or a planter, named as it's labelled.
 func (b *Town) walkOverTo(ref string) *actionFailure {
-	if !b.sized() || b.Entities[ref].Kind == Actor {
+	if b.Entities[ref].Kind == Actor {
 		return b.targetUnavailable()
 	}
 	name := "the " + b.Entities[ref].Name

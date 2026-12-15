@@ -26,7 +26,7 @@ func (b *Town) irritatedStep() int {
 // tableSpeaker is the person at the table the actor heard speaking on the
 // last turn, if any.
 func (b *Town) tableSpeaker(actor string, members []string) string {
-	if b.ContentVersion < cutInVersion || b.now <= 1 {
+	if b.now <= 1 {
 		return ""
 	}
 	notes := b.Notebooks[actor]
@@ -90,7 +90,7 @@ func (b *Town) cutIn(view Observation, line SpeechLine, members []string) (spati
 // over the other one as they start the table's talk. Residents talk over each
 // other only when irritated (owner decision, 29 November 2026).
 func (b *Town) talksOverAtTable(interrupter, speaker string, tick int64) bool {
-	if b.ContentVersion < tableTalkOverVersion || b.Entities[interrupter].Irritated == 0 {
+	if b.Entities[interrupter].Irritated == 0 {
 		return false
 	}
 	if seededSample(b.Seed, "table-talk-over-start", uint64(tick))%talkOverStart != 0 {
@@ -105,12 +105,12 @@ func (b *Town) talksOverAtTable(interrupter, speaker string, tick int64) bool {
 // irritation passed around a table fades instead of building up.
 func (b *Town) letOffSteam(id string) {
 	e := b.Entities[id]
-	if b.ContentVersion < tableTalkOverVersion || e.Irritated == 0 {
+	if e.Irritated == 0 {
 		return
 	}
 	if e.Irritated--; e.Irritated == 0 {
 		e.IrritatedFade = 0
-	} else if b.ContentVersion >= calmerTalkOverVersion {
+	} else {
 		// What is left fades twice as soon.
 		e.IrritatedFade = max(e.IrritatedFade/2, 1)
 	}
@@ -119,7 +119,7 @@ func (b *Town) letOffSteam(id string) {
 
 // irritatedFrom is the readiness at which being talked over by someone irritates.
 func (b *Town) irritatedFrom(id, by string) int {
-	if b.ContentVersion >= calmerTalkOverVersion && by != "" && b.familiar(id, by) {
+	if by != "" && b.familiar(id, by) {
 		return talkOverLevel
 	}
 	return 6
@@ -178,9 +178,6 @@ const (
 )
 
 func (b *Town) talkedOverAtTable(view Observation, question DialogueChoice, members []string) (spatialEffect, bool) {
-	if b.ContentVersion < talkOverVersion {
-		return spatialEffect{}, false
-	}
 	circle := append(slices.Clone(members), view.ObserverID)
 	weight := func(id string) int {
 		w := b.readinessIn(id, circle)

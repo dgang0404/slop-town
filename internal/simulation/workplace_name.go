@@ -19,7 +19,7 @@ var bakeryWord = regexp.MustCompile(`\b([Bb])akery\b`)
 // Workplace is what the starting workplace is called: “bakery”, or in a
 // sized town its own kind.
 func (b *Town) Workplace() string {
-	if b == nil || !b.sized() {
+	if b == nil {
 		return "bakery"
 	}
 	return b.workplaceKind()

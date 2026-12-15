@@ -214,7 +214,7 @@ func (b *Town) breakOn(bz *Business, day int64) string {
 // hasSupplyChains reports whether this town's businesses supply each other:
 // a sized town big enough for helpers to carry.
 func (b *Town) hasSupplyChains() bool {
-	return b.sized() && b.MinuteClock && b.Population > townLargest
+	return b.MinuteClock && b.Population > townLargest
 }
 
 // supplierOf is the business in town that supplies this one, picked by the

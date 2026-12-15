@@ -35,7 +35,7 @@ func (b *Town) castIDs() []string {
 
 // castHome reports whether this home belongs to one of the street cast.
 func (b *Town) castHome(h *Home) bool {
-	return b.sized() && slices.Contains(b.castIDs(), h.Owner)
+	return slices.Contains(b.castIDs(), h.Owner)
 }
 
 // newApartment is a flat for this person, its door not yet on the street.
@@ -57,7 +57,7 @@ func newApartment(id string, street CellPosition) Home {
 // the new numbers. The guest and the clerk keep their seats at the table as
 // the place they spend the day.
 func (b *Town) addCastHomes() {
-	if !b.sized() || b.streetRows() == 0 {
+	if b.streetRows() == 0 {
 		return
 	}
 	used := map[CellPosition]bool{} // The doorways already taken.

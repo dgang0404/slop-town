@@ -35,7 +35,7 @@ var LastNightLine = SpeechLine{Topic: lastNightTopic, Intent: "ask", Tone: "care
 // inMysteryEvening reports whether sightings at this tick are the mystery's.
 func (b *Town) inMysteryEvening(tick int64) bool {
 	m := b.Mystery
-	return b.sized() && m != nil && !m.Found && tick >= m.Evening
+	return m != nil && !m.Found && tick >= m.Evening
 }
 
 // eveningSighting records who saw someone go out, come home or walk along the
@@ -95,7 +95,7 @@ func eveningAction(a ActionKind) bool {
 
 // lastNightLine is the question, once the body has been found.
 func (b *Town) lastNightLine() (SpeechLine, string) {
-	if !b.sized() || b.Mystery == nil || !b.Mystery.Found {
+	if b.Mystery == nil || !b.Mystery.Found {
 		return SpeechLine{}, ""
 	}
 	return LastNightLine, b.lastNightQuestion()
@@ -121,14 +121,10 @@ func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 		if w := b.alibiWitness(speaker); w != "" {
 			x.RumorWitness = w
 			witness := b.called(w)
-			if b.sized() { // “Ask Ana Kim. She saw me there.” (alibi_pronoun.go)
-				subject := capitalize(b.pronounSubject(w))
-				x.Reply += b.fillPhrase("clue-alibi-witness-named", " Ask "+witness+". "+subject+" saw me there.",
-					map[string]string{"witness": witness, "subject": subject})
-			} else {
-				x.Reply += b.fillPhrase("clue-alibi-witness", " Ask "+witness+". They saw me there.",
-					map[string]string{"witness": witness})
-			}
+			// “Ask Ana Kim. She saw me there.” (alibi_pronoun.go)
+			subject := capitalize(b.pronounSubject(w))
+			x.Reply += b.fillPhrase("clue-alibi-witness-named", " Ask "+witness+". "+subject+" saw me there.",
+				map[string]string{"witness": witness, "subject": subject})
 		}
 		return
 	}
@@ -143,7 +139,7 @@ func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 		if fact.Tick < b.nightStart() || fact.Reported != 0 || !fact.isObservation() {
 			continue
 		}
-		if b.sized() && fact.Tick >= b.nightEnd() {
+		if fact.Tick >= b.nightEnd() {
 			break // The next morning isn't last night (mystery_replay.go).
 		}
 		saw = true
@@ -193,7 +189,7 @@ func (b *Town) alibiWitness(asker string) string {
 // about the culprit that names its witness.
 func (b *Town) recordAlibi(event Event) bool {
 	x := event.Payload.Dialogue
-	if !b.sized() || x.Statement.Topic != lastNightTopic || x.RumorWitness == "" {
+	if x.Statement.Topic != lastNightTopic || x.RumorWitness == "" {
 		return false
 	}
 	b.appendSighting(event.ActorID, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.Payload.Target,
@@ -211,9 +207,9 @@ func claimedAct(e NotebookEntry) string {
 
 func (b *Town) validClueNote(owner string, e NotebookEntry) error {
 	switch {
-	case e.Alibi && (!b.sized() || b.Mystery == nil || e.Subject != b.Mystery.Culprit || e.About != e.Subject || e.From != "" || e.Witness == ""):
+	case e.Alibi && (b.Mystery == nil || e.Subject != b.Mystery.Culprit || e.About != e.Subject || e.From != "" || e.Witness == ""):
 		return fmt.Errorf("invalid alibi for %q at sequence %d", owner, e.SourceSequence)
-	case eveningAction(e.Action) && (!b.sized() || b.Mystery == nil || b.Entities[e.Subject].Kind != Actor ||
+	case eveningAction(e.Action) && (b.Mystery == nil || b.Entities[e.Subject].Kind != Actor ||
 		e.Target != "" || e.Reported != 0 || e.Witness != ""):
 		return fmt.Errorf("invalid evening sighting for %q at sequence %d", owner, e.SourceSequence)
 	}

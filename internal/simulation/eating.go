@@ -18,7 +18,7 @@ var eatingPhraseIDs = []string{"eat-done", "fail-not-food", "narr-actor-eats", "
 // ActionEat eats food the actor carries.
 const ActionEat ActionKind = "eat"
 
-func (b *Town) eats() bool { return b.sized() }
+func (b *Town) eats() bool { return true }
 
 // markFood marks the food a new town starts with as something to eat.
 func (b *Town) markFood() {

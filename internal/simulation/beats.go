@@ -96,14 +96,12 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 			}
 		case "target_examined":
 			// Finding the weapon, the deed's mark on it (fear.go).
-			if m := b.Mystery; e.ActorID == actor && m != nil && m.Done && p.Target == m.Weapon && e.Tick >= m.CrimeTick && !foundWeapon &&
-				b.sized() {
+			if m := b.Mystery; e.ActorID == actor && m != nil && m.Done && p.Target == m.Weapon && e.Tick >= m.CrimeTick && !foundWeapon {
 				foundWeapon = true
 				add(BeatWeapon, p.Target)
 			}
 			// Finding the body yourself, before word spreads (readable.go).
-			if m := b.Mystery; e.ActorID == actor && m != nil && m.Done && p.Target == m.Victim && e.Tick >= m.CrimeTick && !knewDead[p.Target] &&
-				b.sized() {
+			if m := b.Mystery; e.ActorID == actor && m != nil && m.Done && p.Target == m.Victim && e.Tick >= m.CrimeTick && !knewDead[p.Target] {
 				knewDead[p.Target] = true
 				add(BeatFoundDead, p.Target)
 			}
@@ -115,12 +113,12 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 				case p.Target:
 					add(BeatCondoledBy, e.ActorID)
 				default:
-					if b.sized() && b.heardSympathy(actor, e.Sequence) {
+					if b.heardSympathy(actor, e.Sequence) {
 						add(BeatSympathyHeard, e.ActorID) // heard_sympathy.go
 					}
 				}
 			}
-			if p.Dialogue.Statement.Intent == confideIntent && b.sized() && actor != e.ActorID {
+			if p.Dialogue.Statement.Intent == confideIntent && actor != e.ActorID {
 				i := slices.IndexFunc(b.Notebooks[actor], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Confessed != "" })
 				switch {
 				case actor == p.Target:
@@ -133,7 +131,7 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 			}
 		case "crime_committed":
 			// Seeing the victim fall (fear.go). Not yet knowing they're dead.
-			if b.sized() && slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
+			if slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
 				return n.Action == SightFall && n.SourceSequence == e.Sequence
 			}) {
 				add(BeatSawFall, p.Target)
@@ -141,7 +139,7 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 		case "actor_arrested":
 			// Taken to the cell, or seeing someone taken (arrest.go).
 			switch {
-			case !b.sized():
+			case false:
 			case actor == p.Target:
 				add(BeatTaken, e.ActorID)
 			case slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
@@ -150,13 +148,13 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 				add(BeatSawTaken, p.Target)
 			}
 		case BodyBuried:
-			if b.sized() && slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
+			if slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
 				return n.Action == SightBurial && n.SourceSequence == e.Sequence
 			}) {
 				add(BeatSawBuried, p.Target)
 			}
 		case BodyCarried:
-			if b.sized() && slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
+			if slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
 				return n.Action == SightCarried && n.SourceSequence == e.Sequence
 			}) {
 				add(BeatSawCarried, p.Target)
@@ -167,7 +165,7 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 				add(BeatDeath, e.ActorID) // Word spreads to everyone (react.go).
 			}
 		case "item_given":
-			if b.sized() && (p.Reward != "" || p.Errand != "") {
+			if p.Reward != "" || p.Errand != "" {
 				switch actor {
 				case e.ActorID:
 					add(BeatHelped, p.HolderID)
@@ -226,7 +224,7 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatConfront, With: n.Subject, Events: []uint64{n.SourceSequence}})
 		case n.ConfrontedBy:
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatCalledOut, With: n.Subject, Events: []uint64{n.SourceSequence}})
-		case n.Witness != "" && n.Checked == 0 && n.Alibi && b.sized(): // mystery_replay.go
+		case n.Witness != "" && n.Checked == 0 && n.Alibi: // mystery_replay.go
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatAlibi, With: n.Subject, Events: []uint64{n.SourceSequence}})
 		case n.Witness != "" && n.Checked == 0:
 			beats = append(beats, Beat{Tick: n.Tick, Kind: BeatRumor, With: n.Subject, Events: []uint64{n.SourceSequence}})

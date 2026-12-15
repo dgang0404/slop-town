@@ -32,7 +32,7 @@ const (
 
 // outingStart is the minute of the day this townsperson means to set off.
 func (b *Town) outingStart(id string, day int64) int64 {
-	if b.sized() && b.Entities[id].SecondOutDay == day {
+	if b.Entities[id].SecondOutDay == day {
 		return b.secondOutStart(id, day) // A free day's afternoon outing (days_off.go).
 	}
 	return outingEarliest + int64(seededSample(b.Seed, "outing/start/"+id, uint64(day))%uint64(outingLatest-outingEarliest+1))
@@ -119,10 +119,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		if e.VisitedDay < day && minute >= start && minute < start+outingWindow && canGo {
 			return act(Proposal{Action: ActionGoOut})
 		}
-		if e.VisitedDay < day && until != 0 && minute >= start && tick < until && b.sized() {
+		if e.VisitedDay < day && until != 0 && minute >= start && tick < until {
 			return act(Proposal{Action: ActionGoOut}) // Late for work, but going: a shop that opens before the story starts (staff.go).
 		}
-		if until != 0 && e.VisitedDay == day && tick < e.VisitUntil && b.sized() {
+		if until != 0 && e.VisitedDay == day && tick < e.VisitUntil {
 			return act(Proposal{Action: ActionGoOut}) // Called away from work, and back to it.
 		}
 		return spatialEffect{}
@@ -184,9 +184,6 @@ func (b *Town) placeOpen(place string, tick int64) bool {
 
 // advanceTownsfolk lets each townsperson take their turn, in order.
 func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSound, clock *Timeline, listener string) ([]Event, []heardSound, error) {
-	if !b.sized() {
-		return events, heard, nil
-	}
 	// Their moves are planned at this minute, as the player's are: opening
 	// hours and locks depend on it.
 	saved := b.now
@@ -308,7 +305,7 @@ func (b *Town) validOuting(id string, e SpatialEntity) error {
 	if e.VisitedDay == 0 && e.VisitUntil == 0 {
 		return nil
 	}
-	if !b.sized() || !b.isTownsfolk(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
+	if !b.isTownsfolk(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
 		return fmt.Errorf("invalid outing for %q", id)
 	}
 	return nil
@@ -381,7 +378,7 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		return act(Proposal{Action: ActionGoOut}) // Out of the shop or the home first, then home.
 	case e.VisitedDay < day && place != "" && minute < start+2*outingWindow && b.outingOpen(place, tick):
 		if effect, ok := b.outingStep(id, e, place, act); ok {
-			if b.sized() && effect.kind == "door_knocked" && effect.payload.Destination.FloorID == "" && effect.entityID == id {
+			if effect.kind == "door_knocked" && effect.payload.Destination.FloorID == "" && effect.entityID == id {
 				effect.entity.VisitedDay = day // Nobody answered: the visit is over, and they go home (readable.go).
 			}
 			return effect

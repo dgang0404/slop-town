@@ -34,7 +34,7 @@ const (
 )
 
 func (b *Town) joinLawOn() bool {
-	return b.sized() && b.station() != nil
+	return b.station() != nil
 }
 
 // isOfficer reports whether someone is of the law: one of the station's own,
@@ -44,7 +44,7 @@ func (b *Town) isOfficer(id string) bool {
 	if bz == nil {
 		return false
 	}
-	return slices.Contains(staffOf(bz), id) || b.sized() && slices.Contains(b.Sworn, id)
+	return slices.Contains(staffOf(bz), id) || slices.Contains(b.Sworn, id)
 }
 
 // recruitOnShift reports whether someone who joined the law is on shift:
@@ -246,7 +246,7 @@ func (b *Town) arrestByMessage(target string, served int64) string {
 }
 
 func (b *Town) validJoinLaw() error {
-	if !b.sized() || b.station() == nil {
+	if b.station() == nil {
 		if len(b.Sworn) > 0 {
 			return fmt.Errorf("a recruit in a practice town")
 		}

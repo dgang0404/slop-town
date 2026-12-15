@@ -216,7 +216,7 @@ func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
 	}
 }
 
-func TestDiscreetTakeNeedsAnAvailableItemAndNewPracticeTimeline(t *testing.T) {
+func TestDiscreetTakeNeedsAnAvailableItem(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 4)
@@ -244,9 +244,4 @@ func TestDiscreetTakeNeedsAnAvailableItemAndNewPracticeTimeline(t *testing.T) {
 	box.Open = true
 	c.town.Entities[crate] = box
 	check(true)
-	c.town.ContentVersion = itemWitnessContentVersion
-	check(false)
-	if r := submitUnchanged(t, c, player, p); r.Code != "action_unavailable" {
-		t.Fatal(r)
-	}
 }

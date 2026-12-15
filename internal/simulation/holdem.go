@@ -170,7 +170,7 @@ func (b *Town) setPokerFunds(e *SpatialEntity, n int) {
 }
 
 func (b *Town) giveSpare() {
-	if !b.sized() || b.hasMoney() {
+	if b.hasMoney() {
 		return
 	}
 	for id, e := range b.Entities {
@@ -231,7 +231,7 @@ func (g *HoldemTable) draw() string {
 }
 
 func (b *Town) pokerOffered(id string) bool {
-	if !b.sized() || b.Poker != nil || b.Euchre != nil || b.Bridge != nil || !b.canStake(id) {
+	if b.Poker != nil || b.Euchre != nil || b.Bridge != nil || !b.canStake(id) {
 		return false
 	}
 	_, _, ok := b.cardTable(id)
@@ -289,7 +289,7 @@ func (b *Town) planPoker(id, body string) (spatialEffect, *actionFailure) {
 
 func (b *Town) offerPoker(id string) (spatialEffect, *actionFailure) {
 	if !b.pokerOffered(id) {
-		if b.sized() && !b.canStake(id) {
+		if !b.canStake(id) {
 			return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("poker-spare", "You haven't enough to spare, and you still have enough for the day.")}
 		}
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-poker", "There is no table free for a hand of poker.")}
@@ -782,7 +782,7 @@ func (b *Town) validPoker() error {
 	if g == nil {
 		return nil
 	}
-	if !b.sized() || g.Phase != "bet" || len(g.Seats) < 2 || len(g.Seats) > 6 || len(g.Hole) != len(g.Seats) {
+	if g.Phase != "bet" || len(g.Seats) < 2 || len(g.Seats) > 6 || len(g.Hole) != len(g.Seats) {
 		return fmt.Errorf("invalid poker")
 	}
 	n := len(g.Seats)

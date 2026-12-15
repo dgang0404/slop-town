@@ -428,8 +428,6 @@ func (b *Town) validContent() error {
 	if b.Content == nil {
 		return nil
 	}
-	if b.ContentVersion < relationshipContentVersion {
-		return fmt.Errorf("content packs need a newer town")
-	}
+
 	return b.Content.validate()
 }

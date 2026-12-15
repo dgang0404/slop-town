@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "strings"
-
 var chroniclePhraseIDs = []string{
 	"chronicle-leave-shop",
 	"chronicle-set-off",
@@ -27,14 +25,7 @@ var chroniclePhraseIDs = []string{
 }
 
 func (b *Town) chroniclePhrase(id, fallback string, vars map[string]string) string {
-	if b.sized() {
-		return b.fillPhrase(id, fallback, vars)
-	}
-	parts := make([]string, 0, len(vars)*2)
-	for key, val := range vars {
-		parts = append(parts, "{"+key+"}", val)
-	}
-	return strings.NewReplacer(parts...).Replace(fallback)
+	return b.fillPhrase(id, fallback, vars)
 }
 
 // chronicleEventLine is the sentence for one event, or "" if it isn't one the

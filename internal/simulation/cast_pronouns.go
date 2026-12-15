@@ -4,7 +4,7 @@ package simulation
 import "fmt"
 
 func (setup TownSetup) seedCastPronouns(b *Town) error {
-	if !b.sized() || setup.Pronouns == nil {
+	if setup.Pronouns == nil {
 		return nil
 	}
 	for id, actor := range b.Entities {
@@ -26,9 +26,6 @@ func (setup TownSetup) seedCastPronouns(b *Town) error {
 }
 
 func (b *Town) validateCastPronouns() error {
-	if !b.sized() {
-		return nil
-	}
 	for id, actor := range b.Entities {
 		if actor.Kind != Actor || actor.Dead || b.isChild(id) {
 			continue

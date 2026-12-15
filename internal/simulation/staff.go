@@ -29,23 +29,13 @@ func worksAt(bz *Business, id string) bool { return id == bz.Worker || slices.Co
 // addHelpers gives each business its helpers, from the grown-ups who don't
 // work yet, when the town is bigger than the town size.
 func (b *Town) addHelpers() {
-	if !b.sized() || b.Population <= townLargest || len(b.Businesses) == 0 {
+	if b.Population <= townLargest || len(b.Businesses) == 0 {
 		return
 	}
 	spare := b.spareGrownUps("town/helpers")
-	if b.sized() {
-		b.hireToBalance(spare)
-		return
-	}
-	most := min(mostHelpers, len(spare)/(3*len(b.Businesses)))
-	for i := range b.Businesses {
-		bz := &b.Businesses[i]
-		n := int(seededSample(b.Seed, "town/helpers/"+bz.FloorID, 0) % uint64(most+1))
-		for range n {
-			bz.Helpers = append(bz.Helpers, b.TownsfolkID(spare[0]))
-			spare = spare[1:]
-		}
-	}
+
+	b.hireToBalance(spare)
+	return
 }
 
 // shiftOf is the part of a business's day someone works there, in minutes
@@ -71,7 +61,7 @@ func (b *Town) validHelpers(workers map[string]bool) error {
 		if len(bz.Helpers) == 0 || b.townKept(bz) {
 			continue // The station's officers are checked with the law (law.go).
 		}
-		if !b.sized() || b.Population <= townLargest || len(bz.Helpers) > mostBalancedHelpers {
+		if b.Population <= townLargest || len(bz.Helpers) > mostBalancedHelpers {
 			return fmt.Errorf("helpers at the %s", bz.Kind)
 		}
 		for _, id := range bz.Helpers {
@@ -132,7 +122,7 @@ func (b *Town) spareGrownUps(key string) []int {
 
 // addHands gives the workplace its hands.
 func (b *Town) addHands() {
-	if !b.sized() || b.Population <= townLargest {
+	if b.Population <= townLargest {
 		return
 	}
 	var roles []catalog.HandRole
@@ -145,17 +135,17 @@ func (b *Town) addHands() {
 			roles = append(roles, catalog.HandRole{Job: post.Role, Station: station})
 		}
 	}
-	if b.sized() {
-		roles = append(roles, b.handRoles...)
-	}
+
+	roles = append(roles, b.handRoles...)
+
 	spare := b.spareGrownUps("town/hands")
 	n := min(len(spare)/3, fewestHands+int(seededSample(b.Seed, "town/hands", 0)%(mostHands-fewestHands+1)))
 	for i := range n {
 		role := roles[seededSample(b.Seed, "town/hand-role", uint64(i))%uint64(len(roles))]
 		h := Hand{ID: b.TownsfolkID(spare[i]), Role: role.Job}
-		if b.sized() {
-			h.Station = role.Station
-		}
+
+		h.Station = role.Station
+
 		b.Hands = append(b.Hands, h)
 	}
 }
@@ -199,17 +189,17 @@ func (b *Town) validHands() error {
 	if len(b.Hands) == 0 {
 		return nil
 	}
-	if !b.sized() || b.Population <= townLargest || len(b.Hands) > mostHands {
+	if b.Population <= townLargest || len(b.Hands) > mostHands {
 		return fmt.Errorf("hands at the workplace")
 	}
 	seen := map[string]bool{}
 	for _, h := range b.Hands {
 		staffRole := slices.ContainsFunc(b.staffPosts(), func(p catalog.StaffPost) bool { return p.Role == h.Role })
-		if (h.Station != "") != (b.sized()) || h.Station != "" && h.Station != "prep" && h.Station != "front" {
+		if (h.Station != "") != true || h.Station != "" && h.Station != "prep" && h.Station != "front" {
 			return fmt.Errorf("invalid station for hand %q", h.ID)
 		}
 		if !b.isTownsfolk(h.ID) || b.isChild(h.ID) || seen[h.ID] || b.workplaceOf(h.ID) != nil ||
-			!staffRole && (!b.sized() || !plainText(h.Role, 40)) {
+			!staffRole && (!plainText(h.Role, 40)) {
 			return fmt.Errorf("invalid hand %q", h.ID)
 		}
 		seen[h.ID] = true
@@ -237,7 +227,7 @@ func chosenOr(chosen, seeded int) int {
 // workplace: ten, or in a big town in a sized town as many as it
 // has townsfolk to work in them.
 func (b *Town) mostBusinesses() int {
-	if b.bigTown() && b.sized() {
+	if b.bigTown() {
 		return b.townsfolkCount()
 	}
 	return maxBusinesses

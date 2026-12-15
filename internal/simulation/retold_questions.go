@@ -25,7 +25,7 @@ var retoldPhraseIDs = func() []string {
 // retoldMessage is the exchange told with its question retold, or "" if it
 // isn't one to retell.
 func (b *Town) retoldMessage(x Exchange, line SpeechLine, speaker, listener string) string {
-	if !b.sized() || x.Reply == "" || line.Source != 0 || !strings.HasSuffix(x.Words, "?") {
+	if x.Reply == "" || line.Source != 0 || !strings.HasSuffix(x.Words, "?") {
 		return ""
 	}
 	e := b.Entities[speaker]

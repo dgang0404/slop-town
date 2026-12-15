@@ -354,6 +354,28 @@ The 121 tests that build a practice town through a shared helper were switched t
 - `room_fixture`'s foreign key pointed `noun_role` at WordNet, but it names a `choice` role, so it is gone. Its nine rows had never met it.
 - The rebuilt database has the same rows as before, and rebuilding twice gives the same bytes.
 
+### Step 1: the dead version checks folded (15 December 2026)
+
+- **What went:** every town that runs or loads is now at content version 269. So each `sized()` check is true, and each comparison of `ContentVersion` with an older version has one fixed answer. A rewriting tool (kept outside the repo, in `~/.cache/slop-scratch/fold/`) put those answers in. It then removed the branches that could no longer run and any code after a return that now always happens. This covered 214 simulation files: about 2,000 lines out, 1,200 in. Six spots were fixed by hand: four variables and two imports used only in the old branches. `GenerateTown`, the version-1 room only `LegacyRoom` reached, went too.
+- **What stayed:** a town is still made in stages, and its version climbs as it is built. Twelve checks run partway through, before the town reaches 269, so they stay for step 3. They are in business.go, fading.go, location_id.go (two), street.go, town.go (two), traits.go (four) and world.go. They were found by wrapping every check in a probe that noted any check seen below 269 while making the test towns.
+- **How it was checked:** 261 towns were made before and after, and their saves compared byte for byte:
+  - village and town, 12 seeds each, and large, 3 seeds;
+  - one city, and one 7-person town;
+  - each on easy, medium and super-hard;
+  - each with no mod, murder mystery and hedge magic.
+  
+  Villages were also compared after 90 waits. All 261 came out identical. The probes didn't change them either. The passing-by merge was in before the final run.
+- **Tests:** 24 failed after the fold. All of them checked an old version or the practice room:
+  - **Trimmed:** the old-version halves of eight tests went. They covered affection, complaints, coordination, the pace of practice, nerves, talking over, company and the bystander's check-in. The bystander test also ran its main half at an old version; it now runs at the current one.
+  - **Renamed:** two lost their old timelines and were renamed, `TestDiscreetTakeNeedsAnAvailableItem` and `TestKnockRequiresAReachableDoor`. `TestListenIsOnTheMenu` replaces the old listen-menu test.
+  - **Deleted:** `TestEarlierPracticeSaveKeepsItsActionMenu`.
+  - **Moved to a village:** the world tests, which checked reproduction from the seed, stream isolation, carried items, and refused placements and references. So did the workroom-shift test, which now uses a real town's hour at each station.
+  - **Gone with the practice room:** the practice baker's routine, working out of sight, the notebook's twelve waits, and the street before the buildings. Full towns have their own work and notebook tests.
+- **A gap found:** without a town, the journal wrote "I saw the  take…" with no name. It now falls back to the name the sighting carries when the town doesn't know the person. In a real town every person is known, so nothing changes there.
+- **Found by the merge:** `TestHourWaitsInAVillage` expected five hour-long waits to end still in the morning. With passing-by merged, strangers walking past no longer stop a wait, so they run to noon. It failed on the merge commit alone, so the fold didn't cause it. The test now checks that the waits stop for the check-ins and move the clock on (300 minutes, three check-ins).
+- **Full check (fresh copy, `GOEXPERIMENT=nojsonv2`):** every package passes, 898 tests (simulation 736 s, terminal 598 s), counting the wait test after its fix. All 18 printouts replay the same, and both smoke runs give `60261db1…e96b5`. Printouts checked: all 18, the base game included.
+- **Still to go in step 1:** the old-version tests that still pass, the names gopls now reports unused (8 constants, 4 functions and methods), the generator-version checks, `generateNotebookTown`, and tidying (comments that mention versions, `namesInReports` always true).
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

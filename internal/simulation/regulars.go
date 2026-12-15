@@ -30,7 +30,7 @@ const (
 // place this minute, once a day each. It returns, for each face seen, who
 // saw it and knows them by name (faces_met.go).
 func (b *Town) noticeRegulars(tick int64) map[string][]string {
-	if !b.sized() || tick%regularEvery != 0 {
+	if tick%regularEvery != 0 {
 		return nil
 	}
 	faces := map[string][]string{}
@@ -82,9 +82,6 @@ func (b *Town) noticeRegulars(tick int64) map[string][]string {
 // regulars reports whether these two have shared a place on enough days to
 // know each other's faces. Each has to have seen the other.
 func (b *Town) regulars(id, other string) bool {
-	if !b.sized() {
-		return false
-	}
 	need := b.regularAfter(id, other)
 	return b.Entities[id].SeenDays[other] >= need && b.Entities[other].SeenDays[id] >= need
 }
@@ -99,7 +96,7 @@ func (b *Town) validRegulars(id string, e SpatialEntity) error {
 	if len(e.SeenDays) == 0 && len(e.SeenLast) == 0 {
 		return nil
 	}
-	if !b.sized() || !b.isTownsfolk(id) || len(e.SeenDays) != len(e.SeenLast) {
+	if !b.isTownsfolk(id) || len(e.SeenDays) != len(e.SeenLast) {
 		return fmt.Errorf("invalid regulars for %q", id)
 	}
 	for other, n := range e.SeenDays {

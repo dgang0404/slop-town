@@ -25,7 +25,7 @@ const (
 
 // dayOff reports whether this is one of this person's free days.
 func (b *Town) dayOff(id string, day int64) bool {
-	if !b.sized() || !b.isTownsfolk(id) || day < 1 {
+	if !b.isTownsfolk(id) || day < 1 {
 		return false
 	}
 	slot := (day - 1) % weekLength
@@ -86,7 +86,7 @@ func (b *Town) validDaysOff(id string, e SpatialEntity) error {
 	if e.SecondOutDay == 0 {
 		return nil
 	}
-	if !b.sized() || !b.isTownsfolk(id) || e.SecondOutDay < 0 {
+	if !b.isTownsfolk(id) || e.SecondOutDay < 0 {
 		return fmt.Errorf("invalid day out for %q", id)
 	}
 	return nil

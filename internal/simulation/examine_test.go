@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"slices"
 	"strings"
 	"testing"
 )
@@ -88,24 +87,6 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 				t.Fatal(result)
 			}
 		})
-	}
-}
-
-func TestEarlierPracticeSaveKeepsItsActionMenu(t *testing.T) {
-	t.Parallel()
-	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 43)
-	if err != nil {
-		t.Fatal(err)
-	}
-	usePracticeVersion(c.town, knockContentVersion)
-	const player = "town/player"
-	options, err := c.AvailableActions(player)
-	if err != nil || slices.ContainsFunc(options, func(o ActionOption) bool { return o.Action == ActionExamine }) {
-		t.Fatal(options, err)
-	}
-	p := spatialProposal(c, "try-examine", ActionExamine, ActionArgs{Target: "town/door"})
-	if r := submitUnchanged(t, c, player, p); r.Code != "action_unavailable" {
-		t.Fatal(r)
 	}
 }
 

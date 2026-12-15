@@ -238,9 +238,6 @@ func (b *Town) familyNames() error {
 
 // keepFamilyBonds holds a family's affection at fond or above, after fading.
 func (b *Town) keepFamilyBonds() {
-	if !b.sized() {
-		return
-	}
 	for _, h := range b.Homes {
 		for _, id := range h.household() {
 			e := b.Entities[id]
@@ -323,7 +320,7 @@ func (b *Town) validFamilies() error {
 		if e.Partner == "" && !e.Married && len(e.Parents) == 0 {
 			continue
 		}
-		if !b.sized() || (!b.isTownsfolk(id) && id != b.playerID()) {
+		if !b.isTownsfolk(id) && id != b.playerID() {
 			return fmt.Errorf("invalid family for %q", id)
 		}
 		p := b.Entities[e.Partner]

@@ -56,9 +56,6 @@ func (b *Town) validSecondTable(prefix string) bool {
 // always opened. From tableOpenerVersion each might, and a seeded roll for the
 // turn weighted by their outgoing level decides who does.
 func (b *Town) tableTalk(primary Event) spatialEffect {
-	if b.ContentVersion < secondTableVersion {
-		return spatialEffect{}
-	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	guest, clerk := prefix+"guest", prefix+"clerk"
 	g, c := b.Entities[guest], b.Entities[clerk]
@@ -67,7 +64,7 @@ func (b *Town) tableTalk(primary Event) spatialEffect {
 		return spatialEffect{}
 	}
 	speaker, listener := guest, clerk
-	if b.ContentVersion >= tableOpenerVersion && !opensTable(b.Seed, primary.Tick, b.readinessIn(guest, b.tableCircle()), b.readinessIn(clerk, b.tableCircle())) {
+	if !opensTable(b.Seed, primary.Tick, b.readinessIn(guest, b.tableCircle()), b.readinessIn(clerk, b.tableCircle())) {
 		speaker, listener = clerk, guest
 	}
 	x := Exchange{Words: b.tableTalkQuestion(), Statement: SpeechLine{Topic: tableTopic, Intent: "aside"}}

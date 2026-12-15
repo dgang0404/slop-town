@@ -68,7 +68,7 @@ func (b *Town) installContest(g Contest) {
 }
 func (b *Town) validContests() error {
 	for name, levels := range b.SportSkills {
-		if !b.sized() || !SportName(name) {
+		if !SportName(name) {
 			return fmt.Errorf("invalid sport skill")
 		}
 		for id, n := range levels {
@@ -79,7 +79,7 @@ func (b *Town) validContests() error {
 	}
 	used := map[string]bool{}
 	for name, g := range b.Contests {
-		if !b.sized() || !SportName(name) || name != g.Name || g.Done || g.Quit || g.Started < 0 || g.Round < 0 || g.Turn < 0 || g.Turn > 1 || g.Players[g.Turn] == "" || g.Players[0] == "" || g.Players[0] == b.playerID() && g.Turn != 0 || !g.validPosition() {
+		if !SportName(name) || name != g.Name || g.Done || g.Quit || g.Started < 0 || g.Round < 0 || g.Turn < 0 || g.Turn > 1 || g.Players[g.Turn] == "" || g.Players[0] == "" || g.Players[0] == b.playerID() && g.Turn != 0 || !g.validPosition() {
 			return fmt.Errorf("invalid contest %s", name)
 		}
 		if fieldSport(name) && !b.onField(g.Players[0]) {
@@ -188,7 +188,7 @@ func (b *Town) sportFree(id, name string, t int64) bool {
 }
 func (b *Town) sportOffered(id, name string) bool {
 	_, busy := b.Contests[name]
-	if !b.sized() || busy || !b.sportFree(id, name, b.now) {
+	if busy || !b.sportFree(id, name, b.now) {
 		return false
 	}
 	if fieldSport(name) {
@@ -309,7 +309,7 @@ func sportEffect(g Contest, id, line string) spatialEffect {
 }
 func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 	name, move, _ := strings.Cut(body, " ")
-	if !SportName(name) || !b.sized() {
+	if !SportName(name) {
 		return spatialEffect{}, sportError()
 	}
 	g, active := b.Contests[name]
@@ -392,9 +392,6 @@ func (b *Town) playContest(g *Contest, move string) string {
 
 // A town game advances once per minute, independent of who takes the next turn.
 func (b *Town) advanceContests(primary Event, events []Event, clock *Timeline) ([]Event, error) {
-	if !b.sized() {
-		return events, nil
-	}
 	t := clock.Tick()
 	for _, name := range sportNames {
 		g, playing := b.Contests[name]

@@ -11,7 +11,7 @@ var workplaceGoodsPhraseIDs = []string{"talk-goods", "reply-goods-plain", "chron
 
 // goods is what the workplace bakes when it isn't bread, or "".
 func (b *Town) goods() string {
-	if !b.sized() || b.WorkplaceGoods == "bread" {
+	if b.WorkplaceGoods == "bread" {
 		return ""
 	}
 	return b.WorkplaceGoods

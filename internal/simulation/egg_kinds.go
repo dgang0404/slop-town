@@ -71,7 +71,7 @@ func init() {
 	}
 }
 
-func (b *Town) eggKindsOn() bool { return b.sized() }
+func (b *Town) eggKindsOn() bool { return true }
 
 // dishesOf are an animal's dishes, or none.
 func dishesOf(animal string) [][3]string {

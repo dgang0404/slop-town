@@ -13,7 +13,7 @@ import (
 // just the outgoing level.
 func (b *Town) readiness(id string) int {
 	person := b.Entities[id]
-	if b.ContentVersion < readinessVersion || person.Outgoing == 0 {
+	if person.Outgoing == 0 {
 		return person.Outgoing
 	}
 	return min(max(person.Outgoing+b.feelingShift(person), 1), maxOutgoing)
@@ -36,7 +36,7 @@ func (b *Town) feelingShift(person SpatialEntity) int {
 // company makes no difference.
 func (b *Town) readinessIn(id string, circle []string) int {
 	person := b.Entities[id]
-	if b.ContentVersion < companyShiftVersion || person.Outgoing == 0 {
+	if person.Outgoing == 0 {
 		return b.readiness(id)
 	}
 	shift := b.feelingShift(person) + b.companyShift(id, circle) + b.moodShift(person)

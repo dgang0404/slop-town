@@ -85,9 +85,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	case ActionCall:
 		return b.phoneCall(view, p)
 	case ActionPost, ActionReadLetter:
-		if b.ContentVersion < mailContentVersion {
-			return spatialEffect{}, b.actionUnavailable("fail-no-mail", "There is no mail service here.")
-		}
+
 		if action == ActionPost {
 			return b.postLetter(view.ObserverID, p)
 		}
@@ -118,9 +116,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-listen-args", "Listen takes no arguments.")
 		}
-		if b.ContentVersion < listenContentVersion {
-			return spatialEffect{}, b.actionUnavailable("fail-listen-unavailable", "Listening is unavailable here.")
-		}
+
 		return spatialEffect{kind: "actor_listened", message: b.listenMomentMessage(), entityID: view.ObserverID, entity: actor}, nil
 	case ActionBugs:
 		if p.ByName || args != (ActionArgs{}) {
@@ -138,11 +134,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-rest-args", "Rest takes no arguments.")
 		}
-		if b.ContentVersion < restContentVersion {
-			return spatialEffect{}, b.actionUnavailable("fail-rest-unavailable", "You can't rest here.")
-		}
+
 		recovery := EventPayload{
-			ReliefStarted:     b.ContentVersion >= emotionContentVersion && actor.Fatigue == fatigueLimit,
+			ReliefStarted:     actor.Fatigue == fatigueLimit,
 			EndurancePractice: actor.recoverEndurance(),
 		}
 		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, true, false
@@ -271,9 +265,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, b.invalidRequest("fail-use-args", "Choose one thing to use.")
 		}
-		if b.ContentVersion < questVersion {
-			return spatialEffect{}, b.actionUnavailable("fail-nothing-to-use", "There's nothing to use here.")
-		}
+
 	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
@@ -281,7 +273,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Said: args.Said}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
-		if action == ActionDiscreetTake && b.ContentVersion < discreetTakeContentVersion {
+		if action == ActionDiscreetTake && false {
 			return spatialEffect{}, b.actionUnavailable("fail-discreet-unavailable", "Discreet pickups are unavailable here.")
 		}
 	default:
@@ -362,9 +354,6 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.water(actor, args.Target)
 	}
 	if action == ActionExamine {
-		if b.ContentVersion < examineContentVersion {
-			return spatialEffect{}, b.actionUnavailable("fail-examine-unavailable", "Examination is unavailable here.")
-		}
 		finding, detail := b.examination(view, args.Target)
 		if line, found := b.closerLook(view.ObserverID, actor, args.Target); line != "" {
 			finding += " " + line // Looking closer (closer_look.go).
@@ -373,15 +362,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			}
 		}
 		payload := EventPayload{Target: args.Target}
-		if b.ContentVersion >= landmarkContentVersion && b.Entities[args.Target].Kind == Actor {
+		if b.Entities[args.Target].Kind == Actor {
 			payload.PersonDetail = detail
 		}
 		return spatialEffect{kind: "target_examined", payload: payload, entityID: view.ObserverID, entity: actor, message: finding}, nil
 	}
 	if action == ActionKnock {
-		if b.ContentVersion < knockContentVersion {
-			return spatialEffect{}, b.actionUnavailable("fail-knock-unavailable", "Knocking is unavailable here.")
-		}
 		door := b.Entities[args.Target]
 		if door.Kind != Door || !inReach(actor.Placement.Cell, door.Placement.Cell) {
 			return spatialEffect{}, b.actionFail("target_unavailable", "fail-need-door-knock", "You need a door within reach to knock on.")
@@ -389,7 +375,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		effect := spatialEffect{kind: "door_knocked", payload: EventPayload{Target: args.Target}, entityID: view.ObserverID, entity: actor,
 			message: b.knockOnMessage(door.Name)}
 		b.letIn(view.ObserverID, args.Target, &effect) // Someone home may open up (visit.go).
-		if b.sized() && !strings.Contains(effect.message, "\n") {
+		if !strings.Contains(effect.message, "\n") {
 			effect.message += "\n" + b.knockUnansweredLine() // Said, so a knock isn't left hanging (readable.go).
 		}
 		return effect, nil
@@ -406,15 +392,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			message: b.hideBehindMessage(b.Entities[args.Target].Name)}, nil
 	}
 	if action == ActionIntroduce {
-		if b.ContentVersion < relationshipContentVersion {
-			return spatialEffect{}, b.actionUnavailable("fail-intro-unavailable", "Introductions are unavailable here.")
-		}
 		listener := b.Entities[args.Target]
 		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
 			return spatialEffect{}, b.walkOverFirst(view, args.Target)
 		}
-		if b.sized() && b.familiar(args.Target, view.ObserverID) ||
-			b.sized() && b.introducedTo(args.Target, view.ObserverID) {
+		if b.familiar(args.Target, view.ObserverID) ||
+			b.introducedTo(args.Target, view.ObserverID) {
 			return spatialEffect{}, b.introAlreadyKnowsFailure(args.Target)
 		}
 		target := listener.Name
@@ -463,18 +446,18 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	}
 	actor.Placement.Cell = dest
 	actor.HiddenBehind = ""
-	if b.ContentVersion >= restContentVersion {
-		if dest.FloorID == b.FloorID { // Only the town's own floor counts: not a home or a shop.
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
-			if actor.Hungry && b.hungerOn() {
-				actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Hungry, tiring sooner (hunger.go).
-			}
-			if b.exhausted(actor) {
-				actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Exhausted, tiring sooner (sleep_length.go).
-			}
+
+	if dest.FloorID == b.FloorID { // Only the town's own floor counts: not a home or a shop.
+		actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
+		if actor.Hungry && b.hungerOn() {
+			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Hungry, tiring sooner (hunger.go).
 		}
-		actor.Seated = false
+		if b.exhausted(actor) {
+			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Exhausted, tiring sooner (sleep_length.go).
+		}
 	}
+	actor.Seated = false
+
 	return spatialEffect{kind: "actor_moved", payload: EventPayload{Destination: dest},
 		message: b.stepMoveMessage(dir), entityID: actorID, entity: actor}, nil
 }
@@ -485,7 +468,7 @@ func inReach(a, b CellPosition) bool {
 
 func (b *Town) canHideBehind(actor SpatialEntity, id string) bool {
 	cover := b.Entities[id]
-	return b.ContentVersion >= coverContentVersion && cover.ProvidesCover &&
+	return cover.ProvidesCover &&
 		inReach(actor.Placement.Cell, cover.Placement.Cell) && actor.Placement.Cell != cover.Placement.Cell
 }
 

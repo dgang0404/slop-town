@@ -24,7 +24,7 @@ var closerLookPhraseIDs = []string{"moment-examine-subtle"}
 // detail if they have found it or find it now, and whether it was found now.
 func (b *Town) closerLook(observer string, actor SpatialEntity, ref string) (line string, found bool) {
 	target := b.Entities[ref]
-	if !b.sized() || target.SubtleDetail == "" ||
+	if target.SubtleDetail == "" ||
 		!inReach(actor.Placement.Cell, target.Placement.Cell) || b.dimAt(target.Placement.Cell) {
 		return "", false
 	}
@@ -43,7 +43,7 @@ func (b *Town) validNoticed(id string, e SpatialEntity) error {
 	if len(e.Noticed) == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor {
+	if e.Kind != Actor {
 		return fmt.Errorf("invalid noticed details for %q", id)
 	}
 	for i, ref := range e.Noticed {

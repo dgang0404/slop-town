@@ -7,9 +7,6 @@ import "fmt"
 // In a practice town, both begin at 2 for everyone. Nerves move the low line and
 // warmth moves the good line, with a small seeded lean. The lines are saved.
 func (b *Town) seedMoodThresholds() {
-	if !b.sized() {
-		return
-	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor || e.LowAt != 0 {
 			continue
@@ -36,31 +33,28 @@ func (b *Town) moodLine(id, which string, sooner, later bool) int {
 }
 
 func (b *Town) lowLine(e SpatialEntity) int {
-	if !b.sized() || e.LowAt == 0 {
+	if e.LowAt == 0 {
 		return moodShown
 	}
 	return e.LowAt
 }
 
 func (b *Town) goodLine(e SpatialEntity) int {
-	if !b.sized() || e.GoodAt == 0 {
+	if e.GoodAt == 0 {
 		return moodShown
 	}
 	return e.GoodAt
 }
 
 func (b *Town) feelsLow(e SpatialEntity) bool {
-	return b.ContentVersion >= moodVersion && e.Mood <= -b.lowLine(e)
+	return e.Mood <= -b.lowLine(e)
 }
 
 func (b *Town) feelsGood(e SpatialEntity) bool {
-	return b.ContentVersion >= moodVersion && e.Mood >= b.goodLine(e)
+	return e.Mood >= b.goodLine(e)
 }
 
 func (b *Town) validateMoodLines() error {
-	if !b.sized() {
-		return nil
-	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
@@ -75,9 +69,6 @@ func (b *Town) validateMoodLines() error {
 // MoodLinesOf is where this person's low and good spirits begin, for
 // developer tools. Both are zero in a practice town.
 func (b *Town) MoodLinesOf(id string) (low, good int) {
-	if !b.sized() {
-		return 0, 0
-	}
 	e := b.Entities[id]
 	return e.LowAt, e.GoodAt
 }

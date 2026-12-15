@@ -40,9 +40,6 @@ func personalExpression(kind string) (expressionForm, bool) {
 }
 
 func (b *Town) expressionKindFor(id, feeling string) string {
-	if !b.sized() {
-		return feeling
-	}
 	forms := personalExpressions[feeling]
 	if len(forms) == 0 {
 		return ""
@@ -105,7 +102,7 @@ func expressionPhrase(kind string) string {
 // FaceWaysOf lists a person's stable expression styles for developer tools.
 // It discloses the styles even when the character has no feeling to show.
 func (b *Town) FaceWaysOf(id string) []string {
-	if !b.sized() || b.Entities[id].Kind != Actor {
+	if b.Entities[id].Kind != Actor {
 		return nil
 	}
 	var ways []string

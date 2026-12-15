@@ -27,32 +27,36 @@ func workerTalkTicks(t *testing.T, c *Coordinator) []int64 {
 	return ticks
 }
 
-// The baker's workroom round fills the last quarter of each shift: turns 25
-// to 32 on the 24-turn day, and the last half hour of two hours on town time.
+// The workroom round fills the last quarter of each eight-hour shift: an
+// hour at each station, the round in the last two.
 func TestTheWorkroomShiftRunsOnTownTime(t *testing.T) {
 	t.Parallel()
-	hours := &Town{}
-	minutes := &Town{MinuteClock: true, ClockRules: routineOnTownTime}
+	b := fullTownCoordinator(t, 42).town
+	leg := b.routineLeg()
+	if leg != livedInLeg {
+		t.Fatal("a full town's leg", leg)
+	}
+	shift := 8 * leg
 	for _, tc := range []struct {
-		b     *Town
 		tick  int64
 		round bool
 		shift int64
 	}{
-		{hours, 24, false, 0}, {hours, 25, true, 0}, {hours, 32, true, 0}, {hours, 33, false, 1},
-		{minutes, 25, false, 0}, {minutes, 90, false, 0}, {minutes, 91, true, 0}, {minutes, 120, true, 0}, {minutes, 121, false, 1},
+		{1, false, 0}, {6 * leg, false, 0}, {6*leg + 1, true, 0}, {shift, true, 0}, {shift + 1, false, 1},
 	} {
-		if tc.b.inWorkroomRound(tc.tick) != tc.round || tc.b.workShiftIndex(tc.tick) != tc.shift {
-			t.Fatal(tc.b.MinuteClock, tc.tick)
+		if b.inWorkroomRound(tc.tick) != tc.round || b.workShiftIndex(tc.tick) != tc.shift {
+			t.Fatal(tc.tick, b.inWorkroomRound(tc.tick), b.workShiftIndex(tc.tick))
 		}
 	}
-	// A tool used early in a two-hour shift still counts for that shift.
-	baker := SpatialEntity{Kind: Actor, WorkroomToolUseTick: 40}
-	minutes.Entities = map[string]SpatialEntity{"town/baker": baker}
-	hours.Entities = minutes.Entities
-	if !minutes.bakerUsedToolThisShift("town/baker", 110) || hours.bakerUsedToolThisShift("town/baker", 110) {
+	// A tool used early in a shift still counts for that shift, not the next.
+	worker := workerID(t, b, 0)
+	e := b.Entities[worker]
+	e.WorkroomToolUseTick = 40
+	b.Entities[worker] = e
+	if !b.bakerUsedToolThisShift(worker, shift) || b.bakerUsedToolThisShift(worker, shift+1) {
 		t.Fatal("tool use shift")
 	}
+	t.Log("leg", leg, "shift", shift)
 }
 
 func TestTownTimeRulesAreChecked(t *testing.T) {

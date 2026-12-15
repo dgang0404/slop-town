@@ -24,7 +24,7 @@ import (
 // Hungry is the felt ailment.
 const Hungry PerceptionKind = "hungry"
 
-func (b *Town) hungerOn() bool { return b.sized() && b.nightOn() }
+func (b *Town) hungerOn() bool { return b.nightOn() }
 
 // woke marks someone waking: hungry if they haven't eaten since they last woke.
 func (b *Town) woke(id string, e *SpatialEntity, tick int64) {
@@ -75,7 +75,7 @@ func (b *Town) supper(id string, e SpatialEntity, tick int64, larder string, act
 		}
 		return spatialEffect{}, false
 	}
-	if minute := b.ClockMinute(tick); minute < b.supperMinute(id, townDay(tick)) && (minute >= 12*60 || !b.sized()) {
+	if minute := b.ClockMinute(tick); minute < b.supperMinute(id, townDay(tick)) && (minute >= 12*60) {
 		return spatialEffect{}, false // Not yet: in the evening, or home late after midnight (cast_homes.go).
 	}
 	var food []string

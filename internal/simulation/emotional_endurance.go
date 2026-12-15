@@ -56,9 +56,6 @@ func (b *Town) socialStep() int {
 
 // giveEmotionalEndurance sets everyone's starting level in a new town.
 func (b *Town) giveEmotionalEndurance() {
-	if b.ContentVersion < emotionalEnduranceVersion {
-		return
-	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
@@ -73,7 +70,7 @@ func (b *Town) giveEmotionalEndurance() {
 
 // wornOut reports whether people have worn this character out for now.
 func (b *Town) wornOut(e SpatialEntity) bool {
-	return b.ContentVersion >= emotionalEnduranceVersion && e.EmotionalEndurance > 0 && e.SocialWear >= e.EmotionalEndurance
+	return e.EmotionalEndurance > 0 && e.SocialWear >= e.EmotionalEndurance
 }
 
 // strain spends some of a character's emotional endurance.
@@ -123,9 +120,6 @@ func (e *SpatialEntity) restSocially() {
 // advanceEmotionalEndurance lets everyone recover a turn, then spends what
 // this turn's exchanges cost.
 func (b *Town) advanceEmotionalEndurance(scope Scope, events []Event) {
-	if b.ContentVersion < emotionalEnduranceVersion {
-		return
-	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor || e.SocialWear == 0 {
 			continue

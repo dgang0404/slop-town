@@ -18,7 +18,7 @@ var followUpMorePhraseIDs = []string{
 
 // pastTense reports whether someone is asked about in the past.
 func (b *Town) pastTense(about string) bool {
-	return b.sized() && b.Entities[about].Dead
+	return b.Entities[about].Dead
 }
 
 func (b *Town) likeQuestion(who, about string) string {
@@ -45,9 +45,6 @@ func (b *Town) pastLikeReply(listener, about string) string {
 
 // moreThingLine is the question about a lie or a wedding.
 func (b *Town) moreThingLine(m KeptMemory) string {
-	if !b.sized() {
-		return ""
-	}
 	switch m.Kind {
 	case memoryLie:
 		return b.phrase("follow-up-lie", "What did they tell you?")
@@ -58,9 +55,6 @@ func (b *Town) moreThingLine(m KeptMemory) string {
 }
 
 func (b *Town) moreThingReply(listener string, m KeptMemory) (string, bool) {
-	if !b.sized() {
-		return "", false
-	}
 	switch m.Kind {
 	case memoryLie:
 		return b.phrase("thing-lie", "Something they said they'd seen. None of it was true."), true

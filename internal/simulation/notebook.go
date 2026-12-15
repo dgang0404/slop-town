@@ -112,7 +112,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		if err := b.observeDiscreetTake(event, clock); err != nil {
 			return err
 		}
-	} else if b.ContentVersion >= notebookContentVersion && !placesItem {
+	} else if !placesItem {
 		b.recordWitnesses(*event)
 	}
 	if event.Kind != "actor_went_home" {
@@ -161,17 +161,16 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			return fmt.Errorf("harvested item %q already exists", id)
 		}
 		b.Entities[id] = SpatialEntity{Kind: Item, Name: "mint sprig", Portable: true, Placement: Placement{HolderID: event.Payload.HolderID}}
-		if b.sized() {
-			sprig := b.Entities[id]
-			sprig.PickedTick = event.Tick // It wilts a day later (changes.go).
-			b.Entities[id] = sprig
-		}
-		if b.ContentVersion >= regrowthContentVersion {
-			plant := effect.entity
-			plant.Growth.HarvestTick = event.Tick
-			plant.Growth.HarvestSequence = event.Sequence
-			effect.entity = plant
-		}
+
+		sprig := b.Entities[id]
+		sprig.PickedTick = event.Tick // It wilts a day later (changes.go).
+		b.Entities[id] = sprig
+
+		plant := effect.entity
+		plant.Growth.HarvestTick = event.Tick
+		plant.Growth.HarvestSequence = event.Sequence
+		effect.entity = plant
+
 	case "plant_watered":
 		effect.entity.Growth = plantGrowth{WateredTick: event.Tick, WateredSequence: event.Sequence}
 	case "actor_listened", "target_examined", "room_searched":
@@ -236,7 +235,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.eveningSighting(*event) // Seen arriving.
 	}
 	b.firstImpression(*event, firstMeeting)
-	if event.Kind == "actors_conversed" && event.Payload.Dialogue.Statement.Intent == "answer_first" && b.ContentVersion >= answerFirstVersion {
+	if event.Kind == "actors_conversed" && event.Payload.Dialogue.Statement.Intent == "answer_first" {
 		for _, id := range []string{event.ActorID, event.Payload.Target} {
 			if id == event.Payload.Target && !b.carriesTheNews(id, event.Payload.Dialogue.Statement.Topic) {
 				continue
@@ -255,7 +254,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			b.Entities[id] = person
 		}
 	}
-	if event.Kind == "actors_conversed" && event.Payload.Dialogue.Condition == doingFine && b.ContentVersion >= answerFirstVersion {
+	if event.Kind == "actors_conversed" && event.Payload.Dialogue.Condition == doingFine {
 		person := b.Entities[event.Payload.Target]
 		if person.Kind == Actor {
 			person.Occupied = false
@@ -264,7 +263,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			b.Entities[event.Payload.Target] = person
 		}
 	}
-	if placesItem && b.ContentVersion >= itemWitnessContentVersion {
+	if placesItem {
 		b.recordWitnesses(*event)
 	}
 	return nil
@@ -480,9 +479,9 @@ func (b *Town) recordWitnesses(event Event) {
 			b.appendSighting(event.ActorID, entry)
 			entry.Subject, entry.Asked = event.ActorID, false
 			b.appendSighting(event.Payload.Target, entry)
-			if b.ContentVersion >= groupConversationVersion {
-				b.overhearCheckIn(event, entry)
-			}
+
+			b.overhearCheckIn(event, entry)
+
 			return
 		}
 		heard := func(owner, speaker string, source uint64) {
@@ -536,9 +535,7 @@ func (b *Town) recordWitnesses(event Event) {
 	case "door_closed", "container_closed":
 		entry.Action = ActionClose
 	case "item_taken":
-		if b.ContentVersion < itemWitnessContentVersion {
-			return
-		}
+
 		entry.Action = ActionTake
 	case "item_dropped":
 		entry.Action = ActionDrop
@@ -604,7 +601,7 @@ func (b *Town) recognizes(listener, speaker string) bool {
 
 // Notebook returns one actor's own observations for read-only inspection.
 func (b *Town) Notebook(actor string) ([]NotebookEntry, error) {
-	if b == nil || b.ContentVersion < notebookContentVersion {
+	if b == nil {
 		return nil, fmt.Errorf("this timeline has no notebooks")
 	}
 	if b.Entities[actor].Kind != Actor {
@@ -615,7 +612,7 @@ func (b *Town) Notebook(actor string) ([]NotebookEntry, error) {
 
 func (b *Town) validateNotebooks(tick int64) error {
 	for owner, entries := range b.Notebooks {
-		if b.ContentVersion < notebookContentVersion || b.Entities[owner].Kind != Actor || len(entries) == 0 {
+		if b.Entities[owner].Kind != Actor || len(entries) == 0 {
 			return fmt.Errorf("invalid saved notebook for %q", owner)
 		}
 		introduced := make(map[string]bool)
@@ -647,7 +644,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				!slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, e.Feeling)) {
 				return fmt.Errorf("invalid remembered feeling for %q at sequence %d", owner, e.SourceSequence)
 			}
-			if e.Complaint && (b.ContentVersion < complainVersion || e.Action != ActionSpeak || (!e.Aside && !e.Joined)) {
+			if e.Complaint && (e.Action != ActionSpeak || (!e.Aside && !e.Joined)) {
 				return fmt.Errorf("invalid complaint memory for %q at sequence %d", owner, e.SourceSequence)
 			}
 			if (e.Expression != "") != (e.Action == SightExpression) {
@@ -655,15 +652,14 @@ func (b *Town) validateNotebooks(tick int64) error {
 			}
 			switch e.Action {
 			case SightExpression:
-				if b.ContentVersion < expressionsVersion || !validExpression(e.Expression) || e.Target != "" || e.Container != "" ||
-					e.Expression == glancedAway && !b.sized() ||
-					!b.sized() && expressionMemory[e.Expression] == "" {
+				if !validExpression(e.Expression) || e.Target != "" || e.Container != "" ||
+					e.Expression == glancedAway && false {
 					return fmt.Errorf("invalid expression sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case ActionListen:
-				if b.ContentVersion < soundAccountContentVersion || e.Subject != "" || e.Target != "" || e.Sound.SoundPhrase() == "" ||
-					(e.Sound == Clatter && b.ContentVersion < dropSoundContentVersion) ||
-					(e.Sound == Knock && b.ContentVersion < knockContentVersion) {
+				if e.Subject != "" || e.Target != "" || e.Sound.SoundPhrase() == "" ||
+					(e.Sound == Clatter && false) ||
+					(e.Sound == Knock && false) {
 					return fmt.Errorf("invalid sound memory for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightKindness:
@@ -687,40 +683,40 @@ func (b *Town) validateNotebooks(tick int64) error {
 					return err
 				}
 			case hobbyAction("painting"), hobbyAction("yo-yo"), hobbyAction("dancing"), hobbyAction("whittling"), SightForms, ActionStudy:
-				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
+				if b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid forms sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case ActionWalkOut:
-				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target == "" || e.Target == owner ||
+				if b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target == "" || e.Target == owner ||
 					b.Entities[e.Target].Kind != Actor {
 					return fmt.Errorf("invalid walking-out sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case performAction("painting"), performAction("yo-yo"), performAction("dancing"), performAction("whittling"), performAction("music"):
-				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
+				if b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
 					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
 					return fmt.Errorf("invalid performance sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightFace:
-				if !b.sized() || !b.isTownsfolk(e.Subject) || e.Target != "" {
+				if !b.isTownsfolk(e.Subject) || e.Target != "" {
 					return fmt.Errorf("invalid face sighting for %q at sequence %d", owner, e.SourceSequence) // faces_met.go
 				}
 			case ActionCards, ActionFootball, ActionCricket, ActionPoker:
-				if !b.sized() || b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
+				if b.Entities[e.Subject].Kind != Actor || e.Subject == owner ||
 					e.Target != "" && (e.Target == e.Subject || e.Target == owner || b.Entities[e.Target].Kind != Actor) {
 					return fmt.Errorf("invalid game sighting for %q at sequence %d", owner, e.SourceSequence) // shared_events.go
 				}
 			case SightFall:
-				if !b.sized() || b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {
+				if b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {
 					return fmt.Errorf("invalid fall sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightHandMovement:
-				if b.ContentVersion < discreetTakeContentVersion || e.Subject != "" || e.Target != "" ||
+				if e.Subject != "" || e.Target != "" ||
 					(e.Container != "" && b.Entities[e.Container].Kind != Container) {
 					return fmt.Errorf("invalid hand movement sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case ActionSpeak:
 				if e.Fragment || e.Murmur {
-					if b.ContentVersion < answerFirstVersion || e.Fragment && e.Murmur || e.Subject != "" || e.Target != "" || e.Condition != "" || e.Reported != 0 || e.Aside || e.Overheard || e.Open || e.Answered || e.Heard || e.Asked || e.Yielded || e.Missed || e.Elsewhere || e.Bridged {
+					if e.Fragment && e.Murmur || e.Subject != "" || e.Target != "" || e.Condition != "" || e.Reported != 0 || e.Aside || e.Overheard || e.Open || e.Answered || e.Heard || e.Asked || e.Yielded || e.Missed || e.Elsewhere || e.Bridged {
 						return fmt.Errorf("invalid fragment for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break
@@ -729,27 +725,27 @@ func (b *Town) validateNotebooks(tick int64) error {
 					return fmt.Errorf("invalid yield for %q at sequence %d", owner, e.SourceSequence)
 				}
 				if e.Joined {
-					if b.ContentVersion < secondTableVersion || e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Asked ||
+					if e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Asked ||
 						e.Yielded || e.Missed || e.Elsewhere || e.Bridged || b.Entities[e.Subject].Kind != Actor || (e.Target != owner && b.Entities[e.Target].Kind != Actor) {
 						return fmt.Errorf("invalid table memory for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break
 				}
 				if e.Bridged {
-					if b.ContentVersion < answerFirstVersion || e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Asked || e.Yielded || e.Missed || b.Entities[e.Subject].Kind != Actor {
+					if e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Asked || e.Yielded || e.Missed || b.Entities[e.Subject].Kind != Actor {
 						return fmt.Errorf("invalid bridge for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break
 				}
 				if e.Aside {
-					if b.ContentVersion < answerFirstVersion || e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Asked || e.Target == "" ||
+					if e.Condition != "" || e.Reported != 0 || e.Overheard || e.Open || e.Answered || e.Heard || e.Asked || e.Target == "" ||
 						b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor {
 						return fmt.Errorf("invalid aside for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break
 				}
 				if e.Open {
-					if b.ContentVersion < answerFirstVersion || e.Condition != "" || e.Reported != 0 || e.Answered {
+					if e.Condition != "" || e.Reported != 0 || e.Answered {
 						return fmt.Errorf("invalid open check-in for %q at sequence %d", owner, e.SourceSequence)
 					}
 					if e.Overheard {
@@ -769,7 +765,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 				if e.Answered {
 					_, heard := b.openCheckInAbout(owner, e.Subject, e.SourceSequence)
-					if b.ContentVersion < answerFirstVersion || !b.validCheckInCondition(e.Condition) || e.Condition != resting || e.Asked || e.Overheard || e.Reported != 0 || e.Target != "" || !heard {
+					if !b.validCheckInCondition(e.Condition) || e.Condition != resting || e.Asked || e.Overheard || e.Reported != 0 || e.Target != "" || !heard {
 						return fmt.Errorf("invalid early answer for %q at sequence %d", owner, e.SourceSequence)
 					}
 					break
@@ -777,7 +773,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if e.Heard {
 					answer, found := b.entryAt(e.Subject, e.SourceSequence)
 					_, asked := b.openQuestionTo(owner, e.SourceSequence)
-					if b.ContentVersion < answerFirstVersion || e.Condition != resting || e.Asked || e.Overheard || e.Answered || e.Open || e.Reported != 0 || e.Target != "" ||
+					if e.Condition != resting || e.Asked || e.Overheard || e.Answered || e.Open || e.Reported != 0 || e.Target != "" ||
 						!found || !answer.Answered || answer.Subject != owner || answer.Condition != resting || !asked {
 						return fmt.Errorf("invalid heard answer for %q at sequence %d", owner, e.SourceSequence)
 					}
@@ -786,7 +782,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if e.Overheard {
 					asker, heardAsker := b.firsthandAt(e.Subject, e.SourceSequence)
 					listener, heardListener := b.firsthandAt(e.Target, e.SourceSequence)
-					if b.ContentVersion < groupConversationVersion || !b.validCheckInCondition(e.Condition) || e.Asked || e.Reported != 0 || e.Target == "" ||
+					if !b.validCheckInCondition(e.Condition) || e.Asked || e.Reported != 0 || e.Target == "" ||
 						!heardAsker || !heardListener || !asker.Asked || asker.Subject != e.Target || listener.Asked || listener.Subject != e.Subject ||
 						asker.Condition != e.Condition || listener.Condition != e.Condition {
 						return fmt.Errorf("invalid overheard check-in for %q at sequence %d", owner, e.SourceSequence)
@@ -795,7 +791,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 				if e.Condition != "" {
 					other, found := b.firsthandAt(e.Subject, e.SourceSequence)
-					if b.ContentVersion < conversationContentVersion || !b.validCheckInCondition(e.Condition) || e.Reported != 0 || e.Target != "" ||
+					if !b.validCheckInCondition(e.Condition) || e.Reported != 0 || e.Target != "" ||
 						!found || other.Subject != owner || other.Tick != e.Tick || other.Condition != e.Condition || other.Asked == e.Asked {
 						return fmt.Errorf("invalid check-in for %q at sequence %d", owner, e.SourceSequence)
 					}
@@ -820,11 +816,11 @@ func (b *Town) validateNotebooks(tick int64) error {
 					_, overheard := b.overheardReport(fact)
 					ok = observed || overheard
 				}
-				if !ok || fact.Tick > e.Tick || e.Reported >= e.SourceSequence || e.Target != "" || b.ContentVersion < relationshipContentVersion {
+				if !ok || fact.Tick > e.Tick || e.Reported >= e.SourceSequence || e.Target != "" {
 					return fmt.Errorf("invalid reported sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case ActionIntroduce:
-				if b.ContentVersion < relationshipContentVersion || e.Target != owner || introduced[e.Subject] {
+				if e.Target != owner || introduced[e.Subject] {
 					return fmt.Errorf("invalid introduction for %q at sequence %d", owner, e.SourceSequence)
 				}
 				introduced[e.Subject] = true
@@ -835,15 +831,15 @@ func (b *Town) validateNotebooks(tick int64) error {
 					return fmt.Errorf("unexpected target in a rest sighting")
 				}
 			case ActionHide:
-				if b.ContentVersion < coverContentVersion || !b.Entities[e.Target].ProvidesCover {
+				if !b.Entities[e.Target].ProvidesCover {
 					return fmt.Errorf("invalid hiding place in a notebook sighting")
 				}
 			case ActionHarvest:
-				if b.ContentVersion < harvestContentVersion || !b.Entities[e.Target].Growth.Harvested || b.Entities[e.Target].Kind != Planter {
+				if !b.Entities[e.Target].Growth.Harvested || b.Entities[e.Target].Kind != Planter {
 					return fmt.Errorf("invalid harvested planter in a notebook sighting")
 				}
 			case ActionKnock:
-				if b.ContentVersion < knockContentVersion || b.Entities[e.Target].Kind != Door {
+				if b.Entities[e.Target].Kind != Door {
 					return fmt.Errorf("invalid door in a notebook sighting")
 				}
 			case ActionOpen, ActionClose:
@@ -856,7 +852,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 			case ActionTake, ActionDrop, ActionPut:
 				item := b.Entities[e.Target]
-				if b.ContentVersion < itemWitnessContentVersion || item.Kind != Item || !item.Portable ||
+				if item.Kind != Item || !item.Portable ||
 					(e.Action == ActionPut && b.Entities[e.Container].Kind != Container) {
 					return fmt.Errorf("invalid item transfer sighting for %q at sequence %d", owner, e.SourceSequence)
 				}

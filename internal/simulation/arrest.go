@@ -59,7 +59,7 @@ func (b *Town) started(at CellPosition, tick int64) (offender, victim string, ha
 // near a place.
 func (b *Town) fetchLaw(at CellPosition, caller string, tick int64) bool {
 	bz := b.station()
-	if !b.sized() || bz == nil {
+	if bz == nil {
 		return false
 	}
 	offender, victim, harm := b.started(at, tick)
@@ -174,7 +174,7 @@ func (b *Town) takenAway(event Event) {
 	}
 	// In a sized town, those beside the arrest see it before the
 	// offender is led off; before, only those who could still see them after.
-	early := b.sized()
+	early := true
 	if !early {
 		lockUp()
 	}
@@ -212,9 +212,6 @@ func (b *Town) takenAway(event Event) {
 
 // hearArrest lets a told arrest lower the hearer's trust in whoever was taken.
 func (b *Town) hearArrest(event Event) {
-	if !b.sized() {
-		return
-	}
 	x := event.Payload.Dialogue
 	told := func(teller, hearer string, source uint64) {
 		fact, ok := b.entryAt(teller, source)
@@ -301,7 +298,7 @@ func (b *Town) arrestPhrase(fact NotebookEntry, me, you string) string {
 }
 
 func (b *Town) validArrestSighting(owner string, e NotebookEntry) error {
-	if !b.sized() || b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
+	if b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != Actor || e.Subject == e.Target || e.Subject == owner || e.Target == owner {
 		return fmt.Errorf("invalid arrest sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil
@@ -309,11 +306,8 @@ func (b *Town) validArrestSighting(owner string, e NotebookEntry) error {
 
 // validArrests checks who is held and the town's record.
 func (b *Town) validArrests() error {
-	if !b.sized() && len(b.Record) > 0 {
-		return fmt.Errorf("a record in a practice town")
-	}
 	for id, e := range b.Entities {
-		if e.HeldUntil != 0 && (!b.sized() || e.Kind != Actor || e.HeldUntil < 0 || b.station() == nil) {
+		if e.HeldUntil != 0 && (e.Kind != Actor || e.HeldUntil < 0 || b.station() == nil) {
 			return fmt.Errorf("invalid hold for %q", id)
 		}
 	}
@@ -323,7 +317,7 @@ func (b *Town) validArrests() error {
 		}
 	}
 	for _, c := range b.Callouts {
-		if c.Offender != "" && (!b.sized() || b.Entities[c.Offender].Kind != Actor) {
+		if c.Offender != "" && (b.Entities[c.Offender].Kind != Actor) {
 			return fmt.Errorf("invalid callout")
 		}
 	}

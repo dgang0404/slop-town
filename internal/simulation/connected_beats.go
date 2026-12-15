@@ -15,7 +15,7 @@ var connectedBeatsPhraseIDs = []string{"narr-looks-up", "narr-looks-up-known", "
 
 // ConnectsBeats reports whether the terminal tells an exchange's small beats.
 func (b *Town) ConnectsBeats() bool {
-	return b != nil && b.sized()
+	return b != nil
 }
 
 // looksUpMessage is the person reached noticing the walker arrive, if they can see them.
@@ -49,7 +49,7 @@ func (b *Town) validTalk(id string, e SpatialEntity) error {
 	if e.TalkedTo == "" && e.TalkedAt == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor || b.Entities[e.TalkedTo].Kind != Actor || e.TalkedTo == id || e.TalkedAt < 0 {
+	if e.Kind != Actor || b.Entities[e.TalkedTo].Kind != Actor || e.TalkedTo == id || e.TalkedAt < 0 {
 		return fmt.Errorf("invalid last talk for %q", id)
 	}
 	return nil
@@ -83,5 +83,5 @@ func (b *Town) backToWork(scope Scope, actorID string, before *Town, tick int64)
 // QuietWalks reports whether things that didn't move are left untold as the
 // player walks past them.
 func (b *Town) QuietWalks() bool {
-	return b != nil && b.sized()
+	return b != nil
 }

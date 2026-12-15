@@ -38,7 +38,7 @@ func (b *Town) togetherNeed(id string) int {
 // spendTimeTogether counts this sweep's minutes for everyone out and about
 // near someone they know, and takes a step of trust where it's due.
 func (b *Town) spendTimeTogether(tick int64) {
-	if !b.sized() || tick%regularEvery != 0 {
+	if tick%regularEvery != 0 {
 		return
 	}
 	day := townDay(tick)
@@ -103,7 +103,7 @@ func (b *Town) validTogether(id string, e SpatialEntity) error {
 	if len(e.Together) == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor || e.TogetherOn < 1 {
+	if e.Kind != Actor || e.TogetherOn < 1 {
 		return fmt.Errorf("invalid time together for %q", id)
 	}
 	for other, minutes := range e.Together {

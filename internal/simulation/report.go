@@ -239,7 +239,7 @@ func (b *Town) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine
 // Only a report heard directly from the person who perceived it can be passed
 // on. Other people's memories of the same incident have their own sources.
 func (b *Town) reportedObservation(report NotebookEntry) (NotebookEntry, bool) {
-	if b.ContentVersion < reportContentVersion || report.Action != ActionSpeak || report.Reported == 0 {
+	if report.Action != ActionSpeak || report.Reported == 0 {
 		return NotebookEntry{}, false
 	}
 	fact, found := b.firsthandAt(report.Subject, report.Reported)
@@ -266,7 +266,7 @@ func (b *Town) relayWords(report, fact NotebookEntry, teller, hearer string, con
 }
 
 func (b *Town) overheardReport(report NotebookEntry) (NotebookEntry, bool) {
-	if b.ContentVersion < groupConversationVersion || report.Action != ActionSpeak || report.Reported == 0 {
+	if report.Action != ActionSpeak || report.Reported == 0 {
 		return NotebookEntry{}, false
 	}
 	fact, found := b.firsthandAt(report.Subject, report.Reported)
@@ -274,7 +274,7 @@ func (b *Town) overheardReport(report NotebookEntry) (NotebookEntry, bool) {
 }
 
 func (b *Town) passedOverheard(report NotebookEntry) (source, fact NotebookEntry, ok bool) {
-	if b.ContentVersion < groupConversationVersion || report.Action != ActionSpeak || report.Reported == 0 {
+	if report.Action != ActionSpeak || report.Reported == 0 {
 		return NotebookEntry{}, NotebookEntry{}, false
 	}
 	source, found := b.entryAt(report.Subject, report.Reported)
@@ -360,9 +360,9 @@ func (b *Town) transferReport(view Observation, listener string, line SpeechLine
 		return spatialEffect{}, b.lineUnavailable()
 	}
 	x := Exchange{SpeakerSource: line.Source}
-	if b.ContentVersion >= reportContentVersion {
-		x.Statement = line
-	}
+
+	x.Statement = line
+
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
@@ -444,7 +444,7 @@ func (b *Town) witnessQuestions(speaker, listener string, limit int) []DialogueC
 		}
 		// A later retelling cannot reopen a sighting we heard from its witness.
 		// Version 10 retired only retellings that preceded the direct account.
-		if direct := lastDirect[fact.SourceSequence]; direct != 0 && (b.ContentVersion >= itemWitnessContentVersion || direct > e.SourceSequence) {
+		if direct := lastDirect[fact.SourceSequence]; direct != 0 {
 			continue
 		}
 		witness := b.Entities[e.Subject].Name

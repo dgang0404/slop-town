@@ -32,7 +32,6 @@ func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := c.town
-	b.ContentVersion = groupConversationVersion
 	baker, porter, player := workerID(t, b, 0), workerID(t, b, 1), "town/player"
 	spot := b.Entities[baker].Placement
 	for _, id := range []string{porter, player} {
@@ -94,14 +93,6 @@ func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
 	b.recordWitnesses(event)
 	if len(b.Notebooks[player]) != 0 {
 		t.Fatal("a bystander out of sight remembered the check-in", b.Notebooks[player])
-	}
-
-	b.ContentVersion = conversationContentVersion
-	putAt(c, player, spot, false)
-	b.Notebooks = nil
-	b.recordWitnesses(event)
-	if len(b.Notebooks[player]) != 0 {
-		t.Fatal("older towns recorded an overheard check-in")
 	}
 }
 

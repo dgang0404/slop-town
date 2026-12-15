@@ -71,7 +71,7 @@ func (b *Town) DialogueChoices(scope Scope, actor, listener string) ([]DialogueC
 }
 
 func (b *Town) canTalk(view Observation, listener string) bool {
-	return b.ContentVersion >= relationshipContentVersion && view.hasTarget(listener) &&
+	return view.hasTarget(listener) &&
 		b.Entities[listener].aware() && inReach(b.Entities[view.ObserverID].Placement.Cell, b.Entities[listener].Placement.Cell)
 }
 
@@ -94,7 +94,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	add(b.answerFirstLine(view, listener))
 	add(b.pickUpLine(view.ObserverID, listener))
 	add(b.respondLine(view.ObserverID, listener))
-	if b.sized() && includeWitnessQuestions {
+	if includeWitnessQuestions {
 		// Checking what someone said this person saw comes before small talk,
 		// so a full menu can't crowd it out (readable.go).
 		for _, choice := range b.witnessQuestions(view.ObserverID, listener, limitedWitness) {
@@ -109,9 +109,9 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	for _, choice := range b.wayLines(view.ObserverID, listener) {
 		add(choice.Line, choice.Words) // Ways of talking that come from the speaker's nature (ways.go).
 	}
-	if b.ContentVersion >= questVersion {
-		add(HelpLine, b.helpIntentWords())
-	}
+
+	add(HelpLine, b.helpIntentWords())
+
 	if b.thoughtful(view.ObserverID) {
 		add(MindLine, b.mindWords())
 	}
@@ -123,7 +123,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		add(BreadLine, b.breadWords())
 	}
 
-	if b.GeneratorVersion >= 4 && b.ContentVersion >= supplyQuestionVersion && b.supplyContact(listener) && !grieving {
+	if b.GeneratorVersion >= 4 && b.supplyContact(listener) && !grieving {
 		add(SpeechLine{Topic: "workroom", Intent: "ask_supplies", Tone: "curious"}, "Do you need anything for the workroom?")
 	}
 
@@ -136,29 +136,27 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	entries := b.Notebooks[view.ObserverID]
 	contactLines := b.contactChoices(view.ObserverID, listener)
 	memoryLimit := limit - min(2, len(contactLines)) // Preserve room for recent testimony as more contact methods become available.
-	if b.ContentVersion >= reportContentVersion {
-		memoryLimit -= 2 // Keep the questions about conversations and secondhand news available.
-		if b.ContentVersion >= soundAccountContentVersion {
-			memoryLimit-- // Leave room to ask about firsthand sounds.
-		}
-		if includeWitnessQuestions {
-			for _, choice := range b.witnessQuestions(view.ObserverID, listener, memoryLimit-len(choices)) {
-				add(choice.Line, choice.Words)
-			}
+
+	memoryLimit -= 2 // Keep the questions about conversations and secondhand news available.
+
+	memoryLimit-- // Leave room to ask about firsthand sounds.
+
+	if includeWitnessQuestions {
+		for _, choice := range b.witnessQuestions(view.ObserverID, listener, memoryLimit-len(choices)) {
+			add(choice.Line, choice.Words)
 		}
 	}
+
 	for i := len(entries) - 1; i >= 0 && len(choices) < memoryLimit; i-- {
 		add(b.memoryLine(entries[i], view.ObserverID, listener))
 	}
-	if b.ContentVersion >= conversationContentVersion {
-		add(SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}, "Have you had a chance to talk with anyone lately?")
-	}
-	if b.ContentVersion >= reportContentVersion {
-		add(SpeechLine{Topic: "hearsay", Intent: "ask", Tone: "curious"}, "What have you heard from other people?")
-	}
-	if b.ContentVersion >= soundAccountContentVersion {
-		add(SpeechLine{Topic: "sounds", Intent: "ask", Tone: "curious"}, "What sounds have you heard lately?")
-	}
+
+	add(SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}, "Have you had a chance to talk with anyone lately?")
+
+	add(SpeechLine{Topic: "hearsay", Intent: "ask", Tone: "curious"}, "What have you heard from other people?")
+
+	add(SpeechLine{Topic: "sounds", Intent: "ask", Tone: "curious"}, "What sounds have you heard lately?")
+
 	if len(contactLines) > limit-len(choices) {
 		// A crowded exchange still offers one line for each contact method.
 		for _, topic := range []string{"mail", "phone"} {
@@ -218,18 +216,18 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	for _, choice := range b.walkOutLines(view.ObserverID, listener) {
 		choices = append(choices, choice) // courtship.go
 	}
-	if b.sized() {
-		// Every other memory, newest first, under “Tell them about…”: the
-		// menu holds only a few, and news must not be crowded off it. They
-		// come very last, so they never renumber a line.
-		group := b.phrase("talk-tell-about", "Tell them about…")
-		for i := len(entries) - 1; i >= 0; i-- {
-			if line, words := b.memoryLine(entries[i], view.ObserverID, listener); words != "" && !seen[words] {
-				choices = append(choices, DialogueChoice{Line: line, Words: words, Group: group})
-				seen[words] = true
-			}
+
+	// Every other memory, newest first, under “Tell them about…”: the
+	// menu holds only a few, and news must not be crowded off it. They
+	// come very last, so they never renumber a line.
+	group := b.phrase("talk-tell-about", "Tell them about…")
+	for i := len(entries) - 1; i >= 0; i-- {
+		if line, words := b.memoryLine(entries[i], view.ObserverID, listener); words != "" && !seen[words] {
+			choices = append(choices, DialogueChoice{Line: line, Words: words, Group: group})
+			seen[words] = true
 		}
 	}
+
 	return choices
 }
 
@@ -274,9 +272,6 @@ func (b *Town) sightingWordsBy(fact NotebookEntry, teller, hearer string, confir
 }
 
 func (b *Town) answerFirstLine(view Observation, listener string) (SpeechLine, string) {
-	if b.ContentVersion < answerFirstVersion {
-		return SpeechLine{}, ""
-	}
 	entries := b.Notebooks[view.ObserverID]
 	for i := len(entries) - 1; i >= 0; i-- {
 		e := entries[i]
@@ -302,9 +297,6 @@ func (b *Town) answeredCheckIn(owner, about string, question uint64) bool {
 }
 
 func (b *Town) pickUpLine(speaker, listener string) (SpeechLine, string) {
-	if b.ContentVersion < answerFirstVersion {
-		return SpeechLine{}, ""
-	}
 	entries := b.Notebooks[speaker]
 	for i := len(entries) - 1; i >= 0; i-- {
 		e := entries[i]
@@ -349,9 +341,6 @@ func (b *Town) heardAnswer(owner string, question uint64) bool {
 }
 
 func (b *Town) respondLine(speaker, listener string) (SpeechLine, string) {
-	if b.ContentVersion < answerFirstVersion {
-		return SpeechLine{}, ""
-	}
 	for i := len(b.Notebooks[speaker]) - 1; i >= 0; i-- {
 		e := b.Notebooks[speaker][i]
 		if !e.Open || e.Overheard || e.Asked || e.Subject != listener || b.heardAnswer(speaker, e.SourceSequence) || b.pickedUpCheckIn(speaker, listener, e.SourceSequence) {
@@ -416,7 +405,7 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 			if retold := b.retoldMessage(*x, line, view.ObserverID, listener); retold != "" {
 				effect.message = retold // retold_questions.go
 			}
-			if x.Open && x.Reply == "" && b.sized() {
+			if x.Open && x.Reply == "" {
 				effect.message += "\n" + b.theWhoCap(b.Entities[listener].Name) + " doesn't answer straight away." // A held check-in (foundation.go).
 			}
 		}
@@ -589,9 +578,9 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.ContactGiver, x.Address = speaker, b.addressOf(speaker)
 		x.Reply = b.contactKeepAddressReply()
 	case "ask_witness":
-		if b.ContentVersion >= trustVersion {
-			x.Statement = line // The account asked about, so a confirmation can be credited to its teller.
-		}
+
+		x.Statement = line // The account asked about, so a confirmation can be credited to its teller.
+
 		account, _ := b.entryAt(speaker, line.Source)
 		if account.Witness != "" {
 			b.answerRumor(&x, account, speaker, listener)
@@ -623,7 +612,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			if b.cameToSee(listener, speaker, b.now) {
 				x.Reply = b.phrase("seek-greet-back", "Good to see you.") // They came looking for you (seek.go).
 			}
-			if b.GeneratorVersion >= 4 && b.ContentVersion >= helperGreetingVersion {
+			if b.GeneratorVersion >= 4 {
 				b.offerHelperNumber(&x, listener, speaker)
 			}
 		}
@@ -721,7 +710,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			if line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered && b.missedAsideWith(listener, speaker) {
 				continue
 			}
-			if (line.Topic == "news" || line.Topic == moreNewsTopic) && b.sized() && (fact.Subject == speaker || fact.Target == speaker) {
+			if (line.Topic == "news" || line.Topic == moreNewsTopic) && (fact.Subject == speaker || fact.Target == speaker) {
 				continue // News isn't telling someone what they did themselves (talk_pause.go).
 			}
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||
@@ -779,10 +768,9 @@ func (b *Town) offerHelperNumber(x *Exchange, baker, helper string) {
 func (b *Town) noMemoryReply(topic string) string {
 	switch topic {
 	case "hearsay":
-		if b.ContentVersion >= soundAccountContentVersion {
-			return b.phrase("reply-no-hearsay-firsthand", "I haven't heard a firsthand account I can pass on.")
-		}
-		return b.phrase("reply-no-hearsay", "No one's told me what they saw.")
+
+		return b.phrase("reply-no-hearsay-firsthand", "I haven't heard a firsthand account I can pass on.")
+
 	case "news", "sounds":
 		return b.phrase("reply-no-news", "Nothing comes to mind.")
 	case moreNewsTopic:

@@ -10,5 +10,5 @@ package simulation
 // HoldsSceneDuringTalk reports whether minor scene changes wait until a
 // conversation pauses.
 func (b *Town) HoldsSceneDuringTalk() bool {
-	return b != nil && b.sized()
+	return b != nil
 }

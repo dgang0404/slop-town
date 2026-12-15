@@ -29,18 +29,13 @@ func (b *Town) supplyContact(id string) bool {
 	if b.hasPracticeRoster() {
 		return b.isStaffMember(id) && b.startsWithBaking(b.role(id))
 	}
-	if b.sized() {
-		return b.isStaffMember(id) && b.isBaker(id)
-	}
-	return id == b.firstWorker("baker")
+
+	return b.isStaffMember(id) && b.isBaker(id)
 }
 
 // A new keepsake weighs one. A resident already committed to fetching an
 // object also needs enough room to carry that object on their round.
 func (b *Town) canKeepReward(id string) bool {
-	if !b.sized() {
-		return true
-	}
 	weight := 1
 	if m := b.Mystery; m != nil && id == m.Culprit {
 		weight += b.weightOf(b.Entities[m.Weapon])

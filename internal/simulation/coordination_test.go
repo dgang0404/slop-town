@@ -25,10 +25,6 @@ func TestCoordinationHidesADiscreetTake(t *testing.T) {
 			t.Fatal(coordination, got)
 		}
 	}
-	b.ContentVersion = charmVersion
-	if b.stealthShift(SpatialEntity{Coordination: 10}) != 0 {
-		t.Fatal("coordination counted before its version")
-	}
 }
 
 // From coordination 7 the spoon goes down without its clatter; below, it clatters.

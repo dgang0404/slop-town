@@ -34,9 +34,6 @@ var needfulRequestPhraseIDs = []string{"help-reason-work", "help-reason-home"}
 
 // streetFoodWantFor is the stand's food as something to ask for, if the town has a stand.
 func (b *Town) streetFoodWantFor() (QuestWant, bool) {
-	if !b.sized() {
-		return QuestWant{}, false
-	}
 	food, ok := b.Entities[url.PathEscape(b.WorldID)+"/stand-food"]
 	if !ok || food.Kind != Item {
 		return QuestWant{}, false
@@ -99,7 +96,7 @@ func (b *Town) validRequestReason(q Quest) error {
 	if q.Reason == "" {
 		return nil
 	}
-	if !b.sized() || !q.isErrand() || (q.Reason != reasonWork && q.Reason != reasonHome) {
+	if !q.isErrand() || (q.Reason != reasonWork && q.Reason != reasonHome) {
 		return fmt.Errorf("invalid reason for request %q", q.ID)
 	}
 	return nil

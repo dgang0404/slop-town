@@ -100,7 +100,7 @@ func skyPhraseIDs() []string {
 }
 
 // hasSky reports whether this town has weather to see.
-func (b *Town) hasSky() bool { return b.sized() && b.MinuteClock }
+func (b *Town) hasSky() bool { return b.MinuteClock }
 
 // weatherAt is the weather at this tick: the spell it falls in, drawn from
 // the season. A clear spell before ten on a cold morning is frost.

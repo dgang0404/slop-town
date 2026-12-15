@@ -15,7 +15,7 @@ import (
 // TownPullLines describe the town's pull on the day of this tick.
 func (b *Town) TownPullLines(tick int64) []string {
 	play, progress, ok := b.TownPlayNow()
-	if !ok || !b.sized() {
+	if !ok {
 		return nil
 	}
 	next := len(progress.Reached)

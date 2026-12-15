@@ -45,7 +45,7 @@ func init() {
 	}
 }
 
-func (b *Town) eggTalk() bool { return b.sized() && b.laysEggs() }
+func (b *Town) eggTalk() bool { return b.laysEggs() }
 
 // knowsEggs reports whether someone has seen the coop or an egg.
 func (b *Town) knowsEggs(id string) bool {

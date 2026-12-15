@@ -52,7 +52,7 @@ type KeptMemory struct {
 	Why      string `json:",omitempty"` // And why they'd asked: work or home.
 }
 
-func (b *Town) keepsMemories() bool { return b.sized() }
+func (b *Town) keepsMemories() bool { return true }
 
 // strength is how strongly a reaction is felt: its steps, a step more about
 // family or someone liked.
@@ -225,7 +225,7 @@ func (b *Town) validKept(id string, e SpatialEntity) error {
 	}
 	for _, k := range e.Kept {
 		if !slices.Contains(memoryKinds, k.Kind) || !slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, k.Feeling) ||
-			k.Strength < keptFrom || k.Strength > maxFelt || k.Sequence == 0 && k.Tick >= 0 || k.Tick < 0 && (k.Sequence != 0 || !b.sized()) || b.Entities[k.About].Kind != Actor || !b.validFavour(k) {
+			k.Strength < keptFrom || k.Strength > maxFelt || k.Sequence == 0 && k.Tick >= 0 || k.Tick < 0 && (k.Sequence != 0) || b.Entities[k.About].Kind != Actor || !b.validFavour(k) {
 			return fmt.Errorf("invalid kept memory for %q", id)
 		}
 	}

@@ -20,12 +20,12 @@ const (
 
 // sceneExpression is how a person's face looks to someone else now.
 func (b *Town) sceneExpression(id string, e SpatialEntity) string {
-	if b.ContentVersion < expressionsVersion || e.Kind != Actor {
+	if e.Kind != Actor {
 		return ""
 	}
 	name := e.Name
 	the := "The " + name
-	if b.sized() && (e.Embarrassed > 0 || e.Irritated > 0 || e.Pleased > 0) {
+	if e.Embarrassed > 0 || e.Irritated > 0 || e.Pleased > 0 {
 		kind := b.visibleFaceKind(id, e)
 		if kind == "" {
 			return ""
@@ -66,9 +66,6 @@ type face struct{ embarrassed, irritated, pleased int }
 
 // faces records how everyone looks before this turn's feelings are applied.
 func (b *Town) faces() map[string]face {
-	if b.ContentVersion < expressionsVersion {
-		return nil
-	}
 	faces := make(map[string]face)
 	for id, e := range b.Entities {
 		if e.Kind == Actor {
@@ -104,12 +101,12 @@ func (b *Town) noticeExpressions(before map[string]face, events []Event) []Event
 		if kind == "" {
 			continue
 		}
-		if b.sized() {
-			kind = b.expressionKindFor(person, kind)
-			if kind == "" || kind != b.visibleFaceKind(person, e) {
-				continue
-			}
+
+		kind = b.expressionKindFor(person, kind)
+		if kind == "" || kind != b.visibleFaceKind(person, e) {
+			continue
 		}
+
 		for _, observer := range people {
 			if observer == person {
 				continue

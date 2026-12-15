@@ -48,9 +48,6 @@ func startingIntellect(difficulty string) int {
 // giveIntellect sets everyone's starting intellect and puts a book in the
 // crate, in a new town.
 func (b *Town) giveIntellect() {
-	if b.ContentVersion < intellectVersion {
-		return
-	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
@@ -74,11 +71,11 @@ func (b *Town) giveIntellect() {
 }
 
 func (b *Town) thoughtful(id string) bool {
-	return b.ContentVersion >= intellectVersion && b.Entities[id].Intellect >= thoughtfulLevel
+	return b.Entities[id].Intellect >= thoughtfulLevel
 }
 
 func (b *Town) quickLearner(e SpatialEntity) bool {
-	return b.ContentVersion >= intellectVersion && e.Intellect >= quickLearnerLevel
+	return e.Intellect >= quickLearnerLevel
 }
 
 // mindReply is how someone answers being asked what's on their mind: what
@@ -114,9 +111,6 @@ func (b *Town) mindReply(id string) (string, uint64, int64) {
 // read reads something the actor carries. Reading is study, at most one
 // session an hour on town time.
 func (b *Town) read(actorID string, actor SpatialEntity, itemID string) (spatialEffect, *actionFailure) {
-	if b.ContentVersion < intellectVersion {
-		return spatialEffect{}, b.actionUnavailable("fail-nothing-to-read", "There's nothing to read here.")
-	}
 	item := b.Entities[itemID]
 	if item.Placement.HolderID != actorID {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-hold-to-read", "You need to be holding it to read it.")

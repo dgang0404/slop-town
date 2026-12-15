@@ -20,7 +20,7 @@ var followUpPhraseIDs = []string{"follow-up-like", "like-fond", "like-trust", "l
 // mentionedIn is who a memory told in this exchange was about, if anyone else.
 func (b *Town) mentionedIn(event Event) string {
 	x := event.Payload.Dialogue
-	if !b.sized() || x.Statement.Intent != mindIntent && x.Recalled == 0 && x.RecalledAt == 0 {
+	if x.Statement.Intent != mindIntent && x.Recalled == 0 && x.RecalledAt == 0 {
 		return ""
 	}
 	teller := event.Payload.Target
@@ -33,13 +33,10 @@ func (b *Town) mentionedIn(event Event) string {
 
 // noteMention remembers, on the asker, who they were just told about.
 func (b *Town) noteMention(event Event) {
-	if !b.sized() {
-		return
-	}
 	e := b.Entities[event.ActorID]
 	x := event.Payload.Dialogue
 	switch {
-	case x.Statement.Intent == likeIntent && b.sized():
+	case x.Statement.Intent == likeIntent:
 		e.HeardOf = "" // Asked about the person; what happened may still be asked (follow_up_thing.go).
 	case x.Statement.Intent == likeIntent:
 		e.HeardOf, e.HeardFrom, e.HeardDay = "", "", 0 // Asked: the thread is followed.
@@ -51,9 +48,8 @@ func (b *Town) noteMention(event Event) {
 			return
 		}
 		e.HeardOf, e.HeardFrom, e.HeardDay = about, event.Payload.Target, townDay(event.Tick)
-		if b.sized() {
-			e.HeardSeq, e.HeardAt, e.HeardAsked = x.Recalled, x.RecalledAt, false
-		}
+
+		e.HeardSeq, e.HeardAt, e.HeardAsked = x.Recalled, x.RecalledAt, false
 	}
 	b.Entities[event.ActorID] = e
 }
@@ -61,7 +57,7 @@ func (b *Town) noteMention(event Event) {
 // followUpLine is the question to ask this listener, if they just told of someone.
 func (b *Town) followUpLine(speaker, listener string) (SpeechLine, string) {
 	e := b.Entities[speaker]
-	if !b.sized() || e.HeardOf == "" || e.HeardFrom != listener || e.HeardDay != townDay(b.now) || b.Entities[e.HeardOf].Kind != Actor {
+	if e.HeardOf == "" || e.HeardFrom != listener || e.HeardDay != townDay(b.now) || b.Entities[e.HeardOf].Kind != Actor {
 		return SpeechLine{}, ""
 	}
 	who := b.theName(e.HeardOf)
@@ -91,12 +87,10 @@ func (b *Town) validHeard(id string, e SpatialEntity) error {
 		return nil
 	}
 	if e.HeardSeq != 0 || e.HeardAt != 0 || e.HeardAsked {
-		if !b.sized() { // follow_up_thing.go
-			return fmt.Errorf("invalid follow-up for %q", id)
-		}
+		// follow_up_thing.go
 	}
-	personOK := b.Entities[e.HeardOf].Kind == Actor || e.HeardOf == "" && b.sized()
-	if !b.sized() || e.Kind != Actor || !personOK || b.Entities[e.HeardFrom].Kind != Actor ||
+	personOK := b.Entities[e.HeardOf].Kind == Actor || e.HeardOf == ""
+	if e.Kind != Actor || !personOK || b.Entities[e.HeardFrom].Kind != Actor ||
 		e.HeardDay < 1 || e.HeardOf == id || e.HeardFrom == id || e.HeardOf == e.HeardFrom {
 		return fmt.Errorf("invalid follow-up for %q", id)
 	}

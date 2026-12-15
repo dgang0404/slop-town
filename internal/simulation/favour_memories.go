@@ -14,7 +14,7 @@ var favourMemoryPhraseIDs = []string{"memory-reply-help-item", "memory-reply-hel
 
 // noteFavour adds what was given, and why it was asked for, to a help memory.
 func (b *Town) noteFavour(e Event, m *KeptMemory) {
-	if !b.sized() || m.Kind != memoryHelp || e.Kind != "item_given" {
+	if m.Kind != memoryHelp || e.Kind != "item_given" {
 		return
 	}
 	m.Item = b.Entities[e.Payload.Target].Name
@@ -43,5 +43,5 @@ func (b *Town) validFavour(k KeptMemory) bool {
 	if k.Item == "" && k.Why == "" {
 		return true
 	}
-	return b.sized() && k.Kind == memoryHelp && k.Item != "" && (k.Why == "" || k.Why == reasonWork || k.Why == reasonHome)
+	return k.Kind == memoryHelp && k.Item != "" && (k.Why == "" || k.Why == reasonWork || k.Why == reasonHome)
 }

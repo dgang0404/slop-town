@@ -62,7 +62,7 @@ func (b *Town) rumorWords(witness string) string {
 // rumorLines are the made-up accounts a speaker can pass on to this listener,
 // one for each other person they could claim as the witness.
 func (b *Town) rumorLines(speaker, listener string) []DialogueChoice {
-	if b.ContentVersion < lieVersion || speaker == listener || b.Entities[listener].Kind != Actor || b.prickly(speaker) {
+	if speaker == listener || b.Entities[listener].Kind != Actor || b.prickly(speaker) {
 		return nil // A prickly person is honest: they never make up a rumor.
 	}
 	var lines []DialogueChoice
@@ -98,7 +98,7 @@ func (b *Town) tellRumor(view Observation, listener string, line SpeechLine) (sp
 // the table. Before playerWitnessVersion they never named the player; from
 // it, the player is one of the people they might name.
 func (b *Town) residentRumor(speaker, listener string, tick int64) string {
-	if b.ContentVersion < lieVersion || b.trusts(speaker, listener) || b.prickly(speaker) {
+	if b.trusts(speaker, listener) || b.prickly(speaker) {
 		return ""
 	}
 	odds := uint64(1)
@@ -112,7 +112,7 @@ func (b *Town) residentRumor(speaker, listener string, tick int64) string {
 	player := url.PathEscape(b.WorldID) + "/player"
 	var names []string
 	for id, e := range b.Entities {
-		if e.Kind == Actor && id != speaker && id != listener && (id != player || b.ContentVersion >= playerWitnessVersion) && !slices.Contains(circle, id) {
+		if e.Kind == Actor && id != speaker && id != listener && (id != player || true) && !slices.Contains(circle, id) {
 			names = append(names, id)
 		}
 	}
@@ -179,9 +179,6 @@ func (b *Town) theWhoCap(name string) string {
 
 // rumorQuestions ask the witness a rumor names whether it's true.
 func (b *Town) rumorQuestions(speaker, listener string) []DialogueChoice {
-	if b.ContentVersion < lieVersion {
-		return nil
-	}
 	var choices []DialogueChoice
 	seen := map[string]bool{}
 	for _, e := range slices.Backward(b.openRumors(speaker)) {
@@ -189,7 +186,7 @@ func (b *Town) rumorQuestions(speaker, listener string) []DialogueChoice {
 			continue
 		}
 		who := b.rumoredWho(e.About, speaker)
-		if e.About == e.Subject && b.sized() {
+		if e.About == e.Subject {
 			who = b.pronounObject(e.About) // “Tansy Mossgrove said you saw her at home last evening.”
 		}
 		act := claimedAct(e)
@@ -262,9 +259,6 @@ func (b *Town) namedWitnessHears(event Event) {
 // recordRumor keeps a rumor told in conversation, and the answer to checking
 // one, in the notebook of the person who heard it.
 func (b *Town) recordRumor(event Event) bool {
-	if b.ContentVersion < lieVersion {
-		return false
-	}
 	x := event.Payload.Dialogue
 	switch x.Statement.Intent {
 	case rumorIntent, passRumorIntent, "ask":
@@ -383,18 +377,18 @@ func (b *Town) rumorAccounts(owner string) []HeardAccount {
 func rumorTeller(e NotebookEntry) string { return e.Subject }
 
 func (b *Town) validRumorNote(owner string, e NotebookEntry) error {
-	if e.From != "" && (b.ContentVersion < passRumorVersion || e.Witness == "" || e.From == e.Witness || e.From == e.Subject || b.Entities[e.From].Kind != Actor) {
+	if e.From != "" && (e.Witness == "" || e.From == e.Witness || e.From == e.Subject || b.Entities[e.From].Kind != Actor) {
 		return fmt.Errorf("invalid passed rumor for %q at sequence %d", owner, e.SourceSequence)
 	}
 	if e.Witness != "" || e.About != "" {
-		if b.ContentVersion < lieVersion || e.Action != ActionSpeak || e.Witness == e.About ||
+		if e.Action != ActionSpeak || e.Witness == e.About ||
 			b.Entities[e.Witness].Kind != Actor || b.Entities[e.About].Kind != Actor || e.Reported != 0 || e.Condition != "" || e.Checked != 0 || e.Denied {
 			return fmt.Errorf("invalid rumor for %q at sequence %d", owner, e.SourceSequence)
 		}
 	}
 	if e.Corrected {
 		rumor, ok := b.entryAt(owner, e.Checked)
-		if b.ContentVersion < correctionVersion || e.Action != ActionSpeak || e.Checked == 0 || e.Checked >= e.SourceSequence ||
+		if e.Action != ActionSpeak || e.Checked == 0 || e.Checked >= e.SourceSequence ||
 			!ok || rumor.Witness != owner || rumor.Target != e.Subject || !e.Denied || e.Reported != 0 || e.Witness != "" {
 			return fmt.Errorf("invalid correction for %q at sequence %d", owner, e.SourceSequence)
 		}
@@ -402,7 +396,7 @@ func (b *Town) validRumorNote(owner string, e NotebookEntry) error {
 	}
 	if e.Checked != 0 || e.Denied {
 		rumor, ok := b.entryAt(owner, e.Checked)
-		if b.ContentVersion < lieVersion || e.Action != ActionSpeak || e.Checked == 0 || e.Checked >= e.SourceSequence ||
+		if e.Action != ActionSpeak || e.Checked == 0 || e.Checked >= e.SourceSequence ||
 			!ok || rumor.Witness != e.Subject || e.Denied != (e.Reported == 0) || e.Witness != "" {
 			return fmt.Errorf("invalid rumor check for %q at sequence %d", owner, e.SourceSequence)
 		}
@@ -460,7 +454,7 @@ func (b *Town) passWords(rumor NotebookEntry, speaker, listener string) string {
 // not to the witness, who would be asked instead, not back to whoever told
 // them, and not one they already told this listener.
 func (b *Town) passable(speaker, listener string) []NotebookEntry {
-	if b.ContentVersion < passRumorVersion || b.setInWays(speaker) {
+	if b.setInWays(speaker) {
 		return nil // Someone set in their ways isn't taken in by a new story.
 	}
 	told := map[[2]string]bool{}
@@ -516,7 +510,7 @@ func (b *Town) passRumor(view Observation, listener string, line SpeechLine) (sp
 // residentPassRumor is the rumor a resident passes on at this talk, if any.
 // They don't pass on one about someone they like.
 func (b *Town) residentPassRumor(speaker, listener string, tick int64) (NotebookEntry, bool) {
-	if b.ContentVersion < passRumorVersion || seededSample(b.Seed, "pass-rumor/"+speaker, uint64(tick))%passChance != 0 {
+	if seededSample(b.Seed, "pass-rumor/"+speaker, uint64(tick))%passChance != 0 {
 		return NotebookEntry{}, false
 	}
 	for _, e := range b.passable(speaker, listener) {

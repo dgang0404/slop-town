@@ -10,9 +10,6 @@ var notInSightPhraseIDs = []string{"fail-not-in-sight"}
 
 // notInSight is the failure for a command naming nothing the actor can see.
 func (b *Town) notInSight() *actionFailure {
-	if !b.sized() {
-		return b.targetUnavailable()
-	}
 	return b.actionFail("target_unavailable", "fail-not-in-sight", "You can't see that from here.")
 }
 

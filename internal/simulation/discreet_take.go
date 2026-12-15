@@ -102,7 +102,7 @@ func (b *Town) observeDiscreetTake(event *Event, clock *Timeline) error {
 	}
 	// The reach can teach even when identified. Apply practice after every
 	// witness has resolved this attempt with the actor's starting skill.
-	if b.ContentVersion >= stealthPracticeContentVersion && visibleUpClose {
+	if visibleUpClose {
 		event.Payload.StealthPractice = taker.StealthPractice.record(item.Placement)
 		b.Entities[event.ActorID] = taker
 	}

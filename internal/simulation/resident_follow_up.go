@@ -15,9 +15,6 @@ const residentMindOdds = 3
 
 // residentFollowUp is a resident's follow-up or mind question, if they ask one now.
 func (b *Town) residentFollowUp(view Observation, listener string, tick int64) (spatialEffect, bool) {
-	if !b.sized() {
-		return spatialEffect{}, false
-	}
 	saved := b.now
 	b.now = tick // The questions and answers are for this turn.
 	defer func() { b.now = saved }()
@@ -48,9 +45,6 @@ func (b *Town) residentFollowUp(view Observation, listener string, tick int64) (
 // the same rule when nothing more pressing comes up between them, in place of
 // the usual question.
 func (b *Town) tableFollowUp(primary Event, speaker, listener string) (spatialEffect, bool) {
-	if !b.sized() {
-		return spatialEffect{}, false
-	}
 	view, err := b.Observe(primary.Scope, speaker)
 	if err != nil {
 		return spatialEffect{}, false

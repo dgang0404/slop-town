@@ -26,7 +26,7 @@ import "fmt"
 // once it's done, or put off to the next evening, they go to bed like
 // anyone.
 func (b *Town) nightOn() bool {
-	return b.sized() && b.MinuteClock && b.ClockRules >= longActionsOnTownTime
+	return b.MinuteClock && b.ClockRules >= longActionsOnTownTime
 }
 
 // tickAt is the tick of a minute past midnight on a day, which may run past

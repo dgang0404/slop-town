@@ -10,7 +10,7 @@ import "strings"
 // closeName is how teller names someone close to them, or "" to name them
 // as anyone would.
 func (b *Town) closeName(teller, id string) string {
-	if !b.sized() || teller == "" || id == "" || teller == id || !b.isTownsfolk(id) {
+	if teller == "" || id == "" || teller == id || !b.isTownsfolk(id) {
 		return ""
 	}
 	t, e := b.Entities[teller], b.Entities[id]

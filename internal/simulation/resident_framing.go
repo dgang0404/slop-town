@@ -15,7 +15,7 @@ func (b *Town) startsAsResident() bool {
 }
 
 func (b *Town) residentFraming() bool {
-	return b.sized() && b.startsAsResident()
+	return b.startsAsResident()
 }
 
 // bookLead opens the book's subtitle: “A stranger's days” or “A neighbour's days”.

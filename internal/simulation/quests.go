@@ -104,7 +104,7 @@ func (b *Town) wantFor(id string) (QuestWant, bool) {
 	if id == streetFoodWant {
 		return b.streetFoodWantFor() // Only the morning's requests ask for it (needful_requests.go).
 	}
-	if goods, ok := strings.CutPrefix(id, deliveryWant); ok && goods != "" && b.sized() {
+	if goods, ok := strings.CutPrefix(id, deliveryWant); ok && goods != "" {
 		return QuestWant{id, goods}, true // A delivery that hasn't come (supply_chains.go).
 	}
 	wants := b.questWantList()
@@ -120,15 +120,9 @@ func (b *Town) wantFor(id string) (QuestWant, bool) {
 
 // addQuests gives a new town its mirror quest.
 func (b *Town) addQuests() {
-	if b.ContentVersion < questVersion {
-		return
-	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	var givers []string
 	for _, id := range b.residentIDs() {
-		if !b.sized() && b.isTownsfolk(id) {
-			continue
-		}
 		if b.Entities[id].aware() && b.canKeepReward(id) {
 			givers = append(givers, id)
 		}
@@ -143,13 +137,13 @@ func (b *Town) addQuests() {
 	}
 	want := wants[seededSample(b.Seed, "quest-want", 0)%uint64(len(wants))]
 	reward, kind := prefix+"mirror", keepsakes[0]
-	if kinds := b.keepsakeKinds(); b.ContentVersion >= keepsakeVersion {
+	if kinds := b.keepsakeKinds(); true {
 		reward, kind = prefix+"keepsake", kinds[seededSample(b.Seed, "keepsake", 0)%uint64(len(kinds))]
 	}
 	item := SpatialEntity{Name: kind.Name, Kind: Item, Portable: true, ShowsSelf: true, Placement: Placement{HolderID: giver}}
-	if b.ContentVersion >= keepsakeVersion {
-		item.Keepsake = kind.ID
-	}
+
+	item.Keepsake = kind.ID
+
 	b.Entities[reward] = item
 	b.Quests = []Quest{{ID: mirrorQuest, Giver: giver, Want: want.ID, Reward: reward}}
 }
@@ -217,9 +211,6 @@ func (b *Town) noteRequest(event Event) {
 // give hands an item the actor carries to someone within reach. If they asked
 // for it, they give back their reward.
 func (b *Town) give(actorID string, actor SpatialEntity, itemID, recipient string) (spatialEffect, *actionFailure) {
-	if b.ContentVersion < questVersion {
-		return spatialEffect{}, b.actionUnavailable("fail-give-unavailable", "Giving things is unavailable here.")
-	}
 	item, to := b.Entities[itemID], b.Entities[recipient]
 	if item.Kind != Item || !item.Portable || item.Placement.HolderID != actorID {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-carrying", "You aren't carrying that.")
@@ -400,7 +391,7 @@ func (b *Town) validQuests() error {
 		_, wanted := b.wantFor(q.Want)
 		reward := b.Entities[q.Reward]
 		if ids[q.ID] || b.Entities[q.Giver].Kind != Actor || !wanted ||
-			(b.sized() && (q.Giver == b.playerID() || !(b.isTownsperson(q.Giver) || b.isTownsfolk(q.Giver)))) {
+			(q.Giver == b.playerID() || !(b.isTownsperson(q.Giver) || b.isTownsfolk(q.Giver))) {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
 		ids[q.ID] = true

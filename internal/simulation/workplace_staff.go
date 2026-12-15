@@ -37,20 +37,15 @@ func (b *Town) staffSlot(localID string) int {
 func (b *Town) hasPracticeRoster() bool { return b.Town == "" && b.Staff != nil }
 
 func (b *Town) usesCatalogJobs() bool {
-	return b.sized() || b.hasPracticeRoster()
+	return true
 }
 
 func (b *Town) validateStaff() error {
 	practice := b.hasPracticeRoster()
-	if practice && (b.SupplyHolder == "" || b.ContentVersion < groupConversationVersion) {
+	if practice && (b.SupplyHolder == "") {
 		return fmt.Errorf("unexpected practice roster")
 	}
-	if !b.sized() && !practice {
-		if b.Staff != nil || b.WorkJobs != nil || b.BusinessDuty != nil {
-			return fmt.Errorf("unexpected workplace staff")
-		}
-		return nil
-	}
+
 	if len(b.Staff) == 0 {
 		return fmt.Errorf("missing workplace staff")
 	}
@@ -64,7 +59,7 @@ func (b *Town) validateStaff() error {
 	}
 	seen := make(map[string]bool)
 	prefix := url.PathEscape(b.WorldID) + "/"
-	numbered := b.sized() || practice
+	numbered := true
 	for _, post := range b.Staff {
 		if post.Role == "" || strings.Contains(post.Role, "/") || seen[post.LocalID()] || (post.Station != "inside" && post.Station != "street") {
 			return fmt.Errorf("invalid workplace post for %q", post.Role)

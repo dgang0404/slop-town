@@ -45,9 +45,6 @@ func startingStrength(difficulty string) int {
 // giveStrength sets everyone's starting strength and stocks the crate with
 // something heavy, in a new town.
 func (b *Town) giveStrength() {
-	if b.ContentVersion < strengthVersion {
-		return
-	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
@@ -72,7 +69,7 @@ func (b *Town) giveStrength() {
 
 // weightOf is how heavy an item is, once weight counts.
 func (b *Town) weightOf(e SpatialEntity) int {
-	if b.ContentVersion < strengthVersion || e.Kind != Item {
+	if e.Kind != Item {
 		return 0
 	}
 	return max(e.Weight, 1)
@@ -93,7 +90,7 @@ func (b *Town) load(id string) int {
 // doesn't yet have a strength carries anything, as before.
 func (b *Town) canCarry(id string, item SpatialEntity, you bool) *actionFailure {
 	person := b.Entities[id]
-	if b.ContentVersion < strengthVersion || person.Strength == 0 {
+	if person.Strength == 0 {
 		return nil
 	}
 	weight := b.weightOf(item)
@@ -117,7 +114,7 @@ func (b *Town) canCarry(id string, item SpatialEntity, you bool) *actionFailure 
 // practiseStrength counts a session of practice and reports whether it raised
 // the level. On town time, sessions less than an hour apart count once.
 func (b *Town) practiseStrength(e *SpatialEntity, tick int64) bool {
-	if b.ContentVersion < strengthVersion || b.hungryLabour(*e) {
+	if b.hungryLabour(*e) {
 		return false // Hungry labour trains nothing (practice_counts.go).
 	}
 	return b.practice(&e.Strength, &e.StrengthPractice, &e.StrengthTick, maxStrength, tick)
@@ -131,9 +128,6 @@ const tuningVersion = 72
 
 // sessionsFor is how many sessions of practice raise a stat from this level.
 func (b *Town) sessionsFor(level int) int {
-	if b.ContentVersion < tuningVersion {
-		return strengthSessions
-	}
 	return max(level, 2)
 }
 
@@ -183,7 +177,7 @@ func (b *Town) validStrength(id string, e SpatialEntity) error {
 		e.StrengthTick < 0 || (e.StrengthTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid strength for %q", id)
 	}
-	if b.ContentVersion >= strengthVersion && b.load(id) > e.Strength {
+	if b.load(id) > e.Strength {
 		return fmt.Errorf("%q carries more than they can", id)
 	}
 	return nil

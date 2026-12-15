@@ -50,9 +50,6 @@ func (b *Town) lowStep(e SpatialEntity, step int) int {
 
 // advanceMood lets moods drift, then moves them by how this turn's feelings changed.
 func (b *Town) advanceMood(before *Town) {
-	if b.ContentVersion < moodVersion {
-		return
-	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue

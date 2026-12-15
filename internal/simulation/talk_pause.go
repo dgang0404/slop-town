@@ -18,9 +18,6 @@ const (
 
 // stopToTalk keeps a townsperson spoken to or greeted this turn where they are.
 func (b *Town) stopToTalk(primary Event, tick int64) {
-	if !b.sized() {
-		return
-	}
 	if primary.Kind != "actor_introduced" && primary.Kind != "actors_conversed" {
 		return
 	}

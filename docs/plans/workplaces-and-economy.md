@@ -268,6 +268,45 @@ The ERD has 30 tables.
 
 Standing moves with the choices made at work and the stats that suit the job, for townsfolk and the player alike. Nobody is fired in the base game; a pack can change that.
 
+## How a shift plays (owner, 15 December 2026)
+
+The plan said which jobs a town has and who fills them, not what working one is like. The owner agreed the following.
+
+**Every job is built from a few shared kinds of task.** Each kind has its own words, tools, stats and timing for each job, given as data:
+
+| Kind | For example |
+|---|---|
+| Making | kneading, brewing, sewing, setting type, mending |
+| Serving | the counter, the bar, the reception desk |
+| Carrying | deliveries and the post: the [supply chain](supply-chains.md) links |
+| Tending | animals, plants, patients, a fire |
+| Keeping | the books, a library, the stock, the filing |
+| Watching | a guard's or constable's beat, a lifeguard |
+
+With six kinds, the base game can cover hundreds of jobs, and a pack adds a job by adding data. Kneading becomes one making task among the rest (step 3).
+
+**A task can be done three ways,** as the card games already are ([pastimes](pastimes.md)):
+1. **Just do it.** Stats and skill settle it by roll, over real town minutes, tick by tick, with no jump in time ([no time jumps](law-and-combat.md)). Townsfolk work this way, and it's the accessible default.
+2. **A few choices along the way.** Seeded moments, such as "the dough's sticky: dust it with flour, let it rest, or push on", picked with Up/Down and Enter. They shape how it turns out.
+3. **An optional mini-game,** only where one fits the task (sorting the post, stacking a cellar), with "let my character do it" always on offer.
+
+**Serving is talk, not a mini-game.** Customers are townsfolk who come in on their own day, so serving goes through the ordinary talk: regulars, gossip, complaints, someone who takes a liking to you.
+
+**Shifts are seeded,** and a shift can be worked through like a long wait: "work until something happens" runs the ticks and stops for a customer, a choice or trouble.
+
+Not everyone keeps the same hours. The owner's examples:
+- someone at school who works a little around it;
+- someone with two part-time jobs;
+- a few people sharing a small flat so that one part-time job each leaves time for hobbies.
+
+So each person's working week is their own, from seeded ranges: full time, part time, two jobs, study and work, or none. The same goes for the player and townsfolk. The money from it is set against rent and food ([money](money.md)).
+
+**Work can go wrong, by difficulty:** a burnt batch, a dropped crate, a lost letter, from the roll and the choices made. How often, and how much it matters, follows difficulty, as the chain breaks do ([supply chains](supply-chains.md)). Coworkers and customers who see it may remember it and talk about it. It moves standing at work (above), never to the sack in the base game.
+
+**What a shift makes goes into the town:** goods into the chains, and the result into standing, skill, pay, tiredness and mood. It also changes how coworkers feel about you.
+
+When: with step 3 (the player's workplace from any place) and step 4 (choosing or applying for a job), after the [full-town clean-up](full-town-cleanup.md).
+
 ## The florist and the apothecary: places that do something (owner, 14 December 2026)
 
 "We should have a flower shop and an apothecary shop in the base game. We already have plants and stuff like this, so it adds another layer of flavour. I feel like it's just words in a db at this point."

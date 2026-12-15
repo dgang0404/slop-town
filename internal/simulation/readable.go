@@ -47,13 +47,13 @@ func (b *Town) familyName(h *Home) string {
 
 // doorName is what a home's front door is called.
 func (b *Town) doorName(h *Home) string {
-	if b.sized() && len(b.SideStreets) > 0 {
+	if len(b.SideStreets) > 0 {
 		// House numbers repeat on each street: where two doors would share
 		// a name, each says its street too (long_wait.go).
 		name := b.plainDoorName(h)
 		for i := range b.Homes {
 			if other := &b.Homes[i]; other.Owner != h.Owner && other.Number == h.Number && b.plainDoorName(other) == name {
-				if family := b.familyName(h); family != "" && b.sized() {
+				if family := b.familyName(h); family != "" {
 					return family + " door at " + strconv.Itoa(h.Number) + " " + b.streetNameOn(h.Outside)
 				}
 				return "door of " + strconv.Itoa(h.Number) + " " + b.streetNameOn(h.Outside)
@@ -67,7 +67,7 @@ func (b *Town) doorName(h *Home) string {
 // plainDoorName is a front door's name on a single street.
 func (b *Town) plainDoorName(h *Home) string {
 	family := b.familyName(h)
-	if !b.sized() || family == "" {
+	if family == "" {
 		return "door of number " + strconv.Itoa(h.Number)
 	}
 	shared := 0

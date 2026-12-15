@@ -10,7 +10,7 @@ package simulation
 // is still a day.
 // longStretchPart is the part of the day a long stretch is mostly, or "".
 func (b *Town) longStretchPart(from, to int64, part func(int64) string) string {
-	if !b.sized() || to-from >= minutesPerDay {
+	if to-from >= minutesPerDay {
 		return ""
 	}
 	spent := map[string]int64{}
@@ -21,7 +21,7 @@ func (b *Town) longStretchPart(from, to int64, part func(int64) string) string {
 	if spent[p]*2 > to-from {
 		return p
 	}
-	if p == QuietNight && b.sized() {
+	if p == QuietNight {
 		return p // From the afternoon or evening, asleep through to morning: the night (talk_breaks.go).
 	}
 	return ""

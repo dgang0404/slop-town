@@ -10,7 +10,7 @@ func init() {
 }
 
 func (b *Town) catalogEpigraph(e Epigraph) Epigraph {
-	if !b.sized() || b.Phrases == nil {
+	if b.Phrases == nil {
 		return e
 	}
 	e.Text = b.phrase("epigraph-"+e.ID+"-text", e.Text)

@@ -75,7 +75,7 @@ func (b *Town) preview() []string {
 		shops = append(shops, indefinite(name)+" "+name) // “an optician's” (staff.go's catalog kinds).
 	}
 	switch n := len(shops); {
-	case n > mostShopsNamed && b.bigTown() && b.sized():
+	case n > mostShopsNamed && b.bigTown():
 		// A big town's opening names a few: the rest are for walking around to find.
 		town += fmt.Sprintf(", with the %s and %s other places of business, among them %s, %s and %s.",
 			b.Workplace(), numberWords(n), shops[0], shops[1], shops[2])

@@ -41,9 +41,6 @@ func startingPerception(difficulty string) int {
 
 // givePerception sets everyone's starting perception in a new town.
 func (b *Town) givePerception() {
-	if b.ContentVersion < perceptionVersion {
-		return
-	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
@@ -62,7 +59,7 @@ func (b *Town) givePerception() {
 // noticing is how sharp someone's senses are, out of 20: twice their
 // perception, or their seeded aptitude before perceptionVersion.
 func (b *Town) noticing(id string) int {
-	if e := b.Entities[id]; b.ContentVersion >= perceptionVersion && e.Perception > 0 {
+	if e := b.Entities[id]; e.Perception > 0 {
 		return max(2*(e.Perception+b.guard(id))-b.dulled(id), 1) // Groggy or exhausted, duller (sleep_length.go).
 	}
 	return perceptionAptitude(b.Seed, id)
@@ -71,15 +68,13 @@ func (b *Town) noticing(id string) int {
 // spotsHidden reports whether an observer at one cell sees past the cover of
 // someone crouching at another.
 func (b *Town) spotsHidden(observer string, at, hidden CellPosition) bool {
-	return b.ContentVersion >= perceptionVersion && b.Entities[observer].Perception+b.guard(observer) >= sharpEyesLevel &&
+	return b.Entities[observer].Perception+b.guard(observer) >= sharpEyesLevel &&
 		at.FloorID == hidden.FloorID && manhattanDistance(at, hidden) <= sharpEyesReach
 }
 
 // lookClosely counts listening or examining as practice.
 func (b *Town) lookClosely(e *SpatialEntity, tick int64) {
-	if b.ContentVersion >= perceptionVersion {
-		b.practice(&e.Perception, &e.PerceptionPractice, &e.PerceptionTick, maxPerception, tick)
-	}
+	b.practice(&e.Perception, &e.PerceptionPractice, &e.PerceptionTick, maxPerception, tick)
 }
 
 // PerceptionOf is a character's perception, for developer tools.

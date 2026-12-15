@@ -21,7 +21,7 @@ type lossResponse struct {
 	Strength, Left, Step int
 }
 
-func (b *Town) hasLoss() bool { return b.sized() && b.allows(ThemeDeath) }
+func (b *Town) hasLoss() bool { return b.allows(ThemeDeath) }
 
 func (l lossResponse) level(kind string) int {
 	if l.Kind == kind {

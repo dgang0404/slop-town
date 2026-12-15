@@ -9,13 +9,8 @@ import (
 // Workers take at most one spatial action in this fixed order, after the
 // primary actor. A break decision is logged immediately before its effect.
 func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string) ([]Event, []heardSound, error) {
-	if b.ContentVersion < residentContentVersion {
-		return nil, nil, nil
-	}
 	posts := b.staffPosts()
-	if b.ContentVersion < personalityContentVersion {
-		posts = posts[:1]
-	}
+
 	var events []Event
 	heard := b.soundsDuringAction(nil, primary, primary)
 	if effect := b.secondCircle(primary); effect.kind != "" {
@@ -28,9 +23,7 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string)
 	var spoke string
 	for _, post := range posts {
 		id := url.PathEscape(b.WorldID) + "/" + post.LocalID()
-		if !b.sized() && !b.hasPracticeRoster() && id != b.firstWorker("porter") {
-			continue
-		}
+
 		if id == primary.ActorID || b.castAway(id, clock.Tick()) || !(b.holdsBothCircles(id) || b.missedTheOtherCircle(id)) {
 			continue
 		}
@@ -85,7 +78,7 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string)
 	}
 	// A free spell belongs to the workers only when both finished their other
 	// business. Neither gives up movement, an introduction or a needed rest.
-	if b.ContentVersion >= conversationContentVersion && len(events) == 0 {
+	if len(events) == 0 {
 		if effect := b.residentConversation(primary); effect.kind != "" {
 			action := primary.child(primary.Sequence+1, effect.entityID, "spatial", effect.kind, effect.payload)
 			if err := b.applySpatial(&action, effect, clock); err != nil {
@@ -117,13 +110,13 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 	if station == "" {
 		return b.afterClosing(scope, id, doorID, door), nil, nil
 	}
-	if b.ContentVersion < restContentVersion || actor.Fatigue < fatigueLimit {
+	if actor.Fatigue < fatigueLimit {
 		// The baker checks the workbench during the last quarter of each shift.
 		// The visit happens even if nobody filled the order.
-		if b.startsWithBaking(b.role(id)) && b.GeneratorVersion >= 4 && b.ContentVersion >= workroomRoundsVersion && b.inWorkroomRound(clock.Tick()) {
+		if b.startsWithBaking(b.role(id)) && b.GeneratorVersion >= 4 && b.inWorkroomRound(clock.Tick()) {
 			return b.workroomRound(scope, id, doorID, clock), nil, nil
 		}
-		if b.ContentVersion >= relationshipContentVersion && actor.Placement.Cell == goal && goal.X == door.X-1 && !actor.Seated {
+		if actor.Placement.Cell == goal && goal.X == door.X-1 && !actor.Seated {
 			return b.shopfrontIntroduction(scope, id), nil, nil
 		}
 		return b.stepToward(scope, id, goal, doorID), nil, nil
@@ -157,30 +150,28 @@ func (b *Town) workroomRound(scope Scope, baker, frontDoor string, clock *Timeli
 	tool := b.Entities[prefix+"order"].RequestedItem
 	tick := clock.Tick()
 
-	if b.ContentVersion >= workroomToolUseVersion {
-		if b.Entities[tool].Placement.HolderID == baker {
-			return b.workroomWithTool(scope, baker, frontDoor, inner, drawer, tool, tick)
-		}
-		if b.bakerUsedToolThisShift(baker, tick) && b.Entities[tool].Placement.HolderID == drawer {
-			if b.actorInWorkroom(baker, prefix) {
-				entry := b.Entities[inner].Placement.Cell
-				at := b.Entities[baker].Placement.Cell
-				if at != entry {
-					return b.stepToward(scope, baker, entry, inner)
-				}
-				p := Proposal{Scope: scope, Action: ActionOpen, Args: ActionArgs{Target: inner}}
-				if !b.Entities[inner].Open {
-					effect, _ := b.resolveSpatial(baker, p)
-					return effect
-				}
-				aisle := b.Entities[frontDoor].Placement.Cell
-				aisle.X = entry.X
-				if at != aisle {
-					return b.stepToward(scope, baker, aisle, frontDoor)
-				}
+	if b.Entities[tool].Placement.HolderID == baker {
+		return b.workroomWithTool(scope, baker, frontDoor, inner, drawer, tool, tick)
+	}
+	if b.bakerUsedToolThisShift(baker, tick) && b.Entities[tool].Placement.HolderID == drawer {
+		if b.actorInWorkroom(baker, prefix) {
+			entry := b.Entities[inner].Placement.Cell
+			at := b.Entities[baker].Placement.Cell
+			if at != entry {
+				return b.stepToward(scope, baker, entry, inner)
 			}
-			return spatialEffect{}
+			p := Proposal{Scope: scope, Action: ActionOpen, Args: ActionArgs{Target: inner}}
+			if !b.Entities[inner].Open {
+				effect, _ := b.resolveSpatial(baker, p)
+				return effect
+			}
+			aisle := b.Entities[frontDoor].Placement.Cell
+			aisle.X = entry.X
+			if at != aisle {
+				return b.stepToward(scope, baker, aisle, frontDoor)
+			}
 		}
+		return spatialEffect{}
 	}
 
 	entry := b.Entities[inner].Placement.Cell
@@ -219,13 +210,13 @@ func (b *Town) restTurn(scope Scope, id, role string, clock *Timeline, goal Cell
 	if failure != nil {
 		return step, nil, nil
 	}
-	if step.kind == "" && actor.Placement.Cell != goal && b.ContentVersion < personalityContentVersion {
+	if step.kind == "" && actor.Placement.Cell != goal && false {
 		return step, nil, nil // Historical routine waits for its route to clear.
 	}
 	if step.kind == "" {
 		return rest, nil, nil
 	}
-	if b.ContentVersion < personalityContentVersion || actor.SeekingRestSpot {
+	if actor.SeekingRestSpot {
 		return step, nil, nil
 	}
 	// Both resting here and taking a step toward the back are possible.
@@ -291,7 +282,7 @@ func (b *Town) shopfrontIntroduction(scope Scope, speaker string) spatialEffect 
 // Familiar coworkers can talk during a lull. One conversation per pair in
 // each round leaves room for the two legs of their work routine.
 func (b *Town) secondCircle(primary Event) spatialEffect {
-	if b.ContentVersion < answerFirstVersion || primary.Kind != "actors_conversed" || primary.Payload.Dialogue.Statement.Intent != "answer_first" {
+	if primary.Kind != "actors_conversed" || primary.Payload.Dialogue.Statement.Intent != "answer_first" {
 		return spatialEffect{}
 	}
 	busy := map[string]bool{primary.ActorID: true, primary.Payload.Target: true}
@@ -303,7 +294,7 @@ func (b *Town) secondCircle(primary Event) spatialEffect {
 		}
 		// The other table is nearby: within a murmur of the first circle, not
 		// anyone anywhere in town.
-		if b.sized() && !b.soundReaches(here, e.Placement.Cell, murmurReach) {
+		if !b.soundReaches(here, e.Placement.Cell, murmurReach) {
 			continue
 		}
 		idle = append(idle, id)
@@ -343,7 +334,7 @@ func (b *Town) alreadyBridged(owner, to string) bool {
 
 // “At noon” is a light reply for the porter and a heavy one for the baker who hears it.
 func (b *Town) weighDeliveryTime(event Event) {
-	if b.ContentVersion < answerFirstVersion || event.Payload.Dialogue.Words != "At noon." {
+	if event.Payload.Dialogue.Words != "At noon." {
 		return
 	}
 	speaker := b.Entities[event.ActorID].Placement.Cell
@@ -383,7 +374,7 @@ func (b *Town) residentBothCircles(speaker string) []spatialEffect {
 		aside, asideLine = missed, b.repeatWords()
 	}
 	say := func(to, words string) spatialEffect {
-		if b.sized() && (!b.Entities[to].aware() || !b.soundReaches(b.Entities[speaker].Placement.Cell, b.Entities[to].Placement.Cell, conversationReach)) {
+		if !b.Entities[to].aware() || !b.soundReaches(b.Entities[speaker].Placement.Cell, b.Entities[to].Placement.Cell, conversationReach) {
 			return spatialEffect{}
 		}
 		if b.alreadyBridged(speaker, to) {
@@ -419,37 +410,23 @@ func (b *Town) apartFrom(primary Event, speaker, listener string) bool {
 
 func (b *Town) residentConversation(primary Event) spatialEffect {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if b.sized() || b.hasPracticeRoster() {
-		var available []string
-		for _, post := range b.staffPosts() {
-			id := prefix + post.LocalID()
-			if id == primary.ActorID || id == primary.Payload.Target || b.onDutyAt(id, primary.Tick) == "" || b.residentBusy(id, primary.Tick) {
-				continue
-			}
-			for _, other := range available {
-				if b.Entities[other].Placement.Cell == b.Entities[id].Placement.Cell {
-					if effect := b.coworkerConversation(primary, other, id); effect.kind != "" {
-						return effect
-					}
+
+	var available []string
+	for _, post := range b.staffPosts() {
+		id := prefix + post.LocalID()
+		if id == primary.ActorID || id == primary.Payload.Target || b.onDutyAt(id, primary.Tick) == "" || b.residentBusy(id, primary.Tick) {
+			continue
+		}
+		for _, other := range available {
+			if b.Entities[other].Placement.Cell == b.Entities[id].Placement.Cell {
+				if effect := b.coworkerConversation(primary, other, id); effect.kind != "" {
+					return effect
 				}
 			}
-			available = append(available, id)
 		}
-		return spatialEffect{}
+		available = append(available, id)
 	}
-	baker, porter := b.firstWorker("baker"), b.firstWorker("porter")
-	if primary.ActorID == baker || primary.ActorID == porter {
-		return spatialEffect{}
-	}
-	if (primary.Kind == "actors_conversed" || primary.Kind == "call_answered" || primary.Kind == "actor_introduced") &&
-		(primary.Payload.Target == baker || primary.Payload.Target == porter) {
-		return spatialEffect{}
-	}
-	station := workStation(b.Entities[prefix+"door"].Placement.Cell, primary.Tick, b.routineLeg())
-	if b.Entities[baker].Placement.Cell != station || b.Entities[porter].Placement.Cell != station {
-		return spatialEffect{}
-	}
-	return b.coworkerConversation(primary, baker, porter)
+	return spatialEffect{}
 }
 
 func (b *Town) coworkerConversation(primary Event, speaker, listener string) spatialEffect {
@@ -502,14 +479,14 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 				message: b.dialogueMessage(x, b.Entities[pair[1]].Name), entityID: pair[0], entity: b.Entities[pair[0]]}
 		}
 	}
-	if b.ContentVersion >= reportContentVersion {
-		if effect := b.residentReport(primary.Scope, speaker, listener); effect.kind != "" {
-			return effect
-		}
-		if effect := b.residentReport(primary.Scope, listener, speaker); effect.kind != "" {
-			return effect
-		}
+
+	if effect := b.residentReport(primary.Scope, speaker, listener); effect.kind != "" {
+		return effect
 	}
+	if effect := b.residentReport(primary.Scope, listener, speaker); effect.kind != "" {
+		return effect
+	}
+
 	view, err := b.Observe(primary.Scope, speaker)
 	if err != nil {
 		return spatialEffect{}
@@ -526,7 +503,7 @@ func (b *Town) recentConversation(actor, other string, tick int64) bool {
 	// The workers check in at most once per round: eight turns, or half an hour on town time.
 	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < 2*b.routineLeg(); i-- {
 		e := entries[i]
-		if e.Subject == other && !e.Overheard && (e.Condition != "" || e.Checked != 0 || e.Witness != "" || (b.ContentVersion >= reportContentVersion && e.Reported != 0)) {
+		if e.Subject == other && !e.Overheard && (e.Condition != "" || e.Checked != 0 || e.Witness != "" || (e.Reported != 0)) {
 			return true
 		}
 	}

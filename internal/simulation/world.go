@@ -552,9 +552,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.nameWorkplacePhone() // workplace_name.go
-		if !b.sized() {
-			b.WorkplaceGoods = "" // Older towns save no such thing (workplace_goods.go).
-		}
+
+		// Older towns save no such thing (workplace_goods.go).
+
 		if err := setup.addPlayerIdentity(b); err != nil {
 			return nil, err
 		}
@@ -569,15 +569,15 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := b.addMystery(); err != nil { // Drawing on the town's past (reread.go).
 			return nil, err
 		}
-		if b.sized() {
-			if setup.FoodCatalog == nil {
-				return nil, fmt.Errorf("missing town content catalog")
-			}
-			if err := b.addStreetFood(setup); err != nil {
-				return nil, err
-			}
-			b.markFood() // eating.go
+
+		if setup.FoodCatalog == nil {
+			return nil, fmt.Errorf("missing town content catalog")
 		}
+		if err := b.addStreetFood(setup); err != nil {
+			return nil, err
+		}
+		b.markFood() // eating.go
+
 		b.addGoals() // After the families: someone with a partner doesn't hope to find one.
 	}
 	if err == nil && b != nil {
@@ -598,7 +598,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			b.addHome()      // Before the history: a basement's host knows the player.
 			b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
 			b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
-			if b.sized() && len(b.SideStreets) > 0 {
+			if len(b.SideStreets) > 0 {
 				b.nameDoors() // Their flats can make two doors' names clash (readable.go).
 			}
 			if err := b.addHomeFurnishings(setup, clock); err != nil {
@@ -616,9 +616,6 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.seedMoodThresholds()
 		b.seedHobbies()
 		if len(setup.Given) > 0 {
-			if !b.sized() {
-				return nil, fmt.Errorf("people can be given only in a town")
-			}
 			err = b.addGiven(setup.Given) // given.go
 		}
 	}
@@ -751,18 +748,6 @@ func generateNotebookTown(setup TownSetup, worldID string, clock *Timeline) (*To
 	return b, b.addWorkplaceStaff()
 }
 
-// GenerateTown builds the historical content-version-1 room (town/bakery, town/crate,
-// town/spoon) so published old-save hashes and the v1 layout tests can reconstruct
-// those snapshots. New games use generateStartingRoom.
-func GenerateTown(worldID string, timeline *Timeline) (*Town, error) {
-	b, streetEntry, err := generateStreet(worldID, timeline)
-	if err != nil {
-		return nil, err
-	}
-	b.addWorkplaceInterior(streetEntry)
-	return b, nil
-}
-
 func (b *Town) addInteriorWalls(row int, spaceID, doorName string) {
 	b.InteriorID = spaceID
 	for y, cells := range b.Cells {
@@ -838,7 +823,7 @@ func (b *Town) Validate() error {
 	default:
 		return fmt.Errorf("invalid bakery space identities")
 	}
-	if b.sized() && expectedInterior == prefix+"bakery" {
+	if expectedInterior == prefix+"bakery" {
 		return fmt.Errorf("invalid bakery space identities")
 	}
 	if err := b.validHistory(); err != nil {
@@ -950,11 +935,11 @@ func (b *Town) Validate() error {
 	if err := b.validatePlayerRoleAbilities(); err != nil {
 		return err
 	}
-	if b.ContentVersion >= bakingContentVersion {
-		if !b.isFloorCell(b.PrepCell) || b.Cells[b.PrepCell.Y][b.PrepCell.X].SpaceID != b.InteriorID {
-			return fmt.Errorf("invalid prep bench cell")
-		}
+
+	if !b.isFloorCell(b.PrepCell) || b.Cells[b.PrepCell.Y][b.PrepCell.X].SpaceID != b.InteriorID {
+		return fmt.Errorf("invalid prep bench cell")
 	}
+
 	for id, e := range b.Entities {
 		if e.RequestedItem != "" && (b.GeneratorVersion != 4 || id != prefix+"order") {
 			return fmt.Errorf("unexpected supply order on %q", id)
@@ -996,16 +981,16 @@ func (b *Town) Validate() error {
 		if err := b.validHeard(id, e); err != nil {
 			return err
 		}
-		if e.SubtleDetail != "" && (!b.sized() || e.Kind != Bench) {
+		if e.SubtleDetail != "" && (e.Kind != Bench) {
 			return fmt.Errorf("invalid smaller detail on %q", id)
 		}
-		if e.QuietSound != "" && (!b.sized() || e.Kind != Bench) {
+		if e.QuietSound != "" && (e.Kind != Bench) {
 			return fmt.Errorf("invalid quiet sound on %q", id)
 		}
 		if err := b.validDayVoices(id, e); err != nil {
 			return err
 		}
-		if e.PausedUntil != 0 && (!b.sized() || e.PausedUntil < 0 || !b.isTownsfolk(id)) {
+		if e.PausedUntil != 0 && (e.PausedUntil < 0 || !b.isTownsfolk(id)) {
 			return fmt.Errorf("invalid pause for %q", id)
 		}
 		if err := b.validOuting(id, e); err != nil {
@@ -1083,13 +1068,13 @@ func (b *Town) Validate() error {
 		if _, err := b.PositionOf(id); err != nil && !e.Gone {
 			return err
 		}
-		if e.Kind == Bench && (!b.sized() || e.Portable || e.Placement.HolderID != "" || !b.validBenchPlacement(id, e)) {
+		if e.Kind == Bench && (e.Portable || e.Placement.HolderID != "" || !b.validBenchPlacement(id, e)) {
 			return fmt.Errorf("invalid bench %q", id)
 		}
-		if e.Kind == Telephone && (b.ContentVersion < phoneContentVersion || e.Portable || e.Placement.HolderID != "") {
+		if e.Kind == Telephone && (e.Portable || e.Placement.HolderID != "") {
 			return fmt.Errorf("invalid telephone %q", id)
 		}
-		if e.Outgoing != 0 && (e.Kind != Actor || b.ContentVersion < outgoingVersion || e.Outgoing < 1 || e.Outgoing > maxOutgoing) {
+		if e.Outgoing != 0 && (e.Kind != Actor || e.Outgoing < 1 || e.Outgoing > maxOutgoing) {
 			return fmt.Errorf("invalid outgoing level for %q", id)
 		}
 		if (e.BusyWith != "" || e.BusyUntil != 0) && (e.Kind != Actor || !b.MinuteClock || b.ClockRules < longActionsOnTownTime ||
@@ -1100,53 +1085,46 @@ func (b *Town) Validate() error {
 			return fmt.Errorf("unexpected telephone state for %q", id)
 		}
 		if e.Kind == Planter {
-			if b.ContentVersion < plantContentVersion || e.Portable || e.Placement.HolderID != "" ||
+			if e.Portable || e.Placement.HolderID != "" ||
 				b.Cells[e.Placement.Cell.Y][e.Placement.Cell.X].SpaceID != b.StreetID {
 				return fmt.Errorf("invalid outdoor planter %q", id)
 			}
-			if b.ContentVersion >= harvestContentVersion {
-				for harvest := 1; harvest <= e.Growth.HarvestCount; harvest++ {
-					item, exists := b.Entities[sprigID(id, harvest)]
-					if !exists || item.Kind != Item || !item.Portable || item.Name != "mint sprig" {
-						return fmt.Errorf("invalid harvested sprig %d for %q", harvest, id)
-					}
+
+			for harvest := 1; harvest <= e.Growth.HarvestCount; harvest++ {
+				item, exists := b.Entities[sprigID(id, harvest)]
+				if !exists || item.Kind != Item || !item.Portable || item.Name != "mint sprig" {
+					return fmt.Errorf("invalid harvested sprig %d for %q", harvest, id)
 				}
-				if b.ContentVersion < regrowthContentVersion {
-					item, exists := b.Entities[sprigID(id, 1)]
-					if exists != e.Growth.Harvested || (exists && (item.Kind != Item || !item.Portable || item.Name != "mint sprig")) {
-						return fmt.Errorf("invalid harvested sprig for %q", id)
-					}
-				} else if e.Growth.Harvested && e.Growth.HarvestCount == 0 {
-					return fmt.Errorf("missing harvest count for %q", id)
-				}
-			} else if e.Growth.Harvested {
-				return fmt.Errorf("unexpected harvest for %q", id)
+			}
+
+			if e.Growth.Harvested && e.Growth.HarvestCount == 0 {
+				return fmt.Errorf("missing harvest count for %q", id)
 			}
 		} else if e.Growth != (plantGrowth{}) {
 			return fmt.Errorf("unexpected plant growth for %q", id)
 		}
-		if e.CloseDetail != "" && b.ContentVersion < examineContentVersion {
+		if e.CloseDetail != "" && false {
 			return fmt.Errorf("unexpected examination detail for %q", id)
 		}
-		if e.ProvidesCover && (b.ContentVersion < coverContentVersion || e.Kind != Container || e.Portable || e.Placement.HolderID != "") {
+		if e.ProvidesCover && (e.Kind != Container || e.Portable || e.Placement.HolderID != "") {
 			return fmt.Errorf("invalid cover for %q", id)
 		}
 		if e.HiddenBehind != "" && (e.Kind != Actor || e.Seated || !b.canHideBehind(e, e.HiddenBehind)) {
 			return fmt.Errorf("invalid hiding place for %q", id)
 		}
-		if e.DropSound != "" && (b.ContentVersion < dropSoundContentVersion || e.Kind != Item || !e.Portable || e.DropSound != Clatter) {
+		if e.DropSound != "" && (e.Kind != Item || !e.Portable || e.DropSound != Clatter) {
 			return fmt.Errorf("invalid drop sound for %q", id)
 		}
-		if e.StealthPractice != (stealthPractice{}) && (e.Kind != Actor || b.ContentVersion < stealthPracticeContentVersion) {
+		if e.StealthPractice != (stealthPractice{}) && (e.Kind != Actor) {
 			return fmt.Errorf("unexpected stealth practice for %q", id)
 		}
-		if e.Attention != "" && (e.Kind != Actor || b.ContentVersion < answerFirstVersion || e.Attention == id || b.Entities[e.Attention].Kind != Actor) {
+		if e.Attention != "" && (e.Kind != Actor || e.Attention == id || b.Entities[e.Attention].Kind != Actor) {
 			return fmt.Errorf("invalid attention for %q", id)
 		}
-		if e.Occupied && (e.Kind != Actor || b.ContentVersion < answerFirstVersion) {
+		if e.Occupied && (e.Kind != Actor) {
 			return fmt.Errorf("unexpected weight for %q", id)
 		}
-		if e.WeightTurns != 0 && (e.Kind != Actor || b.ContentVersion < answerFirstVersion || e.WeightTurns < 0 || e.WeightTurns > b.weightLength()) {
+		if e.WeightTurns != 0 && (e.Kind != Actor || e.WeightTurns < 0 || e.WeightTurns > b.weightLength()) {
 			return fmt.Errorf("invalid weight for %q", id)
 		}
 		if !b.validHeardComplaints(e) {
@@ -1212,7 +1190,7 @@ func (b *Town) Validate() error {
 		if !b.validateGroupFeelings(id, e) {
 			return fmt.Errorf("invalid embarrassment or pleasure for %q", id)
 		}
-		if e.ReliefTurns != 0 && (e.Kind != Actor || b.ContentVersion < emotionContentVersion || e.ReliefTurns < 0 || e.ReliefTurns > b.reliefLength()) {
+		if e.ReliefTurns != 0 && (e.Kind != Actor || e.ReliefTurns < 0 || e.ReliefTurns > b.reliefLength()) {
 			return fmt.Errorf("invalid relief for %q", id)
 		}
 		if err := b.validatePractice(id, e); err != nil {
@@ -1221,7 +1199,7 @@ func (b *Town) Validate() error {
 		if err := b.validateBaking(id, e); err != nil {
 			return err
 		}
-		hasProfile := b.ContentVersion >= personalityContentVersion && b.staffRole(localID)
+		hasProfile := b.staffRole(localID)
 		if hasProfile {
 			if e.Kind != Actor || e.RestInPlacePercent < 1 || e.RestInPlacePercent > 99 {
 				return fmt.Errorf("invalid rest preference for %q", id)
@@ -1229,13 +1207,13 @@ func (b *Town) Validate() error {
 		} else if e.RestInPlacePercent != 0 || e.SeekingRestSpot {
 			return fmt.Errorf("unexpected rest preference for %q", id)
 		}
-		if e.WorkroomToolUseTick != 0 && (e.Kind != Actor || b.ContentVersion < workroomToolUseVersion) {
+		if e.WorkroomToolUseTick != 0 && (e.Kind != Actor) {
 			return fmt.Errorf("unexpected workroom tool use for %q", id)
 		}
 		if e.SeekingRestSpot && e.Fatigue != fatigueLimit {
 			return fmt.Errorf("invalid break in progress for %q", id)
 		}
-		if (e.Fatigue != 0 || e.Seated) && (e.Kind != Actor || b.ContentVersion < restContentVersion) {
+		if (e.Fatigue != 0 || e.Seated) && (e.Kind != Actor) {
 			return fmt.Errorf("unexpected rest state for %q", id)
 		}
 		if e.Fatigue < 0 || e.Fatigue > fatigueLimit || (e.Seated && (e.Fatigue != 0 || e.Strides != 0)) ||

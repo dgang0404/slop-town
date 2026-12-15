@@ -27,7 +27,7 @@ const (
 // listener that name the witness, that the witness didn't see, and that they
 // haven't corrected yet. Most recent first.
 func (b *Town) heardRumorsNaming(witness, listener string) []NotebookEntry {
-	if b.ContentVersion < correctionVersion || witness == listener {
+	if witness == listener {
 		return nil
 	}
 	corrected := map[uint64]bool{}

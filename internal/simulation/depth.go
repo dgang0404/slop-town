@@ -14,7 +14,7 @@ package simulation
 
 // weaponLook is what examining a mystery weapon shows of its build, or "".
 func (b *Town) weaponLook(e SpatialEntity) string {
-	if !b.sized() || e.Weapon == "" {
+	if e.Weapon == "" {
 		return ""
 	}
 	w, ok := b.weaponKind(e)

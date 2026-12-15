@@ -14,9 +14,6 @@ package simulation
 //
 // embarrassSteps is how many steps of embarrassment this trigger brings.
 func (b *Town) embarrassSteps(id string, seq uint64) int {
-	if !b.sized() {
-		return 1
-	}
 	e := b.Entities[id]
 	calm := e.Nerves > 0 && e.Nerves <= calmLevel
 	if calm && seededSample(b.Seed, "embarrass-shrug/"+id, seq)%2 == 0 {
@@ -37,9 +34,6 @@ func (b *Town) embarrassSteps(id string, seq uint64) int {
 
 // irritateSteps is how many steps of irritation this trigger brings.
 func (b *Town) irritateSteps(id string, seq uint64) int {
-	if !b.sized() {
-		return 1
-	}
 	if b.warm(id) && seededSample(b.Seed, "irritate-let-go/"+id, seq)%2 == 0 {
 		return 0
 	}
@@ -59,7 +53,7 @@ func (b *Town) irritateSteps(id string, seq uint64) int {
 // unsettledLean stretches or shortens a step of embarrassment or irritation
 // for this person, from 80 to 120 per cent.
 func (b *Town) unsettledLean(id string, step int) int {
-	if !b.sized() || id == "" {
+	if id == "" {
 		return step
 	}
 	lean := 80 + int(seededSample(b.Seed, "unsettled-pace/"+id, 0)%41)
@@ -68,9 +62,6 @@ func (b *Town) unsettledLean(id string, step int) int {
 
 // mostUnsettledStep is the longest a leaned step could be, for validation.
 func (b *Town) mostUnsettledStep(step int) int {
-	if !b.sized() {
-		return step
-	}
 	return step * 120 / 100
 }
 

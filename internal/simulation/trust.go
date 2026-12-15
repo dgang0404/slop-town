@@ -21,7 +21,7 @@ const trustedLevel = 3 // From here, the person counts as trusted in the company
 // trustMore makes id trust toward's word a step more.
 func (b *Town) trustMore(id, toward string) {
 	e := b.Entities[id]
-	if b.ContentVersion < trustVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Trust[toward] >= maxAffection {
+	if id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Trust[toward] >= maxAffection {
 		return
 	}
 	e.Trust = stepUp(e.Trust, toward)
@@ -37,7 +37,7 @@ func (b *Town) trustMore(id, toward string) {
 
 // trusts reports whether id trusts other enough to feel at ease around them.
 func (b *Town) trusts(id, other string) bool {
-	return b.ContentVersion >= trustVersion && id != other && b.Entities[id].Trust[other] >= trustedLevel
+	return id != other && b.Entities[id].Trust[other] >= trustedLevel
 }
 
 func (b *Town) distrustsSomeoneIn(id string, circle []string) bool {
@@ -72,9 +72,6 @@ func (b *Town) toldFact(teller string, x Exchange) (NotebookEntry, bool) {
 
 // advanceTrust credits this turn's accounts that checked out.
 func (b *Town) advanceTrust(events []Event) {
-	if b.ContentVersion < trustVersion {
-		return
-	}
 	for _, e := range events {
 		if e.Kind != "actors_conversed" {
 			continue
@@ -120,27 +117,24 @@ func (b *Town) advanceTrust(events []Event) {
 }
 
 func (b *Town) validTrust(id string, e SpatialEntity) bool {
-	if b.ContentVersion >= lieVersion {
-		// Distrust is trust below zero.
-		positive := map[string]int{}
-		for other, level := range e.Trust {
-			if level < 0 {
-				level = -level
-			}
-			positive[other] = level
+	// Distrust is trust below zero.
+	positive := map[string]int{}
+	for other, level := range e.Trust {
+		if level < 0 {
+			level = -level
 		}
-		if e.Trust == nil {
-			positive = nil
-		}
-		return b.validLevels(id, e, positive, trustVersion)
+		positive[other] = level
 	}
-	return b.validLevels(id, e, e.Trust, trustVersion)
+	if e.Trust == nil {
+		positive = nil
+	}
+	return b.validLevels(id, e, positive, trustVersion)
 }
 
 // trustLess lowers id's trust in toward by steps, into distrust if need be.
 func (b *Town) trustLess(id, toward string, steps int) {
 	e := b.Entities[id]
-	if b.ContentVersion < lieVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor {
+	if id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor {
 		return
 	}
 	next := maps.Clone(e.Trust)
@@ -161,5 +155,5 @@ func (b *Town) trustLess(id, toward string, steps int) {
 
 // distrusts reports whether id distrusts other enough to be on guard around them.
 func (b *Town) distrusts(id, other string) bool {
-	return b.ContentVersion >= lieVersion && id != other && b.Entities[id].Trust[other] <= -trustedLevel
+	return id != other && b.Entities[id].Trust[other] <= -trustedLevel
 }

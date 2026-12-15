@@ -9,7 +9,7 @@ package simulation
 // TellsOnce reports whether a step of a long action leaves out what the step
 // before it already said.
 func (b *Town) TellsOnce() bool {
-	return b != nil && b.sized()
+	return b != nil
 }
 
 // In a sized town, a long wait always opens with “You wait.”: when its
@@ -20,5 +20,5 @@ func (b *Town) TellsOnce() bool {
 // OpensWaits reports whether a long wait's first step says “You wait.” even
 // when it has other news.
 func (b *Town) OpensWaits() bool {
-	return b != nil && b.sized()
+	return b != nil
 }

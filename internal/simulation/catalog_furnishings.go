@@ -18,9 +18,6 @@ func (b *Town) supplyHolderID() string {
 	return url.PathEscape(b.WorldID) + "/crate"
 }
 func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Town, error) {
-	if setup.LegacyRoom {
-		return GenerateTown(world, clock)
-	}
 	if setup.Workplace == nil || setup.Furnishings == nil {
 		return nil, fmt.Errorf("missing generation context for room furnishings")
 	}

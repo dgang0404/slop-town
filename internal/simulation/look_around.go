@@ -21,9 +21,6 @@ var lookAroundPhraseIDs = []string{"search-moment", "search-nothing", "search-fo
 
 // search is what looking around finds for this person now.
 func (b *Town) search(view Observation, actor SpatialEntity) (spatialEffect, *actionFailure) {
-	if !b.sized() {
-		return spatialEffect{}, b.actionUnavailable("fail-search-unavailable", "Searching is unavailable here.")
-	}
 	observer := view.ObserverID
 	here := b.spaceAt(actor.Placement.Cell)
 	var lines []string

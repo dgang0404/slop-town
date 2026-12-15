@@ -23,12 +23,9 @@ const Bench EntityKind = "bench"
 
 // addPrepBench puts the prep bench where the baker works.
 func (b *Town) addPrepBench(setup TownSetup, clock *Timeline) error {
-	if !b.sized() {
-		return nil
-	}
 	b.ensurePrepCell()
 	id := url.PathEscape(b.WorldID) + "/prep-bench"
-	if b.sized() && setup.RoomFixtures != nil && clock != nil {
+	if setup.RoomFixtures != nil && clock != nil {
 		fixtures, err := setup.RoomFixtures("*workplace", func(role string) uint64 {
 			return seededSample(clock.seed, role, 0)
 		})
@@ -53,9 +50,6 @@ func (b *Town) addPrepBench(setup TownSetup, clock *Timeline) error {
 // DoneTasks are the requests this character brought what was asked for, in
 // their own words.
 func (b *Town) DoneTasks(actor string) []string {
-	if !b.sized() {
-		return nil
-	}
 	var done []string
 	for _, q := range b.Quests {
 		if q.DoneBy != actor {

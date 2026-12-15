@@ -30,9 +30,6 @@ type MapPlace struct {
 
 // townMap is what the character knows of the town, laid out by street.
 func (b *Town) townMap(actorID string) *TownMap {
-	if !b.sized() {
-		return nil
-	}
 	m := &TownMap{Streets: []MapStreet{{Name: b.StreetName(), Main: true}}}
 	index := map[string]int{b.FloorID: 0} // The main street, with the workplace, on the ground floor.
 	for _, s := range b.SideStreets {

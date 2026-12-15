@@ -1,15 +1,17 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
 import (
 	"bytes"
+	"net/url"
 	"reflect"
+	"sort"
 	"testing"
 )
 
+// makeTown makes the seed's full village for a world, and checks it is valid.
 func makeTown(t *testing.T, world string, timeline *Timeline) *Town {
 	t.Helper()
-	b, err := GenerateTown(world, timeline)
+	b, err := fullTown(TownSetup{}).Generate(world, timeline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,55 +21,48 @@ func makeTown(t *testing.T, world string, timeline *Timeline) *Town {
 	return b
 }
 
-func TestTownReferenceLayouts(t *testing.T) {
+// heldItem is an item that starts inside a container, and that container,
+// whatever the seed put where.
+func heldItem(t *testing.T, b *Town) (item, holder string) {
+	t.Helper()
+	var ids []string
+	for id, e := range b.Entities {
+		if e.Kind == Item && e.Placement.HolderID != "" && b.Entities[e.Placement.HolderID].Kind == Container {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		t.Fatal("no item starts in a container")
+	}
+	sort.Strings(ids)
+	return ids[0], b.Entities[ids[0]].Placement.HolderID
+}
+
+// wallCell is a wall square on the player's floor.
+func wallCell(t *testing.T, b *Town, floor string) CellPosition {
+	t.Helper()
+	for y, row := range b.grid(floor) {
+		for x, cell := range row {
+			if cell.Wall {
+				return CellPosition{floor, x, y}
+			}
+		}
+	}
+	t.Fatal("no wall on", floor)
+	return CellPosition{}
+}
+
+func TestTownReproducesFromItsSeed(t *testing.T) {
 	t.Parallel()
-	for _, tc := range []struct {
-		seed int64
-		row  int
-	}{{42, 1}, {43, 2}} {
-		first, second := NewTimeline(tc.seed), NewTimeline(tc.seed)
+	for _, seed := range []int64{42, 43} {
+		first, second := NewTimeline(seed), NewTimeline(seed)
 		b := makeTown(t, "town", first)
 		repeated := makeTown(t, "town", second)
 		if !reflect.DeepEqual(b, repeated) || !bytes.Equal(snapshot(t, first), snapshot(t, second)) {
-			t.Fatalf("seed %d did not reproduce the same state", tc.seed)
+			t.Fatalf("seed %d did not reproduce the same state", seed)
 		}
-		if b.Seed != tc.seed || b.GeneratorVersion != 1 || b.ContentVersion != 1 || first.Tick() != 0 ||
-			!reflect.DeepEqual(first.draws, map[string]uint64{"geography": 1}) {
-			t.Fatalf("unexpected generation state for seed %d", tc.seed)
-		}
-		if b.FloorID != "town/ground" || len(b.Entities) != 4 || len(b.Cells) != 4 || len(b.Cells[0]) != 5 {
-			t.Fatal("unexpected floor, entity count or dimensions")
-		}
-		for y, row := range b.Cells {
-			for x, cell := range row {
-				space := "town/street"
-				if x >= 2 {
-					space = "town/bakery"
-				}
-				if cell.SpaceID != space || cell.Wall != (x == 2 && y != tc.row) {
-					t.Fatalf("seed %d: wrong cell (%d,%d): %+v", tc.seed, x, y, cell)
-				}
-			}
-		}
-		entities := []struct {
-			id   string
-			kind EntityKind
-			x, y int
-		}{
-			{"town/player", Actor, 1, tc.row},
-			{"town/door", Door, 2, tc.row},
-			{"town/crate", Container, 3, tc.row - 1},
-			{"town/spoon", Item, 3, tc.row - 1},
-		}
-		for _, want := range entities {
-			entity := b.Entities[want.id]
-			pos, err := b.PositionOf(want.id)
-			if err != nil || pos != (CellPosition{"town/ground", want.x, want.y}) || entity.Kind != want.kind || entity.Open || entity.Portable != (want.kind == Item) {
-				t.Fatalf("seed %d, %s: %+v at %+v, %v", tc.seed, want.id, entity, pos, err)
-			}
-		}
-		if p := b.Entities["town/spoon"].Placement; p != (Placement{HolderID: "town/crate"}) {
-			t.Fatalf("spoon must start solely inside the crate: %+v", p)
+		if b.Seed != seed || b.ContentVersion != latestContentVersion || first.Tick() != 0 || first.draws["geography"] != 1 {
+			t.Fatalf("unexpected generation state for seed %d: version %d, tick %d, draws %v", seed, b.ContentVersion, first.Tick(), first.draws)
 		}
 	}
 }
@@ -87,7 +82,7 @@ func TestTownStreamIsolation(t *testing.T) {
 		}
 	}
 	before := snapshot(t, busy)
-	if _, err := GenerateTown("one/two", busy); err == nil || !bytes.Equal(before, snapshot(t, busy)) {
+	if _, err := fullTown(TownSetup{}).Generate("one/two", busy); err == nil || !bytes.Equal(before, snapshot(t, busy)) {
 		t.Fatal("regeneration should fail without consuming a draw")
 	}
 	late := NewTimeline(42)
@@ -95,7 +90,7 @@ func TestTownStreamIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	before = snapshot(t, late)
-	if _, err := GenerateTown("town", late); err == nil || !bytes.Equal(before, snapshot(t, late)) {
+	if _, err := fullTown(TownSetup{}).Generate("town", late); err == nil || !bytes.Equal(before, snapshot(t, late)) {
 		t.Fatal("late generation changed state or succeeded")
 	}
 }
@@ -103,32 +98,43 @@ func TestTownStreamIsolation(t *testing.T) {
 func TestTownEffectivePosition(t *testing.T) {
 	t.Parallel()
 	b := makeTown(t, "town", NewTimeline(42))
-	spoon := b.Entities["town/spoon"]
-	spoon.Placement = Placement{HolderID: "town/player"}
-	b.Entities["town/spoon"] = spoon
-	player := b.Entities["town/player"]
-	player.Placement = Placement{Cell: CellPosition{b.FloorID, 0, 3}}
-	b.Entities["town/player"] = player
-	pos, err := b.PositionOf("town/spoon")
-	if err != nil || pos != player.Placement.Cell {
-		t.Fatalf("carried spoon at %+v, %v", pos, err)
+	player := b.playerID()
+	item, _ := heldItem(t, b)
+	e := b.Entities[item]
+	e.Placement = Placement{HolderID: player}
+	b.Entities[item] = e
+	pos, err := b.PositionOf(item)
+	if err != nil || pos != b.Entities[player].Placement.Cell {
+		t.Fatalf("carried %s at %+v, %v; the player is at %+v", item, pos, err, b.Entities[player].Placement.Cell)
 	}
+	t.Log(item, "carried at", pos)
 }
 
 func TestTownInvalidPlacements(t *testing.T) {
 	t.Parallel()
+	b := makeTown(t, "town", NewTimeline(42))
+	player := b.playerID()
+	item, holder := heldItem(t, b)
+	floor := b.Entities[player].Placement.Cell.FloorID
+	door := ""
+	for id, e := range b.Entities {
+		if e.Kind == Door && (door == "" || id < door) {
+			door = id
+		}
+	}
+	t.Log("item", item, "in", holder, "door", door, "floor", floor)
 	for _, tc := range []struct {
 		name, entity string
 		parent       Placement
 	}{
-		{"two parents", "town/spoon", Placement{Cell: CellPosition{"town/ground", 0, 0}, HolderID: "town/crate"}},
-		{"missing parent", "town/spoon", Placement{}},
-		{"missing holder", "town/spoon", Placement{HolderID: "town/missing"}},
-		{"wrong holder kind", "town/spoon", Placement{HolderID: "town/door"}},
-		{"cycle", "town/crate", Placement{HolderID: "town/crate"}},
-		{"out of bounds", "town/player", Placement{Cell: CellPosition{"town/ground", -1, 2}}},
-		{"foreign floor", "town/player", Placement{Cell: CellPosition{"other/ground", 0, 2}}},
-		{"wall", "town/player", Placement{Cell: CellPosition{"town/ground", 2, 0}}},
+		{"two parents", item, Placement{Cell: CellPosition{floor, 0, 0}, HolderID: holder}},
+		{"missing parent", item, Placement{}},
+		{"missing holder", item, Placement{HolderID: url.PathEscape(b.WorldID) + "/missing"}},
+		{"wrong holder kind", item, Placement{HolderID: door}},
+		{"cycle", holder, Placement{HolderID: holder}},
+		{"out of bounds", player, Placement{Cell: CellPosition{floor, -1, 2}}},
+		{"foreign floor", player, Placement{Cell: CellPosition{"other/ground", 0, 2}}},
+		{"wall", player, Placement{Cell: wallCell(t, b, floor)}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b := makeTown(t, "town", NewTimeline(42))
@@ -144,14 +150,16 @@ func TestTownInvalidPlacements(t *testing.T) {
 
 func TestTownInvalidReferences(t *testing.T) {
 	t.Parallel()
-	for _, id := range []string{"elsewhere/spoon", "town/", "town/ground", "town/street", "town/bakery"} {
+	b := makeTown(t, "town", NewTimeline(42))
+	item, _ := heldItem(t, b)
+	for _, id := range []string{"elsewhere/thing", "town/", b.FloorID, b.StreetID} {
 		b := makeTown(t, "town", NewTimeline(42))
-		b.Entities[id] = b.Entities["town/spoon"]
+		b.Entities[id] = b.Entities[item]
 		if err := b.Validate(); err == nil {
 			t.Fatalf("accepted invalid entity ID %q", id)
 		}
 	}
-	b := makeTown(t, "town", NewTimeline(42))
+	b = makeTown(t, "town", NewTimeline(42))
 	b.Cells[0][0].SpaceID = "town/unknown"
 	if err := b.Validate(); err == nil {
 		t.Fatal("accepted a cell in an unknown space")

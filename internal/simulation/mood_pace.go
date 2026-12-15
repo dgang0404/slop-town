@@ -17,7 +17,7 @@ package simulation
 //
 // The step a mood fades by is drawn when the mood moves, so a mood already
 // fading keeps the pace it was given.
-func (b *Town) hasMoodPace() bool { return b.sized() }
+func (b *Town) hasMoodPace() bool { return true }
 
 // moodStepFor is how long someone's mood takes to drift a step back toward
 // even, from the mood it's at now.

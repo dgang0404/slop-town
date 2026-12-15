@@ -111,7 +111,7 @@ func (b *Town) specialistHobbies(id string) []string {
 
 func (b *Town) showReady(id string, tick int64) bool {
 	e := b.Entities[id]
-	return b.sized() && e.Kind == Actor && e.aware() && e.HeldUntil == 0 && e.PausedUntil <= tick && !b.residentBusy(id, tick) && !b.onShift(id)
+	return e.Kind == Actor && e.aware() && e.HeldUntil == 0 && e.PausedUntil <= tick && !b.residentBusy(id, tick) && !b.onShift(id)
 }
 
 // showMinute is the one minute, between 3 and 5 in the afternoon, when this
@@ -208,11 +208,11 @@ func (b *Town) showCompany(id, kind, place string, tick int64) []string {
 }
 
 func (b *Town) performOffered(id string) bool {
-	return b.sized() && b.Occasion == nil && slices.Contains(b.specialistHobbies(id), b.ShowOffer)
+	return b.Occasion == nil && slices.Contains(b.specialistHobbies(id), b.ShowOffer)
 }
 
 func (b *Town) refreshShowOffer(id string, tick int64) {
-	if !b.sized() || id == "" {
+	if id == "" {
 		return
 	}
 	if b.Occasion != nil || (b.ShowUntil > 0 && tick > b.ShowUntil) {
@@ -241,7 +241,7 @@ func (b *Town) planPerform(id string) (spatialEffect, *actionFailure) {
 }
 
 func (b *Town) occasionTurn(id string, tick int64) spatialEffect {
-	if !b.sized() || b.Occasion != nil || b.ShowDay == townDay(tick) || id == b.playerID() || !b.showReady(id, tick) {
+	if b.Occasion != nil || b.ShowDay == townDay(tick) || id == b.playerID() || !b.showReady(id, tick) {
 		return spatialEffect{}
 	}
 	day := townDay(tick)
@@ -308,9 +308,6 @@ func (b *Town) installOccasion(o *HobbyOccasion, tick int64) {
 }
 
 func (b *Town) applyOccasion(primary Event, events []Event, clock *Timeline) ([]Event, error) {
-	if !b.sized() {
-		return events, nil
-	}
 	tick := clock.Tick()
 	b.refreshShowOffer(primary.ActorID, tick)
 	o := b.Occasion
@@ -479,7 +476,7 @@ func (b *Town) validOccasion() error {
 		return nil
 	}
 	placeOK := strings.HasPrefix(o.Place, "home:") || strings.HasPrefix(o.Place, "floor:")
-	if !b.sized() || !slices.Contains(hobbyKinds[:], o.Kind) || o.Lead == "" || b.Entities[o.Lead].Kind != Actor ||
+	if !slices.Contains(hobbyKinds[:], o.Kind) || o.Lead == "" || b.Entities[o.Lead].Kind != Actor ||
 		o.Size < 1 || o.Size > 3 || o.Begin <= 0 || o.Until <= o.Begin || !placeOK {
 		return fmt.Errorf("invalid performance")
 	}

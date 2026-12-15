@@ -20,7 +20,7 @@ const (
 // place, because staged turns share entity values with the committed state.
 func (b *Town) warmTo(id, toward string) {
 	e := b.Entities[id]
-	if b.ContentVersion < affectionVersion || id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Affection[toward] >= maxAffection || b.wornOut(e) {
+	if id == toward || e.Kind != Actor || b.Entities[toward].Kind != Actor || e.Affection[toward] >= maxAffection || b.wornOut(e) {
 		return
 	}
 	pace := b.warmingPace(&e, id, toward) // Clashes and kinship (kinship.go).
@@ -54,7 +54,7 @@ func stepUp(levels map[string]int, toward string) map[string]int {
 
 // likes reports whether id likes other enough to feel at ease around them.
 func (b *Town) likes(id, other string) bool {
-	return b.ContentVersion >= affectionVersion && id != other && b.Entities[id].Affection[other] >= likedLevel
+	return id != other && b.Entities[id].Affection[other] >= likedLevel
 }
 
 func (b *Town) likesSomeoneIn(id string, circle []string) bool {
@@ -70,9 +70,6 @@ func (b *Town) likesSomeoneIn(id string, circle []string) bool {
 // pleased by a reply that thanks them, and likes the one who replied a little
 // more. Someone drawn into the talk likes the one who drew them in.
 func (b *Town) advanceAffection(events []Event) {
-	if b.ContentVersion < affectionVersion {
-		return
-	}
 	for _, e := range events {
 		if e.Kind != "actors_conversed" {
 			continue

@@ -16,9 +16,6 @@ const gameNotedAgain = 3 * 60 // Minutes before the same game counts as news aga
 
 // noteGameWitnesses notes a game that has just been played to the end.
 func (b *Town) noteGameWitnesses(event Event) {
-	if !b.sized() {
-		return
-	}
 	var players []string
 	var action ActionKind
 	switch p := event.Payload; {

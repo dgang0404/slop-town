@@ -151,299 +151,218 @@ var longActionPhraseIDs = []string{
 }
 
 func (setup TownSetup) addActionPhrases(b *Town) error {
-	if !b.sized() || setup.Phrases == nil {
+	if setup.Phrases == nil {
 		return nil
 	}
 	ids := append([]string{}, kneadPhraseIDs...)
-	if b.sized() {
-		ids = append(ids, longActionPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, questPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, dialoguePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, talkMenuPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, dialogueReplyPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, dialogueComposedPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, dialogueAnswerPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, dialogueMemoryPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, sceneNarrationPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, dialogueRelayPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, sightingClausePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, witnessDetailPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, scenePresencePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, narrationPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, narrationDiscoveryPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, journalProsePhraseIDs...)
-		ids = append(ids, containerRevealPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, journalOutcomePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, journalIndexPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, journalRecapPhraseIDs...)
-		ids = append(ids, "sport-rugby", "rugby-command-note")
-		ids = append(ids, "sport-athletics", "athletics-command-note")
-		ids = append(ids, "sport-hide-and-seek", "hide-and-seek-command-note")
-		ids = append(ids, "sport-marbles", "marbles-command-note")
-		ids = append(ids, "sport-skipping", "skipping-command-note")
-		ids = append(ids, "sport-hopscotch", "hopscotch-command-note")
-		ids = append(ids, "sport-tag", "tag-command-note")
-		ids = append(ids, "sport-draughts", "draughts-command-note")
-		ids = append(ids, "sport-chess", "chess-command-note")
-		ids = append(ids, "sport-skittles", "skittles-command-note")
-		ids = append(ids, "sport-darts")
-		ids = append(ids, "journal-outcome-verb-give", "journal-passers",
-			"recap-beat-talked", "recap-beat-noticed", "recap-beat-plant_watered", "recap-beat-plant_harvested", "recap-beat-item_given", "recap-beat-item_eaten")
-	}
-	if b.sized() {
-		ids = append(ids, journalRecapVoicePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, journalOutcomeVerbPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, epigraphPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, b.contentPackPhraseIDs()...)
-	}
-	if b.sized() {
-		ids = append(ids, settingPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, openingDetailPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, chroniclePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, witnessPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, spatialPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, dialogueShellPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, playerMomentPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, actionFailurePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, b.packListPhraseIDs()...)
-	}
-	if b.sized() {
-		ids = append(ids, b.mysteryPackPhraseIDs()...)
-	}
-	if b.sized() {
-		ids = append(ids, crimePlacePhraseIDs...)
-		ids = append(ids, "phone-share-number")
-		ids = append(ids, b.playStagePhraseIDs()...)
-	}
-	if b.sized() {
-		ids = append(ids, checkInAccountPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, verbAgreementPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, closerLookPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, quietSoundPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, needfulRequestPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, lendHandPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, "talk-tell-about")
-	}
-	if b.sized() {
-		ids = append(ids, handTaskPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, reportNamePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, favourMemoryPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, tableSeatPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, followUpPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, followUpThingPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, followUpMorePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, everydayVoicePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, connectedBeatsPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, replyGesturePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, retoldPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, indoorFloorPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, alibiBeatPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, alibiPronounPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, workplaceGoodsPhraseIDs...)
-		ids = append(ids, supplyChainPhraseIDs...)
-		ids = append(ids, skyPhraseIDs()...)
-		ids = append(ids, moneyPhraseIDs...)
-		ids = append(ids, shopPhraseIDs...)
-		ids = append(ids, loanPhraseIDs...)
-		ids = append(ids, postRoundPhraseIDs...)
-		ids = append(ids, bugPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, heardSympathyPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, passingByPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, hardNewsPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, notInSightPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, walkOverPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, eatingPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, foodEggPhraseIDs...)
-		if b.sized() {
-			ids = append(ids, eggKindPhraseIDs...)
-		}
-		if b.sized() {
-			ids = append(ids, eggTalkPhraseIDs...)
-		}
-		if b.sized() {
-			ids = append(ids, nightPhraseIDs...)
-		}
-		if b.sized() {
-			ids = append(ids, hungerPhraseIDs...)
-			ids = append(ids, sleepPhraseIDs...)
-			ids = append(ids, sleepLengthPhraseIDs...)
-			ids = append(ids, seekPhraseIDs...)
-			ids = append(ids, playerChatPhraseIDs...)
-			ids = append(ids, storyPullPhraseIDs...)
-			ids = append(ids, hobbyPhraseIDs...)
-			ids = append(ids, hobbyPracticePhraseIDs...)
-			ids = append(ids, hobbySharePhraseIDs...)
-			ids = append(ids, hobbyShowPhraseIDs...)
-			ids = append(ids, euchrePhraseIDs...)
-			ids = append(ids, bridgePhraseIDs...)
-			ids = append(ids, footballPhraseIDs...)
-			ids = append(ids, cricketPhraseIDs...)
-			ids = append(ids, pokerPhraseIDs...)
-			ids = append(ids, autoplayPhraseIDs...)
-			ids = append(ids, readingPhraseIDs...)
-			ids = append(ids, courtshipPhraseIDs...)
-			ids = append(ids, layingOutPhraseIDs...)
-			ids = append(ids, funeralPhraseIDs...)
-		}
-	}
-	if b.sized() {
-		ids = append(ids, mealsPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, firstSightPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, reputationPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, lookAroundPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, residentFramingPhraseIDs...)
-		ids = append(ids, b.residentStagePhraseIDs()...)
-	}
-	if b.sized() {
-		ids = append(ids, coordinatorPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, tableSocialPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, sceneAppearancePhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, sceneLocationPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, plantJournalPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, landmarkPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, identityPronounPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, griefConfessionPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, journalPerceptionPhraseIDs...)
-	}
-	if b.sized() {
-		ids = append(ids, griefReplyPhraseIDs...)
-	}
+
+	ids = append(ids, longActionPhraseIDs...)
+
+	ids = append(ids, questPhraseIDs...)
+
+	ids = append(ids, dialoguePhraseIDs...)
+
+	ids = append(ids, talkMenuPhraseIDs...)
+
+	ids = append(ids, dialogueReplyPhraseIDs...)
+
+	ids = append(ids, dialogueComposedPhraseIDs...)
+
+	ids = append(ids, dialogueAnswerPhraseIDs...)
+
+	ids = append(ids, dialogueMemoryPhraseIDs...)
+
+	ids = append(ids, sceneNarrationPhraseIDs...)
+
+	ids = append(ids, dialogueRelayPhraseIDs...)
+
+	ids = append(ids, sightingClausePhraseIDs...)
+
+	ids = append(ids, witnessDetailPhraseIDs...)
+
+	ids = append(ids, scenePresencePhraseIDs...)
+
+	ids = append(ids, narrationPhraseIDs...)
+
+	ids = append(ids, narrationDiscoveryPhraseIDs...)
+
+	ids = append(ids, journalProsePhraseIDs...)
+	ids = append(ids, containerRevealPhraseIDs...)
+
+	ids = append(ids, journalOutcomePhraseIDs...)
+
+	ids = append(ids, journalIndexPhraseIDs...)
+
+	ids = append(ids, journalRecapPhraseIDs...)
+	ids = append(ids, "sport-rugby", "rugby-command-note")
+	ids = append(ids, "sport-athletics", "athletics-command-note")
+	ids = append(ids, "sport-hide-and-seek", "hide-and-seek-command-note")
+	ids = append(ids, "sport-marbles", "marbles-command-note")
+	ids = append(ids, "sport-skipping", "skipping-command-note")
+	ids = append(ids, "sport-hopscotch", "hopscotch-command-note")
+	ids = append(ids, "sport-tag", "tag-command-note")
+	ids = append(ids, "sport-draughts", "draughts-command-note")
+	ids = append(ids, "sport-chess", "chess-command-note")
+	ids = append(ids, "sport-skittles", "skittles-command-note")
+	ids = append(ids, "sport-darts")
+	ids = append(ids, "journal-outcome-verb-give", "journal-passers",
+		"recap-beat-talked", "recap-beat-noticed", "recap-beat-plant_watered", "recap-beat-plant_harvested", "recap-beat-item_given", "recap-beat-item_eaten")
+
+	ids = append(ids, journalRecapVoicePhraseIDs...)
+
+	ids = append(ids, journalOutcomeVerbPhraseIDs...)
+
+	ids = append(ids, epigraphPhraseIDs...)
+
+	ids = append(ids, b.contentPackPhraseIDs()...)
+
+	ids = append(ids, settingPhraseIDs...)
+
+	ids = append(ids, openingDetailPhraseIDs...)
+
+	ids = append(ids, chroniclePhraseIDs...)
+
+	ids = append(ids, witnessPhraseIDs...)
+
+	ids = append(ids, spatialPhraseIDs...)
+
+	ids = append(ids, dialogueShellPhraseIDs...)
+
+	ids = append(ids, playerMomentPhraseIDs...)
+
+	ids = append(ids, actionFailurePhraseIDs...)
+
+	ids = append(ids, b.packListPhraseIDs()...)
+
+	ids = append(ids, b.mysteryPackPhraseIDs()...)
+
+	ids = append(ids, crimePlacePhraseIDs...)
+	ids = append(ids, "phone-share-number")
+	ids = append(ids, b.playStagePhraseIDs()...)
+
+	ids = append(ids, checkInAccountPhraseIDs...)
+
+	ids = append(ids, verbAgreementPhraseIDs...)
+
+	ids = append(ids, closerLookPhraseIDs...)
+
+	ids = append(ids, quietSoundPhraseIDs...)
+
+	ids = append(ids, needfulRequestPhraseIDs...)
+
+	ids = append(ids, lendHandPhraseIDs...)
+
+	ids = append(ids, "talk-tell-about")
+
+	ids = append(ids, handTaskPhraseIDs...)
+
+	ids = append(ids, reportNamePhraseIDs...)
+
+	ids = append(ids, favourMemoryPhraseIDs...)
+
+	ids = append(ids, tableSeatPhraseIDs...)
+
+	ids = append(ids, followUpPhraseIDs...)
+
+	ids = append(ids, followUpThingPhraseIDs...)
+
+	ids = append(ids, followUpMorePhraseIDs...)
+
+	ids = append(ids, everydayVoicePhraseIDs...)
+
+	ids = append(ids, connectedBeatsPhraseIDs...)
+
+	ids = append(ids, replyGesturePhraseIDs...)
+
+	ids = append(ids, retoldPhraseIDs...)
+
+	ids = append(ids, indoorFloorPhraseIDs...)
+
+	ids = append(ids, alibiBeatPhraseIDs...)
+
+	ids = append(ids, alibiPronounPhraseIDs...)
+
+	ids = append(ids, workplaceGoodsPhraseIDs...)
+	ids = append(ids, supplyChainPhraseIDs...)
+	ids = append(ids, skyPhraseIDs()...)
+	ids = append(ids, moneyPhraseIDs...)
+	ids = append(ids, shopPhraseIDs...)
+	ids = append(ids, loanPhraseIDs...)
+	ids = append(ids, postRoundPhraseIDs...)
+	ids = append(ids, bugPhraseIDs...)
+
+	ids = append(ids, heardSympathyPhraseIDs...)
+
+	ids = append(ids, passingByPhraseIDs...)
+
+	ids = append(ids, hardNewsPhraseIDs...)
+
+	ids = append(ids, notInSightPhraseIDs...)
+
+	ids = append(ids, walkOverPhraseIDs...)
+
+	ids = append(ids, eatingPhraseIDs...)
+
+	ids = append(ids, foodEggPhraseIDs...)
+
+	ids = append(ids, eggKindPhraseIDs...)
+
+	ids = append(ids, eggTalkPhraseIDs...)
+
+	ids = append(ids, nightPhraseIDs...)
+
+	ids = append(ids, hungerPhraseIDs...)
+	ids = append(ids, sleepPhraseIDs...)
+	ids = append(ids, sleepLengthPhraseIDs...)
+	ids = append(ids, seekPhraseIDs...)
+	ids = append(ids, playerChatPhraseIDs...)
+	ids = append(ids, storyPullPhraseIDs...)
+	ids = append(ids, hobbyPhraseIDs...)
+	ids = append(ids, hobbyPracticePhraseIDs...)
+	ids = append(ids, hobbySharePhraseIDs...)
+	ids = append(ids, hobbyShowPhraseIDs...)
+	ids = append(ids, euchrePhraseIDs...)
+	ids = append(ids, bridgePhraseIDs...)
+	ids = append(ids, footballPhraseIDs...)
+	ids = append(ids, cricketPhraseIDs...)
+	ids = append(ids, pokerPhraseIDs...)
+	ids = append(ids, autoplayPhraseIDs...)
+	ids = append(ids, readingPhraseIDs...)
+	ids = append(ids, courtshipPhraseIDs...)
+	ids = append(ids, layingOutPhraseIDs...)
+	ids = append(ids, funeralPhraseIDs...)
+
+	ids = append(ids, mealsPhraseIDs...)
+
+	ids = append(ids, firstSightPhraseIDs...)
+
+	ids = append(ids, reputationPhraseIDs...)
+
+	ids = append(ids, lookAroundPhraseIDs...)
+
+	ids = append(ids, residentFramingPhraseIDs...)
+	ids = append(ids, b.residentStagePhraseIDs()...)
+
+	ids = append(ids, coordinatorPhraseIDs...)
+
+	ids = append(ids, tableSocialPhraseIDs...)
+
+	ids = append(ids, sceneAppearancePhraseIDs...)
+
+	ids = append(ids, sceneLocationPhraseIDs...)
+
+	ids = append(ids, plantJournalPhraseIDs...)
+
+	ids = append(ids, landmarkPhraseIDs...)
+
+	ids = append(ids, identityPronounPhraseIDs...)
+
+	ids = append(ids, griefConfessionPhraseIDs...)
+
+	ids = append(ids, journalPerceptionPhraseIDs...)
+
+	ids = append(ids, griefReplyPhraseIDs...)
+
 	if b.hasLoss() {
 		ids = append(ids, lossPhraseIDs...)
 	}
@@ -536,7 +455,7 @@ func (b *Town) phrase(id, fallback string) string {
 // version predates it. Whether it does depends only on the id and the
 // version, so each answer is remembered (not saved).
 func (b *Town) phraseBody(id, fallback string) string {
-	if !b.sized() || b.Phrases == nil {
+	if b.Phrases == nil {
 		return fallback
 	}
 	body := b.Phrases[id]
@@ -564,42 +483,37 @@ type phraseKey struct {
 }
 
 func (b *Town) phraseBodyChecked(id, fallback string) string {
-	if b.sized() && b.Phrases != nil {
+	if b.Phrases != nil {
 		if body := b.Phrases[id]; body != "" {
-			if strings.HasPrefix(id, "talk-") && !b.sized() {
+			if strings.HasPrefix(id, "talk-") && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "reply-no-") || strings.HasPrefix(id, "rumor-retell-")) &&
-				!b.sized() {
+			if (strings.HasPrefix(id, "reply-no-") || strings.HasPrefix(id, "rumor-retell-")) && false {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-confirm") || strings.HasPrefix(id, "reply-notice") || strings.HasPrefix(id, "reply-contact") ||
-				strings.HasPrefix(id, "reply-supply") || strings.HasPrefix(id, "check-in-breather")) &&
-				!b.sized() {
+				strings.HasPrefix(id, "reply-supply") || strings.HasPrefix(id, "check-in-breather")) && false {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "reply-mind-") || strings.HasPrefix(id, "reply-bread-") || strings.HasPrefix(id, "memory-reply-") ||
-				strings.HasPrefix(id, "sighting-intro-") || strings.HasPrefix(id, "narr-walk-")) &&
-				!b.sized() {
+				strings.HasPrefix(id, "sighting-intro-") || strings.HasPrefix(id, "narr-walk-")) && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "scene-") || strings.HasPrefix(id, "perceived-") || strings.HasPrefix(id, "observed-")) &&
-				!b.sized() {
+			if (strings.HasPrefix(id, "scene-") || strings.HasPrefix(id, "perceived-") || strings.HasPrefix(id, "observed-")) && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "relay-") || strings.HasPrefix(id, "overheard-")) &&
-				!b.sized() {
+			if (strings.HasPrefix(id, "relay-") || strings.HasPrefix(id, "overheard-")) && false {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "sighting-") || strings.HasPrefix(id, "witness-said-") ||
 				strings.HasPrefix(id, "observed-evening-") || strings.HasPrefix(id, "observed-hand-") ||
 				strings.HasPrefix(id, "observed-expression-") || id == "observed-generic" ||
-				id == "scene-in-shop" || id == "scene-in-home") && !b.sized() {
+				id == "scene-in-shop" || id == "scene-in-home") && false {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "sound-") || strings.HasPrefix(id, "object-") ||
 				strings.HasPrefix(id, "account-expression-") || strings.HasPrefix(id, "correction-full-") ||
-				id == "scene-see-entity" || id == "scene-holder-in") && !b.sized() {
+				id == "scene-see-entity" || id == "scene-holder-in") && false {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "scene-recognize-") || strings.HasPrefix(id, "scene-familiar-") ||
@@ -607,140 +521,127 @@ func (b *Town) phraseBodyChecked(id, fallback string) string {
 				strings.HasPrefix(id, "scene-smiling") || strings.HasPrefix(id, "scene-jaw-") ||
 				strings.HasPrefix(id, "scene-flushed") || strings.HasPrefix(id, "scene-red-") ||
 				id == "scene-face-look" || id == "scene-grief-face" ||
-				strings.HasPrefix(id, "clue-") || strings.HasPrefix(id, "goal-")) && !b.sized() {
+				strings.HasPrefix(id, "clue-") || strings.HasPrefix(id, "goal-")) && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "condole-") || strings.HasPrefix(id, "journal-saw-")) &&
-				!b.sized() {
+			if (strings.HasPrefix(id, "condole-") || strings.HasPrefix(id, "journal-saw-")) && false {
 				return fallback
 			}
-			if slices.Contains(journalIndexPhraseIDs, id) && !b.sized() {
+			if slices.Contains(journalIndexPhraseIDs, id) && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "recap-voice-") && !b.sized() {
+			if strings.HasPrefix(id, "recap-voice-") && false {
 				return fallback
 			}
-			if slices.Contains(journalRecapPhraseIDs, id) && !b.sized() {
+			if slices.Contains(journalRecapPhraseIDs, id) && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "journal-outcome-verb-") && !b.sized() {
+			if strings.HasPrefix(id, "journal-outcome-verb-") && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "journal-outcome-") && !b.sized() {
+			if strings.HasPrefix(id, "journal-outcome-") && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "epigraph-") && !b.sized() {
+			if strings.HasPrefix(id, "epigraph-") && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "observed-verb-") && !b.sized() {
+			if strings.HasPrefix(id, "observed-verb-") && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "chronicle-batch-") && !b.sized() {
+			if strings.HasPrefix(id, "chronicle-batch-") && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "expression-memory-") || id == "witness-perceived-clause") && !b.sized() {
+			if (strings.HasPrefix(id, "expression-memory-") || id == "witness-perceived-clause") && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "spatial-") && !b.sized() {
+			if strings.HasPrefix(id, "spatial-") && false {
 				return fallback
 			}
-			if slices.Contains(dialogueShellPhraseIDs, id) && !b.sized() {
+			if slices.Contains(dialogueShellPhraseIDs, id) && false {
 				return fallback
 			}
-			if slices.Contains(playerMomentPhraseIDs, id) && !b.sized() {
+			if slices.Contains(playerMomentPhraseIDs, id) && false {
 				return fallback
 			}
-			if slices.Contains(actionFailurePhraseIDs, id) && !b.sized() {
+			if slices.Contains(actionFailurePhraseIDs, id) && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "basement-reason-") || strings.HasPrefix(id, "keepsake-use-")) && !b.sized() {
+			if (strings.HasPrefix(id, "basement-reason-") || strings.HasPrefix(id, "keepsake-use-")) && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "weapon-harm-") || strings.HasPrefix(id, "weapon-trace-") || strings.HasPrefix(id, "weapon-look-") || strings.HasPrefix(id, "motive-")) &&
-				!b.sized() {
+			if (strings.HasPrefix(id, "weapon-harm-") || strings.HasPrefix(id, "weapon-trace-") || strings.HasPrefix(id, "weapon-look-") || strings.HasPrefix(id, "motive-")) && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "crime-place-") || id == "phone-share-number" || strings.HasPrefix(id, "play-stage-") || strings.HasPrefix(id, "play-line-")) &&
-				!b.sized() {
+			if (strings.HasPrefix(id, "crime-place-") || id == "phone-share-number" || strings.HasPrefix(id, "play-stage-") || strings.HasPrefix(id, "play-line-")) && false {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "check-in-state-") || strings.HasPrefix(id, "check-in-confirm") || strings.HasPrefix(id, "check-in-report") ||
 				strings.HasPrefix(id, "check-in-early") || strings.HasPrefix(id, "check-in-answered") || strings.HasPrefix(id, "check-in-unanswered") ||
 				id == "check-in-repeat" || id == "check-in-fragment" || id == "check-in-murmur" || strings.HasPrefix(id, "check-in-aside") ||
-				id == "check-in-stood" || strings.HasPrefix(id, "confront-reply-") || id == "mail-address-box") &&
-				!b.sized() {
+				id == "check-in-stood" || strings.HasPrefix(id, "confront-reply-") || id == "mail-address-box") && false {
 				return fallback
 			}
 			if (id == "confront-prompt" || strings.HasPrefix(id, "check-in-aside-witness") ||
-				strings.HasPrefix(id, "plant-label-") || strings.HasPrefix(id, "plant-state-")) &&
-				!b.sized() {
+				strings.HasPrefix(id, "plant-label-") || strings.HasPrefix(id, "plant-state-")) && false {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "complaint-") || strings.HasPrefix(id, "correction-reply") || id == "correction-prompt" ||
-				id == "table-talk-question" || strings.HasPrefix(id, "table-retell-")) &&
-				!b.sized() {
+				id == "table-talk-question" || strings.HasPrefix(id, "table-retell-")) && false {
 				return fallback
 			}
-			if (id == "play-line-quoted" || strings.HasPrefix(id, "visible-label-") || strings.HasPrefix(id, "visible-state-")) &&
-				!b.sized() {
+			if (id == "play-line-quoted" || strings.HasPrefix(id, "visible-label-") || strings.HasPrefix(id, "visible-state-")) && false {
 				return fallback
 			}
 			if (id == "scene-carry-line" || id == "scene-inventory-location" ||
 				strings.HasPrefix(id, "visible-location-") || strings.HasPrefix(id, "examine-container-") ||
-				strings.HasPrefix(id, "examine-item-")) && !b.sized() {
+				strings.HasPrefix(id, "examine-item-")) && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "journal-plant-") || id == "scene-location-at-landmark" || id == "examine-landmark-suffix") &&
-				!b.sized() {
+			if (strings.HasPrefix(id, "journal-plant-") || id == "scene-location-at-landmark" || id == "examine-landmark-suffix") && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "scene-landmark-") && !b.sized() {
+			if strings.HasPrefix(id, "scene-landmark-") && false {
 				return fallback
 			}
 			if (strings.HasPrefix(id, "examine-not-breathing") || id == "cast-identity-sentence" ||
-				strings.HasPrefix(id, "overhear-")) && !b.sized() {
+				strings.HasPrefix(id, "overhear-")) && false {
 				return fallback
 			}
-			if (id == "sympathy-heard" || strings.HasPrefix(id, "confession-")) && !b.sized() {
+			if (id == "sympathy-heard" || strings.HasPrefix(id, "confession-")) && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "reread-") && !b.sized() {
+			if strings.HasPrefix(id, "reread-") && false {
 				return fallback
 			}
-			if (strings.HasPrefix(id, "grief-reply-") || strings.HasPrefix(id, "condole-reply-")) && !b.sized() {
+			if (strings.HasPrefix(id, "grief-reply-") || strings.HasPrefix(id, "condole-reply-")) && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "chronicle-") && !b.sized() {
+			if strings.HasPrefix(id, "chronicle-") && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "mystery-narration-") && !b.sized() {
+			if strings.HasPrefix(id, "mystery-narration-") && false {
 				return fallback
 			}
 			if strings.HasPrefix(id, "setting-lasting-") || id == "setting-town-workplace-age" || id == "setting-town-shop-opened" || id == "setting-town-shop-age" {
-				if !b.sized() {
-					return fallback
-				}
-			} else if strings.HasPrefix(id, "setting-") && !b.sized() {
+			} else if strings.HasPrefix(id, "setting-") && false {
 				return fallback
 			}
-			if strings.HasPrefix(id, "journal-") && !strings.HasPrefix(id, "journal-saw-") && !strings.HasPrefix(id, "journal-outcome-") &&
-				!b.sized() {
+			if strings.HasPrefix(id, "journal-") && !strings.HasPrefix(id, "journal-saw-") && !strings.HasPrefix(id, "journal-outcome-") && false {
 				return fallback
 			}
-			if slices.Contains(containerRevealPhraseIDs, id) && !b.sized() {
+			if slices.Contains(containerRevealPhraseIDs, id) && false {
 				return fallback
 			}
 			if strings.HasPrefix(id, "narr-") {
-				if slices.Contains(narrationDiscoveryPhraseIDs, id) && !b.sized() {
+				if slices.Contains(narrationDiscoveryPhraseIDs, id) && false {
 					return fallback
 				}
 				if !slices.Contains(narrationDiscoveryPhraseIDs, id) && !slices.Contains(containerRevealPhraseIDs, id) &&
-					!slices.Contains(journalRecapPhraseIDs, id) && !b.sized() {
+					!slices.Contains(journalRecapPhraseIDs, id) && false {
 					return fallback
 				}
 			}
-			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) &&
-				!b.sized() {
+			if (strings.HasPrefix(id, "reply-") || strings.HasPrefix(id, "check-in-") || strings.HasPrefix(id, "rumor-")) && false {
 				return fallback
 			}
 			return body
@@ -805,137 +706,102 @@ func (b *Town) waterPlantMessage(name string) string {
 }
 
 func (b *Town) validatePhrases() error {
-	if !b.sized() {
-		return nil
-	}
 	for _, id := range kneadPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range longActionPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range questPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range dialoguePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range talkMenuPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range dialogueReplyPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range dialogueComposedPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range dialogueAnswerPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range dialogueMemoryPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range sceneNarrationPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range dialogueRelayPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range sightingClausePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range witnessDetailPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range scenePresencePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range narrationPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range narrationDiscoveryPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range journalProsePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
@@ -946,33 +812,25 @@ func (b *Town) validatePhrases() error {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range journalOutcomePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range journalIndexPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range journalRecapPhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}
 	}
-	if !b.sized() {
-		return nil
-	}
+
 	for _, id := range journalRecapVoicePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
@@ -1151,10 +1009,10 @@ func (b *Town) walkWithinReachMessage(name string) string {
 
 func (b *Town) dialogueMessage(x Exchange, listenerName string) string {
 	words, reply := b.spokenLines(x)
-	if x.Gesture != "" && reply != "" && b.sized() {
+	if x.Gesture != "" && reply != "" {
 		return b.gestureMessage(listenerName, words, x.Gesture, reply) // reply_gestures.go
 	}
-	if b.sized() && strings.HasSuffix(words, "?") {
+	if strings.HasSuffix(words, "?") {
 		// A question is told as asked (everyday_voice.go).
 		if reply == "" {
 			return b.askLineMessage(words)

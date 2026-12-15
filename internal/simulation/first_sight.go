@@ -27,7 +27,7 @@ var errInvalidFirstSeen = errors.New("invalid first sightings")
 
 var firstSightPhraseIDs = []string{"scene-see-entity-first"}
 
-func (b *Town) firstSights() bool { return b.sized() }
+func (b *Town) firstSights() bool { return true }
 
 // firstSight reports whether the observer sees this thing for the first time at tick.
 func (b *Town) firstSight(observer, id string) bool {

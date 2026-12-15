@@ -144,7 +144,7 @@ func (b *Town) Traits(id string) []Trait {
 // character: longer for the focused, shorter for the calm.
 func (b *Town) nervesStep(e SpatialEntity, step int) int {
 	switch {
-	case b.ContentVersion < traitsVersion || e.Nerves == 0:
+	case e.Nerves == 0:
 		return step
 	case e.Nerves >= focusedLevel:
 		return step * 3 / 2

@@ -54,9 +54,6 @@ func (b *Town) handTaskStats() []string {
 
 // shortFor is the first stat the speaker hasn't enough of for the task, if any.
 func (b *Town) shortFor(speaker string) string {
-	if !b.sized() {
-		return ""
-	}
 	e := b.Entities[speaker]
 	for _, stat := range b.handTaskStats() {
 		if level, _, _ := e.statPractice(stat); *level < handNeed {
@@ -79,7 +76,7 @@ func (b *Town) notUpToWords(stat string) string {
 
 // canOfferHand reports whether the speaker may ask this listener for work now.
 func (b *Town) canOfferHand(speaker, listener string) bool {
-	return b.sized() && b.MinuteClock && speaker != listener &&
+	return b.MinuteClock && speaker != listener &&
 		b.isStaffMember(listener) && b.onShift(listener) && !b.isChild(speaker)
 }
 
@@ -118,7 +115,7 @@ func (b *Town) takeOnWork(event Event) {
 // helpedWith reports whose work this knead finishes, if any.
 func (b *Town) helpedWith(view Observation, actor SpatialEntity) string {
 	worker := actor.HelpingFor
-	if !b.sized() || worker == "" || actor.HelpingDay != townDay(b.now) || actor.HelpedDay == actor.HelpingDay {
+	if worker == "" || actor.HelpingDay != townDay(b.now) || actor.HelpedDay == actor.HelpingDay {
 		return ""
 	}
 	if !view.hasTarget(worker) {
@@ -167,7 +164,7 @@ func (b *Town) validHelping(id string, e SpatialEntity) error {
 	if e.HelpingFor == "" && e.HelpingDay == 0 && e.HelpedDay == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor || !b.isStaffMember(e.HelpingFor) || e.HelpingDay < 1 ||
+	if e.Kind != Actor || !b.isStaffMember(e.HelpingFor) || e.HelpingDay < 1 ||
 		(e.HelpedDay != 0 && e.HelpedDay != e.HelpingDay) || e.HelpingFor == id {
 		return fmt.Errorf("invalid work taken on by %q", id)
 	}

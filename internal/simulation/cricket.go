@@ -111,7 +111,7 @@ func (b *Town) onTheField(place, line string) string {
 // sportsField is the open ground at the far end of the street.
 func (b *Town) sportsField() (CellPosition, bool) {
 	end := b.streetEnd()
-	if !b.sized() || end.FloorID == "" {
+	if end.FloorID == "" {
 		return CellPosition{}, false
 	}
 	return end, true
@@ -123,7 +123,7 @@ func (b *Town) onField(id string) bool {
 }
 
 func (b *Town) fieldOffered(id string) bool {
-	if !b.sized() || !b.footballFree(id, b.now) {
+	if !b.footballFree(id, b.now) {
 		return false
 	}
 	_, ok := b.sportsField()
@@ -149,7 +149,7 @@ func (b *Town) planField(id string, actor SpatialEntity) (spatialEffect, *action
 }
 
 func (b *Town) cricketOffered(id string) bool {
-	if !b.sized() || !b.onField(id) || !b.footballFree(id, b.now) {
+	if !b.onField(id) || !b.footballFree(id, b.now) {
 		return false
 	}
 	g := b.Cricket
@@ -584,7 +584,7 @@ func (b *Town) validCricket() error {
 	if g == nil {
 		return nil
 	}
-	if !b.sized() || (g.Phase != "ask" && g.Phase != "play") || g.Cell.FloorID == "" {
+	if (g.Phase != "ask" && g.Phase != "play") || g.Cell.FloorID == "" {
 		return fmt.Errorf("invalid cricket")
 	}
 	ids := g.players()

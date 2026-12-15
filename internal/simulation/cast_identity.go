@@ -11,9 +11,7 @@ import "fmt"
 // saved identity follows the name: “Hazel, a trans woman”.
 func (b *Town) namedAs(id string) string {
 	name := b.theName(id)
-	if !b.sized() {
-		return name
-	}
+
 	phrase := b.Entities[id].IdentityPhrase
 	if phrase == "" {
 		return name
@@ -22,7 +20,7 @@ func (b *Town) namedAs(id string) string {
 }
 
 func (setup TownSetup) seedCastIdentity(b *Town) error {
-	if !b.sized() || setup.CastIdentity == nil {
+	if setup.CastIdentity == nil {
 		return nil
 	}
 	for id, actor := range b.Entities {
@@ -44,9 +42,6 @@ func (setup TownSetup) seedCastIdentity(b *Town) error {
 }
 
 func (b *Town) validateCastIdentity() error {
-	if !b.sized() {
-		return nil
-	}
 	for id, actor := range b.Entities {
 		if actor.Kind != Actor || actor.Dead || b.isChild(id) {
 			continue
@@ -61,24 +56,16 @@ func (b *Town) validateCastIdentity() error {
 // identitySentence is the player's own "You are a trans woman.", or "" when
 // this town has no saved identity.
 func (b *Town) identitySentence(id string) string {
-	if !b.sized() {
-		return ""
-	}
 	phrase := b.Entities[id].IdentityPhrase
 	if phrase == "" {
 		return ""
 	}
-	if b.sized() {
-		return b.castIdentitySentence(phrase)
-	}
-	return "You are " + phrase + "."
+
+	return b.castIdentitySentence(phrase)
 }
 
 // CastIdentityOf returns the identity and attraction saved for this person.
 func (b *Town) CastIdentityOf(actor string) (identity, attraction string, ok bool) {
-	if !b.sized() {
-		return "", "", false
-	}
 	person := b.Entities[actor]
 	if person.Identity == "" {
 		return "", "", false

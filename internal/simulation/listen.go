@@ -38,7 +38,7 @@ func (b *Town) soundsDuringAction(heard []heardSound, primary, event Event) []he
 	case "alarm_raised":
 		sound, source, reach = ShoutForHelp, event.Payload.Destination, shoutReach // alarm.go
 	case "item_dropped":
-		if b.ContentVersion >= dropSoundContentVersion && !event.Payload.Quiet {
+		if !event.Payload.Quiet {
 			sound, source, reach = b.Entities[event.Payload.Target].DropSound, event.Payload.Destination, 3
 		}
 	default:

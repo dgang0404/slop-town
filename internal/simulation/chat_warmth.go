@@ -31,7 +31,7 @@ var unfriendlyIntents = []string{"confront", "complain", "correct", "cut_in", "k
 
 func (b *Town) chatWarmth(e Event) {
 	speaker, listener := e.ActorID, e.Payload.Target
-	if !b.sized() || speaker == listener || b.Entities[listener].Kind != Actor || b.Entities[speaker].Kind != Actor {
+	if speaker == listener || b.Entities[listener].Kind != Actor || b.Entities[speaker].Kind != Actor {
 		return
 	}
 	if slices.Contains(unfriendlyIntents, e.Payload.Dialogue.Statement.Intent) || b.visiting(speaker, listener, e.Tick) {
@@ -74,7 +74,7 @@ func (b *Town) validChatWarmth(id string, e SpatialEntity) error {
 	if len(e.ChatWarmed) == 0 {
 		return nil
 	}
-	if !b.sized() || e.Kind != Actor {
+	if e.Kind != Actor {
 		return fmt.Errorf("invalid chat warmth for %q", id)
 	}
 	for other, day := range e.ChatWarmed {

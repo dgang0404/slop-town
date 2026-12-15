@@ -119,12 +119,8 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 			}
 			if page.Action == ActionListen {
 				page.Outcome = "" // The journal keeps what the listener perceived that turn.
-				if b.ContentVersion < dropSoundContentVersion {
-					// Earlier timelines kept journal sounds in the listening receipt.
-					for _, sound := range r.Result.Observation.Heard {
-						page.Observations = append(page.Observations, JournalObservation{Kind: sound, Text: b.perceptionDescription(sound)})
-					}
-				}
+
+				// Earlier timelines kept journal sounds in the listening receipt.
 			}
 		}
 
@@ -134,13 +130,8 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 				if person := b.Entities[e.Payload.Target]; person.Kind == Actor {
 					page := entryAt(e.Tick)
 					page.ExaminedRef, page.ExaminedDetail = e.Payload.Target, e.Payload.PersonDetail
-					if b.ContentVersion < landmarkContentVersion {
-						// Older examinations kept the visible detail only in the reader's receipt.
-						if finding, ok := strings.CutPrefix(page.Outcome, "You find the "+person.Name+" "); ok {
-							_, detail, _ := strings.Cut(strings.TrimSuffix(finding, "."), ", ")
-							page.ExaminedDetail = detail
-						}
-					}
+
+					// Older examinations kept the visible detail only in the reader's receipt.
 				}
 			case "letter_posted":
 				page := entryAt(e.Tick)
@@ -205,9 +196,9 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 				Asked: strings.HasSuffix(words, "?"), Quietly: e.Payload.Dialogue.Statement.Intent == askQuietlyIntent,
 				DrewIn: e.Payload.Dialogue.Statement.Intent == drawInIntent, Lost: e.Payload.Dialogue.Lost,
 				Complained: e.Payload.Dialogue.Statement.Intent == complainIntent, HeardOut: e.Payload.Dialogue.Statement.Intent == hearOutIntent}
-			if b.sized() {
-				page.Conversation.Subject = b.pronounSubject(other)
-			}
+
+			page.Conversation.Subject = b.pronounSubject(other)
+
 			if by := e.Payload.Dialogue.TalkedOverBy; by != "" {
 				page.Conversation.TalkedOverBy = b.Entities[by].Name
 			}
@@ -247,7 +238,7 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 			s := sightings[0]
 			sightings = sightings[1:]
 			if s.Action == ActionListen {
-				if b.ContentVersion >= dropSoundContentVersion && !seenKnocks[e.ParentID] {
+				if !seenKnocks[e.ParentID] {
 					// An impact may be heard during another character's turn.
 					page := entryAt(e.Tick)
 					page.Observations = append(page.Observations, JournalObservation{Kind: s.Sound, Text: b.perceptionDescription(s.Sound)})
@@ -400,11 +391,11 @@ func (b *Town) witnessedAction(s NotebookEntry) WitnessedAction {
 	if s.Container != "" {
 		w.Container = ObservedTarget{Ref: s.Container, Name: b.Entities[s.Container].Name}
 	}
-	if b.sized() {
-		w.PronounSubject = b.pronounSubject(s.Subject)
-		w.PronounObject = b.pronounObject(s.Subject)
-		w.PronounPossessive = b.pronounPossessive(s.Subject)
-	}
+
+	w.PronounSubject = b.pronounSubject(s.Subject)
+	w.PronounObject = b.pronounObject(s.Subject)
+	w.PronounPossessive = b.pronounPossessive(s.Subject)
+
 	return w
 }
 

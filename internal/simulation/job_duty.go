@@ -52,7 +52,7 @@ func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 	case "entrance":
 		id, kind = b.streetDoorID(), Door
 	case "bench":
-		if b.Town == "" && !b.sized() {
+		if b.Town == "" && false {
 			return inReach(at, b.PrepCell)
 		}
 		id, kind = url.PathEscape(b.WorldID)+"/prep-bench", Bench

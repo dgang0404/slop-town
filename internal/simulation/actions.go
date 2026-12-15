@@ -87,9 +87,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, target := range view.Targets {
 		args := ActionArgs{Target: target.Ref}
 		offer(ActionApproach, args)
-		if b.ContentVersion >= examineContentVersion {
-			add(ActionExamine, args) // Any target in this actor's view can be examined.
-		}
+
+		add(ActionExamine, args) // Any target in this actor's view can be examined.
+
 		switch b.Entities[target.Ref].Kind {
 		case Planter:
 			offer(ActionWater, args)
@@ -99,19 +99,18 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 				offer(ActionBorrow, args) // loans.go: only when running short, and asked of anyone in reach.
 				offer(ActionRepay, args)
 			}
-			if b.sized() && b.familiarGreeting(actorID, target.Ref) {
+			if b.familiarGreeting(actorID, target.Ref) {
 				offer(ActionGreet, args)
 			}
-			if !b.sized() || !b.familiar(target.Ref, actorID) {
+			if !b.familiar(target.Ref, actorID) {
 				offer(ActionIntroduce, args)
 			}
 			if lines := b.dialogueChoices(view, target.Ref, true); len(lines) > 0 {
 				add(ActionSpeak, ActionArgs{Target: target.Ref, Speech: lines[0].Line})
-				if b.ContentVersion >= phoneContentVersion {
-					for _, choice := range b.contactChoices(actorID, target.Ref) {
-						if choice.Line.Topic == "phone" && !slices.Contains(lines, choice) {
-							add(ActionSpeak, ActionArgs{Target: target.Ref, Speech: choice.Line})
-						}
+
+				for _, choice := range b.contactChoices(actorID, target.Ref) {
+					if choice.Line.Topic == "phone" && !slices.Contains(lines, choice) {
+						add(ActionSpeak, ActionArgs{Target: target.Ref, Speech: choice.Line})
 					}
 				}
 			}
@@ -164,13 +163,13 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionWait, ActionArgs{})
 	offer(ActionRest, ActionArgs{})
 	offer(ActionListen, ActionArgs{})
-	if b.sized() {
-		offer(ActionSearch, ActionArgs{}) // look_around.go
-	}
+
+	offer(ActionSearch, ActionArgs{}) // look_around.go
+
 	if len(b.Bugs) > 0 && b.bugPlace(actorID, view) != "" {
 		offer(ActionBugs, ActionArgs{}) // bugs.go
 	}
-	if b.ContentVersion >= bakingContentVersion && (!b.sized() || view.hasTarget(url.PathEscape(b.WorldID)+"/prep-bench")) && b.atPrepBench(actorID) {
+	if (view.hasTarget(url.PathEscape(b.WorldID) + "/prep-bench")) && b.atPrepBench(actorID) {
 		offer(ActionKnead, ActionArgs{})
 	}
 	if b.Entities[actorID].HiddenBehind != "" {
@@ -207,7 +206,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			add(ActionCricket, ActionArgs{})
 		}
 	}
-	if b.sized() && b.readingSpot(actorID, b.Entities[actorID]) && b.readingFree(actorID) {
+	if b.readingSpot(actorID, b.Entities[actorID]) && b.readingFree(actorID) {
 		add(ActionStudy, ActionArgs{}) // reading.go. Last, so it does not renumber the others.
 	}
 	return options, nil

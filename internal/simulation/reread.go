@@ -42,24 +42,24 @@ func (b *Town) grievances(culprit, victim string) []string {
 // a reason, otherwise from the motives that need none.
 func (b *Town) drawMotive(culprit, victim, stream string) string {
 	motives := b.Content.Motives
-	if b.sized() {
-		past := b.grievances(culprit, victim)
-		var fit, open []Motive
-		for _, m := range motives {
-			switch {
-			case m.Past == "":
-				open = append(open, m)
-			case slices.Contains(past, m.Past):
-				fit = append(fit, m)
-			}
-		}
+
+	past := b.grievances(culprit, victim)
+	var fit, open []Motive
+	for _, m := range motives {
 		switch {
-		case len(fit) > 0:
-			motives = fit
-		case len(open) > 0:
-			motives = open
+		case m.Past == "":
+			open = append(open, m)
+		case slices.Contains(past, m.Past):
+			fit = append(fit, m)
 		}
 	}
+	switch {
+	case len(fit) > 0:
+		motives = fit
+	case len(open) > 0:
+		motives = open
+	}
+
 	return motives[seededSample(b.Seed, stream, 0)%uint64(len(motives))].ID
 }
 
@@ -84,25 +84,22 @@ func validMotivePast(m Motive) bool {
 // “ You hear the porter talking with the baker.”, or that only a few words
 // came through. The words themselves go to the journal.
 func (b *Town) heardWhileWaiting(before *Town, actorID string) string {
-	if !b.sized() {
-		return ""
-	}
 	for _, e := range b.Notebooks[actorID][len(before.Notebooks[actorID]):] {
 		switch {
 		case e.Murmur || e.Missed || e.Elsewhere:
-		case b.sized() && !b.stopsWait(e, actorID):
+		case !b.stopsWait(e, actorID):
 			// Talk that didn't stop the wait isn't what stopped it (foundation.go).
 		case e.Confessed != "" && e.Fragment:
 			words := confessionWords(b.Entities[e.Confessed].Name)
-			if b.sized() {
-				words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
-			}
+
+			words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
+
 			return b.rereadConfessionOverheard(b.throughDoor(actorID), words) // confide.go
 		case e.Confessed != "":
 			words := confessionWords(b.Entities[e.Confessed].Name)
-			if b.sized() {
-				words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
-			}
+
+			words = b.confessionWordsLine(b.Entities[e.Confessed].Name)
+
 			return " You hear " + b.theName(e.Subject) + " tell " + b.theName(e.Target) + ", “" + words + "”"
 		case e.Sympathy != "":
 			return " " + b.sympathyHeard(e) // grief.go

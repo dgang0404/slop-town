@@ -62,7 +62,7 @@ func (f FeltChange) Remembered() string { return feltLines[f][1] }
 // knows, the readiest person usually says so; if even they are introverted, the
 // asker hears silence.
 func (b *Town) tableStaysQuiet(answerer string, circle []string, x Exchange, blank string) bool {
-	return b.ContentVersion >= groupFeelingsVersion && x.Reply == blank && b.readinessIn(answerer, circle) <= introvertedLevel
+	return x.Reply == blank && b.readinessIn(answerer, circle) <= introvertedLevel
 }
 
 // thanks reports whether a reply thanks the speaker for what they said or did.
@@ -85,9 +85,6 @@ func groupFeelingTrigger(e Event) (embarrassed, pleased bool) {
 // advanceGroupFeelings ages everyone's feelings by one turn, then applies this
 // turn's triggers to their speakers and records how each one changed.
 func (b *Town) advanceGroupFeelings(events []Event) {
-	if b.ContentVersion < groupFeelingsVersion {
-		return
-	}
 	for id, actor := range b.Entities {
 		if actor.Embarrassed == 0 && actor.Pleased == 0 && actor.Irritated == 0 && actor.HeardComplaints == 0 && actor.Loss.Strength == 0 {
 			continue
@@ -157,7 +154,7 @@ func feel(intensity, left, opposite, oppositeLeft *int, step int, started, grew,
 
 func (b *Town) validateGroupFeelings(id string, e SpatialEntity) bool {
 	if e.Irritated != 0 || e.IrritatedFade != 0 {
-		if e.Kind != Actor || b.ContentVersion < cutInVersion || e.Irritated < 0 || e.Irritated > maxFeeling || (e.Irritated == 0) != (e.IrritatedFade == 0) ||
+		if e.Kind != Actor || e.Irritated < 0 || e.Irritated > maxFeeling || (e.Irritated == 0) != (e.IrritatedFade == 0) ||
 			e.IrritatedFade < 0 || e.IrritatedFade > b.mostUnsettledStep(b.longestStep(e, b.irritatedStep())) {
 			return false
 		}
@@ -165,7 +162,7 @@ func (b *Town) validateGroupFeelings(id string, e SpatialEntity) bool {
 	if e.Embarrassed == 0 && e.Pleased == 0 {
 		return e.EmbarrassedFade == 0 && e.PleasedFade == 0
 	}
-	if e.Kind != Actor || b.ContentVersion < groupFeelingsVersion || (e.Embarrassed > 0 && e.Pleased > 0) {
+	if e.Kind != Actor || (e.Embarrassed > 0 && e.Pleased > 0) {
 		return false
 	}
 	ok := func(intensity, left, step int) bool {

@@ -410,12 +410,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if len(nextTown.Letters) > 0 {
 			events = nextTown.deliverMail(events)
 		}
-		if nextTown.ContentVersion >= plantContentVersion {
-			events = nextTown.advancePlants(events)
-		}
-		if nextTown.ContentVersion >= emotionContentVersion {
-			nextTown.advanceRelief(events)
-		}
+
+		events = nextTown.advancePlants(events)
+
+		nextTown.advanceRelief(events)
+
 		nextTown.advanceWeight()
 		faces := nextTown.faces()
 		nextTown.advanceGroupFeelings(events)
@@ -447,11 +446,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				scene.Heard = append(scene.Heard, sound.kind)
 				soundLines = append(soundLines, nextTown.perceptionDescription(sound.kind))
 			}
-			if nextTown.ContentVersion >= soundAccountContentVersion {
-				memory := sound.cause.child(events[len(events)-1].Sequence+1, sound.listener, "perception", "sound_heard", EventPayload{Sound: sound.kind})
-				events = append(events, memory)
-				nextTown.appendSighting(sound.listener, NotebookEntry{Tick: memory.Tick, SourceSequence: memory.Sequence, Action: ActionListen, Sound: sound.kind})
-			}
+
+			memory := sound.cause.child(events[len(events)-1].Sequence+1, sound.listener, "perception", "sound_heard", EventPayload{Sound: sound.kind})
+			events = append(events, memory)
+			nextTown.appendSighting(sound.listener, NotebookEntry{Tick: memory.Tick, SourceSequence: memory.Sequence, Action: ActionListen, Sound: sound.kind})
 		}
 		if len(soundLines) != 0 {
 			if p.Action != ActionListen {
@@ -506,7 +504,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		interrupted := false
 		for _, e := range events {
-			if e.Kind == "actor_attacked" && nextTown.sized() { // fight.go
+			if e.Kind == "actor_attacked" { // fight.go
 				switch {
 				case e.Payload.Target == actorID:
 					interrupted = true
@@ -515,7 +513,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.seenFightMessage(e)
 				}
 			}
-			if e.Kind == "actor_arrested" && nextTown.sized() { // arrest.go
+			if e.Kind == "actor_arrested" { // arrest.go
 				switch {
 				case e.Payload.Target == actorID:
 					interrupted = true
@@ -539,7 +537,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if e.Kind == "forms_practised" && e.ActorID != actorID && slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightForms }) {
 				result.Message += "\n" + nextTown.formsSeenMessage(e) // master.go
 			}
-			if e.Kind == "officer_came" && e.Payload.Target != actorID && nextTown.sized() && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target) {
+			if e.Kind == "officer_came" && e.Payload.Target != actorID && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target) {
 				result.Message += "\n" + nextTown.officerSeenMessage(e) // fight.go
 			}
 			if e.Kind == "officer_came" && e.Payload.Target == actorID {
@@ -645,10 +643,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 						result.Message += "\n" + looks // They see you coming (connected_beats.go).
 					}
 					result.Message += "\n" + nextTown.walkWithinReachMessage(nextTown.Entities[ref].Name)
-				case dest != was && nextTown.sized() && dest.FloorID == was.FloorID &&
+				case dest != was && dest.FloorID == was.FloorID &&
 					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) < manhattanDistance(town.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Following someone on the move, while gaining on them (readable.go).
-				case dest != was && nextTown.sized() && dest.FloorID == was.FloorID &&
+				case dest != was && dest.FloorID == was.FloorID &&
 					manhattanDistance(nextTown.Entities[actorID].Placement.Cell, dest) == manhattanDistance(town.Entities[actorID].Placement.Cell, was):
 					result.ContinueWalk = true // Keeping pace with them, while they're in sight (everyday.go).
 				case dest != was:

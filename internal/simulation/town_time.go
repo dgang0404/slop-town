@@ -54,7 +54,7 @@ func (b *Town) kneadCounts(actor SpatialEntity) bool {
 // It was four turns. On town time it is fifteen minutes, so a round between
 // the shopfront and the prep area takes half an hour.
 func (b *Town) routineLeg() int64 {
-	if b.MinuteClock && b.sized() {
+	if b.MinuteClock {
 		return livedInLeg // An hour at each station (livedin.go).
 	}
 	if b.MinuteClock && b.ClockRules >= routineOnTownTime {

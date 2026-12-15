@@ -55,7 +55,7 @@ func validVoice(voice map[string]string) error {
 
 // applyPackVoice tells the town's catalog lines in its packs' voice.
 func (b *Town) applyPackVoice() error {
-	if !b.sized() || b.Content == nil || len(b.Content.Voice) == 0 || b.Phrases == nil {
+	if b.Content == nil || len(b.Content.Voice) == 0 || b.Phrases == nil {
 		return nil // Without the catalog there are no lines to tell another way.
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Content.Voice)) {

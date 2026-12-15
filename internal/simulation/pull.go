@@ -75,9 +75,6 @@ type TownPull struct {
 // townPull is the pull the story someone belongs to gives on this day, if
 // any: the town's, or in a big town, their part's (town_story.go).
 func (b *Town) townPull(id string, day int64) (TownPull, bool) {
-	if !b.sized() {
-		return TownPull{}, false
-	}
 	play, progress, ok := b.playNow(b.playsOf(id))
 	next := len(progress.Reached)
 	if !ok || next >= len(play.Stages) {
@@ -208,7 +205,7 @@ const pullFeltFrom = 6 * 60 // The pull is felt from six in the morning.
 func (b *Town) feelStoryPull(actor string, tick int64) string {
 	e := b.Entities[actor]
 	day := townDay(tick)
-	if actor != b.playerID() || !b.sized() || e.PullFeltDay >= day || e.Asleep || b.ClockMinute(tick) < pullFeltFrom {
+	if actor != b.playerID() || e.PullFeltDay >= day || e.Asleep || b.ClockMinute(tick) < pullFeltFrom {
 		return ""
 	}
 	want, who := b.pulled(actor, day)
@@ -253,7 +250,7 @@ func (b *Town) validPullFelt(id string, e SpatialEntity) error {
 	if e.PullFeltDay == 0 {
 		return nil
 	}
-	if !b.sized() || id != b.playerID() || e.PullFeltDay < 0 {
+	if id != b.playerID() || e.PullFeltDay < 0 {
 		return fmt.Errorf("invalid story pull for %q", id)
 	}
 	return nil

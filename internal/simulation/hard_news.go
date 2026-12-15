@@ -25,9 +25,6 @@ var hardNewsFallback = map[string]string{
 
 // reportReply is how the listener answers an account shared or passed on.
 func (b *Town) reportReply(teller, listener string, x Exchange) string {
-	if !b.sized() {
-		return b.reportThanks()
-	}
 	if !b.toldOfHardTime(teller, x) {
 		return b.reportThanks()
 	}

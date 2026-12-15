@@ -54,9 +54,6 @@ func (b *Town) TableChoices(scope Scope, actor string) ([]DialogueChoice, error)
 // Everyone else sitting together at the second table, the most recent speaker
 // first. The asker must be within reach of the table and see each of them.
 func (b *Town) tableMembers(view Observation) []string {
-	if b.ContentVersion < secondTableVersion {
-		return nil
-	}
 	guest := url.PathEscape(b.WorldID) + "/guest"
 	table := b.Entities[guest].Placement
 	if b.Entities[guest].Kind != Actor || !inReach(b.Entities[view.ObserverID].Placement.Cell, table.Cell) {
@@ -90,7 +87,7 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 		}
 	}
 	members := b.tableMembers(view)
-	if line.To != "" || b.ContentVersion >= tableWaysVersion {
+	if line.To != "" || true {
 		if len(members) < 2 {
 			return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
 		}
@@ -165,14 +162,7 @@ func (b *Town) tableAnswerer(circle, members []string, knows func(string) bool) 
 	if len(members) == 0 {
 		return ""
 	}
-	if b.ContentVersion < outgoingVersion {
-		for _, id := range members {
-			if knows(id) {
-				return id
-			}
-		}
-		return members[0]
-	}
+
 	boldest := func(ids []string) string {
 		best := ""
 		for _, id := range ids {
@@ -211,9 +201,7 @@ const chimeInLevel = 7
 // always does the same thing.
 func (b *Town) speaksUp(id string, circle []string) bool {
 	outgoing := b.readinessIn(id, circle)
-	if b.ContentVersion < speakUpChanceVersion {
-		return outgoing >= chimeInLevel
-	}
+
 	if outgoing <= introvertedLevel {
 		return false
 	}
@@ -228,7 +216,7 @@ func speakUpRoll(seed int64, id string, tick int64) uint64 {
 // them who knows answers first. The reply belongs to whoever gave it.
 func (b *Town) chimeIn(view Observation, asked string, choice DialogueChoice, exchange Exchange) (spatialEffect, bool) {
 	line := choice.Line
-	if b.ContentVersion < chimeInVersion || !slices.ContainsFunc(tableQuestions, func(q DialogueChoice) bool { return q.Line == line }) {
+	if !slices.ContainsFunc(tableQuestions, func(q DialogueChoice) bool { return q.Line == line }) {
 		return spatialEffect{}, false
 	}
 	blank := b.noMemoryReply(line.Topic)

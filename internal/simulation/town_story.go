@@ -49,9 +49,6 @@ type TownStory struct {
 
 // storyCount is how many stories the town keeps.
 func (b *Town) storyCount() int {
-	if !b.sized() {
-		return 1
-	}
 	folk := 0
 	for id := range b.Entities {
 		if b.isTownsfolk(id) {
@@ -134,9 +131,6 @@ type townMoment struct {
 
 // followTownStory takes this turn's town-wide moments into the town's story.
 func (b *Town) followTownStory(before *Town, events []Event) {
-	if !b.sized() {
-		return
-	}
 	moments := b.townMoments(before, events)
 	if len(moments) == 0 {
 		return
@@ -376,9 +370,7 @@ func (b *Town) validTownStory() error {
 	if b.TownStory == nil {
 		return nil
 	}
-	if !b.sized() {
-		return fmt.Errorf("town story in an unsized town")
-	}
+
 	if len(b.TownStory.Parts) > 0 && (len(b.TownStory.Plays) > 0 || len(b.TownStory.Parts) != b.storyCount()) {
 		return fmt.Errorf("invalid town stories: %d parts", len(b.TownStory.Parts))
 	}
