@@ -119,6 +119,15 @@ Owner request, 14 December 2026: "NPCs and the player should have school learnin
 - **Same rules for everyone:** townsfolk go to college by their nature, the seed and their age; some finish, some leave, some go back later. The player can enrol at any age past school, as anyone can.
 - **Works with other packs** through shared systems (skills, the calendar, books), never directly: the arts pack's books on the reading list, the health pack's medicine degree for its doctors.
 
+### A birdwatching pack
+
+Owner request, 14 December 2026: "We should have a bird watching mod/pack! We could find free birds and learn about different birds. The birds you get are based on the town's region or climate." Not designed in detail or built.
+- **The town's own birds:** a seeded handful drawn from a long list in the word database, picked by the town's region and climate (a coast, a valley, a cold north, a warm south, an island, the colony's own fauna in a far-future setting) and by season. Real, ordinary birds, each with its common and scientific name and a few seeded details (plumage, call, where it perches, when it's about), as [bug collecting](bug-collecting.md) does for creatures.
+- **Watching, not catching:** you spot birds with patience and perception, better with field glasses, at dawn and in quiet places. Each sighting goes in a bird list in your notebook, with where and when. Some birds are common, some rare, some only pass through in spring or autumn.
+- **Learning about them:** a field guide and the bird list teach real, openly licensed facts (what they eat, where they nest, how they sound), from public-domain and open sources ([free and open content](../decisions/0004-free-and-open-content.md)). Calls are made by the [sound](sound.md) synthesizer, so you can learn a bird by ear.
+- **People:** townsfolk birdwatch too, by their nature; a keen birder can be a [mentor](mentors.md); sightings are talked about and can be doubted ("a hoopoe, here?").
+- **Works with other packs** through shared systems: the harsh weather pack's storms blow in strays, the arts pack's sketchbook holds bird drawings, the hunting and fishing pack shares the region's wildlife list.
+
 ### A political pack
 
 Owner request, 14 December 2026. The base game's town is socialist, run by a council of its own people ([the council](council-and-care.md)). A political pack adds the other forms of government, each a seeded pick for a town: a mayor and council, a monarchy, a company town, a commune, and so on, with their own ways of choosing who rules and what townsfolk can do about it. Not designed in detail or built.
