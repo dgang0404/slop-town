@@ -23,7 +23,7 @@ func TestLegacyWorkplaceCommandReachesCatalogInterior(t *testing.T) {
 	if name := b.placeName(b.resolveWorkplace(prefix + "bakery")); name != "the "+b.InteriorKind {
 		t.Fatal(name)
 	}
-	c, err := (TownSetup{SecondTable: true, MinuteClock: true, Town: TownVillage, Difficulty: Easy,
+	c, err := (TownSetup{Town: TownVillage, Difficulty: Easy,
 		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 1)
 	if err != nil {
 		t.Fatal(err)

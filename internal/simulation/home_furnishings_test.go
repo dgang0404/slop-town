@@ -65,7 +65,7 @@ func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
 // villageAt is a catalog village on this difficulty, with the player's home.
 func villageAt(t *testing.T, difficulty string, seed int64) *Coordinator {
 	t.Helper()
-	c, err := (TownSetup{Difficulty: difficulty, Practice: true, SecondTable: true, MinuteClock: true, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings,
+	c, err := (TownSetup{Difficulty: difficulty, Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings,
 		FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: TownVillage}).NewCoordinator(Scope{"town", "main"}, seed)
 	if err != nil {

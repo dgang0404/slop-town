@@ -16,7 +16,7 @@ The baker and porter follow work routines, choose where to take breaks and keep 
 
 On 26 November 2026 the seed-42 baker started in the prep area behind the closed door. The prototype alternates four ticks at a time between aiming for the shopfront and aiming for the prep area. The baker can move one square or open the door in a turn. After arriving, the baker stays there until the destination changes. When the player opened the door first, the baker stepped into the doorway on the same tick. The occupied doorway then prevented the player from closing it.
 
-The player can type `wait` to spend a turn where they stand. Successful actions advance the simulation once. Looking, listing actions, rejected commands and repeated requests spend no time. Both characters use the same rules for movement and doors. In a second walk the player headed south. The baker returned indoors on tick 6, out of the player's sight. [Try the terminal session](../../README.md#meet-the-baker) · [Simulation tests](../../internal/simulation/resident_test.go)
+The player can type `wait` to spend a turn where they stand. Successful actions advance the simulation once. Looking, listing actions, rejected commands and repeated requests spend no time. Both characters use the same rules for movement and doors. In a second walk the player headed south. The baker returned indoors on tick 6, out of the player's sight. [Try the terminal session](../../README.md#play-a-game) · [Simulation tests](../../internal/simulation/resident_test.go)
 
 New baker timelines use bakery content version 2. A save keeps its original content version on reopen. Each accepted turn writes the player action, any baker action, the clock, the scene and the receipt in one SQLite transaction. A test failed the write of the baker's first action and reopened the save. The original closed door, tick-zero checkpoint, event history and receipts all survived. Retrying committed one turn. [SQLite test](../../internal/storage/resident_test.go)
 
@@ -62,7 +62,7 @@ The hosted Linux verification passed for checkpoint 2 at `a555e60`. [Hosted run]
 
 ## Checkpoint 3 results
 
-New resident bakeries include a porter on the street. For this checkpoint each character keeps firsthand sightings of someone else sitting down or opening or closing a door or container. At each action the simulation checks whether the witness can see the person and, for object interactions, the object. Each entry stores the observed action and references, the tick, and the source event's sequence within that timeline. The developer notebook command reads one owner's entries. Player scenes, suggestions and receipts continue to use the character's current view. [Notebook rules](../../internal/simulation/notebook.go) · [Terminal walkthrough](../../README.md#inspect-the-residents-notebooks)
+New resident bakeries include a porter on the street. For this checkpoint each character keeps firsthand sightings of someone else sitting down or opening or closing a door or container. At each action the simulation checks whether the witness can see the person and, for object interactions, the object. Each entry stores the observed action and references, the tick, and the source event's sequence within that timeline. The developer notebook command reads one owner's entries. Player scenes, suggestions and receipts continue to use the character's current view. [Notebook rules](../../internal/simulation/notebook.go) · [Terminal walkthrough](../../README.md#play-a-game)
 
 On 26 November 2026, the following seed-42 walkthrough ran across process restarts.
 
@@ -96,7 +96,7 @@ In the seed-42 walkthrough on 26 November 2026, the player waited outside. At ti
 | Baker | 40% | 58 | Stepped into prep, reached the back at tick 11 and sat down at tick 12. |
 | Porter | 87% | 48 | Sat down in the doorway and returned to the shopfront at tick 11. |
 
-A test exchanged just the two preferences. With the same starting positions, clock and random draws, the baker sat down in the doorway and the porter walked to the back. The ordinary terminal shows the workers' actions. The developer `profile` command reads the saved percentage without advancing the timeline. [Simulation tests](../../internal/simulation/personality_test.go) · [Play the walkthrough](../../README.md#meet-the-baker)
+A test exchanged just the two preferences. With the same starting positions, clock and random draws, the baker sat down in the doorway and the porter walked to the back. The ordinary terminal shows the workers' actions. The developer `profile` command reads the saved percentage without advancing the timeline. [Simulation tests](../../internal/simulation/personality_test.go) · [Play the walkthrough](../../README.md#play-a-game)
 
 Replay from sequence 0, sequence 29 (just before the choices) and sequence 35 (after both choices) reached tick 13, sequence 46, with SHA-256 `42fc440f92d381c50c0b96b11c6e72456cef5116399ec811914e5ec38b9fb24d`. A failed SQLite write during the porter's decision rolled back both workers' turns, including the random draws. The retry committed each decision once. A save written by checkpoint 3 reopened, matched the published tick-6 digest, and continued to tick 13 with the same result in both executables. [SQLite restart and rollback test](../../internal/storage/personality_test.go)
 

@@ -369,14 +369,6 @@ type TownSetup struct {
 	Settings            func() ([]catalog.Setting, error)                                 `json:"-"`
 	PlaceRoles          func() (map[string][]catalog.PlaceRole, error)                    `json:"-"`
 	LawOffices          func() ([]catalog.LawOffice, error)                               `json:"-"`
-	Resident            bool
-	Practice            bool // Includes both workers in a bakery with use-based endurance.
-	Workroom            bool // Add a linked workroom to a generated bakery.
-	Generated           bool // Furnish a new practice bakery from its seed.
-	// SecondTable seats a guest and a clerk around the corner in a practice bakery.
-	SecondTable bool
-	// MinuteClock makes each turn one minute of town time, starting at 7:00.
-	MinuteClock bool
 	// Difficulty is easy, medium, hard or super-hard. Empty means medium.
 	Difficulty string
 	// Content is the lists from content packs, made by ComposeContent. Nil
@@ -390,10 +382,6 @@ type TownSetup struct {
 	// when BusinessesChosen; otherwise the seed picks.
 	Businesses       int
 	BusinessesChosen bool
-	// LegacyRoom keeps the historical v1 bakery room for tests that pin crate/spoon IDs.
-	LegacyRoom bool
-	// PreviousPracticeStaff reconstructs unsized practice scenarios from before saved rosters.
-	PreviousPracticeStaff bool
 
 	// Given are people asked for from outside: a test's, or a game's that
 	// carries Slop Town inside it (given.go).
@@ -485,10 +473,10 @@ const (
 )
 
 func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) {
-	if setup.Town == "" || setup.Resident || setup.Generated || setup.Workroom || setup.LegacyRoom || setup.PreviousPracticeStaff {
-		return nil, fmt.Errorf("a new game is a full town: choose its size (the practice games are gone)")
+	if setup.Town == "" {
+		return nil, fmt.Errorf("a new game is a full town: choose its size")
 	}
-	if ApplyBundledLexicon != nil && !setup.LegacyRoom {
+	if ApplyBundledLexicon != nil {
 		ApplyBundledLexicon(&setup)
 	}
 	difficulty, ok := savedDifficulty(setup.Difficulty)
@@ -496,8 +484,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		return nil, fmt.Errorf("unknown difficulty %q", setup.Difficulty)
 	}
 	b, err := setup.generate(worldID, clock)
-	practice := setup.Practice || setup.Generated || setup.Workroom || setup.SecondTable
-	if err == nil && b != nil && setup.MinuteClock {
+	if err == nil && b != nil {
 		b.MinuteClock, b.ClockRules = true, latestClockRules
 	}
 	if err == nil && b != nil && setup.Content != nil {
@@ -593,21 +580,19 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err
 		}
-		if practice {
-			b.addHome()      // Before the history: a basement's host knows the player.
-			b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
-			b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
-			if len(b.SideStreets) > 0 {
-				b.nameDoors() // Their flats can make two doors' names clash (readable.go).
-			}
-			if err := b.addHomeFurnishings(setup, clock); err != nil {
-				return nil, err
-			}
-			if err := b.addTownsfolkFurnishings(setup, clock); err != nil {
-				return nil, err
-			}
-			b.addFood() // food_eggs.go
+		b.addHome()      // Before the history: a basement's host knows the player.
+		b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
+		b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
+		if len(b.SideStreets) > 0 {
+			b.nameDoors() // Their flats can make two doors' names clash (readable.go).
 		}
+		if err := b.addHomeFurnishings(setup, clock); err != nil {
+			return nil, err
+		}
+		if err := b.addTownsfolkFurnishings(setup, clock); err != nil {
+			return nil, err
+		}
+		b.addFood() // food_eggs.go
 		b.startKnown()
 		b.addQuests()
 	}
@@ -622,12 +607,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 }
 
 func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) {
-	setup.Generated = setup.Generated || setup.Workroom
-	if setup.SecondTable && setup.Generated {
-		return nil, fmt.Errorf("the second table needs a plain practice bakery")
-	}
-	setup.Practice = setup.Practice || setup.SecondTable
-	if (!setup.Resident && !setup.Practice && !setup.Generated) || clock == nil {
+	if clock == nil {
 		return setup.generateStartingRoom(worldID, clock)
 	}
 	// Publish the geography and both profile draws together.
@@ -652,78 +632,66 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 		b.Entities[id] = resident
 	}
 	b.ContentVersion = personalityContentVersion
-	if setup.Practice || setup.Generated {
-		// One version number for a new town. Phone, mail, harvest, and the
-		// other practice rules stay active because each check is >= its own version.
-		b.ContentVersion = groupConversationVersion
-		prefix := url.PathEscape(worldID) + "/"
-		for _, post := range b.Staff {
-			if detail := townCloseDetails[post.Role]; setup.Town == "" && detail != "" {
-				id := prefix + post.LocalID()
-				person := b.Entities[id]
-				person.CloseDetail = detail
-				b.Entities[id] = person
-			}
+	// One version number for a new town. Phone, mail, harvest, and the
+	// other practice rules stay active because each check is >= its own version.
+	b.ContentVersion = groupConversationVersion
+	prefix := url.PathEscape(worldID) + "/"
+	for localID, detail := range townCloseDetails {
+		id := prefix + localID
+		entity, ok := b.Entities[id]
+		if !ok {
+			continue
 		}
-		for localID, detail := range townCloseDetails {
-			id := prefix + localID
-			entity, ok := b.Entities[id]
-			if !ok {
-				continue
-			}
-			entity.CloseDetail = detail
-			b.Entities[id] = entity
-		}
-		if b.SupplyHolder == "" {
-			utensil := b.Entities[prefix+"spoon"]
-			utensil.DropSound = Clatter
-			b.Entities[prefix+"spoon"] = utensil
-		}
-		id := b.supplyHolderID()
-		holder := b.Entities[id]
-		holder.ProvidesCover = true
-		b.Entities[id] = holder
-		streetPhone := b.Entities[prefix+"player"].Placement
-		streetPhone.Cell.Y++
-		insidePhone := b.Entities[b.streetDoorID()].Placement
-		insidePhone.Cell.X++
-		insidePhone.Cell.X++
-		b.Entities[prefix+"street-phone"] = SpatialEntity{Name: "street phone", Kind: Telephone, Placement: streetPhone}
-		b.Entities[prefix+"bakery-phone"] = SpatialEntity{Name: "bakery phone", Kind: Telephone, Placement: insidePhone}
-		at := b.Entities[prefix+"player"].Placement
-		at.Cell.X--
-		b.Entities[prefix+"mint"] = SpatialEntity{Name: "mint planter", Kind: Planter, Placement: at,
-			CloseDetail: "a brass watering spout over the soil"}
-		b.PrepCell = b.Entities[b.streetDoorID()].Placement.Cell
-		b.PrepCell.X++
-		for _, post := range b.staffPosts() {
-			if b.startsWithBaking(post.Role) {
-				id := prefix + post.LocalID()
-				baker := b.Entities[id]
-				baker.BakingBouts = 1
-				b.Entities[id] = baker
-			}
-		}
-		if setup.SecondTable {
-			b.ContentVersion = latestTableVersion
-			if err := b.addSecondTable(prefix); err != nil {
-				return nil, err
-			}
-			for _, role := range tableRoles {
-				draw, err := staged.Draw("confidence/" + role)
-				if err != nil {
-					return nil, err
-				}
-				person := b.Entities[prefix+role]
-				person.Outgoing = seededOutgoing(draw)
-				b.Entities[prefix+role] = person
-			}
-			player := b.Entities[prefix+"player"]
-			player.Outgoing = middleOutgoing
-			b.Entities[prefix+"player"] = player
-			b.giveTraits()
+		entity.CloseDetail = detail
+		b.Entities[id] = entity
+	}
+	if b.SupplyHolder == "" {
+		utensil := b.Entities[prefix+"spoon"]
+		utensil.DropSound = Clatter
+		b.Entities[prefix+"spoon"] = utensil
+	}
+	id := b.supplyHolderID()
+	holder := b.Entities[id]
+	holder.ProvidesCover = true
+	b.Entities[id] = holder
+	streetPhone := b.Entities[prefix+"player"].Placement
+	streetPhone.Cell.Y++
+	insidePhone := b.Entities[b.streetDoorID()].Placement
+	insidePhone.Cell.X++
+	insidePhone.Cell.X++
+	b.Entities[prefix+"street-phone"] = SpatialEntity{Name: "street phone", Kind: Telephone, Placement: streetPhone}
+	b.Entities[prefix+"bakery-phone"] = SpatialEntity{Name: "bakery phone", Kind: Telephone, Placement: insidePhone}
+	at := b.Entities[prefix+"player"].Placement
+	at.Cell.X--
+	b.Entities[prefix+"mint"] = SpatialEntity{Name: "mint planter", Kind: Planter, Placement: at,
+		CloseDetail: "a brass watering spout over the soil"}
+	b.PrepCell = b.Entities[b.streetDoorID()].Placement.Cell
+	b.PrepCell.X++
+	for _, post := range b.staffPosts() {
+		if b.startsWithBaking(post.Role) {
+			id := prefix + post.LocalID()
+			baker := b.Entities[id]
+			baker.BakingBouts = 1
+			b.Entities[id] = baker
 		}
 	}
+	b.ContentVersion = latestTableVersion
+	if err := b.addSecondTable(prefix); err != nil {
+		return nil, err
+	}
+	for _, role := range tableRoles {
+		draw, err := staged.Draw("confidence/" + role)
+		if err != nil {
+			return nil, err
+		}
+		person := b.Entities[prefix+role]
+		person.Outgoing = seededOutgoing(draw)
+		b.Entities[prefix+role] = person
+	}
+	player := b.Entities[prefix+"player"]
+	player.Outgoing = middleOutgoing
+	b.Entities[prefix+"player"] = player
+	b.giveTraits()
 	*clock = staged
 	return b, nil
 }

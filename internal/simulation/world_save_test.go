@@ -116,10 +116,9 @@ func TestSavesFromBeforeTheCleanUpDontLoad(t *testing.T) {
 			t.Fatal("a town from generator", generator, "loaded")
 		}
 	}
-	for _, setup := range []TownSetup{{}, {Practice: true}, {Resident: true}, {SecondTable: true, MinuteClock: true},
-		{Town: TownVillage, SecondTable: true, MinuteClock: true, Workroom: true}, {Town: TownVillage, SecondTable: true, MinuteClock: true, Generated: true}} {
-		if _, err := setup.Generate("town", NewTimeline(42)); err == nil {
-			t.Fatalf("made a practice game: %+v", setup)
-		}
+	if _, err := (TownSetup{Difficulty: Easy}).Generate("town", NewTimeline(42)); err == nil {
+		t.Fatal("made a town without a size")
+	} else {
+		t.Log(err)
 	}
 }

@@ -60,7 +60,6 @@ func townCatalog(setup TownSetup) TownSetup {
 // scenes in it with people given from outside (given.go), not in the old
 // practice bakery (docs/plans/full-town-cleanup.md).
 func fullTown(setup TownSetup) TownSetup {
-	setup.SecondTable, setup.MinuteClock = true, true
 	if setup.Town == "" {
 		setup.Town = TownVillage
 	}

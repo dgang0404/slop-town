@@ -22,5 +22,5 @@ func scenario(t *testing.T) {
 // smallest full town, on the given level ("" for the default). The practice
 // games are gone (docs/plans/full-town-cleanup.md).
 func villageSetup(difficulty string) simulation.TownSetup {
-	return simulation.TownSetup{Town: simulation.TownVillage, SecondTable: true, MinuteClock: true, Difficulty: difficulty}
+	return simulation.TownSetup{Town: simulation.TownVillage, Difficulty: difficulty}
 }

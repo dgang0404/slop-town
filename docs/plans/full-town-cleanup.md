@@ -397,6 +397,17 @@ The 121 tests that build a practice town through a shared helper were switched t
 - **Checked:** all 261 towns save byte for byte as before. Full check on a fresh copy, Go 1.27.4 without `GOEXPERIMENT`: every package passes, 896 tests (simulation 744 s, terminal 592 s); all 18 printouts replay the same, and both smoke runs give `60261db1…e96b5`. Printouts checked: all 18, the base game included.
 - **Left for the words sweep (step 6):** comments that still mention old versions.
 
+### Step 2: one way to start a game (15 December 2026)
+
+- **The setup's switches are gone.** `TownSetup` loses `Resident`, `Practice`, `Generated`, `Workroom`, `SecondTable`, `MinuteClock`, `LegacyRoom` and `PreviousPracticeStaff`. Every valid town already set the second table and the minute clock, and the rest were only there to be refused. `Generate` now builds that one way, with a size the only thing it refuses without. The branches they chose between are unwrapped in `world.go`, `catalog_furnishings.go` and `street_business.go`.
+  - The save's own `Town.MinuteClock` stays: it's part of a save, not a choice.
+- **The terminal:** `-resident`, `-practice`, `-workroom`, `-generated`, `-second-table` and `-minute-clock` are no longer flags, and `-town bakery` is refused as any other wrong size. Each is refused by the flag parser with exit 2; `TestNewGamesAreLargeTowns` checks four of them and logs why. The usage line now reads `[-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-mod PACK]`.
+- **Tests:** the switches are dropped from every setup, and `fullTown` no longer sets them. The town-size test's two "missing switch" cases become one "no size" case. The kinda-levels test gets a village, so it's refused for its level and not just for having no size. The restore test's list of practice setups becomes one check that a town without a size isn't made, logging the refusal.
+- **Printouts:** their commands drop `-second-table`. The transcripts are unchanged.
+- **README:** the bakery walkthroughs (about 500 lines, all started with removed flags) are replaced by "Play a game": the choices for a new game, how to play, saving and difficulty, the journal, and the developer tools, pointing to the printouts for whole games. Links in the old phase plans to the removed sections now point to "Play a game".
+- **`furnished.sqlite`**, a practice save in the repository root that nothing used and that can no longer load, is removed.
+- **Left for the words sweep (step 6):** the in-game `help` text still mentions "a new practice bakery" in a few places, and some comments name the second table or the 24-turn day.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

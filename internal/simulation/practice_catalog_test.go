@@ -27,7 +27,7 @@ func TestPracticeCatalogUsesStartingRoom(t *testing.T) {
 
 func TestPracticeStaffWorksSavedShift(t *testing.T) {
 	t.Parallel()
-	setup := TownSetup{Town: TownVillage, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}
+	setup := TownSetup{Town: TownVillage, Difficulty: SuperHard}
 	setup.Workplace = func(draw func(string) uint64) (catalog.Workplace, error) {
 		work, err := lexicon.Workplace(draw)
 		if err != nil {

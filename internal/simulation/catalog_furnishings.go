@@ -45,28 +45,24 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	if work.Goods != "bread" {
 		b.WorkplaceGoods = work.Goods // Bread is saved as nothing, as before (workplace_goods.go).
 	}
-	if setup.Town != "" || ((setup.Practice || setup.Generated) && !setup.PreviousPracticeStaff) {
-		b.BusinessDuty = &work.BusinessEntrance
-		if err := validateShopDuty(b.BusinessDuty); err != nil {
-			return nil, err
-		}
-		b.WorkJobs = maps.Clone(work.Jobs)
-		if err := validateJobDefinitions(work.Staff, b.WorkJobs); err != nil {
-			return nil, err
-		}
-		b.Staff = slices.Clone(work.Staff)
-		for i := range b.Staff {
-			b.Staff[i].PersonID = "person-" + strconv.Itoa(i+1)
-		}
+	b.BusinessDuty = &work.BusinessEntrance
+	if err := validateShopDuty(b.BusinessDuty); err != nil {
+		return nil, err
+	}
+	b.WorkJobs = maps.Clone(work.Jobs)
+	if err := validateJobDefinitions(work.Staff, b.WorkJobs); err != nil {
+		return nil, err
+	}
+	b.Staff = slices.Clone(work.Staff)
+	for i := range b.Staff {
+		b.Staff[i].PersonID = "person-" + strconv.Itoa(i+1)
 	}
 	b.addInteriorWalls(row, prefix+"workplace-1", work.Entrance)
 	b.SupplyHolder = prefix + "object-1"
 	supply := SpatialEntity{Name: holder, Kind: Container, Placement: Placement{Cell: CellPosition{b.FloorID, 3, row - 1}}}
 	utensil := SpatialEntity{Name: tool, Kind: Item, Portable: true, Placement: Placement{HolderID: b.SupplyHolder}}
-	if setup.Town != "" || setup.Practice || setup.Generated {
-		supply.CloseDetail, utensil.CloseDetail = hd, td
-		utensil.DropSound = Clatter
-	}
+	supply.CloseDetail, utensil.CloseDetail = hd, td
+	utensil.DropSound = Clatter
 	b.Entities[b.SupplyHolder] = supply
 	b.Entities[b.startingUtensilID()] = utensil
 	return b, nil

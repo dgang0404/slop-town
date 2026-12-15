@@ -9,7 +9,7 @@ import (
 
 func TestFamiliarGreetingsAreConversation(t *testing.T) {
 	t.Parallel()
-	c, err := townCatalog(TownSetup{Practice: true, SecondTable: true, MinuteClock: true, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := townCatalog(TownSetup{Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

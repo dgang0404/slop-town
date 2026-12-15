@@ -115,7 +115,7 @@ func OpenTown(path string, scope simulation.Scope, seed int64, actor string) (si
 
 // OpenTownScene opens a saved timeline, or starts a new one as a village.
 func OpenTownScene(path string, scope simulation.Scope, seed int64, actor string) (simulation.Scene, error) {
-	return OpenTownSceneWithSetup(path, scope, seed, actor, simulation.TownSetup{Town: simulation.TownVillage, SecondTable: true, MinuteClock: true})
+	return OpenTownSceneWithSetup(path, scope, seed, actor, simulation.TownSetup{Town: simulation.TownVillage})
 }
 
 // OpenBakerySceneWithSetup applies the selected content only to a new timeline.

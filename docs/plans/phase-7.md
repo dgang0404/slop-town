@@ -44,7 +44,7 @@ The terminal should compare the previous and current player observations and inc
 
 ### Checkpoint 1 results
 
-On 26 November 2026, a seed-42 bakery session opened the door, walked east twice, opened the crate, waited, and used `look`. The spoon appeared in the opening sentence. The quiet wait took one line. The grid appeared twice, on arrival and on request. Reopening the save showed the spoon in the full scene. The following wait had no reason to mention it again. [Try the demo](../../README.md#look-inside-the-bakery)
+On 26 November 2026, a seed-42 bakery session opened the door, walked east twice, opened the crate, waited, and used `look`. The spoon appeared in the opening sentence. The quiet wait took one line. The grid appeared twice, on arrival and on request. Reopening the save showed the spoon in the full scene. The following wait had no reason to mention it again. [Try the demo](../../README.md#play-a-game)
 
 The same commands ran with terminal bold, with `NO_COLOR=1`, with `TERM=dumb`, and with output redirected. All four transcripts had identical wording. Replay from sequence zero reached tick 5, sequence 10, with SHA-256 `2740f2ebd8f991dd568b3398c274d18da59cbfa525efa5c0e15070a152afca7e` in each save. Down and Enter also selected and opened the door in an interactive Linux terminal.
 
@@ -52,7 +52,7 @@ A three-step walk to the crate mentioned the approach once and arrived on the sa
 
 ## Checkpoint 2 — adjustable narration
 
-The bakery starts with brief turn descriptions. Choose `narration story` at the prompt for fuller passages, or launch the demo with `go run ./cmd/sloptown town -play -narration story`. The arrow menu offers the other style. The choice applies to this session, including when playing from a SQLite save. [Play the bakery](../../README.md#look-inside-the-bakery)
+The bakery starts with brief turn descriptions. Choose `narration story` at the prompt for fuller passages, or launch the demo with `go run ./cmd/sloptown town -play -narration story`. The arrow menu offers the other style. The choice applies to this session, including when playing from a SQLite save. [Play the bakery](../../README.md#play-a-game)
 
 | Seed-42 command | Brief | Story |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ In an interactive Linux terminal, selecting `narration story` with the arrows an
 
 ## Checkpoint 3 — the player journal
 
-`journal` opens a first-person account of the selected bakery timeline. Each committed player turn can contribute an action, a change of place or feeling, or a description of a person or object the player could see. The description preserves where the observer saw the object at the time. The journal also records personally witnessed interactions and introductions addressed to the player, including on another actor’s turn. A run of waits can share a sentence. A named walk records its approach once and keeps its arrival or interruption. [Read your journal in the demo](../../README.md#read-your-journal)
+`journal` opens a first-person account of the selected bakery timeline. Each committed player turn can contribute an action, a change of place or feeling, or a description of a person or object the player could see. The description preserves where the observer saw the object at the time. The journal also records personally witnessed interactions and introductions addressed to the player, including on another actor’s turn. A run of waits can share a sentence. A named walk records its approach once and keeps its arrival or interruption. [Read your journal in the demo](../../README.md#play-a-game)
 
 The simulation assembles the account from the player’s accepted receipts, addressed introductions and firsthand notebook sightings. The terminal writes the prose. SQLite reads one committed snapshot when the journal opens. The same projection serves in-memory play and existing bakery saves. Looking, browsing, reading, cancelling and rejected commands add no entries.
 
@@ -85,7 +85,7 @@ In the practice bakery, the player who waited at the shopfront remembered both w
 
 The bakery clock counts turns. This prototype uses significant firsthand events for chapter boundaries. The first recorded visit opens the book. The first observed turn inside the bakery and a first personal introduction can each start a chapter. A player can introduce themselves or hear the other person speak first. A later greeting between the same two people stays in the account within the current chapter. When several introductions happen on the same turn, they share a heading. A meeting on the first turn inside also gets a single heading.
 
-The journal on screen, the in-game `export journal` command and the standalone `sloptown journal -db PATH` command use the same plain-text rendering. The in-game command creates a new file for each copy. The standalone command reads the selected timeline from an existing save and writes the story to standard output. Both use the player’s journal projection. [Play and export a visit](../../README.md#read-your-journal)
+The journal on screen, the in-game `export journal` command and the standalone `sloptown journal -db PATH` command use the same plain-text rendering. The in-game command creates a new file for each copy. The standalone command reads the selected timeline from an existing save and writes the story to standard output. Both use the player’s journal projection. [Play and export a visit](../../README.md#play-a-game)
 
 ### Checkpoint 4 results
 
@@ -97,7 +97,7 @@ The CLI also cross-built for Windows amd64 and macOS arm64. Interactive export w
 
 ## Checkpoint 5 — conversations in the practice bakery
 
-Use `talk to NAME` within reach of a worker. The menu offers up to eleven distinct lines drawn from the speaker’s observations, firsthand memories and reports they heard from this listener. The player sees the words they will say. After each exchange, nearby residents take their usual turns. If the listener is still within reach, the menu refreshes. [Try the seed-42 conversation](../../README.md#talk-to-a-worker)
+Use `talk to NAME` within reach of a worker. The menu offers up to eleven distinct lines drawn from the speaker’s observations, firsthand memories and reports they heard from this listener. The player sees the words they will say. After each exchange, nearby residents take their usual turns. If the listener is still within reach, the menu refreshes. [Try the seed-42 conversation](../../README.md#play-a-game)
 
 Players and residents can submit the same speech action with a listener, topic, intent and tone. A question about a spoon in someone else’s pocket gets an answer from the listener’s own view. A worker seeking a seat can say they need one. A report preserves the person who told it and which event they witnessed. Both participants can read their exchange in their journal.
 
@@ -111,7 +111,7 @@ A save made by checkpoint 4 at `4a1d626` replayed to the same tick-three hash in
 
 ## Checkpoint 6 — conversations between residents
 
-In new practice bakeries (content version 9), a worker who recognizes a coworker can ask how they are doing when both have reached their work station and have a free turn. The answer reflects how the other worker feels at that moment. Walking, taking a needed break, making an introduction and speaking with the player take priority. The same pair waits at least eight turns before another routine check-in, enough time for a trip from the shopfront to the prep area and back. The exchange takes place within the existing turn. [Try the missed meeting](../../README.md#catch-up-on-a-conversation-you-missed)
+In new practice bakeries (content version 9), a worker who recognizes a coworker can ask how they are doing when both have reached their work station and have a free turn. The answer reflects how the other worker feels at that moment. Walking, taking a needed break, making an introduction and speaking with the player take priority. The same pair waits at least eight turns before another routine check-in, enough time for a trip from the shopfront to the prep area and back. The exchange takes place within the existing turn. [Try the missed meeting](../../README.md#play-a-game)
 
 An off-screen meeting records who spoke, the question's intent and tone, and the answer as a fact. Each participant remembers their side. On a later visit, either can describe the conversation in their own words. The player's journal credits the person who told them. Older saves keep the routines for their original content version. [Master design, section 14.9](../design/Slop_Town_Master_Design_Revised_v7.docx)
 
@@ -123,7 +123,7 @@ Interrupting the SQLite write for turn four rolled back the meeting and both mem
 
 ## Checkpoint 7 — news from an eyewitness
 
-In new practice bakeries (content version 10), familiar workers can use a lull to describe an act they personally saw. A report can cover someone sitting down, opening a door or container, or closing one. The worker chooses a sighting they have yet to share with that coworker. Work, rest, introductions and the eight-turn interval between routine conversations still govern when they can speak. When neither worker has news to share, they can check in as before. [Try the seed-42 visit](../../README.md#find-out-who-saw-you)
+In new practice bakeries (content version 10), familiar workers can use a lull to describe an act they personally saw. A report can cover someone sitting down, opening a door or container, or closing one. The worker chooses a sighting they have yet to share with that coworker. Work, rest, introductions and the eight-turn interval between routine conversations still govern when they can speak. When neither worker has news to share, they can check in as before. [Try the seed-42 visit](../../README.md#play-a-game)
 
 “What have you seen around here?” draws on the listener's firsthand memories. “What have you heard from other people?” lets them repeat an eyewitness's account and name its source. A player can likewise pass on a report heard directly from a witness. This checkpoint covers one retelling. The recipient can confirm who told the story. The journal quotes the person who spoke to its owner.
 
@@ -135,7 +135,7 @@ Interrupting the SQLite write at either conversation rolled back that turn. Retr
 
 ## Checkpoint 8 — ask the named eyewitness
 
-After hearing a secondhand account, the player can take it to the person named as its witness. Their question identifies the teller and the particular act. The witness answers from the notebook entry for that event. The journal keeps the teller's account alongside the later answer from the witness. Once the player has heard directly from the witness about that report, the menu can use its slot for another topic. [Try the witness question](../../README.md#find-out-who-saw-you)
+After hearing a secondhand account, the player can take it to the person named as its witness. Their question identifies the teller and the particular act. The witness answers from the notebook entry for that event. The journal keeps the teller's account alongside the later answer from the witness. Once the player has heard directly from the witness about that report, the menu can use its slot for another topic. [Try the witness question](../../README.md#play-a-game)
 
 This also works when the player heard the account in a version-ten save created at checkpoint 7. A remembered sighting remains available through its original event reference. A dialogue menu offers at most eleven lines. Previously recorded choices still replay if a new eyewitness question now occupies a menu slot.
 
@@ -149,7 +149,7 @@ In the miller test scene, the porter remembered the miller opening the crate eve
 
 The bakery calendar gives the saved simulation clock a date. The prototype starts on day 1 of spring, year 1, uses 24 ticks per day and seven days per season, and cycles through spring, summer, autumn and winter. The turn that reaches tick 24 belongs to day 2. Resident activity within the same turn shares its date. These lengths set the pace for the demo. World-specific calendars, holidays and seasonal effects belong to later world simulation work. [Master design, sections 8 and 17](../design/Slop_Town_Master_Design_Revised_v7.docx)
 
-In play, choose `calendar` with the arrows and Enter or type the command. It reads the current date even if another session has advanced the town. The journal dates each personal memory from its original event. A new day opens a chapter on the character's first entry that day. A meeting or arrival on that turn shares the heading. A walk that crosses into another day picks up in the next chapter. Days the character missed have no pages. [Read your journal](../../README.md#read-your-journal)
+In play, choose `calendar` with the arrows and Enter or type the command. It reads the current date even if another session has advanced the town. The journal dates each personal memory from its original event. A new day opens a chapter on the character's first entry that day. A meeting or arrival on that turn shares the heading. A walk that crosses into another day picks up in the next chapter. Days the character missed have no pages. [Read your journal](../../README.md#play-a-game)
 
 ### Checkpoint 9 results
 
@@ -159,7 +159,7 @@ Up and Enter showed the summer date in a Linux terminal. The in-game export matc
 
 ## Checkpoint 10 — illustrated journal export
 
-`export illustrated journal` makes a single HTML book from the same dated chapters and first-person paragraphs as the text edition. This checkpoint originally shipped three ink sketches of the bakery door, crate and wooden spoon. The [grid illustration decision](#the-full-town-display) replaced them with observed maps. Exporting works offline, including from an in-memory visit. [Try both editions](../../README.md#export-an-illustrated-journal)
+`export illustrated journal` makes a single HTML book from the same dated chapters and first-person paragraphs as the text edition. This checkpoint originally shipped three ink sketches of the bakery door, crate and wooden spoon. The [grid illustration decision](#the-full-town-display) replaced them with observed maps. Exporting works offline, including from an in-memory visit. [Try both editions](../../README.md#play-a-game)
 
 Each original sketch belonged to a particular object. The journal selected it from the character’s first saved sighting of that object and placed it with that passage. A report could mention a spoon before the player saw one. In that case the book quoted the speaker and waited for a firsthand sighting to draw the spoon. [Master design, sections 7.8 and 17](../design/Slop_Town_Master_Design_Revised_v7.docx)
 
@@ -173,7 +173,7 @@ The offline build, full test suite, both seed-42 smoke runs and three race-detec
 
 ## Checkpoint 11 — remembering who told a story
 
-Section 38 calls for story threads that can be rebuilt from the evidence available to a character. The first thread follows an account of someone sitting down, opening something or closing it. `journal accounts` collects what the character heard, who told them, and whether the named witness has spoken to them directly. It is available by typing or with the arrows and Enter. [Try the account in the bakery](../../README.md#recall-who-told-you)
+Section 38 calls for story threads that can be rebuilt from the evidence available to a character. The first thread follows an account of someone sitting down, opening something or closing it. `journal accounts` collects what the character heard, who told them, and whether the named witness has spoken to them directly. It is available by typing or with the arrows and Enter. [Try the account in the bakery](../../README.md#play-a-game)
 
 Each telling is dated on the day the character heard it. The simulation follows the reference the teller shared and groups accounts by the witness and the original event. Hearing the same story from the same teller twice keeps the date of the first telling. Two eyewitnesses to the same act remain separate, as do two similar acts witnessed by one person. A witness who hears their own story repeated can recognize it. Reading uses the saved notebooks and spends no turn.
 
@@ -241,7 +241,7 @@ The full offline build and tests, two seed-42 smoke runs and three race-detector
 
 `journal discoveries` lists the character’s recorded first sightings in order. Each date appears once and the setting changes when the sights do. Use the arrow menu to open the full list, or type a name such as `journal discoveries wooden spoon` to narrow it. A whole word or phrase matches the name the character observed. Two objects called “wooden spoon” can each have an entry. A mention during a conversation stays in the ordinary journal until the character has a sighting of their own to look up.
 
-The terminal reads the existing journal for the current character and timeline. A search spends no turn and preserves a pending numbered choice and the object referred to by `it`. The list uses the same offline wording as the full journal. [Try the lookup](../../README.md#read-your-journal)
+The terminal reads the existing journal for the current character and timeline. A search spends no turn and preserves a pending numbered choice and the object referred to by `it`. The list uses the same offline wording as the full journal. [Try the lookup](../../README.md#play-a-game)
 
 ### Checkpoint 15 results
 
@@ -255,7 +255,7 @@ The offline build, full test suite, both smoke runs and three race-detector runs
 
 `journal last seen spoon` recalls the most recent saved turn on which this character could see a matching object. Typing `journal last seen` or selecting it with the arrows and Enter lists one memory per person or object, grouped by the original observation date and setting. Two spoons with the same name keep separate memories. Reading takes no turn and preserves a pending choice.
 
-The journal takes the name and location from the character’s own saved observation. Carrying an object is a sighting. After a lid closes or someone leaves the character’s view, the earlier sighting keeps its date. Someone else’s account can be read under `journal accounts`. Browsing, `look` and reopening a save do not create a saved turn. Both sighting indexes work with existing saves and in-memory visits. [Try both lookups](../../README.md#read-your-journal)
+The journal takes the name and location from the character’s own saved observation. Carrying an object is a sighting. After a lid closes or someone leaves the character’s view, the earlier sighting keeps its date. Someone else’s account can be read under `journal accounts`. Browsing, `look` and reopening a save do not create a saved turn. Both sighting indexes work with existing saves and in-memory visits. [Try both lookups](../../README.md#play-a-game)
 
 ### Checkpoint 16 results
 
@@ -281,7 +281,7 @@ In a Linux terminal, Down and Enter selected the west step, the return walk and 
 
 ## Checkpoint 18 — open questions for eyewitnesses
 
-The master design describes leads that players can discover through conversations and revisit in the journal. The first kind of open question comes from hearing someone name a witness. In the seed-42 practice bakery, `journal leads` can show “Did the porter see me sit down, as the baker said?” Choose it at the main prompt or among the conversation choices with the arrows and Enter. The dialogue keeps its original choices while you read. [Try it in the bakery](../../README.md#find-out-who-saw-you)
+The master design describes leads that players can discover through conversations and revisit in the journal. The first kind of open question comes from hearing someone name a witness. In the seed-42 practice bakery, `journal leads` can show “Did the porter see me sit down, as the baker said?” Choose it at the main prompt or among the conversation choices with the arrows and Enter. The dialogue keeps its original choices while you read. [Try it in the bakery](../../README.md#play-a-game)
 
 Each question names the person who first told the reader and carries the date of that telling. The simulation groups reports by witness and sighting. Confirming the source with the baker leaves the question open. Hearing from the porter about that sighting settles it, even if someone later repeats the story. The dated tellings remain in `journal accounts`. [Account projection and tests](../../internal/simulation/accounts_test.go) · [Journal wording](../../cmd/sloptown/journal.en.json)
 
@@ -297,7 +297,7 @@ The full offline suite, both seed-42 smoke runs and three race-detector runs pas
 
 In a new practice bakery, a character can remember seeing someone take an item, drop it, or put it in a particular container. The simulation checks the witness's view just before a take and just after a placement, before the next character acts. The person and the item must both be visible. Putting something away also requires the witness to see the destination. The notebook records the item's reference and the destination of a put, so the account survives another move or a closed lid.
 
-The same memory feeds the witness's journal, a direct answer, a coworker's retelling and the player's follow-up question. After the player hears from the witness, a later retelling leaves that dialogue slot available for another sighting. [Playable spoon walkthrough](../../README.md#follow-the-spoon-through-town-gossip)
+The same memory feeds the witness's journal, a direct answer, a coworker's retelling and the player's follow-up question. After the player hears from the witness, a later retelling leaves that dialogue slot available for another sighting. [Playable spoon walkthrough](../../README.md#play-a-game)
 
 ### Checkpoint 19 results
 
@@ -309,7 +309,7 @@ New practice timelines use content version 11. A version 10 save from `273bb17` 
 
 ## Checkpoint 20 — stealth and perception checks
 
-In new practice bakeries, a character can discreetly pick up a visible item within reach. A player can type `discreetly take NAME` or choose it with the arrows and Enter. The pickup takes one turn. Ordinary pickups still produce an eyewitness account for everyone who can see the person and the item. [Playable discreet pickup](../../README.md#try-a-discreet-pickup)
+In new practice bakeries, a character can discreetly pick up a visible item within reach. A player can type `discreetly take NAME` or choose it with the arrows and Enter. The pickup takes one turn. Ordinary pickups still produce an eyewitness account for everyone who can see the person and the item. [Playable discreet pickup](../../README.md#play-a-game)
 
 Just before a discreet pickup, each observer who can see the acting character makes one hidden check. The simulation weighs the actor’s stealth, the observer’s perception and their distance in tiles. Each character’s initial aptitudes come from the town seed, and each observer has their own saved sequence of draws. Players and residents use the same rules.
 
@@ -336,7 +336,7 @@ The offline suite, both seed-42 smoke runs and three race-detector runs passed. 
 
 ## Checkpoint 21 — listen from the street
 
-In a new practice bakery, a player or resident can spend one turn listening. A step makes a footfall at the square where the walker lands. A moving door creaks at its hinge. The simulation checks how far each sound can travel at the moment it occurs. Nearby footsteps can carry around an open doorway. A closed door blocks footsteps passing through it, and its own creak can reach either side. [Playable walkthrough](../../README.md#listen-from-the-street)
+In a new practice bakery, a player or resident can spend one turn listening. A step makes a footfall at the square where the walker lands. A moving door creaks at its hinge. The simulation checks how far each sound can travel at the moment it occurs. Nearby footsteps can carry around an open doorway. A closed door blocks footsteps passing through it, and its own creak can reach either side. [Playable walkthrough](../../README.md#play-a-game)
 
 For this fixture, footsteps carry three floor squares and a creak carries four. Characters in the upper third of the existing perception aptitude range hear one square farther. Each sound takes the shortest connected route through adjacent floor squares. The listener remembers the distinct sounds in the order they heard them. Hearing alone supplies no name or selectable target. The journal keeps sounds and any other discoveries made during that turn. Checkpoint 22 brings these sounds into conversation. Checkpoint 23 introduces the first sound from handling an object.
 
@@ -350,7 +350,7 @@ The full offline suite and both seed-42 smoke runs passed. The terminal, simulat
 
 ## Checkpoint 22 — talk about what you heard
 
-In a new practice bakery, a character who heard both footsteps and a door creak can tell someone about either one. The conversation draws from recent memories and offers each line once. The original account records the sound and who heard it. Hearing footsteps supplies no identity for the walker. [Playable conversation](../../README.md#tell-someone-what-you-heard)
+In a new practice bakery, a character who heard both footsteps and a door creak can tell someone about either one. The conversation draws from recent memories and offers each line once. The original account records the sound and who heard it. Hearing footsteps supplies no identity for the walker. [Playable conversation](../../README.md#play-a-game)
 
 “What sounds have you heard lately?” draws on the respondent’s latest firsthand sound. “What have you heard from other people?” can name the person who supplied an account. The dialogue menu still offers up to eleven lines. A listener can confirm a retelling with its original source, and the journal keeps the date and attribution of each telling. Players and residents use the same listening and speech actions. The workers’ daily schedule still focuses on moving between stations, resting and talking.
 
@@ -366,7 +366,7 @@ The offline suite, both seed-42 smoke runs and three race-detector runs passed. 
 
 ## Checkpoint 23 — hear a spoon hit the floor
 
-In a new practice bakery, dropping the wooden spoon makes a clatter. Anyone within earshot can hear it while going about their work, including the player when a resident drops the spoon. The sound travels up to three floor squares along an open route, or four for a character in the upper third of the seeded perception range. The simulation uses the listeners’ positions and the state of the door at the instant the spoon hits the floor. [Playable walkthrough](../../README.md#drop-the-spoon-around-the-corner)
+In a new practice bakery, dropping the wooden spoon makes a clatter. Anyone within earshot can hear it while going about their work, including the player when a resident drops the spoon. The sound travels up to three floor squares along an open route, or four for a character in the upper third of the seeded perception range. The simulation uses the listeners’ positions and the state of the door at the instant the spoon hits the floor. [Playable walkthrough](../../README.md#play-a-game)
 
 The floor sound belongs to the item. Picking up the spoon or putting it into the crate is quiet. A character who only heard the drop can remember “I heard a clatter” in their journal and say it in conversation. Identifying who dropped which object still requires seeing the transfer.
 
@@ -384,7 +384,7 @@ The offline suite and both seed-42 smoke runs passed. The terminal, simulation a
 
 Daylight enters the practice bakery through the street door. Shutting it leaves enough light to see a worker or a spoon in an open crate. A quick hand movement becomes harder to identify. The simulation samples the light where the hand reaches the item, before it moves into the actor’s inventory and before a worker can reopen the door. Players and residents use the same rule. Each eligible witness still uses one draw from their own perception sequence.
 
-Inside the bakery, the terminal describes the change in light once and `look` gives the current scene. The journal remembers the dim room. A character standing outside a closed door gets only the street view. [Playable comparison](../../README.md#try-the-same-pickup-in-different-light)
+Inside the bakery, the terminal describes the change in light once and `look` gives the current scene. The journal remembers the dim room. A character standing outside a closed door gets only the street view. [Playable comparison](../../README.md#play-a-game)
 
 ### Checkpoint 24 results
 
@@ -398,7 +398,7 @@ In a Linux terminal, Down and Enter closed the door, selected the discreet picku
 
 ## Checkpoint 25 — learning from discreet pickups
 
-Two kinds of reach offer practice in the bakery. One takes an item from an open container, the other from the floor. An attempt qualifies when another character within one square of the actor can see both the person and the item as the reach begins. The actor can learn even when the witness identifies the pickup. Once the actor has practiced both reaches, later discreet pickups get a small, lasting advantage in the existing perception check. Each actor can earn this improvement once. [Playable comparison](../../README.md#practice-a-discreet-pickup)
+Two kinds of reach offer practice in the bakery. One takes an item from an open container, the other from the floor. An attempt qualifies when another character within one square of the actor can see both the person and the item as the reach begins. The actor can learn even when the witness identifies the pickup. Once the actor has practiced both reaches, later discreet pickups get a small, lasting advantage in the existing perception check. Each actor can earn this improvement once. [Playable comparison](../../README.md#play-a-game)
 
 The developer history marks the pickup that first counted for each kind of reach. Players learn what a witness noticed by asking them. Players and residents use the same rule. In a seed-5 scene the player identified the baker taking a spoon while the baker earned the second kind of practice. With the baker already practiced, the player saw only a hand movement under the same conditions and perception draw. [Resident and eligibility tests](../../internal/simulation/stealth_practice_test.go)
 
@@ -414,7 +414,7 @@ Down and Enter completed the seed-51 floor-and-crate visit in a Linux terminal, 
 
 ## Checkpoint 26 — hide behind the crate
 
-A character beside the bakery crate can spend one turn crouching behind it. The crate blocks sightlines that cross its square at crouching height, in both directions. Someone looking from the side can still see the crouching character. The player’s text, grid, available actions and choice of conversation partners use that view. Sound still travels around the crate. Waiting, listening and handling an item can all be done while crouching. Moving, resting or choosing `come out` ends the posture. [Playable walkthrough](../../README.md#hide-behind-the-crate)
+A character beside the bakery crate can spend one turn crouching behind it. The crate blocks sightlines that cross its square at crouching height, in both directions. Someone looking from the side can still see the crouching character. The player’s text, grid, available actions and choice of conversation partners use that view. Sound still travels around the crate. Waiting, listening and handling an item can all be done while crouching. Moving, resting or choosing `come out` ends the posture. [Playable walkthrough](../../README.md#play-a-game)
 
 A witness who could see the actor and the crate as the actor ducked can recall the hiding place in conversation. That memory records what happened on that turn. It gives the witness no view of what the actor does behind the crate afterward.
 
@@ -432,7 +432,7 @@ The offline suite and both seed-42 smoke runs passed. The terminal, simulation a
 
 ## Checkpoint 27 — a knock at the bakery door
 
-A character within reach of a visible door can spend a turn knocking on it. The sound starts at the door, so listeners on either side can hear a knock even when it is shut. Distance, obstacles and the listener’s perception determine how far it carries. To identify the knocker, a witness must see both the person and the door at the moment of contact. Residents continue their routines and can later tell the player what they saw or heard. [Playable walkthrough](../../README.md#knock-on-the-bakery-door)
+A character within reach of a visible door can spend a turn knocking on it. The sound starts at the door, so listeners on either side can hear a knock even when it is shut. Distance, obstacles and the listener’s perception determine how far it carries. To identify the knocker, a witness must see both the person and the door at the moment of contact. Residents continue their routines and can later tell the player what they saw or heard. [Playable walkthrough](../../README.md#play-a-game)
 
 ### Checkpoint 27 results
 
@@ -448,7 +448,7 @@ The offline suite and both seed-42 smoke runs passed. The terminal, simulation a
 
 ## Checkpoint 28 — examine a visible person or object
 
-The master design’s examination command takes one turn in the practice bakery. A character can examine any person or object in their current view. An open container reveals its directly visible contents. Posture, lids and doors can be seen at a distance. A small distinguishing mark requires daylight and a place within arm’s reach. The bundled English descriptions are saved with the individual people and objects when the town is created. [Play the seed-42 visit](../../README.md#examine-the-bakery-crate)
+The master design’s examination command takes one turn in the practice bakery. A character can examine any person or object in their current view. An open container reveals its directly visible contents. Posture, lids and doors can be seen at a distance. A small distinguishing mark requires daylight and a place within arm’s reach. The bundled English descriptions are saved with the individual people and objects when the town is created. [Play the seed-42 visit](../../README.md#play-a-game)
 
 ### Checkpoint 28 results
 
@@ -466,7 +466,7 @@ The offline suite and both seed-42 smoke runs passed. The terminal, simulation a
 
 A character looking through the bakery door can distinguish someone outside on the street, inside the bakery or standing in the doorway. Nearby objects still use bearings when those help with navigation. If two targets match the same name across the doorway, the choice includes their place and bearing. An item in an open crate keeps its container as well as the place where the character saw it. Doors, lids and the observer’s line of sight determine what can appear. [Doorway tests](../../internal/simulation/landmark_test.go)
 
-`journal people` lists people in the order the character first exchanged introductions with them. An introduction in either direction opens an entry. Each entry can recall a distinguishing detail actually noticed during examination, something the person said directly to the reader, and the last recorded sighting. Seeing someone from a distance leaves them out of the book until an introduction. Type `contacts` or use the arrows to choose **journal people**. [Try both visits](../../README.md#look-through-the-doorway-and-remember-people)
+`journal people` lists people in the order the character first exchanged introductions with them. An introduction in either direction opens an entry. Each entry can recall a distinguishing detail actually noticed during examination, something the person said directly to the reader, and the last recorded sighting. Seeing someone from a distance leaves them out of the book until an introduction. Type `contacts` or use the arrows to choose **journal people**. [Try both visits](../../README.md#play-a-game)
 
 ### Checkpoint 29 results
 
@@ -476,7 +476,7 @@ Fresh practice towns use content version 23 to record visible landmarks. A versi
 
 ## Checkpoint 30 — send and read a letter
 
-After an introduction, either character can ask for the other’s address or offer their own in conversation. Each decision passes one address to one listener. The people journal records who shared it and the town date. The practice town has three numbered postal boxes. [Play the letter walkthrough](../../README.md#write-to-the-porter)
+After an introduction, either character can ask for the other’s address or offer their own in conversation. Each decision passes one address to one listener. The people journal records who shared it and the town date. The practice town has three numbered postal boxes. [Play the letter walkthrough](../../README.md#play-a-game)
 
 A character can post from anywhere to an address they have learned, including when the recipient is out of sight. Writing and posting a one-line note together cost one turn. Delivery takes three more town turns. The recipient sees an unopened envelope and spends a turn to read it. The sender keeps the outgoing note in their journal, and the recipient keeps the text after opening. The arrow menu offers a ready-written note. Typed notes preserve spelling and punctuation and can contain up to 500 printable characters.
 
@@ -494,7 +494,7 @@ Down and Enter completed the full correspondence visit in a Linux terminal. The 
 
 ## Checkpoint 31 — place a phone call
 
-After an introduction, either character can offer their own number or ask for the other person’s. The listener’s people journal records the number and the date it was shared. A character who knows a number can dial it or choose the person by name at a working phone. In the practice town, extension 101 reaches the player at the street phone. Extensions 201 and 202 reach the baker and porter at the bakery phone. [Play both calls](../../README.md#call-the-porter)
+After an introduction, either character can offer their own number or ask for the other person’s. The listener’s people journal records the number and the date it was shared. A character who knows a number can dial it or choose the person by name at a working phone. In the practice town, extension 101 reaches the player at the street phone. Extensions 201 and 202 reach the baker and porter at the bakery phone. [Play both calls](../../README.md#play-a-game)
 
 A call spends one turn. A recipient can answer if they can see and reach their working handset and are free to speak. Resting, seeking a break or hiding can leave a call unanswered. On an answered call, the caller identifies themselves and asks how the other person is doing. The reply uses the same check-in as an in-person conversation. Both participants remember the words. On a missed call, the caller hears the line ring out. The contact book continues to show the person’s last observed location.
 
@@ -510,7 +510,7 @@ Fresh practice towns use content version 25. A version 24 save from `1a040cf` ke
 
 In fresh workrooms (content version 27), a character within speaking distance can ask the baker what the workroom needs. The baker names the tool chosen for that town and the intended drawer. A delivery outside the baker’s view leaves the answer unchanged until the baker collects the tool. The baker can thank the speaker for a placement personally witnessed, matching the person, tool and drawer against the baker’s notebook. The reply makes no claim about who delivered an item found during rounds.
 
-On seed 42 the player opened the bakery door and asked on turn 2, before seeing the dough scraper. Reopening the SQLite journal preserved the conversation and replay reached the same turn. Simulation checks cover an unseen delivery, collection, another person delivering the tool, a firsthand delivery and the previous workroom version. [Playable conversation](../../README.md#fill-the-workroom-supply-order)
+On seed 42 the player opened the bakery door and asked on turn 2, before seeing the dough scraper. Reopening the SQLite journal preserved the conversation and replay reached the same turn. Simulation checks cover an unseen delivery, collection, another person delivering the tool, a firsthand delivery and the previous workroom version. [Playable conversation](../../README.md#play-a-game)
 
 ## Group conversation handoff — 28 November 2026
 
@@ -582,7 +582,7 @@ Whenever the workers check in with each other, `tableTalk` has the guest say “
 
 On seed 42, one step south of the start, the player heard the turn 4 check-in and the table in the same journal passage, and heard the table again on turn 15. A player who only waits sees the table out of earshot and records only the check-ins. Both workers record the “after closing” fragment. [Simulation checks](../../internal/simulation/second_table_test.go)
 
-Two SQLite saves (one step south, and waiting at the shopfront) reopened at turn 8 and finished at turn 16 with different journals. Rereading and retrying the final eight waits kept the exact text. Replay from creation and from turn 8 reached the same head in each save. [Terminal restart test](../../cmd/sloptown/second_table_test.go) · [README walkthrough](../../README.md#overhear-two-tables-at-once)
+Two SQLite saves (one step south, and waiting at the shopfront) reopened at turn 8 and finished at turn 16 with different journals. Rereading and retrying the final eight waits kept the exact text. Replay from creation and from turn 8 reached the same head in each save. [Terminal restart test](../../cmd/sloptown/second_table_test.go) · [README walkthrough](../../README.md#play-a-game)
 
 Still open from the list above: the player cannot yet join the table or address a circle by name, and the arrow menu does not yet label suggested lines by circle. Answering first, holding both circles and the weight of “At noon” are active in this town, but they still need an open check-in on a seated porter, which ordinary play rarely produces. A next slice could let the player talk with the guest and clerk about what the table said, and add a walkthrough that sets up an open check-in.
 
@@ -594,7 +594,7 @@ The guest and the clerk now each keep their own side of the table's exchange. Ea
 
 Asked “Have you had a chance to talk with anyone lately?”, the guest replies, “I asked the clerk whether we should come back after closing.” The clerk replies, “The guest asked me whether we should come back after closing.” When one of them asks the other, the reply says “you” instead. A table memory is not offered as general news. Anyone who only heard “the guest speak from the other table”, or caught “after closing”, can walk over and ask for the words. Nobody is told to. [Simulation checks](../../internal/simulation/second_table_test.go)
 
-On seed 42 the player stepped south, waited four turns, then walked south and west to the table. Asked on turn 8, the guest retold the exchange. Reopening the SQLite save kept the same journal text. [Terminal test](../../cmd/sloptown/second_table_test.go) · [README walkthrough](../../README.md#overhear-two-tables-at-once)
+On seed 42 the player stepped south, waited four turns, then walked south and west to the table. Asked on turn 8, the guest retold the exchange. Reopening the SQLite save kept the same journal text. [Terminal test](../../cmd/sloptown/second_table_test.go) · [README walkthrough](../../README.md#play-a-game)
 
 Still open: joining the table as a third speaker, addressing a circle by name, and labelling the arrow-menu suggestions by circle.
 
@@ -605,7 +605,7 @@ The `go test ./...` suite and the seed-42 smoke command passed, and the smoke co
 
 Anyone standing in the table's square when the guest speaks is part of the exchange. That person gets a `Joined` entry: the subject is the speaker and the target is the person addressed. They do not get an aside. The journal reads “At the table, the guest asked the clerk whether we should come back after closing.” Asked about recent conversations, that person retells the exchange and says “you” when the asker is one of the two at the table. The rule applies to residents as well as the player. Like other conversation memories, it is never offered as news. This also fixes a broken suggestion, “I saw the guest speak the clerk.”, which appeared once someone joined. The guest and the clerk carry on as before. Their speech does not change because someone has joined them.
 
-On seed 42 the player walked south, south and west to the table and was there for the turn 8 table talk. [Simulation checks](../../internal/simulation/second_table_test.go) · [README walkthrough](../../README.md#overhear-two-tables-at-once)
+On seed 42 the player walked south, south and west to the table and was there for the turn 8 table talk. [Simulation checks](../../internal/simulation/second_table_test.go) · [README walkthrough](../../README.md#play-a-game)
 
 Still open: letting the player speak to the whole table rather than one person, and labelling arrow-menu suggestions by circle.
 

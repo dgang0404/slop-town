@@ -17,7 +17,7 @@ const (
 
 // NewTownCoordinator starts a village with its own clock and geography draw.
 func NewTownCoordinator(scope Scope, seed int64) (*Coordinator, error) {
-	return (TownSetup{Town: TownVillage, SecondTable: true, MinuteClock: true}).NewCoordinator(scope, seed) // A new game is a full town; a village is the smallest.
+	return (TownSetup{Town: TownVillage}).NewCoordinator(scope, seed) // A new game is a full town; a village is the smallest.
 }
 
 func (setup TownSetup) NewCoordinator(scope Scope, seed int64) (*Coordinator, error) {

@@ -17,7 +17,7 @@ Recorded again on 14 December 2026: every card game's menu ends with Let my char
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-42-euchre.txt](scripts/town-42-euchre.txt). To play it again:
 
 ```
-go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -seed 42 < docs/printouts/scripts/town-42-euchre.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -town village -seed 42 < docs/printouts/scripts/town-42-euchre.txt
 ```
 
 ```

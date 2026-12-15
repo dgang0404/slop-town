@@ -14,7 +14,7 @@ import (
 func TestTownMap(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := townCatalog(TownSetup{Difficulty: Easy, Practice: true, SecondTable: true, MinuteClock: true, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns,
+	c, err := townCatalog(TownSetup{Difficulty: Easy, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns,
 		PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
 		Town: TownCustom, Population: 9, Businesses: 1, BusinessesChosen: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

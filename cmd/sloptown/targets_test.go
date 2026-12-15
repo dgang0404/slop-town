@@ -26,7 +26,7 @@ func TestTownClarification(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Stock a test scene at tick zero. The original spoon stays behind the closed door.
-	b, err := simulation.TownSetup{Town: simulation.TownVillage, SecondTable: true, MinuteClock: true}.Generate(scope.WorldID, simulation.NewTimeline(42))
+	b, err := simulation.TownSetup{Town: simulation.TownVillage}.Generate(scope.WorldID, simulation.NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}

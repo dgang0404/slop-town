@@ -19,6 +19,6 @@ Replay from either sequence 0 or sequence 10 produced the final digest. The dige
 
 Local verification passed on Linux with Go 1.27.4. The runner, storage and simulation packages passed three race-detector runs. The bakery simulation tests, including round trips of both reference layouts, also passed under Node.js with WebAssembly.
 
-Run `sh scripts/check-phase-0.sh` from the repository root after restoring Go dependencies. The script builds and tests offline, runs both process-restart acceptance cases, and checks the original seed-42 smoke hash twice. To repeat just the new acceptance case, run `go test -count=1 -v -run '^TestPhase2Acceptance$' ./internal/storage`. [Terminal walkthrough](../../README.md#save-and-replay-the-bakery)
+Run `sh scripts/check-phase-0.sh` from the repository root after restoring Go dependencies. The script builds and tests offline, runs both process-restart acceptance cases, and checks the original seed-42 smoke hash twice. To repeat just the new acceptance case, run `go test -count=1 -v -run '^TestPhase2Acceptance$' ./internal/storage`. [Terminal walkthrough](../../README.md#play-a-game)
 
 On 26 November 2026 the hosted Linux job passed at `405b5f6`. Its log records the failed pickup and successful reopen at tick 4, the tick-5 checkpoint digest and the matching tick-10 digest for both replays. [GitHub Actions run 45758907911](https://github.com/dgang0404/slop-town/actions/runs/45758907911/job/139703985542)

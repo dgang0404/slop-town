@@ -35,7 +35,7 @@ Recorded again on 14 December 2026: memories that don't fit on the talk menu now
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
-go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town village -seed 11 < docs/printouts/scripts/town-11-ordinary-day.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -town village -seed 11 < docs/printouts/scripts/town-11-ordinary-day.txt
 ```
 ```
 A look at your town (seed 11)

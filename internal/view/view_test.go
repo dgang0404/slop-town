@@ -18,7 +18,7 @@ const player = "town/player"
 
 func newVillage(scope simulation.Scope, seed int64) (*simulation.Coordinator, error) {
 	setup := simulation.TownSetup{
-		SecondTable: true, MinuteClock: true, Town: simulation.TownVillage, Difficulty: simulation.Easy,
+		Town: simulation.TownVillage, Difficulty: simulation.Easy,
 		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
 		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
@@ -140,7 +140,7 @@ func TestSeekerPreferredReply(t *testing.T) {
 func TestTheTownPlanOnThePage(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	setup := simulation.TownSetup{
-		SecondTable: true, MinuteClock: true, Town: simulation.TownLarge, Difficulty: simulation.Easy,
+		Town: simulation.TownLarge, Difficulty: simulation.Easy,
 		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
 		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,

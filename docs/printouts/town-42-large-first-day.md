@@ -42,7 +42,7 @@ Recorded again on 14 December 2026: towns now have an era (the twenties, the fif
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
-go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -town large -seed 42 < docs/printouts/scripts/town-42-large-first-day.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -town large -seed 42 < docs/printouts/scripts/town-42-large-first-day.txt
 ```
 
 ```

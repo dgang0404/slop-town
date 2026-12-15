@@ -49,9 +49,6 @@ func (setup TownSetup) streetBusinessKinds(b *Town) ([]BusinessKind, error) {
 }
 
 func (b *Town) applyStreetBusinesses(setup TownSetup) error {
-	if setup.Town == "" || setup.LegacyRoom {
-		return nil
-	}
 	kinds, err := setup.streetBusinessKinds(b)
 	if err != nil {
 		return err

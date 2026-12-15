@@ -6,12 +6,13 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
-	"github.com/mattn/go-isatty"
 	"io"
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+	"github.com/mattn/go-isatty"
 
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -45,11 +46,6 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		style = value
 		return nil
 	})
-	resident := flags.Bool("resident", false, "include the baker's work routine when creating a new timeline")
-	practice := flags.Bool("practice", false, "create a resident town with use-based endurance")
-	workroom := flags.Bool("workroom", false, "generate the starting workplace with a separate workroom")
-	generated := flags.Bool("generated", false, "create a practice town with seeded furnishings and supplies")
-	secondTable := flags.Bool("second-table", false, "create a practice town with a second table around the corner")
 	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-duper-hard, super-duper-duper-hard or super-duper-duper-duper-hard, when creating a new timeline; from hard there are no take-backs and every command is typed in full, unless you put kinda- in front (kinda-hard) to keep the quick commands, and from super-hard each prompt has a real-time limit")
 	var mods []string
 	flags.Func("mod", "a content pack to make a new timeline with: its ID, found in mods/ or content/, or its directory; repeat to stack packs, and the packs they depend on are loaded too", func(dir string) error {
@@ -58,13 +54,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	})
 	var town string
 	var population int
-	townChosen := false
-	flags.Func("town", fmt.Sprintf("the size of town to make a new timeline with: bakery, village, town, large, city, or a number of residents from %d to %d; a new game played with -play and none of the practice options is a large town", simulation.MinPopulation, simulation.MaxPopulation), func(choice string) error {
-		townChosen = true
-		if choice == "bakery" { // The practice bakery, which is gone: refused below.
-			town, population = "", 0
-			return nil
-		}
+	flags.Func("town", fmt.Sprintf("the size of town to make a new timeline with: village, town, large, city, or a number of residents from %d to %d; a large town if not given", simulation.MinPopulation, simulation.MaxPopulation), func(choice string) error {
 		var err error
 		town, population, err = simulation.ParseTown(choice)
 		return err
@@ -78,9 +68,8 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		businesses = n
 		return nil
 	})
-	minuteClock := flags.Bool("minute-clock", true, "make each turn one minute of town time, starting at 7:00, when creating a new timeline; -minute-clock=false keeps the older day of 24 turns")
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-resident] [-practice] [-generated] [-workroom] [-second-table] [-town bakery|village|town|large|city|N [-businesses N]] [-minute-clock=false] [-difficulty LEVEL] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
 		fmt.Fprintln(stderr, "sloptown town is the older name for this command.")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | knead | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
@@ -101,16 +90,11 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if style == "" {
 		style = "brief"
 	}
-	if *practice || *resident || *generated || *workroom || townChosen && town == "" || !*minuteClock {
-		fmt.Fprintln(stderr, "the practice games are gone: a new game is a full town (-town village, town, large, city or a number of residents)")
-		return 2
-	}
-	if !townChosen {
+	if town == "" {
 		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.
 	}
-	*secondTable = true // Every full town has the street table (-second-table goes in the next step).
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
-	setup := simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
+	setup := simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Difficulty: *difficulty, Town: town, Population: population,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)

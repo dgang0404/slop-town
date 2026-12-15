@@ -39,7 +39,7 @@ Bread for lunch might come from the bakery, meat from the butcher and vegetables
 
 ## Checkpoint 1 — water the bakery mint
 
-New practice towns have a mint planter with a watering spout on the street. Any character who can see and reach it may spend one turn watering the dry soil. An already-formed pair of leaves unfolds four to six turns later. The interval depends on the town seed and the individual plant. This first fixture covers one watering and one change in growth stage. [Play the walkthrough](../../README.md#water-the-mint-outside-the-bakery)
+New practice towns have a mint planter with a watering spout on the street. Any character who can see and reach it may spend one turn watering the dry soil. An already-formed pair of leaves unfolds four to six turns later. The interval depends on the town seed and the individual plant. This first fixture covers one watering and one change in growth stage. [Play the walkthrough](../../README.md#play-a-game)
 
 The dry and damp planter uses `y` on the grid. New leaves use `Y`. Text and examination also describe the condition. A player standing around the corner can still read their last sighting. When they see the planter again, the journal records the new leaves on that visit.
 
@@ -57,7 +57,7 @@ Down and Enter completed the whole visit in a Linux terminal. The offline suite,
 
 ## Checkpoint 2 — harvest a sprig
 
-Fresh practice towns use content version 22. When new leaves appear, a character beside the planter can spend one turn harvesting a mint sprig. It goes into that character’s hand and the planter shows clipped stems. This plant yields one cutting. A witness who sees the gardener and the planter can describe the harvest. [Try the harvest](../../README.md#harvest-a-sprig-and-carry-it-inside)
+Fresh practice towns use content version 22. When new leaves appear, a character beside the planter can spend one turn harvesting a mint sprig. It goes into that character’s hand and the planter shows clipped stems. This plant yields one cutting. A witness who sees the gardener and the planter can describe the harvest. [Try the harvest](../../README.md#play-a-game)
 
 On seed 42 the player harvested on turn eight, examined the sprig, dropped it, picked it back up and stored it beside the wooden spoon. The baker could also harvest when within reach. A witness saw the clipped stems and the act of harvesting. Someone around the corner missed it. [Simulation checks](../../internal/simulation/harvest_test.go)
 

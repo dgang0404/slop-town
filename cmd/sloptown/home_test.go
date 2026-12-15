@@ -87,7 +87,7 @@ func TestGoHomeToTheApartment(t *testing.T) {
 func TestSleepAtHome(t *testing.T) {
 	scenario(t)
 	town := filepath.Join(t.TempDir(), "town.sqlite")
-	out := playSave(t, town, "go home\neast\nsleep\ntime\njournal\n", "-minute-clock", "-seed", "42")
+	out := playSave(t, town, "go home\neast\nsleep\ntime\njournal\n", "-seed", "42")
 	for _, want := range []string{"You lie down and go to sleep.", "You wake up."} {
 		if !strings.Contains(out, want) {
 			t.Fatal(want, out)

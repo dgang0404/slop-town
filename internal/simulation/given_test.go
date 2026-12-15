@@ -7,7 +7,7 @@ import "testing"
 // save and reload (docs/plans/full-town-cleanup.md, step 1).
 func TestGivenPeople(t *testing.T) {
 	t.Parallel()
-	setup := townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Town: TownTown, Given: []GivenPerson{
+	setup := townCatalog(TownSetup{Town: TownTown, Given: []GivenPerson{
 		{Key: "customer", Name: "Wren Ashdown", Pronouns: "they", Traits: map[string]int{"warm": 9, "outgoing": 2}, At: "street"},
 		{Key: "reader", At: "bookshop"},
 		{Key: "friend", With: "customer", Seated: true},
