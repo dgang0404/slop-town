@@ -28,7 +28,13 @@ Not built. It comes after the job step (owner, 15 December 2026): cooks, farmhan
    - **Future towns:** our own.
    
    Each recipe's ingredients become its supply chains. Its steps become a making task at a kitchen ([how a shift plays](workplaces-and-economy.md)).
-4. **Order:** finish the [clean-up](full-town-cleanup.md) and the job step first. Then come growing in the base game, recipes as data (the shared systems, [mods](mods.md)), and the foodie pack.
+4. **Lots of plants in the base game** (owner, 15 December 2026). Beyond crops: flowers, herbs, trees, shrubs, hedges, wild plants and weeds, water and shore plants, and houseplants. They're all real, from the same open lists, and seeded by climate, region and era, so each town has its own mix.
+   - They're everywhere: street trees, hedges, verges and waste ground, parks, the churchyard, window boxes, gardens, the riverbank and the shore.
+   - Each one has its season (leafing, flowering, fruiting, dropping its leaves), so the town looks and smells different through the year in the words ([richer words](richer-words.md)).
+   - People can notice them, pick some, grow them, give them (flowers for someone), press them, and learn their names and facts. A keen gardener or botanist can be a [mentor](mentors.md).
+   - Wild plants feed the bugs ([bug collecting](bug-collecting.md)) and the florist and apothecary (roadmap A6).
+   - The [hunting and fishing pack](mods.md) and the birdwatching pack share the same region and climate lists.
+5. **Order:** finish the [clean-up](full-town-cleanup.md) and the job step first. Then come growing in the base game, recipes as data (the shared systems, [mods](mods.md)), and the foodie pack.
 
 ## How growing works
 
@@ -45,7 +51,8 @@ Not built. It comes after the job step (owner, 15 December 2026): cooks, farmhan
 
 | Source | Licence | What for |
 |---|---|---|
-| Wikidata | CC0 | Crops, varieties, plant families, where they grow, names in other languages |
+| Wikidata | CC0 | Crops, varieties, wild and garden plants, trees, plant families, where they grow, names in other languages |
+| GBIF | CC0 and CC BY (never CC BY-NC) | Where wild plants grow, by region, to seed each town's mix |
 | USDA FoodData Central | public domain | What each food is made of, for the foodie pack's dishes |
 | Project Gutenberg cookbooks (published before 1930) | public domain | Recipes for historical towns |
 | Wikibooks Cookbook | CC BY-SA 4.0 | Recipes for present-day towns, credited |

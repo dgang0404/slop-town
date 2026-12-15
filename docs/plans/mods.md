@@ -61,7 +61,11 @@ Owner's answers (14 December 2026): **fishing and trapping only**, no hunting wi
 - **Fish, lots of them, from open lists:**
   - a large list of real freshwater and saltwater species, with their scientific names, the waters they live in (river, lake, pond, estuary, shore, open sea), size range, seasons and a short fact;
   - drawn from open sources: Wikidata (CC0) and GBIF (CC0 and CC BY), never from sources marked NC ([decision 0004](../decisions/0004-free-and-open-content.md)), with each entry's source recorded, as for the bug pack ([bug collecting](bug-collecting.md));
-  - each town's waters get a seeded few dozen that fit its climate and setting: a harbour town has sea fish off the quay and freshwater fish in the river, an inland town only freshwater ones.
+  - each town's waters get a seeded few dozen that fit its climate and setting;
+  - **every town has both a saltwater and a freshwater place to fish** (owner, 15 December 2026), so the whole list can be used:
+    - the freshwater one is a river, a lake, a pond or a canal;
+    - the saltwater one is the sea off a quay or beach, an estuary, a tidal inlet or, inland, a salt lake or salt marsh;
+    - which ones, and where, is the seed's pick, fitting the town's shape ([town shapes](big-town.md)) and [why nobody leaves](procedural-towns.md).
 - **About twenty ungulates to hunt, from the seed:**
   - from a longer list of real hoofed animals (deer of several kinds, elk, moose, wild boar, wild goats and sheep, chamois, ibex and others), each with its scientific name, habitat, size, seasons and habits, from the same open sources;
   - the seed picks around twenty that fit the town's land and climate (woods, hills, moor, mountains), some common, some rare;
