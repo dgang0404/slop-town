@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag", "athletics"}
+var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag", "athletics", "rugby"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -23,7 +23,8 @@ type Contest struct {
 	Turn, Round int
 	Goal        int `json:",omitempty"`
 	Score       [2]int
-	Best        [2]int `json:",omitzero"`
+	Rugby       RugbySet `json:",omitzero"`
+	Best        [2]int   `json:",omitzero"`
 	Done, Quit  bool
 	Moves       []string `json:",omitempty"`
 	Page        int      `json:",omitempty"`
@@ -100,6 +101,9 @@ func (b *Town) validContests() error {
 	return nil
 }
 func (g Contest) validPosition() bool {
+	if g.Name != "rugby" && g.Rugby != (RugbySet{}) {
+		return false
+	}
 	if g.Name != "athletics" && g.Best != [2]int{} {
 		return false
 	}
@@ -115,6 +119,8 @@ func (g Contest) validPosition() bool {
 	switch g.Name {
 	case "athletics":
 		return g.validAthletics()
+	case "rugby":
+		return g.validRugby()
 	case "hopscotch":
 		return g.validHops()
 	case "skipping":
@@ -144,7 +150,7 @@ func (g Contest) validPosition() bool {
 	return false
 }
 func soloSport(name string) bool  { return name == "darts" || name == "skittles" || name == "athletics" }
-func fieldSport(name string) bool { return name == "athletics" }
+func fieldSport(name string) bool { return name == "athletics" || name == "rugby" }
 
 func (b *Town) sportPlace(id, name string) bool {
 	at := b.Entities[id].Placement.Cell
@@ -229,6 +235,8 @@ func (g Contest) choices() []string {
 	switch g.Name {
 	case "athletics":
 		return g.athleticsChoices()
+	case "rugby":
+		return g.rugbyChoices()
 	case "hopscotch":
 		return []string{"toss underarm", "toss with a bounce", "leave game"}
 	case "skipping":
@@ -264,6 +272,8 @@ func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 	switch name {
 	case "athletics":
 		line += " " + b.phrase("sport-athletics", "A hundred metres, then three long jumps and three puts of the shot. Best legal distance counts. One point for each event won.")
+	case "rugby":
+		line += " " + b.phrase("sport-rugby", "Touch rugby, one against one. Two attacks each from thirty metres out. Ground the ball for a try before the sixth touch. A try is worth one point.")
 	case "hopscotch":
 		g.Goal = 8 + int(seededSample(b.Seed, "hopscotch/grid/"+id, uint64(t))%3)
 		line += fmt.Sprintf(" First through square %d wins.", g.Goal)
@@ -355,6 +365,8 @@ func (b *Town) playContest(g *Contest, move string) string {
 	switch g.Name {
 	case "athletics":
 		return b.athleticsTurn(g, move, salt)
+	case "rugby":
+		return b.rugbyTurn(g, move, salt)
 	case "hopscotch":
 		line = b.hopTurn(g, id, who, move, skill, salt)
 	case "skipping":

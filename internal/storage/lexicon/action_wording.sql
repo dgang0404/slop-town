@@ -1848,3 +1848,6 @@ INSERT INTO command_hint(prefix,hint) VALUES ('hide-and-seek','take turns hiding
 INSERT INTO pattern VALUES ('sport-athletics','A hundred metres, then three long jumps and three puts of the shot. Best legal distance counts. One point for each event won.');
 INSERT INTO pattern VALUES ('athletics-command-note','run, jump and put the shot on the sports field');
 INSERT INTO command_hint(prefix,hint) VALUES ('athletics','run, jump and put the shot on the sports field');
+INSERT INTO pattern VALUES ('sport-rugby','Touch rugby, one against one. Two attacks each from thirty metres out. Ground the ball for a try before the sixth touch. A try is worth one point.');
+INSERT INTO pattern VALUES ('rugby-command-note','play touch rugby on the sports field');
+INSERT INTO command_hint(prefix,hint) VALUES ('rugby','play touch rugby on the sports field');

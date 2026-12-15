@@ -373,3 +373,17 @@ On 14 December 2026, TestHideAndSeek passed for both roles, scoring, saving and 
 A hundred metres, the long jump and the shot put make up a short meeting. The faster time wins the race. The best legal distance in three attempts wins each field event. If nobody takes up the offer, a player or a townsperson can practise alone.
 
 On 14 December 2026, TestAthletics passed for a pair and for solo practice, including mark and score checks on restore. In large town 42 the arrow menu gave me 17.40 seconds, a best jump of 3.38 metres and a best put of 5.88 metres. The last put was a foul. The solo result now repeats the best legal mark.
+
+## Step 22 — touch rugby
+
+Two people can play on the field. Each gets two attacks from thirty metres out. Choose a straight run or a sidestep, then defend the middle or the wing when possession changes. Grounding the ball scores one point. The sixth touch ends the attack.
+
+On 14 December 2026, TestRugby passed for tries, turnovers, both roles, practice and restoring the touch count and distance. In large town 42 nobody took up the first offer. Ruth Reyes joined later and won 2 to 0 in 21 turns.
+
+### Combined check for steps 17 to 22, 14 December 2026
+
+The 13 focused sports tests and `go vet ./...` passed. The single final `go test -p 1 -timeout=90m ./...` run passed in 36 minutes 50 seconds, including 1,567.680 seconds for the simulation. Both runs of `scripts/check-smoke.sh` matched `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. SQLite passed its quick check. Every phrase ID in the wording file was present, including the new sports phrases and their command hints.
+
+I replayed and read `town-42-base-game.md`. The bakery crowd, late passers-by and bedtime account changed, so I recorded it again. A second run matched all 871 lines. The old script still tries to visit a café and talk to Mira Murphy in a town where that visit no longer works. Those replies already appear in the merged printout. I left the script and shops alone.
+
+The terminal checks used Down and Enter in a pseudo-terminal. Seed 42 gives the player an adult, so I watched the children and tested the playable roles using a seeded family in the simulation. I read the lines as text without running a screen reader.
