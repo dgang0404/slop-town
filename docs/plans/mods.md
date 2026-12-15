@@ -130,7 +130,97 @@ Owner request, 14 December 2026: "We should have a bird watching mod/pack! We co
 
 ### A political pack
 
-Owner request, 14 December 2026. The base game's town is socialist, run by a council of its own people ([the council](council-and-care.md)). A political pack adds the other forms of government, each a seeded pick for a town: a mayor and council, a monarchy, a company town, a commune, and so on, with their own ways of choosing who rules and what townsfolk can do about it. Not designed in detail or built.
+Owner request, 14 December 2026. The base game's town is socialist, run by a council of its own people ([the council](council-and-care.md)). A political pack adds the other forms of government, each a seeded pick for a town or chosen at a new game, with their own ways of choosing who rules and what townsfolk can do about it. Not built.
+
+**The owner's answers (15 December 2026):** "I like to explore governments, so as many as possible."
+- **Forms of government are data, not new systems.** Each form sets the same few ingredients:
+  - who holds power: one, a few, or everyone;
+  - how they're chosen: inheritance, election, appointment, wealth, or lot;
+  - how long they hold it;
+  - what they can decide (the council's `council_matter` list, each tied to a rule the simulation has);
+  - how they answer pushback: listen, bargain, ignore, or crack down, by the rulers' own natures.
+  
+  So adding a form is mostly a row of data. Only a few need a rule of their own: succession when a ruler dies, elections, and an uprising.
+- **The forms,** each by era:
+  - mayor and council;
+  - monarchy;
+  - lord of the manor;
+  - company town;
+  - commune or co-op;
+  - rule by the temple (with the faith pack);
+  - guilds or merchants;
+  - a colony's governor or military rule;
+  - rule by experts (future towns);
+  - lots drawn among the townsfolk;
+  - no rulers at all.
+  
+  More can be added as data.
+- **What people can do, all of it** (the player and townsfolk alike):
+  - vote, stand and campaign: winning by how the town feels about you;
+  - protest and petition: signatures, marches, refusing to work;
+  - corruption: bribes, favours and quiet deals, as discoverable as any secret, with the law acting or not by its nature;
+  - overthrow: in the harsher forms a town can rise up, through law and combat.
+- **Uses:** the council's tables and decisions, talk and news ([town news](town-news.md)), trust and standing, the law ([law and combat](law-and-combat.md)), money.
+- **With other packs:** faith (rule by the temple), brawler (an uprising turns rough), harsh weather and house fire (how the rulers handle a disaster is remembered).
+- **Waits for:** the council ([council and care](council-and-care.md)), money, the newspaper.
+
+### A house fire pack
+
+Owner's answers, 15 December 2026. Not built.
+- **How fires start,** all rare and seeded:
+  - accidents: a candle, a stove, a chip pan, wiring by era, a dropped cigarette, likelier for the careless by nature;
+  - weather: lightning or a hot dry spell, more often with the harsh weather pack;
+  - arson: set on purpose (a grudge, covering a crime), a crime the law investigates as it does the mystery;
+  - magic gone wrong, with hedge magic on.
+- **Danger, by difficulty:** smoke and burns hurt people, who need care ([council and care](council-and-care.md)). On hard and above, someone trapped can die, with grief and a funeral through the systems the mystery already uses.
+- **Who deals with it:**
+  - the fire station (roadmap A6) gets real work: the alarm, the crew turning out, from a bucket brigade to a fire engine by era;
+  - neighbours and the player raise the alarm, form a bucket chain, rescue a pet, or go in for someone, by nature and nerve;
+  - the council finds the household somewhere to stay and helps them rebuild.
+- **What's lost:** rooms and belongings burn by their material ([materials](materials.md)). A keepsake can be lost for good, and people grieve it. Rebuilding is work for neighbours and the building pack. Without that pack, the council repairs the home over seeded days.
+- **Uses:** materials and condition, the law, care, grief, memories, talk and news.
+- **With other packs:** building (the rebuild), harsh weather (dry spells and lightning), hedge magic (misfires, and charms that help), political (how the rulers respond), explosives (to be asked).
+- **Waits for:** materials (A8), the fire station (A6), care.
+
+### A building and construction pack
+
+Owner's answers, 15 December 2026. Not built.
+- **What can be built:** all of it.
+  - repairs to anything damaged by fire, weather or wear: walls, roofs, windows, shopfronts, roads;
+  - changes to homes: an extension, a shed, a new room, a porch, a garden wall;
+  - new houses and shops on free plots, so the town grows as people arrive (lives that move on, roadmap A11);
+  - town works: a bridge, a well, a hall, a market roof, raised by many hands over many days.
+- **Who builds:**
+  - the builder's yard (roadmap A6): builders, a carpenter and a mason, by era;
+  - anyone can lend a hand, by skill and nature, getting better with practice and taught by mentors;
+  - raising days: neighbours gather for a big job, with food, talk and tired backs, a social event like any other.
+- **Materials and money:** timber, stone, brick, glass and nails come through the supply chains as materials, and cost money. A broken chain stalls the job. The council pays for repairs after a disaster.
+- **The map changes within plots:** new buildings go on seeded free plots and the map updates. Streets stay as they are, so the town keeps its shape.
+- **Everything takes real ticks** ([no time jumps](law-and-combat.md)): a wall goes up course by course.
+- **Uses:** materials and crafting recipes (A8), supply chains, money, jobs and tasks, skills and mentors.
+- **With other packs:** house fire and harsh weather (damage to put right), hedge magic (charms that help building), political (town works decided by the rulers).
+- **Waits for:** materials and recipes (A8), the builder's yard (A6), money.
+
+### A brawler's pack (18+)
+
+Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)). It goes well with the explosives pack. Not built.
+- **Already agreed** ([law and combat](law-and-combat.md)): the player starts strong at fighting, the law is weaker, fights against the law can be won, and getting away is possible.
+- **A rowdier town:** it raises the bad-day dial (the base game's 2% average), so fights happen more often among townsfolk too.
+- **Fight clubs and boxing:** a boxing ring or back-room bouts, with bets, reputations and rivalries.
+- **Gangs and grudges:** groups who stick together, feuds that last, and payback.
+- **Uses:** combat and the law, trust and grudges, money and bets, memories and talk.
+- **With other packs:** explosives, political (an uprising), hard life.
+- **Waits for:** fighting as a choice in the moment (roadmap A14).
+
+### A hard-life pack
+
+Owner's answer, 15 December 2026: one pack turns on all the harsher rules the base game leaves out, so the base stays gentle and a player who wants higher stakes switches on one thing:
+- people can starve ([food and sleep](food-and-sleep.md));
+- people can lose their job ([standing at work](workplaces-and-economy.md));
+- stakes can go below the reserve ([money](money.md), [casino](casino.md));
+- pets can die of neglect ([pets](pets.md)).
+
+New "a pack can change this" rules join it as they're written. Not built.
 
 ### Careers, skills and adventures
 
