@@ -63,6 +63,9 @@ Each step gets its tests, its results here and a commit, as the stats did.
     1. **The body is found by whoever comes across it**, not always at seven in the morning (`foundMinute`, a leftover fixed time). Someone out early, a worker on their way, a dog walker, or the player, comes upon it where it lies, or knocks and gets no answer, by the ordinary rules of who is where. In a town where nobody passes, a seeded latest time still has someone find it. The finder's account starts the day ([food and sleep](food-and-sleep.md)).
     2. **Mourners speak at the graveside**, a few seeded words to each other, by how they grieve.
     3. **Visiting the grave**: the bereaved, and those who were fond of the dead, visit now and then afterwards, on an outing.
+    4. **Calling on the bereaved where they are** (owner, 15 December 2026). Callers go to the home first. If nobody's in, they may look for the bereaved where people say they are, such as at work or the pub, by how close they were. A widower on duty at the station still gets his callers.
+
+    The owner confirmed all four on 15 December 2026: the mystery isn't finished until they're done.
 
 ## Results
 

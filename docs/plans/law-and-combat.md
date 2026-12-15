@@ -376,7 +376,7 @@ Fifteen printouts no longer matched their scripts. Most had stopped matching whe
   Next to the usual choices sits a seeded line such as "Punch your boss on the nose". It's never the first choice, and it doesn't come every time.
 - **Funny, by the words.** What happens is told with comic timing, and the words follow the packs that are on ([richer words](richer-words.md), the words follow the mods). In the base game the law still comes, still wins, and the cell's keepsake still offers to turn back time.
 - **Townsfolk choose it too,** rarely, by nature, mood and drink. So fights happen in town without the player, by the same rules, and the law deals with them. Today only the player ever starts one.
-- **How rarely, and who** (owner, 15 December 2026: "NPCs in the base game should be able to do combat; it should be only about a 2% chance, like having a bad day … maybe an impulse state will help us control how much variance happens in the town"). Proposed, to agree with the owner:
+- **How rarely, and who** (owner, 15 December 2026: "NPCs in the base game should be able to do combat; it should be only about a 2% chance, like having a bad day … maybe an impulse state will help us control how much variance happens in the town"). Agreed by the owner on 15 December 2026, as proposed:
   - **No new trait.** How likely someone is to lash out today comes from numbers they already have.
     - **Temper**, from their nature: high nerves, low warmth and low carefulness make someone quicker to flare.
     - **Today's state:** irritated, low, worn out, hungry, grieving raw, or drunk in a pack that has drink.
