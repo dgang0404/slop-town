@@ -13,7 +13,7 @@ func (b *Town) seesGame(id string, g Contest) bool {
 }
 func (b *Town) canWatchSport(id, name string) bool {
 	g, ok := b.Contests[name]
-	return ok && streetGame(name) && b.seesGame(id, g)
+	return ok && (streetGame(name) || fieldSport(name)) && b.seesGame(id, g)
 }
 func (b *Town) sportName(id string) string {
 	if id == b.playerID() {

@@ -367,3 +367,9 @@ On 14 December 2026, TestMarbles passed for extra shots, scores, restoring play 
 The children swap roles after each count and race back to base. A child can hide near base or farther away. The seeker chooses where to look without seeing the hiding place. Both are back at base between turns.
 
 On 14 December 2026, TestHideAndSeek passed for both roles, scoring, saving and the wording of the result. In large town 42 I watched Lucia Reyes reach base twice and spot Fatima Rossi once. On the fourth turn Fatima went out of sight and I heard no result.
+
+## Step 21 — athletics
+
+A hundred metres, the long jump and the shot put make up a short meeting. The faster time wins the race. The best legal distance in three attempts wins each field event. If nobody takes up the offer, a player or a townsperson can practise alone.
+
+On 14 December 2026, TestAthletics passed for a pair and for solo practice, including mark and score checks on restore. In large town 42 the arrow menu gave me 17.40 seconds, a best jump of 3.38 metres and a best put of 5.88 metres. The last put was a foul. The solo result now repeats the best legal mark.
