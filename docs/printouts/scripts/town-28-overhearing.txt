@@ -20,7 +20,6 @@ walk to the fischer door
 look
 wait until evening
 wait until evening
-wait until evening
 wait 10
 look
 story

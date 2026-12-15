@@ -1,15 +1,9 @@
 time
 places
 go into the police station
-wait until 8:00
-wait an hour
+wait until morning
 time
-go into the police station
-wait 30
-time
-wait 30
-wait 30
-wait 30
+wait 40
 time
 go into the police station
 arrest clara murphy

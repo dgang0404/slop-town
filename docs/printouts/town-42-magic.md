@@ -258,7 +258,7 @@ You ask if there's anything you can help with. The guest replies, “Bless you, 
   2. The clerk told me he heard the baker check in on the porter. She said she was having a hard time.
   3. I checked in on the porter. She said she felt fine.
 
-> wait until noon
+> wait 56
 
 You wait.
 You notice Kenji Moreau to the south, a familiar face (walking out with Malik Rahman, a man).
@@ -267,7 +267,7 @@ Kenji Moreau moves slowly through a set of practised forms, striking at the air,
 Malik Rahman goes out of sight.
 Kenji Moreau goes out of sight.
 You notice Rowan Popescu to the south, a familiar face.
-You stop waiting. Rowan Popescu passes close by. A bright, rinsed morning. The gutters on Moonwell Row are still running from the night.
+A bright, rinsed morning. The gutters on Moonwell Row are still running from the night. Rowan Popescu draws closer.
 
 > look
 You are on the street.
@@ -332,7 +332,7 @@ You ask if there's anything you can help with. Rowan Popescu pats your arm. “B
 > cancel
 Cancelled.
 
-> keep waiting
+> wait until noon
 
 You wait.
 Kenji Moreau comes back into view, to the south.
@@ -556,11 +556,12 @@ You ask, “How are you holding up?” The clerk doesn't answer straight away.
 > cancel
 Cancelled.
 
-> wait until evening
+> wait 109
 
 You wait.
   • To the north: the baker and the porter.
-You stop waiting. Yuki Thistlewood passes close by. Afternoon light, gold along the upper windows of Moonwell Row, already gone from the doorways.
+Afternoon light, gold along the upper windows of Moonwell Row, already gone from the doorways.
+  • Yuki Thistlewood comes back into view, to the south.
 
 > hi yuki thistlewood
 
@@ -604,17 +605,10 @@ Cancelled.
 
 You wait.
 Yuki Thistlewood goes out of sight.
-You stop waiting. Anwen Popescu passes close by.
-
-> wait until evening
-
-You wait.
+Anwen Popescu comes back into view, to the south.
 Anwen Popescu goes out of sight.
 It is evening now. The last of the light catches a weathervane above Moonwell Row and lets it go.
   • Ruth Castillo comes back into view, to the south.
-
-> wait until evening
-It is already evening.
 
 > time
 Day 1 of spring, year 1, 17:00 (evening).

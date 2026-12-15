@@ -487,6 +487,13 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 	if effect := b.residentConfront(listener, speaker); effect.kind != "" {
 		return effect
 	}
+	if b.checksInAfterLoss(speaker, listener, primary.Tick) {
+		if view, err := b.Observe(primary.Scope, speaker); err == nil {
+			if effect, failure := b.checkIn(view, listener); failure == nil {
+				return effect
+			}
+		}
+	}
 	for _, pair := range [][2]string{{speaker, listener}, {listener, speaker}} {
 		if pass, ok := b.residentPassRumor(pair[0], pair[1], primary.Tick); ok {
 			x := Exchange{Statement: SpeechLine{Topic: pass.Witness, Intent: passRumorIntent, Tone: "plain", Source: pass.SourceSequence}, Reply: b.rumorReplyFor(pass.Witness)}

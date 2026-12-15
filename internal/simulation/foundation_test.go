@@ -30,58 +30,68 @@ func TestAnErrandIsTold(t *testing.T) {
 	}
 }
 
-// Someone the waiter knows stops a wait only by
-// coming right up to them, and the wait says who. A stranger still stops it
-// within three squares.
+// Even a passer the waiter is sure to notice need not end a wait.
 func TestWaitsPassPeopleYouKnow(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	b := c.town
-	if !b.sized() {
-		t.Fatal(b.ContentVersion)
-	}
-	someone := b.TownsfolkID(1)
-	moveTo(b, player, Placement{Cell: b.streetEnd()})
-	sharp := b.Entities[player]
-	sharp.Perception = maxPerception // Sharp enough to notice everyone passing (passing_by.go).
-	b.Entities[player] = sharp
-	at := b.Entities[player].Placement.Cell
-	far, near, beside := at, at, at
-	far.Y -= 6
-	near.Y -= 2
-	beside.Y--
-	stops := func(after Placement) (bool, string) {
-		was := *b
-		was.Entities = maps.Clone(b.Entities)
-		moveTo(&was, someone, Placement{Cell: far})
-		now := *b
-		now.Entities = maps.Clone(b.Entities)
-		moveTo(&now, someone, after)
-		scene, err := (State{Clock: c.clock, Town: &now}).Scene(c.scope, player)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return now.waitNoticed(&was, c.scope, player, nil, scene, b.now)
-	}
-	if ok, _ := stops(Placement{Cell: near}); !ok {
-		t.Fatal("a stranger walking up didn't stop the wait")
-	}
-	b.Entities[player] = func(e SpatialEntity) SpatialEntity {
-		e.KnownBefore = append(slices.Clone(e.KnownBefore), someone)
-		return e
-	}(b.Entities[player])
-	if ok, _ := stops(Placement{Cell: near}); ok {
-		t.Fatal("someone known passing by stopped the wait")
-	}
-	ok, why := stops(Placement{Cell: beside})
-	if !ok || why != " "+b.Entities[someone].Name+" passes close by." {
-		t.Fatalf("someone known passing beside you: %v %q", ok, why)
-	}
-	if stop := func() string {
-		_, s := b.continueWait(Proposal{Args: ActionArgs{Until: b.timeOfDay(b.now)}}, b.now, true, why)
-		return s
-	}(); !strings.HasPrefix(stop, "\nIt is ") {
-		t.Fatal("the hour waited for wasn't said", stop)
+	for _, size := range []string{TownVillage, TownTown, TownLarge} {
+		t.Run(size, func(t *testing.T) {
+			c, err := fullTown(TownSetup{Town: size, Given: []GivenPerson{{Key: "passer"}}}).NewCoordinator(Scope{"town", "main"}, 42)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b := c.town
+			someone := b.GivenID("passer")
+			at := b.streetEnd()
+			moveTo(b, player, Placement{Cell: at})
+			far, beside := at, at
+			far.Y -= 6
+			beside.Y--
+			moveTo(b, someone, Placement{Cell: beside})
+			before := *b
+			before.Entities = maps.Clone(b.Entities)
+			moveTo(&before, someone, Placement{Cell: far})
+			for _, rel := range []string{"stranger", "acquaintance", "family", "liked"} {
+				waiter := b.Entities[player]
+				waiter.Perception = maxPerception
+				waiter.KnownBefore = nil
+				if rel != "stranger" {
+					waiter.KnownBefore = []string{someone}
+				}
+				waiter.Partner = ""
+				waiter.Affection = nil
+				if rel == "family" {
+					waiter.Partner = someone
+				}
+				if rel == "liked" {
+					waiter.Affection = map[string]int{someone: likedLevel}
+				}
+				b.Entities[player], before.Entities[player] = waiter, waiter
+				scene, err := (State{Clock: c.clock, Town: b}).Scene(c.scope, player)
+				if err != nil {
+					t.Fatal(err)
+				}
+				stop, why := b.waitNoticed(&before, c.scope, player, nil, scene, b.now)
+				if rel == "stranger" || rel == "acquaintance" {
+					if stop || why != "" {
+						t.Fatalf("%s stopped wait: %q", rel, why)
+					}
+					for _, kind := range []string{"actors_conversed", CameToSee, "officer_came"} {
+						events := []Event{{Kind: kind, ActorID: someone, Payload: EventPayload{Target: player}}}
+						if ok, _ := b.waitNoticed(&before, c.scope, player, events, scene, b.now); !ok {
+							t.Fatalf("%s did not stop wait for %s", kind, rel)
+						}
+					}
+					continue
+				}
+				if !stop || why != " "+b.Entities[someone].Name+" passes close by." {
+					t.Fatalf("%s passing beside you: %v %q", rel, stop, why)
+				}
+				_, line := b.continueWait(Proposal{Args: ActionArgs{Until: b.timeOfDay(b.now)}}, b.now, true, why)
+				if !strings.HasPrefix(line, "\nIt is ") {
+					t.Fatal("the hour waited for wasn't said", line)
+				}
+			}
+		})
 	}
 }
 

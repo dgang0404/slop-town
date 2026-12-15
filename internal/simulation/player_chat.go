@@ -75,13 +75,13 @@ func (b *Town) openPlayerChat(scope Scope, id, other string, tick int64) spatial
 	} else if b.hasNewsFor(scope, id, other) {
 		effect.payload.Verdict = seekForNews
 		effect.payload.Body = b.fillPhrase("chat-news", "{name} comes over. “Have you heard what happened?”", vars)
-	} else if b.warm(id) {
+	} else if b.warm(id) || b.checksInAfterLoss(id, other, tick) {
 		// Leave the question open so respondLine offers the player's answer.
 		effect.kind = "actors_conversed"
 		effect.payload.Dialogue = Exchange{Words: b.checkInWords(), Question: checkInQuestion, Open: true}
 		vars["words"] = effect.payload.Dialogue.Words
 	} else {
-		vars["words"] = b.greetWords()
+		vars["words"] = b.lossGreeting(id, other, b.greetWords())
 	}
 	if effect.payload.Body == "" {
 		effect.payload.Verdict = seekForChat

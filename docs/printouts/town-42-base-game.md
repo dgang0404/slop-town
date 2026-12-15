@@ -4,14 +4,14 @@
 
 The base game, with no mod, in a large town of 159 people: the town's routines, errands, talk and hobbies, and the narrator telling the player's story. Nobody dies. **Played again live on 13 December 2026**, when new games became large towns (the owner's decision: real games have 150 people or more). Before, this printout was the seed-42 village of 10.
 
-On the first morning the player, Oskar Novak, greets the porter, looks in the bakery's cupboard and waters the dry mint planter. A shop assistant at the bakery, Hassan Bianchi, takes the egg question in good part ("Odd or not, they're lovely. I could eat one now."). Waiting until noon on Honeysuckle Row, 55 people pass the bakery, told in one line with the list below it. The player walks to the café on Hollyhock Lane, where the waiter Mira Murphy has seen her colleague out and about. Back at the bakery the mint has new leaves by one o'clock. The player harvests a sprig and gives it to the clerk, who passes on that the baker checked in on the porter, who said she was having a hard time. Evening comes with the street still busy, then home, sleep, and the player wakes hungry, takes a bacon egg from the laying coop and eats it.
+On the first morning the player, Oskar Novak, greets the porter, looks in the bakery's cupboard and waters the dry mint planter. A shop assistant at the bakery, Hassan Bianchi, takes the egg question in good part ("Odd or not, they're lovely. I could eat one now."). On Honeysuckle Row, Oskar notices 54 people while waiting until noon. At the fishmonger's, Aisha Mensah tells him about a hand of poker. Back on the street, he spots Lina Rossi and walks over to say hello. A little later Imani Kowalski passes right beside him. Oskar greets Imani, picks a sprig of mint and gives it to the clerk. The clerk tells him how the porter is doing. Oskar goes home to sleep. In the morning he wakes hungry and eats a bacon egg from the coop.
 
 Three things were fixed while playing it, in the terminal (`cmd/sloptown`), and none changes any other printout:
-- **A long wait on a busy street.** It used to give each passer-by a line of their own, about fifty of them before noon. When more than eight people pass during one wait, they're now told in one line, "While you wait, you notice 55 people.", with each person listed once, where the first was noticed. Played live, only that line shows, with "Type “sights 1” for the full list". A printout shows the list.
+- **A long wait on a busy street.** It used to give each passer-by a line of their own, about fifty of them before noon. When more than eight people pass during one wait, they're now told in one line, "While you wait, you notice 54 people.", with each person listed once, where the first was noticed. Played live, only that line shows, with "Type “sights 1” for the full list". A printout shows the list.
 - **People coming and going.** When more than three people draw closer or move away in one turn, only those coming within about three squares are told. `look` tells the rest.
 - **New games.** `town -play` with no size and none of the practice options now makes a large town; `-town bakery` gives the practice bakery as before.
 
-Found while playing, not yet fixed:
+Earlier findings from the first playthrough
 - **The story.** At five in the afternoon, "story" says only "The morning passed quietly on the street", after the bakery, the café, talk and the mint. The next day it says "Nothing much has happened today."
 - **The laying coop.** One coop on the main street holds 171 eggs in ten kinds for the whole town, so the street lists each kind.
 - **Going home.** "You head home." comes twice, the second time as "You head home to your house."
@@ -414,71 +414,77 @@ You reach the mint planter.
 
 You find the mint planter damp, a brass watering spout over the soil. Bartholomew Kim moves farther away. Pablo Nakamura moves farther away. Ana Blackwood draws closer.
 
-> go into the café
-You can go into the bakery or a shop on the street, out to the street, or home.
+> go into the fishmonger's
+
+You walk toward the fishmonger's.
+On the way you notice 3 people.
+  • Fatima Rossi to the south, a familiar face (Mei Rossi's child).
+  • Kai Sato to the south, a familiar face.
+  • Felipe Johansson to the southwest, a familiar face.
+You go into the fishmonger's.
+  • To the east: a table, Aisha Mensah, Sven Achterberg, and Zara Bianchi.
 
 > look
-You are on Honeysuckle Row.
-The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats.
-  • Inside the bakery: the bakery phone, the prep bench, Wei Bianchi, Xiomara Achterberg, Julia Achterberg, Elena Achterberg, Oluwaseun Garcia, and Hassan Bianchi.
-  • To the southwest: the clerk (at the table), the guest (at the table), and the closed Jensen door.
-  • To the east: the open painted door.
-  • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
-  • To the south: the open painted food basket, the open laying coop, the street phone, Mira Osei, Samuel Garcia, Mei Rossi, Bartholomew Kim, Pablo Nakamura, Soraya Reyes, Ana Blackwood, and Tomas Abebe.
-  • To the west: the damp mint planter.
-  • Beside you: the baker and the porter.
-  • In the painted food basket: the carrot.
-  • Wei Bianchi's eyes have brightened.
-  • Mei Rossi's eyes have brightened.
-  • In the bakery doorway: Rahul Lindqvist.
-  • Familiar faces: the clerk, the guest, the baker, the porter, Wei Bianchi (the chandler at the chandler's), Mira Osei, Samuel Garcia (married to Grace Garcia, a man), Mei Rossi (married to Alma Rossi, a woman), Bartholomew Kim, Xiomara Achterberg (a shop assistant at the bakery), Pablo Nakamura (the postmaster at the post office), Julia Achterberg (the confectioner at the sweet shop), Soraya Reyes (the carpenter at the carpenter's workshop), Rahul Lindqvist (the police constable at the police station), Elena Achterberg (Xiomara Achterberg's child), Ana Blackwood (the librarian at the library), Tomas Abebe (the confectioner at the sweet shop), Oluwaseun Garcia (the bookseller at the bookshop), and Hassan Bianchi (a shop assistant at the bakery).
+You are in the fishmonger's.
+  • To the east: the table, Aisha Mensah, Sven Achterberg, and Zara Bianchi.
+  • Familiar faces: Aisha Mensah (the fishmonger at the fishmonger's), Sven Achterberg (the fishmonger at the fishmonger's), and Zara Bianchi (the fishmonger at the fishmonger's).
 
-. .                 #  ?  .
-y @1                /2 *4 T
-. T                 #  ?  .
-3 .                 ?  ?  ?
-+ .                 ?  ?  ?
-? 5                 ?  ?  ?
-? .                 ?  ?  ?
-? .                 ?  ?  ?
-? .                 ?  ?  ?
-? 6                 ?  ?  ?
-? .                 ?  ?  ?
-? .                 ?  ?  ?
-? .                 ?  ?  ?
-? 7                 ?  ?  ?
-? ****************c ?  ?  ?
-? c*8               ?  ?  ?
-Who's who: 1 the baker and the porter · 2 Rahul Lindqvist · 3 the clerk and the guest, sitting at the table · 4 Wei Bianchi, Xiomara Achterberg, Julia Achterberg, Elena Achterberg, Oluwaseun Garcia, and Hassan Bianchi · 5 Bartholomew Kim · 6 Ana Blackwood · 7 Pablo Nakamura · 8 Mira Osei, Samuel Garcia, Mei Rossi, Soraya Reyes, and Tomas Abebe
+? # #  ? ?
+# @ *1 . #
+# . .  . #
+? # #  # ?
+Who's who: 1 Aisha Mensah, Sven Achterberg, and Zara Bianchi
 
-> hi Mira Murphy
-You can't see that from here.
+> hi Aisha Mensah
 
-> talk to Mira Murphy
-You can't see that from here.
+You say, “Hi.” Aisha Mensah replies, “Well, look who it is! Good to see you again. Have you heard? At 7:41, I played poker with Zara Bianchi and Sven Achterberg.”
 
-> 4
-I don't understand that command. Type help for commands.
+> talk to Aisha Mensah
+What do you say?
+  1. Hello.
+  2. How are you holding up?
+  3. What have you seen around here?
+  4. Is there anything I can help you with?
+  5. You played poker with Zara Bianchi and Sven Achterberg?
+  6. Have you had a chance to talk with anyone lately?
+  7. What have you heard from other people?
+  8. What sounds have you heard lately?
+  9. You can write to me at Box 1, Town Post.
+  10. You can reach me on 101 at the street phone.
+  11. Make up: “The clerk told me he saw you sit down.”
+  12. Isn't it odd, a cow laying a meatball egg?
+Enter a number, or type cancel or another command to move on.
 
-> 2
-I don't understand that command. Type help for commands.
+> 3
+
+You ask, “What have you seen around here?” Aisha Mensah replies, “I saw Zara Bianchi out and about.”
+  1. Is there anything I can help you with?
+  2. You saw Zara Bianchi out and about?
+  3. You played poker with Zara Bianchi and Sven Achterberg?
 
 > cancel
 Cancelled.
 
 > go out to the street
-You are already in the street.
 
-> wait until afternoon
+You go out onto the street.
+  • To the north: the baker, the porter, Kai Sato, and Elena Achterberg.
+  • To the south: Mei Rossi, Soraya Reyes, Lucia Thistlewood, Tomas Abebe, and Fatima Rossi.
+  • Mei Rossi's eyes have brightened.
+  • Beside you: Felipe Johansson.
+  • Familiar face: Lucia Thistlewood (walking out with Mei Lopez, a woman).
+
+> travel to the bakery
+
+You make your way there.
+You notice Malik Kim to the south, a familiar face (Kwame Kim's child).
+  • Inside the bakery: Wei Bianchi, Kai Sato, Xiomara Achterberg, Julia Achterberg, Oluwaseun Garcia, and Hassan Bianchi.
+  • Elena Achterberg moves farther away.
+
+> wait 82
 
 You wait.
-While you wait, you notice 32 people.
-  • Fatima Rossi to the south, a familiar face (Mei Rossi's child).
-  • Ana Blackwood comes back into view, to the south.
-  • Kai Sato to the south, a familiar face.
-  • Felipe Johansson to the south, a familiar face.
-  • Lucia Thistlewood to the south, a familiar face (walking out with Mei Lopez, a woman).
-  • Malik Kim to the south, a familiar face (Kwame Kim's child).
+While you wait, you notice 22 people.
   • Saffron Farah to the south, a familiar face (married to Alma Farah, a trans man).
   • Sofia Bianchi to the south, a familiar face (Wei Bianchi's child).
   • Sven Achterberg comes back into view, to the south.
@@ -501,39 +507,86 @@ While you wait, you notice 32 people.
   • Ahmed Thistlewood to the south, a familiar face (married to Wei Thistlewood, a trans man).
   • Rahul Farah to the south, a familiar face (Arjun Farah's child).
   • Hassan Featherstone to the south, a familiar face (Nora Featherstone's child).
-  • Mei Lopez comes back into view, inside the bakery.
-  • Omar Kowalski comes back into view, to the south.
-  • Aisha Mendoza comes back into view, to the south.
-  • Rosa Wong comes back into view, to the south.
-  • To the south: Jonas Garcia carrying a box of nails.
-  • Familiar face: Jonas Garcia (the blacksmith at the smithy).
-It is afternoon now. Cloud as flat and white as a sheet of paper. Everything on Honeysuckle Row looks drawn in pencil. Someone's blossom has come down like confetti after a wedding nobody saw. The mint planter is now putting out new leaves.
-  • Inside the bakery: the baker, the porter, Ahmed Thistlewood, Hassan Featherstone, Rahul Farah, and Luis Moreau.
-  • In the bakery doorway: Xiomara Achterberg and Hassan Bianchi.
-  • To the south: Julia Achterberg.
-  • Wei Thistlewood goes out of sight.
+Honeysuckle Row smells of warm stone and somebody's lunch.
+  • Inside the bakery: the baker, the porter, Noah Lindqvist, and Luis Moreau.
+  • In the bakery doorway: Ahmed Thistlewood.
+  • Beside you: Wei Thistlewood.
+  • Mei Rossi goes out of sight.
+  • Nadia Adeyemi goes out of sight.
 
 > time
-Day 1 of spring, year 1, 13:00 (afternoon).
+Day 1 of spring, year 1, 12:46 (around noon).
+
+> look
+You are on Honeysuckle Row.
+Honeysuckle Row smells of warm stone and somebody's lunch.
+  • Inside the bakery: the bakery phone, the baker, the porter, the prep bench, Noah Lindqvist, Xiomara Achterberg, Julia Achterberg, Luis Moreau, and Hassan Bianchi.
+  • To the southwest: the clerk (at the table), the guest (at the table), and the closed Jensen door.
+  • To the east: the open painted door.
+  • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
+  • To the south: the open painted food basket, the open laying coop, the street phone, Lina Rossi, Tariq Bianchi, Ruth Torres, Anya Rossi, Hassan Featherstone, Mateo Farah, Rahul Farah, Fatima Rossi, and Lucia Reyes.
+  • To the west: the mint planter with new leaves.
+  • In the painted food basket: the carrot.
+  • In the bakery doorway: Ahmed Thistlewood.
+  • Beside you: Wei Thistlewood.
+  • Familiar faces: the clerk, the guest, the baker, the porter, Lina Rossi (the police constable at the police station), Noah Lindqvist, Tariq Bianchi (Wei Bianchi's child), Ruth Torres, Ahmed Thistlewood (married to Wei Thistlewood, a trans man), Xiomara Achterberg (a shop assistant at the bakery), Anya Rossi (Mei Rossi's child), Julia Achterberg (the confectioner at the sweet shop), Hassan Featherstone (Nora Featherstone's child), Mateo Farah (Arjun Farah's child), Rahul Farah (Arjun Farah's child), Luis Moreau (the chandler at the chandler's), Wei Thistlewood (the blacksmith at the smithy), Fatima Rossi (Mei Rossi's child), Lucia Reyes (Clara Reyes's child), and Hassan Bianchi (a shop assistant at the bakery).
+
+. .                  #  ?  .
+Y @1                 /2 4* T
+. T                  #  ?  .
+3 .                  ?  ?  ?
++ .                  ?  ?  ?
+? 5                  ?  ?  ?
+? 6                  ?  ?  ?
+? .                  ?  ?  ?
+? 7                  ?  ?  ?
+? .                  ?  ?  ?
+? .                  ?  ?  ?
+? .                  ?  ?  ?
+? .                  ?  ?  ?
+? 8                  ?  ?  ?
+? ****************c9 ?  ?  ?
+? c*aa               ?  ?  ?
+Who's who: 1 Wei Thistlewood · 2 Ahmed Thistlewood · 3 the clerk and the guest, sitting at the table · 4 the baker, the porter, Noah Lindqvist, Xiomara Achterberg, Julia Achterberg, Luis Moreau, and Hassan Bianchi · 5 Mateo Farah and Rahul Farah · 6 Anya Rossi · 7 Ruth Torres and Hassan Featherstone · 8 Lina Rossi · 9 Tariq Bianchi
+
+> walk to Lina Rossi
+
+You walk toward Lina Rossi.
+  • Familiar face: Jonas Garcia (the blacksmith at the smithy).
+You reach Lina Rossi. Lina Rossi looks up and sees it's you.
+
+> hi Lina Rossi
+
+You say, “Hi.” Lina Rossi grins. “Well, look who it is! Good to see you again. Have you heard? At 12:19, I heard a knock.”
+
+> time
+Day 1 of spring, year 1, 12:56 (around noon).
 
 > travel to the bakery
-You are already there.
 
-> walk to the mint planter
-You are already within reach of the mint planter.
+You make your way there.
+Cloud as flat and white as a sheet of paper. Everything on Honeysuckle Row looks drawn in pencil. Someone's blossom has come down like confetti after a wedding nobody saw.
+  • In the bakery doorway: the baker, the porter, and Mei Lopez.
+  • Inside the bakery: Ahmed Thistlewood, Hassan Featherstone, Rahul Farah, and Luis Moreau.
+  • Beside you: Xiomara Achterberg.
+You notice Ahmed Featherstone to the south, a familiar face (Rosa Featherstone's child).
+  • Beside you: Hassan Bianchi.
+
+> time
+Day 1 of spring, year 1, 13:01 (afternoon).
 
 > examine the mint planter
 
 You find the mint planter putting out new leaves, a brass watering spout over the soil.
-  • In the bakery doorway: the baker, the porter, Mei Lopez, and Ahmed Thistlewood.
-  • Beside you: Xiomara Achterberg and Hassan Bianchi.
-  • You notice Ahmed Featherstone to the south, a familiar face (Rosa Featherstone's child).
+  • Beside you: the baker, the porter, and Mei Lopez.
+  • To the south: Xiomara Achterberg and Hassan Bianchi.
+  • Jonas Garcia comes back into view, to the south.
+  • Aisha Mendoza goes out of sight.
 
-> wait an hour
+> wait 29
 
 You wait.
-While you wait, you notice 29 people.
-  • Jonas Garcia comes back into view, to the south.
+While you wait, you notice 13 people.
   • Kwame Kim comes back into view, to the south.
   • Kai Lindqvist to the south, a familiar face (Dev Lindqvist's child).
   • Mira Bianchi to the south, a familiar face (walking out with Xiomara Popescu, a man).
@@ -547,6 +600,23 @@ While you wait, you notice 29 people.
   • Lina Rossi comes back into view, to the south.
   • Ruth Reyes comes back into view, to the south.
   • Oluwaseun Garcia comes back into view, to the south.
+  • Beside you: Isolde Reyes and Imani Kowalski.
+  • Inside the bakery: Anya Rossi and Oluwaseun Bianchi.
+  • To the south: Hassan Featherstone.
+  • Kai Lindqvist draws closer.
+  • Lina Rossi goes out of sight.
+
+> hi Imani Kowalski
+
+You say, “Hi.” Imani Kowalski nods. “Good to see you again.”
+
+> time
+Day 1 of spring, year 1, 13:32 (afternoon).
+
+> wait 28
+
+You wait.
+While you wait, you notice 16 people.
   • Soraya Reyes comes back into view, to the south.
   • Dev Moreau comes back into view, to the south.
   • Elena Zielinski comes back into view, to the south.
@@ -560,44 +630,46 @@ While you wait, you notice 29 people.
   • Grace Garcia comes back into view, to the south.
   • Ingrid Delacroix comes back into view, inside the bakery.
   • Yuki Mendoza comes back into view, to the south.
+  • Lina Rossi comes back into view, to the south.
   • Ivan Garcia to the south, a familiar face (the chandler at the chandler's).
   • Marcus Sato to the south, a familiar face (Anouk Sato's child).
-  • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: Isolde Reyes, Julia Achterberg, Oluwaseun Bianchi, Maya Featherstone, and Oluwaseun Garcia.
+  • Inside the bakery: Isolde Reyes, Julia Achterberg, Maya Featherstone, and Oluwaseun Garcia.
+  • To the south: Anya Rossi.
   • Soraya Reyes moves farther away.
-  • Beside you: Anouk Lindqvist.
+  • In the bakery doorway: Anouk Lindqvist.
   • Ivan Garcia draws closer.
   • Isolde Adeyemi draws closer.
-  • Anya Rossi goes out of sight.
 
 > examine the mint planter
 
 You find the mint planter putting out new leaves, a brass watering spout over the soil.
+  • In the bakery doorway: the baker and the porter.
+  • Beside you: Anouk Lindqvist.
+  • Ivan Garcia draws closer.
+  • Isolde Adeyemi moves farther away.
+  • Anya Rossi goes out of sight.
+
+> harvest the mint planter
+
+You harvest a mint sprig from the mint planter. The mint planter is now cut back to short stems.
   • Inside the bakery: the baker and the porter.
   • To the south: Anouk Lindqvist.
   • Ivan Garcia draws closer.
   • Isolde Adeyemi moves farther away.
 
-> harvest the mint planter
-
-You harvest a mint sprig from the mint planter. The mint planter is now cut back to short stems.
-  • Lina Rossi comes back into view, to the south.
-  • Anouk Lindqvist moves farther away.
-  • Ivan Garcia draws closer.
-  • You notice Maya Kaur to the south, a familiar face (married to Marcus Kaur, a trans woman).
-  • Isolde Adeyemi moves farther away.
-
 > walk to the clerk
 
 You walk toward the clerk.
+You notice Maya Kaur to the south, a familiar face (married to Marcus Kaur, a trans woman).
 You reach the clerk. The clerk looks up and sees it's you. Lina Rossi draws closer.
-  • To the north: Isolde Reyes.
+  • To the north: Ivan Garcia.
   • Maya Kaur draws closer.
 
 > give the mint sprig to the clerk
 
-You give the mint sprig to the clerk. Isolde Reyes draws closer.
-  • Rahul Lindqvist comes back into view, to the south.
+You give the mint sprig to the clerk.
+  • Isolde Reyes comes back into view, to the north.
+  • Ivan Garcia goes out of sight.
 
 > tasks
 Nobody has asked you for anything.
@@ -608,14 +680,15 @@ What do you say?
   2. How are you holding up?
   3. What have you seen around here?
   4. Is there anything I can help you with?
-  5. I saw Tomas Abebe and Mei Rossi playing football.
-  6. Have you had a chance to talk with anyone lately?
-  7. What have you heard from other people?
-  8. What sounds have you heard lately?
-  9. You can write to me at Box 1, Town Post.
-  10. You can reach me on 101 at the street phone.
-  11. Make up: “The guest told me he saw you sit down.”
+  5. Lina Rossi told me she heard a knock.
+  6. I saw Tomas Abebe and Mei Rossi playing football.
+  7. Have you had a chance to talk with anyone lately?
+  8. What have you heard from other people?
+  9. What sounds have you heard lately?
+  10. You can write to me at Box 1, Town Post.
+  11. You can reach me on 101 at the street phone.
   12. Isn't it odd, a cow laying a meatball egg?
+  13. Tell them about…
 Enter a number, or type cancel or another command to move on.
 
 > 3
@@ -623,7 +696,7 @@ Enter a number, or type cancel or another command to move on.
 You ask, “What have you seen around here?” The clerk replies, “I heard the baker check in on the porter. She said she was having a hard time.”
   1. Is there anything I can help you with?
   2. So you heard the baker check in on the porter?
-  3. I saw Tomas Abebe and Mei Rossi playing football.
+  3. Lina Rossi told me she heard a knock.
 
 > cancel
 Cancelled.
@@ -632,12 +705,12 @@ Cancelled.
 
 You wait.
 While you wait, you notice 57 people.
-  • Oskar Haddad comes back into view, to the south.
+  • Oskar Haddad to the south, a familiar face.
+  • Rahul Lindqvist comes back into view, to the south.
   • Oluwaseun Abebe to the south, a familiar face (Tomas Abebe's child).
   • Saffron Johansson to the south, a familiar face.
   • Wei Zielinski to the south, a familiar face (Tomas Zielinski's child).
   • Isolde Farah to the south, a familiar face (Alma Farah's child).
-  • Rahul Lindqvist comes back into view, to the north.
   • Clara Reyes to the south, a familiar face (married to Soraya Reyes, a trans woman).
   • Maya Kaur comes back into view, to the north.
   • Kofi Kaur comes back into view, to the south.
@@ -701,7 +774,7 @@ It is evening now. Dusk on Honeysuckle Row. One by one the windows turn yellow.
 Day 1 of spring, year 1, 17:00 (evening).
 
 > story
-The day so far: I spoke with the porter. I watered a plant. I spoke with the clerk. I spoke with Hassan Bianchi. I gathered a sprig. I gave the clerk a gift.
+The day so far: I spoke with the porter. I spoke with the clerk. I spoke with Hassan Bianchi. I spoke with Aisha Mensah. I spoke with Lina Rossi. I spoke with Imani Kowalski.
 
 > wait until late evening
 
@@ -765,7 +838,7 @@ C . ? ? ?
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I spoke with the porter. I watered a plant. I spoke with the clerk. I spoke with Hassan Bianchi. I gathered a sprig. I gave the clerk a gift.
+Looking back on the day: I spoke with the porter. I spoke with the clerk. I spoke with Hassan Bianchi. I spoke with Aisha Mensah. I spoke with Lina Rossi. I spoke with Imani Kowalski.
 You wake up. You slept well.
 
 > time

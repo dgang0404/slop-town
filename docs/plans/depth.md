@@ -1370,6 +1370,23 @@ Reading the seed-42 watching printout: while the player waited on the street, �
 
 **The owner's answer (15 December 2026):** the same rule as big towns, in every size of town. Someone passing by stops a wait only if they're family or someone the player likes. Anyone who speaks to the player or comes up to them still stops it.
 
+### Waits on the street, 15 December 2026
+
+The same rule now holds from a village to a large town. You can notice someone passing and keep waiting. A relative or someone you like can still catch your eye and stop the wait. Officers on patrol follow the same rule. A visit, a word meant for you or someone coming into your home still stops it.
+
+The tests cover strangers, people known by sight, family and friends, as well as a visit and a call from an officer. I replayed all 18 scripts. The 15 printouts below were recorded again.
+
+- Seed 3, the master. A shorter wait catches Julia before she goes inside.
+- Seed 15, calling and joining the law. The visitor’s words and the opening of the station still matter.
+- Seed 28, overhearing, talking and the funeral. The player still hears the news, names Leila in the bookshop and sees Pablo laid to rest in the funeral story.
+- Seed 42, a fight, taken away, turning back time and the constable. Short waits put Lina within reach. In the culprit taken, Caspian is still named at the greengrocer’s.
+- Seed 42, football and magic. The game ends level. Short waits catch Rowan and Yuki.
+- Seed 42, the base game and large first day. These two scripts still sent the player to shops missing from this town. The player now visits the fishmonger’s and, on the first day route, the station. I read the whole base game. Oskar walks up to Lina, greets Imani beside the bakery, gives the clerk the mint and eats breakfast the next day.
+
+The ordinary day, euchre and shout for help matched as they were. A second replay matched all 18. Both smoke runs kept `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The first full run found the same long wait in the saved rewind test. I changed it to 23 minutes, as in the printout. The test passed on its own, then `go test -p 1 -timeout=90m ./...` passed.
+
+**Earlier checks at version 234**
+
 The full offline Go suite passed (simulation 2007 s). The Phase 0 check passed (simulation 1726 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 234; each changed only by those words.
 
 Also found reading seed-28 overhearing, for the owner: a body stays where it fell for days (Pablo Kim is still in the street on day 3). Nothing takes it away yet. A laying-out or funeral would be new behaviour, and it touches the windows-of-time idea (“a trail that goes cold after the funeral”), so it's left for the owner.
@@ -1498,7 +1515,23 @@ The owner asked that townsfolk not all eat and sleep at the same time and in the
 - **Breakfast habits.** Each person is an early riser, a regular eater, a late eater, or skips breakfast, drawn once by seed and nature. The minute varies day to day.
 - **Grief at a meal.** Whether grief weighs on someone at a meal is drawn each day. It's likelier early on and for raw or quiet grievers, and eases without ever ending. A raw griever bristles at company on a day it weighs.
 - **Shared grief.** Two people mourning the same person who eat together warm to each other.
-- **Proposed, not built:** grief softening someone or closing them off, as a counterpart to hardening. **The owner's answer (15 December 2026): yes, all three.** Grief can harden, soften (kinder and warmer after a loss) or close someone off (withdrawn), drawn by seed and each person's nature.
+- **Grief softening someone or closing them off.** **The owner's answer (15 December 2026): yes, all three.** Grief can harden, soften (kinder and warmer after a loss) or close someone off (withdrawn), drawn by seed and each person's nature.
+
+### How a loss can change someone (15 December 2026)
+
+When word of a death comes, the seed and each person’s warmth, nerves and ease with people shape how they change. The first shock and the way a family mourns still have their own rules.
+
+- Someone who hardens feels less of the next shock.
+- Someone who softens is quicker to warm to a visitor or a friendly word. They may offer comfort, ask how someone is or call on the family.
+- Someone who closes off starts fewer chats, turns down more invitations and stays home more often.
+
+The change can show in a greeting. It fades a step at a time at the person’s own pace. Another loss can deepen it. The same rules apply to the player, who still chooses what to say and where to go. Only `profile` shows the strength and time left.
+
+Tests checked the odds across 400 seeds, all three ways of changing, how they fade, saves and bad saves. A replay caught a greeting changing after the player picked it. The menu and the spoken line now agree. I checked the profile against a seed-28 save. All 18 scripts matched after I recorded the new greetings in seed 15 calling, seed 28 talking and seed 42 the culprit taken. I read the funeral through. The family still gathers and the story keeps Pablo’s burial.
+
+`go vet ./...`, `go test -p 1 -timeout=90m ./...` and the word catalog check passed. Both smoke runs kept `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Earlier checks at version 248**
 
 Two things the first full run found:
 - `TestADeathHitsEachPersonDifferently` failed. Only raw grievers still looked low at nine on the morning the body was found, because a shared breakfast had cheered the rest. Grief now weighs at every meal on the day a death comes to light, and comes and goes from the next day.

@@ -102,18 +102,30 @@ Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
 
 You wait.
   • Inside the confectionery: a confectionery phone and a prep bench.
-  • You notice the chef inside the confectionery, a familiar face.
-You notice Leila Kowalski to the south, a familiar face (the bookseller at the bookshop).
+While you wait, you notice 9 people.
+  • the chef inside the confectionery, a familiar face.
+  • Leila Kowalski to the south, a familiar face (the bookseller at the bookshop).
+  • Ana Kim to the south, a familiar face (the police constable at the police station).
+  • Leopold Fischer to the south, a familiar face (the sexton at the graveyard).
+  • Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
+  • Pablo Kim to the south, a familiar face (the florist at the florist's).
+  • Oskar Dubois to the south, a familiar face.
+  • Maya Kim to the south, a familiar face (Pablo Kim's child).
+  • Samuel Kim to the south, a familiar face (Pablo Kim's child).
 Leila Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
-You notice Ana Kim to the south, a familiar face (the police constable at the police station).
 Ana Kim goes out of sight.
-You notice Leopold Fischer to the south, a familiar face (the sexton at the graveyard).
 Leopold Fischer goes out of sight.
 The chef has a small smile at the corners of their mouth.
-You notice Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
-You stop waiting. Noah Kim passes close by. Cloud as flat and white as a sheet of paper. Everything on Marmalade Row looks drawn in pencil. The painted door is now open.
-  • Inside the confectionery: the salesperson.
-  • Leila Kowalski moves farther away.
+Leila Kowalski goes out of sight.
+Noah Kim goes out of sight.
+Pablo Kim goes out of sight.
+Oskar Dubois goes out of sight.
+Samuel Kim goes out of sight.
+Maya Kim goes out of sight.
+Oskar Dubois goes out of sight.
+Pablo Kim goes out of sight.
+It is evening now. Fog has come in and taken the end of Marmalade Row away. Your footsteps sound close. The painted door is now open.
+  • Inside the confectionery: the salesperson and Maya Kim.
 
 > go home
 
@@ -129,10 +141,11 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the dresser.
 You lie down and go to sleep.
+Looking back on the day: Nothing happened all day.
 You wake up. You slept badly.
 
 > time
-Day 1 of spring, year 1, 16:10 (afternoon).
+Day 2 of spring, year 1, 1:06 (night).
 
 > wait until morning
 
@@ -149,7 +162,6 @@ You go out onto the street. Rain, light and patient. Umbrellas come out along Ma
   • To the northwest: the clerk (at the table) and the guest (at the table).
   • In the confectionery doorway: the chef and the salesperson.
   • To the south: Pablo Kim (lying still) and Leila Kowalski.
-  • Familiar face: Pablo Kim (the florist at the florist's).
 
 > look
 You are on the street.
@@ -314,25 +326,25 @@ Ana Kim carries Pablo Kim home, to be laid out. Word goes round: Pablo Kim's fun
 You wait.
 Ana Kim goes out of sight.
   • To the north: the chef and the salesperson.
-You notice Oskar Dubois to the south, a familiar face.
-You stop waiting. Oskar Dubois passes close by. A long grey afternoon. Lights have come on early along Marmalade Row.
-
-> wait until evening
-
-You wait.
+Oskar Dubois comes back into view, to the south.
   • To the north: the chef and the salesperson.
 Oskar Dubois goes out of sight.
 Oskar Dubois comes back into view, to the north.
-You stop waiting. Oskar Dubois passes close by.
+Oskar Dubois goes out of sight.
+It is evening now. The last of the light catches a weathervane above Marmalade Row and lets it go. Someone's blossom has come down like confetti after a wedding nobody saw.
+  • Leila Kowalski comes back into view, to the south.
+  • Leopold Fischer comes back into view, to the south.
 
 > wait 10
 
 You wait.
-Oskar Dubois goes out of sight.
+  • To the north: the chef and the salesperson.
+Leila Kowalski goes out of sight.
+Leopold Fischer goes out of sight.
 
 > look
 You are on the street.
-A long grey afternoon. Lights have come on early along Marmalade Row. You're hungry.
+The last of the light catches a weathervane above Marmalade Row and lets it go. Someone's blossom has come down like confetti after a wedding nobody saw. You're hungry.
   • To the northwest: the clerk (at the table), the guest (at the table), and the dry mint planter.
   • In the laying coop: a bacon egg, two roast duck eggs, five duck pancake eggs, two lamb chop eggs, and four lamb stew eggs.
   • To the south: the open wooden food stand and the open laying coop.
@@ -374,7 +386,7 @@ Looking back on the day: Word came that Pablo Kim had died. I saw Pablo Kim carr
 You wake up. You slept badly.
 
 > time
-Day 2 of spring, year 1, 23:56 (night).
+Day 3 of spring, year 1, 1:18 (night).
 
 > wait until morning
 
@@ -406,7 +418,6 @@ You knock on the Kim door. Noah Kim opens the door and lets you in. You are in P
   • To the southeast: an armchair.
   • Noah Kim's eyes have brightened.
   • Samuel Kim has a far-off look.
-  • Familiar faces: Maya Kim (Pablo Kim's child) and Samuel Kim (Pablo Kim's child).
 
 > walk to pablo kim
 
@@ -459,17 +470,18 @@ You take the copper kettle.
 
 You wait.
 Maya Kim comes back into view, to the north.
-You stop waiting. Maya Kim passes close by.
-
-> wait 60
-
-You wait.
 Maya Kim goes out of sight.
   • To the north: the chef and the salesperson.
 
 > wait 60
 
 You wait.
+
+> wait 60
+
+You wait.
+  • To the north: the chef and the salesperson.
+Marmalade Row smells of warm stone and somebody's lunch. Someone's blossom has come down like confetti after a wedding nobody saw.
 
 > go into the bookshop
 
@@ -498,7 +510,7 @@ Who's who: 1 Leila Kowalski
 You tell Leila Kowalski, “It was you, on the street, with the copper kettle.” It all fits at last. Leila Kowalski did it, in the street at the far end of Marmalade Row, with the copper kettle, because they had never forgiven Pablo Kim for an old quarrel. The town breathes out, and remembers Pablo Kim kindly.
 
 > story
-The day so far: Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. I worked out it was Leila Kowalski, and said so.
+The day so far: Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. Nothing happened all morning on the street. I worked out it was Leila Kowalski, and said so.
 
 > book
 The Book of a Life
@@ -507,7 +519,7 @@ A neighbour's days in a village of 12 on Marmalade Row, after Hamlet.
 Chapter 1 — The story begins
 
 Day 1 of spring, year 1
-Nothing happened all night at home.
+Nothing happened all day at home. Nothing happened all night at home.
 
 Chapter 2 — A death · Questions
 
@@ -517,14 +529,12 @@ Word came that Pablo Kim had died. I saw Pablo Kim carried home. Nothing happene
 Chapter 3 — The conscience caught · The truth named
 
 Day 3 of spring, year 1, so far
-Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. I worked out it was Leila Kowalski, and said so.
+Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. Nothing happened all morning on the street. I worked out it was Leila Kowalski, and said so.
 
 > wait 30
 
-You stop waiting. Ana Kim passes close by.
-
-> wait 30
-
+You wait.
+Ana Kim comes back into view, here.
 Ana Kim takes Leila Kowalski away to the police station. You stop waiting.
   • Leila Kowalski goes out of sight.
   • Ana Kim goes out of sight.
@@ -533,8 +543,12 @@ Ana Kim takes Leila Kowalski away to the police station. You stop waiting.
 
 You wait.
 
+> wait 30
+
+You wait.
+
 > story
-The day so far: Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. I worked out it was Leila Kowalski, and said so. I saw Leila Kowalski taken away.
+The day so far: Noah Kim let me into their home. I found the copper kettle, and it bore the mark of what had been done. Nothing happened all morning on the street. I worked out it was Leila Kowalski, and said so. I saw Leila Kowalski taken away.
 
 > quit
 ```

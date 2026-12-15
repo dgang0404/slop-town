@@ -2,17 +2,16 @@
 
 **Written after playing — summary and findings, not game output.**
 
-The first printout of a big town ([big-town plan, step 5](../plans/big-town.md)). `-town large` on seed 42 makes a town of 159 people: Honeysuckle Row and four side streets, with the bakery and fourteen other places of business. It runs the base game with no mod, on easy and in the tidy layout. It was played live: each command was chosen after reading the game's last answer, as fast as the game took them, with no aim of winning.
+The first printout of a big town ([big-town plan, step 5](../plans/big-town.md)). `-town large` on seed 42 makes a town of 159 people: Honeysuckle Row and four side streets, with the bakery and fifteen other places of business. It runs the base game with no mod, on easy and in the tidy layout. It was played live: each command was chosen after reading the game's last answer, as fast as the game took them, with no aim of winning.
 
-This is the third time it was played. The first time, at version 260, found five problems. The waits stopped every few minutes, walks were told square by square, the street went unnamed, door names could repeat and the journal was long-winded. Version 261 fixed them, and the second play found and fixed "go home" from inside a shop. It was played a third time at the old-save clean-up (11 December 2026), at version 269. Since the police station came, several jobs have changed hands: Elena Zielinski is now the optician and Clara Morales a newsagent, so the player talks with whoever works at the café and the tailor's that morning.
+The first three playthroughs shaped this script. The first time, at version 260, found five problems. The waits stopped every few minutes, walks were told square by square, the street went unnamed, door names could repeat and the journal was long-winded. Version 261 fixed them, and the second play found and fixed "go home" from inside a shop. It was played a third time at the old-save clean-up (11 December 2026), at version 269. Since the police station came, several jobs have changed hands: Elena Zielinski is now the optician and Clara Morales a newsagent, so the player talks with whoever works at the café and the tailor's that morning.
 
 **What happened.**
-- **Morning.** The player, Oskar Novak, starts by the bakery at 7:00. They walk to the café, from Honeysuckle Row onto Hollyhock Lane. The walk names only the people noticed on the way, most of them heading to work. The café is empty when they arrive: since days off came in (12 December 2026), its waiter Wei Bianchi has this day off, and the script now only looks around.
-- **Waiting.** The player waits in the café until 9:00. The hour's wait runs through without stopping.
-- **The tailor's.** The player walks straight from the café to the tailor's, stepping out of the café first. Three tailors are on shift there, as Sven Patel has the day off. Esther Chowdhury is "Doing all right, thank you."
-- **Home.** The player goes home straight from the tailor's, through the morning crowd.
-- **Evening and night.** They wait until late evening, then sleep, and wake at five past four.
-- **The journal** tells the day in about forty lines.
+- **Morning.** Oskar Novak waits by the bakery until eight, then walks to the police station on Hollyhock Lane. The desk is empty.
+- **Waiting.** An hour passes at the station. At 9:20 Oskar heads for the fishmonger's.
+- **At the fishmonger's.** Three people are there. Zara Bianchi says she's doing all right.
+- **Home.** Oskar walks home through the morning crowd, waits until late evening and sleeps badly. He wakes at five past four.
+- **The journal and the book** both recall the talk with Zara.
 
 **Fixed while playing.** One of the bakery's hands was "a apprentice at the bakery". A hand's role now takes "a" or "an" as it should (observation.go): "an apprentice at the bakery".
 
@@ -119,38 +118,6 @@ y @                 + ? ?
 ? c*                ? ? ?
 Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
 
-> go into the café
-You can go into the bakery or a shop on the street, out to the street, or home.
-
-> look
-You are on Honeysuckle Row.
-The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
-  • To the southwest: the clerk (at the table), the guest (at the table), and the closed Jensen door.
-  • To the east: a closed painted door.
-  • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
-  • To the south: an open painted food basket, an open laying coop, the porter, and a street phone.
-  • To the west: a dry mint planter.
-  • In the painted food basket: a carrot.
-  • Familiar faces: the clerk, the guest, and the porter.
-
-. .                 # ? ?
-y @                 + ? ?
-. T                 # ? ?
-1 2                 ? ? ?
-+ .                 ? ? ?
-? .                 ? ? ?
-? .                 ? ? ?
-? .                 ? ? ?
-? .                 ? ? ?
-? .                 ? ? ?
-? .                 ? ? ?
-? .                 ? ? ?
-? .                 ? ? ?
-? .                 ? ? ?
-? ****************c ? ? ?
-? c*                ? ? ?
-Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
-
 > wait until morning
 
 You wait.
@@ -185,43 +152,97 @@ It is morning now. Sun along Honeysuckle Row, low enough to come in under the sh
   • Oluwaseun Bianchi draws closer.
   • Fatima Garcia draws closer.
 
+> go into the police station
+
+You walk toward the police station.
+On the way you notice 2 people.
+  • Ingrid Kaur to the north, a familiar face.
+  • Rahul Chowdhury to the east, a familiar face.
+Sun along Hollyhock Lane, low enough to come in under the shop awnings.
+You go into the police station.
+  • To the east: a table.
+  • Beside you: a station phone.
+
+> look
+You are in the police station.
+  • To the east: the table.
+  • Beside you: the station phone.
+
+? #  # ? ?
+# @T * . #
+# .  . . #
+? #  # # ?
+
 > wait 60
 
 You wait.
-The baker is smiling.
-While you wait, you notice 14 people.
-  • Ingrid Kaur to the south, a familiar face.
-  • Rahul Chowdhury to the south, a familiar face.
-  • Dev Moreau to the south, a familiar face (the optician at the optician's).
-  • Ivan Delacroix to the south, a familiar face (the bookseller at the bookshop).
-  • Maya Osei comes back into view, to the south.
-  • Ama Featherstone to the south, a familiar face (Rosa Featherstone's child). Ama Featherstone's eyes have brightened.
-  • Pablo Sato to the south, a familiar face (the postmaster at the post office).
-  • Kenji Moreau to the south, a familiar face.
-  • Mira Reyes to the south, a familiar face (the postmaster at the post office).
-  • Oluwaseun Farah to the south, a familiar face (Arjun Farah's child). Oluwaseun Farah's eyes have brightened.
-  • Yuki Mendoza to the south, a familiar face (the librarian at the library).
-  • Grace Garcia to the south, a familiar face (the postmaster at the post office). Grace Garcia is smiling.
-  • Arjun Yilmaz to the south, a familiar face (the optician at the optician's).
-  • Elena Zielinski to the south, a familiar face (the optician at the optician's).
-  • Inside the bakery: the baker, the porter, Ama Featherstone, Oluwaseun Bianchi, and Kenji Moreau.
-  • Ingrid Kaur draws closer.
-  • In the bakery doorway: Rahul Chowdhury.
 
 > time
-Day 1 of spring, year 1, 9:00 (morning).
+Day 1 of spring, year 1, 9:20 (morning).
 
-> go into the tailor's
-You can go into the bakery or a shop on the street, out to the street, or home.
+> go into the fishmonger's
 
-> talk to Esther Chowdhury
-You can't see that from here.
+You go out onto the street.
+Sun along Honeysuckle Row, low enough to come in under the shop awnings. Ama Featherstone's eyes have brightened.
+  • Familiar faces: Ruth Dubois (walking out with Maya Osei, a woman), Xiomara Patel (walking out with Ravi Cohen, a trans man), and Ama Featherstone (Rosa Featherstone's child).
+You notice Wei Bianchi to the north, a familiar face (the chandler at the chandler's).
+Wei Bianchi's eyes have brightened.
+On the way you notice 4 people.
+  • Soraya Reyes to the north, a familiar face (the carpenter at the carpenter's workshop).
+  • Kenji Moreau to the north, a familiar face.
+  • Nadia Lindqvist to the north, a familiar face (married to Esther Lindqvist, a nonbinary person).
+  • Alma Farah to the southeast, a familiar face (married to Saffron Farah, a nonbinary person).
+You go into the fishmonger's.
+  • To the east: a table, Aisha Mensah, Sven Achterberg, and Zara Bianchi.
+
+> look
+You are in the fishmonger's.
+  • To the east: the table, Aisha Mensah, Sven Achterberg, and Zara Bianchi.
+  • Familiar faces: Aisha Mensah (the fishmonger at the fishmonger's), Sven Achterberg (the fishmonger at the fishmonger's), and Zara Bianchi (the fishmonger at the fishmonger's).
+
+? # #  ? ?
+# @ *1 . #
+# . .  . #
+? # #  # ?
+Who's who: 1 Aisha Mensah, Sven Achterberg, and Zara Bianchi
+
+> talk to Zara Bianchi
+What do you say?
+  1. Hello.
+  2. How are you holding up?
+  3. What have you seen around here?
+  4. Is there anything I can help you with?
+  5. Have you had a chance to talk with anyone lately?
+  6. What have you heard from other people?
+  7. What sounds have you heard lately?
+  8. You can write to me at Box 1, Town Post.
+  9. You can reach me on 101 at the street phone.
+  10. Make up: “The clerk told me he saw you sit down.”
+  11. Make up: “The guest told me he saw you sit down.”
+  12. Isn't it odd, a cow laying a meatball egg?
+Enter a number, or type cancel or another command to move on.
 
 > 2
-I don't understand that command. Type help for commands.
+
+You ask, “How are you holding up?” Zara Bianchi nods. “Doing all right, thank you.”
+  1. What have you seen around here?
+  2. Is there anything I can help you with?
+  3. Have you had a chance to talk with anyone lately?
+
+> cancel
+Cancelled.
 
 > go home
 
+You go out onto the street. Wei Bianchi's eyes have brightened.
+On the way you notice 3 people.
+  • Dev Shah to the north, a familiar face.
+  • Kofi Kaur to the south, a familiar face (the confectioner at the sweet shop).
+  • Rahul Lindqvist to the south, a familiar face (the police constable at the police station).
+Wei Bianchi's eyes have brightened.
+On the way you notice 2 people.
+  • Pablo Nakamura inside the bakery, a familiar face (the postmaster at the post office).
+  • Kofi Jensen to the south, a familiar face (the confectioner at the sweet shop).
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.
   • To the southeast: the armchair.
@@ -237,7 +258,7 @@ It is late evening now.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: The day passed quietly at home.
+Looking back on the day: I spoke with Zara Bianchi. The afternoon passed quietly at home. The evening passed quietly at home.
 You wake up. You slept badly.
 
 > time
@@ -255,34 +276,44 @@ I was on Honeysuckle Row. The pavements of Honeysuckle Row are still wet, and ho
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.
 I waited a while.
+I saw Zara Bianchi to the south.
+I waited a while.
 I heard Hassan Bianchi check in on Xiomara Achterberg. He said he felt fine.
 I waited a while.
 Sun along Honeysuckle Row, low enough to come in under the shop awnings.
+I walked toward the police station.
+I was on Hollyhock Lane. Sun along Hollyhock Lane, low enough to come in under the shop awnings.
+
+Chapter 2 — A familiar town
+
+I was in the police station. I went into the police station. I saw a table to the east. I saw a station phone here.
 I waited a while.
-I heard Rahul Chowdhury check in on Oluwaseun Bianchi. She said she felt fine.
-I waited a while.
-I noticed 38 people in passing.
-I waited a while.
+I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings.
+I was on Honeysuckle Row. Sun along Honeysuckle Row, low enough to come in under the shop awnings.
+I was in the fishmonger's. I went into the fishmonger's. I saw a table to the east.
+I asked Zara Bianchi, “How are you holding up?” Zara Bianchi replied, “Doing all right, thank you.”
+I was on Honeysuckle Row. I went out onto the street. Sun along Honeysuckle Row, low enough to come in under the shop awnings.
+I noticed 39 people in passing.
 I was in my living room. I headed home to my house. I saw the picture to the south. I saw the armchair to the southeast. I saw the closed pantry to the south. I saw the closed wardrobe in my bedroom.
 I waited a while.
 I wanted some company.
 I waited a while.
 I headed to bed.
 I waited a while.
-Looking back on the day: The day passed quietly at home. The night passed quietly at home.
+Looking back on the day: I spoke with Zara Bianchi. The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
 
-Chapter 2 — Day 2 of spring, year 1
+Chapter 3 — Day 2 of spring, year 1
 
 I waited a while.
 
 > book
 The Book of a Life
-A neighbour's days in a large town of 159 on Honeysuckle Row.
+A neighbour's days in a large town of 159 on Honeysuckle Row, after As You Like It.
 
-Chapter 1 — The story begins
+Chapter 1 — A familiar town
 
 Day 1 of spring, year 1
-The day passed quietly at home. The night passed quietly at home.
+I spoke with Zara Bianchi. The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
 
 > quit
 ```

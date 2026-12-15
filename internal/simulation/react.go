@@ -24,8 +24,7 @@ import "slices"
 //   - Bad news. When a death in town is found, everyone feels it: their mood
 //     drops a step, two if they liked the person, and to the bottom if they
 //     lived with them. Someone calm who didn't like them takes it in their
-//     stride. In a sized town, in a town with death, each death
-//     heard of softens the next (hardened.go).
+//     stride. Earlier losses can blunt the shock (hardened.go).
 //
 // In a sized town, the feelings are remembered (memories.go).
 
@@ -111,8 +110,8 @@ func (b *Town) reactionsTo(e Event) []reaction {
 			if b.hasDeathHits() {
 				steps = b.deathSteps(id, victim, home != nil && home.livesIn(id)) // Each person in their own way (death_hits.go).
 			}
-			steps = b.hardenedSteps(id, steps) // Hardened by earlier deaths (hardened.go).
-			if steps > 0 || b.hardens() {
+			steps = max(steps-p.Loss.level(hardened), 0)
+			if steps > 0 || b.hasLoss() {
 				out = append(out, reaction{who: id, feeling: feelLow, steps: steps, about: victim, kind: memoryDeath})
 			}
 		}
@@ -159,8 +158,8 @@ func (b *Town) react(r reaction) FeltChange {
 			}
 		}
 	}
-	if r.kind == memoryDeath && b.hardens() {
-		p.Hardened = min(p.Hardened+1, maxHardened)
+	if r.kind == memoryDeath && b.hasLoss() {
+		p.Loss = b.afterLoss(r.who, p)
 	}
 	b.Entities[r.who] = p
 	return felt

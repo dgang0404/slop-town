@@ -34,7 +34,7 @@ func TestTurnBackTimeSaved(t *testing.T) {
 	}
 	run("quit\n", "-second-table", "-town", "town", "-seed", "42", "-difficulty", "easy")
 	start := checkpointAtHead(t, path, scope)
-	out := run("wait until morning\nwait 40\nattack lina rossi\nattack lina rossi\nwait 30\nwait 30\nwait 30\nwait 30\nturn back time\n")
+	out := run("wait until morning\nwait 23\nattack lina rossi\nattack lina rossi\nwait 30\nwait 30\nwait 30\nwait 30\nturn back time\n")
 	if !strings.Contains(out, "takes hold of your arm") || !strings.Contains(out, "from the shelf. It grows warm in your hand") {
 		t.Fatal(out)
 	}

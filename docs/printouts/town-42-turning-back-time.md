@@ -84,14 +84,14 @@ Caspian Achterberg comes back into view, to the south. Caspian Achterberg has a 
 It is morning now. Sun along Honeysuckle Row, low enough to come in under the shop awnings. The painted door is now open.
   • Beside you: the baker and the porter.
 
-> wait 40
+> wait 23
 
 You wait.
 The baker is smiling.
   • Imani Kowalski goes out of sight.
 You notice Lina Rossi to the south, a familiar face.
-You stop waiting. Lina Rossi passes close by.
   • Inside the bakery: the baker and the porter.
+  • Lina Rossi draws closer.
   • Caspian Achterberg moves farther away.
 
 > attack lina rossi
@@ -118,9 +118,6 @@ Julia Achterberg takes hold of your arm. “That's enough of that. You're coming
 > wait 30
 
 You wait.
-
-> examine the brass hourglass
-You can't see that here.
 
 > turn back time
 

@@ -113,6 +113,7 @@ func (b *Town) acceptsHobby(listener, speaker, kind string) bool {
 	}
 	e := b.Entities[listener]
 	chance := 25 + 5*e.Warm + 2*e.Outgoing // 32 to 95, out of 100.
+	chance /= 1 + e.Loss.level(closedOff)
 	return int(seededSample(b.Seed, "hobby-join/"+listener+"/"+speaker+"/"+kind, uint64(townDay(b.now)))%100) < chance
 }
 

@@ -104,11 +104,11 @@ You reach Julia Murphy. Julia Murphy looks up and sees it's you.
 > time
 Day 1 of spring, year 1, 7:44 (early morning).
 
-> wait 30
+> wait 2
 
 You wait.
 You notice Lucia Johansson to the north, a familiar face (the cobbler at the cobbler's).
-You stop waiting. Lucia Johansson passes close by.
+Lucia Johansson draws closer.
 
 > look
 You are on the street.

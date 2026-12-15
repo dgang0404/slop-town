@@ -97,18 +97,30 @@ Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
 
 You wait.
   • Inside the confectionery: a confectionery phone and a prep bench.
-  • You notice the chef inside the confectionery, a familiar face.
-You notice Leila Kowalski to the south, a familiar face (the bookseller at the bookshop).
+While you wait, you notice 9 people.
+  • the chef inside the confectionery, a familiar face.
+  • Leila Kowalski to the south, a familiar face (the bookseller at the bookshop).
+  • Ana Kim to the south, a familiar face (the police constable at the police station).
+  • Leopold Fischer to the south, a familiar face (the sexton at the graveyard).
+  • Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
+  • Pablo Kim to the south, a familiar face (the florist at the florist's).
+  • Oskar Dubois to the south, a familiar face.
+  • Maya Kim to the south, a familiar face (Pablo Kim's child).
+  • Samuel Kim to the south, a familiar face (Pablo Kim's child).
 Leila Kowalski moves slowly through a set of practised forms, striking at the air, turning, and striking again.
-You notice Ana Kim to the south, a familiar face (the police constable at the police station).
 Ana Kim goes out of sight.
-You notice Leopold Fischer to the south, a familiar face (the sexton at the graveyard).
 Leopold Fischer goes out of sight.
 The chef has a small smile at the corners of their mouth.
-You notice Noah Kim to the south, a familiar face (Pablo Kim's child). Noah Kim's eyes have brightened.
-You stop waiting. Noah Kim passes close by. Cloud as flat and white as a sheet of paper. Everything on Marmalade Row looks drawn in pencil. The painted door is now open.
-  • Inside the confectionery: the salesperson.
-  • Leila Kowalski moves farther away.
+Leila Kowalski goes out of sight.
+Noah Kim goes out of sight.
+Pablo Kim goes out of sight.
+Oskar Dubois goes out of sight.
+Samuel Kim goes out of sight.
+Maya Kim goes out of sight.
+Oskar Dubois goes out of sight.
+Pablo Kim goes out of sight.
+It is evening now. Fog has come in and taken the end of Marmalade Row away. Your footsteps sound close. The painted door is now open.
+  • Inside the confectionery: the salesperson and Maya Kim.
 
 > go home
 
@@ -124,6 +136,7 @@ You see the bed in your bedroom.
 You are in your bedroom.
   • To the southeast: the dresser.
 You lie down and go to sleep.
+Looking back on the day: Nothing happened all day.
 You wake up. You slept badly.
 
 > wait until morning
@@ -204,9 +217,9 @@ Who's who: 1 Leopold Fischer
 
 You wait.
 Leopold Fischer goes out of sight.
-Leopold Fischer brings Pablo Kim into the graveyard. You stop waiting. Leopold Fischer passes close by.
+Leopold Fischer brings Pablo Kim into the graveyard.
   • To the east: Pablo Kim (laid out).
-  • Familiar face: Pablo Kim (the florist at the florist's).
+  • Beside you: Leopold Fischer.
 
 > wait 30
 
@@ -215,15 +228,15 @@ You wait.
 > wait 30
 
 You wait.
-You stop waiting. Ana Kim passes close by.
-
-> wait 30
-
-You wait.
-You stop waiting. Noah Kim passes close by. Noah Kim's face is set hard.
-  • You notice Maya Kim here, a familiar face (Pablo Kim's child).
-  • You notice Samuel Kim here, a familiar face (Pablo Kim's child).
+Ana Kim comes back into view, here.
+Noah Kim comes back into view, here. Noah Kim's face is set hard.
+  • Maya Kim comes back into view, here.
+  • Samuel Kim comes back into view, here.
   • Samuel Kim has a far-off look.
+
+> wait 30
+
+You wait.
 
 > look
 You are in the graveyard.
@@ -239,10 +252,6 @@ You're hungry.
 # .  . . #
 ? #  # # ?
 Who's who: 1 Noah Kim, Maya Kim, Ana Kim, Leopold Fischer, and Samuel Kim · 2 Pablo Kim, laid out
-
-> wait 30
-
-You wait.
 
 > wait 30
 

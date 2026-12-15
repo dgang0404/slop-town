@@ -89,7 +89,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		}
 	}
 	add(b.condoleLine(view.ObserverID, listener)) // A word of sympathy first (manners.go).
-	add(SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, b.greetWords())
+	add(SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, b.lossGreeting(view.ObserverID, listener, b.greetWords()))
 	add(checkInQuestion, b.checkInWords())
 	add(b.answerFirstLine(view, listener))
 	add(b.pickUpLine(view.ObserverID, listener))
@@ -628,6 +628,9 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			}
 		}
 		b.greetWithNews(&x, speaker, listener) // An outgoing person's news, unasked (manners.go).
+		if x.Reply == b.greetReply() || x.Reply == b.greetKnownReply() {
+			x.Reply = b.lossGreeting(listener, speaker, x.Reply)
+		}
 	case "notice":
 		x.Reply = b.noticeNoReply()
 		if view.hasTarget(line.Topic) {

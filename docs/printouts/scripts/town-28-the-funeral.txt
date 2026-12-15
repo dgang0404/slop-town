@@ -20,7 +20,6 @@ wait 30
 look
 wait 30
 wait 30
-wait 30
 look
 walk to the grave of pablo kim
 examine the grave of pablo kim

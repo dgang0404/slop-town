@@ -6,12 +6,10 @@ go into the police station
 talk to Julia Achterberg
 3
 go out
-wait until noon
+wait 9
 time
 talk to Lina Rossi
 3
-wait until noon
-wait until noon
 wait until noon
 wait until noon
 time

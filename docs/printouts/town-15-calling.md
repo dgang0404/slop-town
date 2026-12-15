@@ -195,7 +195,7 @@ You go into the police station.
 > talk to ivan walsh
 What do you say?
   1. I heard about Arjun. I'm sorry.
-  2. Hello.
+  2. Hello. I need a little quiet today.
   3. How are you holding up?
   4. What have you seen around here?
   5. What did you see last night?
@@ -221,11 +221,7 @@ Cancelled.
 > wait until evening
 
 You wait.
-You stop waiting. Ingrid Castillo passes close by.
-
-> wait until evening
-
-You wait.
+Ingrid Castillo comes back into view, here.
 You stop waiting. You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry about Arjun.” Ivan Walsh answers, “There's a lot to see to. But it's kind of you.”
 
 > wait until evening

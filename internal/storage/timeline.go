@@ -348,16 +348,16 @@ func TownGoal(path string, scope simulation.Scope, actor string) (string, error)
 	return town.GoalOf(actor), nil
 }
 
-// BakeryHardened returns how many deaths have hardened a saved character, for developer tools.
-func TownHardened(path string, scope simulation.Scope, actor string) (int, error) {
+// TownLossProfile returns a saved character's response to loss, for developer tools.
+func TownLossProfile(path string, scope simulation.Scope, actor string) (string, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
-		return 0, err
+		return "", err
 	}
 	if town == nil || town.Entities[actor].Kind != simulation.Actor {
-		return 0, fmt.Errorf("no saved actor %q", actor)
+		return "", fmt.Errorf("no saved actor %q", actor)
 	}
-	return town.HardenedOf(actor), nil
+	return town.LossProfile(actor), nil
 }
 
 // BakeryGriefWay returns how a saved character grieves, and whether it shows, for developer tools.
