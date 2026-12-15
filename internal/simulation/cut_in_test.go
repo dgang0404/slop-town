@@ -13,7 +13,8 @@ import (
 func TestCuttingInOnTheTable(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
+	midPlayer(c)
 	walkTo(t, c, South, South)
 	landed, lost := 0, 0
 	for c.clock.Tick() < 900 && (landed == 0 || lost == 0) {
@@ -36,6 +37,9 @@ func TestCuttingInOnTheTable(t *testing.T) {
 		next.now = c.clock.Tick() + 1
 		members := next.tableMembers(mustObserve(t, &next, player))
 		lands := next.cutInLands(player, speaker, append(slices.Clone(members), player))
+		// Being talked over irritates only someone ready enough to speak (cut_in.go).
+		irritates := next.readinessIn(speaker, append(slices.Clone(members), player)) >= next.irritatedFrom(speaker, player)
+		pre := c.town.Entities[speaker]
 		before := c.town.Entities[player].Embarrassed
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("cut-", c.clock.Tick()), ActionAskTable, ActionArgs{Speech: line}))
 		if r.Status != "accepted" {
@@ -58,25 +62,33 @@ func TestCuttingInOnTheTable(t *testing.T) {
 		speech := pages[len(pages)-1].Conversation
 		if lands {
 			landed++
+			t.Logf("landed on %s, who could be irritated: %v", speaker, irritates)
 			if !strings.Contains(r.Message, "The "+c.town.Entities[speaker].Name+" stops to let you speak.") {
 				t.Fatal(r.Message)
 			}
-			// Both people at the table are 6 or more, so being talked over irritates them.
-			// Six hours a step, longer for the focused and shorter for the calm.
-			if s := c.town.Entities[speaker]; s.Irritated == 0 || s.IrritatedFade != c.town.irritatedStepFor(s) {
-				t.Fatal(s.Irritated, s.IrritatedFade)
+			// Six hours a step, longer for the focused and shorter for the calm,
+			// with each person's own seeded lean, and half again in a low mood:
+			// the mood they were in when it was set, before or after this turn's.
+			// How many steps is each person's own (irritateSteps), and may be none.
+			s := c.town.Entities[speaker]
+			if s.Irritated > 0 && (!irritates || s.IrritatedFade != c.town.irritatedStepOf(speaker, pre) && s.IrritatedFade != c.town.irritatedStepOf(speaker, s)) {
+				t.Fatal(irritates, s.Irritated, s.IrritatedFade, c.town.irritatedStepOf(speaker, pre), s.Mood)
 			}
 			if speech.Lost || speech.CutInOn == "" {
 				t.Fatal(speech)
 			}
 		} else {
 			lost++
-			if !strings.Contains(r.Message, "talks over you, and nobody hears it.") || !strings.HasSuffix(r.Message, "Your face feels warm.") && !strings.HasSuffix(r.Message, "Your face burns.") {
-				t.Fatal(r.Message)
+			// Talked over, the player is embarrassed if introverted in the
+			// moment (feelTalkedOver), and then the message says so.
+			face := strings.HasSuffix(r.Message, "Your face feels warm.") || strings.HasSuffix(r.Message, "Your face burns.")
+			if !strings.Contains(r.Message, "talks over you, and nobody hears it.") || face != (c.town.Entities[player].Embarrassed > before) {
+				t.Fatal(r.Message, c.town.Entities[player].Embarrassed, before)
 			}
-			if c.town.Entities[player].Embarrassed != before+1 || !speech.Lost {
-				t.Fatal(c.town.Entities[player].Embarrassed, speech)
+			if !speech.Lost {
+				t.Fatal(speech)
 			}
+			t.Logf("lost to %s, embarrassed: %v", speaker, face)
 		}
 		if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 			t.Fatal(err)
@@ -90,12 +102,13 @@ func TestCuttingInOnTheTable(t *testing.T) {
 	}
 }
 
-// Cutting in is only on offer just after the table spoke, outside an
-// introverted moment, and in version 43 towns.
+// Cutting in is only on offer just after the table spoke, and outside an
+// introverted moment.
 func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
+	midPlayer(c)
 	walkTo(t, c, South, South)
 	b := c.town
 	members := b.tableMembers(mustObserve(t, b, player))
@@ -126,18 +139,15 @@ func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 	}
 	me.Embarrassed, me.EmbarrassedFade = 0, 0
 	b.Entities[player] = me
-	b.ContentVersion = tableWaysVersion
-	if got := intents(b.tableWays(player, members)); got[cutInIntent] != 0 {
-		t.Fatal(got)
-	}
-	b.ContentVersion = latestTableVersion
 	b.now = 0
 	if b.Notebooks[player] = saved; len(saved) == 0 {
 		delete(b.Notebooks, player)
 	}
 	// Irritation is checked in saves.
 	for _, damage := range []func(*SpatialEntity){
-		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, b.longestStep(*e, b.irritatedStep())+1 },
+		func(e *SpatialEntity) {
+			e.Irritated, e.IrritatedFade = 1, b.mostUnsettledStep(b.longestStep(*e, b.irritatedStep()))+1
+		},
 		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 4, 30 },
 		func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 0 },
 	} {
@@ -167,10 +177,6 @@ func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 		t.Fatal(err)
 	} else if _, err := RestoreTown(data, "town", c.clock); err != nil {
 		t.Fatal("rejected an irritated clerk: ", err)
-	}
-	ok.ContentVersion = tableWaysVersion
-	if restores(t, &ok, c) {
-		t.Fatal("an older town kept irritation")
 	}
 }
 

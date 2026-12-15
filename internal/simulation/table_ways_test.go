@@ -16,33 +16,32 @@ func intents(choices []DialogueChoice) map[string]int {
 
 // The player starts in the middle of the scale, where the table offers its
 // ordinary questions. Older towns keep a player without a level.
-func TestThePlayerStartsMidScale(t *testing.T) {
+// In a full town the player's outgoing level starts where the seed put it
+// (role nudges included), and a save that moved it is refused.
+func TestThePlayerStartsWhereTheSeedPutThem(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
-	if b.ContentVersion != latestTableVersion || b.Entities[player].Outgoing != middleOutgoing {
-		t.Fatal(b.ContentVersion, b.Entities[player].Outgoing)
+	me := b.Entities[player]
+	if me.OutgoingStart == 0 || me.Outgoing != me.OutgoingStart+me.Grown {
+		t.Fatal(me.Outgoing, me.OutgoingStart, me.Grown)
 	}
 	walkTo(t, c, South, South)
 	choices, err := c.TableChoices(player)
-	if err != nil || len(choices) != len(tableQuestions) || intents(choices)["ask"] != 4 {
+	if err != nil || intents(choices)["ask"] != len(tableQuestions) {
 		t.Fatal(choices, err)
 	}
 	b = c.town // Each turn commits a new state.
-	// Among the two strangers at the table, the player is at 4: the middle.
-	if got := b.readinessIn(player, append(b.tableMembers(mustObserve(t, b, player)), player)); got != middleOutgoing-1 {
-		t.Fatal(got)
+	// Among two strangers at the table, the player is a step less ready than their level.
+	me = b.Entities[player]
+	if got := b.readinessIn(player, append(b.tableMembers(mustObserve(t, b, player)), player)); got != min(max(me.Outgoing-1, 1), maxOutgoing) {
+		t.Fatal(got, me.Outgoing)
 	}
-	me := b.Entities[player]
-	me.Outgoing = middleOutgoing + 1
+	me.Outgoing = me.Outgoing%maxOutgoing + 1
 	b.Entities[player] = me
 	if restores(t, b, c) {
-		t.Fatal("restored a player who did not start mid-scale")
-	}
-	plain := secondTableTown(t, false)
-	if plain.town.Entities[player].Outgoing != 0 {
-		t.Fatal("an ordinary town gave the player a level")
+		t.Fatal("restored a player whose starting level moved")
 	}
 }
 
@@ -61,7 +60,8 @@ func mustObserve(t *testing.T, b *Town, id string) Observation {
 func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 18)
+	c := fullFeelingsTown(t, 18)
+	midPlayer(c)
 	walkTo(t, c, South, South)
 	sounds := tableQuestions[3].Line
 	if r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: sounds})); !strings.Contains(r.Message, "Nobody at the table answers.") {
@@ -126,7 +126,8 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
+	midPlayer(c)
 	walkTo(t, c, South, South)
 	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60
@@ -147,7 +148,7 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	if r.Status != "accepted" || !strings.HasPrefix(r.Message, "You turn to the guest. “Guest, what have you seen around here?”\nThe guest replies, “") {
 		t.Fatal(r)
 	}
-	if g := c.town.Entities[guest]; g.Pleased != 1 || g.PleasedFade != 60 {
+	if g := c.town.Entities[guest]; g.Pleased != 1 || g.PleasedFade != c.town.pleasedStepFor(guest) {
 		t.Fatal(g.Pleased, g.PleasedFade)
 	}
 	pages, err := c.Journal(player)
@@ -159,10 +160,5 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	}
 	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
-	}
-	// A version 41 town offers only the ordinary questions.
-	c.town.ContentVersion = companyShiftVersion
-	if got := intents(c.town.tableWays(player, c.town.tableMembers(mustObserve(t, c.town, player)))); got["ask"] != 4 || len(got) != 1 {
-		t.Fatal(got)
 	}
 }

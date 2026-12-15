@@ -62,7 +62,8 @@ func TestWhoTalksOverThePlayer(t *testing.T) {
 func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
+	midPlayer(c)
 	walkTo(t, c, South, South)
 	waitUntilTick(t, c, 4)
 	choices, err := c.TableChoices(player)
@@ -118,7 +119,8 @@ func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
+	midPlayer(c)
 	walkTo(t, c, South, South)
 	b := c.town
 	g := b.Entities[guest]
@@ -137,7 +139,7 @@ func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
 			continue
 		}
 		r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: question.Line}))
-		if !strings.HasSuffix(r.Message, "You want to cut in.") || c.town.Entities[player].Irritated != 1 {
+		if !strings.HasSuffix(r.Message, "You want to cut in.") || c.town.Entities[player].Irritated == 0 { // How many steps is the player's own (unsettling_ways.go).
 			t.Fatal(r.Message, c.town.Entities[player].Irritated)
 		}
 		var seen int

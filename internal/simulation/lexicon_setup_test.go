@@ -119,3 +119,13 @@ func fullFeelingsTown(t *testing.T, seed int64) *Coordinator {
 	}
 	return c
 }
+
+// midPlayer puts the player in the middle of the outgoing scale, as the
+// practice bakery's player was: in a full town the seed puts them anywhere
+// (seed 42's is very outgoing), and tests of the table's ways need the middle
+// to show both sides.
+func midPlayer(c *Coordinator) {
+	e := c.town.Entities["town/player"]
+	e.Outgoing, e.OutgoingStart, e.Leaning, e.Grown = middleOutgoing, middleOutgoing, 0, 0
+	c.town.Entities["town/player"] = e
+}

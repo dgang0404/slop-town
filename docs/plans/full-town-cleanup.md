@@ -273,6 +273,11 @@ The 121 tests that build a practice town through a shared helper were switched t
   - **The minimal town's counts went:** four people, twenty events and one random draw. The player's own events are picked out instead, by kind, target, holder and place.
   - **An action's view against a fresh look:** they match except for two things a full town does on purpose. Something first seen in the action is "a spatula" there and "the spatula" after, marked first. A sound heard during the action (a clatter) has passed by the fresh look. `sameView` allows for both. The grid checks by square went, because a full town's grid is a window around the player.
   - **Places, not squares:** from inside, the spatula left on the street is remembered as "outside on the street", not "to the west". One the baker dropped may be "in the bakery doorway".
+- **Batch 6: talk at the table, and faces (13 tests).**
+  - **A player in the middle:** seed 42's player is very outgoing (9), so they're offered "draw in" lines at once, and being talked over doesn't embarrass them. The tests of the table's ways are about a player in the middle, as the practice player was, so `midPlayer` puts them there. The seed's own start is checked by `TestThePlayerStartsWhereTheSeedPutThem`.
+  - **Each person's own feelings:** how many steps of irritation being talked over gives is the person's own, and may be none (`irritateSteps`). Its length is their own seeded lean, half again if they were low at the time, and a pleased step is their own length too. Being talked over embarrasses the player only if they're introverted in the moment, and the "Your face feels warm" line comes exactly when it does.
+  - **Each person's own face** (faces.go, tested by faces_test.go): on seed 42 the guest's irritation shows as "lips pressed thin", their embarrassment as "a brief, uneven smile", and their pleasure doesn't show at all. The clerk's irritation is pressed-thin lips too. The tests now expect the person's own face. `TestTheGuestSmilesWhenDrawnIn` became `TestTheGuestsHiddenPleasure`: drawn in, the guest is pleased, but nobody sees a smile or remembers one.
+  - The checks of older versions went.
 
 ## Stopping it happening again
 
