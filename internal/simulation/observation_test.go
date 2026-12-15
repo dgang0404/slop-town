@@ -69,7 +69,7 @@ func TestMatchingTargets(t *testing.T) {
 
 func TestNamedActionKeepsObservedReference(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
+	c := fullTownCoordinator(t, 42)
 	const other = "town/other-spoon"
 	spoon := c.town.Entities[spoonID]
 	spoon.Name = "metal spoon"
@@ -92,7 +92,7 @@ func TestNamedActionKeepsObservedReference(t *testing.T) {
 	if retry := submitUnchanged(t, c, playerID, p); !reflect.DeepEqual(retry, r) {
 		t.Fatalf("retry lost the original selection: %+v", retry)
 	}
-	enterWorkplace(t, c, playerID)
+	fullEnterWorkplace(t, c, playerID)
 	commitTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: crateID})
 	put := spatialProposal(c, "put", ActionPut, ActionArgs{Target: "metal spoon", Container: "crate"})
 	put.ByName = true
@@ -102,68 +102,55 @@ func TestNamedActionKeepsObservedReference(t *testing.T) {
 	}
 }
 
+// What the player sees, step by step, going in for the utensil and out again.
+// The town acts too, so the walk in and out waits for anyone in the way.
 func TestTownObservationWalkthrough(t *testing.T) {
 	t.Parallel()
-	for _, tc := range []struct {
-		seed int64
-		row  int
-	}{{42, 1}, {43, 2}} {
-		t.Run(fmt.Sprint(tc.seed), func(t *testing.T) {
-			c := townCoordinator(t, tc.seed)
-			door, crate, spoon := ActionArgs{Target: doorID}, ActionArgs{Target: crateID}, ActionArgs{Target: spoonID}
+	for _, seed := range []int64{42, 43} {
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			c := fullTownCoordinator(t, seed)
+			crate, spoon := ActionArgs{Target: crateID}, ActionArgs{Target: spoonID}
 			view := currentView(t, c, playerID)
-			tile := func(x, y int) string {
-				return strings.Fields(strings.Split(view.Grid, "\n")[y])[x]
-			}
 			entrance, holder, utensil := doorName(c.town), holderName(c.town), utensilName(c.town)
 			if view.hasTarget(crateID) || view.hasTarget(spoonID) || !view.hasTarget(doorID) ||
 				strings.Contains(view.Text, holder) || strings.Contains(view.Text, utensil) ||
-				!strings.Contains(view.Text, "closed "+entrance) || tile(2, tc.row) != "+" || tile(3, tc.row-1) != "?" {
+				!strings.Contains(view.Text, "closed "+entrance) {
 				t.Fatalf("unexpected street scene %+v", view)
 			}
 			step := func(action ActionKind, args ActionArgs) {
 				t.Helper()
 				_, r := commitTownAction(t, c, playerID, action, args)
 				view = r.Observation
-				if fresh := currentView(t, c, playerID); !reflect.DeepEqual(view, fresh) {
+				if fresh := currentView(t, c, playerID); !sameView(view, fresh) {
 					t.Fatalf("action and observation disagree: %+v, %+v", view, fresh)
 				}
 			}
-			step(ActionOpen, door)
-			if tile(3, tc.row) != "." {
-				t.Fatalf("open doorway did not reveal the floor: %s", view.Grid)
-			}
-			step(ActionMove, ActionArgs{Direction: East})
-			if !strings.Contains(view.Text, "in the bakery doorway") {
-				t.Fatalf("unexpected doorway view: %s", view.Text)
-			}
-			step(ActionMove, ActionArgs{Direction: East})
-			if !view.hasTarget(crateID) || view.hasTarget(spoonID) || tile(3, tc.row-1) != "C" ||
-				!strings.Contains(view.Text, "closed "+holder+" to the north") || strings.Contains(view.Text, utensil) {
-				t.Fatalf("unexpected view beside the crate %+v", view)
+			fullEnterWorkplace(t, c, playerID)
+			view = currentView(t, c, playerID)
+			if !view.hasTarget(crateID) || view.hasTarget(spoonID) ||
+				!strings.Contains(view.Text, "closed "+holder) || strings.Contains(view.Text, utensil) {
+				t.Fatalf("unexpected view beside the holder %+v", view)
 			}
 			step(ActionOpen, crate)
-			if !view.hasTarget(spoonID) || tile(3, tc.row-1) != "c*" || !strings.Contains(view.Text, utensil+" in the "+holder) {
-				t.Fatalf("opening the lid did not reveal the spoon %+v", view)
+			if !view.hasTarget(spoonID) || !strings.Contains(view.Text, utensil+" in the "+holder) {
+				t.Fatalf("opening the holder did not reveal the utensil %+v", view)
 			}
 			step(ActionTake, spoon)
 			step(ActionClose, crate)
-			step(ActionMove, ActionArgs{Direction: West})
-			step(ActionMove, ActionArgs{Direction: West})
-			step(ActionClose, door)
+			fullLeaveWorkplace(t, c, playerID)
+			step(ActionClose, ActionArgs{Target: doorID})
 			if !view.hasTarget(spoonID) || !strings.Contains(view.Text, "carry the "+utensil) ||
-				view.hasTarget(crateID) || strings.Contains(view.Text, holder) || tile(3, tc.row-1) != "?" ||
-				strings.Contains(view.Grid, "*") {
+				view.hasTarget(crateID) || strings.Contains(view.Text, holder) {
 				t.Fatalf("unexpected return to the street %+v", view)
 			}
 			hidden := rejectTownAction(t, c, playerID, ActionOpen, crate, "target_unavailable")
 			missing := rejectTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: "town/absent"}, "target_unavailable")
 			if !reflect.DeepEqual(hidden, missing) {
-				t.Fatal("stale visible reference disclosed a hidden crate")
+				t.Fatal("stale visible reference disclosed a hidden holder")
 			}
 			step(ActionDrop, spoon)
-			if !view.hasTarget(spoonID) || tile(1, tc.row) != "@*" || !strings.Contains(view.Text, utensil+" here") {
-				t.Fatalf("unexpected dropped spoon %+v", view)
+			if !view.hasTarget(spoonID) || !strings.Contains(view.Grid, "@*") || !strings.Contains(view.Text, utensil+" here") {
+				t.Fatalf("unexpected dropped utensil %+v", view)
 			}
 		})
 	}
@@ -171,9 +158,11 @@ func TestTownObservationWalkthrough(t *testing.T) {
 
 func TestTownObservationIsActorScoped(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
-	const bakerID = "town/baker"
-	c.town.Entities[bakerID] = SpatialEntity{Name: "baker", Kind: Actor, Placement: Placement{Cell: CellPosition{c.town.FloorID, 3, 1}}}
+	c := fullTownCoordinator(t, 42)
+	bakerID := workerID(t, c.town, 0)
+	spot := c.town.Entities[doorID].Placement
+	spot.Cell.X++
+	putAt(c, bakerID, spot, false)
 	_, opened := commitTownAction(t, c, bakerID, ActionOpen, ActionArgs{Target: crateID})
 	outside := currentView(t, c, playerID)
 	if !opened.Observation.hasTarget(spoonID) || outside.hasTarget(spoonID) || outside.hasTarget(bakerID) {
@@ -185,7 +174,7 @@ func TestTownObservationIsActorScoped(t *testing.T) {
 	if retry := c.Submit(bakerID, p); retry.Observation.hasTarget("corrupt") {
 		t.Fatal("caller changed the original receipt")
 	}
-	enterWorkplace(t, c, playerID)
+	fullEnterWorkplace(t, c, playerID)
 	inside := currentView(t, c, playerID)
 	if !inside.hasTarget(bakerID) || inside.hasTarget(spoonID) || strings.Contains(inside.Text, "spoon") {
 		t.Fatalf("another actor's inventory leaked %+v", inside)
@@ -197,10 +186,12 @@ func TestTownObservationIsActorScoped(t *testing.T) {
 
 func TestTownActionsAreActorScoped(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
-	const baker = "town/baker"
+	c := fullTownCoordinator(t, 42)
 	b := c.town
-	b.Entities[baker] = SpatialEntity{Name: "baker", Kind: Actor, Placement: b.Entities[crateID].Placement}
+	baker := workerID(t, b, 0)
+	beside := b.Entities[crateID].Placement // Beside the holder, at the back.
+	beside.Cell.X++
+	putAt(c, baker, beside, false)
 	commitTownAction(t, c, baker, ActionOpen, ActionArgs{Target: crateID})
 	actions := func(actor string) []ActionOption {
 		t.Helper()
@@ -214,10 +205,11 @@ func TestTownActionsAreActorScoped(t *testing.T) {
 	if !slices.Contains(actions(baker), take) || slices.Contains(actions(playerID), take) {
 		t.Fatal("the baker alone can reach the spoon from inside the closed bakery")
 	}
-	enterWorkplace(t, c, playerID)
+	fullEnterWorkplace(t, c, playerID)
 	if !slices.Contains(actions(playerID), take) {
 		t.Fatal("the player beside the open crate should be able to take the spoon")
 	}
+	putAt(c, baker, beside, false) // Back at the holder, after their own rounds.
 	commitTownAction(t, c, baker, ActionTake, ActionArgs{Target: spoonID})
 	drop := ActionOption{ActionDrop, take.Args}
 	if !slices.Contains(actions(baker), drop) {

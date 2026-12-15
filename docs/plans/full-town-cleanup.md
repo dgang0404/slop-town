@@ -267,6 +267,12 @@ The 121 tests that build a practice town through a shared helper were switched t
   - a nervous person's mood can swing two steps.
   
   So the tests now take the person's own length (`affectionStepOf`, `trustStepOf`, `moodStepFor`) and check the rule around it: not a minute early, then a step. The mood test makes the player calm, so their mood moves a step at a time. A low mood lengthens irritation by half, measured against the same person's even-mood length. A draw-in warms someone at least a step each time, not exactly one: on seed 42 the clerk went from nothing to 4 in one draw (warmth and kinship). The saved-liking test gives each level its fade timer, which a full town requires. The checks of older versions went.
+- **Batch 5: walking in for the utensil (observation, inventory, discovery; 9 tests).**
+  - **The workers come and go:** a full town's workers open the street door and stand in the doorway, so `enterWorkplace`, which assumed a shut door and a clear way, failed after the first turn. `fullEnterWorkplace` and `fullLeaveWorkplace` open the door if it's shut and wait a turn when someone's in the way.
+  - **A real worker:** tests that made up a "town/baker" with no pronouns use the workplace's own worker, put beside the holder. They put the worker back there before the worker's own action, because between turns the worker goes about their rounds.
+  - **The minimal town's counts went:** four people, twenty events and one random draw. The player's own events are picked out instead, by kind, target, holder and place.
+  - **An action's view against a fresh look:** they match except for two things a full town does on purpose. Something first seen in the action is "a spatula" there and "the spatula" after, marked first. A sound heard during the action (a clatter) has passed by the fresh look. `sameView` allows for both. The grid checks by square went, because a full town's grid is a window around the player.
+  - **Places, not squares:** from inside, the spatula left on the street is remembered as "outside on the street", not "to the west". One the baker dropped may be "in the bakery doorway".
 
 ## Stopping it happening again
 

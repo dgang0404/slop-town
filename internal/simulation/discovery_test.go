@@ -8,13 +8,13 @@ import (
 
 func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
+	c := fullTownCoordinator(t, 42)
 	const streetID = "town/street-spoon"
 	spoon := c.town.Entities[spoonID]
 	spoon.Placement = c.town.Entities[playerID].Placement
 	c.town.Entities[streetID] = spoon
 	commitTownAction(t, c, playerID, ActionWait, ActionArgs{})
-	enterWorkplace(t, c, playerID)
+	fullEnterWorkplace(t, c, playerID)
 	commitTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: crateID})
 	commitTownAction(t, c, playerID, ActionTake, ActionArgs{Target: spoonID})
 	commitTownAction(t, c, playerID, ActionDrop, ActionArgs{Target: spoonID})
@@ -40,12 +40,15 @@ func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
 		{Target: ObservedTarget{Ref: streetID, Name: spoon.Name}, Label: spoon.Name, Location: LocationHere, Text: "You see the " + spoon.Name + " here."},
 		{Target: ObservedTarget{Ref: spoonID, Name: spoon.Name}, Label: spoon.Name, Location: LocationContainer, Container: holder, Text: "You see the " + spoon.Name + " in the " + holder + "."},
 	}
+	// A thing seen for the first time is "a" thing, marked first (observation.go).
+	want[1].Text, want[1].First = "You see a "+spoon.Name+" in the "+holder+".", true
 	if !slices.Equal(spoons, want) {
 		t.Fatalf("first sightings %+v, want %+v", spoons, want)
 	}
 	wantLatest := []Discovery{
 		{Target: want[1].Target, Label: spoon.Name, Location: LocationHere, Text: "You see the " + spoon.Name + " here."},
-		{Target: want[0].Target, Label: spoon.Name, Location: LocationBearing, Bearing: "west", Text: "You see the " + spoon.Name + " to the west."},
+		// From inside, the one left outside is "outside on the street": a full town names the place, not the square.
+		{Target: want[0].Target, Label: spoon.Name, Location: LocationLandmark, Landmark: "outside on the street", Text: "You see the " + spoon.Name + " outside on the street."},
 	}
 	if !slices.Equal(latest, wantLatest) {
 		t.Fatalf("latest sightings %+v, want %+v", latest, wantLatest)
@@ -54,16 +57,17 @@ func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
 
 func TestLastSeenSpoonFollowsTheObserver(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
-	const baker = "town/baker"
-	c.town.Entities[baker] = SpatialEntity{Name: "baker", Kind: Actor, Placement: c.town.Entities[crateID].Placement}
-	enterWorkplace(t, c, playerID)
+	c := fullTownCoordinator(t, 42)
+	baker := workerID(t, c.town, 0)
+	beside := c.town.Entities[crateID].Placement // Beside the holder, at the back.
+	beside.Cell.X++
+	fullEnterWorkplace(t, c, playerID)
 	crate, spoon := ActionArgs{Target: crateID}, ActionArgs{Target: spoonID}
 	commitTownAction(t, c, playerID, ActionOpen, crate)
 	commitTownAction(t, c, playerID, ActionClose, crate)
-	commitTownAction(t, c, playerID, ActionMove, ActionArgs{Direction: West})
-	commitTownAction(t, c, playerID, ActionMove, ActionArgs{Direction: West})
+	fullLeaveWorkplace(t, c, playerID)
 	commitTownAction(t, c, playerID, ActionClose, ActionArgs{Target: doorID})
+	putAt(c, baker, beside, false) // The baker comes to the holder behind the shut door.
 	commitTownAction(t, c, baker, ActionOpen, crate)
 	commitTownAction(t, c, baker, ActionTake, spoon)
 
@@ -87,11 +91,19 @@ func TestLastSeenSpoonFollowsTheObserver(t *testing.T) {
 	}
 	check(playerID, LocationContainer)
 	check(baker, LocationInventory)
-	enterWorkplace(t, c, playerID)
+	fullEnterWorkplace(t, c, playerID)
 	check(playerID, LocationContainer)
 	commitTownAction(t, c, baker, ActionDrop, spoon)
 	commitTownAction(t, c, playerID, ActionWait, ActionArgs{})
-	check(playerID, LocationBearing)
+	// Where the baker dropped it: a bearing, or a landmark such as the doorway
+	// if they had walked there on their rounds.
+	if entries, _ := c.Journal(playerID); !slices.ContainsFunc(entries, func(e JournalEntry) bool {
+		return slices.ContainsFunc(e.LastSeen, func(d Discovery) bool {
+			return d.Target.Ref == spoonID && (d.Location == LocationBearing || d.Location == LocationLandmark)
+		})
+	}) {
+		t.Fatal("the player didn't see where the baker dropped it")
+	}
 }
 
 func TestDiscoveryReadsOnlyTheRecordedLocation(t *testing.T) {

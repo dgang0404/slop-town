@@ -3,8 +3,8 @@ package simulation
 
 import (
 	"fmt"
-	"maps"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -40,6 +40,61 @@ func enterWorkplace(t *testing.T, c *Coordinator, actor string) {
 	commitTownAction(t, c, actor, ActionMove, ActionArgs{Direction: East})
 }
 
+// fullEnterWorkplace is enterWorkplace in a full town, where the workers
+// come and go: it opens the street door if it's shut, and waits a turn when
+// someone stands in the way, until the actor is inside beside the door.
+func fullEnterWorkplace(t *testing.T, c *Coordinator, actor string) {
+	t.Helper()
+	fullWalkThroughDoor(t, c, actor, East)
+}
+
+// fullLeaveWorkplace walks back out to the street square before the door.
+func fullLeaveWorkplace(t *testing.T, c *Coordinator, actor string) {
+	t.Helper()
+	fullWalkThroughDoor(t, c, actor, West)
+}
+
+func fullWalkThroughDoor(t *testing.T, c *Coordinator, actor string, dir Direction) {
+	t.Helper()
+	door := c.town.Entities[doorID].Placement.Cell
+	goal := door
+	if dir == East {
+		goal.X++
+	} else {
+		goal.X--
+	}
+	for range 20 {
+		at := c.town.Entities[actor].Placement.Cell
+		if at == goal {
+			return
+		}
+		if next, _ := at.neighbor(dir); next == door && !c.town.Entities[doorID].Open {
+			commitTownAction(t, c, actor, ActionOpen, ActionArgs{Target: doorID})
+			continue
+		}
+		p := spatialProposal(c, fmt.Sprint("walk-", c.clock.Tick()+1), ActionMove, ActionArgs{Direction: dir})
+		if r := c.Submit(actor, p); r.Status != "accepted" {
+			if r.Code != "movement_blocked" {
+				t.Fatal(r)
+			}
+			commitTownAction(t, c, actor, ActionWait, ActionArgs{})
+		}
+	}
+	t.Fatalf("%s never got through the door", actor)
+}
+
+// sameView is an action's own view against a fresh look a moment later:
+// the same, except that something first seen in the action is "a" thing
+// there and "the" thing after (first sightings, observation.go), and a sound
+// heard during the action has passed.
+func sameView(action, fresh Observation) bool {
+	action.Heard, fresh.Heard = nil, nil
+	action.Text = strings.ReplaceAll(action.Text, "You see a ", "You see the ")
+	action.Text = strings.ReplaceAll(action.Text, "You see an ", "You see the ")
+	fresh.Text = strings.ReplaceAll(fresh.Text, "You see an ", "You see the ")
+	return reflect.DeepEqual(action, fresh)
+}
+
 func checkSpoon(t *testing.T, c *Coordinator, parent Placement, cell CellPosition) {
 	t.Helper()
 	pos, err := c.town.PositionOf(spoonID)
@@ -57,50 +112,59 @@ func rejectTownAction(t *testing.T, c *Coordinator, actor string, action ActionK
 	return r
 }
 
+// The player walks in, takes the workplace's utensil from its holder, walks
+// out and drops it on the street. The town acts too, so the player's own
+// events are picked out.
 func TestTownInventoryWalkthrough(t *testing.T) {
 	t.Parallel()
-	for _, tc := range []struct {
-		seed int64
-		row  int
-	}{{42, 1}, {43, 2}} {
-		t.Run(fmt.Sprint(tc.seed), func(t *testing.T) {
-			c := townCoordinator(t, tc.seed)
-			street := CellPosition{c.town.FloorID, 1, tc.row}
-			interior := CellPosition{c.town.FloorID, 3, tc.row}
-			enterWorkplace(t, c, playerID)
-			commitTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: crateID})
+	for _, seed := range []int64{42, 43} {
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			c := fullTownCoordinator(t, seed)
+			door := c.town.Entities[doorID].Placement.Cell
+			street, interior := door, door
+			street.X--
+			interior.X++
+			fullEnterWorkplace(t, c, playerID)
+			_, opened := commitTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: crateID})
 			take, receipt := commitTownAction(t, c, playerID, ActionTake, ActionArgs{Target: spoonID})
 			checkSpoon(t, c, Placement{HolderID: playerID}, interior)
 			commitTownAction(t, c, playerID, ActionClose, ActionArgs{Target: crateID})
-			commitTownAction(t, c, playerID, ActionMove, ActionArgs{Direction: West})
-			commitTownAction(t, c, playerID, ActionMove, ActionArgs{Direction: West})
-			commitTownAction(t, c, playerID, ActionClose, ActionArgs{Target: doorID})
+			fullLeaveWorkplace(t, c, playerID)
 			checkSpoon(t, c, Placement{HolderID: playerID}, street)
-			commitTownAction(t, c, playerID, ActionDrop, ActionArgs{Target: spoonID})
+			_, dropped := commitTownAction(t, c, playerID, ActionDrop, ActionArgs{Target: spoonID})
 			checkSpoon(t, c, Placement{Cell: street}, street)
-			if c.clock.Tick() != 10 || c.town.Entities[doorID].Open || c.town.Entities[crateID].Open ||
-				len(c.town.Entities) != 4 || !maps.Equal(c.clock.draws, map[string]uint64{"geography": 1}) {
-				t.Fatal("unexpected final bakery state")
+			if c.town.Entities[crateID].Open {
+				t.Fatal("the holder was left open")
 			}
-			history := c.History()
-			if len(history) != 20 {
-				t.Fatalf("got %d events, want 20", len(history))
+			var mine []Event
+			for _, e := range c.History() {
+				if e.ActorID == playerID && strings.HasPrefix(e.Kind, "container_") || e.ActorID == playerID && strings.HasPrefix(e.Kind, "item_") {
+					mine = append(mine, e)
+				}
 			}
-			for _, want := range []struct {
-				tick int
+			want := []struct {
 				kind string
 				data EventPayload
 			}{
-				{4, "container_opened", EventPayload{Target: crateID}},
-				{5, "item_taken", EventPayload{Target: spoonID, HolderID: playerID}},
-				{6, "container_closed", EventPayload{Target: crateID}},
-				{10, "item_dropped", EventPayload{Target: spoonID, Destination: street}},
-			} {
-				parent, e := history[2*want.tick-2], history[2*want.tick-1]
-				if e.Tick != int64(want.tick) || e.Kind != want.kind || e.Payload != want.data ||
-					parent.Kind != "tick_advanced" || e.ParentID != parent.ID || e.ActorID != playerID {
-					t.Fatalf("tick %d: unexpected event %+v", want.tick, e)
+				{"container_opened", EventPayload{Target: crateID}},
+				{"item_taken", EventPayload{Target: spoonID, HolderID: playerID}},
+				{"container_closed", EventPayload{Target: crateID}},
+				{"item_dropped", EventPayload{Target: spoonID, Destination: street}},
+			}
+			if len(mine) != len(want) {
+				kinds := []string{}
+				for _, e := range mine {
+					kinds = append(kinds, e.Kind)
 				}
+				t.Fatalf("got the player's events %v", kinds)
+			}
+			for i, w := range want {
+				if e := mine[i]; e.Kind != w.kind || e.Payload.Target != w.data.Target || e.Payload.HolderID != w.data.HolderID || e.Payload.Destination != w.data.Destination {
+					t.Fatalf("event %d: %s %#v, want %s %#v", i, e.Kind, e.Payload, w.kind, w.data)
+				}
+			}
+			if mine[0].Tick >= mine[1].Tick || opened.Status != "accepted" || dropped.Status != "accepted" {
+				t.Fatal("out of order")
 			}
 			if got := submitUnchanged(t, c, playerID, take); !reflect.DeepEqual(got, receipt) {
 				t.Fatalf("late take retry returned %+v, want %+v", got, receipt)
@@ -149,10 +213,10 @@ func TestTownInventoryPutBack(t *testing.T) {
 
 func TestTownInventoryReachAndOwnership(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
-	const baker = "town/baker"
-	c.town.Entities[baker] = c.town.Entities[playerID]
-	enterWorkplace(t, c, baker)
+	c := fullTownCoordinator(t, 42)
+	baker := workerID(t, c.town, 0)
+	putAt(c, baker, c.town.Entities[playerID].Placement, false)
+	fullEnterWorkplace(t, c, baker)
 	spoon := ActionArgs{Target: spoonID}
 	commitTownAction(t, c, baker, ActionOpen, ActionArgs{Target: crateID})
 	rejectTownAction(t, c, playerID, ActionTake, spoon, "target_unavailable")
